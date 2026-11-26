@@ -8,6 +8,7 @@ import { TrustlineUtilService } from '../../../../services/trustlines/trustline-
 import { CurrencyStoreService } from '../../../../services/currency/currency-store/currency-store.service';
 import { FocusBorderDirective } from '../../../../services/shared/focus-border/focus-border.directive';
 import * as xrpl from 'xrpl';
+import { convertStringToHex } from 'xrpl';
 import { NgIcon } from '@ng-icons/core';
 import { LucideAngularModule } from 'lucide-angular';
 import { AppConstants } from '../../../../core/app.constants';
@@ -46,18 +47,40 @@ export class TrustlineIssuersComponent {
 
      hasValidCurrencyCode = computed(() => {
           const code = this.currencyStoreService.newCurrency()?.trim();
-
           if (!code) return false;
 
-          if (code.toUpperCase() === 'XRP') {
-               return false;
+          // Reject raw XRP
+          if (code.toUpperCase() === 'XRP') return false;
+
+          // If user already entered a valid 3-char code, accept it
+          if (/^[A-Za-z0-9?!@#$%^&*<>(){}[\]|]{3}$/.test(code)) {
+               return true;
           }
 
-          const isStandardCode = /^[A-Za-z0-9]{3}$/.test(code);
-          const isHexCode = /^[A-Fa-f0-9]{40}$/.test(code);
-
-          return isStandardCode || isHexCode;
+          // Otherwise, assume it's a ticker like "APEX" and convert to hex
+          try {
+               const hexCode = convertStringToHex(code).padEnd(40, '0').toUpperCase();
+               // Validate the converted hex is 40 chars and doesn't start with 00
+               return /^[A-F0-9]{40}$/.test(hexCode) && !hexCode.startsWith('00');
+          } catch {
+               return false;
+          }
      });
+
+     // hasValidCurrencyCode = computed(() => {
+     //      const code = this.currencyStoreService.newCurrency()?.trim();
+
+     //      if (!code) return false;
+
+     //      if (code.toUpperCase() === 'XRP') {
+     //           return false;
+     //      }
+
+     //      const isStandardCode = /^[A-Za-z0-9]{3}$/.test(code);
+     //      const isHexCode = /^[A-Fa-f0-9]{40}$/.test(code);
+
+     //      return isStandardCode || isHexCode;
+     // });
 
      hasInvalidCurrencyCode = computed(() => {
           const code = this.currencyStoreService.newCurrency()?.trim();

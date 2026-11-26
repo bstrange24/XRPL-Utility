@@ -674,7 +674,7 @@ export class TrustSetFormatter implements TransactionFormatter {
 
           return {
                title: isRemove ? 'Trust Line Removed' : 'Trust Line Created',
-               description: isRemove ? `Removed trust line for ${limit.currency} issued by ${shortenAddress(limit.issuer)}` : `Set trust limit of ${limit.value} ${limit.currency} from ${shortenAddress(limit.issuer)}`,
+               description: isRemove ? `Removed trust line for ${hexCurrencyToTicker(limit.currency)} issued by ${shortenAddress(limit.issuer)}` : `Set trust limit of ${limit.value} ${hexCurrencyToTicker(limit.currency)} from ${shortenAddress(limit.issuer)}`,
                amount: isRemove ? undefined : `${limit.value} ${limit.currency}`,
                from: tx.Account,
                to: limit.issuer,
@@ -1386,6 +1386,36 @@ function formatCondition(condition: string): string {
      if (!condition) return 'None';
      // Condition is typically a PREIMAGE-SHA-256 hash
      return condition.length > 20 ? condition.slice(0, 20) + '...' : condition;
+}
+
+function hexCurrencyToTicker(hexCode: any): string | null {
+     if (!hexCode || typeof hexCode !== 'string') return null;
+
+     // Must be exactly 40 hex characters
+     if (!/^[A-Fa-f0-9]{40}$/.test(hexCode)) return null;
+
+     // Standard 3-character codes are stored as ASCII hex followed by zeros
+     // e.g. "USD" -> "5553440000000000..."
+     // Non-standard codes like "APEX" -> "4150455800000000..."
+
+     // Strip trailing zero bytes (each "00" is one null byte)
+     const trimmed = hexCode.replace(/(00)+$/g, '');
+
+     if (trimmed.length === 0) return null;
+
+     // Hex must be even-length to decode as bytes
+     if (trimmed.length % 2 !== 0) return null;
+
+     // Convert hex pairs to characters
+     let result = '';
+     for (let i = 0; i < trimmed.length; i += 2) {
+          const byte = parseInt(trimmed.substr(i, 2), 16);
+          // Only accept printable ASCII
+          if (byte < 0x20 || byte > 0x7e) return null;
+          result += String.fromCharCode(byte);
+     }
+
+     return result;
 }
 
 function formatNFTokenID(tokenID: string): string {

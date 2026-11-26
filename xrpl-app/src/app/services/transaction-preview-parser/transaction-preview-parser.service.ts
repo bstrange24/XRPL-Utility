@@ -464,7 +464,7 @@ class TrustSetPreviewFormatter implements TransactionPreviewFormatter {
 
           return {
                title: isRemove ? 'Remove Trust Line' : 'Add Trust Line',
-               description: isRemove ? `Remove trust for ${limit.currency}` : `Trust ${limit.currency} issued by ${shortenAddress(limit.issuer)} up to ${limit.value}`,
+               description: isRemove ? `Remove trust line for ${hexCurrencyToTicker(limit.currency)}` : `Trust line ${hexCurrencyToTicker(limit.currency)} issued by ${shortenAddress(limit.issuer)} up to ${limit.value}`,
                estimatedFee: formatXRPAmount(tx.Fee || '12'),
           };
      }
@@ -1726,6 +1726,36 @@ function formatDatePreview(timestamp: number): string {
      if (!timestamp) return 'Not set';
      const rippleEpoch = Date.UTC(2000, 0, 1);
      return new Date(rippleEpoch + timestamp * 1000).toLocaleString();
+}
+
+function hexCurrencyToTicker(hexCode: any): string | null {
+     if (!hexCode || typeof hexCode !== 'string') return null;
+
+     // Must be exactly 40 hex characters
+     if (!/^[A-Fa-f0-9]{40}$/.test(hexCode)) return null;
+
+     // Standard 3-character codes are stored as ASCII hex followed by zeros
+     // e.g. "USD" -> "5553440000000000..."
+     // Non-standard codes like "APEX" -> "4150455800000000..."
+
+     // Strip trailing zero bytes (each "00" is one null byte)
+     const trimmed = hexCode.replace(/(00)+$/g, '');
+
+     if (trimmed.length === 0) return null;
+
+     // Hex must be even-length to decode as bytes
+     if (trimmed.length % 2 !== 0) return null;
+
+     // Convert hex pairs to characters
+     let result = '';
+     for (let i = 0; i < trimmed.length; i += 2) {
+          const byte = parseInt(trimmed.substr(i, 2), 16);
+          // Only accept printable ASCII
+          if (byte < 0x20 || byte > 0x7e) return null;
+          result += String.fromCharCode(byte);
+     }
+
+     return result;
 }
 
 function prettyJson(value: string | undefined): string {
