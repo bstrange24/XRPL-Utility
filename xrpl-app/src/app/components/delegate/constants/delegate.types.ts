@@ -19,6 +19,7 @@ export interface XRPLPermissionEntry {
 
 export interface XRPLDelegate {
      LedgerEntryType: 'Delegate';
+     name?: string;
      Account?: string;
      Authorize?: string;
      Flags?: number;

@@ -19,7 +19,11 @@ export class DelegateTransactionViewModelService {
           if (!wallet?.address) return null;
 
           const name = wallet.name || 'Selected wallet';
-          const delegateActions = this.delegateStore.existingDelegations();
+          // const delegateActions = this.delegateStore.existingDelegations();
+          const delegateActions = this.delegateStore.existingDelegations().map(delegation => ({
+               ...delegation,
+               name: wallet.name || 'Selected wallet',
+          }));
           const delegationCount = delegateActions.length;
 
           let message: string;
