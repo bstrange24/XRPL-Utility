@@ -9,6 +9,7 @@ export type DelegateActionTypes = 'delegateCreate' | 'delegateClear';
 export type DelegateConfigTxDisplayType = 'delegateCreate' | 'delegateClear';
 
 export type DelegateTxType = 'delegateCreate' | 'delegateClear';
+export type DelegatePermissionCategory = 'trustline' | 'accountSettings' | 'payment' | 'mpts' | 'other';
 
 export interface XRPLPermissionEntry {
      Permission: {
@@ -32,6 +33,12 @@ export interface DelegateAction {
      key: string;
      txType: string;
      description: string;
+}
+
+export interface DelegatePermissionSection {
+     key: DelegatePermissionCategory;
+     label: string;
+     actions: DelegateAction[];
 }
 
 export interface DelegateTxConfig {

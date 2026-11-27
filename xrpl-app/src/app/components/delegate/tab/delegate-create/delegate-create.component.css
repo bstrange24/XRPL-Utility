@@ -95,3 +95,24 @@
           flex-direction: column;
      }
 }
+
+.permission-sections {
+     display: grid;
+     gap: 1.5rem;
+     margin-top: 1rem;
+}
+
+.permission-section-heading {
+     margin: 0 0 0.5rem;
+     color: var(--text-primary);
+     font-size: 0.8rem;
+     font-weight: 700;
+     letter-spacing: 0.05em;
+     text-transform: uppercase;
+}
+
+/* Optional: subtle divider between sections */
+.permission-section+.permission-section {
+     padding-top: 1.25rem;
+     border-top: 1px solid var(--border-color);
+}

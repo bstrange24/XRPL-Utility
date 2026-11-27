@@ -346,7 +346,7 @@
           <div class="side-by-side-fields mt-4">
                <div class="space-y-2">
                     <label for="domId" class="label-primary">Domain ID</label>
-                    <p class="text-secondary">Select a Permissioned Domain owned by the selected account.</p>
+                    <p class="text-secondary">Select a Permissioned Domain owned by the selected account. This will be used to scope this payment to a XRPL Permissioned Domain.</p>
 
                     <div class="relative">
                          <app-select-search-dropdown [items]="permissionedDomainItems()" [value]="selectedPermissionedDomainItem()" (valueChange)="onPermissionedDomainSelected($event)" placeholder="Select a Permissioned Domain ID..." emptyMessage="No Permissioned Domains found for this account" />

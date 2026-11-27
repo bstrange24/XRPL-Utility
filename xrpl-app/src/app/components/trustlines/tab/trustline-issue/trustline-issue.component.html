@@ -32,7 +32,6 @@
 
                <app-field-helper title="{{ activeTab === 'issueCurrency' ? 'Issue To' : 'Destination' }}" [items]="iouDestinationHelperItems" [show]="showIouDestinationHelper" />
           </div>
-
      </div>
 
      <!-- Optional Fields Toggle -->
@@ -78,14 +77,8 @@
                     <div class="field-label">
                          <label for="trustlineDomainId" class="label-primary">Permissioned Domain</label>
                     </div>
-                    <p class="text-secondary">Select a Permissioned Domain owned by the selected account.</p>
-                    <app-select-search-dropdown
-                         [items]="permissionedDomainItems()"
-                         [value]="selectedPermissionedDomainItem()"
-                         (valueChange)="onPermissionedDomainSelected($event)"
-                         placeholder="Select a Permissioned Domain ID..."
-                         emptyMessage="No Permissioned Domains found for this account"
-                    />
+                    <p class="text-secondary">Select a Permissioned Domain owned by the selected account. This will be used to scope this payment to a XRPL Permissioned Domain.</p>
+                    <app-select-search-dropdown [items]="permissionedDomainItems()" [value]="selectedPermissionedDomainItem()" (valueChange)="onPermissionedDomainSelected($event)" placeholder="Select a Permissioned Domain ID..." emptyMessage="No Permissioned Domains found for this account" />
                </div>
           </div>
      </div>
