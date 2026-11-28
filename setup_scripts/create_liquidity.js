@@ -1,7 +1,7 @@
 import * as xrpl from 'xrpl';
 
 /**
- * XRPL Liquidity Provider — conservative optimized rewrite
+ * XRPL Liquidity Provider
  *
  * Wallet roles:
  *   HOT  = BUY offers only (XRP -> token)
@@ -19,6 +19,7 @@ import * as xrpl from 'xrpl';
  *
  * Run with Node's built-in env-file support:
  *   node --env-file=.env create_liquidity.js --net=devnet --currency=BOB --buy --sell --report
+ *   node create_liquidity.js --net=devnet --currency=APEX --steps=5 --base=5 --midPrice=1.1 --spread=20 --minPrice=0.05 --maxPrice=2.1 --trust --issue --fund=all --buy --sell --reportFormat=table --reportDepth=15
  */
 
 const DEFAULTS = {
@@ -50,8 +51,8 @@ const REQUEST_TIMEOUT_MS = parsePositiveInt(XRPL_REQUEST_TIMEOUT_MS, DEFAULTS.re
 const MAX_PAGES = parsePositiveInt(XRPL_MAX_PAGES, DEFAULTS.maxPages, 'XRPL_MAX_PAGES');
 
 const WALLET_SEEDS = {
-     warm: 'sn1g7hE18AfxcKZPU37w4Zj9AGT9c',
-     hot: 'sns27RYR1P4RVD22cTbpq67hmc379',
+     warm: 'shu53FFrfuqGNKDNf3qQBafi3QrjY',
+     hot: 'shprpRV3dCzfUcd7Ab4C7EpPQYy5j',
      cold: 'ssNu5gTe8LeLRndZaCBimgTDtBgC1',
 };
 
@@ -191,7 +192,7 @@ Usage: node --env-file=.env create_liquidity.js [options]
 
 Options:
   --net=devnet|testnet|WSS_URL
-  --currency=BOB
+  --currency=APEX
   --steps=5
   --base=5
   --midPrice=1.1
@@ -244,12 +245,29 @@ function validateWalletSeeds() {
 }
 
 function validateCurrency(currency) {
-     if (typeof currency !== 'string' || !currency.trim()) throw new Error('Currency cannot be empty.');
-     const value = currency.trim();
-     if (value.length !== 3 && !/^[A-Fa-f0-9]{40}$/.test(value)) {
-          throw new Error('Currency must be a 3-character code or a 160-bit hexadecimal currency code.');
+     if (typeof currency !== 'string' || !currency.trim()) {
+          throw new Error('Currency cannot be empty.');
      }
-     return value;
+
+     const value = currency.trim().toUpperCase();
+
+     // Standard 3-character currency code
+     if (/^[A-Z0-9]{3}$/.test(value)) {
+          return value;
+     }
+
+     // 160-bit hexadecimal currency code
+     if (/^[A-F0-9]{40}$/.test(value)) {
+          return value;
+     }
+
+     // Extended currency code: 1–20 ASCII characters,
+     // excluding the reserved XRP currency code.
+     if (/^[A-Z0-9]{1,20}$/.test(value) && value !== 'XRP') {
+          return xrpl.convertStringToHex(value).padEnd(40, '0');
+     }
+
+     throw new Error('Currency must be a valid 3-character code, extended currency code, or 160-bit hexadecimal code.');
 }
 
 function parsePositiveInt(value, fallback, name) {
