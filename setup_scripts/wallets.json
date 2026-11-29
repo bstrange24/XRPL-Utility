@@ -1,14 +1,14 @@
 {
   "vaultOwner": {
-    "address": "rhndEzsAQySaqgtkNyJrRpjcr7pzhMEA6r",
-    "seed": "sEdVCRdkbn9uUimKYghR8hmZP4ZDkZe"
+    "address": "rGBCKBW6QPkYDxAd1mAwwyDqGXQ9EGQPvV",
+    "seed": "sEd7FWTBNAD8pfmgtWiYctz6zV88ApN"
   },
   "depositor": {
-    "address": "rLjwsN9XFMc7gUb6g8YHby6fTnMaUQWwjy",
-    "seed": "sEdT3TgwHRnFTHvCyJygFKB8L3BfTZ4"
+    "address": "r4cv7LdZq2x1MBH6aN52qDKZoZujHgS6FW",
+    "seed": "sEdV4rv3FqyCxwP3xB4rWqfyVKtDYYK"
   },
   "borrower": {
-    "address": "r3GsdmYJA4bZprZ9zjkJGvExqGq8ZdQh2q",
-    "seed": "sEdVjXsS9NbmHzpiGEjGkyDKL6u2pg8"
+    "address": "rnvuLrd1PxvVcjVwLDuHfQAqUoNH8tNreB",
+    "seed": "sEdVT4gbvU3DJ2SydFZwTiLQU4JYU4t"
   }
 }
