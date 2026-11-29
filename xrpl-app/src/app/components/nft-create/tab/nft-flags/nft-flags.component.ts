@@ -4,6 +4,7 @@ import { FormsModule } from '@angular/forms';
 import { MatSlideToggleModule } from '@angular/material/slide-toggle';
 import { LucideAngularModule } from 'lucide-angular';
 import { NftUtilService } from '../../../../services/nft/nft-util/nft-util.service';
+import { NFT_FLAGS_CONFIG } from '../../constants/nft-create.constants';
 
 @Component({
      selector: 'app-nft-flags',
@@ -15,6 +16,7 @@ import { NftUtilService } from '../../../../services/nft/nft-util/nft-util.servi
 })
 export class NftFlagsComponent {
      public readonly nftUtilService = inject(NftUtilService);
+     public readonly nftFlags = NFT_FLAGS_CONFIG;
 
      toggleFlag(key: 'burnableNft' | 'onlyXrpNft' | 'transferableNft' | 'mutableNft' | 'trustLine') {
           this.nftUtilService.nftFlags.update(current => ({
