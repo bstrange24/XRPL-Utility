@@ -77,7 +77,6 @@
           <!-- Action Buttons -->
           <div class="main-button-section">
                <!-- LEFT: primary action -->
-               <!-- <button type="button" class="btn-blue" (click)="walletConfiguratorComponent.deriveWalletFromFamilySeed()" [disabled]="walletsStoreService.buttonLoading().deriveWalletFromFamilySeed || walletsUtilService.isAnyButtonLoading || !isSeedValid()">{{ walletsStoreService.buttonLoading().deriveWalletFromFamilySeed ? 'Processing...' : 'Derive Wallet from Family Seed' }}</button> -->
                <app-button-tooltip [tooltipText]="!isSeedValid() ? 'Please enter a valid family seed.' : ''">
                     <button
                          type="button"

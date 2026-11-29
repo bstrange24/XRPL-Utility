@@ -127,6 +127,8 @@ export class WalletConfiguratorComponent extends WalletDestinationBase implement
           });
           if (result.success && result.wallet) {
                await this.refreshWallets(await this.xrplService.getClient(), [result.wallet.address]);
+               this.walletsStoreService.setField('seed', '');
+               this.walletsStoreService.setField('seedValid', false);
           }
      }
 
@@ -156,6 +158,8 @@ export class WalletConfiguratorComponent extends WalletDestinationBase implement
           });
           if (result.success && result.wallet) {
                await this.refreshWallets(await this.xrplService.getClient(), [result.wallet.address]);
+               this.walletsStoreService.setField('mnemonic', '');
+               this.walletsStoreService.setField('mnemonicValid', false);
           }
      }
 
@@ -187,6 +191,7 @@ export class WalletConfiguratorComponent extends WalletDestinationBase implement
           });
           if (result.success && result.wallet) {
                await this.refreshWallets(await this.xrplService.getClient(), [result.wallet.address]);
+               this.walletsStoreService.setField('secretNumbers', '');
           }
      }
 
