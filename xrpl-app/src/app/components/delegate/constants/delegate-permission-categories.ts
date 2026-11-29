@@ -24,6 +24,12 @@ export const DELEGATE_ACTION_CATEGORY_MAP: Record<string, DelegatePermissionCate
      // MPTs
      MPTokenIssuanceLock: 'mpts',
      MPTokenIssuanceUnlock: 'mpts',
+
+     // Confidential MPTs
+     ConfidentialMPTSend: 'confidentialMpt',
+     ConfidentialMPTMergeInbox: 'confidentialMpt',
+     ConfidentialMPTConvertBack: 'confidentialMpt',
+     ConfidentialMPTClawback: 'confidentialMpt',
 };
 
 export function categoryForKey(key: string): DelegatePermissionCategory {

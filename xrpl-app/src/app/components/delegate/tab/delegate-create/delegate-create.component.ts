@@ -12,6 +12,7 @@ const SECTION_ORDER: { key: DelegatePermissionCategory; label: string }[] = [
      { key: 'accountSettings', label: 'Account Settings' },
      { key: 'payment', label: 'Payment' },
      { key: 'mpts', label: 'MPTs' },
+     { key: 'confidentialMpt', label: 'Confidential MPT' },
      { key: 'other', label: 'Other' },
 ];
 
