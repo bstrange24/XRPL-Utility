@@ -73,7 +73,7 @@ type Args = Record<string, ArgValue>;
 
 function parseArgs(argv = process.argv.slice(2)): Args {
      const result: Args = {};
-     const valueFlags = new Set(['pay-installments', 'pay-amount', 'loan-id', 'vault-id', 'borrower', 'new-borrower', 'principal', 'interest-rate', 'payment-total', 'payment-interval', 'grace-period', 'origination-fee', 'service-fee', 'cover-amount', 'mint', 'vault-deposit', 'vault-withdraw', 'vault-clawback', 'vault-clawback-holder', 'vault-kind', 'profile']);
+     const valueFlags = new Set(['pay-installments', 'pay-amount', 'loan-id', 'vault-id', 'borrower', 'new-borrower', 'principal', 'interest-rate', 'payment-total', 'payment-interval', 'grace-period', 'origination-fee', 'service-fee', 'cover-amount', 'mint', 'vault-deposit', 'vault-withdraw', 'vault-clawback', 'vault-clawback-holder', 'vault-kind', 'profile', 'cover-withdraw', 'cover-clawback', 'copy-wallets-from']);
      for (let i = 0; i < argv.length; i++) {
           const raw = argv[i];
           if (!raw.startsWith('-')) continue;
@@ -205,6 +205,22 @@ interface RuntimeWallets {
 // ---------------------------------------------------------------------------
 // File I/O (environment-aware)
 // ---------------------------------------------------------------------------
+
+function copyWalletsFrom(env: EnvConfig, sourceProfile?: string): void {
+     const sourceSuffix = sourceProfile && sourceProfile !== 'default' ? `.${sourceProfile}` : '';
+     const sourceFile = `wallets.${env.name}${sourceSuffix}.json`;
+
+     if (!fs.existsSync(sourceFile)) {
+          throw new Error(`Source wallet file not found: ${sourceFile}`);
+     }
+     if (sourceFile === env.walletFile) {
+          console.log('Source and destination wallet files are the same; nothing to copy.');
+          return;
+     }
+
+     fs.copyFileSync(sourceFile, env.walletFile);
+     console.log(`✅ Copied wallets: ${sourceFile} → ${env.walletFile}`);
+}
 
 function loadState(stateFile: string): VaultSetup {
      if (!fs.existsSync(stateFile)) {
@@ -825,6 +841,12 @@ async function submitLoanPayment(client: Client, borrower: Wallet, loanID: strin
           }
      }
 
+     // Flags are mutually exclusive. Late takes precedence over full.
+     if (flags !== undefined && flags & TF_LOAN_LATE_PAYMENT && flags & TF_LOAN_PAY_FULL) {
+          flags = TF_LOAN_LATE_PAYMENT;
+          console.log('Conflicting flags detected; using tfLoanLatePayment only.');
+     }
+
      const fee = await calculateTransactionFee(client);
      const tx: any = {
           TransactionType: 'LoanPay',
@@ -842,6 +864,33 @@ async function submitLoanPayment(client: Client, borrower: Wallet, loanID: strin
      const response = await client.submitAndWait(signed.tx_blob);
      assertSuccess(response, full || forceFull ? 'LoanPay full' : 'LoanPay installment/partial');
      console.log(`LoanPay validated: ${amount} base units (${formatDecimal(amount, scale)}); hash=${response.result.hash ?? signed.hash}`);
+}
+
+async function withdrawFirstLossCapital(client: Client, owner: Wallet, brokerID: string, assetID: string, amount: string, destination?: string): Promise<void> {
+     const tx: any = {
+          TransactionType: 'LoanBrokerCoverWithdraw',
+          Account: owner.address,
+          LoanBrokerID: brokerID,
+          Amount: { mpt_issuance_id: assetID, value: amount },
+     };
+     if (destination) tx.Destination = destination;
+     console.log('Cover withdraw tx:', tx);
+     const r = await client.submitAndWait(tx, { wallet: owner, autofill: true });
+     assertSuccess(r, 'LoanBrokerCoverWithdraw');
+     console.log(`✅ Withdrew ${amount} base units of first-loss capital`);
+}
+
+async function clawbackFirstLossCapital(client: Client, issuer: Wallet, brokerID: string, assetID: string, amount: string): Promise<void> {
+     const tx = {
+          TransactionType: 'LoanBrokerCoverClawback' as const,
+          Account: issuer.address,
+          LoanBrokerID: brokerID,
+          Amount: { mpt_issuance_id: assetID, value: amount },
+     };
+     console.log('Cover clawback tx:', tx);
+     const r = await client.submitAndWait(tx, { wallet: issuer, autofill: true });
+     assertSuccess(r, 'LoanBrokerCoverClawback');
+     console.log(`✅ Clawed back ${amount} base units of first-loss capital`);
 }
 
 async function waitForLoanChange(client: Client, loanID: string, previous: any, attempts = 30): Promise<any | null> {
@@ -1056,7 +1105,7 @@ async function showStatus(client: Client, state: VaultSetup): Promise<void> {
 // ---------------------------------------------------------------------------
 
 function requestedOperations(): string[] {
-     const names = ['create-mpt', 'create-vault', 'create-broker', 'deposit-cover', 'create-loan', 'pay-loan', 'pay-only', 'pay-installments', 'pay-amount', 'delete-loan', 'status', 'full-test', 'new-borrower', 'mint', 'delete-broker', 'delete-vault', 'vault-deposit', 'vault-withdraw', 'vault-clawback', 'impair', 'unimpair', 'default'];
+     const names = ['create-mpt', 'create-vault', 'create-broker', 'deposit-cover', 'create-loan', 'pay-loan', 'pay-only', 'pay-installments', 'pay-amount', 'delete-loan', 'status', 'full-test', 'new-borrower', 'mint', 'delete-broker', 'delete-vault', 'vault-deposit', 'vault-withdraw', 'vault-clawback', 'impair', 'unimpair', 'default', 'cover-withdraw', 'cover-clawback', 'copy-wallets-from'];
      return names.filter(n => args[n] !== undefined && args[n] !== false);
 }
 
@@ -1083,6 +1132,15 @@ function validatePlan(ops: string[]): void {
      }
 
      for (const key of ['vault-deposit', 'vault-withdraw', 'vault-clawback']) {
+          if (ops.includes(key)) {
+               const amount = Number(value(key));
+               if (!Number.isSafeInteger(amount) || amount <= 0) {
+                    throw new Error(`--${key} requires a positive integer MPT base-unit amount.`);
+               }
+          }
+     }
+
+     for (const key of ['cover-withdraw', 'cover-clawback']) {
           if (ops.includes(key)) {
                const amount = Number(value(key));
                if (!Number.isSafeInteger(amount) || amount <= 0) {
@@ -1148,6 +1206,17 @@ async function main(): Promise<void> {
           return;
      }
 
+     // Copy wallets from another profile if requested
+     if (value('copy-wallets-from')) {
+          copyWalletsFrom(env, value('copy-wallets-from'));
+          // If this is the only operation, exit early
+          const ops = requestedOperations();
+          if (ops.length === 0 || (ops.length === 1 && ops[0] === 'copy-wallets-from')) {
+               console.log('Wallet copy complete.');
+               return;
+          }
+     }
+
      const ops = requestedOperations();
      validatePlan(ops);
      const explicitOps = ops.filter(x => x !== 'save-wallets');
@@ -1170,7 +1239,7 @@ async function main(): Promise<void> {
                return;
           }
 
-          const needsWallets = fullTest || explicitOps.some(x => ['create-mpt', 'create-vault', 'create-broker', 'deposit-cover', 'create-loan', 'pay-loan', 'pay-only', 'pay-installments', 'pay-amount', 'delete-loan', 'mint', 'delete-broker', 'delete-vault', 'vault-deposit', 'vault-withdraw', 'vault-clawback', 'impair', 'unimpair', 'default'].includes(x)) || !!value('new-borrower');
+          const needsWallets = fullTest || explicitOps.some(x => ['create-mpt', 'create-vault', 'create-broker', 'deposit-cover', 'create-loan', 'pay-loan', 'pay-only', 'pay-installments', 'pay-amount', 'delete-loan', 'mint', 'delete-broker', 'delete-vault', 'vault-deposit', 'vault-withdraw', 'vault-clawback', 'impair', 'unimpair', 'default', 'cover-withdraw', 'cover-clawback'].includes(x)) || !!value('new-borrower');
           let wallets: RuntimeWallets | undefined;
           if (needsWallets) {
                wallets = await setupWallets(client, fullTest || has('create-mpt'), env.walletFile);
@@ -1184,6 +1253,29 @@ async function main(): Promise<void> {
                const action = requested('impair') ? 'impair' : requested('unimpair') ? 'unimpair' : 'default';
                await manageLoan(client, wallets!.vaultOwner, loan.loanID, action);
                await refreshLoanRecord(client, state, loan, await currentLedgerIndex(client));
+               state.testState[`loan${action.charAt(0).toUpperCase() + action.slice(1)}ed`] = true;
+               saveState(env.stateFile, state);
+          }
+
+          if (requested('cover-withdraw')) {
+               if (!state.loanBrokerID || !state.assetMPTIssuanceId) {
+                    throw new Error('--cover-withdraw requires an existing Loan Broker and asset MPT.');
+               }
+               const amount = String(value('cover-withdraw')!);
+               const dest = value('cover-withdraw-dest'); // optional
+               await withdrawFirstLossCapital(client, wallets!.vaultOwner, state.loanBrokerID, state.assetMPTIssuanceId, amount, dest);
+               state.testState.coverWithdrawn = true;
+               saveState(env.stateFile, state);
+          }
+
+          if (requested('cover-clawback')) {
+               if (!state.loanBrokerID || !state.assetMPTIssuanceId) {
+                    throw new Error('--cover-clawback requires an existing Loan Broker and asset MPT.');
+               }
+               const amount = String(value('cover-clawback')!);
+               // Clawback must be signed by the asset issuer (vault owner in this harness)
+               await clawbackFirstLossCapital(client, wallets!.vaultOwner, state.loanBrokerID, state.assetMPTIssuanceId, amount);
+               state.testState.coverClawedBack = true;
                saveState(env.stateFile, state);
           }
 
@@ -1269,6 +1361,8 @@ async function main(): Promise<void> {
                          await authorizeMPT(client, added, state.shareMPTIssuanceId, `Share (${key})`);
                     }
                }
+               state.testState.newBorrowerAdded = true;
+               saveState(env.stateFile, state);
           }
 
           if (fullTest || has('create-mpt')) {
@@ -1495,167 +1589,181 @@ async function main(): Promise<void> {
 function help(): void {
      console.log(`
 XRPL Devnet / Testnet Loan/Vault test harness
+=================================================================
 
-Environment:
-  --dev                        Use XRPL Devnet  (wss://s.devnet.rippletest.net:51233)
-  --test                       Use XRPL Testnet (wss://s.altnet.rippletest.net:51233)
-                               Default: devnet.
-                               Each env uses separate files:
-                                 devnet  -> wallets.devnet.json  / vault-setup.devnet.json
-                                 testnet -> wallets.testnet.json / vault-setup.testnet.json
+ENVIRONMENT
+  --dev                            Use XRPL Devnet  (wss://s.devnet.rippletest.net:51233)
+                                   Default if neither --dev nor --test is given.
+  --test                           Use XRPL Testnet (wss://s.altnet.rippletest.net:51233)
+                                   Each env uses separate files:
+                                        devnet  -> wallets.devnet.json  / vault-setup.devnet.json
+                                        testnet -> wallets.testnet.json / vault-setup.testnet.json
 
-Creation:
-  --full-test                  Run complete setup and create one loan.
-  --create-mpt                 Create asset MPT and authorize participants.
-  --create-vault               Create Vault using saved asset MPT.
-  --create-broker              Create Loan Broker using saved Vault.
-  --deposit-cover              Deposit first-loss capital into saved broker.
-  --create-loan                Create a loan using saved broker.
-  --new-borrower <key>         Create/fund another borrower wallet and save it.
-  --borrower <key>             Select borrower (default: default).
+  --profile <name>                 Isolate state in a separate file pair, e.g.:
+                                   --profile open
+                                        -> wallets.devnet.open.json
+                                        -> vault-setup.devnet.open.json
+                                   Use this to run a closed vault and an open vault
+                                   side by side in the same environment.
 
-Minting:
-  --mint <baseUnits>           Mint DEMO to the selected borrower (use --borrower <key>).
-                               Amount is in MPT base units (integer).
+  --copy-wallets-from <profile|default>
+                                   Copy wallets from another profile into the current one.
+                                   Examples:
+                                        --profile open --copy-wallets-from default
+                                        --profile open --copy-wallets-from closed
 
-  --profile <name>             Isolate state in a separate file pair, e.g.:
-  --profile open
-                              -> wallets.devnet.open.json
-                              -> vault-setup.devnet.open.json
-                              Use this to run a closed vault and an open vault
-                              side by side in the same environment.
+CREATION
+  --full-test                      Run complete setup and create one loan.
+  --create-mpt                     Create asset MPT and authorize participants.
+  --create-vault                   Create Vault using saved asset MPT.
+  --create-broker                  Create Loan Broker using saved Vault.
+  --deposit-cover                  Deposit first-loss capital into saved broker.
+  --create-loan                    Create a loan using saved broker.
+  --new-borrower <key>             Create/fund another borrower wallet and save it.
+  --borrower <key>                 Select borrower (default: default).
 
-Vault operations (independent):
+MINTING
+  --mint <baseUnits>               Mint DEMO to the selected borrower (use --borrower <key>).
+                                   Amount is in MPT base units (integer).
+
+VAULT OPERATIONS (independent)
   --vault-deposit <baseUnits>      Deposit DEMO into the vault (depositor wallet).
   --vault-withdraw <baseUnits>     Withdraw DEMO from the vault (depositor wallet).
-  --vault-clawback <baseUnits>     VaultClawback from a holder; defaults to depositor.
+  --vault-clawback <baseUnits>     Claw back DEMO from a holder; defaults to depositor.
                                    Override with --vault-clawback-holder <address>.
-  --vault-kind <open|closed>       Create an open-ended (default deposit/withdraw anytime)
-                                   or closed-ended (phased) vault. Default: closed.
+  --vault-kind <open|closed>       Create an open-ended (deposit/withdraw anytime) or
+                                   closed-ended (phased) vault. Default: closed.
                                    Open-ended ignores SubscriptionDate/RedemptionDate.
 
-Loan payment:
-  --pay-loan                   Fully repay selected loan and delete if settled.
-  --pay-only                   Alias for --pay-loan; performs no creation.
-  --pay-installments <n|all>   Attempt n periodic payments, or all remaining.
-  --pay-amount <baseUnits>     Submit one ordinary partial LoanPay in MPT base units.
-  --loan-id <hex>              Select a saved loan ID (default: newest).
-  --delete-loan                Delete selected loan only if ledger confirms settled.
+LOAN PAYMENT
+  --pay-loan                       Fully repay selected loan and delete if settled.
+  --pay-only                       Alias for --pay-loan; performs no creation.
+  --pay-installments <n|all>       Attempt n periodic payments, or all remaining.
+  --pay-amount <baseUnits>         Submit one ordinary partial LoanPay in MPT base units.
+  --loan-id <hex>                  Select a saved loan ID (default: newest).
+  --delete-loan                    Delete selected loan only if ledger confirms settled.
 
-Loan Actions:
-  --impair                     Impair selected loan (after a missed payment).
-  --unimpair                   Unimpair selected loan (after an impairment).
-  --default                     Default selected loan (after grace period expires).
+LOAN ACTIONS
+  --impair                         Impair selected loan (after a missed payment).
+  --unimpair                       Unimpair selected loan (after an impairment).
+  --default                        Default selected loan (after grace period expires).
+  --cover-withdraw <baseUnits>     Withdraw first-loss capital (Loan Broker owner).
+  --cover-clawback <baseUnits>     Claw back first-loss capital (asset issuer).
 
-Inspection / controls:
-  --status                     Show saved IDs and validated ledger state.
-  --save-wallets               Reuse wallet file (do not generate replacement wallets).
-  --skip-wait                  Do not wait for Vault subscription close or payment due; fail if still open/not due.
-  --dry-run                    Print selected operations without submitting transactions.
-  --reset-state                Reset local state file only (does not alter ledger).
-  --help                       Show this help.
+INSPECTION / CONTROLS
+  --status                         Show saved IDs and validated ledger state.
+  --save-wallets                   Reuse wallet file (do not generate replacement wallets).
+  --skip-wait                      Do not wait for Vault subscription close or payment due;
+                                   fail if still open/not due.
+  --dry-run                        Print selected operations without submitting transactions.
+  --reset-state                    Reset local state file only (does not alter ledger).
+  --help                           Show this help.
 
-Examples:
-############## Environment ############## 
-# Devnet (default — --dev is optional)
-npx tsx loan-vault-v2.ts --dev --status
+EXAMPLES
+-----------------------------------------------------------------
+Environment
+  npx tsx loan-vault-v2.ts --dev --status
+  npx tsx loan-vault-v2.ts --test --status
+  npx tsx loan-vault-v2.ts --status              # no flag = devnet
+  npx tsx loan-vault-v2.ts --dev --test --status # error: choose one env
 
-# Testnet
-npx tsx loan-vault-v2.ts --test --status
+Creation
+  # --full-test: end-to-end bootstrap + one loan
+  npx tsx loan-vault-v2.ts --dev --full-test
+  npx tsx loan-vault-v2.ts --test --full-test
+  npx tsx loan-vault-v2.ts --dev --profile open --full-test --vault-kind open --save-wallets
+  npx tsx loan-vault-v2.ts --dev --full-test --principal 500 --interest-rate 750 --payment-total 6 --payment-interval 120 --grace-period 60 --origination-fee 5 --service-fee 2
 
-# No flag = devnet (same as --dev)
-npx tsx loan-vault-v2.ts --status
+  # Create MPT
+  npx tsx loan-vault-v2.ts --dev --create-mpt --save-wallets
 
-# Both is an error
-npx tsx loan-vault-v2.ts --dev --test --status     # ❌ "Choose one environment"
+  # Create Vault
+  npx tsx loan-vault-v2.ts --dev --create-vault --save-wallets
+  npx tsx loan-vault-v2.ts --dev --create-vault --vault-kind open --save-wallets
 
-############## Creation ##############
-##### --full-test — end-to-end bootstrap + one loan #####
-# Fresh devnet run: creates wallets, MPT, Vault, Broker, cover, one loan
-npx tsx loan-vault-v2.ts --dev --full-test
+  # Create Broker
+  npx tsx loan-vault-v2.ts --dev --create-broker --save-wallets
 
-# Full test with custom loan terms
-npx tsx loan-vault-v2.ts --dev --profile open --full-test --vault-kind open --save-wallets
-npx tsx loan-vault-v2.ts --dev --full-test --principal 500 --interest-rate 750 --payment-total 6 --payment-interval 120 --grace-period 60 --origination-fee 5 --service-fee 2
+  # Deposit Cover
+  npx tsx loan-vault-v2.ts --dev --deposit-cover --save-wallets
+  npx tsx loan-vault-v2.ts --dev --deposit-cover --cover-amount 50000 --save-wallets
 
-npx tsx loan-vault-v2.ts --test --full-test
+  # Create Loan
+  npx tsx loan-vault-v2.ts --dev --create-loan --save-wallets
+  npx tsx loan-vault-v2.ts --dev --create-loan --save-wallets --principal 500 --interest-rate 750 --payment-total 6 --payment-interval 120 --grace-period 60 --origination-fee 5 --service-fee 2
+  npx tsx loan-vault-v2.ts --dev --create-loan --borrower borrower2 --principal 500 --interest-rate 750 --payment-total 6 --payment-interval 120 --grace-period 60 --origination-fee 5 --service-fee 2 --save-wallets
 
-##### Create MPT #####
-npx tsx loan-vault-v2.ts --dev --create-mpt --save-wallets
+  # New Borrower
+  npx tsx loan-vault-v2.ts --dev --new-borrower borrower2 --save-wallets
+  npx tsx loan-vault-v2.ts --dev --profile open --new-borrower borrower2 --save-wallets
 
-##### Create Vault #####
-npx tsx loan-vault-v2.ts --dev --create-vault --save-wallets
-npx tsx loan-vault-v2.ts --dev --create-vault --vault-kind open --save-wallets
+Loan actions
+  # Impair loan (after a payment is missed)
+  npx tsx loan-vault-v2.ts --dev --impair --loan-id <id> --save-wallets
 
-##### Create Broker #####
-npx tsx loan-vault-v2.ts --dev --create-broker --save-wallets
+  # Unimpair loan
+  npx tsx loan-vault-v2.ts --dev --unimpair --loan-id <id> --save-wallets
 
-##### Deposit Cover #####
-npx tsx loan-vault-v2.ts --dev --deposit-cover --save-wallets
-npx tsx loan-vault-v2.ts --dev --deposit-cover --cover-amount 50000 --save-wallets
+  # Default loan (after grace period expires)
+  npx tsx loan-vault-v2.ts --dev --default --loan-id <id> --save-wallets
 
-##### Create Loan #####
-npx tsx loan-vault-v2.ts --dev --create-loan --save-wallets
-# Create a new loan with a 60-second payment interval
-npx tsx loan-vault-v2.ts --dev --create-loan --save-wallets --principal 500 --interest-rate 750 --payment-total 6 --payment-interval 120 --grace-period 60 --origination-fee 5 --service-fee 2
-npx tsx loan-vault-v2.ts --dev --create-loan --borrower borrower2 --principal 500 --interest-rate 750 --payment-total 6 --payment-interval 120 --grace-period 60 --origination-fee 5 --service-fee 2 --save-wallets
+  # Withdraw cover (owner)
+  npx tsx loan-vault-v2.ts --dev --cover-withdraw 5000 --save-wallets
 
-##### Impair Loan (after a payment is missed) #####
-npx tsx loan-vault-v2.ts --dev --impair --loan-id <id> --save-wallets
+  # Claw back cover (issuer; vault owner in this script)
+  npx tsx loan-vault-v2.ts --dev --cover-clawback 1000 --save-wallets
 
-#####  Unimpair Loan ##### 
-npx tsx loan-vault-v2.ts --dev --unimpair --loan-id <id> --save-wallets
+Minting
+  npx tsx loan-vault-v2.ts --dev --mint 100000000 --save-wallets
+  npx tsx loan-vault-v2.ts --dev --mint 100000000 --save-wallets --profile open
+  npx tsx loan-vault-v2.ts --dev --mint 100000000 --borrower borrower2 --save-wallets
 
-#####  Default Loan (after grace period expires) ##### 
-npx tsx loan-vault-v2.ts --dev --default --loan-id <id> --save-wallets
+Loan payment
+  # Full payoff
+  npx tsx loan-vault-v2.ts --dev --pay-only --save-wallets
+  npx tsx loan-vault-v2.ts --dev --pay-only --loan-id <id> --save-wallets
 
-##### New Borrower #####
-npx tsx loan-vault-v2.ts --dev --new-borrower borrower2 --save-wallets
-npx tsx loan-vault-v2.ts --dev --profile open --new-borrower borrower2 --save-wallets
+  # Installments
+  npx tsx loan-vault-v2.ts --dev --pay-installments 1 --loan-id <id> --save-wallets
+  npx tsx loan-vault-v2.ts --dev --pay-installments all --loan-id <id> --save-wallets
 
-############## Minting ##############
-npx tsx loan-vault-v2.ts --dev --mint 100000000 --save-wallets
-npx tsx loan-vault-v2.ts --dev --mint 100000000 --save-wallets --profile open
-npx tsx loan-vault-v2.ts --dev --mint 100000000 --borrower borrower2 --save-wallets
+  # Custom amount (must be at least the minimum)
+  npx tsx loan-vault-v2.ts --dev --pay-amount 100000 --loan-id <id> --save-wallets
 
-############## Loan Payment ##############
-# Fully pay off the loan
-npx tsx loan-vault-v2.ts --dev --pay-only --save-wallets
-npx tsx loan-vault-v2.ts --dev --pay-only --loan-id <id> --save-wallets
+Deletion
+  npx tsx loan-vault-v2.ts --dev --delete-loan --loan-id <id> --save-wallets
+  npx tsx loan-vault-v2.ts --dev --delete-broker --save-wallets
+  npx tsx loan-vault-v2.ts --dev --delete-vault --vault-id <id> --save-wallets
+  npx tsx loan-vault-v2.ts --dev --profile open --delete-vault --vault-id <id> --save-wallets
 
-# Pay exactly one installment
-npx tsx loan-vault-v2.ts --dev --pay-installments 1 --loan-id <id> --save-wallets 
-npx tsx loan-vault-v2.ts --dev --pay-installments all --loan-id <id> --save-wallets
+Vault operations
+  npx tsx loan-vault-v2.ts --dev --vault-deposit 5000 --save-wallets
+  npx tsx loan-vault-v2.ts --dev --vault-withdraw 50 --save-wallets
+  npx tsx loan-vault-v2.ts --dev --vault-clawback 1 --save-wallets
 
-# Pay a custom amount that is at least the minimum
-npx tsx loan-vault-v2.ts --dev --pay-amount 100000 --loan-id <id> --save-wallets
+  # Open profile
+  npx tsx loan-vault-v2.ts --dev --profile open --vault-deposit 5000 --save-wallets
+  npx tsx loan-vault-v2.ts --dev --profile open --vault-withdraw 1000 --save-wallets
+  npx tsx loan-vault-v2.ts --dev --profile open --vault-clawback 100 --save-wallets
 
-############## Delete ##############
-npx tsx loan-vault-v2.ts --dev --delete-loan --loan-id <id> --save-wallets
-npx tsx loan-vault-v2.ts --dev --delete-broker --save-wallets
-npx tsx loan-vault-v2.ts --dev --delete-vault --vault-id <id> --save-wallets
-npx tsx loan-vault-v2.ts --dev --profile open --delete-vault --vault-id <id> --save-wallets
+Inspection
+  npx tsx loan-vault-v2.ts --dev --status --save-wallets
+  npx tsx loan-vault-v2.ts --dev --profile open --status --save-wallets
+  npx tsx loan-vault-v2.ts --dev --full-test --dry-run
+  npx tsx loan-vault-v2.ts --dev --reset-state
+  npx tsx loan-vault-v2.ts --help
 
-############## Vault Operations ##############
-npx tsx loan-vault-v2.ts --dev --vault-deposit 5000 --save-wallets
-npx tsx loan-vault-v2.ts --dev --vault-withdraw 50 --save-wallets
-npx tsx loan-vault-v2.ts --dev --profile open --vault-withdraw 4949 --save-wallets
-npx tsx loan-vault-v2.ts --dev --vault-clawback 1 --save-wallets
+Profiles
+  # Copy default (closed) wallets into the open profile
+  npx tsx loan-vault-v2.ts --dev --profile open --copy-wallets-from default
 
-npx tsx loan-vault-v2.ts --dev --profile open --vault-deposit 5000 --save-wallets
-npx tsx loan-vault-v2.ts --dev --profile open --vault-withdraw 1000 --save-wallets
-npx tsx loan-vault-v2.ts --dev --profile open --vault-clawback 100 --save-wallets
+  # Or from a named profile
+  npx tsx loan-vault-v2.ts --dev --profile open --copy-wallets-from closed
 
-############## Inspection ##############
-npx tsx loan-vault-v2.ts --dev --status --save-wallets
-npx tsx loan-vault-v2.ts --dev --profile open --status --save-wallets
-npx tsx loan-vault-v2.ts --dev --full-test --dry-run
-npx tsx loan-vault-v2.ts --dev --reset-state
-npx tsx loan-vault-v2.ts --help
-
-Amounts are MPT base units (integers). The ledger uses AssetScale to convert
-between base units and decimal representations. A periodic payment of
-"8.355610375293148956" at AssetScale 6 becomes 8355611 base units (ceiling).
+NOTES
+  Amounts are MPT base units (integers). The ledger uses AssetScale to convert
+  between base units and decimal representations. A periodic payment of
+  "8.355610375293148956" at AssetScale 6 becomes 8355611 base units (ceiling).
 `);
 }
 
