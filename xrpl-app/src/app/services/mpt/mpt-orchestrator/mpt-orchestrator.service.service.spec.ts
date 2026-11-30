@@ -176,6 +176,7 @@ describe('MptOrchestratorServiceService', () => {
                canTrade: false,
                canTransfer: false,
                canClawback: false,
+               canHoldConfidentialBalance: false,
                totalFlagsValue: 0,
                totalFlagsHex: '0x0',
                assetScaleCache: new Map(),

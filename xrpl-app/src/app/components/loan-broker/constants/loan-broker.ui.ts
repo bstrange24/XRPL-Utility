@@ -14,7 +14,7 @@ export const LOAN_BROKER_TABS: {
 }[] = [
      {
           key: 'createBroker',
-          label: 'Create',
+          label: 'Create Broker',
           icon: 'heroPlusCircle',
           iconType: 'ng-icon',
           color: '#10b981',
@@ -30,7 +30,7 @@ export const LOAN_BROKER_TABS: {
      },
      {
           key: 'coverWithdraw',
-          label: 'Withdraw',
+          label: 'Withdraw Cover',
           icon: 'heroArrowUpCircle',
           iconType: 'ng-icon',
           color: '#3b82f6',
@@ -38,7 +38,7 @@ export const LOAN_BROKER_TABS: {
      },
      {
           key: 'coverDeposit',
-          label: 'Deposit',
+          label: 'Deposit Cover',
           icon: 'heroArrowDownCircle',
           iconType: 'ng-icon',
           color: '#10b981',
@@ -46,7 +46,7 @@ export const LOAN_BROKER_TABS: {
      },
      {
           key: 'coverClawback',
-          label: 'Clawback',
+          label: 'Clawback Cover',
           icon: 'heroArrowUturnLeft',
           iconType: 'ng-icon',
           color: '#3b82f6',
@@ -54,7 +54,7 @@ export const LOAN_BROKER_TABS: {
      },
      {
           key: 'deleteBroker',
-          label: 'Delete',
+          label: 'Delete Broker',
           icon: 'heroArrowDownCircle',
           iconType: 'ng-icon',
           color: '#ef4444',
@@ -192,7 +192,7 @@ export const LOAN_BROKER_TAB_META: Record<
           icon: 'heroCheckCircle',
           colorClass: 'green-button-submenu',
           title: 'Remove impairment status from a loan.',
-          desc: `Mark a loan as impaired.`,
+          desc: `Remove impairment status from a loan.`,
           color: '#10b981',
           iconType: 'ng-icon',
           iconSize: AppConstants.TAB_META_INFO_ICON_SIZE,

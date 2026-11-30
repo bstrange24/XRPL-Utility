@@ -3,7 +3,7 @@ import { MPT_TAB, MptTab, MPT_TX_TYPE_MAP, MPT_TX_TYPES, MPT_CONFIG_TX_DISPLAY_T
 describe('MPT Constants', () => {
      describe('MPT_TAB', () => {
           it('should have exactly 8 tab values', () => {
-               expect(MPT_TAB.length).toBe(8);
+               expect(MPT_TAB.length).toBe(9);
           });
 
           it('should contain all expected tabs', () => {
@@ -76,6 +76,7 @@ describe('MPT Constants', () => {
                     SEND: 'sendMpt',
                     LOCK: 'lockMpt',
                     UNLOCK: 'unlockMpt',
+                    UPDATE: 'updateMpt',
                     CLAWBACK: 'clawbackMpt',
                     DESTROY: 'destroyMpt',
                });
@@ -132,6 +133,7 @@ describe('MPT Constants', () => {
                     sendMpt: 'SendMpt',
                     lockMpt: 'LockMpt',
                     unlockMpt: 'UnlockMpt',
+                    updateMpt: 'UpdateMpt',
                     clawbackMpt: 'ClawbackMpt',
                     destroyMpt: 'DestroyMpt',
                });
@@ -145,7 +147,7 @@ describe('MPT Constants', () => {
 
           it('should contain all expected flag keys', () => {
                const keys = MPT_FLAGS_CONFIG.map(f => f.key);
-               expect(keys).toEqual(['canLock', 'isRequireAuth', 'canEscrow', 'canTrade', 'canTransfer', 'canClawback']);
+               expect(keys).toEqual(['canLock', 'isRequireAuth', 'canEscrow', 'canTrade', 'canTransfer', 'canClawback', 'canHoldConfidentialBalance']);
           });
 
           it('should have valid FlagOption structure for each entry', () => {

@@ -14,7 +14,7 @@ export const LOAN_TABS: {
 }[] = [
      {
           key: 'createLoan',
-          label: 'Create',
+          label: 'Create Loan',
           icon: 'heroPlusCircle',
           iconType: 'ng-icon',
           color: '#10b981',
@@ -62,7 +62,7 @@ export const LOAN_TABS: {
      // },
      {
           key: 'deleteLoan',
-          label: 'Delete',
+          label: 'Delete Loan',
           icon: 'heroTrash',
           iconType: 'ng-icon',
           color: '#ef4444',

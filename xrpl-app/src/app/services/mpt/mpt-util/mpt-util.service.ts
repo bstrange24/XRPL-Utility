@@ -41,8 +41,10 @@ export class MptUtilService extends PerformanceBaseComponent {
           canTrade: 0x00000010,
           canTransfer: 0x00000020,
           canClawback: 0x00000040,
+          canHoldConfidentialBalance: 0x00000080,
           isAuthorized: 0x00000002,
      };
+
      flags = signal<MptFlags>({
           canLock: false,
           isRequireAuth: false,
@@ -50,6 +52,7 @@ export class MptUtilService extends PerformanceBaseComponent {
           canTrade: false,
           canTransfer: false,
           canClawback: false,
+          canHoldConfidentialBalance: false,
      });
 
      totalFlagsValue = signal<number>(0);
@@ -107,11 +110,7 @@ export class MptUtilService extends PerformanceBaseComponent {
           const issuances = new Map<string, any>();
           const holdings: any[] = [];
           const accountObjectItems = accountObjects.result.account_objects ?? [];
-          const vaultShareIds = new Set(
-               accountObjectItems
-                    .filter((obj: any) => obj.LedgerEntryType === 'Vault' && typeof obj.ShareMPTID === 'string')
-                    .map((obj: any) => obj.ShareMPTID)
-          );
+          const vaultShareIds = new Set(accountObjectItems.filter((obj: any) => obj.LedgerEntryType === 'Vault' && typeof obj.ShareMPTID === 'string').map((obj: any) => obj.ShareMPTID));
 
           accountObjectItems.forEach(obj => {
                const o = obj as any;
@@ -131,9 +130,7 @@ export class MptUtilService extends PerformanceBaseComponent {
 
           const result: any[] = [];
           const client = holdings.length > 0 ? await this.xrplService.getClient() : null;
-          const mptNodes = client
-               ? await Promise.all(holdings.map(holding => this.getMptIssuanceNode(client, holding.MPTokenIssuanceID)))
-               : [];
+          const mptNodes = client ? await Promise.all(holdings.map(holding => this.getMptIssuanceNode(client, holding.MPTokenIssuanceID))) : [];
 
           for (const [index, holding] of holdings.entries()) {
                const issuance = issuances.get(holding.MPTokenIssuanceID);
@@ -224,13 +221,16 @@ export class MptUtilService extends PerformanceBaseComponent {
           const inFlight = this.mptIssuanceRequests.get(key);
           if (inFlight) return inFlight;
 
-          const request = this.xrplService.doesMptExist(client, issuanceId).then(mptData => {
-               const node = mptData?.node ?? mptData?.result?.node ?? null;
-               if (node) this.cacheMptIssuance(issuanceId, node);
-               return node;
-          }).finally(() => {
-               this.mptIssuanceRequests.delete(key);
-          });
+          const request = this.xrplService
+               .doesMptExist(client, issuanceId)
+               .then(mptData => {
+                    const node = mptData?.node ?? mptData?.result?.node ?? null;
+                    if (node) this.cacheMptIssuance(issuanceId, node);
+                    return node;
+               })
+               .finally(() => {
+                    this.mptIssuanceRequests.delete(key);
+               });
           this.mptIssuanceRequests.set(key, request);
           return request;
      }
@@ -394,7 +394,10 @@ export class MptUtilService extends PerformanceBaseComponent {
 
      getIssuerFromMptId(id: string): string | null {
           if (!/^[0-9A-Fa-f]{48}$/.test(id)) return null;
-          const bytes = id.slice(8).match(/../g)!.map(h => parseInt(h, 16));
+          const bytes = id
+               .slice(8)
+               .match(/../g)!
+               .map(h => parseInt(h, 16));
           return xrpl.encodeAccountID(bytes as any);
      }
 
@@ -427,6 +430,7 @@ export class MptUtilService extends PerformanceBaseComponent {
           if (this.flags().canTrade) sum |= this.flagValues.canTrade;
           if (this.flags().canTransfer) sum |= this.flagValues.canTransfer;
           if (this.flags().canClawback) sum |= this.flagValues.canClawback;
+          if (this.flags().canHoldConfidentialBalance) sum |= this.flagValues.canHoldConfidentialBalance;
 
           this.totalFlagsValue.set(sum);
           this.totalFlagsHex.set('0x' + sum.toString(16).toUpperCase().padStart(8, '0'));
@@ -440,6 +444,7 @@ export class MptUtilService extends PerformanceBaseComponent {
                canTrade: false,
                canTransfer: false,
                canClawback: false,
+               canHoldConfidentialBalance: false,
           }));
           this.updateFlagTotal();
      }
@@ -464,6 +469,10 @@ export class MptUtilService extends PerformanceBaseComponent {
           if (flags.canClawback) {
                v_flags |= MPTokenIssuanceCreateFlags.tfMPTCanClawback; // 0x00000040;
           }
+          if (flags.canHoldConfidentialBalance) {
+               v_flags |= MPTokenIssuanceCreateFlags.tfMPTCanHoldConfidentialBalance; // 0x00000080;
+          }
+
           return v_flags;
      }
 
@@ -475,6 +484,7 @@ export class MptUtilService extends PerformanceBaseComponent {
                tfMPTCanTrade: 0x00000010,
                tfMPTCanTransfer: 0x00000020,
                tfMPTCanClawback: 0x00000040,
+               tfMPTCanHoldConfidentialBalance: 0x00000080,
           };
 
           const activeFlags = [];
@@ -491,9 +501,10 @@ export class MptUtilService extends PerformanceBaseComponent {
                { value: 2, name: 'canLock' }, // 0x00000002
                { value: 4, name: 'isRequireAuth' }, // 0x00000004
                { value: 8, name: 'canEscrow' }, // 0x00000008
-               { value: 16, name: 'canTrade' }, // 0x00000010 (not 10!)
-               { value: 32, name: 'canTransfer' }, // 0x00000020 (not 16!)
-               { value: 64, name: 'canClawback' }, // 0x00000040 (not 40!)
+               { value: 16, name: 'canTrade' }, // 0x00000010
+               { value: 32, name: 'canTransfer' }, // 0x00000020
+               { value: 64, name: 'canClawback' }, // 0x00000040
+               { value: 128, name: 'canHoldConfidentialBalance' }, // 0x00000080
           ];
 
           const activeFlags: string[] = [];
@@ -643,9 +654,7 @@ export class MptUtilService extends PerformanceBaseComponent {
                          });
                          const isAuthorized = response.result.account_objects.some(obj => {
                               const token = obj as any;
-                              return token.LedgerEntryType === 'MPToken'
-                                   && String(token.MPTokenIssuanceID).toUpperCase() === issuanceId.toUpperCase()
-                                   && ((token.Flags || 0) & 0x00000002) !== 0;
+                              return token.LedgerEntryType === 'MPToken' && String(token.MPTokenIssuanceID).toUpperCase() === issuanceId.toUpperCase() && ((token.Flags || 0) & 0x00000002) !== 0;
                          });
                          if (isAuthorized) return holder;
                          marker = response.result.marker;
@@ -659,9 +668,7 @@ export class MptUtilService extends PerformanceBaseComponent {
                throw new Error('Unable to verify authorized holders for this MPT.');
           }
 
-          const authorizedHolders = successfulLookups
-               .map(result => result.value)
-               .filter((holder): holder is string => holder !== null);
+          const authorizedHolders = successfulLookups.map(result => result.value).filter((holder): holder is string => holder !== null);
           for (const failedLookup of failedLookups) {
                const error = failedLookup.status === 'rejected' ? failedLookup.reason : null;
                console.error('Unable to check one wallet for MPT authorization:', error);

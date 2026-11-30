@@ -163,6 +163,7 @@ export interface AccountFlags {
      canTransfer: boolean;
      canTrade: boolean;
      canEscrow: boolean;
+     canHoldConfidentialBalance: boolean;
 }
 
 export interface WalletEntry {

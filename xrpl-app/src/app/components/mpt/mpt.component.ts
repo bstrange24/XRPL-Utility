@@ -52,11 +52,12 @@ import { DialogService } from '../../services/shared/dialog/dialog.service';
 import { MptAuthorizedStorageService } from '../../services/mpt/mpt-authorized-storage/mpt-authorized-storage.service';
 import { ButtonTooltipComponent } from '../shared/button-tooltip/button-tooltip.component';
 import { ToggleSliderComponent } from '../shared/toggle-slider/toggle-slider.component';
+import { MptUpdateComponent } from './tab/mpt-update/mpt-update.component';
 
 @Component({
      selector: 'app-mpt',
      standalone: true,
-     imports: [CommonModule, FormsModule, LucideAngularModule, ButtonTooltipComponent, OverlayModule, TransactionPreviewComponent, ExecutionTimeDisplayComponent, TabMenuWithInfoComponent, WarningMessageComponent, TransactionOptionsComponent, MptAuthorizeUnauthorizeComponent, MptLockUnlockComponent, MptSendComponent, MptDestroyComponent, MptClawbackComponent, MptCreateComponent, FlagSelectorComponent, MptDelegateComponent, ToggleSliderComponent],
+     imports: [CommonModule, FormsModule, LucideAngularModule, ButtonTooltipComponent, OverlayModule, TransactionPreviewComponent, ExecutionTimeDisplayComponent, TabMenuWithInfoComponent, WarningMessageComponent, TransactionOptionsComponent, MptAuthorizeUnauthorizeComponent, MptLockUnlockComponent, MptSendComponent, MptDestroyComponent, MptClawbackComponent, MptCreateComponent, FlagSelectorComponent, MptDelegateComponent, MptUpdateComponent, ToggleSliderComponent],
      templateUrl: './mpt.component.html',
      styleUrl: './mpt.component.css',
      changeDetection: ChangeDetectionStrategy.OnPush,
@@ -208,7 +209,8 @@ export class MptComponent extends WalletDestinationBase implements OnInit, OnDes
                const env = await this.txEnvironmentService.getValidatedEnvironment(true);
                if (!env?.client) throw new Error('Unable to get a connected XRPL client.');
 
-               const knownWalletAddresses = this.walletManagerService.wallets()
+               const knownWalletAddresses = this.walletManagerService
+                    .wallets()
                     .map(wallet => wallet.classicAddress)
                     .filter((address): address is string => !!address);
                await this.mptUtilService.refreshAuthorizedHolders(issuanceId, env.client, knownWalletAddresses);
@@ -311,14 +313,11 @@ export class MptComponent extends WalletDestinationBase implements OnInit, OnDes
 
           if (currentTab === 'destroyMpt') {
                try {
-                    const knownWalletAddresses = this.walletManagerService.wallets()
+                    const knownWalletAddresses = this.walletManagerService
+                         .wallets()
                          .map(wallet => wallet.classicAddress)
                          .filter((address): address is string => !!address);
-                    await this.mptUtilService.refreshAuthorizedHolders(
-                         this.mptStoreService.mptIssuanceId(),
-                         env.client,
-                         knownWalletAddresses
-                    );
+                    await this.mptUtilService.refreshAuthorizedHolders(this.mptStoreService.mptIssuanceId(), env.client, knownWalletAddresses);
                } catch (error) {
                     console.error('Unable to verify authorized MPT holders before destruction:', error);
                     this.toastService.error('Unable to verify authorized holders. The MPT was not submitted for destruction.', AppConstants.TOAST.ERROR);
@@ -338,19 +337,12 @@ export class MptComponent extends WalletDestinationBase implements OnInit, OnDes
 
           if (currentTab === 'authorizeMpt' || currentTab === 'unauthorizeMpt') {
                const issuanceId = this.mptStoreService.mptIssuanceId();
-               const issuance = env.accountObjects?.result?.account_objects?.find(
-                    (obj: any) => obj.LedgerEntryType === 'MPTokenIssuance' && obj.mpt_issuance_id === issuanceId
-               );
+               const issuance = env.accountObjects?.result?.account_objects?.find((obj: any) => obj.LedgerEntryType === 'MPTokenIssuance' && obj.mpt_issuance_id === issuanceId);
                const requiresIssuerAuthorization = !!(Number(issuance?.Flags) & 0x00000004);
-               const holderEntryExists = env.destinationAccountObject?.result?.account_objects?.some(
-                    (obj: any) => obj.LedgerEntryType === 'MPToken' && obj.MPTokenIssuanceID === issuanceId
-               );
+               const holderEntryExists = env.destinationAccountObject?.result?.account_objects?.some((obj: any) => obj.LedgerEntryType === 'MPToken' && obj.MPTokenIssuanceID === issuanceId);
 
                if (requiresIssuerAuthorization && !holderEntryExists) {
-                    this.toastService.error(
-                         'The holder must first authorize this MPT from their wallet. This creates the holder entry the issuer needs to authorize.',
-                         AppConstants.TOAST.ERROR
-                    );
+                    this.toastService.error('The holder must first authorize this MPT from their wallet. This creates the holder entry the issuer needs to authorize.', AppConstants.TOAST.ERROR);
                     return;
                }
           }
@@ -407,10 +399,7 @@ export class MptComponent extends WalletDestinationBase implements OnInit, OnDes
           }
 
           const mptState = this.mptStoreService.getAll();
-          const issuerIssuance = env.accountObjects?.result?.account_objects?.some(
-               (obj: any) => obj.LedgerEntryType === 'MPTokenIssuance'
-                    && obj.mpt_issuance_id === mptState.mptIssuanceId
-          );
+          const issuerIssuance = env.accountObjects?.result?.account_objects?.some((obj: any) => obj.LedgerEntryType === 'MPTokenIssuance' && obj.mpt_issuance_id === mptState.mptIssuanceId);
           const authAction = mptState.authAction;
           const accountState = this.accountConfiguratorStoreService.getAll();
           const txOptionsState = this.xrplTxOptionsStore.getAll();
@@ -487,17 +476,9 @@ export class MptComponent extends WalletDestinationBase implements OnInit, OnDes
                return;
           }
 
-          if (
-               txResult.success
-               && !this.xrplTxOptionsStore.isSimulateEnabled()
-               && issuerIssuance
-               && (currentTab === 'authorizeMpt' || currentTab === 'unauthorizeMpt')
-               && destinationAddress
-          ) {
+          if (txResult.success && !this.xrplTxOptionsStore.isSimulateEnabled() && issuerIssuance && (currentTab === 'authorizeMpt' || currentTab === 'unauthorizeMpt') && destinationAddress) {
                const currentHolders = this.mptStoreService.getAuthorizedHolders(mptState.mptIssuanceId);
-               const updatedHolders = authAction === 'unauthorize'
-                    ? currentHolders.filter(holder => holder !== destinationAddress)
-                    : [...new Set([...currentHolders, destinationAddress])];
+               const updatedHolders = authAction === 'unauthorize' ? currentHolders.filter(holder => holder !== destinationAddress) : [...new Set([...currentHolders, destinationAddress])];
                this.mptStoreService.setAuthorizedHolders(mptState.mptIssuanceId, updatedHolders);
           }
 
@@ -512,14 +493,17 @@ export class MptComponent extends WalletDestinationBase implements OnInit, OnDes
      }
 
      protected override handleCachedAccountObjects(accountObjects: xrpl.AccountObjectsResponse, address: string): void {
-          void this.mptUtilService.getMpts(accountObjects, address).then(existingMpts => {
-               const selectedAddress = this.walletManagerService.getSelectedWallet()?.classicAddress;
-               if (selectedAddress === address) {
-                    this.mptStoreService.setField('existingMpts', existingMpts);
-               }
-          }).catch(error => {
-               console.error('Unable to populate cached MPT account objects:', error);
-          });
+          void this.mptUtilService
+               .getMpts(accountObjects, address)
+               .then(existingMpts => {
+                    const selectedAddress = this.walletManagerService.getSelectedWallet()?.classicAddress;
+                    if (selectedAddress === address) {
+                         this.mptStoreService.setField('existingMpts', existingMpts);
+                    }
+               })
+               .catch(error => {
+                    console.error('Unable to populate cached MPT account objects:', error);
+               });
      }
 
      protected async refreshAccountObject(env: any): Promise<void> {

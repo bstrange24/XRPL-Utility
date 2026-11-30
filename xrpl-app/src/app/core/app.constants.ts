@@ -426,6 +426,10 @@ export const AppConstants = {
           { id: 65546, key: 'PaymentBurn', txType: 'Payment Burn', description: 'Can send payments that burn fungible tokens or MPTs.' },
           { id: 65547, key: 'MPTokenIssuanceLock', txType: 'MPToken Issuance Lock', description: 'Can lock balances of a particular MPT.' },
           { id: 65548, key: 'MPTokenIssuanceUnlock', txType: 'MPToken Issuance Unlock', description: 'Can unlock balances of a particular MPT.' },
+          { id: 65549, key: 'ConfidentialMPTSend', txType: 'Confidential MPT Send', description: 'Can send confidential MPT payments.' },
+          { id: 65550, key: 'ConfidentialMPTMergeInbox', txType: 'Confidential MPT Merge Inbox', description: 'Can merge confidential MPT inbox balances.' },
+          { id: 65551, key: 'ConfidentialMPTConvertBack', txType: 'Confidential MPT Convert Back', description: 'Can convert confidential MPT balances back to regular MPT balances.' },
+          { id: 65552, key: 'ConfidentialMPTClawback', txType: 'Confidential MPT Clawback', description: 'Can claw back confidential MPT balances.' },
      ],
 
      // Transaction labels

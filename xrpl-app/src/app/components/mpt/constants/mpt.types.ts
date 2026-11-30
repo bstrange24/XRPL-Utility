@@ -4,11 +4,11 @@ import { XrplTxOptionsState } from '../../shared/stores/xrpl-tx-options.store';
 import * as xrpl from 'xrpl';
 import { MptState } from '../../../services/mpt/mpt-store/mpt-store.service';
 
-export type MptActionTypes = 'createMpt' | 'authorizeMpt' | 'unauthorizeMpt' | 'sendMpt' | 'lockMpt' | 'unlockMpt' | 'clawbackMpt' | 'destroyMpt';
-export type MptConfigTxDisplayType = 'createMpt' | 'authorizeMpt' | 'sendMpt' | 'lockMpt' | 'clawbackMpt' | 'destroyMpt';
+export type MptActionTypes = 'createMpt' | 'authorizeMpt' | 'unauthorizeMpt' | 'sendMpt' | 'lockMpt' | 'unlockMpt' | 'updateMpt' | 'clawbackMpt' | 'destroyMpt';
+export type MptConfigTxDisplayType = 'createMpt' | 'authorizeMpt' | 'sendMpt' | 'lockMpt' | 'updateMpt' | 'clawbackMpt' | 'destroyMpt';
 
-export type MptTxType = 'createMpt' | 'authorizeMpt' | 'unauthorizeMpt' | 'sendMpt' | 'lockMpt' | 'unlockMpt' | 'clawbackMpt' | 'destroyMpt';
-export type MptFlagKey = 'canLock' | 'isRequireAuth' | 'canEscrow' | 'canTrade' | 'canTransfer' | 'canClawback';
+export type MptTxType = 'createMpt' | 'authorizeMpt' | 'unauthorizeMpt' | 'sendMpt' | 'lockMpt' | 'unlockMpt' | 'updateMpt' | 'clawbackMpt' | 'destroyMpt';
+export type MptFlagKey = 'canLock' | 'isRequireAuth' | 'canEscrow' | 'canTrade' | 'canTransfer' | 'canClawback' | 'canHoldConfidentialBalance';
 
 export interface MptFlags {
      canLock: boolean;
@@ -17,6 +17,7 @@ export interface MptFlags {
      canTrade: boolean;
      canTransfer: boolean;
      canClawback: boolean;
+     canHoldConfidentialBalance: boolean;
 }
 
 export interface MPTokenObject {

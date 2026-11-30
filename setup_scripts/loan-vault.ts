@@ -6,13 +6,42 @@
 //   --pay-only       Do NOT create anything. Load wallets.json + vault-setup.json,
 //                    pay off the loan referenced there, then delete it.
 //
-// npx tsx loan-vault.ts	               Creates wallets and lending setup; leaves loan open
-// npx tsx loan-vault.ts --save-wallets	Reuses saved wallets
-// npx tsx loan-vault.ts --pay-loan	     Creates setup and attempts immediate full repayment
-// npx tsx loan-vault.ts --pay-only	     Loads existing setup and attempts full repayment
+// npx tsx loan-vault.ts	                         Creates wallets and lending setup; leaves loan open
+// npx tsx loan-vault.ts --full-test --pay-loan   Complete setup and repay loan
+// npx tsx loan-vault.ts --save-wallets	          Reuses saved wallets
+// npx tsx loan-vault.ts --pay-loan	          Creates setup and attempts immediate full repayment
+// npx tsx loan-vault.ts --pay-only	          Loads existing setup and attempts full repayment
 
-// Without --pay-loan or --pay-only, the loan is left OPEN so your Angular app
-// can pay it off interactively.
+// Create individual components
+// npx tsx loan-vault.ts --create-mpt
+// npx tsx loan-vault.ts --create-vault --save-wallets
+// npx tsx loan-vault.ts --create-broker --save-wallets
+// npx tsx loan-vault.ts --deposit-cover --save-wallets
+// npx tsx loan-vault.ts --create-loan --save-wallets
+
+// Payment testing
+// # Full repayment
+// npx tsx loan-vault.ts --pay-only --save-wallets
+
+// # Pay two installments
+// npx tsx loan-vault.ts --pay-installments 2 --save-wallets
+
+// # Pay all currently eligible installments
+// npx tsx loan-vault.ts --pay-installments all --save-wallets
+
+// # Pay a specific MPT base-unit amount
+// npx tsx loan-vault.ts --pay-amount 500 --save-wallets
+
+// Multiple borrowers and loans
+// # Create another borrower
+// npx tsx loan-vault.ts --new-borrower borrower2 --save-wallets
+
+// # Create a loan for borrower2
+// npx tsx loan-vault.ts --create-loan --borrower borrower2 --save-wallets
+
+// # Pay a particular loan
+// npx tsx loan-vault.ts --pay-only --loan-id YOUR_LOAN_ID --save-wallets
+
 //
 // Artifacts:
 //   wallets.json      { vaultOwner, depositor, borrower } seeds + addresses
@@ -26,7 +55,8 @@ import { Client, Wallet, convertStringToHex, encodeMPTokenMetadata, MPTokenIssua
 import * as xrpl from 'xrpl';
 import fs from 'fs';
 
-const DEVNET_WS = 'wss://s.devnet.rippletest.net:51233';
+// const DEVNET_WS = 'wss://s.devnet.rippletest.net:51233';
+const DEVNET_WS = 'wss://s.altnet.rippletest.net:51233/';
 const MANAGEMENT_FEE_RATE = 1000; // protocol rate units; verify against the active Devnet amendment
 const WALLET_FILE = 'wallets.json';
 const VAULT_FILE = 'vault-setup.json';

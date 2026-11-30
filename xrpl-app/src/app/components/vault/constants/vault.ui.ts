@@ -14,7 +14,7 @@ export const VAULT_TABS: {
 }[] = [
      {
           key: 'createVault',
-          label: 'Create',
+          label: 'Create Vault',
           icon: 'heroPlusCircle',
           iconType: 'ng-icon',
           color: '#10b981',
@@ -22,7 +22,7 @@ export const VAULT_TABS: {
      },
      {
           key: 'modifyVault',
-          label: 'Modify',
+          label: 'Modify Vault',
           icon: 'heroPencilSquare',
           iconType: 'ng-icon',
           color: '#10b981',
@@ -30,7 +30,7 @@ export const VAULT_TABS: {
      },
      {
           key: 'depositVault',
-          label: 'Deposit',
+          label: 'Deposit Asset',
           icon: 'heroArrowDownCircle',
           iconType: 'ng-icon',
           color: '#10b981',
@@ -38,7 +38,7 @@ export const VAULT_TABS: {
      },
      {
           key: 'clawbackVault',
-          label: 'Clawback',
+          label: 'Clawback Asset',
           icon: 'heroArrowUturnLeft',
           iconType: 'ng-icon',
           color: '#3b82f6',
@@ -46,7 +46,7 @@ export const VAULT_TABS: {
      },
      {
           key: 'deleteVault',
-          label: 'Delete',
+          label: 'Delete Vault',
           icon: 'heroTrash',
           iconType: 'ng-icon',
           color: '#ef4444',
@@ -97,7 +97,7 @@ export const VAULT_TAB_META: Record<
      clawbackVault: {
           icon: 'heroArrowUturnLeft',
           colorClass: 'red-button-submenu',
-          title: 'Clawback Vault Asset',
+          title: 'Clawback Asset',
           desc: `Clawback an exiting asset in the vault.`,
           color: '#3b82f6',
           iconType: 'ng-icon',

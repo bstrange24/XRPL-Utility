@@ -212,6 +212,24 @@ export class LoanComponent extends WalletDestinationBase implements OnInit, OnDe
                return;
           }
 
+          let env: any = null;
+          try {
+               env = await this.txEnvironmentService.prepareTxEnvironmentWithWallet(wallet, {
+                    includeAccountInfo: true,
+                    includeAccountObject: true,
+                    includeFee: true,
+                    includeLedgerInfo: true,
+                    includeServerInfo: true,
+                    incudeVaults: true,
+                    includeLoanBrokers: true,
+               });
+               if (!env) throw new Error('Unable to get environment.');
+          } catch (err: any) {
+               console.error('prepareTxEnvironment failed:', err);
+               this.toastService.error('Failed to prepare transaction environment', AppConstants.TOAST.ERROR);
+               return;
+          }
+
           // If creating a loan, ensure we're using the vault owner
           if (currentTab === 'createLoan') {
                // Get the selected LoanBroker to find its owner
@@ -234,28 +252,27 @@ export class LoanComponent extends WalletDestinationBase implements OnInit, OnDe
                          this.toastService.error("Vault owner wallet not found. Please select the vault owner's wallet.", AppConstants.TOAST.ERROR);
                          return;
                     }
+               } else if (loanBrokerId) {
+                    const brokerResult = await this.xrplCacheService.getBrokerInfo(env.client, this.loanStoreService.loanBrokerId());
+                    const broker = brokerResult.result.node;
+                    // The vault owner is the owner of the LoanBroker
+                    const vaultOwnerAddress = broker.Owner || broker.Account;
+
+                    // Find the wallet for the vault owner
+                    const wallets = this.walletManagerService.wallets();
+                    const vaultOwnerWallet = wallets.find(w => w.address === vaultOwnerAddress);
+
+                    if (vaultOwnerWallet) {
+                         wallet = vaultOwnerWallet;
+                         this.currentWallet.set(vaultOwnerWallet);
+                    } else {
+                         this.toastService.error("Vault owner wallet not found. Please select the vault owner's wallet.", AppConstants.TOAST.ERROR);
+                         return;
+                    }
                } else {
                     this.toastService.error('Please select a Loan Broker first.', AppConstants.TOAST.ERROR);
                     return;
                }
-          }
-
-          let env: any = null;
-          try {
-               env = await this.txEnvironmentService.prepareTxEnvironmentWithWallet(wallet, {
-                    includeAccountInfo: true,
-                    includeAccountObject: true,
-                    includeFee: true,
-                    includeLedgerInfo: true,
-                    includeServerInfo: true,
-                    incudeVaults: true,
-                    includeLoanBrokers: true,
-               });
-               if (!env) throw new Error('Unable to get environment.');
-          } catch (err: any) {
-               console.error('prepareTxEnvironment failed:', err);
-               this.toastService.error('Failed to prepare transaction environment', AppConstants.TOAST.ERROR);
-               return;
           }
 
           if (currentTab === 'payLoan') {
@@ -339,12 +356,7 @@ export class LoanComponent extends WalletDestinationBase implements OnInit, OnDe
 
      protected async refreshAccountObject(env: any): Promise<void> {
           const address = env.wallet.classicAddress;
-          const [existingMpts, loans, existingBrokers, vaults] = await Promise.all([
-               this.mptUtilService.getMpts(env.accountObjects, address),
-               this.loanUtilService.getExistingLoans(env.accountObjects, address),
-               this.loanBrokerUtilService.getExistingBrokers(env.accountObjects, address),
-               this.vaultUtilService.getExistingVaults(env.accountObjects, address, 'createVault'),
-          ]);
+          const [existingMpts, loans, existingBrokers, vaults] = await Promise.all([this.mptUtilService.getMpts(env.accountObjects, address), this.loanUtilService.getExistingLoans(env.accountObjects, address), this.loanBrokerUtilService.getExistingBrokers(env.accountObjects, address), this.vaultUtilService.getExistingVaults(env.accountObjects, address, 'createVault')]);
           if (this.walletManagerService.getSelectedWallet()?.classicAddress !== address) return;
 
           this.mptStoreService.setField('existingMpts', existingMpts);

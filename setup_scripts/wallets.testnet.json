@@ -1,0 +1,16 @@
+{
+  "vaultOwner": {
+    "address": "rfzf5fxwrf1PeKABrdTF1rdoktP9SaQpZF",
+    "seed": "sEd75HhUGujzCYbMxCNj6YVrUskgCHN"
+  },
+  "depositor": {
+    "address": "rDy8Zhtos4kv99pPHs6n8Zap2rHtfZTcEW",
+    "seed": "sEdTdQRryG7AhiLGBsDbSaCKM1uMYxb"
+  },
+  "borrowers": {
+    "default": {
+      "address": "rUnfbz2GeLsLywtuHrCBPUZUkR2ZtZ43BN",
+      "seed": "sEd7jQHEuXZNHygA2AvzMFAggDRbCC6"
+    }
+  }
+}

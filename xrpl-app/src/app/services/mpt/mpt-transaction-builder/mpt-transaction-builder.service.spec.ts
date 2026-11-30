@@ -46,6 +46,7 @@ describe('MptTransactionBuilderService', () => {
                canEscrow: false,
                canTrade: false,
                canClawback: false,
+               canHoldConfidentialBalance: false,
           });
 
           mockMptUtilService.getFlagsValue.and.returnValue(0);
@@ -123,6 +124,7 @@ describe('MptTransactionBuilderService', () => {
                     canEscrow: false,
                     canTrade: false,
                     canClawback: false,
+                    canHoldConfidentialBalance: false,
                });
 
                const mpt = {
@@ -145,6 +147,7 @@ describe('MptTransactionBuilderService', () => {
                     canEscrow: false,
                     canTrade: false,
                     canClawback: false,
+                    canHoldConfidentialBalance: false,
                });
 
                const mpt = {
@@ -164,6 +167,7 @@ describe('MptTransactionBuilderService', () => {
                     canEscrow: false,
                     canTrade: false,
                     canClawback: false,
+                    canHoldConfidentialBalance: false,
                });
 
                const mpt = {
@@ -186,6 +190,7 @@ describe('MptTransactionBuilderService', () => {
                     canEscrow: false,
                     canTrade: false,
                     canClawback: false,
+                    canHoldConfidentialBalance: false,
                });
 
                const mpt = {
@@ -206,6 +211,7 @@ describe('MptTransactionBuilderService', () => {
                     canEscrow: false,
                     canTrade: false,
                     canClawback: false,
+                    canHoldConfidentialBalance: false,
                });
 
                const mpt = {
@@ -226,6 +232,7 @@ describe('MptTransactionBuilderService', () => {
                     canEscrow: false,
                     canTrade: false,
                     canClawback: false,
+                    canHoldConfidentialBalance: false,
                });
                mockMptUtilService.getFlagsValue.and.returnValue(34);
 

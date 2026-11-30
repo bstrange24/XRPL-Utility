@@ -92,6 +92,7 @@ describe('MptUtilService', () => {
                     canTrade: false,
                     canTransfer: false,
                     canClawback: false,
+                    canHoldConfidentialBalance: false,
                });
           });
 
@@ -844,6 +845,7 @@ describe('MptUtilService', () => {
                     canTrade: true,
                     canTransfer: false,
                     canClawback: false,
+                    canHoldConfidentialBalance: false,
                });
                service.updateFlagTotal();
                expect(service.totalFlagsValue()).toBe(18);
@@ -857,6 +859,7 @@ describe('MptUtilService', () => {
                     canTrade: true,
                     canTransfer: true,
                     canClawback: true,
+                    canHoldConfidentialBalance: true,
                });
                service.updateFlagTotal();
                expect(service.totalFlagsValue()).toBe(126);
@@ -872,6 +875,7 @@ describe('MptUtilService', () => {
                     canTrade: true,
                     canTransfer: true,
                     canClawback: true,
+                    canHoldConfidentialBalance: true,
                });
                service.resetFlags();
                expect(service.flags().canLock).toBeFalse();
@@ -893,6 +897,7 @@ describe('MptUtilService', () => {
                     canTrade: true,
                     canTransfer: true,
                     canClawback: true,
+                    canHoldConfidentialBalance: true,
                };
                const result = service.getFlagsValue(flags);
                expect(result).toBe(126);
@@ -906,6 +911,7 @@ describe('MptUtilService', () => {
                     canTrade: false,
                     canTransfer: false,
                     canClawback: false,
+                    canHoldConfidentialBalance: false,
                };
                const result = service.getFlagsValue(flags);
                expect(result).toBe(0);
@@ -1026,13 +1032,12 @@ describe('MptUtilService', () => {
                const issuanceId = 'issuance-1';
                mockMptStoreService.getAuthorizedHolders.and.returnValue(['holder-1', 'holder-2']);
                const client = jasmine.createSpyObj<xrpl.Client>('Client', ['request']);
-               client.request.and.callFake(((request: any) => Promise.resolve({
-                    result: {
-                         account_objects: request.account === 'holder-1'
-                              ? [{ LedgerEntryType: 'MPToken', MPTokenIssuanceID: issuanceId, Flags: 2 }]
-                              : [{ LedgerEntryType: 'MPToken', MPTokenIssuanceID: issuanceId, Flags: 0 }],
-                    },
-               })) as any);
+               client.request.and.callFake(((request: any) =>
+                    Promise.resolve({
+                         result: {
+                              account_objects: request.account === 'holder-1' ? [{ LedgerEntryType: 'MPToken', MPTokenIssuanceID: issuanceId, Flags: 2 }] : [{ LedgerEntryType: 'MPToken', MPTokenIssuanceID: issuanceId, Flags: 0 }],
+                         },
+                    })) as any);
 
                const holders = await service.refreshAuthorizedHolders(issuanceId, client);
 

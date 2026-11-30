@@ -94,11 +94,11 @@ export const XRPL_ACCOUNT_FLAGS_CONFIG: {
           title: 'Deposit Authorization',
           desc: 'Requires explicit pre-authorization before others can send payments to this account.',
      },
-     {
-          key: 'asfAuthorizedNFTokenMinter',
-          title: 'Authorized NFToken Minter',
-          desc: 'Allow another account to mint and burn tokens on behalf of this account.',
-     },
+     // {
+     //      key: 'asfAuthorizedNFTokenMinter',
+     //      title: 'Authorized NFToken Minter',
+     //      desc: 'Allow another account to mint and burn tokens on behalf of this account. Setup on the Meta Data tab.',
+     // },
      {
           key: 'asfDisallowIncomingNFTokenOffer',
           title: 'Disallow Incoming NFToken Offer',

@@ -88,6 +88,14 @@
                               (selectedMPT)="selectedMPT($event)"
                          >
                          </app-mpt-clawback>
+                         } @if (tab === 'updateMpt') {
+                         <!-- Two-column layout with adjusted widths -->
+                         <div class="grid grid-cols-1 lg:grid-cols-3 gap-6">
+                              <!-- Left Column: MPT Create Component - Takes 2/3 of the space -->
+                              <div class="lg:col-span-2">
+                                   <app-mpt-update [metadataByteLength]="viewModel.metadataByteLength()" [metadataIsValid]="viewModel.metadataIsValid()" (canCreateMptChange)="onCanCreateMptChange($event)" (validationErrorsChange)="onMptValidationErrorsChange($event)"> </app-mpt-update>
+                              </div>
+                         </div>
                          } @if (tab === 'destroyMpt') {
                          <app-mpt-destroy
                               [destinationItems]="destinationItems()"
@@ -111,9 +119,7 @@
                <app-transaction-options [showWhenTab]="['createMpt', 'authorizeMpt', 'unauthorizeMpt', 'sendMpt', 'lockMpt', 'unlockMpt', 'clawbackMpt', 'destroyMpt']" [activeTab]="viewModel.activeTab" [multiSigningEnabled]="accountConfiguratorStoreService.multiSigningEnabled()" [regularKeySigningEnabled]="accountConfiguratorStoreService.regularKeySigningEnabled()">
                     @if (tab === 'lockMpt' || tab === 'unlockMpt' || tab === 'sendMpt') {
                     <app-toggle-slider delegateOption [checked]="isDelegateOptionEnabled()" (checkedChange)="onDelegateOptionToggled($event)"> Delegate </app-toggle-slider>
-                    }
-
-                    @if (tab === 'lockMpt' || tab === 'unlockMpt' || tab === 'sendMpt') {
+                    } @if (tab === 'lockMpt' || tab === 'unlockMpt' || tab === 'sendMpt') {
                     <app-mpt-delegate delegateDetails [enabled]="isDelegateOptionEnabled()"></app-mpt-delegate>
                     }
                </app-transaction-options>

@@ -95,6 +95,22 @@ export class MptTransactionBuilderService {
           return tx;
      }
 
+     buildMptUpdateTransaction(wallet: xrpl.Wallet, env: PrepareTxEnvironmentResult, mpt: any, account?: any, txOptions?: any): xrpl.MPTokenIssuanceSet {
+          const tx: xrpl.MPTokenIssuanceSet = {
+               TransactionType: 'MPTokenIssuanceSet',
+               Account: mpt.delegatorAddress || wallet.classicAddress,
+               MPTokenIssuanceID: mpt.mptIssuanceId,
+               LastLedgerSequence: env.ledgerInfo.lastIndex + AppConstants.LAST_LEDGER_ADD_TIME,
+               Fee: env.fee,
+          };
+          if (mpt.delegatorAddress) tx.Delegate = wallet.classicAddress;
+
+          if (mpt.destination) tx.Holder = mpt.destination;
+          tx.Flags = mpt.lockAction === 'unlock' ? xrpl.MPTokenIssuanceSetFlags.tfMPTUnlock : xrpl.MPTokenIssuanceSetFlags.tfMPTLock;
+
+          return tx;
+     }
+
      buildMptSendTransaction(wallet: xrpl.Wallet, env: PrepareTxEnvironmentResult, mpt: any, account?: any, txOptions?: any): xrpl.Payment {
           const assetScale = mpt.assetScale ?? mpt.assetScaleCache?.get(mpt.mptIssuanceId) ?? 0;
 
@@ -149,5 +165,4 @@ export class MptTransactionBuilderService {
 
           return tx;
      }
-
 }

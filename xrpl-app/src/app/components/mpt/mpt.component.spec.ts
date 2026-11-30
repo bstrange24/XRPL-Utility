@@ -170,6 +170,7 @@ describe('MptComponent', () => {
                     canTrade: false,
                     canTransfer: false,
                     canClawback: false,
+                    canHoldConfidentialBalance: false,
                })),
                totalFlagsValue: signal(0),
                totalFlagsHex: signal('0x0'),

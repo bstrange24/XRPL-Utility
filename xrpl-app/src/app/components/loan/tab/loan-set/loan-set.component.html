@@ -26,7 +26,7 @@
                     </div>
 
                     <!-- Manual entry option -->
-                    <!-- <div>
+                    <div>
                          <p class="text-xs text-gray-500 mb-1">Or enter Broker ID manually:</p>
                          <div class="relative">
                               <input type="text" class="input-base-with-validation font-mono text-sm" app-focus-border [isValid]="isBrokerIdValid() && loanBrokerId.length > 0" [isInvalid]="isBrokerIdInvalid() && loanBrokerId.length > 0" [ngModel]="loanBrokerId" (ngModelChange)="loanBrokerId = $event" placeholder="64-character hex string" />
@@ -41,7 +41,7 @@
                          }
 
                          <app-field-helper title="Loan Broker ID" [items]="brokerIdHelperItems" [show]="showBrokerIdHelper" />
-                    </div> -->
+                    </div>
                </div>
 
                <!-- Principal Requested -->

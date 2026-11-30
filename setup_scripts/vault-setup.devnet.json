@@ -1,0 +1,206 @@
+{
+  "loans": [
+    {
+      "loanID": "A750D9B31B8B9017506BCA84284E8C382DFFA47B6E4E9FF5258E986E22296A9D",
+      "borrowerAddress": "rHhHnmEAXMHKoxNJoTj8NQQHnAZYg4kTm2",
+      "borrowerKey": "default",
+      "principalRequested": "500",
+      "createdAt": "2026-11-30T18:30:17.940Z",
+      "status": "open",
+      "ledger": {
+        "asOf": "2026-11-30T19:06:57.593Z",
+        "ledgerIndex": 131836,
+        "periodicPayment": "83.3333416587534833",
+        "paymentRemaining": 6,
+        "totalValueOutstanding": "501",
+        "principalOutstanding": "500",
+        "interestRate": 750,
+        "loanOriginationFee": "5",
+        "loanServiceFee": "2",
+        "startDate": 849378621,
+        "nextPaymentDueDate": 849378741,
+        "gracePeriod": 60,
+        "paymentInterval": 120,
+        "flags": 0,
+        "summary": "remaining=6 outstanding=501 principal=500 periodic=83.3333416587534833"
+      }
+    },
+    {
+      "loanID": "7079B99AC7DCFC7903C782C104DA0E87A540018C036DBCEB983CA8E33C272D21",
+      "borrowerAddress": "rHhHnmEAXMHKoxNJoTj8NQQHnAZYg4kTm2",
+      "borrowerKey": "default",
+      "principalRequested": "500",
+      "createdAt": "2026-11-30T18:35:56.210Z",
+      "status": "open",
+      "ledger": {
+        "asOf": "2026-11-30T19:06:57.695Z",
+        "ledgerIndex": 131836,
+        "periodicPayment": "83.3333416587534833",
+        "paymentRemaining": 6,
+        "totalValueOutstanding": "501",
+        "principalOutstanding": "500",
+        "interestRate": 750,
+        "loanOriginationFee": "5",
+        "loanServiceFee": "2",
+        "startDate": 849378961,
+        "nextPaymentDueDate": 849379081,
+        "gracePeriod": 60,
+        "paymentInterval": 120,
+        "flags": 0,
+        "summary": "remaining=6 outstanding=501 principal=500 periodic=83.3333416587534833"
+      }
+    },
+    {
+      "loanID": "42A1E7145A7C893B9851CD48350436FBF9E41A24E438EF0760D7907BCDA5847D",
+      "borrowerAddress": "rHhHnmEAXMHKoxNJoTj8NQQHnAZYg4kTm2",
+      "borrowerKey": "default",
+      "principalRequested": "301",
+      "createdAt": "2026-11-30T18:36:31.082Z",
+      "status": "open",
+      "ledger": {
+        "asOf": "2026-11-30T19:06:57.780Z",
+        "ledgerIndex": 131836,
+        "periodicPayment": "100.3333390619451834",
+        "paymentRemaining": 3,
+        "totalValueOutstanding": "302",
+        "principalOutstanding": "301",
+        "interestRate": 750,
+        "loanOriginationFee": "5",
+        "loanServiceFee": "3",
+        "startDate": 849378993,
+        "nextPaymentDueDate": 849379113,
+        "gracePeriod": 60,
+        "paymentInterval": 120,
+        "flags": 0,
+        "summary": "remaining=3 outstanding=302 principal=301 periodic=100.3333390619451834"
+      }
+    },
+    {
+      "loanID": "CD6D9166B277B5CEAA5D40D7678A1B3117A4C7F104D02DCD6B4194363908B4A9",
+      "borrowerAddress": "rs6ckJnhMwdNYckFXxoi6LtsfExhCrv1Vm",
+      "borrowerKey": "borrower2",
+      "principalRequested": "500",
+      "createdAt": "2026-11-30T18:39:23.340Z",
+      "status": "deleted",
+      "ledger": {
+        "asOf": "2026-11-30T19:06:57.864Z",
+        "ledgerIndex": 131836,
+        "summary": "not found on validated ledger"
+      },
+      "paymentHistory": [
+        {
+          "at": "2026-11-30T18:42:38.549Z",
+          "amount": "83.33334165875348",
+          "kind": "installment",
+          "ledgerIndexBefore": 131367,
+          "ledgerIndexAfter": 131369,
+          "outstandingBefore": "501"
+        },
+        {
+          "at": "2026-11-30T18:43:43.105Z",
+          "amount": "83.33334165875348",
+          "kind": "installment",
+          "ledgerIndexBefore": 131372,
+          "ledgerIndexAfter": 131390,
+          "outstandingBefore": "417"
+        },
+        {
+          "at": "2026-11-30T18:45:54.018Z",
+          "amount": "83.33334165875348",
+          "kind": "installment",
+          "ledgerIndexBefore": 131430,
+          "ledgerIndexAfter": 131432,
+          "outstandingBefore": "334"
+        },
+        {
+          "at": "2026-11-30T18:47:50.249Z",
+          "amount": "83.33334165875348",
+          "kind": "installment",
+          "ledgerIndexBefore": 131467,
+          "ledgerIndexAfter": 131469,
+          "outstandingBefore": "251"
+        },
+        {
+          "at": "2026-11-30T18:49:51.670Z",
+          "amount": "83.33334165875348",
+          "kind": "installment",
+          "ledgerIndexBefore": 131507,
+          "ledgerIndexAfter": 131509,
+          "outstandingBefore": "167"
+        },
+        {
+          "at": "2026-11-30T18:51:51.736Z",
+          "amount": "83.33334165875348",
+          "kind": "installment",
+          "ledgerIndexBefore": 131546,
+          "ledgerIndexAfter": 131548,
+          "outstandingBefore": "84"
+        },
+        {
+          "at": "2026-11-30T18:51:57.053Z",
+          "amount": "83.33334165875348",
+          "kind": "installment",
+          "ledgerIndexBefore": 131550,
+          "ledgerIndexAfter": 131550
+        }
+      ]
+    },
+    {
+      "loanID": "B52E13E4E0EE4FF225B2825A15D802280599BD7B82BCEFDABED6E35076808F18",
+      "borrowerAddress": "rs6ckJnhMwdNYckFXxoi6LtsfExhCrv1Vm",
+      "borrowerKey": "borrower2",
+      "principalRequested": "500",
+      "createdAt": "2026-11-30T18:52:14.740Z",
+      "status": "settled",
+      "ledger": {
+        "asOf": "2026-11-30T19:06:57.955Z",
+        "ledgerIndex": 131836,
+        "periodicPayment": "83.3333416587534833",
+        "interestRate": 750,
+        "loanOriginationFee": "5",
+        "loanServiceFee": "2",
+        "startDate": 849379941,
+        "gracePeriod": 60,
+        "paymentInterval": 120,
+        "flags": 65536,
+        "summary": "remaining=0 outstanding=0 principal=0 periodic=83.3333416587534833"
+      },
+      "paymentHistory": [
+        {
+          "at": "2026-11-30T18:56:33.278Z",
+          "amount": "83.33334165875348",
+          "kind": "installment",
+          "ledgerIndexBefore": 131610,
+          "ledgerIndexAfter": 131637,
+          "outstandingBefore": "417"
+        },
+        {
+          "at": "2026-11-30T19:06:57.145Z",
+          "amount": "83.33334165875348",
+          "kind": "installment",
+          "ledgerIndexBefore": 131836,
+          "ledgerIndexAfter": 131836
+        }
+      ]
+    }
+  ],
+  "testState": {
+    "mptCreated": true,
+    "participantsAuthorized": true,
+    "vaultCreated": true,
+    "participantsFunded": true,
+    "vaultRoundTrip": true,
+    "brokerCreated": true,
+    "coverDeposited": true,
+    "loanCreated": true
+  },
+  "assetMPTIssuanceId": "0002000C771E459D2D732A45B54CF3B4D55D0F18797E61C8",
+  "vaultID": "4237A4137A8D4C2F8F3EAD9CD3C76CD26D3B4F12B987098A639E8D30DED410D7",
+  "shareMPTIssuanceId": "00000001EF6E0614D06710B8FCB23E575928D6720B23309C",
+  "vaultOwnerAddress": "rBiqgwBjEFsTPWvrYCrgwKtieLsqaRji3J",
+  "vaultPseudoAccount": "r4FzJShNpWNrasjGrVZjmLCkqVgkZx1ZU3",
+  "subscriptionDate": 849378604,
+  "redemptionDate": 883938604,
+  "loanBrokerID": "768DFC196EFAF11A92AD23D2658A20EEEF93A974F141975A70043BBB23E5A3EA",
+  "loanID": "B52E13E4E0EE4FF225B2825A15D802280599BD7B82BCEFDABED6E35076808F18"
+}

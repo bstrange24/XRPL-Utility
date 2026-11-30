@@ -23,6 +23,7 @@ describe('MptFlagsComponent', () => {
                canTrade: false,
                canTransfer: false,
                canClawback: false,
+               canHoldConfidentialBalance: false,
           });
 
           totalFlagsValueSignal = signal(0);
