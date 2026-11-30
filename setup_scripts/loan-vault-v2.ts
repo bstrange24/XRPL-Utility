@@ -35,9 +35,9 @@ const TESTNET_WS = 'wss://s.altnet.rippletest.net:51233';
 const MANAGEMENT_FEE_RATE = 1000;
 const TF_LOAN_PAY_FULL = 0x00020000;
 const TF_LOAN_LATE_PAYMENT = 0x00040000;
-const TF_LOAN_DEFAULT = 0x00010000; // 65536
-const TF_LOAN_IMPAIR = 0x00020000; // 131072
-const TF_LOAN_UNIMPAIR = 0x00040000; // 262144
+const TF_LOAN_DEFAULT = 0x00010000;
+const TF_LOAN_IMPAIR = 0x00020000;
+const TF_LOAN_UNIMPAIR = 0x00040000;
 
 const DEFAULTS = {
      assetMintDepositor: '200000',
@@ -207,7 +207,10 @@ interface RuntimeWallets {
 // ---------------------------------------------------------------------------
 
 function copyWalletsFrom(env: EnvConfig, sourceProfile?: string): void {
-     const sourceSuffix = sourceProfile && sourceProfile !== 'default' ? `.${sourceProfile}` : '';
+     // "default" and "closed" both mean the non-profiled file
+     const isDefault = !sourceProfile || sourceProfile === 'default' || sourceProfile === 'closed';
+
+     const sourceSuffix = isDefault ? '' : `.${sourceProfile}`;
      const sourceFile = `wallets.${env.name}${sourceSuffix}.json`;
 
      if (!fs.existsSync(sourceFile)) {
@@ -319,9 +322,10 @@ async function setupWallets(client: Client, create: boolean, walletFile: string)
           const vaultOwner = Wallet.generate();
           const depositor = Wallet.generate();
           const borrower = Wallet.generate();
-          await client.fundWallet(vaultOwner);
-          await client.fundWallet(depositor);
-          await client.fundWallet(borrower);
+
+          // Fund all three in parallel
+          await Promise.all([client.fundWallet(vaultOwner), client.fundWallet(depositor), client.fundWallet(borrower)]);
+
           file = {
                vaultOwner: { address: vaultOwner.address, seed: vaultOwner.seed! },
                depositor: { address: depositor.address, seed: depositor.seed! },
@@ -910,19 +914,21 @@ async function waitForLoanChange(client: Client, loanID: string, previous: any, 
 async function refreshAllLoans(client: Client, state: VaultSetup): Promise<void> {
      if (state.loans.length === 0) return;
      const ledgerIndex = await currentLedgerIndex(client);
-     for (const loan of state.loans) {
-          try {
-               await refreshLoanRecord(client, state, loan, ledgerIndex);
-          } catch (error: any) {
-               loan.status = 'unknown';
-               loan.ledger = {
-                    asOf: new Date().toISOString(),
-                    ledgerIndex,
-                    summary: `refresh failed: ${error?.message ?? error}`,
-               };
-               console.warn(`Could not refresh loan ${loan.loanID}: ${error?.message ?? error}`);
-          }
-     }
+     await Promise.all(
+          state.loans.map(async loan => {
+               try {
+                    await refreshLoanRecord(client, state, loan, ledgerIndex);
+               } catch (error: any) {
+                    loan.status = 'unknown';
+                    loan.ledger = {
+                         asOf: new Date().toISOString(),
+                         ledgerIndex,
+                         summary: `refresh failed: ${error?.message ?? error}`,
+                    };
+                    console.warn(`Could not refresh loan ${loan.loanID}: ${error?.message ?? error}`);
+               }
+          })
+     );
 }
 
 async function waitUntilPaymentDue(client: Client, loanNode: any): Promise<void> {
@@ -1371,10 +1377,15 @@ async function main(): Promise<void> {
                }
                state.assetMPTIssuanceId = await createAssetMPT(client, wallets!.vaultOwner);
                saveState(env.stateFile, state);
+
+               // Parallel authorization for all borrowers + depositor
+               const authorizeTasks: Promise<void>[] = [];
                for (const [key, borrower] of Object.entries(wallets!.borrowers)) {
-                    await authorizeMPT(client, borrower, state.assetMPTIssuanceId, `Asset (${key})`);
+                    authorizeTasks.push(authorizeMPT(client, borrower, state.assetMPTIssuanceId!, `Asset (${key})`));
                }
-               await authorizeMPT(client, wallets!.depositor, state.assetMPTIssuanceId, 'Asset (depositor)');
+               authorizeTasks.push(authorizeMPT(client, wallets!.depositor, state.assetMPTIssuanceId!, 'Asset (depositor)'));
+               await Promise.all(authorizeTasks);
+
                state.testState.mptCreated = true;
                state.testState.participantsAuthorized = true;
                saveState(env.stateFile, state);
@@ -1393,12 +1404,21 @@ async function main(): Promise<void> {
                state.testState.vaultCreated = true;
                saveState(env.stateFile, state);
                console.log(`Vault created: ${state.vaultID}`);
+
+               // Mints stay sequential (same issuer account)
                await mintAsset(client, wallets!.vaultOwner, wallets!.depositor.address, state.assetMPTIssuanceId, DEFAULTS.assetMintDepositor);
                for (const borrower of Object.values(wallets!.borrowers)) {
                     await mintAsset(client, wallets!.vaultOwner, borrower.address, state.assetMPTIssuanceId, DEFAULTS.assetMintBorrower);
-                    await authorizeMPT(client, borrower, state.shareMPTIssuanceId!, 'Share');
                }
-               await authorizeMPT(client, wallets!.depositor, state.shareMPTIssuanceId!, 'Share');
+
+               // Parallel share authorization for all borrowers + depositor
+               const shareAuthTasks: Promise<void>[] = [];
+               for (const borrower of Object.values(wallets!.borrowers)) {
+                    shareAuthTasks.push(authorizeMPT(client, borrower, state.shareMPTIssuanceId!, 'Share'));
+               }
+               shareAuthTasks.push(authorizeMPT(client, wallets!.depositor, state.shareMPTIssuanceId!, 'Share'));
+               await Promise.all(shareAuthTasks);
+
                state.testState.participantsFunded = true;
                saveState(env.stateFile, state);
           }
