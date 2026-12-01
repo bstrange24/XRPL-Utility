@@ -119,12 +119,50 @@ describe('SignTransactionUtilService', () => {
                     'setDid', 'deleteDid',
                     'setPermissionedDomain', 'deletePermissionedDomain',
                     'createTicket', 'deleteTicket',
+                    'sponsorshipSet', 'sponsorshipTransfer', 'sponsorshipDelete',
                ];
                const items = service.transactionTypeItems();
 
                expect(expectedIds.every(id => items.some(item => item.id === id))).toBe(true);
                expect(expectedIds.every(id => service.supportsTransactionTemplate(id))).toBe(true);
                expect(service.supportsBatchTransactionTemplate('deleteTicket')).toBe(false);
+          });
+
+          it('groups sponsorship transaction templates under Sponsorship', () => {
+               const items = service.transactionTypeItems().filter(item => item.group === 'Sponsorship');
+               expect(items.map(item => item.id)).toEqual(['sponsorshipSet', 'sponsorshipTransfer', 'sponsorshipDelete']);
+          });
+     });
+
+     describe('sponsorship templates', () => {
+          it('builds starter JSON for SponsorshipSet and SponsorshipTransfer', async () => {
+               const wallet = { classicAddress: 'rTestAccount', publicKey: 'ED'.padEnd(66, '0') } as xrpl.Wallet;
+               const accountInfo = { result: { account_data: { Sequence: 1 } } } as xrpl.AccountInfoResponse;
+               const transactionTypes: Record<string, string> = {
+                    sponsorshipSet: 'SponsorshipSet',
+                    sponsorshipTransfer: 'SponsorshipTransfer',
+                    sponsorshipDelete: 'SponsorshipSet',
+               };
+
+               for (const [id, transactionType] of Object.entries(transactionTypes)) {
+                    const json = await service.buildTransactionText({
+                         client: {} as xrpl.Client,
+                         wallet,
+                         accountInfo,
+                         fee: '12',
+                         currentLedger: 100,
+                         selectedTransaction: id,
+                    });
+                    const transaction = JSON.parse(json);
+
+                    expect(transaction.TransactionType).toBe(transactionType);
+                    expect(transaction.Account).toBe(wallet.classicAddress);
+                    expect(transaction.Sequence).toBe(1);
+                    expect(transaction.Fee).toBe('12');
+                    if (id === 'sponsorshipDelete') {
+                         expect(transaction.Flags).toBe(xrpl.SponsorshipSetFlags.tfDeleteObject);
+                    }
+               }
           });
      });
 

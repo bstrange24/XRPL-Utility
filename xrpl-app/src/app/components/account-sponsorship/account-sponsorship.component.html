@@ -32,7 +32,7 @@
      <div class="main-button-section">
           @if (tab === 'manage') {
           <app-button-tooltip [tooltipText]="!canPerformAction() ? 'Connect to the ledger and select a wallet first.' : ''">
-               <button type="button" class="btn-primary" [disabled]="!canPerformAction()" (click)="submitSponsorshipSet()">Submit SponsorshipSet</button>
+               <button type="button" class="btn-primary" [disabled]="!canPerformAction()" (click)="submitSponsorshipSet()">Submit Sponsorship</button>
           </app-button-tooltip>
           } @else if (tab === 'delete') {
           <app-button-tooltip [tooltipText]="!canPerformAction() ? 'Connect to the ledger and select a wallet first.' : ''">
@@ -40,7 +40,7 @@
           </app-button-tooltip>
           } @else if (tab === 'transfer') {
           <app-button-tooltip [tooltipText]="!canPerformAction() ? 'Connect to the ledger and select a wallet first.' : ''">
-               <button type="button" class="btn-primary" [disabled]="!canPerformAction()" (click)="submitSponsorshipTransfer()">Submit SponsorshipTransfer</button>
+               <button type="button" class="btn-primary" [disabled]="!canPerformAction()" (click)="submitSponsorshipTransfer()">Submit Sponsorship Transfer</button>
           </app-button-tooltip>
           } @else if (tab === 'cosign') {
           <app-button-tooltip [tooltipText]="!walletManagerService.hasWallets() ? 'Select a sponsor wallet first.' : ''">

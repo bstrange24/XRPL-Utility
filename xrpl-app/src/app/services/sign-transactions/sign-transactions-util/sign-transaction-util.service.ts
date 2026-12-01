@@ -114,6 +114,11 @@ export class SignTransactionUtilService {
                { id: 'createTicket', display: 'Create Tickets', group: 'Tickets' },
                { id: 'deleteTicket', display: 'Delete Ticket', group: 'Tickets' },
 
+               // Sponsorship
+               { id: 'sponsorshipSet', display: 'Sponsorship Set', group: 'Sponsorship' },
+               { id: 'sponsorshipTransfer', display: 'Sponsorship Transfer', group: 'Sponsorship' },
+               { id: 'sponsorshipDelete', display: 'Delete Sponsorship', group: 'Sponsorship' },
+
                // MPT
                { id: 'createMPT', display: 'MPT Create', group: 'MPT' },
                { id: 'authorizeMPT', display: 'Authorize MPT', group: 'MPT' },
@@ -792,6 +797,35 @@ export class SignTransactionUtilService {
                TransactionType: 'MPTokenIssuanceDestroy',
                Account: wallet.classicAddress,
                MPTokenIssuanceID: '0',
+               Fee: fee,
+               LastLedgerSequence: currentLedger,
+               Sequence: accountInfo.result.account_data.Sequence,
+          }),
+
+          sponsorshipSet: ({ wallet, accountInfo, currentLedger, fee }) => ({
+               TransactionType: 'SponsorshipSet',
+               Account: wallet.classicAddress,
+               Sponsee: 'r...',
+               FeeAmountDelta: '1000000',
+               Fee: fee,
+               LastLedgerSequence: currentLedger,
+               Sequence: accountInfo.result.account_data.Sequence,
+          }),
+
+          sponsorshipTransfer: ({ wallet, accountInfo, currentLedger, fee }) => ({
+               TransactionType: 'SponsorshipTransfer',
+               Account: wallet.classicAddress,
+               Flags: xrpl.SponsorshipTransferFlags.tfSponsorshipEnd,
+               Fee: fee,
+               LastLedgerSequence: currentLedger,
+               Sequence: accountInfo.result.account_data.Sequence,
+          }),
+
+          sponsorshipDelete: ({ wallet, accountInfo, currentLedger, fee }) => ({
+               TransactionType: 'SponsorshipSet',
+               Account: wallet.classicAddress,
+               Sponsee: 'r...',
+               Flags: xrpl.SponsorshipSetFlags.tfDeleteObject,
                Fee: fee,
                LastLedgerSequence: currentLedger,
                Sequence: accountInfo.result.account_data.Sequence,
