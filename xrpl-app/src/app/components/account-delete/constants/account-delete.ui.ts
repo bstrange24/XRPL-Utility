@@ -11,8 +11,8 @@ export const BLOCKER_MAP: Record<string, { label: string; route: string; tab?: s
      PayChannel: { label: 'Payment Channels', route: '/payment-channel', tab: 'closePaymentChannel' },
      PermissionedDomain: { label: 'Permissioned Domains', route: '/permissioned-domain', tab: 'deletePermissionedDomain' },
      RippleState: { label: 'Trust Lines', route: '/trustlines', tab: 'removeTrustline' },
-     Sponsorship: { label: 'Sponsorships', route: '#' },
-     Vault: { label: 'Vaults', route: '#' },
+     Sponsorship: { label: 'Sponsorships', route: '/account-sponsorship', tab: 'delete' },
+     Vault: { label: 'Vaults', route: '/vault', tab: 'deleteVault' },
      XChainOwnedClaimID: { label: 'Cross-Chain Claims', route: '#' },
      XChainOwnedCreateAccountClaimID: { label: 'Cross-Chain Account Claims', route: '#' },
 };

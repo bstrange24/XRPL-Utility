@@ -60,6 +60,10 @@ describe('Account Delete Constants', () => {
                expect(BLOCKER_MAP['Offer'].route).toBe('/create-offer');
                expect(BLOCKER_MAP['Escrow'].route).toBe('/time-escrow');
                expect(BLOCKER_MAP['NFTokenPage'].route).toBe('/create-nft');
+               expect(BLOCKER_MAP['Sponsorship'].route).toBe('/account-sponsorship');
+               expect(BLOCKER_MAP['Sponsorship'].tab).toBe('delete');
+               expect(BLOCKER_MAP['Vault'].route).toBe('/vault');
+               expect(BLOCKER_MAP['Vault'].tab).toBe('deleteVault');
           });
      });
 
