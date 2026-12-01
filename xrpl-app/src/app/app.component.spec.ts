@@ -151,6 +151,7 @@ describe('AppComponent', () => {
 
           xrplService = jasmine.createSpyObj('XrplService', ['getClient', 'getNet']);
           xrplService.getNet.and.returnValue({ environment: 'devnet' });
+          xrplService.getClient.and.returnValue(Promise.resolve({}));
 
           await TestBed.configureTestingModule({
                imports: [AppComponent],
@@ -193,6 +194,10 @@ describe('AppComponent', () => {
      });
 
      describe('Initialization', () => {
+          it('should connect to the XRPL network on startup', () => {
+               expect(xrplService.getClient).toHaveBeenCalled();
+          });
+
           it('should set up transaction dropdown service', () => {
                expect(transactionDropdownService.setupAutoSelectOnValidTypedAddress).toHaveBeenCalled();
           });

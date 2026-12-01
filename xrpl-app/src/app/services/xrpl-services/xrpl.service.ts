@@ -116,9 +116,7 @@ export class XrplService {
                try {
                     console.log(`Connection attempt ${attempt}/${maxRetries} to ${net}`);
 
-                    if (attempt > 1) {
-                         this.setStatus('connecting', `Connection attempt ${attempt}/${maxRetries} to ${this.getNetworkName()}...`);
-                    }
+                    this.setStatus('connecting', `Connection attempt ${attempt}/${maxRetries} to ${this.getNetworkName()}...`);
 
                     const connectPromise = client.connect();
                     const timeoutPromise = new Promise((_, reject) => setTimeout(() => reject(new Error('Connection timeout')), 15_000));

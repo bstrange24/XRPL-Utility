@@ -67,6 +67,10 @@ export class AppComponent extends WalletDestinationBase implements OnInit {
      }
 
      ngOnInit() {
+          void this.xrplService.getClient().catch(error => {
+               console.error('Failed to establish initial XRPL connection:', error);
+          });
+
           this.router.events.pipe(takeUntilDestroyed(this.destroyRef)).subscribe(event => {
                if (event instanceof NavigationStart) {
                     this.isNavigating.set(true);
