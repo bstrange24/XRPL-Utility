@@ -220,6 +220,25 @@ export class SignTransactionsOrchestratorService {
                }
           }
 
+          const encodeCurrencyCodes = (value: any): void => {
+               if (Array.isArray(value)) {
+                    value.forEach(encodeCurrencyCodes);
+                    return;
+               }
+
+               if (value === null || typeof value !== 'object') return;
+
+               for (const [key, nestedValue] of Object.entries(value)) {
+                    if (key === 'currency' && typeof nestedValue === 'string' && nestedValue.length > 3 && !/^[A-Fa-f0-9]{40}$/.test(nestedValue)) {
+                         value[key] = this.utilsService.encodeIfNeeded(nestedValue);
+                    } else {
+                         encodeCurrencyCodes(nestedValue);
+                    }
+               }
+          };
+
+          encodeCurrencyCodes(editedJson);
+
           if (Array.isArray(editedJson.Memos)) {
                editedJson.Memos = editedJson.Memos.filter((memoObj: any) => {
                     const memo = memoObj?.Memo;

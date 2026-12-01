@@ -61,7 +61,7 @@ describe('SignTransactionsOrchestratorService', () => {
 
           mockTxEnv = jasmine.createSpyObj('TxEnvironmentService', ['prepareTxEnvironment']);
           mockToast = jasmine.createSpyObj('ToastService', ['success', 'error']);
-          mockUtilsService = jasmine.createSpyObj('UtilsService', ['getRegularKeyWallet', 'getMultiSignAddress', 'getMultiSignSeeds', 'handleMultiSignTransaction', 'isTxSuccessful', 'getTransactionResultMessage', 'processErrorMessageFromLedger', 'addMemoField']);
+          mockUtilsService = jasmine.createSpyObj('UtilsService', ['getRegularKeyWallet', 'getMultiSignAddress', 'getMultiSignSeeds', 'handleMultiSignTransaction', 'isTxSuccessful', 'getTransactionResultMessage', 'processErrorMessageFromLedger', 'addMemoField', 'encodeIfNeeded']);
           mockTxUiService = jasmine.createSpyObj('TransactionUiService', ['currentStep']);
           mockXrplTransactionService = jasmine.createSpyObj('XrplTransactionService', ['simulateTransaction']);
           mockXrplService = jasmine.createSpyObj('XrplService', ['calculateTransactionFee']);
@@ -455,6 +455,29 @@ describe('SignTransactionsOrchestratorService', () => {
      });
 
      describe('cleanTx', () => {
+          it('encodes currency codes longer than three characters in nested amount fields', () => {
+               mockUtilsService.encodeIfNeeded.and.returnValue('4150455800000000000000000000000000000000');
+               const tx = {
+                    TransactionType: 'TrustSet',
+                    LimitAmount: { currency: 'APEX', issuer: 'rIssuer', value: '10000000000' },
+               };
+
+               const cleaned = service.cleanTx(tx);
+
+               expect(mockUtilsService.encodeIfNeeded).toHaveBeenCalledWith('APEX');
+               expect(cleaned.LimitAmount.currency).toBe('4150455800000000000000000000000000000000');
+          });
+
+          it('preserves already-encoded 40-character currency codes', () => {
+               const currency = '4150455800000000000000000000000000000000';
+               const tx = { LimitAmount: { currency, issuer: 'rIssuer', value: '10000000000' } };
+
+               const cleaned = service.cleanTx(tx);
+
+               expect(mockUtilsService.encodeIfNeeded).not.toHaveBeenCalled();
+               expect(cleaned.LimitAmount.currency).toBe(currency);
+          });
+
           it('should remove default values for DestinationTag, SourceTag, InvoiceID', () => {
                const tx = {
                     DestinationTag: 0,
