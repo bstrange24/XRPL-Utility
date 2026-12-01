@@ -3,7 +3,7 @@ import { CommonModule } from '@angular/common';
 import { FormsModule } from '@angular/forms';
 import { LucideAngularModule } from 'lucide-angular';
 import { DragDropModule, CdkDragDrop, moveItemInArray } from '@angular/cdk/drag-drop';
-import { WalletManagerService, Wallet } from '../../services/wallets/manager/wallet-manager.service';
+import { WalletManagerService, Wallet, WalletGroup } from '../../services/wallets/manager/wallet-manager.service';
 import { WalletGeneratorService } from '../../services/wallets/generator/wallet-generator.service';
 import { CopyUtilService } from '../../services/utils/copy-util/copy-util.service';
 import { WalletDataService } from '../../services/wallets/refresh-wallet/refresh-wallets.service';
@@ -19,6 +19,19 @@ import { animate, style, transition, trigger } from '@angular/animations';
 import { ThemeService } from '../../services/utils/theme/theme.service';
 import { toSignal } from '@angular/core/rxjs-interop';
 import { DialogService } from '../../services/shared/dialog/dialog.service';
+
+interface WalletDisplayItem {
+     wallet: Wallet;
+     index: number;
+}
+
+interface WalletGroupSection {
+     id: string;
+     name: string;
+     collapsed: boolean;
+     group: WalletGroup | null;
+     wallets: WalletDisplayItem[];
+}
 
 @Component({
      selector: 'app-wallet-panel',
@@ -50,6 +63,7 @@ export class WalletPanelComponent extends PerformanceBaseComponent implements On
      }
 
      readonly editingIndex = this.walletManagerService.isEditing.bind(this.walletManagerService);
+     readonly walletGroups = this.walletManagerService.groups;
      expandedWallets = signal<Set<number>>(new Set());
      isWalletPanelExpanded = signal(true);
 
@@ -59,6 +73,7 @@ export class WalletPanelComponent extends PerformanceBaseComponent implements On
      @ViewChild('nameInput') nameInput!: ElementRef<HTMLInputElement>;
 
      wallets: Wallet[] = [];
+     newGroupName = '';
      selectedWalletIndex = 0;
      currentWallet: Wallet = this.getEmptyWallet();
      hasWallets = false;
@@ -77,6 +92,31 @@ export class WalletPanelComponent extends PerformanceBaseComponent implements On
      });
 
      readonly safeWarningMessage = computed(() => this.txUiService.warningMessage?.replaceAll('<', '&lt;').replaceAll('>', '&gt;') ?? '');
+
+     readonly walletSections = computed<WalletGroupSection[]>(() => {
+          const wallets = this.walletManagerService.wallets();
+          const groups = this.walletManagerService.groups();
+          const items = wallets.map((wallet, index) => ({ wallet, index }));
+
+          return [
+               ...groups.map(group => ({
+                    id: group.id,
+                    name: group.name,
+                    collapsed: group.collapsed,
+                    group,
+                    wallets: items.filter(item => item.wallet.groupId === group.id),
+               })),
+               {
+                    id: 'ungrouped',
+                    name: 'Ungrouped',
+                    collapsed: false,
+                    group: null,
+                    wallets: items.filter(item => !groups.some(group => group.id === item.wallet.groupId)),
+               },
+          ];
+     });
+
+     readonly visibleWalletItems = computed(() => this.walletSections().flatMap(section => (section.collapsed ? [] : section.wallets)));
 
      private readonly _walletsEffect = effect(() => {
           const currentWallets = this.walletManagerService.wallets();
@@ -224,10 +264,10 @@ export class WalletPanelComponent extends PerformanceBaseComponent implements On
      }
 
      toggleSecret(index: number) {
-          this.wallets[index] = {
-               ...this.wallets[index],
-               showSecret: !this.wallets[index].showSecret,
-          };
+          const wallet = this.wallets[index];
+          if (!wallet) return;
+
+          wallet.showSecret = !wallet.showSecret;
           this.cdr.detectChanges();
      }
 
@@ -252,6 +292,34 @@ export class WalletPanelComponent extends PerformanceBaseComponent implements On
           }
 
           this.walletManagerService.deleteWallet(index);
+     }
+
+     createWalletGroup(): void {
+          if (!this.newGroupName.trim()) return;
+
+          if (!this.walletManagerService.addGroup(this.newGroupName)) {
+               this.toastService.error('A group with that name already exists.', AppConstants.TOAST.ERROR);
+               return;
+          }
+
+          this.newGroupName = '';
+          this.toastService.success('Wallet group created.');
+     }
+
+     async deleteWalletGroup(group: WalletGroup): Promise<void> {
+          const confirmed = await this.dialogService.confirm(`Delete the "${group.name}" group? Its wallets will be moved to Ungrouped and will not be deleted.`, 'Delete Wallet Group');
+          if (!confirmed) return;
+
+          this.walletManagerService.deleteGroup(group.id);
+     }
+
+     moveWalletToGroup(index: number, groupId: string): void {
+          this.walletManagerService.setWalletGroup(index, groupId || undefined);
+     }
+
+     toggleGroup(section: WalletGroupSection): void {
+          if (!section.group) return;
+          this.walletManagerService.setGroupCollapsed(section.group.id, !section.collapsed);
      }
 
      async generateNewAccount() {
@@ -292,49 +360,30 @@ export class WalletPanelComponent extends PerformanceBaseComponent implements On
           });
      }
 
-     drop(event: CdkDragDrop<Wallet[]>) {
+     drop(event: CdkDragDrop<WalletDisplayItem[]>) {
           if (event.previousIndex === event.currentIndex) return;
 
-          const previousSelected = this.selectedWalletIndex;
+          const previousSelectedWallet = this.wallets[this.selectedWalletIndex];
+          const expandedAddresses = new Set(this.wallets.filter((_, index) => this.isWalletExpanded(index)).map(wallet => wallet.address));
+          const reorderedItems = [...event.container.data];
+          moveItemInArray(reorderedItems, event.previousIndex, event.currentIndex);
 
-          // Save current expanded states
-          const oldExpanded = new Set(this.expandedWallets());
-          const newExpanded = new Set<number>();
-
-          // Rebuild expanded set with new indices
-          oldExpanded.forEach(idx => {
-               if (idx === event.previousIndex) {
-                    newExpanded.add(event.currentIndex);
-               } else if (idx > event.previousIndex && idx <= event.currentIndex) {
-                    newExpanded.add(idx - 1);
-               } else if (idx < event.previousIndex && idx >= event.currentIndex) {
-                    newExpanded.add(idx + 1);
-               } else {
-                    newExpanded.add(idx);
-               }
+          const visibleIndices = event.container.data.map(item => item.index).sort((a, b) => a - b);
+          const nextWallets = [...this.wallets];
+          reorderedItems.forEach((item, index) => {
+               nextWallets[visibleIndices[index]] = item.wallet;
           });
 
-          // Perform the reorder
-          moveItemInArray(this.wallets, event.previousIndex, event.currentIndex);
-
-          // Update selected index
-          if (previousSelected === event.previousIndex) {
-               this.selectedWalletIndex = event.currentIndex;
-          } else if (previousSelected > event.previousIndex && previousSelected <= event.currentIndex) {
-               this.selectedWalletIndex = previousSelected - 1;
-          } else if (previousSelected < event.previousIndex && previousSelected >= event.currentIndex) {
-               this.selectedWalletIndex = previousSelected + 1;
-          }
-
           // Sync with service
-          this.walletManagerService.setWallets([...this.wallets]);
+          this.walletManagerService.setWallets(nextWallets);
+          this.wallets = nextWallets;
+          this.selectedWalletIndex = previousSelectedWallet ? nextWallets.findIndex(wallet => wallet.address === previousSelectedWallet.address) : 0;
           this.walletManagerService.setSelectedIndex(this.selectedWalletIndex);
 
           this.updateCurrentWallet();
           this.walletSelected.emit(this.currentWallet);
 
-          // Restore expanded states
-          this.expandedWallets.set(newExpanded);
+          this.expandedWallets.set(new Set(nextWallets.flatMap((wallet, index) => (expandedAddresses.has(wallet.address) ? [index] : []))));
 
           // Force change detection
           this.cdr.detectChanges();
@@ -366,7 +415,7 @@ export class WalletPanelComponent extends PerformanceBaseComponent implements On
           const target = event.target as HTMLElement;
 
           // Prevent expansion when clicking on interactive elements
-          if (target.closest('button') || target.closest('input') || target.closest('[cdkDragHandle]') || target.closest('.lucide-icon')) {
+          if (target.closest('button') || target.closest('input') || target.closest('select') || target.closest('[cdkDragHandle]')) {
                return;
           }
 
@@ -382,6 +431,9 @@ export class WalletPanelComponent extends PerformanceBaseComponent implements On
 
      toggleAllWallets(): void {
           if (this.areAllCollapsed()) {
+               this.walletManagerService.groups().forEach(group => {
+                    if (group.collapsed) this.walletManagerService.setGroupCollapsed(group.id, false);
+               });
                this.expandedWallets.set(new Set(this.wallets.map((_, i) => i)));
           } else {
                this.expandedWallets.set(new Set());

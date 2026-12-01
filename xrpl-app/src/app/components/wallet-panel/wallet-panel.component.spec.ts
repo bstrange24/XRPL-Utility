@@ -91,6 +91,7 @@ describe('WalletPanelComponent', () => {
           // Create mocks as plain objects
           walletManagerService = {
                wallets: signal([...mockWallets]),
+               groups: signal([]),
                hasWallets: signal(true),
                selectedIndex: signal(0),
                isEditing: jasmine.createSpy('isEditing').and.returnValue(false),
@@ -100,6 +101,10 @@ describe('WalletPanelComponent', () => {
                cancelEdit: jasmine.createSpy('cancelEdit'),
                deleteWallet: jasmine.createSpy('deleteWallet'),
                setWallets: jasmine.createSpy('setWallets'),
+               addGroup: jasmine.createSpy('addGroup').and.returnValue(true),
+               setWalletGroup: jasmine.createSpy('setWalletGroup'),
+               setGroupCollapsed: jasmine.createSpy('setGroupCollapsed'),
+               deleteGroup: jasmine.createSpy('deleteGroup'),
           };
 
           walletGeneratorService = {
@@ -276,6 +281,29 @@ describe('WalletPanelComponent', () => {
                expect(component.isWalletExpanded(0)).toBeFalse();
           });
 
+          describe('Wallet Groups', () => {
+               it('should display wallets in their group and keep ungrouped wallets available', () => {
+                    walletManagerService.groups.set([{ id: 'mpt', name: 'MPT', collapsed: false }]);
+                    walletManagerService.wallets.set([{ ...mockWallets[0], groupId: 'mpt' }, mockWallets[1], mockWallets[2]]);
+
+                    const sections = component.walletSections();
+
+                    expect(sections[0].wallets.map(item => item.wallet.address)).toEqual(['rWallet1']);
+                    expect(sections[1].name).toBe('Ungrouped');
+                    expect(sections[1].wallets.map(item => item.wallet.address)).toEqual(['rWallet2', 'rWallet3']);
+               });
+
+               it('should create a named group and clear the input', () => {
+                    component.newGroupName = 'Sponsor';
+
+                    component.createWalletGroup();
+
+                    expect(walletManagerService.addGroup).toHaveBeenCalledWith('Sponsor');
+                    expect(component.newGroupName).toBe('');
+                    expect(toastService.success).toHaveBeenCalled();
+               });
+          });
+
           it('should collapse all wallets', () => {
                component.expandedWallets.set(new Set([0, 1, 2]));
                component.collapseAllWallets();
@@ -300,6 +328,15 @@ describe('WalletPanelComponent', () => {
 
           it('should handle wallet header click without toggling when clicking buttons', () => {
                const event = { target: { closest: () => true } } as any;
+               const toggleSpy = spyOn(component, 'toggleWalletExpansion');
+
+               component.handleWalletHeaderClick(event, 0);
+
+               expect(toggleSpy).not.toHaveBeenCalled();
+          });
+
+          it('should not toggle a wallet when using its group selector', () => {
+               const event = { target: { closest: (selector: string) => (selector === 'select' ? {} : null) } } as any;
                const toggleSpy = spyOn(component, 'toggleWalletExpansion');
 
                component.handleWalletHeaderClick(event, 0);
@@ -408,6 +445,7 @@ describe('WalletPanelComponent', () => {
 
                component.toggleSecret(0);
                expect(component.wallets[0].showSecret).toBeTrue();
+               expect(walletManagerService.wallets()[0].showSecret).toBeTrue();
 
                component.toggleSecret(0);
                expect(component.wallets[0].showSecret).toBeFalse();
@@ -502,7 +540,7 @@ describe('WalletPanelComponent', () => {
           });
 
           it('should reorder wallets on drop', () => {
-               const event = { previousIndex: 0, currentIndex: 2 } as CdkDragDrop<Wallet[]>;
+               const event = { previousIndex: 0, currentIndex: 2, container: { data: component.visibleWalletItems() } } as unknown as CdkDragDrop<any[]>;
 
                component.drop(event);
 
@@ -512,7 +550,7 @@ describe('WalletPanelComponent', () => {
 
           it('should not reorder if indices are same', () => {
                const initialCalls = walletManagerService.setWallets.calls.count();
-               const event = { previousIndex: 0, currentIndex: 0 } as CdkDragDrop<Wallet[]>;
+               const event = { previousIndex: 0, currentIndex: 0, container: { data: component.visibleWalletItems() } } as unknown as CdkDragDrop<any[]>;
 
                component.drop(event);
 
@@ -520,7 +558,7 @@ describe('WalletPanelComponent', () => {
           });
 
           it('should preserve expanded states after reorder', () => {
-               const event = { previousIndex: 0, currentIndex: 2 } as CdkDragDrop<Wallet[]>;
+               const event = { previousIndex: 0, currentIndex: 2, container: { data: component.visibleWalletItems() } } as unknown as CdkDragDrop<any[]>;
 
                component.drop(event);
 
@@ -529,7 +567,7 @@ describe('WalletPanelComponent', () => {
 
           it('should update selected index correctly when moving selected wallet', () => {
                component.selectedWalletIndex = 0;
-               const event = { previousIndex: 0, currentIndex: 2 } as CdkDragDrop<Wallet[]>;
+               const event = { previousIndex: 0, currentIndex: 2, container: { data: component.visibleWalletItems() } } as unknown as CdkDragDrop<any[]>;
 
                component.drop(event);
 

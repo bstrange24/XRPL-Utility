@@ -52,6 +52,33 @@ describe('WalletManagerService', () => {
           expect(storageMock.set).toHaveBeenCalled();
      });
 
+     it('should create groups, move wallets into them, and keep wallets when deleting a group', () => {
+          service.setWallets([mockWallet]);
+
+          expect(service.addGroup('  Sponsor  ')).toBeTrue();
+          const group = service.groups()[0];
+          service.setWalletGroup(0, group.id);
+
+          expect(service.wallets()[0].groupId).toBe(group.id);
+          expect(service.addGroup('sponsor')).toBeFalse();
+
+          service.deleteGroup(group.id);
+
+          expect(service.groups()).toEqual([]);
+          expect(service.wallets()).toEqual([mockWallet]);
+          expect(storageMock.set).toHaveBeenCalledWith('wallets_devnet', JSON.stringify([mockWallet]));
+     });
+
+     it('should persist group collapsed state', () => {
+          service.addGroup('MPT');
+          const group = service.groups()[0];
+
+          service.setGroupCollapsed(group.id, true);
+
+          expect(service.groups()[0].collapsed).toBeTrue();
+          expect(storageMock.set).toHaveBeenCalledWith('walletGroups_devnet', JSON.stringify([{ ...group, collapsed: true }]));
+     });
+
      it('should update wallet by index', () => {
           service.setWallets([mockWallet]);
 

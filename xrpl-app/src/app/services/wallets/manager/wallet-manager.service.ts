@@ -4,6 +4,7 @@ import { NetworkService } from '../../utils/network/network-service';
 
 export interface Wallet {
      name?: string;
+     groupId?: string;
      classicAddress: string;
      address: string;
      seed: string;
@@ -21,6 +22,12 @@ export interface Wallet {
      encryptionAlgorithm?: string;
 }
 
+export interface WalletGroup {
+     id: string;
+     name: string;
+     collapsed: boolean;
+}
+
 @Injectable({
      providedIn: 'root',
 })
@@ -30,11 +37,13 @@ export class WalletManagerService {
      private readonly networkService = inject(NetworkService);
 
      private readonly _wallets = signal<Wallet[]>([]);
+     private readonly _groups = signal<WalletGroup[]>([]);
      private readonly _selectedIndex = signal<number>(0);
      private readonly currentNetwork = signal<string>('devnet');
 
      // Public readonly API
      readonly wallets = this._wallets.asReadonly();
+     readonly groups = this._groups.asReadonly();
      readonly selectedIndex = this._selectedIndex.asReadonly();
      readonly hasWallets = computed(() => this._wallets().length > 0);
 
@@ -90,6 +99,23 @@ export class WalletManagerService {
           console.log('loadFromStorage called for network:', this.currentNetwork());
           const key = `wallets_${this.currentNetwork()}`;
           const stored = this.storageService.get(key);
+          const groupsKey = `walletGroups_${this.currentNetwork()}`;
+          const storedGroups = this.storageService.get(groupsKey);
+
+          let groups: WalletGroup[] = [];
+          if (storedGroups) {
+               try {
+                    const parsedGroups = JSON.parse(storedGroups);
+                    groups = Array.isArray(parsedGroups)
+                         ? parsedGroups
+                                .filter((group): group is WalletGroup => typeof group?.id === 'string' && typeof group?.name === 'string')
+                                .map(group => ({ id: group.id, name: group.name, collapsed: Boolean(group.collapsed) }))
+                         : [];
+               } catch (e) {
+                    console.error('Failed to parse wallet groups from storage', e);
+               }
+          }
+          this._groups.set(groups);
 
           let wallets: Wallet[] = [];
 
@@ -125,6 +151,58 @@ export class WalletManagerService {
      private saveToStorage(wallets: Wallet[]): void {
           const key = `wallets_${this.currentNetwork()}`;
           this.storageService.set(key, JSON.stringify(wallets));
+     }
+
+     private saveGroupsToStorage(groups: WalletGroup[]): void {
+          const key = `walletGroups_${this.currentNetwork()}`;
+          this.storageService.set(key, JSON.stringify(groups));
+     }
+
+     addGroup(name: string): boolean {
+          const normalizedName = name.trim();
+          if (!normalizedName || this._groups().some(group => group.name.toLowerCase() === normalizedName.toLowerCase())) {
+               return false;
+          }
+
+          const group: WalletGroup = {
+               id: `group-${Date.now()}-${Math.random().toString(36).slice(2, 10)}`,
+               name: normalizedName,
+               collapsed: false,
+          };
+          const groups = [...this._groups(), group];
+          this._groups.set(groups);
+          this.saveGroupsToStorage(groups);
+          return true;
+     }
+
+     setWalletGroup(index: number, groupId?: string): void {
+          if (index < 0 || index >= this._wallets().length) return;
+          if (groupId && !this._groups().some(group => group.id === groupId)) return;
+
+          this.updateWallet(index, { groupId: groupId || undefined });
+     }
+
+     setGroupCollapsed(groupId: string, collapsed: boolean): void {
+          const groups = this._groups().map(group => (group.id === groupId ? { ...group, collapsed } : group));
+          this._groups.set(groups);
+          this.saveGroupsToStorage(groups);
+     }
+
+     deleteGroup(groupId: string): void {
+          if (!this._groups().some(group => group.id === groupId)) return;
+
+          const groups = this._groups().filter(group => group.id !== groupId);
+          this._groups.set(groups);
+          this.saveGroupsToStorage(groups);
+
+          const wallets = this._wallets().map(wallet => {
+               if (wallet.groupId !== groupId) return wallet;
+               const ungroupedWallet = { ...wallet };
+               delete ungroupedWallet.groupId;
+               return ungroupedWallet;
+          });
+          this._wallets.set(wallets);
+          this.saveToStorage(wallets);
      }
 
      // Public mutation methods

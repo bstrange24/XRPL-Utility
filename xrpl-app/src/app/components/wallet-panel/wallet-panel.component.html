@@ -45,11 +45,61 @@
                          Generate {{ environment() }} accounts with XRP from the faucet. You can also generate or derive accounts in the 'Wallets' Menu. <br />
                          Drag the ⋮⋮ icon to reorder wallets.
                     </p>
+
+                    <div class="flex items-center gap-2">
+                         <input
+                              type="text"
+                              [(ngModel)]="newGroupName"
+                              (keyup.enter)="createWalletGroup()"
+                              aria-label="New wallet group name"
+                              placeholder="New group name"
+                              class="min-w-0 flex-1 rounded-xl border px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-green-500"
+                              [class.border-gray-300]="!isDark()"
+                              [class.border-gray-600]="isDark()"
+                              [class.bg-gray-900]="isDark()"
+                              [class.text-gray-100]="isDark()"
+                         />
+                         <button type="button" (click)="createWalletGroup()" [disabled]="!newGroupName.trim()" class="btn-green-small flex items-center gap-1">
+                              <lucide-icon name="plus" size="14" />
+                              Add Group
+                         </button>
+                    </div>
                </div>
 
                <!-- Wallet List with Drag and Drop -->
-               <div cdkDropList [cdkDropListData]="wallets" (cdkDropListDropped)="drop($event)" class="flex-1 p-2 space-y-3 scroll-container overflow-y-auto">
-                    @if (hasWallets) { @for (wallet of wallets; track wallet.address; let i = $index) {
+               <div cdkDropList [cdkDropListData]="visibleWalletItems()" (cdkDropListDropped)="drop($event)" class="flex-1 p-2 space-y-3 scroll-container overflow-y-auto">
+                    @if (!hasWallets) {
+                    <div class="empty-state">
+                         <div class="empty-state-icon">
+                              <lucide-icon name="wallet" size="20" class="text-gray-400" />
+                         </div>
+                         <p class="empty-state-title">No accounts yet</p>
+                         <p class="empty-state-subtitle">Generate your first wallet to get started</p>
+                    </div>
+                    }
+                    @for (section of walletSections(); track section.id) {
+                    <section class="space-y-2">
+                         <div class="flex items-center justify-between gap-2 rounded-lg px-3 py-2" [class.bg-gray-50]="!isDark()" [class.bg-gray-900]="isDark()">
+                              <button type="button" (click)="toggleGroup(section)" [disabled]="!section.group" class="flex min-w-0 flex-1 items-center gap-2 text-left disabled:cursor-default">
+                                   @if (section.group) {
+                                   <lucide-icon [name]="section.collapsed ? 'chevron-right' : 'chevron-down'" size="16" />
+                                   } @else {
+                                   <lucide-icon name="inbox" size="16" />
+                                   }
+                                   <span class="truncate text-sm font-semibold" [class.text-gray-800]="!isDark()" [class.text-gray-100]="isDark()">{{ section.name }}</span>
+                                   <span class="text-xs" [class.text-gray-500]="!isDark()" [class.text-gray-400]="isDark()">({{ section.wallets.length }})</span>
+                              </button>
+                              @if (section.group) {
+                              <button type="button" (click)="deleteWalletGroup(section.group)" [attr.aria-label]="'Delete ' + section.name + ' group'" title="Delete group; wallets will be kept" class="rounded p-1 text-red-500 hover:bg-red-50 dark:text-red-400 dark:hover:bg-red-900/20">
+                                   <lucide-icon name="trash-2" size="15" />
+                              </button>
+                              }
+                         </div>
+
+                         @if (!section.collapsed) {
+                         @for (item of section.wallets; track item.wallet.address) {
+                         @let wallet = item.wallet;
+                         @let i = item.index;
                     <!-- <div
                          cdkDrag
                          [cdkDragData]="i"
@@ -73,8 +123,6 @@
                          [class.border-gray-700]="isDark()"
                          [class.border-blue-300]="selectedWalletIndex === i && isWalletExpanded(i) && !isDark()"
                          [class.border-blue-700]="selectedWalletIndex === i && isWalletExpanded(i) && isDark()"
-                         [class.bg-blue-50]="selectedWalletIndex === i && isWalletExpanded(i) && !isDark()"
-                         [class.bg-blue-900/30]="selectedWalletIndex === i && isWalletExpanded(i) && isDark()"
                     >
                          <!-- Wrap header and drag handle in a relative container -->
                          <div class="relative">
@@ -166,6 +214,28 @@
                                              </span>
                                              }
                                         </div>
+                                   </div>
+
+                                   <div class="mt-2 ml-6 flex items-center gap-2 text-xs">
+                                        <label [for]="'wallet-group-' + i" [class.text-gray-500]="!isDark()" [class.text-gray-400]="isDark()">Group</label>
+                                        <select
+                                             [id]="'wallet-group-' + i"
+                                             [ngModel]="wallet.groupId ?? ''"
+                                             (ngModelChange)="moveWalletToGroup(i, $event)"
+                                             [attr.aria-label]="'Group for ' + (wallet.name || 'Wallet ' + (i + 1))"
+                                             class="min-w-0 rounded-lg border px-2 py-1 text-xs"
+                                             [class.border-gray-300]="!isDark()"
+                                             [class.border-gray-600]="isDark()"
+                                             [class.bg-white]="!isDark()"
+                                             [class.bg-gray-800]="isDark()"
+                                             [class.text-gray-900]="!isDark()"
+                                             [class.text-gray-100]="isDark()"
+                                        >
+                                             <option value="">Ungrouped</option>
+                                             @for (group of walletGroups(); track group.id) {
+                                             <option [value]="group.id">{{ group.name }}</option>
+                                             }
+                                        </select>
                                    </div>
 
                                    @if (getIssuedCurrencies(wallet).length > 0) {
@@ -265,15 +335,9 @@
                          </div>
                          }
                     </div>
-                    } } @else {
-                    <!-- Empty State -->
-                    <div class="empty-state">
-                         <div class="empty-state-icon">
-                              <lucide-icon name="wallet" size="20" class="text-gray-400" />
-                         </div>
-                         <p class="empty-state-title">No accounts yet</p>
-                         <p class="empty-state-subtitle">Generate your first wallet to get started</p>
-                    </div>
+                         }
+                         }
+                    </section>
                     }
                </div>
           </div>
