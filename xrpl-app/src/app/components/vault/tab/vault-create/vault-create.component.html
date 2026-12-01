@@ -383,7 +383,7 @@
 
                <div class="grid grid-cols-1 gap-3 md:grid-cols-3">
                     @for (flag of vaultFlagsConfig; track flag.key) {
-                    <label class="group relative flex cursor-pointer items-start gap-3 rounded-2xl border-2 p-4 transition-all hover:border-gray-300" [class.border-green-500]="vaultStoreService[flag.key]()" [class.bg-green-50]="vaultStoreService[flag.key]()">
+                    <label class="group relative flex cursor-pointer items-start gap-3 rounded-2xl border-2 p-4 transition-all hover:border-green-300" [class.border-green-500]="vaultStoreService[flag.key]()" [class.bg-green-50]="vaultStoreService[flag.key]()">
                          <!-- <input type="radio" name="offerFlag" [value]="flag.key" [checked]="vaultStoreService[flag.key]()" (change)="selectFlag(flag.key)" class="hidden" /> -->
                          <input type="checkbox" [checked]="vaultStoreService[flag.key]()" (change)="selectFlag(flag.key)" class="hidden" />
 

@@ -269,6 +269,10 @@ export class TrustlineViewModelService {
                return { canRemove: false, reasons: ['No currency or issuer selected'] };
           }
 
+          if (this.isSelfTrustline()) {
+               return { canRemove: false, reasons: ['The selected wallet is the issuer of the selected currency. You cannot remove your own trustline.'] };
+          }
+
           const trustline = existingIOUs.find((tl: any) => tl.currency === currency && tl.issuer === issuer);
 
           if (!trustline) {

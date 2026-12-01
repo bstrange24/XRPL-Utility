@@ -18,7 +18,7 @@
                <label class="min-w-[140px] flex-1 cursor-pointer group">
                     <input type="radio" name="configurationType" value="holder" [checked]="configurationType() === 'holder'" (change)="accountConfiguratorStoreService.setField('configurationType', 'holder'); accountConfiguratorUtilService.onConfigurationChange()" class="peer sr-only" />
 
-                    <div class="rounded-2xl border-2 border-gray-200 p-5 text-center transition-all duration-200 peer-checked:border-green-500 peer-checked:bg-green-50 peer-checked:shadow-sm hover:bg-gray-50 hover:border-gray-300">
+                    <div class="rounded-2xl border-2 border-gray-200 p-5 text-center transition-all duration-200 peer-checked:border-green-500 peer-checked:bg-green-50 peer-checked:shadow-sm hover:bg-gray-50 hover:border-green-300">
                          <!-- Icon + Title -->
                          <div class="flex items-center justify-center gap-2.5">
                               <lucide-icon name="lucidePackage" size="22" class="text-green-700 transition-colors duration-200 peer-checked:text-green-600 group-hover:text-green-600" />
@@ -33,7 +33,7 @@
                <label class="min-w-[140px] flex-1 cursor-pointer group">
                     <input type="radio" name="configurationType" value="exchanger" [checked]="configurationType() === 'exchanger'" (change)="accountConfiguratorStoreService.setField('configurationType', 'exchanger'); accountConfiguratorUtilService.onConfigurationChange()" class="peer sr-only" />
 
-                    <div class="rounded-2xl border-2 border-gray-200 p-5 text-center transition-all duration-200 peer-checked:border-green-500 peer-checked:bg-green-50 peer-checked:shadow-sm hover:bg-gray-50 hover:border-gray-300">
+                    <div class="rounded-2xl border-2 border-gray-200 p-5 text-center transition-all duration-200 peer-checked:border-green-500 peer-checked:bg-green-50 peer-checked:shadow-sm hover:bg-gray-50 hover:border-green-300">
                          <div class="flex items-center justify-center gap-2.5">
                               <lucide-icon name="lucideShuffle" size="22" class="text-green-700 transition-colors duration-200 peer-checked:text-green-600 group-hover:text-green-600" />
                               <div class="font-medium text-gray-900 text-base">Exchanger</div>
@@ -47,7 +47,7 @@
                <label class="min-w-[140px] flex-1 cursor-pointer group">
                     <input type="radio" name="configurationType" value="issuer" [checked]="configurationType() === 'issuer'" (change)="accountConfiguratorStoreService.setField('configurationType', 'issuer'); accountConfiguratorUtilService.onConfigurationChange()" class="peer sr-only" />
 
-                    <div class="rounded-2xl border-2 border-gray-200 p-5 text-center transition-all duration-200 peer-checked:border-green-500 peer-checked:bg-green-50 peer-checked:shadow-sm hover:bg-gray-50 hover:border-gray-300">
+                    <div class="rounded-2xl border-2 border-gray-200 p-5 text-center transition-all duration-200 peer-checked:border-green-500 peer-checked:bg-green-50 peer-checked:shadow-sm hover:bg-gray-50 hover:border-green-300">
                          <div class="flex items-center justify-center gap-2.5">
                               <lucide-icon name="lucideTag" size="22" class="text-green-700 transition-colors duration-200 peer-checked:text-green-600 group-hover:text-green-600" />
                               <div class="font-medium text-gray-900 text-base">Issuer</div>
@@ -83,7 +83,7 @@
 
           <div class="grid grid-cols-1 gap-3 md:grid-cols-2 lg:grid-cols-3">
                @for (flag of accountConfiguratorUtilService.accountFlagsConfig; track flag.key) {
-               <label class="group relative flex cursor-pointer items-start gap-3 rounded-2xl border-2 p-4 transition-all hover:border-gray-300" [class.border-green-500]="accountConfiguratorUtilService.flags[flag.key]" [class.bg-green-50]="accountConfiguratorUtilService.flags[flag.key]">
+               <label class="group relative flex cursor-pointer items-start gap-3 rounded-2xl border-2 p-4 transition-all hover:border-green-300" [class.border-green-500]="accountConfiguratorUtilService.flags[flag.key]" [class.bg-green-50]="accountConfiguratorUtilService.flags[flag.key]">
                     <!-- REAL checkbox (accessible, focusable, keyboard works automatically) -->
                     <input type="checkbox" [checked]="accountConfiguratorUtilService.flags[flag.key]" (change)="accountConfiguratorUtilService.toggleFlag(flag.key)" class="sr-only" />
 

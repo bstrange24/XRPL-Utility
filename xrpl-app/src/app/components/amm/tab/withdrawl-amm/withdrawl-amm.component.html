@@ -45,7 +45,7 @@
 
           <div class="grid grid-cols-1 gap-3 sm:grid-cols-3">
                <!-- Both Assets -->
-               <label class="group relative flex cursor-pointer items-start gap-3 rounded-2xl border-2 p-4 transition-all hover:border-gray-300" [class.border-green-500]="opts.withdrawOptions().bothPools" [class.bg-green-50]="opts.withdrawOptions().bothPools">
+               <label class="group relative flex cursor-pointer items-start gap-3 rounded-2xl border-2 p-4 transition-all hover:border-green-300" [class.border-green-500]="opts.withdrawOptions().bothPools" [class.bg-green-50]="opts.withdrawOptions().bothPools">
                     <input type="radio" name="withdrawStrategy" value="bothPools" [checked]="opts.withdrawOptions().bothPools" (change)="selectWithdrawOption('bothPools')" class="hidden" />
 
                     <div class="mt-0.5 flex-shrink-0">
@@ -64,7 +64,7 @@
                </label>
 
                <!-- Asset 1 Only -->
-               <label class="group relative flex cursor-pointer items-start gap-3 rounded-2xl border-2 p-4 transition-all hover:border-gray-300" [class.border-green-500]="opts.withdrawOptions().firstPoolOnly" [class.bg-green-50]="opts.withdrawOptions().firstPoolOnly">
+               <label class="group relative flex cursor-pointer items-start gap-3 rounded-2xl border-2 p-4 transition-all hover:border-green-300" [class.border-green-500]="opts.withdrawOptions().firstPoolOnly" [class.bg-green-50]="opts.withdrawOptions().firstPoolOnly">
                     <input type="radio" name="withdrawStrategy" value="firstPoolOnly" [checked]="opts.withdrawOptions().firstPoolOnly" (change)="selectWithdrawOption('firstPoolOnly')" class="hidden" />
 
                     <div class="mt-0.5 flex-shrink-0">
@@ -83,7 +83,7 @@
                </label>
 
                <!-- Asset 2 Only -->
-               <label class="group relative flex cursor-pointer items-start gap-3 rounded-2xl border-2 p-4 transition-all hover:border-gray-300" [class.border-green-500]="opts.withdrawOptions().secondPoolOnly" [class.bg-green-50]="opts.withdrawOptions().secondPoolOnly">
+               <label class="group relative flex cursor-pointer items-start gap-3 rounded-2xl border-2 p-4 transition-all hover:border-green-300" [class.border-green-500]="opts.withdrawOptions().secondPoolOnly" [class.bg-green-50]="opts.withdrawOptions().secondPoolOnly">
                     <input type="radio" name="withdrawStrategy" value="secondPoolOnly" [checked]="opts.withdrawOptions().secondPoolOnly" (change)="selectWithdrawOption('secondPoolOnly')" class="hidden" />
 
                     <div class="mt-0.5 flex-shrink-0">

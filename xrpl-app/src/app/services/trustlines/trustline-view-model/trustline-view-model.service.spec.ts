@@ -121,6 +121,15 @@ describe('TrustlineViewModelService', () => {
           describe('canRemoveTrustline', () => {
                beforeEach(() => service.activeTab.set('removeTrustline'));
 
+               it('blocks removal when the selected wallet is the trustline issuer', () => {
+                    issuerSignal.set(mockWallet.classicAddress);
+
+                    expect(service.canRemoveTrustline()).toEqual({
+                         canRemove: false,
+                         reasons: ['You cannot remove your own trustline.'],
+                    });
+               });
+
                it('allows clearing existing trustline flags during removal', () => {
                     existingIOUsSignal.set([
                          {

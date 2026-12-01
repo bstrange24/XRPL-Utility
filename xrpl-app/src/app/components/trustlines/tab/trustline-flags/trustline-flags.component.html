@@ -7,9 +7,9 @@
      </div>
 
      <div class="space-y-3">
-          @for (flag of (trustlineViewModelService.activeTab() === 'setTrustline' ? trustlineCurrencyService.setFlags : trustlineCurrencyService.clearFlags); track flag.key) { @let isEnabled = trustlineCurrencyService.flags()[flag.key]; @let isRequired = trustlineViewModelService.activeTab() === 'removeTrustline' && flag.isClearFlag && isEnabled;
+          @for (flag of (trustlineViewModelService.activeTab() === 'setTrustline' ? trustlineCurrencyService.setFlags : trustlineCurrencyService.clearFlags); track flag.key) { @let isEnabled = trustlineCurrencyService.flags()[flag.key]; @let isRemove = trustlineViewModelService.activeTab() === 'removeTrustline'; @let isRequired = isRemove && flag.isClearFlag && isEnabled;
 
-          <label class="group relative flex cursor-pointer items-start gap-3 rounded-2xl border-2 p-4 transition-all hover:border-gray-300" [class.border-green-500]="isEnabled && !isRequired" [class.bg-green-50]="isEnabled && !isRequired" [class.border-amber-500]="isRequired" [class.bg-amber-50]="isRequired" [class.opacity-60]="isRequired" [class.cursor-not-allowed]="isRequired">
+          <label class="group relative flex cursor-pointer items-start gap-3 rounded-2xl border-2 p-4 transition-all" [class.hover:border-green-300]="!isRemove" [class.hover:border-amber-300]="isRemove && !isRequired" [class.hover:border-amber-500]="isRequired" [class.border-green-500]="isEnabled && !isRequired" [class.bg-green-50]="isEnabled && !isRequired" [class.border-amber-500]="isRequired" [class.bg-amber-50]="isRequired" [class.opacity-60]="isRequired" [class.cursor-not-allowed]="isRequired">
                <input type="checkbox" [checked]="isEnabled" [disabled]="isRequired" (change)="!isRequired && trustlineCurrencyService.toggleFlag(flag.key)" class="hidden" />
 
                <div class="mt-0.5 flex-shrink-0">
