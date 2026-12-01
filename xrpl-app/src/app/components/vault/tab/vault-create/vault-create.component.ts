@@ -111,6 +111,7 @@ export class VaultCreateComponent {
      // Inputs from parent
      wantsOptions = input<boolean>(true);
      canSubmit = input<boolean>(false);
+     showValidationErrors = input<boolean>(false);
      tab = input<string>();
      selectedDestinationAddress = input<string>();
      currentAddress = input<string>('');
@@ -426,6 +427,8 @@ export class VaultCreateComponent {
 
      validationErrorMessages = computed(() => {
           const errors: string[] = [];
+          if (!this.showValidationErrors()) return errors;
+
           if (this.subscriptionDateError()) errors.push(this.subscriptionDateError());
           if (this.redemptionDateError()) errors.push(this.redemptionDateError());
           const amountStr = this.escrowStoreService.amount()?.trim() ?? '';

@@ -31,6 +31,7 @@ export interface LoanState {
      tfLoanUnimpair: boolean;
      paymentAmount: string;
      assetType: string;
+     assetScale: number | null;
      vault: any;
 }
 
@@ -64,6 +65,7 @@ const initialState: LoanState = {
      tfLoanUnimpair: false,
      paymentAmount: '',
      assetType: '',
+     assetScale: null,
      vault: null,
 };
 
@@ -113,6 +115,7 @@ export const LoanStoreService = signalStore(
                     tfLoanUnimpair: false,
                     paymentAmount: '',
                     assetType: '',
+                    assetScale: null,
                     vault: null,
                });
           },

@@ -92,15 +92,17 @@
                          <p class="font-mono text-sm">
                               @if (isAssetMPT()) {
                               <span class="text-purple-600">MPT Token</span>
-                              } @else {
+                              } @else if (isAssetXRP()) {
                               <span class="text-yellow-600">XRP</span>
+                              } @else {
+                              <span class="text-gray-600">Loading asset details...</span>
                               }
                          </p>
                     </div>
                     @if (isAssetMPT()) {
                     <div>
                          <p class="text-xs text-gray-500">⚠️ MPT Amount</p>
-                         <p class="text-xs text-amber-600">Must be a whole number (no decimals)</p>
+                         <p class="text-xs text-amber-600">Enter in MPT units; up to {{ loanStoreService.assetScale() }} decimal places are supported.</p>
                     </div>
                     }
                </div>

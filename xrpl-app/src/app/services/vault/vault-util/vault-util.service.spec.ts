@@ -20,4 +20,53 @@ describe('VaultUtilService', () => {
 
           expect(result).toContain('456120000 MPT');
      });
+
+     it('should display the vault total instead of its unlimited maximum', async () => {
+          const vaults = await service.getExistingVaults(
+               {
+                    result: {
+                         account_objects: [
+                              {
+                                   LedgerEntryType: 'Vault',
+                                   index: 'vault-id',
+                                   Owner: 'rOwner',
+                                   Asset: { mpt_issuance_id: 'mpt-issuance-id' },
+                                   AssetsMaximum: '0',
+                                   AssetsAvailable: '4000000',
+                                   AssetsTotal: '5000000',
+                              },
+                         ],
+                    },
+               } as any,
+               'rOwner',
+               'createVault'
+          );
+
+          expect(vaults[0].amount).toBe('5000000');
+          expect(vaults[0].amountDisplay).toBe('5000000 MPT');
+          expect(vaults[0].AssetsMaximum).toBe('0');
+     });
+
+     it('should display XRP vault totals in XRP rather than drops', async () => {
+          const vaults = await service.getExistingVaults(
+               {
+                    result: {
+                         account_objects: [
+                              {
+                                   LedgerEntryType: 'Vault',
+                                   index: 'vault-id',
+                                   Owner: 'rOwner',
+                                   Asset: { currency: 'XRP' },
+                                   AssetsMaximum: '0',
+                                   AssetsTotal: '2500000',
+                              },
+                         ],
+                    },
+               } as any,
+               'rOwner',
+               'createVault'
+          );
+
+          expect(vaults[0].amountDisplay).toBe('2.5 XRP');
+     });
 });

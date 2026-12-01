@@ -20,4 +20,13 @@ describe('VaultCreateComponent', () => {
   it('should create', () => {
     expect(component).toBeTruthy();
   });
+
+  it('hides required-field validation until a submit attempt', () => {
+    expect(component.validationErrorMessages()).toEqual([]);
+
+    fixture.componentRef.setInput('showValidationErrors', true);
+    fixture.detectChanges();
+
+    expect(component.validationErrorMessages()).toContain('Maximum asset amount is required.');
+  });
 });

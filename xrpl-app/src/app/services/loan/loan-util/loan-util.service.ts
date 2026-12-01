@@ -60,16 +60,16 @@ export class LoanUtilService {
                          }
                     }
 
-                    // Calculate remaining balance from PrincipalOutstanding
-                    const remainingBalance = this.formatXRPLNumber(obj.PrincipalOutstanding) || principalRequested;
+                    const remainingBalance = this.formatXRPLNumber(obj.TotalValueOutstanding ?? obj.PrincipalOutstanding) || principalRequested;
 
                     // Determine loan status
                     let status: 'active' | 'defaulted' | 'closed' | 'pending' | 'impaired' = 'active';
                     const flags = obj.Flags || 0;
-                    if (flags & 0x00010000) {
+                    if (Number(obj.PaymentRemaining) === 0 && Number(obj.TotalValueOutstanding) === 0) {
+                         status = 'closed';
+                    } else if (flags & 0x00010000) {
                          status = 'defaulted';
-                    }
-                    if (flags & 0x00020000) {
+                    } else if (flags & 0x00020000) {
                          status = 'impaired';
                     }
 
@@ -100,10 +100,10 @@ export class LoanUtilService {
                          PrincipalOutstanding: obj.PrincipalOutstanding,
                          StartDate: obj.StartDate,
                          TotalValueOutstanding: obj.TotalValueOutstanding,
-                         Borrower: obj.Borrower || obj.Account || '',
-                         // FIX: The Account field IS the owner/borrower
-                         owner: obj.Account || obj.Owner || '', // Account is the borrower/owner
-                         Account: obj.Account || obj.Owner || '', // Account is the borrower/owner
+                         Borrower: obj.Borrower || '',
+                         Flags: obj.Flags ?? 0,
+                         owner: obj.Borrower || '',
+                         Account: obj.Account || '',
                          amountDisplay: `${principalRequested}`,
                          display: `Loan ${loanBrokerId.slice(0, 8)}... - ${principalRequested}`,
                          status: status,
@@ -236,8 +236,7 @@ export class LoanUtilService {
           if (!loanBrokerId) return 'Unknown';
 
           // Find the Loan Broker
-          const brokers = this.loanBrokerStoreService.existingBrokers();
-          const broker = brokers.find(b => (b.id || b.index) === loanBrokerId);
+          const broker = this.findLoanBroker(loanBrokerId);
 
           if (!broker) return 'Unknown';
 
@@ -258,7 +257,7 @@ export class LoanUtilService {
 
           if (!asset) return 'Unknown';
 
-          if (asset?.currency === 'XRP' || typeof asset === 'string') {
+          if (asset?.currency === 'XRP' || asset === 'XRP') {
                return 'XRP';
           }
 
@@ -273,6 +272,12 @@ export class LoanUtilService {
           return 'Unknown';
      }
 
+     private findLoanBroker(loanBrokerId: string) {
+          return this.loanBrokerStoreService.existingBrokers().find(broker =>
+               [broker.id, broker.index, broker.LoanBrokerID].some(id => id && String(id) === loanBrokerId)
+          );
+     }
+
      /**
       * Get the vault's asset details for display
       */
@@ -280,8 +285,7 @@ export class LoanUtilService {
           const loanBrokerId = this.loanStoreService.loanBrokerId();
           if (!loanBrokerId) return { type: 'Unknown', display: 'Unknown' };
 
-          const brokers = this.loanBrokerStoreService.existingBrokers();
-          const broker = brokers.find(b => (b.id || b.index) === loanBrokerId);
+          const broker = this.findLoanBroker(loanBrokerId);
 
           if (!broker) return { type: 'Unknown', display: 'Unknown' };
 
@@ -297,7 +301,7 @@ export class LoanUtilService {
 
           if (!asset) return { type: 'Unknown', display: 'Unknown' };
 
-          if (asset?.currency === 'XRP' || typeof asset === 'string') {
+          if (asset?.currency === 'XRP' || asset === 'XRP') {
                return { type: 'XRP', display: 'XRP' };
           }
 
@@ -332,8 +336,7 @@ export class LoanUtilService {
           const loanBrokerId = this.loanStoreService.loanBrokerId();
           if (!loanBrokerId) return '0';
 
-          const brokers = this.loanBrokerStoreService.existingBrokers();
-          const broker = brokers.find(b => (b.id || b.index) === loanBrokerId);
+          const broker = this.findLoanBroker(loanBrokerId);
 
           if (!broker) return '0';
 
@@ -352,7 +355,7 @@ export class LoanUtilService {
      getVaultRedemptionDate(): number | null {
           const loanBrokerId = this.loanStoreService.loanBrokerId();
           if (!loanBrokerId) return null;
-          const broker = this.loanBrokerStoreService.existingBrokers().find(b => (b.id || b.index) === loanBrokerId);
+          const broker = this.findLoanBroker(loanBrokerId);
           if (!broker?.VaultID) return null;
           const vault = this.vaultStoreService.existingVaults().find(v => (v.index || v.id) === broker.VaultID);
           return vault?.redemptionDate ?? null;
@@ -372,8 +375,7 @@ export class LoanUtilService {
           const loanBrokerId = this.loanStoreService.loanBrokerId();
           if (!loanBrokerId) return '0';
 
-          const brokers = this.loanBrokerStoreService.existingBrokers();
-          const broker = brokers.find(b => (b.id || b.index) === loanBrokerId);
+          const broker = this.findLoanBroker(loanBrokerId);
 
           if (!broker) return '0';
 

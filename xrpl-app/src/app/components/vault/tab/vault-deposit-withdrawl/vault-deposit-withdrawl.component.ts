@@ -31,6 +31,9 @@ import { TxEnvironmentService } from '../../../../services/transaction-environme
 import { XrplCacheService } from '../../../../services/xrpl-cache/xrpl-cache.service';
 import { VaultCacheService } from '../../../../services/vault/vault-cache/vault-cache.service';
 import { XrplService } from '../../../../services/xrpl-services/xrpl.service';
+import { MptOrchestratorServiceService } from '../../../../services/mpt/mpt-orchestrator/mpt-orchestrator.service.service';
+import { MptStoreService } from '../../../../services/mpt/mpt-store/mpt-store.service';
+import { MptUtilService } from '../../../../services/mpt/mpt-util/mpt-util.service';
 
 @Component({
      selector: 'app-vault-deposit-withdraw',
@@ -62,6 +65,9 @@ export class VaultDepositWithdrawComponent {
      private readonly txEnvironmentService = inject(TxEnvironmentService);
      private readonly vaultCacheService = inject(VaultCacheService);
      private readonly xrplService = inject(XrplService);
+     private readonly mptOrchestratorService = inject(MptOrchestratorServiceService);
+     private readonly mptStoreService = inject(MptStoreService);
+     private readonly mptUtilService = inject(MptUtilService);
 
      // Helper Items
      readonly vaultActionHelperItems = AppConstants.VAULT_ACTION_HELPER_ITEMS;
@@ -89,11 +95,13 @@ export class VaultDepositWithdrawComponent {
      private isFormDirty = signal(false);
      private isActionSelected = signal(false);
      isMptAuthorized = signal<boolean | null>(null);
+     isAuthorizingMpt = signal(false);
 
      // Inputs from parent
      readonly currentAddress = input<string>('');
      readonly lastIntendedDestination = input<string>('');
      readonly destinationSearchQuery = input<string>('');
+     readonly showValidationErrors = input<boolean>(false);
 
      // Outputs to parent
      readonly canDepositWithdrawChange = output<boolean>();
@@ -599,47 +607,84 @@ export class VaultDepositWithdrawComponent {
      }
 
      async authorizeMpt() {
+          if (this.isAuthorizingMpt()) return;
+
           const selectedVault = this.getSelectedVault();
-          if (!selectedVault) return;
+          if (!selectedVault) {
+               this.toastService.error('Select a vault before authorizing an MPT.', AppConstants.TOAST.ERROR);
+               return;
+          }
 
           const asset = selectedVault.Asset || selectedVault.SendMax;
-          if (!asset?.mpt_issuance_id) return;
+          if (!asset?.mpt_issuance_id) {
+               this.toastService.error('The selected vault does not have an MPT asset.', AppConstants.TOAST.ERROR);
+               return;
+          }
+          if (this.isCurrentWalletMptIssuer()) {
+               this.toastService.error('The MPT issuer cannot hold its own issuance. Select a different holder wallet to authorize it.', AppConstants.TOAST.ERROR);
+               return;
+          }
 
+          this.isAuthorizingMpt.set(true);
           try {
-               const client = await this.xrplService.getClient();
                const wallet = this.walletManagerService.getSelectedWallet();
                if (!wallet) {
                     this.toastService.error('No wallet selected', AppConstants.TOAST.ERROR);
                     return;
                }
-               // // Build and submit MPTokenAuthorize transaction
-               // const tx: xrpl.MPTokenAuthorize = {
-               //      TransactionType: 'MPTokenAuthorize',
-               //      Account: wallet.address,
-               //      MPTokenIssuanceID: asset.mpt_issuance_id,
-               //      MPTokenAuthorize: wallet.address,
-               //      Fee: '12',
-               //      LastLedgerSequence: await this.getLastLedgerSequence(client),
-               // };
-               // const result = await this.xrplTransactionOrchestratorService.executeTx({
-               //      client,
-               //      wallet,
-               //      env: await this.txEnvironmentService.prepareTxEnvironment({}),
-               //      mode: 'submit',
-               //      signing: {
-               //           // ... signing config
-               //      },
-               //      buildTx: () => tx as any,
-               // });
-               // if (result.success) {
-               //      this.toastService.success('MPT authorized successfully!', AppConstants.TOAST.SUCCESS);
-               //      await this.checkMptAuthorizationStatus();
-               // } else {
-               //      this.toastService.error('Failed to authorize MPT', AppConstants.TOAST.ERROR);
-               // }
-          } catch (error: any) {
+               const env = await this.txEnvironmentService.prepareTxEnvironmentWithWallet(wallet, {
+                    includeAccountInfo: true,
+                    includeAccountObject: true,
+                    includeFee: true,
+                    includeLedgerInfo: true,
+                    includeServerInfo: true,
+               });
+               const client = env?.client;
+               const accountInfo = env?.accountInfo;
+               const fee = env?.fee;
+               const ledgerInfo = env?.ledgerInfo;
+               const serverInfo = env?.serverInfo;
+               if (!client || !accountInfo || typeof fee !== 'string' || !fee || !ledgerInfo?.lastIndex || !serverInfo?.result?.info) {
+                    throw new Error('Required XRPL network data is missing for MPT authorization.');
+               }
+
+               const preFetchedEnv = {
+                    client,
+                    accountInfo,
+                    accountObjects: env.accountObjects,
+                    fee,
+                    currentLedger: env.currentLedger ?? ledgerInfo.lastIndex,
+                    ledgerInfo,
+                    serverInfo,
+                    wallet: env.wallet,
+               };
+               const config = {
+                    mpt: {
+                         ...this.mptStoreService.getAll(),
+                         mptIssuanceId: asset.mpt_issuance_id,
+                         authAction: 'authorize' as const,
+                         destination: '',
+                    },
+                    account: this.accountConfiguratorStoreService.getAll(),
+                    txOptions: this.xrplTxOptionsStore.getAll(),
+                    wallet,
+                    preFetchedEnv,
+                    extra: {},
+               };
+               const result = await this.mptOrchestratorService.executeMptTx('authorizeMpt', config);
+               if (!result.success) {
+                    this.toastService.error(result.error || 'Failed to authorize this MPT.', AppConstants.TOAST.ERROR);
+                    return;
+               }
+
+               if (!this.xrplTxOptionsStore.isSimulateEnabled()) {
+                    await this.checkMptAuthorizationStatus();
+               }
+          } catch (error) {
                console.error('Failed to authorize MPT:', error);
-               this.toastService.error(error.message || 'Failed to authorize MPT', AppConstants.TOAST.ERROR);
+               this.toastService.error(error instanceof Error ? error.message : 'Failed to authorize MPT.', AppConstants.TOAST.ERROR);
+          } finally {
+               this.isAuthorizingMpt.set(false);
           }
      }
 
@@ -672,9 +717,8 @@ export class VaultDepositWithdrawComponent {
                return;
           }
 
-          const wallet = this.walletManagerService.getSelectedWallet();
-          if (wallet?.address === selectedVault.owner) {
-               this.isMptAuthorized.set(true);
+          if (this.isCurrentWalletMptIssuer()) {
+               this.isMptAuthorized.set(false);
                return;
           }
 
@@ -686,6 +730,16 @@ export class VaultDepositWithdrawComponent {
                console.error('Failed to check MPT authorization:', error);
                this.isMptAuthorized.set(false);
           }
+     }
+
+     isCurrentWalletMptIssuer(): boolean {
+          const selectedVault = this.getSelectedVault();
+          const asset = selectedVault?.Asset || selectedVault?.SendMax;
+          if (!asset?.mpt_issuance_id) return false;
+
+          const issuerAddress = this.mptUtilService.getIssuerFromMptId(asset.mpt_issuance_id);
+          const walletAddress = this.currentAddress() || this.walletManagerService.getSelectedWallet()?.classicAddress || '';
+          return !!issuerAddress && issuerAddress === walletAddress;
      }
 
      // Validation
@@ -727,14 +781,15 @@ export class VaultDepositWithdrawComponent {
      // Updated validation with touched/dirty state
      validationErrorMessages = computed(() => {
           const errors: string[] = [];
+          if (!this.showValidationErrors()) return errors;
 
           // Only show vault selection error if touched
-          if (this.isVaultSelectorTouched() && !this.vaultStoreService.selectedVaultId()) {
+          if ((this.isVaultSelectorTouched() || this.showValidationErrors()) && !this.vaultStoreService.selectedVaultId()) {
                errors.push('Please select a vault.');
           }
 
           // Only show amount errors if touched
-          if (this.isAmountTouched()) {
+          if (this.isAmountTouched() || this.showValidationErrors()) {
                const amount = this.vaultStoreService.vaultAmount();
                if (!amount || amount.trim().length === 0) {
                     errors.push('Please enter an amount.');
@@ -759,7 +814,7 @@ export class VaultDepositWithdrawComponent {
           }
 
           // Only show destination errors if touched and action is withdraw
-          if (this.isDestinationTouched() && this.vaultStoreService.vaultAction() === 'withdraw') {
+          if ((this.isDestinationTouched() || this.showValidationErrors()) && this.vaultStoreService.vaultAction() === 'withdraw') {
                if (this.vaultStoreService.destination() && !this.isDestinationValid()) {
                     errors.push('Please enter a valid destination address.');
                }

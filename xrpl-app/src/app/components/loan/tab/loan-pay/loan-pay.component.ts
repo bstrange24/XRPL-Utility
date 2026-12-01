@@ -17,6 +17,7 @@ import { LoanViewModelService } from '../../../../services/loan/loan-view-model/
 import { LOAN_PAY_FLAGS_CONFIG } from '../../constants/loan.constants';
 import { LoanBrokerStoreService } from '../../../../services/loan-broker/loan-broker-store/loan-broker-store.service';
 import { VaultStoreService } from '../../../../services/vault/vault-store/vault-store.service';
+import { MptUtilService } from '../../../../services/mpt/mpt-util/mpt-util.service';
 
 @Component({
      selector: 'app-loan-pay',
@@ -34,6 +35,7 @@ export class LoanPayComponent {
      public readonly utilsService = inject(UtilsService);
      public readonly loanBrokerStoreService = inject(LoanBrokerStoreService);
      public readonly vaultStoreService = inject(VaultStoreService);
+     private readonly mptUtilService = inject(MptUtilService);
 
      readonly loanPayFlagsConfig = LOAN_PAY_FLAGS_CONFIG;
 
@@ -49,6 +51,7 @@ export class LoanPayComponent {
 
      // Outputs
      readonly canPayLoanChange = output<boolean>();
+     readonly loanBrokerIdSelected = output<string>();
 
      // UI Signals
      showLoanSelectorHelper = signal(false);
@@ -96,7 +99,10 @@ export class LoanPayComponent {
 
           if (!item?.id) {
                this.loanStoreService.setField('selectedLoanId', null);
+               this.loanStoreService.setField('loanBrokerId', '');
                this.loanStoreService.setField('paymentAmount', '');
+               this.loanStoreService.setField('assetScale', null);
+               this.loanBrokerIdSelected.emit('');
                return;
           }
 
@@ -106,10 +112,12 @@ export class LoanPayComponent {
           if (loan) {
                this.loanStoreService.setField('selectedLoanId', item.id);
                this.loanStoreService.setField('loanBrokerId', loan?.LoanBrokerID || '');
+               this.loanStoreService.setField('assetScale', null);
                // Reset payment amount when loan changes
                this.loanStoreService.setField('paymentAmount', '');
                // Reset flags
                this.resetFlags();
+               this.loanBrokerIdSelected.emit(loan?.LoanBrokerID || '');
           }
      }
 
@@ -119,7 +127,7 @@ export class LoanPayComponent {
 
           // Get the loan broker to check the asset type
           const brokers = this.loanBrokerStoreService.existingBrokers();
-          const broker = brokers.find(b => (b.id || b.index) === selectedLoan.LoanBrokerID);
+          const broker = brokers.find(b => [b.id, b.index, b.LoanBrokerID].some(id => id && String(id) === selectedLoan.LoanBrokerID));
           if (!broker) return false;
 
           const vaults = this.vaultStoreService.existingVaults();
@@ -129,6 +137,8 @@ export class LoanPayComponent {
           const asset = vault.Asset || vault.SendMax;
           return asset?.mpt_issuance_id ? true : false;
      });
+
+     isAssetXRP = computed(() => this.isSelectedLoanXrp());
 
      // Selected loan getters
      public selectedLoanBrokerId(): string {
@@ -140,12 +150,16 @@ export class LoanPayComponent {
           const loan = this.getSelectedLoan();
           const raw = loan?.PrincipalOutstanding;
           if (raw === undefined || raw === null || raw === '') return '';
+          if (this.isAssetMPT()) {
+               const scale = this.loanStoreService.assetScale();
+               return scale === null ? String(raw) : this.mptUtilService.formatMptAmount(raw, scale);
+          }
           return this.isSelectedLoanXrp() && /^\d+$/.test(String(raw)) ? `${Number(raw) / 1_000_000} XRP` : String(raw);
      }
 
      private isSelectedLoanXrp(): boolean {
           const loan = this.getSelectedLoan();
-          const broker = this.loanBrokerStoreService.existingBrokers().find(b => (b.id || b.index || b.LoanBrokerID) === loan?.LoanBrokerID);
+          const broker = this.loanBrokerStoreService.existingBrokers().find(b => [b.id, b.index, b.LoanBrokerID].some(id => id && String(id) === loan?.LoanBrokerID));
           const vault = this.vaultStoreService.existingVaults().find(v => (v.index || v.id) === broker?.VaultID);
           const asset = vault?.Asset || vault?.SendMax;
           return !!asset && (asset === 'XRP' || asset.currency === 'XRP');
@@ -178,6 +192,13 @@ export class LoanPayComponent {
      public selectedLoanRemainingBalance(): string {
           const loan = this.getSelectedLoan();
           if (!loan) return '0';
+          if (this.isAssetMPT()) {
+               const raw = loan.TotalValueOutstanding ?? loan.PrincipalOutstanding;
+               const scale = this.loanStoreService.assetScale();
+               if (raw !== undefined && raw !== null && scale !== null) {
+                    return this.mptUtilService.formatMptAmount(raw, scale);
+               }
+          }
           return loan.remainingBalance || loan.PrincipalRequested || '0';
      }
 
@@ -207,12 +228,8 @@ export class LoanPayComponent {
           if (!value) return false;
           if (this.amountValidatorService.isAmountInvalid()) return false;
 
-          // Check for MPT fractional amounts
           if (this.isAssetMPT()) {
-               const numValue = parseFloat(value);
-               if (!Number.isInteger(numValue)) {
-                    return false;
-               }
+               return !this.mptAmountValidationError();
           }
 
           return true;
@@ -226,7 +243,21 @@ export class LoanPayComponent {
      isAmountInvalid(): boolean {
           const value = this.paymentAmount;
           if (!value) return false;
-          return this.amountValidatorService.isAmountInvalid();
+          return this.amountValidatorService.isAmountInvalid() || !!this.mptAmountValidationError();
+     }
+
+     private mptAmountValidationError(): string | null {
+          if (!this.isAssetMPT()) return null;
+
+          const assetScale = this.loanStoreService.assetScale();
+          if (assetScale === null) return 'MPT asset scale is still loading.';
+
+          try {
+               this.mptUtilService.convertToBaseUnits(this.paymentAmount, assetScale);
+               return null;
+          } catch (error) {
+               return error instanceof Error ? error.message : 'Invalid MPT payment amount.';
+          }
      }
 
      isAmountExceedsBalance(): boolean {
@@ -282,8 +313,10 @@ export class LoanPayComponent {
                const amount = this.paymentAmount;
                if (!amount || amount.trim().length === 0) {
                     errors.push('Please enter a payment amount.');
-               } else if (this.isAmountInvalid()) {
+               } else if (this.amountValidatorService.isAmountInvalid()) {
                     errors.push('Invalid amount format.');
+               } else if (this.mptAmountValidationError()) {
+                    errors.push(this.mptAmountValidationError()!);
                } else {
                     const amountNum = parseFloat(amount);
                     if (isNaN(amountNum) || amountNum <= 0) {
@@ -292,13 +325,6 @@ export class LoanPayComponent {
                     if (this.isAmountExceedsBalance()) {
                          errors.push('Amount exceeds remaining balance.');
                     }
-               }
-          }
-
-          if (this.isAssetMPT() && this.isAmountTouched()) {
-               const amount = parseFloat(this.paymentAmount);
-               if (!Number.isInteger(amount)) {
-                    errors.push('MPT token payments must be whole numbers (no decimals).');
                }
           }
 

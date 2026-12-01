@@ -123,6 +123,7 @@ export class VaultComponent extends WalletDestinationBase implements OnInit, OnD
           this.tabValidity.update(v => (v[tab] === valid ? v : { ...v, [tab]: valid }));
      }
      public vaultValidationErrors = signal<string[]>([]);
+     public showValidationErrors = signal(false);
      public resetTrigger = input<number>(0);
      private readonly _lastIntendedDestination = signal<string>('');
      public readonly lastIntendedDestination = computed(() => this._lastIntendedDestination());
@@ -328,6 +329,7 @@ export class VaultComponent extends WalletDestinationBase implements OnInit, OnD
      }
 
      public async performAction(): Promise<void> {
+          this.showValidationErrors.set(true);
           let currentTab = this.vaultViewModelService.activeTab();
           const wallet = this.currentWallet();
 
@@ -364,6 +366,11 @@ export class VaultComponent extends WalletDestinationBase implements OnInit, OnD
 
                     // Check if depositing MPT
                     if (asset?.mpt_issuance_id) {
+                         if (this.mptUtilService.getIssuerFromMptId(asset.mpt_issuance_id) === wallet.classicAddress) {
+                              this.toastService.error('The MPT issuer cannot hold its own issuance. Deposit from a separate holder wallet.', AppConstants.TOAST.ERROR);
+                              return;
+                         }
+
                          // Verify the wallet is authorized to hold this MPT
                          const isAuthorized = await this.vaultUtilService.checkMptAuthorization(env.client, asset.mpt_issuance_id, wallet.address);
                          if (!isAuthorized) {
@@ -557,6 +564,7 @@ export class VaultComponent extends WalletDestinationBase implements OnInit, OnD
      }
 
      protected override clearInputFields(): void {
+          this.showValidationErrors.set(false);
           this.destinationSearchQuery.set('');
           this.selectedDestinationAddress.set('');
           this.currencyStoreService.resetOptions();

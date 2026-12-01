@@ -18,7 +18,7 @@
           <form #theForm="ngForm">
                <!-- Dynamic Content -->
                @if (tab === 'createVault') {
-               <app-vault-create [currentAddress]="currentAddress()" [lastIntendedDestination]="lastIntendedDestination()" [selectedDestinationAddress]="selectedDestinationAddress()" [permissionedDomainItems]="permissionedDomainItems()" [wantsOptions]="txUiService.wantsOptions()" [canSubmit]="canSubmit()" [tab]="tab" (canCreateVaultChange)="setTabValidity('createVault', $event)" (clearFields)="clearInputFields()" (searchQueryChange)="handleSearchQueryChange($event)" (destinationChange)="handleDestinationChange($event)" (toggleOptions)="txUiService.toggleOptions($event)"> </app-vault-create>
+               <app-vault-create [currentAddress]="currentAddress()" [lastIntendedDestination]="lastIntendedDestination()" [selectedDestinationAddress]="selectedDestinationAddress()" [permissionedDomainItems]="permissionedDomainItems()" [wantsOptions]="txUiService.wantsOptions()" [canSubmit]="canSubmit()" [tab]="tab" [showValidationErrors]="showValidationErrors()" (canCreateVaultChange)="setTabValidity('createVault', $event)" (clearFields)="clearInputFields()" (searchQueryChange)="handleSearchQueryChange($event)" (destinationChange)="handleDestinationChange($event)" (toggleOptions)="txUiService.toggleOptions($event)"> </app-vault-create>
                } @if (tab === 'deleteVault') {
                <app-vault-delete (canDeleteVaultChange)="setTabValidity('deleteVault', $event)"></app-vault-delete>
                } @if (tab === 'modifyVault') {
@@ -26,7 +26,7 @@
                } @if (tab === 'clawbackVault') {
                <app-vault-clawback (canClawbackVaultChange)="setTabValidity('clawbackVault', $event)"></app-vault-clawback>
                } @if (tab === 'depositVault') {
-               <app-vault-deposit-withdraw [currentAddress]="currentAddress()" [lastIntendedDestination]="lastIntendedDestination()" (canDepositWithdrawChange)="setTabValidity('depositVault', $event)" (searchQueryChange)="handleSearchQueryChange($event)" (destinationChange)="handleDestinationChange($event)"> </app-vault-deposit-withdraw>
+               <app-vault-deposit-withdraw [currentAddress]="currentAddress()" [lastIntendedDestination]="lastIntendedDestination()" [showValidationErrors]="showValidationErrors()" (canDepositWithdrawChange)="setTabValidity('depositVault', $event)" (searchQueryChange)="handleSearchQueryChange($event)" (destinationChange)="handleDestinationChange($event)"> </app-vault-deposit-withdraw>
                }
 
                <!-- Transaction Options -->

@@ -6,6 +6,7 @@ import { LoanSet } from '../../../components/loan/constants/loan.types';
 import { LoanStoreService } from '../loan-store/loan-store.service';
 import { XrplTransactionService } from '../../xrpl-transactions/xrpl-transaction.service';
 import { UtilsService } from '../../utils/util-service/utils.service';
+import { MptUtilService } from '../../mpt/mpt-util/mpt-util.service';
 
 @Injectable({
      providedIn: 'root',
@@ -14,6 +15,7 @@ export class LoanTransactionBuilderService {
      public readonly utilsService = inject(UtilsService);
      public readonly xrplTransactionService = inject(XrplTransactionService);
      public readonly loanStoreService = inject(LoanStoreService);
+     private readonly mptUtilService = inject(MptUtilService);
 
      /**
       * Build LoanSet transaction with cosigning support
@@ -202,15 +204,15 @@ export class LoanTransactionBuilderService {
                throw new Error('The loan vault asset could not be determined');
           }
 
-          if (asset?.currency === 'XRP') {
+          if (asset === 'XRP' || asset?.currency === 'XRP') {
                return xrpl.xrpToDrops(paymentAmount);
           } else if (asset?.mpt_issuance_id) {
-               if (!/^\d+$/.test(paymentAmount.trim())) {
-                    throw new Error('MPT loan payments must be whole numbers');
+               if (loanState.assetScale === null || loanState.assetScale === undefined) {
+                    throw new Error('Unable to determine the MPT asset scale for this loan.');
                }
                return {
                     mpt_issuance_id: asset.mpt_issuance_id,
-                    value: paymentAmount,
+                    value: this.mptUtilService.convertToBaseUnits(paymentAmount, loanState.assetScale),
                };
           } else if (asset?.currency && asset?.issuer) {
                return {

@@ -143,12 +143,12 @@
                          } @if (getAssetType() === 'MPT' && vaultStoreService.selectedVaultId()) {
                          <div class="rounded-2xl p-4 border" [class.bg-yellow-50]="!isMptAuthorized()" [class.border-yellow-200]="!isMptAuthorized()" [class.bg-green-50]="isMptAuthorized()" [class.border-green-200]="isMptAuthorized()">
                               <div class="flex items-center gap-3">
-                                   <ng-icon [name]="isMptAuthorized() ? 'heroCheckCircle' : 'heroExclamationTriangle'" [class.text-green-500]="isMptAuthorized()" [class.text-yellow-500]="!isMptAuthorized()" size="20" />
+                                   <ng-icon [name]="isMptAuthorized() ? 'heroCheckCircle' : 'heroExclamationTriangle'" class="shrink-0" [class.text-green-500]="isMptAuthorized()" [class.text-yellow-500]="!isMptAuthorized()" size="20" />
                                    <div>
                                         <p class="text-sm font-medium" [class.text-green-800]="isMptAuthorized()" [class.text-yellow-800]="!isMptAuthorized()">MPT Authorization Status</p>
                                         <p class="text-sm" [class.text-green-700]="isMptAuthorized()" [class.text-yellow-700]="!isMptAuthorized()">
-                                             @if (isMptAuthorized()) { ✅ Your wallet is authorized to hold this MPT } @else { ⚠️ Your wallet is NOT authorized to hold this MPT.
-                                             <button class="text-blue-600 hover:underline" (click)="authorizeMpt()">Authorize Now</button>
+                                             @if (isCurrentWalletMptIssuer()) { This wallet issued the MPT and cannot hold its own issuance. Use a separate holder wallet. } @else if (isMptAuthorized()) { ✅ Your wallet is authorized to hold this MPT } @else { ⚠️ Your wallet is NOT authorized to hold this MPT.
+                                             <button type="button" class="text-blue-600 hover:underline disabled:opacity-50" [disabled]="isAuthorizingMpt()" (click)="authorizeMpt()">{{ isAuthorizingMpt() ? 'Authorizing...' : 'Authorize Now' }}</button>
                                              }
                                         </p>
                                    </div>

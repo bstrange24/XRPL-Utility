@@ -218,6 +218,19 @@ export class VaultUtilService {
           return '0';
      }
 
+     private formatVaultBalance(asset: any, amount: string): string {
+          if (asset?.currency === 'XRP' && /^\d+$/.test(amount)) {
+               return `${xrpl.dropsToXrp(amount)} XRP`;
+          }
+
+          const currency = asset?.mpt_issuance_id
+               ? 'MPT'
+               : asset?.currency && asset?.issuer
+                 ? this.utilsService.normalizeCurrencyCode(asset.currency)
+                 : 'Unknown';
+          return `${amount} ${currency}`;
+     }
+
      async getExistingVaults(vaultObjects: xrpl.AccountObjectsResponse, classicAddress: string, activeTab: VaultActionTypes): Promise<AnyVaultDisplayItem[]> {
           const filtered = (vaultObjects.result.account_objects ?? []).filter((obj: any) => obj.LedgerEntryType === 'Vault');
 
@@ -228,22 +241,10 @@ export class VaultUtilService {
                     const asset = obj.Asset;
                     const { currency, issuer, amountDisplay: assetDisplay } = this.parseVaultAsset(asset);
 
-                    // Parse the AssetsMaximum (the actual amount)
-                    const maxAmount = this.parseAssetsMaximum(obj.AssetsMaximum);
+                    const totalAssets = this.parseAssetsMaximum(obj.AssetsTotal ?? obj.AssetsAvailable);
                     const assetsAvailable = this.parseAssetsMaximum(obj.AssetsAvailable);
                     const assetsTotal = this.parseAssetsMaximum(obj.AssetsTotal);
-
-                    // Build the full amount display
-                    let fullAmountDisplay = '';
-                    if (currency === 'XRP') {
-                         // XRP vault amounts are stored in drops
-                         const maxXrp = /^\d+$/.test(maxAmount) ? xrpl.dropsToXrp(maxAmount) : maxAmount;
-                         fullAmountDisplay = `${maxXrp} XRP`;
-                    } else if (currency === 'MPT') {
-                         fullAmountDisplay = `${maxAmount} MPT`;
-                    } else {
-                         fullAmountDisplay = `${maxAmount} ${currency}`;
-                    }
+                    const fullAmountDisplay = this.formatVaultBalance(asset, totalAssets);
 
                     let vaultSequence: number | null = null;
                     if (obj.PreviousTxnID) {
@@ -278,7 +279,7 @@ export class VaultUtilService {
                          tab: activeTab,
                          VaultSequence: vaultSequence || obj.Sequence || 0,
                          Sequence: obj.Sequence || 0,
-                         amount: maxAmount,
+                         amount: totalAssets,
                          amountDisplay: fullAmountDisplay,
                          currency: currency,
                          issuer: issuer,
@@ -320,7 +321,7 @@ export class VaultUtilService {
                     const vault = result.result.vault;
                     // Parse and format the vault data
                     const asset = vault.Asset || vault.SendMax;
-                    const maxAmount = this.parseAssetsMaximum(vault.AssetsMaximum);
+                    const totalAssets = this.parseAssetsMaximum(vault.AssetsTotal ?? vault.AssetsAvailable);
                     const assetsAvailable = this.parseAssetsMaximum(vault.AssetsAvailable);
                     const assetsTotal = this.parseAssetsMaximum(vault.AssetsTotal);
 
@@ -329,7 +330,8 @@ export class VaultUtilService {
                          index: vault.index || vault.id || '',
                          VaultSequence: vault.VaultSequence || vault.Sequence || 0,
                          Sequence: vault.Sequence || 0,
-                         amount: maxAmount,
+                         amount: totalAssets,
+                         amountDisplay: this.formatVaultBalance(asset, totalAssets),
                          owner: vault.Owner || vault.Account || '',
                          Account: vault.Owner || vault.Account || '',
                          Asset: asset,
@@ -388,7 +390,7 @@ export class VaultUtilService {
           return vaults.map(vault => {
                const vaultId = vault.index || vault.id || '';
                const asset = vault.Asset || vault.SendMax;
-               const amount = this.formatVaultAmount(asset, vault.AssetsMaximum);
+               const amount = this.formatVaultAmount(asset, vault.AssetsTotal ?? vault.AssetsAvailable ?? '0');
                const owner = vault.owner || vault.Account || vault.Owner || '';
                const shortOwner = owner.length > 12 ? `${owner.slice(0, 6)}...${owner.slice(-6)}` : owner;
                const shortId = vaultId.length > 16 ? `${vaultId.slice(0, 8)}...${vaultId.slice(-8)}` : vaultId;
@@ -427,7 +429,7 @@ export class VaultUtilService {
           return filteredVaults.map(vault => {
                const vaultId = vault.index || vault.id || '';
                const asset = vault.Asset || vault.SendMax;
-               const amount = this.formatVaultAmount(asset, vault.AssetsMaximum);
+               const amount = this.formatVaultAmount(asset, vault.AssetsTotal ?? vault.AssetsAvailable ?? '0');
                const owner = vault.owner || vault.Account || vault.Owner || '';
                const shortOwner = owner.length > 12 ? `${owner.slice(0, 6)}...${owner.slice(-6)}` : owner;
                const shortId = vaultId.length > 16 ? `${vaultId.slice(0, 8)}...${vaultId.slice(-8)}` : vaultId;

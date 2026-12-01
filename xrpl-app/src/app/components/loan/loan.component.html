@@ -33,7 +33,7 @@
                >
                </app-loan-set>
                } @else if (tab === 'payLoan') {
-               <app-loan-pay (canPayLoanChange)="onCanPayLoanChange($event)"></app-loan-pay>
+               <app-loan-pay (canPayLoanChange)="onCanPayLoanChange($event)" (loanBrokerIdSelected)="loadLoanPaymentAsset($event)"></app-loan-pay>
                } @else if (tab === 'deleteLoan') {
                <app-loan-delete (canDeleteLoanChange)="onCanDeleteLoanChange($event)" />
                }

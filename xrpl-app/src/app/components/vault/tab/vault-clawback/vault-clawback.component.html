@@ -121,7 +121,7 @@
 
                     <!-- Show holder count -->
                     @if (holderItems().length > 0) {
-                    <p class="text-xs text-gray-500 mt-1">{{ holderItems().length }} holder{{ holderItems().length > 1 ? 's' : '' }} found</p>
+                    <p class="text-xs text-gray-500 mt-2">{{ holderItems().length }} holder{{ holderItems().length > 1 ? 's' : '' }} found</p>
                     }
 
                     <app-field-helper title="Holder Account" [items]="holderHelperItems" [show]="showHolderHelper" />
@@ -206,7 +206,7 @@
                               <p class="text-sm font-medium text-amber-800">Clawback Warning</p>
                               <p class="text-sm text-amber-700 mt-1">
                                    This action will clawback <strong>{{ clawbackAmount ? clawbackAmount : 'all' }}</strong> {{ getAssetType() }} from <strong class="font-mono">{{ getHolderDisplay(selectedHolder()) }}</strong>. @if (isAllAmount(clawbackAmount)) {
-                                   <span class="block mt-1 font-medium">⚠️ This will clawback all funds from this holder.</span>
+                                   <span class="block mt-1 font-medium"><ng-icon name="heroExclamationTriangle" size="14" class="mr-1 inline-block align-middle" />This will clawback all funds from this holder.</span>
                                    }
                               </p>
                          </div>

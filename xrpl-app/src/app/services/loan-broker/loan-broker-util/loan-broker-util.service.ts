@@ -174,9 +174,9 @@ export class LoanBrokerUtilService {
      async getBrokerByIdFromLedger(client: xrpl.Client, brokerId: string): Promise<LoanBrokerDisplayItem | null> {
           try {
                const result = await this.xrplCache.getBrokerInfo(client, brokerId);
+               const node = result.result?.node;
 
-               if (result.result?.node || result.result?.node.LedgerEntryType !== 'LoanBroker') {
-                    const node = result.result.node;
+               if (node?.LedgerEntryType === 'LoanBroker') {
                     // Parse the node data
                     let decodedData = '';
                     if (node.Data) {
@@ -186,21 +186,22 @@ export class LoanBrokerUtilService {
                               decodedData = node.Data;
                          }
                     }
+                    const loanBrokerId = node.LoanBrokerID || node.index || node.id || brokerId;
 
                     return {
                          tab: 'coverDeposit' as any,
-                         id: node.index || node.id || '',
-                         index: node.index || node.id || '',
+                         id: node.index || node.id || brokerId,
+                         index: node.index || node.id || brokerId,
                          VaultID: node.VaultID || '',
-                         LoanBrokerID: node.LoanBrokerID || node.index || node.id || '',
+                         LoanBrokerID: loanBrokerId,
                          Data: decodedData,
                          ManagementFeeRate: node.ManagementFeeRate,
                          DebtMaximum: this.formatXRPLNumber(node.DebtMaximum),
                          CoverRateMinimum: node.CoverRateMinimum,
                          CoverRateLiquidation: node.CoverRateLiquidation,
-                         owner: node.Account || node.Owner || '',
-                         Account: node.Account || node.Owner || '',
-                         display: `Broker ${(node.LoanBrokerID || node.index || '').slice(0, 8)}...`,
+                         owner: node.Owner || '',
+                         Account: node.Account || '',
+                         display: `Broker ${loanBrokerId.slice(0, 8)}...`,
                     };
                }
                return null;

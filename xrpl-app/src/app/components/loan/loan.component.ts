@@ -203,6 +203,20 @@ export class LoanComponent extends WalletDestinationBase implements OnInit, OnDe
           });
      }
 
+     async loadLoanPaymentAsset(loanBrokerId: string): Promise<void> {
+          this.loanStoreService.setField('assetScale', null);
+          if (!loanBrokerId) return;
+
+          try {
+               const env = await this.txEnvironmentService.getValidatedEnvironment(false);
+               if (!env?.client) throw new Error('Unable to connect to the XRPL to load the loan asset.');
+               await this.loadLoanBrokerAndVault(env.client, loanBrokerId);
+          } catch (error) {
+               console.error('Failed to load loan payment asset:', error);
+               this.toastService.error(error instanceof Error ? error.message : 'Failed to load loan asset details.', AppConstants.TOAST.ERROR);
+          }
+     }
+
      public async performAction(): Promise<void> {
           let currentTab = this.loanViewModelService.activeTab();
           let wallet = this.currentWallet();
@@ -277,12 +291,9 @@ export class LoanComponent extends WalletDestinationBase implements OnInit, OnDe
 
           if (currentTab === 'payLoan') {
                try {
-                    const brokerResult = await this.xrplCacheService.getBrokerInfo(env.client, this.loanStoreService.loanBrokerId());
-                    const broker = brokerResult.result.node;
-                    const vaultResult = await this.xrplCacheService.getVaultInfo(env.client, broker.VaultID);
-
-                    this.loanBrokerStoreService.setField('existingBrokers', [broker]);
-                    this.vaultStoreService.setField('existingVaults', [vaultResult.result.vault]);
+                    const loanBrokerId = this.loanStoreService.loanBrokerId();
+                    if (!loanBrokerId) throw new Error('Select a loan before making a payment.');
+                    await this.loadLoanBrokerAndVault(env.client, loanBrokerId);
                } catch (error) {
                     console.error('Failed to load the selected loan broker and vault:', error);
                     this.toastService.error(error instanceof Error ? error.message : 'Failed to load the selected loan details.', AppConstants.TOAST.ERROR);
@@ -352,6 +363,74 @@ export class LoanComponent extends WalletDestinationBase implements OnInit, OnDe
 
           await this.handleTxResult(txResult, env.client, env.wallet, '', this.mptStoreService.destination(), '', {});
           this.txUiService.resetCurrentStepToIdle();
+     }
+
+     private async loadLoanBrokerAndVault(client: xrpl.Client, loanBrokerId: string): Promise<void> {
+          const brokerResult = await this.xrplCacheService.getBrokerInfo(client, loanBrokerId);
+          const brokerNode = brokerResult.result?.node;
+          if (!brokerNode || brokerNode.LedgerEntryType !== 'LoanBroker') {
+               throw new Error(`Loan broker ${loanBrokerId} was not found on the validated ledger.`);
+          }
+
+          const vaultId = brokerNode.VaultID;
+          if (!vaultId) throw new Error(`Loan broker ${loanBrokerId} does not reference a vault.`);
+
+          const vaultResult = await this.xrplCacheService.getVaultInfo(client, vaultId);
+          const vaultNode = vaultResult.result?.vault;
+          if (!vaultNode) throw new Error(`Vault ${vaultId} for loan broker ${loanBrokerId} was not found.`);
+
+          const normalizedBroker = {
+               ...brokerNode,
+               id: brokerNode.index || loanBrokerId,
+               index: brokerNode.index || loanBrokerId,
+               LoanBrokerID: brokerNode.LoanBrokerID || loanBrokerId,
+          };
+          const normalizedVault = {
+               ...vaultNode,
+               id: vaultNode.index || vaultId,
+               index: vaultNode.index || vaultId,
+          };
+
+          let assetScale: number | null = null;
+          const asset = normalizedVault.Asset || normalizedVault.SendMax;
+          const mptIssuanceId = asset?.mpt_issuance_id;
+          if (mptIssuanceId) {
+               const cachedMpt = this.mptStoreService.existingMpts().find(mpt =>
+                    mpt.mpt_issuance_id === mptIssuanceId || mpt.MPTokenIssuanceID === mptIssuanceId || mpt.id === mptIssuanceId
+               );
+               assetScale = this.mptStoreService.assetScaleCache().get(mptIssuanceId) ?? cachedMpt?.AssetScale ?? null;
+
+               if (assetScale === null) {
+                    const issuanceResult = await client.request({
+                         command: 'ledger_entry',
+                         mpt_issuance: mptIssuanceId,
+                         ledger_index: 'validated',
+                    } as any);
+                    const issuance = (issuanceResult.result as any)?.node;
+                    if (!issuance) throw new Error(`Unable to load MPT issuance ${mptIssuanceId}.`);
+                    assetScale = Number(issuance.AssetScale ?? 0);
+               }
+
+               const verifiedAssetScale = assetScale;
+               if (typeof verifiedAssetScale !== 'number' || !Number.isInteger(verifiedAssetScale) || verifiedAssetScale < 0 || verifiedAssetScale > 15) {
+                    throw new Error(`Invalid MPT asset scale for issuance ${mptIssuanceId}.`);
+               }
+               assetScale = verifiedAssetScale;
+               this.mptStoreService.updateField('assetScaleCache', cache => new Map(cache).set(mptIssuanceId, verifiedAssetScale));
+          }
+
+          if (this.loanStoreService.loanBrokerId() !== loanBrokerId) return;
+
+          const currentBrokers = this.loanBrokerStoreService.existingBrokers();
+          this.loanBrokerStoreService.setField('existingBrokers', [
+               ...currentBrokers.filter(broker => broker.id !== loanBrokerId && broker.index !== loanBrokerId && broker.LoanBrokerID !== loanBrokerId),
+               { ...normalizedBroker, tab: 'modifyBroker' },
+          ]);
+          this.vaultStoreService.updateField('existingVaults', vaults => [
+               ...vaults.filter(vault => (vault.index || vault.id) !== vaultId),
+               normalizedVault,
+          ]);
+          this.loanStoreService.setField('assetScale', assetScale);
      }
 
      protected async refreshAccountObject(env: any): Promise<void> {
