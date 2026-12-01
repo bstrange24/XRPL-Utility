@@ -439,10 +439,13 @@ export class WalletPanelComponent extends PerformanceBaseComponent implements On
      });
 
      toggleAllWallets(): void {
-          if (this.areAllCollapsed()) {
-               this.walletManagerService.groups().forEach(group => {
-                    if (group.collapsed) this.walletManagerService.setGroupCollapsed(group.id, false);
-               });
+          const expandAll = this.areAllCollapsed();
+          this.walletManagerService.groups().forEach(group => {
+               const collapsed = !expandAll;
+               if (group.collapsed !== collapsed) this.walletManagerService.setGroupCollapsed(group.id, collapsed);
+          });
+
+          if (expandAll) {
                this.expandedWallets.set(new Set(this.wallets.map((_, i) => i)));
           } else {
                this.expandedWallets.set(new Set());

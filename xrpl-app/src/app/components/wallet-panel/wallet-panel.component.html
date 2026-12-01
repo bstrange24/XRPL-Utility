@@ -35,7 +35,7 @@
                               Generate New Wallet
                          </button>
 
-                         <button (click)="toggleAllWallets()" class="btn-ghost-small flex items-center gap-2" title="{{ areAllCollapsed() ? 'Expand All' : 'Collapse All' }}" [disabled]="wallets.length === 0">
+                         <button (click)="toggleAllWallets()" class="btn-ghost-small flex items-center gap-2" title="{{ areAllCollapsed() ? 'Expand All wallets and groups' : 'Collapse All wallets and groups' }}" [disabled]="wallets.length === 0">
                               <lucide-icon [name]="areAllCollapsed() ? 'chevron-down' : 'chevron-up'" size="16" />
                               <span class="hidden sm:inline"> {{ areAllCollapsed() ? 'Expand All Wallets' : 'Collapse All Wallets' }} </span>
                          </button>

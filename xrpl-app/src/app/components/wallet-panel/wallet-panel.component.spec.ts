@@ -321,11 +321,14 @@ describe('WalletPanelComponent', () => {
           });
 
           it('should toggle all wallets', () => {
+               walletManagerService.groups.set([{ id: 'mpt', name: 'MPT', collapsed: false }]);
                component.toggleAllWallets();
                expect(component.expandedWallets().size).toBe(3);
+               expect(walletManagerService.setGroupCollapsed).not.toHaveBeenCalled();
 
                component.toggleAllWallets();
                expect(component.expandedWallets().size).toBe(0);
+               expect(walletManagerService.setGroupCollapsed).toHaveBeenCalledWith('mpt', true);
           });
 
           it('should compute areAllCollapsed correctly', () => {
