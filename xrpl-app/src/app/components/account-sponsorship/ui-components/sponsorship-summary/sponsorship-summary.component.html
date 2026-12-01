@@ -1,0 +1,30 @@
+@if (info(); as data) {
+<app-summary-container [walletName]="data.walletName" [summaryText]="summaryText()" [itemCount]="itemCount()" buttonLabel="sponsorship records" emptyStateMessage="No sponsorship data found." emptyStateSubMessage="Sponsorship objects and sponsored ledger entries will appear here when available.">
+     <div items-list class="flex flex-col gap-3 p-1">
+          <app-summary-item [selected]="false" [copyValue]="data.address" (onCopyClick)="copyUtilService.copyAndToast($event, 'Account address')" copyTooltip="Copy account address">
+               <div item-content>
+                    <div class="text-xs text-gray-500">Selected account</div>
+                    <div class="break-all pt-2 font-mono text-sm">{{ data.address }}</div>
+               </div>
+          </app-summary-item>
+          @if (data.accountSponsor) {
+          <app-summary-item [selected]="false" [copyValue]="data.accountSponsor" (onCopyClick)="copyUtilService.copyAndToast($event, 'Sponsor address')" copyTooltip="Copy sponsor address">
+               <div item-content>
+                    <div class="text-xs text-gray-500">Account reserve sponsor</div>
+                    <div class="break-all pt-2 font-mono text-sm">{{ data.accountSponsor }}</div>
+               </div>
+          </app-summary-item>
+          }
+          <div class="grid grid-cols-2 gap-3">
+               <div class="rounded-xl bg-gray-50 p-3">
+                    <div class="text-xs text-gray-500">Relationships</div>
+                    <div class="mt-1 text-xl font-semibold">{{ data.sponsorshipEntries }}</div>
+               </div>
+               <div class="rounded-xl bg-gray-50 p-3">
+                    <div class="text-xs text-gray-500">Sponsored entries</div>
+                    <div class="mt-1 text-xl font-semibold">{{ data.sponsoredEntries }}</div>
+               </div>
+          </div>
+     </div>
+</app-summary-container>
+}

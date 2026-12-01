@@ -1,0 +1,55 @@
+<div class="space-y-6">
+     <section class="card-base">
+          <h4 class="section-heading">
+               <lucide-icon name="handshake" class="section-heading-icon-green"></lucide-icon>
+               Co-sign a transaction as sponsor
+          </h4>
+          <!-- <p class="text-secondary">Use the selected wallet as sponsor to sign a transaction that its submitting account has already signed.</p> -->
+
+          <div class="space-y-2">
+               <div>
+                    <span class="label-primary">Account-signed transaction JSON or transaction blob</span>
+                    <div class="flex items-center gap-2">
+                         <p class="text-secondary">Provide the transaction that needs the sponsor's signature.</p>
+                         <button type="button" (click)="toggleHelper(showTransactionHelper)" class="text-gray-400 hover:text-gray-600 pb-2">
+                              <ng-icon name="heroQuestionMarkCircle" size="14" />
+                         </button>
+                    </div>
+                    <textarea class="input-base-font-mono min-h-40 text-xs" [ngModel]="store.signedTransactionInput()" (ngModelChange)="updateInput($event)" placeholder="Paste the signed transaction JSON or tx_blob provided by the submitting account"></textarea>
+               </div>
+               <app-field-helper title="Account-signed transaction" [items]="fieldHelpers.cosignTransaction" [show]="showTransactionHelper" />
+          </div>
+          <div class="alert-info mt-2 mb-1">
+               <div class="alert-content">The transaction must already include <code>Sponsor</code> and <code>SponsorFlags</code>, and must be signed by its submitting account. This step only creates the sponsor signature; it does not submit the transaction.</div>
+          </div>
+
+          @if (store.signedTransactionBlob()) {
+          <div class="mt-6 space-y-4">
+               <div class="flex flex-wrap items-center justify-between gap-2">
+                    <strong class="label-primary !mb-0">Signed by sponsor</strong>
+                    <span class="text-caption font-mono">Hash: {{ store.signingHash() }}</span>
+               </div>
+               <div class="space-y-2">
+                    <div>
+                         <div class="field-label">
+                              <label for="sponseeAccount" class="label-primary">Signed transaction blob <span class="text-red-500">*</span></label>
+                         </div>
+                         <div class="flex items-center gap-2">
+                              <p class="text-secondary">This blob contains the submitting account's and sponsor's signatures.</p>
+                              <button type="button" (click)="toggleHelper(showSignedBlobHelper)" class="text-gray-400 hover:text-gray-600 pb-2">
+                                   <ng-icon name="heroQuestionMarkCircle" size="14" />
+                              </button>
+                         </div>
+                         <textarea class="input-base-font-mono min-h-24 text-xs" readonly [value]="store.signedTransactionBlob()"></textarea>
+                    </div>
+                    <app-field-helper title="Signed transaction blob" [items]="fieldHelpers.signedBlob" [show]="showSignedBlobHelper" />
+               </div>
+               <button type="button" class="btn-secondary w-fit" (click)="copyText(store.signedTransactionBlob())">Copy transaction blob</button>
+               <details>
+                    <summary class="label-primary !mb-0 cursor-pointer">View signed transaction JSON</summary>
+                    <textarea class="input-base-font-mono mt-3 min-h-48 text-xs" readonly [value]="store.signedTransactionJson()"></textarea>
+               </details>
+          </div>
+          }
+     </section>
+</div>

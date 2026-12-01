@@ -1,0 +1,50 @@
+<div class="space-y-6">
+     <!-- Sponsorship Data Card -->
+     <section class="card-base">
+          <h4 class="section-heading">
+               <lucide-icon name="handshake" class="section-heading-icon-green"></lucide-icon>
+               Selected account sponsorship data
+          </h4>
+
+          <div class="space-y-2">
+               <div>
+                    <div class="flex items-center gap-2">
+                         <p class="text-secondary mb-1">Sponsorship relationships and sponsored ledger entries returned by <code>account_objects</code>.</p>
+                         <button type="button" (click)="toggleHelper(showLedgerHelper)" class="text-gray-400 hover:text-gray-600 pb-2">
+                              <ng-icon name="heroQuestionMarkCircle" size="14" />
+                         </button>
+                    </div>
+               </div>
+               <app-field-helper title="Sponsorship ledger" [items]="fieldHelpers.ledger" [show]="showLedgerHelper" />
+          </div>
+
+          @if (store.accountSponsor(); as sponsor) {
+          <div class="alert-info">
+               <div class="alert-content"><strong>Account reserve sponsor:</strong> <span class="font-mono">{{ sponsor }}</span></div>
+          </div>
+          } @if (store.ledgerObjects().length) {
+          <div class="mt-5 space-y-3">
+               @for (entry of store.ledgerObjects(); track $index) {
+               <article class="card-base-sm">
+                    <div class="flex flex-wrap items-center justify-between gap-2">
+                         <strong class="label-primary !mb-0">{{ viewModel.getLedgerEntryType(entry) }}</strong>
+                         @if (viewModel.getLedgerEntrySponsor(entry); as entrySponsor) {
+                         <span class="text-caption">Sponsor · {{ entrySponsor }}</span>
+                         }
+                    </div>
+                    <dl class="mt-3 grid gap-2 sm:grid-cols-2">
+                         @for (field of viewModel.getLedgerFields(entry); track field.key) {
+                         <div class="min-w-0">
+                              <dt class="text-caption !mb-0">{{ field.key }}</dt>
+                              <dd class="label-primary !mb-0 !font-normal break-all font-mono text-xs">{{ field.value }}</dd>
+                         </div>
+                         }
+                    </dl>
+               </article>
+               }
+          </div>
+          } @else {
+          <div class="empty-state min-h-32">{{ store.isLedgerLoading() ? 'Loading sponsorship data…' : 'No sponsorship objects or sponsored ledger entries were returned for this account.' }}</div>
+          }
+     </section>
+</div>

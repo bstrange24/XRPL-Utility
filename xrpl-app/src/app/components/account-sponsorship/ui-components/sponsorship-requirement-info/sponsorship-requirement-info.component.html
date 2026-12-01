@@ -1,0 +1,40 @@
+<div class="space-y-6 p-3">
+     <button type="button" class="requirement-main" [attr.aria-expanded]="isExpanded()" aria-controls="sponsorship-info" (click)="isExpanded.set(!isExpanded())">
+          <span class="flex items-center gap-3">
+               <ng-icon name="heroInformationCircle" size="22" class="text-blue-600" />
+               <span class="font-semibold text-gray-900">Sponsored Fees &amp; Reserves</span>
+          </span>
+          <lucide-icon [name]="isExpanded() ? 'chevron-up' : 'chevron-down'" size="16" class="text-gray-500" />
+     </button>
+
+     <div id="sponsorship-info">
+          @if (isExpanded()) {
+          <div [@expandCollapse] class="space-y-5 overflow-hidden">
+               <section class="rounded-2xl border border-gray-200 bg-white p-5">
+                    <p class="text-sm text-gray-600">XLS-0068 lets an account sponsor transaction fees and ledger reserves for another account without taking control of its keys.</p>
+               </section>
+               <section class="sponsorship-help-grid rounded-2xl border border-gray-200 bg-white p-5">
+                    <div>
+                         <h4>Prefunded relationships</h4>
+                         <ul>
+                              <li>Fee and reserve budgets are separate allowances.</li>
+                              <li>Maximum fee limits the fee paid for an individual transaction.</li>
+                              <li>Require-sign settings determine when the sponsor must co-sign.</li>
+                         </ul>
+                    </div>
+                    <div>
+                         <h4>Reserve transfers</h4>
+                         <ul>
+                              <li>Account-level sponsorship needs both the account and sponsor signatures.</li>
+                              <li>Ledger objects can use a prefunded relationship where permitted by the amendment.</li>
+                              <li>Ending sponsorship returns the reserve burden to the sponsee.</li>
+                         </ul>
+                    </div>
+               </section>
+               <section class="rounded-2xl border border-amber-200 bg-amber-50 p-5">
+                    <p class="text-sm text-amber-800">Deleting a Sponsorship object does not remove existing sponsored-object fields. Use SponsorshipTransfer to change or end reserve coverage on an existing account or object.</p>
+               </section>
+          </div>
+          }
+     </div>
+</div>

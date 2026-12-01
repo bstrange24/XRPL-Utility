@@ -1,13 +1,14 @@
-import { ChangeDetectionStrategy, Component, EventEmitter, Output, inject, HostListener, ElementRef, signal, computed, effect } from '@angular/core';
 import { CommonModule } from '@angular/common';
-import { RouterModule, Router } from '@angular/router';
-import { NgIcon } from '@ng-icons/core';
-import { ThemeService } from '../../../../services/utils/theme/theme.service';
+import { ChangeDetectionStrategy, Component, computed, effect, ElementRef, EventEmitter, HostListener, inject, Output, signal } from '@angular/core';
 import { toSignal } from '@angular/core/rxjs-interop';
-import { NavbarStore } from '../../../../services/shared/navbar/navbar-store.service';
-import { ConnectionStatusComponent } from '../../connection-status/connection-status.component';
-import { XrplService } from '../../../../services/xrpl-services/xrpl.service';
+import { Router, RouterModule } from '@angular/router';
+import { NgIcon } from '@ng-icons/core';
 import { LucideAngularModule } from 'lucide-angular';
+
+import { NavbarStore } from '../../../../services/shared/navbar/navbar-store.service';
+import { ThemeService } from '../../../../services/utils/theme/theme.service';
+import { XrplService } from '../../../../services/xrpl-services/xrpl.service';
+import { ConnectionStatusComponent } from '../../connection-status/connection-status.component';
 
 @Component({
      selector: 'app-navbar',
@@ -80,7 +81,7 @@ export class NavbarComponent {
      }
 
      isAccountsActive(): boolean {
-          const accountsRoutes = ['/account-balance-changes', '/account-configurator', '/account-delegate', '/delete-account', '/create-credentials', '/permissioned-domain', '/create-did', '/tickets'];
+          const accountsRoutes = ['/account-balance-changes', '/account-configurator', '/account-sponsorship', '/account-delegate', '/delete-account', '/create-credentials', '/permissioned-domain', '/create-did', '/tickets'];
           return accountsRoutes.some(route => this.router.url === route || this.router.url.startsWith(route + '?'));
      }
 

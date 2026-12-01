@@ -1,0 +1,232 @@
+import { CommonModule } from '@angular/common';
+import { ChangeDetectionStrategy, Component, computed, inject, OnInit } from '@angular/core';
+import { ActivatedRoute } from '@angular/router';
+import * as xrpl from 'xrpl';
+
+import { AppConstants } from '../../core/app.constants';
+import { AcccountDataService } from '../../services/account-data/acccount-data.service';
+import { ConnectionGuardService } from '../../services/shared/connection-guard/connection-guard.service';
+import { StorageService } from '../../services/shared/local-storage/storage.service';
+import { SponsorshipStoreService } from '../../services/sponsorship/sponsorship-store/sponsorship-store.service';
+import { SponsorshipTransactionBuilderService } from '../../services/sponsorship/sponsorship-transaction-builder/sponsorship-transaction-builder.service';
+import { SponsorshipTransactionOrchestratorService } from '../../services/sponsorship/sponsorship-transaction-orchestrator/sponsorship-transaction-orchestrator.service';
+import { SponsorshipTransactionViewModelService } from '../../services/sponsorship/sponsorship-transaction-view-model/sponsorship-transaction-view-model.service';
+import { TransactionDropdownService } from '../../services/transaction-dropdown/transaction-dropdown.service';
+import { PrepareTxEnvironmentResult,TxEnvironmentService } from '../../services/transaction-environment/tx-environment.service';
+import { TransactionUiService } from '../../services/transaction-ui/transaction-ui.service';
+import { CopyUtilService } from '../../services/utils/copy-util/copy-util.service';
+import { RightPanelService } from '../../services/utils/right-panel/right-panel.service';
+import { ToastService } from '../../services/utils/toast/toast.service';
+import { WalletManagerService } from '../../services/wallets/manager/wallet-manager.service';
+import { WalletDataService } from '../../services/wallets/refresh-wallet/refresh-wallets.service';
+import { WalletDestinationBase } from '../../services/wallets/walletDestinationBase';
+import { ButtonTooltipComponent } from '../shared/button-tooltip/button-tooltip.component';
+import { TransactionOptionsComponent } from '../shared/transaction-options/transaction-options.component';
+import { TransactionPreviewComponent } from '../shared/transaction-preview/transaction-preview.component';
+import { ExecutionTimeDisplayComponent } from '../shared/ui-components/execution-time/execution-time.component';
+import { TabMenuWithInfoComponent } from '../shared/ui-components/tab-with-menu/tab-with-info.component';
+import { WarningMessageComponent } from '../shared/ui-components/warning-message/warning-message.component';
+import { SPONSORSHIP_ROLE, SPONSORSHIP_TAB, SponsorshipTab } from './constants/sponsorship.constants';
+import { SPONSORSHIP_TAB_META, SPONSORSHIP_TABS } from './constants/sponsorship.ui';
+import { SponsorshipCosignComponent } from './tab/sponsorship-cosign/sponsorship-cosign.component';
+import { SponsorshipDeleteComponent } from './tab/sponsorship-delete/sponsorship-delete.component';
+import { SponsorshipLedgerComponent } from './tab/sponsorship-ledger/sponsorship-ledger.component';
+import { SponsorshipManageComponent } from './tab/sponsorship-manage/sponsorship-manage.component';
+import { SponsorshipTransferComponent } from './tab/sponsorship-transfer/sponsorship-transfer.component';
+import { SponsorshipRequirementInfoComponent } from './ui-components/sponsorship-requirement-info/sponsorship-requirement-info.component';
+import { SponsorshipSummaryComponent } from './ui-components/sponsorship-summary/sponsorship-summary.component';
+
+@Component({
+     selector: 'app-account-sponsorship',
+     standalone: true,
+     imports: [
+          CommonModule,
+          TabMenuWithInfoComponent,
+          WarningMessageComponent,
+          ButtonTooltipComponent,
+          TransactionOptionsComponent,
+          TransactionPreviewComponent,
+          ExecutionTimeDisplayComponent,
+          SponsorshipManageComponent,
+          SponsorshipTransferComponent,
+          SponsorshipCosignComponent,
+          SponsorshipDeleteComponent,
+          SponsorshipLedgerComponent,
+     ],
+     templateUrl: './account-sponsorship.component.html',
+     styleUrl: './account-sponsorship.component.css',
+     changeDetection: ChangeDetectionStrategy.OnPush,
+})
+export class AccountSponsorshipComponent extends WalletDestinationBase implements OnInit {
+     readonly connectionGuard = inject(ConnectionGuardService);
+     readonly walletManagerService = inject(WalletManagerService);
+     readonly sponsorshipStore = inject(SponsorshipStoreService);
+     readonly sponsorshipBuilder = inject(SponsorshipTransactionBuilderService);
+     readonly sponsorshipOrchestrator = inject(SponsorshipTransactionOrchestratorService);
+     readonly sponsorshipViewModel = inject(SponsorshipTransactionViewModelService);
+     private readonly rightPanelService = inject(RightPanelService);
+     private accountDetailsRequestId = 0;
+
+     readonly menuTabs = SPONSORSHIP_TABS;
+     readonly tabMeta = SPONSORSHIP_TAB_META;
+     readonly canPerformAction = computed(() => this.connectionGuard.isConnectionReady() && this.canSubmit());
+
+     constructor() {
+          super(
+               inject(WalletManagerService),
+               inject(TransactionUiService),
+               inject(TransactionDropdownService),
+               inject(WalletDataService),
+               inject(TxEnvironmentService),
+               inject(CopyUtilService),
+               inject(ToastService),
+               inject(AcccountDataService),
+               inject(ActivatedRoute),
+               inject(StorageService)
+          );
+     }
+
+     ngOnInit(): void {
+          this.transactionDropdownService.loadCustomDestinations();
+          this.rightPanelService.setPanel({
+               summaryComponent: SponsorshipSummaryComponent,
+               mainComponent: SponsorshipRequirementInfoComponent,
+          });
+          this.applyTabFromQueryParam(this.route, SPONSORSHIP_TAB, tab => this.setTab(tab));
+          void this.getAccountDetails(false);
+     }
+
+     setTab(tab: string): void {
+          if (SPONSORSHIP_TAB.includes(tab as SponsorshipTab)) {
+               const nextTab = tab as SponsorshipTab;
+               if (this.sponsorshipViewModel.activeTab() !== nextTab) this.clearTransactionPreview();
+               this.sponsorshipViewModel.activeTab.set(nextTab);
+          }
+     }
+
+     async submitSponsorshipSet(isDelete = false): Promise<void> {
+          try {
+               const account = this.currentWallet()?.classicAddress;
+               if (!account) throw new Error('Select a wallet first.');
+               const form = this.sponsorshipStore.getFormState();
+               form.sponsorshipRole = isDelete ? form.sponsorshipRole : SPONSORSHIP_ROLE.SPONSOR;
+               form.deleteSponsorship = isDelete;
+               const tx = this.sponsorshipBuilder.buildSponsorshipSet(account, form);
+               await this.executeTransaction(tx);
+          } catch (error) {
+               this.toastService.error(error instanceof Error ? error.message : 'Unable to prepare sponsorship transaction.', AppConstants.TOAST.ERROR);
+          }
+     }
+
+     async submitSponsorshipTransfer(): Promise<void> {
+          try {
+               const account = this.currentWallet()?.classicAddress;
+               if (!account) throw new Error('Select a wallet first.');
+               const form = this.sponsorshipStore.getFormState();
+               const tx = this.sponsorshipBuilder.buildSponsorshipTransfer(account, form);
+               const relatedAccount = form.transferAction === 'end' ? form.transferSponsee.trim() : form.newSponsorAddress.trim();
+               await this.executeTransaction(tx, form.newSponsorAddress.trim(), relatedAccount);
+          } catch (error) {
+               this.toastService.error(error instanceof Error ? error.message : 'Unable to prepare sponsorship transfer.', AppConstants.TOAST.ERROR);
+          }
+     }
+
+     signAsSponsor(): void {
+          try {
+               const wallet = this.walletManagerService.getSelectedWallet();
+               if (!wallet) throw new Error('Select the sponsor wallet first.');
+               this.sponsorshipStore.clearSignedTransaction();
+               const signed = this.sponsorshipOrchestrator.signAsSponsor(this.sponsorshipStore.signedTransactionInput(), wallet);
+               this.sponsorshipStore.setField('signedTransactionJson', JSON.stringify(signed.tx, null, 2));
+               this.sponsorshipStore.setField('signedTransactionBlob', signed.txBlob);
+               this.sponsorshipStore.setField('signingHash', signed.hash);
+               this.toastService.success('Sponsor signature added. Share the signed transaction blob with the submitting account.', AppConstants.TOAST.SUCCESS);
+          } catch (error) {
+               console.error('Sponsor co-signing failed:', error);
+               this.toastService.error(error instanceof Error ? error.message : 'Unable to sign as sponsor.', AppConstants.TOAST.ERROR);
+          }
+     }
+
+     clearFields(): void {
+          this.sponsorshipStore.resetForm();
+          this.sponsorshipStore.clearSignedTransaction();
+          this.txUiService.clearAllOptionsAndMessages();
+          this.clearTransactionPreview();
+          this.xrplTxOptionsStore.reset();
+     }
+
+     protected async onSelectedWalletIndexChange(): Promise<void> {
+          await this.getAccountDetails(false);
+     }
+
+     protected async refreshAccountObject(env: PrepareTxEnvironmentResult): Promise<void> {
+          this.updateSharedObjectsStore(env);
+          this.acccountDataService.refreshUiState(env.wallet, env.accountInfo, env.accountObjects);
+          this.setLedgerData(env);
+     }
+
+     protected clearInputFields(): void {
+          this.sponsorshipStore.resetForm();
+     }
+
+     async getAccountDetails(forceRefresh = false): Promise<void> {
+          const wallet = this.walletManagerService.getSelectedWallet();
+          const selectedAddress = wallet?.classicAddress;
+          if (!wallet || !selectedAddress) {
+               this.sponsorshipStore.setField('ledgerObjects', []);
+               this.sponsorshipStore.setField('accountSponsor', null);
+               return;
+          }
+
+          const requestId = ++this.accountDetailsRequestId;
+          this.isSummaryLoading.set(true);
+          this.sponsorshipStore.setField('isLedgerLoading', true);
+          try {
+               const env = await this.txEnvironmentService.prepareTxEnvironmentWithWallet(wallet, {
+                    includeAccountInfo: true,
+                    includeAccountObject: true,
+                    includeFee: false,
+                    forceRefresh,
+               });
+               if (requestId !== this.accountDetailsRequestId || selectedAddress !== this.walletManagerService.getSelectedWallet()?.classicAddress) return;
+               this.setLedgerData(env);
+          } catch (error) {
+               console.error('Failed to load sponsorship ledger data:', error);
+               this.toastService.error(error instanceof Error ? error.message : 'Failed to load sponsorship ledger data.', AppConstants.TOAST.ERROR);
+          } finally {
+               if (requestId === this.accountDetailsRequestId) {
+                    this.isSummaryLoading.set(false);
+                    this.sponsorshipStore.setField('isLedgerLoading', false);
+               }
+          }
+     }
+
+     private setLedgerData(env: PrepareTxEnvironmentResult): void {
+          const ledger = this.sponsorshipViewModel.buildLedgerState(env);
+          this.sponsorshipStore.setField('ledgerObjects', ledger.ledgerObjects);
+          this.sponsorshipStore.setField('accountSponsor', ledger.accountSponsor);
+     }
+
+     private async executeTransaction(tx: xrpl.SponsorshipSet | xrpl.SponsorshipTransfer, sponsorAddress = '', relatedAccount = ''): Promise<void> {
+          this.clearTransactionPreview();
+          const result = await this.sponsorshipOrchestrator.executeTransaction(tx, sponsorAddress);
+          if (!result.success) {
+               this.toastService.error(result.error || `${tx.TransactionType} failed.`, AppConstants.TOAST.ERROR);
+               return;
+          }
+          if (result.simulated) {
+               this.toastService.success(`Simulated ${tx.TransactionType}.`, AppConstants.TOAST.SUCCESS, false, result.hash, this.txUiService.explorerUrl() + 'tx/');
+               return;
+          }
+          if (!result.client || !result.wallet) {
+               this.toastService.error('Transaction completed without an account refresh context.', AppConstants.TOAST.ERROR);
+               return;
+          }
+          await this.handleTxResult({ success: true }, result.client, result.wallet, relatedAccount || null, null, '', { includeTicketObjects: true });
+     }
+
+     private clearTransactionPreview(): void {
+          this.txUiService.clearTxResultsHash();
+          this.txUiService.clearMessages();
+     }
+}

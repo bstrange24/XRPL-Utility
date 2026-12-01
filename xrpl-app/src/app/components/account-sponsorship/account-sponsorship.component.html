@@ -1,0 +1,72 @@
+@let tab = sponsorshipViewModel.activeTab();
+
+<div class="p-1">
+     <!-- <div class="card-base mb-4">
+          <div class="flex flex-wrap items-start justify-between gap-3">
+               <div>
+                    <h1 class="label-primary !mb-1 text-2xl">Sponsored fees &amp; reserves</h1>
+                    <p class="text-secondary !mb-0 max-w-3xl">Fund transaction fees or ledger reserves for another account, transfer reserve sponsorship, and review sponsor signatures.</p>
+               </div>
+               <a class="text-sm font-medium text-green-700 underline underline-offset-4 hover:text-green-800 dark:text-green-400" href="https://xls.xrpl.org/xls/XLS-0068-sponsored-fees-and-reserves.html" target="_blank" rel="noopener noreferrer">Read XLS-0068</a>
+          </div>
+     </div> -->
+
+     <app-tab-menu-with-info [tabs]="menuTabs" [active]="tab" [metaMap]="tabMeta" (activeChange)="setTab($event)" />
+
+     @if (txUiService.warningMessage) {
+     <app-warning-message [warningMessage]="safeWarningMessage()"></app-warning-message>
+     } @if (tab === 'manage') {
+     <app-sponsorship-manage [destinationItems]="destinationItems()" />
+     } @else if (tab === 'transfer') {
+     <app-sponsorship-transfer [destinationItems]="destinationItems()" />
+     } @else if (tab === 'delete') {
+     <app-sponsorship-delete [destinationItems]="destinationItems()" />
+     } @else if (tab === 'cosign') {
+     <app-sponsorship-cosign />
+     } @else if (tab === 'ledger') {
+     <app-sponsorship-ledger />
+     }
+
+     <app-transaction-options [showWhenTab]="['manage', 'delete', 'transfer']" [activeTab]="sponsorshipViewModel.activeTab" [multiSigningEnabled]="accountConfiguratorStoreService.multiSigningEnabled()" [regularKeySigningEnabled]="accountConfiguratorStoreService.regularKeySigningEnabled()" />
+
+     <div class="main-button-section">
+          @if (tab === 'manage') {
+          <app-button-tooltip [tooltipText]="!canPerformAction() ? 'Connect to the ledger and select a wallet first.' : ''">
+               <button type="button" class="btn-primary" [disabled]="!canPerformAction()" (click)="submitSponsorshipSet()">Submit SponsorshipSet</button>
+          </app-button-tooltip>
+          } @else if (tab === 'delete') {
+          <app-button-tooltip [tooltipText]="!canPerformAction() ? 'Connect to the ledger and select a wallet first.' : ''">
+               <button type="button" class="btn-primary" [disabled]="!canPerformAction()" (click)="submitSponsorshipSet(true)">Delete Sponsorship</button>
+          </app-button-tooltip>
+          } @else if (tab === 'transfer') {
+          <app-button-tooltip [tooltipText]="!canPerformAction() ? 'Connect to the ledger and select a wallet first.' : ''">
+               <button type="button" class="btn-primary" [disabled]="!canPerformAction()" (click)="submitSponsorshipTransfer()">Submit SponsorshipTransfer</button>
+          </app-button-tooltip>
+          } @else if (tab === 'cosign') {
+          <app-button-tooltip [tooltipText]="!walletManagerService.hasWallets() ? 'Select a sponsor wallet first.' : ''">
+               <button type="button" class="btn-primary" [disabled]="!walletManagerService.hasWallets()" (click)="signAsSponsor()">Add Sponsor Signature</button>
+          </app-button-tooltip>
+          } @else if (tab === 'ledger') {
+          <app-button-tooltip [tooltipText]="!hasWallets() ? 'Select a wallet first.' : ''">
+               <button type="button" class="btn-primary" [disabled]="sponsorshipStore.isLedgerLoading() || !hasWallets()" (click)="getAccountDetails(true)">{{ sponsorshipStore.isLedgerLoading() ? 'Refreshing…' : 'Refresh ledger data' }}</button>
+          </app-button-tooltip>
+          }
+          <div class="right-buttons">
+               <app-button-tooltip [tooltipText]="!isIdle() ? 'Wait for the current transaction to finish.' : ''">
+                    <button type="button" class="btn-secondary" [disabled]="!isIdle() || !hasWallets()" (click)="clearFields()">Clear Fields</button>
+               </app-button-tooltip>
+          </div>
+     </div>
+
+     @if (!isIdle()) {
+     <div class="mt-3">
+          <app-execution-time-display [time]="executionTime()"></app-execution-time-display>
+     </div>
+     }
+
+     <div class="pt-2">
+          <app-transaction-preview></app-transaction-preview>
+     </div>
+
+     <!-- <p class="mt-4 px-2 text-xs text-gray-500 dark:text-gray-400">Sponsorship transactions require the Sponsor amendment to be enabled on the connected network. Fees and reserve amounts are subject to XRPL ledger rules.</p> -->
+</div>

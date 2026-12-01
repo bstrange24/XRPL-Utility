@@ -1,0 +1,100 @@
+<div class="space-y-6">
+     <!-- Checks Details Card -->
+     <section class="card-base">
+          <h4 class="section-heading">
+               <lucide-icon name="handshake" class="section-heading-icon-green"></lucide-icon>
+               Reserve sponsorship transfer
+          </h4>
+          <!-- <p class="text-secondary">End, start, or reassign reserve coverage for an account or a supported ledger object.</p> -->
+
+          <div class="side-by-side-fields mt-3">
+               <!-- Transfer -->
+               <div class="space-y-2">
+                    <div>
+                         <div class="field-label">
+                              <label for="escrowCurrencyCode" class="label-primary">Transfer action <span class="text-red-500">*</span></label>
+                         </div>
+
+                         <div class="flex items-center gap-2">
+                              <p class="text-secondary">Choose whether to end, create, or reassign reserve sponsorship.</p>
+                              <button type="button" (click)="toggleHelper(showTransferActionHelper)" class="text-gray-400 hover:text-gray-600 pb-2">
+                                   <ng-icon name="heroQuestionMarkCircle" size="14" />
+                              </button>
+                         </div>
+                         <app-select-search-dropdown [items]="transferActionItems" [value]="selectedTransferActionItem()" [showShortAddress]="false" (valueChange)="updateTransferAction($event)" placeholder="Select transfer action..." emptyMessage="No transfer actions available" />
+                    </div>
+                    <app-field-helper title="Transfer action" [items]="fieldHelpers.transferAction" [show]="showTransferActionHelper" />
+               </div>
+
+               <!-- Object ID -->
+               <div class="space-y-2">
+                    <div>
+                         <span class="label-primary">Object ID <span class="font-normal text-gray-500">(optional)</span></span>
+                         <div class="flex items-center gap-2">
+                              <p class="text-secondary">Specify an object index, or leave blank for account-level sponsorship.</p>
+                              <button type="button" (click)="toggleHelper(showObjectIdHelper)" class="text-gray-400 hover:text-gray-600 pb-2">
+                                   <ng-icon name="heroQuestionMarkCircle" size="14" />
+                              </button>
+                         </div>
+                         <input class="input-base-font-mono" [ngModel]="store.objectId()" (ngModelChange)="setField('objectId', $event)" placeholder="64-character ledger index; blank for account" />
+                    </div>
+                    <app-field-helper title="Object ID" [items]="fieldHelpers.objectId" [show]="showObjectIdHelper" />
+               </div>
+          </div>
+
+          @if (store.transferAction() === 'end') {
+          <div class="space-y-2 mt-3">
+               <div>
+                    <div class="field-label">
+                         <label for="escrowCurrencyCode" class="label-primary">Sponsee account <span class="font-normal text-gray-500">(only when ending sponsorship as the sponsor) </span><span class="text-red-500">*</span></label>
+                    </div>
+
+                    <div class="flex items-center gap-2">
+                         <p class="text-secondary">Enter the sponsored account when the selected wallet is the sponsor.</p>
+                         <button type="button" (click)="toggleHelper(showSponseeHelper)" class="text-gray-400 hover:text-gray-600 pb-2">
+                              <ng-icon name="heroQuestionMarkCircle" size="14" />
+                         </button>
+                    </div>
+
+                    <app-select-search-dropdown
+                         app-focus-border
+                         [validateXrpAddress]="true"
+                         [showClearButton]="true"
+                         [clearOnEscape]="true"
+                         [validateOn]="'blur'"
+                         [closeWhenInvalid]="true"
+                         [items]="destinationItems()"
+                         [value]="selectedTransferSponseeItem()"
+                         [searchQueryInput]="transferSponseeSearchQuery()"
+                         (searchQueryChange)="onTransferSponseeSearchQueryChange($event)"
+                         (valueChange)="onTransferSponseeSelected($event)"
+                         placeholder="Select or enter the sponsee account; leave blank if you are the sponsee"
+                    />
+               </div>
+               <app-field-helper title="Sponsee account" [items]="fieldHelpers.sponsee" [show]="showSponseeHelper" />
+          </div>
+          } @else {
+          <!-- <div class="side-by-side-fields mt-3"> -->
+          <div class="space-y-2 mt-3">
+               <div>
+                    <span class="label-primary">New sponsor account</span>
+                    <div class="flex items-center gap-2">
+                         <p class="text-secondary">Choose the account that will take over reserve sponsorship.</p>
+                         <button type="button" (click)="toggleHelper(showNewSponsorHelper)" class="text-gray-400 hover:text-gray-600 pb-2">
+                              <ng-icon name="heroQuestionMarkCircle" size="14" />
+                         </button>
+                    </div>
+                    <app-select-search-dropdown [items]="sponsorWalletItems()" [value]="selectedSponsorWalletItem()" (valueChange)="updateSponsorWallet($event)" placeholder="Select a locally available sponsor wallet..." emptyMessage="No sponsor wallets available" />
+                    <span class="text-caption">A local sponsor wallet adds the required co-signature. Object sponsorship may use a prefunded relationship.</span>
+               </div>
+               <app-field-helper title="New sponsor account" [items]="fieldHelpers.newSponsor" [show]="showNewSponsorHelper" />
+          </div>
+          <!-- </div> -->
+          <div class="space-y-2">
+               <div class="alert-info mt-2 mb-1">
+                    <div class="alert-content"><strong>Account-level sponsorship needs two signatures.</strong> The selected wallet submits the transaction; the new sponsor wallet signs it as co-signer.</div>
+               </div>
+          </div>
+          }
+     </section>
+</div>

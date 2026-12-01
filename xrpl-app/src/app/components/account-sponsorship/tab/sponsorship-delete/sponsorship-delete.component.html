@@ -1,0 +1,57 @@
+<div class="space-y-6">
+     <!-- Delete Sponsorship Details Card -->
+     <section class="card-base">
+          <h4 class="section-heading">
+               <lucide-icon name="handshake" class="section-heading-icon-green"></lucide-icon>
+               Delete Sponsorship Relationship
+          </h4>
+          <!-- <p class="text-secondary">Remove the prefunded sponsorship relationship. Any remaining fee budget is returned to the sponsor; existing sponsored accounts and objects are not changed.</p> -->
+
+          <div class="side-by-side-fields mt-3">
+               <div class="space-y-2">
+                    <div>
+                         <div class="field-label">
+                              <label for="escrowCurrencyCode" class="label-primary">Selected account role <span class="text-red-500">*</span></label>
+                         </div>
+
+                         <div class="flex items-center gap-2">
+                              <p class="text-secondary">Choose whether the selected wallet is the sponsor or sponsee.</p>
+                              <button type="button" (click)="toggleHelper(showAccountRoleHelper)" class="text-gray-400 hover:text-gray-600 pb-2">
+                                   <ng-icon name="heroQuestionMarkCircle" size="14" />
+                              </button>
+                         </div>
+                         <app-select-search-dropdown [items]="sponsorshipRoleItems" [value]="selectedSponsorshipRoleItem()" [showShortAddress]="false" (valueChange)="updateSponsorshipRole($event)" placeholder="Select account role..." emptyMessage="No account roles available" />
+                    </div>
+                    <app-field-helper title="Selected account role" [items]="fieldHelpers.accountRole" [show]="showAccountRoleHelper" />
+               </div>
+
+               <div class="space-y-2">
+                    <div>
+                         <span class="label-primary">{{ store.sponsorshipRole() === 'sponsor' ? 'Sponsee account' : 'Sponsor account' }}</span>
+                         <div class="flex items-center gap-2">
+                              <p class="text-secondary">Select the other account in the sponsorship relationship.</p>
+                              <button type="button" (click)="toggleHelper(showCounterpartyHelper)" class="text-gray-400 hover:text-gray-600 pb-2">
+                                   <ng-icon name="heroQuestionMarkCircle" size="14" />
+                              </button>
+                         </div>
+                         <!-- @if (store.sponsorshipRole() === 'sponsor') { -->
+                         <app-select-search-dropdown app-focus-border [validateXrpAddress]="true" [showClearButton]="true" [clearOnEscape]="true" [validateOn]="'blur'" [closeWhenInvalid]="true" [items]="destinationItems()" [value]="selectedSponseeItem()" [searchQueryInput]="sponseeSearchQuery()" (searchQueryChange)="onSponseeSearchQueryChange($event)" (valueChange)="onSponseeSelected($event)" placeholder="Enter or select sponsee account address" />
+                         <!-- } @else { -->
+                         <!-- <input class="input-base" [ngModel]="store.counterpartyAddress()" (ngModelChange)="setField('counterpartyAddress', $event)" placeholder="r..." autocomplete="off" /> -->
+                         <!-- } -->
+                    </div>
+                    <app-field-helper title="Counterparty account" [items]="fieldHelpers.counterparty" [show]="showCounterpartyHelper" />
+               </div>
+          </div>
+
+          <div class="mt-5 space-y-2">
+               <div class="flex items-center gap-2">
+                    <p class="text-secondary">This action removes the sponsorship relationship.</p>
+                    <button type="button" (click)="toggleHelper(showDeleteRelationshipHelper)" class="text-gray-400 hover:text-gray-600 pb-2">
+                         <ng-icon name="heroQuestionMarkCircle" size="14" />
+                    </button>
+               </div>
+               <app-field-helper title="Delete relationship" [items]="fieldHelpers.deleteRelationship" [show]="showDeleteRelationshipHelper" />
+          </div>
+     </section>
+</div>

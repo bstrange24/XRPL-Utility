@@ -5,6 +5,7 @@ export const routes: Routes = [
      { path: 'account-balance-changes', loadComponent: () => import('./components/account-balance-changes/account-balance-changes.component').then(m => m.AccountChangesComponent), data: { title: 'Account Changes' } },
      { path: 'set-hook', loadComponent: () => import('./components/set-hook/set-hook.component').then(m => m.SetHookComponent), data: { title: 'Set Hook' } },
      { path: 'account-configurator', loadComponent: () => import('./components/account-configurator/account-configurator.component').then(m => m.AccountConfiguratorComponent), data: { title: 'Account Configurator' } },
+     { path: 'account-sponsorship', loadComponent: () => import('./components/account-sponsorship/account-sponsorship.component').then(m => m.AccountSponsorshipComponent), data: { title: 'Account Sponsorship' } },
      { path: 'wallet-configurator', loadComponent: () => import('./components/wallet-configurator/wallet-configurator.component').then(m => m.WalletConfiguratorComponent), data: { title: 'Wallet Configurator' } },
      { path: 'create-credentials', loadComponent: () => import('./components/credentials/credentials.component').then(m => m.CreateCredentialsComponent), data: { title: 'Account Credentials' } },
      { path: 'create-did', loadComponent: () => import('./components/did/did.component').then(m => m.DidComponent), data: { title: 'Account DID' } },
