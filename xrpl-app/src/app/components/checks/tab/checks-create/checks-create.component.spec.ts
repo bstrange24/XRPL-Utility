@@ -143,17 +143,17 @@ describe('ChecksCreateComponent', () => {
           it('should select currency and refresh data', async () => {
                await component.onCurrencySelected(mockCurrencyItem);
 
-               expect(trustlineCurrencyService.selectCurrency).toHaveBeenCalledWith('USD');
+               expect(trustlineCurrencyService.selectCurrency).toHaveBeenCalledWith('USD', false);
                expect(trustlineUtilService.loadTrustlines).toHaveBeenCalledWith(false);
-               expect(trustlineCurrencyService.refreshCurrentBalance).toHaveBeenCalled();
+               expect(trustlineCurrencyService.refreshCurrentBalance).not.toHaveBeenCalled();
           });
 
           it('should default to XRP when item is null', async () => {
                await component.onCurrencySelected(null);
 
-               expect(trustlineCurrencyService.selectCurrency).toHaveBeenCalledWith('XRP');
+               expect(trustlineCurrencyService.selectCurrency).toHaveBeenCalledWith('XRP', false);
                expect(trustlineUtilService.loadTrustlines).toHaveBeenCalledWith(false);
-               expect(trustlineCurrencyService.refreshCurrentBalance).toHaveBeenCalled();
+               expect(trustlineCurrencyService.refreshCurrentBalance).not.toHaveBeenCalled();
           });
 
           // Note: The component does NOT emit currencySelected event, so remove that test
@@ -178,15 +178,15 @@ describe('ChecksCreateComponent', () => {
           it('should select issuer and refresh data when currency exists', async () => {
                await component.onIssuerSelected(mockIssuerItem);
 
-               expect(trustlineCurrencyService.selectIssuer).toHaveBeenCalledWith('rIssuer123');
+               expect(trustlineCurrencyService.selectIssuer).toHaveBeenCalledWith('rIssuer123', false);
                expect(trustlineUtilService.loadTrustlines).toHaveBeenCalledWith(false);
-               expect(trustlineCurrencyService.refreshCurrentBalance).toHaveBeenCalled();
+               expect(trustlineCurrencyService.refreshCurrentBalance).not.toHaveBeenCalled();
           });
 
           it('should handle null issuer item', async () => {
                await component.onIssuerSelected(null);
 
-               expect(trustlineCurrencyService.selectIssuer).toHaveBeenCalledWith('');
+               expect(trustlineCurrencyService.selectIssuer).toHaveBeenCalledWith('', false);
           });
 
           it('should not load trustlines if currency is not selected', async () => {

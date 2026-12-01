@@ -22,6 +22,7 @@ export class TrustlineCurrencyService extends PerformanceBaseComponent {
 
      private readonly knownIssuers = signal<Record<string, string[]>>({ XRP: [] });
      private readonly knownTrustLinesIssuers = signal<Record<string, string[]>>({ XRP: [] });
+     private balanceRefreshRequest = 0;
      public readonly knownTrustLinesIssuers$ = this.knownTrustLinesIssuers.asReadonly();
      public readonly preferXrpAsDefault = signal<boolean>(false);
      public readonly addMptInCurrencyDropdown = signal<boolean>(false);
@@ -143,6 +144,8 @@ export class TrustlineCurrencyService extends PerformanceBaseComponent {
 
      selectCurrency(item: any, refreshBalance = true) {
           const currency = item?.id ?? item;
+          this.balanceRefreshRequest++;
+          if (this.currencyStore.currency() !== currency) this.currencyStore.setField('balance', '0');
           this.currencyStore.setCurrency(currency);
 
           const issuers = this.getIssuersForCurrency(currency);
@@ -156,6 +159,8 @@ export class TrustlineCurrencyService extends PerformanceBaseComponent {
 
      selectIssuer(item: any, refreshBalance = true) {
           const value = item?.id ?? item;
+          this.balanceRefreshRequest++;
+          if (this.currencyStore.issuer() !== value) this.currencyStore.setField('balance', '0');
           this.currencyStore.setIssuer(value);
           if (refreshBalance) this.refreshCurrentBalance().catch(console.error);
      }
@@ -192,14 +197,20 @@ export class TrustlineCurrencyService extends PerformanceBaseComponent {
           this.save();
      }
 
-     private extractBalance(gatewayBalances: any, wallet: string, currency: string, issuer: string): string {
+     private extractBalance(gatewayBalances: any, wallet: string, currency: string, issuer: string, trustlines?: xrpl.AccountLinesResponse): string {
           const result = gatewayBalances?.result;
-          if (!result) return '0';
 
-          // Normalize everything for reliable comparison
-          const normCurrency = this.utils.normalizeCurrencyCode(currency);
           const walletAddr = this.utils.normalizeAddress(wallet); // add this helper if you don't have it
           const issuerAddr = this.utils.normalizeAddress(issuer);
+
+          if (walletAddr !== issuerAddr && trustlines?.result?.lines) {
+               const trustline = trustlines.result.lines.find(line => line.account === issuerAddr && this.normalizeCurrencyForBalance(line.currency) === this.normalizeCurrencyForBalance(currency));
+               return trustline ? this.utils.formatTokenBalance(trustline.balance, 18) : '0';
+          }
+
+          if (!result) return '0';
+
+          const normCurrency = this.utils.normalizeCurrencyCode(currency);
 
           // Issuer view (obligation = total issued / negative balance)
           if (walletAddr === issuerAddr) {
@@ -216,6 +227,11 @@ export class TrustlineCurrencyService extends PerformanceBaseComponent {
           const entry = balances.find((b: any) => this.utils.normalizeCurrencyCode(b.currency) === normCurrency);
 
           return entry ? this.utils.formatTokenBalance(entry.value, 18) : '0';
+     }
+
+     private normalizeCurrencyForBalance(currency: string): string {
+          if (/^[A-Fa-f0-9]{40}$/.test(currency)) return currency.toUpperCase();
+          return currency.length > 3 ? this.utils.encodeIfNeeded(currency).toUpperCase() : currency;
      }
 
      setPreferXrpAsDefault(prefer: boolean) {
@@ -277,6 +293,8 @@ export class TrustlineCurrencyService extends PerformanceBaseComponent {
      }
 
      async refreshCurrentBalance(): Promise<void> {
+          const requestId = ++this.balanceRefreshRequest;
+
           await this.withPerf('refreshCurrentBalance', async () => {
                const walletAddress = this.walletManager.getSelectedWallet()?.classicAddress;
                const currency = this.currencyStore.currency();
@@ -288,11 +306,15 @@ export class TrustlineCurrencyService extends PerformanceBaseComponent {
                }
 
                // Always fetch fresh - no cache
+               const walletIsIssuer = !!issuer && this.utilsService.normalizeAddress(walletAddress) === this.utilsService.normalizeAddress(issuer);
                const env = await this.txEnvironmentService.refreshEnvironment({
                     includeAccountInfo: true,
-                    includeGatewayBalance: true,
+                    includeGatewayBalance: currency !== 'XRP' && walletIsIssuer,
+                    includeTrustlines: currency !== 'XRP' && !!issuer && !walletIsIssuer,
                     forceRefresh: true,
-               });
+               }, true);
+
+               if (!this.isCurrentBalanceRefresh(requestId, walletAddress, currency, issuer)) return;
 
                if (currency === 'XRP') {
                     try {
@@ -310,16 +332,28 @@ export class TrustlineCurrencyService extends PerformanceBaseComponent {
                }
 
                try {
-                    const balance = this.extractBalance(env.gatewayBalanceObject, walletAddress, currency, issuer);
+                    const balance = this.extractBalance(env.gatewayBalanceObject, walletAddress, currency, issuer, env.trustlines);
+                    if (!this.isCurrentBalanceRefresh(requestId, walletAddress, currency, issuer)) return;
                     this.currencyStore.setField('balance', balance);
                } catch (err) {
+                    if (!this.isCurrentBalanceRefresh(requestId, walletAddress, currency, issuer)) return;
                     console.warn('Failed to fetch token balance:', err);
                     this.currencyStore.setField('balance', '0');
                }
           });
      }
 
+     private isCurrentBalanceRefresh(requestId: number, walletAddress: string, currency: string, issuer: string): boolean {
+          return (
+               requestId === this.balanceRefreshRequest &&
+               this.walletManager.getSelectedWallet()?.classicAddress === walletAddress &&
+               this.currencyStore.currency() === currency &&
+               this.currencyStore.issuer() === issuer
+          );
+     }
+
      public async refreshCurrentBalanceFromEnv(env: PrepareTxEnvironmentResult): Promise<void> {
+          const requestId = ++this.balanceRefreshRequest;
           const walletAddress = this.walletManager.getSelectedWallet()?.classicAddress;
           const currency = this.currencyStore.currency();
           const issuer = this.currencyStore.issuer();
@@ -351,21 +385,25 @@ export class TrustlineCurrencyService extends PerformanceBaseComponent {
           }
 
           try {
-               if (!env.gatewayBalanceObject) {
-                    console.warn('No gateway balance object available, fetching fresh');
-                    // Fetch fresh gateway balance
-                    const freshEnv = await this.txEnvironmentService.refreshEnvironment({
-                         includeGatewayBalance: true,
+               const walletIsIssuer = this.utilsService.normalizeAddress(walletAddress) === this.utilsService.normalizeAddress(issuer);
+               const missingRequiredBalanceData = walletIsIssuer ? !env.gatewayBalanceObject : !env.trustlines?.result?.lines;
+               let balanceEnv = env;
+
+               if (missingRequiredBalanceData) {
+                    balanceEnv = await this.txEnvironmentService.refreshEnvironment({
+                         includeGatewayBalance: walletIsIssuer,
+                         includeTrustlines: !walletIsIssuer,
                          forceRefresh: true,
-                    });
-                    const balance = this.extractBalance(freshEnv.gatewayBalanceObject, walletAddress, currency, issuer);
-                    this.currencyStore.setField('balance', balance);
-                    return;
+                    }, true);
                }
 
-               const balance = this.extractBalance(env.gatewayBalanceObject, walletAddress, currency, issuer);
+               if (!this.isCurrentBalanceRefresh(requestId, walletAddress, currency, issuer)) return;
+
+               const balance = this.extractBalance(balanceEnv.gatewayBalanceObject, walletAddress, currency, issuer, balanceEnv.trustlines);
+               if (!this.isCurrentBalanceRefresh(requestId, walletAddress, currency, issuer)) return;
                this.currencyStore.setField('balance', balance);
           } catch (err) {
+               if (!this.isCurrentBalanceRefresh(requestId, walletAddress, currency, issuer)) return;
                console.warn('Failed to extract token balance from env:', err);
                this.currencyStore.setField('balance', '0');
           }

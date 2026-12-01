@@ -161,18 +161,18 @@ describe('EscrowsCreateComponent', () => {
           it('should select XRP when item is null', async () => {
                await component.onCurrencySelected(null);
 
-               expect(trustlineCurrencyService.selectCurrency).toHaveBeenCalledWith('XRP');
+               expect(trustlineCurrencyService.selectCurrency).toHaveBeenCalledWith('XRP', false);
                expect(trustlineUtilService.loadTrustlines).toHaveBeenCalledWith(false);
-               expect(trustlineCurrencyService.refreshCurrentBalance).toHaveBeenCalled();
+               expect(trustlineCurrencyService.refreshCurrentBalance).not.toHaveBeenCalled();
           });
 
           it('should select USD currency and load trustlines', async () => {
                const item = { id: 'USD', display: 'USD' } as SelectItem;
                await component.onCurrencySelected(item);
 
-               expect(trustlineCurrencyService.selectCurrency).toHaveBeenCalledWith('USD');
+               expect(trustlineCurrencyService.selectCurrency).toHaveBeenCalledWith('USD', false);
                expect(trustlineUtilService.loadTrustlines).toHaveBeenCalledWith(false);
-               expect(trustlineCurrencyService.refreshCurrentBalance).toHaveBeenCalled();
+               expect(trustlineCurrencyService.refreshCurrentBalance).not.toHaveBeenCalled();
                expect(viewModel.refreshMpts).not.toHaveBeenCalled();
           });
 
@@ -180,7 +180,7 @@ describe('EscrowsCreateComponent', () => {
                const item = { id: 'MPT', display: 'MPT Token' } as SelectItem;
                await component.onCurrencySelected(item);
 
-               expect(trustlineCurrencyService.selectCurrency).toHaveBeenCalledWith('MPT');
+               expect(trustlineCurrencyService.selectCurrency).toHaveBeenCalledWith('MPT', false);
                expect(viewModel.refreshMpts).toHaveBeenCalled();
                expect(trustlineUtilService.loadTrustlines).not.toHaveBeenCalled();
           });
@@ -193,15 +193,15 @@ describe('EscrowsCreateComponent', () => {
 
                await component.onIssuerSelected(item);
 
-               expect(trustlineCurrencyService.selectIssuer).toHaveBeenCalledWith('rIssuer1');
+               expect(trustlineCurrencyService.selectIssuer).toHaveBeenCalledWith('rIssuer1', false);
                expect(trustlineUtilService.loadTrustlines).toHaveBeenCalledWith(false);
-               expect(trustlineCurrencyService.refreshCurrentBalance).toHaveBeenCalled();
+               expect(trustlineCurrencyService.refreshCurrentBalance).not.toHaveBeenCalled();
           });
 
           it('should handle null item', async () => {
                await component.onIssuerSelected(null);
 
-               expect(trustlineCurrencyService.selectIssuer).toHaveBeenCalledWith('');
+               expect(trustlineCurrencyService.selectIssuer).toHaveBeenCalledWith('', false);
           });
 
           it('should not load trustlines when currency is not selected', async () => {

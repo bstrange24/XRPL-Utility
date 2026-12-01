@@ -701,10 +701,12 @@ export class TrustSetFormatter implements TransactionFormatter {
 // 5. EscrowCreate Formatter
 export class EscrowCreateFormatter implements TransactionFormatter {
      getSummary(tx: any, meta: any): ParsedTransactionResult['summary'] {
+          const amount = formatCurrencyAmount(tx.Amount);
+
           return {
                title: 'Escrow Created',
-               description: `Created escrow holding ${formatXRPAmount(tx.Amount)} until conditions are met`,
-               amount: formatXRPAmount(tx.Amount),
+               description: `Created escrow holding ${amount} until conditions are met`,
+               amount,
                from: tx.Account,
                to: tx.Destination,
           };
@@ -712,7 +714,7 @@ export class EscrowCreateFormatter implements TransactionFormatter {
 
      getKeyDetails(tx: any, meta: any) {
           const details = [
-               { label: 'Amount', value: formatXRPAmount(tx.Amount), icon: '💰' },
+               { label: 'Amount', value: formatCurrencyAmount(tx.Amount), icon: '💰' },
                { label: 'Destination', value: shortenAddress(tx.Destination), icon: '🎯' },
                { label: 'Destination Tag', value: tx.DestinationTag || 'None', icon: '🏷️' },
                { label: 'Cancel After', value: tx.CancelAfter ? formatDate(tx.CancelAfter) : 'Never', icon: '❌' },
@@ -1362,7 +1364,7 @@ function formatCurrencyAmount(amount: any): string {
      }
      if (amount.currency && amount.issuer) {
           const value = Number.parseFloat(amount.value).toFixed(6);
-          return `${value} ${amount.currency}`;
+          return `${value} ${hexCurrencyToTicker(amount.currency) || amount.currency}`;
      }
      return String(amount);
 }

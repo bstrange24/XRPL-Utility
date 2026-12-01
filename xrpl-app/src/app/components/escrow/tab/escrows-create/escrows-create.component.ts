@@ -125,21 +125,19 @@ export class EscrowsCreateComponent implements OnDestroy {
 
      public async onCurrencySelected(item: SelectItem | null) {
           const currency = item?.id ?? 'XRP';
-          this.trustlineCurrencyService.selectCurrency(currency);
+          this.trustlineCurrencyService.selectCurrency(currency, false);
           if (currency === 'MPT') {
                await this.viewModel.refreshMpts();
           } else {
                await this.trustlineUtilService.loadTrustlines(false);
-               await this.trustlineCurrencyService.refreshCurrentBalance();
           }
      }
 
      public async onIssuerSelected(item: SelectItem | null) {
           const address = item?.id || '';
-          this.trustlineCurrencyService.selectIssuer(address);
+          this.trustlineCurrencyService.selectIssuer(address, false);
           if (this.currencyStoreService.currency() && address) {
                await this.trustlineUtilService.loadTrustlines(false);
-               await this.trustlineCurrencyService.refreshCurrentBalance();
           }
      }
 

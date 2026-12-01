@@ -33,10 +33,12 @@ class MockUtilsService {
      normalizeAddress = jasmine.createSpy().and.callFake((addr: string) => addr);
      formatTokenBalance = jasmine.createSpy().and.callFake((value: string) => value);
      decodeIfNeeded = jasmine.createSpy().and.callFake((code: string) => code);
+     encodeIfNeeded = jasmine.createSpy().and.callFake((code: string) => (code === 'APEX' ? '4150455800000000000000000000000000000000' : code));
 }
 
 class MockTxEnvironmentService {
      prepareTxEnvironment = jasmine.createSpy();
+     refreshEnvironment = jasmine.createSpy();
 }
 
 describe('TrustlineCurrencyService', () => {
@@ -384,6 +386,7 @@ describe('TrustlineCurrencyService', () => {
           const env: any = {
                accountInfo: { result: { account_data: { Balance: '1000000' } } },
                gatewayBalanceObject: { result: { balances: { rIssuer: [{ currency: 'USD', value: '500' }] } } },
+               trustlines: { result: { lines: [{ account: 'rIssuer', currency: 'USD', balance: '500' }] } },
           };
 
           it('should update XRP balance', async () => {
@@ -396,7 +399,58 @@ describe('TrustlineCurrencyService', () => {
                currencyStore.currency.and.returnValue('USD');
                currencyStore.issuer.and.returnValue('rIssuer');
                await service.refreshCurrentBalanceFromEnv(env);
-               expect(currencyStore.setField).toHaveBeenCalled();
+               expect(currencyStore.setField).toHaveBeenCalledWith('balance', '500');
+          });
+     });
+
+     describe('refreshCurrentBalance', () => {
+          it('requests trustlines and uses the selected issued-token balance', async () => {
+               currencyStore.currency.and.returnValue('APEX');
+               currencyStore.issuer.and.returnValue('rIssuer');
+               txEnvironmentService.refreshEnvironment.and.resolveTo({
+                    gatewayBalanceObject: { result: {} },
+                    trustlines: { result: { lines: [{ account: 'rIssuer', currency: '4150455800000000000000000000000000000000', balance: '250' }] } },
+               } as any);
+
+               await service.refreshCurrentBalance();
+
+               expect(txEnvironmentService.refreshEnvironment).toHaveBeenCalledWith(jasmine.objectContaining({ includeGatewayBalance: false, includeTrustlines: true }), true);
+               expect(currencyStore.setField).toHaveBeenCalledWith('balance', '250');
+          });
+
+          it('ignores an older balance response after a newer refresh completes', async () => {
+               currencyStore.currency.and.returnValue('USD');
+               currencyStore.issuer.and.returnValue('rIssuer');
+               let resolveOlder!: (env: any) => void;
+               let resolveNewer!: (env: any) => void;
+               const olderEnv = new Promise<any>(resolve => (resolveOlder = resolve));
+               const newerEnv = new Promise<any>(resolve => (resolveNewer = resolve));
+               txEnvironmentService.refreshEnvironment.and.returnValues(olderEnv, newerEnv);
+
+               const olderRefresh = service.refreshCurrentBalance();
+               const newerRefresh = service.refreshCurrentBalance();
+
+               resolveNewer({ trustlines: { result: { lines: [{ account: 'rIssuer', currency: 'USD', balance: '5463330.351173' }] } } });
+               await newerRefresh;
+               resolveOlder({ trustlines: { result: { lines: [{ account: 'rIssuer', currency: 'USD', balance: '21000000' }] } } });
+               await olderRefresh;
+
+               expect(currencyStore.setField).toHaveBeenCalledWith('balance', '5463330.351173');
+               expect(currencyStore.setField).not.toHaveBeenCalledWith('balance', '21000000');
+          });
+     });
+
+     describe('extractBalance', () => {
+          it('reads holder balances from the matching account line for long currency codes', () => {
+               const balance = (service as any).extractBalance(
+                    { result: {} },
+                    'rTestAddress',
+                    'APEX',
+                    'rIssuer',
+                    { result: { lines: [{ account: 'rIssuer', currency: '4150455800000000000000000000000000000000', balance: '250' }] } },
+               );
+
+               expect(balance).toBe('250');
           });
      });
 

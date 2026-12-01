@@ -30,7 +30,7 @@ export class OfferCurrencyService {
      public readonly weSpend: CurrencySideState;
      private readonly walletAddress = signal<string>('');
      private readonly balanceCache = new Map<string, { data: any; timestamp: number }>();
-     private refreshInProgress = false;
+     private readonly balanceRefreshRequests = new WeakMap<CurrencySideState, number>();
 
      constructor() {
           this.loadKnownIssuersFromStorage();
@@ -93,8 +93,14 @@ export class OfferCurrencyService {
      }
 
      setWalletAddress(address: string) {
+          if (this.walletAddress() === address) return;
+
           this.walletAddress.set(address);
           this.balanceCache.clear();
+          this.invalidateBalanceRefresh(this.weWant);
+          this.invalidateBalanceRefresh(this.weSpend);
+          this.weWant.balance.set('0');
+          this.weSpend.balance.set('0');
      }
 
      getAvailableCurrencies(includeXrp = false): string[] {
@@ -199,17 +205,12 @@ export class OfferCurrencyService {
      }
 
      private async updateBalanceForSide(side: CurrencySideState, currentWallet: any): Promise<void> {
-          if (this.refreshInProgress) {
-               await new Promise(resolve => setTimeout(resolve, 100));
-          }
-
-          this.refreshInProgress = true;
+          const requestId = this.nextBalanceRefreshRequest(side);
+          const currency = side.currency();
+          const issuer = side.issuer();
+          const walletAddr = this.walletAddress() || currentWallet?.classicAddress || currentWallet?.address;
 
           try {
-               const currency = side.currency();
-               const issuer = side.issuer();
-               const walletAddr = this.walletAddress() || currentWallet?.classicAddress || currentWallet?.address;
-
                if (!walletAddr || !currency) {
                     side.balance.set('0');
                     return;
@@ -217,6 +218,7 @@ export class OfferCurrencyService {
 
                if (currency === 'XRP') {
                     let xrpBalance = currentWallet?.balance ?? currentWallet?.xrpBalance ?? this.walletManagerService.getSelectedWallet()?.balance ?? '0';
+                    if (!this.isCurrentBalanceRefresh(side, requestId, walletAddr, currency, issuer)) return;
                     side.balance.set(xrpBalance);
                     return;
                }
@@ -231,28 +233,57 @@ export class OfferCurrencyService {
 
                if (cached && Date.now() - cached.timestamp < 8000) {
                     const balance = this.extractBalance(cached.data, currency, issuer);
+                    if (!this.isCurrentBalanceRefresh(side, requestId, walletAddr, currency, issuer)) return;
                     side.balance.set(balance || '0');
                     return;
                }
 
                const client = await this.xrplService.getClient();
+               if (!this.isCurrentBalanceRefresh(side, requestId, walletAddr, currency, issuer)) return;
                const wallet = await this.utils.getWalletFromAddress(walletAddr);
+               if (!this.isCurrentBalanceRefresh(side, requestId, walletAddr, currency, issuer)) return;
 
-               const gatewayBalances = await this.xrplService.getTokenBalance(client, wallet.classicAddress, 'validated', '');
+               const balanceData =
+                    walletAddr === issuer
+                         ? await this.xrplService.getTokenBalance(client, wallet.classicAddress, 'validated', '')
+                         : await this.xrplService.getAccountLines(client, wallet.classicAddress, 'validated', '');
 
-               this.balanceCache.set(cacheKey, { data: gatewayBalances, timestamp: Date.now() });
+               if (!this.isCurrentBalanceRefresh(side, requestId, walletAddr, currency, issuer)) return;
 
-               const balance = this.extractBalance(gatewayBalances, currency, issuer);
+               this.balanceCache.set(cacheKey, { data: balanceData, timestamp: Date.now() });
+
+               const balance = this.extractBalance(balanceData, currency, issuer);
                side.balance.set(balance || '0');
           } catch (e) {
+               if (!this.isCurrentBalanceRefresh(side, requestId, walletAddr, currency, issuer)) return;
                console.error('Failed to load balance', side.currency(), side.issuer(), e);
                side.balance.set('0');
-          } finally {
-               this.refreshInProgress = false;
           }
      }
 
+     private nextBalanceRefreshRequest(side: CurrencySideState): number {
+          const requestId = (this.balanceRefreshRequests.get(side) ?? 0) + 1;
+          this.balanceRefreshRequests.set(side, requestId);
+          return requestId;
+     }
+
+     private invalidateBalanceRefresh(side: CurrencySideState): void {
+          this.balanceRefreshRequests.set(side, (this.balanceRefreshRequests.get(side) ?? 0) + 1);
+     }
+
+     private isCurrentBalanceRefresh(side: CurrencySideState, requestId: number, walletAddress: string, currency: string, issuer: string): boolean {
+          const selectedWallet = this.walletManagerService.getSelectedWallet();
+          const currentWalletAddress = this.walletAddress() || selectedWallet?.classicAddress || selectedWallet?.address;
+
+          return this.balanceRefreshRequests.get(side) === requestId && currentWalletAddress === walletAddress && side.currency() === currency && side.issuer() === issuer;
+     }
+
      refreshXrpBalance(wallet: any) {
+          const walletAddress = wallet?.classicAddress ?? wallet?.address;
+          const selectedWallet = this.walletManagerService.getSelectedWallet();
+          const currentWalletAddress = this.walletAddress() || selectedWallet?.classicAddress || selectedWallet?.address;
+          if (walletAddress && currentWalletAddress && walletAddress !== currentWalletAddress) return;
+
           if (wallet?.balance) {
                // Update both sides if they are XRP
                if (this.weWant.currency() === 'XRP') this.weWant.balance.set(wallet.balance);
@@ -265,6 +296,11 @@ export class OfferCurrencyService {
           if (!result) return '0';
 
           const normalized = this.utils.normalizeCurrencyCode(currency);
+
+          if (Array.isArray(result.lines)) {
+               const trustline = result.lines.find((line: any) => line.account === issuer && this.normalizeCurrencyForBalance(line.currency) === this.normalizeCurrencyForBalance(currency));
+               return trustline ? this.utils.formatTokenBalance(trustline.balance, 18) : '0';
+          }
 
           if (result.obligations?.[normalized]) {
                return `-${this.utils.formatTokenBalance(result.obligations[normalized], 18)}`;
@@ -281,6 +317,11 @@ export class OfferCurrencyService {
           }
 
           return '0';
+     }
+
+     private normalizeCurrencyForBalance(currency: string): string {
+          if (/^[A-Fa-f0-9]{40}$/.test(currency)) return currency.toUpperCase();
+          return currency.length > 3 ? this.utils.encodeIfNeeded(currency).toUpperCase() : currency;
      }
 
      async refreshBothBalances(currentWallet: any): Promise<void> {

@@ -37,6 +37,30 @@ describe('TransactionParserService', () => {
     expect(result.keyDetails.find(detail => detail.label === 'Amount')?.value).toBe('1.25 XRP');
   });
 
+  it('should show issued-currency amounts in escrow summaries', () => {
+    const result = service.parse(
+      {
+        tx_json: {
+          TransactionType: 'EscrowCreate',
+          Account: 'rSender',
+          Destination: 'rReceiver',
+          Amount: { currency: 'USD', issuer: 'rIssuer', value: '125.5' },
+          Fee: '12',
+        },
+        meta: { TransactionResult: 'tesSUCCESS', AffectedNodes: [] },
+        validated: true,
+        hash: 'ABC123',
+        ledger_index: 123,
+        close_time_iso: '2026-10-30T00:00:00Z',
+      },
+      'https://example.com/',
+    );
+
+    expect(result.summary.description).toBe('Created escrow holding 125.500000 USD until conditions are met');
+    expect(result.summary.amount).toBe('125.500000 USD');
+    expect(result.keyDetails.find(detail => detail.label === 'Amount')?.value).toBe('125.500000 USD');
+  });
+
   it('should decode NFT mint URIs and display the correct NFT flags', () => {
     const uri = 'https://example.com/nft.json';
     const result = service.parse(

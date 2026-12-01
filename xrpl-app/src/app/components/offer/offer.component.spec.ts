@@ -184,7 +184,7 @@ describe('CreateOfferComponent', () => {
                actionButtonLabel: signal('Create Offer'),
           };
 
-          rightPanelService = { setPanel: jasmine.createSpy('setPanel') };
+          rightPanelService = { setPanel: jasmine.createSpy('setPanel'), resetFilters: jasmine.createSpy('resetFilters') };
 
           transactionUiService = {
                clearAllOptionsAndMessages: jasmine.createSpy('clearAllOptionsAndMessages'),
@@ -329,6 +329,20 @@ describe('CreateOfferComponent', () => {
                const newWallet = { ...mockWallets[1] };
                await component.selectWallet(newWallet);
                expect(component.currentWallet()).toEqual(newWallet);
+          });
+     });
+
+     describe('onSelectedWalletIndexChange', () => {
+          it('uses the wallet manager selection rather than a stale component wallet', async () => {
+               component.currentWallet = signal(mockWallets[0]);
+               walletManagerService.getSelectedWallet.and.returnValue(mockWallets[1]);
+               spyOn(component, 'onAccountChange').and.returnValue(Promise.resolve());
+
+               await (component as any).onSelectedWalletIndexChange();
+
+               expect(component.currentWallet()).toEqual(mockWallets[1]);
+               expect(offerCurrencyService.setWalletAddress).toHaveBeenCalledWith(mockWallets[1].classicAddress);
+               expect(component.onAccountChange).toHaveBeenCalledWith(true);
           });
      });
 

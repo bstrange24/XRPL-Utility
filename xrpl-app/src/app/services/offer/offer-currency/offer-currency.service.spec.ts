@@ -14,11 +14,13 @@ class MockStorageService {
 class MockXrplService {
      getClient = jasmine.createSpy();
      getTokenBalance = jasmine.createSpy();
+     getAccountLines = jasmine.createSpy();
 }
 
 class MockUtilsService {
      getWalletFromAddress = jasmine.createSpy();
      normalizeCurrencyCode = jasmine.createSpy().and.callFake((code: string) => code);
+     encodeIfNeeded = jasmine.createSpy().and.callFake((code: string) => (code === 'APEX' ? '4150455800000000000000000000000000000000' : code));
      formatTokenBalance = jasmine.createSpy().and.callFake((value: string) => value);
 }
 
@@ -52,6 +54,7 @@ describe('OfferCurrencyService', () => {
           walletManagerService = new MockWalletManagerService();
 
           xrplService.getClient.and.returnValue(Promise.resolve(mockClient));
+          xrplService.getAccountLines.and.returnValue(Promise.resolve({ result: { lines: [] } }));
           utilsService.getWalletFromAddress.and.returnValue(Promise.resolve(mockWallet));
           walletManagerService.getSelectedWallet.and.returnValue(mockWallet);
           walletManagerService.wallets.and.returnValue([]);
@@ -104,6 +107,18 @@ describe('OfferCurrencyService', () => {
                const service = createService();
                service.setWalletAddress('rNewAddress');
                expect(true).toBeTruthy();
+          });
+
+          it('preserves displayed balances when the selected wallet has not changed', () => {
+               const service = createService();
+               service.setWalletAddress(mockWallet.classicAddress);
+               service.weWant.balance.set('250');
+               service.weSpend.balance.set('1000');
+
+               service.setWalletAddress(mockWallet.classicAddress);
+
+               expect(service.weWant.balance()).toBe('250');
+               expect(service.weSpend.balance()).toBe('1000');
           });
      });
 
@@ -311,6 +326,17 @@ describe('OfferCurrencyService', () => {
      });
 
      describe('updateBalanceForSide', () => {
+          it('clears displayed balances when the wallet changes', () => {
+               const service = createService();
+               service.weWant.balance.set('250');
+               service.weSpend.balance.set('1000');
+
+               service.setWalletAddress('rNewWallet');
+
+               expect(service.weWant.balance()).toBe('0');
+               expect(service.weSpend.balance()).toBe('0');
+          });
+
           it('should set balance to 0 when no wallet address', async () => {
                const service = createService();
                service.setWalletAddress('');
@@ -353,7 +379,7 @@ describe('OfferCurrencyService', () => {
           it('should use cached balance if available', async () => {
                const service = createService();
                service.setWalletAddress(mockWallet.classicAddress);
-               const cachedData = { result: { balances: { rIssuer: [{ currency: 'USD', value: '500' }] } } };
+               const cachedData = { result: { lines: [{ account: 'rIssuer', currency: 'USD', balance: '500' }] } };
                (service as any).balanceCache.set(`${mockWallet.classicAddress}_USD_rIssuer`, { data: cachedData, timestamp: Date.now() });
 
                xrplService.getTokenBalance.and.returnValue(Promise.resolve({ result: { balances: {} } }));
@@ -363,16 +389,16 @@ describe('OfferCurrencyService', () => {
                await (service as any).updateBalanceForSide(service.weWant, mockWallet);
 
                expect(service.weWant.balance()).toBe('500');
-               expect(xrplService.getTokenBalance).not.toHaveBeenCalled();
+               expect(xrplService.getAccountLines).not.toHaveBeenCalled();
           });
 
           it('should fetch balance from network when cache expired', async () => {
                const service = createService();
                service.setWalletAddress(mockWallet.classicAddress);
-               const cachedData = { result: { balances: { rIssuer: [{ currency: 'USD', value: '500' }] } } };
+               const cachedData = { result: { lines: [{ account: 'rIssuer', currency: 'USD', balance: '500' }] } };
                (service as any).balanceCache.set(`${mockWallet.classicAddress}_USD_rIssuer`, { data: cachedData, timestamp: Date.now() - 10000 });
 
-               xrplService.getTokenBalance.and.returnValue(Promise.resolve({ result: { balances: { rIssuer: [{ currency: 'USD', value: '700' }] } } }));
+               xrplService.getAccountLines.and.returnValue(Promise.resolve({ result: { lines: [{ account: 'rIssuer', currency: 'USD', balance: '700' }] } }));
 
                service.weWant.currency.set('USD');
                service.weWant.issuer.set('rIssuer');
@@ -381,10 +407,54 @@ describe('OfferCurrencyService', () => {
                expect(service.weWant.balance()).toBe('700');
           });
 
+          it('should fetch holder balance from the matching account line', async () => {
+               const service = createService();
+               service.setWalletAddress(mockWallet.classicAddress);
+               xrplService.getAccountLines.and.returnValue(Promise.resolve({ result: { lines: [{ account: 'rIssuer', currency: '4150455800000000000000000000000000000000', balance: '123.45' }] } }));
+               service.weWant.currency.set('APEX');
+               service.weWant.issuer.set('rIssuer');
+
+               await (service as any).updateBalanceForSide(service.weWant, mockWallet);
+
+               expect(service.weWant.balance()).toBe('123.45');
+          });
+
+          it('ignores a pending balance response from the previous wallet', async () => {
+               const service = createService();
+               const previousWallet = { ...mockWallet, classicAddress: 'rPreviousWallet', address: 'rPreviousWallet' };
+               const selectedWallet = { ...mockWallet, classicAddress: 'rSelectedWallet', address: 'rSelectedWallet' };
+               service.setWalletAddress(previousWallet.classicAddress);
+               service.weWant.currency.set('USD');
+               service.weWant.issuer.set('rIssuer');
+
+               let resolvePrevious!: (response: any) => void;
+               let resolveSelected!: (response: any) => void;
+               const previousResponse = new Promise<any>(resolve => (resolvePrevious = resolve));
+               const selectedResponse = new Promise<any>(resolve => (resolveSelected = resolve));
+               xrplService.getAccountLines.and.returnValues(previousResponse, selectedResponse);
+               utilsService.getWalletFromAddress.and.callFake((address: string) => Promise.resolve({ ...mockWallet, classicAddress: address, address }));
+
+               const previousRefresh = (service as any).updateBalanceForSide(service.weWant, previousWallet);
+               await Promise.resolve();
+               await Promise.resolve();
+
+               service.setWalletAddress(selectedWallet.classicAddress);
+               const selectedRefresh = (service as any).updateBalanceForSide(service.weWant, selectedWallet);
+               await Promise.resolve();
+               await Promise.resolve();
+
+               resolveSelected({ result: { lines: [] } });
+               await selectedRefresh;
+               resolvePrevious({ result: { lines: [{ account: 'rIssuer', currency: 'USD', balance: '21000000' }] } });
+               await previousRefresh;
+
+               expect(service.weWant.balance()).toBe('0');
+          });
+
           it('should handle errors when fetching balance', async () => {
                const service = createService();
                service.setWalletAddress(mockWallet.classicAddress);
-               xrplService.getTokenBalance.and.returnValue(Promise.reject('Network error'));
+               xrplService.getAccountLines.and.returnValue(Promise.reject('Network error'));
                spyOn(console, 'error');
 
                service.weWant.currency.set('USD');
@@ -397,6 +467,18 @@ describe('OfferCurrencyService', () => {
      });
 
      describe('extractBalance', () => {
+          it('should extract holder balance from account lines', () => {
+               const service = createService();
+               const accountLines = {
+                    result: {
+                         lines: [{ account: 'rIssuer', currency: '4150455800000000000000000000000000000000', balance: '250' }],
+                    },
+               };
+
+               const balance = (service as any).extractBalance(accountLines, 'APEX', 'rIssuer');
+               expect(balance).toBe('250');
+          });
+
           it('should extract balance from obligations', () => {
                const service = createService();
                const gatewayBalances = {

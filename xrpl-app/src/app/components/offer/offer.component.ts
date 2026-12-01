@@ -132,10 +132,11 @@ export class CreateOfferComponent extends WalletDestinationBase implements OnIni
      });
 
      protected async onSelectedWalletIndexChange(): Promise<void> {
-          if (!this.currentWallet()) return;
+          const wallet = this.walletManagerService.getSelectedWallet();
+          if (!wallet) return;
 
-          this.offerCurrency.setWalletAddress(this.currentWallet()?.classicAddress || this.currentWallet()?.address);
-          await this.offerCurrency.refreshBothBalances(this.currentWallet());
+          this.currentWallet.set(wallet);
+          this.offerCurrency.setWalletAddress(wallet.classicAddress || wallet.address);
           this.rightPanelService.resetFilters();
           await this.onAccountChange(true);
      }
@@ -150,7 +151,7 @@ export class CreateOfferComponent extends WalletDestinationBase implements OnIni
                this.selectedDestinationAddress.set('');
           }
 
-          this.offerCurrency.setWalletAddress(wallet.address || wallet.classicAddress);
+          this.offerCurrency.setWalletAddress(wallet.classicAddress || wallet.address);
           this.trustlineCurrencyService.refreshCurrentBalance();
 
           await this.offerCurrency.refreshBothBalances(wallet);
@@ -182,6 +183,7 @@ export class CreateOfferComponent extends WalletDestinationBase implements OnIni
                return;
           }
 
+          this.offerCurrency.setWalletAddress(wallet.classicAddress);
           this.isSummaryLoading.set(true);
 
           if (!forceRefresh) {

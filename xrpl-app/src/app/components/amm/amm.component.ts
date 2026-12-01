@@ -191,7 +191,7 @@ export class CreateAmmComponent extends WalletDestinationBase implements OnInit,
                this.selectedDestinationAddress.set('');
           }
 
-          this.offerCurrency.setWalletAddress(wallet.address || wallet.classicAddress);
+          this.offerCurrency.setWalletAddress(wallet.classicAddress || wallet.address);
           this.trustlineCurrencyService.refreshCurrentBalance();
 
           await this.offerCurrency.refreshBothBalances(wallet);
@@ -219,6 +219,7 @@ export class CreateAmmComponent extends WalletDestinationBase implements OnInit,
                return;
           }
 
+          this.offerCurrency.setWalletAddress(wallet.classicAddress);
           this.isSummaryLoading.set(true);
 
           if (!forceRefresh) {
