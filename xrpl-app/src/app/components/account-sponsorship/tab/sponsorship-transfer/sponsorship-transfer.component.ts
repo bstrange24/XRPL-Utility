@@ -34,13 +34,19 @@ export class SponsorshipTransferComponent {
           { id: SPONSORSHIP_TRANSFER_ACTION.CREATE, display: 'Sponsor an unsponsored account or object' },
           { id: SPONSORSHIP_TRANSFER_ACTION.REASSIGN, display: 'Reassign to a new sponsor' },
      ];
-     readonly sponsorWalletItems = computed<SelectItem[]>(() =>
-          this.walletManagerService.wallets().map(wallet => ({
-               id: wallet.classicAddress,
-               display: wallet.name || 'Wallet',
-               secondary: wallet.classicAddress,
-          }))
-     );
+
+     readonly sponsorWalletItems = computed<SelectItem[]>(() => {
+          const currentAddress = this.walletManagerService.selectedWallet()?.classicAddress;
+          return this.walletManagerService
+               .wallets()
+               .map(wallet => ({
+                    id: wallet.classicAddress,
+                    display: wallet.name || 'Wallet',
+                    secondary: wallet.classicAddress,
+                    isCurrentAccount: wallet.classicAddress === currentAddress,
+               }));
+     });
+
      readonly selectedSponsorWalletItem = computed(() => {
           const address = this.store.newSponsorAddress();
           return this.sponsorWalletItems().find(item => item.id === address) ?? null;
