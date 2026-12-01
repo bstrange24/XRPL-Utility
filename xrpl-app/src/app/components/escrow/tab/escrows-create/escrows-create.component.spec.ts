@@ -57,6 +57,13 @@ describe('EscrowsCreateComponent', () => {
           escrowStoreService = {
                setField: jasmine.createSpy('setField'),
                destination: signal(''),
+               amount: signal(''),
+               enableEscrowFinishAfterExpirationDate: signal(false),
+               escrowFinishAfterExpirationDate: signal(''),
+               enableEscrowCancelAfterExpirationDate: signal(false),
+               escrowCancelAfterExpirationDate: signal(''),
+               condition: signal(''),
+               fulfillment: signal(''),
           };
 
           currencyStoreService = {
@@ -357,6 +364,34 @@ describe('EscrowsCreateComponent', () => {
                component.selectedMPT(null);
 
                expect(mptStoreService.setField).toHaveBeenCalledWith('mptIssuanceId', '');
+          });
+     });
+
+     describe('isSelectedMptIssuer', () => {
+          it('blocks escrow creation when the selected MPT was issued by the current account', () => {
+               currencyStoreService.currency.set('MPT');
+               mptStoreService.mptIssuanceId.set('mpt123');
+               mptStoreService.existingMpts.set([{ LedgerEntryType: 'MPTokenIssuance', mpt_issuance_id: 'mpt123', Issuer: 'rIssuer' }]);
+               fixture.componentRef.setInput('currentAddress', 'rIssuer');
+               escrowStoreService.amount.set('10');
+               viewModel.selectedDestinationAddress.set('rDestination');
+               component.onDestinationValidationChange(true);
+               fixture.detectChanges();
+
+               expect(component.isSelectedMptIssuer()).toBeTrue();
+               expect(component.canCreateEscrow()).toBeFalse();
+               expect(component.validationErrorMessages()).toContain('An MPT issuer cannot create an escrow for its own MPT.');
+          });
+
+          it('allows escrow creation for an MPT issued by another account', () => {
+               currencyStoreService.currency.set('MPT');
+               mptStoreService.mptIssuanceId.set('mpt123');
+               mptStoreService.existingMpts.set([{ LedgerEntryType: 'MPToken', mpt_issuance_id: 'mpt123', Issuer: 'rIssuer', Account: 'rHolder' }]);
+               fixture.componentRef.setInput('currentAddress', 'rHolder');
+               fixture.detectChanges();
+
+               expect(component.isSelectedMptIssuer()).toBeFalse();
+               expect(component.validationErrorMessages()).not.toContain('An MPT issuer cannot create an escrow for its own MPT.');
           });
      });
 

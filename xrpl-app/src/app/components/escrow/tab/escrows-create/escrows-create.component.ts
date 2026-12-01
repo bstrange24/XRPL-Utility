@@ -202,6 +202,17 @@ export class EscrowsCreateComponent implements OnDestroy {
           this.mptStoreService.setField('mptIssuanceId', item.id || '');
      }
 
+     isSelectedMptIssuer = computed(() => {
+          if (this.currencyStoreService.currency() !== 'MPT') return false;
+
+          const issuanceId = this.mptStoreService.mptIssuanceId();
+          const currentAddress = this.currentAddress();
+          if (!issuanceId || !currentAddress) return false;
+
+          const issuance = this.mptStoreService.existingMpts().find((mpt: any) => mpt.mpt_issuance_id === issuanceId || mpt.id === issuanceId);
+          return !!issuance && issuance.Issuer === currentAddress;
+     });
+
      get amount() {
           return this.escrowStoreService.amount();
      }
@@ -242,6 +253,10 @@ export class EscrowsCreateComponent implements OnDestroy {
           const amountStr = this.escrowStoreService.amount()?.trim() ?? '';
           const isDestinationValid = this.isDestinationValid();
           const amountValid = !this.amountValidatorService.isEscrowAmountInvalid();
+
+          if (this.isSelectedMptIssuer()) {
+               return false;
+          }
 
           if (!destAddr || !isDestinationValid) {
                return false;
@@ -328,6 +343,10 @@ export class EscrowsCreateComponent implements OnDestroy {
           const errors: string[] = [];
           const destAddr = this.viewModel.selectedDestinationAddress?.() ?? '';
           const amountStr = this.escrowStoreService.amount()?.trim() ?? '';
+
+          if (this.isSelectedMptIssuer()) {
+               errors.push('An MPT issuer cannot create an escrow for its own MPT.');
+          }
 
           if (destAddr && !this.isDestinationValid()) errors.push('Destination address is invalid.');
 
