@@ -188,6 +188,17 @@ export class WalletManagerService {
           this.saveGroupsToStorage(groups);
      }
 
+     moveGroup(groupId: string, direction: 'up' | 'down'): void {
+          const groups = [...this._groups()];
+          const index = groups.findIndex(group => group.id === groupId);
+          const nextIndex = index + (direction === 'up' ? -1 : 1);
+          if (index < 0 || nextIndex < 0 || nextIndex >= groups.length) return;
+
+          [groups[index], groups[nextIndex]] = [groups[nextIndex], groups[index]];
+          this._groups.set(groups);
+          this.saveGroupsToStorage(groups);
+     }
+
      deleteGroup(groupId: string): void {
           if (!this._groups().some(group => group.id === groupId)) return;
 

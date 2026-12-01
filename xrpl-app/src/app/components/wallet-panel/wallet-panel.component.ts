@@ -29,6 +29,7 @@ interface WalletGroupSection {
      id: string;
      name: string;
      collapsed: boolean;
+     hasSelectedWallet: boolean;
      group: WalletGroup | null;
      wallets: WalletDisplayItem[];
 }
@@ -96,6 +97,8 @@ export class WalletPanelComponent extends PerformanceBaseComponent implements On
      readonly walletSections = computed<WalletGroupSection[]>(() => {
           const wallets = this.walletManagerService.wallets();
           const groups = this.walletManagerService.groups();
+          const selectedIndex = this.walletManagerService.selectedIndex();
+          const selectedWallet = wallets[selectedIndex];
           const items = wallets.map((wallet, index) => ({ wallet, index }));
 
           return [
@@ -103,6 +106,7 @@ export class WalletPanelComponent extends PerformanceBaseComponent implements On
                     id: group.id,
                     name: group.name,
                     collapsed: group.collapsed,
+                    hasSelectedWallet: selectedWallet?.groupId === group.id,
                     group,
                     wallets: items.filter(item => item.wallet.groupId === group.id),
                })),
@@ -110,6 +114,7 @@ export class WalletPanelComponent extends PerformanceBaseComponent implements On
                     id: 'ungrouped',
                     name: 'Ungrouped',
                     collapsed: false,
+                    hasSelectedWallet: !!selectedWallet && !groups.some(group => group.id === selectedWallet.groupId),
                     group: null,
                     wallets: items.filter(item => !groups.some(group => group.id === item.wallet.groupId)),
                },
@@ -320,6 +325,10 @@ export class WalletPanelComponent extends PerformanceBaseComponent implements On
      toggleGroup(section: WalletGroupSection): void {
           if (!section.group) return;
           this.walletManagerService.setGroupCollapsed(section.group.id, !section.collapsed);
+     }
+
+     moveWalletGroup(groupId: string, direction: 'up' | 'down'): void {
+          this.walletManagerService.moveGroup(groupId, direction);
      }
 
      async generateNewAccount() {

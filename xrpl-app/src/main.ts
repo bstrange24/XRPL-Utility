@@ -14,6 +14,8 @@ import { importProvidersFrom } from '@angular/core';
 import {
      LucideAngularModule,
      ScrollText,
+     ArrowUp,
+     ArrowDown,
      KeyRound,
      Cog,
      BanknoteArrowUp,
@@ -187,6 +189,8 @@ bootstrapApplication(AppComponent, {
           importProvidersFrom(BrowserAnimationsModule),
           importProvidersFrom(
                LucideAngularModule.pick({
+                    ArrowUp,
+                    ArrowDown,
                     KeyRound,
                     Cog,
                     ScrollText,

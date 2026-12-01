@@ -104,6 +104,7 @@ describe('WalletPanelComponent', () => {
                addGroup: jasmine.createSpy('addGroup').and.returnValue(true),
                setWalletGroup: jasmine.createSpy('setWalletGroup'),
                setGroupCollapsed: jasmine.createSpy('setGroupCollapsed'),
+               moveGroup: jasmine.createSpy('moveGroup'),
                deleteGroup: jasmine.createSpy('deleteGroup'),
           };
 
@@ -289,7 +290,9 @@ describe('WalletPanelComponent', () => {
                     const sections = component.walletSections();
 
                     expect(sections[0].wallets.map(item => item.wallet.address)).toEqual(['rWallet1']);
+                    expect(sections[0].hasSelectedWallet).toBeTrue();
                     expect(sections[1].name).toBe('Ungrouped');
+                    expect(sections[1].hasSelectedWallet).toBeFalse();
                     expect(sections[1].wallets.map(item => item.wallet.address)).toEqual(['rWallet2', 'rWallet3']);
                });
 
@@ -301,6 +304,12 @@ describe('WalletPanelComponent', () => {
                     expect(walletManagerService.addGroup).toHaveBeenCalledWith('Sponsor');
                     expect(component.newGroupName).toBe('');
                     expect(toastService.success).toHaveBeenCalled();
+               });
+
+               it('should move a group in the saved group order', () => {
+                    component.moveWalletGroup('vault', 'up');
+
+                    expect(walletManagerService.moveGroup).toHaveBeenCalledWith('vault', 'up');
                });
           });
 
