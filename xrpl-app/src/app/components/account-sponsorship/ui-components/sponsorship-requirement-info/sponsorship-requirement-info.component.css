@@ -28,7 +28,7 @@
      line-height: 1.5;
 }
 
-.sponsorship-help-grid li + li {
+.sponsorship-help-grid li+li {
      margin-top: 0.35rem;
 }
 

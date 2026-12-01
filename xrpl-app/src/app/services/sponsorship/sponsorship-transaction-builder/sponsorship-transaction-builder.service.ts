@@ -44,9 +44,7 @@ export class SponsorshipTransactionBuilderService {
                requestedModification = true;
           }
 
-          const flags =
-               this.getRequirementFlag(form.feeSignatureRequirement, xrpl.SponsorshipSetFlags.tfSponsorshipSetRequireSignForFee, xrpl.SponsorshipSetFlags.tfSponsorshipClearRequireSignForFee) |
-               this.getRequirementFlag(form.reserveSignatureRequirement, xrpl.SponsorshipSetFlags.tfSponsorshipSetRequireSignForReserve, xrpl.SponsorshipSetFlags.tfSponsorshipClearRequireSignForReserve);
+          const flags = this.getRequirementFlag(form.feeSignatureRequirement, xrpl.SponsorshipSetFlags.tfSponsorshipSetRequireSignForFee, xrpl.SponsorshipSetFlags.tfSponsorshipClearRequireSignForFee) | this.getRequirementFlag(form.reserveSignatureRequirement, xrpl.SponsorshipSetFlags.tfSponsorshipSetRequireSignForReserve, xrpl.SponsorshipSetFlags.tfSponsorshipClearRequireSignForReserve);
           if (flags) {
                tx.Flags = flags;
                requestedModification = true;

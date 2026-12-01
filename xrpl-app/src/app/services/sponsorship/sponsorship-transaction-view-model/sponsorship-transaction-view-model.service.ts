@@ -46,6 +46,6 @@ export class SponsorshipTransactionViewModelService {
      getLedgerFields(entry: xrpl.AccountObject): { key: string; value: string }[] {
           return Object.entries(entry)
                .filter(([key]) => key !== 'Flags')
-               .map(([key, value]) => ({ key, value: typeof value === 'string' ? value : JSON.stringify(value) ?? String(value) }));
+               .map(([key, value]) => ({ key, value: typeof value === 'string' ? value : (JSON.stringify(value) ?? String(value)) }));
      }
 }

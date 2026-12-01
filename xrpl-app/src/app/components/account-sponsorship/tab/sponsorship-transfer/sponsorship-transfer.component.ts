@@ -37,14 +37,12 @@ export class SponsorshipTransferComponent {
 
      readonly sponsorWalletItems = computed<SelectItem[]>(() => {
           const currentAddress = this.walletManagerService.selectedWallet()?.classicAddress;
-          return this.walletManagerService
-               .wallets()
-               .map(wallet => ({
-                    id: wallet.classicAddress,
-                    display: wallet.name || 'Wallet',
-                    secondary: wallet.classicAddress,
-                    isCurrentAccount: wallet.classicAddress === currentAddress,
-               }));
+          return this.walletManagerService.wallets().map(wallet => ({
+               id: wallet.classicAddress,
+               display: wallet.name || 'Wallet',
+               secondary: wallet.classicAddress,
+               isCurrentAccount: wallet.classicAddress === currentAddress,
+          }));
      });
 
      readonly selectedSponsorWalletItem = computed(() => {

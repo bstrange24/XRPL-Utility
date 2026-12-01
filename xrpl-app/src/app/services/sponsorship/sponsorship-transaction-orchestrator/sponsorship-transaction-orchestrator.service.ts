@@ -57,17 +57,7 @@ export class SponsorshipTransactionOrchestratorService {
 
                if (sponsorWalletData && !txOptions.isSimulateEnabled) {
                     const regularKey = await this.utilsService.getRegularKeyWallet(txOptions.useMultiSign || false, accountOptions.regularKeyAddress || '', txOptions.isRegularKeyAddress || false, accountOptions.regularKeySeed || '');
-                    const primarySignature = await this.xrplTransactionService.signTransaction(
-                         env.client,
-                         env.wallet,
-                         preparedTx,
-                         regularKey.useRegularKeyWalletSignTx,
-                         regularKey.regularKeyWalletSignTx,
-                         env.fee,
-                         txOptions.useMultiSign || false,
-                         accountOptions.multiSignAddress || '',
-                         accountOptions.multiSignSeeds || ''
-                    );
+                    const primarySignature = await this.xrplTransactionService.signTransaction(env.client, env.wallet, preparedTx, regularKey.useRegularKeyWalletSignTx, regularKey.regularKeyWalletSignTx, env.fee, txOptions.useMultiSign || false, accountOptions.multiSignAddress || '', accountOptions.multiSignSeeds || '');
                     if (!primarySignature) throw new Error('The submitting account could not sign the transaction.');
                     const sponsorWallet = xrpl.Wallet.fromSeed(sponsorWalletData.seed);
                     if (sponsorWallet.classicAddress !== preparedTx.Sponsor) throw new Error('Selected sponsor wallet does not match the new sponsor address.');
@@ -106,7 +96,7 @@ export class SponsorshipTransactionOrchestratorService {
                     hash: result.hash,
                     client: env.client,
                     wallet: env.wallet,
-                    relatedAccount: tx.TransactionType === 'SponsorshipSet' ? (tx.Sponsee || tx.CounterpartySponsor) : tx.Sponsor,
+                    relatedAccount: tx.TransactionType === 'SponsorshipSet' ? tx.Sponsee || tx.CounterpartySponsor : tx.Sponsor,
                };
           } catch (error) {
                console.error(`${tx.TransactionType} execution failed:`, error);

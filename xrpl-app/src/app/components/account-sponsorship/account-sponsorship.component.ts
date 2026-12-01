@@ -12,7 +12,7 @@ import { SponsorshipTransactionBuilderService } from '../../services/sponsorship
 import { SponsorshipTransactionOrchestratorService } from '../../services/sponsorship/sponsorship-transaction-orchestrator/sponsorship-transaction-orchestrator.service';
 import { SponsorshipTransactionViewModelService } from '../../services/sponsorship/sponsorship-transaction-view-model/sponsorship-transaction-view-model.service';
 import { TransactionDropdownService } from '../../services/transaction-dropdown/transaction-dropdown.service';
-import { PrepareTxEnvironmentResult,TxEnvironmentService } from '../../services/transaction-environment/tx-environment.service';
+import { PrepareTxEnvironmentResult, TxEnvironmentService } from '../../services/transaction-environment/tx-environment.service';
 import { TransactionUiService } from '../../services/transaction-ui/transaction-ui.service';
 import { CopyUtilService } from '../../services/utils/copy-util/copy-util.service';
 import { RightPanelService } from '../../services/utils/right-panel/right-panel.service';
@@ -39,20 +39,7 @@ import { SponsorshipSummaryComponent } from './ui-components/sponsorship-summary
 @Component({
      selector: 'app-account-sponsorship',
      standalone: true,
-     imports: [
-          CommonModule,
-          TabMenuWithInfoComponent,
-          WarningMessageComponent,
-          ButtonTooltipComponent,
-          TransactionOptionsComponent,
-          TransactionPreviewComponent,
-          ExecutionTimeDisplayComponent,
-          SponsorshipManageComponent,
-          SponsorshipTransferComponent,
-          SponsorshipCosignComponent,
-          SponsorshipDeleteComponent,
-          SponsorshipLedgerComponent,
-     ],
+     imports: [CommonModule, TabMenuWithInfoComponent, WarningMessageComponent, ButtonTooltipComponent, TransactionOptionsComponent, TransactionPreviewComponent, ExecutionTimeDisplayComponent, SponsorshipManageComponent, SponsorshipTransferComponent, SponsorshipCosignComponent, SponsorshipDeleteComponent, SponsorshipLedgerComponent],
      templateUrl: './account-sponsorship.component.html',
      styleUrl: './account-sponsorship.component.css',
      changeDetection: ChangeDetectionStrategy.OnPush,
@@ -72,18 +59,7 @@ export class AccountSponsorshipComponent extends WalletDestinationBase implement
      readonly canPerformAction = computed(() => this.connectionGuard.isConnectionReady() && this.canSubmit());
 
      constructor() {
-          super(
-               inject(WalletManagerService),
-               inject(TransactionUiService),
-               inject(TransactionDropdownService),
-               inject(WalletDataService),
-               inject(TxEnvironmentService),
-               inject(CopyUtilService),
-               inject(ToastService),
-               inject(AcccountDataService),
-               inject(ActivatedRoute),
-               inject(StorageService)
-          );
+          super(inject(WalletManagerService), inject(TransactionUiService), inject(TransactionDropdownService), inject(WalletDataService), inject(TxEnvironmentService), inject(CopyUtilService), inject(ToastService), inject(AcccountDataService), inject(ActivatedRoute), inject(StorageService));
      }
 
      ngOnInit(): void {
