@@ -12,13 +12,15 @@ import { FocusBorderDirective } from '../../../../services/shared/focus-border/f
 import { AmountValidatorService } from '../../../../services/shared/validators/amount-validator/amount-validator.service';
 import { UtilsService } from '../../../../services/utils/util-service/utils.service';
 import { AppConstants } from '../../../../core/app.constants';
-import { FieldHelperComponent } from '../../../shared/field-helper/field-helper.component';
 import { ValidationErrorsComponent } from '../../../shared/validation-errors/validation-errors.component';
 import { InputIconsComponent } from '../../../shared/input-icons/input-icons.component';
+import { SelectItem, SelectSearchDropdownComponent } from '../../../shared/ui-components/select-search-dropdown/select-search-dropdown.component';
+import { MptConfidentialKeyStoreService } from '../../../../services/mpt/mpt-confidential-key-store/mpt-confidential-key-store.service';
+import { CopyUtilService } from '../../../../services/utils/copy-util/copy-util.service';
 
 @Component({
      selector: 'app-mpt-update',
-     imports: [CommonModule, FormsModule, FocusBorderDirective, FieldHelperComponent, LucideAngularModule, JsonEditorComponent, NgIcon, ValidationErrorsComponent, InputIconsComponent],
+     imports: [CommonModule, FormsModule, FocusBorderDirective, LucideAngularModule, JsonEditorComponent, NgIcon, ValidationErrorsComponent, InputIconsComponent, SelectSearchDropdownComponent],
      templateUrl: './mpt-update.component.html',
      styleUrl: './mpt-update.component.css',
 })
@@ -31,6 +33,13 @@ export class MptUpdateComponent {
      public readonly mptValidator = inject(MptValidatorService);
      public readonly amountValidatorService = inject(AmountValidatorService);
      public readonly utilsService = inject(UtilsService);
+     public readonly confidentialKeyStore = inject(MptConfidentialKeyStoreService);
+     private readonly copyUtil = inject(CopyUtilService);
+     readonly generatedIssuerPrivateKey = signal('');
+     readonly generatedAuditorPrivateKey = signal('');
+     readonly issuerPrivateKeyInput = signal('');
+     readonly auditorPrivateKeyInput = signal('');
+     readonly keyImportError = signal('');
 
      // Pass these from parent if needed
      readonly metadataByteLength = input.required<number>();
@@ -58,12 +67,135 @@ export class MptUpdateComponent {
      isFocusedAssetScale = signal(false);
      isFocusedTransferFee = signal(false);
 
+     readonly capabilityOptions = [
+          { value: 0x00000004, key: 'canLock', label: 'Set MPTCanLock', hex: '0x00000004', description: 'Enable locking balances individually and globally.' },
+          { value: 0x00000008, key: 'requireAuth', label: 'Set MPTRequireAuth', hex: '0x00000008', description: 'Require issuer authorization for holders.' },
+          { value: 0x00000010, key: 'canEscrow', label: 'Set MPTCanEscrow', hex: '0x00000010', description: 'Allow holders to place balances in escrow.' },
+          { value: 0x00000020, key: 'canTrade', label: 'Set MPTCanTrade', hex: '0x00000020', description: 'Allow holders to trade balances on the DEX.' },
+          { value: 0x00000040, key: 'canTransfer', label: 'Set MPTCanTransfer', hex: '0x00000040', description: 'Allow tokens to be transferred to other accounts.' },
+          { value: 0x00000080, key: 'canClawback', label: 'Set MPTCanClawback', hex: '0x00000080', description: 'Allow the issuer to claw back tokens.' },
+          { value: 0x00000100, key: 'canHoldConfidentialBalance', label: 'Set MPTCanHoldConfidentialBalance', hex: '0x00000100', description: 'Enable confidential balances (ConfidentialTransfer).' },
+     ];
+
+     readonly immutableOptions = [
+          { value: 0x00000002, key: 'canLock', label: 'MPTCanLock immutable', hex: '0x00000002', description: 'Make the lock capability permanently immutable.' },
+          { value: 0x00000004, key: 'requireAuth', label: 'MPTRequireAuth immutable', hex: '0x00000004', description: 'Make the authorization requirement immutable.' },
+          { value: 0x00000008, key: 'canEscrow', label: 'MPTCanEscrow immutable', hex: '0x00000008', description: 'Make the escrow capability immutable.' },
+          { value: 0x00000010, key: 'canTrade', label: 'MPTCanTrade immutable', hex: '0x00000010', description: 'Make the trading capability immutable.' },
+          { value: 0x00000020, key: 'canTransfer', label: 'MPTCanTransfer immutable', hex: '0x00000020', description: 'Make the transfer capability immutable.' },
+          { value: 0x00000040, key: 'canClawback', label: 'MPTCanClawback immutable', hex: '0x00000040', description: 'Make the clawback capability immutable.' },
+          { value: 0x00000080, key: 'canHoldConfidentialBalance', label: 'MPTCanHoldConfidentialBalance immutable', hex: '0x00000080', description: 'Make the confidential-balance capability immutable.' },
+          { value: 0x00010000, key: 'metadata', label: 'MPTokenMetadata immutable', hex: '0x00010000', description: 'Prevent metadata from ever changing again.' },
+          { value: 0x00020000, key: 'transferFee', label: 'TransferFee immutable', hex: '0x00020000', description: 'Prevent the transfer fee from ever changing again.' },
+     ];
+
      constructor() {
-          // Emit validation status changes
           effect(() => {
-               this.canCreateMptChange.emit(this.mptValidator.canCreateMpt());
-               this.validationErrorsChange.emit(this.mptValidator.getAllValidationErrors());
+               this.canCreateMptChange.emit(this.canUpdateMpt());
+               this.validationErrorsChange.emit(this.updateValidationErrors());
           });
+     }
+
+     public canUpdateMpt(): boolean {
+          if (!this.mptStoreService.mptIssuanceId()) return false;
+
+          const hasUpdate = this.updateMetadataEnabled || this.updateTransferFeeEnabled || !!this.issuerEncryptionKey.trim() || !!this.auditorEncryptionKey.trim() || this.mptStoreService.updateCapabilityFlags() !== 0 || this.mptStoreService.immutableFlags() !== 0;
+          if (!hasUpdate) return false;
+
+          if (this.updateMetadataEnabled) {
+               if (!this.mptValidator.isMetadataValid()) return false;
+               if (this.viewModel.metadataByteLength() > 1024) return false;
+          }
+
+          if (this.updateTransferFeeEnabled && this.mptValidator.isTransferFeeInvalid()) {
+               return false;
+          }
+          if (this.updateTransferFeeEnabled && Number(this.mptStoreService.transferFee() ?? 0) !== 0 && this.willEnableConfidentialBalance()) {
+               return false;
+          }
+          if (this.updateValidationErrors().length > 0) return false;
+
+          return true;
+     }
+
+     public updateValidationErrors(): string[] {
+          const errors: string[] = [];
+
+          if (this.updateMetadataEnabled) {
+               const metadataError = this.mptValidator.getMetadataErrorMessage();
+               if (metadataError) errors.push(`Metadata: ${metadataError}`);
+               if (this.viewModel.metadataByteLength() > 1024) {
+                    errors.push(`Metadata exceeds 1024 byte limit (current: ${this.viewModel.metadataByteLength()} bytes)`);
+               }
+          }
+
+          if (this.updateTransferFeeEnabled) {
+               const feeError = this.mptValidator.getTransferFeeErrorMessage();
+               if (feeError) errors.push(feeError);
+               if (Number(this.mptStoreService.transferFee() ?? 0) !== 0 && this.willEnableConfidentialBalance()) {
+                    errors.push('TransferFee must be 0 when MPT confidential balances are enabled.');
+               }
+          }
+
+          if (this.willEnableConfidentialBalance() && !this.updateTransferFeeEnabled) {
+               const issuance = this.selectedIssuance();
+               const effectiveTransferFee = Number(issuance?.TransferFee ?? 0);
+               if (effectiveTransferFee !== 0) errors.push('Set TransferFee to 0 in this transaction before enabling confidential balances.');
+          }
+
+          const hasUpdate = this.updateMetadataEnabled || this.updateTransferFeeEnabled || !!this.issuerEncryptionKey.trim() || !!this.auditorEncryptionKey.trim() || this.mptStoreService.updateCapabilityFlags() !== 0 || this.mptStoreService.immutableFlags() !== 0;
+          if (this.mptStoreService.mptIssuanceId() && !hasUpdate) {
+               errors.push('Enable at least one field, capability, or immutable option.');
+          }
+
+          const issuerKey = this.issuerEncryptionKey.trim();
+          const auditorKey = this.auditorEncryptionKey.trim();
+          if (this.keyImportError()) errors.push(this.keyImportError());
+          const issuance = this.selectedIssuance();
+          const enablesConfidential = (this.mptStoreService.updateCapabilityFlags() & 0x00000100) !== 0;
+          const isConfidential = !!issuance && (Number(issuance.Flags) & 0x00000080) !== 0;
+
+          if (issuerKey && !/^0[23][A-Fa-f0-9]{64}$/.test(issuerKey)) {
+               errors.push('IssuerEncryptionKey must be a 33-byte compressed public key (66 hex characters).');
+          }
+          if (auditorKey && !/^0[23][A-Fa-f0-9]{64}$/.test(auditorKey)) {
+               errors.push('AuditorEncryptionKey must be a 33-byte compressed public key (66 hex characters).');
+          }
+          if (auditorKey && !issuerKey) {
+               errors.push('AuditorEncryptionKey must be registered with IssuerEncryptionKey in the same transaction.');
+          }
+          if (enablesConfidential && !issuerKey && !issuance?.IssuerEncryptionKey) {
+               errors.push('Register IssuerEncryptionKey in the same transaction when enabling confidential balances.');
+          }
+          if ((issuerKey || auditorKey) && !isConfidential && !enablesConfidential) {
+               errors.push('Enable confidential balances in this transaction before registering encryption keys.');
+          }
+          if ((issuerKey || auditorKey || enablesConfidential) && Number(issuance?.ConfidentialOutstandingAmount ?? 0) > 0) {
+               errors.push('Encryption keys and confidential-balance enablement can only be set before confidential balances exist.');
+          }
+          if (issuerKey && issuance?.IssuerEncryptionKey) {
+               errors.push('IssuerEncryptionKey is already registered and cannot be changed.');
+          }
+          if (auditorKey && issuance?.AuditorEncryptionKey) {
+               errors.push('AuditorEncryptionKey is already registered and cannot be changed.');
+          }
+          if (enablesConfidential && (Number(issuance?.Flags) & 0x00000080) === 0 && (Number(issuance?.ImmutableFlags) & 0x00000080) !== 0) {
+               errors.push('Confidential-balance capability was made immutable for this issuance.');
+          }
+
+          return errors;
+     }
+
+     private selectedIssuance() {
+          const issuanceId = this.mptStoreService.mptIssuanceId();
+          return this.mptStoreService.existingMpts().find(item => (item.mpt_issuance_id || item.id) === issuanceId);
+     }
+
+     private willEnableConfidentialBalance(): boolean {
+          if ((this.mptStoreService.updateCapabilityFlags() & 0x00000100) !== 0) return true;
+
+          const issuance = this.mptStoreService.existingMpts().find(item => (item.mpt_issuance_id || item.id) === this.mptStoreService.mptIssuanceId());
+          return !!issuance && (Number(issuance.Flags) & 0x00000080) !== 0;
      }
 
      // Getters / Setters for cleaner template
@@ -123,6 +255,136 @@ export class MptUpdateComponent {
 
      clearField(field: 'tokenCount' | 'assetScale' | 'transferFee') {
           this.mptStoreService.setField(field, null as any);
+     }
+
+     get updateMetadataEnabled() {
+          return this.mptStoreService.updateMetadataEnabled();
+     }
+     set updateMetadataEnabled(value: boolean) {
+          this.mptStoreService.setField('updateMetadataEnabled', value);
+     }
+     get updateTransferFeeEnabled() {
+          return this.mptStoreService.updateTransferFeeEnabled();
+     }
+     set updateTransferFeeEnabled(value: boolean) {
+          this.mptStoreService.setField('updateTransferFeeEnabled', value);
+     }
+
+     get issuerEncryptionKey() {
+          return this.mptStoreService.issuerEncryptionKey();
+     }
+     set issuerEncryptionKey(value: string) {
+          this.mptStoreService.setField('issuerEncryptionKey', value);
+          const address = this.mptUtil.walletManagerService.getSelectedWallet()?.classicAddress || '';
+          const issuanceId = this.mptStoreService.mptIssuanceId();
+          const keypair = this.confidentialKeyStore.get('issuer', address, issuanceId);
+          if (keypair && keypair.publicKey !== value.trim()) {
+               this.confidentialKeyStore.clear('issuer', address, issuanceId);
+               this.generatedIssuerPrivateKey.set('');
+          }
+     }
+     get auditorEncryptionKey() {
+          return this.mptStoreService.auditorEncryptionKey();
+     }
+     set auditorEncryptionKey(value: string) {
+          this.mptStoreService.setField('auditorEncryptionKey', value);
+          const address = this.mptUtil.walletManagerService.getSelectedWallet()?.classicAddress || '';
+          const issuanceId = this.mptStoreService.mptIssuanceId();
+          const keypair = this.confidentialKeyStore.get('auditor', address, issuanceId);
+          if (keypair && keypair.publicKey !== value.trim()) {
+               this.confidentialKeyStore.clear('auditor', address, issuanceId);
+               this.generatedAuditorPrivateKey.set('');
+          }
+     }
+
+     generateEncryptionKey(role: 'issuer' | 'auditor') {
+          const address = this.mptUtil.walletManagerService.getSelectedWallet()?.classicAddress || '';
+          const issuanceId = this.mptStoreService.mptIssuanceId();
+          if (!address || !issuanceId) {
+               this.keyImportError.set('Select a wallet and MPT issuance before generating a confidential keypair.');
+               return;
+          }
+
+          try {
+               const keypair = this.confidentialKeyStore.generate(role, address, issuanceId);
+               if (role === 'issuer') {
+                    this.issuerEncryptionKey = keypair.publicKey;
+                    this.generatedIssuerPrivateKey.set(keypair.privateKey);
+               } else {
+                    this.auditorEncryptionKey = keypair.publicKey;
+                    this.generatedAuditorPrivateKey.set(keypair.privateKey);
+               }
+               this.keyImportError.set('');
+          } catch (error) {
+               this.keyImportError.set(error instanceof Error ? error.message : 'Unable to generate confidential keypair.');
+          }
+     }
+
+     async importEncryptionKeypair(role: 'issuer' | 'auditor') {
+          const address = this.mptUtil.walletManagerService.getSelectedWallet()?.classicAddress || '';
+          const issuanceId = this.mptStoreService.mptIssuanceId();
+          const publicKey = role === 'issuer' ? this.issuerEncryptionKey.trim() : this.auditorEncryptionKey.trim();
+          const privateKey = (role === 'issuer' ? this.issuerPrivateKeyInput() : this.auditorPrivateKeyInput()).trim();
+          if (!address || !issuanceId) return;
+
+          try {
+               await this.confidentialKeyStore.import(role, address, issuanceId, { publicKey, privateKey });
+               if (role === 'issuer') this.generatedIssuerPrivateKey.set(privateKey.toUpperCase());
+               else this.generatedAuditorPrivateKey.set(privateKey.toUpperCase());
+               this.keyImportError.set('');
+          } catch (error) {
+               this.keyImportError.set(error instanceof Error ? error.message : 'Unable to import confidential keypair.');
+          }
+     }
+
+     copyGeneratedPrivateKey(role: 'issuer' | 'auditor') {
+          const privateKey = role === 'issuer' ? this.generatedIssuerPrivateKey() : this.generatedAuditorPrivateKey();
+          if (privateKey) this.copyUtil.copyAndToast(privateKey, `${role} confidential private key`);
+     }
+
+     onMptSelection(item: SelectItem | null) {
+          this.mptStoreService.setField('mptIssuanceId', item?.id || '');
+          this.mptStoreService.setField('issuerEncryptionKey', '');
+          this.mptStoreService.setField('auditorEncryptionKey', '');
+          this.generatedIssuerPrivateKey.set('');
+          this.generatedAuditorPrivateKey.set('');
+          this.issuerPrivateKeyInput.set('');
+          this.auditorPrivateKeyInput.set('');
+          this.keyImportError.set('');
+     }
+
+     toggleCapability(value: number) {
+          const current = this.mptStoreService.updateCapabilityFlags();
+          this.mptStoreService.setField('updateCapabilityFlags', current ^ value);
+     }
+
+     toggleImmutable(value: number) {
+          const current = this.mptStoreService.immutableFlags();
+          this.mptStoreService.setField('immutableFlags', current ^ value);
+     }
+
+     hasCapability(value: number) {
+          return (this.mptStoreService.updateCapabilityFlags() & value) !== 0;
+     }
+
+     get capabilityFlagsValue(): number {
+          return this.mptStoreService.updateCapabilityFlags();
+     }
+
+     get capabilityFlagsHex(): string {
+          return `0x${this.capabilityFlagsValue.toString(16).toUpperCase().padStart(8, '0')}`;
+     }
+
+     hasImmutable(value: number) {
+          return (this.mptStoreService.immutableFlags() & value) !== 0;
+     }
+
+     get immutableFlagsValue(): number {
+          return this.mptStoreService.immutableFlags();
+     }
+
+     get immutableFlagsHex(): string {
+          return `0x${this.immutableFlagsValue.toString(16).toUpperCase().padStart(8, '0')}`;
      }
 
      toggleAssetScaleHelper() {

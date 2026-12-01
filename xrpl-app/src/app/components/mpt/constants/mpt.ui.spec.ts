@@ -3,8 +3,8 @@ import { MPT_TABS, MPT_TAB_META } from './mpt.ui';
 
 describe('MPT UI Configuration', () => {
      describe('MPT_TABS', () => {
-          it('should have exactly 6 tabs', () => {
-               expect(MPT_TABS.length).toBe(6);
+          it('should have eight tabs', () => {
+               expect(MPT_TABS.length).toBe(8);
           });
 
           it('should have createMpt tab configuration', () => {
@@ -35,6 +35,13 @@ describe('MPT UI Configuration', () => {
                expect(tab?.iconType).toBe('ng-icon');
                expect(tab?.color).toBe('#10b981');
                expect(tab?.iconSize).toBe(AppConstants.TAB_ICON_SIZE);
+          });
+
+          it('should have confidentialMpt tab configuration', () => {
+               const tab = MPT_TABS.find(t => t.key === 'confidentialMpt');
+               expect(tab?.key).toBe('confidentialMpt');
+               expect(tab?.label).toBe('Confidential');
+               expect(tab?.iconType).toBe('ng-icon');
           });
 
           it('should have lockMpt tab configuration', () => {
@@ -92,8 +99,8 @@ describe('MPT UI Configuration', () => {
      });
 
      describe('MPT_TAB_META', () => {
-          it('should have metadata for all 6 MPT types', () => {
-               expect(Object.keys(MPT_TAB_META).length).toBe(6);
+          it('should have metadata for all eight MPT tabs', () => {
+               expect(Object.keys(MPT_TAB_META).length).toBe(8);
           });
 
           describe('createMpt metadata', () => {
@@ -204,7 +211,7 @@ describe('MPT UI Configuration', () => {
 
      describe('Type safety & readonly', () => {
           it('should enforce MptConfigTxDisplayType keys', () => {
-               const validKeys = ['createMpt', 'authorizeMpt', 'sendMpt', 'lockMpt', 'clawbackMpt', 'destroyMpt'];
+               const validKeys = ['createMpt', 'authorizeMpt', 'sendMpt', 'updateMpt', 'lockMpt', 'clawbackMpt', 'destroyMpt', 'confidentialMpt'];
 
                MPT_TABS.forEach(tab => {
                     expect(validKeys).toContain(tab.key);

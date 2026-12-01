@@ -1,7 +1,7 @@
 import { FlagOption } from '../../shared/flag-selector/flag-selector.component';
 import { MptFlagKey, MptTxType } from './mpt.types';
 
-export const MPT_TAB = ['createMpt', 'authorizeMpt', 'unauthorizeMpt', 'sendMpt', 'lockMpt', 'unlockMpt', 'updateMpt', 'clawbackMpt', 'destroyMpt'] as const;
+export const MPT_TAB = ['createMpt', 'authorizeMpt', 'unauthorizeMpt', 'sendMpt', 'lockMpt', 'unlockMpt', 'updateMpt', 'clawbackMpt', 'destroyMpt', 'confidentialMpt'] as const;
 export type MptTab = (typeof MPT_TAB)[number];
 
 export const MPT_TX_TYPE_MAP = {
@@ -38,6 +38,7 @@ export const MPT_CONFIG_TX_DISPLAY_TYPES = {
      UPDATE: 'updateMpt',
      CLAWBACK: 'clawbackMpt',
      DESTROY: 'destroyMpt',
+     CONFIDENTIAL: 'confidentialMpt',
 } as const;
 
 export type MptTxTypes = (typeof MPT_TX_TYPES)[keyof typeof MPT_TX_TYPES];

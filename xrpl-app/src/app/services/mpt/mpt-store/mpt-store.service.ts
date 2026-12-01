@@ -12,6 +12,10 @@ export interface MPTokenIssuance {
      TransferFee?: string;
      MPTokenMetadata?: string;
      Flags?: number;
+     ImmutableFlags?: number;
+     IssuerEncryptionKey?: string;
+     AuditorEncryptionKey?: string;
+     ConfidentialOutstandingAmount?: string;
      Account?: string;
      Issuer?: string;
      isHolder?: boolean;
@@ -27,6 +31,7 @@ export interface MPTokenHolding {
      AssetScale?: number;
      Flags?: number;
      holderFlags?: number;
+     HolderEncryptionKey?: string;
      Account?: string;
      isHolder?: boolean;
      amount?: string;
@@ -35,6 +40,12 @@ export interface MPTokenHolding {
 export interface MptState {
      mptIssuanceId: string;
      metaData: string;
+     updateMetadataEnabled: boolean;
+     updateTransferFeeEnabled: boolean;
+     updateCapabilityFlags: number;
+     immutableFlags: number;
+     issuerEncryptionKey: string;
+     auditorEncryptionKey: string;
      authAction: string;
      lockAction: string;
      metadataError: string;
@@ -65,6 +76,12 @@ export interface MptState {
 const initialState: MptState = {
      mptIssuanceId: '',
      metaData: '',
+     updateMetadataEnabled: false,
+     updateTransferFeeEnabled: false,
+     updateCapabilityFlags: 0,
+     immutableFlags: 0,
+     issuerEncryptionKey: '',
+     auditorEncryptionKey: '',
      authAction: 'authorize',
      lockAction: 'unlock',
      metadataError: '',
@@ -190,6 +207,12 @@ export const MptStoreService = signalStore(
                          outstandingMptsCollapsed: false,
                          mptIssuanceId: '',
                          amount: '',
+                         updateMetadataEnabled: false,
+                         updateTransferFeeEnabled: false,
+                         updateCapabilityFlags: 0,
+                         immutableFlags: 0,
+                         issuerEncryptionKey: '',
+                         auditorEncryptionKey: '',
                          deliverMinAmount: '',
                          tokenCount: null as unknown as number,
                          assetScale: null as unknown as number,

@@ -72,7 +72,7 @@ const MPT_META: Record<MptTxType, MptMeta> = {
           buildTx: ({ orchestrator, env, wallet, mpt, txOptions }) => orchestrator.mptTransactionBuilderService.buildMptUpdateTransaction(env.wallet || wallet, env, mpt, txOptions),
           simulationToastMessage: ({ orchestrator, mpt }) => `Simulated Updating MPT of ${mpt.mptIssuanceId} `,
           successMessage: ({ orchestrator, mpt }) => {
-               return `Successfully Unlocked MPT with amount ${mpt.mptIssuanceId} `;
+               return `Successfully Updated MPT ${mpt.mptIssuanceId}`;
           },
      },
      clawbackMpt: {

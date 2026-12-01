@@ -14,6 +14,7 @@ import { importProvidersFrom } from '@angular/core';
 import {
      LucideAngularModule,
      ScrollText,
+     KeyRound,
      Cog,
      BanknoteArrowUp,
      BanknoteArrowDown,
@@ -90,6 +91,7 @@ import {
      LucideFlaskRound,
      LucideActivity,
      Coins,
+     Pencil,
      Minus,
      ChartNoAxesCombined,
      SlidersHorizontal,
@@ -165,6 +167,16 @@ import {
 (globalThis as any).Buffer = Buffer;
 (globalThis as any).process = process;
 
+const nativeFetch = globalThis.fetch.bind(globalThis);
+globalThis.fetch = (input: RequestInfo | URL, init?: RequestInit): Promise<Response> => {
+     const requestUrl = input instanceof Request ? input.url : input.toString();
+     const url = new URL(requestUrl, globalThis.location.href);
+     if (url.origin === globalThis.location.origin && url.pathname.includes('/vite/deps/') && url.pathname.endsWith('/mpt_crypto.wasm')) {
+          return nativeFetch('/mpt_crypto.wasm', init);
+     }
+     return nativeFetch(input, init);
+};
+
 bootstrapApplication(AppComponent, {
      providers: [
           RealTimeExpirationService,
@@ -175,6 +187,7 @@ bootstrapApplication(AppComponent, {
           importProvidersFrom(BrowserAnimationsModule),
           importProvidersFrom(
                LucideAngularModule.pick({
+                    KeyRound,
                     Cog,
                     ScrollText,
                     BanknoteArrowUp,
@@ -189,6 +202,7 @@ bootstrapApplication(AppComponent, {
                     Wallet,
                     Send,
                     Coins,
+                    Pencil,
                     Minus,
                     ShieldCheck,
                     Flag,

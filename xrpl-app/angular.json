@@ -27,6 +27,11 @@
                                         "glob": "**/*",
                                         "input": "src/assets",
                                         "output": "/assets"
+                                   },
+                                   {
+                                        "glob": "mpt_crypto.wasm",
+                                        "input": "node_modules/@xrplf/mpt-crypto/wasm",
+                                        "output": "/"
                                    }
                               ],
                               "styles": ["src/styles.css", "node_modules/flatpickr/dist/flatpickr.min.css", "src/custom-theme.scss", "node_modules/prismjs/themes/prism-solarizedlight.css"],

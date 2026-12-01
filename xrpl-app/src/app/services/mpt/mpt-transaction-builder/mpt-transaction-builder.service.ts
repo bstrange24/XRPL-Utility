@@ -96,17 +96,30 @@ export class MptTransactionBuilderService {
      }
 
      buildMptUpdateTransaction(wallet: xrpl.Wallet, env: PrepareTxEnvironmentResult, mpt: any, account?: any, txOptions?: any): xrpl.MPTokenIssuanceSet {
-          const tx: xrpl.MPTokenIssuanceSet = {
+          const tx: xrpl.MPTokenIssuanceSet & { MPTokenMetadata?: string; TransferFee?: number; ImmutableFlags?: number } = {
                TransactionType: 'MPTokenIssuanceSet',
                Account: mpt.delegatorAddress || wallet.classicAddress,
                MPTokenIssuanceID: mpt.mptIssuanceId,
                LastLedgerSequence: env.ledgerInfo.lastIndex + AppConstants.LAST_LEDGER_ADD_TIME,
                Fee: env.fee,
           };
-          if (mpt.delegatorAddress) tx.Delegate = wallet.classicAddress;
 
-          if (mpt.destination) tx.Holder = mpt.destination;
-          tx.Flags = mpt.lockAction === 'unlock' ? xrpl.MPTokenIssuanceSetFlags.tfMPTUnlock : xrpl.MPTokenIssuanceSetFlags.tfMPTLock;
+          if (mpt.updateMetadataEnabled) {
+               tx.MPTokenMetadata = mpt.metaData?.trim() ? this.xrplWrapper.convertStringToHex(mpt.metaData.trim()) : '';
+          }
+
+          if (mpt.updateTransferFeeEnabled) {
+               const transferFee = Number(mpt.transferFee ?? 0);
+               if (!Number.isInteger(transferFee) || transferFee < 0 || transferFee > 50000) {
+                    throw new Error('Transfer Fee must be a number between 0 and 50,000.');
+               }
+               tx.TransferFee = transferFee;
+          }
+
+          if (mpt.updateCapabilityFlags) tx.Flags = mpt.updateCapabilityFlags;
+          if (mpt.immutableFlags) tx.ImmutableFlags = mpt.immutableFlags;
+          if (mpt.issuerEncryptionKey?.trim()) tx.IssuerEncryptionKey = mpt.issuerEncryptionKey.trim();
+          if (mpt.auditorEncryptionKey?.trim()) tx.AuditorEncryptionKey = mpt.auditorEncryptionKey.trim();
 
           return tx;
      }

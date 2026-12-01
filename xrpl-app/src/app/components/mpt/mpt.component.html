@@ -89,13 +89,9 @@
                          >
                          </app-mpt-clawback>
                          } @if (tab === 'updateMpt') {
-                         <!-- Two-column layout with adjusted widths -->
-                         <div class="grid grid-cols-1 lg:grid-cols-3 gap-6">
-                              <!-- Left Column: MPT Create Component - Takes 2/3 of the space -->
-                              <div class="lg:col-span-2">
-                                   <app-mpt-update [metadataByteLength]="viewModel.metadataByteLength()" [metadataIsValid]="viewModel.metadataIsValid()" (canCreateMptChange)="onCanCreateMptChange($event)" (validationErrorsChange)="onMptValidationErrorsChange($event)"> </app-mpt-update>
-                              </div>
-                         </div>
+                         <app-mpt-update [metadataByteLength]="viewModel.metadataByteLength()" [metadataIsValid]="viewModel.metadataIsValid()" (canCreateMptChange)="onCanCreateMptChange($event)" (validationErrorsChange)="onMptValidationErrorsChange($event)"> </app-mpt-update>
+                         } @if (tab === 'confidentialMpt') {
+                         <app-mpt-confidential (canSubmitChange)="confidentialCanSubmit.set($event)" (request)="performConfidentialAction($event)" />
                          } @if (tab === 'destroyMpt') {
                          <app-mpt-destroy
                               [destinationItems]="destinationItems()"
@@ -116,7 +112,7 @@
                </div>
 
                <!-- Transaction Options -->
-               <app-transaction-options [showWhenTab]="['createMpt', 'authorizeMpt', 'unauthorizeMpt', 'sendMpt', 'lockMpt', 'unlockMpt', 'clawbackMpt', 'destroyMpt']" [activeTab]="viewModel.activeTab" [multiSigningEnabled]="accountConfiguratorStoreService.multiSigningEnabled()" [regularKeySigningEnabled]="accountConfiguratorStoreService.regularKeySigningEnabled()">
+               <app-transaction-options [showWhenTab]="['createMpt', 'authorizeMpt', 'unauthorizeMpt', 'sendMpt', 'lockMpt', 'unlockMpt', 'updateMpt', 'clawbackMpt', 'destroyMpt', 'confidentialMpt']" [activeTab]="viewModel.activeTab" [multiSigningEnabled]="accountConfiguratorStoreService.multiSigningEnabled()" [regularKeySigningEnabled]="accountConfiguratorStoreService.regularKeySigningEnabled()">
                     @if (tab === 'lockMpt' || tab === 'unlockMpt' || tab === 'sendMpt') {
                     <app-toggle-slider delegateOption [checked]="isDelegateOptionEnabled()" (checkedChange)="onDelegateOptionToggled($event)"> Delegate </app-toggle-slider>
                     } @if (tab === 'lockMpt' || tab === 'unlockMpt' || tab === 'sendMpt') {
@@ -135,6 +131,10 @@
                          <button type="button" class="btn-primary" [class.opacity-50]="!canPerformAction()" [attr.aria-disabled]="!canPerformAction()" [attr.tabindex]="!canPerformAction() ? 0 : null" (click)="canPerformAction() ? performAction() : null" [disabled]="false">{{ mptUtilService.sendMptButtonLabel() }}</button>
                          } @else if (tab === 'lockMpt' || tab === 'unlockMpt') {
                          <button type="button" class="btn-primary" [ngClass]="{'btn-red': mptStoreService.lockAction() === 'lock', 'btn-purple': mptStoreService.lockAction() === 'unlock'}" [class.opacity-50]="!canPerformAction()" [attr.aria-disabled]="!canPerformAction()" [attr.tabindex]="!canPerformAction() ? 0 : null" (click)="canPerformAction() ? performAction() : null" [disabled]="false">{{ mptUtilService.lockMptButtonLabel() }}</button>
+                         } @else if (tab === 'updateMpt') {
+                         <button type="button" class="btn-primary" [class.opacity-50]="!canPerformAction()" [attr.aria-disabled]="!canPerformAction()" [attr.tabindex]="!canPerformAction() ? 0 : null" (click)="canPerformAction() ? performAction() : null" [disabled]="false">Update MPT</button>
+                         } @else if (tab === 'confidentialMpt') {
+                         <button type="button" class="btn-primary" [class.opacity-50]="!canPerformAction()" [attr.aria-disabled]="!canPerformAction()" [attr.tabindex]="!canPerformAction() ? 0 : null" (click)="canPerformAction() ? submitConfidentialAction() : null" [disabled]="false">Submit Confidential MPT</button>
                          } @else if (tab === 'clawbackMpt') {
                          <button type="button" class="btn-blue whitespace-nowrap" [class.opacity-50]="!canPerformAction()" [attr.aria-disabled]="!canPerformAction()" [attr.tabindex]="!canPerformAction() ? 0 : null" (click)="canPerformAction() ? performAction() : null" [disabled]="false">{{ mptUtilService.clawbackMptButtonLabel() }}</button>
                          } @else if (tab === 'destroyMpt') {

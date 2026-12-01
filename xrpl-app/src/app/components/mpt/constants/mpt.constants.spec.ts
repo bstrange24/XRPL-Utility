@@ -2,8 +2,8 @@ import { MPT_TAB, MptTab, MPT_TX_TYPE_MAP, MPT_TX_TYPES, MPT_CONFIG_TX_DISPLAY_T
 
 describe('MPT Constants', () => {
      describe('MPT_TAB', () => {
-          it('should have exactly 8 tab values', () => {
-               expect(MPT_TAB.length).toBe(9);
+          it('should include all 10 tab values', () => {
+               expect(MPT_TAB.length).toBe(10);
           });
 
           it('should contain all expected tabs', () => {
@@ -11,24 +11,26 @@ describe('MPT Constants', () => {
                expect(MPT_TAB).toContain('authorizeMpt');
                expect(MPT_TAB).toContain('unauthorizeMpt');
                expect(MPT_TAB).toContain('sendMpt');
+               expect(MPT_TAB).toContain('updateMpt');
                expect(MPT_TAB).toContain('lockMpt');
                expect(MPT_TAB).toContain('unlockMpt');
                expect(MPT_TAB).toContain('clawbackMpt');
                expect(MPT_TAB).toContain('destroyMpt');
+               expect(MPT_TAB).toContain('confidentialMpt');
           });
 
           it('should have values in correct order', () => {
-               expect(MPT_TAB).toEqual(['createMpt', 'authorizeMpt', 'unauthorizeMpt', 'sendMpt', 'lockMpt', 'unlockMpt', 'clawbackMpt', 'destroyMpt']);
+               expect(MPT_TAB).toEqual(['createMpt', 'authorizeMpt', 'unauthorizeMpt', 'sendMpt', 'lockMpt', 'unlockMpt', 'updateMpt', 'clawbackMpt', 'destroyMpt', 'confidentialMpt']);
           });
 
           it('should be readonly (as const)', () => {
-               expect(MPT_TAB).toEqual(['createMpt', 'authorizeMpt', 'unauthorizeMpt', 'sendMpt', 'lockMpt', 'unlockMpt', 'clawbackMpt', 'destroyMpt']);
+               expect(MPT_TAB).toEqual(['createMpt', 'authorizeMpt', 'unauthorizeMpt', 'sendMpt', 'lockMpt', 'unlockMpt', 'updateMpt', 'clawbackMpt', 'destroyMpt', 'confidentialMpt']);
           });
      });
 
      describe('MptTab type', () => {
           it('should allow all valid tab values', () => {
-               const validTabs: MptTab[] = ['createMpt', 'authorizeMpt', 'unauthorizeMpt', 'sendMpt', 'lockMpt', 'unlockMpt', 'clawbackMpt', 'destroyMpt'];
+               const validTabs: MptTab[] = ['createMpt', 'authorizeMpt', 'unauthorizeMpt', 'sendMpt', 'lockMpt', 'unlockMpt', 'updateMpt', 'clawbackMpt', 'destroyMpt', 'confidentialMpt'];
                validTabs.forEach(tab => {
                     expect(MPT_TAB).toContain(tab);
                });
@@ -43,12 +45,13 @@ describe('MPT Constants', () => {
                expect(MPT_TX_TYPE_MAP.sendMpt).toBe('sendMpt');
                expect(MPT_TX_TYPE_MAP.lockMpt).toBe('lockMpt');
                expect(MPT_TX_TYPE_MAP.unlockMpt).toBe('unlockMpt');
+               expect(MPT_TX_TYPE_MAP.updateMpt).toBe('updateMpt');
                expect(MPT_TX_TYPE_MAP.clawbackMpt).toBe('clawbackMpt');
                expect(MPT_TX_TYPE_MAP.destroyMpt).toBe('destroyMpt');
           });
 
-          it('should have exactly 8 keys', () => {
-               expect(Object.keys(MPT_TX_TYPE_MAP).length).toBe(8);
+          it('should have nine keys', () => {
+               expect(Object.keys(MPT_TX_TYPE_MAP).length).toBe(9);
           });
      });
 
@@ -60,12 +63,13 @@ describe('MPT Constants', () => {
                expect(MPT_TX_TYPES.SEND).toBe('sendMpt');
                expect(MPT_TX_TYPES.LOCK).toBe('lockMpt');
                expect(MPT_TX_TYPES.UNLOCK).toBe('unlockMpt');
+               expect(MPT_TX_TYPES.UPDATE).toBe('updateMpt');
                expect(MPT_TX_TYPES.CLAWBACK).toBe('clawbackMpt');
                expect(MPT_TX_TYPES.DESTROY).toBe('destroyMpt');
           });
 
-          it('should have exactly 8 properties', () => {
-               expect(Object.keys(MPT_TX_TYPES).length).toBe(8);
+          it('should have nine properties', () => {
+               expect(Object.keys(MPT_TX_TYPES).length).toBe(9);
           });
 
           it('should be readonly', () => {
@@ -84,12 +88,12 @@ describe('MPT Constants', () => {
      });
 
      describe('MPT_CONFIG_TX_DISPLAY_TYPES', () => {
-          it('should match MPT_TX_TYPES exactly', () => {
-               expect(MPT_CONFIG_TX_DISPLAY_TYPES).toEqual(MPT_TX_TYPES);
+          it('should include every MPT transaction type and the confidential tab', () => {
+               expect(MPT_CONFIG_TX_DISPLAY_TYPES).toEqual({ ...MPT_TX_TYPES, CONFIDENTIAL: 'confidentialMpt' });
           });
 
-          it('should have exactly 8 properties', () => {
-               expect(Object.keys(MPT_CONFIG_TX_DISPLAY_TYPES).length).toBe(8);
+          it('should have ten properties', () => {
+               expect(Object.keys(MPT_CONFIG_TX_DISPLAY_TYPES).length).toBe(10);
           });
      });
 
@@ -121,8 +125,8 @@ describe('MPT Constants', () => {
                expect(MPT_VALIDATION_RULES[MPT_TX_TYPES.DESTROY]).toBe('DestroyMpt');
           });
 
-          it('should have exactly 8 rules', () => {
-               expect(Object.keys(MPT_VALIDATION_RULES).length).toBe(8);
+          it('should have nine rules', () => {
+               expect(Object.keys(MPT_VALIDATION_RULES).length).toBe(9);
           });
 
           it('should be readonly', () => {
@@ -141,8 +145,8 @@ describe('MPT Constants', () => {
      });
 
      describe('MPT_FLAGS_CONFIG', () => {
-          it('should have exactly 6 flag options', () => {
-               expect(MPT_FLAGS_CONFIG.length).toBe(6);
+          it('should have seven flag options', () => {
+               expect(MPT_FLAGS_CONFIG.length).toBe(7);
           });
 
           it('should contain all expected flag keys', () => {
@@ -185,12 +189,12 @@ describe('MPT Constants', () => {
           });
 
           it('should use identical string literals where expected', () => {
-               const expected = ['createMpt', 'authorizeMpt', 'unauthorizeMpt', 'sendMpt', 'lockMpt', 'unlockMpt', 'clawbackMpt', 'destroyMpt'] as const;
+               const txTypes = ['createMpt', 'authorizeMpt', 'unauthorizeMpt', 'sendMpt', 'lockMpt', 'unlockMpt', 'updateMpt', 'clawbackMpt', 'destroyMpt'] as const;
 
-               expect(MPT_TAB).toEqual(expected);
-               expect(Object.values(MPT_TX_TYPE_MAP)).toEqual(expected);
-               expect(Object.values(MPT_TX_TYPES)).toEqual(expected);
-               expect(Object.values(MPT_CONFIG_TX_DISPLAY_TYPES)).toEqual(expected);
+               expect(MPT_TAB).toEqual([...txTypes, 'confidentialMpt']);
+               expect(Object.values(MPT_TX_TYPE_MAP)).toEqual(txTypes);
+               expect(Object.values(MPT_TX_TYPES)).toEqual(txTypes);
+               expect(Object.values(MPT_CONFIG_TX_DISPLAY_TYPES)).toEqual([...txTypes, 'confidentialMpt']);
           });
      });
 });

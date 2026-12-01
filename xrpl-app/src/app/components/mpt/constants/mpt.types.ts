@@ -4,8 +4,8 @@ import { XrplTxOptionsState } from '../../shared/stores/xrpl-tx-options.store';
 import * as xrpl from 'xrpl';
 import { MptState } from '../../../services/mpt/mpt-store/mpt-store.service';
 
-export type MptActionTypes = 'createMpt' | 'authorizeMpt' | 'unauthorizeMpt' | 'sendMpt' | 'lockMpt' | 'unlockMpt' | 'updateMpt' | 'clawbackMpt' | 'destroyMpt';
-export type MptConfigTxDisplayType = 'createMpt' | 'authorizeMpt' | 'sendMpt' | 'lockMpt' | 'updateMpt' | 'clawbackMpt' | 'destroyMpt';
+export type MptActionTypes = 'createMpt' | 'authorizeMpt' | 'unauthorizeMpt' | 'sendMpt' | 'lockMpt' | 'unlockMpt' | 'updateMpt' | 'clawbackMpt' | 'destroyMpt' | 'confidentialMpt';
+export type MptConfigTxDisplayType = 'createMpt' | 'authorizeMpt' | 'sendMpt' | 'lockMpt' | 'updateMpt' | 'clawbackMpt' | 'destroyMpt' | 'confidentialMpt';
 
 export type MptTxType = 'createMpt' | 'authorizeMpt' | 'unauthorizeMpt' | 'sendMpt' | 'lockMpt' | 'unlockMpt' | 'updateMpt' | 'clawbackMpt' | 'destroyMpt';
 export type MptFlagKey = 'canLock' | 'isRequireAuth' | 'canEscrow' | 'canTrade' | 'canTransfer' | 'canClawback' | 'canHoldConfidentialBalance';

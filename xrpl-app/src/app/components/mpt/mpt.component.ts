@@ -53,17 +53,21 @@ import { MptAuthorizedStorageService } from '../../services/mpt/mpt-authorized-s
 import { ButtonTooltipComponent } from '../shared/button-tooltip/button-tooltip.component';
 import { ToggleSliderComponent } from '../shared/toggle-slider/toggle-slider.component';
 import { MptUpdateComponent } from './tab/mpt-update/mpt-update.component';
+import { MptConfidentialComponent, ConfidentialMptRequest } from './tab/mpt-confidential/mpt-confidential.component';
+import { MptConfidentialKeyStoreService } from '../../services/mpt/mpt-confidential-key-store/mpt-confidential-key-store.service';
+import { XrplTransactionOrchestratorService } from '../../services/xrpl-transaction-orchestrator/xrpl-transaction-orchestrator.service';
 
 @Component({
      selector: 'app-mpt',
      standalone: true,
-     imports: [CommonModule, FormsModule, LucideAngularModule, ButtonTooltipComponent, OverlayModule, TransactionPreviewComponent, ExecutionTimeDisplayComponent, TabMenuWithInfoComponent, WarningMessageComponent, TransactionOptionsComponent, MptAuthorizeUnauthorizeComponent, MptLockUnlockComponent, MptSendComponent, MptDestroyComponent, MptClawbackComponent, MptCreateComponent, FlagSelectorComponent, MptDelegateComponent, MptUpdateComponent, ToggleSliderComponent],
+     imports: [CommonModule, FormsModule, LucideAngularModule, ButtonTooltipComponent, OverlayModule, TransactionPreviewComponent, ExecutionTimeDisplayComponent, TabMenuWithInfoComponent, WarningMessageComponent, TransactionOptionsComponent, MptAuthorizeUnauthorizeComponent, MptLockUnlockComponent, MptSendComponent, MptDestroyComponent, MptClawbackComponent, MptCreateComponent, FlagSelectorComponent, MptDelegateComponent, MptUpdateComponent, MptConfidentialComponent, ToggleSliderComponent],
      templateUrl: './mpt.component.html',
      styleUrl: './mpt.component.css',
      changeDetection: ChangeDetectionStrategy.OnPush,
 })
 export class MptComponent extends WalletDestinationBase implements OnInit, OnDestroy {
      @ViewChild('jsonEditor') jsonEditor!: JsonEditorComponent;
+     @ViewChild(MptConfidentialComponent) confidentialMptComponent?: MptConfidentialComponent;
      public readonly connectionGuard = inject(ConnectionGuardService);
      public readonly walletManagerService = inject(WalletManagerService);
      public readonly downloadUtilService = inject(DownloadUtilService);
@@ -75,6 +79,10 @@ export class MptComponent extends WalletDestinationBase implements OnInit, OnDes
      public readonly mptOrchestratorServiceService = inject(MptOrchestratorServiceService);
      public readonly mptTransactionViewModelService = inject(MptTransactionViewModelService);
      public readonly mptStoreService = inject(MptStoreService);
+     public readonly confidentialKeyStore = inject(MptConfidentialKeyStoreService);
+     private readonly transactionOrchestrator = inject(XrplTransactionOrchestratorService);
+     readonly confidentialCanSubmit = signal(false);
+     readonly confidentialSubmitting = signal(false);
      readonly delegateOptionEnabled = signal(false);
      private readonly rightPanelService = inject(RightPanelService);
      private readonly dialogService = inject(DialogService);
@@ -279,6 +287,10 @@ export class MptComponent extends WalletDestinationBase implements OnInit, OnDes
                this.toastService.error('Only the wallet that issued an MPT can destroy it.', AppConstants.TOAST.ERROR);
                return;
           }
+          if (currentTab === 'updateMpt' && !this.isSelectedMptOwnedByCurrentWallet()) {
+               this.toastService.error('Only the wallet that issued an MPT can update it.', AppConstants.TOAST.ERROR);
+               return;
+          }
 
           const wallet = this.currentWallet();
 
@@ -454,6 +466,11 @@ export class MptComponent extends WalletDestinationBase implements OnInit, OnDes
                               break;
                          }
 
+                         case 'updateMpt': {
+                              txType = 'updateMpt';
+                              break;
+                         }
+
                          case 'destroyMpt': {
                               txType = 'destroyMpt';
                               break;
@@ -609,6 +626,20 @@ export class MptComponent extends WalletDestinationBase implements OnInit, OnDes
                case 'destroyMpt':
                     return !!mptId && this.isSelectedMptOwnedByCurrentWallet() && !hasOutstanding;
 
+               case 'updateMpt': {
+                    const hasUpdate = this.mptStoreService.updateMetadataEnabled() || this.mptStoreService.updateTransferFeeEnabled() || !!this.mptStoreService.issuerEncryptionKey().trim() || !!this.mptStoreService.auditorEncryptionKey().trim() || this.mptStoreService.updateCapabilityFlags() !== 0 || this.mptStoreService.immutableFlags() !== 0;
+                    const metadataValid = !this.mptStoreService.updateMetadataEnabled() || this.mptTransactionViewModelService.metadataIsValid();
+                    const transferFeeValid = !this.mptStoreService.updateTransferFeeEnabled() || ((!!this.mptStoreService.transferFee() || this.mptStoreService.transferFee() === 0) && Number(this.mptStoreService.transferFee()) >= 0 && Number(this.mptStoreService.transferFee()) <= 50000);
+                    const enablesConfidentialBalance = (this.mptStoreService.updateCapabilityFlags() & 0x00000100) !== 0;
+                    const selectedIssuance = this.mptStoreService.existingMpts().find(item => (item.mpt_issuance_id || item.id) === mptId);
+                    const alreadyConfidential = !!selectedIssuance && (Number(selectedIssuance.Flags) & 0x00000080) !== 0;
+                    const transferFeeConflict = !this.mptStoreService.updateTransferFeeEnabled() ? false : Number(this.mptStoreService.transferFee() ?? 0) !== 0 && (enablesConfidentialBalance || alreadyConfidential);
+                    return !!mptId && this.isSelectedMptOwnedByCurrentWallet() && hasUpdate && metadataValid && transferFeeValid && !transferFeeConflict && this.canCreateMpt();
+               }
+
+               case 'confidentialMpt':
+                    return this.confidentialCanSubmit() && !this.confidentialSubmitting();
+
                default:
                     return false;
           }
@@ -620,6 +651,155 @@ export class MptComponent extends WalletDestinationBase implements OnInit, OnDes
           const address = this.mptStoreService.delegatorAddress()?.trim();
           return !address || !xrpl.isValidAddress(address) || address === this.currentWallet()?.address;
      });
+
+     async performConfidentialAction(request: ConfidentialMptRequest): Promise<void> {
+          if (this.confidentialSubmitting()) return;
+          const wallet = this.currentWallet();
+          if (!wallet || !this.walletManagerService.ensureWalletSelected()) {
+               this.toastService.error('Select a wallet before using confidential MPT operations.', AppConstants.TOAST.ERROR);
+               return;
+          }
+
+          this.confidentialSubmitting.set(true);
+          try {
+               const env = await this.txEnvironmentService.prepareTxEnvironmentWithWallet(wallet, {
+                    includeAccountInfo: true,
+                    includeAccountObject: true,
+                    includeFee: true,
+                    includeLedgerInfo: true,
+                    includeServerInfo: true,
+               });
+               if (!env?.client || !env.fee || !env.ledgerInfo?.lastIndex) throw new Error('Unable to prepare the confidential MPT transaction environment.');
+
+               const issuance = await xrpl.fetchMPTokenIssuance(env.client, request.issuanceId);
+               const issuer = issuance.Issuer;
+               const account = wallet.classicAddress;
+               if ((Number(issuance.Flags) & 0x80) === 0) {
+                    throw new Error('Confidential-balance capability is not enabled. Enable it on the Update tab before using confidential operations.');
+               }
+               if (!issuance.IssuerEncryptionKey) {
+                    throw new Error('IssuerEncryptionKey is not registered. Use the Update tab to register an issuer key before using confidential operations.');
+               }
+               if (Number(issuance.TransferFee ?? 0) !== 0) {
+                    throw new Error('Confidential MPT operations require TransferFee to be 0. Set it to 0 on the Update tab.');
+               }
+               const assetScale = Number(issuance.AssetScale ?? 0);
+               const amount = ['convert', 'send', 'convertBack'].includes(request.operation) ? this.toConfidentialBaseUnits(request.amount, assetScale) : 0n;
+               const holderKeypair = this.confidentialKeyStore.get('holder', account, request.issuanceId);
+               const issuerKeypair = this.confidentialKeyStore.get('issuer', account, request.issuanceId);
+               let tx: xrpl.Transaction;
+
+               switch (request.operation) {
+                    case 'convert':
+                         if (!holderKeypair) throw new Error('Generate or import a holder keypair before converting to confidential balance.');
+                         tx = await xrpl.prepareConfidentialConvert(env.client, {
+                              account,
+                              mptIssuanceID: request.issuanceId,
+                              amount,
+                              holderKeypair,
+                         });
+                         break;
+                    case 'send':
+                         if (!holderKeypair) throw new Error('Generate or import a holder keypair before sending confidential balance.');
+                         if (!xrpl.isValidAddress(request.destination)) throw new Error('Enter a valid recipient address.');
+                         tx = await xrpl.prepareConfidentialSend(env.client, {
+                              account,
+                              mptIssuanceID: request.issuanceId,
+                              amount,
+                              senderKeypair: holderKeypair,
+                              destination: request.destination,
+                         });
+                         break;
+                    case 'mergeInbox':
+                         tx = await xrpl.prepareConfidentialMergeInbox(env.client, {
+                              account,
+                              mptIssuanceID: request.issuanceId,
+                         });
+                         break;
+                    case 'convertBack':
+                         if (!holderKeypair) throw new Error('Generate or import a holder keypair before converting to public balance.');
+                         tx = await xrpl.prepareConfidentialConvertBack(env.client, {
+                              account,
+                              mptIssuanceID: request.issuanceId,
+                              amount,
+                              holderKeypair,
+                         });
+                         break;
+                    case 'clawback':
+                         if (issuer !== account) throw new Error('Only the issuing account can confidentially claw back balances.');
+                         if (!issuerKeypair) throw new Error('Generate or import the issuer keypair on the Update tab before clawing back.');
+                         if (!xrpl.isValidAddress(request.destination)) throw new Error('Enter a valid holder address.');
+                         tx = await xrpl.prepareConfidentialClawback(env.client, {
+                              account,
+                              mptIssuanceID: request.issuanceId,
+                              holder: request.destination,
+                              issuerKeypair,
+                         });
+                         break;
+               }
+
+               const confidentialFee = String(Math.ceil(Number(env.fee) * 10));
+               if (!Number.isFinite(Number(confidentialFee)) || Number(confidentialFee) <= 0) throw new Error('The network returned an invalid transaction fee.');
+               tx.Fee = confidentialFee;
+               const lastLedgerSequence = env.ledgerInfo.lastIndex + AppConstants.LAST_LEDGER_ADD_TIME;
+               tx.LastLedgerSequence = lastLedgerSequence;
+
+               const accountConfig = this.accountConfiguratorStoreService.getAll();
+               const txOptions = this.xrplTxOptionsStore.getAll();
+               const executionEnv = { ...env, fee: confidentialFee };
+               const execution = await this.transactionOrchestrator.executeTx({
+                    client: env.client,
+                    wallet: env.wallet || wallet,
+                    env: executionEnv,
+                    mode: txOptions?.isSimulateEnabled ? 'simulate' : 'submit',
+                    skipBalanceCheck: false,
+                    signing: {
+                         useMultiSign: txOptions?.useMultiSign,
+                         multiSignAddress: accountConfig?.multiSignAddress,
+                         multiSignSeeds: accountConfig?.multiSignSeeds,
+                         isRegularKeyAddress: txOptions?.isRegularKeyAddress,
+                         regularKeySeed: accountConfig?.regularKeySeed,
+                         regularKeyAddress: accountConfig?.regularKeyAddress,
+                    },
+                    buildTx: () => tx,
+               });
+
+               if (!execution.success) throw new Error(execution.error || 'Confidential MPT transaction failed.');
+               if (execution.mode === 'simulate') {
+                    this.toastService.success('Confidential MPT transaction simulated successfully.', AppConstants.TOAST.SUCCESS, false, execution.hash, this.txUiService.explorerUrl() + 'tx/');
+                    return;
+               }
+               if (!execution.hash) throw new Error('Transaction was submitted without a hash.');
+
+               const finalResult = await this.xrplTransactionService.waitForFinalOutcome(env.client, execution.hash, lastLedgerSequence);
+               this.txUiService.setTxResultSignal(finalResult);
+               this.xrplTransactionService.processTxFinalResult(finalResult, `Successfully completed confidential MPT ${request.operation}.`, { success: true, hash: execution.hash });
+               await this.refreshAfterTx(env.client, env.wallet || wallet);
+          } catch (error) {
+               console.error('Confidential MPT operation failed:', error);
+               this.xrplTransactionService.processTxError(error);
+          } finally {
+               this.confidentialSubmitting.set(false);
+               this.txUiService.resetCurrentStepToIdle();
+          }
+     }
+
+     private toConfidentialBaseUnits(value: string, assetScale: number): bigint {
+          if (!Number.isInteger(assetScale) || assetScale < 0 || assetScale > 15) throw new Error('The MPT has an invalid asset scale.');
+          const normalized = value.trim();
+          const match = /^(0|[1-9]\d*)(?:\.(\d+))?$/.exec(normalized);
+          if (!match) throw new Error('Amount must be a positive decimal number.');
+          const fraction = match[2] || '';
+          if (fraction.length > assetScale) throw new Error(`Amount supports at most ${assetScale} decimal places.`);
+          const baseUnits = BigInt(match[1] + fraction.padEnd(assetScale, '0'));
+          if (baseUnits <= 0n) throw new Error('Amount must be greater than zero.');
+          if (baseUnits > (1n << 64n) - 1n) throw new Error('Amount exceeds the confidential MPT uint64 limit.');
+          return baseUnits;
+     }
+
+     submitConfidentialAction(): void {
+          this.confidentialMptComponent?.submit();
+     }
 
      getButtonTooltip(): string {
           if (!this.connectionGuard.isConnectionReady()) {
@@ -663,6 +843,12 @@ export class MptComponent extends WalletDestinationBase implements OnInit, OnDes
                          if (!mptId) return 'Please select MPT to destroy';
                          if (!this.isSelectedMptOwnedByCurrentWallet()) return 'Only the wallet that issued an MPT can destroy it';
                          return 'Cannot destroy MPT with outstanding tokens';
+                    case 'updateMpt':
+                         if (!mptId) return 'Please select an MPT to update';
+                         if (!this.isSelectedMptOwnedByCurrentWallet()) return 'Only the wallet that issued an MPT can update it';
+                         return 'Enable at least one field, capability, or immutable option';
+                    case 'confidentialMpt':
+                         return 'Resolve the confidential MPT validation issues';
                     default:
                          return 'Cannot perform this action';
                }

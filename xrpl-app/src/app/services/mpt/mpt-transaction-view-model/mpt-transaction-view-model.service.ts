@@ -210,6 +210,7 @@ export class MptTransactionViewModelService {
      });
 
      destroyMptItems = computed(() => this.issuerMptItems());
+     updateMptItems = computed(() => this.issuerMptItems());
 
      selectedIssuerMptItem = computed(() => {
           const id = this.mptStoreService.mptIssuanceId();
