@@ -105,6 +105,7 @@ describe('WalletPanelComponent', () => {
                setWalletGroup: jasmine.createSpy('setWalletGroup'),
                setGroupCollapsed: jasmine.createSpy('setGroupCollapsed'),
                moveGroup: jasmine.createSpy('moveGroup'),
+               renameGroup: jasmine.createSpy('renameGroup').and.returnValue(true),
                deleteGroup: jasmine.createSpy('deleteGroup'),
           };
 
@@ -310,6 +311,17 @@ describe('WalletPanelComponent', () => {
                     component.moveWalletGroup('vault', 'up');
 
                     expect(walletManagerService.moveGroup).toHaveBeenCalledWith('vault', 'up');
+               });
+
+               it('should save a renamed group and exit edit mode', () => {
+                    component.editingGroupId.set('mpt');
+                    component.editingGroupName = 'Tokens';
+
+                    component.saveWalletGroupName('mpt');
+
+                    expect(walletManagerService.renameGroup).toHaveBeenCalledWith('mpt', 'Tokens');
+                    expect(component.editingGroupId()).toBeNull();
+                    expect(component.editingGroupName).toBe('');
                });
           });
 

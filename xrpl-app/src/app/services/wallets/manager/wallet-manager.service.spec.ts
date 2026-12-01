@@ -79,6 +79,20 @@ describe('WalletManagerService', () => {
           expect(storageMock.set).toHaveBeenCalledWith('walletGroups_devnet', JSON.stringify([{ ...group, collapsed: true }]));
      });
 
+     it('should rename groups and reject duplicate names', () => {
+          service.addGroup('MPT');
+          service.addGroup('Trustline');
+          const [mpt, trustline] = service.groups();
+
+          expect(service.renameGroup(mpt.id, '  Issued Tokens  ')).toBeTrue();
+          expect(service.groups()[0].name).toBe('Issued Tokens');
+          expect(service.renameGroup(mpt.id, trustline.name)).toBeFalse();
+          expect(storageMock.set).toHaveBeenCalledWith(
+               'walletGroups_devnet',
+               JSON.stringify([{ ...mpt, name: 'Issued Tokens' }, trustline])
+          );
+     });
+
      it('should reorder groups and persist their new order', () => {
           service.addGroup('MPT');
           service.addGroup('Trustline');

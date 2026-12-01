@@ -67,7 +67,35 @@
                     </div>
                     } @for (section of walletSections(); track section.id) {
                     <section class="space-y-2">
-                         <div class="flex items-center justify-between gap-2 rounded-lg px-3 py-2" [class.bg-gray-50]="!isDark()" [class.bg-gray-900]="isDark()">
+                         <div class="flex items-center justify-between gap-2 rounded-lg px-2 py-1" [class.bg-gray-50]="!isDark()" [class.bg-gray-900]="isDark()">
+                              @if (section.group && editingGroupId() === section.group.id) {
+                              <div class="flex min-w-0 flex-1 items-center gap-2">
+                                   <button type="button" (click)="toggleGroup(section)" [attr.aria-label]="'Toggle ' + section.name + ' group'" class="rounded p-1">
+                                        <lucide-icon [name]="section.collapsed ? 'chevron-right' : 'chevron-down'" size="16" />
+                                   </button>
+                                   <input
+                                        #groupNameInput
+                                        type="text"
+                                        [(ngModel)]="editingGroupName"
+                                        (keyup.enter)="saveWalletGroupName(section.group.id)"
+                                        (keyup.escape)="cancelWalletGroupNameEdit()"
+                                        [attr.aria-label]="'Rename ' + section.name + ' group'"
+                                        class="min-w-0 flex-1 rounded-lg border px-2 py-1 text-sm focus:outline-none focus:ring-1 focus:ring-green-300"
+                                        [class.border-gray-300]="!isDark()"
+                                        [class.border-gray-600]="isDark()"
+                                        [class.bg-white]="!isDark()"
+                                        [class.bg-gray-800]="isDark()"
+                                        [class.text-gray-900]="!isDark()"
+                                        [class.text-gray-100]="isDark()"
+                                   />
+                                   <button type="button" (click)="saveWalletGroupName(section.group.id)" [attr.aria-label]="'Save ' + section.name + ' group name'" title="Save group name" class="p-1 rounded transition-colors" [class.text-gray-400]="!isDark()" [class.text-gray-500]="isDark()" [class.hover:text-gray-600]="!isDark()" [class.hover:text-gray-300]="isDark()" [class.hover:bg-gray-200]="!isDark()" [class.hover:bg-gray-700]="isDark()">
+                                        <lucide-icon name="check" size="15" />
+                                   </button>
+                                   <button type="button" (click)="cancelWalletGroupNameEdit()" aria-label="Cancel group name edit" title="Cancel" class="p-1 rounded transition-colors" [class.text-gray-400]="!isDark()" [class.text-gray-500]="isDark()" [class.hover:text-gray-600]="!isDark()" [class.hover:text-gray-300]="isDark()" [class.hover:bg-gray-200]="!isDark()" [class.hover:bg-gray-700]="isDark()">
+                                        <lucide-icon name="x" size="15" />
+                                   </button>
+                              </div>
+                              } @else {
                               <button type="button" (click)="toggleGroup(section)" [disabled]="!section.group" class="flex min-w-0 flex-1 items-center gap-2 text-left disabled:cursor-default">
                                    @if (section.group) {
                                    <lucide-icon [name]="section.collapsed ? 'chevron-right' : 'chevron-down'" size="16" />
@@ -80,15 +108,33 @@
                                    <span class="shrink-0 rounded-full bg-white-100 border border-green-600 px-2 py-0.5 text-[9px] text-green-800" aria-label="Contains the selected wallet" [class.bg-blue-900]="isDark()" [class.text-blue-200]="isDark()" [class.border-blue-200]="isDark()"> Selected </span>
                                    }
                               </button>
-                              @if (section.group) {
+                              } @if (section.group) {
                               <div class="flex items-center gap-1">
-                                   <button type="button" (click)="moveWalletGroup(section.group.id, 'up')" [disabled]="$index === 0" [attr.aria-label]="'Move ' + section.name + ' group up'" title="Move group up" class="rounded p-1 text-gray-500 hover:bg-gray-200 disabled:cursor-not-allowed disabled:opacity-40 dark:text-gray-400 dark:hover:bg-gray-700">
+                                   @if (editingGroupId() !== section.group.id) {
+                                   <button type="button" (click)="editWalletGroup(section.group)" [attr.aria-label]="'Edit ' + section.name + ' group name'" title="Edit group name" class="p-1 rounded transition-colors" [class.text-gray-400]="!isDark()" [class.text-gray-500]="isDark()" [class.hover:text-gray-600]="!isDark()" [class.hover:text-gray-300]="isDark()" [class.hover:bg-gray-200]="!isDark()" [class.hover:bg-gray-700]="isDark()">
+                                        <lucide-icon name="edit-2" size="14" />
+                                   </button>
+                                   }
+                                   <button type="button" (click)="moveWalletGroup(section.group.id, 'up')" [disabled]="$index === 0" [attr.aria-label]="'Move ' + section.name + ' group up'" title="Move group up" class="p-1 rounded transition-colors" [class.text-gray-400]="!isDark()" [class.text-gray-500]="isDark()" [class.hover:text-gray-600]="!isDark()" [class.hover:text-gray-300]="isDark()" [class.hover:bg-gray-200]="!isDark()" [class.hover:bg-gray-700]="isDark()">
                                         <lucide-icon name="arrow-up" size="14" />
                                    </button>
-                                   <button type="button" (click)="moveWalletGroup(section.group.id, 'down')" [disabled]="$index === walletGroups().length - 1" [attr.aria-label]="'Move ' + section.name + ' group down'" title="Move group down" class="rounded p-1 text-gray-500 hover:bg-gray-200 disabled:cursor-not-allowed disabled:opacity-40 dark:text-gray-400 dark:hover:bg-gray-700">
+                                   <button
+                                        type="button"
+                                        (click)="moveWalletGroup(section.group.id, 'down')"
+                                        [disabled]="$index === walletGroups().length - 1"
+                                        [attr.aria-label]="'Move ' + section.name + ' group down'"
+                                        title="Move group down"
+                                        class="p-1 rounded transition-colors"
+                                        [class.text-gray-400]="!isDark()"
+                                        [class.text-gray-500]="isDark()"
+                                        [class.hover:text-gray-600]="!isDark()"
+                                        [class.hover:text-gray-300]="isDark()"
+                                        [class.hover:bg-gray-200]="!isDark()"
+                                        [class.hover:bg-gray-700]="isDark()"
+                                   >
                                         <lucide-icon name="arrow-down" size="14" />
                                    </button>
-                                   <button type="button" (click)="deleteWalletGroup(section.group)" [attr.aria-label]="'Delete ' + section.name + ' group'" title="Delete group; wallets will be kept" class="rounded p-1 text-red-500 hover:bg-red-50 dark:text-red-400 dark:hover:bg-red-900/20">
+                                   <button type="button" (click)="deleteWalletGroup(section.group)" [attr.aria-label]="'Delete ' + section.name + ' group'" title="Delete group; wallets will be kept" class="flex-1 h-7 w-7 rounded-m flex items-center justify-center gap-2 transition-colors" [class.hover:bg-red-50]="!isDark()" [class.hover:bg-red-900/20]="isDark()" [class.text-red-500]="!isDark()" [class.text-red-400]="isDark()">
                                         <lucide-icon name="trash-2" size="15" />
                                    </button>
                               </div>
@@ -96,19 +142,6 @@
                          </div>
 
                          @if (!section.collapsed) { @for (item of section.wallets; track item.wallet.address) { @let wallet = item.wallet; @let i = item.index;
-                         <!-- <div
-                         cdkDrag
-                         [cdkDragData]="i"
-                         [cdkDragDisabled]="editingIndex(i)"
-                         cdkDragLockAxis="y"
-                         class="group relative rounded-xl border transition-all hover:shadow-card"
-                         [class.border-green-200]="!isDark()"
-                         [class.border-gray-700]="isDark()"
-                         [class.border-green-600]="selectedWalletIndex === i && !isDark()"
-                         [class.border-green-400]="selectedWalletIndex === i && isDark()"
-                         [class.bg-blue-50]="selectedWalletIndex === i && isWalletExpanded(i) && !isDark()"
-                         [class.bg-blue-900/30]="selectedWalletIndex === i && isWalletExpanded(i) && isDark()"
-                    > -->
                          <div cdkDrag [cdkDragData]="i" [cdkDragDisabled]="editingIndex(i)" cdkDragLockAxis="y" class="group relative rounded-xl border transition-all hover:shadow-card" [class.border-gray-200]="!isDark()" [class.border-gray-700]="isDark()" [class.border-blue-300]="selectedWalletIndex === i && isWalletExpanded(i) && !isDark()" [class.border-blue-700]="selectedWalletIndex === i && isWalletExpanded(i) && isDark()">
                               <!-- Wrap header and drag handle in a relative container -->
                               <div class="relative">

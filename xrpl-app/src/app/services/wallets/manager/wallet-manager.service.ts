@@ -175,6 +175,19 @@ export class WalletManagerService {
           return true;
      }
 
+     renameGroup(groupId: string, name: string): boolean {
+          const normalizedName = name.trim();
+          const groups = this._groups();
+          if (!normalizedName || !groups.some(group => group.id === groupId) || groups.some(group => group.id !== groupId && group.name.toLowerCase() === normalizedName.toLowerCase())) {
+               return false;
+          }
+
+          const updatedGroups = groups.map(group => (group.id === groupId ? { ...group, name: normalizedName } : group));
+          this._groups.set(updatedGroups);
+          this.saveGroupsToStorage(updatedGroups);
+          return true;
+     }
+
      setWalletGroup(index: number, groupId?: string): void {
           if (index < 0 || index >= this._wallets().length) return;
           if (groupId && !this._groups().some(group => group.id === groupId)) return;

@@ -72,9 +72,12 @@ export class WalletPanelComponent extends PerformanceBaseComponent implements On
 
      @Output() walletSelected = new EventEmitter<Wallet>();
      @ViewChild('nameInput') nameInput!: ElementRef<HTMLInputElement>;
+     @ViewChild('groupNameInput') groupNameInput!: ElementRef<HTMLInputElement>;
 
      wallets: Wallet[] = [];
      newGroupName = '';
+     editingGroupId = signal<string | null>(null);
+     editingGroupName = '';
      selectedWalletIndex = 0;
      currentWallet: Wallet = this.getEmptyWallet();
      hasWallets = false;
@@ -309,6 +312,33 @@ export class WalletPanelComponent extends PerformanceBaseComponent implements On
 
           this.newGroupName = '';
           this.toastService.success('Wallet group created.');
+     }
+
+     editWalletGroup(group: WalletGroup): void {
+          this.editingGroupId.set(group.id);
+          this.editingGroupName = group.name;
+          setTimeout(() => this.groupNameInput?.nativeElement.focus(), 0);
+     }
+
+     saveWalletGroupName(groupId: string): void {
+          const name = this.editingGroupName.trim();
+          if (!name) {
+               this.toastService.error('Group name cannot be empty.', AppConstants.TOAST.ERROR);
+               return;
+          }
+
+          if (!this.walletManagerService.renameGroup(groupId, name)) {
+               this.toastService.error('A group with that name already exists.', AppConstants.TOAST.ERROR);
+               return;
+          }
+
+          this.cancelWalletGroupNameEdit();
+          this.toastService.success('Wallet group renamed.');
+     }
+
+     cancelWalletGroupNameEdit(): void {
+          this.editingGroupId.set(null);
+          this.editingGroupName = '';
      }
 
      async deleteWalletGroup(group: WalletGroup): Promise<void> {
