@@ -58,6 +58,8 @@ class MockLogServiceService {
      logObjects = jasmine.createSpy();
 }
 class MockUtilsService {
+     fromRippleTime = jasmine.createSpy().and.callFake((rippleTime: number) => ({ isoUTC: '', est: `date-${rippleTime}` }));
+     isRippleExpired = jasmine.createSpy().and.callFake((rippleTime: number) => rippleTime < 5000);
      decodeHex = jasmine.createSpy().and.callFake((hex: string) => {
           if (!hex || hex === 'N/A') return null;
           // Simple hex decode without Buffer
@@ -171,6 +173,36 @@ describe('NftTransactionViewModelService', () => {
                expect(info?.walletName).toBe('Test Wallet');
           });
 
+          it('should include associated sell offer expiration dates', () => {
+               nftCreateStoreService.existingNfts.and.returnValue([
+                    {
+                         NFTokenID: 'nft123',
+                         Taxon: 12,
+                         Sequence: 42,
+                         TransferFee: 0,
+                         Flags: 9,
+                         OfferExpirations: [1234, 5678],
+                    },
+               ]);
+
+               const nft = service.infoData()?.nftsToShow[0];
+
+               expect(nft).toEqual(
+                    jasmine.objectContaining({
+                         taxon: 12,
+                         sequence: 42,
+                         offerExpirations: [
+                              { date: 'date-1234', isExpired: true },
+                              { date: 'date-5678', isExpired: false },
+                         ],
+                    })
+               );
+               expect(utilsService.fromRippleTime).toHaveBeenCalledWith(1234);
+               expect(utilsService.fromRippleTime).toHaveBeenCalledWith(5678);
+               expect(utilsService.isRippleExpired).toHaveBeenCalledWith(1234);
+               expect(utilsService.isRippleExpired).toHaveBeenCalledWith(5678);
+          });
+
           it('should handle wallet with no name', () => {
                walletManagerService.getSelectedWallet.and.returnValue({
                     address: 'rShortAddress',
@@ -238,15 +270,28 @@ describe('NftTransactionViewModelService', () => {
                const nftResponse = {
                     result: {
                          account_nfts: [
-                              { NFTokenID: 'nft1', Issuer: 'rIssuer', NFTokenTaxon: 1 },
-                              { NFTokenID: 'nft2', Issuer: 'rIssuer', NFTaxon: 2 },
+                              { NFTokenID: 'nft1', Issuer: 'rIssuer', NFTokenTaxon: 20, Flags: 27, nft_serial: 100 },
+                              { NFTokenID: 'nft2', Issuer: 'rIssuer', NFTokenTaxon: 2, Flags: 0, nft_serial: 200 },
                          ],
                     },
                };
+               const accountObjects = {
+                    result: {
+                         account_objects: [{ LedgerEntryType: 'NFTokenOffer', NFTokenID: 'nft1', Flags: 1, Expiration: 1234 }],
+                    },
+               };
 
-               const result = service.getExistingNfts(nftResponse, 'rAddress');
+               const result = service.getExistingNfts(nftResponse, 'rAddress', accountObjects);
 
                expect(result.length).toBe(2);
+               expect(result[0]).toEqual(
+                    jasmine.objectContaining({
+                         Taxon: 20,
+                         Flags: 27,
+                         Sequence: 100,
+                         OfferExpirations: [1234],
+                    })
+               );
           });
 
           it('should normalize NFT with missing fields', () => {

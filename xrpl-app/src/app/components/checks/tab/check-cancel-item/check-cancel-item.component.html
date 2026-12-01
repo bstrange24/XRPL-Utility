@@ -41,7 +41,7 @@
                </app-summary-key-value>
                } @if (check.expiration) {
                <app-summary-key-value [label]="check.isExpired ? 'Expired' : 'Expires'">
-                    <span class="font-mono" [class.text-red-600]="check.isExpired"> {{ utilsService.convertXRPLTime(check.expiration) }} </span>
+                    <span class="font-mono" [class.text-green-600]="!check.isExpired" [class.text-red-600]="check.isExpired"> {{ utilsService.convertXRPLTime(check.expiration) }} </span>
                </app-summary-key-value>
                }
           </div>

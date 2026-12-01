@@ -44,6 +44,7 @@ import { TrustlineUtilService } from '../../services/trustlines/trustline-utils/
 import { RightPanelService } from '../../services/utils/right-panel/right-panel.service';
 import { FlagSelectorComponent } from '../shared/flag-selector/flag-selector.component';
 import { ButtonTooltipComponent } from '../shared/button-tooltip/button-tooltip.component';
+import { XrplService } from '../../services/xrpl-services/xrpl.service';
 
 @Component({
      selector: 'app-nft-create',
@@ -232,7 +233,7 @@ export class CreateNftComponent extends WalletDestinationBase implements OnInit,
                     const env = await this.txEnvironmentService.getValidatedEnvironment(forceRefresh);
                     if (!env) throw new Error('Unable to get environment.');
 
-                    this.refreshAccountObject(env);
+                    await this.refreshAccountObject(env);
                     this.updateSharedObjectsStore(env);
                     this.acccountDataService.refreshUiState(env.wallet, env.accountInfo, env.accountObjects);
                } catch (error: any) {
@@ -347,7 +348,15 @@ export class CreateNftComponent extends WalletDestinationBase implements OnInit,
      }
 
      protected async refreshAccountObject(env: any): Promise<void> {
-          this.nftUtilService.getExistingNfts(env.accountObjects, env.wallet.classicAddress);
+          try {
+               const accountNfts = await this.xrplService.getAccountNFTs(env.client, env.wallet.classicAddress, 'validated', '');
+               if (this.walletManagerService.getSelectedWallet()?.classicAddress !== env.wallet.classicAddress) return;
+               this.nftCreateTransactionViewModelService.getExistingNfts(accountNfts, env.wallet.classicAddress, env.accountObjects);
+          } catch (error: any) {
+               console.error('Failed to load NFT metadata from account_nfts:', error);
+               this.toastService.error(error.message || 'Failed to load NFT metadata. Showing available account data.', AppConstants.TOAST.ERROR);
+               this.nftUtilService.getExistingNfts(env.accountObjects, env.wallet.classicAddress);
+          }
      }
 
      protected override handleCachedAccountObjects(accountObjects: xrpl.AccountObjectsResponse, address: string): void {
@@ -451,7 +460,7 @@ export class CreateNftComponent extends WalletDestinationBase implements OnInit,
           if (!this.connectionGuard.isConnectionReady()) {
                return 'Connection not ready. Please wait.';
           }
-          
+
           if (!this.isIdle() || !this.hasWallets()) {
                return 'Please wait or select a wallet';
           }

@@ -40,16 +40,18 @@ export class NftTransactionViewModelService {
 
           const links = count > 0 ? `<a href="${baseUrl}account/${address}/nfts" target="_blank" rel="noopener noreferrer" class="xrpl-win-link">View NFTs</a>` : '';
 
-          const nftsToShow = true
-               ? nfts.map((nft: { NFTokenID: any; URI: any; Taxon: any; Sequence: any; TransferFee: any; Flags: any }) => ({
-                      id: nft.NFTokenID,
-                      uri: nft.URI,
-                      taxon: nft.Taxon,
-                      sequence: nft.Sequence,
-                      transferFee: nft.TransferFee,
-                      flags: this.nftUtilService.decodeNftFlagsForUi(nft.Flags || 0),
-                 }))
-               : [];
+          const nftsToShow = nfts.map((nft: { NFTokenID: any; URI: any; Taxon: any; Sequence: any; TransferFee: any; Flags: any; OfferExpirations?: number[] }) => ({
+               id: nft.NFTokenID,
+               uri: nft.URI,
+               taxon: nft.Taxon,
+               sequence: nft.Sequence,
+               transferFee: nft.TransferFee,
+               flags: this.nftUtilService.decodeNftFlagsForUi(nft.Flags || 0),
+               offerExpirations: (nft.OfferExpirations ?? []).map(expiration => ({
+                    date: this.utilsService.fromRippleTime(expiration).est,
+                    isExpired: this.utilsService.isRippleExpired(expiration),
+               })),
+          }));
 
           return {
                walletName,
@@ -60,15 +62,26 @@ export class NftTransactionViewModelService {
           };
      });
 
-     getExistingNfts(checkObjects: any, classicAddress: string) {
+     getExistingNfts(checkObjects: any, classicAddress: string, accountObjects?: any) {
           const raw = Array.isArray(checkObjects) ? checkObjects : (checkObjects?.result?.account_nfts ?? []);
+          const offerExpirations = new Map<string, number[]>();
+
+          for (const offer of accountObjects?.result?.account_objects ?? []) {
+               if (offer.LedgerEntryType !== 'NFTokenOffer' || (offer.Flags & 1) !== 1 || typeof offer.NFTokenID !== 'string' || typeof offer.Expiration !== 'number' || !Number.isFinite(offer.Expiration)) {
+                    continue;
+               }
+
+               const expirations = offerExpirations.get(offer.NFTokenID) ?? [];
+               expirations.push(offer.Expiration);
+               offerExpirations.set(offer.NFTokenID, expirations);
+          }
 
           const allNfts = (raw as any[]).flatMap((pageOrNft: any) => {
                // Case A: page object that contains .NFTokens (each entry may be { NFToken: { ... } })
                if (pageOrNft && Array.isArray(pageOrNft.NFTokens)) {
                     return pageOrNft.NFTokens.map((entry: any) => {
                          const nft = entry?.NFToken ?? entry ?? {};
-                         return this.normalizeNft(pageOrNft, nft);
+                         return this.normalizeNft(pageOrNft, nft, offerExpirations.get(nft.NFTokenID) ?? []);
                     });
                }
 
@@ -76,7 +89,7 @@ export class NftTransactionViewModelService {
                // e.g. { NFTokenID, Issuer, NFTokenTaxon or NFTaxon, nft_serial, ... }
                if (pageOrNft && (pageOrNft.NFTokenID || pageOrNft.nft_serial || pageOrNft.Issuer)) {
                     // treat the element itself as the NFT
-                    return [this.normalizeNft(null, pageOrNft)];
+                    return [this.normalizeNft(null, pageOrNft, offerExpirations.get(pageOrNft.NFTokenID) ?? [])];
                }
 
                // Unknown shape -> skip
@@ -88,7 +101,7 @@ export class NftTransactionViewModelService {
           return allNfts;
      }
 
-     private normalizeNft(page: any | null, nft: any) {
+     private normalizeNft(page: any | null, nft: any, offerExpirations: number[] = []) {
           const get = <T = any>(...keys: string[]) => {
                for (const k of keys) {
                     if (nft?.[k] !== undefined) return nft[k] as T;
@@ -128,6 +141,7 @@ export class NftTransactionViewModelService {
                Taxon: taxon,
                TransferFee: transferFee,
                Sequence: sequence,
+               OfferExpirations: offerExpirations,
                URI_hex: uriHex,
                URI: uriDecoded,
           };

@@ -11,6 +11,7 @@ import { TooltipLinkComponent } from '../../../shared/tooltip-link/tooltip-link.
 import { EscrowDisplayItem } from '../../constants/time-escrow.types';
 import { NgIcon } from '@ng-icons/core';
 import { SummaryKeyValueComponent } from '../../../shared/ui-components/summary/summary-key-value/summary-key-value.component';
+import { XrplDateService } from '../../../../core/xrpl-date.service';
 
 @Component({
      selector: 'app-escrow-finish-item',
@@ -25,6 +26,7 @@ export class EscrowFinishItemComponent {
      public readonly escrowUtilService = inject(EscrowUtilService);
      public readonly escrowTransactionViewModelService = inject(EscrowTransactionViewModelService);
      public readonly utilsService = inject(UtilsService);
+     public readonly xrplDateService = inject(XrplDateService);
 
      @Input({ required: true }) escrow!: EscrowDisplayItem & { tab: 'finishEscrow' };
      escrowSelected = output<any>();

@@ -136,6 +136,37 @@ describe('NftUtilService', () => {
           }));
      });
 
+     describe('getExistingNfts', () => {
+          it('normalizes ledger metadata and associates sell offer expirations', () => {
+               const nftId = `${'A'.repeat(56)}0000002A`;
+               const accountObjects = {
+                    result: {
+                         account_objects: [
+                              {
+                                   LedgerEntryType: 'NFTokenPage',
+                                   index: 'page-index',
+                                   NFTokens: [{ NFToken: { NFTokenID: nftId, NFTokenTaxon: 12, Flags: 9, TransferFee: 1000 } }],
+                              },
+                              { LedgerEntryType: 'NFTokenOffer', NFTokenID: nftId, Flags: 1, Expiration: 1234 },
+                         ],
+                    },
+               };
+
+               service.getExistingNfts(accountObjects, 'rTest');
+
+               const savedNfts = nftStore.setField.calls.argsFor(0)[1] as any[];
+               expect(savedNfts[0]).toEqual(
+                    jasmine.objectContaining({
+                         NFTokenID: nftId,
+                         Taxon: 12,
+                         Sequence: 42,
+                         Flags: 9,
+                         OfferExpirations: [1234],
+                    })
+               );
+          });
+     });
+
      describe('Helper Methods', () => {
           // it('should get existing NFTs', () => {
           //   const mockObjects = {

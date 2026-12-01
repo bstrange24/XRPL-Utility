@@ -7,6 +7,7 @@ import { TransactionUiService } from '../../../../../services/transaction-ui/tra
 import { ConnectionGuardService } from '../../../../../services/shared/connection-guard/connection-guard.service';
 import { AccountConfiguratorViewModelService } from '../../../../../services/account-configurator/account-configurator-view-model/account-configurator-view-model.service';
 import { LUCIDE_ICONS, LucideIconProvider, icons } from 'lucide-angular';
+import { WalletManagerService } from '../../../../../services/wallets/manager/wallet-manager.service';
 import * as xrpl from 'xrpl';
 
 describe('AccountMetadataComponent', () => {
@@ -19,6 +20,7 @@ describe('AccountMetadataComponent', () => {
      let accountConfiguratorStoreService: any;
      let accountConfiguratorUtilService: any;
      let txUiService: any;
+     let walletManagerService: any;
 
      beforeEach(async () => {
           accountConfiguratorViewModelService = {
@@ -53,6 +55,12 @@ describe('AccountMetadataComponent', () => {
                wantsOptions: signal(false),
           };
 
+          const selectedWallet = signal({ address: 'rWallet1', classicAddress: 'rWallet1' });
+          walletManagerService = {
+               getSelectedWallet: jasmine.createSpy('getSelectedWallet').and.callFake(() => selectedWallet()),
+               selectedWallet,
+          };
+
           await TestBed.configureTestingModule({
                imports: [AccountMetadataComponent],
                providers: [
@@ -61,6 +69,7 @@ describe('AccountMetadataComponent', () => {
                     { provide: AccountConfiguratorStoreService, useValue: accountConfiguratorStoreService },
                     { provide: AccountConfiguratorUtilService, useValue: accountConfiguratorUtilService },
                     { provide: TransactionUiService, useValue: txUiService },
+                    { provide: WalletManagerService, useValue: walletManagerService },
                     { provide: LUCIDE_ICONS, useValue: new LucideIconProvider(icons), multi: true },
                ],
           }).compileComponents();
@@ -101,6 +110,39 @@ describe('AccountMetadataComponent', () => {
                component.onDelegateToggled(true);
 
                expect(component.isDelegatorInvalid()).toBeTrue();
+          });
+
+          it('should not report a missing delegator address as a validation error', () => {
+               component.onDelegateToggled(true);
+
+               expect(component.validationErrorMessage()).not.toContain('Delegator must be a valid XRP address different from the selected wallet.');
+          });
+
+          it('should disable delegation when the selected wallet changes', () => {
+               component.onDelegateToggled(true);
+               walletManagerService.selectedWallet.set({ address: 'rWallet2', classicAddress: 'rWallet2' });
+               fixture.detectChanges();
+
+               expect(component.isDelegateOptionEnabled()).toBeFalse();
+               expect(accountConfiguratorStoreService.setField).toHaveBeenCalledWith('delegatorAddress', '');
+          });
+
+          it('should hide NFT minter and message key controls while delegation is enabled', () => {
+               const pageText = () => fixture.nativeElement.textContent as string;
+               expect(pageText()).toContain('NFT Minter Address');
+               expect(pageText()).toContain('Save Message Key');
+
+               component.onDelegateToggled(true);
+               fixture.detectChanges();
+
+               expect(pageText()).not.toContain('NFT Minter Address');
+               expect(pageText()).not.toContain('Save Message Key');
+
+               component.onDelegateToggled(false);
+               fixture.detectChanges();
+
+               expect(pageText()).toContain('NFT Minter Address');
+               expect(pageText()).toContain('Save Message Key');
           });
      });
 

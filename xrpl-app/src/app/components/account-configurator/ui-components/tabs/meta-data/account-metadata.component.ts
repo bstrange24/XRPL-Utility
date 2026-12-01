@@ -1,4 +1,4 @@
-import { ChangeDetectionStrategy, Component, computed, inject, input, output, signal } from '@angular/core';
+import { ChangeDetectionStrategy, Component, computed, effect, inject, input, output, signal } from '@angular/core';
 import { AccountConfiguratorStoreService } from '../../../../../services/account-configurator/account-configurator-store/account-configurator-store.service';
 import { AccountConfiguratorUtilService } from '../../../../../services/account-configurator/account-configurator-util/account-configurator-util.service';
 import { TransactionUiService } from '../../../../../services/transaction-ui/transaction-ui.service';
@@ -36,6 +36,14 @@ export class AccountMetadataComponent {
      protected accountConfiguratorStoreService = inject(AccountConfiguratorStoreService);
      protected accountConfiguratorUtilService = inject(AccountConfiguratorUtilService);
      protected txUiService = inject(TransactionUiService);
+     private previousWalletAddress = this.getSelectedWalletAddress();
+     private readonly resetDelegationOnWalletChange = effect(() => {
+          const walletAddress = this.getSelectedWalletAddress();
+          if (walletAddress !== this.previousWalletAddress) {
+               this.clearDelegatorField();
+               this.previousWalletAddress = walletAddress;
+          }
+     });
 
      // === Helper Constants ===
      readonly nftMinterHelperItems = AppConstants.NFT_MINTER_HELPER_ITEMS;
@@ -180,7 +188,7 @@ export class AccountMetadataComponent {
      // Get validation error message
      validationErrorMessage = computed(() => {
           const messages: string[] = [];
-          if (this.isDelegatorInvalid()) {
+          if (this.isDelegating() && this.isDelegatorInvalid()) {
                messages.push('Delegator must be a valid XRP address different from the selected wallet.');
           }
           if (this.isNftMinterInvalid()) {
@@ -226,6 +234,11 @@ export class AccountMetadataComponent {
      onDelegateToggled(enabled: boolean) {
           this.delegateOptionEnabled.set(enabled);
           if (!enabled) this.clearDelegatorField();
+     }
+
+     private getSelectedWalletAddress(): string | null {
+          const wallet = this.walletManagerService.getSelectedWallet();
+          return wallet?.classicAddress ?? wallet?.address ?? null;
      }
 
      toggleNftMinterHelper() {

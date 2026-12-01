@@ -99,6 +99,14 @@
                                         <app-summary-key-value label="Flags">
                                              <span class="font-mono">{{ nft.flags.length ? nft.flags : 'None' }}</span>
                                         </app-summary-key-value>
+
+                                        @if (nft.offerExpirations.length) {
+                                        <app-summary-key-value label="Offer Expiration">
+                                             @for (expiration of nft.offerExpirations; track $index) {
+                                             <span class="font-mono" [class.text-green-600]="!expiration.isExpired" [class.text-red-600]="expiration.isExpired">{{ expiration.date }}</span>@if (!$last) {<span>, </span>}
+                                             }
+                                        </app-summary-key-value>
+                                        }
                                    </div>
                               </div>
                          </div>

@@ -223,6 +223,31 @@ describe('XrplExpirationInputComponent', () => {
                jasmine.clock().uninstall();
           });
 
+          it('should use the expiration type default offsets', () => {
+               const mockDate = new Date('2024-01-15T14:30:00');
+               jasmine.clock().install();
+               jasmine.clock().mockDate(mockDate);
+
+               const expirationOffsets: Array<[typeof component.expirationType, number]> = [
+                    ['finish', 5],
+                    ['check', 5],
+                    ['paymentChannel', 5],
+                    ['nftOffer', 5],
+                    ['cancel', 15],
+                    ['generic', 0],
+               ];
+
+               for (const [expirationType, minutes] of expirationOffsets) {
+                    component.expirationType = expirationType;
+                    component.expirationSignal = signal('');
+                    component.toggle({ target: { checked: true } } as any);
+                    const date = xrplDateServiceSpy.formatDateTimeLocal.calls.mostRecent().args[0] as Date;
+                    expect(date.getTime()).toBe(mockDate.getTime() + minutes * 60_000);
+               }
+
+               jasmine.clock().uninstall();
+          });
+
           it('should update picker if exists', () => {
                component['picker'] = mockFlatpickrInstance;
                component.setNow();

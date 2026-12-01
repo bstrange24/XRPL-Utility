@@ -31,11 +31,11 @@
                }
 
                <app-summary-key-value label="{{ escrow.isExpired ? 'Finished at' : 'Finishes at or after' }}">
-                    <span class="font-mono" [class.text-red-600]="escrow.isExpired">{{ escrow.finishAfter ? utilsService.convertXRPLTime(escrow.finishAfter) : 'N/A' }}</span>
+                    <span class="font-mono" [class.text-green-600]="!!escrow.finishAfter && !xrplDateService.isExpired(escrow.finishAfter)" [class.text-red-600]="!!escrow.finishAfter && xrplDateService.isExpired(escrow.finishAfter)">{{ escrow.finishAfter ? utilsService.convertXRPLTime(escrow.finishAfter) : 'N/A' }}</span>
                </app-summary-key-value>
 
                <app-summary-key-value label="Cancellable after">
-                    <span class="font-mono" [class.text-red-600]="escrow.isExpired">{{ escrow.cancelAfter ? utilsService.convertXRPLTime(escrow.cancelAfter) : 'N/A' }}</span>
+                    <span class="font-mono" [class.text-green-600]="!!escrow.cancelAfter && !xrplDateService.isExpired(escrow.cancelAfter)" [class.text-red-600]="!!escrow.cancelAfter && xrplDateService.isExpired(escrow.cancelAfter)">{{ escrow.cancelAfter ? utilsService.convertXRPLTime(escrow.cancelAfter) : 'N/A' }}</span>
                </app-summary-key-value>
           </div>
      </div>

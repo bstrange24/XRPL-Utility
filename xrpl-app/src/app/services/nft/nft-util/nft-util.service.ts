@@ -490,22 +490,41 @@ export class NftUtilService {
      }
 
      getExistingNfts(checkObjects: any, classicAddress: string) {
-          const nftPages = (checkObjects?.result?.account_objects ?? []).filter((obj: any) => obj.LedgerEntryType === 'NFTokenPage');
+          const accountObjects = checkObjects?.result?.account_objects ?? [];
+          const offerExpirations = new Map<string, number[]>();
+
+          for (const offer of accountObjects) {
+               if (offer.LedgerEntryType !== 'NFTokenOffer' || (offer.Flags & 1) !== 1 || typeof offer.Expiration !== 'number' || !Number.isFinite(offer.Expiration)) {
+                    continue;
+               }
+
+               const expirations = offerExpirations.get(offer.NFTokenID) ?? [];
+               expirations.push(offer.Expiration);
+               offerExpirations.set(offer.NFTokenID, expirations);
+          }
+
+          const nftPages = accountObjects.filter((obj: any) => obj.LedgerEntryType === 'NFTokenPage');
 
           // Flatten all NFTokens from all pages
           const allNfts = nftPages.flatMap((page: any) => {
                return page.NFTokens.map((entry: any) => {
                     const nft = entry.NFToken;
+                    const nftId = nft.NFTokenID;
+                    const sequence =
+                         nft.Sequence ??
+                         nft.nft_serial ??
+                         (typeof nftId === 'string' && /^[A-Fa-f0-9]{64}$/.test(nftId) ? Number.parseInt(nftId.slice(-8), 16) : 'N/A');
 
                     return {
                          LedgerEntryType: page.LedgerEntryType,
                          PageIndex: page.index,
-                         NFTokenID: nft.NFTokenID,
+                         NFTokenID: nftId,
                          Flags: nft.Flags ?? 0,
                          Issuer: nft.Issuer,
-                         Taxon: nft.NFTaxon,
+                         Taxon: nft.NFTokenTaxon ?? nft.NFTaxon ?? nft.Taxon ?? 'N/A',
                          TransferFee: nft.TransferFee,
-                         Sequence: nft.Sequence,
+                         Sequence: sequence,
+                         OfferExpirations: offerExpirations.get(nftId) ?? [],
                          URI_hex: nft.URI,
                          URI: nft.URI ? this.utilsService.decodeHex(nft.URI) : null,
                     };

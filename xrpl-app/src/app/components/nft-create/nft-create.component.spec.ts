@@ -275,6 +275,22 @@ describe('CreateNftComponent', () => {
           expect(component).toBeTruthy();
      });
 
+     it('loads NFT summary metadata from account_nfts', async () => {
+          const accountNfts = {
+               result: {
+                    account_nfts: [{ NFTokenID: 'nft1', NFTokenTaxon: 20, Flags: 27, nft_serial: 100 }],
+               },
+          };
+          const accountObjects = { result: { account_objects: [] } };
+          const env = { client: {} as any, wallet: mockWallet, accountObjects };
+          xrplService.getAccountNFTs.and.resolveTo(accountNfts as any);
+
+          await (component as any).refreshAccountObject(env);
+
+          expect(xrplService.getAccountNFTs).toHaveBeenCalledWith(env.client, mockWallet.classicAddress, 'validated', '');
+          expect(nftViewModelService.getExistingNfts).toHaveBeenCalledWith(accountNfts, mockWallet.classicAddress, accountObjects);
+     });
+
      describe('performAction', () => {
           beforeEach(() => {
                component.currentWallet.set(mockWallet);

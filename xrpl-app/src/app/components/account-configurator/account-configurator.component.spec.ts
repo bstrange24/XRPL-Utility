@@ -268,6 +268,8 @@ describe('AccountConfiguratorComponent', () => {
           if (transactionUiService.clearAllOptionsAndMessages) {
                transactionUiService.clearAllOptionsAndMessages.calls.reset();
           }
+          transactionUiService.clearTxResultsHash.calls.reset();
+          transactionUiService.resetCurrentStepToIdle.calls.reset();
      });
 
      it('should create', () => {
@@ -292,6 +294,7 @@ describe('AccountConfiguratorComponent', () => {
                component.selectWallet(newWallet);
 
                expect(component.currentWallet()).toEqual(newWallet);
+               expect(accountConfiguratorStoreService.setField).toHaveBeenCalledWith('delegatorAddress', '');
           });
 
           it('should not select wallet when same as current', () => {
@@ -308,6 +311,14 @@ describe('AccountConfiguratorComponent', () => {
           it('should set active tab for valid tab', () => {
                component.setTab('modifyDepositAuth');
                expect(accountConfiguratorViewModelService.activeTab()).toBe('modifyDepositAuth');
+          });
+
+          it('should clear transaction results when switching tabs', async () => {
+               await component.setTab('modifyDepositAuth');
+
+               expect(transactionUiService.clearTxResultsHash).toHaveBeenCalled();
+               expect(transactionUiService.clearAllOptionsAndMessages).toHaveBeenCalled();
+               expect(transactionUiService.resetCurrentStepToIdle).toHaveBeenCalled();
           });
 
           it('should ignore invalid tab', () => {

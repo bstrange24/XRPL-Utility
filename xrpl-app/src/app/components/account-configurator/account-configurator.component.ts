@@ -60,6 +60,7 @@ export class AccountConfiguratorComponent extends WalletDestinationBase implemen
      public readonly accountConfiguratorOrchestratorService = inject(AccountConfiguratorOrchestratorService);
      public readonly accountConfiguratorViewModelService = inject(AccountConfiguratorViewModelService);
      private readonly rightPanelService = inject(RightPanelService);
+     private lastSelectedWalletAddress = this.getSelectedWalletAddress();
      public readonly credentialTabs = ACCOUNT_CONFIG_TABS;
      public readonly tabMeta = ACCOUNT_CONFIG_TAB_META;
 
@@ -88,6 +89,14 @@ export class AccountConfiguratorComponent extends WalletDestinationBase implemen
           }
      });
 
+     private readonly clearDelegatorOnWalletChange = effect(() => {
+          const walletAddress = this.getSelectedWalletAddress();
+          if (walletAddress !== this.lastSelectedWalletAddress) {
+               this.accountConfiguratorStoreService.setField('delegatorAddress', '');
+               this.lastSelectedWalletAddress = walletAddress;
+          }
+     });
+
      protected async onSelectedWalletIndexChange(): Promise<void> {
           this.rightPanelService.resetFilters();
           await this.getAccountDetails();
@@ -95,6 +104,7 @@ export class AccountConfiguratorComponent extends WalletDestinationBase implemen
 
      selectWallet(wallet: Wallet): void {
           if (wallet?.address === this.currentWallet()?.address) return;
+          this.accountConfiguratorStoreService.setField('delegatorAddress', '');
           this.currentWallet.set(wallet);
      }
 
@@ -102,9 +112,19 @@ export class AccountConfiguratorComponent extends WalletDestinationBase implemen
           return item.address;
      }
 
+     private getSelectedWalletAddress(): string | null {
+          const wallet = this.walletManagerService.getSelectedWallet();
+          return wallet?.classicAddress ?? wallet?.address ?? null;
+     }
+
      async setTab(tab: string): Promise<void> {
           const isValidTab = (t: string): t is AccountConfigAction => Object.values(ACCOUNT_CONFIG_ACTIONS).includes(t as AccountConfigAction);
           if (!isValidTab(tab)) return;
+          if (tab !== this.accountConfiguratorViewModelService.activeTab()) {
+               this.txUiService.clearTxResultsHash();
+               this.txUiService.clearAllOptionsAndMessages();
+               this.txUiService.resetCurrentStepToIdle();
+          }
           this.accountConfiguratorViewModelService.activeTab.set(tab);
           const accountInfo = this.accountConfiguratorViewModelService.accountInfo();
           if (tab === 'modifyAccountFlags' && accountInfo) {

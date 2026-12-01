@@ -54,7 +54,18 @@
           @if (sortedOffers().length > 0) {
           <div class="flex-1 overflow-auto custom-scrollbar p-1">
                @for (offer of sortedOffers(); track offer.index) {
-               <app-summary-item [selected]="isHighlightEnabled() && offer.index === selectedOfferIndex()" [selectedColor]="nftOffersTransactionViewModelService.activeTab() === 'cancelNftOffer' ? 'red' : 'green'" [isExpired]="offer.isExpired" [copyValue]="offer.index" [copyTooltip]="'Copy Offer ID'" (onCopyClick)="copyUtilService.copyAndToast($event, 'Offer ID')" [secondaryCopyValue]="offer.nftId" [secondaryCopyTooltip]="'Copy NFT ID'" (secondaryCopyClick)="copyUtilService.copyAndToast($event, 'NFT ID')" (onClick)="onNftClick(offer)">
+               <app-summary-item
+                    [selected]="isHighlightEnabled() && offer.index === selectedOfferIndex()"
+                    [selectedColor]="nftOffersTransactionViewModelService.activeTab() === 'cancelNftOffer' ? 'red' : 'green'"
+                    [isExpired]="offer.isExpired"
+                    [copyValue]="offer.index"
+                    [copyTooltip]="'Copy Offer ID'"
+                    (onCopyClick)="copyUtilService.copyAndToast($event, 'Offer ID')"
+                    [secondaryCopyValue]="offer.nftId"
+                    [secondaryCopyTooltip]="'Copy NFT ID'"
+                    (secondaryCopyClick)="copyUtilService.copyAndToast($event, 'NFT ID')"
+                    (onClick)="onNftClick(offer)"
+               >
                     <div item-content>
                          <div class="summary-item-content">
                               <!-- Status Icon -->
@@ -78,11 +89,11 @@
                                    <!-- Metadata -->
                                    <div class="mt-3 text-sm">
                                         <app-summary-key-value label="Offer ID">
-                                             <span class="font-mono">{{ offer.index.slice(0, 15) }}...{{ offer.index.slice(-15) }}</span>
+                                             <span class="font-mono">{{ offer.index.slice(0, 10) }}...{{ offer.index.slice(-10) }}</span>
                                         </app-summary-key-value>
 
                                         <app-summary-key-value label="NFT ID">
-                                             <span class="font-mono">{{ offer.nftId.slice(0, 15) }}...{{ offer.nftId.slice(-15) }}</span>
+                                             <span class="font-mono">{{ offer.nftId.slice(0, 10) }}...{{ offer.nftId.slice(-10) }}</span>
                                         </app-summary-key-value>
 
                                         <app-summary-key-value label="Counterparty">
@@ -91,7 +102,7 @@
 
                                         @if (offer.expiration) {
                                         <app-summary-key-value [label]="offer.isExpired ? 'Expired' : 'Expires'">
-                                             <span class="font-mono" [class.text-red-600]="offer.isExpired"> {{ formatXrplTimestamp(offer.expiration) }} </span>
+                                             <span class="font-mono" [class.text-green-600]="!offer.isExpired" [class.text-red-600]="offer.isExpired"> {{ formatXrplTimestamp(offer.expiration) }} </span>
                                         </app-summary-key-value>
                                         }
                                    </div>

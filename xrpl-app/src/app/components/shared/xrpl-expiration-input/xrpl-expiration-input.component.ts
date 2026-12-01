@@ -272,7 +272,7 @@ export class XrplExpirationInputComponent implements AfterViewInit, OnDestroy {
                this.setExpiration('');
                this.xrplTxOptionsStore.setIsExpirationEnabled(false);
           } else if (!this.expirationSignal()) {
-               this.setNow();
+               this.setFromNow(this.getDefaultOffsetSeconds());
           }
 
           this.realTimeService.forceCheck();
@@ -291,6 +291,20 @@ export class XrplExpirationInputComponent implements AfterViewInit, OnDestroy {
           }
 
           setTimeout(() => this.realTimeService.forceCheck(), 100);
+     }
+
+     private getDefaultOffsetSeconds(): number {
+          switch (this.expirationType) {
+               case 'finish':
+               case 'check':
+               case 'paymentChannel':
+               case 'nftOffer':
+                    return 5 * 60;
+               case 'cancel':
+                    return 15 * 60;
+               default:
+                    return 0;
+          }
      }
 
      setFromNow(seconds: number) {
