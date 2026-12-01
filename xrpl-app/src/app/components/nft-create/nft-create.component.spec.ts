@@ -309,6 +309,18 @@ describe('CreateNftComponent', () => {
                expect(nftOrchestrator.executeCreateNftTx).toHaveBeenCalled();
           });
 
+          it('should preserve NFT flags when the transaction fails', async () => {
+               nftViewModelService.activeTab.set('createNft');
+               transactionDropdownService.getFinalDestinationAddress.and.returnValue('rValidDestination123');
+               (component as any).xrpl.isValidAddress.and.returnValue(true);
+               nftOrchestrator.executeCreateNftTx.and.resolveTo({ success: false, error: 'Transfer fee requires the Transferable flag.' });
+               nftUtilService.resetFlags.calls.reset();
+
+               await component.performAction();
+
+               expect(nftUtilService.resetFlags).not.toHaveBeenCalled();
+          });
+
           it('should show error for burnNft without nftId', async () => {
                nftViewModelService.activeTab.set('burnNft');
                nftCreateStoreService.nftId.set('');

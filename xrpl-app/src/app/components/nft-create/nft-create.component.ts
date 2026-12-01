@@ -342,8 +342,8 @@ export class CreateNftComponent extends WalletDestinationBase implements OnInit,
                return;
           }
 
-          await this.handleTxResult(txResult, env.client, env.wallet, nftState.nftCreator, this.nftCreateStoreService.destination(), '', { includeNftObjects: true });
-          this.nftUtilService.resetFlags();
+          const txSucceeded = await this.handleTxResult(txResult, env.client, env.wallet, nftState.nftCreator, this.nftCreateStoreService.destination(), '', { includeNftObjects: true });
+          if (txSucceeded) this.nftUtilService.resetFlags();
           this.txUiService.resetCurrentStepToIdle();
      }
 
