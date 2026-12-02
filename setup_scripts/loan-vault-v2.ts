@@ -22,7 +22,7 @@
  * This script is for XRPL Devnet / Testnet testing only.
  */
 
-import { Client, Wallet, convertStringToHex, encodeMPTokenMetadata, MPTokenIssuanceCreateFlags, VaultWithdrawalPolicy, validate, signLoanSetByCounterparty, decode } from 'xrpl';
+import { Client, Wallet, convertStringToHex, encodeMPTokenMetadata, MPTokenIssuanceCreateFlags, VaultWithdrawalPolicy, validate, signLoanSetByCounterparty, decode, LoanSet } from 'xrpl';
 import * as xrpl from 'xrpl';
 import fs from 'node:fs';
 
@@ -490,6 +490,8 @@ async function createVault(client: Client, owner: Wallet, assetID: string, kind:
                shareMPTIssuanceId: node.NewFields?.ShareMPTID,
                vaultOwnerAddress: owner.address,
                vaultPseudoAccount: node.NewFields?.Account,
+               loans: [],
+               testState: {},
           };
      }
 
@@ -514,6 +516,8 @@ async function createVault(client: Client, owner: Wallet, assetID: string, kind:
           vaultPseudoAccount: node.NewFields?.Account,
           subscriptionDate,
           redemptionDate,
+          loans: [],
+          testState: {},
      };
 }
 
@@ -648,8 +652,7 @@ async function createLoan(client: Client, owner: Wallet, borrower: Wallet, broke
      });
      console.log('Create Loan tx:', tx);
      const ownerSigned = owner.sign(tx);
-     const ownerTx = decode(ownerSigned.tx_blob);
-     const fullySigned = signLoanSetByCounterparty(borrower, ownerTx);
+     const fullySigned = signLoanSetByCounterparty(borrower, ownerSigned.tx_blob);
      const response = await client.submitAndWait(fullySigned.tx);
      assertSuccess(response, 'LoanSet');
      const nodes = (response.result.meta as any)?.AffectedNodes ?? [];
@@ -772,7 +775,7 @@ async function borrowerMptBalance(client: Client, borrower: Wallet, assetID: str
                marker,
           });
           const holding = r.result.account_objects.find((o: any) => o.LedgerEntryType === 'MPToken' && o.MPTokenIssuanceID === assetID);
-          if (holding) return Number(holding.MPTAmount ?? 0);
+          if (holding) return Number((holding as any).MPTAmount ?? 0);
           marker = (r.result as any).marker;
      } while (marker);
      return 0;

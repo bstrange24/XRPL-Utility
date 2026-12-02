@@ -1,1 +1,13 @@
-{}
+{
+  "loans": [],
+  "testState": {
+    "vaultCreated": true,
+    "participantsFunded": true,
+    "vaultRoundTrip": true
+  },
+  "assetMPTIssuanceId": "0002068402FD5309E4CDACDD4A3BED563FA7C3FCDFD42CA8",
+  "vaultID": "45F4959823C8C911D16E625252DE25141D32FBA7A1AAC1B801268629BF6A4922",
+  "shareMPTIssuanceId": "00000001CC7D557D95FE9C5960870EADFA4C027FB6C3C84A",
+  "vaultOwnerAddress": "rGoFCFz8TmawyU5uTJqDUFHR2yNH85ENQ",
+  "vaultPseudoAccount": "rKeNzVM9Cdyv8UCEXcUu2pAnFLJuLWGbt5"
+}

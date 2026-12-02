@@ -8,21 +8,21 @@
       "createdAt": "2026-11-30T19:55:47.430Z",
       "status": "open",
       "ledger": {
-        "asOf": "2026-11-30T20:14:35.004Z",
-        "ledgerIndex": 133099,
+        "asOf": "2026-12-02T19:10:23.611Z",
+        "ledgerIndex": 187999,
         "periodicPayment": "83.3333416587534833",
-        "paymentRemaining": 4,
-        "totalValueOutstanding": "334",
-        "principalOutstanding": "334",
+        "paymentRemaining": 3,
+        "totalValueOutstanding": "251",
+        "principalOutstanding": "251",
         "interestRate": 750,
         "loanOriginationFee": "5",
         "loanServiceFee": "2",
         "startDate": 849383751,
-        "nextPaymentDueDate": 849384111,
+        "nextPaymentDueDate": 849384231,
         "gracePeriod": 60,
         "paymentInterval": 120,
         "flags": 0,
-        "summary": "remaining=4 outstanding=334 principal=334 periodic=83.3333416587534833"
+        "summary": "remaining=3 outstanding=251 principal=251 periodic=83.3333416587534833"
       },
       "paymentHistory": [
         {
@@ -40,6 +40,14 @@
           "ledgerIndexBefore": 133097,
           "ledgerIndexAfter": 133099,
           "outstandingBefore": "417"
+        },
+        {
+          "at": "2026-12-02T19:09:37.787Z",
+          "amount": "83.33334165875348",
+          "kind": "installment",
+          "ledgerIndexBefore": 187982,
+          "ledgerIndexAfter": 187984,
+          "outstandingBefore": "334"
         }
       ]
     }
