@@ -71,8 +71,8 @@
                               type="text"
                               class="input-base-with-validation pr-24"
                               app-focus-border
-                              [isValid]="uriValidatorService.isNFtCreateUriValid() && vaultMetaData !== null && vaultMetaData !== undefined && vaultMetaData.length > 0"
-                              [isInvalid]="uriValidatorService.hasNftCreateInvalidUri() && vaultMetaData !== null && vaultMetaData !== undefined && vaultMetaData.length > 0"
+                              [isValid]="!!vaultMetaData && !vaultMetadataError()"
+                              [isInvalid]="!!vaultMetadataError()"
                               [value]="vaultStoreService.vaultMetaData()"
                               (input)="vaultStoreService.setField('vaultMetaData',$event.target.value)"
                               name="vaultMetaData"
@@ -80,8 +80,12 @@
                          />
 
                          <!-- Icons Container -->
-                         <app-input-icons [isValid]="uriValidatorService.isNFtCreateUriValid() && vaultMetaData !== null && vaultMetaData !== undefined && vaultMetaData.length > 0" [isInvalid]="uriValidatorService.hasNftCreateInvalidUri() && vaultMetaData !== null && vaultMetaData !== undefined && vaultMetaData.length > 0" [showClear]="!!vaultMetaData" (clear)="vaultStoreService.setField('vaultMetaData','')" />
+                         <app-input-icons [isValid]="!!vaultMetaData && !vaultMetadataError()" [isInvalid]="!!vaultMetadataError()" [showClear]="!!vaultMetaData" (clear)="vaultStoreService.setField('vaultMetaData','')" />
                     </div>
+
+                    @if (vaultMetadataError()) {
+                    <p class="form-error mt-2">{{ vaultMetadataError() }}</p>
+                    }
 
                     <!-- Show validation details when vault meta data has content -->
                     @if (vaultStoreService.vaultMetaData() && vaultStoreService.vaultMetaData().trim().length > 0) {
@@ -91,14 +95,14 @@
                                    <p class="mb-1 text-xs font-semibold uppercase tracking-wider text-gray-500">URI Value</p>
                                    <code class="block break-all font-mono text-sm text-gray-700">{{ vaultStoreService.vaultMetaData() }}</code>
 
-                                   @if (uriValidatorService.hasNftCreateInvalidUri()) {
-                                   <p class="form-error mt-2">@if ((vaultStoreService.vaultMetaData().trim().length) > 256) { URI exceeds 256 character limit } @else if (vaultStoreService.vaultMetaData().startsWith('http://') || vaultStoreService.vaultMetaData().startsWith('https://')) { Please enter a valid URL format } @else { Please enter a valid URI format }</p>
+                                   @if (vaultMetadataError()) {
+                                   <p class="form-error mt-2">{{ vaultMetadataError() }}</p>
                                    }
                               </div>
 
                               <div class="text-right">
                                    <p class="text-secondary">Length</p>
-                                   <p class="font-mono text-sm font-semibold" [class.text-red-600]="uriValidatorService.hasNftCreateInvalidUri()" [class.text-green-600]="!uriValidatorService.hasNftCreateInvalidUri() && uriValidatorService.isNFtCreateUriValid()">{{ vaultStoreService.vaultMetaData().length || 0 }} / 256 characters</p>
+                                   <p class="font-mono text-sm font-semibold" [class.text-red-600]="!!vaultMetadataError()" [class.text-green-600]="!vaultMetadataError()">{{ vaultMetadataByteLength() }} / 256 bytes</p>
                               </div>
                          </div>
                     </div>

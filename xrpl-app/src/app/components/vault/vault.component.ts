@@ -117,7 +117,7 @@ export class VaultComponent extends WalletDestinationBase implements OnInit, OnD
      public readonly tabMeta = VAULT_TAB_META;
      public readonly vaultFlagsConfig = VAULT_FLAGS_CONFIG;
      public canCreateVault = signal(false);
-     private readonly tabValidity = signal<Record<string, boolean>>({});
+     public readonly tabValidity = signal<Record<string, boolean>>({});
 
      public setTabValidity(tab: string, valid: boolean): void {
           this.tabValidity.update(v => (v[tab] === valid ? v : { ...v, [tab]: valid }));

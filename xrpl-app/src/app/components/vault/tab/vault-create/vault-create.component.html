@@ -121,7 +121,7 @@
           }
 
           <!-- Asset Scale - ONLY for IOU -->
-          @if (currencyStoreService.currency() !== 'XRP' && currencyStoreService.currency() !== 'MPT') {
+          @if (currencyStoreService.currency() !== 'XRP' && currencyStoreService.currency() === 'MPT') {
           <div class="side-by-side-fields mt-4">
                <div class="space-y-2">
                     <div>
@@ -168,62 +168,6 @@
                          }
 
                          <app-field-helper title="Asset Scale Guidelines" [items]="assetScaleHelperItems" [show]="showAssetScaleHelper" />
-                    </div>
-               </div>
-
-               <!-- Vault Meta Data -->
-               <div class="space-y-2">
-                    <div>
-                         <div class="field-label">
-                              <label for="nftURI" class="label-primary">Vault Meta Data</label>
-                         </div>
-
-                         <div class="flex items-center gap-2">
-                              <p class="text-secondary">Arbitrary Vault metadata, limited to 256 bytes.</p>
-                              <button type="button" (click)="toggleUriHelper()" class="text-gray-400 hover:text-gray-600 pb-2">
-                                   <ng-icon name="heroQuestionMarkCircle" size="14" />
-                              </button>
-                         </div>
-
-                         <div class="relative">
-                              <input
-                                   type="text"
-                                   class="input-base-with-validation pr-24"
-                                   app-focus-border
-                                   [isValid]="uriValidatorService.isNFtCreateUriValid() && vaultMetaData !== null && vaultMetaData !== undefined && vaultMetaData.length > 0"
-                                   [isInvalid]="uriValidatorService.hasNftCreateInvalidUri() && vaultMetaData !== null && vaultMetaData !== undefined && vaultMetaData.length > 0"
-                                   [value]="vaultStoreService.vaultMetaData()"
-                                   (input)="vaultStoreService.setField('vaultMetaData',$event.target.value)"
-                                   name="vaultMetaData"
-                                   placeholder="Optional metadata"
-                              />
-
-                              <!-- Icons Container -->
-                              <app-input-icons [isValid]="uriValidatorService.isNFtCreateUriValid() && vaultMetaData !== null && vaultMetaData !== undefined && vaultMetaData.length > 0" [isInvalid]="uriValidatorService.hasNftCreateInvalidUri() && vaultMetaData !== null && vaultMetaData !== undefined && vaultMetaData.length > 0" [showClear]="!!vaultMetaData" (clear)="vaultStoreService.setField('vaultMetaData','')" />
-                         </div>
-
-                         <!-- Show validation details when vault meta data has content -->
-                         @if (vaultStoreService.vaultMetaData() && vaultStoreService.vaultMetaData().trim().length > 0) {
-                         <div class="mt-4 rounded-2xl border border-gray-100 bg-gray-50 p-4">
-                              <div class="flex items-start justify-between gap-4">
-                                   <div class="flex-1">
-                                        <p class="mb-1 text-xs font-semibold uppercase tracking-wider text-gray-500">URI Value</p>
-                                        <code class="block break-all font-mono text-sm text-gray-700">{{ vaultStoreService.vaultMetaData() }}</code>
-
-                                        @if (uriValidatorService.hasNftCreateInvalidUri()) {
-                                        <p class="form-error mt-2">@if ((vaultStoreService.vaultMetaData().trim().length) > 256) { URI exceeds 256 character limit } @else if (vaultStoreService.vaultMetaData().startsWith('http://') || vaultStoreService.vaultMetaData().startsWith('https://')) { Please enter a valid URL format } @else { Please enter a valid URI format }</p>
-                                        }
-                                   </div>
-
-                                   <div class="text-right">
-                                        <p class="text-secondary">Length</p>
-                                        <p class="font-mono text-sm font-semibold" [class.text-red-600]="uriValidatorService.hasNftCreateInvalidUri()" [class.text-green-600]="!uriValidatorService.hasNftCreateInvalidUri() && uriValidatorService.isNFtCreateUriValid()">{{ vaultStoreService.vaultMetaData().length || 0 }} / 256 characters</p>
-                                   </div>
-                              </div>
-                         </div>
-                         }
-
-                         <app-field-helper title="URI Guidelines" [items]="uriHelperItems" [show]="showUriHelper" />
                     </div>
                </div>
           </div>
@@ -297,13 +241,116 @@
           </div>
           } }
 
+          <!-- Domain ID - Visible for all types -->
+          <div class="side-by-side-fields mt-4">
+               <div class="space-y-2">
+                    <label for="domId" class="label-primary">Domain ID</label>
+                    <p class="text-secondary">Select a Permissioned Domain owned by the selected account. This will be used to scope this payment to a XRPL Permissioned Domain.</p>
+
+                    <div class="relative">
+                         <app-select-search-dropdown [items]="permissionedDomainItems()" [value]="selectedPermissionedDomainItem()" (valueChange)="onPermissionedDomainSelected($event)" placeholder="Select a Permissioned Domain ID..." emptyMessage="No Permissioned Domains found for this account" />
+                    </div>
+
+                    @if (vaultStoreService.domainId()) {
+                    <div class="mt-4 rounded-2xl border border-gray-100 bg-gray-50 p-4">
+                         <div class="flex items-start justify-between gap-4">
+                              <div class="flex-1">
+                                   <p class="mb-1 text-xs font-semibold uppercase tracking-wider text-gray-500">Domain Validation</p>
+                                   <code class="block break-all font-mono text-sm text-gray-700">{{ vaultStoreService.domainId() }}</code>
+
+                                   @if (domainIdValidatorService.hasInvalidDomainId()) {
+                                   <p class="form-error">Must be a valid Permissioned Domain ID (hex string)</p>
+                                   }
+                              </div>
+
+                              <div class="text-right">
+                                   <p class="text-secondary">Length</p>
+                                   <p class="font-mono text-sm font-semibold" [class.text-red-600]="domainIdValidatorService.hasInvalidDomainId()" [class.text-green-600]="!domainIdValidatorService.hasInvalidDomainId()">{{ vaultStoreService.domainId().length || 0 }} / 64 chars</p>
+                              </div>
+                         </div>
+                    </div>
+                    }
+               </div>
+
+               <!-- Vault Meta Data -->
+               <div class="space-y-2">
+                    <div class="field-label">
+                         <label for="vaultMetaData" class="label-primary">Vault Meta Data</label>
+                    </div>
+
+                    <div class="flex items-center gap-2">
+                         <p class="text-secondary">Arbitrary Vault metadata, limited to 256 bytes.</p>
+                         <button type="button" (click)="toggleUriHelper()" class="text-gray-400 hover:text-gray-600 pb-2">
+                              <ng-icon name="heroQuestionMarkCircle" size="14" />
+                         </button>
+                    </div>
+
+                    <div class="relative">
+                         <input type="text" class="input-base-with-validation pr-24" app-focus-border [isValid]="!!vaultMetaData && !vaultMetadataError()" [isInvalid]="!!vaultMetadataError()" [value]="vaultStoreService.vaultMetaData()" (input)="vaultStoreService.setField('vaultMetaData',$event.target.value)" name="vaultMetaData" placeholder="Optional metadata" />
+
+                         <app-input-icons [isValid]="!!vaultMetaData && !vaultMetadataError()" [isInvalid]="!!vaultMetadataError()" [showClear]="!!vaultMetaData" (clear)="vaultStoreService.setField('vaultMetaData','')" />
+                    </div>
+
+                    @if (vaultMetadataError()) {
+                    <p class="form-error mt-2">{{ vaultMetadataError() }}</p>
+                    } @if (vaultStoreService.vaultMetaData() && vaultStoreService.vaultMetaData().trim().length > 0) {
+                    <div class="mt-4 rounded-2xl border border-gray-100 bg-gray-50 p-4">
+                         <div class="flex items-start justify-between gap-4">
+                              <div class="flex-1">
+                                   <p class="mb-1 text-xs font-semibold uppercase tracking-wider text-gray-500">Metadata Value</p>
+                                   <code class="block break-all font-mono text-sm text-gray-700">{{ vaultStoreService.vaultMetaData() }}</code>
+                              </div>
+
+                              <div class="text-right">
+                                   <p class="text-secondary">Length</p>
+                                   <p class="font-mono text-sm font-semibold" [class.text-red-600]="!!vaultMetadataError()" [class.text-green-600]="!vaultMetadataError()">{{ vaultMetadataByteLength() }} / 256 bytes</p>
+                              </div>
+                         </div>
+                    </div>
+                    }
+
+                    <app-field-helper title="Metadata Guidelines" [items]="uriHelperItems" [show]="showUriHelper" />
+               </div>
+          </div>
+
           <!-- Vault Type -->
           <div class="mt-4 space-y-2">
-               <label class="label-primary">Vault Type</label>
-               <p class="text-secondary">Closed-ended vaults are required to attach a Loan Broker. Open-ended vaults accept deposits and withdrawals at any time but cannot be used for lending. This cannot be changed after the vault is created.</p>
-               <div class="flex gap-2">
-                    <button type="button" class="px-4 py-2 rounded-xl border text-sm font-medium" [ngClass]="vaultStoreService.vaultKind() === 'open' ? 'border-blue-500 bg-blue-50 text-blue-700' : 'border-gray-200 text-gray-600'" (click)="onVaultKindChange('open')">Open-ended</button>
-                    <button type="button" class="px-4 py-2 rounded-xl border text-sm font-medium" [ngClass]="vaultStoreService.vaultKind() === 'closed' ? 'border-blue-500 bg-blue-50 text-blue-700' : 'border-gray-200 text-gray-600'" (click)="onVaultKindChange('closed')">Closed-ended (for lending)</button>
+               <div class="mb-4 flex items-center gap-2">
+                    <lucide-icon name="layers" size="18" class="section-heading-icon-green" />
+                    <span class="text-sm font-semibold text-gray-900">Vault Type</span>
+               </div>
+               <!-- <label class="label-primary">Vault Type</label> -->
+               <p class="text-secondary">The the type of the vault. Choose between open-ended and closed-ended options. This cannot be changed after the vault is created.</p>
+               <div class="grid grid-cols-1 gap-3 md:grid-cols-2">
+                    <label class="group relative flex cursor-pointer items-start gap-3 rounded-2xl border-2 p-4 transition-all hover:border-green-300" [class.border-green-500]="vaultStoreService.vaultKind() === 'open'" [class.bg-green-50]="vaultStoreService.vaultKind() === 'open'" [class.border-gray-200]="vaultStoreService.vaultKind() !== 'open'">
+                         <input type="radio" name="vaultKind" value="open" [checked]="vaultStoreService.vaultKind() === 'open'" (change)="onVaultKindChange('open')" class="hidden" />
+
+                         <div class="mt-0.5 flex-shrink-0">
+                              <div class="flex h-5 w-5 items-center justify-center rounded-full border-2 transition-all duration-200" [class.border-green-500]="vaultStoreService.vaultKind() === 'open'" [class.border-gray-300]="vaultStoreService.vaultKind() !== 'open'">
+                                   <div class="h-2.5 w-2.5 rounded-full transition-transform duration-200 bg-green-500" [class.scale-100]="vaultStoreService.vaultKind() === 'open'" [class.scale-0]="vaultStoreService.vaultKind() !== 'open'"></div>
+                              </div>
+                         </div>
+
+                         <div class="flex-1">
+                              <div class="text-sm font-medium text-gray-900">Open-ended</div>
+                              <div class="mt-1 text-xs leading-relaxed text-gray-600">Accept deposits and withdrawals at any time. Cannot be used for lending.</div>
+                         </div>
+                    </label>
+
+                    <label class="group relative flex cursor-pointer items-start gap-3 rounded-2xl border-2 p-4 transition-all hover:border-green-300" [class.border-green-500]="vaultStoreService.vaultKind() === 'closed'" [class.bg-green-50]="vaultStoreService.vaultKind() === 'closed'" [class.border-gray-200]="vaultStoreService.vaultKind() !== 'closed'">
+                         <input type="radio" name="vaultKind" value="closed" [checked]="vaultStoreService.vaultKind() === 'closed'" (change)="onVaultKindChange('closed')" class="hidden" />
+
+                         <div class="mt-0.5 flex-shrink-0">
+                              <div class="flex h-5 w-5 items-center justify-center rounded-full border-2 transition-all duration-200" [class.border-green-500]="vaultStoreService.vaultKind() === 'closed'" [class.border-gray-300]="vaultStoreService.vaultKind() !== 'closed'">
+                                   <div class="h-2.5 w-2.5 rounded-full transition-transform duration-200 bg-green-500" [class.scale-100]="vaultStoreService.vaultKind() === 'closed'" [class.scale-0]="vaultStoreService.vaultKind() !== 'closed'"></div>
+                              </div>
+                         </div>
+
+                         <div class="flex-1">
+                              <div class="text-sm font-medium text-gray-900">Closed-ended (for lending)</div>
+                              <div class="mt-1 text-xs leading-relaxed text-gray-600">Deposits close at the Subscription Date and redemptions open at the Redemption Date.</div>
+                         </div>
+                    </label>
                </div>
 
                @if (vaultStoreService.vaultKind() === 'closed') {
@@ -342,38 +389,6 @@
                     </div>
                </div>
                }
-          </div>
-
-          <!-- Domain ID - Visible for all types -->
-          <div class="side-by-side-fields mt-4">
-               <div class="space-y-2">
-                    <label for="domId" class="label-primary">Domain ID</label>
-                    <p class="text-secondary">Select a Permissioned Domain owned by the selected account. This will be used to scope this payment to a XRPL Permissioned Domain.</p>
-
-                    <div class="relative">
-                         <app-select-search-dropdown [items]="permissionedDomainItems()" [value]="selectedPermissionedDomainItem()" (valueChange)="onPermissionedDomainSelected($event)" placeholder="Select a Permissioned Domain ID..." emptyMessage="No Permissioned Domains found for this account" />
-                    </div>
-
-                    @if (vaultStoreService.domainId()) {
-                    <div class="mt-4 rounded-2xl border border-gray-100 bg-gray-50 p-4">
-                         <div class="flex items-start justify-between gap-4">
-                              <div class="flex-1">
-                                   <p class="mb-1 text-xs font-semibold uppercase tracking-wider text-gray-500">Domain Validation</p>
-                                   <code class="block break-all font-mono text-sm text-gray-700">{{ vaultStoreService.domainId() }}</code>
-
-                                   @if (domainIdValidatorService.hasInvalidDomainId()) {
-                                   <p class="form-error">Must be a valid Permissioned Domain ID (hex string)</p>
-                                   }
-                              </div>
-
-                              <div class="text-right">
-                                   <p class="text-secondary">Length</p>
-                                   <p class="font-mono text-sm font-semibold" [class.text-red-600]="domainIdValidatorService.hasInvalidDomainId()" [class.text-green-600]="!domainIdValidatorService.hasInvalidDomainId()">{{ vaultStoreService.domainId().length || 0 }} / 64 chars</p>
-                              </div>
-                         </div>
-                    </div>
-                    }
-               </div>
           </div>
 
           <!-- Vault Flags -->

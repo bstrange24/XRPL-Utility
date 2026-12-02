@@ -295,6 +295,9 @@ export class VaultDepositWithdrawComponent {
                     shareMPTID: vault.ShareMPTID || '',
                     DomainID: vault.DomainID || '',
                     Data: vault.Data || '',
+                    vaultKind: vault.VaultKind ?? vault.vaultKind,
+                    subscriptionDate: vault.SubscriptionDate ?? vault.subscriptionDate,
+                    redemptionDate: vault.RedemptionDate ?? vault.redemptionDate,
                };
           } catch (error) {
                console.error('Error mapping vault:', error);
@@ -743,9 +746,19 @@ export class VaultDepositWithdrawComponent {
      }
 
      // Validation
+     closedEndedVaultDateError = computed(() => {
+          const selectedVault = this.getSelectedVault();
+          if (!selectedVault) return '';
+          return this.vaultUtilService.validateClosedEndedVaultAction(
+               selectedVault,
+               this.vaultStoreService.vaultAction()
+          ) || '';
+     });
+
      canDepositWithdraw = computed(() => {
           const hasVaultSelected = !!this.vaultStoreService.selectedVaultId();
           if (!hasVaultSelected) return false;
+          if (this.closedEndedVaultDateError()) return false;
 
           const amount = this.vaultStoreService.vaultAmount();
           if (!amount || amount.trim().length === 0) return false;
@@ -781,6 +794,28 @@ export class VaultDepositWithdrawComponent {
      // Updated validation with touched/dirty state
      validationErrorMessages = computed(() => {
           const errors: string[] = [];
+
+          const dateError = this.closedEndedVaultDateError();
+          if (dateError) errors.push(dateError);
+
+          const amount = this.vaultStoreService.vaultAmount();
+          if (amount && amount.trim().length > 0) {
+               const action = this.vaultStoreService.vaultAction();
+               const amountNum = parseFloat(amount);
+
+               if (action === 'deposit') {
+                    const availableSpace = parseFloat(this.selectedVaultAvailableSpace());
+                    if (!isNaN(availableSpace) && amountNum > availableSpace) {
+                         errors.push(`Amount exceeds available space of ${this.selectedVaultAvailableSpace()}.`);
+                    }
+               } else {
+                    const availableBalance = parseFloat(this.selectedVaultAvailableBalance());
+                    if (!isNaN(availableBalance) && amountNum > availableBalance) {
+                         errors.push(`Amount exceeds available balance of ${this.selectedVaultAvailableBalance()}.`);
+                    }
+               }
+          }
+
           if (!this.showValidationErrors()) return errors;
 
           // Only show vault selection error if touched
@@ -795,21 +830,6 @@ export class VaultDepositWithdrawComponent {
                     errors.push('Please enter an amount.');
                } else if (this.amountValidatorService.isEscrowAmountInvalid()) {
                     errors.push('Invalid amount format.');
-               } else {
-                    const action = this.vaultStoreService.vaultAction();
-                    const amountNum = parseFloat(amount);
-
-                    if (action === 'deposit') {
-                         const availableSpace = parseFloat(this.selectedVaultAvailableSpace());
-                         if (!isNaN(availableSpace) && amountNum > availableSpace) {
-                              errors.push(`Amount exceeds available space of ${this.selectedVaultAvailableSpace()}.`);
-                         }
-                    } else {
-                         const availableBalance = parseFloat(this.selectedVaultAvailableBalance());
-                         if (!isNaN(availableBalance) && amountNum > availableBalance) {
-                              errors.push(`Amount exceeds available balance of ${this.selectedVaultAvailableBalance()}.`);
-                         }
-                    }
                }
           }
 

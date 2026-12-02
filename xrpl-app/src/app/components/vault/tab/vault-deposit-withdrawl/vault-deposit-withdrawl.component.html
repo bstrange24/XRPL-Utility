@@ -86,9 +86,11 @@
                     </div>
 
                     <!-- Error message -->
-                    @if (vaultFetchError()) {
+                    <!-- @if (vaultFetchError()) {
                     <p class="form-error mt-2">{{ vaultFetchError() }}</p>
-                    }
+                    } @if (closedEndedVaultDateError()) {
+                    <p class="form-error mt-2">{{ closedEndedVaultDateError() }}</p>
+                    } -->
                </div>
 
                <!-- Vault Details Display -->
@@ -196,7 +198,7 @@
                          <app-input-icons [isValid]="isAmountValid() && !!vaultAmount && vaultAmount.length > 0" [isInvalid]="isAmountInvalid() && !!vaultAmount && vaultAmount.length > 0" [showClear]="!!vaultAmount" (clear)="vaultStoreService.setField('vaultAmount', '')" />
                     </div>
 
-                    @if (vaultAmount && vaultAmount.trim().length > 0) {
+                    <!-- @if (vaultAmount && vaultAmount.trim().length > 0) {
                     <div class="mt-2">
                          @if (vaultAction === 'deposit') {
                          <p class="text-xs text-gray-500">
@@ -214,7 +216,7 @@
                          </p>
                          }
                     </div>
-                    }
+                    } -->
 
                     <app-field-helper title="Amount" [items]="vaultAmountHelperItems" [show]="showVaultAmountHelper" />
                </div>

@@ -39,6 +39,36 @@ export class VaultUtilService {
      public readonly vaultStoreService = inject(VaultStoreService);
      public readonly vaultCacheService = inject(VaultCacheService);
 
+     isClosedEndedVault(vault: any): boolean {
+          if (!vault) return false;
+          const ledgerVault = vault.result?.vault ?? vault;
+          const vaultKind = ledgerVault.VaultKind ?? ledgerVault.vaultKind;
+          return vaultKind === 1 || vaultKind === 'closed';
+     }
+
+     validateClosedEndedVaultAction(vault: any, action: 'deposit' | 'withdraw', nowMs: number = Date.now()): string | null {
+          if (!this.isClosedEndedVault(vault)) return null;
+
+          const ledgerVault = vault.result?.vault ?? vault;
+          const rippleEpochOffset = 946684800;
+          const nowRipple = Math.floor(nowMs / 1000) - rippleEpochOffset;
+
+          if (action === 'deposit') {
+               const subscriptionDate = ledgerVault.SubscriptionDate ?? ledgerVault.subscriptionDate;
+               if (subscriptionDate !== undefined && subscriptionDate !== null && nowRipple >= Number(subscriptionDate)) {
+                    return 'Deposits are closed because the Subscription Date for this closed-ended vault has passed.';
+               }
+          } else {
+               const redemptionDate = ledgerVault.RedemptionDate ?? ledgerVault.redemptionDate;
+               if (redemptionDate !== undefined && redemptionDate !== null && nowRipple < Number(redemptionDate)) {
+                    const date = new Date((Number(redemptionDate) + rippleEpochOffset) * 1000).toLocaleString();
+                    return `Withdrawals are not available until the Redemption Date (${date}).`;
+               }
+          }
+
+          return null;
+     }
+
      onVaultSelectedInUi(vault: AnyVaultDisplayItem) {
           const vaultId = vault.index || vault.id;
           if (vaultId) {

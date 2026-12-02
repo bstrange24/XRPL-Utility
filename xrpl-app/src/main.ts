@@ -15,6 +15,7 @@ import {
      Folder,
      LucideAngularModule,
      ScrollText,
+     Layers,
      ArrowUp,
      ArrowDown,
      KeyRound,
@@ -190,6 +191,7 @@ bootstrapApplication(AppComponent, {
           importProvidersFrom(BrowserAnimationsModule),
           importProvidersFrom(
                LucideAngularModule.pick({
+                    Layers,
                     Folder,
                     ArrowUp,
                     ArrowDown,

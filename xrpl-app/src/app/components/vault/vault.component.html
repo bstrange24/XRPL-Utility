@@ -36,13 +36,13 @@
                <div class="main-button-section">
                     <app-button-tooltip [tooltipText]="getButtonTooltip()">
                          @if (tab === 'createVault') {
-                         <button type="button" class="btn-primary" (click)="performAction()" [disabled]="false">{{ vaultUtilService.createVaultButtonLabel() }}</button>
+                         <button type="button" class="btn-primary" (click)="performAction()" [disabled]="!tabValidity()[tab]">{{ vaultUtilService.createVaultButtonLabel() }}</button>
                          } @else if (tab === 'deleteVault') {
                          <button type="button" class="btn-red" (click)="performAction()" [disabled]="false">{{ vaultUtilService.deleteVaultButtonLabel() }}</button>
                          }@else if (tab === 'modifyVault') {
-                         <button type="button" class="btn-green" (click)="performAction()" [disabled]="false">{{ vaultUtilService.modifyVaultButtonLabel() }}</button>
+                         <button type="button" class="btn-green" (click)="performAction()" [disabled]="!tabValidity()[tab]">{{ vaultUtilService.modifyVaultButtonLabel() }}</button>
                          } @else if (tab === 'depositVault' || tab === 'withdrawlVault') {
-                         <button type="button" class="btn-primary" [ngClass]="{'btn-green': vaultStoreService.vaultAction() === 'deposit', 'btn-blue': vaultStoreService.vaultAction() === 'withdraw'}" (click)="performAction()" [disabled]="false">{{ vaultUtilService.depositButtonLabel() }}</button>
+                         <button type="button" class="btn-primary" [ngClass]="{'btn-green': vaultStoreService.vaultAction() === 'deposit', 'btn-blue': vaultStoreService.vaultAction() === 'withdraw'}" (click)="performAction()" [disabled]="!tabValidity()[tab]">{{ vaultUtilService.depositButtonLabel() }}</button>
                          } @else if (tab === 'clawbackVault') {
                          <button type="button" class="btn-blue" (click)="performAction()" [disabled]="false">{{ vaultUtilService.clawbackVaultButtonLabel() }}</button>
                          }

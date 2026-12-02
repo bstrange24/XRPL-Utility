@@ -234,6 +234,29 @@ export class VaultSetComponent {
           this.vaultStoreService.setField('vaultMetaData', value);
      }
 
+     vaultMetadataByteLength = computed(() => {
+          const metadata = this.vaultStoreService.vaultMetaData() ?? '';
+          if (!metadata) return 0;
+
+          try {
+               return new TextEncoder().encode(metadata).length;
+          } catch {
+               return metadata.length;
+          }
+     });
+
+     vaultMetadataError = computed(() => {
+          const metadata = this.vaultStoreService.vaultMetaData()?.trim() ?? '';
+          if (!metadata) return '';
+
+          const length = this.vaultMetadataByteLength();
+          if (length > 256) {
+               return `Vault metadata exceeds the 256 byte limit (currently ${length} bytes).`;
+          }
+
+          return '';
+     });
+
      get assetsMaximum() {
           return this.vaultStoreService.assetsMaximum();
      }
@@ -293,7 +316,7 @@ export class VaultSetComponent {
 
                // Validate metadata if provided
                if (hasMetaData) {
-                    if (this.uriValidatorService.hasNftCreateInvalidUri()) {
+                    if (this.vaultMetadataError()) {
                          return false;
                     }
                }
@@ -318,8 +341,8 @@ export class VaultSetComponent {
                     errors.push('At least one field must be modified.');
                }
 
-               if (hasMetaData && this.uriValidatorService.hasNftCreateInvalidUri()) {
-                    errors.push('Invalid URI format for metadata.');
+               if (hasMetaData && this.vaultMetadataError()) {
+                    errors.push(this.vaultMetadataError());
                }
 
                if (hasAssetsMaximum) {

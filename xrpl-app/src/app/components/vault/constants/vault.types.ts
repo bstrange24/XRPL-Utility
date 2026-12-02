@@ -64,7 +64,7 @@ export interface VaultInfoData {
 export interface AnyVaultDisplayItem {
      tab: VaultActionTypes;
      VaultSequence: number;
-     Sequence?: number; // Add this
+     Sequence?: number;
      amount: string;
      amountDisplay: string;
      currency?: string;

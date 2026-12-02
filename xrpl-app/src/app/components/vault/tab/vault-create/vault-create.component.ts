@@ -178,12 +178,42 @@ export class VaultCreateComponent {
           if (!issuanceId) return null;
 
           const mpts = this.mptStoreService.existingMpts() || [];
-          const selectedMpt = mpts.find((m: any) => m.mpt_issuance_id === issuanceId);
-          if (selectedMpt?.MPTokenMetadata && selectedMpt?.MPTokenMetadata !== '') {
-               return xrpl.decodeMPTokenMetadata(selectedMpt?.MPTokenMetadata);
-          } else {
-               return null;
+          const selectedMpt = mpts.find((m: any) => (m.mpt_issuance_id || m.MPTokenIssuanceID || m.id) === issuanceId);
+          if (!selectedMpt?.MPTokenMetadata) return null;
+
+          const metadata = selectedMpt.MPTokenMetadata;
+          if (typeof metadata === 'object') return metadata;
+          if (typeof metadata !== 'string') return null;
+
+          const trimmed = metadata.trim();
+          if (!trimmed || trimmed === 'N/A') return null;
+
+          if (trimmed.startsWith('{') || trimmed.startsWith('[')) {
+               try {
+                    return JSON.parse(trimmed);
+               } catch {
+                    return trimmed;
+               }
           }
+
+          if (/^[0-9A-Fa-f]+$/.test(trimmed) && trimmed.length % 2 === 0) {
+               try {
+                    return xrpl.decodeMPTokenMetadata(trimmed);
+               } catch {
+                    try {
+                         const decoded = xrpl.convertHexToString(trimmed);
+                         try {
+                              return JSON.parse(decoded);
+                         } catch {
+                              return decoded;
+                         }
+                    } catch {
+                         return null;
+                    }
+               }
+          }
+
+          return trimmed;
      });
 
      selectedMptMetadataLength = computed(() => {
@@ -289,6 +319,29 @@ export class VaultCreateComponent {
           this.vaultStoreService.setField('vaultMetaData', value);
      }
 
+     vaultMetadataByteLength = computed(() => {
+          const metadata = this.vaultStoreService.vaultMetaData() ?? '';
+          if (!metadata) return 0;
+
+          try {
+               return new TextEncoder().encode(metadata).length;
+          } catch {
+               return metadata.length;
+          }
+     });
+
+     vaultMetadataError = computed(() => {
+          const metadata = this.vaultStoreService.vaultMetaData()?.trim() ?? '';
+          if (!metadata) return '';
+
+          const length = this.vaultMetadataByteLength();
+          if (length > 256) {
+               return `Vault metadata exceeds the 256 byte limit (currently ${length} bytes).`;
+          }
+
+          return '';
+     });
+
      get assetScale() {
           return this.vaultStoreService.assetScale();
      }
@@ -373,7 +426,7 @@ export class VaultCreateComponent {
 
      canCreateVault = computed(() => {
           const amountStr = this.escrowStoreService.amount()?.trim() ?? '';
-          if (this.isMaximumAmountInvalid() || this.isVaultAssetScaleInvalid() || this.domainIdValidatorService.hasInvalidDomainId()) return false;
+          if (this.isMaximumAmountInvalid() || this.isVaultAssetScaleInvalid() || this.domainIdValidatorService.hasInvalidDomainId() || this.vaultMetadataError()) return false;
 
           const currency = this.currencyStoreService.currency() || 'XRP';
           if (currency === 'MPT' && !this.mptStoreService.mptIssuanceId()) return false;
@@ -437,6 +490,7 @@ export class VaultCreateComponent {
           else if (this.isMaximumAmountInvalid()) errors.push(`Maximum asset amount must be between 0 and ${AppConstants.MAX_TOKEN_COUNT}.`);
           if (this.isVaultAssetScaleInvalid()) errors.push('Asset Scale must be a whole number between 0 and 15.');
           if (this.domainIdValidatorService.hasInvalidDomainId()) errors.push('Domain ID must contain an even number of hexadecimal characters.');
+          if (this.vaultMetadataError()) errors.push(this.vaultMetadataError());
 
           const currency = this.currencyStoreService.currency() || 'XRP';
           if (currency === 'MPT' && !this.mptStoreService.mptIssuanceId()) errors.push('Select an MPT issuance.');

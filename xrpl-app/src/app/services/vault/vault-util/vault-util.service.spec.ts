@@ -69,4 +69,62 @@ describe('VaultUtilService', () => {
 
           expect(vaults[0].amountDisplay).toBe('2.5 XRP');
      });
+
+     it('should block closed-ended vault deposits after the Subscription Date', () => {
+          const rippleEpochOffset = 946684800;
+          const nowMs = Date.UTC(2026, 11, 2, 12, 0, 0);
+          const subscriptionDate = Math.floor(nowMs / 1000) - rippleEpochOffset - 60;
+
+          const error = service.validateClosedEndedVaultAction(
+               { VaultKind: 1, SubscriptionDate: subscriptionDate },
+               'deposit',
+               nowMs
+          );
+
+          expect(error).toContain('Subscription Date');
+          expect(error).toContain('closed');
+     });
+
+     it('should allow closed-ended vault deposits before the Subscription Date', () => {
+          const rippleEpochOffset = 946684800;
+          const nowMs = Date.UTC(2026, 11, 2, 12, 0, 0);
+          const subscriptionDate = Math.floor(nowMs / 1000) - rippleEpochOffset + 60;
+
+          const error = service.validateClosedEndedVaultAction(
+               { VaultKind: 1, SubscriptionDate: subscriptionDate },
+               'deposit',
+               nowMs
+          );
+
+          expect(error).toBeNull();
+     });
+
+     it('should block closed-ended vault withdrawals before the Redemption Date', () => {
+          const rippleEpochOffset = 946684800;
+          const nowMs = Date.UTC(2026, 11, 2, 12, 0, 0);
+          const redemptionDate = Math.floor(nowMs / 1000) - rippleEpochOffset + 3600;
+
+          const error = service.validateClosedEndedVaultAction(
+               { VaultKind: 1, RedemptionDate: redemptionDate },
+               'withdraw',
+               nowMs
+          );
+
+          expect(error).toContain('Redemption Date');
+          expect(error).toContain('not available');
+     });
+
+     it('should allow closed-ended vault withdrawals after the Redemption Date', () => {
+          const rippleEpochOffset = 946684800;
+          const nowMs = Date.UTC(2026, 11, 2, 12, 0, 0);
+          const redemptionDate = Math.floor(nowMs / 1000) - rippleEpochOffset - 60;
+
+          const error = service.validateClosedEndedVaultAction(
+               { VaultKind: 1, RedemptionDate: redemptionDate },
+               'withdraw',
+               nowMs
+          );
+
+          expect(error).toBeNull();
+     });
 });
