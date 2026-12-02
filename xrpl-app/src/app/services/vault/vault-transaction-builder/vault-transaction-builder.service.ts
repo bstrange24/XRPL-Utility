@@ -6,6 +6,7 @@ import { UtilsService } from '../../utils/util-service/utils.service';
 import { XrplTransactionService } from '../../xrpl-transactions/xrpl-transaction.service';
 import * as xrpl from 'xrpl';
 import { XrplCacheService } from '../../xrpl-cache/xrpl-cache.service';
+import { MptUtilService } from '../../mpt/mpt-util/mpt-util.service';
 
 @Injectable({
      providedIn: 'root',
@@ -15,6 +16,7 @@ export class VaultTransactionBuilderService {
      public readonly xrplTransactionService = inject(XrplTransactionService);
      public readonly trustlineUtilService = inject(TrustlineUtilService);
      public readonly xrplCacheService = inject(XrplCacheService);
+     public readonly mptUtilService = inject(MptUtilService);
 
      buildCreateVaultTx(wallet: xrpl.Wallet, env: PrepareTxEnvironmentResult, escrow: any, currency: any, vault: any, mpt: any) {
           // Build flags
@@ -152,9 +154,33 @@ export class VaultTransactionBuilderService {
      async buildClawbackVaultTx(wallet: xrpl.Wallet, client: xrpl.Client, env: PrepareTxEnvironmentResult, escrow: any, currency: any, vaultState: any, mpt: any) {
           // Get the vault to determine asset type
           const selectedVault = await this.findSelectedVault(client, vaultState);
-          const asset = selectedVault.Asset || selectedVault.SendMax;
+          const ledgerVault = selectedVault.result?.vault ?? selectedVault;
+          const asset = ledgerVault.Asset || ledgerVault.SendMax;
 
-          const amount = this.buildClawbackAmount(asset, vaultState.clawbackAmount);
+          const shareMptId = ledgerVault.ShareMPTID || ledgerVault.shareMPTID || '';
+          const assetsTotal = this.parseLedgerAmount(ledgerVault.AssetsTotal);
+          const assetsAvailable = this.parseLedgerAmount(ledgerVault.AssetsAvailable);
+
+          let amount: any;
+          if (shareMptId && assetsTotal === 0 && assetsAvailable === 0) {
+               const shareBalance = await this.getHolderShareBalance(client, shareMptId, vaultState.holder);
+               if (shareBalance <= 0) {
+                    throw new Error('The selected holder has no vault shares to claw back.');
+               }
+               amount = {
+                    mpt_issuance_id: shareMptId,
+                    value: '0',
+               };
+          } else {
+               if (shareMptId) {
+                    const holderShareBalance = await this.getHolderShareBalance(client, shareMptId, vaultState.holder);
+                    if (holderShareBalance <= 0) {
+                         throw new Error('The selected holder has no vault shares to claw back.');
+                    }
+               }
+               const assetScale = await this.resolveMptAssetScale(client, asset, ledgerVault, vaultState, mpt);
+               amount = this.buildClawbackAmount(asset, vaultState.clawbackAmount, assetScale);
+          }
 
           // Build transaction
           const tx: xrpl.VaultClawback = {
@@ -219,6 +245,52 @@ export class VaultTransactionBuilderService {
           }
      }
 
+     private parseLedgerAmount(amount: any): number {
+          if (amount === undefined || amount === null || amount === '') return 0;
+          if (typeof amount === 'object' && amount.value !== undefined) {
+               amount = amount.value;
+          }
+          const parsed = Number(amount);
+          return Number.isFinite(parsed) ? parsed : 0;
+     }
+
+     private async getHolderShareBalance(client: xrpl.Client, shareMptId: string, holder: string): Promise<number> {
+          if (!holder) return 0;
+          try {
+               const response = await this.xrplCacheService.getMptTokens(client, holder, shareMptId, true);
+               const objects = (response as any)?.result?.account_objects ?? [];
+               const share = objects.find((obj: any) => obj.LedgerEntryType === 'MPToken' && (obj.MPTokenIssuanceID || obj.mpt_issuance_id) === shareMptId);
+               return this.parseLedgerAmount((share as any)?.MPTAmount || (share as any)?.balance || (share as any)?.Amount);
+          } catch {
+               return 0;
+          }
+     }
+
+     private async resolveMptAssetScale(client: xrpl.Client, asset: any, ledgerVault: any, vaultState: any, mpt: any): Promise<number | null> {
+          if (!asset?.mpt_issuance_id) return null;
+
+          const candidates = [ledgerVault?.Scale, vaultState?.assetScale, mpt?.assetScale, mpt?.existingMpts?.find((entry: any) => entry.mpt_issuance_id === asset.mpt_issuance_id)?.AssetScale, mpt?.assetScaleCache?.get?.(asset.mpt_issuance_id)];
+
+          let assetScale: number | null = null;
+          for (const candidate of candidates) {
+               const parsed = typeof candidate === 'number' ? candidate : Number(candidate);
+               if (Number.isInteger(parsed) && parsed >= 0 && parsed <= 15) {
+                    assetScale = parsed;
+                    break;
+               }
+          }
+
+          if (assetScale === null) {
+               assetScale = await this.mptUtilService.getMptAssetScale(client, asset.mpt_issuance_id);
+          }
+
+          ledgerVault.Scale = assetScale;
+          vaultState.assetScale = assetScale;
+          if (mpt) mpt.assetScale = assetScale;
+
+          return assetScale;
+     }
+
      private validateAmount(amount: string): void {
           if (!amount || parseFloat(amount) <= 0) {
                throw new Error('Invalid amount');
@@ -256,52 +328,25 @@ export class VaultTransactionBuilderService {
           return amount.toString().trim().replace(/,/g, '');
      }
 
-     private convertToBaseUnits(amount: string, assetScale: number): string {
-          if (!amount || amount === '0') return '0';
-
-          // Remove any commas and trim whitespace
-          const cleanAmount = amount.toString().trim().replace(/,/g, '');
-
-          // Split into integer and decimal parts
-          const parts = cleanAmount.split('.');
-          let integerPart = parts[0];
-          let decimalPart = parts[1] || '';
-
-          // Remove leading zeros from integer part
-          integerPart = integerPart.replace(/^0+/, '') || '0';
-
-          // Pad or truncate decimal part to match asset scale
-          if (decimalPart.length > assetScale) {
-               // Truncate to asset scale (no rounding for blockchain precision)
-               decimalPart = decimalPart.slice(0, assetScale);
-          } else {
-               // Pad with zeros to reach asset scale
-               decimalPart = decimalPart.padEnd(assetScale, '0');
-          }
-
-          // Combine and remove leading zeros
-          let baseUnits = integerPart + decimalPart;
-          baseUnits = baseUnits.replace(/^0+/, '') || '0';
-
-          console.log(`Converting ${cleanAmount} with scale ${assetScale} → ${baseUnits} base units`);
-
-          return baseUnits;
-     }
-
-     private buildClawbackAmount(asset: any, amount: string): any {
-          if (!amount || amount === '0') {
-               return { value: '0' };
-          }
-
+     private buildClawbackAmount(asset: any, amount: string, assetScale?: any): any {
           if (asset?.currency === 'XRP' || !asset) {
-               return {
-                    currency: 'XRP',
-                    value: amount,
-               };
-          } else if (asset?.mpt_issuance_id) {
+               return xrpl.xrpToDrops(amount);
+           }
+           if (!amount || amount === '0') {
+                if (asset?.mpt_issuance_id) {
+                     return { mpt_issuance_id: asset.mpt_issuance_id, value: '0' };
+                }
+                if (asset?.currency && asset.currency !== 'XRP') {
+                     return { currency: asset.currency, issuer: asset.issuer, value: '0' };
+                }
+                return '0';
+           }
+           if (asset?.mpt_issuance_id) {
+               const parsedScale = typeof assetScale === 'number' ? assetScale : Number(assetScale);
+               const scale = Number.isInteger(parsedScale) && parsedScale >= 0 && parsedScale <= 15 ? parsedScale : 0;
                return {
                     mpt_issuance_id: asset.mpt_issuance_id,
-                    value: amount,
+                    value: this.mptUtilService.convertToBaseUnits(amount, scale),
                };
           } else if (asset?.currency && asset?.issuer) {
                return {
@@ -312,7 +357,7 @@ export class VaultTransactionBuilderService {
           } else {
                return {
                     currency: 'XRP',
-                    value: amount,
+                    value: xrpl.xrpToDrops(amount),
                };
           }
      }

@@ -221,63 +221,84 @@ export class VaultClawbackComponent {
      }
 
      async refreshHolders(vault: any): Promise<void> {
-          const shareMPTID = vault.shareMPTID || vault.issuer;
-          if (!shareMPTID) return;
+          const shareMptId = vault.shareMPTID || vault.ShareMPTID;
+          if (!shareMptId) {
+               this.clearHolderShares(vault);
+               return;
+          }
 
           try {
                const env = await this.vaultViewModelService.txEnvironmentService.getValidatedEnvironment(false);
                if (!env?.client) return;
 
+               const asset = vault.Asset || vault.SendMax;
+               if (asset?.mpt_issuance_id) {
+                    const assetScale = await this.mptUtilService.getMptAssetScale(env.client, asset.mpt_issuance_id);
+                    vault.Scale = assetScale;
+                    vault.assetScale = assetScale;
+                    this.vaultStoreService.setField('assetScale', assetScale);
+               }
+
                // Get all destinations (wallets + custom destinations)
                const allDestinations = this.transactionDropdownService.allDestinations(this.transactionDropdownService.customDestinations)();
+               const shareAddresses = vault.Shares && Array.isArray(vault.Shares) ? vault.Shares.map((share: any) => share.Holder || share.Account).filter((address: string) => !!address) : [];
+               const addressesToCheck = Array.from(new Set([...allDestinations.map(destination => destination.address), ...shareAddresses]));
 
                // Fetch holders from ledger
-               const holders = await this.fetchHoldersFromLedger(
-                    shareMPTID,
-                    allDestinations.map(d => d.address)
-               );
+               const holders = await this.fetchHoldersFromLedger(shareMptId, addressesToCheck);
 
                // Update the vault's shares in the store
-               if (holders.length > 0) {
-                    // Update existing vaults
-                    const existingVaults = this.vaultStoreService.existingVaults();
-                    const index = existingVaults.findIndex((v: any) => {
-                         const vaultId = v.index || v.id;
-                         return vaultId?.toString() === (vault.index || vault.id);
-                    });
+               const refreshedShares = holders.map(h => ({
+                    Holder: h.id,
+                    Amount: h.balance || '0',
+               }));
 
-                    if (index !== -1) {
-                         const updatedVaults = [...existingVaults];
-                         updatedVaults[index] = {
-                              ...updatedVaults[index],
-                              Shares: holders.map(h => ({
-                                   Holder: h.id,
-                                   Amount: h.balance || '0',
-                              })),
-                         };
-                         this.vaultStoreService.setField('existingVaults', updatedVaults);
-                    }
+               const existingVaults = this.vaultStoreService.existingVaults();
+               const index = existingVaults.findIndex((v: any) => {
+                    const vaultId = v.index || v.id;
+                    return vaultId?.toString() === (vault.index || vault.id);
+               });
 
-                    // Update cache
-                    this.vaultCacheService.setVault(vault.index || vault.id, {
-                         ...vault,
-                         Shares: holders.map(h => ({
-                              Holder: h.id,
-                              Amount: h.balance || '0',
-                         })),
-                    });
+               if (index !== -1) {
+                    const updatedVaults = [...existingVaults];
+                    updatedVaults[index] = {
+                         ...updatedVaults[index],
+                         Shares: refreshedShares,
+                    };
+                    this.vaultStoreService.setField('existingVaults', updatedVaults);
                }
+
+               this.vaultCacheService.setVault(vault.index || vault.id, {
+                    ...vault,
+                    Shares: refreshedShares,
+               });
           } catch (error) {
                console.error('Failed to refresh holders:', error);
           }
      }
 
+     private clearHolderShares(vault: any): void {
+          const existingVaults = this.vaultStoreService.existingVaults();
+          const index = existingVaults.findIndex((v: any) => {
+               const vaultId = v.index || v.id;
+               return vaultId?.toString() === (vault.index || vault.id);
+          });
+
+          if (index !== -1) {
+               const updatedVaults = [...existingVaults];
+               updatedVaults[index] = { ...updatedVaults[index], Shares: [] };
+               this.vaultStoreService.setField('existingVaults', updatedVaults);
+          }
+
+          this.vaultCacheService.setVault(vault.index || vault.id, {
+               ...vault,
+               Shares: [],
+          });
+     }
+
      public holderItems(): SelectItem[] {
           const vault = this.getSelectedVault();
           if (!vault) return [];
-
-          // Get all destinations (wallets + custom destinations)
-          const allDestinations = this.transactionDropdownService.allDestinations(this.transactionDropdownService.customDestinations)();
 
           // Create a map of holder balances from vault shares (refreshed from ledger)
           const balanceMap = new Map<string, string>();
@@ -310,65 +331,13 @@ export class VaultClawbackComponent {
                }
           });
 
-          // Then, add other destinations without balances
-          allDestinations.forEach(dest => {
-               if (!seenAddresses.has(dest.address)) {
-                    seenAddresses.add(dest.address);
-                    items.push({
-                         id: dest.address,
-                         secondary: 'Balance: 0',
-                         display: dest.name ? `${dest.name} (${dest.address.slice(0, 8)}...${dest.address.slice(-6)}) - No balance` : `${dest.address.slice(0, 8)}...${dest.address.slice(-6)} - No balance`,
-                    });
-               }
-          });
-
           return items;
      }
 
      public holderItemsAll(): SelectItem[] {
           const vault = this.getSelectedVault();
           if (!vault) return [];
-
-          // Get all destinations (wallets + custom destinations)
-          const allDestinations = this.transactionDropdownService.allDestinations(this.transactionDropdownService.customDestinations)();
-
-          // Get holders from vault shares
-          const vaultHolders = this.getVaultHoldersFromShares(vault);
-
-          // Combine destinations with vault holders
-          const combinedItems: SelectItem[] = [];
-          const seenAddresses = new Set<string>();
-
-          // First, add vault holders (these are known depositors)
-          vaultHolders.forEach(holder => {
-               if (!seenAddresses.has(holder.id)) {
-                    seenAddresses.add(holder.id);
-                    combinedItems.push(holder);
-               }
-          });
-
-          // Then add destinations (wallets + custom destinations)
-          allDestinations.forEach(dest => {
-               if (!seenAddresses.has(dest.address)) {
-                    // Check if this destination has a balance in this vault
-                    const balance = this.getHolderBalanceFromVault(vault, dest.address);
-                    seenAddresses.add(dest.address);
-                    combinedItems.push({
-                         id: dest.address,
-                         secondary: balance ? `Balance: ${balance}` : 'No balance',
-                         display: dest.name ? `${dest.name} (${dest.address.slice(0, 8)}...${dest.address.slice(-6)})${balance ? ` - ${balance}` : ''}` : `${dest.address.slice(0, 8)}...${dest.address.slice(-6)}${balance ? ` - ${balance}` : ''}`,
-                    });
-               }
-          });
-
-          // Sort by balance (largest first)
-          combinedItems.sort((a, b) => {
-               const aBalance = parseFloat(a.secondary?.replace('Balance: ', '') || '0');
-               const bBalance = parseFloat(b.secondary?.replace('Balance: ', '') || '0');
-               return bBalance - aBalance;
-          });
-
-          return combinedItems;
+          return this.getVaultHoldersFromShares(vault);
      }
 
      private getVaultHoldersFromShares(vault: any): SelectItem[] {
@@ -377,7 +346,7 @@ export class VaultClawbackComponent {
                vault.Shares.forEach((share: any) => {
                     const address = share.Holder || share.Account;
                     const amount = share.Amount || share.value || '0';
-                    if (address) {
+                    if (address && parseFloat(amount) > 0) {
                          const formattedAmount = this.formatVaultAmount(amount, vault.Asset || vault.SendMax);
                          holders.push({
                               id: address,
@@ -409,7 +378,7 @@ export class VaultClawbackComponent {
           if (asset?.currency === 'XRP') {
                return `${numAmount} XRP`;
           } else if (asset?.mpt_issuance_id) {
-               return `${numAmount} MPT`;
+               return `${amount} MPT`;
           } else if (asset?.currency && asset?.issuer) {
                const currency = this.utilsService.normalizeCurrencyCode(asset.currency);
                return `${numAmount} ${currency}`;
@@ -417,7 +386,7 @@ export class VaultClawbackComponent {
           return `${numAmount}`;
      }
 
-     async fetchHoldersFromLedger(shareMPTID: string, addressesToCheck: string[]): Promise<{ id: string; balance: string }[]> {
+     async fetchHoldersFromLedger(shareMptId: string, addressesToCheck: string[]): Promise<{ id: string; balance: string }[]> {
           try {
                const env = await this.vaultViewModelService.txEnvironmentService.getValidatedEnvironment(false);
                if (!env?.client) return [];
@@ -427,14 +396,14 @@ export class VaultClawbackComponent {
                // Check each address for MPT balance
                for (const address of addressesToCheck) {
                     try {
-                         const response = await this.xrplCacheService.getMptTokens(env.client, address, shareMPTID, true);
+                         const response = await this.xrplCacheService.getMptTokens(env.client, address, shareMptId, true);
 
                          const mptokens = response.result.account_objects || [];
 
                          // Find the specific MPT for this vault
                          const mpt = mptokens.find((obj: any) => {
                               // Check if it's an MPToken and matches the issuance ID
-                              return obj.LedgerEntryType === 'MPToken' && (obj.MPTokenIssuanceID || obj.mpt_issuance_id) === shareMPTID;
+                              return obj.LedgerEntryType === 'MPToken' && (obj.MPTokenIssuanceID || obj.mpt_issuance_id) === shareMptId;
                          });
 
                          if (mpt) {
@@ -565,6 +534,29 @@ export class VaultClawbackComponent {
           return null;
      }
 
+     public selectedHolderBalanceDisplay(): string | null {
+          const balance = this.selectedHolderBalance();
+          if (!balance) return null;
+          const vault = this.getSelectedVault();
+          return this.formatVaultAmount(balance, vault?.Asset || vault?.SendMax);
+     }
+
+     public getClawbackAmountInBaseUnits(amount: string): string | null {
+          const vault = this.getSelectedVault();
+          const asset = vault?.Asset || vault?.SendMax;
+          if (!asset?.mpt_issuance_id) return amount;
+          return /^\d+$/.test(amount.trim()) ? amount.trim() : null;
+     }
+
+     public isClawbackAmountOverBalance(): boolean {
+          if (!this.clawbackAmount) return false;
+          const balance = this.selectedHolderBalance();
+          if (!balance) return false;
+          const amount = this.getClawbackAmountInBaseUnits(this.clawbackAmount);
+          if (amount === null) return false;
+          return parseFloat(amount) > parseFloat(balance);
+     }
+
      public getHolderDisplay(holder: SelectItem | null): string {
           if (!holder) return '';
           return holder.display || holder.id || '';
@@ -586,13 +578,29 @@ export class VaultClawbackComponent {
      isAmountValid(): boolean {
           const amount = this.clawbackAmount;
           if (!amount) return true; // Empty is valid (means all)
-          return !this.amountValidatorService.isEscrowAmountInvalid();
+          if (this.amountValidatorService.isEscrowAmountInvalid()) return false;
+
+          return this.getClawbackAmountInBaseUnits(amount) !== null;
      }
 
      isAmountInvalid(): boolean {
           const amount = this.clawbackAmount;
           if (!amount) return false;
-          return this.amountValidatorService.isEscrowAmountInvalid();
+          return this.amountValidatorService.isEscrowAmountInvalid() || this.getClawbackAmountInBaseUnits(amount) === null;
+     }
+
+     clawbackAmountError(): string | null {
+          const amount = this.clawbackAmount;
+          if (!amount) return null;
+          if (this.amountValidatorService.isEscrowAmountInvalid()) {
+               return 'Invalid amount format.';
+          }
+
+          if (this.getClawbackAmountInBaseUnits(amount) === null) {
+               return 'MPT clawback amount must be a whole base-unit amount.';
+          }
+
+          return null;
      }
 
      // Validation
@@ -613,7 +621,9 @@ export class VaultClawbackComponent {
                // Check if amount exceeds holder's balance
                const holderBalance = this.selectedHolderBalance();
                if (holderBalance) {
-                    const amountNum = parseFloat(amount);
+                    const amountBaseUnits = this.getClawbackAmountInBaseUnits(amount);
+                    if (amountBaseUnits === null) return false;
+                    const amountNum = parseFloat(amountBaseUnits);
                     const balanceNum = parseFloat(holderBalance);
                     if (!isNaN(amountNum) && !isNaN(balanceNum) && amountNum > balanceNum) {
                          return false;
@@ -642,16 +652,16 @@ export class VaultClawbackComponent {
           if (this.isAmountTouched()) {
                const amount = this.vaultStoreService.clawbackAmount();
                if (amount && amount.trim().length > 0) {
-                    if (this.amountValidatorService.isEscrowAmountInvalid()) {
-                         errors.push('Invalid amount format.');
-                    }
+                    const amountError = this.clawbackAmountError();
+                    if (amountError) errors.push(amountError);
 
                     const holderBalance = this.selectedHolderBalance();
                     if (holderBalance) {
-                         const amountNum = parseFloat(amount);
+                         const amountBaseUnits = this.getClawbackAmountInBaseUnits(amount);
+                         const amountNum = amountBaseUnits === null ? NaN : parseFloat(amountBaseUnits);
                          const balanceNum = parseFloat(holderBalance);
                          if (!isNaN(amountNum) && !isNaN(balanceNum) && amountNum > balanceNum) {
-                              errors.push(`Amount exceeds holder's balance of ${holderBalance}.`);
+                              errors.push(`Amount exceeds holder's balance of ${this.selectedHolderBalanceDisplay() || holderBalance}.`);
                          }
                     }
                }

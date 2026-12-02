@@ -134,7 +134,7 @@
                     </div>
 
                     <div class="flex items-center gap-2">
-                         <p class="text-secondary">The amount to clawback. Leave empty or set to 0 to clawback all funds.</p>
+                         <p class="text-secondary">Enter the MPT amount in base units to clawback. Leave empty or set to 0 to clawback all funds.</p>
                          <button type="button" (click)="toggleAmountHelper()" class="text-gray-400 hover:text-gray-600 pb-2">
                               <ng-icon name="heroQuestionMarkCircle" size="14" />
                          </button>
@@ -150,12 +150,11 @@
                               [isInvalid]="isAmountInvalid() && clawbackAmount !== null && clawbackAmount !== undefined && clawbackAmount.trim().length > 0"
                               (keydown)="utilsService.preventNegative($event)"
                               (focus)="isFocused.set(true)"
-                              (input)="amountValidatorService.onAmountInput($event,'escrow')"
                               (blur)="amountValidatorService.onAmountBlur($event,'escrow')"
                               (keypress)="amountValidatorService.onAmountKeyPress($event)"
                               (input)="amountValidatorService.onAmountInput($event,'escrow')"
                               [ngModel]="vaultStoreService.clawbackAmount()"
-                              (ngModelChange)="vaultStoreService.setField('clawbackAmount', $event)"
+                              (ngModelChange)="clawbackAmount = $event"
                               placeholder="Amount to clawback (empty or 0 = all funds)"
                          />
 
@@ -163,10 +162,12 @@
                          <app-input-icons [isValid]="isAmountValid() && !!clawbackAmount && clawbackAmount.length > 0" [isInvalid]="isAmountInvalid() && !!clawbackAmount && clawbackAmount.length > 0" [showClear]="!!clawbackAmount" (clear)="vaultStoreService.setField('clawbackAmount', '')" />
                     </div>
 
-                    @if (selectedHolderBalance()) {
+                    @if (clawbackAmountError()) {
+                    <p class="form-error mt-2">{{ clawbackAmountError() }}</p>
+                    } @if (selectedHolderBalance()) {
                     <div class="mt-2">
-                         <p class="text-xs text-gray-500">Holder's current balance: <strong>{{ selectedHolderBalance() }}</strong></p>
-                         @if (clawbackAmount && parseFloat(clawbackAmount) > parseFloat(selectedHolderBalance() || '0')) {
+                         <p class="text-xs text-gray-500">Holder's current balance: <strong>{{ selectedHolderBalanceDisplay() }}</strong></p>
+                         @if (isClawbackAmountOverBalance()) {
                          <p class="text-xs text-red-500 mt-1">⚠️ Amount exceeds holder's balance</p>
                          }
                     </div>

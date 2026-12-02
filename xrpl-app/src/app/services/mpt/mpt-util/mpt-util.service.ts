@@ -244,6 +244,29 @@ export class MptUtilService extends PerformanceBaseComponent {
           return request;
      }
 
+     async getMptAssetScale(client: xrpl.Client, issuanceId: string): Promise<number> {
+          if (!client || !issuanceId) return 0;
+
+          const cachedScale = this.mptStoreService.assetScaleCache().get(issuanceId);
+          if (cachedScale !== undefined && cachedScale !== null) return cachedScale;
+
+          const issuance = this.mptStoreService.existingMpts().find((mpt: any) =>
+               mpt.mpt_issuance_id === issuanceId || mpt.MPTokenIssuanceID === issuanceId
+          );
+          if (Number.isInteger(issuance?.AssetScale)) return issuance.AssetScale;
+
+          const node = await this.getMptIssuanceNode(client, issuanceId);
+          const assetScale = Number(node?.AssetScale);
+          if (!Number.isInteger(assetScale) || assetScale < 0 || assetScale > 15) return 0;
+
+          this.mptStoreService.updateField('assetScaleCache', cache => {
+               const nextCache = new Map(cache);
+               nextCache.set(issuanceId, assetScale);
+               return nextCache;
+          });
+          return assetScale;
+     }
+
      getExistingMpts(escrowObjects: xrpl.AccountObjectsResponse, classicAddress: string) {
           const mapped = (escrowObjects.result.account_objects ?? [])
                .filter((obj: any) => (obj.LedgerEntryType === 'MPToken' || obj.LedgerEntryType === 'MPTokenIssuance') && (obj.Account === classicAddress || obj.Issuer === classicAddress))

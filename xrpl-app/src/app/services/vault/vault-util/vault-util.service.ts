@@ -370,6 +370,7 @@ export class VaultUtilService {
                          AssetsTotal: assetsTotal,
                          Flags: vault.Flags || 0,
                          Shares: vault.shares || vault.Shares || [],
+                         shareMPTID: vault.ShareMPTID || vault.shareMPTID || '',
                          DomainID: vault.DomainID || '',
                          Data: vault.Data || '',
                          currency: asset?.currency === 'XRP' ? 'XRP' : asset?.mpt_issuance_id ? 'MPT' : asset?.currency ? 'IOU' : 'Unknown',
