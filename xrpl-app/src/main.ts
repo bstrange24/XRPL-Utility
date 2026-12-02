@@ -12,6 +12,7 @@ import { provideHttpClient } from '@angular/common/http';
 import process from 'process';
 import { importProvidersFrom } from '@angular/core';
 import {
+     Folder,
      LucideAngularModule,
      ScrollText,
      ArrowUp,
@@ -189,6 +190,7 @@ bootstrapApplication(AppComponent, {
           importProvidersFrom(BrowserAnimationsModule),
           importProvidersFrom(
                LucideAngularModule.pick({
+                    Folder,
                     ArrowUp,
                     ArrowDown,
                     KeyRound,

@@ -294,6 +294,26 @@ describe('WalletPanelComponent', () => {
           });
 
           describe('Wallet Groups', () => {
+               it('should expand the wallet and open group management', () => {
+                    component.toggleGroupManagement(0);
+
+                    expect(component.groupManagementIndex()).toBe(0);
+                    expect(component.issuerManagementIndex()).toBeNull();
+                    expect(component.isWalletExpanded(0)).toBeTrue();
+
+                    component.toggleGroupManagement(0);
+
+                    expect(component.groupManagementIndex()).toBeNull();
+               });
+
+               it('should replace IOU management with group management', () => {
+                    component.toggleIssuerManagement(0);
+                    component.toggleGroupManagement(0);
+
+                    expect(component.issuerManagementIndex()).toBeNull();
+                    expect(component.groupManagementIndex()).toBe(0);
+               });
+
                it('should display wallets in their group and keep ungrouped wallets available', () => {
                     walletManagerService.groups.set([{ id: 'mpt', name: 'MPT', collapsed: false }]);
                     walletManagerService.wallets.set([{ ...mockWallets[0], groupId: 'mpt' }, mockWallets[1], mockWallets[2]]);
@@ -321,6 +341,18 @@ describe('WalletPanelComponent', () => {
                     component.moveWalletGroup('vault', 'up');
 
                     expect(walletManagerService.moveGroup).toHaveBeenCalledWith('vault', 'up');
+               });
+
+               it('should collapse the wallet after moving it to a group', () => {
+                    component.toggleGroupManagement(0);
+                    component.expandedWallets.set(new Set([0]));
+
+                    component.moveWalletToGroup(0, 'mpt');
+
+                    expect(walletManagerService.setWalletGroup).toHaveBeenCalledWith(0, 'mpt');
+                    expect(component.groupManagementIndex()).toBeNull();
+                    expect(component.issuerManagementIndex()).toBeNull();
+                    expect(component.isWalletExpanded(0)).toBeFalse();
                });
 
                it('should save a renamed group and exit edit mode', () => {

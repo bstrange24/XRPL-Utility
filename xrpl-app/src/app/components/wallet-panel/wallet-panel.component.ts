@@ -84,6 +84,7 @@ export class WalletPanelComponent extends PerformanceBaseComponent implements On
      tempName = '';
      issuerManagementIndex = signal<number | null>(null);
      issuerCurrencyInput = '';
+     groupManagementIndex = signal<number | null>(null);
 
      private readonly _hasWalletsEffect = effect(() => {
           if (this.walletManagerService.hasWallets()) {
@@ -233,8 +234,21 @@ export class WalletPanelComponent extends PerformanceBaseComponent implements On
                return;
           }
 
+          this.groupManagementIndex.set(null);
           this.issuerManagementIndex.set(index);
           this.issuerCurrencyInput = '';
+          if (!this.isWalletExpanded(index)) this.toggleWalletExpansion(index);
+     }
+
+     toggleGroupManagement(index: number): void {
+          if (this.groupManagementIndex() === index) {
+               this.groupManagementIndex.set(null);
+               return;
+          }
+
+          this.issuerManagementIndex.set(null);
+          this.issuerCurrencyInput = '';
+          this.groupManagementIndex.set(index);
           if (!this.isWalletExpanded(index)) this.toggleWalletExpansion(index);
      }
 
@@ -350,6 +364,15 @@ export class WalletPanelComponent extends PerformanceBaseComponent implements On
 
      moveWalletToGroup(index: number, groupId: string): void {
           this.walletManagerService.setWalletGroup(index, groupId || undefined);
+          this.groupManagementIndex.set(null);
+          this.issuerManagementIndex.set(null);
+          this.issuerCurrencyInput = '';
+          this.expandedWallets.update(set => {
+               const newSet = new Set(set);
+               newSet.delete(index);
+               return newSet;
+          });
+          this.cdr.detectChanges();
      }
 
      toggleGroup(section: WalletGroupSection): void {

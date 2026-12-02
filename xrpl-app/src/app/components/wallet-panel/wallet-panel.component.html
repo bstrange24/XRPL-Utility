@@ -189,6 +189,10 @@
 
                                                        <!-- Actions (Copy + Edit) -->
                                                        <div class="flex items-center gap-1 flex-shrink-0 ml-2 opacity-0 group-hover:opacity-100 transition-opacity">
+                                                            <button (click)="toggleGroupManagement(i); $event.stopPropagation()" [title]="groupManagementIndex() === i ? 'Close wallet group management' : 'Manage wallet group'" [attr.aria-label]="groupManagementIndex() === i ? 'Close wallet group management' : 'Manage wallet group'" class="p-1 rounded transition-colors" [class.text-blue-700]="!isDark()" [class.text-blue-300]="isDark()" [class.hover:bg-gray-200]="!isDark()" [class.hover:bg-gray-700]="isDark()">
+                                                                 <lucide-icon name="folder" size="14" />
+                                                            </button>
+
                                                             <button (click)="toggleIssuerManagement(i); $event.stopPropagation()" [title]="issuerManagementIndex() === i ? 'Close IOU management' : 'Manage wallet IOUs'" [attr.aria-label]="issuerManagementIndex() === i ? 'Close IOU management' : 'Manage wallet IOUs'" class="p-1 rounded transition-colors" [class.text-amber-700]="!isDark()" [class.text-amber-300]="isDark()" [class.hover:bg-gray-200]="!isDark()" [class.hover:bg-gray-700]="isDark()">
                                                                  <lucide-icon name="coins" size="14" />
                                                             </button>
@@ -238,16 +242,6 @@
                                              </div>
                                         </div>
 
-                                        <div class="mt-2 ml-6 flex items-center gap-2 text-xs">
-                                             <label [for]="'wallet-group-' + i" [class.text-gray-500]="!isDark()" [class.text-gray-400]="isDark()">Group</label>
-                                             <select [id]="'wallet-group-' + i" [ngModel]="wallet.groupId ?? ''" (ngModelChange)="moveWalletToGroup(i, $event)" [attr.aria-label]="'Group for ' + (wallet.name || 'Wallet ' + (i + 1))" class="min-w-0 rounded-lg border px-2 py-1 text-xs" [class.border-gray-300]="!isDark()" [class.border-gray-600]="isDark()" [class.bg-white]="!isDark()" [class.bg-gray-800]="isDark()" [class.text-gray-900]="!isDark()" [class.text-gray-100]="isDark()">
-                                                  <option value="">Ungrouped</option>
-                                                  @for (group of walletGroups(); track group.id) {
-                                                  <option [value]="group.id">{{ group.name }}</option>
-                                                  }
-                                             </select>
-                                        </div>
-
                                         @if (getIssuedCurrencies(wallet).length > 0) {
                                         <div class="mt-2 ml-6 inline-flex flex-wrap items-center gap-1" [attr.aria-label]="'IOU issuer for ' + getIssuedCurrencies(wallet).join(', ')">
                                              <span class="rounded-full px-2 py-0.5 text-[10px] font-semibold" [class.bg-amber-100]="!isDark()" [class.text-amber-800]="!isDark()" [class.bg-amber-900]="isDark()" [class.text-amber-200]="isDark()">IOU issuer</span>
@@ -262,6 +256,25 @@
                               <!-- Expanded Content (only shown when expanded) -->
                               @if (isWalletExpanded(i)) {
                               <div class="p-4 pt-0 border-t mt-2" [class.border-gray-100]="!isDark()" [class.border-gray-700]="isDark()">
+                                   @if (groupManagementIndex() === i) {
+                                   <div class="mb-3 rounded-xl border p-3 mt-3" [class.border-gray-200]="!isDark()" [class.border-gray-700]="isDark()" [class.bg-white]="!isDark()" [class.bg-gray-800]="isDark()" (click)="$event.stopPropagation()">
+                                        <div class="flex items-center justify-between gap-2">
+                                             <span class="text-sm font-semibold" [class.text-gray-900]="!isDark()" [class.text-gray-100]="isDark()">Manage wallet group</span>
+                                             <button type="button" (click)="toggleGroupManagement(i)" class="rounded p-1 text-xs" [class.text-gray-500]="!isDark()" [class.text-gray-400]="isDark()" aria-label="Close wallet group management">Close</button>
+                                        </div>
+
+                                        <div class="mt-2 flex items-center gap-2 text-sm">
+                                             <label [for]="'wallet-group-' + i" [class.text-gray-600]="!isDark()" [class.text-gray-300]="isDark()">Group</label>
+                                             <select [id]="'wallet-group-' + i" [ngModel]="wallet.groupId ?? ''" (ngModelChange)="moveWalletToGroup(i, $event)" [attr.aria-label]="'Group for ' + (wallet.name || 'Wallet ' + (i + 1))" class="min-w-0 flex-1 rounded-lg border px-2 py-1.5 text-sm" [class.border-gray-300]="!isDark()" [class.border-gray-600]="isDark()" [class.bg-white]="!isDark()" [class.bg-gray-800]="isDark()" [class.text-gray-900]="!isDark()" [class.text-gray-100]="isDark()">
+                                                  <option value="">Ungrouped</option>
+                                                  @for (group of walletGroups(); track group.id) {
+                                                  <option [value]="group.id">{{ group.name }}</option>
+                                                  }
+                                             </select>
+                                        </div>
+                                   </div>
+                                   }
+
                                    @if (issuerManagementIndex() === i) {
                                    <div class="mb-3 rounded-xl border p-3 mt-3" [class.border-gray-200]="!isDark()" [class.border-gray-700]="isDark()" [class.bg-white]="!isDark()" [class.bg-gray-800]="isDark()" (click)="$event.stopPropagation()">
                                         <div class="flex items-center justify-between gap-2">
