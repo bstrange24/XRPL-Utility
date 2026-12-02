@@ -2,6 +2,7 @@ import { computed, inject, Injectable, signal } from '@angular/core';
 import { Client, GatewayBalancesResponse } from 'xrpl';
 import * as xrpl from 'xrpl';
 import { AppConstants } from '../../core/app.constants';
+import { calculateSponsorshipReserveDrops, calculateXrpReserveDrops } from '../../core/xrp-reserve';
 import { StorageService } from '../shared/local-storage/storage.service';
 import { ConnectionStatus, isServerReadyForTransactions, LedgerSyncStatus, MptInfoResponse, Token, XrplServerState } from '../../models/interface-items.model';
 import { ToastService } from '../utils/toast/toast.service';
@@ -602,7 +603,7 @@ export class XrplService {
           }
      }
 
-     async getAccountReserves(client: xrpl.Client, accountInfo: any, address: string): Promise<{ ownerCount: number; totalReserveXRP: number } | undefined> {
+     async getAccountReserves(client: xrpl.Client, accountInfo: any, address: string): Promise<{ ownerCount: number; totalReserveXRP: number; sponsorshipReserveXRP: number } | undefined> {
           try {
                const accountData = accountInfo.result.account_data;
                const ownerCount = Number(accountData.OwnerCount || 0);
@@ -614,26 +615,27 @@ export class XrplService {
 
                const { reserveBaseXRP, reserveIncrementXRP } = reserveData;
 
-               // Calculate total in XRP units directly
-               const totalReserveXRP = reserveBaseXRP + ownerCount * reserveIncrementXRP;
+               const base = BigInt(reserveBaseXRP);
+               const increment = BigInt(reserveIncrementXRP);
+               const totalReserveXRP = Number(calculateXrpReserveDrops(accountData, base, increment));
+               const sponsorshipReserveXRP = Number(calculateSponsorshipReserveDrops(accountData, base, increment));
+               if (!Number.isSafeInteger(totalReserveXRP) || !Number.isSafeInteger(sponsorshipReserveXRP)) throw new Error('XRP reserve exceeds safe integer range');
 
-               return { ownerCount, totalReserveXRP };
+               return { ownerCount, totalReserveXRP, sponsorshipReserveXRP };
           } catch (error: any) {
                console.error('Error in getAccountReserves:', error);
                return undefined;
           }
      }
 
-     async updateOwnerCountAndReserves(client: xrpl.Client, accountInfo: any, address: string): Promise<{ ownerCount: string; totalXrpReserves: string }> {
+     async updateOwnerCountAndReserves(client: xrpl.Client, accountInfo: any, address: string): Promise<{ ownerCount: string; totalXrpReserves: string; sponsorshipReserve: string }> {
           const reserves = await this.getAccountReserves(client, accountInfo, address);
-          let ownerCount = '0';
-          let totalXrpReserves = '0';
-          if (reserves) {
-               ownerCount = reserves.ownerCount.toString();
-               totalXrpReserves = String(xrpl.dropsToXrp(reserves.totalReserveXRP));
-               console.debug(`Owner Count: ${ownerCount} Total XRP Reserves: ${totalXrpReserves}`);
-          }
-          return { ownerCount, totalXrpReserves };
+          if (!reserves) throw new Error('Unable to calculate account reserves.');
+          const ownerCount = reserves.ownerCount.toString();
+          const totalXrpReserves = String(xrpl.dropsToXrp(reserves.totalReserveXRP));
+          const sponsorshipReserve = String(xrpl.dropsToXrp(reserves.sponsorshipReserveXRP));
+          console.debug(`Owner Count: ${ownerCount} Total XRP Reserves: ${totalXrpReserves}`);
+          return { ownerCount, totalXrpReserves, sponsorshipReserve };
      }
 
      async getCurrentRippleTime(client: Client): Promise<number> {

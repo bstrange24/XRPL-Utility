@@ -13,6 +13,7 @@ export interface Wallet {
      balance?: string;
      ownerCount?: string;
      xrpReserves?: string;
+     sponsorshipReserve?: string;
      spendableXrp?: string;
      showSecret?: boolean;
      lastUpdated?: any;

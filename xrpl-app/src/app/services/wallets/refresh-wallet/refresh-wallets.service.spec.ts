@@ -60,6 +60,7 @@ describe('WalletDataService', () => {
                updateOwnerCountAndReserves: jasmine.createSpy().and.resolveTo({
                     ownerCount: '1',
                     totalXrpReserves: '10',
+                    sponsorshipReserve: '1.2',
                }),
           };
 
@@ -80,7 +81,14 @@ describe('WalletDataService', () => {
      it('should update wallets when refresh runs', async () => {
           await (service as any).performRefreshWallets({} as any, [mockWallet], 0);
 
-          expect(walletManagerMock.updateWallet).toHaveBeenCalled();
+          expect(walletManagerMock.updateWallet).toHaveBeenCalledWith(0, jasmine.objectContaining({ sponsorshipReserve: '1.2' }));
+     });
+
+     it('clears a previously displayed sponsorship reserve when it is no longer owed', async () => {
+          walletManagerMock.wallets.and.returnValue([{ ...mockWallet, sponsorshipReserve: '1.2' }]);
+          (service as any).xrplService.updateOwnerCountAndReserves.and.resolveTo({ ownerCount: '0', totalXrpReserves: '1', sponsorshipReserve: '0' });
+          await (service as any).performRefreshWallets({} as any, [mockWallet], 0);
+          expect(walletManagerMock.updateWallet).toHaveBeenCalledWith(0, jasmine.objectContaining({ sponsorshipReserve: '0' }));
      });
 
      it('should skip update if wallets are fresh', async () => {

@@ -1,4 +1,4 @@
-import { Component, OnInit, inject, ChangeDetectionStrategy, OnDestroy, computed, effect, signal, input } from '@angular/core';
+import { Component, OnInit, inject, ChangeDetectionStrategy, OnDestroy, computed, effect, signal, input, untracked } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { FormsModule } from '@angular/forms';
 import { LucideAngularModule } from 'lucide-angular';
@@ -39,6 +39,7 @@ import { ConnectionGuardService } from '../../services/shared/connection-guard/c
 import { RightPanelService } from '../../services/utils/right-panel/right-panel.service';
 import { MatSlideToggleModule } from '@angular/material/slide-toggle';
 import { ButtonTooltipComponent } from '../shared/button-tooltip/button-tooltip.component';
+import { XrpReserveService } from '../../services/shared/xrp-reserve/xrp-reserve.service';
 
 @Component({
      selector: 'app-send-xrp',
@@ -58,7 +59,9 @@ export class SendXrpComponent extends WalletDestinationBase implements OnInit, O
      public readonly credentialStore = inject(CredentialStore);
      public readonly sendXrpViewModelService = inject(SendXrpViewModelService);
      public readonly sendXrpUtilService = inject(SendXrpUtilService);
+     private readonly reserveService = inject(XrpReserveService);
      private readonly rightPanelService = inject(RightPanelService);
+     private accountChangeRequest = 0;
      readonly permissionedDomainItems = computed<SelectItem[]>(() => {
           const walletAddress = this.currentWallet()?.classicAddress;
           if (!walletAddress || this.sharedObjectsStore.address() !== walletAddress) return [];
@@ -99,6 +102,13 @@ export class SendXrpComponent extends WalletDestinationBase implements OnInit, O
                this.resetTrigger(); // track changes
                // this.clearSearch();
           });
+
+          let initialized = false;
+          effect(() => {
+               this.reserveService.network();
+               if (initialized) untracked(() => void this.onAccountChange(true));
+               initialized = true;
+          });
      }
 
      ngOnInit(): void {
@@ -111,6 +121,7 @@ export class SendXrpComponent extends WalletDestinationBase implements OnInit, O
      }
 
      ngOnDestroy(): void {
+          this.accountChangeRequest++;
           this.rightPanelService.clearPanel();
      }
 
@@ -135,6 +146,9 @@ export class SendXrpComponent extends WalletDestinationBase implements OnInit, O
 
      async onAccountChange(forceRefresh = false): Promise<void> {
           const address = this.walletManager.getSelectedWallet()?.classicAddress ?? '';
+          const network = this.reserveService.network();
+          const request = ++this.accountChangeRequest;
+          this.reserveService.clearReserves(address, network);
           this.isSummaryLoading.set(true);
           if (!forceRefresh) this.tryPrePopulateFromCache(address);
           await this.measure('onAccountChange', true, async () => {
@@ -146,19 +160,31 @@ export class SendXrpComponent extends WalletDestinationBase implements OnInit, O
                if (!this.walletManagerService.ensureWalletSelected()) return;
 
                try {
-                    const env = await this.txEnvironmentService.getValidatedEnvironment(forceRefresh);
+                    // const env = await this.txEnvironmentService.getValidatedEnvironment(forceRefresh);
+                    const env = await this.txEnvironmentService.prepareTxEnvironment({
+                         includeAccountInfo: true,
+                         includeAccountObject: true,
+                         includeXrpReserve: true,
+                         forceRefresh: forceRefresh,
+                    });
                     if (!env) throw new Error('Unable to get environment.');
+                    if (request !== this.accountChangeRequest || network !== this.reserveService.network() || address !== this.walletManager.getSelectedWallet()?.classicAddress) return;
 
                     this.refreshAccountObject(env);
                     this.updateSharedObjectsStore(env);
                     this.acccountDataService.refreshUiState(env.wallet, env.accountInfo, env.accountObjects);
                     this.sendXrpUtilService.clearInputFields();
+                    this.reserveService.refreshReserves(env.wallet.classicAddress, network, env.xrpReserve);
                } catch (error: any) {
-                    console.error('Error getting account detail: ', error);
-                    this.toastService.error(error.message || 'Error getting account detail', AppConstants.TOAST.ERROR);
+                    if (request === this.accountChangeRequest && network === this.reserveService.network()) {
+                         console.error('Error getting account detail: ', error);
+                         this.toastService.error(error.message || 'Error getting account detail', AppConstants.TOAST.ERROR);
+                    }
                } finally {
-                    this.isSummaryLoading.set(false);
-                    this.txUiService.resetCurrentStepToIdle();
+                    if (request === this.accountChangeRequest) {
+                         this.isSummaryLoading.set(false);
+                         this.txUiService.resetCurrentStepToIdle();
+                    }
                }
           });
      }
@@ -185,6 +211,8 @@ export class SendXrpComponent extends WalletDestinationBase implements OnInit, O
                     destinationAddress: destination,
                });
                if (!env) throw new Error('Unable to get environment.');
+               [env.accountInfo, env.serverInfo] = await Promise.all([this.xrplService.getAccountInfo(env.client, env.wallet.classicAddress, 'current', ''), this.xrplService.getXrplServerInfo(env.client, 'current', '')]);
+               this.updateSharedObjectsStore(env);
           } catch (err: any) {
                console.error('prepareTxEnvironment failed:', err);
                this.toastService.error('Failed to prepare transaction environment', AppConstants.TOAST.ERROR);
@@ -221,6 +249,16 @@ export class SendXrpComponent extends WalletDestinationBase implements OnInit, O
                return;
           }
 
+          const result: { success: boolean; error?: string } = txResult;
+          if (!result.success) {
+               try {
+                    env.accountInfo = await this.xrplService.getAccountInfo(env.client, env.wallet.classicAddress, 'current', '');
+                    this.updateSharedObjectsStore(env);
+               } catch (error) {
+                    console.error('Failed to refresh XRP balance after transaction failure:', error);
+                    this.toastService.error('Failed to refresh XRP balance after transaction failure.', AppConstants.TOAST.ERROR);
+               }
+          }
           await this.handleTxResult(txResult, env.client, env.wallet, destination, this.credentialStore.credentialIssuer(), '');
 
           this.txUiService.resetCurrentStepToIdle();
@@ -263,7 +301,5 @@ export class SendXrpComponent extends WalletDestinationBase implements OnInit, O
           this.selectedDestinationAddress.set('');
           this.destinationSearchQuery.set('');
           this.credentialStore.setField('credentialIDs', []);
-          // this.txUiService.clearTxSignal();
-          // this.txUiService.clearTxResultSignal();
      }
 }

@@ -215,7 +215,14 @@ describe('XrplService', () => {
                spyOn(service, 'getXrplReserve').and.resolveTo({ reserveBaseXRP: 10, reserveIncrementXRP: 2 });
 
                const result = await service.getAccountReserves(mockClient, accountInfo, 'rAddress');
-               expect(result).toEqual({ ownerCount: 5, totalReserveXRP: 20 });
+               expect(result).toEqual({ ownerCount: 5, totalReserveXRP: 20, sponsorshipReserveXRP: 0 });
+          });
+
+          it('includes sponsored account and object reserves', async () => {
+               const accountInfo = { result: { account_data: { OwnerCount: 2, SponsoringAccountCount: 1, SponsoringOwnerCount: 1, SponsoredOwnerCount: 1 } } };
+               spyOn(service, 'getXrplReserve').and.resolveTo({ reserveBaseXRP: 1000000, reserveIncrementXRP: 200000 });
+               const result = await service.getAccountReserves({} as any, accountInfo, 'rAddress');
+               expect(result).toEqual({ ownerCount: 2, totalReserveXRP: 2400000, sponsorshipReserveXRP: 1200000 });
           });
 
           it('should return undefined on error', async () => {
@@ -232,10 +239,10 @@ describe('XrplService', () => {
           it('should update owner count and reserves', async () => {
                const mockClient = {} as any;
                const accountInfo = { result: { account_data: { OwnerCount: 5 } } };
-               spyOn(service, 'getAccountReserves').and.resolveTo({ ownerCount: 5, totalReserveXRP: 20 });
+               spyOn(service, 'getAccountReserves').and.resolveTo({ ownerCount: 5, totalReserveXRP: 20, sponsorshipReserveXRP: 0 });
 
                const result = await service.updateOwnerCountAndReserves(mockClient, accountInfo, 'rAddress');
-               expect(result).toEqual({ ownerCount: '5', totalXrpReserves: '0.00002' }); // 20 drops = 0.00002 XRP
+               expect(result).toEqual({ ownerCount: '5', totalXrpReserves: '0.00002', sponsorshipReserve: '0' }); // 20 drops = 0.00002 XRP
           });
      });
 

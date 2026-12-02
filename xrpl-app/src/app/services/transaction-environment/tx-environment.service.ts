@@ -7,6 +7,7 @@ import { UtilsService } from '../utils/util-service/utils.service';
 import { ToastService } from '../utils/toast/toast.service';
 import { CreateNftStoreService } from '../nft/nft-store/nft-store.service';
 import { AmmUtilsService } from '../amm/amm-utils/amm-utils.service';
+import { XrpReserveRates } from '../../core/xrp-reserve';
 
 export interface PrepareTxEnvironmentOptions {
      includeTickets?: boolean;
@@ -32,6 +33,7 @@ export interface PrepareTxEnvironmentOptions {
      includeFee?: boolean;
      includeServerInfo?: boolean;
      includeBlockingObjects?: boolean;
+     includeXrpReserve?: boolean;
      forceRefresh?: boolean;
      destinationAddress?: string;
      escrowSequenceNumberField?: string;
@@ -69,6 +71,7 @@ export interface PrepareTxEnvironmentResult {
      ammResponse?: any;
      participation?: any;
      serverInfo?: any;
+     xrpReserve?: XrpReserveRates;
      blockingObjects?: any;
 }
 
@@ -167,6 +170,7 @@ export class TxEnvironmentService {
                includeAmmResponse = false,
                includeParticipation = false,
                includeBlockingObjects = false,
+               includeXrpReserve = false,
                includeFee = false,
                forceRefresh = false,
                destinationAddress = '',
@@ -234,6 +238,10 @@ export class TxEnvironmentService {
 
           if (includeServerInfo) {
                tasks.serverInfo = this.xrplCache.getServerInfo(this.xrplService);
+          }
+
+          if (includeXrpReserve) {
+               tasks.xrpReserve = this.xrplCache.getXrpReserve(client, address, forceRefresh);
           }
 
           if (includeBlockingObjects) {

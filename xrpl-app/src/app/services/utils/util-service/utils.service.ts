@@ -20,6 +20,7 @@ import { PaymentChannelStoreService } from '../../payment-channel/payment-channe
 import { MptStoreService } from '../../mpt/mpt-store/mpt-store.service';
 import { XrplTxOptionsStore } from '../../../components/shared/stores/xrpl-tx-options.store';
 import { VaultStoreService } from '../../vault/vault-store/vault-store.service';
+import { calculateXrpReserveDrops } from '../../../core/xrp-reserve';
 
 type InputType = 'seed' | 'mnemonic' | 'secret_numbers' | 'unknown';
 
@@ -1130,19 +1131,22 @@ export class UtilsService {
                const balanceDrops = BigInt(accountInfo.result.account_data.Balance);
 
                // Get server info for reserve requirements
-               const baseReserveDrops = BigInt(xrpl.xrpToDrops(serverInfo.result.info.validated_ledger?.reserve_base_xrp || 10));
-               const incReserveDrops = BigInt(xrpl.xrpToDrops(serverInfo.result.info.validated_ledger?.reserve_inc_xrp || 0.2));
-               const ownerCount = BigInt(accountInfo.result.account_data.OwnerCount || 0);
+               const ledger = serverInfo?.result?.info?.validated_ledger;
+               if (ledger?.reserve_base_xrp == null || ledger?.reserve_inc_xrp == null) {
+                    throw new Error('Missing XRP reserve requirements.');
+               }
+               const baseReserveDrops = BigInt(xrpl.xrpToDrops(ledger.reserve_base_xrp));
+               const incReserveDrops = BigInt(xrpl.xrpToDrops(ledger.reserve_inc_xrp));
 
                // Calculate total reserve (base + incremental)
-               let totalReserveDrops = baseReserveDrops + ownerCount * incReserveDrops;
+               let totalReserveDrops = calculateXrpReserveDrops(accountInfo.result.account_data, baseReserveDrops, incReserveDrops);
 
                if (txObject && this.increasesOwnerCount(txObject)) {
                     totalReserveDrops += incReserveDrops;
                }
 
                // Include transaction fee
-               const fee = BigInt(feeDrops);
+               const fee = BigInt(txObject?.Fee ?? feeDrops);
 
                // Check if balance is sufficient
                const requiredDrops = amountDrops + fee + totalReserveDrops;

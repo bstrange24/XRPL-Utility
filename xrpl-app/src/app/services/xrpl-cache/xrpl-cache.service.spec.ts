@@ -14,7 +14,7 @@ describe('XrplCacheService', () => {
                getLedgerIndex: jasmine.createSpy().and.returnValue(Promise.resolve(123456)),
           };
 
-          xrplService = jasmine.createSpyObj('XrplService', ['getClient', 'getAccountInfo', 'getAccountObjects', 'getAccountLines', 'getTokenBalance', 'getNet', 'calculateTransactionFee', 'getLastLedgerIndex', 'getLedgerInfo', 'getXrplServerInfo', 'getXrplServerState', 'checkAccountObjectsForDeletion', 'getTxData']);
+          xrplService = jasmine.createSpyObj('XrplService', ['getClient', 'getAccountInfo', 'getAccountObjects', 'getAccountLines', 'getTokenBalance', 'getNet', 'calculateTransactionFee', 'getLastLedgerIndex', 'getLedgerInfo', 'getXrplServerInfo', 'getXrplServerState', 'getXrplReserve', 'checkAccountObjectsForDeletion', 'getTxData']);
 
           xrplService.getClient.and.returnValue(Promise.resolve(mockClient));
           // Fix: Return object with net property
@@ -64,6 +64,33 @@ describe('XrplCacheService', () => {
                xrplService.getClient.and.returnValue(Promise.reject(error));
 
                await expectAsync(service.getClient(() => xrplService.getClient())).toBeRejectedWith(error);
+          });
+
+          it('keeps reserve cache entries separate by network and server', async () => {
+               xrplService.getXrplReserve.and.resolveTo({ reserveBaseXRP: 1000000, reserveIncrementXRP: 200000 });
+               await service.getXrpReserve(mockClient, 'rTest');
+               await service.getXrpReserve(mockClient, 'rTest');
+               expect(xrplService.getXrplReserve).toHaveBeenCalledTimes(1);
+               xrplService.getNet.and.returnValue({ net: 'another-server', environment: 'testnet' });
+               await service.getXrpReserve(mockClient, 'rTest');
+               expect(xrplService.getXrplReserve).toHaveBeenCalledTimes(2);
+          });
+
+          it('does not cache failed reserve lookups', async () => {
+               xrplService.getXrplReserve.and.resolveTo(undefined);
+               await expectAsync(service.getXrpReserve(mockClient, 'rTest')).toBeRejected();
+               xrplService.getXrplReserve.and.resolveTo({ reserveBaseXRP: 1000000, reserveIncrementXRP: 200000 });
+               await expectAsync(service.getXrpReserve(mockClient, 'rTest')).toBeResolved();
+               expect(xrplService.getXrplReserve).toHaveBeenCalledTimes(2);
+          });
+
+          it('does not reuse account balances across networks', async () => {
+               await service.getAccountInfo('rTest');
+               await service.getAccountInfo('rTest');
+               expect(xrplService.getAccountInfo).toHaveBeenCalledTimes(1);
+               xrplService.getNet.and.returnValue({ net: 'another-server', environment: 'testnet' });
+               await service.getAccountInfo('rTest');
+               expect(xrplService.getAccountInfo).toHaveBeenCalledTimes(2);
           });
      });
 

@@ -1,4 +1,4 @@
-import { Injectable } from '@angular/core';
+import { Injectable, signal } from '@angular/core';
 import { toSignal } from '@angular/core/rxjs-interop';
 import { Subject } from 'rxjs';
 
@@ -15,8 +15,11 @@ export class NetworkService {
 
      // Expose as readonly signal - just return the signal directly
      readonly networkChanged = this.networkChangedSignal;
+     private readonly networkRevisionSignal = signal(0);
+     readonly networkRevision = this.networkRevisionSignal.asReadonly();
 
      announceNetworkChange(network: string) {
+          this.networkRevisionSignal.update(revision => revision + 1);
           this.networkChangedSource.next(network);
      }
 }

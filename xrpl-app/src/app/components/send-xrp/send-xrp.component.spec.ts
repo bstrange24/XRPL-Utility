@@ -17,6 +17,7 @@ import { SendXrpTransactionOrchestratorService } from '../../services/send-xrp/s
 import { TrustlineCurrencyService } from '../../services/trustlines/trustline-currency/trustline-currency.service';
 import { CredentialStore } from '../../services/credentials/credential-store/credential-store.service';
 import { SendXrpViewModelService } from '../../services/send-xrp/send-xrp-view-model/send-xrp-view-model.service';
+import { XrpReserveService } from '../../services/shared/xrp-reserve/xrp-reserve.service';
 import { SendXrpUtilService } from '../../services/send-xrp/send-xrp-util/send-xrp-util.service';
 import { RightPanelService } from '../../services/utils/right-panel/right-panel.service';
 import { ConnectionGuardService } from '../../services/shared/connection-guard/connection-guard.service';
@@ -75,8 +76,10 @@ describe('SendXrpComponent', () => {
           mockPerformance.clearMeasures.calls.reset();
 
           // Mock XrplService
-          xrplService = jasmine.createSpyObj('XrplService', ['getNet']);
+          xrplService = jasmine.createSpyObj('XrplService', ['getNet', 'getAccountInfo', 'getXrplServerInfo']);
           xrplService.getNet.and.returnValue({ net: 'wss://s.devnet.rippletest.net:51233', environment: 'devnet' });
+          xrplService.getAccountInfo.and.resolveTo({ result: { account_data: { Balance: '1000000', OwnerCount: 0 } } });
+          xrplService.getXrplServerInfo.and.resolveTo({ result: { info: { validated_ledger: { reserve_base_xrp: 1, reserve_inc_xrp: 0.2 } } } } as any);
 
           // Mock WalletManagerService
           walletManagerService = jasmine.createSpyObj('WalletManagerService', ['ensureWalletSelected', 'getSelectedWallet', 'getSelectedIndex'], {
@@ -217,6 +220,7 @@ describe('SendXrpComponent', () => {
                     { provide: TrustlineCurrencyService, useValue: {} },
                     { provide: CredentialStore, useValue: credentialStore },
                     { provide: SendXrpViewModelService, useValue: sendXrpViewModelService },
+                    { provide: XrpReserveService, useValue: { network: signal('devnet'), clearReserves: jasmine.createSpy('clearReserves'), refreshReserves: jasmine.createSpy('refreshReserves') } },
                     { provide: SendXrpUtilService, useValue: sendXrpUtilService },
                     { provide: RightPanelService, useValue: rightPanelService },
                     { provide: ConnectionGuardService, useValue: { isConnected: signal(true) } },

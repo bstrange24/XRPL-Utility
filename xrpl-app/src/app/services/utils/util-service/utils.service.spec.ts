@@ -807,12 +807,27 @@ describe('UtilsService', () => {
      });
 
      describe('isInsufficientXrpBalance1', () => {
-          it('should check XRP balance', () => {
-               const serverInfo = { result: { info: { validated_ledger: { reserve_base_xrp: 10, reserve_inc_xrp: 0.2 } } } };
-               const accountInfo = { result: { account_data: { Balance: '1000000', OwnerCount: 0 } } };
+          it('rejects a payment that would spend a sponsored account reserve', () => {
+               const serverInfo = { result: { info: { validated_ledger: { reserve_base_xrp: 1, reserve_inc_xrp: 0.2 } } } };
+               const accountInfo = { result: { account_data: { Balance: '99714967', OwnerCount: 0, SponsoringAccountCount: 1 } } };
+               const tx = { TransactionType: 'Payment', Amount: '98710000', Fee: '10' };
+               expect(service.isInsufficientXrpBalance1(serverInfo, accountInfo, '0', 'rAddress', tx, '10')).toBeTrue();
+               tx.Amount = '97714957';
+               expect(service.isInsufficientXrpBalance1(serverInfo, accountInfo, '0', 'rAddress', tx, '10')).toBeFalse();
+               tx.Amount = '97714958';
+               expect(service.isInsufficientXrpBalance1(serverInfo, accountInfo, '0', 'rAddress', tx, '10')).toBeTrue();
+          });
 
-               const result = service.isInsufficientXrpBalance1(serverInfo, accountInfo, '10', 'rAddress', { TransactionType: 'Payment', Amount: '1000000' }, '12');
-               expect(typeof result).toBe('boolean');
+          it('uses the transaction fee when it differs from the estimated fee', () => {
+               const serverInfo = { result: { info: { validated_ledger: { reserve_base_xrp: 1, reserve_inc_xrp: 0.2 } } } };
+               const accountInfo = { result: { account_data: { Balance: '2000010', OwnerCount: 0 } } };
+               const tx = { TransactionType: 'Payment', Amount: '1000000', Fee: '20' };
+               expect(service.isInsufficientXrpBalance1(serverInfo, accountInfo, '0', 'rAddress', tx, '10')).toBeTrue();
+          });
+
+          it('fails explicitly when network reserve data is missing', () => {
+               const accountInfo = { result: { account_data: { Balance: '1000000', OwnerCount: 0 } } };
+               expect(() => service.isInsufficientXrpBalance1({ result: { info: {} } }, accountInfo, '0', 'rAddress', { TransactionType: 'Payment', Amount: '1' }, '10')).toThrowError(/Missing XRP reserve/);
           });
      });
 

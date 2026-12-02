@@ -1,5 +1,5 @@
 import { CommonModule } from '@angular/common';
-import { ChangeDetectionStrategy, Component, computed, inject, OnInit } from '@angular/core';
+import { ChangeDetectionStrategy, Component, computed, effect, inject, OnDestroy, OnInit, untracked } from '@angular/core';
 import { ActivatedRoute } from '@angular/router';
 import * as xrpl from 'xrpl';
 
@@ -7,6 +7,7 @@ import { AppConstants } from '../../core/app.constants';
 import { AcccountDataService } from '../../services/account-data/acccount-data.service';
 import { ConnectionGuardService } from '../../services/shared/connection-guard/connection-guard.service';
 import { StorageService } from '../../services/shared/local-storage/storage.service';
+import { XrpReserveService } from '../../services/shared/xrp-reserve/xrp-reserve.service';
 import { SponsorshipStoreService } from '../../services/sponsorship/sponsorship-store/sponsorship-store.service';
 import { SponsorshipTransactionBuilderService } from '../../services/sponsorship/sponsorship-transaction-builder/sponsorship-transaction-builder.service';
 import { SponsorshipTransactionOrchestratorService } from '../../services/sponsorship/sponsorship-transaction-orchestrator/sponsorship-transaction-orchestrator.service';
@@ -44,7 +45,7 @@ import { SponsorshipSummaryComponent } from './ui-components/sponsorship-summary
      styleUrl: './account-sponsorship.component.css',
      changeDetection: ChangeDetectionStrategy.OnPush,
 })
-export class AccountSponsorshipComponent extends WalletDestinationBase implements OnInit {
+export class AccountSponsorshipComponent extends WalletDestinationBase implements OnInit, OnDestroy {
      readonly connectionGuard = inject(ConnectionGuardService);
      readonly walletManagerService = inject(WalletManagerService);
      readonly sponsorshipStore = inject(SponsorshipStoreService);
@@ -52,6 +53,7 @@ export class AccountSponsorshipComponent extends WalletDestinationBase implement
      readonly sponsorshipOrchestrator = inject(SponsorshipTransactionOrchestratorService);
      readonly sponsorshipViewModel = inject(SponsorshipTransactionViewModelService);
      private readonly rightPanelService = inject(RightPanelService);
+     private readonly reserveService = inject(XrpReserveService);
      private accountDetailsRequestId = 0;
 
      readonly menuTabs = SPONSORSHIP_TABS;
@@ -60,6 +62,12 @@ export class AccountSponsorshipComponent extends WalletDestinationBase implement
 
      constructor() {
           super(inject(WalletManagerService), inject(TransactionUiService), inject(TransactionDropdownService), inject(WalletDataService), inject(TxEnvironmentService), inject(CopyUtilService), inject(ToastService), inject(AcccountDataService), inject(ActivatedRoute), inject(StorageService));
+          let initialized = false;
+          effect(() => {
+               this.reserveService.network();
+               if (initialized) untracked(() => void this.getAccountDetails(true));
+               initialized = true;
+          });
      }
 
      ngOnInit(): void {
@@ -70,6 +78,10 @@ export class AccountSponsorshipComponent extends WalletDestinationBase implement
           });
           this.applyTabFromQueryParam(this.route, SPONSORSHIP_TAB, tab => this.setTab(tab));
           void this.getAccountDetails(false);
+     }
+
+     ngOnDestroy(): void {
+          this.accountDetailsRequestId++;
      }
 
      setTab(tab: string): void {
@@ -155,6 +167,8 @@ export class AccountSponsorshipComponent extends WalletDestinationBase implement
           }
 
           const requestId = ++this.accountDetailsRequestId;
+          const network = this.reserveService.network();
+          this.reserveService.clearReserves(selectedAddress, network);
           this.isSummaryLoading.set(true);
           this.sponsorshipStore.setField('isLedgerLoading', true);
           try {
@@ -164,11 +178,17 @@ export class AccountSponsorshipComponent extends WalletDestinationBase implement
                     includeFee: false,
                     forceRefresh,
                });
-               if (requestId !== this.accountDetailsRequestId || selectedAddress !== this.walletManagerService.getSelectedWallet()?.classicAddress) return;
+               if (requestId !== this.accountDetailsRequestId || network !== this.reserveService.network() || selectedAddress !== this.walletManagerService.getSelectedWallet()?.classicAddress) return;
+               this.updateSharedObjectsStore(env);
                this.setLedgerData(env);
+               const rates = await this.xrplCache.getXrpReserve(env.client, selectedAddress, forceRefresh);
+               if (requestId !== this.accountDetailsRequestId || network !== this.reserveService.network() || selectedAddress !== this.walletManagerService.getSelectedWallet()?.classicAddress) return;
+               this.reserveService.refreshReserves(selectedAddress, network, rates);
           } catch (error) {
-               console.error('Failed to load sponsorship ledger data:', error);
-               this.toastService.error(error instanceof Error ? error.message : 'Failed to load sponsorship ledger data.', AppConstants.TOAST.ERROR);
+               if (requestId === this.accountDetailsRequestId && network === this.reserveService.network()) {
+                    console.error('Failed to load sponsorship ledger or reserve data:', error);
+                    this.toastService.error(error instanceof Error ? error.message : 'Failed to load sponsorship ledger or reserve data.', AppConstants.TOAST.ERROR);
+               }
           } finally {
                if (requestId === this.accountDetailsRequestId) {
                     this.isSummaryLoading.set(false);

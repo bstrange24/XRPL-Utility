@@ -251,7 +251,7 @@ export class AccountDeleteComponent extends WalletDestinationBase implements OnI
 
           this.deleteAccountStoreService.setField('accountObjects', accountObjects);
 
-          const accountInfo = this.xrplCache.get<xrpl.AccountInfoResponse>(`account:${address}:info`);
+          const accountInfo = this.xrplCache.get<xrpl.AccountInfoResponse>(this.xrplCache.getAccountInfoCacheKey(address));
           if (accountInfo) this.deleteAccountStoreService.setField('accountInfo', accountInfo);
 
           const blockingObjects = this.xrplCache.get<any>(this.xrplCache.getBlockingObjectsCacheKey(address));

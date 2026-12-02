@@ -1,16 +1,15 @@
 import { computed, inject, Injectable, signal } from '@angular/core';
 import { WalletManagerService } from '../../wallets/manager/wallet-manager.service';
-import { UtilsService } from '../../utils/util-service/utils.service';
+import { XrpReserveService } from '../../shared/xrp-reserve/xrp-reserve.service';
+import * as xrpl from 'xrpl';
 
 @Injectable({
      providedIn: 'root',
 })
 export class SendXrpViewModelService {
      public readonly walletManager = inject(WalletManagerService);
-     public readonly utilsService = inject(UtilsService);
+     private readonly reserveService = inject(XrpReserveService);
      activeTab = signal<any>('sendXrp');
-
-     constructor() {}
 
      // Current wallet
      currentWallet = computed(() => this.walletManager.walletVm());
@@ -25,10 +24,11 @@ export class SendXrpViewModelService {
 
           const walletName = wallet.name || 'Selected wallet';
 
-          if (!wallet.balance) {
-               return `<code>${walletName}</code> wallet is ready to send XRP.`;
+          const amounts = this.reserveService.amounts();
+          if (!amounts) {
+               return `<code>${walletName}</code> wallet's available XRP is unavailable until balance and reserve data are loaded.`;
           }
 
-          return `<code>${walletName}</code> wallet has <strong class="object-count">${wallet.balance} XRP</strong> available for sending.`;
+          return `<code>${walletName}</code> wallet has <strong class="object-count">${xrpl.dropsToXrp(amounts.spendable.toString())} XRP</strong> available for sending after ${xrpl.dropsToXrp(amounts.reserve.toString())} XRP in reserves.<br><em>Note: Transaction fees are not included.</em>`;
      });
 }

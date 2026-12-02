@@ -21,6 +21,9 @@
                     <div><strong>XRP Balance: {{ currentWallet.balance || 0 | number:'1.2-2' }} XRP</strong></div>
                     <div>Owner Count: {{ currentWallet.ownerCount || 0 }}</div>
                     <div>Reserve: {{ currentWallet.xrpReserves || 0 | number:'1.2-2' }} XRP</div>
+                    @if (currentWallet.sponsorshipReserve && currentWallet.sponsorshipReserve !== '0') {
+                    <div class="text-green-700"><strong>Sponsorship Reserve: {{ currentWallet.sponsorshipReserve | number:'1.2-6' }} XRP (included above)</strong></div>
+                    }
                </div>
                }
           </button>

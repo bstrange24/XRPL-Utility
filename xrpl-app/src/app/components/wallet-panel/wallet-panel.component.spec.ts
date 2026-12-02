@@ -215,6 +215,16 @@ describe('WalletPanelComponent', () => {
           expect(component).toBeTruthy();
      });
 
+     it('shows the selected wallet sponsorship reserve only when it is owed', () => {
+          walletManagerService.wallets.set([{ ...mockWallets[0], sponsorshipReserve: '1.2' }, { ...mockWallets[1], sponsorshipReserve: '0' }]);
+          fixture.detectChanges();
+          expect(fixture.nativeElement.textContent).toContain('Sponsorship Reserve: 1.20 XRP (included above)');
+
+          walletManagerService.selectedIndex.set(1);
+          fixture.detectChanges();
+          expect(fixture.nativeElement.textContent).not.toContain('Sponsorship Reserve:');
+     });
+
      describe('Initialization', () => {
           it('should initialize with default values', () => {
                expect(component.expandedWallets()).toEqual(new Set());

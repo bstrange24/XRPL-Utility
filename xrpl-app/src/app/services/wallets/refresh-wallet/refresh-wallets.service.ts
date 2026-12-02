@@ -116,7 +116,7 @@ export class WalletDataService extends PerformanceBaseComponent {
 
                                    const balanceXrp = Number(xrpl.dropsToXrp(balanceDrops));
 
-                                   const { ownerCount, totalXrpReserves } = await this.xrplService.updateOwnerCountAndReserves(client, accountInfo, address);
+                                   const { ownerCount, totalXrpReserves, sponsorshipReserve } = await this.xrplService.updateOwnerCountAndReserves(client, accountInfo, address);
 
                                    const reserves = Number(totalXrpReserves || 0);
                                    const spendable = balanceXrp - reserves;
@@ -125,6 +125,7 @@ export class WalletDataService extends PerformanceBaseComponent {
                                         ...wallet,
                                         ownerCount,
                                         xrpReserves: totalXrpReserves,
+                                        sponsorshipReserve,
                                         balance: spendable.toFixed(6),
                                         spendableXrp: spendable.toFixed(6),
                                         lastUpdated: now,

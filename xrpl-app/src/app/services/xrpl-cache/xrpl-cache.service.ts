@@ -1,6 +1,7 @@
 import { Injectable } from '@angular/core';
 import * as xrpl from 'xrpl';
 import { XrplService } from '../../services/xrpl-services/xrpl.service';
+import { XrpReserveRates } from '../../core/xrp-reserve';
 
 interface CacheEntry<T> {
      data: T;
@@ -130,8 +131,13 @@ export class XrplCacheService {
           }
      }
 
+     getAccountInfoCacheKey(address: string): string {
+          const { environment, net } = this.xrplService.getNet();
+          return `account:${address}:info:${environment}:${net}`;
+     }
+
      async getAccountData(address: string, forceRefresh?: boolean): Promise<{ accountInfo: xrpl.AccountInfoResponse; accountObjects: xrpl.AccountObjectsResponse }> {
-          const infoKey = `account:${address}:info`;
+          const infoKey = this.getAccountInfoCacheKey(address);
           const objectsKey = `account:${address}:objects`;
           const client = await this.getClient(() => this.xrplService.getClient());
 
@@ -147,7 +153,7 @@ export class XrplCacheService {
      }
 
      async getAccountInfo(address: string, forceRefresh?: boolean): Promise<xrpl.AccountInfoResponse> {
-          const infoKey = `account:${address}:info`;
+          const infoKey = this.getAccountInfoCacheKey(address);
           const objectsKey = `account:${address}:objects`;
           const client = await this.getClient(() => this.xrplService.getClient());
 
@@ -160,7 +166,7 @@ export class XrplCacheService {
      }
 
      async getAccountInfoTickets(client: xrpl.Client, address: string, forceRefresh?: boolean): Promise<xrpl.AccountInfoResponse> {
-          const infoKey = `account:${address}:info`;
+          const infoKey = this.getAccountInfoCacheKey(address);
           const objectsKey = `account:${address}:objects`;
 
           if (forceRefresh) {
@@ -172,7 +178,7 @@ export class XrplCacheService {
      }
 
      async getAccountObjects(client: xrpl.Client, address: string, forceRefresh?: boolean): Promise<xrpl.AccountObjectsResponse> {
-          const infoKey = `account:${address}:info`;
+          const infoKey = this.getAccountInfoCacheKey(address);
           const objectsKey = `account:${address}:objects`;
 
           if (forceRefresh) {
@@ -306,6 +312,21 @@ export class XrplCacheService {
                },
                10_000
           ); // 10 seconds – server state changes slowly
+     }
+
+     async getXrpReserve(client: xrpl.Client, address: string, forceRefresh?: boolean): Promise<XrpReserveRates> {
+          const { environment, net } = this.xrplService.getNet();
+          const reserveKey = `account:${address}:reserve:${environment}:${net}`;
+
+          if (forceRefresh) {
+               this.invalidate(reserveKey);
+          }
+
+          return await this.getOrFetch(reserveKey, async () => {
+               const rates = await this.xrplService.getXrplReserve(client);
+               if (!rates) throw new Error('Unable to retrieve XRP reserve requirements.');
+               return rates;
+          }, this.defaultTTL);
      }
 
      async getBlockingObjects(client: xrpl.Client, address: string, forceRefresh = false): Promise<any> {

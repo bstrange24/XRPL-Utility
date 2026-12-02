@@ -254,7 +254,7 @@ export class AccountConfiguratorComponent extends WalletDestinationBase implemen
      protected override handleCachedAccountObjects(accountObjects: xrpl.AccountObjectsResponse, address: string): void {
           if (this.walletManagerService.getSelectedWallet()?.classicAddress !== address) return;
 
-          const accountInfo = this.xrplCache.get<xrpl.AccountInfoResponse>(`account:${address}:info`);
+          const accountInfo = this.xrplCache.get<xrpl.AccountInfoResponse>(this.xrplCache.getAccountInfoCacheKey(address));
           if (!accountInfo) return;
 
           const env = {
