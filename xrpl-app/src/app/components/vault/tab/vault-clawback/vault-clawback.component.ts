@@ -146,7 +146,24 @@ export class VaultClawbackComponent {
      // Vault Selection
      public vaultItems() {
           const address = this.walletManagerService.getSelectedWallet()?.address || '';
-          return this.vaultUtilService.vaultItems(this.vaultStoreService.existingVaults(), address);
+          const vaults = (this.vaultStoreService.existingVaults() || []).filter((vault: any) => !this.isVaultAssetType(vault, 'XRP'));
+          return this.vaultUtilService.vaultItems(vaults, address);
+     }
+
+     public isXrpVault(): boolean {
+          const vault = this.getSelectedVault();
+          return !!vault && this.isVaultAssetType(vault, 'XRP');
+     }
+
+     private isVaultAssetType(vault: any, assetType: 'XRP' | 'MPT' | 'IOU'): boolean {
+          if (!vault) return false;
+          if (vault.currency === assetType) return true;
+
+          const asset = vault.Asset || vault.SendMax;
+          if (assetType === 'XRP') return asset?.currency === 'XRP';
+          if (assetType === 'MPT') return !!asset?.mpt_issuance_id;
+          if (assetType === 'IOU') return !!(asset?.currency && asset.currency !== 'XRP' && asset?.issuer);
+          return false;
      }
 
      public selectedVaultItem() {
@@ -192,6 +209,15 @@ export class VaultClawbackComponent {
           }
 
           if (vault) {
+               if (this.isVaultAssetType(vault, 'XRP')) {
+                    this.vaultStoreService.setField('selectedVaultId', null);
+                    this.vaultStoreService.setField('selectedVaultSequence', null);
+                    this.vaultStoreService.setField('holder', '');
+                    this.vaultStoreService.setField('clawbackAmount', '');
+                    this.selectedHolder.set(null);
+                    return;
+               }
+
                const vaultId = vault.index || vault.id;
                this.vaultStoreService.setField('selectedVaultId', vaultId);
                this.vaultStoreService.setField('selectedVaultSequence', vault.VaultSequence || vault.Sequence);
@@ -607,6 +633,7 @@ export class VaultClawbackComponent {
      canClawbackVault = computed(() => {
           const hasVaultSelected = !!this.vaultStoreService.selectedVaultId();
           if (!hasVaultSelected) return false;
+          if (this.isXrpVault()) return false;
 
           const hasHolder = !!this.vaultStoreService.holder();
           if (!hasHolder) return false;
@@ -637,6 +664,10 @@ export class VaultClawbackComponent {
      // Updated validation with touched/dirty state
      validationErrorMessages = computed(() => {
           const errors: string[] = [];
+
+          // if (this.isXrpVault()) {
+          //      errors.push('Clawback is not available for XRP vaults because XRP has no issuer.');
+          // }
 
           // Only show vault selection error if touched
           if (this.isVaultSelectorTouched() && !this.vaultStoreService.selectedVaultId()) {

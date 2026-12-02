@@ -24,6 +24,28 @@ describe('VaultClawbackComponent', () => {
     expect(component).toBeTruthy();
   });
 
+  it('excludes XRP vaults and prevents clawback validation', () => {
+    vaultStore.setField('selectedVaultId', 'vault-xrp');
+    vaultStore.setField('existingVaults', [
+      {
+        id: 'vault-xrp',
+        index: 'vault-xrp',
+        Asset: { currency: 'XRP' },
+        Shares: [],
+      },
+      {
+        id: 'vault-iou',
+        index: 'vault-iou',
+        Asset: { currency: 'USD', issuer: 'rIssuer' },
+        Shares: [],
+      },
+    ]);
+
+    expect(component.vaultItems().map(item => item.id)).toEqual(['vault-iou']);
+    expect(component.isXrpVault()).toBeTrue();
+    expect(component.canClawbackVault()).toBeFalse();
+  });
+
   it('only lists holders with a positive vault balance', () => {
     vaultStore.setField('selectedVaultId', 'vault-1');
     vaultStore.setField('existingVaults', [

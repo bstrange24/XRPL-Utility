@@ -93,7 +93,17 @@
           }
 
           <!-- Clawback Fields -->
-          @if (vaultStoreService.selectedVaultId()) {
+          @if (isXrpVault()) {
+          <div class="rounded-2xl bg-red-50 p-4 border border-red-200">
+               <div class="flex items-start gap-3">
+                    <ng-icon name="heroExclamationTriangle" size="20" class="text-red-500 flex-shrink-0 mt-0.5" />
+                    <div>
+                         <p class="text-sm font-medium text-red-800">Clawback unavailable</p>
+                         <p class="text-sm text-red-700 mt-1">XRP vaults cannot be clawed back because XRP has no issuer.</p>
+                    </div>
+               </div>
+          </div>
+          } @else if (vaultStoreService.selectedVaultId()) {
           <div class="space-y-6">
                <!-- Holder (Account to clawback from) -->
                <div>

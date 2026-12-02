@@ -44,7 +44,7 @@
                          } @else if (tab === 'depositVault' || tab === 'withdrawlVault') {
                          <button type="button" class="btn-primary" [ngClass]="{'btn-green': vaultStoreService.vaultAction() === 'deposit', 'btn-blue': vaultStoreService.vaultAction() === 'withdraw'}" (click)="performAction()" [disabled]="!tabValidity()[tab]">{{ vaultUtilService.depositButtonLabel() }}</button>
                          } @else if (tab === 'clawbackVault') {
-                         <button type="button" class="btn-blue" (click)="performAction()" [disabled]="false">{{ vaultUtilService.clawbackVaultButtonLabel() }}</button>
+                         <button type="button" class="btn-blue" (click)="performAction()" [disabled]="!tabValidity()[tab]">{{ vaultUtilService.clawbackVaultButtonLabel() }}</button>
                          }
                     </app-button-tooltip>
 

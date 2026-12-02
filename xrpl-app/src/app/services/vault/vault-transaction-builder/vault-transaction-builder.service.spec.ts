@@ -62,7 +62,7 @@ describe('VaultTransactionBuilderService', () => {
           expect(tx.AssetsMaximum).toBe('12345678');
      });
 
-     it('should send native XRP clawbacks as drops strings', async () => {
+     it('should reject native XRP clawbacks', async () => {
           spyOn(service, 'findSelectedVault').and.resolveTo({
                index: 'vault-1',
                Asset: { currency: 'XRP' },
@@ -70,7 +70,7 @@ describe('VaultTransactionBuilderService', () => {
                AssetsAvailable: '1000000',
           });
 
-          const tx = await service.buildClawbackVaultTx(
+          await expectAsync(service.buildClawbackVaultTx(
                { address: 'rOwner', classicAddress: 'rOwner' } as any,
                {} as any,
                {} as any,
@@ -78,9 +78,7 @@ describe('VaultTransactionBuilderService', () => {
                null,
                { selectedVaultId: 'vault-1', clawbackAmount: '1.5' },
                { existingMpts: [] }
-          );
-
-          expect(tx.Amount).toBe('1500000');
+          )).toBeRejectedWithError('Clawback is not available for XRP vaults because XRP has no issuer.');
      });
 
      it('should send MPT clawback amounts as base units', async () => {

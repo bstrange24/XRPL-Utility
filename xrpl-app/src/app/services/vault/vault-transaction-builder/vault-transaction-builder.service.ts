@@ -157,6 +157,10 @@ export class VaultTransactionBuilderService {
           const ledgerVault = selectedVault.result?.vault ?? selectedVault;
           const asset = ledgerVault.Asset || ledgerVault.SendMax;
 
+          if (asset?.currency === 'XRP') {
+               throw new Error('Clawback is not available for XRP vaults because XRP has no issuer.');
+          }
+
           const shareMptId = ledgerVault.ShareMPTID || ledgerVault.shareMPTID || '';
           const assetsTotal = this.parseLedgerAmount(ledgerVault.AssetsTotal);
           const assetsAvailable = this.parseLedgerAmount(ledgerVault.AssetsAvailable);
@@ -331,17 +335,17 @@ export class VaultTransactionBuilderService {
      private buildClawbackAmount(asset: any, amount: string, assetScale?: any): any {
           if (asset?.currency === 'XRP' || !asset) {
                return xrpl.xrpToDrops(amount);
-           }
-           if (!amount || amount === '0') {
-                if (asset?.mpt_issuance_id) {
-                     return { mpt_issuance_id: asset.mpt_issuance_id, value: '0' };
-                }
-                if (asset?.currency && asset.currency !== 'XRP') {
-                     return { currency: asset.currency, issuer: asset.issuer, value: '0' };
-                }
-                return '0';
-           }
-           if (asset?.mpt_issuance_id) {
+          }
+          if (!amount || amount === '0') {
+               if (asset?.mpt_issuance_id) {
+                    return { mpt_issuance_id: asset.mpt_issuance_id, value: '0' };
+               }
+               if (asset?.currency && asset.currency !== 'XRP') {
+                    return { currency: asset.currency, issuer: asset.issuer, value: '0' };
+               }
+               return '0';
+          }
+          if (asset?.mpt_issuance_id) {
                const parsedScale = typeof assetScale === 'number' ? assetScale : Number(assetScale);
                const scale = Number.isInteger(parsedScale) && parsedScale >= 0 && parsedScale <= 15 ? parsedScale : 0;
                return {
