@@ -318,7 +318,8 @@
                               [errorMessage]="subscriptionDateError()"
                               toggleLabel="Set Subscription Date"
                               atLabel="Subscription date"
-                              label="Subscription Date *"
+                              class="required-label"
+                              label="Subscription Date"
                               hint="Deposits are accepted until this time. After it, the investment period begins: deposits close, and the Loan Broker can originate loans using the vault's funds. Loans can only be created during this period, so deposit before this date and create Loans after it."
                          >
                          </app-xrpl-expiration-input>
@@ -333,7 +334,8 @@
                               [errorMessage]="redemptionDateError()"
                               toggleLabel="Set Redemption Date"
                               atLabel="Redemption date"
-                              label="Redemption Date *"
+                              class="required-label"
+                              label="Redemption Date"
                               hint="The investment period ends and depositors can redeem their shares after this time. Must be at least 3 minutes after the Subscription Date. The final payment of every loan must fall at least 60 seconds before this date."
                          >
                          </app-xrpl-expiration-input>

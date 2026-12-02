@@ -1,0 +1,5 @@
+app-xrpl-expiration-input.required-label ::ng-deep .expiration-label::after,
+app-xrpl-expiration-input.required-label ::ng-deep label::after {
+     content: " *";
+     color: #d32f2f;
+}
