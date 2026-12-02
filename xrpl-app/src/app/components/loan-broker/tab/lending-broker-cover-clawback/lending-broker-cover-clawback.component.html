@@ -175,7 +175,10 @@
                               You are about to clawback <strong>{{ clawbackAmount || 'maximum allowed' }}</strong> from the First-Loss Capital. @if (selectedBrokerMinimumCoverRequired()) {
                               <span class="block mt-1"> Maximum allowed: <strong>{{ selectedBrokerMinimumCoverRequired() }}</strong> </span>
                               } @if (!clawbackAmount) {
-                              <span class="block mt-1 text-yellow-600"> ⚠️ Amount not specified - will clawback up to the minimum cover required. </span>
+                              <span class="mt-1 flex items-start gap-1.5 text-yellow-600">
+                                   <ng-icon name="heroExclamationTriangle" size="18" class="alert-icon flex-shrink-0"></ng-icon>
+                                   <span>Amount not specified - will clawback up to the minimum cover required.</span>
+                              </span>
                               }
                          </p>
                     </div>

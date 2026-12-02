@@ -526,7 +526,7 @@ export class VaultDepositWithdrawComponent {
                return { currency: 'MPT', issuer: '', mptId: asset.mpt_issuance_id };
           }
           if (asset?.currency && asset?.issuer) {
-               return { currency: asset.currency, issuer: asset.issuer, mptId: '' };
+               return { currency: this.utilsService.normalizeCurrencyCode(asset.currency), issuer: asset.issuer, mptId: '' };
           }
           return { currency: '', issuer: '', mptId: '' };
      }
@@ -749,10 +749,7 @@ export class VaultDepositWithdrawComponent {
      closedEndedVaultDateError = computed(() => {
           const selectedVault = this.getSelectedVault();
           if (!selectedVault) return '';
-          return this.vaultUtilService.validateClosedEndedVaultAction(
-               selectedVault,
-               this.vaultStoreService.vaultAction()
-          ) || '';
+          return this.vaultUtilService.validateClosedEndedVaultAction(selectedVault, this.vaultStoreService.vaultAction()) || '';
      });
 
      canDepositWithdraw = computed(() => {

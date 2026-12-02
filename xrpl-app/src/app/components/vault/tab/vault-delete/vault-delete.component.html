@@ -136,35 +136,23 @@
 
                     <!-- Show asset details for non-XRP assets -->
                     @if (getAssetType() !== 'XRP' && getAssetType() !== 'Unknown') {
-                    <div class="md:col-span-2">
-                         <!-- <div class="rounded-2xl bg-gray-50 p-3 border border-gray-200"> -->
-                         <!-- <p class="text-xs font-semibold uppercase tracking-wider text-gray-500 mb-2">Asset Details</p> -->
-
+                    <div class="rounded-2xl bg-purple-50 p-4 border border-purple-200">
+                         <p class="text-xs font-semibold uppercase tracking-wider text-purple-700 mb-2">Asset Details</p>
                          @if (getAssetType() === 'MPT') {
-                         <div class="rounded-2xl bg-purple-50 p-4 border border-purple-200">
-                              <p class="text-xs font-semibold uppercase tracking-wider text-purple-500 mb-2">Asset Details</p>
-                              <div class="flex items-center gap-2">
-                                   <span class="text-sm text-gray-600">MPT Issuance ID:</span>
-                                   <code class="font-mono text-sm text-gray-900">{{ getAssetDetails().mptId }}</code>
-                              </div>
+                         <div class="flex items-center gap-2">
+                              <span class="text-sm text-gray-600">MPT Issuance ID:</span>
+                              <code class="font-mono text-sm text-gray-900">{{ getAssetDetails().mptId }}</code>
                          </div>
                          } @if (getAssetType() === 'IOU') {
                          <div class="flex items-center gap-2">
-                              <div class="rounded-2xl bg-blue-50 p-3 border border-blue-200">
-                                   <p class="text-xs font-semibold uppercase tracking-wider text-blue-500 mb-2">Asset Details</p>
-                                   <span class="text-sm text-blue-600">Currency:</span>
-                                   <code class="font-mono text-sm text-blue-900">{{ getAssetDetails().currency }}</code>
-                              </div>
+                              <span class="text-sm text-gray-600">Currency:</span>
+                              <code class="font-mono text-sm text-gray-900">{{ getAssetDetails().currency }}</code>
                          </div>
                          <div class="flex items-center gap-2 mt-1">
-                              <div class="rounded-2xl bg-gray-50 p-3 border border-gray-200">
-                                   <p class="text-xs font-semibold uppercase tracking-wider text-gray-500 mb-2">Asset Details</p>
-                                   <span class="text-sm text-gray-600">Issuer:</span>
-                                   <code class="font-mono text-sm text-gray-900">{{ getAssetDetails().issuer }}</code>
-                              </div>
+                              <span class="text-sm text-gray-600">Issuer:</span>
+                              <code class="font-mono text-sm text-gray-900">{{ getAssetDetails().issuer }}</code>
                          </div>
                          }
-                         <!-- </div> -->
                     </div>
                     }
 
