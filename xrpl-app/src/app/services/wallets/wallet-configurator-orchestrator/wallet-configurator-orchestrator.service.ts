@@ -22,10 +22,6 @@ export class WalletConfiguratorOrchestratorService extends PerformanceBaseCompon
 
      public readonly executionTimeValue = this.executionTime.asReadonly();
 
-     clearExecutionTime(): void {
-          this.executionTime.set('');
-     }
-
      async executeWalletFlow(config: WalletFlowConfig): Promise<{ success: boolean; wallet?: any }> {
           return this.measure(config.perfLabel, false, async () => {
                this.txUiService.clearTxResultsHash();

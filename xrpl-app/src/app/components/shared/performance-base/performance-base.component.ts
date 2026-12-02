@@ -13,6 +13,10 @@ export class PerformanceBaseComponent {
      // Shared signal for execution time — use in any child component
      protected executionTime = signal<string>('');
 
+     clearExecutionTime(): void {
+          this.executionTime.set('');
+     }
+
      /**
       * Wrap any async operation with performance timing
       * Only logs on testnet/devnet, never on mainnet

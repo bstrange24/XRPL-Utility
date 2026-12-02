@@ -124,6 +124,7 @@ export class AccountConfiguratorComponent extends WalletDestinationBase implemen
                this.txUiService.clearTxResultsHash();
                this.txUiService.clearAllOptionsAndMessages();
                this.txUiService.resetCurrentStepToIdle();
+               this.clearExecutionTime();
           }
           this.accountConfiguratorViewModelService.activeTab.set(tab);
           const accountInfo = this.accountConfiguratorViewModelService.accountInfo();

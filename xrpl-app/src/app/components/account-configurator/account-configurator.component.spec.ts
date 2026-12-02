@@ -321,6 +321,14 @@ describe('AccountConfiguratorComponent', () => {
                expect(transactionUiService.resetCurrentStepToIdle).toHaveBeenCalled();
           });
 
+          it('should clear execution time when switching tabs', async () => {
+               (component as any).executionTime.set('Execution time: 123 ms');
+
+               await component.setTab('modifyDepositAuth');
+
+               expect((component as any).executionTime()).toBe('');
+          });
+
           it('should ignore invalid tab', () => {
                component.setTab('invalidTab');
                expect(accountConfiguratorViewModelService.activeTab()).toBe('modifyAccountFlags');

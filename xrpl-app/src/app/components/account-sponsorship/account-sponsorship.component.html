@@ -58,7 +58,7 @@
           </div>
      </div>
 
-     @if (!isIdle()) {
+     @if (executionTime()) {
      <div class="mt-3">
           <app-execution-time-display [time]="executionTime()"></app-execution-time-display>
      </div>

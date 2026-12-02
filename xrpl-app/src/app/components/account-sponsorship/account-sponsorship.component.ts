@@ -87,7 +87,10 @@ export class AccountSponsorshipComponent extends WalletDestinationBase implement
      setTab(tab: string): void {
           if (SPONSORSHIP_TAB.includes(tab as SponsorshipTab)) {
                const nextTab = tab as SponsorshipTab;
-               if (this.sponsorshipViewModel.activeTab() !== nextTab) this.clearTransactionPreview();
+               if (this.sponsorshipViewModel.activeTab() !== nextTab) {
+                    this.clearTransactionPreview();
+                    this.clearExecutionTime();
+               }
                this.sponsorshipViewModel.activeTab.set(nextTab);
           }
      }
@@ -204,21 +207,23 @@ export class AccountSponsorshipComponent extends WalletDestinationBase implement
      }
 
      private async executeTransaction(tx: xrpl.SponsorshipSet | xrpl.SponsorshipTransfer, sponsorAddress = '', relatedAccount = ''): Promise<void> {
-          this.clearTransactionPreview();
-          const result = await this.sponsorshipOrchestrator.executeTransaction(tx, sponsorAddress);
-          if (!result.success) {
-               this.toastService.error(result.error || `${tx.TransactionType} failed.`, AppConstants.TOAST.ERROR);
-               return;
-          }
-          if (result.simulated) {
-               this.toastService.success(`Simulated ${tx.TransactionType}.`, AppConstants.TOAST.SUCCESS, false, result.hash, this.txUiService.explorerUrl() + 'tx/');
-               return;
-          }
-          if (!result.client || !result.wallet) {
-               this.toastService.error('Transaction completed without an account refresh context.', AppConstants.TOAST.ERROR);
-               return;
-          }
-          await this.handleTxResult({ success: true }, result.client, result.wallet, relatedAccount || null, null, '', { includeTicketObjects: true });
+          await this.withPerf('executeSponsorshipTransaction', async () => {
+               this.clearTransactionPreview();
+               const result = await this.sponsorshipOrchestrator.executeTransaction(tx, sponsorAddress);
+               if (!result.success) {
+                    this.toastService.error(result.error || `${tx.TransactionType} failed.`, AppConstants.TOAST.ERROR);
+                    return;
+               }
+               if (result.simulated) {
+                    this.toastService.success(`Simulated ${tx.TransactionType}.`, AppConstants.TOAST.SUCCESS, false, result.hash, this.txUiService.explorerUrl() + 'tx/');
+                    return;
+               }
+               if (!result.client || !result.wallet) {
+                    this.toastService.error('Transaction completed without an account refresh context.', AppConstants.TOAST.ERROR);
+                    return;
+               }
+               await this.handleTxResult({ success: true }, result.client, result.wallet, relatedAccount || null, null, '', { includeTicketObjects: true });
+          });
      }
 
      private clearTransactionPreview(): void {
