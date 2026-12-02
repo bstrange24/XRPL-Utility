@@ -25,6 +25,7 @@
 import { Client, Wallet, convertStringToHex, encodeMPTokenMetadata, MPTokenIssuanceCreateFlags, VaultWithdrawalPolicy, validate, signLoanSetByCounterparty, decode, LoanSet } from 'xrpl';
 import * as xrpl from 'xrpl';
 import fs from 'node:fs';
+import type { Amount, MPTAmount } from 'xrpl';
 
 // ---------------------------------------------------------------------------
 // Environment configuration
@@ -70,10 +71,11 @@ interface EnvConfig {
 
 type ArgValue = string | boolean;
 type Args = Record<string, ArgValue>;
+type AssetType = 'mpt' | 'xrp' | 'iou';
 
 function parseArgs(argv = process.argv.slice(2)): Args {
      const result: Args = {};
-     const valueFlags = new Set(['pay-installments', 'pay-amount', 'loan-id', 'vault-id', 'borrower', 'new-borrower', 'principal', 'interest-rate', 'payment-total', 'payment-interval', 'grace-period', 'origination-fee', 'service-fee', 'cover-amount', 'mint', 'vault-deposit', 'vault-withdraw', 'vault-clawback', 'vault-clawback-holder', 'vault-kind', 'profile', 'cover-withdraw', 'cover-clawback', 'copy-wallets-from']);
+     const valueFlags = new Set(['pay-installments', 'pay-amount', 'loan-id', 'vault-id', 'borrower', 'new-borrower', 'principal', 'interest-rate', 'payment-total', 'payment-interval', 'grace-period', 'origination-fee', 'service-fee', 'cover-amount', 'mint', 'vault-deposit', 'vault-withdraw', 'vault-clawback', 'vault-clawback-holder', 'vault-kind', 'profile', 'cover-withdraw', 'cover-clawback', 'copy-wallets-from', 'asset-type', 'iou-currency', 'iou-issuer', 'scale']);
      for (let i = 0; i < argv.length; i++) {
           const raw = argv[i];
           if (!raw.startsWith('-')) continue;
@@ -268,6 +270,26 @@ function saveWalletFile(walletFile: string, file: WalletFile): void {
 // Small helpers
 // ---------------------------------------------------------------------------
 
+function encodeCurrency(code: string): string {
+     if (code.length <= 3) return code.toUpperCase();
+     // Pad to 20 bytes, then hex
+     const hex = convertStringToHex(code).toUpperCase();
+     return hex.padEnd(40, '0').slice(0, 40);
+}
+
+function buildAmount(assetType: AssetType, value: string, mptId?: string, currency?: string, issuer?: string): string | { mpt_issuance_id: string; value: string } | { currency: string; issuer: string; value: string } {
+     if (assetType === 'xrp') {
+          return value; // drops
+     }
+     if (assetType === 'mpt') {
+          if (!mptId) throw new Error('mptId is required for MPT amounts');
+          return { mpt_issuance_id: mptId, value };
+     }
+     if (!currency || !issuer) throw new Error('currency and issuer are required for IOU amounts');
+     const encodedCurrency = encodeCurrency(currency);
+     return { currency: encodedCurrency, issuer, value };
+}
+
 function txResult(response: any): string | undefined {
      return response?.result?.meta?.TransactionResult;
 }
@@ -334,6 +356,7 @@ async function setupWallets(client: Client, create: boolean, walletFile: string)
           saveWalletFile(walletFile, file);
           console.log(`✅ Generated and funded wallets → ${walletFile}`);
      } else {
+          console.log(`Loading wallets from ${walletFile}`);
           file = loadWalletFile(walletFile);
      }
 
@@ -455,12 +478,27 @@ async function mintAsset(client: Client, issuer: Wallet, recipient: string, id: 
      console.log(`✅ Minted ${amount} base units to ${recipient}`);
 }
 
-async function createVault(client: Client, owner: Wallet, assetID: string, kind: 'open' | 'closed' = 'closed'): Promise<VaultSetup> {
+async function createVault(client: Client, owner: Wallet, kind: 'open' | 'closed' = 'closed', assetType: AssetType = 'mpt', assetMPTId?: string, iouCurrency?: string, iouIssuer?: string, scale?: number): Promise<VaultSetup> {
      const nowRipple = Math.floor(Date.now() / 1000) - 946684800;
+
+     let Asset: any;
+     if (assetType === 'mpt') {
+          if (!assetMPTId) throw new Error('MPT asset type requires an assetMPTIssuanceId.');
+          Asset = { mpt_issuance_id: assetMPTId };
+     } else if (assetType === 'xrp') {
+          Asset = { currency: 'XRP' };
+     } else if (assetType === 'iou') {
+          if (!iouCurrency || !iouIssuer) throw new Error('--iou-currency and --iou-issuer are required for IOU vaults.');
+          const encodedCurrency = encodeCurrency(iouCurrency);
+          Asset = { currency: encodedCurrency, issuer: iouIssuer };
+     } else {
+          throw new Error(`Unknown asset type: ${assetType}`);
+     }
+
      const tx: any = {
           TransactionType: 'VaultCreate',
           Account: owner.address,
-          Asset: { mpt_issuance_id: assetID },
+          Asset,
           Flags: 0,
           Data: convertStringToHex(JSON.stringify({ n: 'Combined Demo Vault', w: 'example.com' })),
           MPTokenMetadata: encodeMPTokenMetadata({
@@ -475,84 +513,81 @@ async function createVault(client: Client, owner: Wallet, assetID: string, kind:
           WithdrawalPolicy: VaultWithdrawalPolicy.vaultStrategyFirstComeFirstServe,
      };
 
+     // Scale is only valid for IOU
+     if (assetType === 'iou' && scale !== undefined) {
+          tx.Scale = scale;
+     }
+
      if (kind === 'open') {
           tx.VaultKind = 0;
           console.log('Create Vault tx (OPEN-ENDED):', tx);
-          validate(tx);
-          const response = await client.submitAndWait(tx, { wallet: owner, autofill: true });
-          assertSuccess(response, 'VaultCreate');
-          const nodes = (response.result.meta as any)?.AffectedNodes ?? [];
-          const node = nodes.find((n: any) => n.CreatedNode?.LedgerEntryType === 'Vault')?.CreatedNode;
-          if (!node) throw new Error('Vault ledger node not found.');
-          return {
-               vaultID: node.LedgerIndex,
-               assetMPTIssuanceId: assetID,
-               shareMPTIssuanceId: node.NewFields?.ShareMPTID,
-               vaultOwnerAddress: owner.address,
-               vaultPseudoAccount: node.NewFields?.Account,
-               loans: [],
-               testState: {},
-          };
+     } else {
+          const subscriptionDate = nowRipple + 120;
+          const redemptionDate = subscriptionDate + 86400 * 400;
+          tx.VaultKind = 1;
+          tx.SubscriptionDate = subscriptionDate;
+          tx.RedemptionDate = redemptionDate;
+          console.log('Create Vault tx (CLOSED-ENDED):', tx);
      }
 
-     // Closed-ended
-     const subscriptionDate = nowRipple + 120;
-     const redemptionDate = subscriptionDate + 86400 * 400;
-     tx.VaultKind = 1;
-     tx.SubscriptionDate = subscriptionDate;
-     tx.RedemptionDate = redemptionDate;
-     console.log('Create Vault tx (CLOSED-ENDED):', tx);
      validate(tx);
      const response = await client.submitAndWait(tx, { wallet: owner, autofill: true });
      assertSuccess(response, 'VaultCreate');
+
      const nodes = (response.result.meta as any)?.AffectedNodes ?? [];
      const node = nodes.find((n: any) => n.CreatedNode?.LedgerEntryType === 'Vault')?.CreatedNode;
      if (!node) throw new Error('Vault ledger node not found.');
-     return {
+
+     const result: VaultSetup = {
           vaultID: node.LedgerIndex,
-          assetMPTIssuanceId: assetID,
+          assetMPTIssuanceId: assetType === 'mpt' ? assetMPTId : undefined,
           shareMPTIssuanceId: node.NewFields?.ShareMPTID,
           vaultOwnerAddress: owner.address,
           vaultPseudoAccount: node.NewFields?.Account,
-          subscriptionDate,
-          redemptionDate,
           loans: [],
           testState: {},
      };
+
+     if (kind === 'closed') {
+          result.subscriptionDate = tx.SubscriptionDate;
+          result.redemptionDate = tx.RedemptionDate;
+     }
+
+     return result;
 }
 
-async function depositToVault(client: Client, depositor: Wallet, vaultID: string, assetID: string, amount: string): Promise<void> {
+async function depositToVault(client: Client, depositor: Wallet, vaultID: string, amount: string, assetType: AssetType, mptId?: string, currency?: string, issuer?: string): Promise<void> {
      const r = await client.submitAndWait(
           {
                TransactionType: 'VaultDeposit',
                Account: depositor.address,
                VaultID: vaultID,
-               Amount: { mpt_issuance_id: assetID, value: amount },
+               Amount: buildAmount(assetType, amount, mptId, currency, issuer) as Amount | MPTAmount,
           },
           { wallet: depositor, autofill: true }
      );
      assertSuccess(r, 'VaultDeposit');
 }
 
-async function withdrawFromVault(client: Client, depositor: Wallet, vaultID: string, assetID: string, amount: string): Promise<void> {
+async function withdrawFromVault(client: Client, depositor: Wallet, vaultID: string, amount: string, assetType: AssetType, mptId?: string, currency?: string, issuer?: string): Promise<void> {
      const r = await client.submitAndWait(
           {
                TransactionType: 'VaultWithdraw',
                Account: depositor.address,
                VaultID: vaultID,
-               Amount: { mpt_issuance_id: assetID, value: amount },
+               Amount: buildAmount(assetType, amount, mptId, currency, issuer) as any,
           },
           { wallet: depositor, autofill: true }
      );
      assertSuccess(r, 'VaultWithdraw');
 }
 
-async function clawbackToVault(client: Client, owner: Wallet, holder: string, vaultID: string, assetID: string, amount: string): Promise<void> {
-     const tx: xrpl.VaultClawback = {
+async function clawbackToVault(client: Client, owner: Wallet, holder: string, vaultID: string, amount: string, assetType: AssetType, mptId?: string, currency?: string, issuer?: string): Promise<void> {
+     const tx: any = {
           TransactionType: 'VaultClawback',
           Account: owner.address,
           VaultID: vaultID,
-          Amount: { value: amount, mpt_issuance_id: assetID },
+          Amount: buildAmount(assetType, amount, mptId, currency, issuer),
           Holder: holder,
      };
      console.log('Clawback to vault tx:', tx);
@@ -1329,34 +1364,48 @@ async function main(): Promise<void> {
           }
 
           // ---- Independent Vault ops ---------------------------------------------
+          const savedAssetType = ((state as any).assetType ?? value('asset-type', 'mpt')) as AssetType;
+          const savedIouCurrency = (state as any).iouCurrency as string | undefined;
+          const savedIouIssuer = (state as any).iouIssuer as string | undefined;
+
           if (requested('vault-deposit')) {
-               if (!state.vaultID || !state.assetMPTIssuanceId) {
-                    throw new Error('--vault-deposit requires vaultID and assetMPTIssuanceId in the state file.');
+               if (!state.vaultID) {
+                    throw new Error('--vault-deposit requires a vaultID in the state file.');
+               }
+               if (savedAssetType === 'mpt' && !state.assetMPTIssuanceId) {
+                    throw new Error('--vault-deposit for an MPT vault requires assetMPTIssuanceId.');
                }
                const amount = String(value('vault-deposit')!);
-               await depositToVault(client, wallets!.depositor, state.vaultID, state.assetMPTIssuanceId, amount);
-               console.log(`✅ VaultDeposit ${amount} base units from depositor`);
+               await depositToVault(client, wallets!.depositor, state.vaultID, amount, savedAssetType, state.assetMPTIssuanceId, savedIouCurrency, savedIouIssuer);
+               console.log(`✅ VaultDeposit ${amount} (${savedAssetType}) from depositor`);
                saveState(env.stateFile, state);
           }
 
           if (requested('vault-withdraw')) {
-               if (!state.vaultID || !state.assetMPTIssuanceId) {
-                    throw new Error('--vault-withdraw requires vaultID and assetMPTIssuanceId in the state file.');
+               if (!state.vaultID) {
+                    throw new Error('--vault-withdraw requires a vaultID in the state file.');
+               }
+               if (savedAssetType === 'mpt' && !state.assetMPTIssuanceId) {
+                    throw new Error('--vault-withdraw for an MPT vault requires assetMPTIssuanceId.');
                }
                const amount = String(value('vault-withdraw')!);
-               await withdrawFromVault(client, wallets!.depositor, state.vaultID, state.assetMPTIssuanceId, amount);
-               console.log(`✅ VaultWithdraw ${amount} base units to depositor`);
+               await withdrawFromVault(client, wallets!.depositor, state.vaultID, amount, savedAssetType, state.assetMPTIssuanceId, savedIouCurrency, savedIouIssuer);
+               console.log(`✅ VaultWithdraw ${amount} (${savedAssetType}) to depositor`);
                saveState(env.stateFile, state);
           }
 
           if (requested('vault-clawback')) {
-               if (!state.vaultID || !state.assetMPTIssuanceId) {
-                    throw new Error('--vault-clawback requires vaultID and assetMPTIssuanceId in the state file.');
+               if (!state.vaultID) {
+                    throw new Error('--vault-clawback requires a vaultID in the state file.');
+               }
+               const savedAssetType = ((state as any).assetType ?? value('asset-type', 'mpt')) as AssetType;
+               if (savedAssetType === 'xrp') {
+                    throw new Error('VaultClawback is not supported for XRP vaults. Clawback only works for MPT and IOU assets.');
                }
                const amount = String(value('vault-clawback')!);
                const holder = value('vault-clawback-holder', wallets!.depositor.classicAddress)!;
-               await clawbackToVault(client, wallets!.vaultOwner, holder, state.vaultID, state.assetMPTIssuanceId, amount);
-               console.log(`✅ VaultClawback ${amount} base units from ${holder}`);
+               await clawbackToVault(client, wallets!.vaultOwner, holder, state.vaultID, amount, savedAssetType, state.assetMPTIssuanceId, savedIouCurrency, savedIouIssuer);
+               console.log(`✅ VaultClawback ${amount} (${savedAssetType}) from ${holder}`);
                saveState(env.stateFile, state);
           }
 
@@ -1395,41 +1444,68 @@ async function main(): Promise<void> {
                console.log(`Asset MPT: ${state.assetMPTIssuanceId}`);
           }
 
+          const assetType = value('asset-type', 'mpt')!.toLowerCase() as AssetType;
+          if (!['mpt', 'xrp', 'iou'].includes(assetType)) {
+               throw new Error('--asset-type must be mpt, xrp, or iou.');
+          }
+
           if (fullTest || has('create-vault')) {
-               if (!state.assetMPTIssuanceId) {
-                    throw new Error('--create-vault requires an existing assetMPTIssuanceId. Run --create-mpt first.');
-               }
                if (state.vaultID) {
                     throw new Error(`Vault already recorded (${state.vaultID}). ` + `Delete it on-ledger with --delete-vault, or clear it locally with --reset-state, ` + `or manually remove "vaultID" from ${env.stateFile} if you intend to abandon it.`);
                }
-               const created = await createVault(client, wallets!.vaultOwner, state.assetMPTIssuanceId, vaultKind);
+
+               // MPT vaults still require a prior issuance
+               if (assetType === 'mpt' && !state.assetMPTIssuanceId) {
+                    throw new Error('MPT vault requires --create-mpt first (or an existing assetMPTIssuanceId).');
+               }
+
+               const created = await createVault(
+                    client,
+                    wallets!.vaultOwner,
+                    vaultKind,
+                    assetType,
+                    state.assetMPTIssuanceId, // only used when assetType === 'mpt'
+                    value('iou-currency'),
+                    value('iou-issuer'),
+                    value('scale') ? Number(value('scale')) : undefined
+               );
+
                Object.assign(state, created);
+               // Persist the asset type so later deposit/withdraw/clawback can format amounts correctly
+               (state as any).assetType = assetType;
+               if (assetType === 'iou') {
+                    (state as any).iouCurrency = value('iou-currency');
+                    (state as any).iouIssuer = value('iou-issuer');
+               }
+
                state.testState.vaultCreated = true;
                saveState(env.stateFile, state);
-               console.log(`Vault created: ${state.vaultID}`);
+               console.log(`Vault created: ${state.vaultID} (asset=${assetType})`);
 
-               // Mints stay sequential (same issuer account)
-               await mintAsset(client, wallets!.vaultOwner, wallets!.depositor.address, state.assetMPTIssuanceId, DEFAULTS.assetMintDepositor);
-               for (const borrower of Object.values(wallets!.borrowers)) {
-                    await mintAsset(client, wallets!.vaultOwner, borrower.address, state.assetMPTIssuanceId, DEFAULTS.assetMintBorrower);
+               // ---- MPT-only funding / authorization ----
+               if (assetType === 'mpt' && state.assetMPTIssuanceId) {
+                    await mintAsset(client, wallets!.vaultOwner, wallets!.depositor.address, state.assetMPTIssuanceId, DEFAULTS.assetMintDepositor);
+                    for (const borrower of Object.values(wallets!.borrowers)) {
+                         await mintAsset(client, wallets!.vaultOwner, borrower.address, state.assetMPTIssuanceId, DEFAULTS.assetMintBorrower);
+                    }
+
+                    const shareAuthTasks: Promise<void>[] = [];
+                    for (const borrower of Object.values(wallets!.borrowers)) {
+                         shareAuthTasks.push(authorizeMPT(client, borrower, state.shareMPTIssuanceId!, 'Share'));
+                    }
+                    shareAuthTasks.push(authorizeMPT(client, wallets!.depositor, state.shareMPTIssuanceId!, 'Share'));
+                    await Promise.all(shareAuthTasks);
+
+                    state.testState.participantsFunded = true;
+                    saveState(env.stateFile, state);
                }
-
-               // Parallel share authorization for all borrowers + depositor
-               const shareAuthTasks: Promise<void>[] = [];
-               for (const borrower of Object.values(wallets!.borrowers)) {
-                    shareAuthTasks.push(authorizeMPT(client, borrower, state.shareMPTIssuanceId!, 'Share'));
-               }
-               shareAuthTasks.push(authorizeMPT(client, wallets!.depositor, state.shareMPTIssuanceId!, 'Share'));
-               await Promise.all(shareAuthTasks);
-
-               state.testState.participantsFunded = true;
-               saveState(env.stateFile, state);
           }
 
           if (fullTest && state.vaultID && state.assetMPTIssuanceId) {
-               await depositToVault(client, wallets!.depositor, state.vaultID, state.assetMPTIssuanceId, DEFAULTS.vaultDeposit);
-               await withdrawFromVault(client, wallets!.depositor, state.vaultID, state.assetMPTIssuanceId, DEFAULTS.vaultWithdraw);
-               await clawbackToVault(client, wallets!.vaultOwner, wallets!.depositor.classicAddress, state.vaultID, state.assetMPTIssuanceId, DEFAULTS.vaultClawback);
+               const assetType: AssetType = 'mpt';
+               await depositToVault(client, wallets!.depositor, state.vaultID, DEFAULTS.vaultDeposit, assetType, state.assetMPTIssuanceId);
+               await withdrawFromVault(client, wallets!.depositor, state.vaultID, DEFAULTS.vaultWithdraw, assetType, state.assetMPTIssuanceId);
+               await clawbackToVault(client, wallets!.vaultOwner, wallets!.depositor.classicAddress, state.vaultID, DEFAULTS.vaultClawback, assetType, state.assetMPTIssuanceId);
                state.testState.vaultRoundTrip = true;
                saveState(env.stateFile, state);
           }
@@ -1644,6 +1720,10 @@ CREATION
   --create-loan                    Create a loan using saved broker.
   --new-borrower <key>             Create/fund another borrower wallet and save it.
   --borrower <key>                 Select borrower (default: default).
+  --asset-type mpt|xrp|iou         Default: mpt
+  --iou-currency USD               Required when asset-type=iou
+  --iou-issuer r...                Required when asset-type=iou
+  --scale 6                        Optional, IOU only
 
 MINTING
   --mint <baseUnits>               Mint DEMO to the selected borrower (use --borrower <key>).
@@ -1704,6 +1784,15 @@ Creation
   npx tsx loan-vault-v2.ts --dev --create-vault --save-wallets
   npx tsx loan-vault-v2.ts --dev --create-vault --vault-kind open --save-wallets
 
+  # Open-ended XRP vault
+  npx tsx loan-vault-v2.ts --dev --profile open --create-vault --vault-kind open --asset-type xrp --save-wallets
+
+  # Open-ended MPT vault (existing flow)
+  npx tsx loan-vault-v2.ts --dev --profile open --create-mpt --create-vault --vault-kind open --asset-type mpt --save-wallets
+
+  # Open-ended IOU vault
+  npx tsx loan-vault-v2.ts --dev --profile open --create-vault --vault-kind open --asset-type iou --iou-currency APEX --iou-issuer rGoFCFz8TmawyU5uTJqDUFHR2yNH85ENQ --save-wallets
+
   # Create Broker
   npx tsx loan-vault-v2.ts --dev --create-broker --save-wallets
 
@@ -1763,6 +1852,39 @@ Vault operations
   npx tsx loan-vault-v2.ts --dev --vault-deposit 5000 --save-wallets
   npx tsx loan-vault-v2.ts --dev --vault-withdraw 50 --save-wallets
   npx tsx loan-vault-v2.ts --dev --vault-clawback 1 --save-wallets
+
+  ##### Deposits
+  # MPT (default / existing flow)
+  npx tsx loan-vault-v2.ts --dev --profile open --vault-deposit 5000 --asset-type mpt --save-wallets
+
+  # XRP vault (amount is in drops)
+  npx tsx loan-vault-v2.ts --dev --profile open --vault-deposit 5000000 --asset-type xrp --save-wallets
+
+  # IOU vault
+  npx tsx loan-vault-v2.ts --dev --profile open --vault-deposit 100 --asset-type iou --save-wallets
+
+  ##### Withdrawals
+  # MPT
+  npx tsx loan-vault-v2.ts --dev --profile open --vault-withdraw 50 --asset-type mpt --save-wallets
+
+  # XRP (drops)
+  npx tsx loan-vault-v2.ts --dev --profile open --vault-withdraw 1000000 --asset-type xrp --save-wallets
+
+  # IOU
+  npx tsx loan-vault-v2.ts --dev --profile open --vault-withdraw 10 --asset-type iou --save-wallets
+
+  ##### Clawbacks
+  # MPT (defaults to depositor as holder)
+  npx tsx loan-vault-v2.ts --dev --profile open --vault-clawback 1 --save-wallets
+
+  # Explicit holder
+  npx tsx loan-vault-v2.ts --dev --profile open --vault-clawback 1 --vault-clawback-holder rHolderAddress... --asset-type mpt --save-wallets
+
+  # XRP
+  npx tsx loan-vault-v2.ts --dev --profile open --vault-clawback 100000 --asset-type xrp --save-wallets
+
+  # IOU
+  npx tsx loan-vault-v2.ts --dev --profile open --vault-clawback 5 --asset-type iou --save-wallets
 
   # Open profile
   npx tsx loan-vault-v2.ts --dev --profile open --vault-deposit 5000 --save-wallets

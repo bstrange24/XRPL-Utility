@@ -34,7 +34,7 @@ const VAULT_SUMMARY_CONFIG: SummaryTextConfig = {
 };
 
 type SortKey = 'amount' | 'owner' | 'sequence' | 'policy';
-type VaultQuickFilterKey = 'all' | 'owned';
+type VaultQuickFilterKey = 'all' | 'owned' | 'iou' | 'mpt' | 'xrp';
 
 @Component({
      selector: 'app-vault-summary',
@@ -113,9 +113,12 @@ export class VaultSummaryComponent {
      ];
 
      // Quick Filter Options (no expiration for vaults)
-     quickFilters: { key: 'all' | 'owned'; label: string; icon: string; color: string }[] = [
+     quickFilters: { key: VaultQuickFilterKey; label: string; icon: string; color: string }[] = [
           { key: 'all', label: 'All', icon: 'heroSquares2x2', color: 'blue' },
           { key: 'owned', label: 'Owned', icon: 'heroUser', color: 'green' },
+          { key: 'iou', label: 'IOU', icon: 'heroCurrencyDollar', color: 'amber' },
+          { key: 'mpt', label: 'MPT', icon: 'heroCube', color: 'purple' },
+          { key: 'xrp', label: 'XRP', icon: 'heroBanknotes', color: 'blue' },
      ];
 
      explorerUrl = this.txUiService.explorerUrl;
@@ -158,10 +161,23 @@ export class VaultSummaryComponent {
                // 1. Return all vaults (no filtering)
                // 2. Return empty array
                // Option 1 is usually better for UX
+          } else if (quickFilter === 'iou') {
+               vaults = vaults.filter(vault => this.isIouVault(vault));
+          } else if (quickFilter === 'mpt') {
+               vaults = vaults.filter(vault => vault.currency === 'MPT');
+          } else if (quickFilter === 'xrp') {
+               vaults = vaults.filter(vault => vault.currency === 'XRP');
           }
 
           return vaults;
      });
+
+     private isIouVault(vault: AnyVaultDisplayItem): boolean {
+          if (vault.currency === 'IOU') return true;
+          if (!vault.currency || vault.currency === 'Unknown' || vault.currency === 'MPT' || vault.currency === 'XRP') return false;
+
+          return !!vault.issuer || !!(vault.Asset?.currency && vault.Asset.currency !== 'XRP' && !vault.Asset.mpt_issuance_id);
+     }
 
      sortedVaults = computed(() => {
           let items = [...this.filteredVaults()];
@@ -220,6 +236,15 @@ export class VaultSummaryComponent {
           if (quickFilter === 'owned' && this.filteredVaults().length === 0) {
                return `No owned vaults found`;
           }
+          if (quickFilter === 'iou' && this.filteredVaults().length === 0) {
+               return `No IOU vaults found`;
+          }
+          if (quickFilter === 'mpt' && this.filteredVaults().length === 0) {
+               return `No MPT vaults found`;
+          }
+          if (quickFilter === 'xrp' && this.filteredVaults().length === 0) {
+               return `No XRP vaults found`;
+          }
           if (count === 0) {
                switch (tab) {
                     case 'createVault':
@@ -246,7 +271,24 @@ export class VaultSummaryComponent {
 
      getQuickFilterClass(filterKey: string): string {
           const isActive = this.activeQuickFilter() === filterKey;
-          let colorClass = filterKey === 'all' ? 'btn-filter-blue' : 'btn-filter-green';
+          let colorClass: string;
+          switch (filterKey) {
+               case 'owned':
+                    colorClass = 'btn-filter-green';
+                    break;
+               case 'iou':
+                    colorClass = 'btn-filter-amber';
+                    break;
+               case 'mpt':
+                    colorClass = 'btn-filter-purple';
+                    break;
+               case 'xrp':
+                    colorClass = 'btn-filter-blue';
+                    break;
+               default:
+                    colorClass = 'btn-filter-blue';
+                    break;
+          }
           return isActive ? `${colorClass} ${colorClass}-active` : colorClass;
      }
 
@@ -254,7 +296,7 @@ export class VaultSummaryComponent {
           this.searchQuery.set(value);
      }
 
-     setQuickFilter(filter: 'all' | 'owned') {
+     setQuickFilter(filter: VaultQuickFilterKey) {
           this.activeQuickFilter.set(filter);
      }
 
