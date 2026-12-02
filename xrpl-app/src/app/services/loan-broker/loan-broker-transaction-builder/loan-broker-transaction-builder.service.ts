@@ -8,6 +8,7 @@ import { PrepareTxEnvironmentResult } from '../../transaction-environment/tx-env
 import { XrplCacheService } from '../../xrpl-cache/xrpl-cache.service';
 import { XrplTransactionService } from '../../xrpl-transactions/xrpl-transaction.service';
 import { LoanBrokerStoreService } from '../loan-broker-store/loan-broker-store.service';
+import { MptUtilService } from '../../mpt/mpt-util/mpt-util.service';
 
 @Injectable({
      providedIn: 'root',
@@ -17,6 +18,7 @@ export class LoanBrokerTransactionBuilderService {
      public readonly xrplTransactionService = inject(XrplTransactionService);
      public readonly xrplCacheService = inject(XrplCacheService);
      public readonly loanBrokerStoreService = inject(LoanBrokerStoreService);
+     private readonly mptUtilService = inject(MptUtilService);
      private readonly xrplCache = inject(XrplCacheService);
 
      /**
@@ -93,7 +95,8 @@ export class LoanBrokerTransactionBuilderService {
 
           // Get the asset from the vault
           const asset = await this.getBrokerAsset(client, selectedBroker.VaultID);
-          const amountValue = this.buildAmount(asset, amount);
+          const assetScale = await this.getMptAssetScale(client, asset);
+          const amountValue = this.buildAmount(asset, amount, assetScale);
 
           return {
                TransactionType: 'LoanBrokerCoverDeposit',
@@ -119,8 +122,9 @@ export class LoanBrokerTransactionBuilderService {
 
           // Get the asset type from the vault
           const asset = await this.getBrokerAsset(client, selectedBroker.VaultID);
+          const assetScale = await this.getMptAssetScale(client, asset);
 
-          const amountValue = this.buildAmount(asset, amount);
+          const amountValue = this.buildAmount(asset, amount, assetScale);
 
           const tx: any = {
                TransactionType: 'LoanBrokerCoverWithdraw',
@@ -157,6 +161,7 @@ export class LoanBrokerTransactionBuilderService {
           if (asset?.currency === 'XRP') {
                throw new Error('XRP cover cannot be clawed back');
           }
+          const assetScale = await this.getMptAssetScale(client, asset);
 
           const tx: any = {
                TransactionType: 'LoanBrokerCoverClawback',
@@ -169,7 +174,7 @@ export class LoanBrokerTransactionBuilderService {
 
           // Amount is optional - include if provided
           if (amount && amount.trim().length > 0 && parseFloat(amount) > 0) {
-               const amountValue = this.buildAmount(asset, amount);
+               const amountValue = this.buildAmount(asset, amount, assetScale);
                tx.Amount = amountValue;
           }
 
@@ -239,13 +244,23 @@ export class LoanBrokerTransactionBuilderService {
      /**
       * Helper: Build amount object based on asset type
       */
-     private buildAmount(asset: any, amount: string): any {
+     private async getMptAssetScale(client: xrpl.Client, asset: any): Promise<number | null> {
+          if (!asset?.mpt_issuance_id) return null;
+          try {
+               return await this.mptUtilService.getMptAssetScale(client, asset.mpt_issuance_id);
+          } catch {
+               return 0;
+          }
+     }
+
+     private buildAmount(asset: any, amount: string, assetScale?: number | null): any {
           if (asset?.currency === 'XRP') {
                return xrpl.xrpToDrops(amount);
           } else if (asset?.mpt_issuance_id) {
+               const scale = typeof assetScale === 'number' && Number.isInteger(assetScale) ? assetScale : 0;
                return {
                     mpt_issuance_id: asset.mpt_issuance_id,
-                    value: amount,
+                    value: this.mptUtilService.convertToBaseUnits(amount, scale),
                };
           } else if (asset?.currency && asset?.issuer) {
                return {

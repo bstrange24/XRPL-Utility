@@ -122,7 +122,11 @@
                                         </app-summary-key-value>
                                         } @if (loan.remainingBalance) {
                                         <app-summary-key-value label="Remaining Balance">
-                                             <span class="font-mono text-xs font-semibold" [class.text-green-600]="parseFloat(loan.remainingBalance) > 0" [class.text-gray-400]="parseFloat(loan.remainingBalance) === 0"> {{ loan.remainingBalance }} </span>
+                                             <span class="font-mono text-xs font-semibold" [class.text-green-600]="parseFloat(formatRemainingBalance(loan)) > 0" [class.text-gray-400]="parseFloat(formatRemainingBalance(loan)) === 0"> {{ formatRemainingBalance(loan) }} </span>
+                                        </app-summary-key-value>
+                                        } @if (formatMinimumPayment(loan)) {
+                                        <app-summary-key-value label="Minimum Payment (with interest)">
+                                             <span class="font-mono text-xs font-semibold text-blue-700">{{ formatMinimumPayment(loan) }}</span>
                                         </app-summary-key-value>
                                         } @if (loan.Data) {
                                         <app-summary-key-value label="Data">

@@ -61,6 +61,14 @@ export class LoanPayComponent {
           effect(() => {
                this.canPayLoanChange.emit(this.canPayLoan());
           });
+
+          effect(() => {
+               const loanId = this.loanStoreService.selectedLoanId();
+               const brokerId = this.loanStoreService.loanBrokerId();
+               if (loanId && brokerId) {
+                    this.loanBrokerIdSelected.emit(brokerId);
+               }
+          });
      }
 
      // Form field accessors
@@ -152,7 +160,8 @@ export class LoanPayComponent {
           if (raw === undefined || raw === null || raw === '') return '';
           if (this.isAssetMPT()) {
                const scale = this.loanStoreService.assetScale();
-               return scale === null ? String(raw) : this.mptUtilService.formatMptAmount(raw, scale);
+               if (scale === null) return String(raw);
+               return String(raw).includes('.') ? String(raw) : this.mptUtilService.formatMptAmount(raw, scale);
           }
           return this.isSelectedLoanXrp() && /^\d+$/.test(String(raw)) ? `${Number(raw) / 1_000_000} XRP` : String(raw);
      }
@@ -180,6 +189,54 @@ export class LoanPayComponent {
           return loan?.InterestRate ?? 0;
      }
 
+     public selectedLoanMinimumPayment(): string {
+          const loan = this.getSelectedLoan();
+          if (!loan) return '';
+
+          if (this.isAssetMPT()) {
+               const scale = this.loanStoreService.assetScale();
+               if (scale === null) return '';
+               const remainingRaw = loan.TotalValueOutstanding ?? loan.PrincipalOutstanding;
+               const remainingDisplay = this.formatMptLoanAmount(remainingRaw, scale);
+               const periodicDisplay = this.formatMptLoanAmount(loan.PeriodicPayment, scale);
+               const feeDisplay = this.formatMptLoanAmount(loan.LoanServiceFee, scale);
+
+               const remaining = Number(remainingDisplay);
+               const periodic = Number(periodicDisplay);
+               const fee = Number(feeDisplay);
+               if (!Number.isFinite(remaining)) return '';
+
+               // When a periodic payment exceeds the remaining balance, this is effectively
+               // the final payment. Otherwise, the minimum due is periodic + service fee.
+               let minimum = periodic > 0 && periodic + fee <= remaining
+                    ? periodic + fee
+                    : remaining + fee;
+               if (minimum > remaining && periodic > 0 && periodic + fee > remaining) {
+                    minimum = remaining;
+               }
+               return `${minimum.toFixed(scale).replace(/0+$/, '').replace(/\.$/, '')} MPT`;
+          }
+
+          const periodic = Number(loan.PeriodicPayment ?? 0);
+          const serviceFee = Number(loan.LoanServiceFee ?? 0);
+          if (!Number.isFinite(periodic) || !Number.isFinite(serviceFee)) return '';
+          const minimum = periodic + serviceFee;
+          if (this.isAssetXRP()) {
+               return `${minimum.toFixed(6)} XRP`;
+          }
+          return `${minimum}`;
+     }
+
+     private formatMptLoanAmount(raw: string | number | undefined, scale: number): string {
+          if (raw === undefined || raw === null || raw === '') return '0';
+          const text = String(raw);
+          if (text.includes('.')) {
+               return Number(text).toFixed(scale).replace(/0+$/, '').replace(/\.$/, '') || '0';
+          }
+          const formatted = this.mptUtilService.formatMptAmount(text, scale);
+          return formatted;
+     }
+
      public selectedLoanStatus(): string {
           const loan = this.getSelectedLoan();
           if (!loan) return 'unknown';
@@ -196,7 +253,7 @@ export class LoanPayComponent {
                const raw = loan.TotalValueOutstanding ?? loan.PrincipalOutstanding;
                const scale = this.loanStoreService.assetScale();
                if (raw !== undefined && raw !== null && scale !== null) {
-                    return this.mptUtilService.formatMptAmount(raw, scale);
+                    return String(raw).includes('.') ? String(raw) : this.mptUtilService.formatMptAmount(raw, scale);
                }
           }
           return loan.remainingBalance || loan.PrincipalRequested || '0';

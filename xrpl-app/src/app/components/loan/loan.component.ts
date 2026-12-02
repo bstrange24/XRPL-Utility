@@ -246,9 +246,17 @@ export class LoanComponent extends WalletDestinationBase implements OnInit, OnDe
 
           // If creating a loan, ensure we're using the vault owner
           if (currentTab === 'createLoan') {
+               const loanBrokerId = this.loanStoreService.loanBrokerId();
+               if (loanBrokerId) {
+                    try {
+                         await this.loadLoanBrokerAndVault(env.client, loanBrokerId);
+                    } catch (error) {
+                         this.toastService.error(error instanceof Error ? error.message : 'Failed to load the selected loan broker and vault.', AppConstants.TOAST.ERROR);
+                         return;
+                    }
+               }
                // Get the selected LoanBroker to find its owner
                const brokers = this.loanBrokerStoreService.existingBrokers();
-               const loanBrokerId = this.loanStoreService.loanBrokerId();
                const broker = brokers.find(b => (b.id || b.index) === loanBrokerId);
 
                if (broker) {

@@ -283,16 +283,70 @@ export class LoanSetComponent {
      }
 
      get principalRequestedXrp(): string {
-          const drops = this.loanStoreService.principalRequested();
-          if (!drops) return '0';
+          const principal = this.loanStoreService.principalRequested();
+          if (!principal) return '0';
+          const brokerId = this.loanStoreService.loanBrokerId();
+          const broker = this.loanBrokerStoreService.existingBrokers().find((item: any) =>
+               [item.id, item.index, item.LoanBrokerID].some(id => id && String(id) === String(brokerId))
+          );
+          const vault = broker?.VaultID
+               ? this.vaultStoreService.existingVaults().find((item: any) => [item.index, item.id].some(id => id && String(id) === String(broker.VaultID)))
+               : null;
+          const asset = vault?.Asset || vault?.SendMax;
+
+          if (asset?.mpt_issuance_id) {
+               const scale = this.loanStoreService.assetScale();
+               if (scale !== null) {
+                    try {
+                         const baseUnits = BigInt(principal);
+                         const divisor = 10n ** BigInt(scale);
+                         const whole = baseUnits / divisor;
+                         const fraction = (baseUnits % divisor).toString().padStart(scale, '0').replace(/0+$/, '');
+                         return fraction ? `${whole}.${fraction}` : whole.toString();
+                    } catch {}
+               }
+               return principal;
+          }
+
+          if (asset?.currency && asset.currency !== 'XRP') return principal;
+
           try {
-               return xrpl.dropsToXrp(drops).toString();
+               return xrpl.dropsToXrp(principal).toString();
           } catch {
-               return drops.toString();
+               return principal.toString();
           }
      }
 
      set principalRequestedXrp(value: string) {
+          const brokerId = this.loanStoreService.loanBrokerId();
+          const broker = this.loanBrokerStoreService.existingBrokers().find((item: any) =>
+               [item.id, item.index, item.LoanBrokerID].some(id => id && String(id) === String(brokerId))
+          );
+          const vault = broker?.VaultID
+               ? this.vaultStoreService.existingVaults().find((item: any) => [item.index, item.id].some(id => id && String(id) === String(broker.VaultID)))
+               : null;
+          const asset = vault?.Asset || vault?.SendMax;
+
+          if (asset?.mpt_issuance_id) {
+               const scale = this.loanStoreService.assetScale();
+               if (scale !== null) {
+                    try {
+                         const [whole = '0', decimal = ''] = value.trim().split('.');
+                         if (decimal.length > scale) throw new Error('Too many decimal places');
+                         const baseUnits = (BigInt(whole) * (10n ** BigInt(scale)) + BigInt(decimal.padEnd(scale, '0') || '0')).toString();
+                         this.loanStoreService.setField('principalRequested', baseUnits);
+                         return;
+                    } catch {}
+               }
+               this.loanStoreService.setField('principalRequested', value);
+               return;
+          }
+
+          if (asset?.currency && asset.currency !== 'XRP') {
+               this.loanStoreService.setField('principalRequested', value);
+               return;
+          }
+
           try {
                const drops = xrpl.xrpToDrops(value);
                this.loanStoreService.setField('principalRequested', drops);

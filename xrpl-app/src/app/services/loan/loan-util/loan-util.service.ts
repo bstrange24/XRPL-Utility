@@ -40,6 +40,12 @@ export class LoanUtilService {
           const loanId = loan.index || loan.id;
           if (loanId) {
                this.loanStoreService.setField('selectedLoanId', loanId);
+               this.loanStoreService.setField('loanBrokerId', loan.LoanBrokerID || '');
+               this.loanStoreService.setField('paymentAmount', '');
+               this.loanStoreService.setField('assetScale', null);
+               this.loanStoreService.setField('tfLoanOverpayment', false);
+               this.loanStoreService.setField('tfLoanFullPayment', false);
+               this.loanStoreService.setField('tfLoanLatePayment', false);
           }
      }
 
@@ -49,7 +55,7 @@ export class LoanUtilService {
           const mapped = await Promise.all(
                filtered.map(async (obj: any): Promise<LoanDisplayItem> => {
                     const loanBrokerId = obj.LoanBrokerID || '';
-                    const principalRequested = this.formatXRPLNumber(obj.PrincipalRequested);
+                    const principalRequested = obj.PrincipalRequested?.toString() ?? '0';
 
                     let decodedData = '';
                     if (obj.Data) {
@@ -60,7 +66,7 @@ export class LoanUtilService {
                          }
                     }
 
-                    const remainingBalance = this.formatXRPLNumber(obj.TotalValueOutstanding ?? obj.PrincipalOutstanding) || principalRequested;
+                    const remainingBalance = (obj.TotalValueOutstanding ?? obj.PrincipalOutstanding)?.toString() || principalRequested;
 
                     // Determine loan status
                     let status: 'active' | 'defaulted' | 'closed' | 'pending' | 'impaired' = 'active';
@@ -81,10 +87,10 @@ export class LoanUtilService {
                          PrincipalRequested: principalRequested,
                          Counterparty: obj.Counterparty || '',
                          Data: decodedData,
-                         LoanOriginationFee: this.formatXRPLNumber(obj.LoanOriginationFee),
-                         LoanServiceFee: this.formatXRPLNumber(obj.LoanServiceFee),
-                         LatePaymentFee: this.formatXRPLNumber(obj.LatePaymentFee),
-                         ClosePaymentFee: this.formatXRPLNumber(obj.ClosePaymentFee),
+                         LoanOriginationFee: obj.LoanOriginationFee?.toString(),
+                         LoanServiceFee: obj.LoanServiceFee?.toString(),
+                         LatePaymentFee: obj.LatePaymentFee?.toString(),
+                         ClosePaymentFee: obj.ClosePaymentFee?.toString(),
                          OverpaymentFee: obj.OverpaymentFee,
                          InterestRate: obj.InterestRate,
                          LateInterestRate: obj.LateInterestRate,
@@ -125,7 +131,7 @@ export class LoanUtilService {
           const mapped = await Promise.all(
                filtered.map(async (obj: any): Promise<LoanDisplayItem> => {
                     const loanBrokerId = obj.LoanBrokerID || '';
-                    const principalRequested = this.formatXRPLNumber(obj.PrincipalRequested);
+                    const principalRequested = obj.PrincipalRequested?.toString() ?? '0';
 
                     let decodedData = '';
                     if (obj.Data) {
@@ -155,10 +161,10 @@ export class LoanUtilService {
                          PrincipalRequested: principalRequested,
                          Counterparty: obj.Counterparty || '',
                          Data: decodedData,
-                         LoanOriginationFee: this.formatXRPLNumber(obj.LoanOriginationFee),
-                         LoanServiceFee: this.formatXRPLNumber(obj.LoanServiceFee),
-                         LatePaymentFee: this.formatXRPLNumber(obj.LatePaymentFee),
-                         ClosePaymentFee: this.formatXRPLNumber(obj.ClosePaymentFee),
+                         LoanOriginationFee: obj.LoanOriginationFee?.toString(),
+                         LoanServiceFee: obj.LoanServiceFee?.toString(),
+                         LatePaymentFee: obj.LatePaymentFee?.toString(),
+                         ClosePaymentFee: obj.ClosePaymentFee?.toString(),
                          OverpaymentFee: obj.OverpaymentFee,
                          InterestRate: obj.InterestRate,
                          LateInterestRate: obj.LateInterestRate,

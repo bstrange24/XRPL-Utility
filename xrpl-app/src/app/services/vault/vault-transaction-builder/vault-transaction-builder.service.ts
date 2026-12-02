@@ -114,7 +114,9 @@ export class VaultTransactionBuilderService {
           this.validateAmount(amount);
 
           // Build the amount
-          const amountValue = this.buildAmount(selectedVault.result ? selectedVault.result.vault.Asset : asset, amount);
+          const ledgerVault = selectedVault.result?.vault ?? selectedVault;
+          const assetScale = await this.resolveMptAssetScale(client, asset, ledgerVault, vaultState, vaultState.mpt);
+          const amountValue = this.buildAmount(selectedVault.result ? selectedVault.result.vault.Asset : asset, amount, assetScale);
 
           const tx: xrpl.VaultDeposit = {
                TransactionType: 'VaultDeposit',
@@ -134,7 +136,9 @@ export class VaultTransactionBuilderService {
           this.validateAmount(amount);
 
           // Build the amount
-          const amountValue = this.buildAmount(selectedVault.result ? selectedVault.result.vault.Asset : asset, amount);
+          const ledgerVault = selectedVault.result?.vault ?? selectedVault;
+          const assetScale = await this.resolveMptAssetScale(client, asset, ledgerVault, vaultState, vaultState.mpt);
+          const amountValue = this.buildAmount(selectedVault.result ? selectedVault.result.vault.Asset : asset, amount, assetScale);
 
           const tx: xrpl.VaultWithdraw = {
                TransactionType: 'VaultWithdraw',
@@ -301,13 +305,14 @@ export class VaultTransactionBuilderService {
           }
      }
 
-     private buildAmount(asset: any, amount: string): any {
+     private buildAmount(asset: any, amount: string, assetScale?: number | null): any {
           if (asset?.currency === 'XRP') {
                return xrpl.xrpToDrops(amount);
           } else if (asset?.mpt_issuance_id) {
+               const scale = typeof assetScale === 'number' && Number.isInteger(assetScale) ? assetScale : 0;
                return {
                     mpt_issuance_id: asset.mpt_issuance_id,
-                    value: amount,
+                    value: this.mptUtilService.convertToBaseUnits(amount, scale),
                };
           } else if (asset?.currency && asset?.issuer) {
                return {

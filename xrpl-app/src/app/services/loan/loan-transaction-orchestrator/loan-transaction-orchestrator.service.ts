@@ -92,13 +92,12 @@ export class LoanTransactionOrchestratorService {
                // Step 1: First signer (the initiator - Vault Owner)
                const firstWallet = xrpl.Wallet.fromSeed(wallet.seed!); // Use the provided wallet directly
                const firstSigned = firstWallet.sign(txToSign);
-               const firstTx = xrpl.decode(firstSigned.tx_blob);
 
                // Step 2: Create counterparty wallet from seed (Borrower)
                const counterpartyWallet = xrpl.Wallet.fromSeed(counterpartySeed);
 
                // Step 3: Counterparty signs using signLoanSetByCounterparty
-               const fullySigned = xrpl.signLoanSetByCounterparty(counterpartyWallet, firstTx as any);
+               const fullySigned = xrpl.signLoanSetByCounterparty(counterpartyWallet, firstSigned.tx_blob);
 
                console.log('fullySigned: ', fullySigned);
 

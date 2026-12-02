@@ -61,6 +61,11 @@
                          <p class="text-xs text-gray-500">Remaining Balance</p>
                          <p class="font-mono text-sm font-semibold text-gray-900">{{ selectedLoanRemainingBalance() }}</p>
                     </div>
+                    } @if (selectedLoanMinimumPayment()) {
+                    <div>
+                         <p class="text-xs text-gray-500">Minimum Payment (with interest)</p>
+                         <p class="font-mono text-sm font-semibold text-gray-900">{{ selectedLoanMinimumPayment() }}</p>
+                    </div>
                     }
                     <div>
                          <p class="text-xs text-gray-500">Status</p>
@@ -101,7 +106,7 @@
                     </div>
                     @if (isAssetMPT()) {
                     <div>
-                         <p class="text-xs text-gray-500">⚠️ MPT Amount</p>
+                         <p class="text-xs text-gray-500">MPT Amount</p>
                          <p class="text-xs text-amber-600">Enter in MPT units; up to {{ loanStoreService.assetScale() }} decimal places are supported.</p>
                     </div>
                     }
@@ -203,7 +208,7 @@
                     <div class="flex items-start gap-3">
                          <ng-icon name="heroExclamationTriangle" size="20" class="text-yellow-500 flex-shrink-0 mt-0.5" />
                          <div>
-                              <p class="text-sm font-medium text-yellow-800">⚠️ Late Payment</p>
+                              <p class="text-sm font-medium text-yellow-800">Late Payment</p>
                               <p class="text-sm text-yellow-700 mt-1">This payment will be marked as <strong>late</strong>. Late interest rates may apply.</p>
                          </div>
                     </div>
