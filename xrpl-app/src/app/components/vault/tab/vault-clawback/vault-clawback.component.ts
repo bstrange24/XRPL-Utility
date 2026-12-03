@@ -512,33 +512,33 @@ export class VaultClawbackComponent {
 
      public getAssetType(): string {
           const vault = this.getSelectedVault();
-          if (!vault) return 'Unknown';
-          const asset = vault.Asset || vault.SendMax;
-          if (!asset) return 'Unknown';
-
-          if (asset?.currency === 'XRP') return 'XRP';
-          if (asset?.mpt_issuance_id) return 'MPT';
-          if (asset?.currency && asset?.issuer) return 'IOU';
-          if (typeof asset === 'string') return 'XRP';
-          return 'Unknown';
+          return this.vaultUtilService.getAssetType(vault);
+          // if (!vault) return 'Unknown';
+          // const asset = vault.Asset || vault.SendMax;
+          // if (!asset) return 'Unknown';
+          // if (asset?.currency === 'XRP') return 'XRP';
+          // if (asset?.mpt_issuance_id) return 'MPT';
+          // if (asset?.currency && asset?.issuer) return 'IOU';
+          // if (typeof asset === 'string') return 'XRP';
+          // return 'Unknown';
      }
 
      public getAssetDetails(): { currency: string; issuer: string; mptId: string } {
           const vault = this.getSelectedVault();
-          if (!vault) return { currency: '', issuer: '', mptId: '' };
-          const asset = vault.Asset || vault.SendMax;
-          if (!asset) return { currency: '', issuer: '', mptId: '' };
-
-          if (asset?.currency === 'XRP') {
-               return { currency: 'XRP', issuer: '', mptId: '' };
-          }
-          if (asset?.mpt_issuance_id) {
-               return { currency: 'MPT', issuer: '', mptId: asset.mpt_issuance_id };
-          }
-          if (asset?.currency && asset?.issuer) {
-               return { currency: asset.currency, issuer: asset.issuer, mptId: '' };
-          }
-          return { currency: '', issuer: '', mptId: '' };
+          return this.vaultUtilService.getAssetDetails(vault);
+          // if (!vault) return { currency: '', issuer: '', mptId: '' };
+          // const asset = vault.Asset || vault.SendMax;
+          // if (!asset) return { currency: '', issuer: '', mptId: '' };
+          // if (asset?.currency === 'XRP') {
+          //      return { currency: 'XRP', issuer: '', mptId: '' };
+          // }
+          // if (asset?.mpt_issuance_id) {
+          //      return { currency: 'MPT', issuer: '', mptId: asset.mpt_issuance_id };
+          // }
+          // if (asset?.currency && asset?.issuer) {
+          //      return { currency: this.utilsService.normalizeCurrencyCode(asset.currency), issuer: asset.issuer, mptId: '' };
+          // }
+          // return { currency: '', issuer: '', mptId: '' };
      }
 
      public selectedHolderBalance(): string | null {

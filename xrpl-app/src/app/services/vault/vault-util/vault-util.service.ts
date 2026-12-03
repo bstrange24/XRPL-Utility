@@ -173,6 +173,33 @@ export class VaultUtilService {
           return 'N/A';
      }
 
+     public getAssetType(vault: any): string {
+          if (!vault) return 'Unknown';
+          const asset = vault.Asset || vault.SendMax;
+          if (!asset) return 'Unknown';
+          if (asset?.currency === 'XRP') return 'XRP';
+          if (asset?.mpt_issuance_id) return 'MPT';
+          if (asset?.currency && asset?.issuer) return 'IOU';
+          if (typeof asset === 'string') return 'XRP';
+          return 'Unknown';
+     }
+
+     public getAssetDetails(vault: any): { currency: string; issuer: string; mptId: string } {
+          if (!vault) return { currency: '', issuer: '', mptId: '' };
+          const asset = vault.Asset || vault.SendMax;
+          if (!asset) return { currency: '', issuer: '', mptId: '' };
+          if (asset?.currency === 'XRP') {
+               return { currency: 'XRP', issuer: '', mptId: '' };
+          }
+          if (asset?.mpt_issuance_id) {
+               return { currency: 'MPT', issuer: '', mptId: asset.mpt_issuance_id };
+          }
+          if (asset?.currency && asset?.issuer) {
+               return { currency: this.utilsService.normalizeCurrencyCode(asset.currency), issuer: asset.issuer, mptId: '' };
+          }
+          return { currency: '', issuer: '', mptId: '' };
+     }
+
      formatVaultAmountDetailed(asset: any, assetsMaximum?: any): { amount: string; currency: string; issuer: string; display: string; fullDisplay: string } {
           if (!asset) {
                return { amount: '0', currency: 'Unknown', issuer: '', display: 'N/A', fullDisplay: 'N/A' };
@@ -253,11 +280,7 @@ export class VaultUtilService {
                return `${xrpl.dropsToXrp(amount)} XRP`;
           }
 
-          const currency = asset?.mpt_issuance_id
-               ? 'MPT'
-               : asset?.currency && asset?.issuer
-                 ? this.utilsService.normalizeCurrencyCode(asset.currency)
-                 : 'Unknown';
+          const currency = asset?.mpt_issuance_id ? 'MPT' : asset?.currency && asset?.issuer ? this.utilsService.normalizeCurrencyCode(asset.currency) : 'Unknown';
           return `${amount} ${currency}`;
      }
 

@@ -279,9 +279,7 @@ export class LoanUtilService {
      }
 
      private findLoanBroker(loanBrokerId: string) {
-          return this.loanBrokerStoreService.existingBrokers().find(broker =>
-               [broker.id, broker.index, broker.LoanBrokerID].some(id => id && String(id) === loanBrokerId)
-          );
+          return this.loanBrokerStoreService.existingBrokers().find(broker => [broker.id, broker.index, broker.LoanBrokerID].some(id => id && String(id) === loanBrokerId));
      }
 
      /**

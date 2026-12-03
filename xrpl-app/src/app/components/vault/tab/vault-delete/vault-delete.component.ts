@@ -12,6 +12,7 @@ import { VaultViewModelService } from '../../../../services/vault/vault-view-mod
 import { VaultUtilService } from '../../../../services/vault/vault-util/vault-util.service';
 import { WalletManagerService } from '../../../../services/wallets/manager/wallet-manager.service';
 import { FieldHelperComponent } from '../../../shared/field-helper/field-helper.component';
+import { UtilsService } from '../../../../services/utils/util-service/utils.service';
 
 @Component({
      selector: 'app-vault-delete',
@@ -26,6 +27,7 @@ export class VaultDeleteComponent {
      public readonly vaultUtilService = inject(VaultUtilService);
      public readonly viewModel = inject(VaultViewModelService);
      private readonly walletManager = inject(WalletManagerService);
+     private readonly utilsService = inject(UtilsService);
 
      // Helper Items for Vault
      readonly vaultSelectorHelperItems = AppConstants.VAULT_SELECTOR_HELPER_ITEMS;
@@ -112,45 +114,33 @@ export class VaultDeleteComponent {
 
      public getAssetType(): string {
           const vault = this.getSelectedVault();
-          if (!vault) return 'Unknown';
-
-          const asset = vault.Asset || vault.SendMax;
-          if (!asset) return 'Unknown';
-
-          if (asset?.currency === 'XRP') return 'XRP';
-          if (asset?.mpt_issuance_id) return 'MPT';
-          if (asset?.currency && asset?.issuer) return 'IOU';
-          if (typeof asset === 'string') return 'XRP';
-
-          return 'Unknown';
+          return this.vaultUtilService.getAssetType(vault);
+          // if (!vault) return 'Unknown';
+          // const asset = vault.Asset || vault.SendMax;
+          // if (!asset) return 'Unknown';
+          // if (asset?.currency === 'XRP') return 'XRP';
+          // if (asset?.mpt_issuance_id) return 'MPT';
+          // if (asset?.currency && asset?.issuer) return 'IOU';
+          // if (typeof asset === 'string') return 'XRP';
+          // return 'Unknown';
      }
 
      public getAssetDetails(): { currency: string; issuer: string; mptId: string } {
           const vault = this.getSelectedVault();
-          if (!vault) return { currency: '', issuer: '', mptId: '' };
-
-          const asset = vault.Asset || vault.SendMax;
-          if (!asset) return { currency: '', issuer: '', mptId: '' };
-
-          if (asset?.currency === 'XRP') {
-               return { currency: 'XRP', issuer: '', mptId: '' };
-          }
-          if (asset?.mpt_issuance_id) {
-               return { currency: 'MPT', issuer: '', mptId: asset.mpt_issuance_id };
-          }
-          if (asset?.currency && asset?.issuer) {
-               return { currency: asset.currency, issuer: asset.issuer, mptId: '' };
-          }
-
-          return { currency: '', issuer: '', mptId: '' };
-     }
-
-     public selectedVaultAmoun23t(): string {
-          const vault = this.getSelectedVault();
-          if (!vault) return 'N/A';
-
-          const sendMax = vault.Asset || vault.SendMax;
-          return this.vaultUtilService.formatVaultAmount(sendMax);
+          return this.vaultUtilService.getAssetDetails(vault);
+          // if (!vault) return { currency: '', issuer: '', mptId: '' };
+          // const asset = vault.Asset || vault.SendMax;
+          // if (!asset) return { currency: '', issuer: '', mptId: '' };
+          // if (asset?.currency === 'XRP') {
+          //      return { currency: 'XRP', issuer: '', mptId: '' };
+          // }
+          // if (asset?.mpt_issuance_id) {
+          //      return { currency: 'MPT', issuer: '', mptId: asset.mpt_issuance_id };
+          // }
+          // if (asset?.currency && asset?.issuer) {
+          //      return { currency: this.utilsService.normalizeCurrencyCode(asset.currency), issuer: asset.issuer, mptId: '' };
+          // }
+          // return { currency: '', issuer: '', mptId: '' };
      }
 
      public selectedVaultOwner(): string {

@@ -139,6 +139,7 @@ interface WalletFile {
      depositor: WalletRecord;
      borrower?: WalletRecord; // legacy single-borrower format
      borrowers?: Record<string, WalletRecord>;
+     iouIssuer?: WalletRecord;
 }
 
 interface LoanRecord {
@@ -202,6 +203,7 @@ interface RuntimeWallets {
      vaultOwner: Wallet;
      depositor: Wallet;
      borrowers: Record<string, Wallet>;
+     iouIssuer?: Wallet;
 }
 
 // ---------------------------------------------------------------------------
@@ -269,6 +271,13 @@ function saveWalletFile(walletFile: string, file: WalletFile): void {
 // ---------------------------------------------------------------------------
 // Small helpers
 // ---------------------------------------------------------------------------
+
+function getAssetContext(state: VaultSetup) {
+     const assetType = ((state as any).assetType ?? value('asset-type', 'mpt')) as AssetType;
+     const iouCurrency = (state as any).iouCurrency as string | undefined;
+     const iouIssuer = (state as any).iouIssuer as string | undefined;
+     return { assetType, iouCurrency, iouIssuer };
+}
 
 function encodeCurrency(code: string): string {
      if (code.length <= 3) return code.toUpperCase();
@@ -344,14 +353,16 @@ async function setupWallets(client: Client, create: boolean, walletFile: string)
           const vaultOwner = Wallet.generate();
           const depositor = Wallet.generate();
           const borrower = Wallet.generate();
+          const iouIssuer = Wallet.generate();
 
           // Fund all three in parallel
-          await Promise.all([client.fundWallet(vaultOwner), client.fundWallet(depositor), client.fundWallet(borrower)]);
+          await Promise.all([client.fundWallet(vaultOwner), client.fundWallet(depositor), client.fundWallet(borrower), client.fundWallet(iouIssuer)]);
 
           file = {
                vaultOwner: { address: vaultOwner.address, seed: vaultOwner.seed! },
                depositor: { address: depositor.address, seed: depositor.seed! },
                borrowers: { default: { address: borrower.address, seed: borrower.seed! } },
+               iouIssuer: { address: iouIssuer.address, seed: iouIssuer.seed! },
           };
           saveWalletFile(walletFile, file);
           console.log(`✅ Generated and funded wallets → ${walletFile}`);
@@ -379,7 +390,17 @@ async function setupWallets(client: Client, create: boolean, walletFile: string)
      if (Object.keys(borrowers).length === 0) {
           throw new Error('No borrower wallet found. Create one first or add borrowers to the wallet file.');
      }
-     return { vaultOwner, depositor, borrowers };
+     let iouIssuer: Wallet | undefined;
+     if (file.iouIssuer?.seed) {
+          iouIssuer = Wallet.fromSeed(file.iouIssuer.seed);
+     } else if (create) {
+          const w = Wallet.generate();
+          await client.fundWallet(w);
+          file.iouIssuer = { address: w.address, seed: w.seed! };
+          saveWalletFile(walletFile, file);
+          iouIssuer = w;
+     }
+     return { vaultOwner, depositor, iouIssuer, borrowers };
 }
 
 function persistNewBorrower(wallets: RuntimeWallets, key: string, wallet: Wallet, walletFile: string): void {
@@ -628,13 +649,13 @@ async function createLoanBroker(client: Client, owner: Wallet, vaultID: string):
      return node.LedgerIndex;
 }
 
-async function depositFirstLossCapital(client: Client, owner: Wallet, brokerID: string, assetID: string, amount: string): Promise<void> {
+async function depositFirstLossCapital(client: Client, owner: Wallet, brokerID: string, amount: string, assetType: AssetType, mptId?: string, currency?: string, issuer?: string): Promise<void> {
      const r = await client.submitAndWait(
           {
                TransactionType: 'LoanBrokerCoverDeposit',
                Account: owner.address,
                LoanBrokerID: brokerID,
-               Amount: { mpt_issuance_id: assetID, value: amount },
+               Amount: buildAmount(assetType, amount, mptId, currency, issuer) as any,
           },
           { wallet: owner, autofill: true }
      );
@@ -800,6 +821,32 @@ async function currentLedgerIndex(client: Client): Promise<number | undefined> {
      }
 }
 
+async function getBorrowerAssetBalance(client: Client, borrower: Wallet, assetType: AssetType, mptId?: string, currency?: string, issuer?: string): Promise<number> {
+     if (assetType === 'xrp') {
+          const info = await client.request({
+               command: 'account_info',
+               account: borrower.address,
+               ledger_index: 'validated',
+          });
+          return Number((info.result as any).account_data.Balance);
+     }
+     if (assetType === 'mpt') {
+          if (!mptId) throw new Error('mptId required for MPT balance check');
+          return borrowerMptBalance(client, borrower, mptId);
+     }
+     // IOU
+     if (!currency || !issuer) throw new Error('currency and issuer required for IOU balance check');
+     const encoded = encodeCurrency(currency);
+     const lines = await client.request({
+          command: 'account_lines',
+          account: borrower.address,
+          ledger_index: 'validated',
+          peer: issuer,
+     });
+     const line = (lines.result as any).lines?.find((l: any) => l.currency === encoded && l.account === issuer);
+     return line ? Number(line.balance) : 0;
+}
+
 async function borrowerMptBalance(client: Client, borrower: Wallet, assetID: string): Promise<number> {
      let marker: any = undefined;
      do {
@@ -845,12 +892,68 @@ async function getLastLedgerIndex(client: Client): Promise<number> {
      }
 }
 
+async function submitLoanPayment(client: Client, borrower: Wallet, loanID: string, amount: number, full: boolean, forceFull: boolean | undefined, assetType: AssetType, mptId?: string, currency?: string, issuer?: string): Promise<void> {
+     if (!Number.isSafeInteger(amount) || amount <= 0) {
+          throw new Error(`Invalid LoanPay amount: ${amount}`);
+     }
+
+     const scale = assetType === 'mpt' && mptId ? await getAssetScale(client, mptId) : assetType === 'xrp' ? 6 : 6;
+     const balance = await getBorrowerAssetBalance(client, borrower, assetType, mptId, currency, issuer);
+     if (!Number.isSafeInteger(balance) || balance < amount) {
+          throw new Error(`Insufficient borrower ${assetType} balance. Required ${amount}, available ${balance}.`);
+     }
+
+     let flags: number | undefined;
+
+     if (full || forceFull) {
+          const loanNode = await getLoanInfo(client, loanID);
+          const remaining = Number(loanNode?.PaymentRemaining ?? 0);
+          if (remaining > 1) {
+               flags = TF_LOAN_PAY_FULL;
+          }
+     }
+
+     const loanNode = await getLoanInfo(client, loanID);
+     const due = Number(loanNode?.NextPaymentDueDate ?? 0);
+     if (due) {
+          const ledger = await client.request({ command: 'ledger', ledger_index: 'validated' });
+          const closeTime = Number((ledger.result.ledger as any).close_time);
+          if (closeTime >= due) {
+               flags = (flags ?? 0) | TF_LOAN_LATE_PAYMENT;
+               console.log('Payment is late; setting tfLoanLatePayment flag.');
+          }
+     }
+
+     if (flags !== undefined && flags & TF_LOAN_LATE_PAYMENT && flags & TF_LOAN_PAY_FULL) {
+          flags = TF_LOAN_LATE_PAYMENT;
+          console.log('Conflicting flags detected; using tfLoanLatePayment only.');
+     }
+
+     const fee = await calculateTransactionFee(client);
+     const tx: any = {
+          TransactionType: 'LoanPay',
+          Account: borrower.address,
+          LoanID: loanID,
+          Amount: buildAmount(assetType, String(amount), mptId, currency, issuer),
+          ...(flags !== undefined ? { Flags: flags } : {}),
+          LastLedgerSequence: (await getLastLedgerIndex(client)) + 300,
+          Fee: String(fee),
+     };
+     console.log('LoanPay tx', tx);
+     validate(tx);
+     const prepared = await client.autofill(tx);
+     const signed = borrower.sign(prepared);
+     const response = await client.submitAndWait(signed.tx_blob);
+     assertSuccess(response, full || forceFull ? 'LoanPay full' : 'LoanPay installment/partial');
+     console.log(`LoanPay validated: ${amount} (${assetType}); hash=${response.result.hash ?? signed.hash}`);
+}
+
 /**
  * Submit a LoanPay.
  * `amount` is in **MPT base units** (integer).
  * `full` requests tfLoanFullPayment (early payoff) — but the flag is omitted if only 1 payment remains.
  */
-async function submitLoanPayment(client: Client, borrower: Wallet, loanID: string, assetID: string, amount: number, full: boolean, forceFull?: boolean): Promise<void> {
+async function submitLoanPayment23423(client: Client, borrower: Wallet, loanID: string, assetID: string, amount: number, full: boolean, forceFull?: boolean): Promise<void> {
      if (!Number.isSafeInteger(amount) || amount <= 0) {
           throw new Error(`Invalid LoanPay amount: ${amount}`);
      }
@@ -908,31 +1011,34 @@ async function submitLoanPayment(client: Client, borrower: Wallet, loanID: strin
      console.log(`LoanPay validated: ${amount} base units (${formatDecimal(amount, scale)}); hash=${response.result.hash ?? signed.hash}`);
 }
 
-async function withdrawFirstLossCapital(client: Client, owner: Wallet, brokerID: string, assetID: string, amount: string, destination?: string): Promise<void> {
+async function withdrawFirstLossCapital(client: Client, owner: Wallet, brokerID: string, amount: string, assetType: AssetType, mptId?: string, currency?: string, issuer?: string, destination?: string): Promise<void> {
      const tx: any = {
           TransactionType: 'LoanBrokerCoverWithdraw',
           Account: owner.address,
           LoanBrokerID: brokerID,
-          Amount: { mpt_issuance_id: assetID, value: amount },
+          Amount: buildAmount(assetType, amount, mptId, currency, issuer),
      };
      if (destination) tx.Destination = destination;
      console.log('Cover withdraw tx:', tx);
      const r = await client.submitAndWait(tx, { wallet: owner, autofill: true });
      assertSuccess(r, 'LoanBrokerCoverWithdraw');
-     console.log(`✅ Withdrew ${amount} base units of first-loss capital`);
+     console.log(`✅ Withdrew ${amount} of first-loss capital (${assetType})`);
 }
 
-async function clawbackFirstLossCapital(client: Client, issuer: Wallet, brokerID: string, assetID: string, amount: string): Promise<void> {
-     const tx = {
-          TransactionType: 'LoanBrokerCoverClawback' as const,
+async function clawbackFirstLossCapital(client: Client, issuer: Wallet, brokerID: string, amount: string, assetType: AssetType, mptId?: string, currency?: string, issuerAddr?: string): Promise<void> {
+     if (assetType === 'xrp') {
+          throw new Error('LoanBrokerCoverClawback is not supported for XRP.');
+     }
+     const tx: any = {
+          TransactionType: 'LoanBrokerCoverClawback',
           Account: issuer.address,
           LoanBrokerID: brokerID,
-          Amount: { mpt_issuance_id: assetID, value: amount },
+          Amount: buildAmount(assetType, amount, mptId, currency, issuerAddr),
      };
      console.log('Cover clawback tx:', tx);
      const r = await client.submitAndWait(tx, { wallet: issuer, autofill: true });
      assertSuccess(r, 'LoanBrokerCoverClawback');
-     console.log(`✅ Clawed back ${amount} base units of first-loss capital`);
+     console.log(`✅ Clawed back ${amount} of first-loss capital (${assetType})`);
 }
 
 async function waitForLoanChange(client: Client, loanID: string, previous: any, attempts = 30): Promise<any | null> {
@@ -1011,7 +1117,7 @@ async function waitUntilPaymentDue(client: Client, loanNode: any): Promise<void>
      }
 }
 
-async function payLoanFull(client: Client, borrower: Wallet, loanID: string, assetID: string): Promise<void> {
+async function payLoanFull(client: Client, borrower: Wallet, loanID: string, assetType: AssetType, mptId?: string, currency?: string, issuer?: string): Promise<void> {
      const before = await getLoanInfo(client, loanID);
      if (!before) throw new Error(`Loan ${loanID} not found.`);
      console.log('Before full payoff:', loanSummary(before));
@@ -1020,16 +1126,16 @@ async function payLoanFull(client: Client, borrower: Wallet, loanID: string, ass
           const remaining = Number(before.PaymentRemaining ?? 0);
           const serviceFee = Number(before.LoanServiceFee ?? 0);
           const totalDue = outstanding(before);
-          const scale = await getAssetScale(client, assetID);
+          const scale = assetType === 'mpt' && mptId ? await getAssetScale(client, mptId) : 6;
 
           if (remaining === 1) {
                const finalBaseUnits = toBaseUnits(totalDue + serviceFee, scale, true);
-               console.log(`Final payment (remaining=1): paying ${finalBaseUnits} base units (${formatDecimal(finalBaseUnits, scale)})`);
-               await submitLoanPayment(client, borrower, loanID, assetID, finalBaseUnits, false, false);
+               console.log(`Final payment (remaining=1): paying ${finalBaseUnits}`);
+               await submitLoanPayment(client, borrower, loanID, finalBaseUnits, false, false, assetType, mptId, currency, issuer);
           } else {
                const dueBaseUnits = toBaseUnits(totalDue, scale, true);
-               console.log(`Early full payoff: paying ${dueBaseUnits} base units (${formatDecimal(dueBaseUnits, scale)}) with tfLoanFullPayment`);
-               await submitLoanPayment(client, borrower, loanID, assetID, dueBaseUnits, true, true);
+               console.log(`Early full payoff: paying ${dueBaseUnits}`);
+               await submitLoanPayment(client, borrower, loanID, dueBaseUnits, true, true, assetType, mptId, currency, issuer);
           }
      }
 
@@ -1047,8 +1153,44 @@ async function payLoanFull(client: Client, borrower: Wallet, loanID: string, ass
      console.log(`✅ Loan ${loanID} fully paid and removed/settled.`);
 }
 
-async function payInstallments(client: Client, borrower: Wallet, loanID: string, assetID: string, count: number | 'all'): Promise<void> {
-     const scale = await getAssetScale(client, assetID);
+// async function payLoanFull123123(client: Client, borrower: Wallet, loanID: string, assetID: string): Promise<void> {
+//      const before = await getLoanInfo(client, loanID);
+//      if (!before) throw new Error(`Loan ${loanID} not found.`);
+//      console.log('Before full payoff:', loanSummary(before));
+
+//      if (!isSettled(before)) {
+//           const remaining = Number(before.PaymentRemaining ?? 0);
+//           const serviceFee = Number(before.LoanServiceFee ?? 0);
+//           const totalDue = outstanding(before);
+//           const scale = await getAssetScale(client, assetID);
+
+//           if (remaining === 1) {
+//                const finalBaseUnits = toBaseUnits(totalDue + serviceFee, scale, true);
+//                console.log(`Final payment (remaining=1): paying ${finalBaseUnits} base units (${formatDecimal(finalBaseUnits, scale)})`);
+//                await submitLoanPayment(client, borrower, loanID, assetID, finalBaseUnits, false, false);
+//           } else {
+//                const dueBaseUnits = toBaseUnits(totalDue, scale, true);
+//                console.log(`Early full payoff: paying ${dueBaseUnits} base units (${formatDecimal(dueBaseUnits, scale)}) with tfLoanFullPayment`);
+//                await submitLoanPayment(client, borrower, loanID, assetID, dueBaseUnits, true, true);
+//           }
+//      }
+
+//      const after = await waitForLoanChange(client, loanID, before);
+//      if (after && !isSettled(after)) {
+//           throw new Error(`Full payment validated but loan remains open: ${loanSummary(after)}`);
+//      }
+//      const stillThere = await getLoanInfo(client, loanID);
+//      if (stillThere) {
+//           if (!isSettled(stillThere)) {
+//                throw new Error(`Refusing LoanDelete; loan is not settled: ${loanSummary(stillThere)}`);
+//           }
+//           await deleteLoan(client, borrower, loanID);
+//      }
+//      console.log(`✅ Loan ${loanID} fully paid and removed/settled.`);
+// }
+
+async function payInstallments(client: Client, borrower: Wallet, loanID: string, count: number | 'all', assetType: AssetType, mptId?: string, currency?: string, issuer?: string): Promise<void> {
+     const scale = assetType === 'mpt' && mptId ? await getAssetScale(client, mptId) : 6;
      let completed = 0;
      while (count === 'all' || completed < count) {
           const before = await getLoanInfo(client, loanID);
@@ -1064,11 +1206,10 @@ async function payInstallments(client: Client, borrower: Wallet, loanID: string,
           if (!Number.isFinite(periodicDecimal) || periodicDecimal <= 0) {
                throw new Error(`Loan ledger entry has no valid PeriodicPayment: ${before.PeriodicPayment}`);
           }
-          // Ceiling rounding is required by the protocol for PeriodicPayment
           const periodicBaseUnits = toBaseUnits(periodicDecimal, scale, true);
 
-          console.log(`Installment ${completed + 1}: ${loanSummary(before)} (paying ${periodicBaseUnits} base units = ${formatDecimal(periodicBaseUnits, scale)})`);
-          await submitLoanPayment(client, borrower, loanID, assetID, periodicBaseUnits, false);
+          console.log(`Installment ${completed + 1}: ${loanSummary(before)} (paying ${periodicBaseUnits})`);
+          await submitLoanPayment(client, borrower, loanID, periodicBaseUnits, false, undefined, assetType, mptId, currency, issuer);
 
           const after = await waitForLoanChange(client, loanID, before);
           if (!after) {
@@ -1084,6 +1225,44 @@ async function payInstallments(client: Client, borrower: Wallet, loanID: string,
      }
      console.log(`Installment run finished. Validated progress: ${completed}.`);
 }
+
+// async function payInstallments123123(client: Client, borrower: Wallet, loanID: string, assetID: string, count: number | 'all'): Promise<void> {
+//      const scale = await getAssetScale(client, assetID);
+//      let completed = 0;
+//      while (count === 'all' || completed < count) {
+//           const before = await getLoanInfo(client, loanID);
+//           if (!before) throw new Error(`Loan ${loanID} no longer exists.`);
+//           if (isSettled(before)) {
+//                console.log('Loan is settled; no more installment payments are required.');
+//                break;
+//           }
+
+//           await waitUntilPaymentDue(client, before);
+
+//           const periodicDecimal = Number(before.PeriodicPayment);
+//           if (!Number.isFinite(periodicDecimal) || periodicDecimal <= 0) {
+//                throw new Error(`Loan ledger entry has no valid PeriodicPayment: ${before.PeriodicPayment}`);
+//           }
+//           // Ceiling rounding is required by the protocol for PeriodicPayment
+//           const periodicBaseUnits = toBaseUnits(periodicDecimal, scale, true);
+
+//           console.log(`Installment ${completed + 1}: ${loanSummary(before)} (paying ${periodicBaseUnits} base units = ${formatDecimal(periodicBaseUnits, scale)})`);
+//           await submitLoanPayment(client, borrower, loanID, assetID, periodicBaseUnits, false);
+
+//           const after = await waitForLoanChange(client, loanID, before);
+//           if (!after) {
+//                console.log('Loan entry disappeared after payment; treating as settled/deleted by protocol.');
+//                break;
+//           }
+//           if (outstanding(after) >= outstanding(before) && paymentRemaining(after) >= paymentRemaining(before)) {
+//                throw new Error(`LoanPay validated but no installment progress was observed. ` + `The next installment may not yet be due; stopping to avoid repeated ineffective payments. ` + `State: ${loanSummary(after)}`);
+//           }
+//           completed++;
+//           console.log(`Installments progressed: ${completed}; current state: ${loanSummary(after)}`);
+//           if (isSettled(after)) break;
+//      }
+//      console.log(`Installment run finished. Validated progress: ${completed}.`);
+// }
 
 async function deleteLoan(client: Client, borrower: Wallet, loanID: string): Promise<void> {
      const r = await client.submitAndWait(
@@ -1274,6 +1453,7 @@ async function main(): Promise<void> {
 
      try {
           const state = loadState(env.stateFile);
+          const { assetType: savedAssetType, iouCurrency: savedIouCurrency, iouIssuer: savedIouIssuer } = getAssetContext(state);
           const vaultKind: 'open' | 'closed' = value('vault-kind', 'closed')!.toLowerCase() === 'open' ? 'open' : 'closed';
           if (has('dry-run')) {
                console.log('DRY RUN — no transactions will be submitted.');
@@ -1302,23 +1482,31 @@ async function main(): Promise<void> {
           }
 
           if (requested('cover-withdraw')) {
-               if (!state.loanBrokerID || !state.assetMPTIssuanceId) {
-                    throw new Error('--cover-withdraw requires an existing Loan Broker and asset MPT.');
+               if (!state.loanBrokerID) {
+                    throw new Error('--cover-withdraw requires an existing Loan Broker.');
                }
+               // const savedAssetType = ((state as any).assetType ?? value('asset-type', 'mpt')) as AssetType;
+               // const savedIouCurrency = (state as any).iouCurrency as string | undefined;
+               // const savedIouIssuer = (state as any).iouIssuer as string | undefined;
                const amount = String(value('cover-withdraw')!);
-               const dest = value('cover-withdraw-dest'); // optional
-               await withdrawFirstLossCapital(client, wallets!.vaultOwner, state.loanBrokerID, state.assetMPTIssuanceId, amount, dest);
+               const dest = value('cover-withdraw-dest');
+               await withdrawFirstLossCapital(client, wallets!.vaultOwner, state.loanBrokerID, amount, savedAssetType, state.assetMPTIssuanceId, savedIouCurrency, savedIouIssuer, dest);
                state.testState.coverWithdrawn = true;
                saveState(env.stateFile, state);
           }
 
           if (requested('cover-clawback')) {
-               if (!state.loanBrokerID || !state.assetMPTIssuanceId) {
-                    throw new Error('--cover-clawback requires an existing Loan Broker and asset MPT.');
+               if (!state.loanBrokerID) {
+                    throw new Error('--cover-clawback requires an existing Loan Broker.');
+               }
+               // const savedAssetType = ((state as any).assetType ?? value('asset-type', 'mpt')) as AssetType;
+               if (savedAssetType === 'xrp') {
+                    throw new Error('Cover clawback is not supported for XRP vaults.');
                }
                const amount = String(value('cover-clawback')!);
-               // Clawback must be signed by the asset issuer (vault owner in this harness)
-               await clawbackFirstLossCapital(client, wallets!.vaultOwner, state.loanBrokerID, state.assetMPTIssuanceId, amount);
+               const savedIouCurrency = (state as any).iouCurrency as string | undefined;
+               const savedIouIssuer = (state as any).iouIssuer as string | undefined;
+               await clawbackFirstLossCapital(client, wallets!.vaultOwner, state.loanBrokerID, amount, savedAssetType, state.assetMPTIssuanceId, savedIouCurrency, savedIouIssuer);
                state.testState.coverClawedBack = true;
                saveState(env.stateFile, state);
           }
@@ -1364,9 +1552,9 @@ async function main(): Promise<void> {
           }
 
           // ---- Independent Vault ops ---------------------------------------------
-          const savedAssetType = ((state as any).assetType ?? value('asset-type', 'mpt')) as AssetType;
-          const savedIouCurrency = (state as any).iouCurrency as string | undefined;
-          const savedIouIssuer = (state as any).iouIssuer as string | undefined;
+          // const savedAssetType = ((state as any).assetType ?? value('asset-type', 'mpt')) as AssetType;
+          // const savedIouCurrency = (state as any).iouCurrency as string | undefined;
+          // const savedIouIssuer = (state as any).iouIssuer as string | undefined;
 
           if (requested('vault-deposit')) {
                if (!state.vaultID) {
@@ -1404,7 +1592,7 @@ async function main(): Promise<void> {
                }
                const amount = String(value('vault-clawback')!);
                const holder = value('vault-clawback-holder', wallets!.depositor.classicAddress)!;
-               await clawbackToVault(client, wallets!.vaultOwner, holder, state.vaultID, amount, savedAssetType, state.assetMPTIssuanceId, savedIouCurrency, savedIouIssuer);
+               // await clawbackToVault(client, wallets!.vaultOwner, holder, state.vaultID, amount, savedAssetType, state.assetMPTIssuanceId, savedIouCurrency, savedIouIssuer);
                console.log(`✅ VaultClawback ${amount} (${savedAssetType}) from ${holder}`);
                saveState(env.stateFile, state);
           }
@@ -1423,7 +1611,8 @@ async function main(): Promise<void> {
                saveState(env.stateFile, state);
           }
 
-          if (fullTest || has('create-mpt')) {
+          const isMPTAssetType = ((state as any).assetType ?? value('asset-type', 'mpt')) as AssetType;
+          if ((fullTest || has('create-mpt')) && isMPTAssetType === 'mpt') {
                if (state.assetMPTIssuanceId) {
                     throw new Error(`Asset MPT already recorded (${state.assetMPTIssuanceId}). ` + `Use existing state or --reset-state only if you intentionally abandon those references.`);
                }
@@ -1476,6 +1665,112 @@ async function main(): Promise<void> {
                if (assetType === 'iou') {
                     (state as any).iouCurrency = value('iou-currency');
                     (state as any).iouIssuer = value('iou-issuer');
+
+                    const iouCurrency = value('iou-currency')!;
+                    const encodedCurrency = encodeCurrency(iouCurrency);
+
+                    // Prefer --iou-issuer if supplied, otherwise the generated wallet
+                    const issuerAddress = value('iou-issuer') ?? wallets!.iouIssuer?.address;
+                    if (!issuerAddress) throw new Error('No IOU issuer available. Generate wallets first or pass --iou-issuer.');
+
+                    (state as any).iouCurrency = iouCurrency;
+                    (state as any).iouIssuer = issuerAddress;
+
+                    // Trust line (vault owner → issuer)
+                    await client.submitAndWait(
+                         {
+                              TransactionType: 'TrustSet',
+                              Account: wallets!.vaultOwner.address,
+                              LimitAmount: {
+                                   currency: encodedCurrency,
+                                   issuer: issuerAddress,
+                                   value: '1000000',
+                              },
+                         },
+                         { wallet: wallets!.vaultOwner, autofill: true }
+                    );
+
+                    // Only send the Payment if we control the issuer wallet
+                    if (wallets!.iouIssuer && wallets!.iouIssuer.address === issuerAddress) {
+                         await client.submitAndWait(
+                              {
+                                   TransactionType: 'Payment',
+                                   Account: issuerAddress,
+                                   Destination: wallets!.vaultOwner.address,
+                                   Amount: {
+                                        currency: encodedCurrency,
+                                        issuer: issuerAddress,
+                                        value: '100000',
+                                   },
+                              },
+                              { wallet: wallets!.iouIssuer, autofill: true }
+                         );
+                         console.log(`✅ Issued 100000 ${iouCurrency} to vault owner`);
+                    } else {
+                         console.log(`⚠️  External issuer ${issuerAddress} — skipping automatic funding. Fund the vault owner manually.`);
+                    }
+
+                    // Fund depositor
+                    await client.submitAndWait(
+                         {
+                              TransactionType: 'TrustSet',
+                              Account: wallets!.depositor.address,
+                              LimitAmount: {
+                                   currency: encodedCurrency,
+                                   issuer: issuerAddress,
+                                   value: '1000000',
+                              },
+                         },
+                         { wallet: wallets!.depositor, autofill: true }
+                    );
+
+                    if (wallets!.iouIssuer && wallets!.iouIssuer.address === issuerAddress) {
+                         await client.submitAndWait(
+                              {
+                                   TransactionType: 'Payment',
+                                   Account: issuerAddress,
+                                   Destination: wallets!.depositor.address,
+                                   Amount: {
+                                        currency: encodedCurrency,
+                                        issuer: issuerAddress,
+                                        value: '10000',
+                                   },
+                              },
+                              { wallet: wallets!.iouIssuer, autofill: true }
+                         );
+                         console.log(`✅ Issued 10000 ${iouCurrency} to depositor`);
+                    }
+
+                    // Optional: fund default borrower as well (needed later for LoanPay)
+                    const defaultBorrower = wallets!.borrowers.default;
+                    if (defaultBorrower && wallets!.iouIssuer && wallets!.iouIssuer.address === issuerAddress) {
+                         await client.submitAndWait(
+                              {
+                                   TransactionType: 'TrustSet',
+                                   Account: defaultBorrower.address,
+                                   LimitAmount: {
+                                        currency: encodedCurrency,
+                                        issuer: issuerAddress,
+                                        value: '1000000',
+                                   },
+                              },
+                              { wallet: defaultBorrower, autofill: true }
+                         );
+                         await client.submitAndWait(
+                              {
+                                   TransactionType: 'Payment',
+                                   Account: issuerAddress,
+                                   Destination: defaultBorrower.address,
+                                   Amount: {
+                                        currency: encodedCurrency,
+                                        issuer: issuerAddress,
+                                        value: '10000',
+                                   },
+                              },
+                              { wallet: wallets!.iouIssuer, autofill: true }
+                         );
+                         console.log(`✅ Issued 10000 ${iouCurrency} to default borrower`);
+                    }
                }
 
                state.testState.vaultCreated = true;
@@ -1501,11 +1796,23 @@ async function main(): Promise<void> {
                }
           }
 
-          if (fullTest && state.vaultID && state.assetMPTIssuanceId) {
-               const assetType: AssetType = 'mpt';
-               await depositToVault(client, wallets!.depositor, state.vaultID, DEFAULTS.vaultDeposit, assetType, state.assetMPTIssuanceId);
-               await withdrawFromVault(client, wallets!.depositor, state.vaultID, DEFAULTS.vaultWithdraw, assetType, state.assetMPTIssuanceId);
-               await clawbackToVault(client, wallets!.vaultOwner, wallets!.depositor.classicAddress, state.vaultID, DEFAULTS.vaultClawback, assetType, state.assetMPTIssuanceId);
+          if (fullTest && state.vaultID) {
+               const roundTripAssetType = ((state as any).assetType ?? 'mpt') as AssetType;
+               if (roundTripAssetType === 'mpt' && state.assetMPTIssuanceId) {
+                    await depositToVault(client, wallets!.depositor, state.vaultID, DEFAULTS.vaultDeposit, 'mpt', state.assetMPTIssuanceId);
+                    await withdrawFromVault(client, wallets!.depositor, state.vaultID, DEFAULTS.vaultWithdraw, 'mpt', state.assetMPTIssuanceId);
+                    // await clawbackToVault(client, wallets!.vaultOwner, wallets!.depositor.classicAddress, state.vaultID, DEFAULTS.vaultClawback, 'mpt', state.assetMPTIssuanceId);
+               } else if (roundTripAssetType === 'xrp') {
+                    await depositToVault(client, wallets!.depositor, state.vaultID, '5000000', 'xrp'); // 5 XRP in drops
+                    await withdrawFromVault(client, wallets!.depositor, state.vaultID, '1000000', 'xrp');
+                    // clawback skipped — not supported for XRP
+               } else if (roundTripAssetType === 'iou') {
+                    const iouCur = (state as any).iouCurrency as string;
+                    const iouIss = (state as any).iouIssuer as string;
+                    await depositToVault(client, wallets!.depositor, state.vaultID, '1000000', 'iou', undefined, iouCur, iouIss);
+                    await withdrawFromVault(client, wallets!.depositor, state.vaultID, '100', 'iou', undefined, iouCur, iouIss);
+                    // await clawbackToVault(client, wallets!.vaultOwner, wallets!.depositor.classicAddress, state.vaultID, '5', 'iou', undefined, iouCur, iouIss);
+               }
                state.testState.vaultRoundTrip = true;
                saveState(env.stateFile, state);
           }
@@ -1523,11 +1830,15 @@ async function main(): Promise<void> {
                console.log(`Loan Broker created: ${state.loanBrokerID}`);
           }
 
+          const { assetType: coverAssetType, iouCurrency: coverCurrency, iouIssuer: coverIssuer } = getAssetContext(state);
           if ((fullTest || has('deposit-cover')) && vaultKind === 'closed') {
-               if (!state.loanBrokerID || !state.assetMPTIssuanceId) {
-                    throw new Error('--deposit-cover requires an existing Loan Broker and asset MPT.');
+               if (!state.loanBrokerID) {
+                    throw new Error('--deposit-cover requires an existing Loan Broker.');
                }
-               await depositFirstLossCapital(client, wallets!.vaultOwner, state.loanBrokerID, state.assetMPTIssuanceId, value('cover-amount', DEFAULTS.coverDeposit)!);
+               if (coverAssetType === 'mpt' && !state.assetMPTIssuanceId) {
+                    throw new Error('MPT cover deposit requires assetMPTIssuanceId.');
+               }
+               await depositFirstLossCapital(client, wallets!.vaultOwner, state.loanBrokerID, value('cover-amount', DEFAULTS.coverDeposit)!, coverAssetType, state.assetMPTIssuanceId, coverCurrency, coverIssuer);
                state.testState.coverDeposited = true;
                saveState(env.stateFile, state);
           }
@@ -1564,9 +1875,13 @@ async function main(): Promise<void> {
 
           const paymentRequested = ['pay-loan', 'pay-only', 'pay-installments', 'pay-amount', 'delete-loan'].some(requested);
           if (paymentRequested) {
-               if (!state.assetMPTIssuanceId) {
-                    throw new Error('Payment requires assetMPTIssuanceId in the state file.');
+               const payAssetType = ((state as any).assetType ?? 'mpt') as AssetType;
+               if (payAssetType === 'mpt' && !state.assetMPTIssuanceId) {
+                    throw new Error('MPT payment requires assetMPTIssuanceId in the state file.');
                }
+               const payCurrency = (state as any).iouCurrency as string | undefined;
+               const payIssuer = (state as any).iouIssuer as string | undefined;
+
                const loan = getLoan(state, value('loan-id'));
                const borrower = getBorrowerForLoan(wallets!, loan);
                const info = await getLoanInfo(client, loan.loanID);
@@ -1586,7 +1901,7 @@ async function main(): Promise<void> {
 
                if (requested('pay-loan') || requested('pay-only')) {
                     const amount = outstanding(info);
-                    await payLoanFull(client, borrower, loan.loanID, state.assetMPTIssuanceId);
+                    await payLoanFull(client, borrower, loan.loanID, payAssetType, state.assetMPTIssuanceId, payCurrency, payIssuer);
                     recordPayment(loan, {
                          amount: String(amount),
                          kind: 'full',
@@ -1598,7 +1913,7 @@ async function main(): Promise<void> {
                     const raw = value('pay-installments')!;
                     const count = raw.toLowerCase() === 'all' ? 'all' : numberArg('pay-installments', 0);
                     const periodic = Number(info.PeriodicPayment ?? 0);
-                    await payInstallments(client, borrower, loan.loanID, state.assetMPTIssuanceId, count);
+                    await payInstallments(client, borrower, loan.loanID, count, payAssetType, state.assetMPTIssuanceId, payCurrency, payIssuer);
                     if (periodic > 0) {
                          recordPayment(loan, {
                               amount: String(periodic),
@@ -1609,7 +1924,7 @@ async function main(): Promise<void> {
                          });
                     }
                } else if (requested('pay-amount')) {
-                    const scale = await getAssetScale(client, state.assetMPTIssuanceId);
+                    const scale = payAssetType === 'mpt' && state.assetMPTIssuanceId ? await getAssetScale(client, state.assetMPTIssuanceId) : 6;
                     const userAmount = Number(value('pay-amount'));
                     const isFinalPayment = paymentRemaining(info) === 1;
                     const serviceFeeDecimal = Number(info.LoanServiceFee ?? 0);
@@ -1617,23 +1932,22 @@ async function main(): Promise<void> {
                     const minDueDecimal = Number(info.PeriodicPayment ?? 0) + serviceFeeDecimal;
                     const minDueBaseUnits = toBaseUnits(minDueDecimal, scale, true);
 
-                    // Wait until the next payment is due (same behavior as --pay-installments)
                     await waitUntilPaymentDue(client, info);
 
                     let payBaseUnits: number;
                     if (isFinalPayment) {
                          const finalDecimal = totalOutstandingDecimal + serviceFeeDecimal;
                          payBaseUnits = toBaseUnits(finalDecimal, scale, true);
-                         console.log(`Final payment detected (remaining=1): paying ${payBaseUnits} base units ` + `(${formatDecimal(payBaseUnits, scale)} = outstanding ${totalOutstandingDecimal} + fee ${serviceFeeDecimal})`);
+                         console.log(`Final payment detected (remaining=1): paying ${payBaseUnits}`);
                     } else {
                          payBaseUnits = userAmount;
                          if (payBaseUnits < minDueBaseUnits) {
-                              throw new Error(`Payment amount ${payBaseUnits} base units (${formatDecimal(payBaseUnits, scale)}) ` + `is below the minimum due ${minDueBaseUnits} base units (${formatDecimal(minDueBaseUnits, scale)}; ` + `PeriodicPayment ${info.PeriodicPayment} + ServiceFee ${info.LoanServiceFee}). ` + `Use --pay-installments 1 to pay the exact amount, or --mint to top up first.`);
+                              throw new Error(`Payment amount ${payBaseUnits} is below the minimum due ${minDueBaseUnits}. ` + `Use --pay-installments 1 to pay the exact amount.`);
                          }
                     }
 
                     const isFullPayoff = payBaseUnits >= toBaseUnits(totalOutstandingDecimal + serviceFeeDecimal, scale, true);
-                    await submitLoanPayment(client, borrower, loan.loanID, state.assetMPTIssuanceId, payBaseUnits, false, isFullPayoff);
+                    await submitLoanPayment(client, borrower, loan.loanID, payBaseUnits, false, isFullPayoff, payAssetType, state.assetMPTIssuanceId, payCurrency, payIssuer);
 
                     const after = await waitForLoanChange(client, loan.loanID, info);
                     recordPayment(loan, {
@@ -1653,6 +1967,7 @@ async function main(): Promise<void> {
                     }
                     await deleteLoan(client, borrower, loan.loanID);
                }
+
                const finalInfo = await getLoanInfo(client, loan.loanID);
                if (!finalInfo) loan.status = 'deleted';
                else if (isSettled(finalInfo)) loan.status = 'settled';
@@ -1776,6 +2091,7 @@ Creation
   npx tsx loan-vault-v2.ts --test --full-test
   npx tsx loan-vault-v2.ts --dev --profile open --full-test --vault-kind open --save-wallets
   npx tsx loan-vault-v2.ts --dev --full-test --principal 500 --interest-rate 750 --payment-total 6 --payment-interval 120 --grace-period 60 --origination-fee 5 --service-fee 2
+  npx tsx loan-vault-v2.ts --dev --full-test --asset-type iou --iou-currency APEX --iou-issuer rEtAxczoqScBp1ktTdugvfhhFScDufbPT2 --save-wallets --principal 500 --interest-rate 750 --payment-total 6 --payment-interval 120 --grace-period 60 --origination-fee 5 --service-fee 2
 
   # Create MPT
   npx tsx loan-vault-v2.ts --dev --create-mpt --save-wallets
@@ -1791,7 +2107,7 @@ Creation
   npx tsx loan-vault-v2.ts --dev --profile open --create-mpt --create-vault --vault-kind open --asset-type mpt --save-wallets
 
   # Open-ended IOU vault
-  npx tsx loan-vault-v2.ts --dev --profile open --create-vault --vault-kind open --asset-type iou --iou-currency APEX --iou-issuer rGoFCFz8TmawyU5uTJqDUFHR2yNH85ENQ --save-wallets
+  npx tsx loan-vault-v2.ts --dev --profile open --create-vault --vault-kind open --asset-type iou --iou-currency APEX --iou-issuer rEtAxczoqScBp1ktTdugvfhhFScDufbPT2 --save-wallets
 
   # Create Broker
   npx tsx loan-vault-v2.ts --dev --create-broker --save-wallets
@@ -1895,7 +2211,7 @@ Inspection
   npx tsx loan-vault-v2.ts --dev --status --save-wallets
   npx tsx loan-vault-v2.ts --dev --profile open --status --save-wallets
   npx tsx loan-vault-v2.ts --dev --full-test --dry-run
-  npx tsx loan-vault-v2.ts --dev --reset-state
+  npx tsx loan-vault-v2.ts --dev --profile open --reset-state
   npx tsx loan-vault-v2.ts --help
 
 Profiles

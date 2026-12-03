@@ -1,13 +1,4 @@
 {
   "loans": [],
-  "testState": {
-    "vaultCreated": true
-  },
-  "vaultID": "C67DFF906958D7F1CB366091A3CADFDC93B8776FDA24A53D02051DE44D1A2A84",
-  "shareMPTIssuanceId": "00000001002FDC32279B16E3CC9E552CA02B55E484B2EEAA",
-  "vaultOwnerAddress": "rGoFCFz8TmawyU5uTJqDUFHR2yNH85ENQ",
-  "vaultPseudoAccount": "rrzLPawchc4kwNkwDBXsBoZAQAnPD73b6",
-  "assetType": "iou",
-  "iouCurrency": "APEX",
-  "iouIssuer": "rEtAxczoqScBp1ktTdugvfhhFScDufbPT2"
+  "testState": {}
 }

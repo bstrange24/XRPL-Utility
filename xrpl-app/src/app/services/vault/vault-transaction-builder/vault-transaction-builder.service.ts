@@ -234,7 +234,7 @@ export class VaultTransactionBuilderService {
           } else {
                // For IOU, use IssuedCurrency
                return {
-                    currency: currencyCode,
+                    currency: this.utilsService.normalizeCurrencyCode(currencyCode),
                     issuer: currency.issuer || '',
                };
           }
