@@ -1,13 +1,23 @@
 @if (info(); as data) {
 <app-summary-container [walletName]="data.walletName" [summaryText]="summaryText()" [itemCount]="totalCount()" buttonLabel="delegations" [emptyStateMessage]="emptyStateMessage()" [emptyStateSubMessage]="emptyStateSubMessage()">
      <div items-list class="flex flex-col h-full">
+          <div class="sticky top-0 bg-white border-b border-gray-100 p-4 z-10 space-y-4">
+               <div class="relative">
+                    <input type="text" [ngModel]="searchQuery()" (ngModelChange)="onSearchChange($event)" placeholder="Search delegate wallet or permission..." class="w-full bg-gray-50 border border-gray-200 rounded-2xl py-3 pl-11 pr-10 text-sm focus:outline-none focus:border-blue-500" />
+                    <ng-icon name="heroMagnifyingGlass" size="18" class="absolute left-4 top-3.5 text-gray-400" />
+               </div>
+               <app-sort-control [options]="sortOptions" [sortKey]="sortBy()" [direction]="sortDirection()" (sortChange)="onSortChange($event)" />
+               @if (searchQuery()) {
+               <div class="text-xs bg-gray-50 rounded-xl px-4 py-2 text-gray-600">Showing <strong>{{ delegations().length }}</strong> of <strong>{{ totalCount() }}</strong> delegations</div>
+               }
+          </div>
           <div class="flex-1 overflow-auto custom-scrollbar p-1">
                @for (delegation of delegations(); track delegation.index) {
                <app-summary-item [selected]="viewModel.delegateStore.destination() === delegation.Authorize" [selectedColor]="tab() === 'delegateClear' ? 'red' : 'green'" [copyValue]="delegation.Authorize || ''" (onClick)="onDelegationClick(delegation)" copyTooltip="Copy delegate address" (onCopyClick)="copyUtilService.copyAndToast($event, 'Delegate address')">
                     <div item-content>
-                         <div class="text-xs text-gray-500">Delegate account</div>
+                         <div class="text-xs text-gray-500">Delegate permissions to account</div>
                          <!-- <div class="font-mono text-sm break-all pt-2">{{ delegation.name }}</div> -->
-                         <div class="font-mono text-sm break-all pb-2 pt-2">{{ delegation.Authorize }}</div>
+                         <div class="font-mono text-sm break-all pb-2 pt-2">{{ getDisplayAddress(delegation.Authorize) }}</div>
                          <div class="text-xs text-gray-500 mt-1 mb-1">{{ delegation.Permissions.length }} granted permission{{ delegation.Permissions.length === 1 ? '' : 's' }}</div>
                          <div class="flex flex-wrap gap-1 mt-4">
                               @for (permission of delegation.Permissions; track permission.Permission.PermissionValue) {

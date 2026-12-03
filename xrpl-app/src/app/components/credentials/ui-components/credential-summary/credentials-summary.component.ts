@@ -13,6 +13,7 @@ import { SummaryKeyValueComponent } from '../../../shared/ui-components/summary/
 import { FormsModule } from '@angular/forms';
 import { ExpirationFilterInputComponent } from '../../../shared/expiration-filter-input/expiration-filter-input.component';
 import { SortChangeEvent, SortControlComponent, SortOption } from '../../../shared/sort-control/sort-control.component';
+import { WalletManagerService } from '../../../../services/wallets/manager/wallet-manager.service';
 
 const CREDENTIALS_SUMMARY_CONFIG: SummaryTextConfig = {
      itemName: 'credential',
@@ -41,6 +42,7 @@ export class CredentialsSummaryComponent {
      private readonly txUiService = inject(TransactionUiService);
      public readonly credentialUtilService = inject(CredentialUtilService);
      public readonly summaryTextConfigService = inject(SummaryTextConfigService);
+     private readonly walletManagerService = inject(WalletManagerService);
 
      // Filter State
      readonly searchQuery = signal<string>('');
@@ -92,6 +94,22 @@ export class CredentialsSummaryComponent {
      hasActiveFilters = computed(() => this.searchQuery() || this.expiresAfter() || this.expiresBefore() || this.activeQuickFilter() !== 'all');
 
      // Filtered credentials
+     getDisplayAddress(address: string | null | undefined): string {
+          if (!address) return '';
+          const normalizedAddress = address.toLowerCase();
+          const wallet = this.walletManagerService.wallets().find(item => (item.classicAddress || item.address)?.toLowerCase() === normalizedAddress);
+          return wallet?.name?.trim() || address;
+     }
+
+     matchesWalletName(address: string | null | undefined, query: string): boolean {
+          if (!address) return false;
+          const normalizedAddress = address.toLowerCase();
+          return this.walletManagerService.wallets().some(wallet => {
+               const walletAddress = (wallet.classicAddress || wallet.address)?.toLowerCase();
+               return walletAddress === normalizedAddress && String(wallet.name ?? '').toLowerCase().includes(query);
+          });
+     }
+
      filteredCreds = computed(() => {
           let list = this.creds().list || [];
           const query = this.searchQuery().trim().toLowerCase();
@@ -101,7 +119,16 @@ export class CredentialsSummaryComponent {
 
           // Text Search
           if (query) {
-               list = list.filter(cred => cred.index?.toLowerCase().includes(query) || cred.CredentialType?.toLowerCase().includes(query) || cred.Issuer?.toLowerCase().includes(query) || cred.Subject?.toLowerCase().includes(query));
+               list = list.filter(cred =>
+                    String(cred.index ?? '').toLowerCase().includes(query) ||
+                    String(cred.CredentialType ?? '').toLowerCase().includes(query) ||
+                    String(cred.Issuer ?? '').toLowerCase().includes(query) ||
+                    String(cred.Subject ?? '').toLowerCase().includes(query) ||
+                    this.getDisplayAddress(cred.Issuer).toLowerCase().includes(query) ||
+                    this.getDisplayAddress(cred.Subject).toLowerCase().includes(query) ||
+                    this.matchesWalletName(cred.Issuer, query) ||
+                    this.matchesWalletName(cred.Subject, query)
+               );
           }
 
           // Date Range Filter

@@ -298,6 +298,7 @@ export class XrplExpirationInputComponent implements AfterViewInit, OnDestroy {
                case 'finish':
                case 'check':
                case 'paymentChannel':
+               case 'credential':
                case 'nftOffer':
                     return 5 * 60;
                case 'cancel':
