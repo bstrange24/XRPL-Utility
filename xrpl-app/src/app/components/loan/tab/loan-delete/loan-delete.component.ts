@@ -240,8 +240,8 @@ export class LoanDeleteComponent {
           const hasLoanSelected = !!this.loanStoreService.selectedLoanId();
           if (!hasLoanSelected) return false;
 
-          // Check if loan is already closed
-          if (this.isLoanAlreadyClosed()) return false;
+          // A paid-off loan remains in the ledger until LoanDelete removes it.
+          if (this.isLoanAlreadyClosed()) return true;
 
           // Confirmation must be checked
           if (!this.confirmationChecked()) return false;
@@ -255,11 +255,6 @@ export class LoanDeleteComponent {
           // Loan selection
           if (this.isLoanSelectorTouched() && !this.loanStoreService.selectedLoanId()) {
                errors.push('Please select a loan to close.');
-          }
-
-          // Already closed
-          if (this.loanStoreService.selectedLoanId() && this.isLoanAlreadyClosed()) {
-               errors.push('This loan has already been closed.');
           }
 
           // Confirmation

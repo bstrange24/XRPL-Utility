@@ -391,6 +391,8 @@ export class LoanSummaryComponent {
      }
 
      formatMinimumPayment(loan: LoanDisplayItem): string {
+          if (loan.status === 'closed') return '';
+
           const broker = this.loanBrokerStoreService.existingBrokers().find(item => [item.id, item.index, item.LoanBrokerID].some(id => id && String(id) === String(loan.LoanBrokerID)));
           const vault = broker?.VaultID ? this.vaultStoreService.existingVaults().find(item => [item.index, item.id].some(id => id && String(id) === String(broker.VaultID))) : null;
           const asset = vault?.Asset || vault?.SendMax;
@@ -421,7 +423,7 @@ export class LoanSummaryComponent {
                          return `${this.formatXrpDrops((BigInt(total) + BigInt(fee)).toString())} XRP`;
                     }
                }
-               const periodicDrops = this.roundXrpDecimalToDrops(String(loan.PeriodicPayment ?? '0'));
+               const periodicDrops = this.selectedLoanPeriodicPaymentDrops(loan);
                const feeText = String(loan.LoanServiceFee ?? '0');
                const feeDrops = /^\d+$/.test(feeText) ? BigInt(feeText) : this.roundXrpDecimalToDrops(feeText);
                if (periodicDrops === null || feeDrops === null) return '';
@@ -431,6 +433,8 @@ export class LoanSummaryComponent {
      }
 
      formatRemainingBalance(loan: LoanDisplayItem): string {
+          if (loan.status === 'closed') return '0 XRP';
+
           const broker = this.loanBrokerStoreService.existingBrokers().find(item => [item.id, item.index, item.LoanBrokerID].some(id => id && String(id) === String(loan.LoanBrokerID)));
           const vault = broker?.VaultID ? this.vaultStoreService.existingVaults().find(item => [item.index, item.id].some(id => id && String(id) === String(broker.VaultID))) : null;
           const asset = vault?.Asset || vault?.SendMax;
@@ -482,6 +486,15 @@ export class LoanSummaryComponent {
           let drops = whole * 1_000_000n + BigInt(kept);
           if (/[^0]/.test(remainder)) drops += 1n;
           return drops;
+     }
+
+     private selectedLoanPeriodicPaymentDrops(loan: LoanDisplayItem): bigint | null {
+          const raw = String(loan.PeriodicPayment ?? '0');
+          const match = raw.trim().match(/^(\d+)(?:\.(\d*))?$/);
+          if (!match) return null;
+          const whole = BigInt(match[1]);
+          const fraction = match[2] ?? '';
+          return whole + (/[^0]/.test(fraction) ? 1n : 0n);
      }
 
      private formatMptLoanAmount(raw: string | number | undefined, scale: number): string {

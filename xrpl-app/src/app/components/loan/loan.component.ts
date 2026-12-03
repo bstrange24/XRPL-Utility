@@ -1,7 +1,7 @@
 import { WorkflowStepperComponent } from '../shared/ui-components/workflow-stepper/workflow-stepper.component';
 import { OverlayModule } from '@angular/cdk/overlay';
 import { CommonModule } from '@angular/common';
-import { ChangeDetectionStrategy, Component, computed, effect, inject, input, OnDestroy, OnInit, signal } from '@angular/core';
+import { ChangeDetectionStrategy, Component, computed, effect, inject, input, OnDestroy, OnInit, signal, ViewChild } from '@angular/core';
 import * as xrpl from 'xrpl';
 import { FormsModule } from '@angular/forms';
 import { LucideAngularModule } from 'lucide-angular';
@@ -64,6 +64,9 @@ import { LoanBrokerUtilService } from '../../services/loan-broker/loan-broker-ut
      changeDetection: ChangeDetectionStrategy.OnPush,
 })
 export class LoanComponent extends WalletDestinationBase implements OnInit, OnDestroy {
+     @ViewChild(LoanPayComponent) private loanPayComponent?: LoanPayComponent;
+     @ViewChild(LoanDeleteComponent) private loanDeleteComponent?: LoanDeleteComponent;
+
      private loanRefreshVersion = 0;
      public readonly connectionGuard = inject(ConnectionGuardService);
      public readonly walletManagerService = inject(WalletManagerService);
@@ -681,6 +684,8 @@ export class LoanComponent extends WalletDestinationBase implements OnInit, OnDe
           this.selectedDestinationAddress.set('');
           this.txUiService.disableAdditionalFields();
           this.loanStoreService.resetFormFields();
+          this.loanPayComponent?.resetValidationState();
+          this.loanDeleteComponent?.resetValidationState();
 
           this.vaultStoreService.setField('amount', '');
           this.vaultStoreService.setField('vaultMetaData', '');

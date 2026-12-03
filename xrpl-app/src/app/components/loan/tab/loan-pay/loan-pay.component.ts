@@ -87,7 +87,7 @@ export class LoanPayComponent {
      public loanItems() {
           const address = this.loanViewModelService.currentWalletData()?.address || '';
           const loans = this.loanStoreService.existingLoans();
-          return this.loanUtilService.loanItems(loans);
+          return this.loanUtilService.loanItems(loans.filter(loan => loan.status !== 'closed'));
      }
 
      public selectedLoanItem() {
@@ -158,8 +158,9 @@ export class LoanPayComponent {
      public selectedLoanPrincipalOutstanding(): string {
           const loan = this.getSelectedLoan();
           if (!loan) return '';
-          const raw = loan.PrincipalOutstanding;
-          if (raw === undefined || raw === null || raw === '') return '';
+          const raw = String(loan.PrincipalOutstanding ?? '').trim() || String(loan.TotalValueOutstanding ?? '').trim();
+          if (!raw) return '';
+          if (this.selectedLoanStatus() === 'closed') return '0 XRP';
           if (this.isAssetMPT()) {
                const scale = loan.assetScale ?? this.loanStoreService.assetScale();
                if (scale === null) return String(raw);
@@ -194,6 +195,7 @@ export class LoanPayComponent {
      public selectedLoanMinimumPayment(): string {
           const loan = this.getSelectedLoan();
           if (!loan) return '';
+          if (this.selectedLoanStatus() === 'closed') return '';
 
           if (this.isAssetMPT()) {
                const scale = loan.assetScale ?? this.loanStoreService.assetScale();
@@ -369,7 +371,7 @@ export class LoanPayComponent {
                return totalDrops === null ? null : totalDrops + feeDrops;
           }
 
-          const periodicDrops = this.roundXrpDecimalToDrops(String(loan.PeriodicPayment ?? '0'));
+          const periodicDrops = this.selectedLoanPeriodicPaymentDrops();
           return periodicDrops === null ? null : periodicDrops + feeDrops;
      }
 
@@ -514,6 +516,7 @@ export class LoanPayComponent {
      isAmountBelowMinimum(): boolean {
           const value = this.paymentAmount;
           if (!value || !this.isAssetXRP()) return false;
+          if (this.selectedLoanStatus() === 'closed') return false;
 
            if (this.loanStoreService.tfLoanFullPayment()) return false;
 
@@ -536,6 +539,7 @@ export class LoanPayComponent {
      canPayLoan = computed(() => {
           const hasLoanSelected = !!this.loanStoreService.selectedLoanId();
           if (!hasLoanSelected) return false;
+          if (this.selectedLoanStatus() === 'closed') return false;
 
           const amount = this.paymentAmount;
           if (!amount || amount.trim().length === 0) return false;

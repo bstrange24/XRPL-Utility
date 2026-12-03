@@ -75,7 +75,9 @@ export class LoanUtilService {
                     // Determine loan status
                     let status: 'active' | 'defaulted' | 'closed' | 'pending' | 'impaired' = 'active';
                     const flags = obj.Flags || 0;
-                    if (Number(obj.PaymentRemaining) === 0 && Number(obj.TotalValueOutstanding) === 0) {
+                    const totalOutstanding = Number(obj.TotalValueOutstanding ?? obj.PrincipalOutstanding ?? 0);
+                    const principalOutstanding = Number(obj.PrincipalOutstanding ?? obj.TotalValueOutstanding ?? 0);
+                    if (Number.isFinite(totalOutstanding) && Number.isFinite(principalOutstanding) && totalOutstanding <= 0 && principalOutstanding <= 0) {
                          status = 'closed';
                     } else if (flags & 0x00010000) {
                          status = 'defaulted';

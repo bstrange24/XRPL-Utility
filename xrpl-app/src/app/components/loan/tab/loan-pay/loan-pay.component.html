@@ -42,7 +42,7 @@
                          <p class="text-xs text-gray-500">Principal Outstanding</p>
                          <p class="font-mono text-sm text-gray-900">{{ selectedLoanPrincipalOutstanding() }}</p>
                     </div>
-                    @if (selectedLoanPaymentRemaining() !== null) {
+                    @if (selectedLoanStatus() !== 'closed' && selectedLoanPaymentRemaining() !== null) {
                     <div>
                          <p class="text-xs text-gray-500">Payment Progress</p>
                          @if (selectedLoanPaymentTotal() > 0) {
@@ -50,7 +50,7 @@
                          }
                          <p class="text-xs text-gray-500">{{ selectedLoanPaymentRemaining() }} payment{{ selectedLoanPaymentRemaining() === 1 ? '' : 's' }} remaining</p>
                     </div>
-                    } @if (selectedLoanNextPaymentDue()) {
+                    } @if (selectedLoanStatus() !== 'closed' && selectedLoanNextPaymentDue()) {
                     <div>
                          <p class="text-xs text-gray-500">Next Payment Due</p>
                          <p class="font-mono text-sm text-gray-900">{{ selectedLoanNextPaymentDue() }}</p>
