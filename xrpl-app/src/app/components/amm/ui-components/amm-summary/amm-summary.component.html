@@ -62,31 +62,31 @@
 
                                    <div class="mt-3 text-sm">
                                         <app-summary-key-value label="AMM Account">
-                                             <span class="font-mono">{{ pool.poolAccount }}</span>
+                                             <span class="font-mono">{{ getDisplayAddress(pool.poolAccount) }}</span>
                                         </app-summary-key-value>
 
                                         <app-summary-key-value label="Asset 1 Balance">
-                                             <span class="font-medium text-gray-900">{{ pool.asset1Balance }}</span>
-                                             <span class="text-gray-500 ml-1">{{ pool.asset1 }}</span>
+                                             <span class="font-mono">{{ pool.asset1Balance }}</span>
+                                             <span class="font-mono"> {{ pool.asset1 }}</span>
                                         </app-summary-key-value>
 
                                         <app-summary-key-value label="Asset 2 Balance">
-                                             <span class="font-medium text-gray-900">{{ pool.asset2Balance }}</span>
-                                             <span class="text-gray-500 ml-1">{{ pool.asset2 }}</span>
+                                             <span class="font-mono">{{ pool.asset2Balance }}</span>
+                                             <span class="font-mono"> {{ pool.asset2 }}</span>
                                         </app-summary-key-value>
 
                                         <app-summary-key-value label="LP Token Balance">
-                                             <span class="font-medium text-gray-900">{{ pool.lpTokenBalance }}</span>
-                                             <span class="text-gray-500 ml-1">LP Tokens</span>
+                                             <span class="font-mono">{{ pool.lpTokenBalance }}</span>
+                                             <!-- <span class="font-mono"> LP Tokens</span> -->
                                         </app-summary-key-value>
 
                                         <app-summary-key-value label="Trading Fee">
-                                             <span class="font-medium text-gray-900">{{ pool.tradingFee }}%</span>
+                                             <span class="font-mono">{{ pool.tradingFee }}%</span>
                                         </app-summary-key-value>
 
                                         @if (pool.isLiquidityProvider) {
                                         <app-summary-key-value label="Your Share">
-                                             <span class="text-green-600 font-medium">{{ pool.userShare }}%</span>
+                                             <span class="text-green-600 font-mono">{{ pool.userShare }}%</span>
                                         </app-summary-key-value>
                                         } @if (pool.hasAuctionSlot && pool.auctionSlot) {
                                         <app-summary-key-value label="Auction Slot">

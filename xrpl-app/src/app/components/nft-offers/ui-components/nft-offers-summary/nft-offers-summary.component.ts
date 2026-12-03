@@ -19,6 +19,7 @@ import { ExpirationFilterInputComponent } from '../../../shared/expiration-filte
 import { NftOfferActionTypes } from '../../constants/nft-offers.types';
 import { AppConstants } from '../../../../core/app.constants';
 import { CreateNftStoreService } from '../../../../services/nft/nft-store/nft-store.service';
+import { WalletManagerService } from '../../../../services/wallets/manager/wallet-manager.service';
 
 const NFT_OFFERS_SUMMARY_CONFIG: SummaryTextConfig = {
      itemName: 'active NFT offer',
@@ -52,6 +53,7 @@ export class NftOffersSummaryComponent {
      public readonly utilsService = inject(UtilsService);
      public readonly summaryTextConfigService = inject(SummaryTextConfigService);
      public readonly nftCreateStoreService = inject(CreateNftStoreService);
+     private readonly walletManagerService = inject(WalletManagerService);
 
      constructor() {
           // Auto-clear search when parent tells us to reset
@@ -121,6 +123,22 @@ export class NftOffersSummaryComponent {
           return offer.counterparty || '';
      }
 
+     getDisplayAddress(address: string | null | undefined): string {
+          if (!address) return '';
+          const normalizedAddress = address.toLowerCase();
+          const wallet = this.walletManagerService.wallets().find(item => (item.classicAddress || item.address)?.toLowerCase() === normalizedAddress);
+          return wallet?.name?.trim() || address;
+     }
+
+     matchesWalletName(address: string | null | undefined, query: string): boolean {
+          if (!address) return false;
+          const normalizedAddress = address.toLowerCase();
+          return this.walletManagerService.wallets().some(wallet => {
+               const walletAddress = (wallet.classicAddress || wallet.address)?.toLowerCase();
+               return walletAddress === normalizedAddress && String(wallet.name ?? '').toLowerCase().includes(query);
+          });
+     }
+
      // Helper function to get offer type
      private getOfferType(offer: any): 'buy' | 'sell' {
           const tab = offer.tab || this.nftOffersTransactionViewModelService.activeTab();
@@ -142,7 +160,17 @@ export class NftOffersSummaryComponent {
 
           // Text Search
           if (query) {
-               offers = offers.filter(offer => offer.index?.toLowerCase().includes(query) || offer.nftId?.toLowerCase().includes(query) || this.getCounterparty(offer).toLowerCase().includes(query) || this.formatAmount(offer.amount).toLowerCase().includes(query));
+               offers = offers.filter(offer => {
+                    const counterparty = this.getCounterparty(offer);
+                    return (
+                         String(offer.index ?? '').toLowerCase().includes(query) ||
+                         String(offer.nftId ?? '').toLowerCase().includes(query) ||
+                         counterparty.toLowerCase().includes(query) ||
+                         this.getDisplayAddress(counterparty).toLowerCase().includes(query) ||
+                         this.matchesWalletName(counterparty, query) ||
+                         this.formatAmount(offer.amount).toLowerCase().includes(query)
+                    );
+               });
           }
 
           // Date Range Filter (by expiration)
@@ -193,8 +221,8 @@ export class NftOffersSummaryComponent {
                          valB = this.getAmountValue(b);
                          break;
                     case 'counterparty':
-                         valA = this.getCounterparty(a);
-                         valB = this.getCounterparty(b);
+                         valA = this.getDisplayAddress(this.getCounterparty(a));
+                         valB = this.getDisplayAddress(this.getCounterparty(b));
                          break;
                     case 'offerId':
                          valA = a.index || '';

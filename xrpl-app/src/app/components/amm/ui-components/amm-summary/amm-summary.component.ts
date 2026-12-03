@@ -112,6 +112,22 @@ export class AmmSummaryComponent {
      });
 
      // Filtered and Sorted Pools
+     getDisplayAddress(address: string | null | undefined): string {
+          if (!address) return '';
+          const normalizedAddress = address.toLowerCase();
+          const wallet = this.walletManagerService.wallets().find(item => (item.classicAddress || item.address)?.toLowerCase() === normalizedAddress);
+          return wallet?.name?.trim() || address;
+     }
+
+     matchesWalletName(address: string | null | undefined, query: string): boolean {
+          if (!address) return false;
+          const normalizedAddress = address.toLowerCase();
+          return this.walletManagerService.wallets().some(wallet => {
+               const walletAddress = (wallet.classicAddress || wallet.address)?.toLowerCase();
+               return walletAddress === normalizedAddress && String(wallet.name ?? '').toLowerCase().includes(query);
+          });
+     }
+
      filteredPools = computed(() => {
           let pools = [...(this.infoData()?.pools ?? [])];
           const query = this.searchQuery().trim().toLowerCase();
@@ -119,7 +135,16 @@ export class AmmSummaryComponent {
 
           // Text Search
           if (query) {
-          pools = pools.filter(pool => pool.poolAccount?.toLowerCase().includes(query) || pool.asset1?.toLowerCase().includes(query) || pool.asset2?.toLowerCase().includes(query));
+               pools = pools.filter(pool =>
+                    String(pool.poolAccount ?? '').toLowerCase().includes(query) ||
+                    this.getDisplayAddress(pool.poolAccount).toLowerCase().includes(query) ||
+                    this.matchesWalletName(pool.poolAccount, query) ||
+                    String(pool.asset1 ?? '').toLowerCase().includes(query) ||
+                    String(pool.asset2 ?? '').toLowerCase().includes(query) ||
+                    String(pool.auctionSlot?.account ?? '').toLowerCase().includes(query) ||
+                    this.getDisplayAddress(pool.auctionSlot?.account).toLowerCase().includes(query) ||
+                    this.matchesWalletName(pool.auctionSlot?.account, query)
+               );
           }
 
           // Quick Filters
