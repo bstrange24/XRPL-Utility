@@ -5,7 +5,7 @@
           <div class="sticky top-0 bg-white border-b border-gray-100 p-4 z-10 space-y-4">
                <!-- Text Search -->
                <div class="relative">
-                    <input type="text" [ngModel]="searchQuery()" (ngModelChange)="onSearchChange($event)" placeholder="Search by Issuance ID, Ticker, or Amount..." class="w-full bg-gray-50 border border-gray-200 rounded-2xl py-3 pl-11 pr-10 text-sm focus:outline-none focus:border-blue-500" />
+                    <input type="text" [ngModel]="searchQuery()" (ngModelChange)="onSearchChange($event)" placeholder="Search by Issuance ID, Ticker, Issuer wallet, or Amount..." class="w-full bg-gray-50 border border-gray-200 rounded-2xl py-3 pl-11 pr-10 text-sm focus:outline-none focus:border-blue-500" />
                     <ng-icon name="heroMagnifyingGlass" size="18" class="absolute left-4 top-3.5 text-gray-400" />
 
                     @if (searchQuery()) {
@@ -128,7 +128,7 @@
                                         </div>
                                         @if (mpt.Issuer && mpt.Issuer.length > 0 && mpt.Issuer !== 'Unknown') {
                                         <app-summary-key-value label="Issuer">
-                                             <span class="font-mono">{{ mpt.Issuer }}</span>
+                                             <span class="font-mono">{{ getDisplayAddress(mpt.Issuer) }}</span>
                                         </app-summary-key-value>
                                         } @if (mpt.flags && mpt.flags.length > 0 && mpt.flags !== 'None') {
                                         <app-summary-key-value label="Flags">

@@ -16,6 +16,7 @@ import { TooltipLinkComponent } from '../../../shared/tooltip-link/tooltip-link.
 import { LoanBrokerViewModelService } from '../../../../services/loan-broker/loan-broker-view-model/loan-broker-view-model.service';
 import { LoanBrokerUtilService } from '../../../../services/loan-broker/loan-broker-util/loan-broker-util.service';
 import { LoanBrokerActionTypes, LoanBrokerDisplayItem } from '../../constants/loan-broker.types';
+import { WalletManagerService } from '../../../../services/wallets/manager/wallet-manager.service';
 
 const LOAN_BROKER_SUMMARY_CONFIG: SummaryTextConfig = {
      itemName: 'loan broker',
@@ -52,6 +53,23 @@ export class LoanBrokerSummaryComponent {
      public readonly loanBrokerViewModelService = inject(LoanBrokerViewModelService);
      public readonly summaryTextConfigService = inject(SummaryTextConfigService);
      public readonly utilsService = inject(UtilsService);
+     private readonly walletManagerService = inject(WalletManagerService);
+
+     getDisplayAddress(address: string | null | undefined): string {
+          if (!address) return '';
+          const normalizedAddress = address.toLowerCase();
+          const wallet = this.walletManagerService.wallets().find(item => (item.classicAddress || item.address)?.toLowerCase() === normalizedAddress);
+          return wallet?.name?.trim() || address;
+     }
+
+     matchesWalletName(address: string | null | undefined, query: string): boolean {
+          if (!address) return false;
+          const normalizedAddress = address.toLowerCase();
+          return this.walletManagerService.wallets().some(wallet => {
+               const walletAddress = (wallet.classicAddress || wallet.address)?.toLowerCase();
+               return walletAddress === normalizedAddress && String(wallet.name ?? '').toLowerCase().includes(query);
+          });
+     }
 
      constructor() {
           // Auto-clear search when parent tells us to reset
@@ -132,7 +150,17 @@ export class LoanBrokerSummaryComponent {
 
           // Text Search
           if (query) {
-               brokers = brokers.filter(broker => this.getBrokerId(broker).toLowerCase().includes(query) || this.getVaultId(broker).toLowerCase().includes(query) || this.getOwner(broker).toLowerCase().includes(query) || (broker.Data?.toLowerCase().includes(query) ?? false));
+               brokers = brokers.filter(broker => {
+                    const owner = this.getOwner(broker);
+                    return (
+                         this.getBrokerId(broker).toLowerCase().includes(query) ||
+                         this.getVaultId(broker).toLowerCase().includes(query) ||
+                         owner.toLowerCase().includes(query) ||
+                         this.getDisplayAddress(owner).toLowerCase().includes(query) ||
+                         this.matchesWalletName(owner, query) ||
+                         String(broker.Data ?? '').toLowerCase().includes(query)
+                    );
+               });
           }
 
           // Quick Filters
@@ -164,8 +192,8 @@ export class LoanBrokerSummaryComponent {
                          valB = this.getVaultId(b);
                          break;
                     case 'owner':
-                         valA = this.getOwner(a);
-                         valB = this.getOwner(b);
+                         valA = this.getDisplayAddress(this.getOwner(a));
+                         valB = this.getDisplayAddress(this.getOwner(b));
                          break;
                     case 'managementFee':
                          valA = this.getManagementFee(a);

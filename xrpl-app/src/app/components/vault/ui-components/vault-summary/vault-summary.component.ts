@@ -20,6 +20,7 @@ import { VaultUtilService } from '../../../../services/vault/vault-util/vault-ut
 import { MptStoreService } from '../../../../services/mpt/mpt-store/mpt-store.service';
 import { MptUtilService } from '../../../../services/mpt/mpt-util/mpt-util.service';
 import { VaultStoreService } from '../../../../services/vault/vault-store/vault-store.service';
+import { WalletManagerService } from '../../../../services/wallets/manager/wallet-manager.service';
 
 const VAULT_SUMMARY_CONFIG: SummaryTextConfig = {
      itemName: 'vault',
@@ -54,6 +55,23 @@ export class VaultSummaryComponent {
      public readonly mptStoreService = inject(MptStoreService);
      public readonly mptUtilService = inject(MptUtilService);
      public readonly vaultStoreService = inject(VaultStoreService);
+     private readonly walletManagerService = inject(WalletManagerService);
+
+     getDisplayAddress(address: string | null | undefined): string {
+          if (!address) return '';
+          const normalizedAddress = address.toLowerCase();
+          const wallet = this.walletManagerService.wallets().find(item => (item.classicAddress || item.address)?.toLowerCase() === normalizedAddress);
+          return wallet?.name?.trim() || address;
+     }
+
+     matchesWalletName(address: string | null | undefined, query: string): boolean {
+          if (!address) return false;
+          const normalizedAddress = address.toLowerCase();
+          return this.walletManagerService.wallets().some(wallet => {
+               const walletAddress = (wallet.classicAddress || wallet.address)?.toLowerCase();
+               return walletAddress === normalizedAddress && String(wallet.name ?? '').toLowerCase().includes(query);
+          });
+     }
 
      /** XRP vault amounts are stored in drops; show them in XRP */
      displayAmount(vault: any, value: any): string {
@@ -147,7 +165,22 @@ export class VaultSummaryComponent {
 
           // Text Search
           if (query) {
-               vaults = vaults.filter(vault => vault.id?.toLowerCase().includes(query) || vault.amountDisplay?.toLowerCase().includes(query) || this.getOwner(vault).toLowerCase().includes(query) || vault.VaultSequence?.toString().toLowerCase().includes(query) || vault.data?.toLowerCase().includes(query) || vault.shareMPTID?.toLowerCase().includes(query));
+               vaults = vaults.filter(vault => {
+                    const owner = this.getOwner(vault);
+                    return (
+                         String(vault.id ?? '').toLowerCase().includes(query) ||
+                         String(vault.amountDisplay ?? '').toLowerCase().includes(query) ||
+                         owner.toLowerCase().includes(query) ||
+                         this.getDisplayAddress(owner).toLowerCase().includes(query) ||
+                         this.matchesWalletName(owner, query) ||
+                         String(vault.issuer ?? '').toLowerCase().includes(query) ||
+                         this.getDisplayAddress(vault.issuer).toLowerCase().includes(query) ||
+                         this.matchesWalletName(vault.issuer, query) ||
+                         String(vault.VaultSequence ?? '').toLowerCase().includes(query) ||
+                         String(vault.data ?? '').toLowerCase().includes(query) ||
+                         String(vault.shareMPTID ?? '').toLowerCase().includes(query)
+                    );
+               });
           }
 
           // Quick Filters
@@ -194,8 +227,8 @@ export class VaultSummaryComponent {
                          valB = parseFloat(b.amount || '0');
                          break;
                     case 'owner':
-                         valA = this.getOwner(a);
-                         valB = this.getOwner(b);
+                         valA = this.getDisplayAddress(this.getOwner(a));
+                         valB = this.getDisplayAddress(this.getOwner(b));
                          break;
                     case 'sequence':
                          valA = a.VaultSequence || 0;

@@ -20,6 +20,7 @@ import { LoanBrokerStoreService } from '../../../../services/loan-broker/loan-br
 import { VaultStoreService } from '../../../../services/vault/vault-store/vault-store.service';
 import { MptStoreService } from '../../../../services/mpt/mpt-store/mpt-store.service';
 import { MptUtilService } from '../../../../services/mpt/mpt-util/mpt-util.service';
+import { WalletManagerService } from '../../../../services/wallets/manager/wallet-manager.service';
 
 const LOAN_SUMMARY_CONFIG: SummaryTextConfig = {
      itemName: 'loan',
@@ -53,6 +54,23 @@ export class LoanSummaryComponent {
      private readonly mptUtilService = inject(MptUtilService);
      public readonly summaryTextConfigService = inject(SummaryTextConfigService);
      public readonly utilsService = inject(UtilsService);
+     private readonly walletManagerService = inject(WalletManagerService);
+
+     getDisplayAddress(address: string | null | undefined): string {
+          if (!address) return '';
+          const normalizedAddress = address.toLowerCase();
+          const wallet = this.walletManagerService.wallets().find(item => (item.classicAddress || item.address)?.toLowerCase() === normalizedAddress);
+          return wallet?.name?.trim() || address;
+     }
+
+     matchesWalletName(address: string | null | undefined, query: string): boolean {
+          if (!address) return false;
+          const normalizedAddress = address.toLowerCase();
+          return this.walletManagerService.wallets().some(wallet => {
+               const walletAddress = (wallet.classicAddress || wallet.address)?.toLowerCase();
+               return walletAddress === normalizedAddress && String(wallet.name ?? '').toLowerCase().includes(query);
+          });
+     }
 
      constructor() {
           // Auto-clear search when parent tells us to reset
@@ -154,7 +172,22 @@ export class LoanSummaryComponent {
 
           // Text Search
           if (query) {
-               loans = loans.filter(loan => this.getBrokerId(loan).toLowerCase().includes(query) || loan.PrincipalRequested?.toLowerCase().includes(query) || this.getOwner(loan).toLowerCase().includes(query) || this.getStatus(loan).toLowerCase().includes(query) || (loan.Data?.toLowerCase().includes(query) ?? false));
+               loans = loans.filter(loan => {
+                    const owner = this.getOwner(loan);
+                    const borrower = loan.Borrower || loan.Account || '';
+                    return (
+                         this.getBrokerId(loan).toLowerCase().includes(query) ||
+                         String(loan.PrincipalRequested ?? '').toLowerCase().includes(query) ||
+                         owner.toLowerCase().includes(query) ||
+                         borrower.toLowerCase().includes(query) ||
+                         this.getDisplayAddress(owner).toLowerCase().includes(query) ||
+                         this.getDisplayAddress(loan.Counterparty).toLowerCase().includes(query) ||
+                         this.matchesWalletName(owner, query) ||
+                         this.matchesWalletName(loan.Counterparty, query) ||
+                         this.getStatus(loan).toLowerCase().includes(query) ||
+                         String(loan.Data ?? '').toLowerCase().includes(query)
+                    );
+               });
           }
 
           // Quick Filters
@@ -184,8 +217,8 @@ export class LoanSummaryComponent {
                          valB = this.getBrokerId(b);
                          break;
                     case 'owner':
-                         valA = this.getOwner(a);
-                         valB = this.getOwner(b);
+                         valA = this.getDisplayAddress(this.getOwner(a));
+                         valB = this.getDisplayAddress(this.getOwner(b));
                          break;
                     case 'status':
                          valA = this.getStatus(a);

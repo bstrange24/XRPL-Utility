@@ -13,6 +13,7 @@ import { SummaryKeyValueComponent } from '../../../shared/ui-components/summary/
 import { FormsModule } from '@angular/forms';
 import { SortChangeEvent, SortControlComponent, SortOption } from '../../../shared/sort-control/sort-control.component';
 import { MptActionTypes } from '../../constants/mpt.types';
+import { WalletManagerService } from '../../../../services/wallets/manager/wallet-manager.service';
 
 const MPT_SUMMARY_CONFIG: SummaryTextConfig = {
      itemName: 'Multi-Purpose Token',
@@ -46,6 +47,23 @@ export class MptSummaryComponent {
      public readonly txUiService = inject(TransactionUiService);
      public readonly mptUtilService = inject(MptUtilService);
      public readonly summaryTextConfigService = inject(SummaryTextConfigService);
+     private readonly walletManagerService = inject(WalletManagerService);
+
+     getDisplayAddress(address: string | null | undefined): string {
+          if (!address) return '';
+          const normalizedAddress = address.toLowerCase();
+          const wallet = this.walletManagerService.wallets().find(item => (item.classicAddress || item.address)?.toLowerCase() === normalizedAddress);
+          return wallet?.name?.trim() || address;
+     }
+
+     matchesWalletName(address: string | null | undefined, query: string): boolean {
+          if (!address) return false;
+          const normalizedAddress = address.toLowerCase();
+          return this.walletManagerService.wallets().some(wallet => {
+               const walletAddress = (wallet.classicAddress || wallet.address)?.toLowerCase();
+               return walletAddress === normalizedAddress && String(wallet.name ?? '').toLowerCase().includes(query);
+          });
+     }
 
      constructor() {
           // Auto-clear search when parent tells us to reset
@@ -112,7 +130,15 @@ export class MptSummaryComponent {
 
           // Text Search
           if (query) {
-               mpts = mpts.filter(mpt => mpt.mpt_issuance_id?.toLowerCase().includes(query) || mpt.ticker?.toLowerCase().includes(query) || mpt.formattedAmount?.toLowerCase().includes(query) || mpt.maxAmount?.toLowerCase().includes(query));
+               mpts = mpts.filter(mpt =>
+                    String(mpt.mpt_issuance_id ?? '').toLowerCase().includes(query) ||
+                    String(mpt.ticker ?? '').toLowerCase().includes(query) ||
+                    String(mpt.formattedAmount ?? '').toLowerCase().includes(query) ||
+                    String(mpt.maxAmount ?? '').toLowerCase().includes(query) ||
+                    String(mpt.Issuer ?? '').toLowerCase().includes(query) ||
+                    this.getDisplayAddress(mpt.Issuer).toLowerCase().includes(query) ||
+                    this.matchesWalletName(mpt.Issuer, query)
+               );
           }
 
           // Quick Filters
