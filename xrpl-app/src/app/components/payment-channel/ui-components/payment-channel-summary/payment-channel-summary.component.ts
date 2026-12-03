@@ -13,6 +13,7 @@ import { SummaryKeyValueComponent } from '../../../shared/ui-components/summary/
 import { FormsModule } from '@angular/forms';
 import { SortChangeEvent, SortControlComponent, SortOption } from '../../../shared/sort-control/sort-control.component';
 import { ExpirationFilterInputComponent } from '../../../shared/expiration-filter-input/expiration-filter-input.component';
+import { WalletManagerService } from '../../../../services/wallets/manager/wallet-manager.service';
 
 type SortKey = 'amount' | 'remaining' | 'expiration' | 'id';
 type QuickFilter = 'all' | 'expired' | 'active' | 'claimable';
@@ -29,6 +30,7 @@ export class PaymentChannelSummaryComponent {
      public readonly txUiService = inject(TransactionUiService);
      public viewModel = inject(PaymentChannelViewModelService);
      public readonly paymentChannelUtilService = inject(PaymentChannelUtilService);
+     private readonly walletManagerService = inject(WalletManagerService);
 
      constructor() {
           // Auto-clear search when parent tells us to reset
@@ -76,9 +78,35 @@ export class PaymentChannelSummaryComponent {
 
      // Helper function to get expiration timestamp from channel
      private getExpirationTimestamp(channel: UnifiedPaymentChannel): number {
+          if (channel.expirationUnix) return channel.expirationUnix * 1000;
           if (!channel.expiration) return 0;
           const date = new Date(channel.expiration);
           return Number.isNaN(date.getTime()) ? 0 : date.getTime();
+     }
+
+     isChannelExpired(channel: UnifiedPaymentChannel): boolean {
+          const timestamp = this.getExpirationTimestamp(channel);
+          return timestamp > 0 ? timestamp <= Date.now() : !!channel.isExpired;
+     }
+
+     getDisplayAddress(channel: UnifiedPaymentChannel): string {
+          const address = channel.isOwner ? channel.destination : channel.sender;
+          if (!address) return '';
+
+          const normalizedAddress = address.toLowerCase();
+          const wallet = this.walletManagerService.wallets().find(item => (item.classicAddress || item.address)?.toLowerCase() === normalizedAddress);
+          return wallet?.name?.trim() || address;
+     }
+
+     matchesWalletName(channel: UnifiedPaymentChannel, query: string): boolean {
+          const address = (channel.isOwner ? channel.destination : channel.sender) ?? '';
+          if (!address) return false;
+
+          const normalizedAddress = address.toLowerCase();
+          return this.walletManagerService.wallets().some(wallet => {
+               const walletAddress = (wallet.classicAddress || wallet.address)?.toLowerCase();
+               return walletAddress === normalizedAddress && String(wallet.name ?? '').toLowerCase().includes(query);
+          });
      }
 
      // Computed values
@@ -97,14 +125,23 @@ export class PaymentChannelSummaryComponent {
 
           // Text Search
           if (query) {
-               channels = channels.filter(ch => ch.id?.toLowerCase().includes(query) || ch.destination?.toLowerCase().includes(query) || ch.sender?.toLowerCase().includes(query) || ch.totalAmount?.toLowerCase().includes(query) || ch.remaining?.toLowerCase().includes(query));
+               channels = channels.filter(ch =>
+                    String(ch.id ?? '').toLowerCase().includes(query) ||
+                    String(ch.destination ?? '').toLowerCase().includes(query) ||
+                    String(ch.sender ?? '').toLowerCase().includes(query) ||
+                    this.getDisplayAddress(ch).toLowerCase().includes(query) ||
+                    this.matchesWalletName(ch, query) ||
+                    String(ch.totalAmount ?? '').toLowerCase().includes(query) ||
+                    String(ch.remaining ?? '').toLowerCase().includes(query)
+               );
           }
 
           // Date Range Filter (by expiration)
           if (after || before) {
                channels = channels.filter(ch => {
-                    if (!ch.expiration) return false;
-                    const expirationDate = new Date(ch.expiration);
+                    const timestamp = this.getExpirationTimestamp(ch);
+                    if (!timestamp) return false;
+                    const expirationDate = new Date(timestamp);
                     if (Number.isNaN(expirationDate.getTime())) return false;
                     if (after && expirationDate < new Date(after)) return false;
                     if (before && expirationDate > new Date(before)) return false;
@@ -117,11 +154,11 @@ export class PaymentChannelSummaryComponent {
                channels = channels.filter(ch => {
                     switch (quickFilter) {
                          case 'expired':
-                              return ch.isExpired;
+                              return this.isChannelExpired(ch);
                          case 'active':
-                              return !ch.isExpired;
+                              return !this.isChannelExpired(ch);
                          case 'claimable':
-                              return !ch.isExpired && !ch.isOwner && Number.parseFloat(ch.remaining?.split(' ')[0] || '0') > 0;
+                              return !this.isChannelExpired(ch) && !ch.isOwner && Number.parseFloat(ch.remaining?.split(' ')[0] || '0') > 0;
                          default:
                               return true;
                     }

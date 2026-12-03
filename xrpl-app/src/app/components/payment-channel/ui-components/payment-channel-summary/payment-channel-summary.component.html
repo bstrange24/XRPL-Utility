@@ -53,11 +53,11 @@
           @if (sortedChannels().length > 0) {
           <div class="flex-1 overflow-auto custom-scrollbar p-1">
                @for (channel of sortedChannels(); track channel.id) {
-               <app-summary-item [selected]="channel.id === paymentChannelUtilService.selectedPaymentChannelId()" [selectedColor]="viewModel.activeTab() === 'closePaymentChannel' ? 'red' : 'green'" [isExpired]="channel.isExpired" [copyValue]="channel.id" copyTooltip="Copy Channel ID" (onClick)="onPaymentChannelClick(channel)" (onCopyClick)="copyUtilService.copyAndToast($event, 'Channel ID')">
+               <app-summary-item [selected]="channel.id === paymentChannelUtilService.selectedPaymentChannelId()" [selectedColor]="viewModel.activeTab() === 'closePaymentChannel' ? 'red' : 'green'" [isExpired]="isChannelExpired(channel)" [copyValue]="channel.id" copyTooltip="Copy Channel ID" (onClick)="onPaymentChannelClick(channel)" (onCopyClick)="copyUtilService.copyAndToast($event, 'Channel ID')">
                     <div item-content>
                          <div class="summary-item-content">
                               <!-- Status Icon -->
-                              @if (channel.isExpired) {
+                              @if (isChannelExpired(channel)) {
                               <ng-icon name="heroExclamationTriangle" size="20" class="text-red-500 mt-0.5 flex-shrink-0" />
                               } @else {
                               <ng-icon name="heroClock" size="20" class="text-gray-400 mt-0.5 flex-shrink-0" />
@@ -67,9 +67,9 @@
                                    <!-- Amount + Expired Badge -->
                                    <div class="flex items-center gap-2 flex-wrap">
                                         <app-tooltip-link [href]="explorerUrl() + 'entry/' + channel.id" tooltipText="View Channel on XRPL Explorer">
-                                             <strong class="text-gray-900 hover:text-blue-600 transition-colors" [class.text-red-500]="channel.isExpired"> {{ channel.totalAmount }} </strong>
+                                             <strong class="text-gray-900 hover:text-blue-600 transition-colors" [class.text-red-500]="isChannelExpired(channel)"> {{ channel.totalAmount }} </strong>
 
-                                             @if (channel.isExpired) {
+                                             @if (isChannelExpired(channel)) {
                                              <span class="px-2.5 py-0.5 text-xs font-medium bg-red-100 text-red-700 rounded-full"> Expired </span>
                                              }
                                         </app-tooltip-link>
@@ -77,26 +77,26 @@
 
                                    <!-- Metadata -->
                                    <div class="mt-3 text-sm">
-                                        <!-- Dynamic Sender / Destination -->
-                                        <app-summary-key-value [label]="channel.isOwner ? 'Destination' : 'Sender'">
-                                             <span class="font-mono"> {{ channel.isOwner ? channel.destination : channel.sender }} </span>
-                                        </app-summary-key-value>
-
                                         <!-- Channel ID -->
                                         <app-summary-key-value label="Channel ID">
                                              <span class="font-mono"> {{ channel.id.slice(0, 15) }}...{{ channel.id.slice(-15) }} </span>
                                         </app-summary-key-value>
 
+                                        <!-- Dynamic Sender / Destination -->
+                                        <app-summary-key-value [label]="channel.isOwner ? 'Destination' : 'Sender'">
+                                             <span class="font-mono"> {{ getDisplayAddress(channel) }} </span>
+                                        </app-summary-key-value>
+
                                         <!-- Remaining -->
                                         <app-summary-key-value label="Remaining">
-                                             <span class="font-medium">{{ channel.remaining }}</span>
-                                             <span class="font-mono ml-2"> ({{ channel.balance }} claimed)</span>
+                                             <span class="font-mono">{{ channel.remaining }}</span>
+                                             <span class="font-mono"> ({{ channel.balance }} claimed)</span>
                                         </app-summary-key-value>
 
                                         <!-- Expiration -->
-                                        @if (channel.expiration) {
-                                        <app-summary-key-value [label]="channel.isExpired ? 'Expired' : 'Expires'">
-                                             <span class="font-mono" [class.text-red-600]="channel.isExpired"> {{ channel.expiration }} </span>
+                                        @if (channel.expirationUnix) {
+                                        <app-summary-key-value [label]="isChannelExpired(channel) ? 'Expired' : 'Expires'">
+                                             <span class="font-mono" [class.text-green-600]="!isChannelExpired(channel)" [class.text-red-600]="isChannelExpired(channel)"> {{ channel.expiration }} </span>
                                         </app-summary-key-value>
                                         }
 

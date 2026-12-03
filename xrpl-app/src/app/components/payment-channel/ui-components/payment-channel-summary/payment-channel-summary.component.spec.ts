@@ -7,6 +7,7 @@ import { TransactionUiService } from '../../../../services/transaction-ui/transa
 import { PaymentChannelViewModelService } from '../../../../services/payment-channel/payment-channel-transaction-view-model/payment-channel-view-model.service';
 import { PaymentChannelUtilService } from '../../../../services/payment-channel/payment-channel-util/payment-channel-util.service';
 import { LUCIDE_ICONS, LucideIconProvider, icons } from 'lucide-angular';
+import { WalletManagerService } from '../../../../services/wallets/manager/wallet-manager.service';
 
 describe('PaymentChannelSummaryComponent (logic)', () => {
      let component: PaymentChannelSummaryComponent;
@@ -15,6 +16,7 @@ describe('PaymentChannelSummaryComponent (logic)', () => {
      let copyUtilService: jasmine.SpyObj<CopyUtilService>;
      let viewModel: jasmine.SpyObj<PaymentChannelViewModelService>;
      let paymentChannelUtilService: jasmine.SpyObj<PaymentChannelUtilService>;
+     let walletManagerService: any;
 
      const mockChannel = {
           id: 'ABC123',
@@ -47,6 +49,7 @@ describe('PaymentChannelSummaryComponent (logic)', () => {
           });
 
           paymentChannelUtilService = jasmine.createSpyObj('PaymentChannelUtilService', ['selectedPaymentChannelId']);
+          walletManagerService = { wallets: signal([]) };
 
           await TestBed.configureTestingModule({
                imports: [PaymentChannelSummaryComponent],
@@ -57,6 +60,7 @@ describe('PaymentChannelSummaryComponent (logic)', () => {
                     { provide: CopyUtilService, useValue: copyUtilService },
                     { provide: PaymentChannelViewModelService, useValue: viewModel },
                     { provide: PaymentChannelUtilService, useValue: paymentChannelUtilService },
+                    { provide: WalletManagerService, useValue: walletManagerService },
 
                     {
                          provide: TransactionUiService,
@@ -73,6 +77,40 @@ describe('PaymentChannelSummaryComponent (logic)', () => {
 
      it('should create', () => {
           expect(component).toBeTruthy();
+     });
+
+     it('should display and search wallet names case-insensitively', () => {
+          walletManagerService.wallets.set([
+               { classicAddress: 'rDEST', address: 'rDEST', name: 'APEX One' },
+          ]);
+          const channel = { ...mockChannel, destination: 'rDEST' };
+
+          expect(component.getDisplayAddress(channel)).toBe('APEX One');
+          (viewModel.infoData as any).set({
+               channelCount: 1,
+               channelsToShow: [channel],
+          });
+          component.onSearchChange('apex');
+
+          expect(component.filteredChannels().length).toBe(1);
+     });
+
+     it('should mark future channels active and expired channels red by expiration timestamp', () => {
+          const futureChannel = {
+               ...mockChannel,
+               expiration: 'Future',
+               expirationUnix: Math.floor(Date.now() / 1000) + 3600,
+               isExpired: false,
+          };
+          const expiredChannel = {
+               ...mockChannel,
+               expiration: 'Past',
+               expirationUnix: Math.floor(Date.now() / 1000) - 3600,
+               isExpired: false,
+          };
+
+          expect(component.isChannelExpired(futureChannel)).toBeFalse();
+          expect(component.isChannelExpired(expiredChannel)).toBeTrue();
      });
 
      it('should emit channel and toggle panel when NOT createPaymentChannel', () => {

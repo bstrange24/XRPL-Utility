@@ -56,6 +56,7 @@ export interface UnifiedPaymentChannel {
      sender?: string;
      settleDelay: string;
      expiration: string;
+     expirationUnix?: number;
      status: string;
      canClose: boolean;
      canClaim?: boolean;

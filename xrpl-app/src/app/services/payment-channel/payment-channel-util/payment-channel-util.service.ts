@@ -226,6 +226,7 @@ export class PaymentChannelUtilService extends PerformanceBaseComponent {
                     remaining: `${remainingXrp} XRP`,
                     settleDelay: obj.SettleDelay.toString(),
                     expiration: expirationUnix ? new Date(expirationUnix * 1000).toLocaleString() : '—',
+                    expirationUnix: expirationUnix ?? undefined,
                };
 
                if (obj.Account === classicAddress) {
