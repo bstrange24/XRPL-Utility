@@ -95,9 +95,20 @@
                                         <app-summary-key-value label="Interest Rate">
                                              <span class="font-mono text-xs">{{ loan.InterestRate / 1000 }}%</span>
                                         </app-summary-key-value>
-                                        } @if (loan.PaymentTotal) {
-                                        <app-summary-key-value label="Payment Total">
-                                             <span class="font-mono text-xs">{{ loan.PaymentTotal }}</span>
+                                        }
+                                        @if (loan.PaymentRemaining !== undefined && loan.PaymentRemaining !== null) {
+                                        @if (loan.PaymentTotal) {
+                                        <app-summary-key-value label="Payments Made">
+                                             <span class="font-mono text-xs">{{ paymentsMade(loan) }} of {{ loan.PaymentTotal }} payments made</span>
+                                        </app-summary-key-value>
+                                        }
+                                        <app-summary-key-value label="Payments Remaining">
+                                             <span class="font-mono text-xs">{{ loan.PaymentRemaining }}</span>
+                                        </app-summary-key-value>
+                                        }
+                                        @if (loan.NextPaymentDueDate) {
+                                        <app-summary-key-value label="Next Payment Due">
+                                             <span class="font-mono text-xs">{{ formatRippleDate(loan.NextPaymentDueDate) }}</span>
                                         </app-summary-key-value>
                                         } @if (loan.PaymentInterval) {
                                         <app-summary-key-value label="Payment Interval">

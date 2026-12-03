@@ -45,7 +45,7 @@
                <div class="main-button-section">
                     <app-button-tooltip [tooltipText]="getButtonTooltip()">
                          @if (tab === 'createLoan') {
-                         <button type="button" class="btn-primary" (click)="performAction()" [disabled]="false">{{ loanUtilService.createLoanButtonLabel() }}</button>
+                         <button type="button" class="btn-primary" (click)="performAction()" [disabled]="!canPerformAction()">{{ loanUtilService.createLoanButtonLabel() }}</button>
                          }@else if (tab === 'payLoan') {
                          <button type="button" class="btn-green" (click)="performAction()" [disabled]="false">{{ loanUtilService.payLoanButtonLabel() }}</button>
                          }@else if (tab === 'deleteLoan') {

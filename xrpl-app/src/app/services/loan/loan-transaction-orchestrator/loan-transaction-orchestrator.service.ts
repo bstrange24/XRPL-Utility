@@ -68,7 +68,7 @@ export class LoanTransactionOrchestratorService {
      public readonly sufficentAccountBalanceService = inject(SufficentAccountBalanceService);
      public readonly loanTransactionBuilderService = inject(LoanTransactionBuilderService);
 
-     private async handleCosignedLoan(client: xrpl.Client, wallet: xrpl.Wallet, counterpartySeed: string, tx: xrpl.Transaction, env: any, txOptions?: any, account?: any): Promise<{ success: boolean; hash?: string; error?: string }> {
+     private async handleCosignedLoan(client: xrpl.Client, wallet: xrpl.Wallet, counterpartySeed: string, tx: xrpl.Transaction, env: any, txOptions?: any, account?: any): Promise<{ success: boolean; hash?: string; error?: string; mode?: 'simulate' | 'submit' }> {
           try {
                // Ensure the transaction has a sufficient fee
                const baseFee = parseInt(env.fee || '10');
@@ -137,7 +137,7 @@ export class LoanTransactionOrchestratorService {
                     return { success: false, error: submitResult.error };
                }
 
-               return { success: true, hash: submitResult.hash };
+               return { success: true, hash: fullySigned.hash, mode: submitResult.mode };
           } catch (error: any) {
                console.error('Cosigning failed:', error);
                return { success: false, error: error.message || 'Cosigning failed' };
@@ -197,7 +197,23 @@ export class LoanTransactionOrchestratorService {
                     const cosignResult = await this.handleCosignedLoan(client, wallet, loan.counterpartySeed, autofilledTx, env, txOptions, account);
 
                     if (cosignResult.success) {
-                         this.toastService.success('Loan created successfully!', AppConstants.TOAST.SUCCESS);
+                         if (cosignResult.mode === 'simulate') {
+                              return this.handleSimulationSuccess(type, loan, amount, cosignResult.hash);
+                         }
+
+                         const message = LOAN_META[type].successMessage({ orchestrator: this, loan, amount });
+                         const finalResult = await this.xrplTransactionService.waitForFinalOutcome(client, cosignResult.hash!, (autofilledTx as any).LastLedgerSequence);
+                         this.txUiService.setTxResultSignal(finalResult);
+
+                         const finalSuccess = this.utilsService.isTxSuccessful({ result: finalResult });
+                         this.xrplTransactionService.processTxFinalResult(finalResult, message, { success: finalSuccess, hash: cosignResult.hash });
+
+                         if (!finalSuccess) {
+                              const errorCode = this.utilsService.getTransactionResultMessage({ result: finalResult });
+                              const errorMessage = `Loan creation failed: ${this.utilsService.processErrorMessageFromLedger(errorCode)}`;
+                              return { success: false, hash: cosignResult.hash, error: errorMessage };
+                         }
+
                          return { success: true, hash: cosignResult.hash };
                     } else {
                          return { success: false, error: cosignResult.error };

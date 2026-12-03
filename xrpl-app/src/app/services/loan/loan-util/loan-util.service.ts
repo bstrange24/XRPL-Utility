@@ -16,6 +16,7 @@ import { MAX_CLOSE_INTEREST_RATE, MAX_DATA_LENGTH, MAX_INTEREST_RATE, MAX_LATE_I
 import { LogServiceService } from '../../shared/log-service/log-service.service';
 import { LoanBrokerStoreService } from '../../loan-broker/loan-broker-store/loan-broker-store.service';
 import { VaultStoreService } from '../../vault/vault-store/vault-store.service';
+import { StorageService } from '../../shared/local-storage/storage.service';
 
 @Injectable({
      providedIn: 'root',
@@ -33,6 +34,7 @@ export class LoanUtilService {
      public readonly loanStoreService = inject(LoanStoreService);
      public readonly loanBrokerStoreService = inject(LoanBrokerStoreService);
      public readonly vaultStoreService = inject(VaultStoreService);
+     private readonly storageService = inject(StorageService);
 
      readonly selectedLoanId = signal<string | null>(null);
 
@@ -67,6 +69,8 @@ export class LoanUtilService {
                     }
 
                     const remainingBalance = (obj.TotalValueOutstanding ?? obj.PrincipalOutstanding)?.toString() || principalRequested;
+                    const loanId = obj.index || '';
+                    const initialPaymentRemaining = this.getInitialPaymentRemaining(loanId, obj.PaymentRemaining);
 
                     // Determine loan status
                     let status: 'active' | 'defaulted' | 'closed' | 'pending' | 'impaired' = 'active';
@@ -96,7 +100,7 @@ export class LoanUtilService {
                          LateInterestRate: obj.LateInterestRate,
                          CloseInterestRate: obj.CloseInterestRate,
                          OverpaymentInterestRate: obj.OverpaymentInterestRate,
-                         PaymentTotal: obj.PaymentTotal,
+                         PaymentTotal: initialPaymentRemaining ?? undefined,
                          PaymentInterval: obj.PaymentInterval,
                          GracePeriod: obj.GracePeriod,
                          LoanSequence: obj.LoanSequence,
@@ -144,6 +148,8 @@ export class LoanUtilService {
 
                     // Calculate remaining balance (placeholder - would need actual payment history)
                     const remainingBalance = principalRequested;
+                    const loanId = obj.index || '';
+                    const initialPaymentRemaining = this.getInitialPaymentRemaining(loanId, obj.PaymentRemaining);
 
                     // Determine loan status
                     let status: 'active' | 'defaulted' | 'closed' | 'pending' = 'active';
@@ -170,7 +176,7 @@ export class LoanUtilService {
                          LateInterestRate: obj.LateInterestRate,
                          CloseInterestRate: obj.CloseInterestRate,
                          OverpaymentInterestRate: obj.OverpaymentInterestRate,
-                         PaymentTotal: obj.PaymentTotal,
+                         PaymentTotal: initialPaymentRemaining ?? undefined,
                          PaymentInterval: obj.PaymentInterval,
                          GracePeriod: obj.GracePeriod,
                          LoanSequence: obj.LoanSequence,
@@ -365,6 +371,16 @@ export class LoanUtilService {
           return vault?.redemptionDate ?? null;
      }
 
+     // Subscription Date (Ripple epoch seconds) of the selected broker's closed-ended vault, if any
+     getVaultSubscriptionDate(): number | null {
+          const loanBrokerId = this.loanStoreService.loanBrokerId();
+          if (!loanBrokerId) return null;
+          const broker = this.findLoanBroker(loanBrokerId);
+          if (!broker?.VaultID) return null;
+          const vault = this.vaultStoreService.existingVaults().find(v => (v.index || v.id) === broker.VaultID);
+          return vault?.subscriptionDate ?? null;
+     }
+
      // XRP vault amounts are stored in drops; other assets are shown as stored
      private toDisplayAmount(value: string | undefined): string {
           if (!value) return '0';
@@ -413,6 +429,25 @@ export class LoanUtilService {
      }
 
      // Validation methods
+     private getInitialPaymentRemaining(loanId: string, currentRemaining: any): number | null {
+          if (!loanId) return null;
+          const remaining = Number(currentRemaining);
+          if (!Number.isInteger(remaining) || remaining < 0) return null;
+
+          const environment = localStorage.getItem('selectedNetwork') || 'devnet';
+          const key = `loanPaymentTotals_${environment}`;
+          const totals = this.storageService.get(key) || {};
+          const recorded = Number(totals[loanId]);
+
+          if (!Number.isInteger(recorded) || recorded < remaining) {
+               totals[loanId] = remaining;
+               this.storageService.set(key, totals);
+               return remaining;
+          }
+
+          return recorded;
+     }
+
      validateLoanBrokerId(value: string): boolean {
           if (!value) return false;
           return /^[0-9A-Fa-f]{64}$/.test(value);
@@ -460,6 +495,7 @@ export class LoanUtilService {
 
      validateGracePeriod(value: number | null, paymentInterval: number | null): boolean {
           if (value === null || value === undefined) return true;
+           if (!Number.isInteger(value) || value < 60) return false;
           if (paymentInterval === null || paymentInterval === undefined) return true;
           return value <= paymentInterval;
      }

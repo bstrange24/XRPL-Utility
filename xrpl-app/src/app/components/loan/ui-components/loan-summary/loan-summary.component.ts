@@ -21,6 +21,7 @@ import { VaultStoreService } from '../../../../services/vault/vault-store/vault-
 import { MptStoreService } from '../../../../services/mpt/mpt-store/mpt-store.service';
 import { MptUtilService } from '../../../../services/mpt/mpt-util/mpt-util.service';
 import { WalletManagerService } from '../../../../services/wallets/manager/wallet-manager.service';
+import * as xrpl from 'xrpl';
 
 const LOAN_SUMMARY_CONFIG: SummaryTextConfig = {
      itemName: 'loan',
@@ -412,11 +413,21 @@ export class LoanSummaryComponent {
           const periodic = Number(loan.PeriodicPayment ?? 0);
           const serviceFee = Number(loan.LoanServiceFee ?? 0);
           if (!Number.isFinite(periodic) || !Number.isFinite(serviceFee)) return '';
-          const minimum = periodic + serviceFee;
           if (asset === 'XRP' || asset?.currency === 'XRP') {
-               return `${minimum.toFixed(6)} XRP`;
+               if (Number(loan.PaymentRemaining ?? 0) === 1) {
+                    const total = String(loan.TotalValueOutstanding ?? loan.PrincipalOutstanding ?? '0');
+                    const fee = String(loan.LoanServiceFee ?? '0');
+                    if (/^\d+$/.test(total) && /^\d+$/.test(fee)) {
+                         return `${this.formatXrpDrops((BigInt(total) + BigInt(fee)).toString())} XRP`;
+                    }
+               }
+               const periodicDrops = this.roundXrpDecimalToDrops(String(loan.PeriodicPayment ?? '0'));
+               const feeText = String(loan.LoanServiceFee ?? '0');
+               const feeDrops = /^\d+$/.test(feeText) ? BigInt(feeText) : this.roundXrpDecimalToDrops(feeText);
+               if (periodicDrops === null || feeDrops === null) return '';
+               return `${this.formatXrpDrops((periodicDrops + feeDrops).toString())} XRP`;
           }
-          return `${minimum}`;
+          return `${periodic + serviceFee}`;
      }
 
      formatRemainingBalance(loan: LoanDisplayItem): string {
@@ -428,7 +439,49 @@ export class LoanSummaryComponent {
                const scale = Number(loan.assetScale ?? this.mptStoreService.assetScaleCache().get(asset.mpt_issuance_id) ?? vault?.Scale);
                return Number.isInteger(scale) && scale >= 0 && scale <= 15 ? this.formatMptLoanAmount(raw, scale) : 'Loading...';
           }
+          if ((asset === 'XRP' || asset?.currency === 'XRP') && /^\d+$/.test(String(raw))) {
+               const totalDrops = BigInt(String(raw));
+               const feeText = String(loan.LoanServiceFee ?? '0');
+               const feeDrops = /^\d+$/.test(feeText) ? BigInt(feeText) : this.roundXrpDecimalToDrops(feeText) ?? 0n;
+               const displayedDrops = Number(loan.PaymentRemaining ?? 0) === 1 ? totalDrops + feeDrops : totalDrops;
+               return `${this.formatXrpDrops(displayedDrops.toString())} XRP`;
+          }
           return loan.remainingBalance || '0';
+     }
+
+     formatRippleDate(rippleSeconds: number): string {
+          if (!rippleSeconds || !Number.isFinite(Number(rippleSeconds))) return '';
+          return new Date((Number(rippleSeconds) + 946684800) * 1000).toLocaleString();
+     }
+
+     paymentsMade(loan: LoanDisplayItem): number {
+          const total = Number(loan.PaymentTotal ?? 0);
+          const remaining = Number(loan.PaymentRemaining ?? 0);
+          return total > 0 ? Math.max(0, total - remaining) : 0;
+     }
+
+
+     private formatXrpDrops(raw: string | number): string {
+          try {
+               return xrpl.dropsToXrp(String(raw).trim()).toString();
+          } catch {
+               return String(raw);
+          }
+     }
+
+     private roundXrpDecimalToDrops(raw: string): bigint | null {
+          const match = raw.trim().match(/^(\d+)(?:\.(\d*))?$/);
+          if (!match) return null;
+          const whole = BigInt(match[1]);
+          const fraction = match[2] ?? '';
+          if (fraction.length <= 6) {
+               return whole * 1_000_000n + BigInt(fraction.padEnd(6, '0'));
+          }
+          const kept = fraction.slice(0, 6);
+          const remainder = fraction.slice(6);
+          let drops = whole * 1_000_000n + BigInt(kept);
+          if (/[^0]/.test(remainder)) drops += 1n;
+          return drops;
      }
 
      private formatMptLoanAmount(raw: string | number | undefined, scale: number): string {

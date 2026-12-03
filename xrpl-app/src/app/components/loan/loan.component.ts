@@ -509,6 +509,18 @@ export class LoanComponent extends WalletDestinationBase implements OnInit, OnDe
                     }
 
                     const asset = vault?.Asset || vault?.SendMax;
+                    if (asset === 'XRP' || asset?.currency === 'XRP') {
+                         const raw = loan.TotalValueOutstanding ?? loan.PrincipalOutstanding;
+                         if (raw !== undefined && raw !== null && String(raw) !== '') {
+                              const text = String(raw);
+                              if (/^\d+$/.test(text)) {
+                                   loan.remainingBalance = xrpl.dropsToXrp(text).toString();
+                              } else {
+                                   loan.remainingBalance = text;
+                              }
+                         }
+                         return;
+                    }
                     if (!asset?.mpt_issuance_id) return;
 
                     let scale: number | undefined = this.mptStoreService.assetScaleCache().get(asset.mpt_issuance_id);

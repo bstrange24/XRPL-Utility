@@ -1,7 +1,7 @@
 #!/usr/bin/env node
 // fundWallets.js
 // Usage:
-// node fundWallets.js -network wss://s.devnet.rippletest.net:51233 -numberOfWallets 10 -recWallets rnGH7pk53nAa9JKqgdSjiSwZ5xF7aopnra,rJjEJv4y8mkK99AaDjnQ5FU7VGPDD3eQuU,rEtAxczoqScBp1ktTdugvfhhFScDufbPT2  -concurrency 8
+// node fundWallets.js -network wss://s.devnet.rippletest.net:51233 -numberOfWallets 10 -recWallets rDx5Ge4yofrsrzyJCfnwcSeyHzNkwB8phu,rhEgM2rvUpZ1JsWCXF6dRp51Pa7fzKEzCz,rLW5nDLMvy3XjdpA6zxg5yUAD7DUinjv8U  -concurrency 8
 // node fundWallets.js -network wss://s.altnet.rippletest.net:51233 -numberOfWallets 5 -recWallets rAddr1,rAddr2,rAddr3  -concurrency 8
 
 import * as xrpl from 'xrpl';
@@ -10,9 +10,9 @@ import * as xrpl from 'xrpl';
 // Hard-coded additional recipient addresses (edit this list)
 // ─────────────────────────────────────────────────────────────
 const HARDCODED_RECIPIENTS = [
-     'rnGH7pk53nAa9JKqgdSjiSwZ5xF7aopnra',
-     'rJjEJv4y8mkK99AaDjnQ5FU7VGPDD3eQuU',
-     'rEtAxczoqScBp1ktTdugvfhhFScDufbPT2',
+     'rDx5Ge4yofrsrzyJCfnwcSeyHzNkwB8phu',
+     'rhEgM2rvUpZ1JsWCXF6dRp51Pa7fzKEzCz',
+     'rLW5nDLMvy3XjdpA6zxg5yUAD7DUinjv8U',
      // add as many as you want
 ];
 

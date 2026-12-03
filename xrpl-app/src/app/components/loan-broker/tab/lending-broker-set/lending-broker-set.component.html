@@ -85,7 +85,7 @@
 
                          @if (loanBrokerId && loanBrokerId.length > 0) {
                          <div class="mt-2">
-                              <p class="text-xs" [class.text-green-600]="isBrokerIdValid()" [class.text-red-600]="isBrokerIdInvalid()">{{ isBrokerIdValid() ? '✅ Valid Loan Broker ID' : '❌ Must be 64-character hex string' }}</p>
+                              <p class="text-xs" [class.text-green-600]="isBrokerIdValid()" [class.text-red-600]="isBrokerIdInvalid()">{{ isBrokerIdValid() ? 'Valid Loan Broker ID' : 'Must be 64-character hex string' }}</p>
                               <p class="text-xs text-gray-500">Length: {{ loanBrokerId.length }} / 64 characters</p>
                          </div>
                          }

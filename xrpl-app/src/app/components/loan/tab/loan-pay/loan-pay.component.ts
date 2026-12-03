@@ -18,6 +18,7 @@ import { LOAN_PAY_FLAGS_CONFIG } from '../../constants/loan.constants';
 import { LoanBrokerStoreService } from '../../../../services/loan-broker/loan-broker-store/loan-broker-store.service';
 import { VaultStoreService } from '../../../../services/vault/vault-store/vault-store.service';
 import { MptUtilService } from '../../../../services/mpt/mpt-util/mpt-util.service';
+import * as xrpl from 'xrpl';
 
 @Component({
      selector: 'app-loan-pay',
@@ -164,7 +165,7 @@ export class LoanPayComponent {
                if (scale === null) return String(raw);
                return String(raw).includes('.') ? String(raw) : this.mptUtilService.formatMptAmount(raw, scale);
           }
-          return this.isSelectedLoanXrp() && /^\d+$/.test(String(raw)) ? `${Number(raw) / 1_000_000} XRP` : String(raw);
+          return this.isSelectedLoanXrp() && /^\d+$/.test(String(raw)) ? `${this.formatXrpDrops(raw)} XRP` : String(raw);
      }
 
      private isSelectedLoanXrp(): boolean {
@@ -205,14 +206,28 @@ export class LoanPayComponent {
                return minimum > 0 ? `${this.formatMptLoanAmount(minimum, scale)} MPT` : '';
           }
 
-          const periodic = Number(loan.PeriodicPayment ?? 0);
-          const serviceFee = Number(loan.LoanServiceFee ?? 0);
-          if (!Number.isFinite(periodic) || !Number.isFinite(serviceFee)) return '';
-          const minimum = periodic + serviceFee;
+          const periodic = String(loan.PeriodicPayment ?? '0');
+          const serviceFee = String(loan.LoanServiceFee ?? '0');
           if (this.isAssetXRP()) {
-               return `${minimum.toFixed(6)} XRP`;
+               if (this.loanStoreService.tfLoanLatePayment()) {
+                    const minimumDrops = this.selectedLoanMinimumPaymentDrops();
+                    if (minimumDrops !== null) {
+                         return `${this.formatXrpDrops(minimumDrops.toString())} XRP`;
+                    }
+               }
+               const remaining = loan.PaymentRemaining;
+               if (remaining === 1) {
+                    const total = String(loan.TotalValueOutstanding ?? loan.PrincipalOutstanding ?? '0');
+                    if (/^\d+$/.test(total) && /^\d+$/.test(serviceFee)) {
+                         return `${this.formatXrpDrops((BigInt(total) + BigInt(serviceFee)).toString())} XRP`;
+                    }
+               }
+               const periodicDrops = this.selectedLoanPeriodicPaymentDrops();
+               const feeDrops = /^\d+$/.test(serviceFee) ? BigInt(serviceFee) : this.roundXrpDecimalToDrops(serviceFee);
+               if (periodicDrops === null || feeDrops === null) return '';
+               return `${this.formatXrpDrops((periodicDrops + feeDrops).toString())} XRP`;
           }
-          return `${minimum}`;
+          return `${periodic}`;
      }
 
      private formatMptLoanAmount(raw: string | number | undefined, scale: number): string {
@@ -244,7 +259,178 @@ export class LoanPayComponent {
                     return String(raw).includes('.') ? String(raw) : this.mptUtilService.formatMptAmount(raw, scale);
                }
           }
-          return loan.remainingBalance || loan.PrincipalRequested || '0';
+          const raw = loan.TotalValueOutstanding ?? loan.PrincipalOutstanding ?? loan.remainingBalance ?? loan.PrincipalRequested ?? '0';
+          if (this.isAssetXRP() && /^\d+$/.test(String(raw))) {
+               const totalDrops = BigInt(String(raw));
+               const feeDrops = this.selectedLoanServiceFeeDrops();
+               const finalPaymentDrops = Number(loan.PaymentRemaining ?? 0) === 1 ? totalDrops + feeDrops : totalDrops;
+               return `${this.formatXrpDrops(finalPaymentDrops.toString())} XRP`;
+          }
+          return String(raw);
+     }
+
+     public selectedLoanPaymentTotal(): number {
+          return Number(this.getSelectedLoan()?.PaymentTotal ?? 0);
+     }
+
+     public selectedLoanPaymentRemaining(): number | null {
+          const remaining = this.getSelectedLoan()?.PaymentRemaining;
+          return remaining === undefined || remaining === null ? null : Number(remaining);
+     }
+
+     public selectedLoanPaymentsMade(): number {
+          const total = this.selectedLoanPaymentTotal();
+          const remaining = this.selectedLoanPaymentRemaining() ?? 0;
+          return total > 0 ? Math.max(0, total - remaining) : 0;
+     }
+
+     public formatRippleDate(rippleSeconds: number): string {
+          if (!rippleSeconds || !Number.isFinite(Number(rippleSeconds))) return '';
+          return new Date((Number(rippleSeconds) + 946684800) * 1000).toLocaleString();
+     }
+
+     public selectedLoanNextPaymentDue(): string {
+          const rippleSeconds = this.getSelectedLoan()?.NextPaymentDueDate;
+          if (!rippleSeconds || !Number.isFinite(Number(rippleSeconds))) return '';
+          return new Date((Number(rippleSeconds) + 946684800) * 1000).toLocaleString();
+     }
+
+     private formatXrpDrops(raw: string | number): string {
+          try {
+               return xrpl.dropsToXrp(String(raw).trim()).toString();
+          } catch {
+               const [whole = '0', fraction = ''] = String(raw).split('.');
+               const fractionSix = fraction.padEnd(6, '0').slice(0, 6).replace(/0+$/, '');
+               return fractionSix ? `${whole}.${fractionSix}` : whole;
+          }
+     }
+
+     private roundXrpDecimalToDrops(raw: string): bigint | null {
+          const match = raw.trim().match(/^(\d+)(?:\.(\d*))?$/);
+          if (!match) return null;
+          const whole = BigInt(match[1]);
+          const fraction = match[2] ?? '';
+          if (fraction.length <= 6) {
+               return whole * 1_000_000n + BigInt(fraction.padEnd(6, '0'));
+          }
+          const kept = fraction.slice(0, 6);
+          const remainder = fraction.slice(6);
+          let drops = whole * 1_000_000n + BigInt(kept);
+          if (/[^0]/.test(remainder)) drops += 1n;
+          return drops;
+     }
+
+     private selectedLoanPeriodicPaymentDrops(): bigint | null {
+          const raw = String(this.getSelectedLoan()?.PeriodicPayment ?? '0');
+          const match = raw.trim().match(/^(\d+)(?:\.(\d*))?$/);
+          if (!match) return null;
+          const whole = BigInt(match[1]);
+          const fraction = match[2] ?? '';
+          return whole + (/[^0]/.test(fraction) ? 1n : 0n);
+     }
+
+     private xrpInputToDrops(raw: string): bigint | null {
+          return this.roundXrpDecimalToDrops(raw);
+     }
+
+     private selectedLoanMinimumPaymentDrops(): bigint | null {
+          const loan = this.getSelectedLoan();
+          if (!loan) return null;
+
+          const serviceFee = String(loan.LoanServiceFee ?? '0');
+          const feeDrops = /^\d+$/.test(serviceFee) ? BigInt(serviceFee) : this.roundXrpDecimalToDrops(serviceFee);
+          if (feeDrops === null) return null;
+
+          if (this.loanStoreService.tfLoanLatePayment()) {
+               if (Number(loan.PaymentRemaining ?? 0) === 1) {
+                    const total = String(loan.TotalValueOutstanding ?? loan.PrincipalOutstanding ?? '0');
+                    if (/^\d+$/.test(total)) {
+                         const lateFee = String(loan.LatePaymentFee ?? '0');
+                         const lateFeeDrops = /^\d+$/.test(lateFee) ? BigInt(lateFee) : this.roundXrpDecimalToDrops(lateFee);
+                         if (lateFeeDrops === null) return null;
+                         return BigInt(total) + feeDrops + lateFeeDrops + this.selectedLoanLateInterestDrops();
+                    }
+               }
+
+               const periodicDrops = this.selectedLoanPeriodicPaymentDrops();
+               if (periodicDrops === null) return null;
+
+               const lateFee = String(loan.LatePaymentFee ?? '0');
+               const lateFeeDrops = /^\d+$/.test(lateFee) ? BigInt(lateFee) : this.roundXrpDecimalToDrops(lateFee);
+               if (lateFeeDrops === null) return null;
+
+               return periodicDrops + feeDrops + lateFeeDrops + this.selectedLoanLateInterestDrops();
+          }
+
+          if (Number(loan.PaymentRemaining ?? 0) === 1) {
+               const total = String(loan.TotalValueOutstanding ?? loan.PrincipalOutstanding ?? '0');
+               if (/^\d+$/.test(total)) return BigInt(total) + feeDrops;
+               const totalDrops = this.roundXrpDecimalToDrops(total);
+               return totalDrops === null ? null : totalDrops + feeDrops;
+          }
+
+          const periodicDrops = this.roundXrpDecimalToDrops(String(loan.PeriodicPayment ?? '0'));
+          return periodicDrops === null ? null : periodicDrops + feeDrops;
+     }
+
+     private selectedLoanMaximumPaymentDrops(): bigint | null {
+          const loan = this.getSelectedLoan();
+          if (!loan) return null;
+
+          const total = String(loan.TotalValueOutstanding ?? loan.PrincipalOutstanding ?? '0');
+          if (!/^\d+$/.test(total)) {
+               const totalDrops = this.roundXrpDecimalToDrops(total);
+               if (totalDrops === null) return null;
+               return Number(loan.PaymentRemaining ?? 0) === 1 ? totalDrops + this.selectedLoanServiceFeeDrops() : totalDrops;
+          }
+
+          const totalDrops = BigInt(total);
+          return Number(loan.PaymentRemaining ?? 0) === 1 ? totalDrops + this.selectedLoanServiceFeeDrops() : totalDrops;
+     }
+
+     private selectedLoanServiceFeeDrops(): bigint {
+          const loan = this.getSelectedLoan();
+          const serviceFee = String(loan?.LoanServiceFee ?? '0');
+          if (/^\d+$/.test(serviceFee)) return BigInt(serviceFee);
+          return this.roundXrpDecimalToDrops(serviceFee) ?? 0n;
+     }
+
+     private selectedLoanLateInterestDrops(): bigint {
+          const loan = this.getSelectedLoan();
+          if (!loan) return 0n;
+
+          const dueRippleSeconds = Number(loan.NextPaymentDueDate ?? 0);
+          if (!dueRippleSeconds) return 0n;
+
+          const nowRippleSeconds = Math.floor(Date.now() / 1000) - 946684800;
+          const secondsOverdue = Math.max(0, nowRippleSeconds - dueRippleSeconds);
+          if (secondsOverdue <= 0) return 0n;
+
+          const principal = this.selectedLoanPrincipalOutstandingDrops();
+          const lateInterestRate = Number(loan.LateInterestRate ?? 0);
+          if (principal === null || !Number.isInteger(lateInterestRate) || lateInterestRate < 0) return 0n;
+
+          const secondsPerYear = 31536000n;
+          const rateDenominator = 100000n;
+          const numerator = principal * BigInt(lateInterestRate) * BigInt(secondsOverdue);
+          const denominator = rateDenominator * secondsPerYear;
+          if (denominator === 0n) return 0n;
+
+          const grossLateInterest = (numerator + denominator - 1n) / denominator;
+          const broker = this.loanBrokerStoreService.existingBrokers().find(b => [b.id, b.index, b.LoanBrokerID].some(id => id && String(id) === loan.LoanBrokerID));
+          const managementFeeRate = Number(broker?.ManagementFeeRate ?? 0);
+          if (!Number.isInteger(managementFeeRate) || managementFeeRate <= 0) return grossLateInterest;
+
+          const managementFee = grossLateInterest * BigInt(managementFeeRate) / rateDenominator;
+          return grossLateInterest > managementFee ? grossLateInterest - managementFee : 0n;
+     }
+
+     private selectedLoanPrincipalOutstandingDrops(): bigint | null {
+          const loan = this.getSelectedLoan();
+          if (!loan) return null;
+          const principal = String(loan.PrincipalOutstanding ?? loan.TotalValueOutstanding ?? '0');
+          if (/^\d+$/.test(principal)) return BigInt(principal);
+          return this.roundXrpDecimalToDrops(principal);
      }
 
      // Flag selection (radio group - only one can be selected)
@@ -308,6 +494,13 @@ export class LoanPayComponent {
      isAmountExceedsBalance(): boolean {
           const value = this.paymentAmount;
           if (!value) return false;
+          if (this.isAssetXRP()) {
+               const amountDrops = this.xrpInputToDrops(value);
+               const maximumDrops = this.selectedLoanMaximumPaymentDrops();
+               if (amountDrops === null || maximumDrops === null) return false;
+               return amountDrops > maximumDrops;
+          }
+
           const amountNum = parseFloat(value);
           if (isNaN(amountNum)) return false;
 
@@ -316,6 +509,18 @@ export class LoanPayComponent {
           if (isNaN(balanceNum)) return false;
 
           return amountNum > balanceNum;
+     }
+
+     isAmountBelowMinimum(): boolean {
+          const value = this.paymentAmount;
+          if (!value || !this.isAssetXRP()) return false;
+
+           if (this.loanStoreService.tfLoanFullPayment()) return false;
+
+          const amountDrops = this.xrpInputToDrops(value);
+          const minimumDrops = this.selectedLoanMinimumPaymentDrops();
+          if (amountDrops === null || minimumDrops === null) return false;
+          return amountDrops < minimumDrops;
      }
 
      public parseFloat(value: any): number {
@@ -341,6 +546,7 @@ export class LoanPayComponent {
 
           // Check if amount exceeds remaining balance
           if (this.isAmountExceedsBalance()) return false;
+          if (this.isAmountBelowMinimum()) return false;
 
           return true;
      });
@@ -369,6 +575,9 @@ export class LoanPayComponent {
                     }
                     if (this.isAmountExceedsBalance()) {
                          errors.push('Amount exceeds remaining balance.');
+                    }
+                    if (this.isAmountBelowMinimum()) {
+                         errors.push(`Amount is below the minimum payment of ${this.selectedLoanMinimumPayment()}.`);
                     }
                }
           }

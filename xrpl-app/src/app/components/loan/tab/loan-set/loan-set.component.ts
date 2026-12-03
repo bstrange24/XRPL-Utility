@@ -1,4 +1,4 @@
-import { ChangeDetectionStrategy, Component, computed, effect, inject, input, output, signal } from '@angular/core';
+import { ChangeDetectionStrategy, Component, computed, DestroyRef, effect, inject, input, output, signal } from '@angular/core';
 import { AppConstants } from '../../../../core/app.constants';
 import { LoanUtilService } from '../../../../services/loan/loan-util/loan-util.service';
 import { LoanViewModelService } from '../../../../services/loan/loan-view-model/loan-view-model.service';
@@ -20,6 +20,8 @@ import { LoanStoreService } from '../../../../services/loan/loan-store/loan-stor
 import { LoanBrokerStoreService } from '../../../../services/loan-broker/loan-broker-store/loan-broker-store.service';
 import { StorageService } from '../../../../services/shared/local-storage/storage.service';
 import { VaultStoreService } from '../../../../services/vault/vault-store/vault-store.service';
+import { TxEnvironmentService } from '../../../../services/transaction-environment/tx-environment.service';
+import { XrplCacheService } from '../../../../services/xrpl-cache/xrpl-cache.service';
 
 @Component({
      selector: 'app-loan-set',
@@ -39,6 +41,15 @@ export class LoanSetComponent {
      public readonly loanBrokerStoreService = inject(LoanBrokerStoreService);
      public readonly storageService = inject(StorageService);
      public readonly vaultStoreService = inject(VaultStoreService);
+     private readonly txEnvironmentService = inject(TxEnvironmentService);
+     private readonly xrplCacheService = inject(XrplCacheService);
+
+     private readonly rippleEpochOffset = 946684800;
+     private readonly nowTick = signal(Date.now());
+     private readonly nowTimer = setInterval(() => this.nowTick.set(Date.now()), 1000);
+     private readonly destroyRef = inject(DestroyRef);
+     private readonly clearNowTimer = this.destroyRef.onDestroy(() => clearInterval(this.nowTimer));
+     private brokerLookupVersion = 0;
 
      readonly loanFlagsConfig = LOAN_FLAGS_CONFIG;
 
@@ -95,6 +106,7 @@ export class LoanSetComponent {
           this.isBrokerIdTouched.set(true);
           this.isFormDirty.set(true);
           this.loanStoreService.setField('loanBrokerId', value);
+          void this.loadSelectedBrokerFromLedger(value);
      }
 
      get counterpartySeed() {
@@ -280,6 +292,37 @@ export class LoanSetComponent {
           const value = this.data;
           if (!value) return false;
           return !this.isDataValid();
+     }
+
+     isPaymentIntervalInvalid(): boolean {
+          const value = this.paymentInterval;
+          if (value === null || value === undefined) return false;
+          return !this.loanUtilService.validatePaymentInterval(value);
+     }
+
+     isGracePeriodInvalid(): boolean {
+          const value = this.gracePeriod;
+          if (value === null || value === undefined) return false;
+          return !this.loanUtilService.validateGracePeriod(value, this.paymentInterval);
+     }
+
+     isPaymentTotalInvalid(): boolean {
+          const value = this.paymentTotal;
+          if (value === null || value === undefined) return false;
+          return !Number.isInteger(value) || value < 1;
+     }
+
+     areNumericLoanTermsValid(): boolean {
+          if (this.isPaymentIntervalInvalid() || this.isGracePeriodInvalid() || this.isPaymentTotalInvalid()) return false;
+          if (!this.loanUtilService.validateInterestRate(this.interestRate)) return false;
+          if (!this.loanUtilService.validateLateInterestRate(this.lateInterestRate)) return false;
+          if (!this.loanUtilService.validateCloseInterestRate(this.closeInterestRate)) return false;
+          if (!this.loanUtilService.validateOverpaymentInterestRate(this.overpaymentInterestRate)) return false;
+          if (!this.loanUtilService.validateOverpaymentFee(this.overpaymentFee)) return false;
+          const overpaymentFee = this.overpaymentFee ?? 0;
+          const overpaymentInterestRate = this.overpaymentInterestRate ?? 0;
+          if (overpaymentFee + overpaymentInterestRate >= 100000) return false;
+          return true;
      }
 
      get principalRequestedXrp(): string {
@@ -479,6 +522,47 @@ export class LoanSetComponent {
           }
 
           this.loanStoreService.setField('loanBrokerId', item.id);
+          void this.loadSelectedBrokerFromLedger(item.id);
+     }
+
+     private async loadSelectedBrokerFromLedger(brokerId: string): Promise<void> {
+          if (!/^[A-Fa-f0-9]{64}$/.test(brokerId)) return;
+          const lookupVersion = ++this.brokerLookupVersion;
+
+          try {
+               const env = await this.txEnvironmentService.getValidatedEnvironment(false);
+               if (!env?.client || lookupVersion !== this.brokerLookupVersion) return;
+
+               const brokerResult = await this.xrplCacheService.getBrokerInfo(env.client, brokerId, true);
+               const brokerNode = brokerResult.result?.node;
+               if (!brokerNode || brokerNode.LedgerEntryType !== 'LoanBroker') return;
+               if (lookupVersion !== this.brokerLookupVersion || this.loanStoreService.loanBrokerId() !== brokerId) return;
+
+               const vaultId = brokerNode.VaultID;
+               if (!vaultId) return;
+               const vaultResult = await this.xrplCacheService.getVaultInfo(env.client, vaultId, true);
+               const vaultNode = vaultResult.result?.vault;
+               if (!vaultNode || lookupVersion !== this.brokerLookupVersion || this.loanStoreService.loanBrokerId() !== brokerId) return;
+
+               const normalizedBroker = {
+                    ...brokerNode,
+                    id: brokerNode.index || brokerNode.id || brokerId,
+                    index: brokerNode.index || brokerNode.id || brokerId,
+                    LoanBrokerID: brokerNode.LoanBrokerID || brokerId,
+               };
+               const normalizedVault = {
+                    ...vaultNode,
+                    id: vaultNode.index || vaultNode.id || vaultId,
+                    index: vaultNode.index || vaultNode.id || vaultId,
+               };
+
+               const currentBrokers = this.loanBrokerStoreService.existingBrokers();
+               this.loanBrokerStoreService.setField('existingBrokers', [...currentBrokers.filter(broker => broker.id !== brokerId && broker.index !== brokerId && broker.LoanBrokerID !== brokerId), normalizedBroker as any]);
+               const currentVaults = this.vaultStoreService.existingVaults();
+               this.vaultStoreService.setField('existingVaults', [...currentVaults.filter(vault => (vault.index || vault.id) !== vaultId), normalizedVault]);
+          } catch (error) {
+               console.error('Failed to load selected loan broker vault dates:', error);
+          }
      }
 
      // Flag selection
@@ -493,10 +577,79 @@ export class LoanSetComponent {
           const total = this.loanStoreService.paymentTotal();
           const interval = this.loanStoreService.paymentInterval();
           if (!redemption || !total || !interval) return '';
-          const finalPayment = Math.floor(Date.now() / 1000) - 946684800 + total * interval;
+          const nowRipple = Math.floor(this.nowTick() / 1000) - this.rippleEpochOffset;
+          const finalPayment = nowRipple + total * interval;
           if (finalPayment <= redemption - 60) return '';
-          const maxSeconds = Math.max(0, redemption - 60 - (Math.floor(Date.now() / 1000) - 946684800));
+          const maxSeconds = Math.max(0, redemption - 60 - nowRipple);
           return `Loan term is too long: the final payment must be at least 60 seconds before the vault's Redemption Date. Maximum term now: about ${Math.floor(maxSeconds / 60)} minutes.`;
+     });
+
+     getSelectedVault(): any | null {
+          const brokerId = this.loanStoreService.loanBrokerId();
+          if (!brokerId) return null;
+          const broker = this.loanBrokerStoreService.existingBrokers().find((item: any) => [item.id, item.index, item.LoanBrokerID].some(id => id && String(id) === String(brokerId)));
+          if (!broker?.VaultID) return null;
+          return this.vaultStoreService.existingVaults().find((vault: any) => [vault.index, vault.id].some(id => id && String(id) === String(broker.VaultID))) || null;
+     }
+
+     isClosedEndedVault(): boolean {
+          const vault = this.getSelectedVault();
+          return !!vault && (vault.VaultKind === 1 || vault.vaultKind === 1 || vault.vaultKind === 'closed');
+     }
+
+     getSubscriptionDate(): number | null {
+          const vault = this.getSelectedVault();
+          if (!vault) return null;
+          const value = vault.SubscriptionDate ?? vault.subscriptionDate;
+          return value === undefined || value === null ? null : Number(value);
+     }
+
+     getRedemptionDate(): number | null {
+          const vault = this.getSelectedVault();
+          if (!vault) return null;
+          const value = vault.RedemptionDate ?? vault.redemptionDate;
+          return value === undefined || value === null ? null : Number(value);
+     }
+
+     displayRippleTime(seconds: number | null): string {
+          if (seconds === null || !Number.isFinite(seconds)) return '';
+          return new Date((seconds + this.rippleEpochOffset) * 1000).toLocaleString();
+     }
+
+     countdownTo(seconds: number | null): string {
+          this.nowTick();
+          if (seconds === null || !Number.isFinite(seconds)) return '';
+          const remaining = seconds - (Math.floor(this.nowTick() / 1000) - this.rippleEpochOffset);
+          if (remaining <= 0) return 'Date has passed';
+          if (remaining < 60) return `${remaining}s remaining`;
+
+          const minutes = Math.floor(remaining / 60);
+          const secondsInMinute = remaining % 60;
+          if (minutes < 60) return secondsInMinute ? `${minutes}m ${secondsInMinute}s remaining` : `${minutes}m remaining`;
+
+          const hours = Math.floor(minutes / 60);
+          const remainingMinutes = minutes % 60;
+          if (hours < 24) return remainingMinutes ? `${hours}h ${remainingMinutes}m remaining` : `${hours}h remaining`;
+
+          const days = Math.floor(hours / 24);
+          const remainingHours = hours % 24;
+          return remainingHours ? `${days}d ${remainingHours}h remaining` : `${days}d remaining`;
+     }
+
+     vaultPhaseError = computed(() => {
+          this.nowTick();
+          if (!this.isClosedEndedVault()) return '';
+          const subscription = this.getSubscriptionDate();
+          const redemption = this.getRedemptionDate();
+          const nowRipple = Math.floor(this.nowTick() / 1000) - this.rippleEpochOffset;
+
+          if (subscription !== null && nowRipple < subscription) {
+               return `Loan creation is unavailable during the Subscription phase before ${this.displayRippleTime(subscription)}.`;
+          }
+          if (redemption !== null && nowRipple >= redemption) {
+               return `Loan creation is closed because the Redemption Date (${this.displayRippleTime(redemption)}) has passed.`;
+          }
+          return '';
      });
 
      // Computed validation
@@ -511,10 +664,12 @@ export class LoanSetComponent {
 
           // Data validation (optional)
           if (this.data && this.isDataInvalid()) return false;
+          if (!this.areNumericLoanTermsValid()) return false;
 
           // The loan is signed by the broker owner, so the borrower must be set as counterparty and co-sign
           if (!this.loanStoreService.counterparty() || !this.isCounterpartyValid()) return false;
           if (!this.counterpartySeed) return false;
+          if (this.vaultPhaseError()) return false;
           if (this.termError()) return false;
 
           return true;
@@ -571,12 +726,23 @@ export class LoanSetComponent {
                errors.push('Data exceeds 256 bytes limit.');
           }
 
-          if (this.termError()) errors.push(this.termError());
-
-          // Add warning about counterparty signature requirement
-          if (this.loanStoreService.counterparty() && this.isCounterpartyValid() && this.counterpartySeed) {
-               errors.push('Counterparty specified - they must sign this transaction.');
+          if (this.isPaymentIntervalInvalid()) {
+               errors.push('Payment Interval must be at least 60 seconds.');
           }
+          if (this.isGracePeriodInvalid()) {
+               errors.push('Grace Period must be at least 60 seconds and cannot exceed the Payment Interval.');
+          }
+          if (this.isPaymentTotalInvalid()) {
+               errors.push('Payment Total must be a whole number greater than or equal to 1.');
+          }
+          const overpaymentFee = this.overpaymentFee ?? 0;
+          const overpaymentInterestRate = this.overpaymentInterestRate ?? 0;
+          if (overpaymentFee + overpaymentInterestRate >= 100000) {
+               errors.push('Overpayment Fee plus Overpayment Interest Rate must be less than 100000 (100%).');
+          }
+
+          if (this.termError()) errors.push(this.termError());
+          if (this.vaultPhaseError()) errors.push(this.vaultPhaseError());
 
           return errors;
      });

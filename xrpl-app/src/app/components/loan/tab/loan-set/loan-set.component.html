@@ -23,6 +23,24 @@
                          <div class="relative">
                               <app-select-search-dropdown [items]="brokerItems()" [value]="selectedBrokerItem()" [showShortAddress]="false" (valueChange)="onBrokerSelected($event)" placeholder="Search for a Loan Broker..." emptyMessage="No Loan Brokers available. Create a Loan Broker first." />
                          </div>
+
+                         @if (isClosedEndedVault() && (getSubscriptionDate() !== null || getRedemptionDate() !== null)) {
+                         <div class="mt-3 rounded-xl border border-purple-200 bg-purple-50 p-3 space-y-2 text-sm">
+                              @if (getSubscriptionDate() !== null) {
+                              <div [class.text-red-700]="vaultPhaseError().includes('Subscription')" [class.text-gray-700]="!vaultPhaseError().includes('Subscription')">
+                                   <div class="font-medium">Subscription Date</div>
+                                   <div class="font-mono">{{ displayRippleTime(getSubscriptionDate()) }}</div>
+                                   <div class="text-xs">{{ countdownTo(getSubscriptionDate()) }}</div>
+                              </div>
+                              } @if (getRedemptionDate() !== null) {
+                              <div [class.text-red-700]="vaultPhaseError().includes('Redemption')" [class.text-gray-700]="!vaultPhaseError().includes('Redemption')">
+                                   <div class="font-medium">Redemption Date</div>
+                                   <div class="font-mono">{{ displayRippleTime(getRedemptionDate()) }}</div>
+                                   <div class="text-xs">{{ countdownTo(getRedemptionDate()) }}</div>
+                              </div>
+                              }
+                         </div>
+                         }
                     </div>
 
                     <!-- Manual entry option -->
@@ -35,7 +53,7 @@
 
                          @if (loanBrokerId && loanBrokerId.length > 0) {
                          <div class="mt-2">
-                              <p class="text-xs" [class.text-green-600]="isBrokerIdValid()" [class.text-red-600]="isBrokerIdInvalid()">{{ isBrokerIdValid() ? '✅ Valid Loan Broker ID' : '❌ Must be 64-character hex string' }}</p>
+                              <p class="text-xs" [class.text-green-600]="isBrokerIdValid()" [class.text-red-600]="isBrokerIdInvalid()">{{ isBrokerIdValid() ? 'Valid Loan Broker ID' : 'Must be 64-character hex string' }}</p>
                               <p class="text-xs text-gray-500">Length: {{ loanBrokerId.length }} / 64 characters</p>
                          </div>
                          }
@@ -321,7 +339,9 @@
                     <label class="label-primary">Payment Interval (seconds)</label>
                     <p class="text-secondary text-xs">Number of seconds between Loan payments. Minimum 60 seconds.</p>
                     <input type="number" class="input-base" [ngModel]="paymentInterval" (ngModelChange)="paymentInterval = $event" placeholder="e.g. 86400" min="60" />
-                    @if (paymentInterval !== null && paymentInterval > 0) {
+                    @if (isPaymentIntervalInvalid()) {
+                    <p class="text-xs text-red-600">Payment Interval must be at least 60 seconds.</p>
+                    } @if (paymentInterval !== null && paymentInterval > 0) {
                     <p class="text-xs text-gray-500">{{ paymentInterval / 60 }} minutes</p>
                     }
                </div>
@@ -329,9 +349,11 @@
                <!-- Grace Period -->
                <div class="space-y-2">
                     <label class="label-primary">Grace Period (seconds)</label>
-                    <p class="text-secondary text-xs">Number of seconds after Payment Due Date can be Defaulted. Must not exceed Payment Interval.</p>
-                    <input type="number" class="input-base" [ngModel]="gracePeriod" (ngModelChange)="gracePeriod = $event" placeholder="e.g. 3600" min="0" />
-                    @if (gracePeriod !== null && gracePeriod > 0) {
+                    <p class="text-secondary text-xs">Number of seconds after Payment Due Date can be Defaulted.</p>
+                    <input type="number" class="input-base" [ngModel]="gracePeriod" (ngModelChange)="gracePeriod = $event" placeholder="e.g. 3600" min="60" />
+                    @if (isGracePeriodInvalid()) {
+                    <p class="text-xs text-red-600">Grace Period must be at least 60 seconds and cannot exceed the Payment Interval.</p>
+                    } @if (gracePeriod !== null && gracePeriod > 0) {
                     <p class="text-xs text-gray-500">{{ gracePeriod / 60 }} minutes</p>
                     }
                </div>

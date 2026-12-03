@@ -42,4 +42,17 @@ describe('LoanUtilService', () => {
           expect(loans[0].status).toBe('closed');
           expect(loans[0].remainingBalance).toBe('0');
      });
+
+     it('rejects Grace Periods shorter than 60 seconds', () => {
+          expect(service.validateGracePeriod(6, 120)).toBeFalse();
+     });
+
+     it('accepts a Grace Period between 60 seconds and the Payment Interval', () => {
+          expect(service.validateGracePeriod(60, 120)).toBeTrue();
+          expect(service.validateGracePeriod(120, 120)).toBeTrue();
+     });
+
+     it('rejects a Grace Period longer than the Payment Interval', () => {
+          expect(service.validateGracePeriod(121, 120)).toBeFalse();
+     });
 });
