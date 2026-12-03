@@ -262,7 +262,7 @@ export class LoanComponent extends WalletDestinationBase implements OnInit, OnDe
 
                if (broker) {
                     // The vault owner is the owner of the LoanBroker
-                    const vaultOwnerAddress = broker.owner || broker.Account;
+                    const vaultOwnerAddress = broker.Owner || broker.Account;
 
                     // Find the wallet for the vault owner
                     const wallets = this.walletManagerService.wallets();

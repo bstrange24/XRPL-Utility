@@ -164,12 +164,8 @@ export class LoanDeleteComponent {
 
      private isAssetMPT(): boolean {
           const loan = this.getSelectedLoan();
-          const broker = this.loanBrokerStoreService.existingBrokers().find(item =>
-               [item.id, item.index, item.LoanBrokerID].some(id => id && String(id) === String(loan?.LoanBrokerID))
-          );
-          const vault = broker?.VaultID
-               ? this.vaultStoreService.existingVaults().find(item => [item.index, item.id].some(id => id && String(id) === String(broker.VaultID)))
-               : null;
+          const broker = this.loanBrokerStoreService.existingBrokers().find(item => [item.id, item.index, item.LoanBrokerID].some(id => id && String(id) === String(loan?.LoanBrokerID)));
+          const vault = broker?.VaultID ? this.vaultStoreService.existingVaults().find(item => [item.index, item.id].some(id => id && String(id) === String(broker.VaultID))) : null;
           return !!(vault?.Asset || vault?.SendMax)?.mpt_issuance_id;
      }
 
@@ -205,7 +201,7 @@ export class LoanDeleteComponent {
                const brokerId = broker.id || broker.index || '';
                const vaultId = broker.VaultID || '';
                const shortVaultId = vaultId.length > 16 ? `${vaultId.slice(0, 8)}...${vaultId.slice(-8)}` : vaultId;
-               const owner = broker.owner || broker.Account || '';
+               const owner = broker.Owner || broker.Account || '';
                const shortOwner = owner.length > 12 ? `${owner.slice(0, 6)}...${owner.slice(-6)}` : owner;
 
                return {

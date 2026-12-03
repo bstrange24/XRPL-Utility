@@ -72,7 +72,7 @@ export class LoanBrokerUtilService {
                          CoverBalance: coverBalance as any,
                          DebtMaximum: this.formatXRPLNumber(obj.DebtMaximum),
                          DebtTotal: obj.DebtTotal,
-                         owner: obj.Owner || '',
+                         Owner: obj.Owner || '',
                          Account: obj.Account || '',
                          display: `Broker ${(obj.LoanBrokerID || obj.index || '').slice(0, 8)}...`,
                     };
@@ -134,7 +134,7 @@ export class LoanBrokerUtilService {
                const vaultId = broker.VaultID || '';
                const shortId = loanBrokerId.length > 16 ? `${loanBrokerId.slice(0, 8)}...${loanBrokerId.slice(-8)}` : loanBrokerId;
                const shortVault = vaultId.length > 16 ? `${vaultId.slice(0, 8)}...${vaultId.slice(-8)}` : vaultId;
-               const owner = broker.owner || broker.Account || '';
+               const owner = broker.Owner || broker.Account || '';
                const shortOwner = owner.length > 12 ? `${owner.slice(0, 6)}...${owner.slice(-6)}` : owner;
 
                return {
@@ -199,7 +199,7 @@ export class LoanBrokerUtilService {
                          DebtMaximum: this.formatXRPLNumber(node.DebtMaximum),
                          CoverRateMinimum: node.CoverRateMinimum,
                          CoverRateLiquidation: node.CoverRateLiquidation,
-                         owner: node.Owner || '',
+                         Owner: node.Owner || '',
                          Account: node.Account || '',
                          display: `Broker ${loanBrokerId.slice(0, 8)}...`,
                     };

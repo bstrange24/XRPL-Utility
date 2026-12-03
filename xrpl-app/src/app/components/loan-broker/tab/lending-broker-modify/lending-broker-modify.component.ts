@@ -178,7 +178,7 @@ export class LendingBrokerModifyComponent {
 
      public selectedBrokerOwner(): string {
           const broker = this.getSelectedBroker();
-          return broker?.owner || broker?.Account || '';
+          return broker?.Owner || broker?.Account || '';
      }
 
      public selectedBrokerManagementFee(): number | null {

@@ -128,7 +128,7 @@ export class LoanBrokerSummaryComponent {
      explorerUrl = this.txUiService.explorerUrl;
 
      private getOwner(broker: LoanBrokerDisplayItem): string {
-          return broker.owner || broker.Account || '';
+          return broker.Owner || broker.Account || '';
      }
 
      public getBrokerId(broker: LoanBrokerDisplayItem): string {

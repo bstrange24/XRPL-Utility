@@ -33,7 +33,7 @@ export interface LoanBrokerDisplayItem {
      DebtMaximum?: string;
      DebtTotal?: string;
      LoanSequence?: string;
-     owner?: string;
+     Owner?: string;
      Account?: string;
      display?: string;
      isOwned?: boolean;

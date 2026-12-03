@@ -149,7 +149,7 @@ export class LendingBrokerCoverDepositComponent {
 
      public selectedBrokerOwner(): string {
           const broker = this.getSelectedBroker();
-          return broker?.owner || broker?.Account || '';
+          return broker?.Owner || broker?.Account || '';
      }
 
      public selectedBrokerCoverBalance(): string | null {

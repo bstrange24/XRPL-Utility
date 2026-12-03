@@ -447,7 +447,7 @@ export class LoanSetComponent {
                const brokerId = broker.id || broker.index || '';
                const vaultId = broker.VaultID || '';
                const shortVaultId = vaultId.length > 16 ? `${vaultId.slice(0, 8)}...${vaultId.slice(-8)}` : vaultId;
-               const owner = broker.owner || broker.Account || '';
+               const owner = broker.Owner || broker.Account || '';
                const shortOwner = owner.length > 12 ? `${owner.slice(0, 6)}...${owner.slice(-6)}` : owner;
 
                return {
