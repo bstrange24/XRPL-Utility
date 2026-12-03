@@ -156,10 +156,11 @@ export class LoanPayComponent {
 
      public selectedLoanPrincipalOutstanding(): string {
           const loan = this.getSelectedLoan();
-          const raw = loan?.PrincipalOutstanding;
+          if (!loan) return '';
+          const raw = loan.PrincipalOutstanding;
           if (raw === undefined || raw === null || raw === '') return '';
           if (this.isAssetMPT()) {
-               const scale = this.loanStoreService.assetScale();
+               const scale = loan.assetScale ?? this.loanStoreService.assetScale();
                if (scale === null) return String(raw);
                return String(raw).includes('.') ? String(raw) : this.mptUtilService.formatMptAmount(raw, scale);
           }
@@ -194,27 +195,14 @@ export class LoanPayComponent {
           if (!loan) return '';
 
           if (this.isAssetMPT()) {
-               const scale = this.loanStoreService.assetScale();
+               const scale = loan.assetScale ?? this.loanStoreService.assetScale();
                if (scale === null) return '';
-               const remainingRaw = loan.TotalValueOutstanding ?? loan.PrincipalOutstanding;
-               const remainingDisplay = this.formatMptLoanAmount(remainingRaw, scale);
-               const periodicDisplay = this.formatMptLoanAmount(loan.PeriodicPayment, scale);
-               const feeDisplay = this.formatMptLoanAmount(loan.LoanServiceFee, scale);
-
-               const remaining = Number(remainingDisplay);
-               const periodic = Number(periodicDisplay);
-               const fee = Number(feeDisplay);
+               const remaining = Number(loan.TotalValueOutstanding ?? loan.PrincipalOutstanding ?? 0);
+               const periodic = Number(loan.PeriodicPayment ?? 0);
+               const fee = Number(loan.LoanServiceFee ?? 0);
                if (!Number.isFinite(remaining)) return '';
-
-               // When a periodic payment exceeds the remaining balance, this is effectively
-               // the final payment. Otherwise, the minimum due is periodic + service fee.
-               let minimum = periodic > 0 && periodic + fee <= remaining
-                    ? periodic + fee
-                    : remaining + fee;
-               if (minimum > remaining && periodic > 0 && periodic + fee > remaining) {
-                    minimum = remaining;
-               }
-               return `${minimum.toFixed(scale).replace(/0+$/, '').replace(/\.$/, '')} MPT`;
+               const minimum = periodic > 0 && periodic + fee <= remaining ? periodic + fee : remaining;
+               return minimum > 0 ? `${this.formatMptLoanAmount(minimum, scale)} MPT` : '';
           }
 
           const periodic = Number(loan.PeriodicPayment ?? 0);
@@ -251,7 +239,7 @@ export class LoanPayComponent {
           if (!loan) return '0';
           if (this.isAssetMPT()) {
                const raw = loan.TotalValueOutstanding ?? loan.PrincipalOutstanding;
-               const scale = this.loanStoreService.assetScale();
+               const scale = loan.assetScale ?? this.loanStoreService.assetScale();
                if (raw !== undefined && raw !== null && scale !== null) {
                     return String(raw).includes('.') ? String(raw) : this.mptUtilService.formatMptAmount(raw, scale);
                }

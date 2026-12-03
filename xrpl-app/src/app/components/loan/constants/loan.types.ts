@@ -83,6 +83,7 @@ export interface LoanDisplayItem {
      isParticipating?: boolean;
      status?: 'active' | 'defaulted' | 'closed' | 'pending' | 'impaired';
      remainingBalance?: string;
+     assetScale?: number;
      isImpaired?: boolean;
      isDefaulted?: boolean;
      LoanSequence: number;

@@ -57,19 +57,19 @@ export class LoanTransactionBuilderService {
           }
 
           if (loanState.loanOriginationFee) {
-               tx.LoanOriginationFee = this.formatAmount(loanState.loanOriginationFee);
+               tx.LoanOriginationFee = this.formatLoanAssetAmount(loanState.loanOriginationFee, loanState.assetScale);
           }
 
           if (loanState.loanServiceFee) {
-               tx.LoanServiceFee = this.formatAmount(loanState.loanServiceFee);
+               tx.LoanServiceFee = this.formatLoanAssetAmount(loanState.loanServiceFee, loanState.assetScale);
           }
 
           if (loanState.latePaymentFee) {
-               tx.LatePaymentFee = this.formatAmount(loanState.latePaymentFee);
+               tx.LatePaymentFee = this.formatLoanAssetAmount(loanState.latePaymentFee, loanState.assetScale);
           }
 
           if (loanState.closePaymentFee) {
-               tx.ClosePaymentFee = this.formatAmount(loanState.closePaymentFee);
+               tx.ClosePaymentFee = this.formatLoanAssetAmount(loanState.closePaymentFee, loanState.assetScale);
           }
 
           if (loanState.overpaymentFee !== null && loanState.overpaymentFee !== undefined) {
@@ -123,13 +123,24 @@ export class LoanTransactionBuilderService {
                if (isNaN(numAmount) || numAmount < 0) {
                     return '0';
                }
-
                // For XRP, we want to keep the value as-is (it's already in drops)
                // Do NOT convert to drops again
                return cleanAmount;
           } catch (error) {
                console.warn('Failed to format amount:', amount, error);
                return amount;
+          }
+     }
+
+     private formatLoanAssetAmount(amount: string, assetScale: number | null | undefined): string {
+          const cleanAmount = this.formatAmount(amount);
+          if (cleanAmount === '0' || assetScale === null || assetScale === undefined) {
+               return cleanAmount;
+          }
+          try {
+               return this.mptUtilService.convertToBaseUnits(cleanAmount, assetScale);
+          } catch {
+               return cleanAmount;
           }
      }
 
@@ -167,7 +178,12 @@ export class LoanTransactionBuilderService {
                flags |= 0x00010000;
           }
           if (loanState.tfLoanFullPayment) {
-               flags |= 0x00020000;
+               const loan = loanState.existingLoans?.find((item: any) =>
+                    [item.id, item.index, item.LoanID].some(id => id && String(id) === String(loanState.selectedLoanId))
+               );
+               if (!loan || Number(loan.PaymentRemaining ?? 0) > 1) {
+                    flags |= 0x00020000;
+               }
           }
           if (loanState.tfLoanLatePayment) {
                flags |= 0x00040000;

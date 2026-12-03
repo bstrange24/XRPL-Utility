@@ -204,7 +204,7 @@ export class LoanUtilService {
                const loanId = loan.index || loan.id || '';
                const brokerId = loan.LoanBrokerID || '';
                const shortBrokerId = brokerId.length > 16 ? `${brokerId.slice(0, 8)}...${brokerId.slice(-8)}` : brokerId;
-               const principal = loan.PrincipalOutstanding || '0';
+               const principal = loan.remainingBalance || loan.PrincipalOutstanding || '0';
                const owner = loan.Borrower || loan.Account || '';
                const shortOwner = owner.length > 12 ? `${owner.slice(0, 6)}...${owner.slice(-6)}` : owner;
 

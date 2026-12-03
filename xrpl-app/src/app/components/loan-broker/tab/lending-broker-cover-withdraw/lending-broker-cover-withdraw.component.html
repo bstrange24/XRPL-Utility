@@ -116,7 +116,7 @@
                          @if (isAmountInvalid()) {
                          <p class="form-error mt-2">Invalid amount format. Please enter a valid number.</p>
                          } @if (isAmountExceedsBalance()) {
-                         <p class="form-error mt-2">⚠️ Amount exceeds available First-Loss Capital balance</p>
+                         <p class="form-error mt-2">Amount exceeds available First-Loss Capital balance</p>
                          } @if (!isAmountInvalid() && !isAmountExceedsBalance() && parseFloat(withdrawAmount) > 0) {
                          <p class="text-xs text-green-600">✅ Valid amount</p>
                          }

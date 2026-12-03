@@ -155,7 +155,7 @@
                          @if (isAmountInvalid()) {
                          <!-- <p class="form-error mt-2">{{ amountValidatorService.getAmountErrorMessage() || 'Invalid amount format' }}</p> -->
                          } @if (isAmountExceedsBalance()) {
-                         <p class="form-error mt-2">⚠️ Amount exceeds remaining balance</p>
+                         <p class="form-error mt-2">Amount exceeds remaining balance</p>
                          } @if (!isAmountInvalid() && !isAmountExceedsBalance() && parseFloat(paymentAmount) > 0) {
                          <p class="text-xs text-green-600">✅ Valid amount</p>
                          }
@@ -218,7 +218,7 @@
                     <div class="flex items-start gap-3">
                          <ng-icon name="heroCheckCircle" size="20" class="text-blue-500 flex-shrink-0 mt-0.5" />
                          <div>
-                              <p class="text-sm font-medium text-blue-800">ℹ️ Full Payment</p>
+                              <p class="text-sm font-medium text-blue-800">Full Payment</p>
                               <p class="text-sm text-blue-700 mt-1">This will be treated as a <strong>full early repayment</strong> of the loan. Close interest rates may apply.</p>
                          </div>
                     </div>
@@ -228,7 +228,7 @@
                     <div class="flex items-start gap-3">
                          <ng-icon name="heroArrowUpCircle" size="20" class="text-green-500 flex-shrink-0 mt-0.5" />
                          <div>
-                              <p class="text-sm font-medium text-green-800">ℹ️ Overpayment</p>
+                              <p class="text-sm font-medium text-green-800">Overpayment</p>
                               <p class="text-sm text-green-700 mt-1">This payment includes <strong>overpayment</strong>. Overpayment fees and interest rates may apply.</p>
                          </div>
                     </div>

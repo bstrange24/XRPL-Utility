@@ -149,7 +149,7 @@
                                    <div>
                                         <p class="text-sm font-medium" [class.text-green-800]="isMptAuthorized()" [class.text-yellow-800]="!isMptAuthorized()">MPT Authorization Status</p>
                                         <p class="text-sm" [class.text-green-700]="isMptAuthorized()" [class.text-yellow-700]="!isMptAuthorized()">
-                                             @if (isCurrentWalletMptIssuer()) { This wallet issued the MPT and cannot hold its own issuance. Use a separate holder wallet. } @else if (isMptAuthorized()) { ✅ Your wallet is authorized to hold this MPT } @else { ⚠️ Your wallet is NOT authorized to hold this MPT.
+                                             @if (isCurrentWalletMptIssuer()) { This wallet issued the MPT and cannot hold its own issuance. Use a separate holder wallet. } @else if (isMptAuthorized()) { ✅ Your wallet is authorized to hold this MPT } @else { Your wallet is NOT authorized to hold this MPT.
                                              <button type="button" class="text-blue-600 hover:underline disabled:opacity-50" [disabled]="isAuthorizingMpt()" (click)="authorizeMpt()">{{ isAuthorizingMpt() ? 'Authorizing...' : 'Authorize Now' }}</button>
                                              }
                                         </p>
@@ -204,14 +204,14 @@
                          <p class="text-xs text-gray-500">
                               Maximum deposit: <strong>{{ selectedVaultAvailableSpace() }}</strong>
                               @if (parseFloat(vaultAmount) > parseFloat(selectedVaultAvailableSpace() || '0')) {
-                              <span class="text-red-500 block mt-1">⚠️ Amount exceeds available space in vault</span>
+                              <span class="text-red-500 block mt-1">Amount exceeds available space in vault</span>
                               }
                          </p>
                          } @else {
                          <p class="text-xs text-gray-500">
                               Maximum withdrawal: <strong>{{ selectedVaultAvailableBalance() }}</strong>
                               @if (parseFloat(vaultAmount) > parseFloat(selectedVaultAvailableBalance() || '0')) {
-                              <span class="text-red-500 block mt-1">⚠️ Amount exceeds available balance</span>
+                              <span class="text-red-500 block mt-1">Amount exceeds available balance</span>
                               }
                          </p>
                          }
@@ -273,7 +273,7 @@
                          <div>
                               <p class="text-sm font-medium" [class.text-green-800]="isMptAuthorized()" [class.text-yellow-800]="!isMptAuthorized()">MPT Authorization Status</p>
                               <p class="text-sm" [class.text-green-700]="isMptAuthorized()" [class.text-yellow-700]="!isMptAuthorized()">
-                                   @if (isMptAuthorized()) { ✅ Your wallet is authorized to hold this MPT } @else { ⚠️ Your wallet is NOT authorized to hold this MPT.
+                                   @if (isMptAuthorized()) { ✅ Your wallet is authorized to hold this MPT } @else { Your wallet is NOT authorized to hold this MPT.
                                    <button class="text-blue-600 hover:underline" (click)="authorizeMpt()">Authorize Now</button>
                                    }
                               </p>

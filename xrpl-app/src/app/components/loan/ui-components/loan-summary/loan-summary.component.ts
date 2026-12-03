@@ -16,7 +16,6 @@ import { SummaryKeyValueComponent } from '../../../shared/ui-components/summary/
 import { LoanActionTypes, LoanDisplayItem } from '../../constants/loan.types';
 import { LoanViewModelService } from '../../../../services/loan/loan-view-model/loan-view-model.service';
 import { LoanUtilService } from '../../../../services/loan/loan-util/loan-util.service';
-import { LoanStoreService } from '../../../../services/loan/loan-store/loan-store.service';
 import { LoanBrokerStoreService } from '../../../../services/loan-broker/loan-broker-store/loan-broker-store.service';
 import { VaultStoreService } from '../../../../services/vault/vault-store/vault-store.service';
 import { MptStoreService } from '../../../../services/mpt/mpt-store/mpt-store.service';
@@ -48,7 +47,6 @@ export class LoanSummaryComponent {
      public readonly txUiService = inject(TransactionUiService);
      public readonly loanUtilService = inject(LoanUtilService);
      public readonly loanViewModelService = inject(LoanViewModelService);
-     private readonly loanStoreService = inject(LoanStoreService);
      private readonly loanBrokerStoreService = inject(LoanBrokerStoreService);
      private readonly vaultStoreService = inject(VaultStoreService);
      private readonly mptStoreService = inject(MptStoreService);
@@ -345,18 +343,19 @@ export class LoanSummaryComponent {
           const asset = vault?.Asset || vault?.SendMax;
 
           if (asset?.mpt_issuance_id) {
-                const scale = this.mptStoreService.assetScaleCache().get(asset.mpt_issuance_id) ?? this.loanStoreService.assetScale();
-                if (scale === null) return '';
-                const remainingDisplay = this.formatMptLoanAmount(loan.TotalValueOutstanding ?? loan.PrincipalOutstanding, scale);
-                const periodicDisplay = this.formatMptLoanAmount(loan.PeriodicPayment, scale);
-                const feeDisplay = this.formatMptLoanAmount(loan.LoanServiceFee, scale);
-                const remaining = Number(remainingDisplay);
-                const periodic = Number(periodicDisplay);
-                const fee = Number(feeDisplay);
-                if (!Number.isFinite(remaining)) return '';
-                let minimum = periodic > 0 && periodic + fee <= remaining ? periodic + fee : remaining;
-                if (minimum <= 0) return '';
-                return `${minimum.toFixed(scale).replace(/0+$/, '').replace(/\.$/, '')} MPT`;
+               const scale = Number(loan.assetScale ?? this.mptStoreService.assetScaleCache().get(asset.mpt_issuance_id) ?? vault?.Scale);
+               if (!Number.isInteger(scale) || scale < 0 || scale > 15) return '';
+               const remainingDisplay = this.formatMptLoanAmount(loan.TotalValueOutstanding ?? loan.PrincipalOutstanding, scale);
+               const remaining = Number(remainingDisplay);
+               if (Number(loan.PaymentRemaining ?? 0) <= 1) {
+                    return remaining > 0 ? `${remaining.toFixed(scale).replace(/0+$/, '').replace(/\.$/, '')} MPT` : '';
+               }
+               const periodic = Number(loan.PeriodicPayment ?? 0);
+               const fee = Number(loan.LoanServiceFee ?? 0);
+               if (!Number.isFinite(remaining)) return '';
+               const minimumBaseUnits = periodic > 0 && periodic + fee <= Number(loan.TotalValueOutstanding ?? loan.PrincipalOutstanding ?? 0) ? periodic + fee : Number(loan.TotalValueOutstanding ?? loan.PrincipalOutstanding ?? 0);
+               if (minimumBaseUnits <= 0) return '';
+               return `${this.formatMptLoanAmount(minimumBaseUnits, scale)} MPT`;
           }
            const periodic = Number(loan.PeriodicPayment ?? 0);
            const serviceFee = Number(loan.LoanServiceFee ?? 0);
@@ -368,30 +367,30 @@ export class LoanSummaryComponent {
           return `${minimum}`;
      }
 
-      formatRemainingBalance(loan: LoanDisplayItem): string {
-           const broker = this.loanBrokerStoreService.existingBrokers().find(item =>
-                [item.id, item.index, item.LoanBrokerID].some(id => id && String(id) === String(loan.LoanBrokerID))
-           );
-           const vault = broker?.VaultID
-                ? this.vaultStoreService.existingVaults().find(item => [item.index, item.id].some(id => id && String(id) === String(broker.VaultID)))
-                : null;
-           const asset = vault?.Asset || vault?.SendMax;
-           const raw = loan.TotalValueOutstanding ?? loan.PrincipalOutstanding;
-           if (asset?.mpt_issuance_id) {
-                const scale = this.mptStoreService.assetScaleCache().get(asset.mpt_issuance_id) ?? this.loanStoreService.assetScale();
-                if (scale !== null) return this.formatMptLoanAmount(raw, scale);
-           }
-           return loan.remainingBalance || '0';
-      }
+     formatRemainingBalance(loan: LoanDisplayItem): string {
+          const broker = this.loanBrokerStoreService.existingBrokers().find(item =>
+               [item.id, item.index, item.LoanBrokerID].some(id => id && String(id) === String(loan.LoanBrokerID))
+          );
+          const vault = broker?.VaultID
+               ? this.vaultStoreService.existingVaults().find(item => [item.index, item.id].some(id => id && String(id) === String(broker.VaultID)))
+               : null;
+          const asset = vault?.Asset || vault?.SendMax;
+          const raw = loan.TotalValueOutstanding ?? loan.PrincipalOutstanding;
+          if (asset?.mpt_issuance_id) {
+               const scale = Number(loan.assetScale ?? this.mptStoreService.assetScaleCache().get(asset.mpt_issuance_id) ?? vault?.Scale);
+               return Number.isInteger(scale) && scale >= 0 && scale <= 15 ? this.formatMptLoanAmount(raw, scale) : 'Loading...';
+          }
+          return loan.remainingBalance || '0';
+     }
 
-      private formatMptLoanAmount(raw: string | number | undefined, scale: number): string {
-           if (raw === undefined || raw === null || raw === '') return '0';
-           const text = String(raw);
-           if (text.includes('.')) {
-                return Number(text).toFixed(scale).replace(/0+$/, '').replace(/\.$/, '') || '0';
-           }
-           return this.mptUtilService.formatMptAmount(text, scale);
-      }
+     private formatMptLoanAmount(raw: string | number | undefined, scale: number): string {
+          if (raw === undefined || raw === null || raw === '') return '0';
+          const text = String(raw);
+          if (text.includes('.')) {
+               return Number(text).toFixed(scale).replace(/0+$/, '').replace(/\.$/, '') || '0';
+          }
+          return this.mptUtilService.formatMptAmount(text, scale);
+     }
 
      parseFloat(value: any): number {
           return parseFloat(value);

@@ -1292,7 +1292,7 @@ class DidDeletePreviewFormatter implements TransactionFormatter {
      }
 
      getWarnings(tx: any, accountInfo?: any) {
-          return ['⚠️ This action cannot be undone. The DID will be permanently deleted.'];
+          return ['This action cannot be undone. The DID will be permanently deleted.'];
      }
 }
 

@@ -47,7 +47,7 @@ import { LoanViewModelService } from '../../services/loan/loan-view-model/loan-v
 import { LoanUtilService } from '../../services/loan/loan-util/loan-util.service';
 import { LoanPayComponent } from './tab/loan-pay/loan-pay.component';
 import { LOAN_TAB_META, LOAN_TABS } from './constants/loan.ui';
-import { LOAN_TAB, LoanActionTypes } from './constants/loan.types';
+import { LOAN_TAB, LoanActionTypes, LoanDisplayItem } from './constants/loan.types';
 import { LoanTransactionOrchestratorService } from '../../services/loan/loan-transaction-orchestrator/loan-transaction-orchestrator.service';
 import { LoanSetComponent } from './tab/loan-set/loan-set.component';
 import { LoanDeleteComponent } from './tab/loan-delete/loan-delete.component';
@@ -64,6 +64,7 @@ import { LoanBrokerUtilService } from '../../services/loan-broker/loan-broker-ut
      changeDetection: ChangeDetectionStrategy.OnPush,
 })
 export class LoanComponent extends WalletDestinationBase implements OnInit, OnDestroy {
+     private loanRefreshVersion = 0;
      public readonly connectionGuard = inject(ConnectionGuardService);
      public readonly walletManagerService = inject(WalletManagerService);
      public readonly downloadUtilService = inject(DownloadUtilService);
@@ -442,20 +443,79 @@ export class LoanComponent extends WalletDestinationBase implements OnInit, OnDe
      }
 
      protected async refreshAccountObject(env: any): Promise<void> {
+          const refreshVersion = ++this.loanRefreshVersion;
           const address = env.wallet.classicAddress;
           const [existingMpts, loans, existingBrokers, vaults] = await Promise.all([this.mptUtilService.getMpts(env.accountObjects, address), this.loanUtilService.getExistingLoans(env.accountObjects, address), this.loanBrokerUtilService.getExistingBrokers(env.accountObjects, address), this.vaultUtilService.getExistingVaults(env.accountObjects, address, 'createVault')]);
-          if (this.walletManagerService.getSelectedWallet()?.classicAddress !== address) return;
+          if (refreshVersion !== this.loanRefreshVersion || this.walletManagerService.getSelectedWallet()?.classicAddress !== address) return;
 
           this.mptStoreService.setField('existingMpts', existingMpts);
-          this.loanStoreService.setField('existingLoans', loans);
           this.loanBrokerStoreService.setField('existingBrokers', existingBrokers);
           this.vaultStoreService.setField('existingVaults', vaults);
+
+          await this.normalizeLoanDisplayAmounts(loans, existingBrokers, vaults, env.client);
+          if (refreshVersion !== this.loanRefreshVersion || this.walletManagerService.getSelectedWallet()?.classicAddress !== address) return;
+
+          this.loanStoreService.setField('existingLoans', loans);
           // Update cache
           vaults.forEach((vault: any) => {
                if (vault.index || vault.id) {
                     this.vaultCacheService.setVault(vault.index || vault.id, vault);
                }
           });
+     }
+
+     private async normalizeLoanDisplayAmounts(loans: LoanDisplayItem[], brokers: any[], vaults: any[], client?: xrpl.Client): Promise<void> {
+          await Promise.all(loans.map(async loan => {
+               const broker = brokers.find(item =>
+                    [item.id, item.index, item.LoanBrokerID].some(id => id && String(id) === String(loan.LoanBrokerID))
+               );
+               const vault = broker?.VaultID
+                    ? vaults.find(item => [item.index, item.id].some(id => id && String(id) === String(broker.VaultID)))
+                    : null;
+               const asset = vault?.Asset || vault?.SendMax;
+               if (!asset?.mpt_issuance_id) return;
+
+               let scale: number | undefined = this.mptStoreService.assetScaleCache().get(asset.mpt_issuance_id);
+               if (scale === undefined || scale === null) {
+                    const vaultScale = Number(vault?.Scale);
+                    if (Number.isInteger(vaultScale) && vaultScale >= 0 && vaultScale <= 15) {
+                         scale = vaultScale;
+                    }
+               }
+               if (scale === undefined || scale === null) {
+                    const existingMpt = this.mptStoreService.existingMpts().find(item =>
+                         [item.mpt_issuance_id, item.MPTokenIssuanceID, item.id].some(id => id && String(id) === String(asset.mpt_issuance_id))
+                    );
+                    const existingScale = Number(existingMpt?.AssetScale);
+                    if (Number.isInteger(existingScale) && existingScale >= 0 && existingScale <= 15) {
+                         scale = existingScale;
+                    }
+               }
+
+               if (scale === undefined || scale === null) {
+                    if (!client) return;
+                    try {
+                         scale = await this.mptUtilService.getMptAssetScale(client, asset.mpt_issuance_id);
+                    } catch (error) {
+                         console.warn(`Unable to load the MPT asset scale for loan ${loan.id || loan.index}:`, error);
+                         return;
+                    }
+               }
+
+               if (typeof scale !== 'number' || !Number.isInteger(scale) || scale < 0 || scale > 15) return;
+               loan.assetScale = scale;
+               this.mptStoreService.updateField('assetScaleCache', cache =>
+                    new Map(cache).set(asset.mpt_issuance_id, scale)
+               );
+
+               const raw = loan.TotalValueOutstanding ?? loan.PrincipalOutstanding;
+               if (raw !== undefined && raw !== null && String(raw) !== '') {
+                    const text = String(raw);
+                    loan.remainingBalance = text.includes('.')
+                         ? text
+                         : this.mptUtilService.formatMptAmount(text, scale);
+               }
+          }));
      }
 
      protected override handleCachedAccountObjects(accountObjects: xrpl.AccountObjectsResponse, address: string): void {

@@ -306,7 +306,7 @@ export class XrplStatusBarComponent implements OnInit, OnDestroy {
 
           // Show confirmation for Mainnet switch
           if (network === 'Mainnet' && currentNetwork !== 'Mainnet') {
-               const confirmed = confirm('⚠️ Switching to Mainnet will use real XRP.\n\n' + 'All transactions will have real financial consequences.\n\n' + 'Are you sure you want to continue?');
+               const confirmed = confirm('Switching to Mainnet will use real XRP.\n\n' + 'All transactions will have real financial consequences.\n\n' + 'Are you sure you want to continue?');
 
                if (!confirmed) {
                     this.closeNetworkModal();

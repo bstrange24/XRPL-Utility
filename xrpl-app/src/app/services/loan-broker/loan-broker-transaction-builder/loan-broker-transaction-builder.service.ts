@@ -24,7 +24,7 @@ export class LoanBrokerTransactionBuilderService {
      /**
       * Build LoanBrokerSet transaction (Create or Modify)
       */
-     buildLoanBrokerSetTx(wallet: xrpl.Wallet, env: PrepareTxEnvironmentResult, brokerState: any, isModify: boolean = false): xrpl.Transaction {
+     async buildLoanBrokerSetTx(client: xrpl.Client, wallet: xrpl.Wallet, env: PrepareTxEnvironmentResult, brokerState: any, isModify: boolean = false): Promise<xrpl.Transaction> {
           const tx: LoanBrokerSet = {
                TransactionType: 'LoanBrokerSet',
                Account: wallet.address,
@@ -49,19 +49,32 @@ export class LoanBrokerTransactionBuilderService {
                tx.Data = xrpl.convertStringToHex(brokerState.data);
           }
 
-          if (!isModify && brokerState.managementFeeRate !== null && brokerState.managementFeeRate !== undefined) {
+          if (brokerState.managementFeeRate !== null && brokerState.managementFeeRate !== undefined) {
                tx.ManagementFeeRate = brokerState.managementFeeRate;
           }
 
           if (brokerState.debtMaximum) {
-               tx.DebtMaximum = brokerState.debtMaximum;
+               const vaultId = brokerState.vaultId || '';
+               if (vaultId) {
+                    const asset = await this.getBrokerAsset(client, vaultId);
+                    const assetScale = await this.getMptAssetScale(client, asset);
+                    if (asset?.mpt_issuance_id) {
+                         tx.DebtMaximum = this.mptUtilService.convertToBaseUnits(brokerState.debtMaximum, assetScale ?? 0);
+                    } else if (asset?.currency === 'XRP') {
+                         tx.DebtMaximum = xrpl.xrpToDrops(brokerState.debtMaximum);
+                    } else {
+                         tx.DebtMaximum = brokerState.debtMaximum;
+                    }
+               } else {
+                    tx.DebtMaximum = brokerState.debtMaximum;
+               }
           }
 
-          if (!isModify && brokerState.coverRateMinimum !== null && brokerState.coverRateMinimum !== undefined) {
+          if (brokerState.coverRateMinimum !== null && brokerState.coverRateMinimum !== undefined) {
                tx.CoverRateMinimum = brokerState.coverRateMinimum;
           }
 
-          if (!isModify && brokerState.coverRateLiquidation !== null && brokerState.coverRateLiquidation !== undefined) {
+          if (brokerState.coverRateLiquidation !== null && brokerState.coverRateLiquidation !== undefined) {
                tx.CoverRateLiquidation = brokerState.coverRateLiquidation;
           }
 

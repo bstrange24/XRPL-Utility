@@ -11,6 +11,8 @@ import { LoanUtilService } from '../../../../services/loan/loan-util/loan-util.s
 import { LoanViewModelService } from '../../../../services/loan/loan-view-model/loan-view-model.service';
 import { LoanStoreService } from '../../../../services/loan/loan-store/loan-store.service';
 import { LoanBrokerStoreService } from '../../../../services/loan-broker/loan-broker-store/loan-broker-store.service';
+import { VaultStoreService } from '../../../../services/vault/vault-store/vault-store.service';
+import { MptUtilService } from '../../../../services/mpt/mpt-util/mpt-util.service';
 
 @Component({
      selector: 'app-loan-delete',
@@ -25,6 +27,8 @@ export class LoanDeleteComponent {
      public readonly loanUtilService = inject(LoanUtilService);
      public readonly loanViewModelService = inject(LoanViewModelService);
      public readonly loanBrokerStoreService = inject(LoanBrokerStoreService);
+     public readonly vaultStoreService = inject(VaultStoreService);
+     private readonly mptUtilService = inject(MptUtilService);
 
      // Helper Items
      readonly loanSelectorHelperItems = AppConstants.LOAN_SELECTOR_HELPER_ITEMS || [];
@@ -39,6 +43,7 @@ export class LoanDeleteComponent {
 
      // Outputs
      readonly canDeleteLoanChange = output<boolean>();
+     readonly loanBrokerIdSelected = output<string>();
 
      // UI Signals
      showLoanSelectorHelper = signal(false);
@@ -92,6 +97,8 @@ export class LoanDeleteComponent {
 
           if (!item?.id) {
                this.loanStoreService.setField('selectedLoanId', null);
+               this.loanStoreService.setField('loanBrokerId', '');
+               this.loanBrokerIdSelected.emit('');
                return;
           }
 
@@ -100,6 +107,9 @@ export class LoanDeleteComponent {
 
           if (loan) {
                this.loanStoreService.setField('selectedLoanId', item.id);
+               this.loanStoreService.setField('loanBrokerId', loan.LoanBrokerID || '');
+               this.loanStoreService.setField('assetScale', null);
+               this.loanBrokerIdSelected.emit(loan.LoanBrokerID || '');
                // Reset confirmation when loan changes
                this.confirmationChecked.set(false);
           }
@@ -113,7 +123,8 @@ export class LoanDeleteComponent {
 
      public selectedLoanPrincipalOutstanding(): string {
           const loan = this.getSelectedLoan();
-          return loan?.PrincipalOutstanding || '0';
+          if (!loan) return '0';
+          return this.formatMptBalance(loan.PrincipalOutstanding);
      }
 
      public selectedLoanOwner(): string {
@@ -129,7 +140,47 @@ export class LoanDeleteComponent {
      public selectedLoanRemainingBalance(): string {
           const loan = this.getSelectedLoan();
           if (!loan) return '0';
-          return loan.remainingBalance || loan.PrincipalRequested || '0';
+          return this.formatMptBalance(loan.TotalValueOutstanding ?? loan.PrincipalOutstanding);
+     }
+
+     public selectedLoanMinimumPayment(): string {
+          const loan = this.getSelectedLoan();
+          if (!loan) return '';
+          if (this.isAssetMPT()) {
+               const scale = loan.assetScale ?? this.loanStoreService.assetScale();
+               if (scale === null) return '';
+               const remaining = Number(loan.TotalValueOutstanding ?? loan.PrincipalOutstanding ?? 0);
+               const periodic = Number(loan.PeriodicPayment ?? 0);
+               const fee = Number(loan.LoanServiceFee ?? 0);
+               if (!Number.isFinite(remaining) || !Number.isFinite(periodic) || !Number.isFinite(fee)) return '';
+               const minimum = periodic > 0 && periodic + fee <= remaining ? periodic + fee : remaining;
+               if (minimum <= 0) return '';
+               return `${this.mptUtilService.formatMptAmount(minimum, scale)} MPT`;
+          }
+          const periodic = Number(loan.PeriodicPayment ?? 0);
+          const fee = Number(loan.LoanServiceFee ?? 0);
+          return Number.isFinite(periodic) && Number.isFinite(fee) ? `${(periodic + fee).toFixed(6)} XRP` : '';
+     }
+
+     private isAssetMPT(): boolean {
+          const loan = this.getSelectedLoan();
+          const broker = this.loanBrokerStoreService.existingBrokers().find(item =>
+               [item.id, item.index, item.LoanBrokerID].some(id => id && String(id) === String(loan?.LoanBrokerID))
+          );
+          const vault = broker?.VaultID
+               ? this.vaultStoreService.existingVaults().find(item => [item.index, item.id].some(id => id && String(id) === String(broker.VaultID)))
+               : null;
+          return !!(vault?.Asset || vault?.SendMax)?.mpt_issuance_id;
+     }
+
+     private formatMptBalance(raw: string | number | undefined): string {
+          if (raw === undefined || raw === null || raw === '') return '0';
+          if (!this.isAssetMPT()) return String(raw);
+          const scale = this.getSelectedLoan()?.assetScale ?? this.loanStoreService.assetScale();
+          if (scale === null) return String(raw);
+          const text = String(raw);
+          if (text.includes('.')) return text;
+          return this.mptUtilService.formatMptAmount(text, scale);
      }
 
      public selectedLoanStatus(): string {

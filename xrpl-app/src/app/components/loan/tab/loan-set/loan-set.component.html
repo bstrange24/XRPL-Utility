@@ -120,9 +120,9 @@
                                    {{ loanUtilService.getLoanAssetType() !== 'Unknown' ? loanUtilService.getLoanAssetType() : '' }}
                               </p>
                               @if (loanUtilService.getLoanAssetType() === 'MPT') {
-                              <p class="text-xs text-blue-600 mt-1">⚠️ Enter principal amount in <strong>MPT tokens</strong> (not XRP drops)</p>
+                              <p class="text-xs text-blue-600 mt-1">Enter principal amount in <strong>MPT tokens</strong> (not XRP drops)</p>
                               } @if (loanUtilService.getLoanAssetType() === 'XRP') {
-                              <p class="text-xs text-blue-600 mt-1">⚠️ Enter principal amount in <strong>XRP</strong> (will be converted to drops)</p>
+                              <p class="text-xs text-blue-600 mt-1">Enter principal amount in <strong>XRP</strong> (will be converted to drops)</p>
                               }
                          </div>
                     </div>
@@ -372,7 +372,7 @@
           <div class="flex items-start gap-3">
                <ng-icon name="heroExclamationTriangle" size="20" class="text-yellow-500 flex-shrink-0 mt-0.5" />
                <div>
-                    <p class="text-sm font-medium text-yellow-800">⚠️ Counterparty Requires Signature</p>
+                    <p class="text-sm font-medium text-yellow-800">Counterparty Requires Signature</p>
                     <p class="text-sm text-yellow-700 mt-1">A <strong>Counterparty</strong> has been specified. This means the counterparty (lender) must also sign this transaction. If you are the borrower, ensure the lender signs the transaction.</p>
                </div>
           </div>

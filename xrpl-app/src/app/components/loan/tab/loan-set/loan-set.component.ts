@@ -286,12 +286,8 @@ export class LoanSetComponent {
           const principal = this.loanStoreService.principalRequested();
           if (!principal) return '0';
           const brokerId = this.loanStoreService.loanBrokerId();
-          const broker = this.loanBrokerStoreService.existingBrokers().find((item: any) =>
-               [item.id, item.index, item.LoanBrokerID].some(id => id && String(id) === String(brokerId))
-          );
-          const vault = broker?.VaultID
-               ? this.vaultStoreService.existingVaults().find((item: any) => [item.index, item.id].some(id => id && String(id) === String(broker.VaultID)))
-               : null;
+          const broker = this.loanBrokerStoreService.existingBrokers().find((item: any) => [item.id, item.index, item.LoanBrokerID].some(id => id && String(id) === String(brokerId)));
+          const vault = broker?.VaultID ? this.vaultStoreService.existingVaults().find((item: any) => [item.index, item.id].some(id => id && String(id) === String(broker.VaultID))) : null;
           const asset = vault?.Asset || vault?.SendMax;
 
           if (asset?.mpt_issuance_id) {
@@ -319,12 +315,8 @@ export class LoanSetComponent {
 
      set principalRequestedXrp(value: string) {
           const brokerId = this.loanStoreService.loanBrokerId();
-          const broker = this.loanBrokerStoreService.existingBrokers().find((item: any) =>
-               [item.id, item.index, item.LoanBrokerID].some(id => id && String(id) === String(brokerId))
-          );
-          const vault = broker?.VaultID
-               ? this.vaultStoreService.existingVaults().find((item: any) => [item.index, item.id].some(id => id && String(id) === String(broker.VaultID)))
-               : null;
+          const broker = this.loanBrokerStoreService.existingBrokers().find((item: any) => [item.id, item.index, item.LoanBrokerID].some(id => id && String(id) === String(brokerId)));
+          const vault = broker?.VaultID ? this.vaultStoreService.existingVaults().find((item: any) => [item.index, item.id].some(id => id && String(id) === String(broker.VaultID))) : null;
           const asset = vault?.Asset || vault?.SendMax;
 
           if (asset?.mpt_issuance_id) {
@@ -333,7 +325,7 @@ export class LoanSetComponent {
                     try {
                          const [whole = '0', decimal = ''] = value.trim().split('.');
                          if (decimal.length > scale) throw new Error('Too many decimal places');
-                         const baseUnits = (BigInt(whole) * (10n ** BigInt(scale)) + BigInt(decimal.padEnd(scale, '0') || '0')).toString();
+                         const baseUnits = (BigInt(whole) * 10n ** BigInt(scale) + BigInt(decimal.padEnd(scale, '0') || '0')).toString();
                          this.loanStoreService.setField('principalRequested', baseUnits);
                          return;
                     } catch {}
@@ -583,7 +575,7 @@ export class LoanSetComponent {
 
           // Add warning about counterparty signature requirement
           if (this.loanStoreService.counterparty() && this.isCounterpartyValid() && this.counterpartySeed) {
-               errors.push('⚠️ Counterparty specified - they must sign this transaction.');
+               errors.push('Counterparty specified - they must sign this transaction.');
           }
 
           return errors;

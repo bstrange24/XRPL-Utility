@@ -31,7 +31,7 @@ export class VaultTransactionBuilderService {
           // Build the asset specification
           const asset = this.buildAssetSpecification(currency, mpt);
 
-          const assetAmount = this.buildAssetAmount(asset, escrow.amount || '0');
+          const assetAmount = this.buildAssetAmount(asset, escrow.amount || '0', mpt?.assetScale);
 
           const tx: xrpl.VaultCreate = {
                TransactionType: 'VaultCreate',
@@ -47,6 +47,15 @@ export class VaultTransactionBuilderService {
           if (vault.vaultMetaData) {
                tx.Data = xrpl.convertStringToHex(vault.vaultMetaData);
           }
+
+          tx.MPTokenMetadata = xrpl.encodeMPTokenMetadata({
+               ticker: 'VLT',
+               name: 'Vault Shares',
+               desc: 'Pro-rata ownership shares',
+               icon: 'https://example.com/vault-icon.png',
+               issuer_name: wallet.address,
+               asset_class: 'defi',
+          });
 
           if (vault.assetScale !== undefined && vault.assetScale !== null) {
                tx.Scale = vault.assetScale;
@@ -81,7 +90,7 @@ export class VaultTransactionBuilderService {
 
      buildModifyVaultTx(wallet: xrpl.Wallet, env: PrepareTxEnvironmentResult, escrow: any, currency: any, vault: any, mpt: any) {
           const asset = this.buildAssetSpecification(currency, mpt);
-          const assetAmount = this.buildAssetAmount(asset, escrow.amount || '0');
+          const assetAmount = this.buildAssetAmount(asset, escrow.amount || '0', mpt?.assetScale);
 
           const tx: xrpl.VaultSet = {
                TransactionType: 'VaultSet',
@@ -325,13 +334,18 @@ export class VaultTransactionBuilderService {
           }
      }
 
-     private buildAssetAmount(asset: any, amount: string): any {
+     private buildAssetAmount(asset: any, amount: string, assetScale?: number | null): any {
           if (!amount || amount === '0') {
                return '0';
           }
 
           if (asset?.currency === 'XRP') {
                return xrpl.xrpToDrops(amount);
+          }
+
+          if (asset?.mpt_issuance_id) {
+               const scale = typeof assetScale === 'number' && Number.isInteger(assetScale) ? assetScale : 0;
+               return this.mptUtilService.convertToBaseUnits(amount, scale);
           }
 
           return amount.toString().trim().replace(/,/g, '');

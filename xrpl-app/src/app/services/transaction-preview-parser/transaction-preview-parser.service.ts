@@ -245,20 +245,20 @@ class PaymentPreviewFormatter implements TransactionPreviewFormatter {
           if (accountInfo?.Balance) {
                const balance = Number.parseInt(accountInfo.Balance);
                if (totalCost > balance) {
-                    warnings.push(`⚠️ Insufficient XRP balance. Required: ${formatXRPAmount(totalCost)}, Available: ${formatXRPAmount(balance)}`);
+                    warnings.push(`Insufficient XRP balance. Required: ${formatXRPAmount(totalCost)}, Available: ${formatXRPAmount(balance)}`);
                } else if (totalCost > balance * 0.9) {
-                    warnings.push(`⚠️ This transaction will use ${((totalCost / balance) * 100).toFixed(1)}% of your XRP balance`);
+                    warnings.push(`This transaction will use ${((totalCost / balance) * 100).toFixed(1)}% of your XRP balance`);
                }
           }
 
           // Check for high fee
           if (fee > 5000) {
-               warnings.push(`⚠️ High transaction fee: ${formatDrops(fee)} (${(fee / 12).toFixed(1)}x normal fee)`);
+               warnings.push(`High transaction fee: ${formatDrops(fee)} (${(fee / 12).toFixed(1)}x normal fee)`);
           }
 
           // Check for missing destination tag
           if (tx.DestinationTag === undefined && tx.Destination) {
-               warnings.push(`ℹ️ No destination tag specified. Some exchanges require a destination tag.`);
+               warnings.push(`No destination tag specified. Some exchanges require a destination tag.`);
           }
 
           return warnings;
@@ -327,14 +327,14 @@ class OfferCreatePreviewFormatter implements TransactionPreviewFormatter {
                     const balance = Number.parseInt(accountInfo.Balance);
                     const totalCost = amount + fee;
                     if (totalCost > balance) {
-                         warnings.push(`⚠️ Insufficient XRP balance. Required: ${formatXRPAmount(totalCost)}`);
+                         warnings.push(`Insufficient XRP balance. Required: ${formatXRPAmount(totalCost)}`);
                     }
                }
           }
 
           // Check for high fee
           if (fee > 5000) {
-               warnings.push(`⚠️ High transaction fee: ${formatDrops(fee)}`);
+               warnings.push(`High transaction fee: ${formatDrops(fee)}`);
           }
 
           return warnings;
@@ -433,12 +433,12 @@ class AccountSetPreviewFormatter implements TransactionPreviewFormatter {
 
           // Warn about disabling master key
           if (tx.SetFlag === 4 || tx.ClearFlag === 4) {
-               warnings.push(`⚠️ Disabling master key prevents recovery if you lose your regular key`);
+               warnings.push(`Disabling master key prevents recovery if you lose your regular key`);
           }
 
           // Warn about Default Ripple
           if (tx.SetFlag === 8) {
-               warnings.push(`ℹ️ Enabling Default Ripple allows balances to ripple through this account`);
+               warnings.push(`Enabling Default Ripple allows balances to ripple through this account`);
           }
 
           return warnings;
@@ -497,7 +497,7 @@ class TrustSetPreviewFormatter implements TransactionPreviewFormatter {
           const limit = tx.LimitAmount;
 
           if (limit?.currency && limit.currency.length > 3) {
-               warnings.push(`ℹ️ Custom currency code: ${limit.currency}`);
+               warnings.push(`Custom currency code: ${limit.currency}`);
           }
 
           return warnings;
@@ -562,11 +562,11 @@ class NFTokenMintPreviewFormatter implements TransactionPreviewFormatter {
           const warnings = [];
 
           if (tx.TransferFee && tx.TransferFee > 10000) {
-               warnings.push(`⚠️ High transfer fee: ${tx.TransferFee / 1000}% (max is 50%)`);
+               warnings.push(`High transfer fee: ${tx.TransferFee / 1000}% (max is 50%)`);
           }
 
           if (!tx.URI) {
-               warnings.push(`ℹ️ No URI provided. NFT will not have associated metadata.`);
+               warnings.push(`No URI provided. NFT will not have associated metadata.`);
           }
 
           return warnings;
@@ -641,7 +641,7 @@ class NFTokenCreateOfferPreviewFormatter implements TransactionPreviewFormatter 
           const warnings = [];
 
           if (tx.Flags === 1 && tx.Owner !== tx.Account) {
-               warnings.push(`ℹ️ You're selling an NFT you don't own. Make sure you have authorization.`);
+               warnings.push(`You're selling an NFT you don't own. Make sure you have authorization.`);
           }
 
           return warnings;
@@ -690,7 +690,7 @@ class PermissionedDomainCreatePreviewFormatter implements TransactionPreviewForm
           const warnings = [];
 
           if (!tx.InitialAcceptedCredentials || tx.InitialAcceptedCredentials.length === 0) {
-               warnings.push(`ℹ️ Domain created with no credentials. No one can access it until credentials are added.`);
+               warnings.push(`Domain created with no credentials. No one can access it until credentials are added.`);
           }
 
           return warnings;
@@ -933,7 +933,7 @@ class KnownTransactionPreviewFormatter implements TransactionPreviewFormatter {
           const warnings = [];
           const fee = Number.parseInt(tx.Fee || '12');
           if (fee > 5000) {
-               warnings.push(`⚠️ High transaction fee: ${formatDrops(fee)}`);
+               warnings.push(`High transaction fee: ${formatDrops(fee)}`);
           }
           return warnings;
      }
@@ -1112,12 +1112,12 @@ class EscrowCreatePreviewFormatter implements TransactionPreviewFormatter {
           if (accountInfo?.Balance) {
                const balance = Number.parseInt(accountInfo.Balance);
                if (amount + 100 > balance) {
-                    warnings.push(`⚠️ Insufficient balance for escrow + reserve`);
+                    warnings.push(`Insufficient balance for escrow + reserve`);
                }
           }
 
           if (!tx.FinishAfter && (!tx.Condition || !tx.CancelAfter)) {
-               warnings.push(`⚠️ Escrow requires a release time (Finish After) or a condition with a cancel time.`);
+               warnings.push(`Escrow requires a release time (Finish After) or a condition with a cancel time.`);
           }
 
           return warnings;
@@ -1164,7 +1164,7 @@ class EscrowFinishPreviewFormatter implements TransactionPreviewFormatter {
           const warnings = [];
 
           if (tx.Condition && !tx.Fulfillment) {
-               warnings.push(`⚠️ Condition requires fulfillment to release escrow`);
+               warnings.push(`Condition requires fulfillment to release escrow`);
           }
 
           return warnings;
@@ -1415,9 +1415,9 @@ class SignerListSetPreviewFormatter implements TransactionPreviewFormatter {
                }, 0);
 
                if (tx.SignerQuorum === totalWeight) {
-                    warnings.push(`ℹ️ All signers must sign for this quorum (${tx.SignerQuorum}/${totalWeight})`);
+                    warnings.push(`All signers must sign for this quorum (${tx.SignerQuorum}/${totalWeight})`);
                } else if (tx.SignerQuorum < totalWeight / 2) {
-                    warnings.push(`⚠️ Low quorum (${tx.SignerQuorum}/${totalWeight}) - fewer signatures required for control`);
+                    warnings.push(`Low quorum (${tx.SignerQuorum}/${totalWeight}) - fewer signatures required for control`);
                }
           }
 
@@ -1455,7 +1455,7 @@ class NFTokenBurnPreviewFormatter implements TransactionPreviewFormatter {
      }
 
      getWarnings(tx: any, accountInfo?: any) {
-          return ['⚠️ This action is permanent and cannot be undone. The NFT will be destroyed forever.'];
+          return ['This action is permanent and cannot be undone. The NFT will be destroyed forever.'];
      }
 }
 

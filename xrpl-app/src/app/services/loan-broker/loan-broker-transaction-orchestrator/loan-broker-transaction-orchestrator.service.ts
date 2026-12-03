@@ -22,7 +22,7 @@ type LoanBrokerTxMeta = {
 
 const LOAN_BROKER_META: Record<LoanBrokerTxType, LoanBrokerTxMeta> = {
      createBroker: {
-          buildTx: ({ orchestrator, client, env, wallet, broker }) => orchestrator.loanBrokerTransactionBuilderService.buildLoanBrokerSetTx(env.wallet || wallet, env, broker, false),
+          buildTx: ({ orchestrator, client, env, wallet, broker }) => orchestrator.loanBrokerTransactionBuilderService.buildLoanBrokerSetTx(client, env.wallet || wallet, env, broker, false),
           simulationToastMessage: ({ orchestrator, broker }) => `Simulated creating Loan Broker with Vault ID ${broker.vaultId || 'N/A'}`,
           successMessage: ({ orchestrator, broker }) => {
                const vaultId = broker.vaultId || '';
@@ -32,7 +32,7 @@ const LOAN_BROKER_META: Record<LoanBrokerTxType, LoanBrokerTxMeta> = {
      },
 
      modifyBroker: {
-          buildTx: ({ orchestrator, client, env, wallet, broker }) => orchestrator.loanBrokerTransactionBuilderService.buildLoanBrokerSetTx(env.wallet || wallet, env, broker, true),
+          buildTx: ({ orchestrator, client, env, wallet, broker }) => orchestrator.loanBrokerTransactionBuilderService.buildLoanBrokerSetTx(client, env.wallet || wallet, env, broker, true),
           simulationToastMessage: ({ orchestrator, broker }) => `Simulated modifying Loan Broker ${broker.selectedBrokerId || 'N/A'}`,
           successMessage: ({ orchestrator, broker }) => {
                const brokerId = broker.selectedBrokerId || '';

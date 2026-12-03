@@ -59,6 +59,12 @@
                          <p class="font-mono text-sm font-semibold text-gray-900">{{ selectedLoanRemainingBalance() }}</p>
                     </div>
                     }
+                    @if (selectedLoanMinimumPayment()) {
+                    <div>
+                         <p class="text-xs text-gray-500">Minimum Payment (with interest)</p>
+                         <p class="font-mono text-sm font-semibold text-gray-900">{{ selectedLoanMinimumPayment() }}</p>
+                    </div>
+                    }
                     <div>
                          <p class="text-xs text-gray-500">Status</p>
                          <span
@@ -95,10 +101,10 @@
                <div class="flex items-start gap-3">
                     <ng-icon name="heroExclamationTriangle" size="20" class="text-yellow-500 flex-shrink-0 mt-0.5" />
                     <div>
-                         <p class="text-sm font-medium text-yellow-800">⚠️ Active Loan</p>
+                         <p class="text-sm font-medium text-yellow-800">Active Loan</p>
                          <p class="text-sm text-yellow-700 mt-1">
                               This loan is currently <strong>{{ selectedLoanStatus() }}</strong>. Closing it will permanently delete it from the ledger. @if (selectedLoanRemainingBalance() && parseFloat(selectedLoanRemainingBalance()) > 0) {
-                              <span class="block mt-1 text-red-600 font-medium"> ⚠️ There is a remaining balance of <strong>{{ selectedLoanRemainingBalance() }}</strong> on this loan. </span>
+                              <span class="block mt-1 text-red-600 font-medium">There is a remaining balance of <strong>{{ selectedLoanRemainingBalance() }}</strong> on this loan. </span>
                               }
                          </p>
                     </div>
@@ -112,7 +118,7 @@
                <div class="flex items-start gap-3">
                     <ng-icon name="heroExclamationTriangle" size="20" class="text-red-500 flex-shrink-0 mt-0.5" />
                     <div>
-                         <p class="text-sm font-medium text-red-800">⚠️ Defaulted Loan</p>
+                         <p class="text-sm font-medium text-red-800">Defaulted Loan</p>
                          <p class="text-sm text-red-700 mt-1">This loan is <strong>defaulted</strong>. Closing it will permanently delete it from the ledger. This action cannot be undone.</p>
                     </div>
                </div>
@@ -125,7 +131,7 @@
                <div class="flex items-start gap-3">
                     <ng-icon name="heroInformationCircle" size="20" class="text-gray-500 flex-shrink-0 mt-0.5" />
                     <div>
-                         <p class="text-sm font-medium text-gray-800">ℹ️ Loan Already Closed</p>
+                         <p class="text-sm font-medium text-gray-800">Loan Already Closed</p>
                          <p class="text-sm text-gray-700 mt-1">This loan has already been closed. It cannot be closed again.</p>
                     </div>
                </div>

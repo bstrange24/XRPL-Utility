@@ -49,40 +49,27 @@
                @for (loan of sortedLoans(); track loan.id || loan.index) {
                <app-summary-item [selected]="loan.id === loanUtilService.selectedLoanId()" [selectedColor]="tab() === 'deleteLoan' ? 'red' : 'green'" [isExpired]="loan.status === 'defaulted'" [class.border-red-200]="loan.status === 'defaulted'" [copyValue]="loan.id || loan.index || ''" copyTooltip="Copy Loan ID" (onClick)="onLoanClick(loan)" (onCopyClick)="copyUtilService.copyAndToast($event, 'Loan ID')">
                     <div item-content>
-                         <!-- Main Content -->
                          <div class="summary-item-content">
                               <ng-icon name="heroCurrencyDollar" size="20" class="text-gray-400 mt-0.5 flex-shrink-0" />
 
                               <div class="flex-1 min-w-0">
-                                   <!-- Principal with Status Badge -->
+                                   <!-- Principal + Status -->
                                    <div class="flex items-center gap-2 flex-wrap">
                                         <app-tooltip-link [href]="txUiService.explorerUrl() + 'entry/' + (loan.id || loan.index)" tooltipText="View Loan on XRPL Explorer">
-                                             <strong class="text-gray-900 hover:text-blue-600 transition-colors"> {{ loan.remainingBalance || '0' }} </strong>
+                                             <strong class="text-gray-900 hover:text-blue-600 transition-colors"> {{ formatRemainingBalance(loan) }} </strong>
                                         </app-tooltip-link>
 
-                                        <!-- Status Badge -->
                                         <span
                                              class="inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-xs font-medium"
-                                             [class.bg-green-100]="loan.status === 'active'"
-                                             [class.text-green-800]="loan.status === 'active'"
-                                             [class.bg-red-100]="loan.status === 'defaulted'"
-                                             [class.text-red-800]="loan.status === 'defaulted'"
-                                             [class.bg-yellow-100]="loan.status === 'impaired'"
-                                             [class.text-yellow-800]="loan.status === 'impaired'"
-                                             [class.bg-gray-100]="loan.status === 'closed'"
-                                             [class.text-gray-800]="loan.status === 'closed'"
-                                             [class.bg-blue-100]="loan.status === 'pending'"
-                                             [class.text-blue-800]="loan.status === 'pending'"
+                                             [ngClass]="{
+                                        'bg-green-100 text-green-800': loan.status === 'active',
+                                        'bg-red-100 text-red-800': loan.status === 'defaulted',
+                                        'bg-yellow-100 text-yellow-800': loan.status === 'impaired',
+                                        'bg-gray-100 text-gray-800': loan.status === 'closed',
+                                        'bg-blue-100 text-blue-800': loan.status === 'pending'
+                                    }"
                                         >
-                                             @if (loan.status === 'active') {
-                                             <ng-icon name="heroCheckCircle" size="12" />
-                                             } @else if (loan.status === 'defaulted') {
-                                             <ng-icon name="heroExclamationTriangle" size="12" />
-                                             } @else if (loan.status === 'impaired') {
-                                             <ng-icon name="heroExclamationCircle" size="12" />
-                                             } @else {
-                                             <ng-icon name="heroInformationCircle" size="12" />
-                                             } {{ loan.status | titlecase }}
+                                             @switch (loan.status) { @case ('active') { <ng-icon name="heroCheckCircle" size="12" /> } @case ('defaulted') { <ng-icon name="heroExclamationTriangle" size="12" /> } @case ('impaired') { <ng-icon name="heroExclamationCircle" size="12" /> } @default { <ng-icon name="heroInformationCircle" size="12" /> } } {{ loan.status | titlecase }}
                                         </span>
                                    </div>
 
@@ -120,9 +107,9 @@
                                         <app-summary-key-value label="Grace Period">
                                              <span class="font-mono text-xs">{{ loan.GracePeriod / 60 }} minutes</span>
                                         </app-summary-key-value>
-                                        } @if (loan.remainingBalance) {
+                                        } @if (loan.remainingBalance) { @let remaining = parseFloat(formatRemainingBalance(loan));
                                         <app-summary-key-value label="Remaining Balance">
-                                             <span class="font-mono text-xs font-semibold" [class.text-green-600]="parseFloat(formatRemainingBalance(loan)) > 0" [class.text-gray-400]="parseFloat(formatRemainingBalance(loan)) === 0"> {{ formatRemainingBalance(loan) }} </span>
+                                             <span class="font-mono text-xs font-semibold" [class.text-green-600]="remaining > 0" [class.text-gray-400]="remaining === 0"> {{ formatRemainingBalance(loan) }} </span>
                                         </app-summary-key-value>
                                         } @if (formatMinimumPayment(loan)) {
                                         <app-summary-key-value label="Minimum Payment (with interest)">
@@ -139,19 +126,17 @@
                                         }
                                    </div>
 
-                                   <!-- Flags Section -->
-                                   @if (loan.Flags) {
+                                   <!-- Flags -->
+                                   @if (loan.Flags && hasOverpaymentFlag(loan.Flags)) {
                                    <div class="mt-4 pt-3 border-t border-gray-100">
                                         <p class="text-xs uppercase tracking-widest text-gray-500 mb-2">Flags</p>
                                         <div class="bg-gray-50 rounded-2xl p-3 text-sm">
-                                             @if (hasOverpaymentFlag(loan.Flags)) {
                                              <app-summary-key-value label="Overpayment">
                                                   <span class="inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-xs font-medium bg-green-100 text-green-800">
                                                        <ng-icon name="heroCheckCircle" size="12" />
                                                        Enabled
                                                   </span>
                                              </app-summary-key-value>
-                                             }
                                         </div>
                                    </div>
                                    }

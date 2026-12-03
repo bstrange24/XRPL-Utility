@@ -10,7 +10,7 @@
                <div class="flex items-start gap-3">
                     <ng-icon name="heroExclamationTriangle" size="20" class="text-red-500 flex-shrink-0 mt-0.5" />
                     <div>
-                         <p class="text-sm font-medium text-red-800">⚠️ Issuer Only Action</p>
+                         <p class="text-sm font-medium text-red-800">Issuer Only Action</p>
                          <p class="text-sm text-red-700 mt-1">This action can only be performed by the <strong>Issuer</strong> of the loan asset. Clawback funds are limited to the minimum cover required for current loans.</p>
                     </div>
                </div>
@@ -140,7 +140,7 @@
                <div class="flex items-start gap-3">
                     <ng-icon name="heroExclamationTriangle" size="20" class="text-yellow-500 flex-shrink-0 mt-0.5" />
                     <div>
-                         <p class="text-sm font-medium text-yellow-800">⚠️ Missing Information</p>
+                         <p class="text-sm font-medium text-yellow-800">Missing Information</p>
                          <p class="text-sm text-yellow-700 mt-1">Select a Loan Broker before submitting a clawback.</p>
                     </div>
                </div>
@@ -153,7 +153,7 @@
                <div class="flex items-start gap-3">
                     <ng-icon name="heroExclamationCircle" size="20" class="text-red-500 flex-shrink-0 mt-0.5" />
                     <div>
-                         <p class="text-sm font-medium text-red-800">⚠️ Amount Exceeds Limit</p>
+                         <p class="text-sm font-medium text-red-800">Amount Exceeds Limit</p>
                          <p class="text-sm text-red-700 mt-1">
                               Clawback amount cannot exceed the minimum cover required of <strong>{{ selectedBrokerMinimumCoverRequired() }}</strong>. @if (!loanBrokerStoreService.selectedBrokerId()) {
                               <span class="block mt-1">Select a Loan Broker to see the specific limit for that broker.</span>
