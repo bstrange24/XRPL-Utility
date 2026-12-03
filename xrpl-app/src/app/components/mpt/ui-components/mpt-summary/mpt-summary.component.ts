@@ -86,6 +86,7 @@ export class MptSummaryComponent {
      // Search and Filter State
      readonly searchQuery = signal<string>('');
      readonly activeQuickFilter = signal<MptQuickFilterKey>('all');
+     readonly expandedMptIds = signal<Set<string>>(new Set());
      readonly sortBy = signal<SortKey>('issuanceId');
      readonly sortDirection = signal<'asc' | 'desc'>('asc');
 
@@ -290,6 +291,19 @@ export class MptSummaryComponent {
 
      clearSearch() {
           this.searchQuery.set('');
+     }
+
+     isMptExpanded(mpt: any): boolean {
+          return this.expandedMptIds().has(String(mpt.mpt_issuance_id || mpt.id));
+     }
+
+     toggleMptExpanded(mpt: any): void {
+          const id = String(mpt.mpt_issuance_id || mpt.id);
+          this.expandedMptIds.update(expanded => {
+               const next = new Set(expanded);
+               next.has(id) ? next.delete(id) : next.add(id);
+               return next;
+          });
      }
 
      setQuickFilter(filter: 'all' | 'issued' | 'held' | 'locked') {

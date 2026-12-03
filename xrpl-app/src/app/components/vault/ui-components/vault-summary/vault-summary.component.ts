@@ -69,7 +69,12 @@ export class VaultSummaryComponent {
           const normalizedAddress = address.toLowerCase();
           return this.walletManagerService.wallets().some(wallet => {
                const walletAddress = (wallet.classicAddress || wallet.address)?.toLowerCase();
-               return walletAddress === normalizedAddress && String(wallet.name ?? '').toLowerCase().includes(query);
+               return (
+                    walletAddress === normalizedAddress &&
+                    String(wallet.name ?? '')
+                         .toLowerCase()
+                         .includes(query)
+               );
           });
      }
 
@@ -119,6 +124,7 @@ export class VaultSummaryComponent {
      // Search and Filter State
      readonly searchQuery = signal<string>('');
      readonly activeQuickFilter = signal<VaultQuickFilterKey>('all');
+     readonly expandedVaultIds = signal<Set<string>>(new Set());
      readonly sortBy = signal<SortKey>('sequence');
      readonly sortDirection = signal<'asc' | 'desc'>('asc');
 
@@ -168,17 +174,29 @@ export class VaultSummaryComponent {
                vaults = vaults.filter(vault => {
                     const owner = this.getOwner(vault);
                     return (
-                         String(vault.id ?? '').toLowerCase().includes(query) ||
-                         String(vault.amountDisplay ?? '').toLowerCase().includes(query) ||
+                         String(vault.id ?? '')
+                              .toLowerCase()
+                              .includes(query) ||
+                         String(vault.amountDisplay ?? '')
+                              .toLowerCase()
+                              .includes(query) ||
                          owner.toLowerCase().includes(query) ||
                          this.getDisplayAddress(owner).toLowerCase().includes(query) ||
                          this.matchesWalletName(owner, query) ||
-                         String(vault.issuer ?? '').toLowerCase().includes(query) ||
+                         String(vault.issuer ?? '')
+                              .toLowerCase()
+                              .includes(query) ||
                          this.getDisplayAddress(vault.issuer).toLowerCase().includes(query) ||
                          this.matchesWalletName(vault.issuer, query) ||
-                         String(vault.VaultSequence ?? '').toLowerCase().includes(query) ||
-                         String(vault.data ?? '').toLowerCase().includes(query) ||
-                         String(vault.shareMPTID ?? '').toLowerCase().includes(query)
+                         String(vault.VaultSequence ?? '')
+                              .toLowerCase()
+                              .includes(query) ||
+                         String(vault.data ?? '')
+                              .toLowerCase()
+                              .includes(query) ||
+                         String(vault.shareMPTID ?? '')
+                              .toLowerCase()
+                              .includes(query)
                     );
                });
           }
@@ -348,6 +366,19 @@ export class VaultSummaryComponent {
 
      clearSearch() {
           this.searchQuery.set('');
+     }
+
+     isVaultExpanded(vault: AnyVaultDisplayItem): boolean {
+          return this.expandedVaultIds().has(String(vault.index || vault.id || vault.VaultSequence));
+     }
+
+     toggleVaultExpanded(vault: AnyVaultDisplayItem): void {
+          const id = String(vault.index || vault.id || vault.VaultSequence);
+          this.expandedVaultIds.update(expanded => {
+               const next = new Set(expanded);
+               next.has(id) ? next.delete(id) : next.add(id);
+               return next;
+          });
      }
 
      onVaultClick(vault: AnyVaultDisplayItem) {

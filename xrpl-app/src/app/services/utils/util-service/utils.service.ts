@@ -58,7 +58,12 @@ export class UtilsService {
           });
      }
 
+     isEncodedCurrency(currency: string): boolean {
+          return /^[0-9A-Fa-f]{40}$/.test(currency);
+     }
+
      encodeIfNeeded(currency: string): string {
+          if (this.isEncodedCurrency(currency)) return currency.toUpperCase();
           return currency?.length > 3 ? this.encodeCurrencyCode(currency) : currency || '';
      }
 

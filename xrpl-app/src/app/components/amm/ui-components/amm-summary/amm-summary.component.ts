@@ -67,6 +67,7 @@ export class AmmSummaryComponent {
      readonly sortDirection = signal<'asc' | 'desc'>('desc');
      readonly selectedPoolAccount = signal<string | null>(null);
      readonly isLoading = signal<boolean>(false);
+     readonly expandedPoolAccounts = signal<Set<string>>(new Set());
 
      // Store fetched pools
      private readonly fetchedPools = signal<AMMPool[]>([]);
@@ -391,6 +392,18 @@ export class AmmSummaryComponent {
 
      clearSearch() {
           this.searchQuery.set('');
+     }
+
+     isPoolExpanded(pool: AMMPool): boolean {
+          return this.expandedPoolAccounts().has(pool.poolAccount);
+     }
+
+     togglePoolExpanded(pool: AMMPool): void {
+          this.expandedPoolAccounts.update(expanded => {
+               const next = new Set(expanded);
+               next.has(pool.poolAccount) ? next.delete(pool.poolAccount) : next.add(pool.poolAccount);
+               return next;
+          });
      }
 
      onPoolClick(pool: AMMPool) {

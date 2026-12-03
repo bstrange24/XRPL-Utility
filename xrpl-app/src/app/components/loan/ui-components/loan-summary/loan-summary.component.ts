@@ -68,7 +68,12 @@ export class LoanSummaryComponent {
           const normalizedAddress = address.toLowerCase();
           return this.walletManagerService.wallets().some(wallet => {
                const walletAddress = (wallet.classicAddress || wallet.address)?.toLowerCase();
-               return walletAddress === normalizedAddress && String(wallet.name ?? '').toLowerCase().includes(query);
+               return (
+                    walletAddress === normalizedAddress &&
+                    String(wallet.name ?? '')
+                         .toLowerCase()
+                         .includes(query)
+               );
           });
      }
 
@@ -103,6 +108,7 @@ export class LoanSummaryComponent {
      // Search and Filter State
      readonly searchQuery = signal<string>('');
      readonly activeQuickFilter = signal<LoanQuickFilterKey>('all');
+     readonly expandedLoanIds = signal<Set<string>>(new Set());
      readonly sortBy = signal<SortKey>('principal');
      readonly sortDirection = signal<'asc' | 'desc'>('asc');
 
@@ -177,7 +183,9 @@ export class LoanSummaryComponent {
                     const borrower = loan.Borrower || loan.Account || '';
                     return (
                          this.getBrokerId(loan).toLowerCase().includes(query) ||
-                         String(loan.PrincipalRequested ?? '').toLowerCase().includes(query) ||
+                         String(loan.PrincipalRequested ?? '')
+                              .toLowerCase()
+                              .includes(query) ||
                          owner.toLowerCase().includes(query) ||
                          borrower.toLowerCase().includes(query) ||
                          this.getDisplayAddress(owner).toLowerCase().includes(query) ||
@@ -185,7 +193,9 @@ export class LoanSummaryComponent {
                          this.matchesWalletName(owner, query) ||
                          this.matchesWalletName(loan.Counterparty, query) ||
                          this.getStatus(loan).toLowerCase().includes(query) ||
-                         String(loan.Data ?? '').toLowerCase().includes(query)
+                         String(loan.Data ?? '')
+                              .toLowerCase()
+                              .includes(query)
                     );
                });
           }
@@ -337,6 +347,19 @@ export class LoanSummaryComponent {
           this.searchQuery.set('');
      }
 
+     isLoanExpanded(loan: LoanDisplayItem): boolean {
+          return this.expandedLoanIds().has(String(loan.id || loan.index));
+     }
+
+     toggleLoanExpanded(loan: LoanDisplayItem): void {
+          const id = String(loan.id || loan.index);
+          this.expandedLoanIds.update(expanded => {
+               const next = new Set(expanded);
+               next.has(id) ? next.delete(id) : next.add(id);
+               return next;
+          });
+     }
+
      onLoanClick(loan: LoanDisplayItem) {
           if (!loan) return;
           if (this.tab() === 'createLoan') return;
@@ -367,12 +390,8 @@ export class LoanSummaryComponent {
      }
 
      formatMinimumPayment(loan: LoanDisplayItem): string {
-          const broker = this.loanBrokerStoreService.existingBrokers().find(item =>
-               [item.id, item.index, item.LoanBrokerID].some(id => id && String(id) === String(loan.LoanBrokerID))
-          );
-          const vault = broker?.VaultID
-               ? this.vaultStoreService.existingVaults().find(item => [item.index, item.id].some(id => id && String(id) === String(broker.VaultID)))
-               : null;
+          const broker = this.loanBrokerStoreService.existingBrokers().find(item => [item.id, item.index, item.LoanBrokerID].some(id => id && String(id) === String(loan.LoanBrokerID)));
+          const vault = broker?.VaultID ? this.vaultStoreService.existingVaults().find(item => [item.index, item.id].some(id => id && String(id) === String(broker.VaultID))) : null;
           const asset = vault?.Asset || vault?.SendMax;
 
           if (asset?.mpt_issuance_id) {
@@ -390,10 +409,10 @@ export class LoanSummaryComponent {
                if (minimumBaseUnits <= 0) return '';
                return `${this.formatMptLoanAmount(minimumBaseUnits, scale)} MPT`;
           }
-           const periodic = Number(loan.PeriodicPayment ?? 0);
-           const serviceFee = Number(loan.LoanServiceFee ?? 0);
-           if (!Number.isFinite(periodic) || !Number.isFinite(serviceFee)) return '';
-           const minimum = periodic + serviceFee;
+          const periodic = Number(loan.PeriodicPayment ?? 0);
+          const serviceFee = Number(loan.LoanServiceFee ?? 0);
+          if (!Number.isFinite(periodic) || !Number.isFinite(serviceFee)) return '';
+          const minimum = periodic + serviceFee;
           if (asset === 'XRP' || asset?.currency === 'XRP') {
                return `${minimum.toFixed(6)} XRP`;
           }
@@ -401,12 +420,8 @@ export class LoanSummaryComponent {
      }
 
      formatRemainingBalance(loan: LoanDisplayItem): string {
-          const broker = this.loanBrokerStoreService.existingBrokers().find(item =>
-               [item.id, item.index, item.LoanBrokerID].some(id => id && String(id) === String(loan.LoanBrokerID))
-          );
-          const vault = broker?.VaultID
-               ? this.vaultStoreService.existingVaults().find(item => [item.index, item.id].some(id => id && String(id) === String(broker.VaultID)))
-               : null;
+          const broker = this.loanBrokerStoreService.existingBrokers().find(item => [item.id, item.index, item.LoanBrokerID].some(id => id && String(id) === String(loan.LoanBrokerID)));
+          const vault = broker?.VaultID ? this.vaultStoreService.existingVaults().find(item => [item.index, item.id].some(id => id && String(id) === String(broker.VaultID))) : null;
           const asset = vault?.Asset || vault?.SendMax;
           const raw = loan.TotalValueOutstanding ?? loan.PrincipalOutstanding;
           if (asset?.mpt_issuance_id) {

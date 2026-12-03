@@ -87,7 +87,7 @@
                                              <span class="font-mono text-xs">{{ getDisplayAddress(loan.Borrower || loan.Account) }}</span>
                                         </app-summary-key-value>
 
-                                        @if (loan.Counterparty) {
+                                        @if (isLoanExpanded(loan)) { @if (loan.Counterparty) {
                                         <app-summary-key-value label="Counterparty">
                                              <span class="font-mono text-xs">{{ getDisplayAddress(loan.Counterparty) }}</span>
                                         </app-summary-key-value>
@@ -123,11 +123,11 @@
                                         <app-summary-key-value label="Overpayment Fee">
                                              <span class="font-mono text-xs">{{ loan.OverpaymentFee / 1000 }}%</span>
                                         </app-summary-key-value>
-                                        }
+                                        } }
                                    </div>
 
                                    <!-- Flags -->
-                                   @if (loan.Flags && hasOverpaymentFlag(loan.Flags)) {
+                                   @if (isLoanExpanded(loan)) { @if (loan.Flags && hasOverpaymentFlag(loan.Flags)) {
                                    <div class="mt-4 pt-3 border-t border-gray-100">
                                         <p class="text-xs uppercase tracking-widest text-gray-500 mb-2">Flags</p>
                                         <div class="bg-gray-50 rounded-2xl p-3 text-sm">
@@ -139,7 +139,12 @@
                                              </app-summary-key-value>
                                         </div>
                                    </div>
-                                   }
+                                   } }
+
+                                   <button type="button" class="mt-3 inline-flex items-center gap-1 text-xs font-medium text-blue-600 hover:text-blue-700" (click)="$event.stopPropagation(); toggleLoanExpanded(loan)">
+                                        <ng-icon [name]="isLoanExpanded(loan) ? 'heroChevronUp' : 'heroChevronDown'" size="14" />
+                                        {{ isLoanExpanded(loan) ? 'Less details' : 'More details' }}
+                                   </button>
                               </div>
                          </div>
                     </div>

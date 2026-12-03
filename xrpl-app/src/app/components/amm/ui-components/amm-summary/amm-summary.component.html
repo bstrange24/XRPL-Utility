@@ -65,6 +65,7 @@
                                              <span class="font-mono">{{ getDisplayAddress(pool.poolAccount) }}</span>
                                         </app-summary-key-value>
 
+                                        @if (isPoolExpanded(pool)) {
                                         <app-summary-key-value label="Asset 1 Balance">
                                              <span class="font-mono">{{ pool.asset1Balance }}</span>
                                              <span class="font-mono"> {{ pool.asset1 }}</span>
@@ -77,7 +78,6 @@
 
                                         <app-summary-key-value label="LP Token Balance">
                                              <span class="font-mono">{{ pool.lpTokenBalance }}</span>
-                                             <!-- <span class="font-mono"> LP Tokens</span> -->
                                         </app-summary-key-value>
 
                                         <app-summary-key-value label="Trading Fee">
@@ -100,7 +100,13 @@
                                              </div>
                                         </app-summary-key-value>
                                         }
+                                        }
                                    </div>
+
+                                   <button type="button" class="mt-3 inline-flex items-center gap-1 text-xs font-medium text-blue-600 hover:text-blue-700" (click)="$event.stopPropagation(); togglePoolExpanded(pool)">
+                                        <ng-icon [name]="isPoolExpanded(pool) ? 'heroChevronUp' : 'heroChevronDown'" size="14" />
+                                        {{ isPoolExpanded(pool) ? 'Less details' : 'More details' }}
+                                   </button>
                               </div>
                          </div>
                     </div>

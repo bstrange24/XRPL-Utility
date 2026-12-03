@@ -64,6 +64,7 @@ export class NftCreateSummaryComponent {
      // Search and Filter State
      readonly searchQuery = signal<string>('');
      readonly activeQuickFilter = signal<NftQuickFilterKey>('all');
+     readonly expandedNftIds = signal<Set<string>>(new Set());
      readonly sortBy = signal<SortKey>('id');
      readonly sortDirection = signal<'asc' | 'desc'>('asc');
 
@@ -175,6 +176,19 @@ export class NftCreateSummaryComponent {
      });
 
      filteredCount = computed(() => this.sortedNfts().length);
+
+      isNftExpanded(nft: any): boolean {
+           return this.expandedNftIds().has(String(nft.id || nft.NFTokenID));
+      }
+
+      toggleNftExpanded(nft: any): void {
+           const id = String(nft.id || nft.NFTokenID);
+           this.expandedNftIds.update(expanded => {
+                const next = new Set(expanded);
+                next.has(id) ? next.delete(id) : next.add(id);
+                return next;
+           });
+      }
 
      summaryText = computed(() => {
           const info = this.nftTransactionViewModelService.infoData();

@@ -67,7 +67,12 @@ export class LoanBrokerSummaryComponent {
           const normalizedAddress = address.toLowerCase();
           return this.walletManagerService.wallets().some(wallet => {
                const walletAddress = (wallet.classicAddress || wallet.address)?.toLowerCase();
-               return walletAddress === normalizedAddress && String(wallet.name ?? '').toLowerCase().includes(query);
+               return (
+                    walletAddress === normalizedAddress &&
+                    String(wallet.name ?? '')
+                         .toLowerCase()
+                         .includes(query)
+               );
           });
      }
 
@@ -102,6 +107,7 @@ export class LoanBrokerSummaryComponent {
      // Search and Filter State
      readonly searchQuery = signal<string>('');
      readonly activeQuickFilter = signal<BrokerQuickFilterKey>('all');
+     readonly expandedBrokerIds = signal<Set<string>>(new Set());
      readonly sortBy = signal<SortKey>('brokerId');
      readonly sortDirection = signal<'asc' | 'desc'>('asc');
 
@@ -158,7 +164,9 @@ export class LoanBrokerSummaryComponent {
                          owner.toLowerCase().includes(query) ||
                          this.getDisplayAddress(owner).toLowerCase().includes(query) ||
                          this.matchesWalletName(owner, query) ||
-                         String(broker.Data ?? '').toLowerCase().includes(query)
+                         String(broker.Data ?? '')
+                              .toLowerCase()
+                              .includes(query)
                     );
                });
           }
@@ -307,6 +315,19 @@ export class LoanBrokerSummaryComponent {
 
      clearSearch() {
           this.searchQuery.set('');
+     }
+
+     isBrokerExpanded(broker: LoanBrokerDisplayItem): boolean {
+          return this.expandedBrokerIds().has(this.getBrokerId(broker));
+     }
+
+     toggleBrokerExpanded(broker: LoanBrokerDisplayItem): void {
+          const id = this.getBrokerId(broker);
+          this.expandedBrokerIds.update(expanded => {
+               const next = new Set(expanded);
+               next.has(id) ? next.delete(id) : next.add(id);
+               return next;
+          });
      }
 
      onBrokerClick(broker: LoanBrokerDisplayItem) {
