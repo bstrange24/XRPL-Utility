@@ -27,6 +27,7 @@ export type EscrowDisplayItem =
             EscrowSequence: string; // sequence as string
             amount: string;
             mptIssuanceId?: string;
+            issuer?: string;
             destination: string;
             finishAfter?: number;
             cancelAfter?: number;
@@ -40,6 +41,7 @@ export type EscrowDisplayItem =
             EscrowSequence: string;
             amount: string;
             mptIssuanceId?: string;
+            issuer?: string;
             sender: string;
             finishAfter?: number;
             cancelAfter?: number;
@@ -184,6 +186,7 @@ export type AnyEscrowDisplayItem = {
      EscrowSequence: string;
      amount: string;
      mptIssuanceId?: string;
+     issuer?: string;
      isExpired: boolean;
      display: string;
      secondary: string;

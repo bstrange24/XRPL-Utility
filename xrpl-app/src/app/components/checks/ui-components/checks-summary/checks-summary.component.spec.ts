@@ -8,6 +8,7 @@ import { ChecksTransactionViewModelService } from '../../../../services/checks/c
 import { UtilsService } from '../../../../services/utils/util-service/utils.service';
 import { SummaryTextConfigService } from '../../../../services/shared/summary-text-config/summary-text-config.service';
 import { CheckActionTypes } from '../../constants/checks.types';
+import { WalletManagerService } from '../../../../services/wallets/manager/wallet-manager.service';
 
 describe('ChecksSummaryComponent', () => {
      let component: ChecksSummaryComponent;
@@ -18,6 +19,7 @@ describe('ChecksSummaryComponent', () => {
      let checksTransactionViewModelService: any;
      let summaryTextConfigService: jasmine.SpyObj<SummaryTextConfigService>;
      let utilsService: jasmine.SpyObj<UtilsService>;
+     let walletManagerService: any;
 
      // Use WritableSignal
      let infoDataSignal: WritableSignal<any>;
@@ -58,6 +60,7 @@ describe('ChecksSummaryComponent', () => {
           };
           summaryTextConfigService = jasmine.createSpyObj('SummaryTextConfigService', ['buildSummaryText']);
           utilsService = jasmine.createSpyObj('UtilsService', ['formatAmount']);
+          walletManagerService = { wallets: signal([]) };
 
           summaryTextConfigService.buildSummaryText.and.returnValue('Test summary text');
 
@@ -70,6 +73,7 @@ describe('ChecksSummaryComponent', () => {
                     { provide: ChecksTransactionViewModelService, useValue: checksTransactionViewModelService },
                     { provide: SummaryTextConfigService, useValue: summaryTextConfigService },
                     { provide: UtilsService, useValue: utilsService },
+                    { provide: WalletManagerService, useValue: walletManagerService },
                ],
           })
                .overrideComponent(ChecksSummaryComponent, { set: { template: '<div></div>' } })
@@ -89,6 +93,34 @@ describe('ChecksSummaryComponent', () => {
 
      it('should create', () => {
           expect(component).toBeTruthy();
+     });
+
+     it('should display and search wallet names for recipient, creator, and issuer addresses', () => {
+          walletManagerService.wallets.set([
+               { classicAddress: 'rDestination', address: 'rDestination', name: 'APEX Recipient' },
+               { classicAddress: 'rSender', address: 'rSender', name: 'APEX Creator' },
+               { classicAddress: 'rIssuer', address: 'rIssuer', name: 'APEX Issuer' },
+          ]);
+
+          expect(component.getDisplayAddress('rDestination')).toBe('APEX Recipient');
+          expect(component.getDisplayAddress('rSender')).toBe('APEX Creator');
+          expect(component.getDisplayAddress('rIssuer')).toBe('APEX Issuer');
+
+          infoDataSignal.set({
+               walletName: 'Test Wallet',
+               checkCount: 1,
+               checksToShow: [{
+                    tab: 'createCheck',
+                    index: 'ABC123',
+                    amount: '100 XRP',
+                    destination: 'rDestination',
+                    issuer: 'rIssuer',
+                    isExpired: false,
+               }],
+          });
+          component.onSearchChange('apex');
+
+          expect(component.filteredChecks().length).toBe(1);
      });
 
      describe('Input signals', () => {

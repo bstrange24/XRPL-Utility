@@ -10,6 +10,7 @@ import { CopyUtilService } from '../../../../services/utils/copy-util/copy-util.
 import { CreateCheckItem } from '../../constants/checks.types';
 import { NgIcon } from '@ng-icons/core';
 import { SummaryKeyValueComponent } from '../../../shared/ui-components/summary/summary-key-value/summary-key-value.component';
+import { WalletManagerService } from '../../../../services/wallets/manager/wallet-manager.service';
 
 @Component({
      selector: 'app-check-create-item',
@@ -22,8 +23,15 @@ export class CheckCreateItemComponent {
      public readonly txUiService = inject(TransactionUiService);
      public readonly utilsService = inject(UtilsService);
      public readonly copyUtilService = inject(CopyUtilService);
+     private readonly walletManagerService = inject(WalletManagerService);
 
      constructor() {}
 
      @Input({ required: true }) check!: CreateCheckItem;
+     getDisplayAddress(address: string | null | undefined): string {
+          if (!address) return '';
+          const normalizedAddress = address.toLowerCase();
+          const wallet = this.walletManagerService.wallets().find(item => (item.classicAddress || item.address)?.toLowerCase() === normalizedAddress);
+          return wallet?.name?.trim() || address;
+     }
 }

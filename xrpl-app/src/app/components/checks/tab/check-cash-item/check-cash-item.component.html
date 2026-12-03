@@ -26,12 +26,12 @@
                </app-summary-key-value>
 
                <app-summary-key-value label="Check Creator">
-                    <span class="font-mono">{{ check.sender }}</span>
+                    <span class="font-mono">{{ getDisplayAddress(check.sender) }}</span>
                </app-summary-key-value>
 
                @if (check.issuer) {
                <app-summary-key-value label="Issuer">
-                    <span class="font-mono">{{ check.issuer }}</span>
+                    <span class="font-mono">{{ getDisplayAddress(check.issuer) }}</span>
                </app-summary-key-value>
                }
 

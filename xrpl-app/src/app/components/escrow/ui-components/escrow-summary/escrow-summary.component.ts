@@ -113,7 +113,12 @@ export class EscrowSummaryComponent {
           const normalizedAddress = address.toLowerCase();
           return this.walletManagerService.wallets().some(wallet => {
                const walletAddress = (wallet.classicAddress || wallet.address)?.toLowerCase();
-               return walletAddress === normalizedAddress && String(wallet.name ?? '').toLowerCase().includes(query);
+               return (
+                    walletAddress === normalizedAddress &&
+                    String(wallet.name ?? '')
+                         .toLowerCase()
+                         .includes(query)
+               );
           });
      }
 
@@ -144,12 +149,25 @@ export class EscrowSummaryComponent {
                escrows = escrows.filter(escrow => {
                     const partyAddress = this.getParty(escrow);
                     return (
-                         String(escrow.id ?? '').toLowerCase().includes(query) ||
-                         String(escrow.amount ?? '').toLowerCase().includes(query) ||
+                         String(escrow.id ?? '')
+                              .toLowerCase()
+                              .includes(query) ||
+                         String(escrow.amount ?? '')
+                              .toLowerCase()
+                              .includes(query) ||
                          partyAddress.toLowerCase().includes(query) ||
                          this.getDisplayAddress(partyAddress).toLowerCase().includes(query) ||
                          this.matchesWalletName(partyAddress, query) ||
-                         String(escrow.EscrowSequence ?? '').toLowerCase().includes(query)
+                         String((escrow as any).issuer ?? '')
+                              .toLowerCase()
+                              .includes(query) ||
+                         this.getDisplayAddress((escrow as any).issuer)
+                              .toLowerCase()
+                              .includes(query) ||
+                         this.matchesWalletName((escrow as any).issuer, query) ||
+                         String(escrow.EscrowSequence ?? '')
+                              .toLowerCase()
+                              .includes(query)
                     );
                });
           }
@@ -344,6 +362,7 @@ export class EscrowSummaryComponent {
                EscrowSequence: escrow.EscrowSequence,
                amount: escrow.amount,
                mptIssuanceId: escrow.mptIssuanceId,
+               issuer: (escrow as any).issuer,
                destination: (escrow as any).destination || '',
                finishAfter: escrow.finishAfter,
                cancelAfter: escrow.cancelAfter,

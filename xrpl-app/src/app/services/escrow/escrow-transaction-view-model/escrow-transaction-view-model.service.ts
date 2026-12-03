@@ -143,6 +143,7 @@ export class EscrowTransactionViewModelService {
                     EscrowSequence: e.Sequence?.toString() || 'Unknown',
                     amount: this.formatEscrowAmount(e.Amount),
                     mptIssuanceId: this.getFormattedMptIssuanceId(e.Amount),
+                    issuer: this.getEscrowIssuer(e.Amount),
                     destination: e.Destination,
                     finishAfter: e.FinishAfter ? Number(e.FinishAfter) : undefined,
                     cancelAfter: e.CancelAfter ? Number(e.CancelAfter) : undefined,
@@ -165,6 +166,7 @@ export class EscrowTransactionViewModelService {
                          EscrowSequence: sequence,
                          amount: amtStr,
                          mptIssuanceId: this.getFormattedMptIssuanceId(e.Amount),
+                         issuer: this.getEscrowIssuer(e.Amount),
                          sender: e.Sender,
                          finishAfter: e.FinishAfter ? Number(e.FinishAfter) : undefined,
                          // cancelAfter usually irrelevant for finish, but include if needed
@@ -184,6 +186,7 @@ export class EscrowTransactionViewModelService {
                     EscrowSequence: e.EscrowSequence?.toString() || 'Unknown',
                     amount: this.formatEscrowAmount(e.Amount),
                     mptIssuanceId: this.getFormattedMptIssuanceId(e.Amount),
+                    issuer: this.getEscrowIssuer(e.Amount),
                     destination: e.Destination,
                     finishAfter: e.FinishAfter ? Number(e.FinishAfter) : undefined,
                     cancelAfter: e.CancelAfter ? Number(e.CancelAfter) : undefined,
@@ -315,5 +318,9 @@ export class EscrowTransactionViewModelService {
           const issuanceId = amount?.mpt_issuance_id;
           if (!issuanceId) return undefined;
           return issuanceId.length > 25 ? `${issuanceId.slice(0, 15)}...${issuanceId.slice(-10)}` : issuanceId;
+     }
+
+     private getEscrowIssuer(amount: any): string | undefined {
+          return typeof amount === 'object' && !amount?.mpt_issuance_id && amount?.issuer ? amount.issuer : undefined;
      }
 }

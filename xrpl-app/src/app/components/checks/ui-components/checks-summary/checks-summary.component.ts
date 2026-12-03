@@ -16,6 +16,7 @@ import { FormsModule } from '@angular/forms';
 import { SortChangeEvent, SortControlComponent, SortOption } from '../../../shared/sort-control/sort-control.component';
 import { ExpirationFilterInputComponent } from '../../../shared/expiration-filter-input/expiration-filter-input.component';
 import { NgIcon } from '@ng-icons/core';
+import { WalletManagerService } from '../../../../services/wallets/manager/wallet-manager.service';
 
 const CHECKS_SUMMARY_CONFIG: SummaryTextConfig = {
      itemName: 'check',
@@ -44,6 +45,7 @@ export class ChecksSummaryComponent {
      public readonly checksTransactionViewModelService = inject(ChecksTransactionViewModelService);
      public readonly summaryTextConfigService = inject(SummaryTextConfigService);
      public readonly utilsService = inject(UtilsService);
+     private readonly walletManagerService = inject(WalletManagerService);
 
      constructor() {
           // Auto-clear search when parent tells us to reset
@@ -107,6 +109,22 @@ export class ChecksSummaryComponent {
           return check.destination || '';
      }
 
+     getDisplayAddress(address: string | null | undefined): string {
+          if (!address) return '';
+          const normalizedAddress = address.toLowerCase();
+          const wallet = this.walletManagerService.wallets().find(item => (item.classicAddress || item.address)?.toLowerCase() === normalizedAddress);
+          return wallet?.name?.trim() || address;
+     }
+
+     matchesWalletName(address: string | null | undefined, query: string): boolean {
+          if (!address) return false;
+          const normalizedAddress = address.toLowerCase();
+          return this.walletManagerService.wallets().some(wallet => {
+               const walletAddress = (wallet.classicAddress || wallet.address)?.toLowerCase();
+               return walletAddress === normalizedAddress && String(wallet.name ?? '').toLowerCase().includes(query);
+          });
+     }
+
      // Helper function to get expiration timestamp
      private getExpirationTimestamp(check: CheckListItem): number {
           if (!check.expiration) return 0;
@@ -142,7 +160,19 @@ export class ChecksSummaryComponent {
 
           // Text Search
           if (query) {
-               checks = checks.filter(check => check.index?.toLowerCase().includes(query) || check.amount?.toLowerCase().includes(query) || (check.sendMax || '').toLowerCase().includes(query) || this.getParty(check).toLowerCase().includes(query));
+               checks = checks.filter(check => {
+                    const partyAddress = this.getParty(check);
+                    return (
+                         String(check.index ?? '').toLowerCase().includes(query) ||
+                         String(check.amount ?? '').toLowerCase().includes(query) ||
+                         String(check.sendMax ?? '').toLowerCase().includes(query) ||
+                         partyAddress.toLowerCase().includes(query) ||
+                         this.getDisplayAddress(partyAddress).toLowerCase().includes(query) ||
+                         this.matchesWalletName(partyAddress, query) ||
+                         String(check.issuer ?? '').toLowerCase().includes(query) ||
+                         this.matchesWalletName(check.issuer, query)
+                    );
+               });
           }
 
           // Date Range Filter (by expiration)
@@ -191,8 +221,8 @@ export class ChecksSummaryComponent {
                          valB = this.getAmountValue(b);
                          break;
                     case 'party':
-                         valA = this.getParty(a);
-                         valB = this.getParty(b);
+                         valA = this.getDisplayAddress(this.getParty(a));
+                         valB = this.getDisplayAddress(this.getParty(b));
                          break;
                     case 'index':
                          valA = a.index || '';

@@ -10,6 +10,7 @@ import { CopyUtilService } from '../../../../services/utils/copy-util/copy-util.
 import { CancelCheckItem } from '../../constants/checks.types';
 import { NgIcon } from '@ng-icons/core';
 import { SummaryKeyValueComponent } from '../../../shared/ui-components/summary/summary-key-value/summary-key-value.component';
+import { WalletManagerService } from '../../../../services/wallets/manager/wallet-manager.service';
 
 @Component({
      selector: 'app-check-cancel-item',
@@ -22,7 +23,14 @@ export class CheckCancelItemComponent {
      readonly txUiService = inject(TransactionUiService);
      readonly utilsService = inject(UtilsService);
      readonly copyUtilService = inject(CopyUtilService);
+     private readonly walletManagerService = inject(WalletManagerService);
      @Input({ required: true }) check!: CancelCheckItem;
 
      constructor() {}
+     getDisplayAddress(address: string | null | undefined): string {
+          if (!address) return '';
+          const normalizedAddress = address.toLowerCase();
+          const wallet = this.walletManagerService.wallets().find(item => (item.classicAddress || item.address)?.toLowerCase() === normalizedAddress);
+          return wallet?.name?.trim() || address;
+     }
 }

@@ -34,6 +34,12 @@
                     <span class="font-mono">{{ getDisplayAddress(escrow.sender) }}</span>
                </app-summary-key-value>
 
+               @if (escrow.issuer) {
+               <app-summary-key-value label="Issuer">
+                    <span class="font-mono">{{ getDisplayAddress(escrow.issuer) }}</span>
+               </app-summary-key-value>
+               }
+
                <app-summary-key-value label="{{ escrow.isExpired ? 'Finished at' : 'Finishes at or after' }}">
                     <span class="font-mono" [class.text-green-600]="!!escrow.finishAfter && !xrplDateService.isExpired(escrow.finishAfter)" [class.text-red-600]="!!escrow.finishAfter && xrplDateService.isExpired(escrow.finishAfter)">{{ escrow.finishAfter ? utilsService.convertXRPLTime(escrow.finishAfter) : 'N/A' }}</span>
                </app-summary-key-value>
