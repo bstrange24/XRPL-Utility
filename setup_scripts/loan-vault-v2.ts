@@ -1809,8 +1809,8 @@ async function main(): Promise<void> {
                } else if (roundTripAssetType === 'iou') {
                     const iouCur = (state as any).iouCurrency as string;
                     const iouIss = (state as any).iouIssuer as string;
-                    await depositToVault(client, wallets!.depositor, state.vaultID, '1000000', 'iou', undefined, iouCur, iouIss);
-                    await withdrawFromVault(client, wallets!.depositor, state.vaultID, '100', 'iou', undefined, iouCur, iouIss);
+                    await depositToVault(client, wallets!.depositor, state.vaultID, '5000', 'iou', undefined, iouCur, iouIss);
+                    await withdrawFromVault(client, wallets!.depositor, state.vaultID, '80', 'iou', undefined, iouCur, iouIss);
                     // await clawbackToVault(client, wallets!.vaultOwner, wallets!.depositor.classicAddress, state.vaultID, '5', 'iou', undefined, iouCur, iouIss);
                }
                state.testState.vaultRoundTrip = true;

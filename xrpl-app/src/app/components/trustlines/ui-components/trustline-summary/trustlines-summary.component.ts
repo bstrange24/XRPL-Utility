@@ -15,6 +15,7 @@ import { TrustlineStoreService } from '../../../../services/trustlines/trustline
 import { TrustlineViewModelService } from '../../../../services/trustlines/trustline-view-model/trustline-view-model.service';
 import Decimal from 'decimal.js';
 import { formatTrustlineAmount } from '../../constants/trustline.ui';
+import { WalletManagerService } from '../../../../services/wallets/manager/wallet-manager.service';
 
 export interface TrustlineItem {
      currency: string;
@@ -33,7 +34,7 @@ export interface TrustlineInfo {
      countText?: string;
 }
 
-type SortKey = 'currency' | 'issuer' | 'balance' | 'limit';
+type SortKey = 'currency' | 'issuer' | 'recipient' | 'balance' | 'limit';
 type QuickFilter = 'all' | 'positive' | 'negative' | 'zero';
 type SortDirection = 'asc' | 'desc';
 
@@ -58,6 +59,7 @@ export class TrustlinesSummaryComponent {
      }
 
      private readonly copyUtilService = inject(CopyUtilService);
+     private readonly walletManagerService = inject(WalletManagerService);
      public readonly txUiService = inject(TransactionUiService);
      public readonly trustlineStoreService = inject(TrustlineStoreService);
      public readonly trustlineViewModelService = inject(TrustlineViewModelService);
@@ -74,7 +76,7 @@ export class TrustlinesSummaryComponent {
      tab = input<TrustlineActionTypes>();
      isExpanded = input<boolean>();
      explorerUrl = this.txUiService.explorerUrl;
-     wallet = input<{ classicAddress?: string; address?: string } | null>();
+     wallet = input<{ classicAddress?: string; address?: string; name?: string } | null>();
      resetTrigger = input<number>(0);
      selectedWalletAddress = input<string>('');
      selectedIssuer = input<string>('');
@@ -92,6 +94,7 @@ export class TrustlinesSummaryComponent {
      sortOptions: SortOption[] = [
           { key: 'currency', label: 'Currency' },
           { key: 'issuer', label: 'Issuer' },
+          { key: 'recipient', label: 'Recipient' },
           { key: 'balance', label: 'Balance' },
           { key: 'limit', label: 'Limit' },
      ];
@@ -123,12 +126,14 @@ export class TrustlinesSummaryComponent {
                     const q = query; // already lowercased
 
                     return (
-                         tl.currency?.toLowerCase().includes(q) ||
-                         tl.issuer?.toLowerCase().includes(q) ||
-                         tl.balance?.toLowerCase().includes(q) ||
-                         tl.limit?.toLowerCase().includes(q) ||
+                         String(tl.currency ?? '').toLowerCase().includes(q) ||
+                         String(tl.issuer ?? '').toLowerCase().includes(q) ||
+                         this.getDisplayAddress(tl).toLowerCase().includes(q) ||
+                         this.matchesWalletName(tl, q) ||
+                         String(tl.balance ?? '').toLowerCase().includes(q) ||
+                         String(tl.limit ?? '').toLowerCase().includes(q) ||
                          // Handle flags as ARRAY (this was the main bug)
-                         tl.flags?.some((flag: string) => flag.toLowerCase().includes(q)) ||
+                         tl.flags?.some((flag: string) => String(flag).toLowerCase().includes(q)) ||
                          false
                     );
                });
@@ -176,6 +181,10 @@ export class TrustlinesSummaryComponent {
                     case 'issuer':
                          valA = a.issuer;
                          valB = b.issuer;
+                         break;
+                    case 'recipient':
+                         valA = this.getDisplayAddress(a);
+                         valB = this.getDisplayAddress(b);
                          break;
 
                     case 'balance':
@@ -247,27 +256,7 @@ export class TrustlinesSummaryComponent {
 
      // Computed label for the address field
      getAddressLabel = computed(() => {
-          const tab = this.tab();
-
-          switch (tab) {
-               case 'clawbackTokens':
-                    // For clawback, we want to show who holds the tokens (the destination/holder)
-                    return 'Token Holder';
-               case 'issueCurrency':
-                    if (this.trustlineViewModelService.isIssuerForSelected()) {
-                         // For issuing tokens, show the destination
-                         return 'Destination';
-                    } else {
-                         return 'Issuer';
-                    }
-
-               case 'removeTrustline':
-                    return 'Issuer';
-               case 'setTrustline':
-                    return 'Issuer';
-               default:
-                    return 'Issuer';
-          }
+          return this.trustlineViewModelService.isIssuerForSelected() ? 'Recipient' : 'Issuer';
      });
 
      // Determine if the current trustline's issuer is the selected wallet (for clawback)
@@ -285,7 +274,25 @@ export class TrustlinesSummaryComponent {
 
      // Get the display address based on context
      getDisplayAddress(trustline: any): string {
-          return trustline.issuer;
+          const address = trustline?.issuer;
+          if (!address) return '';
+
+          const normalizedAddress = address.toLowerCase();
+          const selectedWallet = this.wallet();
+          const wallets = this.walletManagerService.wallets();
+          const matchingWallet =
+               wallets.find(wallet => (wallet.classicAddress || wallet.address)?.toLowerCase() === normalizedAddress) ??
+               (selectedWallet && (selectedWallet.classicAddress || selectedWallet.address)?.toLowerCase() === normalizedAddress ? selectedWallet : null);
+
+          return matchingWallet?.name?.trim() || address;
+     }
+
+     matchesWalletName(trustline: any, query: string): boolean {
+          const address = String(trustline?.issuer ?? '').toLowerCase();
+          return this.walletManagerService.wallets().some(wallet => {
+               const walletAddress = (wallet.classicAddress || wallet.address)?.toLowerCase();
+               return walletAddress === address && String(wallet.name ?? '').toLowerCase().includes(query);
+          });
      }
 
      onSearchChange(value: string) {
@@ -297,7 +304,7 @@ export class TrustlinesSummaryComponent {
      }
 
      onSortChange(event: SortChangeEvent) {
-          const validKeys: SortKey[] = ['currency', 'issuer', 'balance', 'limit'];
+          const validKeys: SortKey[] = ['currency', 'issuer', 'recipient', 'balance', 'limit'];
           if (validKeys.includes(event.key as SortKey)) {
                this.sortBy.set(event.key as SortKey);
                this.sortDirection.set(event.direction);

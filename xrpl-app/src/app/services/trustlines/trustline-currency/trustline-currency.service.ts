@@ -466,6 +466,8 @@ export class TrustlineCurrencyService extends PerformanceBaseComponent {
                     const peerLimitObj = isHighSide ? obj.LowLimit : obj.HighLimit;
 
                     const myLimitValue = new Decimal(myLimitObj.value);
+                    const peerLimitValue = new Decimal(peerLimitObj.value);
+                    const limit = Decimal.max(myLimitValue, peerLimitValue);
 
                     // The issuer is the one whose limit is typically non-zero while the holder's is set
                     // But more reliably: the issuer sees negative balance when tokens are issued
@@ -481,7 +483,7 @@ export class TrustlineCurrencyService extends PerformanceBaseComponent {
                          currency,
                          issuer: peerLimitObj.issuer,
                          balance: signedBalance.toString(),
-                         limit: myLimitValue,
+                         limit,
                          flags: this.getFlagsForAccount(obj, classicAddress),
                          isIssuer: new Decimal(signedBalance).lt(0) && myLimitValue.gt(0),
                          rawLedgerBalance: rawBalance,

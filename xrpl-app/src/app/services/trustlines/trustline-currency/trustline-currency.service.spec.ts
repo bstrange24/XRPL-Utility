@@ -320,6 +320,26 @@ describe('TrustlineCurrencyService', () => {
                expect(result[0].issuer).toBe('rIssuer');
           });
 
+          it('should use the recipient trustline limit when queried from the issuer account', () => {
+               const issuerAccountObjects = {
+                    result: {
+                         account_objects: [
+                              {
+                                   LedgerEntryType: 'RippleState',
+                                   Balance: { currency: 'USD', value: '-100' },
+                                   LowLimit: { issuer: 'rIssuer', value: '0' },
+                                   HighLimit: { issuer: 'rRecipient', value: '1000' },
+                                   Flags: 0,
+                              },
+                         ],
+                    },
+               };
+
+               const [trustline] = service.getExistingIOUs(issuerAccountObjects as any, 'rIssuer');
+
+               expect(trustline.limit.toString()).toBe('1000');
+          });
+
           it('should decode low-side ledger flags without mistaking reserve bits for trustline flags', () => {
                const flaggedAccountObjects = {
                     result: {

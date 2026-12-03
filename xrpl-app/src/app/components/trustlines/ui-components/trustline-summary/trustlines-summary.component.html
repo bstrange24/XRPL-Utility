@@ -10,7 +10,7 @@
           <div class="sticky top-0 bg-white border-b border-gray-100 p-4 z-10 space-y-4">
                <!-- Text Search -->
                <div class="relative">
-                    <input type="text" [ngModel]="searchQuery()" (ngModelChange)="onSearchChange($event)" placeholder="Search by currency, issuer, balance, or limit..." class="w-full bg-gray-50 border border-gray-200 rounded-2xl py-3 pl-11 pr-10 text-sm focus:outline-none focus:border-blue-500" />
+                    <input type="text" [ngModel]="searchQuery()" (ngModelChange)="onSearchChange($event)" placeholder="Search by currency, recipient, issuer, balance, or limit..." class="w-full bg-gray-50 border border-gray-200 rounded-2xl py-3 pl-11 pr-10 text-sm focus:outline-none focus:border-blue-500" />
                     <ng-icon name="heroMagnifyingGlass" size="18" class="absolute left-4 top-3.5 text-gray-400" />
 
                     @if (searchQuery()) {
@@ -82,13 +82,16 @@
                                              <app-summary-key-value label="Limit" class="flex-1">
                                                   <span class="font-mono">{{ formatAmount(tl.limit) }}</span>
                                              </app-summary-key-value>
-                                        </div>
-
-                                        <div class="flex gap-6 md:gap-12">
                                              <app-summary-key-value label="Balance" class="flex-1">
                                                   <span class="font-mono" [class.text-green-600]="tl.balanceNum > 0" [class.text-red-600]="tl.balanceNum < 0"> {{ formatBalance(tl.balance) }} </span>
                                              </app-summary-key-value>
                                         </div>
+
+                                        <!-- <div class="flex gap-6 md:gap-12">
+                                             <app-summary-key-value label="Balance" class="flex-1">
+                                                  <span class="font-mono" [class.text-green-600]="tl.balanceNum > 0" [class.text-red-600]="tl.balanceNum < 0"> {{ formatBalance(tl.balance) }} </span>
+                                             </app-summary-key-value>
+                                        </div> -->
 
                                         @if (tl.flags?.length) {
                                         <app-summary-key-value label="Flags">

@@ -6,6 +6,8 @@ import { TransactionUiService } from '../../../../services/transaction-ui/transa
 import { provideNoopAnimations } from '@angular/platform-browser/animations';
 import { LUCIDE_ICONS, LucideIconProvider, icons } from 'lucide-angular';
 import { provideIcons } from '@ng-icons/core';
+import { WalletManagerService } from '../../../../services/wallets/manager/wallet-manager.service';
+import { TrustlineViewModelService } from '../../../../services/trustlines/trustline-view-model/trustline-view-model.service';
 
 // Mock child components
 @Component({ selector: 'app-summary-container', template: '<div></div>', standalone: true })
@@ -25,6 +27,8 @@ describe('TrustlinesSummaryComponent', () => {
      let fixture: ComponentFixture<TrustlinesSummaryComponent>;
      let copyUtilServiceSpy: jasmine.SpyObj<CopyUtilService>;
      let txUiServiceSpy: any;
+     let walletManagerServiceMock: any;
+     let trustlineViewModelServiceMock: any;
 
      const mockTrustlineInfo = {
           walletName: 'Test Wallet',
@@ -60,10 +64,16 @@ describe('TrustlinesSummaryComponent', () => {
           txUiServiceSpy = {
                explorerUrl: signal('https://testnet.xrpl.org/'),
           };
+          walletManagerServiceMock = {
+               wallets: signal([]),
+          };
+          trustlineViewModelServiceMock = {
+               isIssuerForSelected: signal(false),
+          };
 
           await TestBed.configureTestingModule({
                imports: [TrustlinesSummaryComponent],
-               providers: [provideNoopAnimations(), provideIcons({}), { provide: LUCIDE_ICONS, useValue: new LucideIconProvider(icons), multi: true }, { provide: CopyUtilService, useValue: copyUtilServiceSpy }, { provide: TransactionUiService, useValue: txUiServiceSpy }],
+               providers: [provideNoopAnimations(), provideIcons({}), { provide: LUCIDE_ICONS, useValue: new LucideIconProvider(icons), multi: true }, { provide: CopyUtilService, useValue: copyUtilServiceSpy }, { provide: TransactionUiService, useValue: txUiServiceSpy }, { provide: WalletManagerService, useValue: walletManagerServiceMock }, { provide: TrustlineViewModelService, useValue: trustlineViewModelServiceMock }],
           })
                .overrideComponent(TrustlinesSummaryComponent, {
                     set: {
@@ -187,6 +197,69 @@ describe('TrustlinesSummaryComponent', () => {
      describe('explorerUrl', () => {
           it('should return explorerUrl from txUiService', () => {
                expect(component.explorerUrl()).toBe('https://testnet.xrpl.org/');
+          });
+     });
+
+     describe('address display', () => {
+          it('should include Recipient in the sort options', () => {
+               expect(component.sortOptions).toContain(jasmine.objectContaining({ key: 'recipient', label: 'Recipient' }));
+          });
+
+          it('should sort recipient display names', () => {
+               walletManagerServiceMock.wallets.set([
+                    { classicAddress: 'rIssuer1', address: 'rIssuer1', name: 'Zulu Wallet' },
+                    { classicAddress: 'rIssuer2', address: 'rIssuer2', name: 'Alpha Wallet' },
+               ]);
+               component.sortBy.set('recipient');
+               component.sortDirection.set('asc');
+
+               const sorted = component.sortedTrustlines();
+
+               expect(sorted[0].issuer).toBe('rIssuer2');
+               expect(sorted[1].issuer).toBe('rIssuer1');
+          });
+
+          it('should search by an app wallet recipient name', () => {
+               walletManagerServiceMock.wallets.set([
+                    { classicAddress: 'rIssuer1', address: 'rIssuer1', name: 'Gateway One' },
+               ]);
+               component.onSearchChange('gateway');
+
+               expect(component.filteredTrustlines().length).toBe(1);
+               expect(component.filteredTrustlines()[0].issuer).toBe('rIssuer1');
+          });
+
+          it('should search wallet names case-insensitively and tolerate numeric or Decimal limits', () => {
+               walletManagerServiceMock.wallets.set([
+                    { classicAddress: 'rIssuer1', address: 'rIssuer1', name: 'APEX One' },
+               ]);
+               component.onSearchChange('apex');
+               expect(component.getDisplayAddress(mockTrustlineInfo.trustlinesToShow[0])).toBe('APEX One');
+               expect(component.filteredTrustlines().length).toBe(1);
+          });
+
+          it('should label the counterparty as Issuer when the selected wallet is the recipient', () => {
+               trustlineViewModelServiceMock.isIssuerForSelected.set(false);
+               expect(component.getAddressLabel()).toBe('Issuer');
+          });
+
+          it('should label the counterparty as Recipient when the selected wallet is the issuer', () => {
+               trustlineViewModelServiceMock.isIssuerForSelected.set(true);
+               expect(component.getAddressLabel()).toBe('Recipient');
+          });
+
+          it('should display the app wallet name for an address', () => {
+               walletManagerServiceMock.wallets.set([
+                    { classicAddress: 'rIssuer1', address: 'rIssuer1', name: 'Gateway One' },
+               ]);
+
+               expect(component.getDisplayAddress({ issuer: 'rIssuer1' })).toBe('Gateway One');
+          });
+
+          it('should display the address when it is not in the app wallet list', () => {
+               walletManagerServiceMock.wallets.set([]);
+
+               expect(component.getDisplayAddress({ issuer: 'rUnknownIssuer' })).toBe('rUnknownIssuer');
           });
      });
 

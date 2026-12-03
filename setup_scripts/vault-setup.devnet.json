@@ -1,1 +1,47 @@
-{}
+{
+  "loans": [
+    {
+      "loanID": "8145A9A30765E7CDF48C548D92C5F8F224D9D53E09BD1C419B2B54BF6A03E5CD",
+      "borrowerAddress": "rMQU7XW5o6ayFciHbBbEAUxeAfBfx4xBsR",
+      "borrowerKey": "default",
+      "principalRequested": "500",
+      "createdAt": "2026-12-03T14:22:01.214Z",
+      "status": "open",
+      "ledger": {
+        "asOf": "2026-12-03T14:22:01.618Z",
+        "ledgerIndex": 210798,
+        "periodicPayment": "83.3333416587534833",
+        "paymentRemaining": 6,
+        "totalValueOutstanding": "500.000049952521",
+        "principalOutstanding": "500",
+        "interestRate": 750,
+        "loanOriginationFee": "5",
+        "loanServiceFee": "2",
+        "startDate": 849622923,
+        "nextPaymentDueDate": 849623043,
+        "gracePeriod": 60,
+        "paymentInterval": 120,
+        "flags": 0,
+        "summary": "remaining=6 outstanding=500.000049952521 principal=500 periodic=83.3333416587534833"
+      }
+    }
+  ],
+  "testState": {
+    "vaultCreated": true,
+    "vaultRoundTrip": true,
+    "brokerCreated": true,
+    "coverDeposited": true,
+    "loanCreated": true
+  },
+  "vaultID": "D32F69F05F8A376C42B5794D0AAE2B3051D19C3D1FA66CD1752C27B76D4D8BF8",
+  "shareMPTIssuanceId": "00000001E12A983066CC75A2793DE514B46254983B73F0D7",
+  "vaultOwnerAddress": "rGvRDD5m9gjKswBAPFpXUoQp31SKH4D1As",
+  "vaultPseudoAccount": "rMX2hg4Tba39HxFLE58rEpQ5fgtxxotKZY",
+  "subscriptionDate": 849622911,
+  "redemptionDate": 884182911,
+  "assetType": "iou",
+  "iouCurrency": "APEX",
+  "iouIssuer": "rEtAxczoqScBp1ktTdugvfhhFScDufbPT2",
+  "loanBrokerID": "828E9FE26E35F92075FB5A9403E1856FE4721A43D840F5A9D5D049CCB7C9038A",
+  "loanID": "8145A9A30765E7CDF48C548D92C5F8F224D9D53E09BD1C419B2B54BF6A03E5CD"
+}
