@@ -30,8 +30,8 @@
                </app-summary-key-value>
                }
 
-               <app-summary-key-value label="Escrow Owner">
-                    <span class="font-mono">{{ escrow.sender }}</span>
+               <app-summary-key-value label="Escrow Creator">
+                    <span class="font-mono">{{ getDisplayAddress(escrow.sender) }}</span>
                </app-summary-key-value>
 
                <app-summary-key-value label="{{ escrow.isExpired ? 'Finished at' : 'Finishes at or after' }}">

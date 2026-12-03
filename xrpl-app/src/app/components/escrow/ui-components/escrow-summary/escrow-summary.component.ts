@@ -17,6 +17,7 @@ import { SortChangeEvent, SortControlComponent, SortOption } from '../../../shar
 import { ExpirationFilterInputComponent } from '../../../shared/expiration-filter-input/expiration-filter-input.component';
 import { NgIcon } from '@ng-icons/core';
 import { AppConstants } from '../../../../core/app.constants';
+import { WalletManagerService } from '../../../../services/wallets/manager/wallet-manager.service';
 
 const ESCROW_SUMMARY_CONFIG: SummaryTextConfig = {
      itemName: 'escrow',
@@ -44,6 +45,7 @@ export class EscrowSummaryComponent {
      public readonly escrowTransactionViewModelService = inject(EscrowTransactionViewModelService);
      public readonly summaryTextConfigService = inject(SummaryTextConfigService);
      public readonly utilsService = inject(UtilsService);
+     private readonly walletManagerService = inject(WalletManagerService);
 
      constructor() {
           // Auto-clear search when parent tells us to reset
@@ -99,6 +101,22 @@ export class EscrowSummaryComponent {
           return (escrow as any).destination || '';
      }
 
+     getDisplayAddress(address: string | undefined): string {
+          if (!address) return '';
+          const normalizedAddress = address.toLowerCase();
+          const wallet = this.walletManagerService.wallets().find(item => (item.classicAddress || item.address)?.toLowerCase() === normalizedAddress);
+          return wallet?.name?.trim() || address;
+     }
+
+     matchesWalletName(address: string | undefined, query: string): boolean {
+          if (!address) return false;
+          const normalizedAddress = address.toLowerCase();
+          return this.walletManagerService.wallets().some(wallet => {
+               const walletAddress = (wallet.classicAddress || wallet.address)?.toLowerCase();
+               return walletAddress === normalizedAddress && String(wallet.name ?? '').toLowerCase().includes(query);
+          });
+     }
+
      // Helper function to get expiration timestamp
      private getExpirationTimestamp(escrow: AnyEscrowDisplayItem): number {
           const expirationValue = escrow.cancelAfter || escrow.finishAfter;
@@ -123,7 +141,17 @@ export class EscrowSummaryComponent {
 
           // Text Search
           if (query) {
-               escrows = escrows.filter(escrow => escrow.id?.toLowerCase().includes(query) || escrow.amount?.toLowerCase().includes(query) || this.getParty(escrow).toLowerCase().includes(query) || escrow.EscrowSequence?.toString().toLowerCase().includes(query));
+               escrows = escrows.filter(escrow => {
+                    const partyAddress = this.getParty(escrow);
+                    return (
+                         String(escrow.id ?? '').toLowerCase().includes(query) ||
+                         String(escrow.amount ?? '').toLowerCase().includes(query) ||
+                         partyAddress.toLowerCase().includes(query) ||
+                         this.getDisplayAddress(partyAddress).toLowerCase().includes(query) ||
+                         this.matchesWalletName(partyAddress, query) ||
+                         String(escrow.EscrowSequence ?? '').toLowerCase().includes(query)
+                    );
+               });
           }
 
           // Date Range Filter (by expiration - cancelAfter or finishAfter)
@@ -175,8 +203,8 @@ export class EscrowSummaryComponent {
                          valB = parseFloat(b.amount?.split(' ')[0] || '0');
                          break;
                     case 'party':
-                         valA = this.getParty(a);
-                         valB = this.getParty(b);
+                         valA = this.getDisplayAddress(this.getParty(a));
+                         valB = this.getDisplayAddress(this.getParty(b));
                          break;
                     case 'sequence':
                          valA = parseInt(a.EscrowSequence || '0', 10);
