@@ -404,9 +404,7 @@ export class LoanComponent extends WalletDestinationBase implements OnInit, OnDe
           const asset = normalizedVault.Asset || normalizedVault.SendMax;
           const mptIssuanceId = asset?.mpt_issuance_id;
           if (mptIssuanceId) {
-               const cachedMpt = this.mptStoreService.existingMpts().find(mpt =>
-                    mpt.mpt_issuance_id === mptIssuanceId || mpt.MPTokenIssuanceID === mptIssuanceId || mpt.id === mptIssuanceId
-               );
+               const cachedMpt = this.mptStoreService.existingMpts().find(mpt => mpt.mpt_issuance_id === mptIssuanceId || mpt.MPTokenIssuanceID === mptIssuanceId || mpt.id === mptIssuanceId);
                assetScale = this.mptStoreService.assetScaleCache().get(mptIssuanceId) ?? cachedMpt?.AssetScale ?? null;
 
                if (assetScale === null) {
@@ -431,14 +429,8 @@ export class LoanComponent extends WalletDestinationBase implements OnInit, OnDe
           if (this.loanStoreService.loanBrokerId() !== loanBrokerId) return;
 
           const currentBrokers = this.loanBrokerStoreService.existingBrokers();
-          this.loanBrokerStoreService.setField('existingBrokers', [
-               ...currentBrokers.filter(broker => broker.id !== loanBrokerId && broker.index !== loanBrokerId && broker.LoanBrokerID !== loanBrokerId),
-               { ...normalizedBroker, tab: 'modifyBroker' },
-          ]);
-          this.vaultStoreService.updateField('existingVaults', vaults => [
-               ...vaults.filter(vault => (vault.index || vault.id) !== vaultId),
-               normalizedVault,
-          ]);
+          this.loanBrokerStoreService.setField('existingBrokers', [...currentBrokers.filter(broker => broker.id !== loanBrokerId && broker.index !== loanBrokerId && broker.LoanBrokerID !== loanBrokerId), { ...normalizedBroker, tab: 'modifyBroker' }]);
+          this.vaultStoreService.updateField('existingVaults', vaults => [...vaults.filter(vault => (vault.index || vault.id) !== vaultId), normalizedVault]);
           this.loanStoreService.setField('assetScale', assetScale);
      }
 
@@ -448,6 +440,9 @@ export class LoanComponent extends WalletDestinationBase implements OnInit, OnDe
           const [existingMpts, loans, existingBrokers, vaults] = await Promise.all([this.mptUtilService.getMpts(env.accountObjects, address), this.loanUtilService.getExistingLoans(env.accountObjects, address), this.loanBrokerUtilService.getExistingBrokers(env.accountObjects, address), this.vaultUtilService.getExistingVaults(env.accountObjects, address, 'createVault')]);
           if (refreshVersion !== this.loanRefreshVersion || this.walletManagerService.getSelectedWallet()?.classicAddress !== address) return;
 
+          console.log('loans:', loans);
+          console.log('existingBrokers:', existingBrokers);
+          console.log('vaults:', vaults);
           this.mptStoreService.setField('existingMpts', existingMpts);
           this.loanBrokerStoreService.setField('existingBrokers', existingBrokers);
           this.vaultStoreService.setField('existingVaults', vaults);
@@ -455,6 +450,8 @@ export class LoanComponent extends WalletDestinationBase implements OnInit, OnDe
           await this.normalizeLoanDisplayAmounts(loans, existingBrokers, vaults, env.client);
           if (refreshVersion !== this.loanRefreshVersion || this.walletManagerService.getSelectedWallet()?.classicAddress !== address) return;
 
+          this.loanBrokerStoreService.setField('existingBrokers', this.uniqueLedgerObjects(existingBrokers));
+          this.vaultStoreService.setField('existingVaults', this.uniqueLedgerObjects(vaults));
           this.loanStoreService.setField('existingLoans', loans);
           // Update cache
           vaults.forEach((vault: any) => {
@@ -465,57 +462,94 @@ export class LoanComponent extends WalletDestinationBase implements OnInit, OnDe
      }
 
      private async normalizeLoanDisplayAmounts(loans: LoanDisplayItem[], brokers: any[], vaults: any[], client?: xrpl.Client): Promise<void> {
-          await Promise.all(loans.map(async loan => {
-               const broker = brokers.find(item =>
-                    [item.id, item.index, item.LoanBrokerID].some(id => id && String(id) === String(loan.LoanBrokerID))
-               );
-               const vault = broker?.VaultID
-                    ? vaults.find(item => [item.index, item.id].some(id => id && String(id) === String(broker.VaultID)))
-                    : null;
-               const asset = vault?.Asset || vault?.SendMax;
-               if (!asset?.mpt_issuance_id) return;
-
-               let scale: number | undefined = this.mptStoreService.assetScaleCache().get(asset.mpt_issuance_id);
-               if (scale === undefined || scale === null) {
-                    const vaultScale = Number(vault?.Scale);
-                    if (Number.isInteger(vaultScale) && vaultScale >= 0 && vaultScale <= 15) {
-                         scale = vaultScale;
+          await Promise.all(
+               loans.map(async loan => {
+                    let broker = brokers.find(item => [item.id, item.index, item.LoanBrokerID].some(id => id && String(id) === String(loan.LoanBrokerID)));
+                    if (!broker && client && loan.LoanBrokerID) {
+                         try {
+                              const brokerResult = await this.xrplCacheService.getBrokerInfo(client, loan.LoanBrokerID);
+                              const brokerNode = brokerResult.result?.node;
+                              if (!brokerNode || brokerNode.LedgerEntryType !== 'LoanBroker') {
+                                   console.warn(`Loan broker ${loan.LoanBrokerID} was not found while normalizing loan ${loan.id || loan.index}.`);
+                                   return;
+                              }
+                              broker = {
+                                   ...brokerNode,
+                                   id: brokerNode.index || loan.LoanBrokerID,
+                                   index: brokerNode.index || loan.LoanBrokerID,
+                                   LoanBrokerID: brokerNode.LoanBrokerID || loan.LoanBrokerID,
+                                   tab: 'modifyBroker',
+                              };
+                              brokers.push(broker);
+                         } catch (error) {
+                              console.warn(`Unable to load loan broker ${loan.LoanBrokerID} for loan ${loan.id || loan.index}:`, error);
+                              return;
+                         }
                     }
-               }
-               if (scale === undefined || scale === null) {
-                    const existingMpt = this.mptStoreService.existingMpts().find(item =>
-                         [item.mpt_issuance_id, item.MPTokenIssuanceID, item.id].some(id => id && String(id) === String(asset.mpt_issuance_id))
-                    );
-                    const existingScale = Number(existingMpt?.AssetScale);
-                    if (Number.isInteger(existingScale) && existingScale >= 0 && existingScale <= 15) {
-                         scale = existingScale;
+
+                    let vault = broker?.VaultID ? vaults.find(item => [item.index, item.id].some(id => id && String(id) === String(broker.VaultID))) : null;
+                    if (!vault && client && broker?.VaultID) {
+                         try {
+                              const vaultResult = await this.xrplCacheService.getVaultInfo(client, broker.VaultID);
+                              const vaultNode = vaultResult.result?.vault;
+                              if (!vaultNode) {
+                                   console.warn(`Vault ${broker.VaultID} was not found while normalizing loan ${loan.id || loan.index}.`);
+                                   return;
+                              }
+                              vault = {
+                                   ...vaultNode,
+                                   id: vaultNode.index || broker.VaultID,
+                                   index: vaultNode.index || broker.VaultID,
+                              };
+                              vaults.push(vault);
+                         } catch (error) {
+                              console.warn(`Unable to load vault ${broker.VaultID} for loan ${loan.id || loan.index}:`, error);
+                              return;
+                         }
                     }
-               }
 
-               if (scale === undefined || scale === null) {
-                    if (!client) return;
-                    try {
-                         scale = await this.mptUtilService.getMptAssetScale(client, asset.mpt_issuance_id);
-                    } catch (error) {
-                         console.warn(`Unable to load the MPT asset scale for loan ${loan.id || loan.index}:`, error);
-                         return;
+                    const asset = vault?.Asset || vault?.SendMax;
+                    if (!asset?.mpt_issuance_id) return;
+
+                    let scale: number | undefined = this.mptStoreService.assetScaleCache().get(asset.mpt_issuance_id);
+                    if (scale === undefined || scale === null) {
+                         const existingMpt = this.mptStoreService.existingMpts().find(item => [item.mpt_issuance_id, item.MPTokenIssuanceID, item.id].some(id => id && String(id) === String(asset.mpt_issuance_id)));
+                         const existingScale = Number(existingMpt?.AssetScale);
+                         if (Number.isInteger(existingScale) && existingScale >= 0 && existingScale <= 15) {
+                              scale = existingScale;
+                         }
                     }
-               }
 
-               if (typeof scale !== 'number' || !Number.isInteger(scale) || scale < 0 || scale > 15) return;
-               loan.assetScale = scale;
-               this.mptStoreService.updateField('assetScaleCache', cache =>
-                    new Map(cache).set(asset.mpt_issuance_id, scale)
-               );
+                    if (scale === undefined || scale === null) {
+                         if (!client) return;
+                         try {
+                              scale = await this.mptUtilService.getMptAssetScale(client, asset.mpt_issuance_id);
+                         } catch (error) {
+                              console.warn(`Unable to load the MPT asset scale for loan ${loan.id || loan.index}:`, error);
+                              return;
+                         }
+                    }
 
-               const raw = loan.TotalValueOutstanding ?? loan.PrincipalOutstanding;
-               if (raw !== undefined && raw !== null && String(raw) !== '') {
-                    const text = String(raw);
-                    loan.remainingBalance = text.includes('.')
-                         ? text
-                         : this.mptUtilService.formatMptAmount(text, scale);
-               }
-          }));
+                    if (typeof scale !== 'number' || !Number.isInteger(scale) || scale < 0 || scale > 15) return;
+                    loan.assetScale = scale;
+                    this.mptStoreService.updateField('assetScaleCache', cache => new Map(cache).set(asset.mpt_issuance_id, scale));
+
+                    const raw = loan.TotalValueOutstanding ?? loan.PrincipalOutstanding;
+                    if (raw !== undefined && raw !== null && String(raw) !== '') {
+                         const text = String(raw);
+                         loan.remainingBalance = text.includes('.') ? text : this.mptUtilService.formatMptAmount(text, scale);
+                    }
+               })
+          );
+     }
+
+     private uniqueLedgerObjects(items: any[]): any[] {
+          const unique = new Map<string, any>();
+          for (const item of items) {
+               const id = item?.index || item?.id || item?.LoanBrokerID;
+               if (id) unique.set(String(id), item);
+          }
+          return [...unique.values()];
      }
 
      protected override handleCachedAccountObjects(accountObjects: xrpl.AccountObjectsResponse, address: string): void {

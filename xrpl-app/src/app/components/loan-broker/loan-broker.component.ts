@@ -353,8 +353,9 @@ export class LoanBrokerComponent extends WalletDestinationBase implements OnInit
           this.loanBrokerStoreService.setField('existingBrokers', existingBrokers);
 
           const vaults = await this.vaultUtilService.getExistingVaults(env.accountObjects, env.wallet.classicAddress, this.vaultViewModelService.activeTab());
-          const brokerLoanResults = await Promise.all(existingBrokers.map(async broker => {
-               if (!broker.Account) return [];
+          const brokerLoanResults = await Promise.all(
+               existingBrokers.map(async broker => {
+                    if (!broker.Account) return [];
                     try {
                          const response = await this.xrplCache.getAccountObjectsWithType(env.client, broker.Account, false, 'loan');
                          return await this.lendingUtilService.getExistingLoans(response, address);
@@ -362,10 +363,11 @@ export class LoanBrokerComponent extends WalletDestinationBase implements OnInit
                          console.warn('Failed to load loans for broker', broker.LoanBrokerID, error);
                          return [];
                     }
-          }));
-               if (this.walletManagerService.getSelectedWallet()?.classicAddress !== address) return;
+               })
+          );
+          if (this.walletManagerService.getSelectedWallet()?.classicAddress !== address) return;
 
-               this.loanStoreService.setField('existingLoans', brokerLoanResults.flat());
+          this.loanStoreService.setField('existingLoans', brokerLoanResults.flat());
           this.vaultStoreService.setField('existingVaults', vaults);
           // Update cache
           vaults.forEach((vault: any) => {
