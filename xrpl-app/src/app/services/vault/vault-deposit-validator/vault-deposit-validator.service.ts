@@ -92,7 +92,7 @@ export class VaultDepositValidatorService {
           if (!amount || amount.trim().length === 0) return false;
 
           // Check amount format
-          if (this.amountValidator.isEscrowAmountInvalid()) {
+          if (this.amountValidator.isVaultAmountInvalid('vaultAmount')) {
                return false;
           }
 
@@ -138,7 +138,7 @@ export class VaultDepositValidatorService {
           if (!amount || amount.trim().length === 0) {
                return 'Please enter an amount.';
           }
-          if (this.amountValidator.isEscrowAmountInvalid()) {
+          if (this.amountValidator.isVaultAmountInvalid('vaultAmount')) {
                return 'Invalid amount format. Please enter a valid number.';
           }
 

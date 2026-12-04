@@ -18,7 +18,7 @@ export class VaultTransactionBuilderService {
      public readonly xrplCacheService = inject(XrplCacheService);
      public readonly mptUtilService = inject(MptUtilService);
 
-     buildCreateVaultTx(wallet: xrpl.Wallet, env: PrepareTxEnvironmentResult, escrow: any, currency: any, vault: any, mpt: any) {
+     buildCreateVaultTx(wallet: xrpl.Wallet, env: PrepareTxEnvironmentResult, currency: any, vault: any, mpt: any) {
           // Build flags
           let flags = 0;
           if (vault.tfVaultPrivate) {
@@ -31,7 +31,7 @@ export class VaultTransactionBuilderService {
           // Build the asset specification
           const asset = this.buildAssetSpecification(currency, mpt);
 
-          const assetAmount = this.buildAssetAmount(asset, escrow.amount || '0', mpt?.assetScale);
+          const assetAmount = this.buildAssetAmount(asset, vault.amount || '0', mpt?.assetScale);
 
           const tx: xrpl.VaultCreate = {
                TransactionType: 'VaultCreate',
@@ -88,9 +88,9 @@ export class VaultTransactionBuilderService {
           return tx;
      }
 
-     buildModifyVaultTx(wallet: xrpl.Wallet, env: PrepareTxEnvironmentResult, escrow: any, currency: any, vault: any, mpt: any) {
+     buildModifyVaultTx(wallet: xrpl.Wallet, env: PrepareTxEnvironmentResult, currency: any, vault: any, mpt: any) {
           const asset = this.buildAssetSpecification(currency, mpt);
-          const assetAmount = this.buildAssetAmount(asset, escrow.amount || '0', mpt?.assetScale);
+          const assetAmount = this.buildAssetAmount(asset, vault.assetsMaximum || '0', mpt?.assetScale);
 
           const tx: xrpl.VaultSet = {
                TransactionType: 'VaultSet',
@@ -164,7 +164,7 @@ export class VaultTransactionBuilderService {
           return tx;
      }
 
-     async buildClawbackVaultTx(wallet: xrpl.Wallet, client: xrpl.Client, env: PrepareTxEnvironmentResult, escrow: any, currency: any, vaultState: any, mpt: any) {
+     async buildClawbackVaultTx(wallet: xrpl.Wallet, client: xrpl.Client, env: PrepareTxEnvironmentResult, currency: any, vaultState: any, mpt: any) {
           // Get the vault to determine asset type
           const selectedVault = await this.findSelectedVault(client, vaultState);
           const ledgerVault = selectedVault.result?.vault ?? selectedVault;

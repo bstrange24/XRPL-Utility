@@ -2,8 +2,6 @@ import { inject, Injectable } from '@angular/core';
 import * as xrpl from 'xrpl';
 import { VaultConfig, VaultTxType } from '../../../components/vault/constants/vault.types';
 import { XrplTxOptionsStore } from '../../../components/shared/stores/xrpl-tx-options.store';
-import { EscrowTransactionBuilderService } from '../../escrow/escrow-transaction-builder/escrow-transaction-builder.service';
-import { EscrowUtilService } from '../../escrow/escrow-util/escrow-util.service';
 import { TxEnvironmentService } from '../../transaction-environment/tx-environment.service';
 import { TransactionOptionalFieldsService } from '../../transaction-optional-fields/transaction-optional-fields.service';
 import { TransactionUiService } from '../../transaction-ui/transaction-ui.service';
@@ -17,78 +15,42 @@ import { VaultTransactionBuilderService } from '../vault-transaction-builder/vau
 import { VaultUtilService } from '../vault-util/vault-util.service';
 
 type VaultTxMeta = {
-     buildTx: (args: { orchestrator: VaultTransactionOrchestratorService; client: xrpl.Client; env: any; wallet: any; escrow: any; currency: any; trustline: any; vault: any; mpt: any }) => xrpl.Transaction | Promise<xrpl.Transaction>;
-     simulationToastMessage: (args: { orchestrator: VaultTransactionOrchestratorService; escrow: any; currency: any; vault: any }) => string;
-     successMessage: (args: { orchestrator: VaultTransactionOrchestratorService; escrow: any; currency: any; vault: any }) => string;
+     buildTx: (args: { orchestrator: VaultTransactionOrchestratorService; client: xrpl.Client; env: any; wallet: any; currency: any; trustline: any; vault: any; mpt: any }) => xrpl.Transaction | Promise<xrpl.Transaction>;
+     simulationToastMessage: (args: { orchestrator: VaultTransactionOrchestratorService; currency: any; vault: any }) => string;
+     successMessage: (args: { orchestrator: VaultTransactionOrchestratorService; currency: any; vault: any }) => string;
 };
 
 const VAULT_META: Record<VaultTxType, VaultTxMeta> = {
      createVault: {
-          buildTx: ({ orchestrator, client, env, wallet, escrow, currency, vault, mpt }) => orchestrator.vaultTransactionBuilderService.buildCreateVaultTx(env.wallet || wallet, env, escrow, currency, vault, mpt),
-          simulationToastMessage: ({ orchestrator, escrow, currency, vault }) => `Simulated Creating Vault with ${escrow.amount} ${orchestrator.utilsService.encodeIfNeeded(currency.currencyCode) || 'XRP'}`,
-          successMessage: ({ orchestrator, escrow, currency, vault }) => {
-               const code = orchestrator.utilsService.encodeIfNeeded(currency.currencyCode) || 'XRP';
-               const dest = escrow.destination;
-               const shortDest = dest ? `${dest.slice(0, 7)}…${dest.slice(-7)}` : '';
-               const destSuffix = shortDest ? ` to ${shortDest}` : '';
-               return `Successfully Created Vault`;
-          },
+          buildTx: ({ orchestrator, env, wallet, currency, vault, mpt }) => orchestrator.vaultTransactionBuilderService.buildCreateVaultTx(env.wallet || wallet, env, currency, vault, mpt),
+          simulationToastMessage: ({ orchestrator, currency, vault }) => `Simulated Creating Vault with ${vault.amount} ${orchestrator.utilsService.encodeIfNeeded(currency.currencyCode) || 'XRP'}`,
+          successMessage: () => `Successfully Created Vault`,
      },
 
      modifyVault: {
-          buildTx: ({ orchestrator, client, env, wallet, escrow, currency, vault, mpt }) => orchestrator.vaultTransactionBuilderService.buildModifyVaultTx(env.wallet || wallet, env, escrow, currency, vault, mpt),
-          simulationToastMessage: ({ orchestrator, escrow, currency, vault }) => `Simulated Modifying Vault`,
-          successMessage: ({ orchestrator, escrow, currency, vault }) => {
-               const code = orchestrator.utilsService.encodeIfNeeded(currency.currencyCode) || 'XRP';
-               const dest = escrow.destination;
-               const shortDest = dest ? `${dest.slice(0, 7)}…${dest.slice(-7)}` : '';
-               const destSuffix = shortDest ? ` to ${shortDest}` : '';
-               return `Successfully Modified Vault`;
-          },
+          buildTx: ({ orchestrator, env, wallet, currency, vault, mpt }) => orchestrator.vaultTransactionBuilderService.buildModifyVaultTx(env.wallet || wallet, env, currency, vault, mpt),
+          simulationToastMessage: () => `Simulated Modifying Vault`,
+          successMessage: () => `Successfully Modified Vault`,
      },
      depositVault: {
-          buildTx: ({ orchestrator, client, env, wallet, escrow, currency, vault, mpt }) => orchestrator.vaultTransactionBuilderService.buildVaultDepositTx(env.wallet || wallet, client, env, vault),
-          simulationToastMessage: ({ orchestrator, escrow, currency, vault }) => `Simulated Depositing ${escrow.amount} ${orchestrator.utilsService.encodeIfNeeded(currency.currencyCode) || 'XRP'} into Vault`,
-          successMessage: ({ orchestrator, escrow, currency, vault }) => {
-               const code = orchestrator.utilsService.encodeIfNeeded(currency.currencyCode) || 'XRP';
-               const dest = escrow.destination;
-               const shortDest = dest ? `${dest.slice(0, 7)}…${dest.slice(-7)}` : '';
-               const destSuffix = shortDest ? ` to ${shortDest}` : '';
-               return `Successfully Deposited Asset in Vault`;
-          },
+          buildTx: ({ orchestrator, client, env, wallet, vault }) => orchestrator.vaultTransactionBuilderService.buildVaultDepositTx(env.wallet || wallet, client, env, vault),
+          simulationToastMessage: ({ orchestrator, currency, vault }) => `Simulated Depositing ${vault.vaultAmount} ${orchestrator.utilsService.encodeIfNeeded(currency.currencyCode) || 'XRP'} into Vault`,
+          successMessage: () => `Successfully Deposited Asset in Vault`,
      },
      withdrawlVault: {
-          buildTx: ({ orchestrator, client, env, wallet, escrow, currency, vault, mpt }) => orchestrator.vaultTransactionBuilderService.buildVaultWithdrawTx(env.wallet || wallet, client, env, vault),
-          simulationToastMessage: ({ orchestrator, escrow, currency, vault }) => `Simulated Withdrawing ${escrow.amount} ${orchestrator.utilsService.encodeIfNeeded(currency.currencyCode) || 'XRP'} from Vault`,
-          successMessage: ({ orchestrator, escrow, currency, vault }) => {
-               const code = orchestrator.utilsService.encodeIfNeeded(currency.currencyCode) || 'XRP';
-               const dest = escrow.destination;
-               const shortDest = dest ? `${dest.slice(0, 7)}…${dest.slice(-7)}` : '';
-               const destSuffix = shortDest ? ` to ${shortDest}` : '';
-               return `Successfully withdrew from the Vault`;
-          },
+          buildTx: ({ orchestrator, client, env, wallet, vault }) => orchestrator.vaultTransactionBuilderService.buildVaultWithdrawTx(env.wallet || wallet, client, env, vault),
+          simulationToastMessage: ({ orchestrator, currency, vault }) => `Simulated Withdrawing ${vault.vaultAmount} ${orchestrator.utilsService.encodeIfNeeded(currency.currencyCode) || 'XRP'} from Vault`,
+          successMessage: () => `Successfully withdrew from the Vault`,
      },
      clawbackVault: {
-          buildTx: ({ orchestrator, client, env, wallet, escrow, currency, vault, mpt }) => orchestrator.vaultTransactionBuilderService.buildClawbackVaultTx(env.wallet || wallet, client, env, escrow, currency, vault, mpt),
-          simulationToastMessage: ({ orchestrator, escrow, currency, vault }) => `Simulated Clawback ${escrow.amount} ${orchestrator.utilsService.encodeIfNeeded(currency.currencyCode) || 'XRP'} from Vault`,
-          successMessage: ({ orchestrator, escrow, currency, vault }) => {
-               const code = orchestrator.utilsService.encodeIfNeeded(currency.currencyCode) || 'XRP';
-               const dest = escrow.destination;
-               const shortDest = dest ? `${dest.slice(0, 7)}…${dest.slice(-7)}` : '';
-               const destSuffix = shortDest ? ` to ${shortDest}` : '';
-               return `Successfully Clawback to the Vault`;
-          },
+          buildTx: ({ orchestrator, client, env, wallet, currency, vault, mpt }) => orchestrator.vaultTransactionBuilderService.buildClawbackVaultTx(env.wallet || wallet, client, env, currency, vault, mpt),
+          simulationToastMessage: ({ orchestrator, currency, vault }) => `Simulated Clawback ${vault.clawbackAmount} ${orchestrator.utilsService.encodeIfNeeded(currency.currencyCode) || 'XRP'} from Vault`,
+          successMessage: () => `Successfully Clawback to the Vault`,
      },
      deleteVault: {
-          buildTx: ({ orchestrator, client, env, wallet, escrow, currency, vault }) => orchestrator.vaultTransactionBuilderService.buildDeleteVaultTx(env.wallet || wallet, env, vault),
-          simulationToastMessage: ({ orchestrator, escrow, currency, vault }) => `Simulated Deleting Vault`,
-          successMessage: ({ orchestrator, escrow, currency, vault }) => {
-               const code = orchestrator.utilsService.encodeIfNeeded(currency.currencyCode) || 'XRP';
-               const dest = escrow.destination;
-               const shortDest = dest ? `${dest.slice(0, 7)}…${dest.slice(-7)}` : '';
-               const destSuffix = shortDest ? ` to ${shortDest}` : '';
-               return `Successfully Deleted the Vault`;
-          },
+          buildTx: ({ orchestrator, env, wallet, vault }) => orchestrator.vaultTransactionBuilderService.buildDeleteVaultTx(env.wallet || wallet, env, vault),
+          simulationToastMessage: () => `Simulated Deleting Vault`,
+          successMessage: () => `Successfully Deleted the Vault`,
      },
 };
 
@@ -102,8 +64,6 @@ export class VaultTransactionOrchestratorService {
      public readonly xrplTransactionOrchestratorService = inject(XrplTransactionOrchestratorService);
      public readonly utilsService = inject(UtilsService);
      public readonly toastService = inject(ToastService);
-     public readonly escrowUtilService = inject(EscrowUtilService);
-     public readonly escrowTransactionBuilderService = inject(EscrowTransactionBuilderService);
      public readonly xrplTxOptionsStore = inject(XrplTxOptionsStore);
      public readonly transactionOptionalFieldsService = inject(TransactionOptionalFieldsService);
      public readonly sufficentAccountBalanceService = inject(SufficentAccountBalanceService);
@@ -111,7 +71,7 @@ export class VaultTransactionOrchestratorService {
      public readonly vaultUtilService = inject(VaultUtilService);
 
      async executeVaultTx(type: VaultTxType, config: VaultConfig): Promise<{ success: boolean; hash?: string; error?: string; validationError?: boolean; tx?: xrpl.Transaction; finalResult?: any }> {
-          const { vault, mpt, escrow, account, txOptions, trustline, currency, preFetchedEnv, wallet } = config;
+          const { vault, mpt, account, txOptions, trustline, currency, preFetchedEnv, wallet } = config;
           let env: any;
           let client: xrpl.Client;
           let txHash: string | undefined;
@@ -131,7 +91,6 @@ export class VaultTransactionOrchestratorService {
                          includeServerInfo: true,
                          includeDestinationAccountInfo: true,
                          includeTrustlines: true,
-                         includeEscrows: true,
                     }));
 
                client = env.client;
@@ -148,20 +107,19 @@ export class VaultTransactionOrchestratorService {
 
                // Build transaction
                const meta = VAULT_META[type];
-               const tx = await meta.buildTx({ orchestrator: this, client, env, wallet, escrow, currency, trustline, vault, mpt });
+               const tx = await meta.buildTx({ orchestrator: this, client, env, wallet, currency, trustline, vault, mpt });
 
                // Optional fields
-               await this.transactionOptionalFieldsService.setTxOptionalFields(client, tx, wallet, config.escrow, type, txOptions);
+               await this.transactionOptionalFieldsService.setTxOptionalFields(client, tx, wallet, vault, type, txOptions);
 
                // Balance checks (token vs xrp)
                let isInsufficientBalance;
                if (currency?.currency !== 'XRP' && currency?.currency !== 'MPT') {
                     isInsufficientBalance = await this.sufficentAccountBalanceService.checkTokenBalance(env, tx);
                } else if (type === 'createVault') {
-                    isInsufficientBalance = await this.sufficentAccountBalanceService.checkXrpBalance(env, tx, config?.escrow!.amount ? config.escrow.amount : '0');
+                    isInsufficientBalance = await this.sufficentAccountBalanceService.checkXrpBalance(env, tx, vault?.amount ?? '0');
                } else {
-                    // If we are finishing or cancelling an escrow, we need to ensure the account has enough XRP to cover the fee,
-                    // since the amount is not being sent from the account but the transaction still requires a fee to be paid.
+                    // The remaining vault operations do not send an additional XRP amount.
                     isInsufficientBalance = await this.sufficentAccountBalanceService.checkXrpBalance(env, tx, '0');
                }
                if (!isInsufficientBalance.success) return { success: false, error: isInsufficientBalance.error };
@@ -197,19 +155,19 @@ export class VaultTransactionOrchestratorService {
 
                // Simulated toast
                if (submitOrSimResult.mode === 'simulate') {
-                    return this.handleSimulationSuccess(type, escrow, currency, vault, txHash);
+                    return this.handleSimulationSuccess(type, currency, vault, txHash);
                }
 
                // Final validated outcome (preserved)
                const finalResult = await this.xrplTransactionService.waitForFinalOutcome(client, txHash!, (tx as any).LastLedgerSequence);
                this.txUiService.setTxResultSignal(finalResult);
 
-               const message = meta.successMessage({ orchestrator: this, escrow, currency, vault });
+               const message = meta.successMessage({ orchestrator: this, currency, vault });
                this.xrplTransactionService.processTxFinalResult(finalResult, message, { success: true, hash: txHash });
 
                return { success: true, hash: txHash };
           } catch (err: any) {
-               console.error(`[${type}] executeEscrowTx failed:`, err);
+               console.error(`[${type}] executeVaultTx failed:`, err);
                this.xrplTransactionService.processTxError(err);
                return { success: false, error: err.message || 'Unexpected error', validationError: false };
           } finally {
@@ -217,8 +175,8 @@ export class VaultTransactionOrchestratorService {
           }
      }
 
-     handleSimulationSuccess(type: VaultTxType, escrow: any, currency: any, vault: any, hash?: string) {
-          const msg = VAULT_META[type].simulationToastMessage({ orchestrator: this, escrow, currency, vault });
+     handleSimulationSuccess(type: VaultTxType, currency: any, vault: any, hash?: string) {
+          const msg = VAULT_META[type].simulationToastMessage({ orchestrator: this, currency, vault });
 
           this.txUiService.resetCurrentStepToIdle();
           this.toastService.success(msg, AppConstants.TOAST.SUCCESS, false, hash, this.txUiService.explorerUrl() + 'tx/');

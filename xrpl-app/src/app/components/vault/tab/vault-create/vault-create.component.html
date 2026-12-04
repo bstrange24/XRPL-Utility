@@ -64,16 +64,16 @@
                                    [isInvalid]="isMaximumAmountInvalid() && amount !== null && amount !== undefined && amount.trim().length > 0"
                                    (keydown)="utilsService.preventNegative($event)"
                                    (focus)="isFocused.set(true)"
-                                   (input)="amountValidatorService.onAmountInput($event,'escrow')"
-                                   (blur)="amountValidatorService.onAmountBlur($event,'escrow')"
+                                   (input)="amountValidatorService.onAmountInput($event,'vaultCreate')"
+                                   (blur)="amountValidatorService.onAmountBlur($event,'vaultCreate')"
                                    (keypress)="amountValidatorService.onAmountKeyPress($event)"
-                                   [ngModel]="escrowStoreService.amount()"
-                                   (ngModelChange)="escrowStoreService.setField('amount', $event)"
+                                   [ngModel]="vaultStoreService.amount()"
+                                   (ngModelChange)="vaultStoreService.setField('amount', $event)"
                                    placeholder="e.g. 10.5"
                               />
 
                               <!-- Icons Container -->
-                              <app-input-icons [isValid]="!isMaximumAmountInvalid() && !!amount && amount.length > 0" [isInvalid]="isMaximumAmountInvalid() && !!amount && amount.length > 0" [showClear]="!!amount" (clear)="this.escrowStoreService.setField('amount', '')" />
+                              <app-input-icons [isValid]="!isMaximumAmountInvalid() && !!amount && amount.length > 0" [isInvalid]="isMaximumAmountInvalid() && !!amount && amount.length > 0" [showClear]="!!amount" (clear)="this.vaultStoreService.setField('amount', '')" />
                          </div>
 
                          <!-- Error Message -->

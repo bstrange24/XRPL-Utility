@@ -19,14 +19,12 @@ import { DownloadUtilService } from '../../utils/download-util/download-util.ser
 import { ToastService } from '../../utils/toast/toast.service';
 import { XrplTransactionService } from '../../xrpl-transactions/xrpl-transaction.service';
 import { SelectItem } from '../../shared/destination-dropdown/destination-dropdown.service';
-// import { EscrowStoreService } from '../../escrow/escrow-store/escrow-store.service';
 import * as xrpl from 'xrpl';
 import { VaultStoreService } from '../vault-store/vault-store.service';
 import { VaultCacheService } from '../vault-cache/vault-cache.service';
 import { XrplCacheService } from '../../xrpl-cache/xrpl-cache.service';
 import { LoanBrokerStoreService } from '../../loan-broker/loan-broker-store/loan-broker-store.service';
 import { VaultUtilService } from '../vault-util/vault-util.service';
-import { EscrowStoreService } from '../../escrow/escrow-store/escrow-store.service';
 
 @Injectable({
      providedIn: 'root',
@@ -49,14 +47,12 @@ export class VaultViewModelService {
      public readonly currencyStoreService = inject(CurrencyStoreService);
      public readonly trustlineStoreService = inject(TrustlineStoreService);
      public readonly mptUtilService = inject(MptUtilService);
-     // public readonly escrowStoreService = inject(EscrowStoreService);
      public readonly mptStoreService = inject(MptStoreService);
      public readonly vaultStoreService = inject(VaultStoreService);
      public readonly vaultCacheService = inject(VaultCacheService);
      private readonly xrplCacheService = inject(XrplCacheService);
      private readonly loanBrokerStoreService = inject(LoanBrokerStoreService);
      public readonly vaultUtilService = inject(VaultUtilService);
-     public readonly escrowStoreService = inject(EscrowStoreService);
 
      readonly selectedDestinationAddress = signal<string>('');
      readonly destinationSearchQuery = signal<string>('');
@@ -132,15 +128,9 @@ export class VaultViewModelService {
 
           const links: string[] = [];
 
-          // if (this.escrowStoreService.existingEscrow().length > 0) {
-          //      links.push(`<a href="${base}account/${addr}/escrows" target="_blank" rel="noopener" class="xrpl-win-link">View Escrows</a>`);
-          // }
           if (this.trustlineStoreService.existingIOUs().length > 0) {
                links.push(`<a href="${base}account/${addr}/tokens" target="_blank" rel="noopener" class="xrpl-win-link">View IOUs</a>`);
           }
-          // if (this.escrowStoreService.existingIOUs().length > 0) {
-          //      links.push(`<a href="${base}account/${addr}/tokens" target="_blank" rel="noopener" class="xrpl-win-link">View IOUs</a>`);
-          // }
           if (this.mptStoreService.existingMpts().length > 0) {
                links.push(`<a href="${base}account/${addr}/mpts/owned" target="_blank" rel="noopener" class="xrpl-win-link">View MPTs</a>`);
           }

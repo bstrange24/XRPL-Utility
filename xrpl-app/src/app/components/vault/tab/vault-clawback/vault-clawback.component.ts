@@ -10,12 +10,9 @@ import { InputIconsComponent } from '../../../shared/input-icons/input-icons.com
 import { ValidationErrorsComponent } from '../../../shared/validation-errors/validation-errors.component';
 import { SelectItem, SelectSearchDropdownComponent } from '../../../shared/ui-components/select-search-dropdown/select-search-dropdown.component';
 import { CurrencyStoreService } from '../../../../services/currency/currency-store/currency-store.service';
-import { EscrowStoreService } from '../../../../services/escrow/escrow-store/escrow-store.service';
-import { EscrowTransactionViewModelService } from '../../../../services/escrow/escrow-transaction-view-model/escrow-transaction-view-model.service';
 import { MptStoreService } from '../../../../services/mpt/mpt-store/mpt-store.service';
 import { MptUtilService } from '../../../../services/mpt/mpt-util/mpt-util.service';
 import { AmountValidatorService } from '../../../../services/shared/validators/amount-validator/amount-validator.service';
-import { EscrowValidatorService } from '../../../../services/shared/validators/escrow-validator/escrow-validator.service';
 import { TransactionDropdownService } from '../../../../services/transaction-dropdown/transaction-dropdown.service';
 import { TransactionUiService } from '../../../../services/transaction-ui/transaction-ui.service';
 import { TrustlineCurrencyService } from '../../../../services/trustlines/trustline-currency/trustline-currency.service';
@@ -42,7 +39,6 @@ import { MPTokenObject } from '../../../mpt/constants/mpt.types';
      changeDetection: ChangeDetectionStrategy.OnPush,
 })
 export class VaultClawbackComponent {
-     public readonly escrowStoreService = inject(EscrowStoreService);
      public readonly currencyStoreService = inject(CurrencyStoreService);
      public readonly trustlineCurrencyService = inject(TrustlineCurrencyService);
      public readonly mptStoreService = inject(MptStoreService);
@@ -50,11 +46,9 @@ export class VaultClawbackComponent {
      public readonly transactionDropdownService = inject(TransactionDropdownService);
      public readonly mptUtilService = inject(MptUtilService);
      public readonly utilsService = inject(UtilsService);
-     public readonly viewModel = inject(EscrowTransactionViewModelService);
      public readonly trustlineUtilService = inject(TrustlineUtilService);
      public readonly xrplTxOptionsStore = inject(XrplTxOptionsStore);
      public readonly amountValidatorService = inject(AmountValidatorService);
-     public readonly escrowValidatorService = inject(EscrowValidatorService);
      public readonly copyUtilService = inject(CopyUtilService);
      public readonly vaultStoreService = inject(VaultStoreService);
      public readonly vaultViewModelService = inject(VaultViewModelService);
@@ -604,7 +598,7 @@ export class VaultClawbackComponent {
      isAmountValid(): boolean {
           const amount = this.clawbackAmount;
           if (!amount) return true; // Empty is valid (means all)
-          if (this.amountValidatorService.isEscrowAmountInvalid()) return false;
+          if (this.amountValidatorService.isVaultAmountInvalid('clawbackAmount')) return false;
 
           return this.getClawbackAmountInBaseUnits(amount) !== null;
      }
@@ -612,13 +606,13 @@ export class VaultClawbackComponent {
      isAmountInvalid(): boolean {
           const amount = this.clawbackAmount;
           if (!amount) return false;
-          return this.amountValidatorService.isEscrowAmountInvalid() || this.getClawbackAmountInBaseUnits(amount) === null;
+          return this.amountValidatorService.isVaultAmountInvalid('clawbackAmount') || this.getClawbackAmountInBaseUnits(amount) === null;
      }
 
      clawbackAmountError(): string | null {
           const amount = this.clawbackAmount;
           if (!amount) return null;
-          if (this.amountValidatorService.isEscrowAmountInvalid()) {
+          if (this.amountValidatorService.isVaultAmountInvalid('clawbackAmount')) {
                return 'Invalid amount format.';
           }
 
@@ -641,7 +635,7 @@ export class VaultClawbackComponent {
           // Amount validation (empty is valid - means all)
           const amount = this.vaultStoreService.clawbackAmount();
           if (amount && amount.trim().length > 0) {
-               if (this.amountValidatorService.isEscrowAmountInvalid()) {
+               if (this.amountValidatorService.isVaultAmountInvalid('clawbackAmount')) {
                     return false;
                }
 

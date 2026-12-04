@@ -1,7 +1,6 @@
 import { computed, inject, Injectable, signal } from '@angular/core';
 import { XrplDateService } from '../../../core/xrpl-date.service';
 import { CurrencyStoreService } from '../../currency/currency-store/currency-store.service';
-import { EscrowStoreService } from '../../escrow/escrow-store/escrow-store.service';
 import { LogServiceService } from '../../shared/log-service/log-service.service';
 import { TransactionUiService } from '../../transaction-ui/transaction-ui.service';
 import { TrustlineCurrencyService } from '../../trustlines/trustline-currency/trustline-currency.service';
@@ -41,7 +40,6 @@ export class VaultUtilService {
                (item.classicAddress || item.address)?.toLowerCase() === normalizedAddress);
           return wallet?.name?.trim() || address;
      }
-     public readonly escrowStoreService = inject(EscrowStoreService);
      public readonly currencyStoreService = inject(CurrencyStoreService);
      public readonly logService = inject(LogServiceService);
      public readonly vaultStoreService = inject(VaultStoreService);

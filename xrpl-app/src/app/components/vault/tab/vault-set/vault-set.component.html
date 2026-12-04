@@ -130,21 +130,21 @@
                               inputmode="decimal"
                               class="input-base-with-validation"
                               app-focus-border
-                              [isValid]="amountValidatorService.isEscrowAmountValid() && assetsMaximum !== null && assetsMaximum !== undefined && assetsMaximum.trim().length > 0"
-                              [isInvalid]="amountValidatorService.isEscrowAmountInvalid() && assetsMaximum !== null && assetsMaximum !== undefined && assetsMaximum.trim().length > 0"
+                              [isValid]="amountValidatorService.isVaultAmountValid('assetsMaximum') && assetsMaximum !== null && assetsMaximum !== undefined && assetsMaximum.trim().length > 0"
+                              [isInvalid]="amountValidatorService.isVaultAmountInvalid('assetsMaximum') && assetsMaximum !== null && assetsMaximum !== undefined && assetsMaximum.trim().length > 0"
                               (keydown)="utilsService.preventNegative($event)"
                               (focus)="isFocused.set(true)"
-                              (input)="amountValidatorService.onAmountInput($event,'escrow')"
-                              (blur)="amountValidatorService.onAmountBlur($event,'escrow')"
+                              (input)="amountValidatorService.onAmountInput($event,'vaultMaximum')"
+                              (blur)="amountValidatorService.onAmountBlur($event,'vaultMaximum')"
                               (keypress)="amountValidatorService.onAmountKeyPress($event)"
-                              (input)="amountValidatorService.onAmountInput($event,'escrow')"
+                              (input)="amountValidatorService.onAmountInput($event,'vaultMaximum')"
                               [ngModel]="vaultStoreService.assetsMaximum()"
                               (ngModelChange)="vaultStoreService.setField('assetsMaximum', $event)"
                               placeholder="e.g. 1000"
                          />
 
                          <!-- Icons Container -->
-                         <app-input-icons [isValid]="amountValidatorService.isEscrowAmountValid() && !!assetsMaximum && assetsMaximum.length > 0" [isInvalid]="amountValidatorService.isEscrowAmountInvalid() && !!assetsMaximum && assetsMaximum.length > 0" [showClear]="!!assetsMaximum" (clear)="vaultStoreService.setField('assetsMaximum', '')" />
+                         <app-input-icons [isValid]="amountValidatorService.isVaultAmountValid('assetsMaximum') && !!assetsMaximum && assetsMaximum.length > 0" [isInvalid]="amountValidatorService.isVaultAmountInvalid('assetsMaximum') && !!assetsMaximum && assetsMaximum.length > 0" [showClear]="!!assetsMaximum" (clear)="vaultStoreService.setField('assetsMaximum', '')" />
                     </div>
 
                     @if (vaultStoreService.assetsMaximum()) {

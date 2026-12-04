@@ -10,12 +10,9 @@ import { InputIconsComponent } from '../../../shared/input-icons/input-icons.com
 import { ValidationErrorsComponent } from '../../../shared/validation-errors/validation-errors.component';
 import { SelectItem, SelectSearchDropdownComponent } from '../../../shared/ui-components/select-search-dropdown/select-search-dropdown.component';
 import { CurrencyStoreService } from '../../../../services/currency/currency-store/currency-store.service';
-import { EscrowStoreService } from '../../../../services/escrow/escrow-store/escrow-store.service';
-import { EscrowTransactionViewModelService } from '../../../../services/escrow/escrow-transaction-view-model/escrow-transaction-view-model.service';
 import { MptStoreService } from '../../../../services/mpt/mpt-store/mpt-store.service';
 import { MptUtilService } from '../../../../services/mpt/mpt-util/mpt-util.service';
 import { AmountValidatorService } from '../../../../services/shared/validators/amount-validator/amount-validator.service';
-import { EscrowValidatorService } from '../../../../services/shared/validators/escrow-validator/escrow-validator.service';
 import { MptValidatorService } from '../../../../services/shared/validators/mpt/mpt-validator/mpt-validator.service';
 import { TagValidatorService } from '../../../../services/shared/validators/tag-validator/tag-validator.service';
 import { TransactionDropdownService } from '../../../../services/transaction-dropdown/transaction-dropdown.service';
@@ -43,7 +40,6 @@ import { MptTransactionViewModelService } from '../../../../services/mpt/mpt-tra
      changeDetection: ChangeDetectionStrategy.OnPush,
 })
 export class VaultCreateComponent {
-     public readonly escrowStoreService = inject(EscrowStoreService);
      public readonly currencyStoreService = inject(CurrencyStoreService);
      public readonly trustlineCurrencyService = inject(TrustlineCurrencyService);
      public readonly mptStoreService = inject(MptStoreService);
@@ -51,13 +47,11 @@ export class VaultCreateComponent {
      public readonly transactionDropdownService = inject(TransactionDropdownService);
      public readonly mptUtilService = inject(MptUtilService);
      public readonly utilsService = inject(UtilsService);
-     public readonly escrowViewModel = inject(EscrowTransactionViewModelService);
      public readonly mptViewModel = inject(MptTransactionViewModelService);
      public readonly trustlineUtilService = inject(TrustlineUtilService);
      public readonly xrplTxOptionsStore = inject(XrplTxOptionsStore);
      public readonly tagValidatorService = inject(TagValidatorService);
      public readonly amountValidatorService = inject(AmountValidatorService);
-     public readonly escrowValidatorService = inject(EscrowValidatorService);
      public readonly mptValidatorService = inject(MptValidatorService);
      public readonly copyUtilService = inject(CopyUtilService);
      public readonly uriValidatorService = inject(UriValidatorService);
@@ -76,8 +70,6 @@ export class VaultCreateComponent {
           effect(() => {
                const wantsOptions = this.txUiService.wantsOptions();
                if (!wantsOptions) {
-                    // this.escrowStoreService.setEscrowCancelAfterExpirationDate('');
-                    // this.escrowStoreService.setEscrowFinishAfterExpirationDate('');
                     // this.xrplTxOptionsStore.setIsExpirationEnabled(false);
                }
           });
@@ -226,7 +218,7 @@ export class VaultCreateComponent {
           const currency = item?.id ?? 'XRP';
           this.trustlineCurrencyService.selectCurrency(currency);
           if (currency === 'MPT') {
-               await this.escrowViewModel.refreshMpts();
+               await this.vaultViewModelService.refreshMpts();
           } else {
                await this.trustlineUtilService.loadTrustlines(false);
                await this.trustlineCurrencyService.refreshCurrentBalance();
@@ -273,25 +265,25 @@ export class VaultCreateComponent {
      }
 
      public destinationItems() {
-          return this.escrowViewModel.destinationItems();
+          return this.vaultViewModelService.destinationItems();
      }
 
      public selectedDestinationItem() {
-          return this.escrowViewModel.selectedDestinationItem();
+          return this.vaultViewModelService.selectedDestinationItem();
      }
 
      public destinationSearchQuery() {
-          return this.escrowViewModel.destinationSearchQuery();
+          return this.vaultViewModelService.destinationSearchQuery();
      }
 
      public handleSearchQueryChange(query: string) {
-          this.escrowViewModel.destinationSearchQuery.set(query);
+          this.vaultViewModelService.destinationSearchQuery.set(query);
      }
 
      public handleDestinationChange(item: SelectItem | null) {
           const addr = item?.id || '';
-          this.escrowViewModel.selectedDestinationAddress.set(addr);
-          this.escrowStoreService.setField('destination', addr);
+          this.vaultViewModelService.selectedDestinationAddress.set(addr);
+          this.vaultStoreService.setField('destination', addr);
      }
 
      public selectedMPT(item: any) {
@@ -304,11 +296,11 @@ export class VaultCreateComponent {
      }
 
      get amount() {
-          return this.escrowStoreService.amount();
+          return this.vaultStoreService.amount();
      }
 
      set amount(value: string) {
-          this.escrowStoreService.setField('amount', value);
+          this.vaultStoreService.setField('amount', value);
      }
 
      get vaultMetaData() {
@@ -425,7 +417,7 @@ export class VaultCreateComponent {
      }
 
      canCreateVault = computed(() => {
-          const amountStr = this.escrowStoreService.amount()?.trim() ?? '';
+          const amountStr = this.vaultStoreService.amount()?.trim() ?? '';
           if (this.isMaximumAmountInvalid() || this.isVaultAssetScaleInvalid() || this.domainIdValidatorService.hasInvalidDomainId() || this.vaultMetadataError()) return false;
 
           const currency = this.currencyStoreService.currency() || 'XRP';
@@ -442,7 +434,7 @@ export class VaultCreateComponent {
      });
 
      isMaximumAmountInvalid = computed(() => {
-          const amount = this.escrowStoreService.amount()?.trim() ?? '';
+          const amount = this.vaultStoreService.amount()?.trim() ?? '';
           if (!amount || !/^(?:\d+(?:\.\d*)?|\.\d+)$/.test(amount)) return true;
 
           const value = Number(amount);
@@ -484,7 +476,7 @@ export class VaultCreateComponent {
 
           if (this.subscriptionDateError()) errors.push(this.subscriptionDateError());
           if (this.redemptionDateError()) errors.push(this.redemptionDateError());
-          const amountStr = this.escrowStoreService.amount()?.trim() ?? '';
+          const amountStr = this.vaultStoreService.amount()?.trim() ?? '';
 
           if (!amountStr) errors.push('Maximum asset amount is required.');
           else if (this.isMaximumAmountInvalid()) errors.push(`Maximum asset amount must be between 0 and ${AppConstants.MAX_TOKEN_COUNT}.`);
@@ -495,21 +487,6 @@ export class VaultCreateComponent {
           const currency = this.currencyStoreService.currency() || 'XRP';
           if (currency === 'MPT' && !this.mptStoreService.mptIssuanceId()) errors.push('Select an MPT issuance.');
           if (currency !== 'XRP' && currency !== 'MPT' && !this.currencyStoreService.issuer()) errors.push('Select an issuer for the issued currency.');
-
-          // if (this.escrowValidatorService.hasMissingFinishAfter()) {
-          //      errors.push('Finish After is enabled but no date is set.');
-          // }
-
-          // if (this.escrowValidatorService.hasMissingCancelAfter()) {
-          //      errors.push('Cancel After is enabled but no date is set.');
-          // }
-
-          // if (this.escrowStoreService.enableEscrowFinishAfterExpirationDate() && this.escrowValidatorService.hasInvalidEscrowFinishAfterExpiration()) {
-          //      errors.push(this.escrowValidatorService.getFinishAfterErrorMessage());
-          // }
-          // if (this.escrowStoreService.enableEscrowCancelAfterExpirationDate() && this.escrowValidatorService.hasInvalidEscrowCancelAfterExpiration()) {
-          //      errors.push(this.escrowValidatorService.getCancelAfterErrorMessage());
-          // }
 
           if (this.txUiService.wantsOptions() && this.optionsHasError()) {
                errors.push(...this.optionsErrors());

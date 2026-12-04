@@ -9,9 +9,7 @@ import { InputIconsComponent } from '../../../shared/input-icons/input-icons.com
 import { ValidationErrorsComponent } from '../../../shared/validation-errors/validation-errors.component';
 import { SelectItem, SelectSearchDropdownComponent } from '../../../shared/ui-components/select-search-dropdown/select-search-dropdown.component';
 import { CurrencyStoreService } from '../../../../services/currency/currency-store/currency-store.service';
-import { EscrowStoreService } from '../../../../services/escrow/escrow-store/escrow-store.service';
 import { AmountValidatorService } from '../../../../services/shared/validators/amount-validator/amount-validator.service';
-import { EscrowValidatorService } from '../../../../services/shared/validators/escrow-validator/escrow-validator.service';
 import { TransactionDropdownService } from '../../../../services/transaction-dropdown/transaction-dropdown.service';
 import { TransactionUiService } from '../../../../services/transaction-ui/transaction-ui.service';
 import { TrustlineCurrencyService } from '../../../../services/trustlines/trustline-currency/trustline-currency.service';
@@ -44,7 +42,6 @@ import { MptUtilService } from '../../../../services/mpt/mpt-util/mpt-util.servi
      changeDetection: ChangeDetectionStrategy.OnPush,
 })
 export class VaultDepositWithdrawComponent {
-     public readonly escrowStoreService = inject(EscrowStoreService);
      public readonly currencyStoreService = inject(CurrencyStoreService);
      public readonly trustlineCurrencyService = inject(TrustlineCurrencyService);
      public readonly txUiService = inject(TransactionUiService);
@@ -52,7 +49,6 @@ export class VaultDepositWithdrawComponent {
      public readonly utilsService = inject(UtilsService);
      public readonly xrplTxOptionsStore = inject(XrplTxOptionsStore);
      public readonly amountValidatorService = inject(AmountValidatorService);
-     public readonly escrowValidatorService = inject(EscrowValidatorService);
      public readonly copyUtilService = inject(CopyUtilService);
      public readonly vaultStoreService = inject(VaultStoreService);
      public readonly vaultViewModelService = inject(VaultViewModelService);
@@ -611,13 +607,13 @@ export class VaultDepositWithdrawComponent {
      isAmountValid(): boolean {
           const amount = this.vaultAmount;
           if (!amount) return false;
-          return !this.amountValidatorService.isEscrowAmountInvalid();
+          return !this.amountValidatorService.isVaultAmountInvalid('vaultAmount');
      }
 
      isAmountInvalid(): boolean {
           const amount = this.vaultAmount;
           if (!amount) return false;
-          return this.amountValidatorService.isEscrowAmountInvalid();
+          return this.amountValidatorService.isVaultAmountInvalid('vaultAmount');
      }
 
      onDestinationValidationChange(isValid: boolean) {
@@ -801,7 +797,7 @@ export class VaultDepositWithdrawComponent {
           const amount = this.vaultStoreService.vaultAmount();
           if (!amount || amount.trim().length === 0) return false;
 
-          if (this.amountValidatorService.isEscrowAmountInvalid()) {
+          if (this.amountValidatorService.isVaultAmountInvalid('vaultAmount')) {
                return false;
           }
 
@@ -866,7 +862,7 @@ export class VaultDepositWithdrawComponent {
                const amount = this.vaultStoreService.vaultAmount();
                if (!amount || amount.trim().length === 0) {
                     errors.push('Please enter an amount.');
-               } else if (this.amountValidatorService.isEscrowAmountInvalid()) {
+               } else if (this.amountValidatorService.isVaultAmountInvalid('vaultAmount')) {
                     errors.push('Invalid amount format.');
                }
           }

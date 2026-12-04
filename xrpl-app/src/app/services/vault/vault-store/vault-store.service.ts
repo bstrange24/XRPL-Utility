@@ -29,6 +29,7 @@ export interface VaultState {
      vaultKind: 'open' | 'closed';
      subscriptionDate: string;
      redemptionDate: string;
+     existingIOUs: any[];
 }
 
 const initialState: VaultState = {
@@ -59,6 +60,7 @@ const initialState: VaultState = {
      vaultKind: 'open',
      subscriptionDate: '',
      redemptionDate: '',
+     existingIOUs: [],
 };
 
 export const VaultStoreService = signalStore(

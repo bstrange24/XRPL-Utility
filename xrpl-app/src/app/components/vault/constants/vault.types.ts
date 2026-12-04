@@ -4,7 +4,6 @@ import { XrplTxOptionsState } from '../../shared/stores/xrpl-tx-options.store';
 import * as xrpl from 'xrpl';
 import { MptState } from '../../../services/mpt/mpt-store/mpt-store.service';
 import { CurrencyState } from '../../../services/currency/constants/currency.types';
-import { EscrowState } from '../../../services/escrow/escrow-store/escrow-store.service';
 import { TrustlineState } from '../../trustlines/constants/trustline.types';
 import { VaultState } from '../../../services/vault/vault-store/vault-store.service';
 
@@ -33,7 +32,6 @@ export interface VaultFlags {
 }
 
 export interface VaultConfig {
-     escrow?: EscrowState;
      account?: AccountConfiguratorState;
      trustline?: TrustlineState;
      currency?: CurrencyState;

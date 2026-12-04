@@ -19,7 +19,6 @@ import { CopyUtilService } from '../../utils/copy-util/copy-util.service';
 import { DownloadUtilService } from '../../utils/download-util/download-util.service';
 import { ToastService } from '../../utils/toast/toast.service';
 import { TrustlineStoreService } from '../../trustlines/trustline-store/trustline-store.service';
-import { EscrowStoreService } from '../../escrow/escrow-store/escrow-store.service';
 import { VaultCacheService } from '../vault-cache/vault-cache.service';
 import { XrplCacheService } from '../../xrpl-cache/xrpl-cache.service';
 import { LoanBrokerStoreService } from '../../loan-broker/loan-broker-store/loan-broker-store.service';
@@ -92,7 +91,6 @@ describe('VaultViewModelService', () => {
                     { provide: DownloadUtilService, useValue: {} },
                     { provide: ToastService, useValue: {} },
                     { provide: TrustlineStoreService, useValue: { existingIOUs: signal([]) } },
-                    { provide: EscrowStoreService, useValue: { existingIOUs: signal([]) } },
                     { provide: VaultCacheService, useValue: {} },
                     { provide: XrplCacheService, useValue: xrplCacheService },
                ],

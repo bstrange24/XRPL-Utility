@@ -158,6 +158,22 @@ export class UtilsService {
                }
           }
 
+          const vaultAmountFields = {
+               vaultCreate: 'amount',
+               vaultMaximum: 'assetsMaximum',
+               vaultDepositWithdraw: 'vaultAmount',
+               vaultClawback: 'clawbackAmount',
+          } as const;
+          const vaultAmountField = vaultAmountFields[type as keyof typeof vaultAmountFields];
+          if (vaultAmountField) {
+               if (Number.isNaN(num) || num < 0) {
+                    this.vaultStoreService.setField(vaultAmountField, '');
+                    return;
+               }
+               const rounded = Number(num.toFixed(6));
+               this.vaultStoreService.setField(vaultAmountField, rounded.toString());
+          }
+
           if (type === 'nftCreate') {
                if (Number.isNaN(num) || num < 0) {
                     this.nftCreateStoreService.setField('amount', '');

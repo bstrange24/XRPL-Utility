@@ -49,7 +49,7 @@ describe('VaultTransactionBuilderService', () => {
      it('should use issued-currency assets for vault maximums', () => {
           const wallet = { address: 'rWallet' } as any;
           const env = { fee: '12', ledgerInfo: { lastIndex: 100 } } as any;
-          const tx = service.buildCreateVaultTx(wallet, env, { amount: '10' }, { currency: 'USD', issuer: 'rIssuer' }, { tfVaultPrivate: false, tfVaultShareNonTransferable: false, vaultStrategyFirstComeFirstServe: false }, null);
+          const tx = service.buildCreateVaultTx(wallet, env, { currency: 'USD', issuer: 'rIssuer' }, { amount: '10', tfVaultPrivate: false, tfVaultShareNonTransferable: false, vaultStrategyFirstComeFirstServe: false }, null);
 
           expect(tx.AssetsMaximum).toBe('10');
      });
@@ -57,9 +57,23 @@ describe('VaultTransactionBuilderService', () => {
      it('should use a plain numeric maximum for MPT vaults', () => {
           const wallet = { address: 'rWallet' } as any;
           const env = { fee: '12', ledgerInfo: { lastIndex: 100 } } as any;
-          const tx = service.buildCreateVaultTx(wallet, env, { amount: '12345678' }, { currency: 'MPT', issuer: 'rIssuer' }, { tfVaultPrivate: false, tfVaultShareNonTransferable: false, vaultStrategyFirstComeFirstServe: false }, { mptIssuanceId: 'mpt-123' });
+          const tx = service.buildCreateVaultTx(wallet, env, { currency: 'MPT', issuer: 'rIssuer' }, { amount: '12345678', tfVaultPrivate: false, tfVaultShareNonTransferable: false, vaultStrategyFirstComeFirstServe: false }, { mptIssuanceId: 'mpt-123' });
 
           expect(tx.AssetsMaximum).toBe('12345678');
+     });
+
+     it('should use the vault assets maximum when modifying a vault', () => {
+          const wallet = { address: 'rWallet' } as any;
+          const env = { fee: '12', ledgerInfo: { lastIndex: 100 } } as any;
+          const tx = service.buildModifyVaultTx(
+               wallet,
+               env,
+               { currency: 'XRP' },
+               { selectedVaultId: 'vault-1', assetsMaximum: '25' },
+               null
+          );
+
+          expect(tx.AssetsMaximum).toBe('25000000');
      });
 
      it('should reject native XRP clawbacks', async () => {
@@ -74,7 +88,6 @@ describe('VaultTransactionBuilderService', () => {
                { address: 'rOwner', classicAddress: 'rOwner' } as any,
                {} as any,
                {} as any,
-               null,
                null,
                { selectedVaultId: 'vault-1', clawbackAmount: '1.5' },
                { existingMpts: [] }
@@ -94,7 +107,6 @@ describe('VaultTransactionBuilderService', () => {
                { address: 'rOwner', classicAddress: 'rOwner' } as any,
                {} as any,
                {} as any,
-               null,
                null,
                { selectedVaultId: 'vault-1', clawbackAmount: '344' },
                { existingMpts: [] }
@@ -120,7 +132,6 @@ describe('VaultTransactionBuilderService', () => {
                { address: 'rOwner', classicAddress: 'rOwner' } as any,
                {} as any,
                {} as any,
-               null,
                null,
                { selectedVaultId: 'vault-1', clawbackAmount: '344.12' },
                { assetScale: 2, existingMpts: [] }
@@ -151,7 +162,6 @@ describe('VaultTransactionBuilderService', () => {
                {} as any,
                {} as any,
                null,
-               null,
                vaultState,
                mpt
           );
@@ -175,7 +185,6 @@ describe('VaultTransactionBuilderService', () => {
                { address: 'rOwner', classicAddress: 'rOwner' } as any,
                {} as any,
                {} as any,
-               null,
                null,
                { selectedVaultId: 'vault-1', clawbackAmount: '344', holder: 'rHolder' },
                { existingMpts: [] }

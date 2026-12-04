@@ -9,12 +9,9 @@ import { InputIconsComponent } from '../../../shared/input-icons/input-icons.com
 import { ValidationErrorsComponent } from '../../../shared/validation-errors/validation-errors.component';
 import { SelectItem, SelectSearchDropdownComponent } from '../../../shared/ui-components/select-search-dropdown/select-search-dropdown.component';
 import { CurrencyStoreService } from '../../../../services/currency/currency-store/currency-store.service';
-import { EscrowStoreService } from '../../../../services/escrow/escrow-store/escrow-store.service';
-import { EscrowTransactionViewModelService } from '../../../../services/escrow/escrow-transaction-view-model/escrow-transaction-view-model.service';
 import { MptStoreService } from '../../../../services/mpt/mpt-store/mpt-store.service';
 import { MptUtilService } from '../../../../services/mpt/mpt-util/mpt-util.service';
 import { AmountValidatorService } from '../../../../services/shared/validators/amount-validator/amount-validator.service';
-import { EscrowValidatorService } from '../../../../services/shared/validators/escrow-validator/escrow-validator.service';
 import { MptValidatorService } from '../../../../services/shared/validators/mpt/mpt-validator/mpt-validator.service';
 import { TagValidatorService } from '../../../../services/shared/validators/tag-validator/tag-validator.service';
 import { TransactionDropdownService } from '../../../../services/transaction-dropdown/transaction-dropdown.service';
@@ -46,7 +43,6 @@ import { WalletManagerService } from '../../../../services/wallets/manager/walle
 export class VaultSetComponent {
      @ViewChild('jsonEditor') jsonEditor!: JsonEditorComponent;
 
-     public readonly escrowStoreService = inject(EscrowStoreService);
      public readonly currencyStoreService = inject(CurrencyStoreService);
      public readonly trustlineCurrencyService = inject(TrustlineCurrencyService);
      public readonly mptStoreService = inject(MptStoreService);
@@ -54,12 +50,10 @@ export class VaultSetComponent {
      public readonly transactionDropdownService = inject(TransactionDropdownService);
      public readonly mptUtilService = inject(MptUtilService);
      public readonly utilsService = inject(UtilsService);
-     public readonly viewModel = inject(EscrowTransactionViewModelService);
      public readonly trustlineUtilService = inject(TrustlineUtilService);
      public readonly xrplTxOptionsStore = inject(XrplTxOptionsStore);
      public readonly tagValidatorService = inject(TagValidatorService);
      public readonly amountValidatorService = inject(AmountValidatorService);
-     public readonly escrowValidatorService = inject(EscrowValidatorService);
      public readonly mptValidatorService = inject(MptValidatorService);
      public readonly copyUtilService = inject(CopyUtilService);
      public readonly uriValidatorService = inject(UriValidatorService);
@@ -295,7 +289,7 @@ export class VaultSetComponent {
                // Validate assets maximum if provided
                if (hasAssetsMaximum) {
                     const amount = this.vaultStoreService.assetsMaximum();
-                    if (this.amountValidatorService.isEscrowAmountInvalid()) {
+                    if (this.amountValidatorService.isVaultAmountInvalid('assetsMaximum')) {
                          return false;
                     }
                     // Check if the new maximum is valid (not less than current total unless 0)
@@ -347,7 +341,7 @@ export class VaultSetComponent {
 
                if (hasAssetsMaximum) {
                     const amount = this.vaultStoreService.assetsMaximum();
-                    if (this.amountValidatorService.isEscrowAmountInvalid()) {
+                    if (this.amountValidatorService.isVaultAmountInvalid('assetsMaximum')) {
                          errors.push('Invalid amount format for maximum assets.');
                     }
                     const currentTotal = this.getCurrentAssetsTotal();

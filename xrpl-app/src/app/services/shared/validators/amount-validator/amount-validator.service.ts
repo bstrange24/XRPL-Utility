@@ -9,6 +9,7 @@ import { PaymentChannelStoreService } from '../../../payment-channel/payment-cha
 import { EscrowStoreService } from '../../../escrow/escrow-store/escrow-store.service';
 import { ChecksStoreService } from '../../../checks/checks-store/checks-store.service';
 import { AppConstants } from '../../../../core/app.constants';
+import { VaultStoreService } from '../../../vault/vault-store/vault-store.service';
 
 @Injectable({
      providedIn: 'root',
@@ -23,6 +24,7 @@ export class AmountValidatorService {
      public readonly paymentChannelStoreService = inject(PaymentChannelStoreService);
      public readonly escrowStoreService = inject(EscrowStoreService);
      public readonly checksStoreService = inject(ChecksStoreService);
+     public readonly vaultStoreService = inject(VaultStoreService);
 
      // Simplified validation - just amount and options now
      isAmountValid = computed(() => {
@@ -165,6 +167,16 @@ export class AmountValidatorService {
           const numAmount = Number(amount);
           return !Number.isFinite(numAmount) || numAmount <= 0;
      });
+
+     isVaultAmountValid(field: 'amount' | 'assetsMaximum' | 'vaultAmount' | 'clawbackAmount'): boolean {
+          const amount = this.vaultStoreService[field]();
+          return amount !== '' && Number.isFinite(Number(amount)) && Number(amount) > 0;
+     }
+
+     isVaultAmountInvalid(field: 'amount' | 'assetsMaximum' | 'vaultAmount' | 'clawbackAmount'): boolean {
+          const amount = this.vaultStoreService[field]();
+          return amount !== '' && (!Number.isFinite(Number(amount)) || Number(amount) <= 0);
+     }
 
      onAmountKeyPress(event: KeyboardEvent): void {
           const key = event.key;

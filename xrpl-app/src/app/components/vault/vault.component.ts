@@ -43,7 +43,6 @@ import { TrustlineStoreService } from '../../services/trustlines/trustline-store
 import { TrustlineUtilService } from '../../services/trustlines/trustline-utils/trustline-util.service';
 import { DropdownItem } from '../../models/dropdown-item.model';
 import { AppConstants } from '../../core/app.constants';
-import { EscrowStoreService } from '../../services/escrow/escrow-store/escrow-store.service';
 import { VaultTransactionOrchestratorService } from '../../services/vault/vault-transaction-orchestrator/vault-transaction-orchestrator.service';
 import { VaultStoreService } from '../../services/vault/vault-store/vault-store.service';
 import { VaultUtilService } from '../../services/vault/vault-util/vault-util.service';
@@ -88,7 +87,6 @@ export class VaultComponent extends WalletDestinationBase implements OnInit, OnD
      public readonly mptStoreService = inject(MptStoreService);
      private readonly permissionedDomainStoreService = inject(PermissionedDomainStoreService);
      private readonly rightPanelService = inject(RightPanelService);
-     private readonly escrowStoreService = inject(EscrowStoreService);
      public readonly mptViewModel = inject(MptTransactionViewModelService);
      private readonly vaultTransactionOrchestratorService = inject(VaultTransactionOrchestratorService);
      public readonly vaultStoreService = inject(VaultStoreService);
@@ -354,7 +352,6 @@ export class VaultComponent extends WalletDestinationBase implements OnInit, OnD
                     includeLedgerInfo: true,
                     includeServerInfo: true,
                     includeTrustlines: true,
-                    includeEscrows: true,
                     incudeVaults: true,
                });
                if (!env) throw new Error('Unable to get environment.');
@@ -388,7 +385,6 @@ export class VaultComponent extends WalletDestinationBase implements OnInit, OnD
                }
           }
 
-          const escrowState = this.escrowStoreService.getAll();
           const currencyState = this.currencyStoreService.getAll();
           const trustlineState = this.trustlineStoreService.getAll();
           const accountState = this.accountConfiguratorStoreService.getAll();
@@ -397,7 +393,6 @@ export class VaultComponent extends WalletDestinationBase implements OnInit, OnD
           const vault = this.vaultStoreService.getAll();
 
           const config: VaultConfig = {
-               escrow: escrowState,
                account: accountState,
                trustline: trustlineState,
                currency: currencyState,
@@ -469,7 +464,7 @@ export class VaultComponent extends WalletDestinationBase implements OnInit, OnD
           if (this.walletManagerService.getSelectedWallet()?.classicAddress !== address) return;
 
           this.mptStoreService.setField('existingMpts', existingMpts);
-          this.escrowStoreService.setField('existingIOUs', this.trustlineCurrencyService.getExistingIOUs(env.accountObjects, address));
+          this.vaultStoreService.setField('existingIOUs', this.trustlineCurrencyService.getExistingIOUs(env.accountObjects, address));
 
           this.vaultStoreService.setField('existingVaults', vaults);
           await this.vaultViewModelService.resolveParticipatingVaults(env);
