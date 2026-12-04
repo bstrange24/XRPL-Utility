@@ -73,7 +73,7 @@
                </div>
 
                @if (!selectedVaultItem() || manualVaultEntry()) {
-               <div class="mt-2">
+               <div>
                     <p class="text-xs text-gray-500 mb-2">Or enter Vault ID manually:</p>
                     <div class="relative">
                          <input type="text" class="input-base-with-validation font-mono text-sm pr-12" [ngModel]="vaultStoreService.manualVaultId()" (ngModelChange)="onManualVaultIdChange($event)" placeholder="Enter Vault ID (hex string)" app-focus-border [isValid]="isVaultIdValid() && !isLoadingVault()" [isInvalid]="isVaultIdInvalid() || !!vaultFetchError()" />
@@ -228,7 +228,7 @@
                @if (vaultAction === 'withdraw' && vaultStoreService.selectedVaultId()) {
                <div>
                     <div class="field-label">
-                         <label for="destination" class="label-primary">Destination Address <span class="text-xs text-gray-500">(optional)</span></label>
+                         <label for="destination" class="label-primary">Destination Address <span class="text-red-500">*</span></label>
                     </div>
 
                     <div class="flex items-center gap-2">

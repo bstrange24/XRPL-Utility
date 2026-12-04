@@ -320,7 +320,7 @@ export const AppConstants = {
      HOLDER_HELPER_ITEMS: ['The account that currently holds assets in the vault.', 'The vault owner can clawback assets from any holder.'],
      CLAWBACK_AMOUNT_HELPER_ITEMS: ['The act of recovering assets from a holder in the vault.', 'Specify the amount to clawback. Leave empty or set to 0 to clawback all funds from the holder.', 'Clawback can only recover up to the total shares the holder owns.'],
      VAULT_ACTION_HELPER_ITEMS: ['Add assets to the vault. The holder will receive shares in the vault.', 'Remove assets from the vault. The holder will burn their shares.'],
-     VAULT_DESTINATION_HELPER_ITEMS: ['The account that will receive the withdrawn assets.', 'Cannot be the same as the current wallet.'],
+     VAULT_DESTINATION_HELPER_ITEMS: ['The account that will receive the withdrawn assets.', ''],
      // VAULT
 
      // LENDING

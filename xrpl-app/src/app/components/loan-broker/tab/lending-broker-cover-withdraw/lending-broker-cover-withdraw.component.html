@@ -1,6 +1,6 @@
 <div class="card-base">
-     <!-- Cover Withdraw Form -->
      <div class="space-y-6">
+          <!-- Cover Withdraw Form -->
           <h4 class="section-heading">
                <lucide-icon name="Building2" class="section-heading-icon-blue"></lucide-icon>
                Loan Broker Details
@@ -26,7 +26,7 @@
           </div>
 
           @if (!selectedBrokerItem() || manualBrokerEntry()) {
-          <div class="mt-4">
+          <div>
                <p class="text-xs text-gray-500 mb-2">Or enter Broker ID manually:</p>
                <div class="relative">
                     <input type="text" class="input-base-with-validation font-mono text-sm" [ngModel]="manualBrokerId()" (ngModelChange)="onManualBrokerIdChange($event)" placeholder="Enter Broker ID (hex string)" app-focus-border [isValid]="isBrokerIdValid() && !isLoadingBroker()" [isInvalid]="isBrokerIdInvalid() || !!brokerFetchError()" />
@@ -75,8 +75,7 @@
                     }
                </div>
           </div>
-          }
-          }
+          } }
 
           <!-- Withdraw Fields -->
           @if (loanBrokerStoreService.selectedBrokerId()) {
@@ -158,7 +157,7 @@
                               (searchQueryChange)="onSearchQueryChange($event)"
                               (valueChange)="onDestinationChange($event)"
                               (isValid)="onDestinationValidationChange($event)"
-                              placeholder="Enter or select destination address (optional)"
+                              placeholder="Enter or select destination address"
                          />
                     </div>
 

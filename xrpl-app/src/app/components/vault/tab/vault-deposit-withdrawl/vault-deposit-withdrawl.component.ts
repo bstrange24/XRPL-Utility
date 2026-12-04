@@ -121,6 +121,23 @@ export class VaultDepositWithdrawComponent {
                const address = this.currentAddress();
                if (address) {
                     this.vaultCacheService.setWalletAddress(address);
+                    if (this.vaultStoreService.vaultAction() === 'withdraw' &&
+                         !this.vaultStoreService.destination()) {
+                         this.vaultStoreService.setField('destination', address);
+                         this.vaultViewModelService.selectedDestinationAddress.set(address);
+                    }
+               }
+          });
+
+          effect(() => {
+               const action = this.vaultStoreService.vaultAction();
+               const address = this.currentAddress();
+               if (action === 'withdraw' && address) {
+                    const destination = this.vaultStoreService.destination();
+                    if (!destination) {
+                         this.vaultStoreService.setField('destination', address);
+                         this.vaultViewModelService.selectedDestinationAddress.set(address);
+                    }
                }
           });
      }
@@ -147,6 +164,13 @@ export class VaultDepositWithdrawComponent {
           this.vaultStoreService.setField('vaultAmount', '');
           if (action === 'deposit') {
                this.vaultStoreService.setField('destination', '');
+               this.vaultViewModelService.selectedDestinationAddress.set('');
+          } else {
+               const address = this.currentAddress();
+               if (address) {
+                    this.vaultStoreService.setField('destination', address);
+                    this.vaultViewModelService.selectedDestinationAddress.set(address);
+               }
           }
      }
 

@@ -31,6 +31,15 @@ describe('VaultDepositWithdrawComponent', () => {
     expect(component.validationErrorMessages()).toContain('Please select a vault.');
   });
 
+  it('defaults the withdrawal destination to the selected wallet', () => {
+    fixture.componentRef.setInput('currentAddress', 'rSelectedWallet');
+    component.vaultStoreService.setField('vaultAction', 'withdraw');
+    fixture.detectChanges();
+
+    expect(component.vaultStoreService.destination()).toBe('rSelectedWallet');
+    expect(component.vaultViewModelService.selectedDestinationAddress()).toBe('rSelectedWallet');
+  });
+
   it('submits an authorization transaction for the selected vault MPT', async () => {
     const issuanceId = 'mpt-issuance-1';
     const wallet = { classicAddress: 'rWallet', address: 'rWallet', seed: 'sWallet' } as any;
