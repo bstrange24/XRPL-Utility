@@ -20,11 +20,11 @@
                               </button>
                          </div>
 
-                         <!-- <div class="relative"> -->
-                         <app-select-search-dropdown [items]="brokerItems()" [value]="selectedBrokerItem()" [showShortAddress]="false" (valueChange)="onBrokerSelected($event)" placeholder="Search for a Loan Broker..." emptyMessage="No Loan Brokers available. Create a Loan Broker first." />
-                         <!-- </div> -->
+                         <div class="relative">
+                              <app-select-search-dropdown [items]="brokerItems()" [value]="selectedBrokerItem()" [showShortAddress]="false" (valueChange)="onBrokerSelected($event)" placeholder="Search for a Loan Broker..." emptyMessage="No Loan Brokers available. Create a Loan Broker first." />
+                         </div>
 
-                         @if (isClosedEndedVault() && (getSubscriptionDate() !== null || getRedemptionDate() !== null)) {
+                         <!-- @if (isClosedEndedVault() && (getSubscriptionDate() !== null || getRedemptionDate() !== null)) {
                          <div class="mt-3 rounded-xl border border-purple-200 bg-purple-50 p-3 space-y-2 text-sm">
                               @if (getSubscriptionDate() !== null) {
                               <div [class.text-red-700]="vaultPhaseError().includes('Subscription')" [class.text-gray-700]="!vaultPhaseError().includes('Subscription')">
@@ -40,7 +40,7 @@
                               </div>
                               }
                          </div>
-                         }
+                         } -->
                     </div>
                </div>
 
@@ -108,7 +108,7 @@
           }
 
           <!-- Add this after the broker selection -->
-          @if (loanBrokerId && selectedBrokerItem()) {
+          <!-- @if (loanBrokerId && selectedBrokerItem()) {
           <div class="rounded-2xl bg-blue-50 p-4 border border-blue-200 mt-4">
                <div class="flex items-start gap-3">
                     <ng-icon name="heroInformationCircle" size="20" class="text-blue-500 flex-shrink-0 mt-0.5" />
@@ -148,7 +148,7 @@
                     </div>
                </div>
           </div>
-          }
+          } -->
 
           <div class="side-by-side-fields">
                <!-- Counterparty -->
@@ -228,6 +228,76 @@
                          }
 
                          <app-field-helper title="Data" [items]="dataHelperItems" [show]="showDataHelper" />
+                    </div>
+               </div>
+          </div>
+
+          <div class="side-by-side-fields">
+               <div class="space-y-2">
+                    <div>
+                         @if (isClosedEndedVault() && (getSubscriptionDate() !== null || getRedemptionDate() !== null)) {
+                         <div class="mt-3 rounded-xl border border-purple-200 bg-purple-50 p-3 space-y-2 text-sm">
+                              @if (getSubscriptionDate() !== null) {
+                              <div [class.text-red-700]="vaultPhaseError().includes('Subscription')" [class.text-gray-700]="!vaultPhaseError().includes('Subscription')">
+                                   <div class="font-medium">Subscription Date</div>
+                                   <div class="font-mono">{{ displayRippleTime(getSubscriptionDate()) }}</div>
+                                   <div class="text-xs">{{ countdownTo(getSubscriptionDate()) }}</div>
+                              </div>
+                              } @if (getRedemptionDate() !== null) {
+                              <div [class.text-red-700]="vaultPhaseError().includes('Redemption')" [class.text-gray-700]="!vaultPhaseError().includes('Redemption')">
+                                   <div class="font-medium">Redemption Date</div>
+                                   <div class="font-mono">{{ displayRippleTime(getRedemptionDate()) }}</div>
+                                   <div class="text-xs">{{ countdownTo(getRedemptionDate()) }}</div>
+                              </div>
+                              }
+                         </div>
+                         }
+                    </div>
+               </div>
+
+               <div class="space-y-2">
+                    <div>
+                         @if (loanBrokerId && selectedBrokerItem()) {
+                         <div class="rounded-2xl bg-blue-50 p-4 border border-blue-200 mt-4">
+                              <div class="flex items-start gap-3">
+                                   <ng-icon name="heroInformationCircle" size="20" class="text-blue-500 flex-shrink-0 mt-0.5" />
+                                   <div>
+                                        <p class="text-sm font-medium text-blue-800">Vault Asset Information</p>
+                                        <div class="mt-2 space-y-1 text-sm text-blue-700">
+                                             <p>
+                                                  Asset Type:
+                                                  <strong>
+                                                       @if (loanUtilService.getLoanAssetType() === 'XRP') {
+                                                       <span class="text-yellow-600">XRP</span>
+                                                       } @else if (loanUtilService.getLoanAssetType() === 'MPT') {
+                                                       <span class="text-purple-600">MPT</span>
+                                                       } @else if (loanUtilService.getLoanAssetType() === 'IOU') {
+                                                       <span class="text-blue-600">IOU</span>
+                                                       } @else {
+                                                       <span class="text-gray-600">Unknown</span>
+                                                       }
+                                                  </strong>
+                                             </p>
+                                             <p>
+                                                  Vault Balance:
+                                                  <strong>{{ loanUtilService.getVaultBalance() }}</strong>
+                                                  {{ loanUtilService.getLoanAssetType() !== 'Unknown' ? loanUtilService.getLoanAssetType() : '' }}
+                                             </p>
+                                             <p>
+                                                  Total Assets:
+                                                  <strong>{{ loanUtilService.getVaultTotalAssets() }}</strong>
+                                                  {{ loanUtilService.getLoanAssetType() !== 'Unknown' ? loanUtilService.getLoanAssetType() : '' }}
+                                             </p>
+                                             @if (loanUtilService.getLoanAssetType() === 'MPT') {
+                                             <p class="text-xs text-blue-600 mt-1">Enter principal amount in <strong>MPT tokens</strong> (not XRP drops)</p>
+                                             } @if (loanUtilService.getLoanAssetType() === 'XRP') {
+                                             <p class="text-xs text-blue-600 mt-1">Enter principal amount in <strong>XRP</strong> (will be converted to drops)</p>
+                                             }
+                                        </div>
+                                   </div>
+                              </div>
+                         </div>
+                         }
                     </div>
                </div>
           </div>
@@ -404,10 +474,53 @@
      }
 
      <!-- In loan-set.component.html -->
+     @if (loanBrokerId && selectedBrokerItem()) {
+     <div class="rounded-2xl bg-blue-50 p-4 border border-blue-200 mt-4">
+          <div class="flex items-start gap-3">
+               <ng-icon name="heroInformationCircle" size="20" class="text-blue-500 flex-shrink-0 mt-0.5" />
+               <div>
+                    <p class="text-sm font-medium text-blue-800">Vault Asset Information</p>
+                    <div class="mt-2 space-y-1 text-sm text-blue-700">
+                         <p>
+                              Asset Type:
+                              <strong>
+                                   @if (loanUtilService.getLoanAssetType() === 'XRP') {
+                                   <span class="text-yellow-600">XRP</span>
+                                   } @else if (loanUtilService.getLoanAssetType() === 'MPT') {
+                                   <span class="text-purple-600">MPT</span>
+                                   } @else if (loanUtilService.getLoanAssetType() === 'IOU') {
+                                   <span class="text-blue-600">IOU</span>
+                                   } @else {
+                                   <span class="text-gray-600">Unknown</span>
+                                   }
+                              </strong>
+                         </p>
+                         <p>
+                              Vault Balance:
+                              <strong>{{ loanUtilService.getVaultBalance() }}</strong>
+                              {{ loanUtilService.getLoanAssetType() !== 'Unknown' ? loanUtilService.getLoanAssetType() : '' }}
+                         </p>
+                         <p>
+                              Total Assets:
+                              <strong>{{ loanUtilService.getVaultTotalAssets() }}</strong>
+                              {{ loanUtilService.getLoanAssetType() !== 'Unknown' ? loanUtilService.getLoanAssetType() : '' }}
+                         </p>
+                         <p>Enter the principal amount in {{ loanUtilService.getLoanAssetType() }} units</p>
+                         @if (loanUtilService.getLoanAssetType() === 'MPT') {
+                         <p class="text-xs text-blue-600 mt-1">Enter principal amount in <strong>MPT tokens</strong> (not XRP drops)</p>
+                         } @if (loanUtilService.getLoanAssetType() === 'XRP') {
+                         <p class="text-xs text-blue-600 mt-1">Enter principal amount in <strong>XRP</strong> (will be converted to drops)</p>
+                         }
+                    </div>
+               </div>
+          </div>
+     </div>
+     }
+     <!--                          
      <div class="rounded-2xl bg-blue-50 p-4 border border-blue-200">
           <p class="text-sm text-blue-700">Loan Asset: <strong>{{ loanUtilService.getLoanAssetType() }}</strong></p>
           <p class="text-xs text-blue-600 mt-1">Enter the principal amount in {{ loanUtilService.getLoanAssetType() }} units</p>
-     </div>
+     </div> -->
 </div>
 
 <!-- Summary of validation errors -->

@@ -58,6 +58,8 @@ const STEPS: WorkflowStep[] = [
 const TAB_HINTS: Record<string, string> = {
      manage: 'Manage the sponsor/sponsee relationship and set fee, reserve, and signature requirements.',
      transfer: 'Independent reserve operation: create, reassign, or end sponsorship at any time; not a step required to establish a Sponsorship relationship.',
+     ledger: 'View the sponsorship ledger to review relationships and sponsored ledger objects.',
+     delete: 'Remove the prefunded sponsorship relationship for the selected sponsor or sponsee.',
      cosign: 'Paste the submitting account-signed transaction, add the sponsor signature, then share the resulting blob.',
      createVault: 'Pick Closed-ended if you plan to attach a Loan Broker. Next: Deposit into the vault.',
      depositVault: 'Deposit before the Subscription Date. Next: go to the Loan Broker page.',
@@ -104,14 +106,14 @@ const TAB_HINTS: Record<string, string> = {
                               </li>
                          }
                     </ol>
-                    @if (page() === 'sponsorship') {
+                    <!-- @if (page() === 'sponsorship') {
                          <div class="mt-3 rounded-2xl border border-blue-200 bg-blue-50 p-3">
                               <p class="text-xs text-blue-800">
                                    <a routerLink="/account-sponsorship" [queryParams]="{ tab: 'transfer' }" class="font-semibold hover:underline">Transfer Reserve</a>
                                    is an independent reserve operation. Create, reassign, or end account/object reserve sponsorship at any time; it is not a required step in the Manage Sponsorship → Co-sign Transaction sequence.
                               </p>
                          </div>
-                    }
+                    } -->
                }
                @if (tabHint()) {
                     <p class="mt-3 text-xs text-gray-600"><span class="font-semibold text-gray-700">Tip:</span> {{ tabHint() }}</p>
