@@ -17,6 +17,8 @@ import { LoanBrokerViewModelService } from '../../../../services/loan-broker/loa
 import { LoanBrokerUtilService } from '../../../../services/loan-broker/loan-broker-util/loan-broker-util.service';
 import { LoanBrokerActionTypes, LoanBrokerDisplayItem } from '../../constants/loan-broker.types';
 import { WalletManagerService } from '../../../../services/wallets/manager/wallet-manager.service';
+import { VaultStoreService } from '../../../../services/vault/vault-store/vault-store.service';
+import * as xrpl from 'xrpl';
 
 const LOAN_BROKER_SUMMARY_CONFIG: SummaryTextConfig = {
      itemName: 'loan broker',
@@ -54,6 +56,7 @@ export class LoanBrokerSummaryComponent {
      public readonly summaryTextConfigService = inject(SummaryTextConfigService);
      public readonly utilsService = inject(UtilsService);
      private readonly walletManagerService = inject(WalletManagerService);
+     private readonly vaultStoreService = inject(VaultStoreService);
 
      getDisplayAddress(address: string | null | undefined): string {
           if (!address) return '';
@@ -371,8 +374,15 @@ export class LoanBrokerSummaryComponent {
      }
 
      getBrokerStatus(broker: LoanBrokerDisplayItem): { label: string; color: string } {
-          const cover = Number(broker.CoverAvailable ?? 0);
-          const debt = Number(broker.DebtTotal ?? 0);
+          const cover = Number(broker.CoverBalance ?? broker.CoverAvailable ?? 0);
+          const vault = broker.VaultID
+               ? this.vaultStoreService.existingVaults().find(v => (v.index || v.id) === broker.VaultID)
+               : null;
+          const asset = vault?.Asset || vault?.SendMax;
+          const rawDebt = String(broker.DebtTotal ?? '0');
+          const debt = asset === 'XRP' || asset?.currency === 'XRP'
+               ? ( /^\d+$/.test(rawDebt) ? Number(xrpl.dropsToXrp(rawDebt)) : Number(rawDebt))
+               : Number(rawDebt);
           const coverMin = broker.CoverRateMinimum ?? 0;
           // CoverRateMinimum is in 1/10th basis points of the outstanding debt
           const required = (debt * coverMin) / 100000;

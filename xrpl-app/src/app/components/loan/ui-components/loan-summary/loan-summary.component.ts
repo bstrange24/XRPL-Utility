@@ -490,11 +490,8 @@ export class LoanSummaryComponent {
 
      private selectedLoanPeriodicPaymentDrops(loan: LoanDisplayItem): bigint | null {
           const raw = String(loan.PeriodicPayment ?? '0');
-          const match = raw.trim().match(/^(\d+)(?:\.(\d*))?$/);
-          if (!match) return null;
-          const whole = BigInt(match[1]);
-          const fraction = match[2] ?? '';
-          return whole + (/[^0]/.test(fraction) ? 1n : 0n);
+          if (/^\d+$/.test(raw.trim())) return BigInt(raw.trim());
+          return this.roundXrpDecimalToDrops(raw);
      }
 
      private formatMptLoanAmount(raw: string | number | undefined, scale: number): string {

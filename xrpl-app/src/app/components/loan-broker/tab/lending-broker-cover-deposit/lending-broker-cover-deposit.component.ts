@@ -15,6 +15,7 @@ import { LoanBrokerViewModelService } from '../../../../services/loan-broker/loa
 import { AmountValidatorService } from '../../../../services/shared/validators/amount-validator/amount-validator.service';
 import { UtilsService } from '../../../../services/utils/util-service/utils.service';
 import { VaultStoreService } from '../../../../services/vault/vault-store/vault-store.service';
+import * as xrpl from 'xrpl';
 
 @Component({
      selector: 'app-lending-broker-cover-deposit',
@@ -155,7 +156,15 @@ export class LendingBrokerCoverDepositComponent {
      public selectedBrokerCoverBalance(): string | null {
           const broker = this.getSelectedBroker();
           if (!broker) return null;
-          return broker.CoverBalance?.toString() || '0';
+          if (broker.CoverBalance !== undefined && broker.CoverBalance !== null) {
+               return broker.CoverBalance.toString();
+          }
+          const rawBalance = broker.CoverAvailable?.toString();
+          if (!rawBalance) return '0';
+          if (this.isSelectedBrokerXrp() && /^\d+$/.test(rawBalance)) {
+               return xrpl.dropsToXrp(rawBalance).toString();
+          }
+          return rawBalance;
      }
 
      public selectedBrokerCoverMinimum(): string | null {
@@ -166,6 +175,39 @@ export class LendingBrokerCoverDepositComponent {
           if (min === null || min === undefined) return null;
           // Convert from 1/10th basis points to percentage
           return `${min / 1000}%`;
+     }
+
+     public selectedBrokerMinimumCoverRequired(): string | null {
+          const broker = this.getSelectedBroker();
+          if (!broker) return null;
+
+          const coverRate = broker.CoverRateMinimum;
+          if (coverRate === null || coverRate === undefined) return null;
+
+          const rawDebt = broker.DebtTotal?.toString();
+          if (!rawDebt) return '0';
+
+          let debt = parseFloat(rawDebt);
+          if (this.isSelectedBrokerXrp() && /^\d+$/.test(rawDebt)) {
+               debt = Number(xrpl.dropsToXrp(rawDebt));
+          }
+          if (!Number.isFinite(debt)) return null;
+
+          return ((debt * coverRate) / 100000).toString();
+     }
+
+     public isBelowMinimumCover(): boolean {
+          const balance = parseFloat(this.selectedBrokerCoverBalance() ?? '0');
+          const required = parseFloat(this.selectedBrokerMinimumCoverRequired() ?? '0');
+          return Number.isFinite(balance) && Number.isFinite(required) && required > 0 && balance < required;
+     }
+
+     public isSelectedBrokerXrp(): boolean {
+          const broker = this.getSelectedBroker();
+          if (!broker?.VaultID) return false;
+          const vault = this.vaultStoreService.existingVaults().find(v => (v.index || v.id) === broker.VaultID);
+          const asset: any = vault?.Asset || vault?.SendMax;
+          return !!asset && (asset === 'XRP' || (asset.currency === 'XRP' && !asset.issuer));
      }
 
      public selectedBrokerAssetType(): string {

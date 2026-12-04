@@ -1,7 +1,7 @@
 import { WorkflowStepperComponent } from '../shared/ui-components/workflow-stepper/workflow-stepper.component';
 import { OverlayModule } from '@angular/cdk/overlay';
 import { CommonModule } from '@angular/common';
-import { ChangeDetectionStrategy, Component, computed, effect, inject, input, OnDestroy, OnInit, signal } from '@angular/core';
+import { ChangeDetectionStrategy, Component, computed, effect, inject, input, OnDestroy, OnInit, signal, ViewChild } from '@angular/core';
 import * as xrpl from 'xrpl';
 import { FormsModule } from '@angular/forms';
 import { LucideAngularModule } from 'lucide-angular';
@@ -65,6 +65,12 @@ import { PermissionedDomainStoreService } from '../../services/permissioned-doma
      changeDetection: ChangeDetectionStrategy.OnPush,
 })
 export class VaultComponent extends WalletDestinationBase implements OnInit, OnDestroy {
+     @ViewChild(VaultCreateComponent) private vaultCreateComponent?: VaultCreateComponent;
+     @ViewChild(VaultDeleteComponent) private vaultDeleteComponent?: VaultDeleteComponent;
+     @ViewChild(VaultSetComponent) private vaultSetComponent?: VaultSetComponent;
+     @ViewChild(VaultClawbackComponent) private vaultClawbackComponent?: VaultClawbackComponent;
+     @ViewChild(VaultDepositWithdrawComponent) private vaultDepositWithdrawComponent?: VaultDepositWithdrawComponent;
+
      public readonly connectionGuard = inject(ConnectionGuardService);
      public readonly walletManagerService = inject(WalletManagerService);
      public readonly downloadUtilService = inject(DownloadUtilService);
@@ -582,5 +588,10 @@ export class VaultComponent extends WalletDestinationBase implements OnInit, OnD
           this.vaultStoreService.setField('selectedVaultSequence', null);
           this.vaultStoreService.setField('manuallyFetchedVault', null);
           this.vaultStoreService.setField('manualVaultId', null);
+          this.vaultCreateComponent?.resetValidationState();
+          this.vaultDeleteComponent?.resetValidationState();
+          this.vaultSetComponent?.resetValidationState();
+          this.vaultClawbackComponent?.resetValidationState();
+          this.vaultDepositWithdrawComponent?.resetValidationState();
      }
 }

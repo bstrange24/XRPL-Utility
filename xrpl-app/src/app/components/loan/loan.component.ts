@@ -66,6 +66,7 @@ import { LoanBrokerUtilService } from '../../services/loan-broker/loan-broker-ut
 export class LoanComponent extends WalletDestinationBase implements OnInit, OnDestroy {
      @ViewChild(LoanPayComponent) private loanPayComponent?: LoanPayComponent;
      @ViewChild(LoanDeleteComponent) private loanDeleteComponent?: LoanDeleteComponent;
+     @ViewChild(LoanSetComponent) private loanSetComponent?: LoanSetComponent;
 
      private loanRefreshVersion = 0;
      public readonly connectionGuard = inject(ConnectionGuardService);
@@ -686,6 +687,7 @@ export class LoanComponent extends WalletDestinationBase implements OnInit, OnDe
           this.loanStoreService.resetFormFields();
           this.loanPayComponent?.resetValidationState();
           this.loanDeleteComponent?.resetValidationState();
+          this.loanSetComponent?.resetValidationState();
 
           this.vaultStoreService.setField('amount', '');
           this.vaultStoreService.setField('vaultMetaData', '');

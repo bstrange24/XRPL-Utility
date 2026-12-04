@@ -197,6 +197,8 @@ export class LoanBrokerUtilService {
                          Data: decodedData,
                          ManagementFeeRate: node.ManagementFeeRate,
                          DebtMaximum: this.formatXRPLNumber(node.DebtMaximum),
+                         DebtTotal: this.formatXRPLNumber(node.DebtTotal),
+                         CoverAvailable: node.CoverAvailable,
                          CoverRateMinimum: node.CoverRateMinimum,
                          CoverRateLiquidation: node.CoverRateLiquidation,
                          Owner: node.Owner || '',

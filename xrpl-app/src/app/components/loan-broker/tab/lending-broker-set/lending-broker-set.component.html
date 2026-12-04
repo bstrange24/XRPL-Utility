@@ -55,7 +55,7 @@
 
                          @if (vaultId && vaultId.length > 0) {
                          <div class="mt-2">
-                              <p class="text-xs" [class.text-green-600]="isVaultIdValid()" [class.text-red-600]="isVaultIdInvalid()">{{ isVaultIdValid() ? '✅ Valid Vault ID' : '❌ Must be 64-character hex string' }}</p>
+                              <p class="text-xs" [class.text-green-600]="isVaultIdValid()" [class.text-red-600]="isVaultIdInvalid()">{{ isVaultIdValid() ? 'Valid Vault ID' : 'Must be 64-character hex string' }}</p>
                               <p class="text-xs text-gray-500">Length: {{ vaultId.length }} / 64 characters</p>
                          </div>
                          }
@@ -116,7 +116,7 @@
 
                     @if (data && data.length > 0) {
                     <div class="mt-2">
-                         <p class="text-xs" [class.text-green-600]="isDataValid()" [class.text-red-600]="isDataInvalid()">{{ isDataValid() ? '✅ Valid data' : '❌ Data exceeds 256 bytes limit' }}</p>
+                         <p class="text-xs" [class.text-green-600]="isDataValid()" [class.text-red-600]="isDataInvalid()">{{ isDataValid() ? 'Valid data' : 'Data exceeds 256 bytes limit' }}</p>
                          <p class="text-xs text-gray-500">Bytes: {{ data.length }}</p>
                     </div>
                     }

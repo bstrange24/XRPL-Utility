@@ -163,17 +163,17 @@
                }
 
                <!-- Minimum Cover Warning -->
-               @if (selectedBrokerCoverMinimum() && selectedBrokerCoverBalance()) { @if (parseFloat(selectedBrokerCoverBalance() || '0') < parseFloat(selectedBrokerCoverMinimum() || '0')) {
+               @if (isBelowMinimumCover()) {
                <div class="rounded-2xl bg-red-50 p-4 border border-red-200">
                     <div class="flex items-start gap-3">
                          <ng-icon name="heroExclamationTriangle" size="20" class="text-red-500 flex-shrink-0 mt-0.5" />
                          <div>
                               <p class="text-sm font-medium text-red-800">Below Minimum Cover</p>
-                              <p class="text-sm text-red-700 mt-1">Current balance is below the minimum cover requirement of <strong>{{ selectedBrokerCoverMinimum() }}</strong>. You should deposit enough to meet the minimum requirement.</p>
+                              <p class="text-sm text-red-700 mt-1">Current balance is below the minimum cover requirement of <strong>{{ selectedBrokerMinimumCoverRequired() }} {{ selectedBrokerAssetType() }}</strong>. You should deposit enough to meet the minimum requirement.</p>
                          </div>
                     </div>
                </div>
-               } }
+               }
           </div>
           }
 

@@ -333,6 +333,10 @@ export class LendingBrokerCoverWithdrawComponent {
      }
 
      isAmountExceedsBalance(): boolean {
+          if (!this.loanBrokerStoreService.selectedBrokerId()) return false;
+          if (!this.getSelectedBroker()) return false;
+          if (!this.isAmountTouched()) return false;
+
           const value = this.withdrawAmount;
           if (!value) return false;
           const amountNum = parseFloat(value);

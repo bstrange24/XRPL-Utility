@@ -587,6 +587,10 @@ export class VaultCreateComponent {
           this.vaultStoreService.setField('assetScale', scale);
      }
 
+     resetValidationState() {
+          // Validation visibility is controlled by the parent Vault component.
+     }
+
      toggleMptMetadataHelper() {
           this.showMptMetadataHelper.update(v => !v);
      }

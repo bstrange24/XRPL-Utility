@@ -256,4 +256,8 @@ export class VaultDeleteComponent {
      toggleVaultDataHelper() {
           this.showVaultDataHelper.set(!this.showVaultDataHelper());
      }
+
+     resetValidationState() {
+          // The Vault store reset clears delete-tab selection state.
+     }
 }

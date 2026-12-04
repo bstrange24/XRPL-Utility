@@ -413,6 +413,11 @@ export class VaultSetComponent {
           this.showDomainIdHelper.set(!this.showDomainIdHelper());
      }
 
+     resetValidationState() {
+          this.isVaultSelectorTouched.set(false);
+          this.isFormDirty.set(false);
+     }
+
      clearField(field: 'vaultMetaData' | 'assetsMaximum' | 'domainId') {
           this.vaultStoreService.setField(field, '');
      }

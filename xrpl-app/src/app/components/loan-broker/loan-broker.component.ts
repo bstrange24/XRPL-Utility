@@ -1,7 +1,7 @@
 import { WorkflowStepperComponent } from '../shared/ui-components/workflow-stepper/workflow-stepper.component';
 import { OverlayModule } from '@angular/cdk/overlay';
 import { CommonModule } from '@angular/common';
-import { ChangeDetectionStrategy, Component, computed, effect, inject, input, OnDestroy, OnInit, signal } from '@angular/core';
+import { ChangeDetectionStrategy, Component, computed, effect, inject, input, OnDestroy, OnInit, signal, ViewChild } from '@angular/core';
 import { FormsModule } from '@angular/forms';
 import { ActivatedRoute } from '@angular/router';
 import { LucideAngularModule } from 'lucide-angular';
@@ -93,6 +93,16 @@ import { LoanBrokerSummaryComponent } from './ui-components/loan-broker-summary/
      changeDetection: ChangeDetectionStrategy.OnPush,
 })
 export class LoanBrokerComponent extends WalletDestinationBase implements OnInit, OnDestroy {
+     @ViewChild(LendingBrokerCoverDepositComponent) private coverDepositComponent?: LendingBrokerCoverDepositComponent;
+     @ViewChild(LendingBrokerCoverWithdrawComponent) private coverWithdrawComponent?: LendingBrokerCoverWithdrawComponent;
+     @ViewChild(LendingBrokerCoverClawbackComponent) private coverClawbackComponent?: LendingBrokerCoverClawbackComponent;
+     @ViewChild(LendingBrokerSetComponent) private brokerSetComponent?: LendingBrokerSetComponent;
+     @ViewChild(LendingBrokerModifyComponent) private brokerModifyComponent?: LendingBrokerModifyComponent;
+     @ViewChild(LendingBrokerDeleteComponent) private brokerDeleteComponent?: LendingBrokerDeleteComponent;
+     @ViewChild(LoanDefaultComponent) private loanDefaultComponent?: LoanDefaultComponent;
+     @ViewChild(LoanImpairComponent) private loanImpairComponent?: LoanImpairComponent;
+     @ViewChild(LoanUnimpairComponent) private loanUnimpairComponent?: LoanUnimpairComponent;
+
      public readonly connectionGuard = inject(ConnectionGuardService);
      public readonly walletManagerService = inject(WalletManagerService);
      public readonly downloadUtilService = inject(DownloadUtilService);
@@ -342,7 +352,11 @@ export class LoanBrokerComponent extends WalletDestinationBase implements OnInit
                return;
           }
 
-          await this.handleTxResult(txResult, env.client, env.wallet, '', '', '', {});
+          const completedTxResult: { success: boolean; hash?: string; error?: string } = txResult;
+          if (completedTxResult.success && !this.xrplTxOptionsStore.isSimulateEnabled()) {
+               this.clearInputFields();
+          }
+          await this.handleTxResult(completedTxResult, env.client, env.wallet, '', '', '', {});
           this.txUiService.resetCurrentStepToIdle();
      }
 
@@ -495,42 +509,6 @@ export class LoanBrokerComponent extends WalletDestinationBase implements OnInit
                return 'Please wait or select a wallet';
           }
 
-          // const tab = this.checksTransactionViewModelService.activeTab();
-          // const hasSelection = !!this.checksStoreService.checkIdField?.();
-
-          // if (!this.canPerformAction()) {
-          //      if (tab === 'createCheck') {
-          //           return 'Please fill Destination and Amount';
-          //      }
-          //      if (tab === 'cashCheck' || tab === 'cancelCheck') {
-          //           if (!hasSelection) {
-          //                return 'Please select a check from the dropdown';
-          //           }
-          //           if (tab === 'cashCheck') {
-          //                if (this.checksTransactionViewModelService.selectedCheckIsExpired?.()) {
-          //                     return 'This check has expired';
-          //                }
-          //                if (this.checksStoreService.amount() === '') {
-          //                     return 'Amount to cash cannot be empty';
-          //                }
-
-          //                if (this.checksStoreService.amount()) {
-          //                     const num = Number.parseFloat(this.checksStoreService.amount());
-          //                     if (num > AppConstants.MAX_TOKEN_COUNT) {
-          //                          return 'Maximum XRP/Tokens cannot exceed 10,000,000,000,000,000.';
-          //                     }
-          //                     if (num < 0) {
-          //                          return 'Amount must be greater than 0';
-          //                     }
-          //                     if (num > Number.parseFloat(this.checksStoreService.totalCheckAmount())) {
-          //                          return `Amount exceeds total check value.`;
-          //                     }
-          //                }
-          //           }
-          //      }
-          //      return 'Cannot perform this action';
-          // }
-
           return '';
      }
 
@@ -543,6 +521,15 @@ export class LoanBrokerComponent extends WalletDestinationBase implements OnInit
           this.txUiService.disableAdditionalFields();
           this.loanBrokerStoreService.resetFormFields();
           this.loanStoreService.resetFormFields();
+          this.coverDepositComponent?.resetValidationState();
+          this.coverWithdrawComponent?.resetValidationState();
+          this.coverClawbackComponent?.resetValidationState();
+          this.brokerSetComponent?.resetValidationState();
+          this.brokerModifyComponent?.resetValidationState();
+          this.brokerDeleteComponent?.resetValidationState();
+          this.loanDefaultComponent?.resetValidationState();
+          this.loanImpairComponent?.resetValidationState();
+          this.loanUnimpairComponent?.resetValidationState();
           this.loanBrokerViewModelService.selectedDestinationTag.set(null);
 
           this.vaultStoreService.setField('amount', '');
