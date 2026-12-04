@@ -231,14 +231,76 @@ export class LoanTransactionBuilderService {
                     value: this.mptUtilService.convertToBaseUnits(paymentAmount, loanState.assetScale),
                };
           } else if (asset?.currency && asset?.issuer) {
+               const selectedLoan = loanState.existingLoans?.find((item: any) =>
+                    [item.id, item.index, item.LoanID].some(id => id && String(id) === String(loanState.selectedLoanId))
+               );
+               const loanScale = Number(selectedLoan?.LoanScale);
+               const decimalPlaces = Number.isInteger(loanScale) && loanScale < 0
+                    ? Math.min(15, Math.abs(loanScale))
+                    : 15;
                return {
                     currency: this.utilsService.encodeIfNeeded(asset.currency),
-                    value: paymentAmount,
+                    value: this.roundIssuedCurrencyUp(paymentAmount, decimalPlaces),
                     issuer: asset.issuer,
                };
           }
 
           throw new Error('Unsupported asset type for loan payment');
+     }
+
+     private normalizeIssuedCurrencyAmount(raw: string): string {
+          const match = raw.trim().match(/^(\d+)(?:\.(\d*))?$/);
+          if (!match) throw new Error('Invalid issued currency payment amount');
+
+         const wholeDigits = BigInt(match[1]).toString();
+         const fraction = match[2] ?? '';
+         const digits = `${wholeDigits}${fraction}`;
+         const firstSignificant = digits.search(/[1-9]/);
+         if (firstSignificant < 0) return '0';
+
+         const keepEnd = firstSignificant + 16;
+         let coefficient = digits.slice(firstSignificant, keepEnd);
+         if (!coefficient) return '0';
+
+         if (digits.length > keepEnd) {
+              let rounded = BigInt(coefficient);
+              if (digits[keepEnd] >= '5') rounded += 1n;
+              coefficient = rounded.toString();
+         }
+
+         const decimalPosition = wholeDigits.length - firstSignificant;
+         if (decimalPosition <= 0) {
+              const zeros = '0'.repeat(-decimalPosition);
+              return `0.${zeros}${coefficient}`.replace(/(?:\.?)0+$/, '') || '0';
+         }
+         if (decimalPosition >= coefficient.length) {
+              const zeros = '0'.repeat(decimalPosition - coefficient.length);
+              return `${coefficient}${zeros}`;
+         }
+
+         const normalized = `${coefficient.slice(0, decimalPosition)}.${coefficient.slice(decimalPosition)}`.replace(/(?:\.?)0+$/, '');
+         return normalized || '0';
+     }
+
+     private roundIssuedCurrencyUp(raw: string, decimalPlaces: number): string {
+         const match = raw.trim().match(/^(\d+)(?:\.(\d*))?$/);
+         if (!match) throw new Error('Invalid issued currency payment amount');
+
+         const whole = BigInt(match[1]);
+         const fraction = match[2] ?? '';
+         const places = Math.max(0, Math.min(15, decimalPlaces));
+         const kept = fraction.slice(0, places).padEnd(places, '0');
+         let roundedFraction = BigInt(kept || '0');
+         if (fraction.slice(places).search(/[^0]/) >= 0) {
+              roundedFraction += 1n;
+              if (roundedFraction >= 10n ** BigInt(places) && places > 0) {
+                   return (whole + 1n).toString();
+              }
+         }
+
+         if (places === 0) return whole.toString();
+         const trimmedFraction = roundedFraction.toString().padStart(places, '0').replace(/0+$/, '');
+         return trimmedFraction ? `${whole}.${trimmedFraction}` : whole.toString();
      }
 
      /**

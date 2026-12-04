@@ -49,6 +49,7 @@ export class LoanPayComponent {
      private isAmountTouched = signal(false);
      private isFlagTouched = signal(false);
      private isFormDirty = signal(false);
+     private lateInterestIssuedSnapshot: { key: string; value: string } | null = null;
 
      // Outputs
      readonly canPayLoanChange = output<boolean>();
@@ -111,6 +112,7 @@ export class LoanPayComponent {
                this.loanStoreService.setField('loanBrokerId', '');
                this.loanStoreService.setField('paymentAmount', '');
                this.loanStoreService.setField('assetScale', null);
+               this.lateInterestIssuedSnapshot = null;
                this.loanBrokerIdSelected.emit('');
                return;
           }
@@ -122,6 +124,7 @@ export class LoanPayComponent {
                this.loanStoreService.setField('selectedLoanId', item.id);
                this.loanStoreService.setField('loanBrokerId', loan?.LoanBrokerID || '');
                this.loanStoreService.setField('assetScale', null);
+               this.lateInterestIssuedSnapshot = null;
                // Reset payment amount when loan changes
                this.loanStoreService.setField('paymentAmount', '');
                // Reset flags
@@ -148,6 +151,16 @@ export class LoanPayComponent {
      });
 
      isAssetXRP = computed(() => this.isSelectedLoanXrp());
+
+     isAssetIOU = computed(() => {
+          const selectedLoan = this.getSelectedLoan();
+          if (!selectedLoan) return false;
+          const broker = this.loanBrokerStoreService.existingBrokers().find(b =>
+               [b.id, b.index, b.LoanBrokerID].some(id => id && String(id) === selectedLoan.LoanBrokerID));
+          const vault = this.vaultStoreService.existingVaults().find(v => (v.index || v.id) === broker?.VaultID);
+          const asset = vault?.Asset || vault?.SendMax;
+          return !!asset && !!asset.currency && asset.currency !== 'XRP' && !!asset.issuer && !asset.mpt_issuance_id;
+     });
 
      // Selected loan getters
      public selectedLoanBrokerId(): string {
@@ -229,7 +242,166 @@ export class LoanPayComponent {
                if (periodicDrops === null || feeDrops === null) return '';
                return `${this.formatXrpDrops((periodicDrops + feeDrops).toString())} XRP`;
           }
+          if (this.isAssetIOU()) {
+              const remaining = String(loan.TotalValueOutstanding ?? loan.PrincipalOutstanding ?? '0');
+              const scale = this.selectedLoanLoanScale();
+              const base = Number(loan.PaymentRemaining ?? 0) === 1
+                   ? remaining
+                   : this.roundIssuedCurrencyUp(periodic, scale);
+              let minimum = this.addIssuedCurrencyAmounts(base, serviceFee);
+              if (this.loanStoreService.tfLoanLatePayment()) {
+                   minimum = this.addIssuedCurrencyAmounts(minimum, String(loan.LatePaymentFee ?? '0'));
+                   minimum = this.addIssuedCurrencyAmounts(minimum, this.roundIssuedCurrencyUp(this.selectedLoanLateInterestIssued(), scale));
+              }
+              return this.roundIssuedCurrencyUp(minimum, scale);
+          }
           return `${periodic}`;
+     }
+
+     onPaymentAmountInput(event: Event): void {
+          if (!this.isAssetIOU()) {
+               this.amountValidatorService.onAmountInput(event, 'loan');
+               return;
+          }
+
+          const input = event.target as HTMLInputElement;
+          let value = input.value.replace(/[^\d.]/g, '');
+          const parts = value.split('.');
+          if (parts.length > 2) value = `${parts[0]}.${parts.slice(1).join('')}`;
+          if (value.startsWith('0') && value.length > 1 && !value.startsWith('0.')) {
+               value = value.replace(/^0+/, '') || '0';
+          }
+          if (value !== input.value) {
+               const cursorPosition = input.selectionStart;
+               input.value = value;
+               if (cursorPosition !== null) input.setSelectionRange(Math.min(cursorPosition, value.length), Math.min(cursorPosition, value.length));
+          }
+          this.loanStoreService.setField('paymentAmount', value === '.' ? '' : value);
+     }
+
+     onPaymentAmountBlur(event: FocusEvent): void {
+          if (!this.isAssetIOU()) {
+               this.amountValidatorService.onAmountBlur(event, 'loan');
+               return;
+          }
+
+          const input = event.target as HTMLInputElement;
+         const normalized = this.roundIssuedCurrencyUp(input.value, this.selectedLoanLoanScale());
+          input.value = normalized;
+          this.loanStoreService.setField('paymentAmount', normalized);
+     }
+
+     private selectedLoanLoanScale(): number {
+         const loan = this.getSelectedLoan();
+         const loanScale = loan?.LoanScale;
+         if (typeof loanScale !== 'number' || !Number.isInteger(loanScale) || loanScale >= 0) return 0;
+         return Math.min(15, Math.abs(loanScale));
+     }
+
+     private roundIssuedCurrencyUp(raw: string, decimalPlaces: number): string {
+         const match = raw.trim().match(/^(\d+)(?:\.(\d*))?$/);
+         if (!match) return '';
+
+         const whole = BigInt(match[1]);
+         const fraction = match[2] ?? '';
+         const places = Math.max(0, Math.min(15, decimalPlaces));
+         const kept = fraction.slice(0, places).padEnd(places, '0');
+         let roundedFraction = BigInt(kept || '0');
+         if (fraction.slice(places).search(/[^0]/) >= 0) {
+              roundedFraction += 1n;
+              if (roundedFraction >= 10n ** BigInt(places) && places > 0) {
+                   roundedFraction = 0n;
+                   return (whole + 1n).toString();
+              }
+         }
+
+         if (places === 0) return whole.toString();
+         const trimmedFraction = roundedFraction.toString().padStart(places, '0').replace(/0+$/, '');
+         return trimmedFraction ? `${whole}.${trimmedFraction}` : whole.toString();
+     }
+
+     private normalizeIssuedCurrencyAmount(raw: string): string {
+          const match = raw.trim().match(/^(\d+)(?:\.(\d*))?$/);
+          if (!match) return '';
+
+         const wholeDigits = BigInt(match[1]).toString();
+         const fraction = match[2] ?? '';
+         const digits = `${wholeDigits}${fraction}`;
+         const firstSignificant = digits.search(/[1-9]/);
+         if (firstSignificant < 0) return '0';
+
+         const keepEnd = firstSignificant + 16;
+         let coefficient = digits.slice(firstSignificant, keepEnd);
+         if (!coefficient) return '0';
+
+         if (digits.length > keepEnd) {
+              let rounded = BigInt(coefficient);
+              if (digits[keepEnd] >= '5') rounded += 1n;
+              coefficient = rounded.toString();
+         }
+
+         const decimalPosition = wholeDigits.length - firstSignificant;
+         if (decimalPosition <= 0) {
+              const zeros = '0'.repeat(-decimalPosition);
+              return `0.${zeros}${coefficient}`.replace(/\.?0+$/, '') || '0';
+         }
+         if (decimalPosition >= coefficient.length) {
+              const zeros = '0'.repeat(decimalPosition - coefficient.length);
+              return `${coefficient}${zeros}`;
+         }
+
+         const normalized = `${coefficient.slice(0, decimalPosition)}.${coefficient.slice(decimalPosition)}`.replace(/\.?0+$/, '');
+         return normalized || '0';
+     }
+
+     private issuedCurrencyToScale(raw: string): bigint {
+          const normalized = this.normalizeIssuedCurrencyAmount(raw);
+          const [whole = '0', fraction = ''] = normalized.split('.');
+          return BigInt(whole) * 10n ** 15n + BigInt(fraction.padEnd(15, '0') || '0');
+     }
+
+     private formatIssuedCurrencyScale(value: bigint): string {
+          const scale = 10n ** 15n;
+          const whole = value / scale;
+          const fraction = (value % scale).toString().padStart(15, '0').replace(/0+$/, '');
+          return fraction ? `${whole}.${fraction}` : whole.toString();
+     }
+
+     private addIssuedCurrencyAmounts(left: string, right: string): string {
+          return this.formatIssuedCurrencyScale(this.issuedCurrencyToScale(left) + this.issuedCurrencyToScale(right));
+     }
+
+     private selectedLoanLateInterestIssued(): string {
+         const loan = this.getSelectedLoan();
+         if (!loan) return '0';
+
+         const dueRippleSeconds = Number(loan.NextPaymentDueDate ?? 0);
+         if (!dueRippleSeconds) return '0';
+
+         const lateInterestRate = Number(loan.LateInterestRate ?? 0);
+         if (!Number.isInteger(lateInterestRate) || lateInterestRate < 0) return '0';
+
+         const principalRaw = String(loan.PrincipalOutstanding ?? '0');
+         const loanId = String(loan.id ?? loan.index ?? loan.LoanBrokerID ?? '');
+         const key = `${loanId}|${dueRippleSeconds}|${principalRaw}|${lateInterestRate}`;
+         if (this.lateInterestIssuedSnapshot?.key === key) {
+              return this.lateInterestIssuedSnapshot.value;
+         }
+
+         const nowRippleSeconds = Math.floor(Date.now() / 1000) - 946684800;
+         const secondsOverdue = Math.max(0, nowRippleSeconds - dueRippleSeconds);
+         const principal = this.issuedCurrencyToScale(
+              principalRaw,
+         );
+         const secondsPerYear = 31536000n;
+         const rateDenominator = 100000n;
+         const numerator = principal * BigInt(lateInterestRate) * BigInt(secondsOverdue);
+         const denominator = rateDenominator * secondsPerYear;
+         const grossScale = (numerator + denominator - 1n) / denominator;
+
+         const value = this.formatIssuedCurrencyScale(grossScale);
+         this.lateInterestIssuedSnapshot = { key, value };
+         return value;
      }
 
      private formatMptLoanAmount(raw: string | number | undefined, scale: number): string {
@@ -268,6 +440,7 @@ export class LoanPayComponent {
                    return `${this.formatXrpDrops(maximumDrops.toString())} XRP`;
                }
           }
+          if (this.isAssetIOU()) return this.normalizeIssuedCurrencyAmount(String(raw));
           return String(raw);
      }
 
@@ -474,6 +647,10 @@ export class LoanPayComponent {
           if (this.isAssetMPT()) {
                return !this.mptAmountValidationError();
           }
+          if (this.isAssetIOU()) {
+               return /^(\d+)(?:\.\d+)?$/.test(value)
+                    && (this.normalizeIssuedCurrencyAmount(value).length > 0);
+          }
 
           return true;
      }
@@ -486,7 +663,8 @@ export class LoanPayComponent {
      isAmountInvalid(): boolean {
           const value = this.paymentAmount;
           if (!value) return false;
-          return this.amountValidatorService.isAmountInvalid() || !!this.mptAmountValidationError();
+         return this.amountValidatorService.isAmountInvalid() || !!this.mptAmountValidationError()
+              || (this.isAssetIOU() && !/^(\d+)(?:\.\d+)?$/.test(value));
      }
 
      private mptAmountValidationError(): string | null {
@@ -512,6 +690,15 @@ export class LoanPayComponent {
                if (amountDrops === null || maximumDrops === null) return false;
                return amountDrops > maximumDrops;
           }
+          if (this.isAssetIOU()) {
+               if (this.loanStoreService.tfLoanLatePayment()) return false;
+               const balance = this.selectedLoanRemainingBalance();
+               try {
+                    return this.issuedCurrencyToScale(value) > this.issuedCurrencyToScale(balance);
+               } catch {
+                    return false;
+               }
+          }
 
           const amountNum = parseFloat(value);
           if (isNaN(amountNum)) return false;
@@ -525,7 +712,17 @@ export class LoanPayComponent {
 
      isAmountBelowMinimum(): boolean {
           const value = this.paymentAmount;
-          if (!value || !this.isAssetXRP()) return false;
+          if (!value) return false;
+          if (this.isAssetIOU()) {
+               if (this.selectedLoanStatus() === 'closed') return false;
+               if (this.loanStoreService.tfLoanFullPayment()) return false;
+               try {
+                    return this.issuedCurrencyToScale(value) < this.issuedCurrencyToScale(this.selectedLoanMinimumPayment());
+               } catch {
+                    return false;
+               }
+          }
+          if (!this.isAssetXRP()) return false;
           if (this.selectedLoanStatus() === 'closed') return false;
 
            if (this.loanStoreService.tfLoanFullPayment()) return false;

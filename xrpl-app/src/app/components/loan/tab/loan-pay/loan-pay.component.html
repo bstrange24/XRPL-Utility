@@ -77,8 +77,13 @@
                     </div>
                     } @if (selectedLoanMinimumPayment()) {
                     <div>
-                         <p class="text-xs text-gray-500">Minimum Payment (with interest)</p>
+                         <p class="text-xs text-gray-500">
+                              {{ isAssetIOU() && loanStoreService.tfLoanLatePayment() ? 'Estimated late payment minimum' : 'Minimum Payment (with interest)' }}
+                         </p>
                          <p class="font-mono text-sm font-semibold text-gray-900">{{ selectedLoanMinimumPayment() }}</p>
+                         @if (isAssetIOU() && loanStoreService.tfLoanLatePayment()) {
+                         <p class="text-xs text-amber-700">Late interest continues to accrue. Enter a higher maximum payment to allow for interest before the transaction is validated; only the amount due is charged. You must hold the full maximum amount.</p>
+                         }
                     </div>
                     }
                     <div>
@@ -113,6 +118,8 @@
                               <span class="text-purple-600">MPT Token</span>
                               } @else if (isAssetXRP()) {
                               <span class="text-yellow-600">XRP</span>
+                              } @else if (isAssetIOU()) {
+                              <span class="text-blue-600">IOU</span>
                               } @else {
                               <span class="text-gray-600">Loading asset details...</span>
                               }
@@ -153,8 +160,8 @@
                               [isValid]="isAmountValid() && paymentAmount.length > 0"
                               [isInvalid]="isAmountInvalid() && paymentAmount.length > 0"
                               (keydown)="utilsService.preventNegative($event)"
-                              (input)="amountValidatorService.onAmountInput($event, 'loan')"
-                              (blur)="amountValidatorService.onAmountBlur($event, 'loan')"
+                              (input)="onPaymentAmountInput($event)"
+                              (blur)="onPaymentAmountBlur($event)"
                               (keypress)="amountValidatorService.onAmountKeyPress($event)"
                               [ngModel]="paymentAmount"
                               (ngModelChange)="paymentAmount = $event"
