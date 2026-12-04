@@ -42,6 +42,7 @@ export class LendingBrokerCoverDepositComponent {
      private isAmountTouched = signal(false);
      private isFormDirty = signal(false);
      manualBrokerId = signal<string>('');
+     manualBrokerEntry = signal(false);
      isLoadingBroker = signal(false);
      brokerFetchError = signal<string | null>(null);
 
@@ -117,6 +118,8 @@ export class LendingBrokerCoverDepositComponent {
      public onBrokerSelected(item: SelectItem | null) {
           this.isBrokerSelectorTouched.set(true);
           this.isFormDirty.set(true);
+          this.manualBrokerEntry.set(false);
+          this.manualBrokerId.set('');
 
           if (!item?.id) {
                this.loanBrokerStoreService.setField('selectedBrokerId', null);
@@ -251,6 +254,7 @@ export class LendingBrokerCoverDepositComponent {
      // Add handler for manual entry
      async onManualBrokerIdChange(value: string) {
           this.manualBrokerId.set(value);
+          this.manualBrokerEntry.set(value.trim().length > 0);
           this.brokerFetchError.set(null);
 
           // Clear selection if empty
@@ -395,5 +399,7 @@ export class LendingBrokerCoverDepositComponent {
           this.isBrokerSelectorTouched.set(false);
           this.isAmountTouched.set(false);
           this.isFormDirty.set(false);
+          this.manualBrokerEntry.set(false);
+          this.manualBrokerId.set('');
      }
 }

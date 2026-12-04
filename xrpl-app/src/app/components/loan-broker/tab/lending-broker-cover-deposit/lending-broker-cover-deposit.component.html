@@ -25,10 +25,12 @@
                <app-field-helper title="Select Broker" [items]="brokerSelectorHelperItems" [show]="showBrokerSelectorHelper" />
           </div>
 
+          @if (!selectedBrokerItem() || manualBrokerEntry()) {
           <div class="mt-4">
                <p class="text-xs text-gray-500 mb-2">Or enter Broker ID manually:</p>
                <div class="relative">
                     <input type="text" class="input-base-with-validation font-mono text-sm" [ngModel]="manualBrokerId()" (ngModelChange)="onManualBrokerIdChange($event)" placeholder="Enter Broker ID (hex string)" app-focus-border [isValid]="isBrokerIdValid() && !isLoadingBroker()" [isInvalid]="isBrokerIdInvalid() || !!brokerFetchError()" />
+                    <app-input-icons [isValid]="isBrokerIdValid() && !isLoadingBroker()" [isInvalid]="isBrokerIdInvalid() || !!brokerFetchError()" [showClear]="!!manualBrokerId()" (clear)="onManualBrokerIdChange('')" />
 
                     <!-- Loading indicator -->
                     @if (isLoadingBroker()) {
@@ -78,6 +80,7 @@
                     }
                </div>
           </div>
+          }
           }
 
           <!-- Deposit Fields -->

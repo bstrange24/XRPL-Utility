@@ -109,6 +109,13 @@ export class LoanSetComponent {
           void this.loadSelectedBrokerFromLedger(value);
      }
 
+     manualBrokerEntry = signal(false);
+
+     onManualLoanBrokerIdChange(value: string) {
+          this.manualBrokerEntry.set(value.trim().length > 0);
+          this.loanBrokerId = value;
+     }
+
      get counterpartySeed() {
           return this.loanStoreService.counterpartySeed();
      }
@@ -515,6 +522,7 @@ export class LoanSetComponent {
      public onBrokerSelected(item: SelectItem | null) {
           this.isBrokerIdTouched.set(true);
           this.isFormDirty.set(true);
+          this.manualBrokerEntry.set(false);
 
           if (!item?.id) {
                this.loanStoreService.setField('loanBrokerId', '');
@@ -774,5 +782,6 @@ export class LoanSetComponent {
           this.isDataTouched.set(false);
           this.isFormDirty.set(false);
           this.isCounterpartyValid.set(false);
+          this.manualBrokerEntry.set(false);
      }
 }

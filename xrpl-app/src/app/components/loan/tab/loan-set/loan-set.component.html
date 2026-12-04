@@ -44,11 +44,12 @@
                     </div>
 
                     <!-- Manual entry option -->
+                    @if (!selectedBrokerItem() || manualBrokerEntry()) {
                     <div>
                          <p class="text-xs text-gray-500 mb-1">Or enter Broker ID manually:</p>
                          <div class="relative">
-                              <input type="text" class="input-base-with-validation font-mono text-sm" app-focus-border [isValid]="isBrokerIdValid() && loanBrokerId.length > 0" [isInvalid]="isBrokerIdInvalid() && loanBrokerId.length > 0" [ngModel]="loanBrokerId" (ngModelChange)="loanBrokerId = $event" placeholder="64-character hex string" />
-                              <app-input-icons [isValid]="isBrokerIdValid() && loanBrokerId.length > 0" [isInvalid]="isBrokerIdInvalid() && loanBrokerId.length > 0" [showClear]="!!loanBrokerId" (clear)="loanBrokerId = ''" />
+                              <input type="text" class="input-base-with-validation font-mono text-sm" app-focus-border [isValid]="isBrokerIdValid() && loanBrokerId.length > 0" [isInvalid]="isBrokerIdInvalid() && loanBrokerId.length > 0" [ngModel]="loanBrokerId" (ngModelChange)="onManualLoanBrokerIdChange($event)" placeholder="64-character hex string" />
+                              <app-input-icons [isValid]="isBrokerIdValid() && loanBrokerId.length > 0" [isInvalid]="isBrokerIdInvalid() && loanBrokerId.length > 0" [showClear]="!!loanBrokerId" (clear)="onManualLoanBrokerIdChange('')" />
                          </div>
 
                          @if (loanBrokerId && loanBrokerId.length > 0) {
@@ -60,6 +61,7 @@
 
                          <app-field-helper title="Loan Broker ID" [items]="brokerIdHelperItems" [show]="showBrokerIdHelper" />
                     </div>
+                    }
                </div>
 
                <!-- Principal Requested -->

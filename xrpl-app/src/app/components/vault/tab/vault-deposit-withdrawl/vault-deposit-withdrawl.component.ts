@@ -82,6 +82,7 @@ export class VaultDepositWithdrawComponent {
      showVaultDestinationHelper = signal(false);
      isFocused = signal(false);
      isDestinationValid = signal(false);
+     manualVaultEntry = signal(false);
      // manualVaultId = signal<string>('');
 
      // Add a loading state
@@ -172,6 +173,7 @@ export class VaultDepositWithdrawComponent {
 
      async onManualVaultIdChange(value: string) {
           this.vaultStoreService.setField('manualVaultId', value);
+          this.manualVaultEntry.set(value.trim().length > 0);
           this.vaultFetchError.set(null);
           this.isVaultSelectorTouched.set(true);
           this.isFormDirty.set(true);
@@ -398,6 +400,8 @@ export class VaultDepositWithdrawComponent {
      public onVaultSelected(item: SelectItem | null) {
           this.isVaultSelectorTouched.set(true);
           this.isFormDirty.set(true);
+          this.manualVaultEntry.set(false);
+          this.vaultStoreService.setField('manualVaultId', '');
 
           if (!item?.id) {
                this.vaultStoreService.setField('selectedVaultId', null);
@@ -874,5 +878,6 @@ export class VaultDepositWithdrawComponent {
           this.isDestinationTouched.set(false);
           this.isFormDirty.set(false);
           this.isActionSelected.set(false);
+          this.manualVaultEntry.set(false);
      }
 }

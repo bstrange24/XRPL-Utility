@@ -72,26 +72,28 @@
                     <app-field-helper title="Select Vault" [items]="vaultSelectorHelperItems" [show]="showVaultSelectorHelper" />
                </div>
 
+               @if (!selectedVaultItem() || manualVaultEntry()) {
                <div class="mt-2">
                     <p class="text-xs text-gray-500 mb-2">Or enter Vault ID manually:</p>
                     <div class="relative">
-                         <input type="text" class="input-base-with-validation font-mono text-sm" [ngModel]="vaultStoreService.manualVaultId()" (ngModelChange)="onManualVaultIdChange($event)" placeholder="Enter Vault ID (hex string)" app-focus-border [isValid]="isVaultIdValid() && !isLoadingVault()" [isInvalid]="isVaultIdInvalid() || !!vaultFetchError()" />
+                         <input type="text" class="input-base-with-validation font-mono text-sm pr-12" [ngModel]="vaultStoreService.manualVaultId()" (ngModelChange)="onManualVaultIdChange($event)" placeholder="Enter Vault ID (hex string)" app-focus-border [isValid]="isVaultIdValid() && !isLoadingVault()" [isInvalid]="isVaultIdInvalid() || !!vaultFetchError()" />
 
                          <!-- Loading indicator -->
                          @if (isLoadingVault()) {
-                         <div class="absolute right-3 top-1/2 -translate-y-1/2">
+                         <div class="absolute right-12 top-1/2 -translate-y-1/2">
                               <div class="animate-spin h-4 w-4 border-2 border-blue-500 border-t-transparent rounded-full"></div>
                          </div>
                          }
+                         <app-input-icons [isValid]="isVaultIdValid() && !isLoadingVault()" [isInvalid]="isVaultIdInvalid() || !!vaultFetchError()" [showClear]="!!vaultStoreService.manualVaultId()" (clear)="onManualVaultIdChange('')" />
                     </div>
 
-                    <!-- Error message -->
-                    <!-- @if (vaultFetchError()) {
+                    @if (vaultFetchError()) {
                     <p class="form-error mt-2">{{ vaultFetchError() }}</p>
-                    } @if (closedEndedVaultDateError()) {
-                    <p class="form-error mt-2">{{ closedEndedVaultDateError() }}</p>
-                    } -->
+                    } @else if (vaultStoreService.manualVaultId()?.length) {
+                    <p class="text-xs mt-2" [class.text-green-600]="isVaultIdValid()" [class.text-red-600]="isVaultIdInvalid()">{{ isVaultIdValid() ? 'Valid Vault ID' : 'Vault ID must be hexadecimal and at least 10 characters' }}</p>
+                    }
                </div>
+               }
 
                <!-- Vault Details Display -->
                @if (selectedVaultItem() && vaultStoreService.selectedVaultId()) {

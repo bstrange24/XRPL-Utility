@@ -44,6 +44,7 @@ export class LendingBrokerCoverWithdrawComponent {
      private isFormDirty = signal(false);
      private isDestinationValid = signal(false);
      manualBrokerId = signal<string>('');
+     manualBrokerEntry = signal(false);
      isLoadingBroker = signal(false);
      brokerFetchError = signal<string | null>(null);
 
@@ -174,6 +175,7 @@ export class LendingBrokerCoverWithdrawComponent {
      // Add handler for manual entry
      async onManualBrokerIdChange(value: string) {
           this.manualBrokerId.set(value);
+          this.manualBrokerEntry.set(value.trim().length > 0);
           this.brokerFetchError.set(null);
 
           // Clear selection if empty
@@ -243,6 +245,8 @@ export class LendingBrokerCoverWithdrawComponent {
      public onBrokerSelected(item: SelectItem | null) {
           this.isBrokerSelectorTouched.set(true);
           this.isFormDirty.set(true);
+          this.manualBrokerEntry.set(false);
+          this.manualBrokerId.set('');
 
           if (!item?.id) {
                this.loanBrokerStoreService.setField('selectedBrokerId', null);
@@ -464,5 +468,7 @@ export class LendingBrokerCoverWithdrawComponent {
           this.isFormDirty.set(false);
           this.isDestinationValid.set(false);
           this._destinationTag.set(null);
+          this.manualBrokerEntry.set(false);
+          this.manualBrokerId.set('');
      }
 }
