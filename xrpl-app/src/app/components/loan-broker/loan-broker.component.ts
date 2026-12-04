@@ -424,7 +424,6 @@ export class LoanBrokerComponent extends WalletDestinationBase implements OnInit
                mainComponent: LoanBrokerRequirementsInfoComponent,
                mainInputs: {
                     activeTab: this.activeTabForRequirements,
-                    page: this.activeTabForRequirements,
                },
           });
      }

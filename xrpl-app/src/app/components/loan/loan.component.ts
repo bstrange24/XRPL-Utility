@@ -592,7 +592,6 @@ export class LoanComponent extends WalletDestinationBase implements OnInit, OnDe
                mainComponent: LoanRequirementsInfoComponent,
                mainInputs: {
                     activeTab: this.activeTabForRequirements,
-                    page: this.activeTabForRequirements,
                },
           });
      }

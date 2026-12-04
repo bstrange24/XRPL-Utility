@@ -509,7 +509,6 @@ export class VaultComponent extends WalletDestinationBase implements OnInit, OnD
                mainComponent: VaultRequirementsInfoComponent,
                mainInputs: {
                     activeTab: this.activeTabForRequirements,
-                    page: this.activeTabForRequirements,
                },
           });
      }
