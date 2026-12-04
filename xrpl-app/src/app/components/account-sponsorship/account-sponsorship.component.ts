@@ -2,6 +2,7 @@ import { CommonModule } from '@angular/common';
 import { ChangeDetectionStrategy, Component, computed, effect, inject, OnDestroy, OnInit, untracked } from '@angular/core';
 import { ActivatedRoute } from '@angular/router';
 import * as xrpl from 'xrpl';
+import { Subscription } from 'rxjs';
 
 import { AppConstants } from '../../core/app.constants';
 import { AcccountDataService } from '../../services/account-data/acccount-data.service';
@@ -27,6 +28,7 @@ import { TransactionPreviewComponent } from '../shared/transaction-preview/trans
 import { ExecutionTimeDisplayComponent } from '../shared/ui-components/execution-time/execution-time.component';
 import { TabMenuWithInfoComponent } from '../shared/ui-components/tab-with-menu/tab-with-info.component';
 import { WarningMessageComponent } from '../shared/ui-components/warning-message/warning-message.component';
+import { WorkflowStepperComponent } from '../shared/ui-components/workflow-stepper/workflow-stepper.component';
 import { SPONSORSHIP_ROLE, SPONSORSHIP_TAB, SponsorshipTab } from './constants/sponsorship.constants';
 import { SPONSORSHIP_TAB_META, SPONSORSHIP_TABS } from './constants/sponsorship.ui';
 import { SponsorshipCosignComponent } from './tab/sponsorship-cosign/sponsorship-cosign.component';
@@ -40,7 +42,7 @@ import { SponsorshipSummaryComponent } from './ui-components/sponsorship-summary
 @Component({
      selector: 'app-account-sponsorship',
      standalone: true,
-     imports: [CommonModule, TabMenuWithInfoComponent, WarningMessageComponent, ButtonTooltipComponent, TransactionOptionsComponent, TransactionPreviewComponent, ExecutionTimeDisplayComponent, SponsorshipManageComponent, SponsorshipTransferComponent, SponsorshipCosignComponent, SponsorshipDeleteComponent, SponsorshipLedgerComponent],
+     imports: [CommonModule, TabMenuWithInfoComponent, WarningMessageComponent, ButtonTooltipComponent, TransactionOptionsComponent, TransactionPreviewComponent, ExecutionTimeDisplayComponent, WorkflowStepperComponent, SponsorshipManageComponent, SponsorshipTransferComponent, SponsorshipCosignComponent, SponsorshipDeleteComponent, SponsorshipLedgerComponent],
      templateUrl: './account-sponsorship.component.html',
      styleUrl: './account-sponsorship.component.css',
      changeDetection: ChangeDetectionStrategy.OnPush,
@@ -55,6 +57,7 @@ export class AccountSponsorshipComponent extends WalletDestinationBase implement
      private readonly rightPanelService = inject(RightPanelService);
      private readonly reserveService = inject(XrpReserveService);
      private accountDetailsRequestId = 0;
+     private routeQueryParamsSubscription?: Subscription;
 
      readonly menuTabs = SPONSORSHIP_TABS;
      readonly tabMeta = SPONSORSHIP_TAB_META;
@@ -77,10 +80,17 @@ export class AccountSponsorshipComponent extends WalletDestinationBase implement
                mainComponent: SponsorshipRequirementInfoComponent,
           });
           this.applyTabFromQueryParam(this.route, SPONSORSHIP_TAB, tab => this.setTab(tab));
+          this.routeQueryParamsSubscription = this.route.queryParamMap.subscribe(queryParams => {
+               const tab = queryParams.get('tab');
+               if (tab && SPONSORSHIP_TAB.includes(tab as SponsorshipTab)) {
+                    this.setTab(tab as SponsorshipTab);
+               }
+          });
           void this.getAccountDetails(false);
      }
 
      ngOnDestroy(): void {
+          this.routeQueryParamsSubscription?.unsubscribe();
           this.accountDetailsRequestId++;
      }
 

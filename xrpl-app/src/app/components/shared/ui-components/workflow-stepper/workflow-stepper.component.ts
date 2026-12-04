@@ -1,17 +1,37 @@
 import { ChangeDetectionStrategy, Component, computed, input, signal } from '@angular/core';
 import { RouterLink } from '@angular/router';
 
-type WorkflowPage = 'vault' | 'broker' | 'loan';
+type WorkflowPage = 'vault' | 'broker' | 'loan' | 'sponsorship';
 
 interface WorkflowStep {
      page: WorkflowPage;
+     tab?: string;
      title: string;
      route: string;
+     queryParams?: Record<string, string>;
      actions: string;
      hint: string;
 }
 
 const STEPS: WorkflowStep[] = [
+     {
+          page: 'sponsorship',
+          tab: 'manage',
+          title: '1. Manage Sponsorship',
+          route: '/account-sponsorship',
+          queryParams: { tab: 'manage' },
+          actions: 'Establish or update the prefunded sponsorship relationship and set fee, reserve, and signature requirements.',
+          hint: 'This creates the Sponsorship ledger entry. Sponsorship is not fully functional until the required party completes the applicable transaction co-signature.',
+     },
+     {
+          page: 'sponsorship',
+          tab: 'cosign',
+          title: '2. Co-sign Transaction',
+          route: '/account-sponsorship',
+          queryParams: { tab: 'cosign' },
+          actions: 'Add the sponsor signature to a transaction already signed or prepared by the submitting account.',
+          hint: 'Required when the Sponsorship relationship or selected sponsorship flow requires sponsor authorization. This step does not submit the transaction.',
+     },
      {
           page: 'vault',
           title: '1. Vault',
@@ -36,6 +56,9 @@ const STEPS: WorkflowStep[] = [
 ];
 
 const TAB_HINTS: Record<string, string> = {
+     manage: 'Manage the sponsor/sponsee relationship and set fee, reserve, and signature requirements.',
+     transfer: 'Independent reserve operation: create, reassign, or end sponsorship at any time; not a step required to establish a Sponsorship relationship.',
+     cosign: 'Paste the submitting account-signed transaction, add the sponsor signature, then share the resulting blob.',
      createVault: 'Pick Closed-ended if you plan to attach a Loan Broker. Next: Deposit into the vault.',
      depositVault: 'Deposit before the Subscription Date. Next: go to the Loan Broker page.',
      modifyVault: 'Only Data and Assets Maximum can be changed.',
@@ -63,27 +86,35 @@ const TAB_HINTS: Record<string, string> = {
      template: `
           <div class="card-base-sm mb-3">
                <div class="flex items-center justify-between">
-                    <h4 class="section-heading-xs !mb-0">Lending workflow: Vault → Loan Broker → Loan</h4>
+                    <h4 class="section-heading-xs !mb-0">{{ title() }}</h4>
                     <button type="button" class="text-xs font-medium text-gray-500 hover:text-gray-700" (click)="open.set(!open())">{{ open() ? 'Hide steps' : 'Show steps' }}</button>
                </div>
                @if (open()) {
-               <ol class="mt-3 grid gap-3 md:grid-cols-3">
-                    @for (step of steps; track step.page) {
-                    <li class="rounded-2xl border p-4" [class.border-blue-500]="step.page === page()" [class.bg-blue-50]="step.page === page()" [class.border-gray-200]="step.page !== page()" [class.bg-gray-50]="step.page !== page()" [attr.aria-current]="step.page === page() ? 'step' : null">
-                         <div class="flex items-center justify-between">
-                              <a [routerLink]="step.route" class="text-sm font-semibold text-gray-900 hover:underline">{{ step.title }}</a>
-                              @if (step.page === page()) {
-                              <span class="text-xs font-medium text-blue-600">You are here</span>
-                              }
+                    <ol class="mt-3 grid gap-3" [class.md:grid-cols-2]="page() === 'sponsorship'" [class.md:grid-cols-3]="page() !== 'sponsorship'">
+                         @for (step of visibleSteps(); track step.title) {
+                              <li class="rounded-2xl border p-4" [class.border-blue-500]="isActive(step)" [class.bg-blue-50]="isActive(step)" [class.border-gray-200]="!isActive(step)" [class.bg-gray-50]="!isActive(step)" [attr.aria-current]="isActive(step) ? 'step' : null">
+                                   <div class="flex items-center justify-between">
+                                        <a [routerLink]="step.route" [queryParams]="step.queryParams" class="text-sm font-semibold text-gray-900 hover:underline">{{ step.title }}</a>
+                                        @if (isActive(step)) {
+                                             <span class="text-xs font-medium text-blue-600">You are here</span>
+                                        }
+                                   </div>
+                                   <p class="mt-1 text-sm text-gray-700">{{ step.actions }}</p>
+                                   <p class="mt-1 text-xs text-gray-500">{{ step.hint }}</p>
+                              </li>
+                         }
+                    </ol>
+                    @if (page() === 'sponsorship') {
+                         <div class="mt-3 rounded-2xl border border-blue-200 bg-blue-50 p-3">
+                              <p class="text-xs text-blue-800">
+                                   <a routerLink="/account-sponsorship" [queryParams]="{ tab: 'transfer' }" class="font-semibold hover:underline">Transfer Reserve</a>
+                                   is an independent reserve operation. Create, reassign, or end account/object reserve sponsorship at any time; it is not a required step in the Manage Sponsorship → Co-sign Transaction sequence.
+                              </p>
                          </div>
-                         <p class="mt-1 text-sm text-gray-700">{{ step.actions }}</p>
-                         <p class="mt-1 text-xs text-gray-500">{{ step.hint }}</p>
-                    </li>
                     }
-               </ol>
                }
                @if (tabHint()) {
-               <p class="mt-3 text-xs text-gray-600"><span class="font-semibold text-gray-700">Tip:</span> {{ tabHint() }}</p>
+                    <p class="mt-3 text-xs text-gray-600"><span class="font-semibold text-gray-700">Tip:</span> {{ tabHint() }}</p>
                }
           </div>
      `,
@@ -94,4 +125,18 @@ export class WorkflowStepperComponent {
      readonly steps = STEPS;
      readonly open = signal(true);
      readonly tabHint = computed(() => TAB_HINTS[this.activeTab()] ?? '');
+     readonly visibleSteps = computed(() => {
+          if (this.page() === 'sponsorship') return STEPS.filter(step => step.page === 'sponsorship');
+          return STEPS.filter(step => step.page === 'vault' || step.page === 'broker' || step.page === 'loan');
+     });
+     readonly title = computed(() => {
+          if (this.page() === 'sponsorship') return 'Sponsorship workflow: Manage Sponsorship → Co-sign Transaction';
+          if (this.page() === 'vault') return 'Lending workflow: Vault → Loan Broker → Loan';
+          if (this.page() === 'broker') return 'Lending workflow: Vault → Loan Broker → Loan';
+          return 'Lending workflow: Vault → Loan Broker → Loan';
+     });
+
+     isActive(step: WorkflowStep): boolean {
+          return step.page === this.page() && (!step.tab || step.tab === this.activeTab());
+     }
 }
