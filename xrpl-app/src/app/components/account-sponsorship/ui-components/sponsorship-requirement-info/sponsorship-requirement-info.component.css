@@ -1,14 +1,3 @@
-.requirement-main {
-     display: flex;
-     width: 100%;
-     align-items: center;
-     justify-content: space-between;
-     border: 0;
-     background: transparent;
-     padding: 0.75rem;
-     text-align: left;
-}
-
 .sponsorship-help-grid {
      display: grid;
      gap: 1.5rem;

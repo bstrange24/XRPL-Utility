@@ -54,6 +54,7 @@ import { LoanDeleteComponent } from './tab/loan-delete/loan-delete.component';
 import { LoanStoreService } from '../../services/loan/loan-store/loan-store.service';
 import { LoanBrokerStoreService } from '../../services/loan-broker/loan-broker-store/loan-broker-store.service';
 import { LoanBrokerUtilService } from '../../services/loan-broker/loan-broker-util/loan-broker-util.service';
+import { LoanRequirementsInfoComponent } from './ui-components/loan-requirements-info/loan-requirements-info.component';
 
 @Component({
      selector: 'app-loan',
@@ -588,6 +589,7 @@ export class LoanComponent extends WalletDestinationBase implements OnInit, OnDe
                     wallet: this.currentWallet(),
                     loanLength: this.loanViewModelService.infoData()?.loanCount ?? 0,
                },
+               mainComponent: LoanRequirementsInfoComponent,
                mainInputs: {
                     activeTab: this.activeTabForRequirements,
                     page: this.activeTabForRequirements,

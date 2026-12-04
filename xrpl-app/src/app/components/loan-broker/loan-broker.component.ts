@@ -62,6 +62,7 @@ import { LendingBrokerDeleteComponent } from './tab/lending-broker-delete/lendin
 import { LendingBrokerModifyComponent } from './tab/lending-broker-modify/lending-broker-modify.component';
 import { LendingBrokerSetComponent } from './tab/lending-broker-set/lending-broker-set.component';
 import { LoanBrokerSummaryComponent } from './ui-components/loan-broker-summary/loan-broker-summary.component';
+import { LoanBrokerRequirementsInfoComponent } from './ui-components/loan-broker-requirements-info/loan-broker-requirements-info.component';
 
 @Component({
      selector: 'app-loan-broker',
@@ -420,6 +421,7 @@ export class LoanBrokerComponent extends WalletDestinationBase implements OnInit
                     wallet: this.currentWallet(),
                     brokerLength: this.loanBrokerViewModelService.infoData()?.brokerCount ?? 0,
                },
+               mainComponent: LoanBrokerRequirementsInfoComponent,
                mainInputs: {
                     activeTab: this.activeTabForRequirements,
                     page: this.activeTabForRequirements,

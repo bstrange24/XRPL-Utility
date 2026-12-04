@@ -6,9 +6,7 @@
                <span class="font-semibold text-gray-900">DEX Offers Info</span>
           </div>
 
-          <button (click)="isExpanded()" class="btn-ghost flex items-center gap-2" title="{{ isExpanded() ? 'Collapse Panel' : 'Expand Panel' }}">
-               <lucide-icon [name]="isExpanded() ? 'chevron-up' : 'chevron-down'" size="16" />
-          </button>
+          <lucide-icon [name]="isExpanded() ? 'chevron-up' : 'chevron-down'" size="16" />
      </button>
 
      <!-- Collapsible Content -->

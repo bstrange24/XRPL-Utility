@@ -1,0 +1,61 @@
+<div class="space-y-6 p-3">
+     <button type="button" [attr.aria-expanded]="isExpanded()" aria-controls="loan-requirements-content" (click)="isExpanded.set(!isExpanded())" class="requirement-main">
+          <div class="flex items-center gap-3">
+               <ng-icon name="heroInformationCircle" size="22" class="text-blue-600" />
+               <span class="font-semibold text-gray-900">Loan Info</span>
+          </div>
+          <lucide-icon [name]="isExpanded() ? 'chevron-up' : 'chevron-down'" size="16" />
+     </button>
+
+     @if (isExpanded()) {
+     <div id="loan-requirements-content" [@expandCollapse] class="space-y-6 overflow-hidden">
+          <div class="rounded-2xl border border-gray-200 bg-white p-5">
+               <h3 class="font-semibold text-gray-900 mb-2">@switch (activeTab()()) { @case ('createLoan') { Create Loan } @case ('payLoan') { Pay Loan } @case ('deleteLoan') { Delete Loan } }</h3>
+               <p class="text-sm text-gray-600">Loans are ledger objects created through a Loan Broker using liquidity supplied by its linked vault.</p>
+          </div>
+
+          <div class="rounded-2xl border border-gray-200 bg-white p-5">
+               <h4 class="font-semibold text-gray-900 mb-5">Requirements</h4>
+               <div class="border border-gray-100 rounded-2xl p-5">
+                    @switch (activeTab()()) { @case ('createLoan') {
+                    <div class="space-y-3 text-sm">
+                         <div class="flex justify-between items-center"><span class="text-gray-700">Loan Broker ID</span><span class="text-green-600 font-medium">Required</span></div>
+                         <div class="flex justify-between items-center"><span class="text-gray-700">Principal Requested</span><span class="text-green-600 font-medium">Required</span></div>
+                         <div class="flex justify-between items-center"><span class="text-gray-700">Counterparty Details</span><span class="text-gray-500">As applicable</span></div>
+                         <div class="flex justify-between items-center"><span class="text-gray-700">Fees and Interest Rates</span><span class="text-gray-500">Optional</span></div>
+                         <div class="flex justify-between items-center"><span class="text-gray-700">Payment Terms</span><span class="text-gray-500">Optional</span></div>
+                    </div>
+                    } @case ('payLoan') {
+                    <div class="space-y-3 text-sm">
+                         <div class="flex justify-between items-center"><span class="text-gray-700">Loan ID</span><span class="text-green-600 font-medium">Required</span></div>
+                         <div class="flex justify-between items-center"><span class="text-gray-700">Payment Amount</span><span class="text-green-600 font-medium">Required</span></div>
+                         <div class="flex justify-between items-center"><span class="text-gray-700">Full, Late, or Overpayment Flag</span><span class="text-gray-500">Optional</span></div>
+                         <div class="flex justify-between items-center"><span class="text-gray-700">Payment Asset Balance</span><span class="text-amber-600 font-medium">Sufficient</span></div>
+                    </div>
+                    } @case ('deleteLoan') {
+                    <div class="space-y-3 text-sm">
+                         <div class="flex justify-between items-center"><span class="text-gray-700">Loan ID</span><span class="text-green-600 font-medium">Required</span></div>
+                         <div class="flex justify-between items-center"><span class="text-gray-700">Outstanding Payments</span><span class="text-amber-600 font-medium">Must be cleared</span></div>
+                         <div class="flex justify-between items-center"><span class="text-gray-700">Permanent Action Confirmation</span><span class="text-green-600 font-medium">Required</span></div>
+                    </div>
+                    } }
+               </div>
+          </div>
+
+          <div class="rounded-2xl border border-amber-200 bg-amber-50 p-5">
+               <h4 class="font-semibold text-amber-800 mb-4 flex items-center gap-2"><ng-icon name="heroDocumentText" size="16" class="text-amber-800 flex-shrink-0 mt-0.5" />Important Notes</h4>
+               <ul class="text-sm text-amber-700 space-y-3 list-disc pl-5">
+                    <li>The selected broker's vault determines the loan asset and available liquidity.</li>
+                    <li>Payment amounts must follow the selected asset's precision and balance rules.</li>
+                    <li>Late, full, and overpayments can change the interest or fees applied.</li>
+                    <li>A loan must be fully resolved before it can be removed from the ledger.</li>
+               </ul>
+          </div>
+
+          <div class="rounded-2xl border border-red-200 bg-red-50 p-5">
+               <h5 class="font-semibold text-red-800 mb-4 flex items-center gap-2"><ng-icon name="heroExclamationTriangle" size="16" class="text-red-800 flex-shrink-0 mt-0.5" />Important Warning</h5>
+               <p class="text-red-700 text-sm">Verify the broker, principal, payment amount, and loan status before submission. A deletion cannot be undone.</p>
+          </div>
+     </div>
+     }
+</div>

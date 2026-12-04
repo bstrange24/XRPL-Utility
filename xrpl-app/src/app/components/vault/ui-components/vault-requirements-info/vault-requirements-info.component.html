@@ -1,0 +1,77 @@
+<div class="space-y-6 p-3">
+     <button type="button" [attr.aria-expanded]="isExpanded()" aria-controls="vault-requirements-content" (click)="isExpanded.set(!isExpanded())" class="requirement-main">
+          <div class="flex items-center gap-3">
+               <ng-icon name="heroInformationCircle" size="22" class="text-blue-600" />
+               <span class="font-semibold text-gray-900">Vault Info</span>
+          </div>
+          <lucide-icon [name]="isExpanded() ? 'chevron-up' : 'chevron-down'" size="16" />
+     </button>
+
+     @if (isExpanded()) {
+     <div id="vault-requirements-content" [@expandCollapse] class="space-y-6 overflow-hidden">
+          <div class="rounded-2xl border border-gray-200 bg-white p-5">
+               <h3 class="font-semibold text-gray-900 mb-2">@switch (activeTab()()) { @case ('createVault') { Create Vault } @case ('modifyVault') { Modify Vault } @case ('depositVault') { Deposit or Withdraw Assets } @case ('withdrawlVault') { Withdraw Assets } @case ('clawbackVault') { Clawback Assets } @case ('deleteVault') { Delete Vault } }</h3>
+               <p class="text-sm text-gray-600">A Vault holds an asset on the XRPL and issues shares to accounts that participate in the vault.</p>
+          </div>
+
+          <div class="rounded-2xl border border-gray-200 bg-white p-5">
+               <h4 class="font-semibold text-gray-900 mb-5">Requirements</h4>
+               <div class="border border-gray-100 rounded-2xl p-5">
+                    @switch (activeTab()()) { @case ('createVault') {
+                    <div class="space-y-3 text-sm">
+                         <div class="flex justify-between items-center"><span class="text-gray-700">Asset</span><span class="text-green-600 font-medium">Required</span></div>
+                         <div class="flex justify-between items-center"><span class="text-gray-700">Maximum Asset Amount</span><span class="text-green-600 font-medium">Required</span></div>
+                         <div class="flex justify-between items-center"><span class="text-gray-700">Asset Issuer (IOU/MPT)</span><span class="text-gray-500">As applicable</span></div>
+                         <div class="flex justify-between items-center"><span class="text-gray-700">Withdrawal Policy</span><span class="text-gray-500">Optional</span></div>
+                         <div class="flex justify-between items-center"><span class="text-gray-700">Metadata and Flags</span><span class="text-gray-500">Optional</span></div>
+                    </div>
+                    } @case ('modifyVault') {
+                    <div class="space-y-3 text-sm">
+                         <div class="flex justify-between items-center"><span class="text-gray-700">Vault ID</span><span class="text-green-600 font-medium">Required</span></div>
+                         <div class="flex justify-between items-center"><span class="text-gray-700">Maximum Assets or Metadata</span><span class="text-green-600 font-medium">At least one</span></div>
+                    </div>
+                    } @case ('depositVault') {
+                    <div class="space-y-3 text-sm">
+                         <div class="flex justify-between items-center"><span class="text-gray-700">Vault ID</span><span class="text-green-600 font-medium">Required</span></div>
+                         <div class="flex justify-between items-center"><span class="text-gray-700">Action (Deposit or Withdraw)</span><span class="text-green-600 font-medium">Required</span></div>
+                         <div class="flex justify-between items-center"><span class="text-gray-700">Asset Amount or Share Amount</span><span class="text-green-600 font-medium">Required</span></div>
+                    </div>
+                    } @case ('withdrawlVault') {
+                    <div class="space-y-3 text-sm">
+                         <div class="flex justify-between items-center"><span class="text-gray-700">Vault ID</span><span class="text-green-600 font-medium">Required</span></div>
+                         <div class="flex justify-between items-center"><span class="text-gray-700">Share Amount</span><span class="text-green-600 font-medium">Required</span></div>
+                         <div class="flex justify-between items-center"><span class="text-gray-700">Available Vault Assets</span><span class="text-amber-600 font-medium">Sufficient</span></div>
+                    </div>
+                    } @case ('clawbackVault') {
+                    <div class="space-y-3 text-sm">
+                         <div class="flex justify-between items-center"><span class="text-gray-700">Vault ID</span><span class="text-green-600 font-medium">Required</span></div>
+                         <div class="flex justify-between items-center"><span class="text-gray-700">Holder Account</span><span class="text-green-600 font-medium">Required</span></div>
+                         <div class="flex justify-between items-center"><span class="text-gray-700">Amount</span><span class="text-gray-500">Optional (blank = all)</span></div>
+                    </div>
+                    } @case ('deleteVault') {
+                    <div class="space-y-3 text-sm">
+                         <div class="flex justify-between items-center"><span class="text-gray-700">Vault ID</span><span class="text-green-600 font-medium">Required</span></div>
+                         <div class="flex justify-between items-center"><span class="text-gray-700">Outstanding Assets and Shares</span><span class="text-amber-600 font-medium">Must be cleared</span></div>
+                         <div class="flex justify-between items-center"><span class="text-gray-700">Vault Owner Authorization</span><span class="text-green-600 font-medium">Required</span></div>
+                    </div>
+                    } }
+               </div>
+          </div>
+
+          <div class="rounded-2xl border border-amber-200 bg-amber-50 p-5">
+               <h4 class="font-semibold text-amber-800 mb-4 flex items-center gap-2"><ng-icon name="heroDocumentText" size="16" class="text-amber-800 flex-shrink-0 mt-0.5" />Important Notes</h4>
+               <ul class="text-sm text-amber-700 space-y-3 list-disc pl-5">
+                    <li>Vaults support XRP, issued currencies, and Multi-Purpose Tokens.</li>
+                    <li>Only the vault owner can modify or delete the vault.</li>
+                    <li>Deposits and withdrawals use the vault's configured asset and share rules.</li>
+                    <li>Vault objects consume owner reserve while they remain on the ledger.</li>
+               </ul>
+          </div>
+
+          <div class="rounded-2xl border border-red-200 bg-red-50 p-5">
+               <h5 class="font-semibold text-red-800 mb-4 flex items-center gap-2"><ng-icon name="heroExclamationTriangle" size="16" class="text-red-800 flex-shrink-0 mt-0.5" />Important Warning</h5>
+               <p class="text-red-700 text-sm">Deleting a vault is permanent, and XRP vault assets cannot be clawed back because XRP has no issuer.</p>
+          </div>
+     </div>
+     }
+</div>

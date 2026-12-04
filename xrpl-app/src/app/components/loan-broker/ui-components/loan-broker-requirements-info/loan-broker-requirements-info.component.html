@@ -1,0 +1,95 @@
+<div class="space-y-6 p-3">
+     <button type="button" [attr.aria-expanded]="isExpanded()" aria-controls="loan-broker-requirements-content" (click)="isExpanded.set(!isExpanded())" class="requirement-main">
+          <div class="flex items-center gap-3">
+               <ng-icon name="heroInformationCircle" size="22" class="text-blue-600" />
+               <span class="font-semibold text-gray-900">Broker Vault Info</span>
+          </div>
+          <lucide-icon [name]="isExpanded() ? 'chevron-up' : 'chevron-down'" size="16" />
+     </button>
+
+     @if (isExpanded()) {
+     <div id="loan-broker-requirements-content" [@expandCollapse] class="space-y-6 overflow-hidden">
+          <div class="rounded-2xl border border-gray-200 bg-white p-5">
+               <h3 class="font-semibold text-gray-900 mb-2">
+                    @switch (activeTab()()) { @case ('createBroker') { Create Loan Broker } @case ('modifyBroker') { Modify Loan Broker } @case ('deleteBroker') { Delete Loan Broker } @case ('coverWithdraw') { Withdraw First-Loss Capital } @case ('coverDeposit') { Deposit First-Loss Capital } @case ('coverClawback') { Clawback First-Loss Capital } @case ('modifyLoan') { Modify Loan } @case ('defaultLoan') { Default Loan } @case ('impairLoan') { Impair Loan } @case ('unimpairLoan') { Unimpair
+                    Loan } }
+               </h3>
+               <p class="text-sm text-gray-600">A Loan Broker links a vault to a lending protocol and manages its debt, fees, and first-loss capital requirements.</p>
+          </div>
+
+          <div class="rounded-2xl border border-gray-200 bg-white p-5">
+               <h4 class="font-semibold text-gray-900 mb-5">Requirements</h4>
+               <div class="border border-gray-100 rounded-2xl p-5">
+                    @switch (activeTab()()) { @case ('createBroker') {
+                    <div class="space-y-3 text-sm">
+                         <div class="flex justify-between items-center"><span class="text-gray-700">Owned Eligible Vault ID</span><span class="text-green-600 font-medium">Required</span></div>
+                         <div class="flex justify-between items-center"><span class="text-gray-700">Management Fee and Debt Limit</span><span class="text-gray-500">Optional</span></div>
+                         <div class="flex justify-between items-center"><span class="text-gray-700">Cover Rates</span><span class="text-gray-500">Paired (both 0 or non-zero)</span></div>
+                         <div class="flex justify-between items-center"><span class="text-gray-700">Metadata</span><span class="text-gray-500">Optional</span></div>
+                    </div>
+                    } @case ('modifyBroker') {
+                    <div class="space-y-3 text-sm">
+                         <div class="flex justify-between items-center"><span class="text-gray-700">Loan Broker ID</span><span class="text-green-600 font-medium">Required</span></div>
+                         <div class="flex justify-between items-center"><span class="text-gray-700">Debt Maximum or Metadata</span><span class="text-green-600 font-medium">At least one</span></div>
+                    </div>
+                    } @case ('coverDeposit') {
+                    <div class="space-y-3 text-sm">
+                         <div class="flex justify-between items-center"><span class="text-gray-700">Loan Broker ID</span><span class="text-green-600 font-medium">Required</span></div>
+                         <div class="flex justify-between items-center"><span class="text-gray-700">Cover Deposit Amount</span><span class="text-green-600 font-medium">Required</span></div>
+                    </div>
+                    } @case ('coverWithdraw') {
+                    <div class="space-y-3 text-sm">
+                         <div class="flex justify-between items-center"><span class="text-gray-700">Loan Broker ID</span><span class="text-green-600 font-medium">Required</span></div>
+                         <div class="flex justify-between items-center"><span class="text-gray-700">Cover Withdrawal Amount</span><span class="text-green-600 font-medium">Required</span></div>
+                         <div class="flex justify-between items-center"><span class="text-gray-700">Required Minimum Cover</span><span class="text-amber-600 font-medium">Must remain funded</span></div>
+                    </div>
+                    } @case ('coverClawback') {
+                    <div class="space-y-3 text-sm">
+                         <div class="flex justify-between items-center"><span class="text-gray-700">Asset Issuer Authorization</span><span class="text-green-600 font-medium">Required</span></div>
+                         <div class="flex justify-between items-center"><span class="text-gray-700">Loan Broker ID</span><span class="text-green-600 font-medium">Required</span></div>
+                         <div class="flex justify-between items-center"><span class="text-gray-700">Clawback Amount</span><span class="text-gray-500">Optional</span></div>
+                    </div>
+                    } @case ('deleteBroker') {
+                    <div class="space-y-3 text-sm">
+                         <div class="flex justify-between items-center"><span class="text-gray-700">Loan Broker ID</span><span class="text-green-600 font-medium">Required</span></div>
+                         <div class="flex justify-between items-center"><span class="text-gray-700">Outstanding Loans</span><span class="text-amber-600 font-medium">Must be cleared</span></div>
+                         <div class="flex justify-between items-center"><span class="text-gray-700">Broker Owner Authorization</span><span class="text-green-600 font-medium">Required</span></div>
+                    </div>
+                    } @case ('modifyLoan') {
+                    <div class="text-sm text-amber-700">XRPL does not currently support modifying an existing loan's terms or metadata.</div>
+                    } @case ('defaultLoan') {
+                    <div class="space-y-3 text-sm">
+                         <div class="flex justify-between items-center"><span class="text-gray-700">Loan ID</span><span class="text-green-600 font-medium">Required</span></div>
+                         <div class="flex justify-between items-center"><span class="text-gray-700">Loan Default Eligibility</span><span class="text-amber-600 font-medium">Must be met</span></div>
+                    </div>
+                    } @case ('impairLoan') {
+                    <div class="space-y-3 text-sm">
+                         <div class="flex justify-between items-center"><span class="text-gray-700">Loan ID</span><span class="text-green-600 font-medium">Required</span></div>
+                         <div class="flex justify-between items-center"><span class="text-gray-700">Authorized Broker Action</span><span class="text-green-600 font-medium">Required</span></div>
+                    </div>
+                    } @case ('unimpairLoan') {
+                    <div class="space-y-3 text-sm">
+                         <div class="flex justify-between items-center"><span class="text-gray-700">Loan ID</span><span class="text-green-600 font-medium">Required</span></div>
+                         <div class="flex justify-between items-center"><span class="text-gray-700">Loan Status</span><span class="text-amber-600 font-medium">Must be impaired</span></div>
+                    </div>
+                    } }
+               </div>
+          </div>
+
+          <div class="rounded-2xl border border-amber-200 bg-amber-50 p-5">
+               <h4 class="font-semibold text-amber-800 mb-4 flex items-center gap-2"><ng-icon name="heroDocumentText" size="16" class="text-amber-800 flex-shrink-0 mt-0.5" />Important Notes</h4>
+               <ul class="text-sm text-amber-700 space-y-3 list-disc pl-5">
+                    <li>Creation requires a closed-ended vault owned by the selected account.</li>
+                    <li>Cover Rate Minimum and Cover Rate Liquidation must both be zero or both be non-zero.</li>
+                    <li>First-loss capital protects the vault's liquidity against loan losses.</li>
+                    <li>Default and impairment actions can have irreversible financial consequences.</li>
+               </ul>
+          </div>
+
+          <div class="rounded-2xl border border-red-200 bg-red-50 p-5">
+               <h5 class="font-semibold text-red-800 mb-4 flex items-center gap-2"><ng-icon name="heroExclamationTriangle" size="16" class="text-red-800 flex-shrink-0 mt-0.5" />Important Warning</h5>
+               <p class="text-red-700 text-sm">Verify the broker, vault, loan, and asset before submitting. Deleting or defaulting a financial object may permanently change ledger state.</p>
+          </div>
+     </div>
+     }
+</div>

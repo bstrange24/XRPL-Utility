@@ -55,6 +55,7 @@ import { VaultDepositWithdrawComponent } from './tab/vault-deposit-withdrawl/vau
 import { VaultCacheService } from '../../services/vault/vault-cache/vault-cache.service';
 import { MptTransactionViewModelService } from '../../services/mpt/mpt-transaction-view-model/mpt-transaction-view-model.service';
 import { PermissionedDomainStoreService } from '../../services/permissioned-domain/permissioned-domain-store/permissioned-domain-store.service';
+import { VaultRequirementsInfoComponent } from './ui-components/vault-requirements-info/vault-requirements-info.component';
 
 @Component({
      selector: 'app-vault',
@@ -505,6 +506,7 @@ export class VaultComponent extends WalletDestinationBase implements OnInit, OnD
                     resetTrigger: this.rightPanelService.resetTrigger(),
                     wallet: this.currentWallet(),
                },
+               mainComponent: VaultRequirementsInfoComponent,
                mainInputs: {
                     activeTab: this.activeTabForRequirements,
                     page: this.activeTabForRequirements,
