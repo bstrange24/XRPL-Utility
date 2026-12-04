@@ -9,6 +9,8 @@ import { XrplService } from '../../../services/xrpl-services/xrpl.service';
      changeDetection: ChangeDetectionStrategy.OnPush,
 })
 export class PerformanceBaseComponent {
+     private static nextMeasurementId = 0;
+
      public readonly xrplService = inject(XrplService);
      // Shared signal for execution time — use in any child component
      protected executionTime = signal<string>('');
@@ -46,8 +48,10 @@ export class PerformanceBaseComponent {
      }
 
      protected async measure<T>(label: string, clearExecutionTime: boolean, fetchFn: () => Promise<T>): Promise<T> {
-          const start = `${label}:start`;
-          const end = `${label}:end`;
+          const measurementId = `${Date.now()}:${++PerformanceBaseComponent.nextMeasurementId}`;
+          const start = `${label}:start:${measurementId}`;
+          const end = `${label}:end:${measurementId}`;
+          const measureName = `${label}:${measurementId}`;
 
           performance.mark(start);
 
@@ -55,10 +59,10 @@ export class PerformanceBaseComponent {
                return await fetchFn();
           } finally {
                performance.mark(end);
-               performance.measure(label, start, end);
+               performance.measure(measureName, start, end);
 
                if (this.environment() !== 'mainnet') {
-                    const entry = performance.getEntriesByName(label).at(-1);
+                    const entry = performance.getEntriesByName(measureName).at(-1);
                     if (entry) {
                          console.debug(`[PERF] ${label}: ${entry.duration.toFixed(2)}ms`);
                          if (clearExecutionTime) {
@@ -71,7 +75,7 @@ export class PerformanceBaseComponent {
 
                performance.clearMarks(start);
                performance.clearMarks(end);
-               performance.clearMeasures(label);
+               performance.clearMeasures(measureName);
           }
      }
 }

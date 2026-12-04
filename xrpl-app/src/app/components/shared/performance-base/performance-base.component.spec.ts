@@ -86,4 +86,35 @@ describe('PerformanceBaseComponent', () => {
           expect(performance.clearMarks).toHaveBeenCalled();
           expect(performance.clearMeasures).toHaveBeenCalled();
      });
+
+     it('should use distinct performance marks for concurrent measurements', async () => {
+          let finishFirst!: () => void;
+          let finishSecond!: () => void;
+          const first = component.runMeasure(
+               'same-label',
+               false,
+               () => new Promise<void>(resolve => (finishFirst = resolve)),
+          );
+          const second = component.runMeasure(
+               'same-label',
+               false,
+               () => new Promise<void>(resolve => (finishSecond = resolve)),
+          );
+
+          const markCalls = (performance.mark as jasmine.Spy).calls.allArgs();
+          const startMarks = markCalls.map(([name]) => name).filter(name => name.startsWith('same-label:start:'));
+
+          expect(startMarks.length).toBe(2);
+          expect(startMarks[0]).not.toBe(startMarks[1]);
+
+          finishSecond();
+          await second;
+          finishFirst();
+          await first;
+
+          const measureCalls = (performance.measure as jasmine.Spy).calls.allArgs();
+          expect(measureCalls.length).toBe(2);
+          expect(measureCalls[0][1]).not.toBe(measureCalls[1][1]);
+          expect(measureCalls[0][2]).not.toBe(measureCalls[1][2]);
+     });
 });
