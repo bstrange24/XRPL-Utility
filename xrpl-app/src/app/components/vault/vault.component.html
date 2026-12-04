@@ -38,7 +38,7 @@
                          @if (tab === 'createVault') {
                          <button type="button" class="btn-primary" (click)="performAction()" [disabled]="!tabValidity()[tab]">{{ vaultUtilService.createVaultButtonLabel() }}</button>
                          } @else if (tab === 'deleteVault') {
-                         <button type="button" class="btn-red" (click)="performAction()" [disabled]="false">{{ vaultUtilService.deleteVaultButtonLabel() }}</button>
+                          <button type="button" class="btn-red" (click)="performAction()" [disabled]="!tabValidity()[tab]">{{ vaultUtilService.deleteVaultButtonLabel() }}</button>
                          }@else if (tab === 'modifyVault') {
                          <button type="button" class="btn-green" (click)="performAction()" [disabled]="!tabValidity()[tab]">{{ vaultUtilService.modifyVaultButtonLabel() }}</button>
                          } @else if (tab === 'depositVault' || tab === 'withdrawlVault') {

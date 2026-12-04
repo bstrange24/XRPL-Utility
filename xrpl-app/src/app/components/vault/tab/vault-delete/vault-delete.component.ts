@@ -13,6 +13,8 @@ import { VaultUtilService } from '../../../../services/vault/vault-util/vault-ut
 import { WalletManagerService } from '../../../../services/wallets/manager/wallet-manager.service';
 import { FieldHelperComponent } from '../../../shared/field-helper/field-helper.component';
 import { UtilsService } from '../../../../services/utils/util-service/utils.service';
+import { TxEnvironmentService } from '../../../../services/transaction-environment/tx-environment.service';
+import { XrplCacheService } from '../../../../services/xrpl-cache/xrpl-cache.service';
 
 @Component({
      selector: 'app-vault-delete',
@@ -28,6 +30,14 @@ export class VaultDeleteComponent {
      public readonly viewModel = inject(VaultViewModelService);
      private readonly walletManager = inject(WalletManagerService);
      private readonly utilsService = inject(UtilsService);
+     private readonly txEnvironmentService = inject(TxEnvironmentService);
+     private readonly xrplCacheService = inject(XrplCacheService);
+
+     readonly vaultDeletionObligations = signal<string[]>([]);
+     readonly vaultDeletionCheckLoading = signal(false);
+     readonly vaultDeletionCheckError = signal('');
+     readonly vaultDeletionCheckedVaultId = signal<string | null>(null);
+     private vaultDeletionCheckRequestVersion = 0;
 
      // Helper Items for Vault
      readonly vaultSelectorHelperItems = AppConstants.VAULT_SELECTOR_HELPER_ITEMS;
@@ -54,6 +64,22 @@ export class VaultDeleteComponent {
           effect(() => {
                this.canDeleteVaultChange.emit(this.canDeleteVault());
           });
+
+          effect(() => {
+               const activeTab = this.viewModel.activeTab();
+               const vaultId = this.vaultStoreService.selectedVaultId();
+               if (activeTab !== 'deleteVault') return;
+               if (!vaultId) {
+                    this.vaultDeletionCheckedVaultId.set(null);
+                    this.vaultDeletionObligations.set([]);
+                    this.vaultDeletionCheckError.set('');
+                    this.vaultDeletionCheckLoading.set(false);
+                    return;
+               }
+               if (this.vaultDeletionCheckedVaultId() !== vaultId) {
+                    void this.checkVaultDeletionObligations(vaultId);
+               }
+          });
      }
 
      public get activeTab() {
@@ -62,7 +88,13 @@ export class VaultDeleteComponent {
 
      canDeleteVault = computed(() => {
           const hasSelection = !!this.vaultStoreService.selectedVaultId();
-          return hasSelection;
+          const selectedVaultId = this.vaultStoreService.selectedVaultId();
+          const checkIsComplete = this.vaultDeletionCheckedVaultId() === selectedVaultId;
+          return hasSelection
+               && checkIsComplete
+               && !this.vaultDeletionCheckLoading()
+               && this.vaultDeletionObligations().length === 0
+               && !this.vaultDeletionCheckError();
      });
 
      public vaultItems() {
@@ -204,6 +236,10 @@ export class VaultDeleteComponent {
           if (!item?.id) {
                this.vaultStoreService.setField('selectedVaultId', null);
                this.vaultStoreService.setField('selectedVaultSequence', null);
+               this.vaultDeletionCheckedVaultId.set(null);
+               this.vaultDeletionObligations.set([]);
+               this.vaultDeletionCheckError.set('');
+               this.vaultDeletionCheckLoading.set(false);
                return;
           }
 
@@ -221,7 +257,117 @@ export class VaultDeleteComponent {
 
                this.vaultStoreService.setField('selectedVaultId', vaultId);
                this.vaultStoreService.setField('selectedVaultSequence', vault.VaultSequence || vault.Sequence);
+               this.vaultDeletionCheckedVaultId.set(null);
+               void this.checkVaultDeletionObligations(vaultId);
           }
+     }
+
+     private async checkVaultDeletionObligations(vaultId: string): Promise<void> {
+          const requestVersion = ++this.vaultDeletionCheckRequestVersion;
+          this.vaultDeletionCheckedVaultId.set(vaultId);
+          this.vaultDeletionObligations.set([]);
+          this.vaultDeletionCheckError.set('');
+          this.vaultDeletionCheckLoading.set(true);
+
+          try {
+               const env = await this.txEnvironmentService.getValidatedEnvironment(true);
+               if (!env?.client) throw new Error('Unable to connect to the XRP Ledger.');
+
+               const vaultResult = await this.xrplCacheService.getVaultInfo(env.client, vaultId, true);
+               const ledgerVault = vaultResult?.result?.vault ?? vaultResult?.vault ?? vaultResult?.result?.node ?? null;
+               if (!ledgerVault) throw new Error('Unable to load the selected vault.');
+
+               const obligations: string[] = [];
+               const assetsAvailable = String(ledgerVault.AssetsAvailable ?? '0');
+               const assetsTotal = String(ledgerVault.AssetsTotal ?? '0');
+               if (this.isNonZeroAssetValue(assetsAvailable)) {
+                    obligations.push(`Assets Available: ${assetsAvailable}`);
+               }
+               if (this.isNonZeroAssetValue(assetsTotal)) {
+                    obligations.push(`Assets Total: ${assetsTotal}`);
+               }
+
+               const shareMptId = ledgerVault.ShareMPTID ?? ledgerVault.ShareMPTokenIssuanceID ?? ledgerVault.shareMPTID;
+               if (shareMptId) {
+                    let outstandingAmount = String(vaultResult?.result?.vault?.shares?.OutstandingAmount ?? '0');
+                    if (outstandingAmount === '0') {
+                         try {
+                              const issuanceResult = await env.client.request({
+                                   command: 'ledger_entry',
+                                   mpt_issuance: String(shareMptId),
+                                   ledger_index: 'validated',
+                              } as any);
+                              const issuance = (issuanceResult.result as any)?.node;
+                              outstandingAmount = String(issuance?.OutstandingAmount ?? issuance?.OutstandingAmount?.value ?? '0');
+                         } catch {}
+                    }
+                    if (this.isNonZeroAssetValue(outstandingAmount)) {
+                         obligations.push(`Outstanding vault shares: ${outstandingAmount}`);
+                    }
+               }
+
+               const pseudoAccount = ledgerVault.Account;
+               const ownerAccount = ledgerVault.Owner;
+               const matchingBrokers: any[] = [];
+
+               if (ownerAccount) {
+                    const ownerObjects = await this.xrplCacheService.getAccountObjects(env.client, String(ownerAccount), true);
+                    for (const object of (ownerObjects.result?.account_objects ?? [])) {
+                         if (object.LedgerEntryType === 'LoanBroker' && String(object.VaultID ?? '') === String(vaultId)) {
+                              matchingBrokers.push(object);
+                         }
+                    }
+               }
+
+               if (pseudoAccount) {
+                    const pseudoObjects = await this.xrplCacheService.getAccountObjects(env.client, String(pseudoAccount), true);
+                    const pseudoObjectsList = pseudoObjects.result?.account_objects ?? [];
+                    for (const object of pseudoObjectsList) {
+                         if (object.LedgerEntryType === 'LoanBroker' && String(object.VaultID ?? '') === String(vaultId)) {
+                              if (!matchingBrokers.some(broker => broker.index === object.index)) {
+                                   matchingBrokers.push(object);
+                              }
+                         }
+                    }
+               }
+
+               if (matchingBrokers.length > 0) {
+                    for (const broker of matchingBrokers) {
+                         obligations.push(`Loan Broker attached to vault: ${broker.index || broker.LoanBrokerID || 'unknown broker ID'}`);
+                    }
+
+                    for (const broker of matchingBrokers) {
+                         const brokerId = broker.index || broker.LoanBrokerID;
+                         if (!brokerId) continue;
+                         const brokerObjects = await env.client.request({
+                              command: 'account_objects',
+                              account: broker.Account || pseudoAccount,
+                              ledger_index: 'validated',
+                         } as any);
+                         const loans = (((brokerObjects as any).result?.account_objects ?? []) as any[]).filter((object: any) =>
+                              object.LedgerEntryType === 'Loan' && String(object.LoanBrokerID ?? '') === String(brokerId));
+                         if (loans.length > 0) {
+                              obligations.push(`Loan Broker ${brokerId} has ${loans.length} active loan${loans.length === 1 ? '' : 's'}`);
+                         }
+                    }
+               }
+
+               if (requestVersion !== this.vaultDeletionCheckRequestVersion || this.vaultStoreService.selectedVaultId() !== vaultId) return;
+               this.vaultDeletionObligations.set(obligations);
+          } catch (error) {
+               if (requestVersion !== this.vaultDeletionCheckRequestVersion || this.vaultStoreService.selectedVaultId() !== vaultId) return;
+               this.vaultDeletionCheckError.set(error instanceof Error ? error.message : 'Unable to check vault deletion obligations.');
+          } finally {
+               if (requestVersion === this.vaultDeletionCheckRequestVersion && this.vaultStoreService.selectedVaultId() === vaultId) {
+                    this.vaultDeletionCheckLoading.set(false);
+               }
+          }
+     }
+
+     private isNonZeroAssetValue(value: string): boolean {
+          const normalized = value.trim();
+          if (!normalized) return false;
+          return !/^[-+]?0(?:\.0+)?$/.test(normalized);
      }
 
      // Toggle Methods
