@@ -66,7 +66,8 @@ export class LoanBrokerViewModelService {
 
           const links: string[] = [];
 
-          if (this.loanBrokerStoreService.existingBrokers().length > 0) {
+          const ownsBroker = this.loanBrokerStoreService.existingBrokers().some(broker => broker.isOwned !== false && broker.isParticipating !== true);
+          if (ownsBroker) {
                links.push(`<a href="${base}account/${addr}/loanbrokers" target="_blank" rel="noopener" class="xrpl-win-link">View Loan Brokers</a>`);
           }
 
@@ -79,10 +80,14 @@ export class LoanBrokerViewModelService {
 
           const existingBrokers = this.loanBrokerStoreService.existingBrokers() || [];
           const activeTab = this.activeTab();
+          const ownedCount = existingBrokers.filter(broker => broker.isOwned !== false && broker.isParticipating !== true).length;
+          const participatingCount = existingBrokers.filter(broker => broker.isParticipating === true).length;
 
           return {
                walletName: wallet.name,
                brokerCount: existingBrokers.length,
+               ownedCount,
+               participatingCount,
                brokersToShow: this.getBrokersForTab(existingBrokers, activeTab),
                links: this.explorerLinks(),
                activeTab: activeTab,

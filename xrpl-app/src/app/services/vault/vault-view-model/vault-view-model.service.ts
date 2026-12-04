@@ -24,6 +24,9 @@ import * as xrpl from 'xrpl';
 import { VaultStoreService } from '../vault-store/vault-store.service';
 import { VaultCacheService } from '../vault-cache/vault-cache.service';
 import { XrplCacheService } from '../../xrpl-cache/xrpl-cache.service';
+import { LoanBrokerStoreService } from '../../loan-broker/loan-broker-store/loan-broker-store.service';
+import { VaultUtilService } from '../vault-util/vault-util.service';
+import { EscrowStoreService } from '../../escrow/escrow-store/escrow-store.service';
 
 @Injectable({
      providedIn: 'root',
@@ -51,6 +54,9 @@ export class VaultViewModelService {
      public readonly vaultStoreService = inject(VaultStoreService);
      public readonly vaultCacheService = inject(VaultCacheService);
      private readonly xrplCacheService = inject(XrplCacheService);
+     private readonly loanBrokerStoreService = inject(LoanBrokerStoreService);
+     public readonly vaultUtilService = inject(VaultUtilService);
+     public readonly escrowStoreService = inject(EscrowStoreService);
 
      readonly selectedDestinationAddress = signal<string>('');
      readonly destinationSearchQuery = signal<string>('');
@@ -151,7 +157,9 @@ export class VaultViewModelService {
           console.log('Computing infoData, vaults count:', existingVaults.length);
           console.log('Computing infoData, activeTab:', activeTab);
 
-          const ownedVaults = [...(this.vaultStoreService.existingVaults() || [])];
+          const walletAddress = this.currentWalletData()?.address || '';
+          const ownedVaults = (this.vaultStoreService.existingVaults() || []).filter(vault => vault.isOwned !== false && vault.isParticipating !== true && (vault.owner === walletAddress || vault.sender === walletAddress));
+          const participatingVaultsFromStore = (this.vaultStoreService.existingVaults() || []).filter(vault => vault.isParticipating === true);
           const allMpts = this.mptStoreService.existingMpts() || [];
 
           // 1. Enrich owned vaults (Wallet A)
@@ -167,66 +175,18 @@ export class VaultViewModelService {
                } as AnyVaultDisplayItem;
           });
 
-          const knownVaultShareIds = new Set(ownedVaults.map(vault => vault.shareMPTID || (vault.currency === 'MPT' ? vault.issuer : null)).filter((id): id is string => !!id));
-
-          // 2. Build participating vaults from MPTs only when the MPT issuance matches a known vault share issuance
-          const participatingVaults = allMpts
-               .filter(mpt => {
-                    const issuanceId = mpt.mpt_issuance_id || mpt.MPTIssuanceID || mpt.id || '';
-                    if (!issuanceId || !knownVaultShareIds.has(issuanceId)) {
-                         return false;
-                    }
-
-                    const balance = mpt.balance || mpt.MPTAmount || '0';
-                    return parseFloat(balance) > 0;
-               })
-               .map(mpt => {
-                    const issuanceId = mpt.mpt_issuance_id || mpt.MPTIssuanceID || mpt.id || '';
-                    const balance = mpt.balance || mpt.MPTAmount || '0';
-
-                    return {
-                         tab: this.activeTab(),
-                         VaultSequence: 0,
-                         Sequence: 0,
-                         amount: balance,
-                         amountDisplay: `${balance} Vault Shares`,
-                         currency: 'MPT',
-                         issuer: issuanceId,
-                         destination: '',
-                         sender: '',
-                         owner: 'Unknown (via shares)',
-                         id: issuanceId,
-                         index: issuanceId,
-                         data: '',
-                         shareMPTID: issuanceId,
-                         withdrawalPolicy: 0,
-                         withdrawalPolicyName: 'Standard',
-                         flags: '',
-                         asset: '',
-                         Asset: null,
-                         AssetsMaximum: balance,
-                         AssetsAvailable: balance,
-                         AssetsTotal: balance,
-                         Scale: 0,
-                         txHash: '',
-                         myShareMpt: mpt,
-                         mySharesBalance: balance,
-                         isOwned: false,
-                         isParticipating: true,
-                    } as AnyVaultDisplayItem;
-               });
-
-          // Shares of vaults the wallet owns are already represented by the owned vault entry
-          const allVaultsToShow = [...enrichedOwned, ...participatingVaults.filter(p => !knownVaultShareIds.has(p.shareMPTID))];
+          // Shares of vaults the wallet owns are already represented by the owned vault entry.
+          // Resolved participant vaults come from held share MPT issuances.
+          const allVaultsToShow = [...enrichedOwned, ...participatingVaultsFromStore];
 
           console.log('Owned vaults:', enrichedOwned.length);
-          console.log('Participating via MPTs Length:', participatingVaults.length);
-          console.log('Participating via MPTs:', participatingVaults);
           console.log('Total vaultsToShow:', allVaultsToShow.length);
 
           return {
                walletName: wallet.name,
                vaultCount: allVaultsToShow.length,
+               ownedCount: enrichedOwned.length,
+               participatingCount: participatingVaultsFromStore.length,
                vaultsToShow: this.getVaultsForTab(allVaultsToShow, this.activeTab()),
                mpts: allMpts,
                links: this.explorerLinks(),
@@ -240,6 +200,9 @@ export class VaultViewModelService {
 
           switch (tab) {
                case 'createVault':
+                    // Create-tab users can see participating vaults, but owner-only actions
+                    // remain guarded by the Create tab and vault ownership checks.
+                    return vaults.filter(v => v.isOwned === true || v.isParticipating === true);
                case 'deleteVault':
                case 'modifyVault':
                     // Only vaults this wallet actually created/owns
@@ -254,8 +217,91 @@ export class VaultViewModelService {
 
      readonly safeWarningMessage = computed(() => this.txUiService.warningMessage?.replaceAll('<', '&lt;').replaceAll('>', '&gt;') ?? '');
      mptItems = computed(() => this.mptUtilService.computeMptItems(this.mptStoreService.existingMpts()));
-
      selectedMptItem = computed(() => this.mptUtilService.computeSelectedMptItem(this.mptItems(), this.mptStoreService.mptIssuanceId()));
+
+     public async resolveParticipatingVaults(env: any): Promise<void> {
+          const walletAddress = this.currentWalletData()?.address;
+          if (!walletAddress || !env?.client) return;
+
+          const mpts = this.mptStoreService.existingMpts() || [];
+          const participantVaults: AnyVaultDisplayItem[] = [];
+          const participantBrokers: any[] = [];
+
+          for (const mpt of mpts as any[]) {
+               const issuanceId = String(mpt.mpt_issuance_id || mpt.MPTIssuanceID || mpt.id || '');
+               const balance = String(mpt.MPTAmount || mpt.balance || mpt.amount || '0');
+               if (!issuanceId || /^[-+]?0(?:\.0+)?$/.test(balance.trim())) continue;
+
+               try {
+                    let pseudoAccount = mpt.Issuer ? String(mpt.Issuer) : '';
+                    if (!pseudoAccount || pseudoAccount === 'Unknown') {
+                         const issuanceResult = await env.client.request({
+                              command: 'ledger_entry',
+                              mpt_issuance: issuanceId,
+                              ledger_index: 'validated',
+                         } as any);
+                         const issuance = (issuanceResult as any)?.result?.node;
+                         pseudoAccount = String(issuance?.Issuer || issuance?.Account || '');
+                    }
+                    if (!pseudoAccount) continue;
+
+                    const pseudoObjects = await this.xrplCacheService.getAccountObjects(env.client, String(pseudoAccount), true);
+                    const pseudoObjectItems = ((pseudoObjects as any).result?.account_objects ?? []) as any[];
+                    const vaultObject = pseudoObjectItems.find((object: any) => object.LedgerEntryType === 'Vault' && String(object.ShareMPTID ?? '') === issuanceId);
+                    const vaultId = vaultObject?.index || vaultObject?.id;
+                    if (!vaultId) continue;
+
+                    const resolvedVault = await this.vaultUtilService.getVaultById(env.client, String(vaultId));
+                    if (!resolvedVault) continue;
+
+                    participantVaults.push({
+                         ...resolvedVault,
+                         isOwned: false,
+                         isParticipating: true,
+                         myShareMpt: mpt,
+                         mySharesBalance: balance,
+                         shareMPTID: issuanceId,
+                         id: String(vaultId),
+                         index: String(vaultId),
+                    } as AnyVaultDisplayItem);
+
+                    const vaultOwner = String(resolvedVault.owner || resolvedVault.Account || '');
+                    let brokerObjectItems = pseudoObjectItems;
+                    if (vaultOwner && vaultOwner !== String(pseudoAccount)) {
+                         const ownerObjects = await this.xrplCacheService.getAccountObjects(env.client, vaultOwner, true);
+                         brokerObjectItems = [...brokerObjectItems, ...(((ownerObjects as any).result?.account_objects ?? []) as any[])];
+                    }
+
+                    for (const object of brokerObjectItems) {
+                         if (object.LedgerEntryType === 'LoanBroker' && String(object.VaultID ?? '') === String(vaultId)) {
+                              const brokerId = String(object.index || object.LoanBrokerID || '');
+                              if (brokerId && !participantBrokers.some(broker => broker.index === brokerId || broker.LoanBrokerID === brokerId)) {
+                                   participantBrokers.push({
+                                        ...object,
+                                        id: brokerId,
+                                        index: brokerId,
+                                        LoanBrokerID: brokerId,
+                                        isParticipating: true,
+                                        isOwned: false,
+                                   });
+                              }
+                         }
+                    }
+               } catch (error) {
+                    console.warn(`Unable to resolve vault participation for MPT ${issuanceId}:`, error);
+               }
+          }
+
+          const currentVaults = this.vaultStoreService.existingVaults() || [];
+          const ownedVaults = currentVaults.filter(vault => vault.isOwned !== false && vault.isParticipating !== true);
+          const uniqueParticipants = participantVaults.filter((participant, index, all) => all.findIndex(other => (other.id || other.index) === (participant.id || participant.index)) === index);
+          this.vaultStoreService.setField('existingVaults', [...ownedVaults, ...uniqueParticipants]);
+
+          const currentBrokers = this.loanBrokerStoreService.existingBrokers() || [];
+          const ownedOrKnown = currentBrokers.filter(broker => broker.isOwned !== false && broker.isParticipating !== true);
+          const uniqueParticipantBrokers = participantBrokers.filter((participant, index, all) => all.findIndex(other => (other.index || other.LoanBrokerID) === (participant.index || participant.LoanBrokerID)) === index);
+          this.loanBrokerStoreService.setField('existingBrokers', [...ownedOrKnown, ...uniqueParticipantBrokers]);
+     }
 
      selectedMPT(item: SelectItem | null) {
           this.mptStoreService.setField('mptIssuanceId', item?.id || '');
@@ -311,6 +357,7 @@ export class VaultViewModelService {
                );
 
                this.mptStoreService.setField('existingMpts', allMpts);
+               await this.resolveParticipatingVaults(env);
           } catch (error) {
                console.error('refreshMpts failed', error);
           }

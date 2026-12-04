@@ -283,6 +283,14 @@ export class VaultSummaryComponent {
      summaryText = computed(() => {
           const info = this.vaultViewModelService.infoData();
           if (!info) return '';
+          if (this.tab() === 'createVault' && info.participatingCount > 0) {
+               const participatingWord = info.participatingCount === 1 ? 'vault' : 'vaults';
+               if (info.ownedCount > 0) {
+                    const ownedWord = info.ownedCount === 1 ? 'vault' : 'vaults';
+                    return ` owns <strong>${info.ownedCount}</strong> ${ownedWord} and participates in <strong>${info.participatingCount}</strong> ${participatingWord}.`;
+               }
+               return ` participates in <strong>${info.participatingCount}</strong> ${participatingWord}.`;
+          }
           return this.summaryTextConfigService.buildSummaryText(info.walletName, info.vaultCount, this.tab(), VAULT_SUMMARY_CONFIG);
      });
 
@@ -310,7 +318,7 @@ export class VaultSummaryComponent {
           if (count === 0) {
                switch (tab) {
                     case 'createVault':
-                         return 'This wallet has not created any Vaults yet.';
+                         return 'No Vault participation or ownership found.';
                     case 'deleteVault':
                          return 'This wallet has no Vaults to delete.';
                     default:
@@ -325,7 +333,7 @@ export class VaultSummaryComponent {
           const query = this.searchQuery();
 
           if (query && this.filteredVaults().length === 0) return 'Try a different search term';
-          if (tab === 'createVault' && this.totalCount() === 0) return 'Use the Create tab to generate one.';
+          if (tab === 'createVault' && this.totalCount() === 0) return 'Create a vault or participate in a vault to see it here.';
           if (tab === 'deleteVault' && this.totalCount() === 0) return 'Create a vault first to delete it.';
 
           return '';

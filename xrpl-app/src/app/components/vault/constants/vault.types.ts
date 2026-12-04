@@ -56,6 +56,8 @@ export interface VaultConfig {
 export interface VaultInfoData {
      walletName: string;
      vaultCount: number;
+     ownedCount: number;
+     participatingCount: number;
      vaultsToShow: AnyVaultDisplayItem[];
      links: string | null;
      activeTab: VaultActionTypes;
@@ -78,6 +80,10 @@ export interface AnyVaultDisplayItem {
      withdrawalPolicy: number;
      withdrawalPolicyName?: string;
      flags: any;
+     isOwned?: boolean;
+     isParticipating?: boolean;
+     myShareMpt?: any;
+     mySharesBalance?: string;
      asset: string;
      index: string;
      txHash: string;
@@ -113,6 +119,8 @@ export interface VaultDataForUI {
 export interface VaultInfoData {
      walletName: string;
      vaultCount: number;
+     ownedCount: number;
+     participatingCount: number;
      mpts: any;
      vaultsToShow: AnyVaultDisplayItem[];
      links: string | null;

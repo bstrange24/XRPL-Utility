@@ -37,11 +37,14 @@ export interface LoanBrokerDisplayItem {
      Account?: string;
      display?: string;
      isOwned?: boolean;
+     isParticipating?: boolean;
 }
 
 export interface LoanBrokerInfoData {
      walletName: string;
      brokerCount: number;
+     ownedCount: number;
+     participatingCount: number;
      brokersToShow: LoanBrokerDisplayItem[];
      links: string | null;
      activeTab: LoanBrokerActionTypes;

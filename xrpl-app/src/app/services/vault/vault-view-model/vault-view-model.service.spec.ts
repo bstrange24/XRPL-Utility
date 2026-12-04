@@ -22,34 +22,53 @@ import { TrustlineStoreService } from '../../trustlines/trustline-store/trustlin
 import { EscrowStoreService } from '../../escrow/escrow-store/escrow-store.service';
 import { VaultCacheService } from '../vault-cache/vault-cache.service';
 import { XrplCacheService } from '../../xrpl-cache/xrpl-cache.service';
+import { LoanBrokerStoreService } from '../../loan-broker/loan-broker-store/loan-broker-store.service';
+import { VaultUtilService } from '../vault-util/vault-util.service';
 
 describe('VaultViewModelService', () => {
      let service: VaultViewModelService;
+     let vaults: ReturnType<typeof signal<any[]>>;
+     let brokers: ReturnType<typeof signal<any[]>>;
+     let mpts: ReturnType<typeof signal<any[]>>;
+     let xrplCacheService: jasmine.SpyObj<XrplCacheService>;
+     let vaultUtilService: jasmine.SpyObj<VaultUtilService>;
 
      beforeEach(() => {
-          const walletManagerService = jasmine.createSpyObj('WalletManagerService', ['getSelectedWallet'], {
-               wallets: jasmine.createSpy().and.returnValue([{ address: 'rDepositor', name: 'Depositor' }]),
-               getSelectedWallet: jasmine.createSpy().and.returnValue({ address: 'rDepositor' }),
-          });
+          vaults = signal<any[]>([]);
+          brokers = signal<any[]>([]);
+          mpts = signal<any[]>([
+               { mpt_issuance_id: 'share-123', balance: '5', MPTAmount: '5', Issuer: 'rVaultPseudo' },
+               { mpt_issuance_id: 'other-mpt', balance: '10', MPTAmount: '10', Issuer: 'rOtherIssuer' },
+          ]);
 
-          const vaultStoreService = jasmine.createSpyObj('VaultStoreService', ['existingVaults'], {
-               existingVaults: jasmine.createSpy().and.returnValue([{ shareMPTID: 'share-123', owner: 'rOwner', sender: 'rOwner', index: 'vault-1', id: 'vault-1' }]),
-          });
+          const walletManagerService = {
+               wallets: signal([{ address: 'rDepositor', classicAddress: 'rDepositor', name: 'Depositor' }]),
+               getSelectedWallet: () => ({ address: 'rDepositor', classicAddress: 'rDepositor' }),
+          };
 
-          const mptStoreService = jasmine.createSpyObj('MptStoreService', ['existingMpts'], {
-               existingMpts: jasmine.createSpy().and.returnValue([
-                    { mpt_issuance_id: 'share-123', balance: '5', MPTAmount: '5' },
-                    { mpt_issuance_id: 'other-mpt', balance: '10', MPTAmount: '10' },
-               ]),
-          });
+          const vaultStoreService = {
+               existingVaults: vaults,
+               setField: (_field: string, value: any[]) => vaults.set(value),
+          };
+          const mptStoreService = {
+               existingMpts: mpts,
+               mptIssuanceId: signal(''),
+               setField: jasmine.createSpy('setField'),
+          };
+          const loanBrokerStoreService = {
+               existingBrokers: brokers,
+               setField: (_field: string, value: any[]) => brokers.set(value),
+          };
 
-          const transactionDropdownService = jasmine.createSpyObj('TransactionDropdownService', ['allDestinations', 'destinationMap', 'destinationItems', 'selectedDestinationItem'], {
-               customDestinations: [],
-               allDestinations: jasmine.createSpy().and.returnValue([]),
-               destinationMap: jasmine.createSpy().and.returnValue(new Map()),
-               destinationItems: jasmine.createSpy().and.returnValue([]),
-               selectedDestinationItem: jasmine.createSpy().and.returnValue(null),
-          });
+          const transactionDropdownService = {
+               customDestinations: signal([]),
+               allDestinations: () => signal([]),
+               destinationMap: () => signal(new Map()),
+               destinationItems: () => signal([]),
+               selectedDestinationItem: () => signal(null),
+          };
+          xrplCacheService = jasmine.createSpyObj<XrplCacheService>('XrplCacheService', ['getAccountObjects']);
+          vaultUtilService = jasmine.createSpyObj<VaultUtilService>('VaultUtilService', ['getVaultById']);
 
           TestBed.configureTestingModule({
                providers: [
@@ -57,6 +76,8 @@ describe('VaultViewModelService', () => {
                     { provide: WalletManagerService, useValue: walletManagerService },
                     { provide: VaultStoreService, useValue: vaultStoreService },
                     { provide: MptStoreService, useValue: mptStoreService },
+                    { provide: LoanBrokerStoreService, useValue: loanBrokerStoreService },
+                    { provide: VaultUtilService, useValue: vaultUtilService },
                     { provide: TxEnvironmentService, useValue: {} },
                     { provide: TransactionUiService, useValue: { explorerUrl: signal('https://explorer/'), warningMessage: '' } },
                     { provide: TrustlineCurrencyService, useValue: { currencyItems: signal([]), issuerItems: signal([]) } },
@@ -70,10 +91,10 @@ describe('VaultViewModelService', () => {
                     { provide: CopyUtilService, useValue: {} },
                     { provide: DownloadUtilService, useValue: {} },
                     { provide: ToastService, useValue: {} },
-                    { provide: TrustlineStoreService, useValue: {} },
-                    { provide: EscrowStoreService, useValue: {} },
+                    { provide: TrustlineStoreService, useValue: { existingIOUs: signal([]) } },
+                    { provide: EscrowStoreService, useValue: { existingIOUs: signal([]) } },
                     { provide: VaultCacheService, useValue: {} },
-                    { provide: XrplCacheService, useValue: {} },
+                    { provide: XrplCacheService, useValue: xrplCacheService },
                ],
           });
 
@@ -84,12 +105,56 @@ describe('VaultViewModelService', () => {
           expect(service).toBeTruthy();
      });
 
-     it('should only surface MPT balances that belong to known vault share issuances', () => {
+     it('should show a resolved vault participation on every non-owner-only tab', () => {
+          vaults.set([
+               {
+                    id: 'vault-1',
+                    index: 'vault-1',
+                    shareMPTID: 'share-123',
+                    owner: 'rOwner',
+                    sender: 'rOwner',
+                    isOwned: false,
+                    isParticipating: true,
+               },
+          ]);
           service.activeTab.set('depositVault' as any);
 
           const info = service.infoData();
 
+          expect(info?.ownedCount).toBe(0);
+          expect(info?.participatingCount).toBe(1);
           expect(info?.vaultsToShow.some(vault => vault.shareMPTID === 'share-123')).toBeTrue();
           expect(info?.vaultsToShow.some(vault => vault.shareMPTID === 'other-mpt')).toBeFalse();
+     });
+
+     it('should resolve a held share MPT to its vault and loan broker', async () => {
+          mpts.set([{ mpt_issuance_id: 'share-123', MPTAmount: '5', Issuer: 'rVaultPseudo' }]);
+          xrplCacheService.getAccountObjects.and.callFake(async (_client: any, account: string) => {
+               if (account === 'rVaultPseudo') {
+                    return {
+                         result: {
+                              account_objects: [
+                                   { LedgerEntryType: 'Vault', index: 'vault-1', ShareMPTID: 'share-123' },
+                                   { LedgerEntryType: 'LoanBroker', index: 'broker-1', VaultID: 'vault-1' },
+                              ],
+                         },
+                    } as any;
+               }
+               return { result: { account_objects: [] } } as any;
+          });
+          vaultUtilService.getVaultById.and.resolveTo({
+               id: 'vault-1',
+               index: 'vault-1',
+               owner: 'rOwner',
+               shareMPTID: 'share-123',
+          });
+
+          await service.resolveParticipatingVaults({ client: {} });
+
+          expect(vaults().map(vault => vault.index)).toEqual(['vault-1']);
+          expect(vaults()[0].isParticipating).toBeTrue();
+          expect(vaults()[0].mySharesBalance).toBe('5');
+          expect(brokers().map(broker => broker.index)).toEqual(['broker-1']);
+          expect(brokers()[0].isParticipating).toBeTrue();
      });
 });

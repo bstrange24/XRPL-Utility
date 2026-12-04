@@ -471,6 +471,7 @@ export class VaultComponent extends WalletDestinationBase implements OnInit, OnD
           this.escrowStoreService.setField('existingIOUs', this.trustlineCurrencyService.getExistingIOUs(env.accountObjects, address));
 
           this.vaultStoreService.setField('existingVaults', vaults);
+          await this.vaultViewModelService.resolveParticipatingVaults(env);
 
           // Update cache
           vaults.forEach((vault: any) => {

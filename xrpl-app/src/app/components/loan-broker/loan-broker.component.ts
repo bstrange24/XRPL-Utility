@@ -368,6 +368,10 @@ export class LoanBrokerComponent extends WalletDestinationBase implements OnInit
           this.loanBrokerStoreService.setField('existingBrokers', existingBrokers);
 
           const vaults = await this.vaultUtilService.getExistingVaults(env.accountObjects, env.wallet.classicAddress, this.vaultViewModelService.activeTab());
+          const existingMpts = await this.mptUtilService.getMpts(env.accountObjects, address);
+          this.mptStoreService.setField('existingMpts', existingMpts);
+          this.vaultStoreService.setField('existingVaults', vaults);
+          await this.vaultViewModelService.resolveParticipatingVaults(env);
           const brokerLoanResults = await Promise.all(
                existingBrokers.map(async broker => {
                     if (!broker.Account) return [];
@@ -383,7 +387,6 @@ export class LoanBrokerComponent extends WalletDestinationBase implements OnInit
           if (this.walletManagerService.getSelectedWallet()?.classicAddress !== address) return;
 
           this.loanStoreService.setField('existingLoans', brokerLoanResults.flat());
-          this.vaultStoreService.setField('existingVaults', vaults);
           // Update cache
           vaults.forEach((vault: any) => {
                if (vault.index || vault.id) {

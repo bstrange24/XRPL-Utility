@@ -232,6 +232,14 @@ export class LoanBrokerSummaryComponent {
      summaryText = computed(() => {
           const info = this.loanBrokerViewModelService.infoData();
           if (!info) return '';
+          if (this.tab() === 'createBroker' && info.participatingCount > 0) {
+               const brokerWord = info.participatingCount === 1 ? 'loan broker' : 'loan brokers';
+               if (info.ownedCount > 0) {
+                    const ownedWord = info.ownedCount === 1 ? 'loan broker' : 'loan brokers';
+                    return ` owns <strong>${info.ownedCount}</strong> ${ownedWord} and participates in <strong>${info.participatingCount}</strong> ${brokerWord}.`;
+               }
+               return ` participates in <strong>${info.participatingCount}</strong> ${brokerWord} through a vault.`;
+          }
           return this.summaryTextConfigService.buildSummaryText(info.walletName, info.brokerCount, this.tab(), LOAN_BROKER_SUMMARY_CONFIG);
      });
 
