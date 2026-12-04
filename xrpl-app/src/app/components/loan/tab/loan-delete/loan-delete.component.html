@@ -95,6 +95,19 @@
 
           <!-- Warning Messages -->
           @if (selectedLoanItem() && loanStoreService.selectedLoanId()) {
+          @if (getSelectedLoan(); as loan) {
+          @if (loan.PaymentRemaining !== undefined && loan.PaymentRemaining !== null && loan.PaymentRemaining > 0) {
+          <div class="rounded-2xl bg-red-50 p-4 border-2 border-red-200">
+               <div class="flex items-start gap-3">
+                    <ng-icon name="heroExclamationCircle" size="20" class="text-red-500 flex-shrink-0 mt-0.5" />
+                    <div>
+                         <p class="text-sm font-semibold text-red-800">Loan has outstanding payments</p>
+                         <p class="text-sm text-red-700 mt-1">{{ loan.PaymentRemaining }} payment{{ loan.PaymentRemaining === 1 ? '' : 's' }} remain. The loan cannot be deleted until it is fully paid or otherwise no longer has outstanding payments.</p>
+                    </div>
+               </div>
+          </div>
+          }
+          }
           <!-- Active Loan Warning -->
           @if (selectedLoanStatus() === 'active' || selectedLoanStatus() === 'impaired') {
           <div class="rounded-2xl bg-yellow-50 p-4 border border-yellow-200">

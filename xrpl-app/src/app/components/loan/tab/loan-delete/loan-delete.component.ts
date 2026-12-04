@@ -240,6 +240,9 @@ export class LoanDeleteComponent {
           const hasLoanSelected = !!this.loanStoreService.selectedLoanId();
           if (!hasLoanSelected) return false;
 
+          const loan = this.getSelectedLoan();
+          if (loan && Number(loan.PaymentRemaining ?? 0) > 0) return false;
+
           // A paid-off loan remains in the ledger until LoanDelete removes it.
           if (this.isLoanAlreadyClosed()) return true;
 
@@ -255,6 +258,11 @@ export class LoanDeleteComponent {
           // Loan selection
           if (this.isLoanSelectorTouched() && !this.loanStoreService.selectedLoanId()) {
                errors.push('Please select a loan to close.');
+          }
+
+          const loan = this.getSelectedLoan();
+          if (loan && Number(loan.PaymentRemaining ?? 0) > 0) {
+               errors.push(`Loan has ${loan.PaymentRemaining} outstanding payment${Number(loan.PaymentRemaining) === 1 ? '' : 's'} and cannot be deleted.`);
           }
 
           // Confirmation

@@ -90,11 +90,7 @@ export class VaultDeleteComponent {
           const hasSelection = !!this.vaultStoreService.selectedVaultId();
           const selectedVaultId = this.vaultStoreService.selectedVaultId();
           const checkIsComplete = this.vaultDeletionCheckedVaultId() === selectedVaultId;
-          return hasSelection
-               && checkIsComplete
-               && !this.vaultDeletionCheckLoading()
-               && this.vaultDeletionObligations().length === 0
-               && !this.vaultDeletionCheckError();
+          return hasSelection && checkIsComplete && !this.vaultDeletionCheckLoading() && this.vaultDeletionObligations().length === 0 && !this.vaultDeletionCheckError();
      });
 
      public vaultItems() {
@@ -312,7 +308,7 @@ export class VaultDeleteComponent {
 
                if (ownerAccount) {
                     const ownerObjects = await this.xrplCacheService.getAccountObjects(env.client, String(ownerAccount), true);
-                    for (const object of (ownerObjects.result?.account_objects ?? [])) {
+                    for (const object of ownerObjects.result?.account_objects ?? []) {
                          if (object.LedgerEntryType === 'LoanBroker' && String(object.VaultID ?? '') === String(vaultId)) {
                               matchingBrokers.push(object);
                          }
@@ -322,32 +318,116 @@ export class VaultDeleteComponent {
                if (pseudoAccount) {
                     const pseudoObjects = await this.xrplCacheService.getAccountObjects(env.client, String(pseudoAccount), true);
                     const pseudoObjectsList = pseudoObjects.result?.account_objects ?? [];
-                    for (const object of pseudoObjectsList) {
+                    let unrelatedOwnedObjectCount = 0;
+                    for (const object of pseudoObjectsList as any[]) {
+                         const objectShareMptId = String(object.mpt_issuance_id ?? object.MPTokenIssuanceID ?? '');
+                         if (
+                              object.LedgerEntryType === 'MPTokenIssuance'
+                              && (!shareMptId || objectShareMptId === String(shareMptId))
+                         ) {
+                              continue;
+                         }
                          if (object.LedgerEntryType === 'LoanBroker' && String(object.VaultID ?? '') === String(vaultId)) {
                               if (!matchingBrokers.some(broker => broker.index === object.index)) {
                                    matchingBrokers.push(object);
                               }
+                          } else if (object.LedgerEntryType !== 'RippleState') {
+                               unrelatedOwnedObjectCount++;
                          }
+                         if (object.LedgerEntryType === 'RippleState') {
+                              const balance = String(object.Balance?.value ?? object.Balance ?? '0');
+                              if (this.isNonZeroAssetValue(balance)) {
+                                   obligations.push(`Vault pseudo-account has an IOU trust-line balance: ${balance}`);
+                              }
+                         }
+                    }
+                    if (unrelatedOwnedObjectCount > 0) {
+                          obligations.push(`Vault pseudo-account owns ${unrelatedOwnedObjectCount} other ledger object${unrelatedOwnedObjectCount === 1 ? '' : 's'}`);
                     }
                }
 
                if (matchingBrokers.length > 0) {
                     for (const broker of matchingBrokers) {
                          obligations.push(`Loan Broker attached to vault: ${broker.index || broker.LoanBrokerID || 'unknown broker ID'}`);
+
+                         if (Number(broker.OwnerCount ?? 0) > 0) {
+                              obligations.push(`Loan Broker ${broker.index || broker.LoanBrokerID || 'unknown'} has ${broker.OwnerCount} active ledger obligation${broker.OwnerCount === 1 ? '' : 's'}`);
+                         }
+
+                         if (this.isNonZeroAssetValue(String(broker.DebtTotal ?? '0'))) {
+                              obligations.push(`Loan Broker ${broker.index || broker.LoanBrokerID || 'unknown'} has remaining debt: ${broker.DebtTotal}`);
+                         }
+
+                         if (this.isNonZeroAssetValue(String(broker.CoverAvailable ?? '0'))) {
+                              obligations.push(`Loan Broker ${broker.index || broker.LoanBrokerID || 'unknown'} has cover balance: ${broker.CoverAvailable}`);
+                         }
+
+                         if (this.isNonZeroAssetValue(String(broker.CoverAvailable ?? '0')) && ledgerVault.Asset?.currency && ledgerVault.Asset.currency !== 'XRP') {
+                              for (const frozenAccount of [ownerAccount, broker.Account].filter((account): account is string => typeof account === 'string' && account.length > 0)) {
+                                   try {
+                                        const lines = await env.client.request({
+                                             command: 'account_lines',
+                                             account: String(frozenAccount),
+                                             ledger_index: 'validated',
+                                        } as any);
+                                        const matchingLines = (((lines as any).result?.lines ?? []) as any[]).filter((line: any) => String(line.currency ?? '') === String(ledgerVault.Asset.currency));
+                                        if (matchingLines.some((line: any) => line.freeze || line.freeze_peer || line.deep_freeze)) {
+                                             obligations.push(`Loan Broker cover is blocked by a frozen or locked trust line for ${frozenAccount}`);
+                                        }
+                                   } catch {}
+                              }
+                         }
+
+                         const brokerPseudoAccount = broker.Account;
+                         if (brokerPseudoAccount) {
+                              try {
+                                   const brokerPseudoInfo = await env.client.request({
+                                        command: 'account_info',
+                                        account: String(brokerPseudoAccount),
+                                        ledger_index: 'validated',
+                                   } as any);
+                                   const brokerPseudoData = (brokerPseudoInfo as any).result?.account_data;
+                                   if (Number(brokerPseudoData?.OwnerCount ?? 0) > 0) {
+                                        obligations.push(`Loan Broker pseudo-account ${brokerPseudoAccount} owns ${brokerPseudoData.OwnerCount} ledger object${brokerPseudoData.OwnerCount === 1 ? '' : 's'}`);
+                                   }
+                              } catch {}
+
+                              try {
+                                   const brokerPseudoObjects = await this.xrplCacheService.getAccountObjects(env.client, String(brokerPseudoAccount), true);
+                                   for (const object of ((brokerPseudoObjects as any).result?.account_objects ?? []) as any[]) {
+                                        if (object.LedgerEntryType === 'RippleState') {
+                                             const balance = String(object.Balance?.value ?? object.Balance ?? '0');
+                                             if (this.isNonZeroAssetValue(balance)) {
+                                                  obligations.push(`Loan Broker pseudo-account ${brokerPseudoAccount} has an IOU balance: ${balance}`);
+                                             }
+                                        }
+                                   }
+                              } catch {}
+                         }
                     }
 
                     for (const broker of matchingBrokers) {
                          const brokerId = broker.index || broker.LoanBrokerID;
                          if (!brokerId) continue;
-                         const brokerObjects = await env.client.request({
-                              command: 'account_objects',
-                              account: broker.Account || pseudoAccount,
-                              ledger_index: 'validated',
-                         } as any);
-                         const loans = (((brokerObjects as any).result?.account_objects ?? []) as any[]).filter((object: any) =>
-                              object.LedgerEntryType === 'Loan' && String(object.LoanBrokerID ?? '') === String(brokerId));
+                         const loanSearchAccounts = [...new Set([broker.Account, broker.Owner, pseudoAccount, ownerAccount].filter((account): account is string => typeof account === 'string' && account.length > 0))];
+                         const matchingLoans = new Map<string, any>();
+
+                         for (const account of loanSearchAccounts) {
+                              const brokerObjects = await this.xrplCacheService.getAccountObjects(env.client, account, true);
+                              for (const object of ((brokerObjects as any).result?.account_objects ?? []) as any[]) {
+                                   if (object.LedgerEntryType === 'Loan' && String(object.LoanBrokerID ?? '') === String(brokerId)) {
+                                        matchingLoans.set(object.index || object.LoanID || JSON.stringify(object), object);
+                                   }
+                              }
+                         }
+
+                         const loans = [...matchingLoans.values()];
                          if (loans.length > 0) {
-                              obligations.push(`Loan Broker ${brokerId} has ${loans.length} active loan${loans.length === 1 ? '' : 's'}`);
+                              for (const loan of loans) {
+                                   if (Number(loan.PaymentRemaining ?? 0) > 0) {
+                                        obligations.push(`Loan attached to Loan Broker ${brokerId}: ${loan.index || loan.LoanID || 'unknown loan ID'} (${loan.PaymentRemaining} payments remaining)`);
+                                   }
+                              }
                          }
                     }
                }

@@ -297,6 +297,7 @@ export class LoanBrokerComponent extends WalletDestinationBase implements OnInit
                },
                loan: loanState,
                account: accountState,
+               txOptions: txOptionsState,
                wallet: wallet,
                preFetchedEnv: env,
                extra: {

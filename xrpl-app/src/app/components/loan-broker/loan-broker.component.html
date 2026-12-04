@@ -49,17 +49,17 @@
                <div class="main-button-section">
                     <app-button-tooltip [tooltipText]="getButtonTooltip()">
                          @if (tab === 'createBroker') {
-                         <button type="button" class="btn-primary" (click)="performAction()" [disabled]="false">{{ loanBrokerUtilService.createBrokerButtonLabel() }}</button>
+                         <button type="button" class="btn-primary" (click)="performAction()" [disabled]="!canPerformAction()">{{ loanBrokerUtilService.createBrokerButtonLabel() }}</button>
                          } @else if (tab === 'modifyBroker') {
-                         <button type="button" class="btn-green" (click)="performAction()" [disabled]="false">{{ loanBrokerUtilService.modifyBrokerButtonLabel() }}</button>
+                         <button type="button" class="btn-green" (click)="performAction()" [disabled]="!canPerformAction()">{{ loanBrokerUtilService.modifyBrokerButtonLabel() }}</button>
                          } @else if (tab === 'coverWithdraw') {
-                         <button type="button" class="btn-blue" (click)="performAction()" [disabled]="false">{{ loanBrokerUtilService.coverWithdrawButtonLabel() }}</button>
+                         <button type="button" class="btn-blue" (click)="performAction()" [disabled]="!canPerformAction()">{{ loanBrokerUtilService.coverWithdrawButtonLabel() }}</button>
                          } @else if (tab === 'coverDeposit') {
-                         <button type="button" class="btn-green" (click)="performAction()" [disabled]="false">{{ loanBrokerUtilService.coverDepositButtonLabel() }}</button>
+                         <button type="button" class="btn-green" (click)="performAction()" [disabled]="!canPerformAction()">{{ loanBrokerUtilService.coverDepositButtonLabel() }}</button>
                          } @else if (tab === 'coverClawback') {
-                         <button type="button" class="btn-blue" (click)="performAction()" [disabled]="false">{{ loanBrokerUtilService.coverClawbackButtonLabel() }}</button>
+                         <button type="button" class="btn-blue" (click)="performAction()" [disabled]="!canPerformAction()">{{ loanBrokerUtilService.coverClawbackButtonLabel() }}</button>
                          }@else if (tab === 'deleteBroker') {
-                         <button type="button" class="btn-red" (click)="performAction()" [disabled]="false">{{ loanBrokerUtilService.deleteBrokerButtonLabel() }}</button>
+                         <button type="button" class="btn-red" (click)="performAction()" [disabled]="!canPerformAction()">{{ loanBrokerUtilService.deleteBrokerButtonLabel() }}</button>
                          } @else if (tab === 'defaultLoan') {
                          <button type="button" class="btn-red" (click)="performAction()" [disabled]="false">{{ lendingUtilService.defaultLoanButtonLabel() }}</button>
                          } @else if (tab === 'impairLoan') {

@@ -78,9 +78,9 @@
                               <app-input-icons [isValid]="isPrincipalValid() && principalRequestedXrp.length > 0" [isInvalid]="isPrincipalInvalid() && principalRequestedXrp.length > 0" [showClear]="!!principalRequested" (clear)="principalRequested = ''" />
                          </div>
 
-                         @if (principalRequestedXrp && principalRequestedXrp.length > 0 && isPrincipalInvalid()) {
+                         <!-- @if (principalRequestedXrp && principalRequestedXrp.length > 0 && isPrincipalInvalid()) { -->
                          <!-- <p class="form-error mt-2">{{ amountValidatorService.getAmountErrorMessage() || 'Invalid amount format' }}</p> -->
-                         }
+                         <!-- } -->
 
                          <app-field-helper title="Principal Requested" [items]="principalHelperItems" [show]="showPrincipalHelper" />
                     </div>

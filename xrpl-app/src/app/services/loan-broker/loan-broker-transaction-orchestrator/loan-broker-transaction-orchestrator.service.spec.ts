@@ -21,4 +21,31 @@ describe('LoanBrokerTransactionOrchestratorService', () => {
 
     expect(successSpy.calls.mostRecent().args[0]).toContain('loan-123');
   });
+
+  it('uses simulate mode when txOptions enable simulation', async () => {
+    const executeTxSpy = spyOn(service.xrplTransactionOrchestratorService, 'executeTx').and.resolveTo({
+      success: true,
+      mode: 'simulate',
+      hash: 'SIMHASH',
+    });
+    spyOn(service.loanBrokerTransactionBuilderService, 'buildLoanBrokerDeleteTx').and.returnValue({ TransactionType: 'LoanBrokerDelete', Account: 'rOwner', LoanBrokerID: 'broker-1' } as any);
+
+    await service.executeLoanBrokerTx('deleteBroker', {
+      broker: { selectedBrokerId: 'broker-1' },
+      account: {},
+      txOptions: { isSimulateEnabled: true },
+      wallet: { address: 'rOwner', classicAddress: 'rOwner' },
+      preFetchedEnv: {
+        client: {} as any,
+        wallet: { address: 'rOwner', classicAddress: 'rOwner' },
+        accountInfo: {},
+        fee: '10',
+        ledgerInfo: { lastIndex: 100 },
+        serverInfo: {},
+      },
+      extra: {},
+    });
+
+    expect(executeTxSpy.calls.mostRecent().args[0].mode).toBe('simulate');
+  });
 });
