@@ -22,6 +22,7 @@ import { StorageService } from '../../../../services/shared/local-storage/storag
 import { VaultStoreService } from '../../../../services/vault/vault-store/vault-store.service';
 import { TxEnvironmentService } from '../../../../services/transaction-environment/tx-environment.service';
 import { XrplCacheService } from '../../../../services/xrpl-cache/xrpl-cache.service';
+import { XrplDateService } from '../../../../core/xrpl-date.service';
 
 @Component({
      selector: 'app-loan-set',
@@ -43,6 +44,7 @@ export class LoanSetComponent {
      public readonly vaultStoreService = inject(VaultStoreService);
      private readonly txEnvironmentService = inject(TxEnvironmentService);
      private readonly xrplCacheService = inject(XrplCacheService);
+     private readonly xrplDateService = inject(XrplDateService);
 
      private readonly rippleEpochOffset = 946684800;
      private readonly nowTick = signal(Date.now());
@@ -642,6 +644,11 @@ export class LoanSetComponent {
           const days = Math.floor(hours / 24);
           const remainingHours = hours % 24;
           return remainingHours ? `${days}d ${remainingHours}h remaining` : `${days}d remaining`;
+     }
+
+     isRippleDateExpired(seconds: number | null): boolean {
+          this.nowTick();
+          return this.xrplDateService.isRippleDateExpired(seconds, this.nowTick());
      }
 
      vaultPhaseError = computed(() => {

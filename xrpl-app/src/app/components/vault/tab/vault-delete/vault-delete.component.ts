@@ -145,7 +145,7 @@ export class VaultDeleteComponent {
 
      public selectedVaultOwner(): string {
           const vault = this.getSelectedVault();
-          return vault?.owner || vault?.Account || '';
+          return this.vaultUtilService.getDisplayAddress(vault?.owner || vault?.Account || '');
      }
 
      public selectedVaultData(): string {

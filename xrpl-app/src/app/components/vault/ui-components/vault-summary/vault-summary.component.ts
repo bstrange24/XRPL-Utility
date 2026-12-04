@@ -1,4 +1,4 @@
-import { ChangeDetectionStrategy, Component, computed, effect, inject, input, output, signal } from '@angular/core';
+import { ChangeDetectionStrategy, Component, computed, DestroyRef, effect, inject, input, output, signal } from '@angular/core';
 import { FormsModule } from '@angular/forms';
 import { NgIcon } from '@ng-icons/core';
 import { LucideAngularModule } from 'lucide-angular';
@@ -21,6 +21,7 @@ import { MptStoreService } from '../../../../services/mpt/mpt-store/mpt-store.se
 import { MptUtilService } from '../../../../services/mpt/mpt-util/mpt-util.service';
 import { VaultStoreService } from '../../../../services/vault/vault-store/vault-store.service';
 import { WalletManagerService } from '../../../../services/wallets/manager/wallet-manager.service';
+import { XrplDateService } from '../../../../core/xrpl-date.service';
 
 const VAULT_SUMMARY_CONFIG: SummaryTextConfig = {
      itemName: 'vault',
@@ -56,6 +57,11 @@ export class VaultSummaryComponent {
      public readonly mptUtilService = inject(MptUtilService);
      public readonly vaultStoreService = inject(VaultStoreService);
      private readonly walletManagerService = inject(WalletManagerService);
+     private readonly xrplDateService = inject(XrplDateService);
+     private readonly nowTick = signal(Date.now());
+     private readonly nowTimer = setInterval(() => this.nowTick.set(Date.now()), 1000);
+     private readonly destroyRef = inject(DestroyRef);
+     private readonly clearNowTimer = this.destroyRef.onDestroy(() => clearInterval(this.nowTimer));
 
      getDisplayAddress(address: string | null | undefined): string {
           if (!address) return '';
@@ -91,6 +97,11 @@ export class VaultSummaryComponent {
      displayRippleTime(seconds: number | undefined): string {
           if (seconds === undefined) return '';
           return new Date((seconds + 946684800) * 1000).toLocaleString();
+     }
+
+     isRippleDateExpired(seconds: number | undefined): boolean {
+          this.nowTick();
+          return this.xrplDateService.isRippleDateExpired(seconds, this.nowTick());
      }
 
      constructor() {

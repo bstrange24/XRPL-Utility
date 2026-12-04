@@ -27,16 +27,16 @@
                          <!-- @if (isClosedEndedVault() && (getSubscriptionDate() !== null || getRedemptionDate() !== null)) {
                          <div class="mt-3 rounded-xl border border-purple-200 bg-purple-50 p-3 space-y-2 text-sm">
                               @if (getSubscriptionDate() !== null) {
-                              <div [class.text-red-700]="vaultPhaseError().includes('Subscription')" [class.text-gray-700]="!vaultPhaseError().includes('Subscription')">
+                              <div [class.text-red-700]="isRippleDateExpired(getSubscriptionDate())" [class.text-green-700]="!isRippleDateExpired(getSubscriptionDate())">
                                    <div class="font-medium">Subscription Date</div>
-                                   <div class="font-mono">{{ displayRippleTime(getSubscriptionDate()) }}</div>
-                                   <div class="text-xs">{{ countdownTo(getSubscriptionDate()) }}</div>
+                                   <div class="font-mono" [class.text-red-700]="isRippleDateExpired(getSubscriptionDate())" [class.text-green-700]="!isRippleDateExpired(getSubscriptionDate())">{{ displayRippleTime(getSubscriptionDate()) }}</div>
+                                   <div class="text-xs" [class.text-red-700]="isRippleDateExpired(getSubscriptionDate())" [class.text-green-700]="!isRippleDateExpired(getSubscriptionDate())">{{ countdownTo(getSubscriptionDate()) }}</div>
                               </div>
                               } @if (getRedemptionDate() !== null) {
-                              <div [class.text-red-700]="vaultPhaseError().includes('Redemption')" [class.text-gray-700]="!vaultPhaseError().includes('Redemption')">
+                              <div [class.text-red-700]="isRippleDateExpired(getRedemptionDate())" [class.text-green-700]="!isRippleDateExpired(getRedemptionDate())">
                                    <div class="font-medium">Redemption Date</div>
-                                   <div class="font-mono">{{ displayRippleTime(getRedemptionDate()) }}</div>
-                                   <div class="text-xs">{{ countdownTo(getRedemptionDate()) }}</div>
+                                   <div class="font-mono" [class.text-red-700]="isRippleDateExpired(getRedemptionDate())" [class.text-green-700]="!isRippleDateExpired(getRedemptionDate())">{{ displayRippleTime(getRedemptionDate()) }}</div>
+                                   <div class="text-xs" [class.text-red-700]="isRippleDateExpired(getRedemptionDate())" [class.text-green-700]="!isRippleDateExpired(getRedemptionDate())">{{ countdownTo(getRedemptionDate()) }}</div>
                               </div>
                               }
                          </div>
@@ -238,16 +238,16 @@
                          @if (isClosedEndedVault() && (getSubscriptionDate() !== null || getRedemptionDate() !== null)) {
                          <div class="mt-3 rounded-xl border border-purple-200 bg-purple-50 p-3 space-y-2 text-sm">
                               @if (getSubscriptionDate() !== null) {
-                              <div [class.text-red-700]="vaultPhaseError().includes('Subscription')" [class.text-gray-700]="!vaultPhaseError().includes('Subscription')">
+                              <div [class.text-red-700]="isRippleDateExpired(getSubscriptionDate())" [class.text-green-700]="!isRippleDateExpired(getSubscriptionDate())">
                                    <div class="font-medium">Subscription Date</div>
-                                   <div class="font-mono">{{ displayRippleTime(getSubscriptionDate()) }}</div>
-                                   <div class="text-xs">{{ countdownTo(getSubscriptionDate()) }}</div>
+                                   <div class="font-mono" [class.text-red-700]="isRippleDateExpired(getSubscriptionDate())" [class.text-green-700]="!isRippleDateExpired(getSubscriptionDate())">{{ displayRippleTime(getSubscriptionDate()) }}</div>
+                                   <div class="text-xs" [class.text-red-700]="isRippleDateExpired(getSubscriptionDate())" [class.text-green-700]="!isRippleDateExpired(getSubscriptionDate())">{{ countdownTo(getSubscriptionDate()) }}</div>
                               </div>
                               } @if (getRedemptionDate() !== null) {
-                              <div [class.text-red-700]="vaultPhaseError().includes('Redemption')" [class.text-gray-700]="!vaultPhaseError().includes('Redemption')">
+                              <div [class.text-red-700]="isRippleDateExpired(getRedemptionDate())" [class.text-green-700]="!isRippleDateExpired(getRedemptionDate())">
                                    <div class="font-medium">Redemption Date</div>
-                                   <div class="font-mono">{{ displayRippleTime(getRedemptionDate()) }}</div>
-                                   <div class="text-xs">{{ countdownTo(getRedemptionDate()) }}</div>
+                                   <div class="font-mono" [class.text-red-700]="isRippleDateExpired(getRedemptionDate())" [class.text-green-700]="!isRippleDateExpired(getRedemptionDate())">{{ displayRippleTime(getRedemptionDate()) }}</div>
+                                   <div class="text-xs" [class.text-red-700]="isRippleDateExpired(getRedemptionDate())" [class.text-green-700]="!isRippleDateExpired(getRedemptionDate())">{{ countdownTo(getRedemptionDate()) }}</div>
                               </div>
                               }
                          </div>

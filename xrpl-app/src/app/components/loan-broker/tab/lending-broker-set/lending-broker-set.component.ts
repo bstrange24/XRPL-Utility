@@ -1,5 +1,5 @@
 import { CommonModule } from '@angular/common';
-import { ChangeDetectionStrategy, Component, computed, effect, inject, output, signal } from '@angular/core';
+import { ChangeDetectionStrategy, Component, computed, DestroyRef, effect, inject, output, signal } from '@angular/core';
 import { FormsModule } from '@angular/forms';
 import { NgIcon } from '@ng-icons/core';
 import { LucideAngularModule } from 'lucide-angular';
@@ -17,6 +17,7 @@ import { VaultStoreService } from '../../../../services/vault/vault-store/vault-
 import { WalletManagerService } from '../../../../services/wallets/manager/wallet-manager.service';
 import { ToastService } from '../../../../services/utils/toast/toast.service';
 import { VaultUtilService } from '../../../../services/vault/vault-util/vault-util.service';
+import { XrplDateService } from '../../../../core/xrpl-date.service';
 
 @Component({
      selector: 'app-lending-broker-set',
@@ -36,6 +37,11 @@ export class LendingBrokerSetComponent {
 
      public readonly walletManagerService = inject(WalletManagerService);
      public readonly toastService = inject(ToastService);
+     private readonly xrplDateService = inject(XrplDateService);
+     private readonly nowTick = signal(Date.now());
+     private readonly nowTimer = setInterval(() => this.nowTick.set(Date.now()), 1000);
+     private readonly destroyRef = inject(DestroyRef);
+     private readonly clearNowTimer = this.destroyRef.onDestroy(() => clearInterval(this.nowTimer));
 
      // Helper Items
      readonly vaultIdHelperItems = AppConstants.LOAN_BROKER_VAULT_ID_HELPER_ITEMS || [];
@@ -138,6 +144,29 @@ export class LendingBrokerSetComponent {
 
      public selectedVaultItem() {
           return this.vaultUtilService.selectedVaultItem(this.vaultItems(), this.vaultStoreService.selectedVaultId());
+     }
+
+     public getSelectedVaultDates(): { subscriptionDate: number | null; redemptionDate: number | null } | null {
+          const vaultId = this.vaultStoreService.selectedVaultId();
+          if (!vaultId) return null;
+          const vault = this.vaultStoreService.existingVaults().find(v => (v.index || v.id) === vaultId);
+          if (!vault) return null;
+          const subscription = vault.SubscriptionDate ?? vault.subscriptionDate;
+          const redemption = vault.RedemptionDate ?? vault.redemptionDate;
+          return {
+               subscriptionDate: subscription === undefined || subscription === null ? null : Number(subscription),
+               redemptionDate: redemption === undefined || redemption === null ? null : Number(redemption),
+          };
+     }
+
+     public displaySelectedVaultDate(seconds: number | null): string {
+          if (seconds === null || !Number.isFinite(seconds)) return '';
+          return new Date((seconds + 946684800) * 1000).toLocaleString();
+     }
+
+     public isSelectedVaultDateExpired(seconds: number | null): boolean {
+          this.nowTick();
+          return this.xrplDateService.isRippleDateExpired(seconds, this.nowTick());
      }
 
      public onVaultSelected(item: SelectItem | null) {

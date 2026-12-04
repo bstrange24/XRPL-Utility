@@ -31,6 +31,14 @@ export class LoanBrokerUtilService {
 
      readonly selectedBrokerId = signal<string | null>(null);
 
+     getDisplayAddress(address: string | null | undefined): string {
+          if (!address) return '';
+          const normalizedAddress = address.toLowerCase();
+          const wallet = this.walletManagerService.wallets().find(item =>
+               (item.classicAddress || item.address)?.toLowerCase() === normalizedAddress);
+          return wallet?.name?.trim() || address;
+     }
+
      onBrokerSelectedInUi(broker: LoanBrokerDisplayItem) {
           const brokerId = broker.index || broker.id;
           if (brokerId) {

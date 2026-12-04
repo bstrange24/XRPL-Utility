@@ -1,4 +1,4 @@
-import { ChangeDetectionStrategy, Component, computed, effect, inject, input, output, signal } from '@angular/core';
+import { ChangeDetectionStrategy, Component, computed, DestroyRef, effect, inject, input, output, signal } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { FormsModule } from '@angular/forms';
 import { NgIcon } from '@ng-icons/core';
@@ -19,6 +19,7 @@ import { LoanBrokerActionTypes, LoanBrokerDisplayItem } from '../../constants/lo
 import { WalletManagerService } from '../../../../services/wallets/manager/wallet-manager.service';
 import { VaultStoreService } from '../../../../services/vault/vault-store/vault-store.service';
 import * as xrpl from 'xrpl';
+import { XrplDateService } from '../../../../core/xrpl-date.service';
 
 const LOAN_BROKER_SUMMARY_CONFIG: SummaryTextConfig = {
      itemName: 'loan broker',
@@ -57,6 +58,11 @@ export class LoanBrokerSummaryComponent {
      public readonly utilsService = inject(UtilsService);
      private readonly walletManagerService = inject(WalletManagerService);
      private readonly vaultStoreService = inject(VaultStoreService);
+     private readonly xrplDateService = inject(XrplDateService);
+     private readonly nowTick = signal(Date.now());
+     private readonly nowTimer = setInterval(() => this.nowTick.set(Date.now()), 1000);
+     private readonly destroyRef = inject(DestroyRef);
+     private readonly clearNowTimer = this.destroyRef.onDestroy(() => clearInterval(this.nowTimer));
 
      getDisplayAddress(address: string | null | undefined): string {
           if (!address) return '';
@@ -371,6 +377,21 @@ export class LoanBrokerSummaryComponent {
      formatBrokerData(broker: LoanBrokerDisplayItem): string {
           if (!broker.Data) return '';
           return broker.Data;
+     }
+
+     getBrokerVault(broker: LoanBrokerDisplayItem): any | null {
+          if (!broker.VaultID) return null;
+          return this.vaultStoreService.existingVaults().find(v => (v.index || v.id) === broker.VaultID) ?? null;
+     }
+
+     displayBrokerVaultRippleTime(seconds: number | undefined): string {
+          if (seconds === undefined || !Number.isFinite(Number(seconds))) return '';
+          return new Date((Number(seconds) + 946684800) * 1000).toLocaleString();
+     }
+
+     isBrokerVaultRippleDateExpired(seconds: number | undefined): boolean {
+          this.nowTick();
+          return this.xrplDateService.isRippleDateExpired(seconds, this.nowTick());
      }
 
      getBrokerStatus(broker: LoanBrokerDisplayItem): { label: string; color: string } {

@@ -25,6 +25,23 @@
                          <app-select-search-dropdown [items]="vaultItems()" [value]="selectedVaultItem()" (valueChange)="onVaultSelected($event)" placeholder="Search by Vault ID or owner..." emptyMessage="No eligible vaults. A Loan Broker needs a closed-ended vault that you own (create it on the Vault page with Vault Kind = Closed-ended)." />
                     </div>
 
+                    @if (getSelectedVaultDates(); as dates) {
+                    <div class="mt-3 grid grid-cols-1 gap-2 sm:grid-cols-2">
+                         @if (dates.subscriptionDate !== null) {
+                         <div class="rounded-xl border border-gray-200 bg-gray-50 p-3" [class.border-red-200]="isSelectedVaultDateExpired(dates.subscriptionDate)" [class.bg-red-50]="isSelectedVaultDateExpired(dates.subscriptionDate)">
+                              <p class="text-xs font-medium" [class.text-red-700]="isSelectedVaultDateExpired(dates.subscriptionDate)" [class.text-green-700]="!isSelectedVaultDateExpired(dates.subscriptionDate)">Subscription Date</p>
+                              <p class="mt-1 font-mono text-sm" [class.text-red-700]="isSelectedVaultDateExpired(dates.subscriptionDate)" [class.text-green-700]="!isSelectedVaultDateExpired(dates.subscriptionDate)">{{ displaySelectedVaultDate(dates.subscriptionDate) }}</p>
+                         </div>
+                         }
+                         @if (dates.redemptionDate !== null) {
+                         <div class="rounded-xl border border-gray-200 bg-gray-50 p-3" [class.border-red-200]="isSelectedVaultDateExpired(dates.redemptionDate)" [class.bg-red-50]="isSelectedVaultDateExpired(dates.redemptionDate)">
+                              <p class="text-xs font-medium" [class.text-red-700]="isSelectedVaultDateExpired(dates.redemptionDate)" [class.text-green-700]="!isSelectedVaultDateExpired(dates.redemptionDate)">Redemption Date</p>
+                              <p class="mt-1 font-mono text-sm" [class.text-red-700]="isSelectedVaultDateExpired(dates.redemptionDate)" [class.text-green-700]="!isSelectedVaultDateExpired(dates.redemptionDate)">{{ displaySelectedVaultDate(dates.redemptionDate) }}</p>
+                         </div>
+                         }
+                    </div>
+                    }
+
                     <!-- Warning message for non-owned vaults -->
                     <!-- @if (selectedVaultItem() && !isVaultOwned()) {
                     <div class="rounded-2xl bg-red-50 p-4 border border-red-200 mt-2">

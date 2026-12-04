@@ -88,6 +88,13 @@ export class XrplDateService {
           return nowRipple > rippleSeconds;
      }
 
+     isRippleDateExpired(rippleSeconds: number | null | undefined, atMs: number = Date.now(), inclusive: boolean = false): boolean {
+          if (rippleSeconds === null || rippleSeconds === undefined || !Number.isFinite(Number(rippleSeconds))) return false;
+          const nowRipple = Math.floor((atMs - AppConstants.RIPPLE_EPOCH) / 1000);
+          const dateRipple = Number(rippleSeconds);
+          return inclusive ? nowRipple >= dateRipple : nowRipple > dateRipple;
+     }
+
      /*
       * Return datetime-local string for "now"
       */

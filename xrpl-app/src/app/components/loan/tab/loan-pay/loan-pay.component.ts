@@ -192,7 +192,7 @@ export class LoanPayComponent {
 
      public selectedLoanOwner(): string {
           const loan = this.getSelectedLoan();
-          return loan?.Borrower || loan?.Account || '';
+          return this.loanUtilService.getDisplayAddress(loan?.Borrower || loan?.Account || '');
      }
 
      public selectedLoanCounterparty(): string {

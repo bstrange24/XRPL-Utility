@@ -99,7 +99,18 @@
                                         <app-summary-key-value label="Loan Broker ID">
                                              <span class="font-mono text-xs">{{ broker.LoanBrokerID.slice(0, 8) }}...{{ broker.LoanBrokerID.slice(-8) }}</span>
                                         </app-summary-key-value>
-                                        } @if (broker.ManagementFeeRate !== undefined && broker.ManagementFeeRate !== null) {
+                                        }
+                                        @if (getBrokerVault(broker); as vault) {
+                                        @if (vault.vaultKind === 1 || vault.VaultKind === 1) {
+                                        <app-summary-key-value label="Subscription Date">
+                                             <span class="font-mono text-xs" [class.text-red-700]="isBrokerVaultRippleDateExpired(vault.SubscriptionDate ?? vault.subscriptionDate)" [class.text-green-700]="!isBrokerVaultRippleDateExpired(vault.SubscriptionDate ?? vault.subscriptionDate)">{{ displayBrokerVaultRippleTime(vault.SubscriptionDate ?? vault.subscriptionDate) }}</span>
+                                        </app-summary-key-value>
+                                        <app-summary-key-value label="Redemption Date">
+                                             <span class="font-mono text-xs" [class.text-red-700]="isBrokerVaultRippleDateExpired(vault.RedemptionDate ?? vault.redemptionDate)" [class.text-green-700]="!isBrokerVaultRippleDateExpired(vault.RedemptionDate ?? vault.redemptionDate)">{{ displayBrokerVaultRippleTime(vault.RedemptionDate ?? vault.redemptionDate) }}</span>
+                                        </app-summary-key-value>
+                                        }
+                                        }
+                                        @if (broker.ManagementFeeRate !== undefined && broker.ManagementFeeRate !== null) {
                                         <app-summary-key-value label="Management Fee">
                                              <span class="font-mono text-xs">{{ formatManagementFee(broker) }}</span>
                                         </app-summary-key-value>

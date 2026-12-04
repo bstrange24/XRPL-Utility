@@ -33,6 +33,14 @@ export class VaultUtilService {
      public readonly xrplTransactions = inject(XrplTransactionService);
      private readonly xrplCache = inject(XrplCacheService);
      public readonly xrplDateService = inject(XrplDateService);
+
+     getDisplayAddress(address: string | null | undefined): string {
+          if (!address) return '';
+          const normalizedAddress = address.toLowerCase();
+          const wallet = this.walletManagerService.wallets().find(item =>
+               (item.classicAddress || item.address)?.toLowerCase() === normalizedAddress);
+          return wallet?.name?.trim() || address;
+     }
      public readonly escrowStoreService = inject(EscrowStoreService);
      public readonly currencyStoreService = inject(CurrencyStoreService);
      public readonly logService = inject(LogServiceService);

@@ -153,7 +153,8 @@ export class LendingBrokerCoverDepositComponent {
 
      public selectedBrokerOwner(): string {
           const broker = this.getSelectedBroker();
-          return broker?.Owner || broker?.Account || '';
+          const address = broker?.Owner || broker?.Account || '';
+          return this.loanBrokerUtilService.getDisplayAddress(address);
      }
 
      public selectedBrokerCoverBalance(): string | null {

@@ -38,6 +38,14 @@ export class LoanUtilService {
 
      readonly selectedLoanId = signal<string | null>(null);
 
+     getDisplayAddress(address: string | null | undefined): string {
+          if (!address) return '';
+          const normalizedAddress = address.toLowerCase();
+          const wallet = this.walletManagerService.wallets().find(item =>
+               (item.classicAddress || item.address)?.toLowerCase() === normalizedAddress);
+          return wallet?.name?.trim() || address;
+     }
+
      onLoanSelectedInUi(loan: LoanDisplayItem) {
           const loanId = loan.index || loan.id;
           if (loanId) {
