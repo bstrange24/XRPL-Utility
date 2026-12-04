@@ -355,6 +355,7 @@ export class VaultDepositWithdrawComponent {
                return this.vaultUtilService.vaultItemsForDeposit(allVaults);
           } else {
                const holderVaults = allVaults.filter(vault => {
+                    if (vault.isParticipating === true) return true;
                     if (vault.Shares && Array.isArray(vault.Shares)) {
                          return vault.Shares.some((share: any) => share.Holder === currentAddress || share.Account === currentAddress);
                     }
@@ -481,8 +482,20 @@ export class VaultDepositWithdrawComponent {
           if (!vault) return '0';
 
           const asset = vault.Asset || vault.SendMax;
-          const available = vault.AssetsAvailable ?? parseFloat(vault.AssetsTotal || '0') - parseFloat(vault.AssetsWithdrawn || '0');
+          const shareId = vault.shareMPTID || '';
+          const heldShareMpt = shareId
+               ? this.mptStoreService.existingMpts().find((mpt: any) =>
+                    [mpt.mpt_issuance_id, mpt.MPTokenIssuanceID, mpt.id].some(id => id && String(id) === String(shareId))
+               )
+               : null;
+          const available = vault.isParticipating === true
+               ? vault.mySharesBalance ?? heldShareMpt?.MPTAmount ?? heldShareMpt?.balance ?? heldShareMpt?.amount ?? '0'
+               : vault.AssetsAvailable ?? parseFloat(vault.AssetsTotal || '0') - parseFloat(vault.AssetsWithdrawn || '0');
           return this.toAssetUnits(available, asset);
+     }
+
+     public selectedVaultBalanceLabel(): string {
+          return this.getSelectedVault()?.isParticipating === true ? 'Your Vault Balance' : 'Available Balance';
      }
 
      private isXrpAsset(asset: any): boolean {

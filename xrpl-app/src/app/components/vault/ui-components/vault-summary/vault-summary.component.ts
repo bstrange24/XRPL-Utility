@@ -93,6 +93,24 @@ export class VaultSummaryComponent {
           return text;
      }
 
+     displayVaultAmount(vault: AnyVaultDisplayItem): string {
+          if (!vault.isParticipating) return vault.amountDisplay;
+
+          const shares = String(vault.mySharesBalance ?? '0');
+          if (vault.currency === 'XRP' && /^\d+$/.test(shares)) {
+               return `${xrpl.dropsToXrp(shares)} XRP`;
+          }
+          if (vault.currency === 'MPT') {
+               return `${this.mptUtilService.formatMptAmount(shares, vault.Scale)} MPT`;
+          }
+          return `${shares}${vault.currency ? ` ${vault.currency}` : ''}`;
+     }
+
+     displayMyShareBalance(vault: AnyVaultDisplayItem): string {
+          const shares = String(vault.mySharesBalance ?? vault.myShareMpt?.MPTAmount ?? '0');
+          return `${this.mptUtilService.formatMptAmount(shares, vault.myShareMpt?.AssetScale ?? 0)} shares held`;
+     }
+
      /** Ripple epoch seconds to a local date string */
      displayRippleTime(seconds: number | undefined): string {
           if (seconds === undefined) return '';
@@ -169,6 +187,7 @@ export class VaultSummaryComponent {
      mptItems = computed(() => this.mptUtilService.computeMptItems(this.mptStoreService.existingMpts() || []) || []);
 
      getMyMptForVault(vault: AnyVaultDisplayItem) {
+          if (vault.myShareMpt) return vault.myShareMpt;
           const shareId = vault.shareMPTID || vault.issuer || '';
           if (!shareId) return undefined;
           return this.mptItems().find(m => m?.id === shareId);
@@ -319,6 +338,10 @@ export class VaultSummaryComponent {
                switch (tab) {
                     case 'createVault':
                          return 'No Vault participation or ownership found.';
+                    case 'modifyVault':
+                         return 'This wallet has no Vaults it can modify.';
+                    case 'clawbackVault':
+                         return 'This wallet has no Vaults it can claw back from.';
                     case 'deleteVault':
                          return 'This wallet has no Vaults to delete.';
                     default:
@@ -334,6 +357,8 @@ export class VaultSummaryComponent {
 
           if (query && this.filteredVaults().length === 0) return 'Try a different search term';
           if (tab === 'createVault' && this.totalCount() === 0) return 'Create a vault or participate in a vault to see it here.';
+          if (tab === 'modifyVault' && this.totalCount() === 0) return 'Only vaults owned by this wallet can be modified.';
+          if (tab === 'clawbackVault' && this.totalCount() === 0) return 'Only the vault owner can claw back assets.';
           if (tab === 'deleteVault' && this.totalCount() === 0) return 'Create a vault first to delete it.';
 
           return '';

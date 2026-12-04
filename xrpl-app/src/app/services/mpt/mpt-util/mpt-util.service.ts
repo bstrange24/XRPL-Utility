@@ -153,6 +153,8 @@ export class MptUtilService extends PerformanceBaseComponent {
                result.push({
                     LedgerEntryType: mptNode.LedgerEntryType,
                     id: mptNode.index,
+                    // LedgerEntryType: 'MPToken',
+                    // id: holding.index || mptNode.index,
                     mpt_issuance_id: mptNode.mpt_issuance_id,
                     MPTAmount: holding.MPTAmount || '0',
                     AssetScale: assetScale,
@@ -250,9 +252,7 @@ export class MptUtilService extends PerformanceBaseComponent {
           const cachedScale = this.mptStoreService.assetScaleCache().get(issuanceId);
           if (cachedScale !== undefined && cachedScale !== null) return cachedScale;
 
-          const issuance = this.mptStoreService.existingMpts().find((mpt: any) =>
-               mpt.mpt_issuance_id === issuanceId || mpt.MPTokenIssuanceID === issuanceId
-          );
+          const issuance = this.mptStoreService.existingMpts().find((mpt: any) => mpt.mpt_issuance_id === issuanceId || mpt.MPTokenIssuanceID === issuanceId);
           if (Number.isInteger(issuance?.AssetScale)) return issuance.AssetScale;
 
           const node = await this.getMptIssuanceNode(client, issuanceId);
@@ -296,7 +296,8 @@ export class MptUtilService extends PerformanceBaseComponent {
                let rawAmount: string;
                let displayType: string;
 
-               if (m.LedgerEntryType === 'MPToken') {
+               // if (m.LedgerEntryType === 'MPToken') {
+               if (m.LedgerEntryType === 'MPToken' || m.isHolder === true) {
                     // Holder: use their balance
                     rawAmount = m.MPTAmount || '0';
                     displayType = 'held';

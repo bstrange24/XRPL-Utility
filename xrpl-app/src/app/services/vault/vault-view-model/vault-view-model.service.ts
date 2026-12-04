@@ -170,7 +170,7 @@ export class VaultViewModelService {
                return {
                     ...vault,
                     myShareMpt: matchingMpt,
-                    mySharesBalance: matchingMpt?.balance || '0',
+                    mySharesBalance: matchingMpt?.MPTAmount || matchingMpt?.balance || matchingMpt?.amount || '0',
                     isOwned: true,
                } as AnyVaultDisplayItem;
           });
@@ -178,16 +178,17 @@ export class VaultViewModelService {
           // Shares of vaults the wallet owns are already represented by the owned vault entry.
           // Resolved participant vaults come from held share MPT issuances.
           const allVaultsToShow = [...enrichedOwned, ...participatingVaultsFromStore];
+          const vaultsToShow = this.getVaultsForTab(allVaultsToShow, activeTab);
 
           console.log('Owned vaults:', enrichedOwned.length);
           console.log('Total vaultsToShow:', allVaultsToShow.length);
 
           return {
                walletName: wallet.name,
-               vaultCount: allVaultsToShow.length,
+               vaultCount: vaultsToShow.length,
                ownedCount: enrichedOwned.length,
                participatingCount: participatingVaultsFromStore.length,
-               vaultsToShow: this.getVaultsForTab(allVaultsToShow, this.activeTab()),
+               vaultsToShow,
                mpts: allMpts,
                links: this.explorerLinks(),
                activeTab: this.activeTab(),
@@ -205,6 +206,7 @@ export class VaultViewModelService {
                     return vaults.filter(v => v.isOwned === true || v.isParticipating === true);
                case 'deleteVault':
                case 'modifyVault':
+               case 'clawbackVault':
                     // Only vaults this wallet actually created/owns
                     return vaults.filter(v => v.isOwned === true && (v.owner === currentAddress || v.sender === currentAddress));
 
@@ -248,7 +250,11 @@ export class VaultViewModelService {
                     const pseudoObjects = await this.xrplCacheService.getAccountObjects(env.client, String(pseudoAccount), true);
                     const pseudoObjectItems = ((pseudoObjects as any).result?.account_objects ?? []) as any[];
                     const vaultObject = pseudoObjectItems.find((object: any) => object.LedgerEntryType === 'Vault' && String(object.ShareMPTID ?? '') === issuanceId);
-                    const vaultId = vaultObject?.index || vaultObject?.id;
+                    let vaultId = vaultObject?.index || vaultObject?.id;
+                    if (!vaultId) {
+                         const pseudoAccountInfo = await this.xrplCacheService.getAccountInfo(String(pseudoAccount), true);
+                         vaultId = (pseudoAccountInfo as any)?.result?.account_data?.VaultID;
+                    }
                     if (!vaultId) continue;
 
                     const resolvedVault = await this.vaultUtilService.getVaultById(env.client, String(vaultId));

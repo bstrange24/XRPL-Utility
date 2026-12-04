@@ -1,6 +1,7 @@
 @if (vaultViewModelService.infoData(); as info) {
 <app-summary-container [walletName]="info?.walletName || ''" [summaryText]="summaryText()" [itemCount]="totalCount()" [links]="info?.links || null" [buttonLabel]="'vaults'" [emptyStateMessage]="emptyStateMessage()" [emptyStateSubMessage]="emptyStateSubMessage()" [infoPanelExpanded]="infoPanelExpanded()" (toggleInfoPanel)="toggleInfoPanel.emit()">
      <div items-list class="flex flex-col h-full">
+          @if (totalCount() > 0) {
           <!-- Filters Section -->
           <div class="sticky top-0 bg-white border-b border-gray-100 p-4 z-10 space-y-4">
                <!-- Text Search -->
@@ -41,6 +42,7 @@
                <div class="text-xs bg-gray-50 rounded-xl px-4 py-2 text-gray-600">Showing <strong>{{ filteredCount() }}</strong> of <strong>{{ totalCount() }}</strong> vaults</div>
                }
           </div>
+          }
 
           <!-- Vaults List -->
           @if (sortedVaults().length > 0) {
@@ -67,7 +69,7 @@
                                    <!-- Amount Display with Asset Type Badge -->
                                    <div class="flex items-center gap-2 flex-wrap">
                                         <app-tooltip-link [href]="txUiService.explorerUrl() + 'ledger/' + vault.VaultSequence" tooltipText="View Vault on XRPL Explorer">
-                                             <strong class="text-gray-900 hover:text-blue-600 transition-colors"> {{ vault.amountDisplay }} </strong>
+                                             <strong class="text-gray-900 hover:text-blue-600 transition-colors"> {{ displayVaultAmount(vault) }} </strong>
                                         </app-tooltip-link>
 
                                         <!-- Asset Type Badge -->
@@ -118,15 +120,15 @@
                                         <app-summary-key-value label="Share MPT ID">
                                              <span class="font-mono text-xs">{{ vault.shareMPTID.slice(0, 8) }}...{{ vault.shareMPTID.slice(-8) }}</span>
                                         </app-summary-key-value>
-                                        } @if (vault.Shares) {
+                                        } @if (vault.Shares && !vault.isParticipating) {
                                         <app-summary-key-value label="Shares">
                                              <span class="font-mono text-xs">{{ vault.Shares | json }}</span>
                                         </app-summary-key-value>
-                                        }@if (vault.AssetsAvailable) {
+                                        } @if (vault.AssetsAvailable && !vault.isParticipating) {
                                         <app-summary-key-value label="AssetsAvailable">
                                              <span class="font-mono text-xs break-all"> {{ displayAmount(vault, vault.AssetsAvailable) }}</span>
                                         </app-summary-key-value>
-                                        } @if (vault.AssetsTotal) {
+                                        } @if (vault.AssetsTotal && !vault.isParticipating) {
                                         <app-summary-key-value label="AssetsTotal">
                                              <span class="font-mono text-xs break-all">{{ displayAmount(vault, vault.AssetsTotal) }}</span>
                                         </app-summary-key-value>
@@ -148,12 +150,11 @@
                                         <app-summary-key-value label="Flag">
                                              <span class="inline-flex items-center px-1 py-1 rounded-full text-xs font-medium bg-gray-100 text-gray-700" [class.bg-red-100]="vault.flags === 'Vault Private'"> {{ vault.flags }} </span>
                                         </app-summary-key-value>
-                                        }
-
+                                        } @if (vault.withdrawalPolicyName) {
                                         <app-summary-key-value label="Withdrawal Policy">
                                              <span class="inline-flex items-center px-1 py-1 rounded-full text-xs font-medium bg-gray-100 text-gray-700"> {{ vault.withdrawalPolicyName || vault.withdrawalPolicy }} </span>
                                         </app-summary-key-value>
-                                        }
+                                        }}
                                    </div>
 
                                    <!-- MPT Shares Section -->
@@ -169,7 +170,11 @@
                                                   <!-- <span class="font-mono text-xs break-all">{{ shareId }}</span> -->
                                              </app-summary-key-value>
 
-                                             @if (myMpt) {
+                                             @if (vault.isParticipating && vault.mySharesBalance) {
+                                             <app-summary-key-value label="Balance">
+                                                  <span class="font-medium text-green-700">{{ displayMyShareBalance(vault) }}</span>
+                                             </app-summary-key-value>
+                                             } @else if (myMpt) {
                                              <app-summary-key-value label="Balance">
                                                   <span class="font-medium text-green-700"> {{ myMpt.display || '0' }} </span>
                                              </app-summary-key-value>

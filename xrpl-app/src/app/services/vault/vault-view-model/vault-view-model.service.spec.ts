@@ -67,7 +67,7 @@ describe('VaultViewModelService', () => {
                destinationItems: () => signal([]),
                selectedDestinationItem: () => signal(null),
           };
-          xrplCacheService = jasmine.createSpyObj<XrplCacheService>('XrplCacheService', ['getAccountObjects']);
+          xrplCacheService = jasmine.createSpyObj<XrplCacheService>('XrplCacheService', ['getAccountObjects', 'getAccountInfo']);
           vaultUtilService = jasmine.createSpyObj<VaultUtilService>('VaultUtilService', ['getVaultById']);
 
           TestBed.configureTestingModule({
@@ -127,6 +127,27 @@ describe('VaultViewModelService', () => {
           expect(info?.vaultsToShow.some(vault => vault.shareMPTID === 'other-mpt')).toBeFalse();
      });
 
+     it('should hide participant vaults from owner-only actions', () => {
+          vaults.set([
+               {
+                    id: 'vault-1',
+                    index: 'vault-1',
+                    shareMPTID: 'share-123',
+                    owner: 'rOwner',
+                    sender: 'rOwner',
+                    isOwned: false,
+                    isParticipating: true,
+               },
+          ]);
+
+          for (const tab of ['modifyVault', 'clawbackVault', 'deleteVault'] as const) {
+               service.activeTab.set(tab);
+               const info = service.infoData();
+               expect(info?.vaultCount).withContext(tab).toBe(0);
+               expect(info?.vaultsToShow).withContext(tab).toEqual([]);
+          }
+     });
+
      it('should resolve a held share MPT to its vault and loan broker', async () => {
           mpts.set([{ mpt_issuance_id: 'share-123', MPTAmount: '5', Issuer: 'rVaultPseudo' }]);
           xrplCacheService.getAccountObjects.and.callFake(async (_client: any, account: string) => {
@@ -134,7 +155,6 @@ describe('VaultViewModelService', () => {
                     return {
                          result: {
                               account_objects: [
-                                   { LedgerEntryType: 'Vault', index: 'vault-1', ShareMPTID: 'share-123' },
                                    { LedgerEntryType: 'LoanBroker', index: 'broker-1', VaultID: 'vault-1' },
                               ],
                          },
@@ -142,6 +162,9 @@ describe('VaultViewModelService', () => {
                }
                return { result: { account_objects: [] } } as any;
           });
+          xrplCacheService.getAccountInfo.and.resolveTo({
+               result: { account_data: { VaultID: 'vault-1' } },
+          } as any);
           vaultUtilService.getVaultById.and.resolveTo({
                id: 'vault-1',
                index: 'vault-1',
