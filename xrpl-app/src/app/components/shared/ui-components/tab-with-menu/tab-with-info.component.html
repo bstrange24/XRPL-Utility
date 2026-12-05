@@ -8,7 +8,7 @@
                     (click)="activeChange.emit(tab.key)"
                     type="button"
                     [class]="[
-               'inline-flex items-center justify-center whitespace-nowrap rounded-xl px-3.5 py-2.5 text-sm font-medium  gap-2',
+               'menu-btn inline-flex items-center justify-center rounded-xl px-3.5 py-2.5 text-sm font-medium gap-2 text-center whitespace-normal leading-tight',
                tabs().length === 1 ? 'w-full' : 'flex-1',
                active() === tab.key ? 'bg-white shadow-xs border' : 'text-gray-500 hover:text-gray-700 hover:bg-gray-50 border border-transparent'].join(' ')"
                     [style.borderColor]="active() === tab.key ? getTabBorderColor(tab) : 'transparent'"

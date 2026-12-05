@@ -5,7 +5,8 @@
 
 .menu-btn {
      transition: all 0.2s ease;
-     white-space: nowrap;
+     white-space: normal;
+     overflow-wrap: anywhere;
 }
 
 /* Active tab styling */
@@ -60,7 +61,12 @@
      /* Allow button to shrink below content size */
      overflow: hidden;
      text-overflow: ellipsis;
-     white-space: nowrap;
+     white-space: normal;
+}
+
+.menu-btn-text {
+     display: block;
+     max-width: 100%;
 }
 
 /* For smaller screens, allow text to wrap */

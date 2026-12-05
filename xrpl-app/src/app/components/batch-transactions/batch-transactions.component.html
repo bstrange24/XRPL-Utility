@@ -14,11 +14,20 @@
           </div>
           <div>
                <label class="mb-1 block text-sm font-semibold text-gray-700" for="batch-mode">Execution mode</label>
-               <select id="batch-mode" [ngModel]="selectedMode()" (ngModelChange)="onModeChange($event)" name="batchMode" class="w-full rounded-xl border border-gray-300 bg-white px-3 py-2.5 text-sm text-gray-800 focus:border-green-600 focus:outline-none focus:ring-2 focus:ring-green-100">
-                    @for (mode of batchModes; track mode.value) {
-                    <option [value]="mode.value">{{ mode.label }}</option>
-                    }
-               </select>
+               <div class="relative">
+                    <select
+                         id="batch-mode"
+                         [ngModel]="selectedMode()"
+                         (ngModelChange)="onModeChange($event)"
+                         name="batchMode"
+                         class="w-full appearance-none rounded-xl border border-gray-200 bg-white px-4 py-2.5 pr-10 text-sm text-gray-800 focus:outline-none focus:border-green-500 cursor-pointer"
+                    >
+                         @for (mode of batchModes; track mode.value) {
+                         <option [value]="mode.value">{{ mode.label }}</option>
+                         }
+                    </select>
+                    <ng-icon name="heroChevronDown" size="14" class="pointer-events-none absolute right-3 top-1/2 -translate-y-1/2 text-gray-400" />
+               </div>
                <p class="mt-1 text-xs text-gray-500">{{ selectedModeDescription() }}</p>
           </div>
      </div>
@@ -29,11 +38,20 @@
           <div class="grid gap-3 sm:grid-cols-[minmax(0,1fr)_auto] sm:items-end">
                <div>
                     <label class="mb-1 block text-sm font-semibold text-gray-700" for="batch-transaction-type">Transaction to add</label>
-                    <select id="batch-transaction-type" [ngModel]="selectedTransactionType()" (ngModelChange)="selectedTransactionType.set($event)" name="batchTransactionType" class="w-full rounded-xl border border-gray-300 bg-white px-3 py-2.5 text-sm text-gray-800 focus:border-green-600 focus:outline-none focus:ring-2 focus:ring-green-100">
-                         @for (item of transactionTypeItems(); track item.id) {
-                         <option [value]="item.id">{{ item.group }} · {{ item.display }}</option>
-                         }
-                    </select>
+                    <div class="relative">
+                         <select
+                              id="batch-transaction-type"
+                              [ngModel]="selectedTransactionType()"
+                              (ngModelChange)="selectedTransactionType.set($event)"
+                              name="batchTransactionType"
+                              class="w-full appearance-none rounded-xl border border-gray-200 bg-white px-4 py-2.5 pr-10 text-sm text-gray-800 focus:outline-none focus:border-green-500 cursor-pointer"
+                         >
+                              @for (item of transactionTypeItems(); track item.id) {
+                              <option [value]="item.id">{{ item.group }} · {{ item.display }}</option>
+                              }
+                         </select>
+                         <ng-icon name="heroChevronDown" size="14" class="pointer-events-none absolute right-3 top-1/2 -translate-y-1/2 text-gray-400" />
+                    </div>
                </div>
                <button type="button" class="btn-primary" [disabled]="isAddingTransaction() || transactions().length >= 8" (click)="addTransaction()">{{ isAddingTransaction() ? 'Adding…' : 'Add transaction' }}</button>
           </div>
