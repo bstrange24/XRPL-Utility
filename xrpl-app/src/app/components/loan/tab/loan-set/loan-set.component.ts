@@ -659,7 +659,7 @@ export class LoanSetComponent {
           const nowRipple = Math.floor(this.nowTick() / 1000) - this.rippleEpochOffset;
 
           if (subscription !== null && nowRipple < subscription) {
-               return `Loan creation is unavailable during the Subscription phase before ${this.displayRippleTime(subscription)}.`;
+               return `Loan creation is unavailable during the Subscription phase before ${this.displayRippleTime(subscription)}. Time remaining: ${this.countdownTo(subscription)}.`;
           }
           if (redemption !== null && nowRipple >= redemption) {
                return `Loan creation is closed because the Redemption Date (${this.displayRippleTime(redemption)}) has passed.`;

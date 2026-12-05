@@ -1,4 +1,4 @@
-import { ChangeDetectionStrategy, Component, computed, effect, inject, input, output, signal } from '@angular/core';
+import { ChangeDetectionStrategy, Component, computed, DestroyRef, effect, inject, input, output, signal } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { FormsModule } from '@angular/forms';
 import { NgIcon } from '@ng-icons/core';
@@ -64,6 +64,11 @@ export class VaultDepositWithdrawComponent {
      private readonly mptOrchestratorService = inject(MptOrchestratorServiceService);
      private readonly mptStoreService = inject(MptStoreService);
      private readonly mptUtilService = inject(MptUtilService);
+     private readonly rippleEpochOffset = 946684800;
+     private readonly nowTick = signal(Date.now());
+     private readonly nowTimer = setInterval(() => this.nowTick.set(Date.now()), 1000);
+     private readonly destroyRef = inject(DestroyRef);
+     private readonly clearNowTimer = this.destroyRef.onDestroy(() => clearInterval(this.nowTimer));
 
      // Helper Items
      readonly vaultActionHelperItems = AppConstants.VAULT_ACTION_HELPER_ITEMS;
@@ -788,10 +793,41 @@ export class VaultDepositWithdrawComponent {
 
      // Validation
      closedEndedVaultDateError = computed(() => {
+          this.nowTick();
           const selectedVault = this.getSelectedVault();
           if (!selectedVault) return '';
-          return this.vaultUtilService.validateClosedEndedVaultAction(selectedVault, this.vaultStoreService.vaultAction()) || '';
+          const dateError = this.vaultUtilService.validateClosedEndedVaultAction(selectedVault, this.vaultStoreService.vaultAction()) || '';
+          if (!dateError) return '';
+
+          const action = this.vaultStoreService.vaultAction();
+          const ledgerVault = selectedVault.result?.vault ?? selectedVault;
+          const phaseDate = action === 'withdraw'
+               ? ledgerVault.RedemptionDate ?? ledgerVault.redemptionDate
+               : ledgerVault.SubscriptionDate ?? ledgerVault.subscriptionDate;
+          if (phaseDate === undefined || phaseDate === null) return dateError;
+
+          const countdown = this.countdownToRipple(Number(phaseDate));
+          return countdown ? `${dateError} Time remaining: ${countdown}.` : dateError;
      });
+
+     countdownToRipple(seconds: number): string {
+          this.nowTick();
+          const remaining = seconds - (Math.floor(this.nowTick() / 1000) - this.rippleEpochOffset);
+          if (remaining <= 0) return '';
+          if (remaining < 60) return `${remaining}s`;
+
+          const minutes = Math.floor(remaining / 60);
+          const secondsInMinute = remaining % 60;
+          if (minutes < 60) return secondsInMinute ? `${minutes}m ${secondsInMinute}s` : `${minutes}m`;
+
+          const hours = Math.floor(minutes / 60);
+          const remainingMinutes = minutes % 60;
+          if (hours < 24) return remainingMinutes ? `${hours}h ${remainingMinutes}m` : `${hours}h`;
+
+          const days = Math.floor(hours / 24);
+          const remainingHours = hours % 24;
+          return remainingHours ? `${days}d ${remainingHours}h` : `${days}d`;
+     }
 
      canDepositWithdraw = computed(() => {
           const hasVaultSelected = !!this.vaultStoreService.selectedVaultId();
