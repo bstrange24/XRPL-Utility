@@ -173,7 +173,7 @@ export class MptUtilService extends PerformanceBaseComponent {
                     isHolder: !isIssuerOwnedZeroBalance,
                     isVaultMpt: vaultShareIds.has(holding.MPTokenIssuanceID),
                     amount: holding.MPTAmount || '0',
-                    Account: holding.Account || '',
+                    Account: holding.Account || classicAddress,
                });
           }
 

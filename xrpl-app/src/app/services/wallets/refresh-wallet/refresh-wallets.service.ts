@@ -71,7 +71,6 @@ export class WalletDataService extends PerformanceBaseComponent {
 
                try {
                     const currentWallets = this.walletManagerService.wallets();
-                    console.log('currentWallets: ', currentWallets);
                     const normalize = (w: Wallet) => w.classicAddress ?? w.address;
 
                     const addressFilter = addressesToRefresh ? new Set(addressesToRefresh) : null;

@@ -178,4 +178,87 @@ describe('VaultViewModelService', () => {
           expect(brokers().map(broker => broker.index)).toEqual(['broker-1']);
           expect(brokers()[0].isParticipating).toBeTrue();
      });
+
+     it('should not append a participating vault or broker that is already owned', async () => {
+          vaults.set([
+               { id: 'vault-1', index: 'vault-1', owner: 'rOwner', isOwned: true, isParticipating: false },
+          ]);
+          brokers.set([
+               { id: 'broker-1', index: 'broker-1', LoanBrokerID: 'broker-1', isOwned: true, isParticipating: false },
+          ]);
+          xrplCacheService.getAccountObjects.and.callFake(async (_client: any, account: string) => {
+               if (account === 'rVaultPseudo') {
+                    return {
+                         result: {
+                              account_objects: [
+                                   { LedgerEntryType: 'LoanBroker', index: 'broker-1', VaultID: 'vault-1' },
+                              ],
+                         },
+                    } as any;
+               }
+               return { result: { account_objects: [] } } as any;
+          });
+          xrplCacheService.getAccountInfo.and.resolveTo({
+               result: { account_data: { VaultID: 'vault-1' } },
+          } as any);
+          vaultUtilService.getVaultById.and.resolveTo({
+               id: 'vault-1',
+               index: 'vault-1',
+               owner: 'rOwner',
+               shareMPTID: 'share-123',
+          });
+
+          await service.resolveParticipatingVaults({ client: {} });
+
+          expect(vaults()).toEqual([
+               jasmine.objectContaining({ index: 'vault-1', isOwned: true, isParticipating: false }),
+          ]);
+          expect(brokers()).toEqual([
+               jasmine.objectContaining({ index: 'broker-1', isOwned: true, isParticipating: false }),
+          ]);
+     });
+
+     it('should use the owner share entry as the owned vault share balance', () => {
+          vaults.set([
+               {
+                    id: 'vault-1',
+                    index: 'vault-1',
+                    owner: 'rDepositor',
+                    sender: 'rDepositor',
+                    shareMPTID: 'share-123',
+                    Shares: [
+                         { Account: 'rDepositor', MPTAmount: '50' },
+                    ],
+                    isOwned: true,
+                    isParticipating: false,
+               },
+          ]);
+
+          const info = service.infoData();
+
+          expect(info?.vaultsToShow[0].mySharesBalance).toBe('50');
+     });
+
+     it('should match an owned vault to an MPToken holding when MPTokenIssuanceID is present', () => {
+          mpts.set([
+               { MPTokenIssuanceID: 'share-123', mpt_issuance_id: 'share-123', MPTAmount: '25', balance: '25' },
+          ]);
+          vaults.set([
+               {
+                    id: 'vault-1',
+                    index: 'vault-1',
+                    owner: 'rDepositor',
+                    sender: 'rDepositor',
+                    shareMPTID: 'share-123',
+                    Shares: [],
+                    isOwned: true,
+                    isParticipating: false,
+               },
+          ]);
+
+          const info = service.infoData();
+
+          expect(info?.vaultsToShow[0].myShareMpt).toBeDefined();
+          expect(info?.vaultsToShow[0].mySharesBalance).toBe('25');
+     });
 });

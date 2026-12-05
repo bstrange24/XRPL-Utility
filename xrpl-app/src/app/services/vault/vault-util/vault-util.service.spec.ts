@@ -70,6 +70,66 @@ describe('VaultUtilService', () => {
           expect(vaults[0].amountDisplay).toBe('2.5 XRP');
      });
 
+     it('should use Account as owner when Vault Account Objects omit Owner', async () => {
+          const vaults = await service.getExistingVaults(
+               {
+                    result: {
+                         account_objects: [
+                              {
+                                   LedgerEntryType: 'Vault',
+                                   index: 'vault-id',
+                                   Account: 'rVaultOwner',
+                                   Asset: { currency: 'XRP' },
+                                   AssetsTotal: '400000000',
+                              },
+                         ],
+                    },
+               } as any,
+               'rVaultOwner',
+               'withdrawlVault'
+          );
+
+          expect(vaults[0].owner).toBe('rVaultOwner');
+          expect(vaults[0].sender).toBe('rVaultOwner');
+     });
+
+     it('should preserve the vault kind when fetching a vault by ID', async () => {
+          const getVaultInfoSpy = spyOn((service as any).xrplCache, 'getVaultInfo').and.resolveTo({
+               result: {
+                    vault: {
+                         index: 'vault-id',
+                         Owner: 'rOwner',
+                         Asset: { currency: 'XRP' },
+                         AssetsTotal: '400000000',
+                         VaultKind: 0,
+                    },
+               },
+          });
+
+          const vault = await service.getVaultById({} as any, 'vault-id');
+
+          expect(getVaultInfoSpy).toHaveBeenCalled();
+          expect(vault?.vaultKind).toBe(0);
+     });
+
+     it('should deduplicate vault ledger objects by vault index', async () => {
+          const vaults = await service.getExistingVaults(
+               {
+                    result: {
+                         account_objects: [
+                              { LedgerEntryType: 'Vault', index: 'vault-id', Owner: 'rOwner', Asset: { currency: 'XRP' }, AssetsTotal: '1000000' },
+                              { LedgerEntryType: 'Vault', index: 'vault-id', Owner: 'rOwner', Asset: { currency: 'XRP' }, AssetsTotal: '2000000' },
+                         ],
+                    },
+               } as any,
+               'rOwner',
+               'createVault'
+          );
+
+          expect(vaults.length).toBe(1);
+          expect(vaults[0].index).toBe('vault-id');
+     });
+
      it('should block closed-ended vault deposits after the Subscription Date', () => {
           const rippleEpochOffset = 946684800;
           const nowMs = Date.UTC(2026, 11, 2, 12, 0, 0);

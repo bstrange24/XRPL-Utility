@@ -47,7 +47,7 @@
           <!-- Vaults List -->
           @if (sortedVaults().length > 0) {
           <div class="flex-1 overflow-auto custom-scrollbar p-1">
-               @for (vault of sortedVaults(); track vault.VaultSequence + vault.id) {
+               @for (vault of sortedVaults(); track $index) {
                <app-summary-item
                     [selected]="vault.index === vaultStoreService.selectedVaultId()"
                     [selectedColor]="tab() === 'deleteVault' ? 'red' : 'green'"
@@ -90,6 +90,15 @@
                                              <ng-icon name="heroCurrencyDollar" size="12" />
                                              } {{ vault.currency || 'Unknown' }}
                                         </span>
+                                        <span
+                                             class="inline-flex items-center px-2 py-0.5 rounded-full text-xs font-medium"
+                                             [class.bg-blue-100]="vault.vaultKind !== 1"
+                                             [class.text-blue-700]="vault.vaultKind !== 1"
+                                             [class.bg-gray-100]="vault.vaultKind === 1"
+                                             [class.text-gray-700]="vault.vaultKind === 1"
+                                        >
+                                             {{ vault.vaultKind === 1 ? 'Closed-ended' : 'Open-ended' }}
+                                        </span>
                                    </div>
 
                                    <!-- Metadata -->
@@ -120,7 +129,7 @@
                                         <app-summary-key-value label="Share MPT ID">
                                              <span class="font-mono text-xs">{{ vault.shareMPTID.slice(0, 8) }}...{{ vault.shareMPTID.slice(-8) }}</span>
                                         </app-summary-key-value>
-                                        } @if (vault.Shares && !vault.isParticipating) {
+                                        } @if (vault.Shares && vault.Shares.length > 0 && !vault.isParticipating) {
                                         <app-summary-key-value label="Shares">
                                              <span class="font-mono text-xs">{{ vault.Shares | json }}</span>
                                         </app-summary-key-value>

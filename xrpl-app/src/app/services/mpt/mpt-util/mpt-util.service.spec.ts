@@ -230,6 +230,41 @@ describe('MptUtilService', () => {
      describe('getMpts', () => {
           const classicAddress = 'rTestAddress';
 
+          it('should process a vault MPToken holding when Account is omitted', async () => {
+               const accountObjectsResponse = {
+                    result: {
+                         account_objects: [
+                              {
+                                   LedgerEntryType: 'MPToken',
+                                   MPTokenIssuanceID: 'share-123',
+                                   MPTAmount: '25',
+                                   index: 'share-object',
+                                   Flags: 1,
+                              },
+                         ],
+                    },
+               };
+               mockXrplService.getClient.and.resolveTo({} as any);
+               mockXrplService.doesMptExist.and.resolveTo({
+                    node: {
+                         LedgerEntryType: 'MPTokenIssuance',
+                         index: 'share-issuance',
+                         mpt_issuance_id: 'share-123',
+                         OutstandingAmount: '175',
+                         AssetScale: 0,
+                         Flags: 0,
+                         Issuer: 'rVaultPseudo',
+                    },
+               } as any);
+
+               const result = await service.getMpts(accountObjectsResponse as any, classicAddress);
+
+               expect(result.length).toBe(1);
+               expect(result[0].mpt_issuance_id).toBe('share-123');
+               expect(result[0].MPTAmount).toBe('25');
+               expect(result[0].Account).toBe(classicAddress);
+          });
+
           it('should process issuances and holdings correctly', async () => {
                const accountObjectsResponse = {
                     result: {

@@ -30,7 +30,7 @@
                <div class="combobox-dropdown-overlay bg-white border border-gray-200 rounded-3xl shadow-2xl py-1 max-h-[340px] overflow-auto z-50 w-full" [@fadeSlideDown]>
                     @if (filteredItems().length === 0) {
                     <div class="px-6 py-8 text-center text-gray-500">{{ emptyMessage() }}</div>
-                    } @for (item of filteredItems(); track item.id + item.display; let i = $index) { @if (i === 0 || item.group !== (filteredItems()[i - 1]?.group ?? null)) {
+                    } @for (item of filteredItems(); track i; let i = $index) { @if (i === 0 || item.group !== (filteredItems()[i - 1]?.group ?? null)) {
                     <div class="combobox-group-header px-1 py-1 text-xs font-semibold uppercase tracking-widest text-gray-500 bg-gray-50 border-t border-b border-gray-100">{{ item.group || '' }}</div>
                     }
 

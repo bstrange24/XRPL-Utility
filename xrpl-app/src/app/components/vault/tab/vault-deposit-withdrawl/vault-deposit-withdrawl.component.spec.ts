@@ -40,6 +40,23 @@ describe('VaultDepositWithdrawComponent', () => {
     expect(component.vaultViewModelService.selectedDestinationAddress()).toBe('rSelectedWallet');
   });
 
+  it('includes an owned vault for withdrawal when the vault Shares array is empty', () => {
+    const wallet = { classicAddress: 'rVaultOwner', address: 'rVaultOwner', seed: 'sOwner' } as any;
+    spyOn(component.walletManagerService, 'getSelectedWallet').and.returnValue(wallet);
+    component.vaultStoreService.setField('vaultAction', 'withdraw');
+    component.vaultStoreService.setField('existingVaults', [{
+      id: 'vault-1',
+      index: 'vault-1',
+      owner: 'rVaultOwner',
+      Account: 'rVaultOwner',
+      Shares: [],
+      Asset: { currency: 'XRP' },
+      AssetsTotal: '400000000',
+    }]);
+
+    expect(component.vaultItems().map(item => item.id)).toEqual(['vault-1']);
+  });
+
   it('submits an authorization transaction for the selected vault MPT', async () => {
     const issuanceId = 'mpt-issuance-1';
     const wallet = { classicAddress: 'rWallet', address: 'rWallet', seed: 'sWallet' } as any;

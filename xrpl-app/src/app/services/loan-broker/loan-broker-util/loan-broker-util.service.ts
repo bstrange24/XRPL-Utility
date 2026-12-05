@@ -87,9 +87,15 @@ export class LoanBrokerUtilService {
                })
           );
 
-          mapped.sort((a, b) => (a.LoanBrokerID || '').localeCompare(b.LoanBrokerID || ''));
-          this.logService.logObjects(`getExistingBrokers`, mapped);
-          return mapped;
+          const unique = new Map<string, LoanBrokerDisplayItem>();
+          for (const broker of mapped) {
+               const brokerId = String(broker.index || broker.id || broker.LoanBrokerID || '');
+               if (brokerId) unique.set(brokerId, broker);
+          }
+          const deduplicated = [...unique.values()];
+          deduplicated.sort((a, b) => (a.LoanBrokerID || '').localeCompare(b.LoanBrokerID || ''));
+          this.logService.logObjects(`getExistingBrokers`, deduplicated);
+          return deduplicated;
      }
 
      async getBrokerCoverBalance(client: xrpl.Client, brokerId: string): Promise<string> {
@@ -136,7 +142,13 @@ export class LoanBrokerUtilService {
           // For deposit and withdraw - show ALL brokers (no filtering)
           // coverDeposit and coverWithdraw show all brokers
 
-          return filteredBrokers.map(broker => {
+          const uniqueBrokers = new Map<string, LoanBrokerDisplayItem>();
+          for (const broker of filteredBrokers) {
+               const brokerId = String(broker.index || broker.id || broker.LoanBrokerID || '');
+               if (brokerId) uniqueBrokers.set(brokerId, broker);
+          }
+
+          return [...uniqueBrokers.values()].map(broker => {
                const brokerId = broker.index || broker.id || '';
                const loanBrokerId = broker.LoanBrokerID || '';
                const vaultId = broker.VaultID || '';

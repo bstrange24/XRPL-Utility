@@ -190,7 +190,11 @@ export class VaultSummaryComponent {
           if (vault.myShareMpt) return vault.myShareMpt;
           const shareId = vault.shareMPTID || vault.issuer || '';
           if (!shareId) return undefined;
-          return this.mptItems().find(m => m?.id === shareId);
+          const normalizedShareId = String(shareId).toUpperCase();
+          return this.mptItems().find(m => {
+               const mptId = String(m?.id || '').toUpperCase();
+               return mptId === normalizedShareId;
+          });
      }
 
      filteredVaults = computed(() => {

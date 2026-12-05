@@ -155,12 +155,23 @@ export class VaultViewModelService {
           // 1. Enrich owned vaults (Wallet A)
           const enrichedOwned = ownedVaults.map(vault => {
                const shareId = vault.shareMPTID || (vault.currency === 'MPT' ? vault.issuer : null);
-               const matchingMpt = shareId ? allMpts.find(m => m.MPTIssuanceID === shareId || m.id === shareId || m.mpt_issuance_id === shareId) : null;
+               const normalizedShareId = String(shareId || '').toUpperCase();
+               const matchingMpt = normalizedShareId
+                    ? allMpts.find(m => {
+                         const mptId = String(m.MPTIssuanceID || m.MPTokenIssuanceID || m.id || m.mpt_issuance_id || '').toUpperCase();
+                         return mptId === normalizedShareId;
+                    })
+                    : null;
+               const shareEntry = (vault.Shares || []).find((share: any) =>
+                    String(share.Holder || share.Account || share.Owner || '').toLowerCase() === walletAddress.toLowerCase());
+               const sharesFromVault = shareEntry
+                    ? String(shareEntry.MPTAmount || shareEntry.Amount || shareEntry.balance || shareEntry.Balance || '0')
+                    : null;
 
                return {
                     ...vault,
                     myShareMpt: matchingMpt,
-                    mySharesBalance: matchingMpt?.MPTAmount || matchingMpt?.balance || matchingMpt?.amount || '0',
+                    mySharesBalance: sharesFromVault ?? matchingMpt?.MPTAmount ?? matchingMpt?.balance ?? matchingMpt?.amount ?? '0',
                     isOwned: true,
                } as AnyVaultDisplayItem;
           });
@@ -290,12 +301,22 @@ export class VaultViewModelService {
 
           const currentVaults = this.vaultStoreService.existingVaults() || [];
           const ownedVaults = currentVaults.filter(vault => vault.isOwned !== false && vault.isParticipating !== true);
-          const uniqueParticipants = participantVaults.filter((participant, index, all) => all.findIndex(other => (other.id || other.index) === (participant.id || participant.index)) === index);
+          const ownedVaultIds = new Set(ownedVaults.map(vault => String(vault.id || vault.index || '')).filter(Boolean));
+          const uniqueParticipants = participantVaults.filter((participant, index, all) => {
+               const participantId = String(participant.id || participant.index || '');
+               if (!participantId || ownedVaultIds.has(participantId)) return false;
+               return all.findIndex(other => String(other.id || other.index || '') === participantId) === index;
+          });
           this.vaultStoreService.setField('existingVaults', [...ownedVaults, ...uniqueParticipants]);
 
           const currentBrokers = this.loanBrokerStoreService.existingBrokers() || [];
           const ownedOrKnown = currentBrokers.filter(broker => broker.isOwned !== false && broker.isParticipating !== true);
-          const uniqueParticipantBrokers = participantBrokers.filter((participant, index, all) => all.findIndex(other => (other.index || other.LoanBrokerID) === (participant.index || participant.LoanBrokerID)) === index);
+          const ownedOrKnownBrokerIds = new Set(ownedOrKnown.map(broker => String(broker.index || broker.id || broker.LoanBrokerID || '')).filter(Boolean));
+          const uniqueParticipantBrokers = participantBrokers.filter((participant, index, all) => {
+               const participantId = String(participant.index || participant.id || participant.LoanBrokerID || '');
+               if (!participantId || ownedOrKnownBrokerIds.has(participantId)) return false;
+               return all.findIndex(other => String(other.index || other.id || other.LoanBrokerID || '') === participantId) === index;
+          });
           this.loanBrokerStoreService.setField('existingBrokers', [...ownedOrKnown, ...uniqueParticipantBrokers]);
      }
 

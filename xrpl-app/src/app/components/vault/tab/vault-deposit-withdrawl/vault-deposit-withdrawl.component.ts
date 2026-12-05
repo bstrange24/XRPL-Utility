@@ -345,7 +345,9 @@ export class VaultDepositWithdrawComponent {
           // Only use existing vaults from account objects, NOT manually fetched
           const allVaults = this.vaultStoreService.existingVaults() || [];
           const action = this.vaultStoreService.vaultAction();
-          const currentAddress = this.walletManagerService.getSelectedWallet()?.address || '';
+          const currentWallet = this.walletManagerService.getSelectedWallet();
+          const currentAddress = currentWallet?.classicAddress || currentWallet?.address || '';
+          const normalizedAddress = currentAddress.toLowerCase();
 
           if (action === 'deposit') {
                return this.vaultUtilService.vaultItemsForDeposit(allVaults);
@@ -353,10 +355,12 @@ export class VaultDepositWithdrawComponent {
                const holderVaults = allVaults.filter(vault => {
                     if (vault.isParticipating === true) return true;
                     if (vault.Shares && Array.isArray(vault.Shares)) {
-                         return vault.Shares.some((share: any) => share.Holder === currentAddress || share.Account === currentAddress);
+                         const isShareHolder = vault.Shares.some((share: any) =>
+                              String(share.Holder || share.Account || '').toLowerCase() === normalizedAddress);
+                         if (isShareHolder) return true;
                     }
                     const owner = vault.owner || vault.Account || vault.Owner;
-                    return owner === currentAddress;
+                    return String(owner || '').toLowerCase() === normalizedAddress;
                });
                return this.vaultUtilService.vaultItemsForDeposit(holderVaults);
           }

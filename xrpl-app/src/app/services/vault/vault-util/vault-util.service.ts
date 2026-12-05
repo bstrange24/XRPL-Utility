@@ -343,8 +343,8 @@ export class VaultUtilService {
                          currency: currency,
                          issuer: issuer,
                          destination: obj.Destination || '',
-                         sender: obj.Account || obj.Owner || '',
-                         owner: obj.Owner || '',
+                         sender: obj.Owner || obj.Account || obj.owner || '',
+                         owner: obj.Owner || obj.Account || obj.owner || '',
                          id: obj.id || '',
                          data: decodedData,
                          shareMPTID: obj.ShareMPTID || '',
@@ -355,6 +355,7 @@ export class VaultUtilService {
                          AssetsMaximum: obj.AssetsMaximum,
                          AssetsAvailable: assetsAvailable,
                          AssetsTotal: assetsTotal,
+                         Shares: obj.shares || obj.Shares || [],
                          asset: JSON.stringify(obj.Asset || ''),
                          index: obj.index || '',
                          txHash: obj.PreviousTxnID || '',
@@ -363,13 +364,21 @@ export class VaultUtilService {
                          vaultKind: obj.VaultKind ?? 0,
                          subscriptionDate: obj.SubscriptionDate,
                          redemptionDate: obj.RedemptionDate,
+                         isOwned: String(obj.Owner || obj.Account || '') === classicAddress,
+                         isParticipating: false,
                     };
                })
           );
 
-          mapped.sort((a, b) => (a.VaultSequence || 0) - (b.VaultSequence || 0));
-          this.logService.logObjects('existingVaults', mapped);
-          return mapped;
+          const unique = new Map<string, AnyVaultDisplayItem>();
+          for (const vault of mapped) {
+               const vaultId = String(vault.index || vault.id || '');
+               if (vaultId) unique.set(vaultId, vault);
+          }
+          const deduplicated = [...unique.values()];
+          deduplicated.sort((a, b) => (a.VaultSequence || 0) - (b.VaultSequence || 0));
+          this.logService.logObjects('existingVaults', deduplicated);
+          return deduplicated;
      }
 
      async getVaultById(client: xrpl.Client, vaultId: string): Promise<any | null> {
@@ -402,6 +411,7 @@ export class VaultUtilService {
                          shareMPTID: vault.ShareMPTID || vault.shareMPTID || '',
                          DomainID: vault.DomainID || '',
                          Data: vault.Data || '',
+                         vaultKind: vault.VaultKind ?? vault.vaultKind ?? 0,
                          currency: asset?.currency === 'XRP' ? 'XRP' : asset?.mpt_issuance_id ? 'MPT' : asset?.currency ? 'IOU' : 'Unknown',
                          issuer: asset?.mpt_issuance_id || asset?.issuer || '',
                     };
@@ -447,7 +457,13 @@ export class VaultUtilService {
      vaultItemsForDeposit(vaults: any[]): SelectItem[] {
           if (!vaults || vaults.length === 0) return [];
 
-          return vaults.map(vault => {
+          const uniqueVaults = new Map<string, any>();
+          for (const vault of vaults) {
+               const vaultId = String(vault.index || vault.id || '');
+               if (vaultId) uniqueVaults.set(vaultId, vault);
+          }
+
+          return [...uniqueVaults.values()].map(vault => {
                const vaultId = vault.index || vault.id || '';
                const asset = vault.Asset || vault.SendMax;
                const amount = this.formatVaultAmount(asset, vault.AssetsTotal ?? vault.AssetsAvailable ?? '0');
@@ -486,7 +502,13 @@ export class VaultUtilService {
                });
           }
 
-          return filteredVaults.map(vault => {
+          const uniqueVaults = new Map<string, any>();
+          for (const vault of filteredVaults) {
+               const vaultId = String(vault.index || vault.id || '');
+               if (vaultId) uniqueVaults.set(vaultId, vault);
+          }
+
+          return [...uniqueVaults.values()].map(vault => {
                const vaultId = vault.index || vault.id || '';
                const asset = vault.Asset || vault.SendMax;
                const amount = this.formatVaultAmount(asset, vault.AssetsTotal ?? vault.AssetsAvailable ?? '0');
