@@ -34,4 +34,22 @@ describe('LendingBrokerCoverWithdrawComponent', () => {
 
     expect(component.validationErrorMessages()).toEqual([]);
   });
+
+  it('should default the destination to the currently selected wallet', () => {
+    fixture.componentRef.setInput('currentAddress', 'rSelectedWallet');
+    fixture.detectChanges();
+
+    expect(component.loanBrokerViewModelService.selectedDestinationAddress()).toBe('rSelectedWallet');
+    expect(component.isDestinationCurrentWallet()).toBeTrue();
+  });
+
+  it('should update the default destination when the selected wallet changes', () => {
+    fixture.componentRef.setInput('currentAddress', 'rWalletOne');
+    fixture.detectChanges();
+    expect(component.loanBrokerViewModelService.selectedDestinationAddress()).toBe('rWalletOne');
+
+    fixture.componentRef.setInput('currentAddress', 'rWalletTwo');
+    fixture.detectChanges();
+    expect(component.loanBrokerViewModelService.selectedDestinationAddress()).toBe('rWalletTwo');
+  });
 });

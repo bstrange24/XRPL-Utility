@@ -43,6 +43,7 @@ export class LendingBrokerCoverWithdrawComponent {
      private isDestinationTagTouched = signal(false);
      private isFormDirty = signal(false);
      private isDestinationValid = signal(false);
+     private defaultDestinationAddress: string | null = null;
      manualBrokerId = signal<string>('');
      manualBrokerEntry = signal(false);
      isLoadingBroker = signal(false);
@@ -86,6 +87,18 @@ export class LendingBrokerCoverWithdrawComponent {
      constructor() {
           effect(() => {
                this.canCoverWithdrawChange.emit(this.canCoverWithdraw());
+          });
+
+          effect(() => {
+               const address = this.currentAddress();
+               if (!address) return;
+
+               const selectedAddress = this.loanBrokerViewModelService.selectedDestinationAddress();
+               if (!selectedAddress || selectedAddress === this.defaultDestinationAddress) {
+                    this.loanBrokerViewModelService.selectedDestinationAddress.set(address);
+                    this.isDestinationValid.set(true);
+               }
+               this.defaultDestinationAddress = address;
           });
      }
 
@@ -471,5 +484,14 @@ export class LendingBrokerCoverWithdrawComponent {
           this._destinationTag.set(null);
           this.manualBrokerEntry.set(false);
           this.manualBrokerId.set('');
+
+           const currentAddress = this.currentAddress();
+           if (currentAddress) {
+                this.loanBrokerViewModelService.selectedDestinationAddress.set(currentAddress);
+                this.defaultDestinationAddress = currentAddress;
+                this.isDestinationValid.set(true);
+           } else {
+                this.loanBrokerViewModelService.selectedDestinationAddress.set('');
+           }
      }
 }

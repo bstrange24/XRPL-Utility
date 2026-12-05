@@ -128,14 +128,14 @@
                     <app-field-helper title="Withdraw Amount" [items]="withdrawAmountHelperItems" [show]="showWithdrawAmountHelper" />
                </div>
 
-               <!-- Destination (Optional) -->
+               <!-- Destination -->
                <div>
                     <div class="field-label">
                          <label for="destination" class="label-primary">Destination Address</label>
                     </div>
 
                     <div class="flex items-center gap-2">
-                         <p class="text-secondary">Optional: Account to receive the assets. If not provided, the current wallet will be used.</p>
+                         <p class="text-secondary">Account to receive the assets.</p>
                          <button type="button" (click)="toggleDestinationHelper()" class="text-gray-400 hover:text-gray-600 pb-2">
                               <ng-icon name="heroQuestionMarkCircle" size="14" />
                          </button>
