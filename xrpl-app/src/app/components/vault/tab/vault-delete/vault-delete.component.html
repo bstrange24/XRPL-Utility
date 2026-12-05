@@ -166,7 +166,8 @@
                          @if (getAssetType() === 'MPT') {
                          <div class="flex items-center gap-2">
                               <span class="text-sm text-gray-600">MPT Issuance ID:</span>
-                              <code class="font-mono text-sm text-gray-900">{{ getAssetDetails().mptId }}</code>
+                               <span class="font-mono text-xs">{{ getAssetDetails().mptId .slice(0, 15) }}...{{ getAssetDetails().mptId .slice(-15) }}</span>
+                              <!-- <code class="font-mono text-sm text-gray-900">{{ getAssetDetails().mptId }}</code> -->
                          </div>
                          } @if (getAssetType() === 'IOU') {
                          <div class="flex items-center gap-2">

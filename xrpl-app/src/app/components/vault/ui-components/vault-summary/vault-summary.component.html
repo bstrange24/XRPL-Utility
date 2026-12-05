@@ -105,7 +105,8 @@
 
                                         @if (isVaultExpanded(vault)) { @if (vault.currency === 'MPT' && vault.issuer) {
                                         <app-summary-key-value label="MPT Issuance ID">
-                                             <span class="font-mono text-xs">{{ getDisplayAddress(vault.issuer) }}</span>
+                                             <span class="font-mono text-xs">{{ vault.issuer.slice(0, 8) }}...{{ vault.issuer.slice(-8) }}</span>
+                                             <!-- <span class="font-mono text-xs">{{ getDisplayAddress(vault.issuer) }}</span> -->
                                         </app-summary-key-value>
                                         } @if (vault.currency !== 'XRP' && vault.currency !== 'MPT' && vault.issuer) {
                                         <app-summary-key-value label="Issuer">

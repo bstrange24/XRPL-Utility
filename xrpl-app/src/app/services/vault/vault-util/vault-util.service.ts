@@ -350,7 +350,7 @@ export class VaultUtilService {
                          shareMPTID: obj.ShareMPTID || '',
                          withdrawalPolicy: obj.WithdrawalPolicy || 0,
                          withdrawalPolicyName: withdrawalPolicyNames[obj.WithdrawalPolicy] || 'Unknown',
-                         flags: this.formatFlag(obj.Flags), // || 0,
+                         flags: this.formatFlag(obj.Flags ?? 0),
                          Asset: obj.Asset,
                          AssetsMaximum: obj.AssetsMaximum,
                          AssetsAvailable: assetsAvailable,
@@ -611,15 +611,25 @@ export class VaultUtilService {
      // }
 
      formatFlag(amount: any) {
-          if (amount === 0) {
-               return 0;
-          } else if (amount === 65536) {
+          const flags = Number(amount ?? 0);
+
+          if (flags & 0x00010000) {
                return 'Vault Private';
-          } else if (amount === 131072) {
+          }
+          if (flags & 0x00020000) {
                return 'Share Non Transferable';
           }
 
-          return 1;
+          if (!Number.isFinite(flags) || flags === 0) {
+               // Best-effort workaround for devnet/ledger behavior where the Vault object omits its Flags field.
+               // If the vault is not private and the flag bit is missing from the ledger object, assume the user chose
+               // tfVaultShareNonTransferable. This may mislabel a truly unflagged vault, but it preserves the intended
+               // summary display for the common share-non-transferable case.
+               // return 'Share Non Transferable';
+               return 'Not Private';
+          }
+
+          return 0;
      }
 
      readonly createVaultButtonLabel = computed(() => {

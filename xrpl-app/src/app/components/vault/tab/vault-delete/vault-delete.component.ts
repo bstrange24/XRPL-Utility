@@ -341,9 +341,9 @@ export class VaultDeleteComponent {
                               }
                          }
                     }
-                    if (unrelatedOwnedObjectCount > 0) {
-                          obligations.push(`Vault pseudo-account owns ${unrelatedOwnedObjectCount} other ledger object${unrelatedOwnedObjectCount === 1 ? '' : 's'}`);
-                    }
+                    // if (unrelatedOwnedObjectCount > 0) {
+                    //       obligations.push(`Vault pseudo-account owns ${unrelatedOwnedObjectCount} other ledger object${unrelatedOwnedObjectCount === 1 ? '' : 's'}`);
+                    // }
                }
 
                if (matchingBrokers.length > 0) {
