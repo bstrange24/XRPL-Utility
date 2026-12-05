@@ -54,6 +54,10 @@ describe('AccountChangesStoreService', () => {
                expect(store.loadingInitial()).toBeFalse();
           });
 
+          it('should have transactionTypes as empty', () => {
+               expect(store.transactionTypes()).toEqual([]);
+          });
+
           it('should have loadingMore as false', () => {
                expect(store.loadingMore()).toBeFalse();
           });
@@ -126,6 +130,12 @@ describe('AccountChangesStoreService', () => {
                expect(store.balanceChanges()).toEqual([]);
           });
 
+          it('should clear transactionTypes', () => {
+               store.setField('transactionTypes', ['TrustSet', 'Payment']);
+               store.resetForNewLoad();
+               expect(store.transactionTypes()).toEqual([]);
+          });
+
           it('should set hasMoreData to true', () => {
                store.resetForNewLoad();
                expect(store.hasMoreData()).toBeTrue();
@@ -139,6 +149,15 @@ describe('AccountChangesStoreService', () => {
           it('should set loadingMore to false', () => {
                store.resetForNewLoad();
                expect(store.loadingMore()).toBeFalse();
+          });
+     });
+
+     describe('appendTransactionTypes', () => {
+          it('should append unique transaction types in sorted order', () => {
+               store.appendTransactionTypes(['TrustSet', 'Payment']);
+               store.appendTransactionTypes(['Payment', 'AccountDelete']);
+
+               expect(store.transactionTypes()).toEqual(['AccountDelete', 'Payment', 'TrustSet']);
           });
      });
 

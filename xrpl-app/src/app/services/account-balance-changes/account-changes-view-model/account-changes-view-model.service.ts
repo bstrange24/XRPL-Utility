@@ -36,7 +36,7 @@ export class AccountChangesViewModelService {
           });
      });
 
-     readonly transactionTypes = computed(() => [...new Set(this.store.balanceChanges().map(item => item.type))].sort((a, b) => a.localeCompare(b)));
+     readonly transactionTypes = computed(() => [...this.store.transactionTypes()].sort((a, b) => a.localeCompare(b)));
      readonly currencies = computed(() => [...new Set(this.store.balanceChanges().map(item => item.currency))].sort((a, b) => a.localeCompare(b)));
 
      readonly infoData = computed(() => {

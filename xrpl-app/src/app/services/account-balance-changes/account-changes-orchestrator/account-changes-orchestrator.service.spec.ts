@@ -35,6 +35,7 @@ describe('AccountChangesOrchestratorService', () => {
                resetForNewLoad: jasmine.createSpy('resetForNewLoad'),
                setField: jasmine.createSpy('setField'),
                appendBalanceChanges: jasmine.createSpy('appendBalanceChanges'),
+               appendTransactionTypes: jasmine.createSpy('appendTransactionTypes'),
           };
 
           txEnvironmentServiceMock = {
@@ -129,6 +130,7 @@ describe('AccountChangesOrchestratorService', () => {
                expect(txEnvironmentServiceMock.prepareTxEnvironment).toHaveBeenCalled();
                expect(xrplServiceMock.getAccountTransactions).toHaveBeenCalled();
                expect(storeMock.appendBalanceChanges).toHaveBeenCalled();
+               expect(storeMock.appendTransactionTypes).toHaveBeenCalled();
           });
 
           it('should not load when loadingInitial is true and reset is true', async () => {
@@ -147,6 +149,15 @@ describe('AccountChangesOrchestratorService', () => {
                xrplServiceMock.getAccountTransactions.and.resolveTo({ result: { transactions: [] } });
                await service.loadBalanceChanges(true);
                expect(storeMock.setField).toHaveBeenCalledWith('hasMoreData', false);
+          });
+
+          it('should keep hasMoreData true when an empty page has a marker', async () => {
+               xrplServiceMock.getAccountTransactions.and.resolveTo({
+                    result: { transactions: [], marker: 'nextMarker' },
+               });
+               await service.loadBalanceChanges(true);
+               expect(storeMock.setField).toHaveBeenCalledWith('hasMoreData', true);
+               expect(storeMock.setField).not.toHaveBeenCalledWith('hasMoreData', false);
           });
 
           it('should handle marker for pagination', async () => {

@@ -8,6 +8,7 @@ export interface NumericRange {
 
 export interface AccountChangesState {
      balanceChanges: BalanceChange[];
+     transactionTypes: string[];
      loadingInitial: boolean;
      loadingMore: boolean;
      hasMoreData: boolean;
@@ -22,6 +23,7 @@ export interface AccountChangesState {
 
 const initialState: AccountChangesState = {
      balanceChanges: [],
+     transactionTypes: [],
      loadingInitial: false,
      loadingMore: false,
      hasMoreData: true,
@@ -49,6 +51,7 @@ export const AccountChangesStoreService = signalStore(
           resetForNewLoad() {
                patchState(store, {
                     balanceChanges: [],
+                    transactionTypes: [],
                     hasMoreData: true,
                     loadingInitial: true,
                     loadingMore: false,
@@ -58,6 +61,13 @@ export const AccountChangesStoreService = signalStore(
           appendBalanceChanges(entries: BalanceChange[]) {
                patchState(store, state => ({
                     balanceChanges: [...state.balanceChanges, ...entries],
+               }));
+          },
+
+          appendTransactionTypes(types: string[]) {
+               patchState(store, state => ({
+                    transactionTypes: [...new Set([...state.transactionTypes, ...types])]
+                         .sort((a, b) => a.localeCompare(b)),
                }));
           },
 

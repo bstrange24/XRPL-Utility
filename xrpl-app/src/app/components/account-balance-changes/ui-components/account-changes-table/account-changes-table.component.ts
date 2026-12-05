@@ -1,4 +1,4 @@
-import { Component, inject, output, ChangeDetectionStrategy, signal } from '@angular/core';
+import { Component, inject, output, ChangeDetectionStrategy, signal, effect } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { ScrollingModule } from '@angular/cdk/scrolling';
 import { MatButtonModule } from '@angular/material/button';
@@ -27,6 +27,14 @@ export class AccountChangesTableComponent {
 
      readonly scrolledToBottom = output<void>();
      readonly endReached = signal(false);
+
+     constructor() {
+          effect(() => {
+               if (this.store.loadingInitial()) {
+                    this.endReached.set(false);
+               }
+          });
+     }
 
      onScroll(event: Event): void {
           const el = event.target as HTMLElement;

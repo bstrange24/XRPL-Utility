@@ -21,7 +21,7 @@ export class AccountChangesOrchestratorService {
      private readonly xrplDateService = inject(XrplDateService);
      private readonly view = inject(AccountChangesViewModelService);
 
-     private readonly PAGE_SIZE = 100;
+     private readonly PAGE_SIZE = 50;
      private readonly seenHashes = new Set<string>();
      private marker: unknown = undefined;
 
@@ -48,10 +48,19 @@ export class AccountChangesOrchestratorService {
                const txResponse = await this.xrplService.getAccountTransactions(env.client, env.wallet.classicAddress, this.PAGE_SIZE, this.marker as string);
 
                const txs = txResponse?.result?.transactions ?? [];
+               const pageTransactionTypes = txs
+                    .map((transaction: any) => transaction.tx_json?.TransactionType ?? transaction.transaction?.TransactionType)
+                    .filter((type: unknown): type is string => typeof type === 'string' && type.length > 0);
+               if (pageTransactionTypes.length > 0) {
+                    this.store.appendTransactionTypes(pageTransactionTypes);
+               }
 
                if (!txs.length) {
-                    this.store.setField('hasMoreData', false);
-                    return;
+                    this.marker = txResponse.result.marker;
+                    this.store.setField('hasMoreData', !!this.marker);
+                    if (!this.marker) {
+                         return;
+                    }
                }
 
                const pageHashes = new Set<string>();
