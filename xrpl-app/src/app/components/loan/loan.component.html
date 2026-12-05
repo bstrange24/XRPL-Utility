@@ -45,11 +45,11 @@
                <div class="main-button-section">
                     <app-button-tooltip [tooltipText]="getButtonTooltip()">
                          @if (tab === 'createLoan') {
-                         <button type="button" class="btn-primary" (click)="performAction()" [disabled]="!canPerformAction()">{{ loanUtilService.createLoanButtonLabel() }}</button>
+                         <button type="button" class="btn-primary" [class.opacity-50]="!canPerformAction()" [attr.aria-disabled]="!canPerformAction()" [attr.tabindex]="!canPerformAction() ? 0 : null" (click)="canPerformAction() ? performAction() : null" [disabled]="false">{{ loanUtilService.createLoanButtonLabel() }}</button>
                          }@else if (tab === 'payLoan') {
-                         <button type="button" class="btn-green" (click)="performAction()" [disabled]="false">{{ loanUtilService.payLoanButtonLabel() }}</button>
+                         <button type="button" class="btn-green" [class.opacity-50]="!canPerformAction()" [attr.aria-disabled]="!canPerformAction()" [attr.tabindex]="!canPerformAction() ? 0 : null" (click)="canPerformAction() ? performAction() : null" [disabled]="false">{{ loanUtilService.payLoanButtonLabel() }}</button>
                          }@else if (tab === 'deleteLoan') {
-                         <button type="button" class="btn-red" (click)="performAction()" [disabled]="false">{{ loanUtilService.deleteLoanButtonLabel() }}</button>
+                         <button type="button" class="btn-red" [class.opacity-50]="!canPerformAction()" [attr.aria-disabled]="!canPerformAction()" [attr.tabindex]="!canPerformAction() ? 0 : null" (click)="canPerformAction() ? performAction() : null" [disabled]="false">{{ loanUtilService.deleteLoanButtonLabel() }}</button>
                          }
                     </app-button-tooltip>
 

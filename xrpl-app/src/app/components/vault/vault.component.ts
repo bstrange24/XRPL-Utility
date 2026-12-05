@@ -527,6 +527,25 @@ export class VaultComponent extends WalletDestinationBase implements OnInit, OnD
                return 'Please wait or select a wallet';
           }
 
+          const tab = this.vaultViewModelService.activeTab();
+          if (!this.tabValidity()[tab]) {
+               switch (tab) {
+                    case 'createVault':
+                         return 'Please complete all required vault creation fields.';
+                    case 'deleteVault':
+                         return 'Please select a vault to delete.';
+                    case 'modifyVault':
+                         return 'Please complete all required vault modification fields.';
+                    case 'depositVault':
+                    case 'withdrawlVault':
+                         return 'Please select a vault and enter a valid amount.';
+                    case 'clawbackVault':
+                         return 'Please complete all required clawback fields.';
+                    default:
+                         return 'Please complete the required fields.';
+               }
+          }
+
           // const tab = this.checksTransactionViewModelService.activeTab();
           // const hasSelection = !!this.checksStoreService.checkIdField?.();
 

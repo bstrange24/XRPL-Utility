@@ -514,6 +514,7 @@ export class LoanBrokerComponent extends WalletDestinationBase implements OnInit
                return 'Please wait or select a wallet';
           }
 
+          if (!this.canPerformAction()) return 'Please complete all required loan broker fields.';
           return '';
      }
 

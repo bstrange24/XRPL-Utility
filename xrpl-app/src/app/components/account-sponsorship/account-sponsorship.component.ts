@@ -61,7 +61,51 @@ export class AccountSponsorshipComponent extends WalletDestinationBase implement
 
      readonly menuTabs = SPONSORSHIP_TABS;
      readonly tabMeta = SPONSORSHIP_TAB_META;
-     readonly canPerformAction = computed(() => this.connectionGuard.isConnectionReady() && this.canSubmit());
+     readonly canPerformAction = computed(() => {
+          if (!this.connectionGuard.isConnectionReady() || !this.canSubmit()) return false;
+          const tab = this.sponsorshipViewModel.activeTab();
+          const form = this.sponsorshipStore.getFormState();
+
+          switch (tab) {
+               case 'manage':
+                    return xrpl.isValidAddress(form.counterpartyAddress) && form.feeBudgetDeltaXrp.trim() !== '' && form.ownerCountDelta.trim() !== '';
+               case 'delete':
+                    return xrpl.isValidAddress(form.counterpartyAddress);
+               case 'transfer':
+                    if (!xrpl.isValidAddress(form.transferSponsee) || form.objectId.trim() === '') return false;
+                    if (form.transferAction === 'reassign') return xrpl.isValidAddress(form.newSponsorAddress);
+                    return true;
+               case 'cosign':
+                    return form.signedTransactionInput.trim() !== '';
+               case 'ledger':
+                    return !this.sponsorshipStore.isLedgerLoading() && this.hasWallets();
+               default:
+                    return false;
+          }
+     });
+
+     getButtonTooltip(): string {
+          if (!this.connectionGuard.isConnectionReady()) return 'Connection not ready. Please wait.';
+          if (!this.isIdle()) return 'Wait for the current transaction to finish.';
+          if (!this.hasWallets()) return 'Select a wallet first.';
+
+          const tab = this.sponsorshipViewModel.activeTab();
+          const form = this.sponsorshipStore.getFormState();
+          if (tab === 'manage') {
+               if (!xrpl.isValidAddress(form.counterpartyAddress)) return 'Please enter or select a valid sponsee account.';
+               if (!form.feeBudgetDeltaXrp.trim()) return 'Please enter a fee budget change.';
+               if (!form.ownerCountDelta.trim()) return 'Please enter a reserve allowance change.';
+          }
+          if (tab === 'delete' && !xrpl.isValidAddress(form.counterpartyAddress)) return 'Please enter or select a valid counterparty account.';
+          if (tab === 'transfer') {
+               if (!xrpl.isValidAddress(form.transferSponsee)) return 'Please enter or select a valid sponsee account.';
+               if (!form.objectId.trim()) return 'Please enter the object ID.';
+               if (form.transferAction === 'reassign' && !xrpl.isValidAddress(form.newSponsorAddress)) return 'Please select a valid new sponsor.';
+          }
+          if (tab === 'cosign' && !form.signedTransactionInput.trim()) return 'Paste a signed transaction JSON or transaction blob.';
+          if (tab === 'ledger' && this.sponsorshipStore.isLedgerLoading()) return 'Ledger data is loading. Please wait.';
+          return 'Please complete all required sponsorship fields.';
+     }
 
      constructor() {
           super(inject(WalletManagerService), inject(TransactionUiService), inject(TransactionDropdownService), inject(WalletDataService), inject(TxEnvironmentService), inject(CopyUtilService), inject(ToastService), inject(AcccountDataService), inject(ActivatedRoute), inject(StorageService));

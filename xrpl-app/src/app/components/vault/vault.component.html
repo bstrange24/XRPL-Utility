@@ -36,15 +36,15 @@
                <div class="main-button-section">
                     <app-button-tooltip [tooltipText]="getButtonTooltip()">
                          @if (tab === 'createVault') {
-                         <button type="button" class="btn-primary" (click)="performAction()" [disabled]="!tabValidity()[tab]">{{ vaultUtilService.createVaultButtonLabel() }}</button>
+                         <button type="button" class="btn-primary" [class.opacity-50]="!tabValidity()[tab]" [attr.aria-disabled]="!tabValidity()[tab]" [attr.tabindex]="!tabValidity()[tab] ? 0 : null" (click)="tabValidity()[tab] ? performAction() : null" [disabled]="false">{{ vaultUtilService.createVaultButtonLabel() }}</button>
                          } @else if (tab === 'deleteVault') {
-                          <button type="button" class="btn-red" (click)="performAction()" [disabled]="!tabValidity()[tab]">{{ vaultUtilService.deleteVaultButtonLabel() }}</button>
+                          <button type="button" class="btn-red" [class.opacity-50]="!tabValidity()[tab]" [attr.aria-disabled]="!tabValidity()[tab]" [attr.tabindex]="!tabValidity()[tab] ? 0 : null" (click)="tabValidity()[tab] ? performAction() : null" [disabled]="false">{{ vaultUtilService.deleteVaultButtonLabel() }}</button>
                          }@else if (tab === 'modifyVault') {
-                         <button type="button" class="btn-green" (click)="performAction()" [disabled]="!tabValidity()[tab]">{{ vaultUtilService.modifyVaultButtonLabel() }}</button>
+                         <button type="button" class="btn-green" [class.opacity-50]="!tabValidity()[tab]" [attr.aria-disabled]="!tabValidity()[tab]" [attr.tabindex]="!tabValidity()[tab] ? 0 : null" (click)="tabValidity()[tab] ? performAction() : null" [disabled]="false">{{ vaultUtilService.modifyVaultButtonLabel() }}</button>
                          } @else if (tab === 'depositVault' || tab === 'withdrawlVault') {
-                         <button type="button" class="btn-primary" [ngClass]="{'btn-green': vaultStoreService.vaultAction() === 'deposit', 'btn-blue': vaultStoreService.vaultAction() === 'withdraw'}" (click)="performAction()" [disabled]="!tabValidity()[tab]">{{ vaultUtilService.depositButtonLabel() }}</button>
+                         <button type="button" class="btn-primary" [ngClass]="{'btn-green': vaultStoreService.vaultAction() === 'deposit', 'btn-blue': vaultStoreService.vaultAction() === 'withdraw'}" [class.opacity-50]="!tabValidity()[tab]" [attr.aria-disabled]="!tabValidity()[tab]" [attr.tabindex]="!tabValidity()[tab] ? 0 : null" (click)="tabValidity()[tab] ? performAction() : null" [disabled]="false">{{ vaultUtilService.depositButtonLabel() }}</button>
                          } @else if (tab === 'clawbackVault') {
-                         <button type="button" class="btn-blue" (click)="performAction()" [disabled]="!tabValidity()[tab]">{{ vaultUtilService.clawbackVaultButtonLabel() }}</button>
+                         <button type="button" class="btn-blue" [class.opacity-50]="!tabValidity()[tab]" [attr.aria-disabled]="!tabValidity()[tab]" [attr.tabindex]="!tabValidity()[tab] ? 0 : null" (click)="tabValidity()[tab] ? performAction() : null" [disabled]="false">{{ vaultUtilService.clawbackVaultButtonLabel() }}</button>
                          }
                     </app-button-tooltip>
 

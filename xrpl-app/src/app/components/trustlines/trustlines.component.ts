@@ -306,15 +306,23 @@ export class TrustlinesComponent extends WalletDestinationBase implements OnInit
           switch (tab) {
                case 'setTrustline':
                     if (this.isDelegating()) return this.isDelegationReady();
-                    // Can't set if trustline exists OR if trying to set trustline to self
-                    // return !this.trustlineStoreService.trustlineAlreadyExist() && !this.trustlineViewModelService.isSelfTrustline();
-                    return !this.trustlineViewModelService.shouldShowSelfWarning() && !this.trustlineViewModelService.shouldShowExistsWarning();
+                    const setCurrency = this.currencyStoreService.currency()?.trim();
+                    const setIssuer = this.currencyStoreService.issuer()?.trim();
+                    const setAmount = this.currencyStoreService.amount();
+                    if (!setCurrency || !setIssuer || setAmount === null || setAmount === undefined || Number(setAmount) <= 0) return false;
+                    return xrpl.isValidAddress(setIssuer) && !this.trustlineViewModelService.shouldShowSelfWarning() && !this.trustlineViewModelService.shouldShowExistsWarning();
 
                case 'removeTrustline':
                     return this.trustlineStoreService.removeTrustlineAvailable();
 
                case 'issueCurrency':
-                    return true;
+                    const issueCurrency = this.currencyStoreService.currency()?.trim();
+                    const issueIssuer = this.currencyStoreService.issuer()?.trim();
+                    const issueAmount = this.currencyStoreService.amount();
+                    const issueDestination = this.selectedDestinationAddress()?.trim();
+                    const tag = this.xrplTxOptionsStore.destinationTag();
+                    const tagValid = tag === null || tag === undefined || tag === '' || (Number.isSafeInteger(Number(tag)) && Number(tag) > 0 && Number(tag) <= 4294967295);
+                    return !!issueCurrency && !!issueIssuer && issueAmount !== null && issueAmount !== undefined && Number(issueAmount) > 0 && xrpl.isValidAddress(issueDestination) && tagValid;
 
                case 'clawbackTokens':
                     return this.trustlineViewModelService.isIssuerForSelected();
@@ -674,6 +682,12 @@ export class TrustlinesComponent extends WalletDestinationBase implements OnInit
                const tab = this.trustlineViewModelService.activeTab();
 
                if (tab === 'setTrustline') {
+                    const setCurrency = this.currencyStoreService.currency()?.trim();
+                    const setIssuer = this.currencyStoreService.issuer()?.trim();
+                    const setAmount = this.currencyStoreService.amount();
+                    if (!setCurrency) return 'Please select a currency.';
+                    if (!setIssuer || !xrpl.isValidAddress(setIssuer)) return 'Please select or enter a valid issuer.';
+                    if (setAmount === null || setAmount === undefined || Number(setAmount) <= 0) return 'Please enter a trust limit greater than zero.';
                     if (this.trustlineViewModelService.isSelfTrustline()) {
                          return 'Cannot set trustline to yourself';
                     }
@@ -690,6 +704,13 @@ export class TrustlinesComponent extends WalletDestinationBase implements OnInit
                }
                if (tab === 'removeTrustline') {
                     return 'Cannot remove trustline (balance > 0 or other restrictions)';
+               }
+               if (tab === 'issueCurrency') {
+                     if (!this.currencyStoreService.currency()?.trim()) return 'Please select a currency.';
+                     if (!this.currencyStoreService.issuer()?.trim()) return 'Please select an issuer.';
+                     if (this.currencyStoreService.amount() === null || Number(this.currencyStoreService.amount()) <= 0) return 'Please enter a positive amount.';
+                     if (!xrpl.isValidAddress(this.selectedDestinationAddress()?.trim())) return 'Please enter or select a valid destination address.';
+                     return 'Please complete all required issue fields.';
                }
                if (tab === 'clawbackTokens') {
                     return 'You must be the issuer to clawback tokens';

@@ -642,6 +642,8 @@ export class LoanComponent extends WalletDestinationBase implements OnInit, OnDe
                return 'Please wait or select a wallet';
           }
 
+          if (!this.canPerformAction()) return 'Please complete all required loan fields.';
+
           // const tab = this.checksTransactionViewModelService.activeTab();
           // const hasSelection = !!this.checksStoreService.checkIdField?.();
 

@@ -49,23 +49,23 @@
                <div class="main-button-section">
                     <app-button-tooltip [tooltipText]="getButtonTooltip()">
                          @if (tab === 'createBroker') {
-                         <button type="button" class="btn-primary" (click)="performAction()" [disabled]="!canPerformAction()">{{ loanBrokerUtilService.createBrokerButtonLabel() }}</button>
+                         <button type="button" class="btn-primary" [class.opacity-50]="!canPerformAction()" [attr.aria-disabled]="!canPerformAction()" [attr.tabindex]="!canPerformAction() ? 0 : null" (click)="canPerformAction() ? performAction() : null" [disabled]="false">{{ loanBrokerUtilService.createBrokerButtonLabel() }}</button>
                          } @else if (tab === 'modifyBroker') {
-                         <button type="button" class="btn-green" (click)="performAction()" [disabled]="!canPerformAction()">{{ loanBrokerUtilService.modifyBrokerButtonLabel() }}</button>
+                         <button type="button" class="btn-green" [class.opacity-50]="!canPerformAction()" [attr.aria-disabled]="!canPerformAction()" [attr.tabindex]="!canPerformAction() ? 0 : null" (click)="canPerformAction() ? performAction() : null" [disabled]="false">{{ loanBrokerUtilService.modifyBrokerButtonLabel() }}</button>
                          } @else if (tab === 'coverWithdraw') {
-                         <button type="button" class="btn-blue" (click)="performAction()" [disabled]="!canPerformAction()">{{ loanBrokerUtilService.coverWithdrawButtonLabel() }}</button>
+                         <button type="button" class="btn-blue" [class.opacity-50]="!canPerformAction()" [attr.aria-disabled]="!canPerformAction()" [attr.tabindex]="!canPerformAction() ? 0 : null" (click)="canPerformAction() ? performAction() : null" [disabled]="false">{{ loanBrokerUtilService.coverWithdrawButtonLabel() }}</button>
                          } @else if (tab === 'coverDeposit') {
-                         <button type="button" class="btn-green" (click)="performAction()" [disabled]="!canPerformAction()">{{ loanBrokerUtilService.coverDepositButtonLabel() }}</button>
+                         <button type="button" class="btn-green" [class.opacity-50]="!canPerformAction()" [attr.aria-disabled]="!canPerformAction()" [attr.tabindex]="!canPerformAction() ? 0 : null" (click)="canPerformAction() ? performAction() : null" [disabled]="false">{{ loanBrokerUtilService.coverDepositButtonLabel() }}</button>
                          } @else if (tab === 'coverClawback') {
-                         <button type="button" class="btn-blue" (click)="performAction()" [disabled]="!canPerformAction()">{{ loanBrokerUtilService.coverClawbackButtonLabel() }}</button>
+                         <button type="button" class="btn-blue" [class.opacity-50]="!canPerformAction()" [attr.aria-disabled]="!canPerformAction()" [attr.tabindex]="!canPerformAction() ? 0 : null" (click)="canPerformAction() ? performAction() : null" [disabled]="false">{{ loanBrokerUtilService.coverClawbackButtonLabel() }}</button>
                          }@else if (tab === 'deleteBroker') {
-                         <button type="button" class="btn-red" (click)="performAction()" [disabled]="!canPerformAction()">{{ loanBrokerUtilService.deleteBrokerButtonLabel() }}</button>
+                         <button type="button" class="btn-red" [class.opacity-50]="!canPerformAction()" [attr.aria-disabled]="!canPerformAction()" [attr.tabindex]="!canPerformAction() ? 0 : null" (click)="canPerformAction() ? performAction() : null" [disabled]="false">{{ loanBrokerUtilService.deleteBrokerButtonLabel() }}</button>
                          } @else if (tab === 'defaultLoan') {
-                         <button type="button" class="btn-red" (click)="performAction()" [disabled]="false">{{ lendingUtilService.defaultLoanButtonLabel() }}</button>
+                         <button type="button" class="btn-red" [class.opacity-50]="!canPerformAction()" [attr.aria-disabled]="!canPerformAction()" [attr.tabindex]="!canPerformAction() ? 0 : null" (click)="canPerformAction() ? performAction() : null" [disabled]="false">{{ lendingUtilService.defaultLoanButtonLabel() }}</button>
                          } @else if (tab === 'impairLoan') {
-                         <button type="button" class="btn-blue" (click)="performAction()" [disabled]="false">{{ lendingUtilService.impairLoanButtonLabel() }}</button>
+                         <button type="button" class="btn-blue" [class.opacity-50]="!canPerformAction()" [attr.aria-disabled]="!canPerformAction()" [attr.tabindex]="!canPerformAction() ? 0 : null" (click)="canPerformAction() ? performAction() : null" [disabled]="false">{{ lendingUtilService.impairLoanButtonLabel() }}</button>
                          } @else if (tab === 'unimpairLoan') {
-                         <button type="button" class="btn-green" (click)="performAction()" [disabled]="false">{{ lendingUtilService.unimpairLoanButtonLabel() }}</button>
+                         <button type="button" class="btn-green" [class.opacity-50]="!canPerformAction()" [attr.aria-disabled]="!canPerformAction()" [attr.tabindex]="!canPerformAction() ? 0 : null" (click)="canPerformAction() ? performAction() : null" [disabled]="false">{{ lendingUtilService.unimpairLoanButtonLabel() }}</button>
                          }
                     </app-button-tooltip>
 

@@ -39,7 +39,9 @@
                <div class="main-button-section">
                     <!-- Primary Action -->
                     <div class="flex flex-col gap-3 sm:flex-row">
-                         <button type="button" [class]="ammUtilsService.actionButtonClass()" (click)="performAction()" [disabled]="!isIdle() || !hasWallets()">{{ ammUtilsService.actionButtonLabel() }}</button>
+                         <app-button-tooltip [tooltipText]="getButtonTooltip()">
+                              <button type="button" [class]="ammUtilsService.actionButtonClass()" [class.opacity-50]="!canPerformAction()" [attr.aria-disabled]="!canPerformAction()" [attr.tabindex]="!canPerformAction() ? 0 : null" (click)="canPerformAction() ? performAction() : null" [disabled]="false">{{ ammUtilsService.actionButtonLabel() }}</button>
+                         </app-button-tooltip>
                     </div>
 
                     <!-- Secondary Actions -->

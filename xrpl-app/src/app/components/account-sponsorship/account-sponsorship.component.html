@@ -33,24 +33,24 @@
 
      <div class="main-button-section">
           @if (tab === 'manage') {
-          <app-button-tooltip [tooltipText]="!canPerformAction() ? 'Connect to the ledger and select a wallet first.' : ''">
-               <button type="button" class="btn-primary" [disabled]="!canPerformAction()" (click)="submitSponsorshipSet()">{{ sponsorshipViewModel.manageButtonLabel() }}</button>
+          <app-button-tooltip [tooltipText]="getButtonTooltip()">
+               <button type="button" class="btn-primary" [class.opacity-50]="!canPerformAction()" [disabled]="false" [attr.aria-disabled]="!canPerformAction()" [attr.tabindex]="!canPerformAction() ? 0 : null" (click)="canPerformAction() ? submitSponsorshipSet() : null">{{ sponsorshipViewModel.manageButtonLabel() }}</button>
           </app-button-tooltip>
           } @else if (tab === 'delete') {
-          <app-button-tooltip [tooltipText]="!canPerformAction() ? 'Connect to the ledger and select a wallet first.' : ''">
-               <button type="button" class="btn-primary" [disabled]="!canPerformAction()" (click)="submitSponsorshipSet(true)">{{ sponsorshipViewModel.deleteButtonLabel() }}</button>
+          <app-button-tooltip [tooltipText]="getButtonTooltip()">
+               <button type="button" class="btn-primary" [class.opacity-50]="!canPerformAction()" [disabled]="false" [attr.aria-disabled]="!canPerformAction()" [attr.tabindex]="!canPerformAction() ? 0 : null" (click)="canPerformAction() ? submitSponsorshipSet(true) : null">{{ sponsorshipViewModel.deleteButtonLabel() }}</button>
           </app-button-tooltip>
           } @else if (tab === 'transfer') {
-          <app-button-tooltip [tooltipText]="!canPerformAction() ? 'Connect to the ledger and select a wallet first.' : ''">
-               <button type="button" class="btn-primary" [disabled]="!canPerformAction()" (click)="submitSponsorshipTransfer()">{{ sponsorshipViewModel.transferButtonLabel() }}</button>
+          <app-button-tooltip [tooltipText]="getButtonTooltip()">
+               <button type="button" class="btn-primary" [class.opacity-50]="!canPerformAction()" [disabled]="false" [attr.aria-disabled]="!canPerformAction()" [attr.tabindex]="!canPerformAction() ? 0 : null" (click)="canPerformAction() ? submitSponsorshipTransfer() : null">{{ sponsorshipViewModel.transferButtonLabel() }}</button>
           </app-button-tooltip>
           } @else if (tab === 'cosign') {
-          <app-button-tooltip [tooltipText]="!walletManagerService.hasWallets() ? 'Select a sponsor wallet first.' : ''">
-               <button type="button" class="btn-primary" [disabled]="!walletManagerService.hasWallets()" (click)="signAsSponsor()">Add Sponsor Signature</button>
+          <app-button-tooltip [tooltipText]="getButtonTooltip()">
+               <button type="button" class="btn-primary" [class.opacity-50]="!canPerformAction()" [disabled]="false" [attr.aria-disabled]="!canPerformAction()" [attr.tabindex]="!canPerformAction() ? 0 : null" (click)="canPerformAction() ? signAsSponsor() : null">Add Sponsor Signature</button>
           </app-button-tooltip>
           } @else if (tab === 'ledger') {
-          <app-button-tooltip [tooltipText]="!hasWallets() ? 'Select a wallet first.' : ''">
-               <button type="button" class="btn-primary" [disabled]="sponsorshipStore.isLedgerLoading() || !hasWallets()" (click)="getAccountDetails(true)">{{ sponsorshipStore.isLedgerLoading() ? 'Refreshing…' : 'Refresh ledger data' }}</button>
+          <app-button-tooltip [tooltipText]="getButtonTooltip()">
+               <button type="button" class="btn-primary" [class.opacity-50]="!canPerformAction()" [disabled]="false" [attr.aria-disabled]="!canPerformAction()" [attr.tabindex]="!canPerformAction() ? 0 : null" (click)="canPerformAction() ? getAccountDetails(true) : null">{{ sponsorshipStore.isLedgerLoading() ? 'Refreshing…' : 'Refresh ledger data' }}</button>
           </app-button-tooltip>
           }
           <div class="right-buttons">

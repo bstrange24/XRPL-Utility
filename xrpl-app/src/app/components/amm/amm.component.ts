@@ -40,11 +40,13 @@ import { AmmTransactionBuilderService } from '../../services/amm/amm-transaction
 import { ConnectionGuardService } from '../../services/shared/connection-guard/connection-guard.service';
 import { OfferCurrencyService } from '../../services/offer/offer-currency/offer-currency.service';
 import { RightPanelService } from '../../services/utils/right-panel/right-panel.service';
+import { ButtonTooltipComponent } from '../shared/button-tooltip/button-tooltip.component';
+import * as xrpl from 'xrpl';
 
 @Component({
      selector: 'app-amm',
      standalone: true,
-     imports: [CommonModule, FormsModule, LucideAngularModule, OverlayModule, TransactionOptionsComponent, ExecutionTimeDisplayComponent, TabMenuWithInfoComponent, WarningMessageComponent, TransactionPreviewComponent, AmmFieldsComponent],
+     imports: [CommonModule, FormsModule, LucideAngularModule, OverlayModule, TransactionOptionsComponent, ExecutionTimeDisplayComponent, TabMenuWithInfoComponent, WarningMessageComponent, TransactionPreviewComponent, AmmFieldsComponent, ButtonTooltipComponent],
      templateUrl: './amm.component.html',
      styleUrl: './amm.component.css',
      changeDetection: ChangeDetectionStrategy.OnPush,
@@ -262,6 +264,56 @@ export class CreateAmmComponent extends WalletDestinationBase implements OnInit,
                this.isSummaryLoading.set(false);
                this.txUiService.resetCurrentStepToIdle();
           }
+     }
+
+     readonly canPerformAction = computed(() => {
+          if (!this.connectionGuard.isConnectionReady() || !this.isIdle() || !this.hasWallets()) return false;
+
+          const tab = this.ammTransactionViewModelService.activeTab();
+          const store = this.ammStoreService;
+          const wantCurrency = store.weWantCurrency()?.trim();
+          const spendCurrency = store.weSpendCurrency()?.trim();
+          const wantIssuer = store.weWantIssuer()?.trim();
+          const spendIssuer = store.weSpendIssuer()?.trim();
+
+          if (!wantCurrency || !spendCurrency) return false;
+          if (wantCurrency !== 'XRP' && !xrpl.isValidAddress(wantIssuer)) return false;
+          if (spendCurrency !== 'XRP' && !xrpl.isValidAddress(spendIssuer)) return false;
+
+          switch (tab) {
+               case 'createAMM':
+                    return Number(store.weWantAmount()) > 0 && Number(store.weSpendAmount()) > 0 && Number(store.tradingFeeField()) >= 0;
+               case 'depositToAMM':
+                    return Number(store.weWantAmount()) > 0 || Number(store.weSpendAmount()) > 0;
+               case 'clawbackFromAMM':
+                    return xrpl.isValidAddress(this.selectedDestinationAddress()?.trim() || store.holderField());
+               case 'swapViaAMM':
+                    return Number(store.weWantAmount()) > 0;
+               case 'withdrawalFromAMM':
+               case 'deleteAMM':
+                    return true;
+               default:
+                    return false;
+          }
+     });
+
+     getButtonTooltip(): string {
+          if (!this.connectionGuard.isConnectionReady()) return 'Connection not ready. Please wait.';
+          if (!this.isIdle()) return 'Wait for the current transaction to finish.';
+          if (!this.hasWallets()) return 'Select a wallet first.';
+
+          const tab = this.ammTransactionViewModelService.activeTab();
+          const store = this.ammStoreService;
+          if (!store.weWantCurrency()?.trim() || !store.weSpendCurrency()?.trim()) return 'Please select both AMM pool currencies.';
+          if (store.weWantCurrency() !== 'XRP' && !xrpl.isValidAddress(store.weWantIssuer())) return 'Please select a valid issuer for the first pool asset.';
+          if (store.weSpendCurrency() !== 'XRP' && !xrpl.isValidAddress(store.weSpendIssuer())) return 'Please select a valid issuer for the second pool asset.';
+
+          if (tab === 'createAMM' && (Number(store.weWantAmount()) <= 0 || Number(store.weSpendAmount()) <= 0)) return 'Please enter a positive amount for both pool assets.';
+          if (tab === 'createAMM' && (store.tradingFeeField() === '' || Number(store.tradingFeeField()) < 0)) return 'Please enter a valid trading fee.';
+          if (tab === 'depositToAMM' && Number(store.weWantAmount()) <= 0 && Number(store.weSpendAmount()) <= 0) return 'Please enter at least one positive deposit amount.';
+          if (tab === 'clawbackFromAMM' && !xrpl.isValidAddress(this.selectedDestinationAddress()?.trim() || store.holderField())) return 'Please enter a valid holder address.';
+          if (tab === 'swapViaAMM' && Number(store.weWantAmount()) <= 0) return 'Please enter a positive amount to swap.';
+          return 'Please complete the required AMM fields.';
      }
 
      async performAction(): Promise<void> {
