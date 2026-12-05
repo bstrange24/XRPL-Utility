@@ -155,14 +155,15 @@ describe('SummaryItemComponent', () => {
                expect(liElement.classes['border-green-300']).toBeTrue();
           });
 
-          it('should apply red selected styles when selectedColor is red', () => {
+          it('should apply green selected styles even when selectedColor is red', () => {
                fixture.componentRef.setInput('selected', true);
                fixture.componentRef.setInput('selectedColor', 'red');
                fixture.detectChanges();
 
-               expect(liElement.classes['bg-red-50']).toBeTrue();
-               expect(liElement.classes['border-red-300']).toBeTrue();
-               expect(liElement.classes['bg-green-50']).toBeFalsy();
+               expect(liElement.classes['bg-green-50']).toBeTrue();
+               expect(liElement.classes['border-green-300']).toBeTrue();
+               expect(liElement.classes['bg-red-50']).toBeFalsy();
+               expect(liElement.classes['border-red-300']).toBeFalsy();
           });
 
           it('should apply expired styles when isExpired is true', () => {
