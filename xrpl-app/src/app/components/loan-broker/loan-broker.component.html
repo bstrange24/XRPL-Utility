@@ -23,20 +23,70 @@
                <app-lending-broker-modify (canModifyBrokerChange)="onCanModifyBrokerChange($event)" />
                } @else if (tab === 'deleteBroker') {
                <app-lending-broker-delete (canDeleteBrokerChange)="onCanDeleteBrokerChange($event)" />
-               } @else if (tab === 'coverWithdraw') {
-               <app-lending-broker-cover-withdraw [currentAddress]="currentAddress()" [destinationSearchQuery]="destinationSearchQuery()" (canCoverWithdrawChange)="onCanCoverWithdrawChange($event)" (searchQueryChange)="handleSearchQueryChange($event)" (destinationChange)="handleDestinationChange($event)" (destinationTagChange)="handleDestinationTagChange($event)" />
                } @else if (tab === 'coverDeposit') {
+               <div class="card-base mb-5">
+                    <div class="field-label">
+                         <label class="label-primary">Action <span class="text-red-500">*</span></label>
+                    </div>
+                    <p class="text-secondary mb-3">Select whether to deposit or withdraw First-Loss Capital.</p>
+                    <div class="flex flex-wrap gap-6">
+                         <label class="relative flex cursor-pointer items-center gap-2 group">
+                              <input type="radio" name="coverAction" value="deposit" [checked]="loanBrokerStoreService.coverAction() === 'deposit'" (change)="loanBrokerStoreService.setField('coverAction', 'deposit')" class="hidden" />
+                              <div class="flex h-5 w-5 items-center justify-center rounded-full border-2 transition-all duration-200" [class.border-green-500]="loanBrokerStoreService.coverAction() === 'deposit'" [class.border-gray-300]="loanBrokerStoreService.coverAction() !== 'deposit'">
+                                   <div class="h-2.5 w-2.5 rounded-full transition-transform duration-200 bg-green-500" [class.scale-100]="loanBrokerStoreService.coverAction() === 'deposit'" [class.scale-0]="loanBrokerStoreService.coverAction() !== 'deposit'"></div>
+                              </div>
+                              <ng-icon name="heroArrowDownCircle" size="18" class="text-green-500"></ng-icon>
+                              <span class="text-sm font-medium text-gray-900">Deposit</span>
+                         </label>
+                         <label class="relative flex cursor-pointer items-center gap-2 group">
+                              <input type="radio" name="coverAction" value="withdraw" [checked]="loanBrokerStoreService.coverAction() === 'withdraw'" (change)="loanBrokerStoreService.setField('coverAction', 'withdraw')" class="hidden" />
+                              <div class="flex h-5 w-5 items-center justify-center rounded-full border-2 transition-all duration-200" [class.border-blue-500]="loanBrokerStoreService.coverAction() === 'withdraw'" [class.border-gray-300]="loanBrokerStoreService.coverAction() !== 'withdraw'">
+                                   <div class="h-2.5 w-2.5 rounded-full transition-transform duration-200 bg-blue-500" [class.scale-100]="loanBrokerStoreService.coverAction() === 'withdraw'" [class.scale-0]="loanBrokerStoreService.coverAction() !== 'withdraw'"></div>
+                              </div>
+                              <ng-icon name="heroArrowUpCircle" size="18" class="text-blue-500"></ng-icon>
+                              <span class="text-sm font-medium text-gray-900">Withdraw</span>
+                         </label>
+                    </div>
+               </div>
+               @if (loanBrokerStoreService.coverAction() === 'deposit') {
                <app-lending-broker-cover-deposit (canCoverDepositChange)="onCanCoverDepositChange($event)" />
-               } @else if (tab === 'modifyLoan') {
+               } @else {
+               <app-lending-broker-cover-withdraw [currentAddress]="currentAddress()" [destinationSearchQuery]="destinationSearchQuery()" (canCoverWithdrawChange)="onCanCoverWithdrawChange($event)" (searchQueryChange)="handleSearchQueryChange($event)" (destinationChange)="handleDestinationChange($event)" (destinationTagChange)="handleDestinationTagChange($event)" />
+               } } @else if (tab === 'modifyLoan') {
                <div role="status" class="rounded-xl border border-amber-200 bg-amber-50 p-4 text-sm text-amber-900">
                     <h3 class="font-semibold">Loan modification is unavailable</h3>
                     <p class="mt-1">XRPL does not currently support updating an existing loan's terms or metadata.</p>
                </div>
                }@else if (tab === 'impairLoan') {
+               <div class="card-base mb-5">
+                    <div class="field-label">
+                         <label class="label-primary">Action <span class="text-red-500">*</span></label>
+                    </div>
+                    <p class="text-secondary mb-3">Select whether to impair or unimpair the loan.</p>
+                    <div class="flex flex-wrap gap-6">
+                         <label class="relative flex cursor-pointer items-center gap-2 group">
+                              <input type="radio" name="impairmentAction" value="impair" [checked]="loanBrokerStoreService.impairmentAction() === 'impair'" (change)="loanBrokerStoreService.setField('impairmentAction', 'impair')" class="hidden" />
+                              <div class="flex h-5 w-5 items-center justify-center rounded-full border-2 transition-all duration-200" [class.border-amber-500]="loanBrokerStoreService.impairmentAction() === 'impair'" [class.border-gray-300]="loanBrokerStoreService.impairmentAction() !== 'impair'">
+                                   <div class="h-2.5 w-2.5 rounded-full transition-transform duration-200 bg-amber-500" [class.scale-100]="loanBrokerStoreService.impairmentAction() === 'impair'" [class.scale-0]="loanBrokerStoreService.impairmentAction() !== 'impair'"></div>
+                              </div>
+                              <ng-icon name="heroExclamationCircle" size="18" class="text-amber-500"></ng-icon>
+                              <span class="text-sm font-medium text-gray-900">Impair</span>
+                         </label>
+                         <label class="relative flex cursor-pointer items-center gap-2 group">
+                              <input type="radio" name="impairmentAction" value="unimpair" [checked]="loanBrokerStoreService.impairmentAction() === 'unimpair'" (change)="loanBrokerStoreService.setField('impairmentAction', 'unimpair')" class="hidden" />
+                              <div class="flex h-5 w-5 items-center justify-center rounded-full border-2 transition-all duration-200" [class.border-green-500]="loanBrokerStoreService.impairmentAction() === 'unimpair'" [class.border-gray-300]="loanBrokerStoreService.impairmentAction() !== 'unimpair'">
+                                   <div class="h-2.5 w-2.5 rounded-full transition-transform duration-200 bg-green-500" [class.scale-100]="loanBrokerStoreService.impairmentAction() === 'unimpair'" [class.scale-0]="loanBrokerStoreService.impairmentAction() !== 'unimpair'"></div>
+                              </div>
+                              <ng-icon name="heroCheckCircle" size="18" class="text-green-500"></ng-icon>
+                              <span class="text-sm font-medium text-gray-900">Unimpair</span>
+                         </label>
+                    </div>
+               </div>
+               @if (loanBrokerStoreService.impairmentAction() === 'impair') {
                <app-loan-impair (canImpairLoanChange)="onCanImpairLoanChange($event)" />
-               } @else if (tab === 'unimpairLoan') {
+               } @else {
                <app-loan-unimpair (canUnimpairLoanChange)="onCanUnimpairLoanChange($event)" />
-               } @else if (tab === 'defaultLoan') {
+               } } @else if (tab === 'defaultLoan') {
                <app-loan-default (canDefaultLoanChange)="onCanDefaultLoanChange($event)" />
                } @else if (tab === 'coverClawback') {
                <app-lending-broker-cover-clawback (canCoverClawbackChange)="onCanCoverClawbackChange($event)" />
@@ -52,10 +102,10 @@
                          <button type="button" class="btn-primary" [class.opacity-50]="!canPerformAction()" [attr.aria-disabled]="!canPerformAction()" [attr.tabindex]="!canPerformAction() ? 0 : null" (click)="canPerformAction() ? performAction() : null" [disabled]="false">{{ loanBrokerUtilService.createBrokerButtonLabel() }}</button>
                          } @else if (tab === 'modifyBroker') {
                          <button type="button" class="btn-green" [class.opacity-50]="!canPerformAction()" [attr.aria-disabled]="!canPerformAction()" [attr.tabindex]="!canPerformAction() ? 0 : null" (click)="canPerformAction() ? performAction() : null" [disabled]="false">{{ loanBrokerUtilService.modifyBrokerButtonLabel() }}</button>
-                         } @else if (tab === 'coverWithdraw') {
-                         <button type="button" class="btn-blue" [class.opacity-50]="!canPerformAction()" [attr.aria-disabled]="!canPerformAction()" [attr.tabindex]="!canPerformAction() ? 0 : null" (click)="canPerformAction() ? performAction() : null" [disabled]="false">{{ loanBrokerUtilService.coverWithdrawButtonLabel() }}</button>
                          } @else if (tab === 'coverDeposit') {
-                         <button type="button" class="btn-green" [class.opacity-50]="!canPerformAction()" [attr.aria-disabled]="!canPerformAction()" [attr.tabindex]="!canPerformAction() ? 0 : null" (click)="canPerformAction() ? performAction() : null" [disabled]="false">{{ loanBrokerUtilService.coverDepositButtonLabel() }}</button>
+                         <button type="button" [class.btn-green]="loanBrokerStoreService.coverAction() === 'deposit'" [class.btn-blue]="loanBrokerStoreService.coverAction() === 'withdraw'" [class.opacity-50]="!canPerformAction()" [attr.aria-disabled]="!canPerformAction()" [attr.tabindex]="!canPerformAction() ? 0 : null" (click)="canPerformAction() ? performAction() : null" [disabled]="false">
+                              {{ loanBrokerStoreService.coverAction() === 'deposit' ? loanBrokerUtilService.coverDepositButtonLabel() : loanBrokerUtilService.coverWithdrawButtonLabel() }}
+                         </button>
                          } @else if (tab === 'coverClawback') {
                          <button type="button" class="btn-blue" [class.opacity-50]="!canPerformAction()" [attr.aria-disabled]="!canPerformAction()" [attr.tabindex]="!canPerformAction() ? 0 : null" (click)="canPerformAction() ? performAction() : null" [disabled]="false">{{ loanBrokerUtilService.coverClawbackButtonLabel() }}</button>
                          }@else if (tab === 'deleteBroker') {
@@ -63,9 +113,9 @@
                          } @else if (tab === 'defaultLoan') {
                          <button type="button" class="btn-red" [class.opacity-50]="!canPerformAction()" [attr.aria-disabled]="!canPerformAction()" [attr.tabindex]="!canPerformAction() ? 0 : null" (click)="canPerformAction() ? performAction() : null" [disabled]="false">{{ lendingUtilService.defaultLoanButtonLabel() }}</button>
                          } @else if (tab === 'impairLoan') {
-                         <button type="button" class="btn-blue" [class.opacity-50]="!canPerformAction()" [attr.aria-disabled]="!canPerformAction()" [attr.tabindex]="!canPerformAction() ? 0 : null" (click)="canPerformAction() ? performAction() : null" [disabled]="false">{{ lendingUtilService.impairLoanButtonLabel() }}</button>
-                         } @else if (tab === 'unimpairLoan') {
-                         <button type="button" class="btn-green" [class.opacity-50]="!canPerformAction()" [attr.aria-disabled]="!canPerformAction()" [attr.tabindex]="!canPerformAction() ? 0 : null" (click)="canPerformAction() ? performAction() : null" [disabled]="false">{{ lendingUtilService.unimpairLoanButtonLabel() }}</button>
+                         <button type="button" [class.btn-amber]="loanBrokerStoreService.impairmentAction() === 'impair'" [class.btn-green]="loanBrokerStoreService.impairmentAction() === 'unimpair'" [class.opacity-50]="!canPerformAction()" [attr.aria-disabled]="!canPerformAction()" [attr.tabindex]="!canPerformAction() ? 0 : null" (click)="canPerformAction() ? performAction() : null" [disabled]="false">
+                              {{ loanBrokerStoreService.impairmentAction() === 'impair' ? lendingUtilService.impairLoanButtonLabel() : lendingUtilService.unimpairLoanButtonLabel() }}
+                         </button>
                          }
                     </app-button-tooltip>
 

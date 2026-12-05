@@ -6,59 +6,48 @@
      </div>
      }
 
-     <!-- Lock/Unlock Card -->
+     <!-- Lock / Unlock Action -->
+     <div class="card-base">
+          <div class="field-label">
+               <label for="action" class="label-primary">Action <span class="text-red-500">*</span></label>
+          </div>
+          <div class="flex items-center gap-2">
+               <p class="text-secondary">Select whether to lock or unlock the MPT.</p>
+               <button type="button" (click)="toggleActionHelper()" class="text-gray-400 hover:text-gray-600 pb-2">
+                    <ng-icon name="heroQuestionMarkCircle" size="14" />
+               </button>
+          </div>
+          <div class="flex flex-wrap gap-6">
+               <label class="relative flex cursor-pointer items-center gap-2 group">
+                    <input type="radio" name="lockAction" value="unlock" [checked]="mptStoreService.lockAction() === 'unlock'" (change)="mptStoreService.setField('lockAction', 'unlock')" class="hidden" />
+                    <div class="flex h-5 w-5 items-center justify-center rounded-full border-2 transition-all duration-200" [class.border-purple-500]="mptStoreService.lockAction() === 'unlock'" [class.border-gray-300]="mptStoreService.lockAction() !== 'unlock'">
+                         <div class="h-2.5 w-2.5 rounded-full transition-transform duration-200 bg-purple-500" [class.scale-100]="mptStoreService.lockAction() === 'unlock'" [class.scale-0]="mptStoreService.lockAction() !== 'unlock'"></div>
+                    </div>
+                    <ng-icon name="heroLockOpen" size="18" class="text-purple-600"></ng-icon>
+                    <span class="text-sm font-medium text-gray-900">Unlock</span>
+               </label>
+               <label class="relative flex cursor-pointer items-center gap-2 group">
+                    <input type="radio" name="lockAction" value="lock" [checked]="mptStoreService.lockAction() === 'lock'" (change)="mptStoreService.setField('lockAction', 'lock')" class="hidden" />
+                    <div class="flex h-5 w-5 items-center justify-center rounded-full border-2 transition-all duration-200" [class.border-red-500]="mptStoreService.lockAction() === 'lock'" [class.border-gray-300]="mptStoreService.lockAction() !== 'lock'">
+                         <div class="h-2.5 w-2.5 rounded-full transition-transform duration-200 bg-red-500" [class.scale-100]="mptStoreService.lockAction() === 'lock'" [class.scale-0]="mptStoreService.lockAction() !== 'lock'"></div>
+                    </div>
+                    <ng-icon name="heroLockClosed" size="18" class="text-red-600"></ng-icon>
+                    <span class="text-sm font-medium text-gray-900">Lock</span>
+               </label>
+          </div>
+          @if (mptAuthorizeValidator.getActionErrorMessage()) {
+          <p class="form-error mt-2">{{ mptAuthorizeValidator.getActionErrorMessage() }}</p>
+          }
+          <app-field-helper title="Action" [items]="mptLockActionHelperItems" [show]="showMptLockActionHelper" />
+     </div>
+
+     <!-- MPT Details Card -->
      <div class="card-base">
           <div class="space-y-6">
                <h4 class="section-heading">
                     <lucide-icon name="gem" class="section-heading-icon-green"></lucide-icon>
                     MPT Details
                </h4>
-
-               <!-- Action Selection -->
-               <div>
-                    <div class="field-label">
-                         <label for="action" class="label-primary"> Action <span class="text-red-500">*</span> </label>
-                    </div>
-
-                    <div class="flex items-center gap-2">
-                         <p class="text-secondary">Select whether to lock or unlock the MPT.</p>
-                         <button type="button" (click)="toggleActionHelper()" class="text-gray-400 hover:text-gray-600 pb-2">
-                              <ng-icon name="heroQuestionMarkCircle" size="14" />
-                         </button>
-                    </div>
-
-                    <div class="flex flex-wrap gap-6">
-                         <!-- Unlock Radio -->
-                         <label class="relative flex cursor-pointer items-center gap-2 group">
-                              <input type="radio" name="lockAction" value="unlock" [checked]="mptStoreService.lockAction() === 'unlock'" (change)="mptStoreService.setField('lockAction', 'unlock')" class="hidden" />
-
-                              <div class="flex h-5 w-5 items-center justify-center rounded-full border-2 transition-all duration-200" [class.border-purple-500]="mptStoreService.lockAction() === 'unlock'" [class.border-gray-300]="mptStoreService.lockAction() !== 'unlock'">
-                                   <div class="h-2.5 w-2.5 rounded-full transition-transform duration-200 bg-purple-500" [class.scale-100]="mptStoreService.lockAction() === 'unlock'" [class.scale-0]="mptStoreService.lockAction() !== 'unlock'"></div>
-                              </div>
-
-                              <ng-icon name="heroLockOpen" size="18" class="text-purple-600 transition-colors group-hover:text-purple-700"></ng-icon>
-                              <span class="text-sm font-medium text-gray-900 transition-colors group-hover:text-gray-700">Unlock</span>
-                         </label>
-
-                         <!-- Lock Radio -->
-                         <label class="relative flex cursor-pointer items-center gap-2 group">
-                              <input type="radio" name="lockAction" value="lock" [checked]="mptStoreService.lockAction() === 'lock'" (change)="mptStoreService.setField('lockAction', 'lock')" class="hidden" />
-
-                              <div class="flex h-5 w-5 items-center justify-center rounded-full border-2 transition-all duration-200" [class.border-red-500]="mptStoreService.lockAction() === 'lock'" [class.border-gray-300]="mptStoreService.lockAction() !== 'lock'">
-                                   <div class="h-2.5 w-2.5 rounded-full transition-transform duration-200 bg-red-500" [class.scale-100]="mptStoreService.lockAction() === 'lock'" [class.scale-0]="mptStoreService.lockAction() !== 'lock'"></div>
-                              </div>
-
-                              <ng-icon name="heroLockClosed" size="18" class="text-red-600 transition-colors group-hover:text-red-700"></ng-icon>
-                              <span class="text-sm font-medium text-gray-900 transition-colors group-hover:text-gray-700">Lock</span>
-                         </label>
-                    </div>
-
-                    @if (mptAuthorizeValidator.getActionErrorMessage()) {
-                    <p class="form-error mt-2">{{ mptAuthorizeValidator.getActionErrorMessage() }}</p>
-                    }
-
-                    <app-field-helper title="Action" [items]="mptLockActionHelperItems" [show]="showMptLockActionHelper" />
-               </div>
 
                <!-- MPT Holder -->
                <div>

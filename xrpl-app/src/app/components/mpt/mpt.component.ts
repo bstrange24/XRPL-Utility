@@ -185,7 +185,7 @@ export class MptComponent extends WalletDestinationBase implements OnInit, OnDes
                if (tab.key === 'lockMpt') {
                     return {
                          ...tab,
-                         label: lockAction === 'lock' ? 'Lock' : 'Unlock',
+                         label: 'Lock / Unlock MPT',
                          icon: lockAction === 'lock' ? 'heroLockClosed' : 'heroLockOpen',
                          color: lockAction === 'lock' ? '#ef4444' : '#a855f7',
                     };
@@ -247,6 +247,17 @@ export class MptComponent extends WalletDestinationBase implements OnInit, OnDes
 
      async setTab(tab: string): Promise<void> {
           if (!MPT_TAB.includes(tab as any)) return;
+          if (tab === 'unlockMpt') {
+               this.mptStoreService.setField('lockAction', 'unlock');
+               this.mptTransactionViewModelService.nonIssuerMptSelection.set(null);
+               this.mptTransactionViewModelService.activeTab.set('lockMpt');
+               this.clearInputFields();
+               if (this.hasWallets()) await this.getMptDetails(false);
+               return;
+          }
+          if (tab === 'lockMpt') {
+               this.mptStoreService.setField('lockAction', 'lock');
+          }
           this.mptTransactionViewModelService.nonIssuerMptSelection.set(null);
           this.mptTransactionViewModelService.activeTab.set(tab as MptActionTypes);
           this.clearInputFields();

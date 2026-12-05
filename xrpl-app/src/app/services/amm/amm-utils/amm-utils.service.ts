@@ -37,7 +37,7 @@ export class AmmUtilsService {
                case 'createAMM':
                     return 'Create AMM';
                case 'depositToAMM':
-                    return 'Deposit Tokens to AMM';
+                    return this.ammStoreService.ammAction() === 'deposit' ? 'Deposit Tokens to AMM' : 'Withdraw Token from AMM';
                case 'withdrawalFromAMM':
                     return 'Withdraw Token from AMM';
                case 'clawbackFromAMM':
@@ -57,7 +57,7 @@ export class AmmUtilsService {
                case 'createAMM':
                     return 'btn-primary';
                case 'depositToAMM':
-                    return 'btn-primary';
+                    return this.ammStoreService.ammAction() === 'deposit' ? 'btn-primary' : 'btn-blue';
                case 'withdrawalFromAMM':
                     return 'btn-blue';
                case 'swapViaAMM':

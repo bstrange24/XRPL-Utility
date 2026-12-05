@@ -13,6 +13,8 @@ export interface LoanBrokerState {
      selectedBrokerId: string | null;
      brokerIdSearchQuery: string;
      manuallyFetchedBroker: LoanBrokerDisplayItem | null;
+     coverAction: 'deposit' | 'withdraw';
+     impairmentAction: 'impair' | 'unimpair';
 }
 
 const initialState: LoanBrokerState = {
@@ -27,6 +29,8 @@ const initialState: LoanBrokerState = {
      selectedBrokerId: null,
      brokerIdSearchQuery: '',
      manuallyFetchedBroker: null,
+     coverAction: 'deposit',
+     impairmentAction: 'impair',
 };
 
 export const LoanBrokerStoreService = signalStore(

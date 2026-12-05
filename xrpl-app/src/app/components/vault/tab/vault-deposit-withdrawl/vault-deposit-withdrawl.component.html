@@ -1,57 +1,46 @@
 <div class="space-y-6">
-     <!-- Deposit/Withdraw Card -->
+     <!-- Deposit / Withdraw Action -->
+     <div class="card-base">
+          <div class="field-label">
+               <label for="action" class="label-primary">Action <span class="text-red-500">*</span></label>
+          </div>
+          <div class="flex items-center gap-2">
+               <p class="text-secondary">Select whether to deposit or withdraw assets from the vault.</p>
+               <button type="button" (click)="toggleActionHelper()" class="text-gray-400 hover:text-gray-600 pb-2">
+                    <ng-icon name="heroQuestionMarkCircle" size="14" />
+               </button>
+          </div>
+          <div class="flex flex-wrap gap-6">
+               <label class="relative flex cursor-pointer items-center gap-2 group">
+                    <input type="radio" name="vaultAction" value="deposit" [checked]="vaultAction === 'deposit'" (change)="setVaultAction('deposit')" class="hidden" />
+                    <div class="flex h-5 w-5 items-center justify-center rounded-full border-2 transition-all duration-200" [class.border-green-500]="vaultAction === 'deposit'" [class.border-gray-300]="vaultAction !== 'deposit'">
+                         <div class="h-2.5 w-2.5 rounded-full transition-transform duration-200 bg-green-500" [class.scale-100]="vaultAction === 'deposit'" [class.scale-0]="vaultAction !== 'deposit'"></div>
+                    </div>
+                    <ng-icon name="heroArrowDownCircle" size="18" class="text-green-500"></ng-icon>
+                    <span class="text-sm font-medium text-gray-900">Deposit</span>
+               </label>
+               <label class="relative flex cursor-pointer items-center gap-2 group">
+                    <input type="radio" name="vaultAction" value="withdraw" [checked]="vaultAction === 'withdraw'" (change)="setVaultAction('withdraw')" class="hidden" />
+                    <div class="flex h-5 w-5 items-center justify-center rounded-full border-2 transition-all duration-200" [class.border-blue-500]="vaultAction === 'withdraw'" [class.border-gray-300]="vaultAction !== 'withdraw'">
+                         <div class="h-2.5 w-2.5 rounded-full transition-transform duration-200 bg-blue-500" [class.scale-100]="vaultAction === 'withdraw'" [class.scale-0]="vaultAction !== 'withdraw'"></div>
+                    </div>
+                    <ng-icon name="heroArrowUpCircle" size="18" class="text-blue-500"></ng-icon>
+                    <span class="text-sm font-medium text-gray-900">Withdraw</span>
+               </label>
+          </div>
+          @if (vaultDepositValidator.getActionErrorMessage()) {
+          <p class="form-error mt-2">{{ vaultDepositValidator.getActionErrorMessage() }}</p>
+          }
+          <app-field-helper title="Action" [items]="vaultActionHelperItems" [show]="showVaultActionHelper" />
+     </div>
+
+     <!-- Vault Details Card -->
      <div class="card-base">
           <div class="space-y-6">
                <h4 class="section-heading">
                     <lucide-icon name="VaultIcon" class="section-heading-icon-green"></lucide-icon>
                     Vault Details
                </h4>
-
-               <!-- Action Selection -->
-               <div>
-                    <div class="field-label">
-                         <label for="action" class="label-primary"> Action <span class="text-red-500">*</span> </label>
-                    </div>
-
-                    <div class="flex items-center gap-2">
-                         <p class="text-secondary">Select whether to deposit or withdraw assets from the vault.</p>
-                         <button type="button" (click)="toggleActionHelper()" class="text-gray-400 hover:text-gray-600 pb-2">
-                              <ng-icon name="heroQuestionMarkCircle" size="14" />
-                         </button>
-                    </div>
-
-                    <div class="flex flex-wrap gap-6">
-                         <!-- Deposit Radio -->
-                         <label class="relative flex cursor-pointer items-center gap-2 group">
-                              <input type="radio" name="vaultAction" value="deposit" [checked]="vaultAction === 'deposit'" (change)="setVaultAction('deposit')" class="hidden" />
-
-                              <div class="flex h-5 w-5 items-center justify-center rounded-full border-2 transition-all duration-200" [class.border-green-500]="vaultAction === 'deposit'" [class.border-gray-300]="vaultAction !== 'deposit'">
-                                   <div class="h-2.5 w-2.5 rounded-full transition-transform duration-200 bg-green-500" [class.scale-100]="vaultAction === 'deposit'" [class.scale-0]="vaultAction !== 'deposit'"></div>
-                              </div>
-
-                              <ng-icon name="heroArrowDownCircle" size="18" class="text-green-500"></ng-icon>
-                              <span class="text-sm font-medium text-gray-900 transition-colors group-hover:text-gray-700">Deposit</span>
-                         </label>
-
-                         <!-- Withdraw Radio -->
-                         <label class="relative flex cursor-pointer items-center gap-2 group">
-                              <input type="radio" name="vaultAction" value="withdraw" [checked]="vaultAction === 'withdraw'" (change)="setVaultAction('withdraw')" class="hidden" />
-
-                              <div class="flex h-5 w-5 items-center justify-center rounded-full border-2 transition-all duration-200" [class.border-blue-500]="vaultAction === 'withdraw'" [class.border-gray-300]="vaultAction !== 'withdraw'">
-                                   <div class="h-2.5 w-2.5 rounded-full transition-transform duration-200 bg-blue-500" [class.scale-100]="vaultAction === 'withdraw'" [class.scale-0]="vaultAction !== 'withdraw'"></div>
-                              </div>
-
-                              <ng-icon name="heroArrowUpCircle" size="18" class="text-blue-500"></ng-icon>
-                              <span class="text-sm font-medium text-gray-900 transition-colors group-hover:text-gray-700">Withdraw</span>
-                         </label>
-                    </div>
-
-                    @if (vaultDepositValidator.getActionErrorMessage()) {
-                    <p class="form-error mt-2">{{ vaultDepositValidator.getActionErrorMessage() }}</p>
-                    }
-
-                    <app-field-helper title="Action" [items]="vaultActionHelperItems" [show]="showVaultActionHelper" />
-               </div>
 
                <!-- Select Vault -->
                <div>

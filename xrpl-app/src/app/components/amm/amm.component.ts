@@ -208,7 +208,15 @@ export class CreateAmmComponent extends WalletDestinationBase implements OnInit,
      async setTab(tab: string): Promise<void> {
           const allowed = Object.values(AMM_TX_TYPES) as string[];
           if (!allowed.includes(tab)) return;
-          this.ammTransactionViewModelService.activeTab.set(tab as AmmActionTypes);
+          if (tab === 'withdrawalFromAMM') {
+               this.ammStoreService.setField('ammAction', 'withdraw');
+               this.ammTransactionViewModelService.activeTab.set('depositToAMM');
+          } else {
+               if (tab === 'depositToAMM') {
+                    this.ammStoreService.setField('ammAction', 'deposit');
+               }
+               this.ammTransactionViewModelService.activeTab.set(tab as AmmActionTypes);
+          }
           this.ammUtilsService.clearInputFields();
           this.txUiService.clearAllOptionsAndMessages();
           if (this.hasWallets()) await this.onAccountChange(false);
@@ -284,6 +292,9 @@ export class CreateAmmComponent extends WalletDestinationBase implements OnInit,
                case 'createAMM':
                     return Number(store.weWantAmount()) > 0 && Number(store.weSpendAmount()) > 0 && Number(store.tradingFeeField()) >= 0;
                case 'depositToAMM':
+                    if (store.ammAction() === 'withdraw') {
+                         return !!store.withdrawlLpTokenFromPoolField()?.trim();
+                    }
                     return Number(store.weWantAmount()) > 0 || Number(store.weSpendAmount()) > 0;
                case 'clawbackFromAMM':
                     return xrpl.isValidAddress(this.selectedDestinationAddress()?.trim() || store.holderField());
@@ -310,7 +321,8 @@ export class CreateAmmComponent extends WalletDestinationBase implements OnInit,
 
           if (tab === 'createAMM' && (Number(store.weWantAmount()) <= 0 || Number(store.weSpendAmount()) <= 0)) return 'Please enter a positive amount for both pool assets.';
           if (tab === 'createAMM' && (store.tradingFeeField() === '' || Number(store.tradingFeeField()) < 0)) return 'Please enter a valid trading fee.';
-          if (tab === 'depositToAMM' && Number(store.weWantAmount()) <= 0 && Number(store.weSpendAmount()) <= 0) return 'Please enter at least one positive deposit amount.';
+          if (tab === 'depositToAMM' && store.ammAction() === 'withdraw' && !store.withdrawlLpTokenFromPoolField()?.trim()) return 'Please enter the number of LP tokens to withdraw.';
+          if (tab === 'depositToAMM' && store.ammAction() === 'deposit' && Number(store.weWantAmount()) <= 0 && Number(store.weSpendAmount()) <= 0) return 'Please enter at least one positive deposit amount.';
           if (tab === 'clawbackFromAMM' && !xrpl.isValidAddress(this.selectedDestinationAddress()?.trim() || store.holderField())) return 'Please enter a valid holder address.';
           if (tab === 'swapViaAMM' && Number(store.weWantAmount()) <= 0) return 'Please enter a positive amount to swap.';
           return 'Please complete the required AMM fields.';
@@ -318,6 +330,9 @@ export class CreateAmmComponent extends WalletDestinationBase implements OnInit,
 
      async performAction(): Promise<void> {
           const currentTab = this.ammTransactionViewModelService.activeTab();
+          const effectiveTab = currentTab === 'depositToAMM' && this.ammStoreService.ammAction() === 'withdraw'
+               ? 'withdrawalFromAMM'
+               : currentTab;
           const wallet = this.currentWallet();
 
           let env: any = null;
@@ -364,7 +379,7 @@ export class CreateAmmComponent extends WalletDestinationBase implements OnInit,
           let txResult: { success: boolean; hash?: string; error?: string } | null = null;
 
           try {
-               txResult = await this.ammTransactionOrchestratorService.executeAmmTx(currentTab, config);
+               txResult = await this.ammTransactionOrchestratorService.executeAmmTx(effectiveTab, config);
           } catch (error: any) {
                console.error(`[${currentTab}] execution failed:`, error);
                this.toastService.error(error.message || 'Transaction failed', AppConstants.TOAST.ERROR);

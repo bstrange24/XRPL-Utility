@@ -6,6 +6,8 @@ import { TabConfig, TabMetaInfo } from '../../../../core/app.constants';
 import { ThemeService } from '../../../../services/utils/theme/theme.service';
 import { MptStoreService } from '../../../../services/mpt/mpt-store/mpt-store.service';
 import { VaultStoreService } from '../../../../services/vault/vault-store/vault-store.service';
+import { AmmStoreService } from '../../../../services/amm/amm-store/amm-store.service';
+import { LoanBrokerStoreService } from '../../../../services/loan-broker/loan-broker-store/loan-broker-store.service';
 
 @Component({
      selector: 'app-tab-menu-with-info',
@@ -19,6 +21,8 @@ export class TabMenuWithInfoComponent {
      private readonly themeService = inject(ThemeService);
      private readonly mptStoreService = inject(MptStoreService);
      public readonly vaultStoreService = inject(VaultStoreService);
+     public readonly ammStoreService = inject(AmmStoreService);
+     public readonly loanBrokerStoreService = inject(LoanBrokerStoreService);
 
      // Required inputs
      tabs = input.required<TabConfig[]>();
@@ -68,6 +72,18 @@ export class TabMenuWithInfoComponent {
      }
 
      getTabBorderColor(tab: TabConfig): string {
+          if (this.active() === 'impairLoan' && tab.key === 'impairLoan') {
+               return this.loanBrokerStoreService.impairmentAction() === 'impair' ? '#f59e0b80' : '#10b98180';
+          }
+          if (this.active() === 'lockMpt' && tab.key === 'lockMpt') {
+               return this.mptStoreService.lockAction() === 'lock' ? '#ef444480' : '#a855f780';
+          }
+          if (this.active() === 'coverDeposit' && tab.key === 'coverDeposit') {
+               return this.loanBrokerStoreService.coverAction() === 'deposit' ? '#10b98180' : '#3b82f680';
+          }
+          if (this.active() === 'depositToAMM' && tab.key === 'depositToAMM') {
+               return this.ammStoreService.ammAction() === 'deposit' ? '#10b98180' : '#3b82f680';
+          }
           if (this.active() === 'depositVault' && tab.key === 'depositVault') {
                return this.vaultStoreService.vaultAction() === 'deposit' ? '#10b98180' : '#3b82f680';
           }
@@ -78,6 +94,18 @@ export class TabMenuWithInfoComponent {
      }
 
      getTabIcon(tab: TabConfig): string {
+          if (this.active() === 'impairLoan' && tab.key === 'impairLoan') {
+               return this.loanBrokerStoreService.impairmentAction() === 'impair' ? 'heroExclamationCircle' : 'heroCheckCircle';
+          }
+          if (this.active() === 'lockMpt' && tab.key === 'lockMpt') {
+               return this.mptStoreService.lockAction() === 'lock' ? 'heroLockClosed' : 'heroLockOpen';
+          }
+          if (this.active() === 'coverDeposit' && tab.key === 'coverDeposit') {
+               return this.loanBrokerStoreService.coverAction() === 'deposit' ? 'heroArrowDownCircle' : 'heroArrowUpCircle';
+          }
+          if (this.active() === 'depositToAMM' && tab.key === 'depositToAMM') {
+               return this.ammStoreService.ammAction() === 'deposit' ? 'heroArrowDownCircle' : 'heroArrowUpCircle';
+          }
           if (this.active() === 'depositVault' && tab.key === 'depositVault') {
                return this.vaultStoreService.vaultAction() === 'deposit' ? 'heroArrowDownCircle' : 'heroArrowUpCircle';
           }
@@ -88,6 +116,18 @@ export class TabMenuWithInfoComponent {
      }
 
      getTabIconColor(tab: TabConfig): string {
+          if (this.active() === 'impairLoan' && tab.key === 'impairLoan') {
+               return this.loanBrokerStoreService.impairmentAction() === 'impair' ? '#f59e0b' : '#10b981';
+          }
+          if (this.active() === 'lockMpt' && tab.key === 'lockMpt') {
+               return this.mptStoreService.lockAction() === 'lock' ? '#ef4444' : '#a855f7';
+          }
+          if (this.active() === 'coverDeposit' && tab.key === 'coverDeposit') {
+               return this.loanBrokerStoreService.coverAction() === 'deposit' ? '#10b981' : '#3b82f6';
+          }
+          if (this.active() === 'depositToAMM' && tab.key === 'depositToAMM') {
+               return this.ammStoreService.ammAction() === 'deposit' ? '#10b981' : '#3b82f6';
+          }
           if (this.active() === 'depositVault' && tab.key === 'depositVault') {
                return this.vaultStoreService.vaultAction() === 'deposit' ? '#10b981' : '#3b82f6';
           }
@@ -136,6 +176,42 @@ export class TabMenuWithInfoComponent {
                     desc: action === 'deposit' ? 'Deposit an asset in the vault.' : 'Withdraw an asset from the vault.',
                     icon: action === 'deposit' ? 'heroArrowDownCircle' : 'heroArrowUpCircle',
                     color: action === 'deposit' ? '#10b981' : '#3b82f6',
+               };
+          }
+
+          if (key === 'depositToAMM') {
+               const action = this.ammStoreService.ammAction();
+
+               return {
+                    ...base,
+                    title: action === 'deposit' ? 'Deposit Assets to AMM' : 'Withdraw Assets from AMM',
+                    desc: action === 'deposit' ? 'Deposit assets to an AMM for the selected currency pair.' : 'Withdraw assets from an AMM for the selected currency pair.',
+                    icon: action === 'deposit' ? 'heroArrowDownCircle' : 'heroArrowUpCircle',
+                    color: action === 'deposit' ? '#10b981' : '#3b82f6',
+               };
+          }
+
+          if (key === 'coverDeposit') {
+               const action = this.loanBrokerStoreService.coverAction();
+
+               return {
+                    ...base,
+                    title: action === 'deposit' ? 'Deposit First-Loss Capital' : 'Withdraw First-Loss Capital',
+                    desc: action === 'deposit' ? 'Deposit First-Loss Capital into the Loan Broker.' : 'Withdraw First-Loss Capital from the Loan Broker.',
+                    icon: action === 'deposit' ? 'heroArrowDownCircle' : 'heroArrowUpCircle',
+                    color: action === 'deposit' ? '#10b981' : '#3b82f6',
+               };
+          }
+
+          if (key === 'impairLoan') {
+               const action = this.loanBrokerStoreService.impairmentAction();
+
+               return {
+                    ...base,
+                    title: action === 'impair' ? 'Impair Loan' : 'Unimpair Loan',
+                    desc: action === 'impair' ? 'Mark a loan as impaired.' : 'Remove impairment status from a loan.',
+                    icon: action === 'impair' ? 'heroExclamationCircle' : 'heroCheckCircle',
+                    color: action === 'impair' ? '#f59e0b' : '#10b981',
                };
           }
 

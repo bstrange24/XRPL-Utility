@@ -34,6 +34,7 @@ import { TrustlineUtilService } from '../../services/trustlines/trustline-utils/
 import { CopyUtilService } from '../../services/utils/copy-util/copy-util.service';
 import { DownloadUtilService } from '../../services/utils/download-util/download-util.service';
 import { RightPanelService } from '../../services/utils/right-panel/right-panel.service';
+import { NgIcon } from '@ng-icons/core';
 import { ToastService } from '../../services/utils/toast/toast.service';
 import { VaultCacheService } from '../../services/vault/vault-cache/vault-cache.service';
 import { VaultStoreService } from '../../services/vault/vault-store/vault-store.service';
@@ -72,6 +73,7 @@ import { LoanBrokerRequirementsInfoComponent } from './ui-components/loan-broker
           CommonModule,
           FormsModule,
           LucideAngularModule,
+          NgIcon,
           ButtonTooltipComponent,
           OverlayModule,
           TransactionPreviewComponent,
@@ -210,7 +212,23 @@ export class LoanBrokerComponent extends WalletDestinationBase implements OnInit
 
      async setTab(tab: string): Promise<void> {
           if (!LOAN_BROKER_TAB.includes(tab as any)) return;
-          this.loanBrokerViewModelService.activeTab.set(tab as any);
+          if (tab === 'coverWithdraw') {
+               this.loanBrokerStoreService.setField('coverAction', 'withdraw');
+               this.loanBrokerViewModelService.activeTab.set('coverDeposit');
+          } else {
+               if (tab === 'coverDeposit') {
+                    this.loanBrokerStoreService.setField('coverAction', 'deposit');
+               }
+               if (tab === 'unimpairLoan') {
+                    this.loanBrokerStoreService.setField('impairmentAction', 'unimpair');
+                    this.loanBrokerViewModelService.activeTab.set('impairLoan');
+               } else {
+                    if (tab === 'impairLoan') {
+                         this.loanBrokerStoreService.setField('impairmentAction', 'impair');
+                    }
+               this.loanBrokerViewModelService.activeTab.set(tab as any);
+               }
+          }
           this.clearInputFields();
           if (this.hasWallets()) await this.getLoanBroker(false);
      }
@@ -246,7 +264,12 @@ export class LoanBrokerComponent extends WalletDestinationBase implements OnInit
      }
 
      public async performAction(): Promise<void> {
-          const currentTab = this.loanBrokerViewModelService.activeTab();
+          const selectedTab = this.loanBrokerViewModelService.activeTab();
+          const currentTab = selectedTab === 'coverDeposit'
+               ? (this.loanBrokerStoreService.coverAction() === 'withdraw' ? 'coverWithdraw' : 'coverDeposit')
+               : selectedTab === 'impairLoan'
+               ? (this.loanBrokerStoreService.impairmentAction() === 'unimpair' ? 'unimpairLoan' : 'impairLoan')
+               : selectedTab;
           const wallet = this.currentWallet();
 
           if (!this.canPerformAction()) {
@@ -491,13 +514,17 @@ export class LoanBrokerComponent extends WalletDestinationBase implements OnInit
                case 'coverWithdraw':
                     return this.canCoverWithdraw();
                case 'coverDeposit':
-                    return this.canCoverDeposit();
+                    return this.loanBrokerStoreService.coverAction() === 'withdraw'
+                         ? this.canCoverWithdraw()
+                         : this.canCoverDeposit();
                case 'coverClawback':
                     return this.canCoverClawback();
                case 'defaultLoan':
                     return this.canDefaultLoan();
                case 'impairLoan':
-                    return this.canImpairLoan();
+                    return this.loanBrokerStoreService.impairmentAction() === 'unimpair'
+                         ? this.canUnimpairLoan()
+                         : this.canImpairLoan();
                case 'unimpairLoan':
                     return this.canUnimpairLoan();
                default:

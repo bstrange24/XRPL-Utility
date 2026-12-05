@@ -33,6 +33,7 @@ export interface AmmState {
      issuerAddress: string;
      isCollapsed: boolean;
      isLiquidityProvider: boolean;
+     ammAction: 'deposit' | 'withdraw';
 }
 
 const initialState: AmmState = {
@@ -68,6 +69,7 @@ const initialState: AmmState = {
      expiration: '',
      isCollapsed: false,
      isLiquidityProvider: false,
+     ammAction: 'deposit',
 };
 
 export const AmmStoreService = signalStore(
