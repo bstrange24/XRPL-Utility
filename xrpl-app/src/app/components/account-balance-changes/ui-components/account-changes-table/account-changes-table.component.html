@@ -17,7 +17,7 @@
 
                <!-- Transaction Hash -->
                <div class="col-span-3 font-mono flex items-center gap-2">
-                    <a [href]="txUiService.explorerUrl() + 'tx/' + change.hash" target="_blank" rel="noopener noreferrer" class="text-gray-700 hover:text-blue-600 transition-colors"> {{ change.hash.slice(0, 8) }}…{{ change.hash.slice(-8) }} </a>
+                    <a [href]="txUiService.explorerUrl() + 'tx/' + change.hash" [matTooltip]="'Open explorer for transaction ' + change.hash" target="_blank" rel="noopener noreferrer" class="text-gray-700 hover:text-blue-600 transition-colors"> {{ change.hash.slice(0, 8) }}…{{ change.hash.slice(-8) }} </a>
                     <button (click)="copyToClipboard(change.hash); $event.stopPropagation()" class="btn-optional-fields">
                          <lucide-icon name="copy" size="15" />
                     </button>
@@ -33,23 +33,17 @@
                </div>
 
                <!-- Fee -->
-               <div class="col-span-1 text-right text-gray-500">
-                    @if (change.currency === 'XRP') {
-                    -{{ change.fees | number:'1.6-6' }} XRP
-                    } @else {
-                    —
-                    }
-               </div>
+               <div class="col-span-1 text-right text-gray-500">@if (change.currency === 'XRP') { -{{ change.fees | number:'1.6-6' }} XRP } @else { — }</div>
 
                <!-- Counterparty -->
-               <div class="col-span-3 text-gray-600 truncate" [matTooltip]="change.counterparty">{{ change.counterparty }}</div>
+               <div class="col-span-3 text-gray-600 truncate">{{ change.counterparty }}</div>
           </div>
 
           <!-- Loading More -->
           @if (store.loadingMore()) {
           <div class="flex items-center justify-center py-8 text-sm text-gray-500">
                <mat-spinner diameter="22" class="mr-3"></mat-spinner>
-               Loading more transactions…
+               Loading more balance changes…
           </div>
           }
 
@@ -62,7 +56,7 @@
           }
 
           <!-- End of History -->
-          @if (!store.hasMoreData() && viewModel.filteredBalanceChanges().length > 0 && !store.loadingMore()) {
+          @if (endReached() && !store.loadingInitial() && !store.loadingMore() && !store.hasMoreData() && viewModel.filteredBalanceChanges().length > 0) {
           <div class="flex items-center justify-center py-8 text-sm text-gray-500 border-t border-gray-100">
                <lucide-icon name="circle-check" size="18" class="mr-2" />
                End of transaction history

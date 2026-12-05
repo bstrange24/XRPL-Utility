@@ -1,4 +1,4 @@
-import { Component, inject, output, ChangeDetectionStrategy } from '@angular/core';
+import { Component, inject, output, ChangeDetectionStrategy, signal } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { ScrollingModule } from '@angular/cdk/scrolling';
 import { MatButtonModule } from '@angular/material/button';
@@ -26,12 +26,23 @@ export class AccountChangesTableComponent {
      private readonly copyUtilService = inject(CopyUtilService);
 
      readonly scrolledToBottom = output<void>();
+     readonly endReached = signal(false);
 
      onScroll(event: Event): void {
-          if (this.store.loadingMore() || !this.store.hasMoreData()) return;
           const el = event.target as HTMLElement;
-          if (el.scrollHeight - el.scrollTop <= el.clientHeight + 200) {
+          const nearBottom = el.scrollHeight - el.scrollTop <= el.clientHeight + 200;
+
+          if (!nearBottom) {
+               this.endReached.set(false);
+               return;
+          }
+
+          if (!this.store.loadingMore() && this.store.hasMoreData()) {
                this.scrolledToBottom.emit();
+          }
+
+          if (!this.store.loadingMore() && !this.store.hasMoreData()) {
+               this.endReached.set(true);
           }
      }
 

@@ -49,22 +49,30 @@
 
           <div>
                <label for="transactionType" class="text-sm font-semibold text-gray-600 block mb-1.5">Transaction type</label>
-               <select id="transactionType" [ngModel]="store.transactionType()" (ngModelChange)="store.setField('transactionType', $event)" class="w-full rounded-xl border border-gray-200 bg-white px-3 py-2.5 text-sm text-gray-900 focus:border-green-500 focus:outline-none">
-                    <option value="">All types</option>
-                    @for (type of viewModel.transactionTypes(); track type) {
-                    <option [value]="type">{{ type }}</option>
-                    }
-               </select>
+               <app-select-search-dropdown
+                    id="transactionType"
+                    [items]="transactionTypeItems()"
+                    [value]="selectedTransactionTypeItem()"
+                    [showShortAddress]="false"
+                    [showClearButton]="true"
+                    (valueChange)="setTransactionType($event)"
+                    placeholder="All types"
+                    emptyMessage="No transaction types available"
+               ></app-select-search-dropdown>
           </div>
 
           <div>
                <label for="currency" class="text-sm font-semibold text-gray-600 block mb-1.5">Currency</label>
-               <select id="currency" [ngModel]="store.currency()" (ngModelChange)="store.setField('currency', $event)" class="w-full rounded-xl border border-gray-200 bg-white px-3 py-2.5 text-sm text-gray-900 focus:border-green-500 focus:outline-none">
-                    <option value="">All currencies</option>
-                    @for (currency of viewModel.currencies(); track currency) {
-                    <option [value]="currency">{{ currency }}</option>
-                    }
-               </select>
+               <app-select-search-dropdown
+                    id="currency"
+                    [items]="currencyItems()"
+                    [value]="selectedCurrencyItem()"
+                    [showShortAddress]="false"
+                    [showClearButton]="true"
+                    (valueChange)="setCurrency($event)"
+                    placeholder="All currencies"
+                    emptyMessage="No currencies available"
+               ></app-select-search-dropdown>
           </div>
 
           <div class="grid grid-cols-2 gap-2">

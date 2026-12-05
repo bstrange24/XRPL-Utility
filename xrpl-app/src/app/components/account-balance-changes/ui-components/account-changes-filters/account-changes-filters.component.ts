@@ -10,6 +10,7 @@ import { AccountChangesStoreService } from '../../../../services/account-balance
 import { AccountChangesOrchestratorService } from '../../../../services/account-balance-changes/account-changes-orchestrator/account-changes-orchestrator.service';
 import { AccountChangesViewModelService } from '../../../../services/account-balance-changes/account-changes-view-model/account-changes-view-model.service';
 import { BalanceChangeDirection } from '../../constants/account-balance.types';
+import { SelectItem, SelectSearchDropdownComponent } from '../../../shared/ui-components/select-search-dropdown/select-search-dropdown.component';
 
 type ActiveFilterKey = 'search' | 'direction' | 'date' | 'type' | 'currency' | 'change' | 'fee';
 type DatePreset = '24h' | '7d' | '30d' | 'all';
@@ -23,7 +24,7 @@ interface ActiveFilter {
      selector: 'app-account-changes-filters',
      standalone: true,
      changeDetection: ChangeDetectionStrategy.OnPush,
-     imports: [CommonModule, FormsModule, MatIconModule, MatButtonModule, MatTooltipModule, LucideAngularModule],
+     imports: [CommonModule, FormsModule, MatIconModule, MatButtonModule, MatTooltipModule, LucideAngularModule, SelectSearchDropdownComponent],
      templateUrl: './account-changes-filters.component.html',
      styleUrl: './account-changes-filters.component.css',
 })
@@ -48,6 +49,22 @@ export class AccountChangesFiltersComponent implements AfterViewInit, OnDestroy 
           { value: 'incoming', label: 'Incoming' },
           { value: 'outgoing', label: 'Outgoing' },
      ];
+     readonly transactionTypeItems = computed<SelectItem[]>(() => [
+          { id: '', display: 'All types' },
+          ...this.viewModel.transactionTypes().map(type => ({ id: type, display: type })),
+     ]);
+     readonly currencyItems = computed<SelectItem[]>(() => [
+          { id: '', display: 'All currencies' },
+          ...this.viewModel.currencies().map(currency => ({ id: currency, display: currency })),
+     ]);
+     readonly selectedTransactionTypeItem = computed(() => {
+          const value = this.store.transactionType();
+          return this.transactionTypeItems().find(item => item.id === value) ?? null;
+     });
+     readonly selectedCurrencyItem = computed(() => {
+          const value = this.store.currency();
+          return this.currencyItems().find(item => item.id === value) ?? null;
+     });
      readonly selectedDatePreset = signal<DatePreset | null>(null);
      readonly loadedCount = computed(() => this.store.balanceChanges().length);
      readonly matchedCount = computed(() => this.viewModel.filteredBalanceChanges().length);
@@ -172,6 +189,14 @@ export class AccountChangesFiltersComponent implements AfterViewInit, OnDestroy 
 
      setDirection(direction: BalanceChangeDirection): void {
           this.store.setField('direction', direction);
+     }
+
+     setTransactionType(item: SelectItem | null): void {
+          this.store.setField('transactionType', item?.id ?? '');
+     }
+
+     setCurrency(item: SelectItem | null): void {
+          this.store.setField('currency', item?.id ?? '');
      }
 
      setChangeRangeBound(bound: 'min' | 'max', value: number | null): void {

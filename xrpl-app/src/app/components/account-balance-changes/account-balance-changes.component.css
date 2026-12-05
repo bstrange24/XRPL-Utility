@@ -1,0 +1,25 @@
+:host {
+     display: block;
+     min-height: 0;
+}
+
+.account-balance-page {
+     height: calc(100dvh - 150px) !important;
+     min-height: 1000px;
+     overflow: hidden !important;
+}
+
+.account-balance-page>div {
+     height: 100%;
+}
+
+.account-balance-page>div>div {
+     height: 100%;
+}
+
+@media (max-width: 1023px) {
+     .account-balance-page {
+          height: auto !important;
+          min-height: 600px;
+     }
+}

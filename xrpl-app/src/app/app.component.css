@@ -13,10 +13,34 @@
 .balance-changes-shell {
   display: flex;
   flex-direction: column;
-  height: 100vh;
-  height: 100dvh;
+  min-height: 100vh;
+  min-height: 100dvh;
+  overflow: visible;
+}
+
+.balance-changes-shell main {
+  flex: none;
   min-height: 0;
-  overflow: hidden;
+  height: auto;
+  overflow: visible;
+  align-items: start;
+}
+
+.balance-changes-shell main > aside,
+.balance-changes-shell main > section {
+  min-height: 0;
+  height: auto;
+  overflow: visible;
+}
+
+.balance-changes-shell main > aside app-wallet-panel {
+  display: block;
+  height: auto !important;
+}
+
+.balance-changes-shell main > aside app-wallet-panel .scroll-container {
+  max-height: none;
+  overflow-y: visible;
 }
 
 @media (max-width: 1023px) {

@@ -21,7 +21,7 @@ export class AccountChangesOrchestratorService {
      private readonly xrplDateService = inject(XrplDateService);
      private readonly view = inject(AccountChangesViewModelService);
 
-     private readonly PAGE_SIZE = 25;
+     private readonly PAGE_SIZE = 100;
      private readonly seenHashes = new Set<string>();
      private marker: unknown = undefined;
 
@@ -140,9 +140,9 @@ export class AccountChangesOrchestratorService {
                          if (address !== lowAccount && address !== highAccount) continue;
 
                          const currentBalance = fields?.Balance;
-                         const previousBalance = node.ModifiedNode ? modified.PreviousFields?.Balance ?? currentBalance : undefined;
-                         const balanceBefore = Number(node.CreatedNode ? 0 : previousBalance?.value ?? currentBalance?.value ?? 0);
-                         const balanceAfter = Number(node.DeletedNode ? 0 : currentBalance?.value ?? 0);
+                         const previousBalance = node.ModifiedNode ? (modified.PreviousFields?.Balance ?? currentBalance) : undefined;
+                         const balanceBefore = Number(node.CreatedNode ? 0 : (previousBalance?.value ?? currentBalance?.value ?? 0));
+                         const balanceAfter = Number(node.DeletedNode ? 0 : (currentBalance?.value ?? 0));
                          const isHighSide = address === highAccount;
                          const signedBefore = isHighSide ? -balanceBefore : balanceBefore;
                          const signedAfter = isHighSide ? -balanceAfter : balanceAfter;

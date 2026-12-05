@@ -473,8 +473,8 @@ describe('AccountChangesOrchestratorService', () => {
      });
 
      describe('PAGE_SIZE constant', () => {
-          it('should be 25', () => {
-               expect((service as any).PAGE_SIZE).toBe(25);
+          it('should be 50', () => {
+               expect((service as any).PAGE_SIZE).toBe(50);
           });
      });
 
