@@ -173,20 +173,7 @@ export class VaultComponent extends WalletDestinationBase implements OnInit, OnD
           }
      });
 
-     tabs = computed(() => {
-          const vaultAction = this.vaultStoreService.vaultAction();
-          return VAULT_TABS.map(tab => {
-               if (tab.key === 'depositVault') {
-                    return {
-                         ...tab,
-                         label: vaultAction === 'deposit' ? 'Deposit' : 'Withdrawal',
-                         icon: vaultAction === 'deposit' ? 'heroArrowDownCircle' : 'heroArrowUpCircle',
-                         color: vaultAction === 'deposit' ? '#10b981' : '#3b82f6',
-                    };
-               }
-               return tab;
-          });
-     });
+     readonly tabs = VAULT_TABS;
 
      public get activeTab() {
           return this.vaultViewModelService.activeTab();

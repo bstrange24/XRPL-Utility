@@ -11,12 +11,12 @@
                'inline-flex items-center justify-center whitespace-nowrap rounded-xl px-3.5 py-2.5 text-sm font-medium  gap-2',
                tabs().length === 1 ? 'w-full' : 'flex-1',
                active() === tab.key ? 'bg-white shadow-xs border' : 'text-gray-500 hover:text-gray-700 hover:bg-gray-50 border border-transparent'].join(' ')"
-                    [style.borderColor]="active() === tab.key ? tab.color + '80' : 'transparent'"
+                    [style.borderColor]="active() === tab.key ? getTabBorderColor(tab) : 'transparent'"
                >
                     @if (tab.iconType === 'ng-icon') {
-                    <ng-icon [name]="tab.icon" [size]="tabButtonClasses().iconSize" [color]="tab.color" class="flex-shrink-0" />
+                    <ng-icon [name]="getTabIcon(tab)" [size]="tabButtonClasses().iconSize" [color]="getTabIconColor(tab)" class="flex-shrink-0" />
                     } @else if (tab.iconType === 'lucide-icon') {
-                    <lucide-icon [name]="tab.icon" [size]="tabButtonClasses().iconSize" [color]="tab.color" class="flex-shrink-0" />
+                    <lucide-icon [name]="getTabIcon(tab)" [size]="tabButtonClasses().iconSize" [color]="getTabIconColor(tab)" class="flex-shrink-0" />
                     }
                     <span class="menu-btn-text">{{ tab.label }}</span>
                </button>

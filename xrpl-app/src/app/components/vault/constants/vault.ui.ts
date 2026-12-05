@@ -30,7 +30,7 @@ export const VAULT_TABS: {
      },
      {
           key: 'depositVault',
-          label: 'Deposit Asset',
+          label: 'Deposit / Withdraw Assets',
           icon: 'heroArrowDownCircle',
           iconType: 'ng-icon',
           color: '#10b981',
@@ -88,8 +88,8 @@ export const VAULT_TAB_META: Record<
      depositVault: {
           icon: 'heroLockOpen',
           colorClass: 'green-button-submenu',
-          title: 'Deposit Asset',
-          desc: `Deposit an existing asset in the Vault.`,
+          title: 'Deposit / Withdraw',
+          desc: `Deposit assets into or withdraw assets from an existing vault. Choose the action inside the form.`,
           color: '#10b981',
           iconType: 'ng-icon',
           iconSize: AppConstants.TAB_META_INFO_ICON_SIZE,

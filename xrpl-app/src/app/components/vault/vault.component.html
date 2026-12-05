@@ -7,7 +7,7 @@
      <div>
           <app-workflow-stepper page="vault" [activeTab]="tab"></app-workflow-stepper>
           <!-- Menu / Tabs -->
-          <app-tab-menu-with-info [tabs]="tabs()" [active]="tab" [metaMap]="tabMeta" (activeChange)="setTab($event)"> </app-tab-menu-with-info>
+          <app-tab-menu-with-info [tabs]="tabs" [active]="tab" [metaMap]="tabMeta" (activeChange)="setTab($event)"> </app-tab-menu-with-info>
 
           <!-- Warning Message -->
           @if (txUiService.warningMessage) {

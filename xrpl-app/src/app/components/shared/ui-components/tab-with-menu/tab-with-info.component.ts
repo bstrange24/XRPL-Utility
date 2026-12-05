@@ -67,6 +67,36 @@ export class TabMenuWithInfoComponent {
           return `${baseClasses} ${sizeClasses} ${activeClass}`.trim();
      }
 
+     getTabBorderColor(tab: TabConfig): string {
+          if (this.active() === 'depositVault' && tab.key === 'depositVault') {
+               return this.vaultStoreService.vaultAction() === 'deposit' ? '#10b98180' : '#3b82f680';
+          }
+          if (this.active() === 'authorizeMpt' && tab.key === 'authorizeMpt') {
+               return this.mptStoreService.authAction() === 'authorize' ? '#fbbf2480' : '#ef444480';
+          }
+          return `${tab.color}80`;
+     }
+
+     getTabIcon(tab: TabConfig): string {
+          if (this.active() === 'depositVault' && tab.key === 'depositVault') {
+               return this.vaultStoreService.vaultAction() === 'deposit' ? 'heroArrowDownCircle' : 'heroArrowUpCircle';
+          }
+          if (this.active() === 'authorizeMpt' && tab.key === 'authorizeMpt') {
+               return this.mptStoreService.authAction() === 'authorize' ? 'shield-check' : 'shield-off';
+          }
+          return tab.icon;
+     }
+
+     getTabIconColor(tab: TabConfig): string {
+          if (this.active() === 'depositVault' && tab.key === 'depositVault') {
+               return this.vaultStoreService.vaultAction() === 'deposit' ? '#10b981' : '#3b82f6';
+          }
+          if (this.active() === 'authorizeMpt' && tab.key === 'authorizeMpt') {
+               return this.mptStoreService.authAction() === 'authorize' ? '#fbbf24' : '#ef4444';
+          }
+          return tab.color ?? '#2563eb';
+     }
+
      currentMeta = computed(() => {
           const key = this.active();
           const base = key ? this.metaMap()[key] : undefined;
