@@ -13,7 +13,7 @@ export const ACCOUNT_CONFIG_TABS: {
 }[] = [
      {
           key: 'modifyAccountFlags',
-          label: 'Account Flags',
+          label: 'Modify Account Flags',
           icon: 'heroArrowPath',
           iconType: 'ng-icon',
           color: '#10b981',
@@ -21,7 +21,7 @@ export const ACCOUNT_CONFIG_TABS: {
      },
      {
           key: 'modifyMetaData',
-          label: 'Meta Data',
+          label: 'Modify Meta Data',
           icon: 'heroArrowPath',
           iconType: 'ng-icon',
           color: '#10b981',
@@ -29,7 +29,7 @@ export const ACCOUNT_CONFIG_TABS: {
      },
      {
           key: 'modifyDepositAuth',
-          label: 'Deposit Auth',
+          label: 'Modify Deposit Auth',
           icon: 'heroArrowPath',
           iconType: 'ng-icon',
           color: '#10b981',
@@ -37,7 +37,7 @@ export const ACCOUNT_CONFIG_TABS: {
      },
      {
           key: 'modifyMultiSigners',
-          label: 'Multi-Sign',
+          label: 'Modify Multi-Sign',
           icon: 'heroArrowPath',
           iconType: 'ng-icon',
           color: '#10b981',
@@ -45,7 +45,7 @@ export const ACCOUNT_CONFIG_TABS: {
      },
      {
           key: 'modifyRegularKey',
-          label: 'Regular Key',
+          label: 'Modify Regular Key',
           icon: 'heroArrowPath',
           iconType: 'ng-icon',
           color: '#10b981',

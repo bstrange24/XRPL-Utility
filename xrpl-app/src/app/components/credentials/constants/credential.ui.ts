@@ -14,7 +14,7 @@ export const CREDENTIAL_TABS: {
 }[] = [
      {
           key: 'createCredential',
-          label: 'Create',
+          label: 'Create Credentials',
           icon: 'heroPlusCircle',
           iconType: 'ng-icon',
           color: '#10b981',
@@ -22,7 +22,7 @@ export const CREDENTIAL_TABS: {
      },
      {
           key: 'acceptCredential',
-          label: 'Accept',
+          label: 'Accept Credentials',
           icon: 'copy-plus',
           iconType: 'lucide-icon',
           color: '#c084fc',
@@ -30,7 +30,7 @@ export const CREDENTIAL_TABS: {
      },
      {
           key: 'verifyCredential',
-          label: 'Verify',
+          label: 'Verify Credentials',
           icon: 'shield-check',
           iconType: 'lucide-icon',
           color: '#fbbf24',
@@ -38,7 +38,7 @@ export const CREDENTIAL_TABS: {
      },
      {
           key: 'deleteCredential',
-          label: 'Delete',
+          label: 'Delete Credentials',
           icon: 'heroTrash',
           iconType: 'ng-icon',
           color: '#ef4444',

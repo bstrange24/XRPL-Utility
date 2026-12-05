@@ -14,7 +14,7 @@ export const MPT_TABS: {
 }[] = [
      {
           key: 'createMpt',
-          label: 'Create',
+          label: 'Create MPT',
           icon: 'heroPlusCircle',
           iconType: 'ng-icon',
           color: '#10b981',
@@ -30,7 +30,7 @@ export const MPT_TABS: {
      },
      {
           key: 'sendMpt',
-          label: 'Send',
+          label: 'Send MPT',
           icon: 'heroPaperAirplane',
           iconType: 'ng-icon',
           color: '#10b981',
@@ -38,7 +38,7 @@ export const MPT_TABS: {
      },
      {
           key: 'updateMpt',
-          label: 'Update',
+          label: 'Update MPT',
           icon: 'heroArrowPath',
           iconType: 'ng-icon',
           color: '#3b82f6',
@@ -46,7 +46,7 @@ export const MPT_TABS: {
      },
      {
           key: 'confidentialMpt',
-          label: 'Confidential',
+          label: 'Confidential MPT',
           icon: 'heroLockClosed',
           iconType: 'ng-icon',
           color: '#8b5cf6',
@@ -62,7 +62,7 @@ export const MPT_TABS: {
      },
      {
           key: 'clawbackMpt',
-          label: 'Clawback',
+          label: 'Clawback MPT',
           icon: 'heroArrowUturnLeft',
           iconType: 'ng-icon',
           color: '#3b82f6',
@@ -70,7 +70,7 @@ export const MPT_TABS: {
      },
      {
           key: 'destroyMpt',
-          label: 'Destroy',
+          label: 'Destroy MPT',
           icon: 'heroTrash',
           iconType: 'ng-icon',
           color: '#ef4444',

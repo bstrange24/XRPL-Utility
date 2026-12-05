@@ -14,7 +14,7 @@ export const TIME_ESCROW_TABS: {
 }[] = [
      {
           key: 'createEscrow',
-          label: 'Create',
+          label: 'Create Escrow',
           icon: 'heroPlusCircle',
           iconType: 'ng-icon',
           color: '#10b981',
@@ -22,7 +22,7 @@ export const TIME_ESCROW_TABS: {
      },
      {
           key: 'finishEscrow',
-          label: 'Finish',
+          label: 'Finish Escrow',
           icon: 'heroClock',
           iconType: 'ng-icon',
           color: '#3b82f6',
@@ -30,7 +30,7 @@ export const TIME_ESCROW_TABS: {
      },
      {
           key: 'cancelEscrow',
-          label: 'Cancel',
+          label: 'Cancel Escrow',
           icon: 'heroTrash',
           iconType: 'ng-icon',
           color: '#ef4444',
@@ -90,7 +90,7 @@ export const CONDITIONAL_ESCROW_TABS: {
 }[] = [
      {
           key: 'createEscrow',
-          label: 'Create',
+          label: 'Create Escrow',
           icon: 'heroPlusCircle',
           iconType: 'ng-icon',
           color: '#10b981',
@@ -98,7 +98,7 @@ export const CONDITIONAL_ESCROW_TABS: {
      },
      {
           key: 'finishEscrow',
-          label: 'Finish',
+          label: 'Finish Escrow',
           icon: 'split-icon',
           iconType: 'lucide-icon',
           color: '#3b82f6',
@@ -106,7 +106,7 @@ export const CONDITIONAL_ESCROW_TABS: {
      },
      {
           key: 'cancelEscrow',
-          label: 'Cancel',
+          label: 'Cancel Escrow',
           icon: 'heroTrash',
           iconType: 'ng-icon',
           color: '#ef4444',

@@ -26,7 +26,7 @@ export const TRUSTLINE_TABS: {
 }[] = [
      {
           key: 'setTrustline',
-          label: 'Set',
+          label: 'Set Trustline',
           icon: 'heroAdjustmentsVertical',
           iconType: 'ng-icon',
           color: '#10b981',
@@ -34,7 +34,7 @@ export const TRUSTLINE_TABS: {
      },
      {
           key: 'issueCurrency',
-          label: 'Send / Issue',
+          label: 'Send / Issue Currency',
           icon: 'heroCurrencyDollar',
           iconType: 'ng-icon',
           color: '#10b981',
@@ -42,7 +42,7 @@ export const TRUSTLINE_TABS: {
      },
      {
           key: 'clawbackTokens',
-          label: 'Clawback',
+          label: 'Clawback Tokens',
           icon: 'heroArrowUturnLeft',
           iconType: 'ng-icon',
           color: '#3b82f6',
@@ -50,7 +50,7 @@ export const TRUSTLINE_TABS: {
      },
      {
           key: 'removeTrustline',
-          label: 'Remove',
+          label: 'Remove Trustline',
           icon: 'heroTrash',
           iconType: 'ng-icon',
           color: '#ef4444',

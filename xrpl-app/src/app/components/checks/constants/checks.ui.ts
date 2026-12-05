@@ -14,7 +14,7 @@ export const CHECK_TABS: {
 }[] = [
      {
           key: 'createCheck',
-          label: 'Create',
+          label: 'Create Check',
           icon: 'heroPlusCircle',
           iconType: 'ng-icon',
           color: '#10b981',
@@ -22,7 +22,7 @@ export const CHECK_TABS: {
      },
      {
           key: 'cashCheck',
-          label: 'Cash',
+          label: 'Cash Check',
           icon: 'heroCurrencyDollar',
           iconType: 'ng-icon',
           color: '#3b82f6',
@@ -30,7 +30,7 @@ export const CHECK_TABS: {
      },
      {
           key: 'cancelCheck',
-          label: 'Cancel',
+          label: 'Cancel Check',
           icon: 'heroTrash',
           iconType: 'ng-icon',
           color: '#ef4444',

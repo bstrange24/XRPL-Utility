@@ -14,7 +14,7 @@ export const AMM_TABS: {
 }[] = [
      {
           key: 'createAMM',
-          label: 'Create',
+          label: 'Create AMM',
           icon: 'heroPlusCircle',
           iconType: 'ng-icon',
           color: '#10b981',
@@ -30,7 +30,7 @@ export const AMM_TABS: {
      },
      {
           key: 'clawbackFromAMM',
-          label: 'Clawback',
+          label: 'Clawback Tokens from AMM',
           icon: 'heroArrowUturnLeft',
           iconType: 'ng-icon',
           color: '#3b82f6',
@@ -38,7 +38,7 @@ export const AMM_TABS: {
      },
      {
           key: 'swapViaAMM',
-          label: 'Swap',
+          label: 'Swap via AMM',
           icon: 'heroCurrencyDollar',
           iconType: 'ng-icon',
           color: '#10b981',
@@ -46,7 +46,7 @@ export const AMM_TABS: {
      },
      {
           key: 'deleteAMM',
-          label: 'Delete',
+          label: 'Delete AMM',
           icon: 'heroTrash',
           iconType: 'ng-icon',
           color: '#ef4444',

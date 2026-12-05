@@ -176,7 +176,7 @@ export class MptComponent extends WalletDestinationBase implements OnInit, OnDes
                if (tab.key === 'authorizeMpt') {
                     return {
                          ...tab,
-                         label: 'Authorize / Unauthorize',
+                         label: 'Authorize / Unauthorize MPT',
                          icon: authAction === 'authorize' ? 'shield-check' : 'shield-off',
                          color: authAction === 'authorize' ? '#fbbf24' : '#ef4444',
                     };

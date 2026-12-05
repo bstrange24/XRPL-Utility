@@ -14,7 +14,7 @@ export const TICKET_TABS: {
 }[] = [
      {
           key: 'createTicket',
-          label: 'Create',
+          label: 'Create Ticket',
           icon: 'heroTicket',
           iconType: 'ng-icon',
           color: '#10b981',
@@ -22,7 +22,7 @@ export const TICKET_TABS: {
      },
      {
           key: 'deleteTicket',
-          label: 'Delete',
+          label: 'Delete Ticket',
           icon: 'heroTrash',
           iconType: 'ng-icon',
           color: '#ef4444',

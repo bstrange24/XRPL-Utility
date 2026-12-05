@@ -13,7 +13,7 @@ export const PERMISSION_DOMAIN_TABS: {
 }[] = [
      {
           key: PERMISSION_DOMAIN_CONFIG_TX_DISPLAY_TYPES.SET,
-          label: 'Set',
+          label: 'Set Permissioned Domain',
           icon: 'heroPlusCircle',
           iconType: 'ng-icon',
           color: '#10b981',
@@ -21,7 +21,7 @@ export const PERMISSION_DOMAIN_TABS: {
      },
      {
           key: PERMISSION_DOMAIN_CONFIG_TX_DISPLAY_TYPES.DELETE,
-          label: 'Delete',
+          label: 'Delete Permissioned Domain',
           icon: 'heroTrash',
           iconType: 'ng-icon',
           color: '#ef4444',

@@ -14,7 +14,7 @@ export const PAYMENT_CHANNEL_TABS: {
 }[] = [
      {
           key: 'createPaymentChannel',
-          label: 'Create',
+          label: 'Create Channel',
           icon: 'heroPlusCircle',
           iconType: 'ng-icon',
           color: '#10b981',
@@ -22,7 +22,7 @@ export const PAYMENT_CHANNEL_TABS: {
      },
      {
           key: 'fundPaymentChannel',
-          label: 'Fund',
+          label: 'Fund Channel',
           icon: 'banknote-arrow-down',
           iconType: 'lucide-icon',
           color: '#3b82f6',
@@ -30,7 +30,7 @@ export const PAYMENT_CHANNEL_TABS: {
      },
      {
           key: 'claimPaymentChannel',
-          label: 'Claim',
+          label: 'Claim Channel',
           icon: 'banknote-arrow-up',
           iconType: 'lucide-icon',
           color: '#10b981',
@@ -38,7 +38,7 @@ export const PAYMENT_CHANNEL_TABS: {
      },
      {
           key: 'renewPaymentChannel',
-          label: 'Renew',
+          label: 'Renew Channel',
           icon: 'heroPlusCircle',
           iconType: 'ng-icon',
           color: '#3b82f6',

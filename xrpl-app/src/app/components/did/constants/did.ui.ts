@@ -14,7 +14,7 @@ export const DID_TABS: {
 }[] = [
      {
           key: 'setDid',
-          label: 'Set',
+          label: 'Set DID',
           icon: 'heroPlusCircle',
           iconType: 'ng-icon',
           color: '#10b981',
@@ -22,7 +22,7 @@ export const DID_TABS: {
      },
      {
           key: 'deleteDid',
-          label: 'Delete',
+          label: 'Delete DID',
           icon: 'heroTrash',
           iconType: 'ng-icon',
           color: '#ef4444',
