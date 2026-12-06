@@ -38,6 +38,7 @@ import { ConnectionGuardService } from '../../services/shared/connection-guard/c
 import { OfferCurrencyService } from '../../services/offer/offer-currency/offer-currency.service';
 import { RightPanelService } from '../../services/utils/right-panel/right-panel.service';
 import { ButtonTooltipComponent } from '../shared/button-tooltip/button-tooltip.component';
+import { PermissionedDomainStoreService } from '../../services/permissioned-domain/permissioned-domain-store/permissioned-domain-store.service';
 
 @Component({
      selector: 'app-offer',
@@ -58,9 +59,37 @@ export class CreateOfferComponent extends WalletDestinationBase implements OnIni
      public readonly accountConfiguratorStore = inject(AccountConfiguratorStoreService);
      public readonly offerTransactionOrchestratorService = inject(OfferTransactionOrchestratorService);
      public readonly offerUtilsService = inject(OfferUtilsService);
+     public readonly permissionedDomainStoreService = inject(PermissionedDomainStoreService);
      private readonly rightPanelService = inject(RightPanelService);
      public readonly tabs = OFFER_TABS;
      public readonly tabMeta = OFFER_TAB_META;
+
+     readonly permissionedDomainItems = computed<SelectItem[]>(() => {
+          const walletAddress = this.currentWallet()?.classicAddress;
+          if (!walletAddress || this.sharedObjectsStore.address() !== walletAddress) return [];
+
+          const accountObjects = this.sharedObjectsStore.accountObjects()?.result?.account_objects;
+          if (!Array.isArray(accountObjects)) return [];
+
+          return accountObjects
+               .filter(
+                    (object: unknown): object is { LedgerEntryType: string; Owner: string; index: string } =>
+                         typeof object === 'object' &&
+                         object !== null &&
+                         'LedgerEntryType' in object &&
+                         object.LedgerEntryType === 'PermissionedDomain' &&
+                         'Owner' in object &&
+                         object.Owner === walletAddress &&
+                         'index' in object &&
+                         typeof object.index === 'string'
+               )
+               .map(domain => ({
+                    id: domain.index,
+                    display: `${domain.index.slice(0, 8)}...${domain.index.slice(-8)}`,
+                    secondary: 'Permissioned Domain',
+               }))
+               .sort((a, b) => a.id.localeCompare(b.id));
+     });
 
      private isInitialized = false;
      private currencySyncInProgress = false;
@@ -272,7 +301,10 @@ export class CreateOfferComponent extends WalletDestinationBase implements OnIni
                return;
           }
 
-          const offerState = this.offerStoreService.getAll();
+          const offerState = {
+               ...this.offerStoreService.getAll(),
+               domainId: this.permissionedDomainStoreService.domainId(),
+          };
           const accountState = this.accountConfiguratorStoreService.getAll();
           const txOptionsState = this.xrplTxOptionsStore.getAll();
 
@@ -544,6 +576,7 @@ export class CreateOfferComponent extends WalletDestinationBase implements OnIni
 
      protected clearInputFields(): void {
           this.offerUtilsService.clearInputFields();
+          this.permissionedDomainStoreService.resetDomainFields();
           this.selectedDestinationAddress.set('');
           this.destinationSearchQuery.set('');
           this.txUiService.disableAdditionalFields();

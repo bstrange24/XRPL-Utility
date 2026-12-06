@@ -102,7 +102,37 @@
                     <app-field-helper title="Data" [items]="dataHelperItems" [show]="showDataHelper" />
                </div>
 
-               <!-- Management Fee Rate -->
+               <div class="space-y-2 mt-4">
+                    <div>
+                         <div class="field-label">
+                              <label for="domainId" class="label-primary">Domain ID</label>
+                         </div>
+
+                         <div class="flex items-center gap-2">
+                              <p class="text-secondary">Select an existing Permissioned Domain to attach to this Loan Broker.</p>
+                              <button type="button" (click)="toggleDomainIdHelper()" class="text-gray-400 hover:text-gray-600 pb-2">
+                                   <ng-icon name="heroQuestionMarkCircle" size="14" />
+                              </button>
+                         </div>
+
+                         <div class="relative">
+                              <app-select-search-dropdown [items]="permissionedDomainItems()" [value]="selectedPermissionedDomainItem()" (valueChange)="onPermissionedDomainSelected($event)" placeholder="Select a Permissioned Domain ID..." emptyMessage="No Permissioned Domains found for this account" />
+                         </div>
+
+                         @if (permissionedDomainStoreService.domainId()) {
+                         <div class="mt-2 rounded-xl border border-gray-200 bg-gray-50 p-3">
+                              <p class="text-xs font-medium text-gray-500">Selected Domain ID</p>
+                              <code class="mt-1 block break-all font-mono text-sm text-gray-700">{{ permissionedDomainStoreService.domainId() }}</code>
+                              @if (isDomainIdInvalid()) {
+                              <p class="mt-2 text-xs text-red-600">Domain ID must contain an even number of hexadecimal characters.</p>
+                              }
+                         </div>
+                         }
+                    </div>
+                    <app-field-helper title="Domain ID" [items]="domainIdHelperItems" [show]="showDomainIdHelper" />
+               </div>
+
+                <!-- Management Fee Rate -->
                <!-- <div>
                     <label class="label-primary">Management Fee Rate (%)</label>
                     <p class="text-secondary text-xs">1/10th basis point fee (0-10000 = 1%-10%)</p>

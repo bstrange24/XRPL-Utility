@@ -8,6 +8,7 @@ import { FocusBorderDirective } from '../../../../services/shared/focus-border/f
 import { FieldHelperComponent } from '../../../shared/field-helper/field-helper.component';
 import { InputIconsComponent } from '../../../shared/input-icons/input-icons.component';
 import { ValidationErrorsComponent } from '../../../shared/validation-errors/validation-errors.component';
+import { ToggleSliderComponent } from '../../../shared/toggle-slider/toggle-slider.component';
 import { SelectItem, SelectSearchDropdownComponent } from '../../../shared/ui-components/select-search-dropdown/select-search-dropdown.component';
 import { CurrencyStoreService } from '../../../../services/currency/currency-store/currency-store.service';
 import { MptStoreService } from '../../../../services/mpt/mpt-store/mpt-store.service';
@@ -34,7 +35,7 @@ import { MptTransactionViewModelService } from '../../../../services/mpt/mpt-tra
 @Component({
      selector: 'app-vault-create',
      standalone: true,
-     imports: [CommonModule, FormsModule, FocusBorderDirective, FieldHelperComponent, LucideAngularModule, NgIcon, SelectSearchDropdownComponent, ValidationErrorsComponent, InputIconsComponent, XrplExpirationInputComponent],
+     imports: [CommonModule, FormsModule, FocusBorderDirective, FieldHelperComponent, LucideAngularModule, NgIcon, SelectSearchDropdownComponent, ValidationErrorsComponent, InputIconsComponent, XrplExpirationInputComponent, ToggleSliderComponent],
      templateUrl: './vault-create.component.html',
      styleUrl: './vault-create.component.css',
      changeDetection: ChangeDetectionStrategy.OnPush,
@@ -94,6 +95,7 @@ export class VaultCreateComponent {
      readonly escrowFulfillmentHelperItems = AppConstants.ESCROW_FULFILLMENT_HELPER_ITEMS;
      readonly assetScaleHelperItems = AppConstants.ASSET_SCALE_HELPER_ITEMS;
      readonly uriHelperItems = AppConstants.URI_HELPER_ITEMS;
+     readonly optionalFieldsHelperItems = AppConstants.OPTIONAL_FIELDS_HELPER_ITEMS;
      readonly mptMetadataHelperItems = AppConstants.MPT_META_DATA_HELPER;
 
      private readonly optionsHasError = signal(false);
@@ -128,6 +130,7 @@ export class VaultCreateComponent {
 
      // Signals
      showUriHelper = signal(false);
+     showOptionalFieldsHelper = signal(false);
      showAssetScaleHelper = signal(false);
      showMptMetadataHelper = signal(false);
      isDestinationValid = signal(false);
@@ -554,6 +557,10 @@ export class VaultCreateComponent {
 
      toggleUriHelper() {
           this.showUriHelper.update(v => !v);
+     }
+
+     toggleOptionalFieldsHelper() {
+          this.showOptionalFieldsHelper.update(v => !v);
      }
 
      toggleAssetScaleHelper() {

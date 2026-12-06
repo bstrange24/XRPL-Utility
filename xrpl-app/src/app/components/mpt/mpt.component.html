@@ -23,7 +23,7 @@
                          <div class="grid grid-cols-1 lg:grid-cols-3 gap-6">
                               <!-- Left Column: MPT Create Component - Takes 2/3 of the space -->
                               <div class="lg:col-span-2">
-                                   <app-mpt-create [metadataByteLength]="viewModel.metadataByteLength()" [metadataIsValid]="viewModel.metadataIsValid()" (canCreateMptChange)="onCanCreateMptChange($event)" (validationErrorsChange)="onMptValidationErrorsChange($event)"> </app-mpt-create>
+                                   <app-mpt-create [metadataByteLength]="viewModel.metadataByteLength()" [metadataIsValid]="viewModel.metadataIsValid()" [permissionedDomainItems]="permissionedDomainItems()" (canCreateMptChange)="onCanCreateMptChange($event)" (validationErrorsChange)="onMptValidationErrorsChange($event)"> </app-mpt-create>
                               </div>
 
                               <!-- Right Column: MPT Flags Component - Takes 1/3 of the space -->
@@ -89,7 +89,7 @@
                          >
                          </app-mpt-clawback>
                          } @if (tab === 'updateMpt') {
-                         <app-mpt-update [metadataByteLength]="viewModel.metadataByteLength()" [metadataIsValid]="viewModel.metadataIsValid()" (canCreateMptChange)="onCanCreateMptChange($event)" (validationErrorsChange)="onMptValidationErrorsChange($event)"> </app-mpt-update>
+                         <app-mpt-update [metadataByteLength]="viewModel.metadataByteLength()" [metadataIsValid]="viewModel.metadataIsValid()" [permissionedDomainItems]="permissionedDomainItems()" (canCreateMptChange)="onCanCreateMptChange($event)" (validationErrorsChange)="onMptValidationErrorsChange($event)"> </app-mpt-update>
                          } @if (tab === 'confidentialMpt') {
                          <app-mpt-confidential (canSubmitChange)="confidentialCanSubmit.set($event)" (request)="performConfidentialAction($event)" />
                          } @if (tab === 'destroyMpt') {

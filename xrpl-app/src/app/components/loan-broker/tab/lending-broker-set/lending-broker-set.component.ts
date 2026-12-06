@@ -1,5 +1,5 @@
 import { CommonModule } from '@angular/common';
-import { ChangeDetectionStrategy, Component, computed, DestroyRef, effect, inject, output, signal } from '@angular/core';
+import { ChangeDetectionStrategy, Component, computed, DestroyRef, effect, inject, input, output, signal } from '@angular/core';
 import { FormsModule } from '@angular/forms';
 import { NgIcon } from '@ng-icons/core';
 import { LucideAngularModule } from 'lucide-angular';
@@ -18,6 +18,8 @@ import { WalletManagerService } from '../../../../services/wallets/manager/walle
 import { ToastService } from '../../../../services/utils/toast/toast.service';
 import { VaultUtilService } from '../../../../services/vault/vault-util/vault-util.service';
 import { XrplDateService } from '../../../../core/xrpl-date.service';
+import { PermissionedDomainStoreService } from '../../../../services/permissioned-domain/permissioned-domain-store/permissioned-domain-store.service';
+import { DomainIdValidatorService } from '../../../../services/shared/validators/domain-id-validator/domain-id-validator.service';
 
 @Component({
      selector: 'app-lending-broker-set',
@@ -34,6 +36,8 @@ export class LendingBrokerSetComponent {
      public readonly utilsService = inject(UtilsService);
      public readonly vaultStoreService = inject(VaultStoreService);
      public readonly vaultUtilService = inject(VaultUtilService);
+     public readonly permissionedDomainStoreService = inject(PermissionedDomainStoreService);
+     public readonly domainIdValidatorService = inject(DomainIdValidatorService);
 
      public readonly walletManagerService = inject(WalletManagerService);
      public readonly toastService = inject(ToastService);
@@ -64,6 +68,13 @@ export class LendingBrokerSetComponent {
      showVaultIdHelper = signal(false);
      showBrokerIdHelper = signal(false);
      showDataHelper = signal(false);
+     showDomainIdHelper = signal(false);
+     readonly domainIdHelperItems = AppConstants.DOMAIN_ID_HELPER_ITEMS;
+     permissionedDomainItems = input<SelectItem[]>([]);
+     selectedPermissionedDomainItem = computed(() => {
+          const domainId = this.permissionedDomainStoreService.domainId();
+          return this.permissionedDomainItems().find(item => item.id === domainId) ?? null;
+     });
 
      constructor() {
           effect(() => {
@@ -140,6 +151,14 @@ export class LendingBrokerSetComponent {
           this.isCoverRateTouched.set(true);
           this.isFormDirty.set(true);
           this.loanBrokerStoreService.setField('coverRateLiquidation', value);
+     }
+
+     get domainId() {
+          return this.permissionedDomainStoreService.domainId();
+     }
+
+     set domainId(value: string) {
+          this.permissionedDomainStoreService.setField('domainId', value);
      }
 
      public selectedVaultItem() {
@@ -329,6 +348,18 @@ export class LendingBrokerSetComponent {
           return !this.loanBrokerUtilService.validateCoverRatePair(min, liquid);
      }
 
+     isDomainIdValid(): boolean {
+          const value = this.permissionedDomainStoreService.domainId();
+          if (!value) return true;
+          return this.domainIdValidatorService.isDomainIdValid();
+     }
+
+     isDomainIdInvalid(): boolean {
+          const value = this.permissionedDomainStoreService.domainId();
+          if (!value) return false;
+          return this.domainIdValidatorService.hasInvalidDomainId();
+     }
+
      // Computed validation
      canCreateBroker = computed(() => {
           // Required: Vault ID
@@ -348,6 +379,9 @@ export class LendingBrokerSetComponent {
 
           // Optional: Cover Rate pair validation
           if (!this.isCoverRateValid()) return false;
+
+          // Optional: Domain ID validation
+          if (this.permissionedDomainStoreService.domainId() && this.isDomainIdInvalid()) return false;
 
           return true;
      });
@@ -372,6 +406,10 @@ export class LendingBrokerSetComponent {
           // Data
           if (this.isDataTouched() && this.data && !this.isDataValid()) {
                errors.push('Data exceeds 256 bytes limit.');
+          }
+
+          if (this.permissionedDomainStoreService.domainId() && this.isDomainIdInvalid()) {
+               errors.push('Domain ID must contain an even number of hexadecimal characters.');
           }
 
           // Management Fee
@@ -405,6 +443,14 @@ export class LendingBrokerSetComponent {
 
      toggleDataHelper() {
           this.showDataHelper.set(!this.showDataHelper());
+     }
+
+     toggleDomainIdHelper() {
+          this.showDomainIdHelper.set(!this.showDomainIdHelper());
+     }
+
+     onPermissionedDomainSelected(item: SelectItem | null): void {
+          this.permissionedDomainStoreService.setField('domainId', item?.id ?? '');
      }
 
      // Reset validation state

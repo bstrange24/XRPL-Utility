@@ -22,6 +22,7 @@ export interface LoanBrokerDisplayItem {
      id?: string;
      index?: string;
      VaultID: string;
+     DomainID?: string;
      Sequence?: number;
      LoanBrokerID?: string;
      Data?: string;

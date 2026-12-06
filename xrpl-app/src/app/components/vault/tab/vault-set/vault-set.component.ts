@@ -7,6 +7,7 @@ import { FocusBorderDirective } from '../../../../services/shared/focus-border/f
 import { FieldHelperComponent } from '../../../shared/field-helper/field-helper.component';
 import { InputIconsComponent } from '../../../shared/input-icons/input-icons.component';
 import { ValidationErrorsComponent } from '../../../shared/validation-errors/validation-errors.component';
+import { ToggleSliderComponent } from '../../../shared/toggle-slider/toggle-slider.component';
 import { SelectItem, SelectSearchDropdownComponent } from '../../../shared/ui-components/select-search-dropdown/select-search-dropdown.component';
 import { CurrencyStoreService } from '../../../../services/currency/currency-store/currency-store.service';
 import { MptStoreService } from '../../../../services/mpt/mpt-store/mpt-store.service';
@@ -35,7 +36,7 @@ import { WalletManagerService } from '../../../../services/wallets/manager/walle
 @Component({
      selector: 'app-vault-set',
      standalone: true,
-     imports: [CommonModule, FormsModule, FocusBorderDirective, FieldHelperComponent, LucideAngularModule, NgIcon, SelectSearchDropdownComponent, ValidationErrorsComponent, InputIconsComponent],
+     imports: [CommonModule, FormsModule, FocusBorderDirective, FieldHelperComponent, LucideAngularModule, NgIcon, SelectSearchDropdownComponent, ValidationErrorsComponent, InputIconsComponent, ToggleSliderComponent],
      templateUrl: './vault-set.component.html',
      styleUrl: './vault-set.component.css',
      changeDetection: ChangeDetectionStrategy.OnPush,
@@ -81,6 +82,7 @@ export class VaultSetComponent {
      readonly vaultDataHelperItems = AppConstants.VAULT_DATA_HELPER_ITEMS;
      readonly uriHelperItems = AppConstants.URI_HELPER_ITEMS;
      readonly assetsMaximumHelperItems = AppConstants.ASSETS_MAXIMUM_HELPER_ITEMS;
+     readonly optionalFieldsHelperItems = AppConstants.OPTIONAL_FIELDS_HELPER_ITEMS;
      readonly domainIdHelperItems = AppConstants.DOMAIN_ID_HELPER_ITEMS;
 
      // UI Signals
@@ -93,6 +95,7 @@ export class VaultSetComponent {
      showVaultShareMPTIDHelper = signal(false);
      showVaultDataHelper = signal(false);
      showUriHelper = signal(false);
+     showOptionalFieldsHelper = signal(false);
      showAssetsMaximumHelper = signal(false);
      showDomainIdHelper = signal(false);
      isFocused = signal(false);
@@ -397,6 +400,10 @@ export class VaultSetComponent {
 
      toggleUriHelper() {
           this.showUriHelper.update(v => !v);
+     }
+
+     toggleOptionalFieldsHelper() {
+          this.showOptionalFieldsHelper.set(!this.showOptionalFieldsHelper());
      }
 
      toggleAssetsMaximumHelper() {

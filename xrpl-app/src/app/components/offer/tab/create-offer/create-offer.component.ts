@@ -1,4 +1,4 @@
-import { Component, inject, output, ChangeDetectionStrategy, signal, input } from '@angular/core';
+import { Component, inject, output, ChangeDetectionStrategy, signal, input, computed } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { FormsModule } from '@angular/forms';
 import { LucideAngularModule } from 'lucide-angular';
@@ -9,6 +9,8 @@ import { TransactionUiService } from '../../../../services/transaction-ui/transa
 import { NgIcon } from '@ng-icons/core';
 import { AppConstants } from '../../../../core/app.constants';
 import { FieldHelperComponent } from '../../../shared/field-helper/field-helper.component';
+import { PermissionedDomainStoreService } from '../../../../services/permissioned-domain/permissioned-domain-store/permissioned-domain-store.service';
+import { DomainIdValidatorService } from '../../../../services/shared/validators/domain-id-validator/domain-id-validator.service';
 
 @Component({
      selector: 'app-create-offer',
@@ -22,6 +24,8 @@ export class CreateOfferTabComponent {
      public readonly offerStoreService = inject(OfferStoreService);
      public readonly view = inject(OfferTransactionViewModelService);
      public readonly txUiService = inject(TransactionUiService);
+     public readonly permissionedDomainStoreService = inject(PermissionedDomainStoreService);
+     public readonly domainIdValidatorService = inject(DomainIdValidatorService);
 
      readonly weWantCurrencySelected = output<SelectItem | null>();
      readonly weWantIssuerSelected = output<SelectItem | null>();
@@ -31,6 +35,11 @@ export class CreateOfferTabComponent {
      readonly weSpendAmountChange = output<void>();
      readonly invertOrder = output<void>();
      readonly orderSwitchDisabled = input(false);
+     readonly permissionedDomainItems = input<SelectItem[]>([]);
+     selectedPermissionedDomainItem = computed(() => {
+          const domainId = this.permissionedDomainStoreService.domainId();
+          return this.permissionedDomainItems().find(item => item.id === domainId) ?? null;
+     });
 
      // Helper Items
      readonly takerGetsCurrencyHelperItems = AppConstants.TAKER_GETS_CURRENCY_HELPER_ITEMS;
@@ -41,6 +50,7 @@ export class CreateOfferTabComponent {
      readonly takerPaysAmountHelperItems = AppConstants.TAKER_PAYS_AMOUNT_HELPER_ITEMS;
      readonly balance1HelperItems = AppConstants.BALANCE1_HELPER_ITEMS;
      readonly balance2HelperItems = AppConstants.BALANCE2_HELPER_ITEMS;
+     readonly domainIdHelperItems = AppConstants.DOMAIN_ID_HELPER_ITEMS;
 
      // UI Signals
      showTakerGetsCurrencyHelper = signal(false);
@@ -51,6 +61,8 @@ export class CreateOfferTabComponent {
      showTakerPaysAmountHelper = signal(false);
      showBalance1Helper = signal(false);
      showBalance2Helper = signal(false);
+     showTakerGetsDomainIdHelper = signal(false);
+     showTakerPaysDomainIdHelper = signal(false);
 
      readonly offerFlagsConfig = [
           { key: 'isPassive' as const, title: 'Passive', desc: 'The offer does not consume offers that exactly match it, and instead becomes an Offer object in the ledger.' },
@@ -99,6 +111,19 @@ export class CreateOfferTabComponent {
 
      toggleBalance2Helper() {
           this.showBalance2Helper.set(!this.showBalance2Helper());
+     }
+
+     onPermissionedDomainSelected(item: SelectItem | null): void {
+          this.permissionedDomainStoreService.setField('domainId', item?.id ?? '');
+          this.offerStoreService.setField('domainId', item?.id ?? '');
+     }
+
+     toggleTakerGetsDomainIdHelper() {
+          this.showTakerGetsDomainIdHelper.set(!this.showTakerGetsDomainIdHelper());
+     }
+
+     toggleTakerPaysDomainIdHelper() {
+          this.showTakerPaysDomainIdHelper.set(!this.showTakerPaysDomainIdHelper());
      }
 
 }

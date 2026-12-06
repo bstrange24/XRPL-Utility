@@ -241,78 +241,6 @@
           </div>
           } }
 
-          <!-- Domain ID - Visible for all types -->
-          <div class="side-by-side-fields mt-4">
-               <div class="space-y-2">
-                    <label for="domId" class="label-primary">Domain ID</label>
-                    <p class="text-secondary">Select a Permissioned Domain owned by the selected account. This will be used to scope this payment to a XRPL Permissioned Domain.</p>
-
-                    <div class="relative">
-                         <app-select-search-dropdown [items]="permissionedDomainItems()" [value]="selectedPermissionedDomainItem()" (valueChange)="onPermissionedDomainSelected($event)" placeholder="Select a Permissioned Domain ID..." emptyMessage="No Permissioned Domains found for this account" />
-                    </div>
-
-                    @if (vaultStoreService.domainId()) {
-                    <div class="mt-4 rounded-2xl border border-gray-100 bg-gray-50 p-4">
-                         <div class="flex items-start justify-between gap-4">
-                              <div class="flex-1">
-                                   <p class="mb-1 text-xs font-semibold uppercase tracking-wider text-gray-500">Domain Validation</p>
-                                   <code class="block break-all font-mono text-sm text-gray-700">{{ vaultStoreService.domainId() }}</code>
-
-                                   @if (domainIdValidatorService.hasInvalidDomainId()) {
-                                   <p class="form-error">Must be a valid Permissioned Domain ID (hex string)</p>
-                                   }
-                              </div>
-
-                              <div class="text-right">
-                                   <p class="text-secondary">Length</p>
-                                   <p class="font-mono text-sm font-semibold" [class.text-red-600]="domainIdValidatorService.hasInvalidDomainId()" [class.text-green-600]="!domainIdValidatorService.hasInvalidDomainId()">{{ vaultStoreService.domainId().length || 0 }} / 64 chars</p>
-                              </div>
-                         </div>
-                    </div>
-                    }
-               </div>
-
-               <!-- Vault Meta Data -->
-               <div class="space-y-2">
-                    <div class="field-label">
-                         <label for="vaultMetaData" class="label-primary">Vault Meta Data</label>
-                    </div>
-
-                    <div class="flex items-center gap-2">
-                         <p class="text-secondary">Arbitrary Vault metadata, limited to 256 bytes.</p>
-                         <button type="button" (click)="toggleUriHelper()" class="text-gray-400 hover:text-gray-600 pb-2">
-                              <ng-icon name="heroQuestionMarkCircle" size="14" />
-                         </button>
-                    </div>
-
-                    <div class="relative">
-                         <input type="text" class="input-base-with-validation pr-24" app-focus-border [isValid]="!!vaultMetaData && !vaultMetadataError()" [isInvalid]="!!vaultMetadataError()" [value]="vaultStoreService.vaultMetaData()" (input)="vaultStoreService.setField('vaultMetaData',$event.target.value)" name="vaultMetaData" placeholder="Optional metadata" />
-
-                         <app-input-icons [isValid]="!!vaultMetaData && !vaultMetadataError()" [isInvalid]="!!vaultMetadataError()" [showClear]="!!vaultMetaData" (clear)="vaultStoreService.setField('vaultMetaData','')" />
-                    </div>
-
-                    @if (vaultMetadataError()) {
-                    <p class="form-error mt-2">{{ vaultMetadataError() }}</p>
-                    } @if (vaultStoreService.vaultMetaData() && vaultStoreService.vaultMetaData().trim().length > 0) {
-                    <div class="mt-4 rounded-2xl border border-gray-100 bg-gray-50 p-4">
-                         <div class="flex items-start justify-between gap-4">
-                              <div class="flex-1">
-                                   <p class="mb-1 text-xs font-semibold uppercase tracking-wider text-gray-500">Metadata Value</p>
-                                   <code class="block break-all font-mono text-sm text-gray-700">{{ vaultStoreService.vaultMetaData() }}</code>
-                              </div>
-
-                              <div class="text-right">
-                                   <p class="text-secondary">Length</p>
-                                   <p class="font-mono text-sm font-semibold" [class.text-red-600]="!!vaultMetadataError()" [class.text-green-600]="!vaultMetadataError()">{{ vaultMetadataByteLength() }} / 256 bytes</p>
-                              </div>
-                         </div>
-                    </div>
-                    }
-
-                    <app-field-helper title="Metadata Guidelines" [items]="uriHelperItems" [show]="showUriHelper" />
-               </div>
-          </div>
-
           <!-- Vault Type -->
           <div class="mt-4 space-y-2">
                <div class="mb-4 flex items-center gap-2">
@@ -420,7 +348,94 @@
                </div>
           </div>
      </div>
-</div>
 
-<!-- Summary of validation errors -->
+     <!-- Toggle optional fields Card -->
+     <div class="card-base pt-2.5 pb-2.5">
+          <div class="options">
+               <app-toggle-slider [checked]="txUiService.wantsOptions()" (checkedChange)="txUiService.toggleOptions($event)"> Include optional fields in transaction </app-toggle-slider>
+
+               <button type="button" (click)="toggleOptionalFieldsHelper()" class="text-gray-400 hover:text-gray-600" title="Include optional fields in transaction ">
+                    <ng-icon name="heroQuestionMarkCircle" size="14"></ng-icon>
+               </button>
+          </div>
+
+          <app-field-helper title="Optional Fields" [items]="optionalFieldsHelperItems" [show]="showOptionalFieldsHelper" />
+     </div>
+
+     <!-- Optional Fields Section -->
+     @if (txUiService.wantsOptions()) {
+     <div class="card-base">
+          <div class="space-y-6">
+               <!-- Domain ID -->
+               <div class="space-y-2">
+                    <label for="domId" class="label-primary">Domain ID</label>
+                    <p class="text-secondary">Select a Permissioned Domain owned by the selected account. This will be used to scope this payment to a XRPL Permissioned Domain.</p>
+
+                    <div class="relative">
+                         <app-select-search-dropdown [items]="permissionedDomainItems()" [value]="selectedPermissionedDomainItem()" (valueChange)="onPermissionedDomainSelected($event)" placeholder="Select a Permissioned Domain ID..." emptyMessage="No Permissioned Domains found for this account" />
+                    </div>
+
+                    @if (vaultStoreService.domainId()) {
+                    <div class="mt-4 rounded-2xl border border-gray-100 bg-gray-50 p-4">
+                         <div class="flex items-start justify-between gap-4">
+                              <div class="flex-1">
+                                   <p class="mb-1 text-xs font-semibold uppercase tracking-wider text-gray-500">Domain Validation</p>
+                                   <code class="block break-all font-mono text-sm text-gray-700">{{ vaultStoreService.domainId() }}</code>
+
+                                   @if (domainIdValidatorService.hasInvalidDomainId()) {
+                                   <p class="form-error">Must be a valid Permissioned Domain ID (hex string)</p>
+                                   }
+                              </div>
+
+                              <div class="text-right">
+                                   <p class="text-secondary">Length</p>
+                                   <p class="font-mono text-sm font-semibold" [class.text-red-600]="domainIdValidatorService.hasInvalidDomainId()" [class.text-green-600]="!domainIdValidatorService.hasInvalidDomainId()">{{ vaultStoreService.domainId().length || 0 }} / 64 chars</p>
+                              </div>
+                         </div>
+                    </div>
+                    }
+               </div>
+
+               <!-- Vault Meta Data -->
+               <div class="space-y-2">
+                    <div class="field-label">
+                         <label for="vaultMetaData" class="label-primary">Vault Meta Data</label>
+                    </div>
+
+                    <div class="flex items-center gap-2">
+                         <p class="text-secondary">Arbitrary Vault metadata, limited to 256 bytes.</p>
+                         <button type="button" (click)="toggleUriHelper()" class="text-gray-400 hover:text-gray-600 pb-2">
+                              <ng-icon name="heroQuestionMarkCircle" size="14" />
+                         </button>
+                    </div>
+
+                    <div class="relative">
+                         <input type="text" class="input-base-with-validation pr-24" app-focus-border [isValid]="!!vaultMetaData && !vaultMetadataError()" [isInvalid]="!!vaultMetadataError()" [value]="vaultStoreService.vaultMetaData()" (input)="vaultStoreService.setField('vaultMetaData',$event.target.value)" name="vaultMetaData" placeholder="Optional metadata" />
+
+                         <app-input-icons [isValid]="!!vaultMetaData && !vaultMetadataError()" [isInvalid]="!!vaultMetadataError()" [showClear]="!!vaultMetaData" (clear)="vaultStoreService.setField('vaultMetaData','')" />
+                    </div>
+
+                    @if (vaultMetadataError()) {
+                    <p class="form-error mt-2">{{ vaultMetadataError() }}</p>
+                    } @if (vaultStoreService.vaultMetaData() && vaultStoreService.vaultMetaData().trim().length > 0) {
+                    <div class="mt-4 rounded-2xl border border-gray-100 bg-gray-50 p-4">
+                         <div class="flex items-start justify-between gap-4">
+                              <div class="flex-1">
+                                   <p class="mb-1 text-xs font-semibold uppercase tracking-wider text-gray-500">Metadata Value</p>
+                                   <code class="block break-all font-mono text-sm text-gray-700">{{ vaultStoreService.vaultMetaData() }}</code>
+                              </div>
+
+                              <div class="text-right">
+                                   <p class="text-secondary">Length</p>
+                                   <p class="font-mono text-sm font-semibold" [class.text-red-600]="!!vaultMetadataError()" [class.text-green-600]="!vaultMetadataError()">{{ vaultMetadataByteLength() }} / 256 bytes</p>
+                              </div>
+                         </div>
+                    </div>
+                    }
+
+                    <app-field-helper title="Metadata Guidelines" [items]="uriHelperItems" [show]="showUriHelper" />
+               </div>
+          </div>
+     </div>
+     }
 <app-validation-errors [errors]="validationErrorMessages()" title="Vault create validation issues:" />

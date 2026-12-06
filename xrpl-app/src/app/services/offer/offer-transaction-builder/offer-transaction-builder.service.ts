@@ -68,7 +68,7 @@ export class OfferTransactionBuilderService {
                flags |= OfferCreateFlags.tfPassive;
           }
 
-          return {
+          const tx: xrpl.OfferCreate & { DomainID?: string } = {
                TransactionType: 'OfferCreate',
                Account: wallet.classicAddress,
                TakerGets: takerGets,
@@ -76,6 +76,12 @@ export class OfferTransactionBuilderService {
                Flags: flags,
                LastLedgerSequence: env.ledgerInfo.lastIndex + AppConstants.LAST_LEDGER_ADD_TIME,
           };
+
+          if (offer.domainId?.trim()) {
+               tx.DomainID = offer.domainId.trim();
+          }
+
+          return tx;
      }
 
      buildOfferCancelTx(wallet: xrpl.Wallet, sequence: number, env: any): xrpl.OfferCancel {

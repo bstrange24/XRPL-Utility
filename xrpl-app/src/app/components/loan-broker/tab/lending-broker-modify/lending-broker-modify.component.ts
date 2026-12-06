@@ -1,5 +1,5 @@
 import { CommonModule } from '@angular/common';
-import { ChangeDetectionStrategy, Component, computed, effect, inject, output, signal } from '@angular/core';
+import { ChangeDetectionStrategy, Component, computed, effect, inject, input, output, signal } from '@angular/core';
 import { FormsModule } from '@angular/forms';
 import { NgIcon } from '@ng-icons/core';
 import { LucideAngularModule } from 'lucide-angular';
@@ -12,6 +12,8 @@ import { AppConstants } from '../../../../core/app.constants';
 import { LoanBrokerStoreService } from '../../../../services/loan-broker/loan-broker-store/loan-broker-store.service';
 import { LoanBrokerUtilService } from '../../../../services/loan-broker/loan-broker-util/loan-broker-util.service';
 import { LoanBrokerViewModelService } from '../../../../services/loan-broker/loan-broker-view-model/loan-broker-view-model.service';
+import { PermissionedDomainStoreService } from '../../../../services/permissioned-domain/permissioned-domain-store/permissioned-domain-store.service';
+import { DomainIdValidatorService } from '../../../../services/shared/validators/domain-id-validator/domain-id-validator.service';
 
 @Component({
      selector: 'app-lending-broker-modify',
@@ -25,6 +27,8 @@ export class LendingBrokerModifyComponent {
      public readonly loanBrokerStoreService = inject(LoanBrokerStoreService);
      public readonly loanBrokerUtilService = inject(LoanBrokerUtilService);
      public readonly loanBrokerViewModelService = inject(LoanBrokerViewModelService);
+     public readonly permissionedDomainStoreService = inject(PermissionedDomainStoreService);
+     public readonly domainIdValidatorService = inject(DomainIdValidatorService);
 
      // Helper Items
      readonly brokerSelectorHelperItems = AppConstants.LOAN_BROKER_SELECTOR_HELPER_ITEMS || [];
@@ -44,6 +48,14 @@ export class LendingBrokerModifyComponent {
      // UI Signals
      showBrokerSelectorHelper = signal(false);
      showDataHelper = signal(false);
+     showDomainIdHelper = signal(false);
+
+     readonly domainIdHelperItems = AppConstants.DOMAIN_ID_HELPER_ITEMS;
+     permissionedDomainItems = input<SelectItem[]>([]);
+     selectedPermissionedDomainItem = computed(() => {
+          const domainId = this.permissionedDomainStoreService.domainId();
+          return this.permissionedDomainItems().find(item => item.id === domainId) ?? null;
+     });
 
      constructor() {
           effect(() => {
@@ -102,6 +114,14 @@ export class LendingBrokerModifyComponent {
           this.loanBrokerStoreService.setField('coverRateLiquidation', value);
      }
 
+     get domainId() {
+          return this.permissionedDomainStoreService.domainId();
+     }
+
+     set domainId(value: string) {
+          this.permissionedDomainStoreService.setField('domainId', value);
+     }
+
      // Broker Selection
      public brokerItems() {
           const address = this.loanBrokerViewModelService.currentWalletData()?.address || '';
@@ -149,6 +169,9 @@ export class LendingBrokerModifyComponent {
 
                if (broker.Data) {
                     this.loanBrokerStoreService.setField('data', broker.Data);
+               }
+               if (broker.DomainID) {
+                    this.permissionedDomainStoreService.setField('domainId', broker.DomainID);
                }
                if (broker.ManagementFeeRate !== undefined && broker.ManagementFeeRate !== null) {
                     this.loanBrokerStoreService.setField('managementFeeRate', broker.ManagementFeeRate);
@@ -247,6 +270,18 @@ export class LendingBrokerModifyComponent {
           return !this.isCoverRateValid();
      }
 
+     isDomainIdValid(): boolean {
+          const value = this.permissionedDomainStoreService.domainId();
+          if (!value) return true;
+          return this.domainIdValidatorService.isDomainIdValid();
+     }
+
+     isDomainIdInvalid(): boolean {
+          const value = this.permissionedDomainStoreService.domainId();
+          if (!value) return false;
+          return this.domainIdValidatorService.hasInvalidDomainId();
+     }
+
      public selectedBrokerManagementFeeDisplay = computed(() => {
           const fee = this.selectedBrokerManagementFee();
           if (fee === null || fee === undefined) return null;
@@ -312,6 +347,10 @@ export class LendingBrokerModifyComponent {
                     errors.push('Data exceeds 256 bytes limit.');
                }
 
+               if (this.permissionedDomainStoreService.domainId() && this.isDomainIdInvalid()) {
+                    errors.push('Domain ID must contain an even number of hexadecimal characters.');
+               }
+
                // Management Fee
                if (this.isFeeTouched() && !this.isManagementFeeValid()) {
                     errors.push('Management Fee Rate must be between 0 and 10000.');
@@ -342,6 +381,10 @@ export class LendingBrokerModifyComponent {
           this.showDataHelper.set(!this.showDataHelper());
      }
 
+     toggleDomainIdHelper() {
+          this.showDomainIdHelper.set(!this.showDomainIdHelper());
+     }
+
      // Reset validation state
      resetValidationState() {
           this.isBrokerSelectorTouched.set(false);
@@ -350,5 +393,9 @@ export class LendingBrokerModifyComponent {
           this.isDebtTouched.set(false);
           this.isCoverRateTouched.set(false);
           this.isFormDirty.set(false);
+     }
+
+     onPermissionedDomainSelected(item: SelectItem | null): void {
+          this.permissionedDomainStoreService.setField('domainId', item?.id ?? '');
      }
 }

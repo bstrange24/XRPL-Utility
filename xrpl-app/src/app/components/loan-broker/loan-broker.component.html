@@ -18,9 +18,9 @@
           <form #theForm="ngForm">
                <!-- Dynamic Content -->
                @if (tab === 'createBroker') {
-               <app-lending-broker-set (canCreateBrokerChange)="onCanCreateBrokerChange($event)" />
+               <app-lending-broker-set [permissionedDomainItems]="permissionedDomainItems()" (canCreateBrokerChange)="onCanCreateBrokerChange($event)" />
                } @else if (tab === 'modifyBroker') {
-               <app-lending-broker-modify (canModifyBrokerChange)="onCanModifyBrokerChange($event)" />
+               <app-lending-broker-modify [permissionedDomainItems]="permissionedDomainItems()" (canModifyBrokerChange)="onCanModifyBrokerChange($event)" />
                } @else if (tab === 'deleteBroker') {
                <app-lending-broker-delete (canDeleteBrokerChange)="onCanDeleteBrokerChange($event)" />
                } @else if (tab === 'coverDeposit') {

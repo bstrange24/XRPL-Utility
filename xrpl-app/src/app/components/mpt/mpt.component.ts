@@ -56,6 +56,7 @@ import { MptUpdateComponent } from './tab/mpt-update/mpt-update.component';
 import { MptConfidentialComponent, ConfidentialMptRequest } from './tab/mpt-confidential/mpt-confidential.component';
 import { MptConfidentialKeyStoreService } from '../../services/mpt/mpt-confidential-key-store/mpt-confidential-key-store.service';
 import { XrplTransactionOrchestratorService } from '../../services/xrpl-transaction-orchestrator/xrpl-transaction-orchestrator.service';
+import { PermissionedDomainStoreService } from '../../services/permissioned-domain/permissioned-domain-store/permissioned-domain-store.service';
 
 @Component({
      selector: 'app-mpt',
@@ -79,6 +80,7 @@ export class MptComponent extends WalletDestinationBase implements OnInit, OnDes
      public readonly mptOrchestratorServiceService = inject(MptOrchestratorServiceService);
      public readonly mptTransactionViewModelService = inject(MptTransactionViewModelService);
      public readonly mptStoreService = inject(MptStoreService);
+     public readonly permissionedDomainStoreService = inject(PermissionedDomainStoreService);
      public readonly confidentialKeyStore = inject(MptConfidentialKeyStoreService);
      private readonly transactionOrchestrator = inject(XrplTransactionOrchestratorService);
      readonly confidentialCanSubmit = signal(false);
@@ -95,6 +97,33 @@ export class MptComponent extends WalletDestinationBase implements OnInit, OnDes
      public mptValidationErrors = signal<string[]>([]);
      public lastIntendedDestination = signal<string>('');
      public resetTrigger = input<number>(0);
+
+     readonly permissionedDomainItems = computed<SelectItem[]>(() => {
+          const walletAddress = this.currentWallet()?.classicAddress;
+          if (!walletAddress || this.sharedObjectsStore.address() !== walletAddress) return [];
+
+          const accountObjects = this.sharedObjectsStore.accountObjects()?.result?.account_objects;
+          if (!Array.isArray(accountObjects)) return [];
+
+          return accountObjects
+               .filter(
+                    (object: unknown): object is { LedgerEntryType: string; Owner: string; index: string } =>
+                         typeof object === 'object' &&
+                         object !== null &&
+                         'LedgerEntryType' in object &&
+                         object.LedgerEntryType === 'PermissionedDomain' &&
+                         'Owner' in object &&
+                         object.Owner === walletAddress &&
+                         'index' in object &&
+                         typeof object.index === 'string'
+               )
+               .map(domain => ({
+                    id: domain.index,
+                    display: `${domain.index.slice(0, 8)}...${domain.index.slice(-8)}`,
+                    secondary: 'Permissioned Domain',
+               }))
+               .sort((a, b) => a.id.localeCompare(b.id));
+     });
 
      monacoOptions = {
           theme: 'vs',
@@ -421,7 +450,10 @@ export class MptComponent extends WalletDestinationBase implements OnInit, OnDes
                }
           }
 
-          const mptState = this.mptStoreService.getAll();
+          const mptState = {
+               ...this.mptStoreService.getAll(),
+               domainId: this.permissionedDomainStoreService.domainId(),
+          };
           const issuerIssuance = env.accountObjects?.result?.account_objects?.some((obj: any) => obj.LedgerEntryType === 'MPTokenIssuance' && obj.mpt_issuance_id === mptState.mptIssuanceId);
           const authAction = mptState.authAction;
           const accountState = this.accountConfiguratorStoreService.getAll();
@@ -588,6 +620,7 @@ export class MptComponent extends WalletDestinationBase implements OnInit, OnDes
           }
           this.selectedDestinationAddress.set('');
           this.mptStoreService.resetMptFields();
+          this.permissionedDomainStoreService.resetDomainFields();
           this.delegateOptionEnabled.set(false);
      }
 

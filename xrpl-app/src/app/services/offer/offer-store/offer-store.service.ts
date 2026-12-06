@@ -1,6 +1,7 @@
 import { signalStore, withState, withMethods, withComputed, patchState } from '@ngrx/signals';
 
 export interface OfferState {
+     domainId: string;
      weWantCurrency: string;
      weWantIssuer: string;
      weWantAmount: string;
@@ -20,6 +21,7 @@ export interface OfferState {
 }
 
 const initialState: OfferState = {
+     domainId: '',
      weWantCurrency: '',
      weWantIssuer: '',
      weWantAmount: '',
@@ -53,6 +55,7 @@ export const OfferStoreService = signalStore(
           },
           resetOfferFields() {
                patchState(store, {
+                    domainId: '',
                     weWantAmount: '',
                     weSpendAmount: '',
                     offerSequenceField: '',
@@ -67,6 +70,7 @@ export const OfferStoreService = signalStore(
           },
           getAll(): OfferState {
                return {
+                    domainId: store.domainId(),
                     weWantCurrency: store.weWantCurrency(),
                     weWantIssuer: store.weWantIssuer(),
                     weWantAmount: store.weWantAmount(),

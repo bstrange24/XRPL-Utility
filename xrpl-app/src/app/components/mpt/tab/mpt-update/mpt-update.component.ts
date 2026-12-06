@@ -1,4 +1,4 @@
-import { ChangeDetectionStrategy, Component, effect, inject, input, output, signal, ViewChild } from '@angular/core';
+import { ChangeDetectionStrategy, Component, computed, effect, inject, input, output, signal, ViewChild } from '@angular/core';
 import { JsonEditorComponent } from '../../../shared/json-editor/json-editor.component';
 import { MptStoreService } from '../../../../services/mpt/mpt-store/mpt-store.service';
 import { MptTransactionViewModelService } from '../../../../services/mpt/mpt-transaction-view-model/mpt-transaction-view-model.service';
@@ -17,10 +17,13 @@ import { InputIconsComponent } from '../../../shared/input-icons/input-icons.com
 import { SelectItem, SelectSearchDropdownComponent } from '../../../shared/ui-components/select-search-dropdown/select-search-dropdown.component';
 import { MptConfidentialKeyStoreService } from '../../../../services/mpt/mpt-confidential-key-store/mpt-confidential-key-store.service';
 import { CopyUtilService } from '../../../../services/utils/copy-util/copy-util.service';
+import { PermissionedDomainStoreService } from '../../../../services/permissioned-domain/permissioned-domain-store/permissioned-domain-store.service';
+import { DomainIdValidatorService } from '../../../../services/shared/validators/domain-id-validator/domain-id-validator.service';
+import { FieldHelperComponent } from '../../../shared/field-helper/field-helper.component';
 
 @Component({
      selector: 'app-mpt-update',
-     imports: [CommonModule, FormsModule, FocusBorderDirective, LucideAngularModule, JsonEditorComponent, NgIcon, ValidationErrorsComponent, InputIconsComponent, SelectSearchDropdownComponent],
+     imports: [CommonModule, FormsModule, FocusBorderDirective, LucideAngularModule, JsonEditorComponent, NgIcon, ValidationErrorsComponent, InputIconsComponent, SelectSearchDropdownComponent, FieldHelperComponent],
      templateUrl: './mpt-update.component.html',
      styleUrl: './mpt-update.component.css',
 })
@@ -34,6 +37,8 @@ export class MptUpdateComponent {
      public readonly amountValidatorService = inject(AmountValidatorService);
      public readonly utilsService = inject(UtilsService);
      public readonly confidentialKeyStore = inject(MptConfidentialKeyStoreService);
+     public readonly permissionedDomainStoreService = inject(PermissionedDomainStoreService);
+     public readonly domainIdValidatorService = inject(DomainIdValidatorService);
      private readonly copyUtil = inject(CopyUtilService);
      readonly generatedIssuerPrivateKey = signal('');
      readonly generatedAuditorPrivateKey = signal('');
@@ -44,6 +49,11 @@ export class MptUpdateComponent {
      // Pass these from parent if needed
      readonly metadataByteLength = input.required<number>();
      readonly metadataIsValid = input.required<boolean>();
+     readonly permissionedDomainItems = input<SelectItem[]>([]);
+     selectedPermissionedDomainItem = computed(() => {
+          const domainId = this.permissionedDomainStoreService.domainId();
+          return this.permissionedDomainItems().find(item => item.id === domainId) ?? null;
+     });
 
      // Outputs
      canCreateMptChange = output<boolean>();
@@ -57,11 +67,13 @@ export class MptUpdateComponent {
      readonly assetScaleHelperItems = AppConstants.ASSET_SCALE_HELPER_ITEMS;
      readonly mptMetadataHelperItems = AppConstants.MPT_META_DATA_HELPER;
      readonly mptMaxTokenHelperItems = AppConstants.MPT_MAX_TOKEN_HELPER;
+     readonly domainIdHelperItems = AppConstants.DOMAIN_ID_HELPER_ITEMS;
 
      showAssetScaleHelper = signal(false);
      showTransferFeeHelper = signal(false);
      showMptMetadataHelper = signal(false);
      showMaxTokensHelper = signal(false);
+     showDomainIdHelper = signal(false);
      isFocused = signal(false);
      isFocusedTokenCount = signal(false);
      isFocusedAssetScale = signal(false);
@@ -99,6 +111,10 @@ export class MptUpdateComponent {
      public canUpdateMpt(): boolean {
           if (!this.mptStoreService.mptIssuanceId()) return false;
 
+          if (this.permissionedDomainStoreService.domainId() && this.domainIdValidatorService.hasInvalidDomainId()) {
+               return false;
+          }
+
           const hasUpdate = this.updateMetadataEnabled || this.updateTransferFeeEnabled || !!this.issuerEncryptionKey.trim() || !!this.auditorEncryptionKey.trim() || this.mptStoreService.updateCapabilityFlags() !== 0 || this.mptStoreService.immutableFlags() !== 0;
           if (!hasUpdate) return false;
 
@@ -120,6 +136,10 @@ export class MptUpdateComponent {
 
      public updateValidationErrors(): string[] {
           const errors: string[] = [];
+
+          if (this.permissionedDomainStoreService.domainId() && this.domainIdValidatorService.hasInvalidDomainId()) {
+               errors.push('Domain ID must be a valid hex string with an even number of characters.');
+          }
 
           if (this.updateMetadataEnabled) {
                const metadataError = this.mptValidator.getMetadataErrorMessage();
@@ -353,6 +373,10 @@ export class MptUpdateComponent {
           this.keyImportError.set('');
      }
 
+     onPermissionedDomainSelected(item: SelectItem | null): void {
+          this.permissionedDomainStoreService.setField('domainId', item?.id ?? '');
+     }
+
      toggleCapability(value: number) {
           const current = this.mptStoreService.updateCapabilityFlags();
           this.mptStoreService.setField('updateCapabilityFlags', current ^ value);
@@ -401,5 +425,9 @@ export class MptUpdateComponent {
 
      toggleMaxTokensHelper() {
           this.showMaxTokensHelper.update(v => !v);
+     }
+
+     toggleDomainIdHelper() {
+          this.showDomainIdHelper.set(!this.showDomainIdHelper());
      }
 }

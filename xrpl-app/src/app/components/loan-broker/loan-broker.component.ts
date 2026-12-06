@@ -24,6 +24,7 @@ import { MptOrchestratorServiceService } from '../../services/mpt/mpt-orchestrat
 import { MptStoreService } from '../../services/mpt/mpt-store/mpt-store.service';
 import { MptUtilService } from '../../services/mpt/mpt-util/mpt-util.service';
 import { ConnectionGuardService } from '../../services/shared/connection-guard/connection-guard.service';
+import { PermissionedDomainStoreService } from '../../services/permissioned-domain/permissioned-domain-store/permissioned-domain-store.service';
 import { StorageService } from '../../services/shared/local-storage/storage.service';
 import { TransactionDropdownService } from '../../services/transaction-dropdown/transaction-dropdown.service';
 import { TxEnvironmentService } from '../../services/transaction-environment/tx-environment.service';
@@ -131,6 +132,34 @@ export class LoanBrokerComponent extends WalletDestinationBase implements OnInit
      public readonly loanBrokerTransactionOrchestratorService = inject(LoanBrokerTransactionOrchestratorService);
      public readonly loanBrokerStoreService = inject(LoanBrokerStoreService);
      public readonly loanStoreService = inject(LoanStoreService);
+     private readonly permissionedDomainStoreService = inject(PermissionedDomainStoreService);
+
+     readonly permissionedDomainItems = computed<SelectItem[]>(() => {
+          const walletAddress = this.currentWallet()?.classicAddress;
+          if (!walletAddress || this.sharedObjectsStore.address() !== walletAddress) return [];
+
+          const accountObjects = this.sharedObjectsStore.accountObjects()?.result?.account_objects;
+          if (!Array.isArray(accountObjects)) return [];
+
+          return accountObjects
+               .filter(
+                    (object: unknown): object is { LedgerEntryType: string; Owner: string; index: string } =>
+                         typeof object === 'object' &&
+                         object !== null &&
+                         'LedgerEntryType' in object &&
+                         object.LedgerEntryType === 'PermissionedDomain' &&
+                         'Owner' in object &&
+                         object.Owner === walletAddress &&
+                         'index' in object &&
+                         typeof object.index === 'string'
+               )
+               .map(domain => ({
+                    id: domain.index,
+                    display: `${domain.index.slice(0, 8)}...${domain.index.slice(-8)}`,
+                    secondary: 'Permissioned Domain',
+               }))
+               .sort((a, b) => a.id.localeCompare(b.id));
+     });
 
      public readonly tabs = LOAN_BROKER_TABS;
      public readonly tabMeta = LOAN_BROKER_TAB_META;
@@ -298,7 +327,10 @@ export class LoanBrokerComponent extends WalletDestinationBase implements OnInit
           // Get all state
           const accountState = this.accountConfiguratorStoreService.getAll();
           const txOptionsState = this.xrplTxOptionsStore.getAll();
-          const brokerState = this.loanBrokerStoreService.getAll();
+          const brokerState = {
+               ...this.loanBrokerStoreService.getAll(),
+               domainId: this.permissionedDomainStoreService.domainId(),
+          };
           const loanState = this.loanStoreService.getAll();
 
           // Get destination info for withdraw
@@ -553,6 +585,7 @@ export class LoanBrokerComponent extends WalletDestinationBase implements OnInit
           this.trustlineCurrencyService.selectIssuer('XRP');
           this.txUiService.disableAdditionalFields();
           this.loanBrokerStoreService.resetFormFields();
+          this.permissionedDomainStoreService.resetDomainFields();
           this.loanStoreService.resetFormFields();
           this.coverDepositComponent?.resetValidationState();
           this.coverWithdrawComponent?.resetValidationState();

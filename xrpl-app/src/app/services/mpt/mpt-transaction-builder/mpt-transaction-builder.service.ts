@@ -19,7 +19,7 @@ export class MptTransactionBuilderService {
      public readonly xrplWrapper = inject(XrplWrapperService);
 
      buildCreateMptTx(wallet: xrpl.Wallet, env: PrepareTxEnvironmentResult, mpt: any, account?: any, txOptions?: any): xrpl.MPTokenIssuanceCreate {
-          const tx: xrpl.MPTokenIssuanceCreate = {
+          const tx: xrpl.MPTokenIssuanceCreate & { DomainID?: string } = {
                TransactionType: 'MPTokenIssuanceCreate',
                Account: wallet.classicAddress,
                MaximumAmount: mpt.tokenCount.toString(),
@@ -59,6 +59,10 @@ export class MptTransactionBuilderService {
                tx.Flags = flagsValue;
           }
 
+          if (mpt.domainId?.trim()) {
+               tx.DomainID = mpt.domainId.trim();
+          }
+
           return tx;
      }
 
@@ -96,7 +100,7 @@ export class MptTransactionBuilderService {
      }
 
      buildMptUpdateTransaction(wallet: xrpl.Wallet, env: PrepareTxEnvironmentResult, mpt: any, account?: any, txOptions?: any): xrpl.MPTokenIssuanceSet {
-          const tx: xrpl.MPTokenIssuanceSet & { MPTokenMetadata?: string; TransferFee?: number; ImmutableFlags?: number } = {
+          const tx: xrpl.MPTokenIssuanceSet & { MPTokenMetadata?: string; TransferFee?: number; ImmutableFlags?: number; DomainID?: string } = {
                TransactionType: 'MPTokenIssuanceSet',
                Account: mpt.delegatorAddress || wallet.classicAddress,
                MPTokenIssuanceID: mpt.mptIssuanceId,
@@ -120,6 +124,7 @@ export class MptTransactionBuilderService {
           if (mpt.immutableFlags) tx.ImmutableFlags = mpt.immutableFlags;
           if (mpt.issuerEncryptionKey?.trim()) tx.IssuerEncryptionKey = mpt.issuerEncryptionKey.trim();
           if (mpt.auditorEncryptionKey?.trim()) tx.AuditorEncryptionKey = mpt.auditorEncryptionKey.trim();
+          if (mpt.domainId?.trim()) tx.DomainID = mpt.domainId.trim();
 
           return tx;
      }

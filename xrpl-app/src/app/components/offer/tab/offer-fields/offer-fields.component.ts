@@ -19,6 +19,7 @@ export class OfferFieldsComponent {
 
      readonly tab = input.required<string>();
      readonly orderSwitchDisabled = input(false);
+     readonly permissionedDomainItems = input<SelectItem[]>([]);
 
      readonly weWantCurrencySelected = output<SelectItem | null>();
      readonly weWantIssuerSelected = output<SelectItem | null>();
