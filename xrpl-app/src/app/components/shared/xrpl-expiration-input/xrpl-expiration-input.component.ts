@@ -5,11 +5,12 @@ import flatpickr from 'flatpickr';
 import { XrplTxOptionsStore } from '../stores/xrpl-tx-options.store';
 import { NgIcon } from '@ng-icons/core';
 import { RealTimeExpirationService } from '../../../services/shared/real-time-date-expiration-check/real-time-expiration.service';
+import { ToggleSliderComponent } from '../toggle-slider/toggle-slider.component';
 
 @Component({
      selector: 'app-xrpl-expiration-input',
      standalone: true,
-     imports: [CommonModule, NgIcon],
+     imports: [CommonModule, NgIcon, ToggleSliderComponent],
      templateUrl: './xrpl-expiration-input.component.html',
      styleUrl: './xrpl-expiration-input.component.css',
      changeDetection: ChangeDetectionStrategy.OnPush,
@@ -258,8 +259,7 @@ export class XrplExpirationInputComponent implements AfterViewInit, OnDestroy {
           return `${year}-${month}-${day}T${hours}:${minutes}:${seconds}`;
      }
 
-     toggle(event: Event) {
-          const checked = (event.target as HTMLInputElement).checked;
+     toggle(checked: boolean) {
           this.enabled.set(checked);
 
           this.xrplTxOptionsStore.setIsExpirationEnabled(checked);

@@ -101,8 +101,13 @@
                     Mutable Fields
                </h4>
 
-               <label class="flex items-start gap-3 rounded-2xl border-2 p-4 cursor-pointer" [class.border-green-500]="updateMetadataEnabled" [class.bg-green-50]="updateMetadataEnabled">
-                    <input type="checkbox" class="mt-1" [(ngModel)]="updateMetadataEnabled" />
+               <label class="mutable-option flex items-start gap-3 rounded-2xl border-2 p-4 cursor-pointer transition-all hover:border-green-300" [class.border-green-500]="updateMetadataEnabled" [class.bg-green-50]="updateMetadataEnabled">
+                    <input type="checkbox" class="hidden" [(ngModel)]="updateMetadataEnabled" />
+                    <div class="mt-0.5 flex h-5 w-5 flex-shrink-0 items-center justify-center rounded-md border-2 transition-all duration-200" [class.border-green-500]="updateMetadataEnabled" [class.bg-green-500]="updateMetadataEnabled" [class.border-gray-300]="!updateMetadataEnabled">
+                         @if (updateMetadataEnabled) {
+                         <lucide-icon name="check" size="12" class="text-white" />
+                         }
+                    </div>
                     <div>
                          <div class="text-sm font-medium text-gray-900">Update MPTokenMetadata</div>
                          <div class="text-xs text-gray-600">Replace metadata, or clear it by using an empty value.</div>
@@ -131,8 +136,13 @@
                </div>
                }
 
-               <label class="flex items-start gap-3 rounded-2xl border-2 p-4 cursor-pointer" [class.border-green-500]="updateTransferFeeEnabled" [class.bg-green-50]="updateTransferFeeEnabled">
-                    <input type="checkbox" class="mt-1" [(ngModel)]="updateTransferFeeEnabled" />
+               <label class="mutable-option flex items-start gap-3 rounded-2xl border-2 p-4 cursor-pointer transition-all hover:border-green-300" [class.border-green-500]="updateTransferFeeEnabled" [class.bg-green-50]="updateTransferFeeEnabled">
+                    <input type="checkbox" class="hidden" [(ngModel)]="updateTransferFeeEnabled" />
+                    <div class="mt-0.5 flex h-5 w-5 flex-shrink-0 items-center justify-center rounded-md border-2 transition-all duration-200" [class.border-green-500]="updateTransferFeeEnabled" [class.bg-green-500]="updateTransferFeeEnabled" [class.border-gray-300]="!updateTransferFeeEnabled">
+                         @if (updateTransferFeeEnabled) {
+                         <lucide-icon name="check" size="12" class="text-white" />
+                         }
+                    </div>
                     <div>
                          <div class="text-sm font-medium text-gray-900">Update TransferFee</div>
                          <div class="text-xs text-gray-600">Set 0 to remove the transfer fee. Maximum is 50,000 (50%).</div>
@@ -162,7 +172,7 @@
      </div>
 
      <div class="grid grid-cols-1 lg:grid-cols-2 gap-6 items-start">
-          <div class="card-base">
+          <div class="card-base immutable-flags-card">
                <div class="mb-4 flex items-center gap-2">
                     <lucide-icon name="flag" size="18" class="section-heading-icon-green"></lucide-icon>
                     <span class="text-sm font-semibold text-gray-900">Set Capabilities</span>
@@ -200,7 +210,7 @@
                <p class="text-xs text-gray-600 mb-3">Once set, a capability or field can never be modified again.</p>
                <div class="space-y-3">
                     @for (option of immutableOptions; track option.value) {
-                    <label class="group relative flex cursor-pointer items-start gap-3 rounded-2xl border-2 p-4 transition-all hover:border-red-300" [class.border-red-500]="hasImmutable(option.value)" [class.bg-red-50]="hasImmutable(option.value)">
+                    <label class="immutable-option group relative flex cursor-pointer items-start gap-3 rounded-2xl border-2 p-4 transition-all hover:border-red-300" [class.border-red-500]="hasImmutable(option.value)" [class.bg-red-50]="hasImmutable(option.value)">
                          <input type="checkbox" [checked]="hasImmutable(option.value)" (change)="toggleImmutable(option.value)" class="hidden" />
                          <div class="mt-0.5 flex h-5 w-5 flex-shrink-0 items-center justify-center rounded-md border-2" [class.border-red-500]="hasImmutable(option.value)" [class.bg-red-500]="hasImmutable(option.value)">@if (hasImmutable(option.value)) { <lucide-icon name="check" size="12" class="text-white" /> }</div>
                          <div>

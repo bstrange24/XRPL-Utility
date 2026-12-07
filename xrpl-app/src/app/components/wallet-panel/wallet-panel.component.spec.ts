@@ -148,7 +148,12 @@ describe('WalletPanelComponent', () => {
                     isValidCurrencyCode: jasmine.createSpy('isValidCurrencyCode').and.callFake((currency: string) => /^[A-Za-z0-9]{3,20}$/.test(currency) || /^[0-9A-Fa-f]{40}$/.test(currency)),
                },
                getIssuersForCurrency: jasmine.createSpy('getIssuersForCurrency').and.callFake((currency: string) => knownIssuers[currency] || []),
-               getCurrenciesForIssuer: jasmine.createSpy('getCurrenciesForIssuer').and.callFake((issuer: string) => Object.entries(knownIssuers).filter(([, issuers]) => issuers.includes(issuer)).map(([currency]) => currency).sort()),
+               getCurrenciesForIssuer: jasmine.createSpy('getCurrenciesForIssuer').and.callFake((issuer: string) =>
+                    Object.entries(knownIssuers)
+                         .filter(([, issuers]) => issuers.includes(issuer))
+                         .map(([currency]) => currency)
+                         .sort()
+               ),
                addToken: jasmine.createSpy('addToken').and.callFake((currency: string, issuer: string) => {
                     knownIssuers[currency] = [...(knownIssuers[currency] || []), issuer];
                }),
@@ -215,8 +220,19 @@ describe('WalletPanelComponent', () => {
           expect(component).toBeTruthy();
      });
 
+     it('should use stacked wallet actions and same-line wallet controls', () => {
+          fixture.detectChanges();
+          expect(component.isWalletPanelExpanded()).toBeTrue();
+          expect(fixture.nativeElement.querySelector('.wallet-actions-stack')).toBeTruthy();
+          expect(fixture.nativeElement.querySelector('.wallet-actions-row')).toBeTruthy();
+          expect(fixture.nativeElement.querySelector('.wallet-group-actions')).toBeTruthy();
+     });
+
      it('shows the selected wallet sponsorship reserve only when it is owed', () => {
-          walletManagerService.wallets.set([{ ...mockWallets[0], sponsorshipReserve: '1.2' }, { ...mockWallets[1], sponsorshipReserve: '0' }]);
+          walletManagerService.wallets.set([
+               { ...mockWallets[0], sponsorshipReserve: '1.2' },
+               { ...mockWallets[1], sponsorshipReserve: '0' },
+          ]);
           fixture.detectChanges();
           expect(fixture.nativeElement.textContent).toContain('Sponsorship Reserve: 1.20 XRP (included above)');
 
@@ -254,6 +270,13 @@ describe('WalletPanelComponent', () => {
      });
 
      describe('Wallet Selection', () => {
+          it('should not emit walletSelected when selectedIndex changes internally', () => {
+               spyOn(component.walletSelected, 'emit');
+               walletManagerService.selectedIndex.set(1);
+               fixture.detectChanges();
+               expect(component.walletSelected.emit).not.toHaveBeenCalled();
+          });
+
           it('should select wallet by index', () => {
                component.selectWallet(1);
 

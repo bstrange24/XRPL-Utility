@@ -40,6 +40,7 @@ export class WalletConfiguratorOrchestratorService extends PerformanceBaseCompon
                     if (config.validate) {
                          const errorMsg = config.validate();
                          if (errorMsg) {
+                              this.txUiService.setWalletOperationFailure(config.mode === 'generate' ? 'created' : 'derived', errorMsg);
                               this.toastService.error(errorMsg, AppConstants.TOAST.ERROR);
                               return { success: false };
                          }
@@ -52,7 +53,7 @@ export class WalletConfiguratorOrchestratorService extends PerformanceBaseCompon
 
                     return { success: true, wallet };
                } catch (error: any) {
-                    this.handleWalletError(error);
+                    this.handleWalletError(error, config.mode === 'generate' ? 'created' : 'derived');
                     return { success: false };
                } finally {
                     this.walletsStoreService.updateField('buttonLoading', s => ({
@@ -78,8 +79,10 @@ export class WalletConfiguratorOrchestratorService extends PerformanceBaseCompon
           return { success: true };
      }
 
-     private handleWalletError(error: any): void {
+     private handleWalletError(error: any, action: 'created' | 'derived'): void {
           console.error(error);
+          const message = error?.message || 'Unknown error';
+          this.txUiService.setWalletOperationFailure(action, message);
           if (error?.message?.includes('Account not found')) {
                this.toastService.error(`${error.message} Are you using the correct encryption?`, AppConstants.TOAST.ERROR);
           } else {

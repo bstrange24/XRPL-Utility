@@ -1,39 +1,20 @@
 <div class="w-full h-full rounded-2xl flex flex-col overflow-hidden shadow-sm hover:shadow-card transition-shadow" [class.bg-white]="!isDark()" [class.bg-gray-800]="isDark()">
-     <div class="p-3 space-y-3">
-          <!-- Main Collapsible Header -->
-          <button (click)="isWalletPanelExpanded.set(!isWalletPanelExpanded())" class="w-full rounded-2xl px-5 py-4 hover:bg-gray-50 active:bg-gray-100 transition-all text-left shadow-sm hover:shadow-card" [class.bg-white]="!isDark()" [class.bg-gray-800]="isDark()" [class.border]="true" [class.border-gray-200]="!isDark()" [class.border-gray-700]="isDark()" [class.hover:bg-gray-50]="!isDark()" [class.hover:bg-gray-700]="isDark()">
-               <div class="options">
-                    <div class="flex items-center gap-3">
-                         <lucide-icon name="wallet" size="20" [class.text-green-600]="!isDark()" [class.text-green-400]="isDark()" />
-                         <span class="font-semibold" [class.text-gray-900]="!isDark()" [class.text-gray-100]="isDark()">Accounts</span>
+     <div class="wallet-panel-body p-3">
+          <div class="wallet-management-header">
+               <div class="flex items-center gap-3">
+                    <lucide-icon name="wallet" size="20" [class.text-green-600]="!isDark()" [class.text-green-400]="isDark()" />
+                    <div>
+                         <div class="wallet-management-title" [class.text-gray-900]="!isDark()" [class.text-gray-100]="isDark()">Accounts</div>
+                         <div class="wallet-management-count" [class.text-gray-500]="!isDark()" [class.text-gray-400]="isDark()">{{ wallets.length }} {{ wallets.length === 1 ? 'account' : 'accounts' }}</div>
                     </div>
-
-                    <button (click)="isWalletPanelExpanded()" class="btn-ghost-small flex items-center gap-2" title="{{ isWalletPanelExpanded() ? 'Collapse Panel' : 'Expand Panel' }}" [disabled]="wallets.length === 0">
-                         <lucide-icon [name]="isWalletPanelExpanded() ? 'chevron-up' : 'chevron-down'" size="16" />
-                         <span class="hidden sm:inline"> {{ isWalletPanelExpanded() ? 'Collapse Panel' : 'Expand Panel' }} </span>
-                    </button>
                </div>
+          </div>
 
-               @if (hasWallets) {
-               <div class="mt-2 text-xs font-mono space-y-0.5 pl-9" [class.text-gray-500]="!isDark()" [class.text-gray-400]="isDark()">
-                    <div>{{ wallets.length === 1 ? 'Total Account:' : 'Total Accounts:' }} {{ wallets.length }}</div>
-                    <div class="truncate">Currently Selected Account: {{ currentWallet.name || (currentWallet.address ? (currentWallet.address | slice:0:12) + '...' : 'No account selected') }}</div>
-                    <div><strong>XRP Balance: {{ currentWallet.balance || 0 | number:'1.2-2' }} XRP</strong></div>
-                    <div>Owner Count: {{ currentWallet.ownerCount || 0 }}</div>
-                    <div>Reserve: {{ currentWallet.xrpReserves || 0 | number:'1.2-2' }} XRP</div>
-                    @if (currentWallet.sponsorshipReserve && currentWallet.sponsorshipReserve !== '0') {
-                    <div class="text-green-700"><strong>Sponsorship Reserve: {{ currentWallet.sponsorshipReserve | number:'1.2-6' }} XRP (included above)</strong></div>
-                    }
-               </div>
-               }
-          </button>
-
-          @if (isWalletPanelExpanded()) {
           <div [@expandCollapse] class="flex-1 flex flex-col overflow-hidden">
                <!-- Action Buttons Row -->
                <div class="p-4 flex flex-col gap-3">
-                    <div class="flex items-center justify-between gap-3">
-                         <button (click)="generateNewAccount()" class="btn-green-small flex items-center gap-1">
+                    <div class="wallet-actions-stack flex items-center gap-3">
+                         <button (click)="generateNewAccount()" [disabled]="walletsStoreService.buttonLoading().generateNewWalletFromSeed" [attr.aria-busy]="walletsStoreService.buttonLoading().generateNewWalletFromSeed" class="btn-green-small flex items-center gap-1">
                               <lucide-icon name="plus" size="16" />
                               Generate New Wallet
                          </button>
@@ -70,7 +51,7 @@
                     </div>
                     } @for (section of walletSections(); track section.id) {
                     <section class="space-y-2">
-                         <div class="flex items-center justify-between gap-2 rounded-lg px-2 py-1" [class.bg-gray-50]="!isDark()" [class.bg-gray-900]="isDark()">
+                         <div class="wallet-group-row flex items-center justify-between gap-2 rounded-lg px-2 py-1" [class.bg-gray-50]="!isDark()" [class.bg-gray-900]="isDark()">
                               @if (section.group && editingGroupId() === section.group.id) {
                               <div class="flex min-w-0 flex-1 items-center gap-2">
                                    <button type="button" (click)="toggleGroup(section)" [attr.aria-label]="'Toggle ' + section.name + ' group'" class="rounded p-1">
@@ -112,7 +93,7 @@
                                    }
                               </button>
                               } @if (section.group) {
-                              <div class="flex items-center gap-1">
+                              <div class="wallet-group-actions flex items-center gap-1">
                                    @if (editingGroupId() !== section.group.id) {
                                    <button type="button" (click)="editWalletGroup(section.group)" [attr.aria-label]="'Edit ' + section.name + ' group name'" title="Edit group name" class="p-1 rounded transition-colors" [class.text-gray-400]="!isDark()" [class.text-gray-500]="isDark()" [class.hover:text-gray-600]="!isDark()" [class.hover:text-gray-300]="isDark()" [class.hover:bg-gray-200]="!isDark()" [class.hover:bg-gray-700]="isDark()">
                                         <lucide-icon name="edit-2" size="14" />
@@ -186,44 +167,34 @@
                                                             <span class="ml-2 text-xs font-normal" [class.text-green-600]="!isDark()" [class.text-green-400]="isDark()">(Selected)</span>
                                                             }
                                                        </span>
-
-                                                       <!-- Actions (Copy + Edit) -->
-                                                       <div class="flex items-center gap-1 flex-shrink-0 ml-2 opacity-0 group-hover:opacity-100 transition-opacity">
-                                                            <button (click)="toggleGroupManagement(i); $event.stopPropagation()" [title]="groupManagementIndex() === i ? 'Close wallet group management' : 'Manage wallet group'" [attr.aria-label]="groupManagementIndex() === i ? 'Close wallet group management' : 'Manage wallet group'" class="p-1 rounded transition-colors" [class.text-blue-700]="!isDark()" [class.text-blue-300]="isDark()" [class.hover:bg-gray-200]="!isDark()" [class.hover:bg-gray-700]="isDark()">
-                                                                 <lucide-icon name="folder" size="14" />
-                                                            </button>
-
-                                                            <button (click)="toggleIssuerManagement(i); $event.stopPropagation()" [title]="issuerManagementIndex() === i ? 'Close IOU management' : 'Manage wallet IOUs'" [attr.aria-label]="issuerManagementIndex() === i ? 'Close IOU management' : 'Manage wallet IOUs'" class="p-1 rounded transition-colors" [class.text-amber-700]="!isDark()" [class.text-amber-300]="isDark()" [class.hover:bg-gray-200]="!isDark()" [class.hover:bg-gray-700]="isDark()">
-                                                                 <lucide-icon name="coins" size="14" />
-                                                            </button>
-
-                                                            <div class="flex items-center gap-1 opacity-0 group-hover:opacity-100 transition-opacity">
-                                                                 <!-- Copy Address -->
-                                                                 <button (click)="copyUtilService.copyAddress(wallet.address); $event.stopPropagation()" title="Copy address" class="p-1 rounded transition-colors" [class.text-gray-400]="!isDark()" [class.text-gray-500]="isDark()" [class.hover:text-gray-600]="!isDark()" [class.hover:text-gray-300]="isDark()" [class.hover:bg-gray-200]="!isDark()" [class.hover:bg-gray-700]="isDark()">
-                                                                      <lucide-icon name="copy" size="14" />
-                                                                 </button>
-
-                                                                 <!-- Edit Name -->
-                                                                 <button (click)="editName(i); $event.stopPropagation()" title="Edit name" class="p-1 rounded transition-colors" [class.text-gray-400]="!isDark()" [class.text-gray-500]="isDark()" [class.hover:text-gray-600]="!isDark()" [class.hover:text-gray-300]="isDark()" [class.hover:bg-gray-200]="!isDark()" [class.hover:bg-gray-700]="isDark()">
-                                                                      <lucide-icon name="edit-2" size="14" />
-                                                                 </button>
-
-                                                                 <!-- Refresh Wallet -->
-                                                                 <button (click)="refreshBalance(i); $event.stopPropagation()" title="Refresh Wallet" class="p-1 rounded transition-colors" [class.text-gray-400]="!isDark()" [class.text-gray-500]="isDark()" [class.hover:text-gray-600]="!isDark()" [class.hover:text-gray-300]="isDark()" [class.hover:bg-gray-200]="!isDark()" [class.hover:bg-gray-700]="isDark()">
-                                                                      <lucide-icon name="refresh-ccw" size="14" />
-                                                                 </button>
-                                                            </div>
-                                                       </div>
                                                   </div>
                                                   }
                                              </div>
                                         </div>
 
-                                        <!-- Address, Balance, and Select Button Row -->
-                                        <div class="flex items-center justify-between gap-3 text-sm ml-6">
-                                             <span class="font-mono truncate" [class.text-gray-500]="!isDark()" [class.text-gray-400]="isDark()"> {{ wallet.address | slice:0:5 }}...{{ wallet.address | slice:-5 }} </span>
+                                        <div class="wallet-actions-row">
+                                             <button (click)="toggleGroupManagement(i); $event.stopPropagation()" [title]="groupManagementIndex() === i ? 'Close wallet group management' : 'Manage wallet group'" [attr.aria-label]="groupManagementIndex() === i ? 'Close wallet group management' : 'Manage wallet group'" class="wallet-action-button" [class.text-blue-700]="!isDark()" [class.text-blue-300]="isDark()">
+                                                  <lucide-icon name="folder" size="14" />
+                                             </button>
+                                             <button (click)="toggleIssuerManagement(i); $event.stopPropagation()" [title]="issuerManagementIndex() === i ? 'Close IOU management' : 'Manage wallet IOUs'" [attr.aria-label]="issuerManagementIndex() === i ? 'Close IOU management' : 'Manage wallet IOUs'" class="wallet-action-button" [class.text-amber-700]="!isDark()" [class.text-amber-300]="isDark()">
+                                                  <lucide-icon name="coins" size="14" />
+                                             </button>
+                                             <button (click)="copyUtilService.copyAddress(wallet.address); $event.stopPropagation()" title="Copy address" class="wallet-action-button" [class.text-gray-400]="!isDark()" [class.text-gray-500]="isDark()">
+                                                  <lucide-icon name="copy" size="14" />
+                                             </button>
+                                             <button (click)="editName(i); $event.stopPropagation()" title="Edit name" class="wallet-action-button" [class.text-gray-400]="!isDark()" [class.text-gray-500]="isDark()">
+                                                  <lucide-icon name="edit-2" size="14" />
+                                             </button>
+                                             <button (click)="refreshBalance(i); $event.stopPropagation()" title="Refresh Wallet" class="wallet-action-button" [class.text-gray-400]="!isDark()" [class.text-gray-500]="isDark()">
+                                                  <lucide-icon name="refresh-ccw" size="14" />
+                                             </button>
+                                        </div>
 
-                                             <div class="flex items-center gap-2">
+                                        <!-- Address, Balance, and Select Button Row -->
+                                        <div class="wallet-card-footer text-sm">
+                                             <span class="wallet-address font-mono truncate" [class.text-gray-500]="!isDark()" [class.text-gray-400]="isDark()"> {{ wallet.address | slice:0:5 }}...{{ wallet.address | slice:-5 }} </span>
+
+                                             <div class="wallet-balance-action">
                                                   <span class="font-semibold whitespace-nowrap" [class.text-gray-900]="!isDark()" [class.text-gray-100]="isDark()"> {{ wallet.balance || 0 | number:'1.2-2' }} XRP </span>
 
                                                   <!-- Select Button - only show if this wallet is NOT selected -->
@@ -243,7 +214,7 @@
                                         </div>
 
                                         @if (getIssuedCurrencies(wallet).length > 0) {
-                                        <div class="mt-2 ml-6 inline-flex flex-wrap items-center gap-1" [attr.aria-label]="'IOU issuer for ' + getIssuedCurrencies(wallet).join(', ')">
+                                        <div class="mt-2 inline-flex flex-wrap items-center gap-1" [attr.aria-label]="'IOU issuer for ' + getIssuedCurrencies(wallet).join(', ')">
                                              <span class="rounded-full px-2 py-0.5 text-[10px] font-semibold" [class.bg-amber-100]="!isDark()" [class.text-amber-800]="!isDark()" [class.bg-amber-900]="isDark()" [class.text-amber-200]="isDark()">IOU issuer</span>
                                              @for (currency of getIssuedCurrencies(wallet); track currency) {
                                              <span class="rounded-full px-2 py-0.5 text-[10px] font-medium" [class.bg-gray-100]="!isDark()" [class.text-gray-700]="!isDark()" [class.bg-gray-700]="isDark()" [class.text-gray-200]="isDark()">{{ currency }}</span>
@@ -273,9 +244,7 @@
                                              </select>
                                         </div>
                                    </div>
-                                   }
-
-                                   @if (issuerManagementIndex() === i) {
+                                   } @if (issuerManagementIndex() === i) {
                                    <div class="mb-3 rounded-xl border p-3 mt-3" [class.border-gray-200]="!isDark()" [class.border-gray-700]="isDark()" [class.bg-white]="!isDark()" [class.bg-gray-800]="isDark()" (click)="$event.stopPropagation()">
                                         <div class="flex items-center justify-between gap-2">
                                              <span class="text-sm font-semibold" [class.text-gray-900]="!isDark()" [class.text-gray-100]="isDark()">Manage issued IOUs</span>
@@ -363,6 +332,5 @@
                     }
                </div>
           </div>
-          }
      </div>
 </div>

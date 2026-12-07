@@ -3,7 +3,7 @@
 <!-- MODIFY ACCOUNT FLAGS -->
 @case ('modifyAccountFlags') {
 <div class="space-y-6 p-3">
-     <button (click)="isExpanded.set(!isExpanded())" class="requirement-main">
+     <button (click)="isExpanded.set(!isExpanded())" class="requirement-main" [style.background]="isDark() ? '#111827 !important' : null" [style.border-color]="isDark() ? '#334155' : null">
           <div class="flex items-center gap-3">
                <ng-icon name="heroInformationCircle" size="22" class="text-blue-600" />
                <span class="font-semibold text-gray-900">Account Flags</span>
@@ -13,16 +13,16 @@
 
      @if (isExpanded()) {
      <div [@expandCollapse] class="space-y-6 overflow-hidden">
-          <div class="rounded-2xl border border-gray-200 bg-white p-5">
+          <div class="rounded-2xl border border-gray-200 bg-white p-5" [style.background]="isDark() ? '#111827 !important' : null" [style.border-color]="isDark() ? '#334155' : null">
                <h3 class="font-semibold text-gray-900 mb-2">Account Flags (AccountSet)</h3>
                <p class="text-sm text-gray-600">AccountSet lets you enable or disable specific account behaviors using SetFlag and ClearFlag.</p>
           </div>
 
-          <div class="rounded-2xl border border-gray-200 bg-white p-5">
+          <div class="rounded-2xl border border-gray-200 bg-white p-5" [style.background]="isDark() ? '#111827 !important' : null" [style.border-color]="isDark() ? '#334155' : null">
                <h4 class="font-semibold text-gray-900 mb-5">Requirements</h4>
                <div class="grid grid-cols-1 lg:grid-cols-1 gap-5">
                     <!-- Enable Flag -->
-                    <div class="border border-gray-100 rounded-2xl p-5">
+                    <div class="border border-gray-100 rounded-2xl p-5" [style.background]="isDark() ? '#111827 !important' : null" [style.border-color]="isDark() ? '#334155' : null">
                          <div class="flex items-center gap-2 mb-4">
                               <span class="inline-flex items-center gap-1.5 px-3.5 py-1 text-sm font-medium bg-green-100 text-green-700 rounded-full">
                                    <lucide-icon name="lucideLayoutTemplate" size="14" class="text-green-700"></lucide-icon>
@@ -36,7 +36,7 @@
                     </div>
 
                     <!-- Disable Flag -->
-                    <div class="border border-gray-100 rounded-2xl p-5">
+                    <div class="border border-gray-100 rounded-2xl p-5" [style.background]="isDark() ? '#111827 !important' : null" [style.border-color]="isDark() ? '#334155' : null">
                          <div class="flex items-center gap-2 mb-4">
                               <span class="inline-flex items-center gap-1.5 px-3.5 py-1 text-sm font-medium bg-red-100 text-red-700 rounded-full">
                                    <lucide-icon name="lucideLayoutTemplate" size="14" class="text-red-700"></lucide-icon>
@@ -52,7 +52,7 @@
           </div>
 
           <!-- Important Notes -->
-          <div class="rounded-2xl border border-amber-200 bg-amber-50 p-5">
+          <div class="rounded-2xl border border-amber-200 bg-amber-50 p-5" [style.background]="isDark() ? '#111827 !important' : null" [style.border-color]="isDark() ? '#334155' : null">
                <h4 class="font-semibold text-amber-800 mb-4 flex items-center gap-2"><ng-icon name="heroDocumentText" size="16" class="text-amber-800 flex-shrink-0 mt-0.5" />Important Notes</h4>
                <ul class="text-sm text-amber-700 space-y-3 list-disc pl-5">
                     <li>Use <strong>SetFlag</strong> to enable or <strong>ClearFlag</strong> to disable — only one of each per transaction.</li>
@@ -62,7 +62,7 @@
                </ul>
           </div>
 
-          <div class="rounded-2xl border border-red-200 bg-red-50 p-5">
+          <div class="rounded-2xl border border-red-200 bg-red-50 p-5" [style.background]="isDark() ? '#111827 !important' : null" [style.border-color]="isDark() ? '#334155' : null">
                <h5 class="font-semibold text-red-700 mb-4 flex items-center gap-2"><ng-icon name="heroExclamationTriangle" size="16" class="text-red-700 flex-shrink-0 mt-0.5" />Irreversible & Restricted Flags</h5>
                <ul class="text-sm text-red-700 space-y-2 list-disc pl-5">
                     <li><strong>asfNoFreeze</strong>, <strong>asfAllowTrustLineClawback</strong>, <strong>asfAllowTrustLineLocking</strong> — irreversible.</li>
@@ -79,7 +79,7 @@
 <!-- MODIFY METADATA -->
 @case ('modifyMetaData') {
 <div class="space-y-6 p-3">
-     <button (click)="isExpanded.set(!isExpanded())" class="requirement-main">
+     <button (click)="isExpanded.set(!isExpanded())" class="requirement-main" [style.background]="isDark() ? '#111827 !important' : null" [style.border-color]="isDark() ? '#334155' : null">
           <div class="flex items-center gap-3">
                <ng-icon name="heroInformationCircle" size="22" class="text-blue-600" />
                <span class="font-semibold text-gray-900">Account Metadata</span>
@@ -90,12 +90,12 @@
 
      @if (isExpanded()) {
      <div [@expandCollapse] class="space-y-6 overflow-hidden">
-          <div class="rounded-2xl border border-gray-200 bg-white p-5">
+          <div class="rounded-2xl border border-gray-200 bg-white p-5" [style.background]="isDark() ? '#111827 !important' : null" [style.border-color]="isDark() ? '#334155' : null">
                <h3 class="font-semibold text-gray-900 mb-2">Account Metadata (AccountSet)</h3>
                <p class="text-sm text-gray-600">Attach public metadata to your account such as Domain, MessageKey, TransferRate, etc.</p>
           </div>
 
-          <div class="rounded-2xl border border-gray-200 bg-white p-5">
+          <div class="rounded-2xl border border-gray-200 bg-white p-5" [style.background]="isDark() ? '#111827 !important' : null" [style.border-color]="isDark() ? '#334155' : null">
                <h4 class="font-semibold text-gray-900 mb-5">Common Fields</h4>
                <div class="space-y-4 text-sm">
                     <div class="flex justify-between"><span class="text-gray-700">Domain</span><span class="text-gray-500">Optional (hex-encoded)</span></div>
@@ -106,7 +106,7 @@
                </div>
           </div>
 
-          <div class="rounded-2xl border border-amber-200 bg-amber-50 p-5">
+          <div class="rounded-2xl border border-amber-200 bg-amber-50 p-5" [style.background]="isDark() ? '#111827 !important' : null" [style.border-color]="isDark() ? '#334155' : null">
                <h4 class="font-semibold text-amber-800 mb-4 flex items-center gap-2"><ng-icon name="heroDocumentText" size="16" class="text-amber-800 flex-shrink-0 mt-0.5" />Important Notes</h4>
                <ul class="text-sm text-amber-700 space-y-3 list-disc pl-5">
                     <li>All fields are optional — only include what you want to change.</li>
@@ -123,7 +123,7 @@
 <!-- MODIFY DEPOSIT AUTH -->
 @case ('modifyDepositAuth') {
 <div class="space-y-6 p-3">
-     <button (click)="isExpanded.set(!isExpanded())" class="requirement-main">
+     <button (click)="isExpanded.set(!isExpanded())" class="requirement-main" [style.background]="isDark() ? '#111827 !important' : null" [style.border-color]="isDark() ? '#334155' : null">
           <div class="flex items-center gap-3">
                <ng-icon name="heroInformationCircle" size="22" class="text-blue-600" />
                <span class="font-semibold text-gray-900">Deposit Authorization</span>
@@ -133,14 +133,14 @@
      </button>
 
      @if (isExpanded()) {
-     <div [@expandCollapse] class="space-y-6 overflow-hidden">
+     <div [@expandCollapse] class="space-y-6 overflow-hidden" [style.background]="isDark() ? '#111827 !important' : null" [style.border-color]="isDark() ? '#334155' : null">
           <!-- Main content similar structure as above - let me know if you want me to expand all cases fully -->
-          <div class="rounded-2xl border border-gray-200 bg-white p-5">
+          <div class="rounded-2xl border border-gray-200 bg-white p-5" [style.background]="isDark() ? '#111827 !important' : null" [style.border-color]="isDark() ? '#334155' : null">
                <h3 class="font-semibold text-gray-900 mb-2">Deposit Authorization (DepositAuth)</h3>
                <p class="text-sm text-gray-600">Blocks all incoming payments unless preauthorized. Very useful for compliance and spam protection.</p>
           </div>
 
-          <div class="rounded-2xl border border-amber-200 bg-amber-50 p-5">
+          <div class="rounded-2xl border border-amber-200 bg-amber-50 p-5" [style.background]="isDark() ? '#111827 !important' : null" [style.border-color]="isDark() ? '#334155' : null">
                <h4 class="font-semibold text-amber-800 mb-4 flex items-center gap-2"><ng-icon name="heroDocumentText" size="16" class="text-amber-800 flex-shrink-0 mt-0.5" />Important Notes</h4>
                <ul class="text-sm text-amber-700 space-y-3 list-disc pl-5">
                     <li>Use <strong>SetFlag: 9</strong> to enable and <strong>ClearFlag: 9</strong> to disable.</li>
@@ -156,7 +156,7 @@
 <!-- MODIFY MULTI-SIGNERS -->
 @case ('modifyMultiSigners') {
 <div class="space-y-6 p-3">
-     <button (click)="isExpanded.set(!isExpanded())" class="requirement-main">
+     <button (click)="isExpanded.set(!isExpanded())" class="requirement-main" [style.background]="isDark() ? '#111827 !important' : null" [style.border-color]="isDark() ? '#334155' : null">
           <div class="flex items-center gap-3">
                <ng-icon name="heroInformationCircle" size="22" class="text-blue-600" />
                <span class="font-semibold text-gray-900">Multi-Signer Setup</span>
@@ -167,17 +167,17 @@
 
      @if (isExpanded()) {
      <div [@expandCollapse] class="space-y-6 overflow-hidden">
-          <div class="rounded-2xl border border-gray-200 bg-white p-5">
+          <div class="rounded-2xl border border-gray-200 bg-white p-5" [style.background]="isDark() ? '#111827 !important' : null" [style.border-color]="isDark() ? '#334155' : null">
                <h3 class="font-semibold text-gray-900 mb-2">Multi-Signer (SignerListSet)</h3>
                <p class="text-sm text-gray-600">Configure multiple keys that can collectively authorize transactions for your account. Useful for shared control, security, and institutional setups.</p>
           </div>
 
-          <div class="rounded-2xl border border-gray-200 bg-white p-5">
+          <div class="rounded-2xl border border-gray-200 bg-white p-5" [style.background]="isDark() ? '#111827 !important' : null" [style.border-color]="isDark() ? '#334155' : null">
                <h4 class="mb-5 font-semibold text-gray-900">Requirements</h4>
 
                <div class="grid grid-cols-1 gap-5 lg:grid-cols-1">
                     <!-- Create / Update -->
-                    <div class="rounded-2xl border border-gray-100 p-5">
+                    <div class="rounded-2xl border border-gray-100 p-5" [style.background]="isDark() ? '#111827 !important' : null" [style.border-color]="isDark() ? '#334155' : null">
                          <div class="flex items-center gap-2 mb-4">
                               <span class="inline-flex items-center gap-1.5 px-3.5 py-1 text-sm font-medium bg-green-100 text-green-700 rounded-full">
                                    <ng-icon name="heroKey" size="14" class="text-green-700" />
@@ -198,7 +198,7 @@
                     </div>
 
                     <!-- Remove -->
-                    <div class="rounded-2xl border border-gray-100 p-5">
+                    <div class="rounded-2xl border border-gray-100 p-5" [style.background]="isDark() ? '#111827 !important' : null" [style.border-color]="isDark() ? '#334155' : null">
                          <div class="flex items-center gap-2 mb-4">
                               <span class="inline-flex items-center gap-1.5 px-3.5 py-1 text-sm font-medium bg-red-100 text-red-700 rounded-full">
                                    <ng-icon name="heroTrash" size="14" class="text-red-700" />
@@ -220,7 +220,7 @@
           </div>
 
           <!-- Important Notes -->
-          <div class="rounded-2xl border border-amber-200 bg-amber-50 p-5">
+          <div class="rounded-2xl border border-amber-200 bg-amber-50 p-5" [style.background]="isDark() ? '#111827 !important' : null" [style.border-color]="isDark() ? '#334155' : null">
                <h4 class="font-semibold text-amber-800 mb-4 flex items-center gap-2"><ng-icon name="heroDocumentText" size="16" class="text-amber-800 flex-shrink-0 mt-0.5" />Important Notes</h4>
                <ul class="text-sm text-amber-700 space-y-3 list-disc pl-5">
                     <li><strong>SignerListSet</strong> replaces the entire list — you must provide the full desired list.</li>
@@ -230,7 +230,7 @@
                </ul>
           </div>
 
-          <div class="rounded-2xl border border-red-200 bg-red-50 p-5">
+          <div class="rounded-2xl border border-red-200 bg-red-50 p-5" [style.background]="isDark() ? '#111827 !important' : null" [style.border-color]="isDark() ? '#334155' : null">
                <h5 class="font-semibold text-red-800 mb-4 flex items-center gap-2"><ng-icon name="heroExclamationTriangle" size="16" class="text-red-800 flex-shrink-0 mt-0.5" />Security & Lockout Risks</h5>
                <ul class="text-sm text-red-700 space-y-2 list-disc pl-5">
                     <li>If you disable the master key and lose access to enough signers, you may permanently lose control of the account.</li>
@@ -246,7 +246,7 @@
 <!-- MODIFY REGULAR KEY -->
 @case ('modifyRegularKey') {
 <div class="space-y-6 p-3">
-     <button (click)="isExpanded.set(!isExpanded())" class="requirement-main">
+     <button (click)="isExpanded.set(!isExpanded())" class="requirement-main" [style.background]="isDark() ? '#111827 !important' : null" [style.border-color]="isDark() ? '#334155' : null">
           <div class="flex items-center gap-3">
                <ng-icon name="heroInformationCircle" size="22" class="text-blue-600" />
                <span class="font-semibold text-gray-900">Regular Key Setup</span>
@@ -256,17 +256,17 @@
      </button>
 
      @if (isExpanded()) {
-     <div [@expandCollapse] class="space-y-6 overflow-hidden">
-          <div class="rounded-2xl border border-gray-200 bg-white p-5">
+     <div [@expandCollapse] class="space-y-6 overflow-hidden" [style.background]="isDark() ? '#111827 !important' : null" [style.border-color]="isDark() ? '#334155' : null">
+          <div class="rounded-2xl border border-gray-200 bg-white p-5" [style.background]="isDark() ? '#111827 !important' : null" [style.border-color]="isDark() ? '#334155' : null">
                <h3 class="font-semibold text-gray-900 mb-2">Modify Regular Key (SetRegularKey)</h3>
                <p class="text-sm text-gray-600">Assign, change, or remove a secondary key that can sign transactions for your account.</p>
           </div>
 
-          <div class="rounded-2xl border border-gray-200 bg-white p-5">
+          <div class="rounded-2xl border border-gray-200 bg-white p-5" [style.background]="isDark() ? '#111827 !important' : null" [style.border-color]="isDark() ? '#334155' : null">
                <h4 class="font-semibold text-gray-900 mb-5">Requirements</h4>
                <div class="grid grid-cols-1 lg:grid-cols-1 gap-5">
                     <!-- Assign / Change -->
-                    <div class="border border-gray-100 rounded-2xl p-5">
+                    <div class="border border-gray-100 rounded-2xl p-5" [style.background]="isDark() ? '#111827 !important' : null" [style.border-color]="isDark() ? '#334155' : null">
                          <div class="flex items-center gap-2 mb-4">
                               <span class="inline-flex items-center gap-1.5 px-3.5 py-1 text-sm font-medium bg-green-100 text-green-700 rounded-full">
                                    <ng-icon name="heroKey" size="14" class="text-green-700" />
@@ -282,7 +282,7 @@
                     </div>
 
                     <!-- Remove -->
-                    <div class="border border-gray-100 rounded-2xl p-5">
+                    <div class="border border-gray-100 rounded-2xl p-5" [style.background]="isDark() ? '#111827 !important' : null" [style.border-color]="isDark() ? '#334155' : null">
                          <div class="flex items-center gap-2 mb-4">
                               <span class="inline-flex items-center gap-1.5 px-3.5 py-1 text-sm font-medium bg-red-100 text-red-700 rounded-full">
                                    <ng-icon name="heroTrash" size="14" class="text-red-700" />
@@ -300,7 +300,7 @@
           </div>
 
           <!-- Important Notes -->
-          <div class="rounded-2xl border border-amber-200 bg-amber-50 p-5">
+          <div class="rounded-2xl border border-amber-200 bg-amber-50 p-5" [style.background]="isDark() ? '#111827 !important' : null" [style.border-color]="isDark() ? '#334155' : null">
                <h4 class="font-semibold text-amber-800 mb-4 flex items-center gap-2"><ng-icon name="heroPencilSquare" size="16" class="text-amber-800 flex-shrink-0 mt-0.5" />Important Notes</h4>
                <ul class="text-sm text-amber-700 space-y-3 list-disc pl-5">
                     <li>Use <strong>SetRegularKey</strong> transaction to assign or remove the regular key.</li>
@@ -309,7 +309,7 @@
                </ul>
           </div>
 
-          <div class="rounded-2xl border border-red-200 bg-red-50 p-5">
+          <div class="rounded-2xl border border-red-200 bg-red-50 p-5" [style.background]="isDark() ? '#111827 !important' : null" [style.border-color]="isDark() ? '#334155' : null">
                <h5 class="font-semibold text-red-800 mb-4 flex items-center gap-2"><ng-icon name="heroExclamationTriangle" size="16" class="text-red-800 flex-shrink-0 mt-0.5" />Security Risks</h5>
                <ul class="text-sm text-red-700 space-y-2 list-disc pl-5">
                     <li>If you disable the master key and lose the regular key, you permanently lose access to the account.</li>

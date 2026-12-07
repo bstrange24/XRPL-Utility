@@ -22,6 +22,8 @@ import { AppConstants } from '../../../../core/app.constants';
 import { DialogService } from '../../../../services/shared/dialog/dialog.service';
 import { ButtonTooltipComponent } from '../../../shared/button-tooltip/button-tooltip.component';
 import { FocusBorderDirective } from '../../../../services/shared/focus-border/focus-border.directive';
+import { ThemeService } from '../../../../services/utils/theme/theme.service';
+import { toSignal } from '@angular/core/rxjs-interop';
 
 @Component({
      selector: 'app-wallet-remove-custom-wallet',
@@ -36,8 +38,9 @@ export class WalletRemoveCustomWalletComponent extends WalletDestinationBase {
      public readonly walletsViewModelService = inject(WalletsViewModelService);
      public readonly WalletConfiguratorComponent = inject(WalletConfiguratorComponent);
      private readonly dialogService = inject(DialogService);
+     private readonly themeService = inject(ThemeService);
      typedDestination = signal<string>('');
-
+     readonly isDark = toSignal(this.themeService.darkMode$, { initialValue: false });
      constructor(walletManager: WalletManagerService, transactionUiService: TransactionUiService, transactionDropdownService: TransactionDropdownService, walletDataService: WalletDataService, txEnvironmentService: TxEnvironmentService, copyUtilService: CopyUtilService, toastService: ToastService, acccountDataService: AcccountDataService, route: ActivatedRoute, storageService: StorageService) {
           super(walletManager, transactionUiService, transactionDropdownService, walletDataService, txEnvironmentService, copyUtilService, toastService, acccountDataService, route, storageService);
      }

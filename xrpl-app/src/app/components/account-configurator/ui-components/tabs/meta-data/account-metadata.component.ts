@@ -19,6 +19,8 @@ import { ButtonTooltipComponent } from '../../../../shared/button-tooltip/button
 import { InputIconsComponent } from '../../../../shared/input-icons/input-icons.component';
 import { ValidationErrorsComponent } from '../../../../shared/validation-errors/validation-errors.component';
 import { ToggleSliderComponent } from '../../../../shared/toggle-slider/toggle-slider.component';
+import { toSignal } from '@angular/core/rxjs-interop';
+import { ThemeService } from '../../../../../services/utils/theme/theme.service';
 
 @Component({
      selector: 'app-account-metadata',
@@ -44,6 +46,8 @@ export class AccountMetadataComponent {
                this.previousWalletAddress = walletAddress;
           }
      });
+     private readonly themeService = inject(ThemeService);
+     readonly isDark = toSignal(this.themeService.darkMode$, { initialValue: false });
 
      // === Helper Constants ===
      readonly nftMinterHelperItems = AppConstants.NFT_MINTER_HELPER_ITEMS;

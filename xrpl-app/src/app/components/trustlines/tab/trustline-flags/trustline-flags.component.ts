@@ -3,6 +3,8 @@ import { TrustlineCurrencyService } from '../../../../services/trustlines/trustl
 import { LucideAngularModule } from 'lucide-angular';
 import { TrustlineViewModelService } from '../../../../services/trustlines/trustline-view-model/trustline-view-model.service';
 import { CommonModule } from '@angular/common';
+import { ThemeService } from '../../../../services/utils/theme/theme.service';
+import { toSignal } from '@angular/core/rxjs-interop';
 
 @Component({
      selector: 'app-trustline-flags',
@@ -16,6 +18,8 @@ export class TrustlineFlagsComponent {
      public readonly trustlineCurrencyService = inject(TrustlineCurrencyService);
      public readonly trustlineViewModelService = inject(TrustlineViewModelService);
      public readonly cdr = inject(ChangeDetectorRef);
+     private readonly themeService = inject(ThemeService);
+     readonly isDark = toSignal(this.themeService.darkMode$, { initialValue: false });
 
      constructor() {
           effect(() => {

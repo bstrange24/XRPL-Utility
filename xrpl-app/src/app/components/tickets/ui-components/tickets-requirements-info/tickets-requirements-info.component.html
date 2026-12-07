@@ -1,6 +1,6 @@
 <div class="space-y-6 p-3">
      <!-- Collapsible Header -->
-     <button (click)="isExpanded.set(!isExpanded())" class="requirement-main">
+     <button (click)="isExpanded.set(!isExpanded())" class="requirement-main" [style.background]="isDark() ? '#111827 !important' : null" [style.border-color]="isDark() ? '#334155' : null">
           <div class="flex items-center gap-3">
                <ng-icon name="heroInformationCircle" size="22" class="text-blue-600" />
                <span class="font-semibold text-gray-900">Tickets Info</span>
@@ -9,22 +9,22 @@
           <lucide-icon [name]="isExpanded() ? 'chevron-up' : 'chevron-down'" size="16" />
      </button>
 
-     <!-- Collapsible Content -->
+     <!-- Collapsible Content with Animation -->
      @if (isExpanded()) {
      <div [@expandCollapse] class="space-y-6 overflow-hidden">
           <!-- Main Info -->
-          <div class="rounded-2xl border border-gray-200 bg-white p-5">
+          <div class="rounded-2xl border border-gray-200 bg-white p-5" [style.background]="isDark() ? '#111827 !important' : null" [style.border-color]="isDark() ? '#334155' : null">
                <h3 class="font-semibold text-gray-900 mb-2">XRPL Tickets</h3>
                <p class="text-sm text-gray-600">Tickets reserve sequence numbers in advance, allowing transactions to be sent out-of-order or in parallel without depending on the account's current Sequence.</p>
           </div>
 
           <!-- Requirements -->
-          <div class="rounded-2xl border border-gray-200 bg-white p-5">
+          <div class="rounded-2xl border border-gray-200 bg-white p-5" [style.background]="isDark() ? '#111827 !important' : null" [style.border-color]="isDark() ? '#334155' : null">
                <h4 class="font-semibold text-gray-900 mb-5">How Tickets Work</h4>
 
                <div class="space-y-5">
                     <!-- Ticket Creation -->
-                    <div class="border border-gray-100 rounded-2xl p-5">
+                    <div class="border border-gray-100 rounded-2xl p-5" [style.background]="isDark() ? '#111827 !important' : null" [style.border-color]="isDark() ? '#334155' : null">
                          <div class="flex items-center gap-2 mb-4">
                               <span class="inline-flex items-center gap-1.5 px-3.5 py-1 text-sm font-medium bg-green-100 text-green-700 rounded-full">
                                    <ng-icon name="heroTicket" size="14" class="text-green-700" />
@@ -44,7 +44,7 @@
                     </div>
 
                     <!-- Using a Ticket -->
-                    <div class="border border-gray-100 rounded-2xl p-5">
+                    <div class="border border-gray-100 rounded-2xl p-5" [style.background]="isDark() ? '#111827 !important' : null" [style.border-color]="isDark() ? '#334155' : null">
                          <div class="flex items-center gap-2 mb-4">
                               <span class="inline-flex items-center gap-1.5 px-3.5 py-1 text-sm font-medium bg-green-100 text-green-700 rounded-full">
                                    <ng-icon name="heroTicket" size="14" class="text-green-700" />
@@ -66,7 +66,7 @@
           </div>
 
           <!-- Important Notes -->
-          <div class="rounded-2xl border border-amber-200 bg-amber-50 p-5">
+          <div class="rounded-2xl border border-amber-200 bg-amber-50 p-5" [style.background]="isDark() ? '#111827 !important' : null" [style.border-color]="isDark() ? '#334155' : null">
                <h4 class="font-semibold text-amber-800 mb-4 flex items-center gap-2"><ng-icon name="heroDocumentText" size="16" class="text-amber-800 flex-shrink-0 mt-0.5" />Important Notes</h4>
 
                <ul class="text-sm text-amber-700 space-y-3 list-disc pl-5">

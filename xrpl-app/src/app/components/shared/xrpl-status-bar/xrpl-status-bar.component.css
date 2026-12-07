@@ -18,6 +18,11 @@ button {
      background-color: rgba(255, 255, 255, 0.05);
 }
 
+.status-network {
+     min-width: 118px;
+     justify-content: space-between;
+}
+
 /* xrpl-status-bar.component.css */
 .status-bar {
      position: sticky;
@@ -38,5 +43,20 @@ button {
           position: static;
           overflow-x: auto;
           -webkit-overflow-scrolling: touch;
+     }
+
+     .mobile-status-inner {
+          justify-content: flex-start !important;
+          padding-inline: 12px !important;
+     }
+
+     .mobile-status-inner> :not(:first-child):not(:nth-child(2)):not(:nth-child(3)) {
+          display: none;
+     }
+
+     .mobile-status-inner app-connection-status {
+          display: inline-flex !important;
+          flex: none;
+          margin-left: auto;
      }
 }

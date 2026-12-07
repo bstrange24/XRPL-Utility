@@ -1,4 +1,4 @@
-import { ChangeDetectionStrategy, Component, DestroyRef, OnInit, inject, signal } from '@angular/core';
+import { ChangeDetectionStrategy, Component, DestroyRef, HostListener, OnInit, inject, signal, effect, computed } from '@angular/core';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { Title } from '@angular/platform-browser';
 import { Router, NavigationStart, NavigationEnd, NavigationCancel, NavigationError, ActivatedRoute, RouterOutlet } from '@angular/router';
@@ -34,6 +34,16 @@ import { NetworkModalService } from './services/utils/network-modal/network-moda
 })
 export class AppComponent extends WalletDestinationBase implements OnInit {
      readonly isNavigating = signal(false);
+     readonly isMobileViewport = signal(typeof window !== 'undefined' && window.matchMedia('(max-width: 1023px)').matches);
+     readonly pageTitle = signal('XRPL Utility');
+     sidebarCollapsed = false;
+     walletDrawerOpen = signal(true);
+     inspectorOpen = signal(true);
+     mobileWalletDrawerOpen = signal(false);
+     mobileInspectorOpen = signal(false);
+     accountMenuOpen = signal(false);
+     walletSearch = signal('');
+     inspectorTab = signal<'summary' | 'details'>('summary');
      private readonly destroyRef = inject(DestroyRef);
      private readonly router = inject(Router);
      private readonly activatedRoute = inject(ActivatedRoute);
@@ -43,6 +53,23 @@ export class AppComponent extends WalletDestinationBase implements OnInit {
 
      constructor(walletManager: WalletManagerService, transactionUiService: TransactionUiService, transactionDropdownService: TransactionDropdownService, walletDataService: WalletDataService, txEnvironmentService: TxEnvironmentService, copyUtilService: CopyUtilService, toastService: ToastService, acccountDataService: AcccountDataService, route: ActivatedRoute, storageService: StorageService) {
           super(walletManager, transactionUiService, transactionDropdownService, walletDataService, txEnvironmentService, copyUtilService, toastService, acccountDataService, route, storageService);
+          const isMobileViewport = typeof window !== 'undefined' && window.matchMedia('(max-width: 1023px)').matches;
+          if (isMobileViewport) {
+               this.walletDrawerOpen.set(false);
+               this.inspectorOpen.set(false);
+               this.mobileWalletDrawerOpen.set(false);
+               this.mobileInspectorOpen.set(false);
+          }
+          this.walletDrawerOpen.set(false);
+          effect(() => {
+               localStorage.setItem('walletDrawerOpen', this.walletDrawerOpen().toString());
+          });
+          effect(() => {
+               if (typeof document === 'undefined') return;
+               const hasMobileOverlay = this.isMobileViewport() && (this.accountMenuOpen() || this.mobileWalletDrawerOpen() || this.mobileInspectorOpen());
+               document.documentElement.classList.toggle('mobile-overlay-open', hasMobileOverlay);
+               document.body.classList.toggle('mobile-overlay-open', hasMobileOverlay);
+          });
           this.transactionDropdownService.setupAutoSelectOnValidTypedAddress(this.destinationSearchQuery, this.selectedDestinationAddress, this.destinationMap);
           this.txUiService.clearAllOptionsAndMessages();
      }
@@ -58,15 +85,119 @@ export class AppComponent extends WalletDestinationBase implements OnInit {
      }
 
      selectWallet(wallet: Wallet): void {
-          if (wallet?.address === this.currentWallet()?.address) return;
+          if (wallet?.address !== this.currentWallet()?.address) {
+               const index = this.walletManager.wallets().findIndex(w => w.address === wallet.address);
+               if (index !== -1) {
+                    this.walletManager.setSelectedIndex(index);
+               }
+          }
+          this.walletDrawerOpen.set(false);
+     }
 
-          const index = this.walletManager.wallets().findIndex(w => w.address === wallet.address);
-          if (index !== -1) {
-               this.walletManager.setSelectedIndex(index); // ← Let service handle it
+     readonly filteredAccountMenuWallets = computed(() => {
+          const query = this.walletSearch().trim().toLowerCase();
+          const groups = this.walletManager.groups();
+          return this.walletManager.wallets()
+               .map((wallet, index) => ({
+                    wallet,
+                    index,
+                    groupName: groups.find(group => group.id === wallet.groupId)?.name || 'Ungrouped',
+               }))
+               .filter(({ wallet, groupName }) => {
+                    if (!query) return true;
+                    const name = (wallet.name || '').toLowerCase();
+                    const address = (wallet.address || wallet.classicAddress || '').toLowerCase();
+                    return name.includes(query) || address.includes(query) || groupName.toLowerCase().includes(query);
+               });
+     });
+
+     readonly accountMenuSelectedName = computed(() => {
+          const wallet = this.walletManager.currentWallet();
+          return wallet?.name || (wallet?.address ? `Wallet ${this.walletManager.selectedIndex() + 1}` : 'Accounts');
+     });
+
+     readonly accountMenuSelectedBalance = computed(() => {
+          const wallet = this.walletManager.currentWallet();
+          const balance = Number(wallet?.balance ?? 0);
+          return Number.isFinite(balance) ? balance.toFixed(2) : '0.00';
+     });
+
+     readonly accountMenuSelectedAddress = computed(() => {
+          const address = this.walletManager.currentWallet()?.address || '';
+          return address.length > 10 ? `${address.slice(0, 5)}...${address.slice(-5)}` : address;
+     });
+
+     readonly accountMenuSelectedIndex = computed(() => this.walletManager.selectedIndex());
+
+     toggleAccountMenu(): void {
+          const willOpen = !this.accountMenuOpen();
+          if (willOpen) {
+               this.mobileInspectorOpen.set(false);
+               this.inspectorOpen.set(false);
+               this.mobileWalletDrawerOpen.set(false);
+          }
+          this.accountMenuOpen.set(willOpen);
+          if (!willOpen) this.walletSearch.set('');
+     }
+
+     closeAccountMenu(): void {
+          this.accountMenuOpen.set(false);
+          this.walletSearch.set('');
+     }
+
+     setWalletSearch(event: Event): void {
+          this.walletSearch.set((event.target as HTMLInputElement).value);
+     }
+
+     selectMenuWallet(index: number): void {
+          const wallet = this.walletManager.wallets()[index];
+          if (!wallet) return;
+          this.selectWallet(wallet);
+          this.closeAccountMenu();
+     }
+
+     openWalletManagement(): void {
+          this.closeAccountMenu();
+          if (this.isMobileViewport()) {
+               this.mobileInspectorOpen.set(false);
+               this.mobileWalletDrawerOpen.set(true);
+          } else {
+               this.walletDrawerOpen.set(true);
           }
      }
 
+     toggleWalletDrawer(): void {
+          if (this.isMobileViewport()) {
+               const willOpen = !this.mobileWalletDrawerOpen();
+               if (willOpen) {
+                    this.mobileInspectorOpen.set(false);
+                    this.closeAccountMenu();
+               }
+               this.mobileWalletDrawerOpen.set(willOpen);
+               return;
+          }
+          this.walletDrawerOpen.update(open => !open);
+     }
+
+     toggleInspector(): void {
+          if (this.isMobileViewport()) {
+               const willOpen = !this.mobileInspectorOpen();
+               if (willOpen) {
+                    this.mobileWalletDrawerOpen.set(false);
+                    this.closeAccountMenu();
+               }
+               this.mobileInspectorOpen.set(willOpen);
+               return;
+          }
+          this.inspectorOpen.update(open => !open);
+     }
+
+     setInspectorTab(tab: 'summary' | 'details'): void {
+          this.inspectorTab.set(tab);
+     }
+
      ngOnInit() {
+          this.onViewportResize();
           void this.xrplService.getClient().catch(error => {
                console.error('Failed to establish initial XRPL connection:', error);
           });
@@ -95,12 +226,45 @@ export class AppComponent extends WalletDestinationBase implements OnInit {
                )
                .subscribe(data => {
                     if (data?.['title']) {
-                         // Add check for data being truthy
+                         this.pageTitle.set(data['title']);
                          this.titleService.setTitle(data['title']);
                     } else {
+                         this.pageTitle.set('XRPL App');
                          this.titleService.setTitle('XRPL App');
                     }
                });
+     }
+
+     @HostListener('window:resize')
+     onViewportResize(): void {
+          const isMobile = typeof window !== 'undefined' && window.matchMedia('(max-width: 1023px)').matches;
+          const changed = this.isMobileViewport() !== isMobile;
+          this.isMobileViewport.set(isMobile);
+          if (changed && isMobile) {
+               this.walletDrawerOpen.set(false);
+               this.inspectorOpen.set(false);
+               this.mobileWalletDrawerOpen.set(false);
+               this.mobileInspectorOpen.set(false);
+          }
+     }
+
+     @HostListener('document:click', ['$event'])
+     onDocumentClick(event: MouseEvent): void {
+          const target = event.target as HTMLElement;
+          if (!target.closest('.account-selector-wrap') && !target.closest('.account-selector-menu') && !target.closest('.mobile-drawer-actions')) {
+               this.closeAccountMenu();
+          }
+     }
+
+     @HostListener('document:keydown.escape')
+     onEscapeKey(): void {
+          this.closeAccountMenu();
+          if (this.isMobileViewport()) {
+               this.mobileWalletDrawerOpen.set(false);
+               this.mobileInspectorOpen.set(false);
+          } else {
+               this.walletDrawerOpen.set(false);
+          }
      }
 
      openNetworkModal() {

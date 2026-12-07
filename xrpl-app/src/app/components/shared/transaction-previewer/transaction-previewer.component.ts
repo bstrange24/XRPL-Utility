@@ -5,6 +5,8 @@ import { NgIcon } from '@ng-icons/core';
 import { LucideAngularModule } from 'lucide-angular';
 import { ToastService } from '../../../services/utils/toast/toast.service';
 import { AppConstants } from '../../../core/app.constants';
+import { ThemeService } from '../../../services/utils/theme/theme.service';
+import { toSignal } from '@angular/core/rxjs-interop';
 
 @Component({
      selector: 'app-transaction-previewer',
@@ -16,6 +18,8 @@ import { AppConstants } from '../../../core/app.constants';
 export class TransactionPreviewerComponent implements OnInit, OnChanges {
      public readonly parser = inject(TransactionPreviewParserService);
      public readonly toastService = inject(ToastService);
+     private readonly themeService = inject(ThemeService);
+     readonly isDark = toSignal(this.themeService.darkMode$, { initialValue: false });
 
      @Input() transactionData: any;
      @Input() accountInfo?: any;

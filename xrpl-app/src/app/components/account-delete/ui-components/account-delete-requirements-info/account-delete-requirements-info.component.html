@@ -1,6 +1,6 @@
 <div class="space-y-6 p-3">
      <!-- Collapsible Header -->
-     <button (click)="isExpanded.set(!isExpanded())" class="requirement-main">
+     <button (click)="isExpanded.set(!isExpanded())" class="requirement-main" [style.background]="isDark() ? '#111827 !important' : null" [style.border-color]="isDark() ? '#334155' : null">
           <div class="flex items-center gap-3">
                <ng-icon name="heroInformationCircle" size="22" class="text-blue-600" />
                <span class="font-semibold text-gray-900">Delete Account Info</span>
@@ -13,18 +13,18 @@
      @if (isExpanded()) {
      <div [@expandCollapse] class="space-y-6 overflow-hidden">
           <!-- Main Description -->
-          <div class="rounded-2xl border border-gray-200 bg-white p-5">
+          <div class="rounded-2xl border border-gray-200 bg-white p-5" [style.background]="isDark() ? '#111827 !important' : null" [style.border-color]="isDark() ? '#334155' : null">
                <h3 class="font-semibold text-gray-900 mb-2">AccountDelete</h3>
                <p class="text-sm text-gray-600">AccountDelete permanently removes an XRPL account from the ledger and transfers any remaining XRP (after burning the deletion fee) to a destination address.</p>
           </div>
 
           <!-- Requirements -->
-          <div class="rounded-2xl border border-gray-200 bg-white p-5">
+          <div class="rounded-2xl border border-gray-200 bg-white p-5" [style.background]="isDark() ? '#111827 !important' : null" [style.border-color]="isDark() ? '#334155' : null">
                <h4 class="font-semibold text-gray-900 mb-5">Requirements</h4>
 
                <div class="space-y-5">
                     <!-- Transaction Requirements -->
-                    <div class="border border-gray-100 rounded-2xl p-5">
+                    <div class="border border-gray-100 rounded-2xl p-5" [style.background]="isDark() ? '#111827 !important' : null" [style.border-color]="isDark() ? '#334155' : null">
                          <div class="flex items-center gap-2 mb-4">
                               <span class="inline-flex items-center gap-1.5 px-3.5 py-1 text-sm font-medium bg-red-100 text-red-700 rounded-full">
                                    <ng-icon name="heroTrash" size="14" class="text-red-700" />
@@ -48,7 +48,7 @@
                     </div>
 
                     <!-- Ledger Preconditions -->
-                    <div class="border border-gray-100 rounded-2xl p-5">
+                    <div class="border border-gray-100 rounded-2xl p-5" [style.background]="isDark() ? '#111827 !important' : null" [style.border-color]="isDark() ? '#334155' : null">
                          <div class="flex items-center gap-2 mb-4">
                               <span class="inline-flex items-center gap-1.5 px-3.5 py-1 text-sm font-medium bg-amber-100 text-amber-700 rounded-full">
                                    <ng-icon name="heroLockClosed" size="14" class="text-amber-700" />
@@ -81,7 +81,7 @@
           </div>
 
           <!-- Cleanup Checklist -->
-          <div class="rounded-2xl border border-gray-200 bg-white p-5">
+          <div class="rounded-2xl border border-gray-200 bg-white p-5" [style.background]="isDark() ? '#111827 !important' : null" [style.border-color]="isDark() ? '#334155' : null">
                <h4 class="font-semibold text-gray-900 mb-4 flex items-center gap-2">Recommended Cleanup Before Deletion</h4>
                <ul class="text-sm text-gray-700 space-y-3">
                     <li class="flex gap-3">
@@ -108,7 +108,7 @@
           </div>
 
           <!-- Important Notes + Warning -->
-          <div class="rounded-2xl border border-amber-200 bg-amber-50 p-5">
+          <div class="rounded-2xl border border-amber-200 bg-amber-50 p-5" [style.background]="isDark() ? '#111827 !important' : null" [style.border-color]="isDark() ? '#334155' : null">
                <h4 class="font-semibold text-amber-800 mb-4 flex items-center gap-2"><ng-icon name="heroDocumentText" size="16" class="text-amber-800 flex-shrink-0 mt-0.5" />Important Notes</h4>
                <ul class="text-sm text-amber-700 space-y-3 list-disc pl-5">
                     <li>The transaction burns a <strong>special deletion fee</strong> (much higher than normal fees).</li>
@@ -119,7 +119,7 @@
                </ul>
           </div>
 
-          <div class="rounded-2xl border border-red-200 bg-red-50 p-5">
+          <div class="rounded-2xl border border-red-200 bg-red-50 p-5" [style.background]="isDark() ? '#111827 !important' : null" [style.border-color]="isDark() ? '#334155' : null">
                <h5 class="font-semibold text-red-800 mb-4 flex items-center gap-2"><ng-icon name="heroExclamationTriangle" size="16" class="text-red-800 flex-shrink-0 mt-0.5" />Permanent & Irreversible Action</h5>
                <ul class="text-sm text-red-700 space-y-2 list-disc pl-5">
                     <li>Once deleted, the account's ledger state is <strong>permanently removed</strong>, but the classic address itself can still receive XRP again and effectively become <strong>active as a new unfunded account.</strong></li>

@@ -112,6 +112,131 @@ describe('NavbarComponent', () => {
           });
      });
 
+     describe('Grouped sidebar', () => {
+          it('should treat MPT as part of the NFTs & MPT group', () => {
+               expect(component.isNftsActive()).toBeFalse();
+               spyOnProperty(router, 'url', 'get').and.returnValue('/mpt');
+               expect(component.isNftsActive()).toBeTrue();
+          });
+          it('should use the hamburger icon in both sidebar states', () => {
+               const iconName = () => fixture.nativeElement.querySelector('.sidebar-collapse-button ng-icon')?.getAttribute('ng-reflect-name') || fixture.nativeElement.querySelector('.sidebar-collapse-button ng-icon')?.getAttribute('name');
+               expect(component.isSidebarCollapsed()).toBeFalse();
+               expect(iconName()).toBe('heroBars3');
+               component.toggleSidebar();
+               fixture.detectChanges();
+               expect(iconName()).toBe('heroBars3');
+          });
+
+          it('should open the network modal from collapsed network controls', () => {
+               component.toggleSidebar();
+               fixture.detectChanges();
+               spyOn(component.openNetworkModalEvent, 'emit');
+               component.openNetworkModal();
+               expect(component.openNetworkModalEvent.emit).toHaveBeenCalled();
+          });
+          it('should open nested flyout menus while collapsed', () => {
+               component.toggleSidebar();
+               component.toggleSection('escrows');
+               expect(component.flyoutSection()).toBe('escrows');
+
+               component.toggleSection('escrows');
+               expect(component.flyoutSection()).toBeNull();
+          });
+
+          it('should initialize expanded accounts section', () => {
+               expect(component.expandedSection()).toBe('accounts');
+               expect(component.isSectionExpanded('accounts')).toBeTrue();
+          });
+
+          it('should toggle sidebar sections', () => {
+               component.toggleSection('defi');
+               expect(component.expandedSection()).toBe('defi');
+               expect(component.isSectionExpanded('defi')).toBeTrue();
+
+               component.toggleSection('defi');
+               expect(component.expandedSection()).toBeNull();
+          });
+
+          it('should collapse and expand the sidebar', () => {
+               spyOn(component.sidebarCollapsedChange, 'emit');
+               component.toggleSidebar();
+               expect(component.isSidebarCollapsed()).toBeTrue();
+               expect(component.expandedSection()).toBeNull();
+               expect(component.sidebarCollapsedChange.emit).toHaveBeenCalledWith(true);
+
+               component.toggleSidebar();
+               expect(component.isSidebarCollapsed()).toBeFalse();
+               expect(component.sidebarCollapsedChange.emit).toHaveBeenCalledWith(false);
+          });
+
+          it('should render the desktop sidebar and mobile header', () => {
+               const sidebar = fixture.debugElement.query(By.css('.sidebar-desktop'));
+               const mobileHeader = fixture.debugElement.query(By.css('.mobile-navigation'));
+               expect(sidebar).toBeTruthy();
+               expect(mobileHeader).toBeTruthy();
+          });
+
+          it('should group account routes in the sidebar', () => {
+               const accountLinks = fixture.nativeElement.querySelectorAll('.sidebar-submenu a');
+               expect(accountLinks.length).toBeGreaterThan(0);
+          });
+
+          it('should expose valid route links for desktop navigation', () => {
+               const routeLinks = Array.from(fixture.nativeElement.querySelectorAll('.sidebar-desktop a[href]')) as HTMLAnchorElement[];
+               expect(routeLinks.length).toBeGreaterThan(10);
+               expect(routeLinks.every(link => link.getAttribute('href')?.startsWith('/'))).toBeTrue();
+          });
+
+          it('should expose the grouped DeFi routes', () => {
+               component.toggleSection('defi');
+               fixture.detectChanges();
+               const defiLinks = Array.from(fixture.nativeElement.querySelectorAll('.sidebar-submenu a[href="/vault"], .sidebar-submenu a[href="/loan-broker"], .sidebar-submenu a[href="/loan"]')) as HTMLAnchorElement[];
+               expect(defiLinks.length).toBe(3);
+          });
+
+          it('should render the mobile route drawer with route links', () => {
+               component.isMobileMenuOpen.set(true);
+               fixture.detectChanges();
+               const mobileDrawer = fixture.nativeElement.querySelector('.mobile-navigation-drawer');
+               const sendLink = fixture.nativeElement.querySelector('.mobile-drawer-navigation a[href="/send-xrp"]');
+               expect(mobileDrawer).toBeTruthy();
+               expect(sendLink).toBeTruthy();
+          });
+
+          it('should render the network selector in the sidebar footer', () => {
+               const networkButton = fixture.nativeElement.querySelector('.sidebar-network');
+               expect(networkButton).toBeTruthy();
+               expect(networkButton.getAttribute('aria-label')).toContain('Change network');
+          });
+
+          it('should keep footer controls separate in the expanded sidebar', () => {
+               const footer = fixture.nativeElement.querySelector('.sidebar-footer');
+               const network = fixture.nativeElement.querySelector('.sidebar-network');
+               const status = fixture.nativeElement.querySelector('.sidebar-footer app-connection-status');
+               const theme = fixture.nativeElement.querySelector('.sidebar-theme-button');
+               expect(footer).toBeTruthy();
+               expect(network).toBeTruthy();
+               expect(status).toBeTruthy();
+               expect(theme).toBeTruthy();
+               expect(component.isSidebarCollapsed()).toBeFalse();
+          });
+
+          it('should place expanded network status below the network and theme controls', () => {
+               const footer = fixture.nativeElement.querySelector('.sidebar-footer');
+               const status = fixture.nativeElement.querySelector('.sidebar-footer app-connection-status');
+               expect(getComputedStyle(footer).gridTemplateRows).toContain(' ');
+               expect(status).toBeTruthy();
+          });
+
+          it('should render a compact status indicator when collapsed', () => {
+               component.toggleSidebar();
+               fixture.detectChanges();
+               const status = fixture.nativeElement.querySelector('.collapsed-status');
+               expect(status).toBeTruthy();
+               expect(status.querySelector('.status-dot')).toBeTruthy();
+          });
+     });
+
      describe('Theme service', () => {
           it('should have isDark signal', () => {
                expect(component.isDark).toBeDefined();
@@ -253,7 +378,7 @@ describe('NavbarComponent', () => {
 
      describe('Template rendering', () => {
           it('should render logo text', () => {
-               const logoText = fixture.debugElement.query(By.css('.font-semibold.text-xl'));
+               const logoText = fixture.debugElement.query(By.css('.sidebar-logo-text'));
                expect(logoText).toBeTruthy();
                expect(logoText.nativeElement.textContent).toContain('XRPL Utility');
           });
@@ -264,8 +389,7 @@ describe('NavbarComponent', () => {
           });
 
           it('should have mobile menu button', () => {
-               // Use attribute selector for ng-icon or find by class that doesn't have colon
-               const mobileButton = fixture.debugElement.query(By.css('button[class*="p-2"]'));
+               const mobileButton = fixture.debugElement.query(By.css('.mobile-menu-button'));
                expect(mobileButton).toBeTruthy();
           });
      });

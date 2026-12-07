@@ -1,0 +1,40 @@
+:host {
+     display: block;
+}
+
+.loading-dialog {
+     min-width: 320px;
+     max-width: 420px;
+     display: flex;
+     align-items: center;
+     gap: 18px;
+     padding: 22px 24px;
+}
+
+.loading-dialog-copy {
+     min-width: 0;
+}
+
+.loading-dialog-copy h2 {
+     margin: 0 0 5px;
+     color: #0f172a;
+     font-size: 16px;
+     font-weight: 800;
+}
+
+.loading-dialog-copy p {
+     margin: 0;
+     color: #64748b;
+     font-size: 13px;
+     line-height: 1.5;
+}
+
+:host-context(.dark) .loading-dialog-copy h2,
+.dark .loading-dialog-copy h2 {
+     color: #e5e7eb;
+}
+
+:host-context(.dark) .loading-dialog-copy p,
+.dark .loading-dialog-copy p {
+     color: #94a3b8;
+}

@@ -3,9 +3,13 @@ import { NgIcon } from '@ng-icons/core';
 import { LucideAngularModule } from 'lucide-angular';
 import { expandCollapse } from '../../../../services/utils/animations/animations.service';
 import { CommonModule } from '@angular/common';
+import { inject } from '@angular/core';
+import { ThemeService } from '../../../../services/utils/theme/theme.service';
+import { toSignal } from '@angular/core/rxjs-interop';
 
 @Component({
      selector: 'app-requirements-info',
+     standalone: true,
      imports: [CommonModule, NgIcon, LucideAngularModule],
      templateUrl: './permissioned-domain-requirements-info.component.html',
      styleUrl: './permissioned-domain-requirements-info.component.css',
@@ -13,6 +17,8 @@ import { CommonModule } from '@angular/common';
      changeDetection: ChangeDetectionStrategy.OnPush,
 })
 export class PermissionedDomainRequirementsInfoComponent {
+     private readonly themeService = inject(ThemeService);
+     readonly isDark = toSignal(this.themeService.darkMode$, { initialValue: false });
      activeTab = input.required<Signal<'setPermissionedDomain' | 'deletePermissionedDomain'>>();
 
      // Collapsible state

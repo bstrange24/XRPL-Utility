@@ -1,0 +1,11 @@
+:host-context(.dark) .wallet-operation-result-success,
+.dark .wallet-operation-result-success {
+     background: linear-gradient(135deg, #172033 0%, #111827 72%) !important;
+     border-color: #3b82f6 !important;
+}
+
+:host-context(.dark) .wallet-operation-result-failure,
+.dark .wallet-operation-result-failure {
+     background: linear-gradient(135deg, #2a1b20 0%, #111827 72%) !important;
+     border-color: #ef4444 !important;
+}

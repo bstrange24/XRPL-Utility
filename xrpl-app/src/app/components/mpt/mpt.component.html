@@ -134,7 +134,7 @@
                          } @else if (tab === 'updateMpt') {
                          <button type="button" class="btn-primary" [class.opacity-50]="!canPerformAction()" [attr.aria-disabled]="!canPerformAction()" [attr.tabindex]="!canPerformAction() ? 0 : null" (click)="canPerformAction() ? performAction() : null" [disabled]="false">Update MPT</button>
                          } @else if (tab === 'confidentialMpt') {
-                         <button type="button" class="btn-primary" [class.opacity-50]="!canPerformAction()" [attr.aria-disabled]="!canPerformAction()" [attr.tabindex]="!canPerformAction() ? 0 : null" (click)="canPerformAction() ? submitConfidentialAction() : null" [disabled]="false">Submit Confidential MPT</button>
+                         <button type="button" class="btn-primary" [class.opacity-50]="!canPerformAction()" [attr.aria-disabled]="!canPerformAction()" [attr.tabindex]="!canPerformAction() ? 0 : null" (click)="canPerformAction() ? submitConfidentialAction() : null" [disabled]="false">Confidential MPT</button>
                          } @else if (tab === 'clawbackMpt') {
                          <button type="button" class="btn-blue whitespace-nowrap" [class.opacity-50]="!canPerformAction()" [attr.aria-disabled]="!canPerformAction()" [attr.tabindex]="!canPerformAction() ? 0 : null" (click)="canPerformAction() ? performAction() : null" [disabled]="false">{{ mptUtilService.clawbackMptButtonLabel() }}</button>
                          } @else if (tab === 'destroyMpt') {

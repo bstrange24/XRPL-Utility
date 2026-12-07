@@ -13,7 +13,7 @@
                </div>
 
                <!-- Selected Wallet Display -->
-               <div class="flex items-center justify-between gap-3 rounded-2xl border border-gray-100 bg-gray-50 p-3">
+               <div class="flex items-center justify-between gap-3 rounded-2xl border border-gray-100 bg-gray-50 p-3"  [style.background]="isDark() ? '#111827 !important' : null" [style.border-color]="isDark() ? '#334155' : null">
                     <span class="text-sm font-medium text-gray-600">Selected:</span>
                     <code class="max-w-[70%] break-all text-right font-mono text-sm text-gray-900"> {{ walletsStoreService.selectedAddress() || 'No wallet selected' }} </code>
                </div>

@@ -338,6 +338,15 @@ describe('SendChecksComponent', () => {
           expect(component).toBeTruthy();
      });
 
+     it('should render standardized card and sticky action surfaces', () => {
+          component.viewModel.activeTab.set('createCheck');
+          fixture.detectChanges();
+          const card = fixture.nativeElement.querySelector('.card-base');
+          const actionBar = fixture.nativeElement.querySelector('.main-button-section');
+          expect(card).toBeTruthy();
+          expect(actionBar).toBeTruthy();
+     });
+
      // In the describe blocks you can now safely call setTab etc.
      it('should set activeTab to valid tab value', async () => {
           await component.setTab('cashCheck');

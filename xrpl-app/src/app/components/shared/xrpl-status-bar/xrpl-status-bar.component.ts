@@ -6,10 +6,11 @@ import { ToastService } from '../../../services/utils/toast/toast.service';
 import { NetworkModalService } from '../../../services/utils/network-modal/network-modal.service';
 import { LucideAngularModule } from 'lucide-angular';
 import { NgIcon } from '@ng-icons/core';
+import { ConnectionStatusComponent } from '../connection-status/connection-status.component';
 
 @Component({
      selector: 'app-xrpl-status-bar',
-     imports: [CommonModule, NgIcon, LucideAngularModule],
+     imports: [CommonModule, NgIcon, LucideAngularModule, ConnectionStatusComponent],
      templateUrl: './xrpl-status-bar.component.html',
      styleUrl: './xrpl-status-bar.component.css',
 })

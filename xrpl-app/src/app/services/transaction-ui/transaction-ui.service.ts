@@ -29,7 +29,7 @@ export class TransactionUiService {
      result = signal<string>('');
      txSignal = signal<any[]>([]);
      txResultSignal = signal<any[]>([]);
-     walletOperationResult = signal<{ address: string; name?: string; encryptionAlgorithm?: string; action: 'created' | 'derived' } | null>(null);
+     walletOperationResult = signal<{ address: string; name?: string; encryptionAlgorithm?: string; action: 'created' | 'derived'; status: 'success' | 'failed'; message?: string } | null>(null);
      txHashSignal = signal<string[]>([]);
      wantsOptions = signal<boolean>(false);
      infoPanelExpanded = signal<boolean>(false);
@@ -112,6 +112,16 @@ export class TransactionUiService {
                name: wallet.name,
                encryptionAlgorithm: wallet.encryptionAlgorithm,
                action,
+               status: 'success',
+          });
+     }
+
+     setWalletOperationFailure(action: 'created' | 'derived', message: string) {
+          this.walletOperationResult.set({
+               address: '',
+               action,
+               status: 'failed',
+               message,
           });
      }
 

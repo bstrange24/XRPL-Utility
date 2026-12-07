@@ -27,6 +27,8 @@ import { FieldHelperComponent } from '../field-helper/field-helper.component';
 import { InputIconsComponent } from '../input-icons/input-icons.component';
 import { SelectItem, SelectSearchDropdownComponent } from '../ui-components/select-search-dropdown/select-search-dropdown.component';
 import { OverlayModule } from '@angular/cdk/overlay';
+import { ThemeService } from '../../../services/utils/theme/theme.service';
+import { toSignal } from '@angular/core/rxjs-interop';
 
 @Component({
      selector: 'app-transaction-options-section',
@@ -37,6 +39,8 @@ import { OverlayModule } from '@angular/cdk/overlay';
      changeDetection: ChangeDetectionStrategy.OnPush,
 })
 export class TransactionOptionsSectionComponent {
+     private readonly themeService = inject(ThemeService);
+     readonly isDark = toSignal(this.themeService.darkMode$, { initialValue: false });
      public readonly txUiService = inject(TransactionUiService);
      public readonly utilsService = inject(UtilsService);
      public readonly credentialStore = inject(CredentialStore);

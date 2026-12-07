@@ -12,6 +12,8 @@ import { TransactionResultsComponent } from '../transaction-results/transaction-
 import { TransactionPreviewerComponent } from '../transaction-previewer/transaction-previewer.component';
 import { ParsedTransactionPreview, TransactionPreviewParserService } from '../../../services/transaction-preview-parser/transaction-preview-parser.service';
 import { AccountConfiguratorStoreService } from '../../../services/account-configurator/account-configurator-store/account-configurator-store.service';
+import { ThemeService } from '../../../services/utils/theme/theme.service';
+import { toSignal } from '@angular/core/rxjs-interop';
 
 @Component({
      selector: 'app-transaction-preview',
@@ -27,6 +29,8 @@ export class TransactionPreviewComponent extends PerformanceBaseComponent implem
      public readonly copyUtilService = inject(CopyUtilService);
      public readonly downloadUtilService = inject(DownloadUtilService);
      public readonly accountConfiguratorStoreService = inject(AccountConfiguratorStoreService);
+     private readonly themeService = inject(ThemeService);
+     readonly isDark = toSignal(this.themeService.darkMode$, { initialValue: false });
 
      @ViewChild('paymentJson') paymentJson!: ElementRef<HTMLElement>;
      @ViewChild('txResultJson') txResultJson!: ElementRef<HTMLElement>;

@@ -2,6 +2,9 @@ import { ChangeDetectionStrategy, Component, input, output, TemplateRef } from '
 import { NgIcon } from '@ng-icons/core';
 import { LucideAngularModule } from 'lucide-angular';
 import { animation, expandCollapse } from '../../../../../services/utils/animations/animations.service';
+import { inject } from '@angular/core';
+import { ThemeService } from '../../../../../services/utils/theme/theme.service';
+import { toSignal } from '@angular/core/rxjs-interop';
 
 @Component({
      selector: 'app-summary-container',
@@ -13,6 +16,8 @@ import { animation, expandCollapse } from '../../../../../services/utils/animati
      changeDetection: ChangeDetectionStrategy.OnPush,
 })
 export class SummaryContainerComponent {
+     private readonly themeService = inject(ThemeService);
+     readonly isDark = toSignal(this.themeService.darkMode$, { initialValue: false });
      // Core inputs
      walletName = input<string>('');
      summaryText = input<string | null>(null);

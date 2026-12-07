@@ -1,6 +1,6 @@
 <div class="space-y-6 p-3">
      <!-- Collapsible Header -->
-     <button (click)="isExpanded.set(!isExpanded())" class="requirement-main">
+     <button (click)="isExpanded.set(!isExpanded())" class="requirement-main" [style.background]="isDark() ? '#111827 !important' : null" [style.border-color]="isDark() ? '#334155' : null">
           <div class="flex items-center gap-3">
                <ng-icon name="heroInformationCircle" size="22" class="text-blue-600" />
                <span class="font-semibold text-gray-900"> {{ page() ? 'Condition' : 'Time-Based' }} Info </span>
@@ -9,22 +9,23 @@
           <lucide-icon [name]="isExpanded() ? 'chevron-up' : 'chevron-down'" size="16" />
      </button>
 
+     <!-- Collapsible Content with Animation -->
      @if (isExpanded()) {
      <div [@expandCollapse] class="space-y-6 overflow-hidden">
           <!-- Main Description -->
-          <div class="rounded-2xl border border-gray-200 bg-white p-5">
+          <div class="rounded-2xl border border-gray-200 bg-white p-5" [style.background]="isDark() ? '#111827 !important' : null" [style.border-color]="isDark() ? '#334155' : null">
                <h3 class="font-semibold text-gray-900 mb-2">{{ page() ? 'Conditional Escrow' : 'Time-Based Escrow' }}</h3>
                <p class="text-sm text-gray-600">@if (page()) { Conditional Escrows lock XRP (or an issued token) until a cryptographic fulfillment is provided. } @else { Time-based Escrows lock XRP (or an issued token) until a specified future time. }</p>
           </div>
 
           <!-- Requirements Section -->
-          <div class="rounded-2xl border border-gray-200 bg-white p-5">
+          <div class="rounded-2xl border border-gray-200 bg-white p-5" [style.background]="isDark() ? '#111827 !important' : null" [style.border-color]="isDark() ? '#334155' : null">
                <h4 class="font-semibold text-gray-900 mb-5">Requirements</h4>
 
                <div class="space-y-5">
                     @if (page()) {
                     <!-- Conditional -->
-                    <div class="border border-gray-100 rounded-2xl p-5">
+                    <div class="border border-gray-100 rounded-2xl p-5" [style.background]="isDark() ? '#111827 !important' : null" [style.border-color]="isDark() ? '#334155' : null">
                          <div class="flex items-center gap-2 mb-4">
                               <span class="inline-flex items-center gap-1.5 px-3.5 py-1 text-sm font-medium bg-green-100 text-green-700 rounded-full">
                                    <lucide-icon name="split-icon" size="14" class="text-green-700" />
@@ -48,7 +49,7 @@
                     </div>
                     } @else {
                     <!-- Time-Based -->
-                    <div class="border border-gray-100 rounded-2xl p-5">
+                    <div class="border border-gray-100 rounded-2xl p-5" [style.background]="isDark() ? '#111827 !important' : null" [style.border-color]="isDark() ? '#334155' : null">
                          <div class="flex items-center gap-2 mb-4">
                               <span class="px-3.5 py-1 text-sm font-medium bg-blue-100 text-blue-700 rounded-full">⏱️ Time-Based</span>
                          </div>
@@ -68,8 +69,9 @@
           </div>
 
           <!-- Important Notes -->
-          <div class="rounded-2xl border border-amber-200 bg-amber-50 p-5">
+          <div class="rounded-2xl border border-amber-200 bg-amber-50 p-5" [style.background]="isDark() ? '#111827 !important' : null" [style.border-color]="isDark() ? '#334155' : null">
                <h4 class="font-semibold text-amber-800 mb-4 flex items-center gap-2"><ng-icon name="heroDocumentText" size="16" class="text-amber-800 flex-shrink-0 mt-0.5" />Important Notes</h4>
+
                <ul class="text-sm text-amber-700 space-y-3 list-disc pl-5">
                     @if (page()) {
                     <li><strong>Condition is required</strong> for conditional escrows.</li>
@@ -83,7 +85,7 @@
                </ul>
           </div>
 
-          <div class="rounded-2xl border border-red-200 bg-red-50 p-5">
+          <div class="rounded-2xl border border-red-200 bg-red-50 p-5"  [style.background]="isDark() ? '#111827 !important' : null" [style.border-color]="isDark() ? '#334155' : null">
                <h5 class="font-semibold text-red-800 mb-4 flex items-center gap-2"><ng-icon name="heroExclamationTriangle" size="16" class="text-red-800 flex-shrink-0 mt-0.5" />Important Warning</h5>
                <p class="text-red-700 text-sm">@if (page()) { If the fulfillment is never provided, funds may remain locked permanently unless CancelAfter is set. } @else { If no CancelAfter is set, the escrow cannot be canceled. }</p>
           </div>

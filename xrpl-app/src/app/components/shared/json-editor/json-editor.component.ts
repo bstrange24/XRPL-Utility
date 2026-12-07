@@ -1,12 +1,14 @@
-import { ChangeDetectionStrategy, Component, Input, Output, EventEmitter, ElementRef, ViewChild, signal, AfterViewInit, OnDestroy, SimpleChanges, OnChanges } from '@angular/core';
+import { ChangeDetectionStrategy, Component, Input, Output, EventEmitter, ElementRef, ViewChild, signal, AfterViewInit, OnDestroy, SimpleChanges, OnChanges, inject } from '@angular/core';
 import { Compartment, EditorState } from '@codemirror/state';
 import { EditorView, keymap, lineNumbers, ViewUpdate } from '@codemirror/view';
 import { defaultKeymap, indentWithTab } from '@codemirror/commands';
 import { json, jsonParseLinter } from '@codemirror/lang-json';
-import { vscodeLight } from '@uiw/codemirror-theme-vscode';
+import { vscodeDark, vscodeLight } from '@uiw/codemirror-theme-vscode';
 import { linter, lintGutter } from '@codemirror/lint';
 import { basicSetup } from 'codemirror';
 import { NgIcon } from '@ng-icons/core';
+import { ThemeService } from '../../../services/utils/theme/theme.service';
+import { Subscription } from 'rxjs';
 
 @Component({
      selector: 'app-json-editor',
@@ -16,13 +18,15 @@ import { NgIcon } from '@ng-icons/core';
      changeDetection: ChangeDetectionStrategy.OnPush,
 })
 export class JsonEditorComponent implements AfterViewInit, OnDestroy, OnChanges {
+     private readonly themeService = inject(ThemeService);
+     private themeSubscription?: Subscription;
      @Input() value = '';
      @Output() valueChange = new EventEmitter<string>();
 
      @ViewChild('editor') editorRef!: ElementRef;
 
      private view!: EditorView;
-     private readonly languageConf = new Compartment(); // For dynamic language/theme if needed
+     private readonly themeConf = new Compartment();
 
      jsonError = signal<string>('');
 
@@ -47,8 +51,7 @@ export class JsonEditorComponent implements AfterViewInit, OnDestroy, OnChanges 
                          doc: this.value,
                          extensions: [
                               basicSetup,
-                              // oneDark,
-                              vscodeLight,
+                              this.themeConf.of(this.themeService.isDark ? vscodeDark : vscodeLight),
                               json(),
                               lintGutter(), // Shows markers in the left gutter
                               linter(jsonParseLinter()), // Basic JSON syntax linting
@@ -79,6 +82,13 @@ export class JsonEditorComponent implements AfterViewInit, OnDestroy, OnChanges 
                          ],
                     }),
                     parent: this.editorRef.nativeElement,
+               });
+
+               this.themeSubscription = this.themeService.darkMode$.subscribe(isDark => {
+                    if (!this.view) return;
+                    this.view.dispatch({
+                         effects: this.themeConf.reconfigure(isDark ? vscodeDark : vscodeLight),
+                    });
                });
           }, 0);
      }
@@ -116,6 +126,7 @@ export class JsonEditorComponent implements AfterViewInit, OnDestroy, OnChanges 
      }
 
      ngOnDestroy() {
+          this.themeSubscription?.unsubscribe();
           if (this.view) {
                this.view.destroy();
           }

@@ -8,17 +8,18 @@ import { LucideAngularModule } from 'lucide-angular';
 import { NavbarStore } from '../../../../services/shared/navbar/navbar-store.service';
 import { ThemeService } from '../../../../services/utils/theme/theme.service';
 import { XrplService } from '../../../../services/xrpl-services/xrpl.service';
-import { ConnectionStatusComponent } from '../../connection-status/connection-status.component';
 
 @Component({
      selector: 'app-navbar',
      standalone: true,
-     imports: [CommonModule, RouterModule, NgIcon, LucideAngularModule, ConnectionStatusComponent],
+     imports: [CommonModule, RouterModule, NgIcon, LucideAngularModule],
      templateUrl: './navbar.component.html',
+     styleUrl: './navbar.component.css',
      changeDetection: ChangeDetectionStrategy.OnPush,
 })
 export class NavbarComponent {
      @Output() openNetworkModalEvent = new EventEmitter<void>();
+     @Output() sidebarCollapsedChange = new EventEmitter<boolean>();
      public readonly store = inject(NavbarStore);
      public readonly themeService = inject(ThemeService);
      public readonly router = inject(Router);
@@ -26,6 +27,10 @@ export class NavbarComponent {
      private readonly xrplService = inject(XrplService);
 
      isMobileMenuOpen = signal(false);
+     isSidebarCollapsed = signal(false);
+     expandedSection = signal<string | null>('accounts');
+     flyoutSection = signal<string | null>(null);
+     flyoutTop = signal(0);
      isDark = toSignal(this.themeService.darkMode$, { initialValue: false });
 
      // Use a signal that updates when network changes
@@ -78,11 +83,47 @@ export class NavbarComponent {
 
      closeMobileMenu() {
           this.isMobileMenuOpen.set(false);
+          this.flyoutSection.set(null);
+     }
+
+     toggleSidebar() {
+          this.isSidebarCollapsed.update(collapsed => !collapsed);
+          this.sidebarCollapsedChange.emit(this.isSidebarCollapsed());
+          this.flyoutSection.set(null);
+          if (this.isSidebarCollapsed()) {
+               this.expandedSection.set(null);
+          }
+     }
+
+     toggleSection(section: string, event?: Event) {
+          if (this.isSidebarCollapsed()) {
+               if (event?.currentTarget instanceof HTMLElement) {
+                    const rect = event.currentTarget.getBoundingClientRect();
+                    this.flyoutTop.set(Math.max(12, rect.top));
+               }
+               this.flyoutSection.update(current => (current === section ? null : section));
+               return;
+          }
+          this.expandedSection.update(current => (current === section ? null : section));
+     }
+
+     isSectionExpanded(section: string): boolean {
+          return this.expandedSection() === section;
      }
 
      isAccountsActive(): boolean {
-          const accountsRoutes = ['/account-balance-changes', '/account-configurator', '/account-sponsorship', '/account-delegate', '/delete-account', '/create-credentials', '/permissioned-domain', '/create-did', '/tickets'];
+          const accountsRoutes = ['/account-balance-changes', '/account-configurator', '/account-sponsorship', '/account-delegate', '/delete-account', '/create-credentials', '/permissioned-domain', '/create-did'];
           return accountsRoutes.some(route => this.router.url === route || this.router.url.startsWith(route + '?'));
+     }
+
+     isTransactionsActive(): boolean {
+          const routes = ['/sign-transactions', '/tickets'];
+          return routes.some(route => this.router.url === route || this.router.url.startsWith(route + '?'));
+     }
+
+     isPaymentsActive(): boolean {
+          const routes = ['/send-xrp', '/payment-channel', '/checks', '/time-escrow', '/conditional-escrow'];
+          return routes.some(route => this.router.url === route || this.router.url.startsWith(route + '?'));
      }
 
      isEscrowsActive(): boolean {
@@ -93,6 +134,11 @@ export class NavbarComponent {
      isNftsActive(): boolean {
           const nftRoutes = ['/create-nft', '/nft-offers'];
           return nftRoutes.some(route => this.router.url === route || this.router.url.startsWith(route + '?'));
+     }
+
+     isAssetsActive(): boolean {
+          const routes = ['/trustlines', '/mpt'];
+          return routes.some(route => this.router.url === route || this.router.url.startsWith(route + '?'));
      }
 
      isDeFiActive(): boolean {
@@ -108,6 +154,7 @@ export class NavbarComponent {
      onClick(event: MouseEvent) {
           if (!this.elRef.nativeElement.contains(event.target)) {
                this.store.closeAllDropdowns();
+               this.flyoutSection.set(null);
           }
      }
 }

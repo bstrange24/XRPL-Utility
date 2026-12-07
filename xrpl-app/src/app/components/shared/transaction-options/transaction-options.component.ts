@@ -11,6 +11,8 @@ import { WalletManagerService } from '../../../services/wallets/manager/wallet-m
 import { ToggleSliderComponent } from '../toggle-slider/toggle-slider.component';
 import { NgIcon } from '@ng-icons/core';
 import { LucideAngularModule } from 'lucide-angular';
+import { ThemeService } from '../../../services/utils/theme/theme.service';
+import { toSignal } from '@angular/core/rxjs-interop';
 
 @Component({
      selector: 'app-transaction-options',
@@ -21,6 +23,8 @@ import { LucideAngularModule } from 'lucide-angular';
      changeDetection: ChangeDetectionStrategy.OnPush,
 })
 export class TransactionOptionsComponent {
+     private readonly themeService = inject(ThemeService);
+     readonly isDark = toSignal(this.themeService.darkMode$, { initialValue: false });
      public readonly txUiService = inject(TransactionUiService);
      public readonly utilsService = inject(UtilsService);
      public readonly xrplTxOptionsStore = inject(XrplTxOptionsStore);

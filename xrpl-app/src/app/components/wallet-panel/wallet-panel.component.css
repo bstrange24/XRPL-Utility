@@ -1,4 +1,60 @@
 /* Drag and drop styles */
+:host-context(.dark) .wallet-management-header,
+.dark .wallet-management-header {
+     background: #111827;
+     border: 1px solid #334155;
+}
+
+.wallet-management-header {
+     min-height: 58px;
+     border: 1px solid #e2e8f0;
+     border-radius: 14px;
+     display: flex;
+     align-items: center;
+     justify-content: space-between;
+     padding: 10px 12px;
+     background: #ffffff;
+}
+
+.wallet-management-title {
+     font-size: 14px;
+     font-weight: 800;
+}
+
+.wallet-management-count {
+     margin-top: 2px;
+     font-size: 11px;
+}
+
+.wallet-panel-body {
+     height: 100%;
+     min-height: 0;
+     display: flex;
+     flex-direction: column;
+     gap: 12px;
+     overflow: hidden;
+}
+
+.wallet-panel-body>.flex-1 {
+     min-height: 0;
+     flex: 1 1 auto;
+     overflow: hidden;
+}
+
+.wallet-panel-body .scroll-container {
+     min-height: 0;
+     flex: 1 1 auto;
+     overflow-y: auto !important;
+     overscroll-behavior: contain;
+}
+:host-context(.dark) .wallet-summary-button,
+:host-context(.dark) .wallet-summary-button:hover,
+.dark .wallet-summary-button,
+.dark .wallet-summary-button:hover {
+     background: #111827 !important;
+     background-color: #111827 !important;
+}
+
 .cdk-drag-preview {
      box-shadow: 0 10px 25px -5px rgba(0, 0, 0, 0.1), 0 8px 10px -6px rgba(0, 0, 0, 0.1);
      border-radius: 0.75rem;
@@ -59,4 +115,121 @@
           background: #374151;
           border-color: #4b5563;
      }
+}
+
+.wallet-card-footer {
+     min-width: 0;
+     display: grid;
+     grid-template-columns: 1fr;
+     gap: 6px;
+     margin-left: 0;
+}
+
+.wallet-address {
+     display: block;
+     width: 100%;
+     min-width: 74px;
+}
+
+.wallet-balance-action {
+     display: grid;
+     grid-template-columns: 1fr auto;
+     align-items: center;
+     gap: 8px;
+     width: 100%;
+}
+
+.wallet-balance-action>span,
+.wallet-balance-action>button,
+.wallet-balance-action>.active-badge {
+     justify-self: start;
+}
+
+.wallet-balance-action>button,
+.wallet-balance-action>.active-badge {
+     justify-self: end;
+}
+
+.wallet-drawer [cdkdrag],
+.wallet-drawer [cdkDrag],
+.wallet-drawer [class*="cdk-drag"] {
+     min-height: 116px;
+}
+
+.wallet-drawer app-wallet-panel,
+.wallet-drawer app-wallet-panel>div {
+     width: 100%;
+     min-width: 0;
+}
+
+.wallet-drawer app-wallet-panel .p-4 {
+     padding-inline: 10px;
+}
+
+.wallet-drawer app-wallet-panel .flex-wrap {
+     min-width: 0;
+}
+
+.wallet-actions-stack {
+     flex-direction: column !important;
+     align-items: stretch !important;
+}
+
+.wallet-actions-stack>button {
+     width: 100%;
+     justify-content: center;
+}
+
+.wallet-actions-row {
+     display: flex;
+     align-items: center;
+     flex-wrap: nowrap;
+     gap: 4px;
+     margin-top: 4px;
+     margin-bottom: 8px;
+}
+
+.wallet-action-button {
+     width: 30px;
+     height: 30px;
+     border: 1px solid transparent;
+     border-radius: 8px;
+     display: inline-flex;
+     align-items: center;
+     justify-content: center;
+     background: transparent;
+     cursor: pointer;
+}
+
+.wallet-action-button:hover {
+     border-color: #e2e8f0;
+     background: #f8fafc;
+}
+
+.wallet-group-row {
+     align-items: flex-start;
+     flex-direction: column;
+}
+
+.wallet-group-actions {
+     width: 100%;
+     justify-content: flex-start;
+     margin-top: 4px;
+     flex-wrap: nowrap;
+     gap: 2px;
+     padding-left: 0;
+}
+
+.wallet-group-actions>button {
+     width: 28px;
+     height: 28px;
+     flex: 0 0 28px;
+     padding: 0;
+     display: inline-flex;
+     align-items: center;
+     justify-content: center;
+}
+
+.wallet-group-actions>button.flex-1 {
+     flex: 0 0 28px;
 }

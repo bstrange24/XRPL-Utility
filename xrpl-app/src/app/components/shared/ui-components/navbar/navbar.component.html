@@ -1,311 +1,289 @@
-<div class="w-full bg-white shadow-sm">
-     <div class="mx-auto px-6 py-4">
-          <div class="flex items-center justify-between gap-4">
-               <!-- Logo -->
-               <div class="flex items-center gap-3 flex-shrink-0">
-                    <div class="w-7 h-7 bg-gradient-to-r from-green-600 to-green-700 text-white rounded-2xl flex items-center justify-center font-bold text-xl shadow-sm">X</div>
-                    <span class="font-semibold text-xl tracking-tight">XRPL Utility</span>
-               </div>
-
-               <!-- Navigation - Centered -->
-               <nav class="hidden lg:flex items-center gap-2 text-sm font-medium flex-1 justify-center pl-28">
-                    <!-- Wallet -->
-                    <a routerLink="/wallet-configurator" routerLinkActive="text-green-600 font-semibold bg-green-50" [class.text-green-400]="isDark()" [class.bg-green-900/20]="isDark()" class="px-3 py-2 rounded-xl hover:text-green-600 hover:bg-gray-50 transition-all whitespace-nowrap" [class.hover:text-green-400]="isDark()" [class.hover:bg-gray-700]="isDark()" (click)="store.closeAllDropdowns()">Wallets</a>
-
-                    <!-- Accounts Dropdown -->
-                    <div class="relative">
-                         <button
-                              class="px-3 py-2 rounded-xl hover:text-green-600 hover:bg-gray-50 transition-colors flex items-center gap-1 whitespace-nowrap"
-                              [class.hover:text-green-400]="isDark()"
-                              [class.hover:bg-gray-700]="isDark()"
-                              [class.text-green-600]="isAccountsActive() && !isDark()"
-                              [class.text-green-400]="isAccountsActive() && isDark()"
-                              [class.bg-green-50]="isAccountsActive() && !isDark()"
-                              [class.bg-green-900/20]="isAccountsActive() && isDark()"
-                              (click)="store.closeAllDropdowns(); store.closeAllDropdowns(); store.toggleDropdown('accounts')"
-                         >
-                              Accounts <span class="text-xs">▾</span>
-                         </button>
-
-                         @if (store.dropdowns().accounts) {
-                         <div class="absolute top-full left-0 mt-2 w-56 bg-white rounded-2xl shadow-lg border border-gray-200 py-2 z-50" [class.bg-gray-800]="isDark()" [class.border-gray-700]="isDark()">
-                              <a routerLink="/account-configurator" routerLinkActive="bg-green-50 text-green-600" [class.bg-green-900/20]="isDark()" [class.text-green-400]="isDark()" (click)="store.closeAllDropdowns()" class="block px-4 py-2 text-sm text-gray-700 hover:bg-gray-50 transition-colors cursor-pointer" [class.text-gray-300]="isDark()" [class.hover:bg-gray-700]="isDark()">Account Configurator</a>
-                              <a routerLink="/account-balance-changes" routerLinkActive="bg-green-50 text-green-600" [class.bg-green-900/20]="isDark()" [class.text-green-400]="isDark()" (click)="store.closeAllDropdowns()" class="block px-4 py-2 text-sm text-gray-700 hover:bg-gray-50 transition-colors cursor-pointer" [class.text-gray-300]="isDark()" [class.hover:bg-gray-700]="isDark()">Balance Changes</a>
-                              <a routerLink="/create-credentials" routerLinkActive="bg-green-50 text-green-600" [class.bg-green-900/20]="isDark()" [class.text-green-400]="isDark()" (click)="store.closeAllDropdowns()" class="block px-4 py-2 text-sm text-gray-700 hover:bg-gray-50 transition-colors cursor-pointer" [class.text-gray-300]="isDark()" [class.hover:bg-gray-700]="isDark()">Credentials</a>
-                              <a routerLink="/delete-account" routerLinkActive="bg-green-50 text-green-600" [class.bg-green-900/20]="isDark()" [class.text-green-400]="isDark()" (click)="store.closeAllDropdowns()" class="block px-4 py-2 text-sm text-gray-700 hover:bg-gray-50 transition-colors cursor-pointer" [class.text-gray-300]="isDark()" [class.hover:bg-gray-700]="isDark()">Delete Account </a>
-                              <a routerLink="/account-delegate" routerLinkActive="bg-green-50 text-green-600" [class.bg-green-900/20]="isDark()" [class.text-green-400]="isDark()" (click)="store.closeAllDropdowns()" class="block px-4 py-2 text-sm text-gray-700 hover:bg-gray-50 transition-colors cursor-pointer" [class.text-gray-300]="isDark()" [class.hover:bg-gray-700]="isDark()">Delegate Permissions</a>
-                              <a routerLink="/create-did" routerLinkActive="bg-green-50 text-green-600" [class.bg-green-900/20]="isDark()" [class.text-green-400]="isDark()" (click)="store.closeAllDropdowns()" class="block px-4 py-2 text-sm text-gray-700 hover:bg-gray-50 transition-colors cursor-pointer" [class.text-gray-300]="isDark()" [class.hover:bg-gray-700]="isDark()">DID</a>
-                              <a routerLink="/permissioned-domain" routerLinkActive="bg-green-50 text-green-600" [class.bg-green-900/20]="isDark()" [class.text-green-400]="isDark()" (click)="store.closeAllDropdowns()" class="block px-4 py-2 text-sm text-gray-700 hover:bg-gray-50 transition-colors cursor-pointer" [class.text-gray-300]="isDark()" [class.hover:bg-gray-700]="isDark()">Permissioned Domain</a>
-                              <a routerLink="/account-sponsorship" routerLinkActive="bg-green-50 text-green-600" [class.bg-green-900/20]="isDark()" [class.text-green-400]="isDark()" (click)="store.closeAllDropdowns()" class="block px-4 py-2 text-sm text-gray-700 hover:bg-gray-50 transition-colors cursor-pointer" [class.text-gray-300]="isDark()" [class.hover:bg-gray-700]="isDark()">Sponsorship</a>
-                              <a routerLink="/tickets" routerLinkActive="bg-green-50 text-green-600" [class.bg-green-900/20]="isDark()" [class.text-green-400]="isDark()" (click)="store.closeAllDropdowns()" class="block px-4 py-2 text-sm text-gray-700 hover:bg-gray-50 transition-colors cursor-pointer" [class.text-gray-300]="isDark()" [class.hover:bg-gray-700]="isDark()">Tickets</a>
-                         </div>
-                         }
-                    </div>
-
-                    <!-- DeFi Dropdown -->
-                    <div class="relative">
-                         <button
-                              class="px-3 py-2 rounded-xl hover:text-green-600 hover:bg-gray-50 transition-colors flex items-center gap-1 whitespace-nowrap"
-                              [class.hover:text-green-400]="isDark()"
-                              [class.hover:bg-gray-700]="isDark()"
-                              [class.text-green-600]="isDeFiActive() && !isDark()"
-                              [class.text-green-400]="isDeFiActive() && isDark()"
-                              [class.bg-green-50]="isDeFiActive() && !isDark()"
-                              [class.bg-green-900/20]="isDeFiActive() && isDark()"
-                              (click)="store.closeAllDropdowns(); store.toggleDropdown('defi')"
-                         >
-                              DeFi <span class="text-xs">▾</span>
-                         </button>
-
-                         @if (store.dropdowns().defi) {
-                         <div class="absolute top-full left-0 mt-2 w-48 bg-white rounded-2xl shadow-lg border border-gray-200 py-2 z-50" [class.bg-gray-800]="isDark()" [class.border-gray-700]="isDark()">
-                              <a routerLink="/vault" routerLinkActive="bg-green-50 text-green-600" [class.bg-green-900/20]="isDark()" [class.text-green-400]="isDark()" (click)="store.closeAllDropdowns()" class="block px-4 py-2 text-sm text-gray-700 hover:bg-gray-50 transition-colors cursor-pointer" [class.text-gray-300]="isDark()" [class.hover:bg-gray-700]="isDark()"> Vault </a>
-                              <a routerLink="/loan-broker" routerLinkActive="bg-green-50 text-green-600" [class.bg-green-900/20]="isDark()" [class.text-green-400]="isDark()" (click)="store.closeAllDropdowns()" class="block px-4 py-2 text-sm text-gray-700 hover:bg-gray-50 transition-colors cursor-pointer" [class.text-gray-300]="isDark()" [class.hover:bg-gray-700]="isDark()"> Broker </a>
-                              <a routerLink="/loan" routerLinkActive="bg-green-50 text-green-600" [class.bg-green-900/20]="isDark()" [class.text-green-400]="isDark()" (click)="store.closeAllDropdowns()" class="block px-4 py-2 text-sm text-gray-700 hover:bg-gray-50 transition-colors cursor-pointer" [class.text-gray-300]="isDark()" [class.hover:bg-gray-700]="isDark()"> Loan </a>
-                         </div>
-                         }
-                    </div>
-
-                    <!-- Send XRP -->
-                    <a routerLink="/send-xrp" routerLinkActive="text-green-600 font-semibold bg-green-50" [class.text-green-400]="isDark()" [class.bg-green-900/20]="isDark()" class="px-3 py-2 rounded-xl hover:text-green-600 hover:bg-gray-50 transition-all whitespace-nowrap" [class.hover:text-green-400]="isDark()" [class.hover:bg-gray-700]="isDark()" (click)="store.closeAllDropdowns()">Send XRP</a>
-
-                    <!-- Sign -->
-                    <a routerLink="/sign-transactions" routerLinkActive="text-green-600 font-semibold bg-green-50" [class.text-green-400]="isDark()" [class.bg-green-900/20]="isDark()" class="px-3 py-2 rounded-xl hover:text-green-600 hover:bg-gray-50 transition-all whitespace-nowrap" [class.hover:text-green-400]="isDark()" [class.hover:bg-gray-700]="isDark()" (click)="store.closeAllDropdowns()">Transactions</a>
-
-                    <!-- Trustlines -->
-                    <a routerLink="/trustlines" routerLinkActive="text-green-600 font-semibold bg-green-50" [class.text-green-400]="isDark()" [class.bg-green-900/20]="isDark()" class="px-3 py-2 rounded-xl hover:text-green-600 hover:bg-gray-50 transition-all whitespace-nowrap" [class.hover:text-green-400]="isDark()" [class.hover:bg-gray-700]="isDark()" (click)="store.closeAllDropdowns()">Trustlines</a>
-
-                    <!-- Payment Channel -->
-                    <a routerLink="/payment-channel" routerLinkActive="text-green-600 font-semibold bg-green-50" [class.text-green-400]="isDark()" [class.bg-green-900/20]="isDark()" class="px-3 py-2 rounded-xl hover:text-green-600 hover:bg-gray-50 transition-all whitespace-nowrap" [class.hover:text-green-400]="isDark()" [class.hover:bg-gray-700]="isDark()" (click)="store.closeAllDropdowns()">Payment Channel</a>
-
-                    <!-- Escrows Dropdown -->
-                    <div class="relative">
-                         <button
-                              class="px-3 py-2 rounded-xl hover:text-green-600 hover:bg-gray-50 transition-colors flex items-center gap-1 whitespace-nowrap"
-                              [class.hover:text-green-400]="isDark()"
-                              [class.hover:bg-gray-700]="isDark()"
-                              [class.text-green-600]="isEscrowsActive() && !isDark()"
-                              [class.text-green-400]="isEscrowsActive() && isDark()"
-                              [class.bg-green-50]="isEscrowsActive() && !isDark()"
-                              [class.bg-green-900/20]="isEscrowsActive() && isDark()"
-                              (click)="store.closeAllDropdowns(); store.toggleDropdown('escrows')"
-                         >
-                              Escrows <span class="text-xs">▾</span>
-                         </button>
-
-                         @if (store.dropdowns().escrows) {
-                         <div class="absolute top-full left-0 mt-2 w-48 bg-white rounded-2xl shadow-lg border border-gray-200 py-2 z-50" [class.bg-gray-800]="isDark()" [class.border-gray-700]="isDark()">
-                              <a routerLink="/time-escrow" routerLinkActive="bg-green-50 text-green-600" [class.bg-green-900/20]="isDark()" [class.text-green-400]="isDark()" (click)="store.closeAllDropdowns()" class="block px-4 py-2 text-sm text-gray-700 hover:bg-gray-50 transition-colors cursor-pointer" [class.text-gray-300]="isDark()" [class.hover:bg-gray-700]="isDark()">Time Escrow</a>
-                              <a routerLink="/conditional-escrow" routerLinkActive="bg-green-50 text-green-600" [class.bg-green-900/20]="isDark()" [class.text-green-400]="isDark()" (click)="store.closeAllDropdowns()" class="block px-4 py-2 text-sm text-gray-700 hover:bg-gray-50 transition-colors cursor-pointer" [class.text-gray-300]="isDark()" [class.hover:bg-gray-700]="isDark()">Conditional Escrow</a>
-                         </div>
-                         }
-                    </div>
-
-                    <!-- Checks -->
-                    <a routerLink="/checks" routerLinkActive="text-green-600 font-semibold bg-green-50" [class.text-green-400]="isDark()" [class.bg-green-900/20]="isDark()" class="px-3 py-2 rounded-xl hover:text-green-600 hover:bg-gray-50 transition-all whitespace-nowrap" [class.hover:text-green-400]="isDark()" [class.hover:bg-gray-700]="isDark()" (click)="store.closeAllDropdowns()">Checks</a>
-
-                    <!-- Tickets -->
-                    <!-- <a routerLink="/tickets" routerLinkActive="text-green-600 font-semibold bg-green-50" [class.text-green-400]="isDark()" [class.bg-green-900/20]="isDark()" class="px-3 py-2 rounded-xl hover:text-green-600 hover:bg-gray-50 transition-all whitespace-nowrap" [class.hover:text-green-400]="isDark()" [class.hover:bg-gray-700]="isDark()" (click)="store.closeAllDropdowns()">Tickets</a> -->
-
-                    <!-- Offers -->
-                    <a routerLink="/create-offer" routerLinkActive="text-green-600 font-semibold bg-green-50" [class.text-green-400]="isDark()" [class.bg-green-900/20]="isDark()" class="px-3 py-2 rounded-xl hover:text-green-600 hover:bg-gray-50 transition-all whitespace-nowrap" [class.hover:text-green-400]="isDark()" [class.hover:bg-gray-700]="isDark()" (click)="store.closeAllDropdowns()">Offers</a>
-
-                    <!-- AMM -->
-                    <a routerLink="/create-amm" routerLinkActive="text-green-600 font-semibold bg-green-50" [class.text-green-400]="isDark()" [class.bg-green-900/20]="isDark()" class="px-3 py-2 rounded-xl hover:text-green-600 hover:bg-gray-50 transition-all whitespace-nowrap" [class.hover:text-green-400]="isDark()" [class.hover:bg-gray-700]="isDark()" (click)="store.closeAllDropdowns()">AMM</a>
-
-                    <!-- NFTs Dropdown -->
-                    <div class="relative">
-                         <button class="px-3 py-2 rounded-xl hover:text-green-600 hover:bg-gray-50 transition-colors flex items-center gap-1 whitespace-nowrap" [class.hover:text-green-400]="isDark()" [class.hover:bg-gray-700]="isDark()" [class.text-green-600]="isNftsActive() && !isDark()" [class.text-green-400]="isNftsActive() && isDark()" [class.bg-green-50]="isNftsActive() && !isDark()" [class.bg-green-900/20]="isNftsActive() && isDark()" (click)="store.toggleDropdown('nft')">
-                              NFTs <span class="text-xs">▾</span>
-                         </button>
-
-                         @if (store.dropdowns().nft) {
-                         <div class="absolute top-full left-0 mt-2 w-48 bg-white rounded-2xl shadow-lg border border-gray-200 py-2 z-50" [class.bg-gray-800]="isDark()" [class.border-gray-700]="isDark()">
-                              <a routerLink="/create-nft" routerLinkActive="bg-green-50 text-green-600" [class.bg-green-900/20]="isDark()" [class.text-green-400]="isDark()" (click)="store.closeAllDropdowns()" class="block px-4 py-2 text-sm text-gray-700 hover:bg-gray-50 transition-colors cursor-pointer" [class.text-gray-300]="isDark()" [class.hover:bg-gray-700]="isDark()">Create</a>
-                              <a routerLink="/nft-offers" routerLinkActive="bg-green-50 text-green-600" [class.bg-green-900/20]="isDark()" [class.text-green-400]="isDark()" (click)="store.closeAllDropdowns()" class="block px-4 py-2 text-sm text-gray-700 hover:bg-gray-50 transition-colors cursor-pointer" [class.text-gray-300]="isDark()" [class.hover:bg-gray-700]="isDark()">Offers</a>
-                         </div>
-                         }
-                    </div>
-
-                    <!-- MPT -->
-                    <a routerLink="/mpt" routerLinkActive="text-green-600 font-semibold bg-green-50" [class.text-green-400]="isDark()" [class.bg-green-900/20]="isDark()" class="px-3 py-2 rounded-xl hover:text-green-600 hover:bg-gray-50 transition-all whitespace-nowrap" [class.hover:text-green-400]="isDark()" [class.hover:bg-gray-700]="isDark()" (click)="store.closeAllDropdowns()">MPT</a>
-               </nav>
-
-               <!-- Mobile Menu Button -->
-               <button class="lg:hidden p-2 rounded-xl hover:bg-gray-100 transition-colors" [class.hover:bg-gray-700]="isDark()" (click)="toggleMobileMenu()">
-                    <ng-icon name="heroBars3" size="22" class="text-gray-600" [class.text-gray-400]="isDark()" />
-               </button>
-
-               <!-- RIGHT SIDE -->
-               <div class="flex items-center gap-3 flex-shrink-0">
-                    <!-- Network Selector Button - Opens Modal -->
-                    <button
-                         (click)="openNetworkModal()"
-                         class="flex items-center gap-2 px-3 py-1.5 rounded-lg font-medium text-sm transition-all group"
-                         [class.bg-red-50]="selectedNetwork() === 'Mainnet' && !isDark()"
-                         [class.bg-amber-50]="selectedNetwork() === 'Testnet' && !isDark()"
-                         [class.bg-emerald-50]="selectedNetwork() === 'Devnet' && !isDark()"
-                         [class.bg-red-900/20]="selectedNetwork() === 'Mainnet' && isDark()"
-                         [class.bg-amber-900/20]="selectedNetwork() === 'Testnet' && isDark()"
-                         [class.bg-emerald-900/20]="selectedNetwork() === 'Devnet' && isDark()"
-                         [class.text-red-700]="selectedNetwork() === 'Mainnet' && !isDark()"
-                         [class.text-amber-700]="selectedNetwork() === 'Testnet' && !isDark()"
-                         [class.text-emerald-700]="selectedNetwork() === 'Devnet' && !isDark()"
-                         [class.text-red-400]="selectedNetwork() === 'Mainnet' && isDark()"
-                         [class.text-amber-400]="selectedNetwork() === 'Testnet' && isDark()"
-                         [class.text-emerald-400]="selectedNetwork() === 'Devnet' && isDark()"
-                    >
-                         <!-- Network icon based on type -->
-                         @if (selectedNetwork() === 'Mainnet') {
-                         <lucide-icon name="lucideNetwork" size="16" class="text-red-600 dark:text-red-400"></lucide-icon>
-                         } @if (selectedNetwork() === 'Testnet') {
-                         <lucide-icon name="shieldCheck" size="16" class="text-amber-600 dark:text-amber-400"></lucide-icon>
-                         } @if (selectedNetwork() === 'Devnet') {
-                         <lucide-icon name="lucideZap" size="16" class="text-emerald-600 dark:text-emerald-400"></lucide-icon>
-                         }
-
-                         <span>{{ selectedNetwork() }}</span>
-
-                         <!-- Chevron down icon to indicate clickable -->
-                         <ng-icon name="heroChevronDown" size="12" class="opacity-60 group-hover:opacity-100 transition-opacity"></ng-icon>
-                    </button>
-
-                    <!-- Connection Status -->
-                    <app-connection-status [showLabel]="false"></app-connection-status>
-
-                    <!-- Theme Toggle -->
-                    <button (click)="themeService.toggle()" class="w-9 h-9 flex items-center justify-center rounded-xl hover:bg-gray-100 transition-colors" [class.hover:bg-gray-700]="isDark()">
-                         @if (!isDark()) {
-                         <ng-icon name="heroMoon" size="18" class="text-gray-600" />
-                         } @else {
-                         <ng-icon name="heroSun" size="18" class="text-gray-400" />
-                         }
-                    </button>
-               </div>
-          </div>
+<aside class="sidebar-desktop" [class.sidebar-collapsed]="isSidebarCollapsed()" aria-label="Primary navigation">
+     <div class="sidebar-brand">
+          <a routerLink="/account-configurator" class="sidebar-logo" aria-label="XRPL Utility home">
+               <span class="sidebar-logo-mark">X</span>
+               @if (!isSidebarCollapsed()) {
+               <span class="sidebar-logo-text">XRPL Utility</span>
+               }
+          </a>
+          <button type="button" class="sidebar-collapse-button" (click)="toggleSidebar()" [attr.aria-label]="isSidebarCollapsed() ? 'Expand sidebar' : 'Collapse sidebar'" [attr.title]="isSidebarCollapsed() ? 'Expand sidebar' : 'Collapse sidebar'">
+               <ng-icon name="heroBars3" size="18"></ng-icon>
+          </button>
+          <button type="button" class="sidebar-theme-button" (click)="themeService.toggle()" [attr.aria-label]="isDark() ? 'Switch to light theme' : 'Switch to dark theme'">
+               <ng-icon [name]="isDark() ? 'heroSun' : 'heroMoon'" size="18"></ng-icon>
+          </button>
      </div>
-</div>
 
-<!-- Mobile Menu -->
+     <nav class="sidebar-navigation">
+          @if (!isSidebarCollapsed()) {
+          <div class="sidebar-section-label">Wallets</div>
+          }
+          <a routerLink="/wallet-configurator" routerLinkActive="sidebar-link-active" class="sidebar-link" [attr.title]="isSidebarCollapsed() ? 'Wallets' : null" (click)="closeMobileMenu()">
+               <ng-icon name="heroWallet" size="18"></ng-icon>
+               @if (!isSidebarCollapsed()) { <span>Wallets</span> }
+          </a>
+
+          @if (!isSidebarCollapsed()) {
+          <div class="sidebar-section-label">Accounts</div>
+          }
+          <div class="sidebar-group" [class.sidebar-group-active]="isAccountsActive()">
+               <button type="button" class="sidebar-group-button" (click)="toggleSection('accounts', $event)" [attr.aria-expanded]="isSectionExpanded('accounts')" [attr.title]="isSidebarCollapsed() ? 'Accounts' : null">
+                    <ng-icon name="heroUser" size="18"></ng-icon>
+                    @if (!isSidebarCollapsed()) {
+                    <span>Accounts</span>
+                    <ng-icon class="sidebar-chevron" [name]="isSectionExpanded('accounts') ? 'heroChevronDown' : 'heroChevronUp'" size="14"></ng-icon>
+                    }
+               </button>
+               @if (!isSidebarCollapsed() && isSectionExpanded('accounts')) {
+               <div class="sidebar-submenu">
+                    <a routerLink="/account-configurator" routerLinkActive="sidebar-sublink-active" (click)="closeMobileMenu()">Account Configurator</a>
+                    <a routerLink="/account-balance-changes" routerLinkActive="sidebar-sublink-active" (click)="closeMobileMenu()">Balance Changes</a>
+                    <a routerLink="/create-credentials" routerLinkActive="sidebar-sublink-active" (click)="closeMobileMenu()">Credentials</a>
+                    <a routerLink="/delete-account" routerLinkActive="sidebar-sublink-active" (click)="closeMobileMenu()">Delete Account</a>
+                    <a routerLink="/account-delegate" routerLinkActive="sidebar-sublink-active" (click)="closeMobileMenu()">Delegate Permissions</a>
+                    <a routerLink="/create-did" routerLinkActive="sidebar-sublink-active" (click)="closeMobileMenu()">DID</a>
+                    <a routerLink="/permissioned-domain" routerLinkActive="sidebar-sublink-active" (click)="closeMobileMenu()">Permissioned Domain</a>
+                    <a routerLink="/account-sponsorship" routerLinkActive="sidebar-sublink-active" (click)="closeMobileMenu()">Sponsorship</a>
+               </div>
+               }
+          </div>
+
+          @if (!isSidebarCollapsed()) {
+          <div class="sidebar-section-label">Transactions</div>
+          }
+          <div class="sidebar-group" [class.sidebar-group-active]="isTransactionsActive()">
+               <button type="button" class="sidebar-group-button" (click)="toggleSection('transactions', $event)" [attr.aria-expanded]="isSectionExpanded('transactions')" [attr.title]="isSidebarCollapsed() ? 'Transactions' : null">
+                    <ng-icon name="heroDocumentText" size="18"></ng-icon>
+                    @if (!isSidebarCollapsed()) {
+                    <span>Transactions</span>
+                    <ng-icon class="sidebar-chevron" [name]="isSectionExpanded('transactions') ? 'heroChevronDown' : 'heroChevronUp'" size="14"></ng-icon>
+                    }
+               </button>
+               @if (!isSidebarCollapsed() && isSectionExpanded('transactions')) {
+               <div class="sidebar-submenu">
+                    <a routerLink="/sign-transactions" routerLinkActive="sidebar-sublink-active" (click)="closeMobileMenu()">Sign Transactions</a>
+                    <a routerLink="/tickets" routerLinkActive="sidebar-sublink-active" (click)="closeMobileMenu()">Tickets</a>
+               </div>
+               }
+          </div>
+
+          @if (!isSidebarCollapsed()) {
+          <div class="sidebar-section-label">Payments</div>
+          }
+          <div class="sidebar-group" [class.sidebar-group-active]="isPaymentsActive()">
+               <button type="button" class="sidebar-group-button" (click)="toggleSection('payments', $event)" [attr.aria-expanded]="isSectionExpanded('payments')" [attr.title]="isSidebarCollapsed() ? 'Payments' : null">
+                    <ng-icon name="heroArrowUp" size="18"></ng-icon>
+                    @if (!isSidebarCollapsed()) {
+                    <span>Payments</span>
+                    <ng-icon class="sidebar-chevron" [name]="isSectionExpanded('payments') ? 'heroChevronDown' : 'heroChevronUp'" size="14"></ng-icon>
+                    }
+               </button>
+               @if (!isSidebarCollapsed() && isSectionExpanded('payments')) {
+               <div class="sidebar-submenu">
+                    <a routerLink="/send-xrp" routerLinkActive="sidebar-sublink-active" (click)="closeMobileMenu()">Send XRP</a>
+                    <a routerLink="/payment-channel" routerLinkActive="sidebar-sublink-active" (click)="closeMobileMenu()">Payment Channel</a>
+                    <a routerLink="/checks" routerLinkActive="sidebar-sublink-active" (click)="closeMobileMenu()">Checks</a>
+                    <div class="sidebar-submenu-label">Escrows</div>
+                    <a routerLink="/time-escrow" routerLinkActive="sidebar-sublink-active" (click)="closeMobileMenu()">Time Escrow</a>
+                    <a routerLink="/conditional-escrow" routerLinkActive="sidebar-sublink-active" (click)="closeMobileMenu()">Conditional Escrow</a>
+               </div>
+               }
+          </div>
+
+          @if (!isSidebarCollapsed()) {
+          <div class="sidebar-section-label">Assets &amp; Trustlines</div>
+          }
+          <div class="sidebar-group" [class.sidebar-group-active]="isAssetsActive()">
+               <button type="button" class="sidebar-group-button" (click)="toggleSection('assets', $event)" [attr.aria-expanded]="isSectionExpanded('assets')" [attr.title]="isSidebarCollapsed() ? 'Assets & Trustlines' : null">
+                    <ng-icon name="heroLink" size="18"></ng-icon>
+                    @if (!isSidebarCollapsed()) {
+                    <span>Assets &amp; Trustlines</span>
+                    <ng-icon class="sidebar-chevron" [name]="isSectionExpanded('assets') ? 'heroChevronDown' : 'heroChevronUp'" size="14"></ng-icon>
+                    }
+               </button>
+               @if (!isSidebarCollapsed() && isSectionExpanded('assets')) {
+               <div class="sidebar-submenu">
+                    <a routerLink="/trustlines" routerLinkActive="sidebar-sublink-active" (click)="closeMobileMenu()">Trustlines</a>
+                    <a routerLink="/mpt" routerLinkActive="sidebar-sublink-active" (click)="closeMobileMenu()">MPT</a>
+               </div>
+               }
+          </div>
+
+          @if (!isSidebarCollapsed()) {
+          <div class="sidebar-section-label">Markets &amp; DeFi</div>
+          }
+          <a routerLink="/create-offer" routerLinkActive="sidebar-link-active" class="sidebar-link" [attr.title]="isSidebarCollapsed() ? 'Offers' : null" (click)="closeMobileMenu()">
+               <ng-icon name="heroArrowsRightLeft" size="18"></ng-icon>
+               @if (!isSidebarCollapsed()) { <span>Offers</span> }
+          </a>
+          <a routerLink="/create-amm" routerLinkActive="sidebar-link-active" class="sidebar-link" [attr.title]="isSidebarCollapsed() ? 'AMM' : null" (click)="closeMobileMenu()">
+               <ng-icon name="heroCircleStack" size="18"></ng-icon>
+               @if (!isSidebarCollapsed()) { <span>AMM</span> }
+          </a>
+          <div class="sidebar-group" [class.sidebar-group-active]="isDeFiActive()">
+               <button type="button" class="sidebar-group-button" (click)="toggleSection('defi', $event)" [attr.aria-expanded]="isSectionExpanded('defi')" [attr.title]="isSidebarCollapsed() ? 'DeFi' : null">
+                    <ng-icon name="heroChartBar" size="18"></ng-icon>
+                    @if (!isSidebarCollapsed()) {
+                    <span>DeFi</span>
+                    <ng-icon class="sidebar-chevron" [name]="isSectionExpanded('defi') ? 'heroChevronDown' : 'heroChevronUp'" size="14"></ng-icon>
+                    }
+               </button>
+               @if (!isSidebarCollapsed() && isSectionExpanded('defi')) {
+               <div class="sidebar-submenu">
+                    <a routerLink="/vault" routerLinkActive="sidebar-sublink-active" (click)="closeMobileMenu()">Vault</a>
+                    <a routerLink="/loan-broker" routerLinkActive="sidebar-sublink-active" (click)="closeMobileMenu()">Broker</a>
+                    <a routerLink="/loan" routerLinkActive="sidebar-sublink-active" (click)="closeMobileMenu()">Loan</a>
+               </div>
+               }
+          </div>
+
+          @if (!isSidebarCollapsed()) {
+          <div class="sidebar-section-label">NFTs</div>
+          }
+          <div class="sidebar-group" [class.sidebar-group-active]="isNftsActive()">
+               <button type="button" class="sidebar-group-button" (click)="toggleSection('nfts', $event)" [attr.aria-expanded]="isSectionExpanded('nfts')" [attr.title]="isSidebarCollapsed() ? 'NFTs' : null">
+                    <ng-icon name="heroSquares2x2" size="18"></ng-icon>
+                    @if (!isSidebarCollapsed()) {
+                    <span>NFTs</span>
+                    <ng-icon class="sidebar-chevron" [name]="isSectionExpanded('nfts') ? 'heroChevronDown' : 'heroChevronUp'" size="14"></ng-icon>
+                    }
+               </button>
+               @if (!isSidebarCollapsed() && isSectionExpanded('nfts')) {
+               <div class="sidebar-submenu">
+                    <a routerLink="/create-nft" routerLinkActive="sidebar-sublink-active" (click)="closeMobileMenu()">Create NFT</a>
+                    <a routerLink="/nft-offers" routerLinkActive="sidebar-sublink-active" (click)="closeMobileMenu()">NFT Offers</a>
+               </div>
+               }
+          </div>
+
+          <!-- <div class="sidebar-section-label" *ngIf="!isSidebarCollapsed()">Advanced</div>
+          <a routerLink="/set-hook" routerLinkActive="sidebar-link-active" class="sidebar-link" [attr.title]="isSidebarCollapsed() ? 'Set Hook' : null" (click)="closeMobileMenu()">
+               <ng-icon name="heroCodeBracket" size="18"></ng-icon>
+               @if (!isSidebarCollapsed()) { <span>Set Hook</span> }
+          </a>
+          <a routerLink="/firewall" routerLinkActive="sidebar-link-active" class="sidebar-link" [attr.title]="isSidebarCollapsed() ? 'Firewall' : null" (click)="closeMobileMenu()">
+               <ng-icon name="heroExclamationTriangle" size="18"></ng-icon>
+               @if (!isSidebarCollapsed()) { <span>Firewall</span> }
+          </a> -->
+     </nav>
+
+     <!--
+     <div class="sidebar-footer">
+          <button type="button" class="sidebar-network" [class.sidebar-network-collapsed]="isSidebarCollapsed()" [class.network-mainnet]="selectedNetwork() === 'Mainnet'" [class.network-testnet]="selectedNetwork() === 'Testnet'" [class.network-devnet]="selectedNetwork() === 'Devnet'" (click)="openNetworkModal()" [attr.aria-label]="'Select network, current network ' + selectedNetwork()" [attr.title]="selectedNetwork()">
+               <span class="sidebar-network-dot"></span>
+               @if (!isSidebarCollapsed()) {
+               <span class="sidebar-network-name">{{ selectedNetwork() }}</span>
+               <ng-icon name="heroChevronDown" size="12"></ng-icon>
+               }
+          </button>
+     </div>
+     -->
+</aside>
+
+@if (isSidebarCollapsed() && flyoutSection()) {
+<div class="sidebar-flyout" [style.top.px]="flyoutTop()" role="menu">
+     @switch (flyoutSection()) { @case ('accounts') {
+     <div class="sidebar-flyout-title">Accounts</div>
+     <a routerLink="/account-configurator" routerLinkActive="sidebar-sublink-active" (click)="flyoutSection.set(null)">Account Configurator</a>
+     <a routerLink="/account-balance-changes" routerLinkActive="sidebar-sublink-active" (click)="flyoutSection.set(null)">Balance Changes</a>
+     <a routerLink="/create-credentials" routerLinkActive="sidebar-sublink-active" (click)="flyoutSection.set(null)">Credentials</a>
+     <a routerLink="/delete-account" routerLinkActive="sidebar-sublink-active" (click)="flyoutSection.set(null)">Delete Account</a>
+     <a routerLink="/account-delegate" routerLinkActive="sidebar-sublink-active" (click)="flyoutSection.set(null)">Delegate Permissions</a>
+     <a routerLink="/create-did" routerLinkActive="sidebar-sublink-active" (click)="flyoutSection.set(null)">DID</a>
+     <a routerLink="/permissioned-domain" routerLinkActive="sidebar-sublink-active" (click)="flyoutSection.set(null)">Permissioned Domain</a>
+     <a routerLink="/account-sponsorship" routerLinkActive="sidebar-sublink-active" (click)="flyoutSection.set(null)">Sponsorship</a>
+     } @case ('transactions') {
+     <div class="sidebar-flyout-title">Transactions</div>
+     <a routerLink="/sign-transactions" routerLinkActive="sidebar-sublink-active" (click)="flyoutSection.set(null)">Sign Transactions</a>
+     <a routerLink="/tickets" routerLinkActive="sidebar-sublink-active" (click)="flyoutSection.set(null)">Tickets</a>
+     } @case ('payments') {
+     <div class="sidebar-flyout-title">Payments</div>
+     <a routerLink="/send-xrp" routerLinkActive="sidebar-sublink-active" (click)="flyoutSection.set(null)">Send XRP</a>
+     <a routerLink="/payment-channel" routerLinkActive="sidebar-sublink-active" (click)="flyoutSection.set(null)">Payment Channel</a>
+     <a routerLink="/checks" routerLinkActive="sidebar-sublink-active" (click)="flyoutSection.set(null)">Checks</a>
+     <div class="sidebar-flyout-title sidebar-flyout-subtitle">Escrows</div>
+     <a routerLink="/time-escrow" routerLinkActive="sidebar-sublink-active" (click)="flyoutSection.set(null)">Time Escrow</a>
+     <a routerLink="/conditional-escrow" routerLinkActive="sidebar-sublink-active" (click)="flyoutSection.set(null)">Conditional Escrow</a>
+     } @case ('assets') {
+     <div class="sidebar-flyout-title">Assets &amp; Trustlines</div>
+     <a routerLink="/trustlines" routerLinkActive="sidebar-sublink-active" (click)="flyoutSection.set(null)">Trustlines</a>
+     <a routerLink="/mpt" routerLinkActive="sidebar-sublink-active" (click)="flyoutSection.set(null)">MPT</a>
+     } @case ('defi') {
+     <div class="sidebar-flyout-title">DeFi</div>
+     <a routerLink="/vault" routerLinkActive="sidebar-sublink-active" (click)="flyoutSection.set(null)">Vault</a>
+     <a routerLink="/loan-broker" routerLinkActive="sidebar-sublink-active" (click)="flyoutSection.set(null)">Broker</a>
+     <a routerLink="/loan" routerLinkActive="sidebar-sublink-active" (click)="flyoutSection.set(null)">Loan</a>
+     } @case ('nfts') {
+     <div class="sidebar-flyout-title">NFTs</div>
+     <a routerLink="/create-nft" routerLinkActive="sidebar-sublink-active" (click)="flyoutSection.set(null)">Create NFT</a>
+     <a routerLink="/nft-offers" routerLinkActive="sidebar-sublink-active" (click)="flyoutSection.set(null)">NFT Offers</a>
+     } }
+</div>
+}
+
+<header class="mobile-navigation">
+     <button type="button" class="mobile-menu-button" (click)="toggleMobileMenu()" aria-label="Open navigation">
+          <ng-icon name="heroBars3" size="22"></ng-icon>
+     </button>
+     <a routerLink="/account-configurator" class="mobile-brand">
+          <span class="sidebar-logo-mark">X</span>
+          <span>XRPL Utility</span>
+     </a>
+     <button type="button" class="mobile-network-button" (click)="openNetworkModal()" [attr.aria-label]="selectedNetwork() + ' network'">{{ selectedNetwork() }}</button>
+</header>
+
 @if (isMobileMenuOpen()) {
-<div class="lg:hidden border-t border-gray-200 bg-white py-6 px-6">
-     <div class="flex flex-col gap-1 text-base font-medium">
-          <!-- Wallet -->
-          <a routerLink="/wallet-configurator" routerLinkActive="text-green-600 font-semibold bg-green-50" [class.text-green-400]="isDark()" [class.bg-green-900/20]="isDark()" class="px-4 py-5 rounded-xl hover:text-green-600 hover:bg-gray-50 transition-all whitespace-nowrap" [class.hover:text-green-400]="isDark()" [class.hover:bg-gray-700]="isDark()" (click)="closeMobileMenu()">Wallets</a>
-
-          <!-- Accounts Dropdown -->
-          <div class="relative">
-               <button
-                    class="px-4 py-5 rounded-xl hover:text-green-600 hover:bg-gray-50 transition-colors flex items-center gap-1 whitespace-nowrap"
-                    [class.hover:text-green-400]="isDark()"
-                    [class.hover:bg-gray-700]="isDark()"
-                    [class.text-green-600]="isAccountsActive() && !isDark()"
-                    [class.text-green-400]="isAccountsActive() && isDark()"
-                    [class.bg-green-50]="isAccountsActive() && !isDark()"
-                    [class.bg-green-900/20]="isAccountsActive() && isDark()"
-                    (click)="store.closeAllDropdowns(); store.closeAllDropdowns(); store.toggleDropdown('accounts')"
-               >
-                    Accounts <span class="text-xs">▾</span>
-               </button>
-
-               @if (store.dropdowns().accounts) {
-               <div class="absolute top-full left-0 mt-2 w-56 bg-white rounded-2xl shadow-lg border border-gray-200 py-2 z-50" [class.bg-gray-800]="isDark()" [class.border-gray-700]="isDark()">
-                    <a routerLink="/account-balance-changes" routerLinkActive="bg-green-50 text-green-600" [class.bg-green-900/20]="isDark()" [class.text-green-400]="isDark()" (click)="closeMobileMenu()" class="block px-4 py-2 text-sm text-gray-700 hover:bg-gray-50 transition-colors cursor-pointer" [class.text-gray-300]="isDark()" [class.hover:bg-gray-700]="isDark()">Balance Changes</a>
-                    <a routerLink="/account-configurator" routerLinkActive="bg-green-50 text-green-600" [class.bg-green-900/20]="isDark()" [class.text-green-400]="isDark()" (click)="closeMobileMenu()" class="block px-4 py-2 text-sm text-gray-700 hover:bg-gray-50 transition-colors cursor-pointer" [class.text-gray-300]="isDark()" [class.hover:bg-gray-700]="isDark()">Account Configurator</a>
-                    <a routerLink="/account-sponsorship" routerLinkActive="bg-green-50 text-green-600" [class.bg-green-900/20]="isDark()" [class.text-green-400]="isDark()" (click)="closeMobileMenu()" class="block px-4 py-2 text-sm text-gray-700 hover:bg-gray-50 transition-colors cursor-pointer" [class.text-gray-300]="isDark()" [class.hover:bg-gray-700]="isDark()">Sponsorship</a>
-                    <a routerLink="/create-credentials" routerLinkActive="bg-green-50 text-green-600" [class.bg-green-900/20]="isDark()" [class.text-green-400]="isDark()" (click)="closeMobileMenu()" class="block px-4 py-2 text-sm text-gray-700 hover:bg-gray-50 transition-colors cursor-pointer" [class.text-gray-300]="isDark()" [class.hover:bg-gray-700]="isDark()">Credentials</a>
-                    <a routerLink="/delete-account" routerLinkActive="bg-green-50 text-green-600" [class.bg-green-900/20]="isDark()" [class.text-green-400]="isDark()" (click)="closeMobileMenu()" class="block px-4 py-2 text-sm text-gray-700 hover:bg-gray-50 transition-colors cursor-pointer" [class.text-gray-300]="isDark()" [class.hover:bg-gray-700]="isDark()">Delete Account</a>
-                    <a routerLink="/permissioned-domain" routerLinkActive="bg-green-50 text-green-600" [class.bg-green-900/20]="isDark()" [class.text-green-400]="isDark()" (click)="closeMobileMenu()" class="block px-4 py-2 text-sm text-gray-700 hover:bg-gray-50 transition-colors cursor-pointer" [class.text-gray-300]="isDark()" [class.hover:bg-gray-700]="isDark()">Permissioned Domain</a>
-                    <a routerLink="/create-did" routerLinkActive="bg-green-50 text-green-600" [class.bg-green-900/20]="isDark()" [class.text-green-400]="isDark()" (click)="closeMobileMenu()" class="block px-4 py-2 text-sm text-gray-700 hover:bg-gray-50 transition-colors cursor-pointer" [class.text-gray-300]="isDark()" [class.hover:bg-gray-700]="isDark()">DID</a>
-               </div>
-               }
-          </div>
-
-          <div class="relative">
-               <button
-                    class="px-4 py-5 rounded-xl hover:text-green-600 hover:bg-gray-50 transition-colors flex items-center gap-1 whitespace-nowrap"
-                    [class.hover:text-green-400]="isDark()"
-                    [class.hover:bg-gray-700]="isDark()"
-                    [class.text-green-600]="isDeFiActive() && !isDark()"
-                    [class.text-green-400]="isDeFiActive() && isDark()"
-                    [class.bg-green-50]="isDeFiActive() && !isDark()"
-                    [class.bg-green-900/20]="isDeFiActive() && isDark()"
-                    (click)="store.closeAllDropdowns(); store.toggleDropdown('defi')"
-               >
-                    DeFi <span class="text-xs">▾</span>
-               </button>
-
-               @if (store.dropdowns().defi) {
-               <div class="absolute top-full left-0 mt-2 w-48 bg-white rounded-2xl shadow-lg border border-gray-200 py-2 z-50" [class.bg-gray-800]="isDark()" [class.border-gray-700]="isDark()">
-                    <a routerLink="/vault" routerLinkActive="bg-green-50 text-green-600" [class.bg-green-900/20]="isDark()" [class.text-green-400]="isDark()" (click)="closeMobileMenu()" class="block px-4 py-5 text-sm text-gray-700 hover:bg-gray-50 transition-colors cursor-pointer" [class.text-gray-300]="isDark()" [class.hover:bg-gray-700]="isDark()"> Vault </a>
-                    <a routerLink="/vault" routerLinkActive="bg-green-50 text-green-600" [class.bg-green-900/20]="isDark()" [class.text-green-400]="isDark()" (click)="closeMobileMenu()" class="block px-4 py-5 text-sm text-gray-700 hover:bg-gray-50 transition-colors cursor-pointer" [class.text-gray-300]="isDark()" [class.hover:bg-gray-700]="isDark()"> Loan </a>
-               </div>
-               }
-          </div>
-
-          <!-- Send XRP -->
-          <a routerLink="/send-xrp" routerLinkActive="text-green-600 font-semibold bg-green-50" [class.text-green-400]="isDark()" [class.bg-green-900/20]="isDark()" class="px-4 py-5 rounded-xl hover:text-green-600 hover:bg-gray-50 transition-all whitespace-nowrap" [class.hover:text-green-400]="isDark()" [class.hover:bg-gray-700]="isDark()" (click)="closeMobileMenu()">Send XRP</a>
-
-          <!-- Sign -->
-          <a routerLink="/sign-transactions" routerLinkActive="text-green-600 font-semibold bg-green-50" [class.text-green-400]="isDark()" [class.bg-green-900/20]="isDark()" class="px-4 py-5 rounded-xl hover:text-green-600 hover:bg-gray-50 transition-all whitespace-nowrap" [class.hover:text-green-400]="isDark()" [class.hover:bg-gray-700]="isDark()" (click)="closeMobileMenu()">Transactions</a>
-
-          <!-- Trustlines -->
-          <a routerLink="/trustlines" routerLinkActive="text-green-600 font-semibold bg-green-50" [class.text-green-400]="isDark()" [class.bg-green-900/20]="isDark()" class="px-4 py-5 rounded-xl hover:text-green-600 hover:bg-gray-50 transition-all whitespace-nowrap" [class.hover:text-green-400]="isDark()" [class.hover:bg-gray-700]="isDark()" (click)="closeMobileMenu()">Trustlines</a>
-
-          <!-- Payment Channel -->
-          <a routerLink="/payment-channel" routerLinkActive="text-green-600 font-semibold bg-green-50" [class.text-green-400]="isDark()" [class.bg-green-900/20]="isDark()" class="px-4 py-5 rounded-xl hover:text-green-600 hover:bg-gray-50 transition-all whitespace-nowrap" [class.hover:text-green-400]="isDark()" [class.hover:bg-gray-700]="isDark()" (click)="closeMobileMenu()">Payment Channel</a>
-
-          <!-- Escrows Dropdown -->
-          <div class="relative">
-               <button
-                    class="px-4 py-5 rounded-xl hover:text-green-600 hover:bg-gray-50 transition-colors flex items-center gap-1 whitespace-nowrap"
-                    [class.hover:text-green-400]="isDark()"
-                    [class.hover:bg-gray-700]="isDark()"
-                    [class.text-green-600]="isEscrowsActive() && !isDark()"
-                    [class.text-green-400]="isEscrowsActive() && isDark()"
-                    [class.bg-green-50]="isEscrowsActive() && !isDark()"
-                    [class.bg-green-900/20]="isEscrowsActive() && isDark()"
-                    (click)="store.closeAllDropdowns(); store.toggleDropdown('escrows')"
-               >
-                    Escrows <span class="text-xs">▾</span>
-               </button>
-
-               @if (store.dropdowns().escrows) {
-               <div class="absolute top-full left-0 mt-2 w-48 bg-white rounded-2xl shadow-lg border border-gray-200 py-2 z-50" [class.bg-gray-800]="isDark()" [class.border-gray-700]="isDark()">
-                    <a routerLink="/time-escrow" routerLinkActive="bg-green-50 text-green-600" [class.bg-green-900/20]="isDark()" [class.text-green-400]="isDark()" (click)="closeMobileMenu()" class="block px-4 py-5 text-sm text-gray-700 hover:bg-gray-50 transition-colors cursor-pointer" [class.text-gray-300]="isDark()" [class.hover:bg-gray-700]="isDark()">Time Escrow</a>
-                    <a routerLink="/conditional-escrow" routerLinkActive="bg-green-50 text-green-600" [class.bg-green-900/20]="isDark()" [class.text-green-400]="isDark()" (click)="closeMobileMenu()" class="block px-4 py-5 text-sm text-gray-700 hover:bg-gray-50 transition-colors cursor-pointer" [class.text-gray-300]="isDark()" [class.hover:bg-gray-700]="isDark()">Conditional Escrow</a>
-               </div>
-               }
-          </div>
-
-          <!-- Checks -->
-          <a routerLink="/checks" routerLinkActive="text-green-600 font-semibold bg-green-50" [class.text-green-400]="isDark()" [class.bg-green-900/20]="isDark()" class="px-4 py-5 rounded-xl hover:text-green-600 hover:bg-gray-50 transition-all whitespace-nowrap" [class.hover:text-green-400]="isDark()" [class.hover:bg-gray-700]="isDark()" (click)="closeMobileMenu()">Checks</a>
-
-          <!-- Tickets -->
-          <!-- <a routerLink="/tickets" routerLinkActive="text-green-600 font-semibold bg-green-50" [class.text-green-400]="isDark()" [class.bg-green-900/20]="isDark()" class="px-4 py-5 rounded-xl hover:text-green-600 hover:bg-gray-50 transition-all whitespace-nowrap" [class.hover:text-green-400]="isDark()" [class.hover:bg-gray-700]="isDark()" (click)="closeMobileMenu()">Tickets</a> -->
-
-          <!-- Offers -->
-          <a routerLink="/create-offer" routerLinkActive="text-green-600 font-semibold bg-green-50" [class.text-green-400]="isDark()" [class.bg-green-900/20]="isDark()" class="px-4 py-5 rounded-xl hover:text-green-600 hover:bg-gray-50 transition-all whitespace-nowrap" [class.hover:text-green-400]="isDark()" [class.hover:bg-gray-700]="isDark()" (click)="closeMobileMenu()">Offers</a>
-
-          <!-- AMM -->
-          <a routerLink="/create-amm" routerLinkActive="text-green-600 font-semibold bg-green-50" [class.text-green-400]="isDark()" [class.bg-green-900/20]="isDark()" class="px-4 py-5 rounded-xl hover:text-green-600 hover:bg-gray-50 transition-all whitespace-nowrap" [class.hover:text-green-400]="isDark()" [class.hover:bg-gray-700]="isDark()" (click)="closeMobileMenu()">AMM</a>
-
-          <!-- NFTs Dropdown -->
-          <div class="relative">
-               <button class="px-4 py-5 rounded-xl hover:text-green-600 hover:bg-gray-50 transition-colors flex items-center gap-1 whitespace-nowrap" [class.hover:text-green-400]="isDark()" [class.hover:bg-gray-700]="isDark()" [class.text-green-600]="isNftsActive() && !isDark()" [class.text-green-400]="isNftsActive() && isDark()" [class.bg-green-50]="isNftsActive() && !isDark()" [class.bg-green-900/20]="isNftsActive() && isDark()" (click)="store.toggleDropdown('nft')">
-                    NFTs <span class="text-xs">▾</span>
-               </button>
-
-               @if (store.dropdowns().nft) {
-               <div class="absolute top-full left-0 mt-2 w-48 bg-white rounded-2xl shadow-lg border border-gray-200 py-2 z-50" [class.bg-gray-800]="isDark()" [class.border-gray-700]="isDark()">
-                    <a routerLink="/create-nft" routerLinkActive="bg-green-50 text-green-600" [class.bg-green-900/20]="isDark()" [class.text-green-400]="isDark()" (click)="closeMobileMenu()" class="block px-4 py-5 text-sm text-gray-700 hover:bg-gray-50 transition-colors cursor-pointer" [class.text-gray-300]="isDark()" [class.hover:bg-gray-700]="isDark()">Create</a>
-                    <a routerLink="/nft-offers" routerLinkActive="bg-green-50 text-green-600" [class.bg-green-900/20]="isDark()" [class.text-green-400]="isDark()" (click)="closeMobileMenu()" class="block px-4 py-5 text-sm text-gray-700 hover:bg-gray-50 transition-colors cursor-pointer" [class.text-gray-300]="isDark()" [class.hover:bg-gray-700]="isDark()">Offers</a>
-               </div>
-               }
-          </div>
-
-          <!-- MPT -->
-          <a routerLink="/mpt" routerLinkActive="text-green-600 font-semibold bg-green-50" [class.text-green-400]="isDark()" [class.bg-green-900/20]="isDark()" class="px-4 py-5 rounded-xl hover:text-green-600 hover:bg-gray-50 transition-all whitespace-nowrap" [class.hover:text-green-400]="isDark()" [class.hover:bg-gray-700]="isDark()" (click)="closeMobileMenu()">MPT</a>
+<button type="button" class="mobile-navigation-backdrop" (click)="closeMobileMenu()" aria-label="Close navigation"></button>
+<aside class="mobile-navigation-drawer" aria-label="Mobile navigation">
+     <div class="mobile-drawer-header">
+          <a routerLink="/account-configurator" class="mobile-brand" (click)="closeMobileMenu()">
+               <span class="sidebar-logo-mark">X</span>
+               <span>XRPL Utility</span>
+          </a>
+          <button type="button" class="sidebar-theme-button" (click)="themeService.toggle()" [attr.aria-label]="isDark() ? 'Switch to light theme' : 'Switch to dark theme'">
+               <ng-icon [name]="isDark() ? 'heroSun' : 'heroMoon'" size="18"></ng-icon>
+          </button>
+          <button type="button" (click)="closeMobileMenu()" aria-label="Close navigation">
+               <ng-icon name="heroXMark" size="20"></ng-icon>
+          </button>
      </div>
-</div>
+     <nav class="mobile-drawer-navigation">
+          <a routerLink="/wallet-configurator" routerLinkActive="sidebar-link-active" (click)="closeMobileMenu()">Wallets</a>
+          <span class="mobile-drawer-label">Accounts</span>
+          <a routerLink="/account-configurator" routerLinkActive="sidebar-sublink-active" (click)="closeMobileMenu()">Account Configurator</a>
+          <a routerLink="/account-balance-changes" routerLinkActive="sidebar-sublink-active" (click)="closeMobileMenu()">Balance Changes</a>
+          <a routerLink="/create-credentials" routerLinkActive="sidebar-sublink-active" (click)="closeMobileMenu()">Credentials</a>
+          <a routerLink="/delete-account" routerLinkActive="sidebar-sublink-active" (click)="closeMobileMenu()">Delete Account</a>
+          <a routerLink="/account-delegate" routerLinkActive="sidebar-sublink-active" (click)="closeMobileMenu()">Delegate Permissions</a>
+          <a routerLink="/create-did" routerLinkActive="sidebar-sublink-active" (click)="closeMobileMenu()">DID</a>
+          <a routerLink="/permissioned-domain" routerLinkActive="sidebar-sublink-active" (click)="closeMobileMenu()">Permissioned Domain</a>
+          <a routerLink="/account-sponsorship" routerLinkActive="sidebar-sublink-active" (click)="closeMobileMenu()">Sponsorship</a>
+          <span class="mobile-drawer-label">Transactions</span>
+          <a routerLink="/sign-transactions" routerLinkActive="sidebar-link-active" (click)="closeMobileMenu()">Sign Transactions</a>
+          <a routerLink="/tickets" routerLinkActive="sidebar-link-active" (click)="closeMobileMenu()">Tickets</a>
+          <span class="mobile-drawer-label">Payments</span>
+          <a routerLink="/send-xrp" routerLinkActive="sidebar-link-active" (click)="closeMobileMenu()">Send XRP</a>
+          <a routerLink="/payment-channel" routerLinkActive="sidebar-link-active" (click)="closeMobileMenu()">Payment Channel</a>
+          <a routerLink="/checks" routerLinkActive="sidebar-link-active" (click)="closeMobileMenu()">Checks</a>
+          <span class="mobile-drawer-label">Escrows</span>
+          <a routerLink="/time-escrow" routerLinkActive="sidebar-link-active" (click)="closeMobileMenu()">Time Escrow</a>
+          <a routerLink="/conditional-escrow" routerLinkActive="sidebar-link-active" (click)="closeMobileMenu()">Conditional Escrow</a>
+          <span class="mobile-drawer-label">Assets &amp; Trustlines</span>
+          <a routerLink="/trustlines" routerLinkActive="sidebar-link-active" (click)="closeMobileMenu()">Trustlines</a>
+          <a routerLink="/mpt" routerLinkActive="sidebar-link-active" (click)="closeMobileMenu()">MPT</a>
+          <span class="mobile-drawer-label">Markets &amp; DeFi</span>
+          <a routerLink="/create-offer" routerLinkActive="sidebar-link-active" (click)="closeMobileMenu()">Offers</a>
+          <a routerLink="/create-amm" routerLinkActive="sidebar-link-active" (click)="closeMobileMenu()">AMM</a>
+          <span class="mobile-drawer-label">DeFi</span>
+          <a routerLink="/vault" routerLinkActive="sidebar-link-active" (click)="closeMobileMenu()">Vault</a>
+          <a routerLink="/loan-broker" routerLinkActive="sidebar-link-active" (click)="closeMobileMenu()">Broker</a>
+          <a routerLink="/loan" routerLinkActive="sidebar-link-active" (click)="closeMobileMenu()">Loan</a>
+          <span class="mobile-drawer-label">NFTs</span>
+          <a routerLink="/create-nft" routerLinkActive="sidebar-link-active" (click)="closeMobileMenu()">Create NFT</a>
+          <a routerLink="/nft-offers" routerLinkActive="sidebar-link-active" (click)="closeMobileMenu()">NFT Offers</a>
+          <!-- <span class="mobile-drawer-label">Advanced</span> -->
+          <!-- <a routerLink="/set-hook" routerLinkActive="sidebar-link-active" (click)="closeMobileMenu()">Set Hook</a> -->
+          <!-- <a routerLink="/firewall" routerLinkActive="sidebar-link-active" (click)="closeMobileMenu()">Firewall</a> -->
+     </nav>
+</aside>
 }

@@ -184,7 +184,7 @@
           <app-field-helper title="Domain" [items]="domainHelperItems" [show]="showDomainHelper" />
 
           @if (accountConfiguratorStoreService.domain()) {
-          <div class="mt-4 rounded-2xl border border-gray-100 bg-gray-50 p-4">
+          <div class="mt-4 rounded-2xl border border-gray-100 bg-gray-50 p-4"  [style.background]="isDark() ? '#111827 !important' : null" [style.border-color]="isDark() ? '#334155' : null">
                <div class="flex items-start justify-between gap-4">
                     <div class="flex-1">
                          <p class="mb-1 text-xs font-semibold uppercase tracking-wider text-gray-500">Stored as Hex</p>

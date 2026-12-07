@@ -66,7 +66,7 @@
           </div>
 
           <!-- Example - Update to show example based on selected word count -->
-          <div class="rounded-2xl border border-gray-100 bg-gray-50 p-4">
+          <div class="rounded-2xl border border-gray-100 bg-gray-50 p-4"  [style.background]="isDark() ? '#111827 !important' : null" [style.border-color]="isDark() ? '#334155' : null">
                <p class="mb-1 text-xs font-semibold uppercase tracking-wider text-gray-500">Example</p>
                <code class="block break-all font-mono text-sm text-gray-700">
                     @if (selectedWordCount() === 12) { abandon abandon abandon abandon abandon abandon abandon abandon abandon abandon abandon about } @else if (selectedWordCount() === 15) { abandon abandon abandon abandon abandon abandon abandon abandon abandon abandon abandon abandon abandon abandon about } @else { abandon abandon abandon abandon abandon abandon abandon abandon abandon abandon abandon abandon abandon abandon abandon abandon abandon abandon abandon abandon abandon abandon

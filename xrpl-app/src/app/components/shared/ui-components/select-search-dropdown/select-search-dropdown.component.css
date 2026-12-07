@@ -2,3 +2,24 @@ input[type="search"]::-webkit-search-cancel-button {
      -webkit-appearance: none;
      appearance: none;
 }
+
+:host-context(.dark) .dropdown-icon-button,
+:host-context(.dark) .dropdown-icon-button:hover {
+     background-color: #1e293b !important;
+     border: 0 !important;
+     border-radius: 12px;
+}
+
+:host-context(.dark) .dropdown-icon-button:hover {
+     background-color: #334155 !important;
+}
+
+:host-context(.dark) .dropdown-icon-button lucide-icon,
+:host-context(.dark) .dropdown-icon-button lucide-icon svg {
+     background-color: #1e293b !important;
+}
+
+:host-context(.dark) .dropdown-icon-button:hover lucide-icon,
+:host-context(.dark) .dropdown-icon-button:hover lucide-icon svg {
+     background-color: #334155 !important;
+}

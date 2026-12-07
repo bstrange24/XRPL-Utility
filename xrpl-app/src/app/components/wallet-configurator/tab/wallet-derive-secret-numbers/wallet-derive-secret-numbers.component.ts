@@ -10,6 +10,8 @@ import { WalletConfiguratorComponent } from '../../wallet-configurator.component
 import { NgIcon } from '@ng-icons/core';
 import { FocusBorderDirective } from '../../../../services/shared/focus-border/focus-border.directive';
 import { ButtonTooltipComponent } from '../../../shared/button-tooltip/button-tooltip.component';
+import { ThemeService } from '../../../../services/utils/theme/theme.service';
+import { toSignal } from '@angular/core/rxjs-interop';
 
 @Component({
      selector: 'app-wallet-derive-secret-numbers',
@@ -27,6 +29,8 @@ export class WalletDeriveSecretNumbersComponent {
      public readonly walletsStoreService = inject(WalletsStoreService);
      public readonly walletsUtilService = inject(WalletsUtilService);
      public readonly walletsViewModelService = inject(WalletsViewModelService);
+     private readonly themeService = inject(ThemeService);
+     readonly isDark = toSignal(this.themeService.darkMode$, { initialValue: false });
 
      readonly emptyParts = Array(8).fill('');
 

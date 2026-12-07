@@ -8,6 +8,8 @@ import { WalletsUtilService } from '../../../../services/wallets/wallets-util/wa
 import { WalletsViewModelService } from '../../../../services/wallets/wallets-view-model/wallets-view-model.service';
 import { WalletConfiguratorComponent } from '../../wallet-configurator.component';
 import { NgIcon } from '@ng-icons/core';
+import { ThemeService } from '../../../../services/utils/theme/theme.service';
+import { toSignal } from '@angular/core/rxjs-interop';
 
 @Component({
      selector: 'app-wallet-generate',
@@ -22,4 +24,6 @@ export class WalletGenerateComponent {
      public readonly walletsStoreService = inject(WalletsStoreService);
      public readonly walletsUtilService = inject(WalletsUtilService);
      public readonly walletsViewModelService = inject(WalletsViewModelService);
+     private readonly themeService = inject(ThemeService);
+     readonly isDark = toSignal(this.themeService.darkMode$, { initialValue: false });
 }

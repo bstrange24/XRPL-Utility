@@ -72,25 +72,7 @@ export class TabMenuWithInfoComponent {
      }
 
      getTabBorderColor(tab: TabConfig): string {
-          if (this.active() === 'impairLoan' && tab.key === 'impairLoan') {
-               return this.loanBrokerStoreService.impairmentAction() === 'impair' ? '#f59e0b80' : '#10b98180';
-          }
-          if (this.active() === 'lockMpt' && tab.key === 'lockMpt') {
-               return this.mptStoreService.lockAction() === 'lock' ? '#ef444480' : '#a855f780';
-          }
-          if (this.active() === 'coverDeposit' && tab.key === 'coverDeposit') {
-               return this.loanBrokerStoreService.coverAction() === 'deposit' ? '#10b98180' : '#3b82f680';
-          }
-          if (this.active() === 'depositToAMM' && tab.key === 'depositToAMM') {
-               return this.ammStoreService.ammAction() === 'deposit' ? '#10b98180' : '#3b82f680';
-          }
-          if (this.active() === 'depositVault' && tab.key === 'depositVault') {
-               return this.vaultStoreService.vaultAction() === 'deposit' ? '#10b98180' : '#3b82f680';
-          }
-          if (this.active() === 'authorizeMpt' && tab.key === 'authorizeMpt') {
-               return this.mptStoreService.authAction() === 'authorize' ? '#fbbf2480' : '#ef444480';
-          }
-          return `${tab.color}80`;
+          return this.getTabIconColor(tab);
      }
 
      getTabIcon(tab: TabConfig): string {

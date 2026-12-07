@@ -1,5 +1,5 @@
-<div class="h-10 bg-slate-900 border-b border-slate-800">
-     <div class="h-full w-full mx-auto px-6 flex items-center justify-center gap-4 overflow-x-auto whitespace-nowrap text-xs text-slate-200">
+<div class="h-10 bg-slate-900 border-b border-slate-800 mobile-status-shell">
+     <div class="h-full w-full mx-auto px-6 flex items-center justify-center gap-4 overflow-x-auto whitespace-nowrap text-xs text-slate-200 mobile-status-inner">
           <!-- Network Status -->
           <div class="flex items-center gap-2 h-full" [title]="statusTooltip()">
                @if (serverState() === 'syncing') {
@@ -8,7 +8,7 @@
           </div>
 
           <!-- Opens network selector modal -->
-          <button (click)="openNetworkSelector()" class="flex items-center gap-2 h-full px-2 rounded hover:bg-slate-800 transition-colors group" [title]="'Current: ' + getNetworkName() + ' network. Click to change'">
+          <button (click)="openNetworkSelector()" class="status-network flex items-center gap-2 h-full px-2 rounded hover:bg-slate-800 transition-colors group" [title]="'Current: ' + getNetworkName() + ' network. Click to change'">
                <div class="w-2 h-2 rounded-full animate-pulse flex-shrink-0" [class.bg-red-500]="!isConnected()" [class.bg-yellow-500]="isConnected() && serverState() === 'connected'" [class.bg-blue-500]="isConnected() && (serverState() === 'tracking' || serverState() === 'syncing')" [class.bg-green-500]="isConnected() && serverState() === 'full'"></div>
 
                <span class="text-slate-400 group-hover:text-slate-300 transition-colors">XRPL</span>
@@ -18,6 +18,10 @@
                <!-- Small edit icon to indicate clickability -->
                <lucide-icon name="edit-2" size="12" class="text-slate-500 group-hover:text-slate-400 transition-colors"></lucide-icon>
           </button>
+
+          <div class="w-px h-4 bg-slate-700 flex-shrink-0"></div>
+
+          <app-connection-status [showLabel]="true"></app-connection-status>
 
           <div class="w-px h-4 bg-slate-700 flex-shrink-0"></div>
 

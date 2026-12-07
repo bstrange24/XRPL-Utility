@@ -8,12 +8,12 @@
           <!-- Buttons container -->
           <div class="absolute right-3 top-1/2 -translate-y-1/2 flex items-center gap-1">
                <!-- Clear button - only show when there's content -->
-               <button type="button" (click)="clearInput($event)" class="clear-button text-gray-400 hover:text-gray-600 transition-all p-1 rounded-full hover:bg-gray-100" [class.visible]="showClearButton()" title="Clear address">
+               <button type="button" (click)="clearInput($event)" class="dropdown-icon-button clear-button text-gray-400 hover:text-gray-600 transition-all p-1 rounded-full hover:bg-gray-100" [class.visible]="showClearButton()" title="Clear address">
                     <lucide-icon name="x" size="16"></lucide-icon>
                </button>
 
                <!-- Chevron button -->
-               <button type="button" (click)="toggleWithFocus()" class="text-gray-400 hover:text-gray-600 transition-colors p-1 rounded-full hover:bg-gray-100" [class.opacity-50]="isDisabled()">
+               <button type="button" (click)="toggleWithFocus()" class="dropdown-icon-button text-gray-400 hover:text-gray-600 transition-colors p-1 rounded-full hover:bg-gray-100" [class.opacity-50]="isDisabled()">
                     <lucide-icon name="chevron-down" size="18"></lucide-icon>
                </button>
           </div>

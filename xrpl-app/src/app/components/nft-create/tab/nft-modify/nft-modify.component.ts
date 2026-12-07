@@ -25,6 +25,8 @@ import { NftValidatorService } from '../../../../services/shared/validators/nft/
 import { NftModifyValidatorService } from '../../../../services/shared/validators/nft/nft-modify-validator/nft-modify-validator.service';
 import { ValidationErrorsComponent } from '../../../shared/validation-errors/validation-errors.component';
 import { InputIconsComponent } from '../../../shared/input-icons/input-icons.component';
+import { ThemeService } from '../../../../services/utils/theme/theme.service';
+import { toSignal } from '@angular/core/rxjs-interop';
 
 @Component({
      selector: 'app-nft-modify',
@@ -50,6 +52,8 @@ export class NftModifyComponent {
      public readonly nftValidatorService = inject(NftValidatorService);
      public readonly uriValidatorService = inject(UriValidatorService);
      public readonly nftModifyValidatorService = inject(NftModifyValidatorService);
+     private readonly themeService = inject(ThemeService);
+     readonly isDark = toSignal(this.themeService.darkMode$, { initialValue: false });
 
      constructor() {
           // Emit validation status changes

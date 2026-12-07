@@ -1,0 +1,5 @@
+:host-context(.dark) :host,
+:host-context(.dark) li {
+     background: #111827 !important;
+     border-color: #334155 !important;
+}

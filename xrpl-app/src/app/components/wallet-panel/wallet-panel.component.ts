@@ -147,8 +147,6 @@ export class WalletPanelComponent extends PerformanceBaseComponent implements On
 
           this.selectedWalletIndex = index;
           this.updateCurrentWallet();
-
-          this.walletSelected.emit(this.currentWallet);
           this.cdr.detectChanges();
      });
 
@@ -385,6 +383,13 @@ export class WalletPanelComponent extends PerformanceBaseComponent implements On
      }
 
      async generateNewAccount() {
+          if (this.walletsStoreService.buttonLoading().generateNewWalletFromSeed) return;
+
+          const loadingDialog = this.dialogService.openLoading(
+               'Generating wallet',
+               'Creating and funding the new wallet. Please wait...'
+          );
+
           this.walletsStoreService.updateField('buttonLoading', state => ({
                ...state,
                generateNewWalletFromSeed: true,
@@ -409,7 +414,9 @@ export class WalletPanelComponent extends PerformanceBaseComponent implements On
                     this.toastService.success(`Generated ${newWallet.address || newWallet.wallet?.classicAddress} wallet successfully!`, AppConstants.TOAST.SUCCESS, false);
                } catch (error: any) {
                     console.error('Generate account failed', error);
-                    this.toastService.error(error.message || 'Unknown error', AppConstants.TOAST.ERROR);
+                    const message = error.message || 'Wallet generation failed';
+                    this.txUiService.setWalletOperationFailure('created', message);
+                    this.toastService.error(message, AppConstants.TOAST.ERROR);
                } finally {
                     this.txUiService.resetCurrentStepToIdle();
                     this.walletsStoreService.updateField('buttonLoading', state => ({
@@ -417,6 +424,7 @@ export class WalletPanelComponent extends PerformanceBaseComponent implements On
                          generateNewWalletFromSeed: false,
                     }));
 
+                    loadingDialog.close();
                     this.cdr.detectChanges();
                }
           });

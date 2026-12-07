@@ -158,6 +158,18 @@ describe('ConnectionStatusComponent', () => {
      });
 
      describe('Template bindings (indirect tests)', () => {
+          it('should render the status dot when showLabel is false', () => {
+               fixture.componentRef.setInput('showLabel', false);
+               fixture.detectChanges();
+               const statusDot = fixture.nativeElement.querySelector('.status-dot');
+               expect(statusDot).toBeTruthy();
+          });
+
+          it('should render status text when showLabel is true', () => {
+               fixture.componentRef.setInput('showLabel', true);
+               fixture.detectChanges();
+               expect(fixture.nativeElement.querySelector('.status-text')).toBeTruthy();
+          });
           it('should show connected state UI when connected', () => {
                connectionStatusSignal.set('connected');
                fixture.detectChanges();

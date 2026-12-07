@@ -1,64 +1,135 @@
-<div class="min-h-screen w-full bg-gray-50" [class.balance-changes-shell]="isBalanceChangesPage()">
-     <!-- XRPL STATUS BAR -->
-     <div class="sticky top-0 z-50 bg-white dark:bg-gray-900 border-b border-slate-800 shadow-sm">
-          <!-- Status Bar -->
+<div class="app-root min-h-screen w-full bg-gray-50" [class.balance-changes-shell]="isBalanceChangesPage()">
+     <div class="status-bar-shell sticky top-0 z-50 bg-white dark:bg-gray-900 border-b border-slate-800 shadow-sm">
           <app-xrpl-status-bar></app-xrpl-status-bar>
-
-          <!-- Navbar -->
-          <header class="navbar mb-4 border-t border-slate-800 dark:border-slate-700">
-               <div class="navbar-container">
-                    <app-navbar (openNetworkModalEvent)="openNetworkModal()"></app-navbar>
-               </div>
-          </header>
      </div>
 
-     <!-- NAVBAR -->
-     <!-- <header class="w-full bg-white border-b shadow-sm">
-          <div class="mx-auto px-6 py-3">
-               <app-navbar (openNetworkModalEvent)="openNetworkModal()"></app-navbar>
-          </div>
-     </header> -->
+     <div class="app-layout" [class.sidebar-collapsed]="sidebarCollapsed">
+          <app-navbar class="app-sidebar" (openNetworkModalEvent)="openNetworkModal()" (sidebarCollapsedChange)="sidebarCollapsed = $event"></app-navbar>
 
-     <!-- MAIN GRID - Updated Layout -->
-     <main class="flex-1 grid grid-cols-1 lg:grid-cols-24 gap-6 p-4 lg:p-6 min-h-0 overflow-hidden">
-          <!-- WALLET PANEL - Same width as before -->
-          <aside aria-label="Select Wallet" class="lg:col-span-5 xl:col-span-5 min-h-0 overflow-hidden">
-               <app-wallet-panel (walletSelected)="selectWallet($event)"></app-wallet-panel>
-          </aside>
+          <main class="app-main-grid" [class.wallet-drawer-open]="isMobileViewport() ? mobileWalletDrawerOpen() : false" [class.wallet-drawer-closed]="isMobileViewport() ? !mobileWalletDrawerOpen() : true" [class.inspector-open]="(isMobileViewport() ? mobileInspectorOpen() : inspectorOpen())" [class.inspector-closed]="!(isMobileViewport() ? mobileInspectorOpen() : inspectorOpen())" [class.full-workspace]="isBalanceChangesPage() || isSignTransactionsPage()">
+               <!-- WALLET PANEL - Same width as before -->
+               @if (isMobileViewport() ? mobileWalletDrawerOpen() : walletDrawerOpen()) {
+               <button type="button" class="wallet-management-backdrop" (click)="toggleWalletDrawer()" aria-label="Close wallet management"></button>
+               <aside aria-label="Select Wallet" class="wallet-drawer min-h-0 overflow-hidden">
+                    <button type="button" class="close-wallet-drawer" (click)="toggleWalletDrawer()" aria-label="Close wallet management" title="Close wallet management">
+                         <span aria-hidden="true">×</span>
+                    </button>
+                    <app-wallet-panel (walletSelected)="selectWallet($event)"></app-wallet-panel>
+               </aside>
+               } @else { @if (isMobileViewport()) {
+               <button type="button" class="open-wallet-drawer" (click)="toggleWalletDrawer()" aria-label="Open wallet drawer" title="Open wallets">
+                    <lucide-icon name="wallet" size="18"></lucide-icon>
+                    <span>Accounts</span>
+               </button>
+               } }
 
-          <!-- MAIN CONTENT - Made wider -->
-          <section class="min-h-0 overflow-hidden bg-white rounded-2xl shadow-sm flex flex-col" [style.grid-column]="isBalanceChangesPage() || isSignTransactionsPage() ? 'span 19 / span 19' : 'span 14 / span 14'">
-               <div class="flex-1 min-h-0 flex flex-col overflow-hidden">
-                    <div class="flex-1 min-h-0 overflow-auto pl-3 pr-3 lg:p-4" style="padding-top: 0; padding-bottom: 0">
-                         <router-outlet></router-outlet>
+               <!-- MAIN CONTENT - Made wider -->
+               <section class="workspace-main min-h-0 overflow-hidden bg-white rounded-2xl shadow-sm flex flex-col">
+                    <div class="page-heading">
+                         <div>
+                              <p class="page-heading-eyebrow">XRPL Utility</p>
+                              <h1>{{ pageTitle() }}</h1>
+                         </div>
+                         <div class="mobile-drawer-actions">
+                              <button type="button" (click)="toggleAccountMenu()" [attr.aria-expanded]="accountMenuOpen()" aria-label="Open account selector">
+                                   <lucide-icon name="wallet" size="15"></lucide-icon>
+                                   <span>{{ accountMenuSelectedName() }}</span>
+                              </button>
+                              @if (!isBalanceChangesPage() && !isSignTransactionsPage()) {
+                              <button type="button" (click)="toggleInspector()" [attr.aria-expanded]="isMobileViewport() ? mobileInspectorOpen() : inspectorOpen()" aria-label="Open contextual inspector">
+                                   <span>Inspector</span>
+                              </button>
+                              }
+                         </div>
+                         @if (!isMobileViewport()) {
+                         <div class="account-selector-wrap">
+                              <button type="button" class="desktop-accounts-toggle" (click)="toggleAccountMenu()" [attr.aria-expanded]="accountMenuOpen()" aria-label="Open account selector" title="Select or manage accounts">
+                                   <lucide-icon name="wallet" size="15"></lucide-icon>
+                                   <span class="account-selector-copy">
+                                        <span class="account-selector-name">{{ accountMenuSelectedName() }}</span>
+                                        <span class="account-selector-balance">{{ accountMenuSelectedBalance() }} XRP</span>
+                                   </span>
+                                   <lucide-icon name="chevron-down" size="12"></lucide-icon>
+                              </button>
+                         </div>
+                         } @if (!isMobileViewport() && !isBalanceChangesPage() && !isSignTransactionsPage() && !(isMobileViewport() ? mobileInspectorOpen() : inspectorOpen())) {
+                         <button type="button" class="desktop-inspector-toggle" (click)="toggleInspector()" aria-label="Open contextual inspector" title="Open inspector">Inspector</button>
+                         }
                     </div>
-               </div>
-          </section>
-
-          <!-- RIGHT PANEL (Summary + Info) -->
-          @if (!isBalanceChangesPage() && !isSignTransactionsPage()) {
-          <aside aria-label="Summary and information" class="hidden lg:block lg:col-span-5 xl:col-span-5 min-h-0">
-               <div class="h-full flex flex-col gap-4 overflow-hidden">
-                    <!-- 1. SUMMARY (Top) -->
-                    @if (rightPanelService.summaryComponent(); as summaryComp) {
-                    <div class="flex-none bg-white rounded-2xl shadow-sm overflow-hidden">
-                         <ng-container *ngComponentOutlet="summaryComp; inputs: rightPanelService.summaryInputs()" />
+                    @if (accountMenuOpen()) {
+                    <button type="button" class="mobile-account-backdrop" (click)="closeAccountMenu()" aria-label="Close account selector"></button>
+                    <div class="account-selector-menu" role="dialog" aria-label="Account selector">
+                         <div class="account-selector-menu-header">
+                              <div>
+                                   <span class="account-selector-menu-label">Selected account</span>
+                                   <strong>{{ accountMenuSelectedName() }}</strong>
+                              </div>
+                              <span>{{ accountMenuSelectedBalance() }} XRP</span>
+                         </div>
+                         <input type="search" class="account-selector-search" [value]="walletSearch()" (input)="setWalletSearch($event)" placeholder="Search wallets" aria-label="Search wallets" />
+                         <div class="account-selector-list">
+                              @for (item of filteredAccountMenuWallets(); track item.wallet.address) {
+                              <button type="button" class="account-selector-option" [class.active]="item.index === accountMenuSelectedIndex()" (click)="selectMenuWallet(item.index)">
+                                   <span class="account-selector-option-copy">
+                                        <strong>{{ item.wallet.name || ('Wallet ' + (item.index + 1)) }}</strong>
+                                        <span>{{ item.wallet.address | slice:0:5 }}...{{ item.wallet.address | slice:-5 }} · {{ item.groupName }}</span>
+                                   </span>
+                                   <span class="account-selector-option-balance">{{ item.wallet.balance || 0 | number:'1.2-2' }} XRP</span>
+                              </button>
+                              } @empty {
+                              <div class="account-selector-empty">No matching accounts</div>
+                              }
+                         </div>
+                         <button type="button" class="account-selector-manage" (click)="openWalletManagement()">
+                              <lucide-icon name="wallet" size="15"></lucide-icon>
+                              Manage Accounts
+                         </button>
                     </div>
                     }
-
-                    <!-- 2. MAIN INFO PANEL -->
-                    @if (rightPanelService.component(); as comp) {
-                    <div class="flex-1 bg-white rounded-2xl shadow-sm overflow-hidden min-h-0">
-                         <ng-container *ngComponentOutlet="comp; inputs: rightPanelService.inputs()" />
+                    <div class="flex-1 min-h-0 flex flex-col overflow-hidden">
+                         <div class="flex-1 min-h-0 overflow-auto pl-3 pr-3 lg:p-4" style="padding-top: 0; padding-bottom: 0">
+                              <router-outlet></router-outlet>
+                         </div>
                     </div>
-                    } @else if (!rightPanelService.summaryComponent()) {
-                    <!-- Only show placeholder if there's nothing at all -->
-                    <div class="flex-1 bg-white rounded-2xl shadow-sm p-6 text-sm text-gray-400 flex items-center justify-center">No info available</div>
-                    }
-               </div>
-          </aside>
-          }
-     </main>
+               </section>
+
+               <!-- CONTEXTUAL INSPECTOR -->
+               @if (!isBalanceChangesPage() && !isSignTransactionsPage()) { @if (isMobileViewport() ? mobileInspectorOpen() : inspectorOpen()) {
+               @if (isMobileViewport()) {
+               <button type="button" class="mobile-inspector-backdrop" (click)="toggleInspector()" aria-label="Close contextual inspector"></button>
+               }
+               <aside aria-label="Contextual inspector" class="context-inspector min-h-0">
+                    <div class="context-inspector-header">
+                         <div class="context-inspector-tabs" role="tablist" aria-label="Inspector views">
+                              <button type="button" role="tab" [attr.aria-selected]="inspectorTab() === 'summary'" [class.active]="inspectorTab() === 'summary'" (click)="setInspectorTab('summary')">Summary</button>
+                              <button type="button" role="tab" [attr.aria-selected]="inspectorTab() === 'details'" [class.active]="inspectorTab() === 'details'" (click)="setInspectorTab('details')">Details</button>
+                         </div>
+                         <button type="button" class="context-inspector-close" (click)="toggleInspector()" aria-label="Close contextual inspector" title="Close inspector">
+                              <span aria-hidden="true">×</span>
+                         </button>
+                    </div>
+
+                    <div class="context-inspector-content">
+                         @if (inspectorTab() === 'summary') { @if (rightPanelService.summaryComponent(); as summaryComp) {
+                         <div class="context-inspector-panel">
+                              <ng-container *ngComponentOutlet="summaryComp; inputs: rightPanelService.summaryInputs()" />
+                         </div>
+                         } @else {
+                         <div class="context-inspector-empty">No summary available</div>
+                         } } @else { @if (rightPanelService.component(); as comp) {
+                         <div class="context-inspector-panel">
+                              <ng-container *ngComponentOutlet="comp; inputs: rightPanelService.inputs()" />
+                         </div>
+                         } @else {
+                         <div class="context-inspector-empty">No details available</div>
+                         } }
+                    </div>
+               </aside>
+               } @else { @if (isMobileViewport()) {
+               <button type="button" class="open-context-inspector" (click)="toggleInspector()" aria-label="Open contextual inspector" title="Open inspector">Inspector</button>
+               } } }
+          </main>
+     </div>
 
      <!-- Toast Container -->
      <div class="fixed bottom-6 left-1/2 -translate-x-1/2 z-50 flex flex-col gap-3 pointer-events-none">

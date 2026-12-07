@@ -29,6 +29,8 @@ import { NftValidatorService } from '../../../../services/shared/validators/nft/
 import { ToggleSliderComponent } from '../../../shared/toggle-slider/toggle-slider.component';
 import { ValidationErrorsComponent } from '../../../shared/validation-errors/validation-errors.component';
 import { InputIconsComponent } from '../../../shared/input-icons/input-icons.component';
+import { ThemeService } from '../../../../services/utils/theme/theme.service';
+import { toSignal } from '@angular/core/rxjs-interop';
 
 @Component({
      selector: 'app-nft-create-fields',
@@ -56,6 +58,8 @@ export class NftCreateFieldsComponent {
      public readonly amountValidatorService = inject(AmountValidatorService);
      public readonly uriValidatorService = inject(UriValidatorService);
      public readonly nftValidatorService = inject(NftValidatorService);
+      private readonly themeService = inject(ThemeService);
+     readonly isDark = toSignal(this.themeService.darkMode$, { initialValue: false });
 
      constructor() {
           // Emit validation status changes

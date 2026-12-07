@@ -22,7 +22,7 @@
                </div>
           </div>
           <!-- Example -->
-          <div class="rounded-2xl border border-gray-100 bg-gray-50 p-4">
+          <div class="rounded-2xl border border-gray-100 bg-gray-50 p-4"  [style.background]="isDark() ? '#111827 !important' : null" [style.border-color]="isDark() ? '#334155' : null">
                <p class="mb-1 text-xs font-semibold uppercase tracking-wider text-gray-500">Example</p>
                <code class="block break-all font-mono text-sm text-gray-700">sEdTsEED8psEEDsEED5XvTtsEEDM2</code>
           </div>
@@ -33,7 +33,7 @@
 
                <div class="grid grid-cols-1 gap-3 sm:grid-cols-2">
                     <!-- ED25519 Option -->
-                    <button type="button" class="cursor-pointer rounded-2xl border-2 p-4 transition-all hover:border-gray-300" [class.border-green-500]="walletsStoreService.ed25519_encryption_type()" [class.bg-green-50]="walletsStoreService.ed25519_encryption_type()" [class.border-gray-200]="!walletsStoreService.ed25519_encryption_type()" (click)="walletsUtilService.setEncryption('ed25519')">
+                    <button type="button" class="cursor-pointer rounded-2xl border-2 p-4 transition-all hover:border-gray-300" [attr.style]="isDark() && walletsStoreService.ed25519_encryption_type() ? 'background: rgba(34, 197, 94, 0.12) !important; background-color: rgba(34, 197, 94, 0.12) !important; border-color: #22c55e !important;' : null" [class.border-green-500]="walletsStoreService.ed25519_encryption_type()" [class.bg-green-50]="walletsStoreService.ed25519_encryption_type()" [class.border-gray-200]="!walletsStoreService.ed25519_encryption_type()" (click)="walletsUtilService.setEncryption('ed25519')">
                          <div class="summary-item-content">
                               <div class="mt-0.5 flex-shrink-0">
                                    <div class="flex h-5 w-5 items-center justify-center rounded-full border-2 transition-all duration-200" [class.border-green-500]="walletsStoreService.ed25519_encryption_type()" [class.border-gray-300]="!walletsStoreService.ed25519_encryption_type()">
@@ -49,7 +49,7 @@
                     </button>
 
                     <!-- SECP256K1 Option -->
-                    <button type="button" class="cursor-pointer rounded-2xl border-2 p-4 transition-all hover:border-gray-300" [class.border-green-500]="walletsStoreService.secp256k1_encryption_type()" [class.bg-green-50]="walletsStoreService.secp256k1_encryption_type()" [class.border-gray-200]="!walletsStoreService.secp256k1_encryption_type()" (click)="walletsUtilService.setEncryption('secp256k1')">
+                    <button type="button" class="cursor-pointer rounded-2xl border-2 p-4 transition-all hover:border-gray-300" [attr.style]="isDark() && walletsStoreService.secp256k1_encryption_type() ? 'background: rgba(34, 197, 94, 0.12) !important; background-color: rgba(34, 197, 94, 0.12) !important; border-color: #22c55e !important;' : null" [class.border-green-500]="walletsStoreService.secp256k1_encryption_type()" [class.bg-green-50]="walletsStoreService.secp256k1_encryption_type()" [class.border-gray-200]="!walletsStoreService.secp256k1_encryption_type()" (click)="walletsUtilService.setEncryption('secp256k1')">
                          <div class="summary-item-content">
                               <div class="mt-0.5 flex-shrink-0">
                                    <div class="flex h-5 w-5 items-center justify-center rounded-full border-2 transition-all duration-200" [class.border-green-500]="walletsStoreService.secp256k1_encryption_type()" [class.border-gray-300]="!walletsStoreService.secp256k1_encryption_type()">

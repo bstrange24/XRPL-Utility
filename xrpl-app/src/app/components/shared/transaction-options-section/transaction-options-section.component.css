@@ -1,0 +1,20 @@
+:host-context(.dark) [class*="rounded-2xl"],
+:host-context(.dark) [class*="rounded-xl"],
+:host-context(.dark) [class*="bg-white"],
+:host-context(.dark) [class*="bg-gray-50"] {
+     background: #111827 !important;
+     border-color: #334155 !important;
+}
+:host-context(.dark) > div,
+:host-context(.dark) > div.rounded-2xl,
+:host-context(.dark) [class*="rounded-2xl"][class*="bg-white"] {
+     background: #111827 !important;
+     border-color: #334155 !important;
+}
+
+:host-context(.dark) > .transaction-options-section-panel,
+:host-context(.dark) > .transaction-options-section-panel > div,
+:host-context(.dark) > .transaction-options-section-panel [class*="rounded-2xl"] {
+     background: #111827 !important;
+     border-color: #334155 !important;
+}

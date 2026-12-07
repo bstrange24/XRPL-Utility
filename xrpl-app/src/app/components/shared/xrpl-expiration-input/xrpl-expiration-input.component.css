@@ -1,0 +1,39 @@
+ :host-context(.dark) .add-time {
+      background: #374151 !important;
+      background-color: #374151 !important;
+      border: 0 !important;
+      color: #e5e7eb !important;
+ }
+
+ :host-context(.dark) .add-time:hover {
+      background: #334155 !important;
+      background-color: #334155 !important;
+      border: 0 !important;
+      color: #f3f4f6 !important;
+ }
+
+ :host-context(.dark) .expiration-adjust-button {
+      background: transparent !important;
+      background-color: transparent !important;
+      border: 0 !important;
+ }
+
+ :host-context(.dark) .expiration-adjust-button:hover {
+      background: #334155 !important;
+      background-color: #334155 !important;
+      border: 0 !important;
+      color: #f3f4f6 !important;
+ }
+
+ :host-context(.dark) .expiration-clear-button {
+      background: transparent !important;
+      background-color: transparent !important;
+      border: 0 !important;
+ }
+
+ :host-context(.dark) .expiration-clear-button:hover {
+      background: #450a0a !important;
+      background-color: #450a0a !important;
+      border: 0 !important;
+      color: #fca5a5 !important;
+ }

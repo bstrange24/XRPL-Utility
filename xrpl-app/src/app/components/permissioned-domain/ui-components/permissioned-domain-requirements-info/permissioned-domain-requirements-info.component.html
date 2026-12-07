@@ -4,7 +4,7 @@
 @case ('setPermissionedDomain') {
 <div class="space-y-6 p-3">
      <!-- Collapsible Header -->
-     <button (click)="isExpanded.set(!isExpanded())" class="requirement-main">
+     <button (click)="isExpanded.set(!isExpanded())" class="requirement-main" [style.background]="isDark() ? '#111827 !important' : null" [style.border-color]="isDark() ? '#334155' : null">
           <div class="flex items-center gap-3">
                <ng-icon name="heroInformationCircle" size="22" class="text-blue-600" />
                <span class="font-semibold text-gray-900">Set Permission Domain Info</span>
@@ -17,18 +17,18 @@
      @if (isExpanded()) {
      <div [@expandCollapse] class="space-y-6 overflow-hidden">
           <!-- Main Info -->
-          <div class="rounded-2xl border border-gray-200 bg-white p-5">
+          <div class="rounded-2xl border border-gray-200 bg-white p-5" [style.background]="isDark() ? '#111827 !important' : null" [style.border-color]="isDark() ? '#334155' : null">
                <h3 class="font-semibold text-gray-900 mb-2">Permissioned Domains</h3>
                <p class="text-sm text-gray-600">Permissioned Domains allow XRPL accounts to define controlled environments where access can be restricted using credentials or other verification rules. Applications can check these domains before allowing users to interact with specific features.</p>
           </div>
 
           <!-- Requirements by Action -->
-          <div class="rounded-2xl border border-gray-200 bg-white p-5">
+          <div class="rounded-2xl border border-gray-200 bg-white p-5" [style.background]="isDark() ? '#111827 !important' : null" [style.border-color]="isDark() ? '#334155' : null">
                <h4 class="font-semibold text-gray-900 mb-5">Requirements by Action</h4>
 
                <div class="space-y-5">
                     <!-- Create / Update Domain -->
-                    <div class="border border-gray-100 rounded-2xl p-5">
+                    <div class="border border-gray-100 rounded-2xl p-5" [style.background]="isDark() ? '#111827 !important' : null" [style.border-color]="isDark() ? '#334155' : null">
                          <div class="flex items-center gap-2 mb-4">
                               <span class="inline-flex items-center gap-1.5 px-3.5 py-1 text-sm font-medium bg-green-100 text-green-700 rounded-full">
                                    <ng-icon name="heroShieldCheck" size="14" class="text-green-700" />
@@ -58,7 +58,7 @@
           </div>
 
           <!-- Important Notes -->
-          <div class="rounded-2xl border border-amber-200 bg-amber-50 p-5">
+          <div class="rounded-2xl border border-amber-200 bg-amber-50 p-5" [style.background]="isDark() ? '#111827 !important' : null" [style.border-color]="isDark() ? '#334155' : null">
                <h4 class="font-semibold text-amber-800 mb-4 flex items-center gap-2"><ng-icon name="heroDocumentText" size="16" class="text-amber-800 flex-shrink-0 mt-0.5" />Important Notes</h4>
                <ul class="text-sm text-amber-700 space-y-3 list-disc pl-5">
                     <li>Requires the <strong>PermissionedDomains amendment</strong>.</li>
@@ -77,7 +77,7 @@
 @case ('deletePermissionedDomain') {
 <div class="space-y-6 p-3">
      <!-- Collapsible Header -->
-     <button (click)="isExpanded.set(!isExpanded())" class="requirement-main">
+     <button (click)="isExpanded.set(!isExpanded())" class="requirement-main" [style.background]="isDark() ? '#111827 !important' : null" [style.border-color]="isDark() ? '#334155' : null">
           <div class="flex items-center gap-3">
                <ng-icon name="heroInformationCircle" size="22" class="text-blue-600" />
                <span class="font-semibold text-gray-900">Delete Permission Domain<br />Info</span>
@@ -86,18 +86,18 @@
      </button>
 
      @if (isExpanded()) {
-     <div [@expandCollapse] class="space-y-6 overflow-hidden">
+     <div [@expandCollapse] class="space-y-6 overflow-hidden" >
           <!-- Main Info -->
-          <div class="rounded-2xl border border-gray-200 bg-white p-5">
+          <div class="rounded-2xl border border-gray-200 bg-white p-5" [style.background]="isDark() ? '#111827 !important' : null" [style.border-color]="isDark() ? '#334155' : null">
                <h3 class="font-semibold text-gray-900 mb-2">Delete Permissioned Domain</h3>
                <p class="text-sm text-gray-600">PermissionedDomainDelete removes the domain object from the ledger and frees the owner reserve associated with it.</p>
           </div>
 
           <!-- Requirements -->
-          <div class="rounded-2xl border border-gray-200 bg-white p-5">
+          <div class="rounded-2xl border border-gray-200 bg-white p-5" [style.background]="isDark() ? '#111827 !important' : null" [style.border-color]="isDark() ? '#334155' : null">
                <h4 class="font-semibold text-gray-900 mb-5">Requirements</h4>
 
-               <div class="border border-gray-100 rounded-2xl p-5">
+               <div class="border border-gray-100 rounded-2xl p-5" [style.background]="isDark() ? '#111827 !important' : null" [style.border-color]="isDark() ? '#334155' : null">
                     <div class="flex items-center gap-2 mb-4">
                          <span class="inline-flex items-center gap-1.5 px-3.5 py-1 text-sm font-medium bg-red-100 text-red-700 rounded-full">
                               <ng-icon name="heroTrash" size="14" class="text-red-700" />
@@ -118,7 +118,7 @@
           </div>
 
           <!-- Important Notes -->
-          <div class="rounded-2xl border border-amber-200 bg-amber-50 p-5">
+          <div class="rounded-2xl border border-amber-200 bg-amber-50 p-5" [style.background]="isDark() ? '#111827 !important' : null" [style.border-color]="isDark() ? '#334155' : null">
                <h4 class="font-semibold text-amber-800 mb-4 flex items-center gap-2"><ng-icon name="heroDocumentText" size="16" class="text-amber-800 flex-shrink-0 mt-0.5" />Important Notes</h4>
                <ul class="text-sm text-amber-700 space-y-3 list-disc pl-5">
                     <li>Only the domain owner can delete it.</li>
@@ -127,7 +127,7 @@
                </ul>
           </div>
 
-          <div class="rounded-2xl border border-red-200 bg-red-50 p-5">
+          <div class="rounded-2xl border border-red-200 bg-red-50 p-5" [style.background]="isDark() ? '#111827 !important' : null" [style.border-color]="isDark() ? '#334155' : null">
                <h5 class="font-semibold text-red-800 mb-4 flex items-center gap-2"><ng-icon name="heroExclamationTriangle" size="16" class="text-red-800 flex-shrink-0 mt-0.5" />Operational Risks</h5>
                <ul class="text-sm text-red-700 space-y-2 list-disc pl-5">
                     <li>Deleting a domain may immediately revoke access to users relying on it.</li>

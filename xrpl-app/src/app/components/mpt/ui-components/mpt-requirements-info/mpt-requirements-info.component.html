@@ -1,32 +1,28 @@
 <div class="space-y-6 p-3">
      <!-- Collapsible Header -->
-     <div class="requirement-main">
-          <div class="flex items-center justify-between w-full gap-3">
-               <button type="button" (click)="isExpanded.set(!isExpanded())" class="flex items-center gap-3 text-left">
-                    <ng-icon name="heroInformationCircle" size="22" class="text-blue-600" />
-                    <span class="font-semibold text-gray-900">MPT Info</span>
-               </button>
-
-               <button type="button" (click)="isExpanded.set(!isExpanded())" class="btn-ghost flex items-center gap-2" [attr.aria-label]="isExpanded() ? 'Collapse Panel' : 'Expand Panel'" [title]="isExpanded() ? 'Collapse Panel' : 'Expand Panel'">
-                    <lucide-icon [name]="isExpanded() ? 'chevron-up' : 'chevron-down'" size="16" />
-               </button>
+     <button (click)="isExpanded.set(!isExpanded())" class="requirement-main" [style.background]="isDark() ? '#111827 !important' : null" [style.border-color]="isDark() ? '#334155' : null">
+          <div class="flex items-center gap-3">
+               <ng-icon name="heroInformationCircle" size="22" class="text-blue-600" />
+               <span class="font-semibold text-gray-900">MPT Info</span>
           </div>
-     </div>
+
+          <lucide-icon [name]="isExpanded() ? 'chevron-up' : 'chevron-down'" size="16" />
+     </button>
 
      <!-- Collapsible Content -->
      @if (isExpanded()) {
      <div [@expandCollapse] class="space-y-6 overflow-hidden">
           <!-- Main Description -->
-          <div class="rounded-2xl border border-gray-200 bg-white p-5">
+          <div class="rounded-2xl border border-gray-200 bg-white p-5" [style.background]="isDark() ? '#111827 !important' : null" [style.border-color]="isDark() ? '#334155' : null">
                <h3 class="font-semibold text-gray-900 mb-2">XRPL Multi-Purpose Tokens (MPTs)</h3>
                <p class="text-sm text-gray-600">Multi-Purpose Tokens are an advanced fungible token standard on the XRPL with on-chain metadata, supply controls, transfer fees, and compliance features.</p>
           </div>
 
           <!-- Authorization Rules -->
-          <div class="rounded-2xl border border-gray-200 bg-white p-5">
+          <div class="rounded-2xl border border-gray-200 bg-white p-5" [style.background]="isDark() ? '#111827 !important' : null" [style.border-color]="isDark() ? '#334155' : null">
                <h4 class="font-semibold text-gray-900 mb-5">Authorization Rules</h4>
                <div class="grid grid-cols-1 lg:grid-cols-1 gap-5">
-                    <div class="border border-gray-100 rounded-2xl p-5">
+                    <div class="border border-gray-100 rounded-2xl p-5" [style.background]="isDark() ? '#111827 !important' : null" [style.border-color]="isDark() ? '#334155' : null">
                          <div class="flex items-center gap-2 mb-4">
                               <span class="inline-flex items-center gap-1.5 px-3.5 py-1 text-sm font-medium bg-amber-100 text-amber-700 rounded-full">
                                    <lucide-icon name="shield-check" size="14" class="text-amber-700" />
@@ -48,7 +44,7 @@
           </div>
 
           <!-- Important Notes -->
-          <div class="rounded-2xl border border-amber-200 bg-amber-50 p-5">
+          <div class="rounded-2xl border border-amber-200 bg-amber-50 p-5" [style.background]="isDark() ? '#111827 !important' : null" [style.border-color]="isDark() ? '#334155' : null">
                <h4 class="font-semibold text-amber-800 mb-4 flex items-center gap-2"><ng-icon name="heroDocumentText" size="16" class="text-amber-800 flex-shrink-0 mt-0.5" />Important Notes</h4>
 
                <ul class="text-sm text-amber-700 space-y-3 list-disc pl-5">

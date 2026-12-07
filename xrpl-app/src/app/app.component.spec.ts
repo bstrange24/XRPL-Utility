@@ -1,5 +1,5 @@
 import { ComponentFixture, TestBed, fakeAsync, tick } from '@angular/core/testing';
-import { Component, signal } from '@angular/core';
+import { Component, EventEmitter, Output, signal } from '@angular/core';
 import { Router, NavigationStart, NavigationEnd, NavigationCancel, NavigationError, ActivatedRoute, RouterOutlet } from '@angular/router';
 import { Title } from '@angular/platform-browser';
 import { BehaviorSubject, of } from 'rxjs';
@@ -35,7 +35,10 @@ class MockWalletPanelComponent {
      template: '<div></div>',
      standalone: true,
 })
-class MockNavbarComponent {}
+class MockNavbarComponent {
+     @Output() openNetworkModalEvent = new EventEmitter<void>();
+     @Output() sidebarCollapsedChange = new EventEmitter<boolean>();
+}
 
 describe('AppComponent', () => {
      let component: AppComponent;
@@ -147,6 +150,8 @@ describe('AppComponent', () => {
           rightPanelService = {
                component: signal(null),
                inputs: signal({}),
+               summaryComponent: signal(null),
+               summaryInputs: signal({}),
           };
 
           xrplService = jasmine.createSpyObj('XrplService', ['getClient', 'getNet']);
@@ -260,6 +265,7 @@ describe('AppComponent', () => {
                tick();
 
                expect(titleServiceSpy.setTitle).toHaveBeenCalledWith('Child Page Title');
+               expect(component.pageTitle()).toBe('Child Page Title');
           }));
 
           it('should use fallback title when no title in route data', fakeAsync(() => {
@@ -279,6 +285,21 @@ describe('AppComponent', () => {
      });
 
      describe('selectWallet', () => {
+          it('should toggle and hide the wallet drawer', () => {
+               component.walletDrawerOpen.set(true);
+               component.toggleWalletDrawer();
+               expect(component.walletDrawerOpen()).toBeFalse();
+
+               component.toggleWalletDrawer();
+               expect(component.walletDrawerOpen()).toBeTrue();
+          });
+
+          it('should hide the wallet drawer after selecting a wallet', () => {
+               component.walletDrawerOpen.set(true);
+               component.selectWallet(mockWallets[1]);
+               expect(component.walletDrawerOpen()).toBeFalse();
+          });
+
           it('should not select wallet if same as current', () => {
                // Setup current wallet
                component.currentWallet = signal(mockCurrentWallet);
@@ -404,6 +425,83 @@ describe('AppComponent', () => {
      });
 
      describe('Template Rendering', () => {
+          it('should render mobile wallet and inspector controls in the page heading', () => {
+               const mobileActions = fixture.nativeElement.querySelector('.mobile-drawer-actions');
+               expect(mobileActions).toBeTruthy();
+               expect(mobileActions.querySelector('button[aria-label="Open accounts"]')).toBeTruthy();
+               expect(mobileActions.querySelector('button[aria-label="Open contextual inspector"]')).toBeTruthy();
+          });
+
+          it('should render a consistent page heading', () => {
+               const heading = fixture.nativeElement.querySelector('.page-heading h1');
+               expect(heading).toBeTruthy();
+          });
+
+          it('should not reserve extra space above the heading when drawers are closed', () => {
+               component.walletDrawerOpen.set(false);
+               component.inspectorOpen.set(false);
+               fixture.detectChanges();
+               const section = fixture.nativeElement.querySelector('.workspace-main');
+               expect(section).toBeTruthy();
+               expect(section.classList).not.toContain('mt-12');
+          });
+
+          it('should place Accounts on the left and Inspector on the right of the heading', () => {
+               component.walletDrawerOpen.set(false);
+               component.inspectorOpen.set(false);
+               fixture.detectChanges();
+               expect(fixture.nativeElement.querySelector('.desktop-accounts-toggle')).toBeTruthy();
+               expect(fixture.nativeElement.querySelector('.desktop-inspector-toggle')).toBeTruthy();
+          });
+
+          it('should render an open inspector button when inspector is closed', () => {
+               component.inspectorOpen.set(false);
+               fixture.detectChanges();
+               expect(fixture.nativeElement.querySelector('.open-context-inspector')).toBeTruthy();
+               expect(fixture.nativeElement.querySelector('.desktop-inspector-toggle')).toBeTruthy();
+          });
+
+          it('should render the contextual inspector', () => {
+               component.inspectorOpen.set(true);
+               fixture.detectChanges();
+               expect(fixture.nativeElement.querySelector('.context-inspector')).toBeTruthy();
+               expect(fixture.nativeElement.querySelectorAll('.context-inspector-tabs button').length).toBe(2);
+          });
+
+          it('should toggle inspector tab and visibility', () => {
+               component.setInspectorTab('details');
+               expect(component.inspectorTab()).toBe('details');
+               component.toggleInspector();
+               expect(component.inspectorOpen()).toBeFalse();
+               component.toggleInspector();
+               expect(component.inspectorOpen()).toBeTrue();
+          });
+
+          it('should render a wallet drawer open control and close control', () => {
+               component.walletDrawerOpen.set(true);
+               fixture.detectChanges();
+               expect(fixture.nativeElement.querySelector('.close-wallet-drawer')).toBeTruthy();
+
+               component.walletDrawerOpen.set(false);
+               fixture.detectChanges();
+               expect(fixture.nativeElement.querySelector('.open-wallet-drawer')).toBeTruthy();
+          });
+
+          it('should render the sidebar app layout', () => {
+               const appLayout = fixture.nativeElement.querySelector('.app-layout');
+               const sidebar = fixture.nativeElement.querySelector('app-navbar.app-sidebar');
+               const mainGrid = fixture.nativeElement.querySelector('.app-main-grid');
+               expect(appLayout).toBeTruthy();
+               expect(sidebar).toBeTruthy();
+               expect(mainGrid).toBeTruthy();
+          });
+
+          it('should update sidebar collapsed state', () => {
+               component.sidebarCollapsed = true;
+               fixture.detectChanges();
+               expect(fixture.nativeElement.querySelector('.app-layout').classList).toContain('sidebar-collapsed');
+          });
+
           it('should render navbar', () => {
                const navbarElement = fixture.nativeElement.querySelector('app-navbar');
                expect(navbarElement).toBeTruthy();
