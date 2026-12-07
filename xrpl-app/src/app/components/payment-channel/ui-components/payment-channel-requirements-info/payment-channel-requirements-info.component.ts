@@ -22,5 +22,5 @@ export class PaymentChannelRequirementsInfoComponent {
      activeTab = input.required<'createPaymentChannel'>();
 
      // Collapsible state
-     isExpanded = signal(false);
+     isExpanded = signal(true);
 }

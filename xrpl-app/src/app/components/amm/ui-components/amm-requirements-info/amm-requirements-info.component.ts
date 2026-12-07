@@ -23,5 +23,5 @@ export class AmmRequirementsInfoComponent {
      activeTab = input.required<AmmActionTypes>();
 
      // Collapsible state
-     isExpanded = signal(false);
+     isExpanded = signal(true);
 }

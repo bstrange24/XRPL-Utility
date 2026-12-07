@@ -22,5 +22,5 @@ export class OfferRequirementsInfoComponent {
      activeTab = input.required<'createOffer'>();
 
      // Collapsible state
-     isExpanded = signal(false);
+     isExpanded = signal(true);
 }

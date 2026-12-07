@@ -23,5 +23,5 @@ export class CredentialRequirementsInfoComponent {
      activeTab = input.required<Signal<CredentialActionTypes>>();
 
      // Collapsible state
-     isExpanded = signal(false);
+     isExpanded = signal(true);
 }

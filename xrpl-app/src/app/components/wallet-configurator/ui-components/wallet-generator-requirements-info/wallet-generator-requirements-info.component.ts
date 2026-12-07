@@ -17,5 +17,5 @@ export class WalletGeneratorRequirementsInfoComponent {
      activeTab = input.required<'generate'>();
 
      // Collapsible state
-     isExpanded = signal(false);
+     isExpanded = signal(true);
 }

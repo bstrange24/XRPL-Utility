@@ -1387,6 +1387,11 @@ pre code[class*="language-"] {
 }
 
 /* Make right panel a bit more compact */
+.context-inspector-panel button.requirement-main,
+.context-inspector-panel .requirement-main {
+     display: none !important;
+}
+
 @media (min-width: 1024px) {
      .lg\:col-span-5:last-child {
           padding-left: 0.5rem;

@@ -24,5 +24,5 @@ export class EscrowRequirementsInfoComponent {
      activeTab = input.required<'createEscrow'>();
 
      // Collapsible state
-     isExpanded = signal(false);
+     isExpanded = signal(true);
 }

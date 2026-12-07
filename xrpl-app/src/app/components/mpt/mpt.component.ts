@@ -106,17 +106,7 @@ export class MptComponent extends WalletDestinationBase implements OnInit, OnDes
           if (!Array.isArray(accountObjects)) return [];
 
           return accountObjects
-               .filter(
-                    (object: unknown): object is { LedgerEntryType: string; Owner: string; index: string } =>
-                         typeof object === 'object' &&
-                         object !== null &&
-                         'LedgerEntryType' in object &&
-                         object.LedgerEntryType === 'PermissionedDomain' &&
-                         'Owner' in object &&
-                         object.Owner === walletAddress &&
-                         'index' in object &&
-                         typeof object.index === 'string'
-               )
+               .filter((object: unknown): object is { LedgerEntryType: string; Owner: string; index: string } => typeof object === 'object' && object !== null && 'LedgerEntryType' in object && object.LedgerEntryType === 'PermissionedDomain' && 'Owner' in object && object.Owner === walletAddress && 'index' in object && typeof object.index === 'string')
                .map(domain => ({
                     id: domain.index,
                     display: `${domain.index.slice(0, 8)}...${domain.index.slice(-8)}`,
@@ -205,7 +195,7 @@ export class MptComponent extends WalletDestinationBase implements OnInit, OnDes
                if (tab.key === 'authorizeMpt') {
                     return {
                          ...tab,
-                         label: 'Authorize / Unauthorize MPT',
+                         label: 'Auth / Unauth MPT',
                          icon: authAction === 'authorize' ? 'shield-check' : 'shield-off',
                          color: authAction === 'authorize' ? '#fbbf24' : '#ef4444',
                     };

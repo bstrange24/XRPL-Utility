@@ -19,5 +19,5 @@ import { toSignal } from '@angular/core/rxjs-interop';
 export class SponsorshipRequirementInfoComponent {
      private readonly themeService = inject(ThemeService);
      readonly isDark = toSignal(this.themeService.darkMode$, { initialValue: false });
-     readonly isExpanded = signal(false);
+     readonly isExpanded = signal(true);
 }

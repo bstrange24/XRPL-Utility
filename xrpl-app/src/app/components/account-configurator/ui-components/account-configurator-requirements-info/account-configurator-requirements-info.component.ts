@@ -23,5 +23,5 @@ export class AccountConfiguratorRequirementsInfoComponent {
      activeTab = input.required<Signal<ACCOUNT_ACTIONS>>();
 
      // Collapsible state
-     isExpanded = signal(false);
+     isExpanded = signal(true);
 }

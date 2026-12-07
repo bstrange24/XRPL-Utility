@@ -22,5 +22,5 @@ export class MptRequirementsInfoComponent {
      activeTab = input.required<'createMpt'>();
 
      // Collapsible state
-     isExpanded = signal(false);
+     isExpanded = signal(true);
 }

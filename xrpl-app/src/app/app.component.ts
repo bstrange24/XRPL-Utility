@@ -38,7 +38,7 @@ export class AppComponent extends WalletDestinationBase implements OnInit {
      readonly pageTitle = signal('XRPL Utility');
      sidebarCollapsed = false;
      walletDrawerOpen = signal(true);
-     inspectorOpen = signal(true);
+     inspectorOpen = signal(false);
      mobileWalletDrawerOpen = signal(false);
      mobileInspectorOpen = signal(false);
      accountMenuOpen = signal(false);
@@ -69,7 +69,8 @@ export class AppComponent extends WalletDestinationBase implements OnInit {
                const hasMobileOverlay = this.isMobileViewport() && (this.accountMenuOpen() || this.mobileWalletDrawerOpen() || this.mobileInspectorOpen());
                document.documentElement.classList.toggle('mobile-overlay-open', hasMobileOverlay);
                document.body.classList.toggle('mobile-overlay-open', hasMobileOverlay);
-               const hasScrollLock = this.accountMenuOpen() || this.walletDrawerOpen() || this.mobileWalletDrawerOpen();
+               const hasScrollLock = this.accountMenuOpen() || this.walletDrawerOpen() || this.mobileWalletDrawerOpen()
+                    || this.inspectorOpen() || this.mobileInspectorOpen();
                document.documentElement.classList.toggle('scroll-locked', hasScrollLock);
                document.body.classList.toggle('scroll-locked', hasScrollLock);
           });
@@ -211,6 +212,8 @@ export class AppComponent extends WalletDestinationBase implements OnInit {
                } else if (event instanceof NavigationEnd || event instanceof NavigationCancel || event instanceof NavigationError) {
                     if (event instanceof NavigationEnd) {
                          this.txUiService.clearWalletOperationResult();
+                         this.inspectorOpen.set(false);
+                         this.mobileInspectorOpen.set(false);
                     }
                     this.isNavigating.set(false);
                }
@@ -267,6 +270,7 @@ export class AppComponent extends WalletDestinationBase implements OnInit {
                this.mobileInspectorOpen.set(false);
           } else {
                this.walletDrawerOpen.set(false);
+                this.inspectorOpen.set(false);
           }
      }
 

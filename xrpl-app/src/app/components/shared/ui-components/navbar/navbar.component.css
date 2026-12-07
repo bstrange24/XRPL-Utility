@@ -3,6 +3,15 @@
      min-height: 0;
 }
 
+@media (min-width: 1024px) {
+      :host {
+           position: sticky;
+           top: 36px;
+           height: calc(100vh - 36px);
+           z-index: 60;
+      }
+}
+
 .sidebar-desktop {
      position: sticky;
      top: 0;

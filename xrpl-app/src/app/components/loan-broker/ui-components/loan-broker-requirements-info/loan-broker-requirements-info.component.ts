@@ -23,5 +23,5 @@ export class LoanBrokerRequirementsInfoComponent {
      activeTab = input.required<Signal<LoanBrokerActionTypes>>();
 
      // Collapsible state
-     isExpanded = signal(false);
+     isExpanded = signal(true);
 }

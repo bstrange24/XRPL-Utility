@@ -22,5 +22,5 @@ export class PermissionedDomainRequirementsInfoComponent {
      activeTab = input.required<Signal<'setPermissionedDomain' | 'deletePermissionedDomain'>>();
 
      // Collapsible state
-     isExpanded = signal(false);
+     isExpanded = signal(true);
 }

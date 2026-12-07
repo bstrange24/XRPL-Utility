@@ -22,5 +22,5 @@ export class NftOffersRequirementsInfoComponent {
      activeTab = input.required<'buyNft'>();
 
      // Collapsible state
-     isExpanded = signal(false);
+     isExpanded = signal(true);
 }

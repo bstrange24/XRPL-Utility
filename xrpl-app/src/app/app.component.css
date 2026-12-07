@@ -46,6 +46,7 @@
 .app-layout {
      display: grid;
      grid-template-columns: 252px minmax(0, 1fr);
+     align-items: start;
      min-height: calc(100vh - 36px);
      transition: grid-template-columns 180ms ease;
 }
@@ -60,7 +61,10 @@
      gap: 20px;
      min-width: 0;
      min-height: 0;
-     padding: 20px;
+     padding-top: 10px;
+     padding-bottom: 10px;
+     padding-left: 34px;
+     padding-right: 34px;
      overflow: hidden;
 }
 
@@ -189,6 +193,9 @@
 
 .workspace-main {
      position: relative;
+     width: 100%;
+     max-width: 1600px;
+     justify-self: center;
 }
 
 .wallet-drawer {
@@ -198,6 +205,52 @@
 }
 
 @media (min-width: 1024px) {
+     .app-main-grid {
+          grid-template-columns: minmax(270px, 300px) minmax(360px, 1fr);
+     }
+
+     .app-main-grid.wallet-drawer-closed,
+     .app-main-grid.full-workspace {
+          grid-template-columns: minmax(0, 1fr);
+     }
+
+     .app-main-grid.wallet-drawer-closed .workspace-main,
+     .app-main-grid.full-workspace .workspace-main {
+          grid-column: 1;
+     }
+
+     .context-inspector-backdrop {
+          position: fixed;
+          inset: 36px 0 0 252px;
+          z-index: 89;
+          border: 0;
+          background: rgba(15, 23, 42, 0.28);
+          backdrop-filter: blur(2px);
+          cursor: default;
+     }
+
+     .app-layout.sidebar-collapsed .context-inspector-backdrop {
+          left: 72px;
+     }
+
+     .app-main-grid>.context-inspector {
+          position: fixed;
+          top: 56px;
+          right: 20px;
+          bottom: 20px;
+          z-index: 90;
+          width: min(420px, 32vw);
+          min-width: 360px;
+          max-width: 420px;
+          height: auto;
+          margin: 0;
+          grid-column: auto;
+          border: 1px solid #e2e8f0;
+          border-radius: 16px;
+          background: #ffffff;
+          box-shadow: 0 20px 50px rgba(15, 23, 42, 0.24);
+     }
+
      .app-main-grid>.wallet-drawer {
           position: fixed;
           top: 56px;
@@ -378,6 +431,27 @@
 
 .context-inspector-panel {
      min-height: 100%;
+     min-width: 0;
+     overflow-wrap: anywhere;
+     word-break: break-word;
+}
+
+.context-inspector-panel * {
+     min-width: 0;
+     max-width: 100%;
+     overflow-wrap: anywhere;
+     word-break: break-word;
+}
+
+.context-inspector-panel button.requirement-main,
+.context-inspector-panel .requirement-main {
+     display: none !important;
+     height: 0 !important;
+     min-height: 0 !important;
+     padding: 0 !important;
+     margin: 0 !important;
+     border: 0 !important;
+     overflow: hidden !important;
 }
 
 .context-inspector-empty {
@@ -491,8 +565,7 @@
           color: #15803d;
      }
 
-     .open-wallet-drawer,
-     .open-context-inspector {
+     .open-wallet-drawer {
           display: none;
      }
 
@@ -568,11 +641,26 @@
           right: 12px;
           bottom: 12px;
           top: auto;
+          display: inline-flex;
+     }
+
+     .app-main-grid.inspector-closed:not(.full-workspace)>.open-context-inspector {
+          display: inline-flex;
      }
 
 }
 
 @media (max-width: 1023px) {
+     .context-inspector-backdrop {
+          position: fixed;
+          inset: 204px 0 12px 0;
+          z-index: 64;
+          border: 0;
+          background: rgba(15, 23, 42, 0.28);
+          backdrop-filter: blur(2px);
+          cursor: default;
+     }
+
      .balance-changes-shell {
           display: block;
           height: auto;
@@ -585,6 +673,7 @@
      0% {
           background-position: 200% 0;
      }
+
      100% {
           background-position: -200% 0;
      }

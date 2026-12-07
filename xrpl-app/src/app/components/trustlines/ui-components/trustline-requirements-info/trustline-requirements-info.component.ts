@@ -19,7 +19,7 @@ import { toSignal } from '@angular/core/rxjs-interop';
 export class TrustlineRequirementsInfoComponent {
      private readonly themeService = inject(ThemeService);
      readonly isDark = toSignal(this.themeService.darkMode$, { initialValue: false });
-     isExpanded = signal(false);
+     isExpanded = signal(true);
 
      toggleExpanded(): void {
           this.isExpanded.update(expanded => !expanded);

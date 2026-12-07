@@ -22,5 +22,5 @@ export class ChecksRequirementInfoComponent {
      activeTab = input.required<'createCheck'>();
 
      // Collapsible state
-     isExpanded = signal(false);
+     isExpanded = signal(true);
 }

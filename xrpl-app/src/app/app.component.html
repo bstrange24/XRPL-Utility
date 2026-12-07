@@ -95,9 +95,7 @@
 
                <!-- CONTEXTUAL INSPECTOR -->
                @if (!isBalanceChangesPage() && !isSignTransactionsPage()) { @if (isMobileViewport() ? mobileInspectorOpen() : inspectorOpen()) {
-               @if (isMobileViewport()) {
-               <button type="button" class="mobile-inspector-backdrop" (click)="toggleInspector()" aria-label="Close contextual inspector"></button>
-               }
+               <button type="button" class="context-inspector-backdrop" (click)="toggleInspector()" aria-label="Close contextual inspector"></button>
                <aside aria-label="Contextual inspector" class="context-inspector min-h-0">
                     <div class="context-inspector-header">
                          <div class="context-inspector-tabs" role="tablist" aria-label="Inspector views">

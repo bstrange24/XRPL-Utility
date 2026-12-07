@@ -22,5 +22,5 @@ export class SendXrpRequirementsInfoComponent {
      activeTab = input.required<'sendXrp'>();
 
      // Collapsible state
-     isExpanded = signal(false);
+     isExpanded = signal(true);
 }

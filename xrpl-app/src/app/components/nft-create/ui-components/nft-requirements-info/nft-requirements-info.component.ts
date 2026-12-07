@@ -22,5 +22,5 @@ export class NftRequirementsInfoComponent {
      activeTab = input.required<'createNft'>();
 
      // Collapsible state
-     isExpanded = signal(false);
+     isExpanded = signal(true);
 }

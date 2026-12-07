@@ -52,14 +52,14 @@ export const LOAN_BROKER_TABS: {
           color: '#ef4444',
           iconSize: AppConstants.TAB_ICON_SIZE,
      },
-     {
-          key: 'modifyLoan',
-          label: 'Modify Loan',
-          icon: 'heroPencilSquare',
-          iconType: 'ng-icon',
-          color: '#10b981',
-          iconSize: AppConstants.TAB_ICON_SIZE,
-     },
+     // {
+     //      key: 'modifyLoan',
+     //      label: 'Modify Loan',
+     //      icon: 'heroPencilSquare',
+     //      iconType: 'ng-icon',
+     //      color: '#10b981',
+     //      iconSize: AppConstants.TAB_ICON_SIZE,
+     // },
      {
           key: 'defaultLoan',
           label: 'Default Loan',

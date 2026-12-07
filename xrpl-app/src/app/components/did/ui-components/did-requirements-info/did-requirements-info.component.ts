@@ -22,5 +22,5 @@ export class DidRequirementsInfoComponent {
      activeTab = input.required<'setDid' | 'deleteDid'>();
 
      // Collapsible state
-     isExpanded = signal(false);
+     isExpanded = signal(true);
 }

@@ -17,5 +17,5 @@ export class SignTransactionRequirementsInfoComponent {
      activeTab = input.required<'sendXrp'>();
 
      // Collapsible state
-     isExpanded = signal(false);
+     isExpanded = signal(true);
 }

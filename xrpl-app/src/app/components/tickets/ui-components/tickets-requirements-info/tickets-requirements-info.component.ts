@@ -22,5 +22,5 @@ export class TicketsRequirementsInfoComponent {
      activeTab = input.required<'createTicket'>();
 
      // Collapsible state
-     isExpanded = signal(false);
+     isExpanded = signal(true);
 }

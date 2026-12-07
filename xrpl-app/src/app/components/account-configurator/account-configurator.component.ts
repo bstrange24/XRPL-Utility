@@ -35,7 +35,7 @@ import { AccountMetadataComponent } from './ui-components/tabs/meta-data/account
 import { MultiSignComponent } from './ui-components/tabs/multi-sgn/multi-sign.component';
 import { RegularKeyComponent } from './ui-components/tabs/regular-key/regular-key.component';
 import { ConnectionGuardService } from '../../services/shared/connection-guard/connection-guard.service';
-import { animation, toastAnimation } from '../../services/utils/animations/animations.service';
+import { toastAnimation } from '../../services/utils/animations/animations.service';
 import { RightPanelService } from '../../services/utils/right-panel/right-panel.service';
 import { ACCOUNT_CONFIG_TAB_META, ACCOUNT_CONFIG_TABS } from './constants/account-configurator.ui';
 import * as xrpl from 'xrpl';
@@ -44,7 +44,7 @@ import * as xrpl from 'xrpl';
      selector: 'app-account-configurator',
      standalone: true,
      imports: [CommonModule, FormsModule, LucideAngularModule, OverlayModule, TransactionPreviewComponent, RouterModule, ExecutionTimeDisplayComponent, WarningMessageComponent, TabMenuWithInfoComponent, DepositAuthComponent, AccountFlagsComponent, AccountMetadataComponent, MultiSignComponent, RegularKeyComponent],
-     animations: [animation, toastAnimation],
+     animations: [toastAnimation],
      templateUrl: './account-configurator.component.html',
      styleUrl: './account-configurator.component.css',
      changeDetection: ChangeDetectionStrategy.OnPush,

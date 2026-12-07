@@ -22,5 +22,5 @@ export class AccountDeleteRequirementsInfoComponent {
      activeTab = input.required<'deleteAccount'>();
 
      // Collapsible state
-     isExpanded = signal(false);
+     isExpanded = signal(true);
 }

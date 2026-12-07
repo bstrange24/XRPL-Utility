@@ -23,5 +23,5 @@ export class VaultRequirementsInfoComponent {
      activeTab = input.required<Signal<VaultActionTypes>>();
 
      // Collapsible state
-     isExpanded = signal(false);
+     isExpanded = signal(true);
 }
