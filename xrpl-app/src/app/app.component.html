@@ -11,10 +11,7 @@
                @if (isMobileViewport() ? mobileWalletDrawerOpen() : walletDrawerOpen()) {
                <button type="button" class="wallet-management-backdrop" (click)="toggleWalletDrawer()" aria-label="Close wallet management"></button>
                <aside aria-label="Select Wallet" class="wallet-drawer min-h-0 overflow-hidden">
-                    <button type="button" class="close-wallet-drawer" (click)="toggleWalletDrawer()" aria-label="Close wallet management" title="Close wallet management">
-                         <span aria-hidden="true">×</span>
-                    </button>
-                    <app-wallet-panel (walletSelected)="selectWallet($event)"></app-wallet-panel>
+                    <app-wallet-panel (walletSelected)="selectWallet($event)" (walletGenerated)="onWalletGenerated($event)" (closeRequested)="toggleWalletDrawer()"></app-wallet-panel>
                </aside>
                } @else { @if (isMobileViewport()) {
                <button type="button" class="open-wallet-drawer" (click)="toggleWalletDrawer()" aria-label="Open wallet drawer" title="Open wallets">
@@ -35,6 +32,12 @@
                                    <lucide-icon name="wallet" size="15"></lucide-icon>
                                    <span>{{ accountMenuSelectedName() }}</span>
                               </button>
+                              @if (!hasWallets()) {
+                              <button type="button" class="mobile-generate-wallet" (click)="generateFirstWallet()" aria-label="Generate New Wallet">
+                                   <lucide-icon name="plus" size="15"></lucide-icon>
+                                   <span>Generate New Wallet</span>
+                              </button>
+                              }
                               @if (!isBalanceChangesPage() && !isSignTransactionsPage()) {
                               <button type="button" (click)="toggleInspector()" [attr.aria-expanded]="isMobileViewport() ? mobileInspectorOpen() : inspectorOpen()" aria-label="Open contextual inspector">
                                    <span>Inspector</span>
@@ -51,6 +54,12 @@
                                    </span>
                                    <lucide-icon name="chevron-down" size="12"></lucide-icon>
                               </button>
+                               @if (!hasWallets()) {
+                               <button type="button" class="desktop-generate-wallet" (click)="generateFirstWallet()" aria-label="Generate New Wallet">
+                                    <lucide-icon name="plus" size="15"></lucide-icon>
+                                    <span>Generate New Wallet</span>
+                               </button>
+                               }
                          </div>
                          } @if (!isMobileViewport() && !isBalanceChangesPage() && !isSignTransactionsPage() && !(isMobileViewport() ? mobileInspectorOpen() : inspectorOpen())) {
                          <button type="button" class="desktop-inspector-toggle" (click)="toggleInspector()" aria-label="Open contextual inspector" title="Open inspector">Inspector</button>
@@ -64,7 +73,12 @@
                                    <span class="account-selector-menu-label">Selected account</span>
                                    <strong>{{ accountMenuSelectedName() }}</strong>
                               </div>
-                              <span>{{ accountMenuSelectedBalance() }} XRP</span>
+                              <div class="account-selector-menu-selected-actions">
+                                   <button type="button" class="account-selector-copy-button" (click)="copyUtilService.copyAddress(accountMenuSelectedAddress())" [attr.aria-label]="'Copy ' + accountMenuSelectedName() + ' address'" title="Copy address">
+                                        <lucide-icon name="copy" size="14"></lucide-icon>
+                                   </button>
+                                   <span>{{ accountMenuSelectedBalance() }} XRP</span>
+                              </div>
                          </div>
                          <input type="search" class="account-selector-search" [value]="walletSearch()" (input)="setWalletSearch($event)" placeholder="Search wallets" aria-label="Search wallets" />
                          <div class="account-selector-list">
@@ -74,7 +88,12 @@
                                         <strong>{{ item.wallet.name || ('Wallet ' + (item.index + 1)) }}</strong>
                                         <span>{{ item.wallet.address | slice:0:5 }}...{{ item.wallet.address | slice:-5 }} · {{ item.groupName }}</span>
                                    </span>
-                                   <span class="account-selector-option-balance">{{ item.wallet.balance || 0 | number:'1.2-2' }} XRP</span>
+                                   <span class="account-selector-option-actions">
+                                        <button type="button" class="account-selector-copy-button" (click)="copyUtilService.copyAddress(item.wallet.address); $event.stopPropagation()" [attr.aria-label]="'Copy ' + (item.wallet.name || 'wallet') + ' address'" title="Copy address">
+                                             <lucide-icon name="copy" size="14"></lucide-icon>
+                                        </button>
+                                        <span class="account-selector-option-balance">{{ item.wallet.balance || 0 | number:'1.2-2' }} XRP</span>
+                                   </span>
                               </button>
                               } @empty {
                               <div class="account-selector-empty">No matching accounts</div>

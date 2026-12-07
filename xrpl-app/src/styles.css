@@ -2484,6 +2484,9 @@ body.scroll-locked .workspace-main .overflow-auto {
      grid-row: 1;
      justify-self: start;
      position: relative;
+     display: flex;
+     align-items: center;
+     gap: 8px;
 }
 
 .account-selector-copy {
@@ -2555,6 +2558,40 @@ body.scroll-locked .workspace-main .overflow-auto {
      color: #15803d;
      font-size: 12px;
      font-weight: 800;
+}
+
+.account-selector-menu-selected-actions,
+.account-selector-option-actions {
+     display: flex;
+     align-items: center;
+     justify-content: flex-end;
+     gap: 6px;
+}
+
+.account-selector-menu-selected-actions>span {
+     color: #15803d;
+     font-size: 12px;
+     font-weight: 800;
+}
+
+.account-selector-copy-button {
+     width: 28px;
+     height: 28px;
+     flex: none;
+     border: 1px solid transparent;
+     border-radius: 8px;
+     display: inline-flex;
+     align-items: center;
+     justify-content: center;
+     background: transparent;
+     color: #94a3b8;
+     cursor: pointer;
+}
+
+.account-selector-copy-button:hover {
+     border-color: #e2e8f0;
+     background: #f8fafc;
+     color: #475569;
 }
 
 .account-selector-search {
@@ -2668,6 +2705,16 @@ body.scroll-locked .workspace-main .overflow-auto {
 .dark .account-selector-option:hover,
 .dark .account-selector-option.active {
      background: rgba(34, 197, 94, 0.12);
+}
+
+.dark .account-selector-copy-button {
+     color: #94a3b8;
+}
+
+.dark .account-selector-copy-button:hover {
+     border-color: #334155;
+     background: #1e293b;
+     color: #cbd5e1;
 }
 
 .dark .account-selector-manage {
@@ -3037,7 +3084,7 @@ html.dark .card-base label.relative.flex.cursor-pointer > div.h-5.w-5.border-gra
 }
 
 .dark .page-heading {
-     border-bottom: 0 !important;
+     border-bottom: 1px solid var(--dark-border) !important;
 }
 
 .dark .sidebar-desktop,
@@ -3209,7 +3256,9 @@ html.dark .card-base label.relative.flex.cursor-pointer > div.h-5.w-5.border-gra
 .dark .desktop-accounts-toggle,
 .dark .desktop-inspector-toggle,
 .dark .open-wallet-drawer,
-.dark .open-context-inspector {
+.dark .open-context-inspector,
+.dark .desktop-generate-wallet,
+.dark .mobile-generate-wallet {
      background: #1e293b !important;
      border-color: #334155 !important;
      color: #e5e7eb !important;
@@ -3218,7 +3267,9 @@ html.dark .card-base label.relative.flex.cursor-pointer > div.h-5.w-5.border-gra
 .dark .desktop-accounts-toggle:hover,
 .dark .desktop-inspector-toggle:hover,
 .dark .open-wallet-drawer:hover,
-.dark .open-context-inspector:hover {
+.dark .open-context-inspector:hover,
+.dark .desktop-generate-wallet:hover,
+.dark .mobile-generate-wallet:hover {
      background: #263449 !important;
      border-color: #22c55e !important;
      color: #86efac !important;

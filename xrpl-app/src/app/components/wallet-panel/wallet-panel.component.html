@@ -8,6 +8,9 @@
                          <div class="wallet-management-count" [class.text-gray-500]="!isDark()" [class.text-gray-400]="isDark()">{{ wallets.length }} {{ wallets.length === 1 ? 'account' : 'accounts' }}</div>
                     </div>
                </div>
+               <button type="button" class="close-wallet-drawer" (click)="closeRequested.emit()" aria-label="Close wallet management" title="Close wallet management">
+                    <span aria-hidden="true">×</span>
+               </button>
           </div>
 
           <div [@expandCollapse] class="flex-1 flex flex-col overflow-hidden">
@@ -167,27 +170,26 @@
                                                             <span class="ml-2 text-xs font-normal" [class.text-green-600]="!isDark()" [class.text-green-400]="isDark()">(Selected)</span>
                                                             }
                                                        </span>
+                                                       <div class="wallet-actions-row ml-auto">
+                                                            <button (click)="toggleGroupManagement(i); $event.stopPropagation()" [title]="groupManagementIndex() === i ? 'Close wallet group management' : 'Manage wallet group'" [attr.aria-label]="groupManagementIndex() === i ? 'Close wallet group management' : 'Manage wallet group'" class="wallet-action-button" [class.text-blue-700]="!isDark()" [class.text-blue-300]="isDark()">
+                                                                 <lucide-icon name="folder" size="14" />
+                                                            </button>
+                                                            <button (click)="toggleIssuerManagement(i); $event.stopPropagation()" [title]="issuerManagementIndex() === i ? 'Close IOU management' : 'Manage wallet IOUs'" [attr.aria-label]="issuerManagementIndex() === i ? 'Close IOU management' : 'Manage wallet IOUs'" class="wallet-action-button" [class.text-amber-700]="!isDark()" [class.text-amber-300]="isDark()">
+                                                                 <lucide-icon name="coins" size="14" />
+                                                            </button>
+                                                            <button (click)="copyUtilService.copyAddress(wallet.address); $event.stopPropagation()" title="Copy address" aria-label="Copy address" class="wallet-action-button" [class.text-gray-400]="!isDark()" [class.text-gray-500]="isDark()">
+                                                                 <lucide-icon name="copy" size="14" />
+                                                            </button>
+                                                            <button (click)="editName(i); $event.stopPropagation()" title="Edit name" aria-label="Edit name" class="wallet-action-button" [class.text-gray-400]="!isDark()" [class.text-gray-500]="isDark()">
+                                                                 <lucide-icon name="edit-2" size="14" />
+                                                            </button>
+                                                            <button (click)="refreshBalance(i); $event.stopPropagation()" title="Refresh Wallet" aria-label="Refresh Wallet" class="wallet-action-button" [class.text-gray-400]="!isDark()" [class.text-gray-500]="isDark()">
+                                                                 <lucide-icon name="refresh-ccw" size="14" />
+                                                            </button>
+                                                       </div>
                                                   </div>
                                                   }
                                              </div>
-                                        </div>
-
-                                        <div class="wallet-actions-row">
-                                             <button (click)="toggleGroupManagement(i); $event.stopPropagation()" [title]="groupManagementIndex() === i ? 'Close wallet group management' : 'Manage wallet group'" [attr.aria-label]="groupManagementIndex() === i ? 'Close wallet group management' : 'Manage wallet group'" class="wallet-action-button" [class.text-blue-700]="!isDark()" [class.text-blue-300]="isDark()">
-                                                  <lucide-icon name="folder" size="14" />
-                                             </button>
-                                             <button (click)="toggleIssuerManagement(i); $event.stopPropagation()" [title]="issuerManagementIndex() === i ? 'Close IOU management' : 'Manage wallet IOUs'" [attr.aria-label]="issuerManagementIndex() === i ? 'Close IOU management' : 'Manage wallet IOUs'" class="wallet-action-button" [class.text-amber-700]="!isDark()" [class.text-amber-300]="isDark()">
-                                                  <lucide-icon name="coins" size="14" />
-                                             </button>
-                                             <button (click)="copyUtilService.copyAddress(wallet.address); $event.stopPropagation()" title="Copy address" class="wallet-action-button" [class.text-gray-400]="!isDark()" [class.text-gray-500]="isDark()">
-                                                  <lucide-icon name="copy" size="14" />
-                                             </button>
-                                             <button (click)="editName(i); $event.stopPropagation()" title="Edit name" class="wallet-action-button" [class.text-gray-400]="!isDark()" [class.text-gray-500]="isDark()">
-                                                  <lucide-icon name="edit-2" size="14" />
-                                             </button>
-                                             <button (click)="refreshBalance(i); $event.stopPropagation()" title="Refresh Wallet" class="wallet-action-button" [class.text-gray-400]="!isDark()" [class.text-gray-500]="isDark()">
-                                                  <lucide-icon name="refresh-ccw" size="14" />
-                                             </button>
                                         </div>
 
                                         <!-- Address, Balance, and Select Button Row -->

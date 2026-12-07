@@ -71,6 +71,8 @@ export class WalletPanelComponent extends PerformanceBaseComponent implements On
      readonly displayExecutionTime = computed(() => this.executionTime() || this.walletConfiguratorOrchestratorService.executionTimeValue());
 
      @Output() walletSelected = new EventEmitter<Wallet>();
+     @Output() walletGenerated = new EventEmitter<Wallet>();
+     @Output() closeRequested = new EventEmitter<void>();
      @ViewChild('nameInput') nameInput!: ElementRef<HTMLInputElement>;
      @ViewChild('groupNameInput') groupNameInput!: ElementRef<HTMLInputElement>;
 
@@ -407,8 +409,29 @@ export class WalletPanelComponent extends PerformanceBaseComponent implements On
                     const client = await this.xrplService.getClient();
                     await this.walletDataService.refreshWallets(client, [newWallet.address]);
 
+                    const generatedAddress = newWallet.address || newWallet.classicAddress || newWallet.wallet?.classicAddress;
+                    const generatedIndex = this.walletManagerService.wallets().findIndex(wallet =>
+                         wallet.address === generatedAddress || wallet.classicAddress === generatedAddress
+                    );
+
+                    if (generatedIndex >= 0) {
+                         this.walletManagerService.setSelectedIndex(generatedIndex);
+                         this.selectedWalletIndex = generatedIndex;
+                         this.isWalletPanelExpanded.set(true);
+                         this.expandedWallets.update(set => {
+                              const newSet = new Set(set);
+                              newSet.add(generatedIndex);
+                              return newSet;
+                         });
+
+                         const generatedWallet = this.walletManagerService.wallets()[generatedIndex];
+                         if (generatedWallet?.groupId) {
+                              this.walletManagerService.setGroupCollapsed(generatedWallet.groupId, false);
+                         }
+                    }
+
                     this.updateCurrentWallet();
-                    this.walletSelected.emit(this.currentWallet);
+                    this.walletGenerated.emit(this.currentWallet);
 
                     this.txUiService.setWalletOperationResult(newWallet, 'created');
                     this.toastService.success(`Generated ${newWallet.address || newWallet.wallet?.classicAddress} wallet successfully!`, AppConstants.TOAST.SUCCESS, false);

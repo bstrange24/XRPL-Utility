@@ -520,6 +520,29 @@
      color: #15803d;
 }
 
+.desktop-generate-wallet,
+.mobile-generate-wallet {
+     height: 34px;
+     border: 1px solid #22c55e;
+     border-radius: 9px;
+     display: inline-flex;
+     align-items: center;
+     gap: 6px;
+     padding: 0 10px;
+     background: #ecfdf3;
+     color: #15803d;
+     font-size: 12px;
+     font-weight: 700;
+     white-space: nowrap;
+     cursor: pointer;
+}
+
+.desktop-generate-wallet:hover,
+.mobile-generate-wallet:hover {
+     background: #d1fae5;
+     border-color: #16a34a;
+}
+
 
 @media (max-width: 1023px) {
      .page-heading {

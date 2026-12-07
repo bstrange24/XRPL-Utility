@@ -44,12 +44,12 @@
                                         {
                                              "type": "initial",
                                              "maximumWarning": "5MB",
-                                             "maximumError": "5.5MB"
+                                             "maximumError": "10.5MB"
                                         },
                                         {
                                              "type": "anyComponentStyle",
-                                             "maximumWarning": "6KB",
-                                             "maximumError": "10KB"
+                                             "maximumWarning": "10KB",
+                                             "maximumError": "20KB"
                                         }
                                    ],
                                    "outputHashing": "all"

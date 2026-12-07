@@ -1,6 +1,265 @@
 import { test, expect } from '@playwright/test';
 
 test.describe('overlay scroll lock and blur', () => {
+     test('account selector copy controls copy without changing the selected wallet', async ({ page, context }) => {
+          await context.grantPermissions(['clipboard-read', 'clipboard-write']);
+          await page.setViewportSize({ width: 1440, height: 900 });
+          await page.goto('/account-configurator');
+          await page.evaluate(() => {
+               localStorage.setItem('selectedNetwork', 'devnet');
+               localStorage.setItem('wallets_devnet', JSON.stringify(JSON.stringify([
+                    { address: 'rFirstWalletAddress', classicAddress: 'rFirstWalletAddress', name: 'Wallet 1', balance: '100' },
+                    { address: 'rSecondWalletAddress', classicAddress: 'rSecondWalletAddress', name: 'Wallet 2', balance: '99' },
+               ])));
+               localStorage.setItem('selectedIndex_devnet', '1');
+          });
+          await page.reload();
+          const toggle = page.locator('.desktop-accounts-toggle');
+          await toggle.waitFor();
+          await toggle.click();
+          const menu = page.locator('.account-selector-menu');
+          await expect(menu).toBeVisible();
+
+          const copyButton = menu.locator('.account-selector-option').first().locator('.account-selector-copy-button');
+          await copyButton.click();
+
+          const clipboard = await page.evaluate(() => navigator.clipboard.readText());
+          expect(clipboard).toBe('rFirstWalletAddress');
+          await expect(menu).toBeVisible();
+          await expect(menu.locator('.account-selector-option.active')).toContainText('Wallet 2');
+     });
+
+     test('wallet address, balance, and status share one footer line', async ({ page }) => {
+          await page.setViewportSize({ width: 1440, height: 900 });
+          await page.goto('/account-configurator');
+          await page.evaluate(() => {
+               localStorage.setItem('selectedNetwork', 'devnet');
+               localStorage.setItem('wallets_devnet', JSON.stringify(JSON.stringify([{
+                    address: 'rTestWalletAddress',
+                    classicAddress: 'rTestWalletAddress',
+                    name: 'Test Wallet',
+                    balance: '100',
+               }])));
+          });
+          await page.reload();
+
+          await page.locator('.desktop-accounts-toggle').click();
+          await page.locator('.account-selector-manage').click();
+
+          const footer = page.locator('.wallet-drawer .wallet-card-footer').first();
+          const address = footer.locator('.wallet-address');
+          const balance = footer.locator('.wallet-balance-action > span.font-semibold');
+          const status = footer.locator('.active-badge');
+          await footer.waitFor();
+
+          const footerBox = await footer.boundingBox();
+          const addressBox = await address.boundingBox();
+          const balanceBox = await balance.boundingBox();
+          const statusBox = await status.boundingBox();
+
+          expect(footerBox).not.toBeNull();
+          expect(addressBox).not.toBeNull();
+          expect(balanceBox).not.toBeNull();
+          expect(statusBox).not.toBeNull();
+
+          const footerCenter = footerBox!.y + footerBox!.height / 2;
+          expect(Math.abs(addressBox!.y + addressBox!.height / 2 - footerCenter)).toBeLessThanOrEqual(2);
+          expect(Math.abs(balanceBox!.y + balanceBox!.height / 2 - footerCenter)).toBeLessThanOrEqual(2);
+          expect(Math.abs(statusBox!.y + statusBox!.height / 2 - footerCenter)).toBeLessThanOrEqual(2);
+          expect(balanceBox!.x).toBeGreaterThan(addressBox!.x);
+          expect(statusBox!.x).toBeGreaterThan(balanceBox!.x);
+     });
+
+     test('wallet actions appear beside the wallet name and Selected label', async ({ page }) => {
+          await page.setViewportSize({ width: 1440, height: 900 });
+          await page.goto('/account-configurator');
+          await page.evaluate(() => {
+               localStorage.setItem('selectedNetwork', 'devnet');
+               localStorage.setItem('wallets_devnet', JSON.stringify(JSON.stringify([{
+                    address: 'rTestWalletAddress',
+                    classicAddress: 'rTestWalletAddress',
+                    name: 'Test Wallet',
+                    balance: '100',
+               }])));
+          });
+          await page.reload();
+
+          await page.locator('.desktop-accounts-toggle').click();
+          await page.locator('.account-selector-manage').click();
+
+          const name = page.locator('.wallet-drawer .cdk-drag').first().locator('.font-medium.truncate');
+          const actions = page.locator('.wallet-drawer .cdk-drag').first().locator('.wallet-actions-row');
+          await name.waitFor();
+          await actions.waitFor();
+
+          const nameBox = await name.boundingBox();
+          const actionsBox = await actions.boundingBox();
+          expect(nameBox).not.toBeNull();
+          expect(actionsBox).not.toBeNull();
+          expect(actionsBox!.x).toBeGreaterThan(nameBox!.x);
+          expect(Math.abs(actionsBox!.y - nameBox!.y)).toBeLessThanOrEqual(16);
+
+          await expect(actions.getByLabel('Manage wallet group')).toBeVisible();
+          await expect(actions.getByLabel('Manage wallet IOUs')).toBeVisible();
+          await expect(actions.getByLabel('Copy address')).toBeVisible();
+          await expect(actions.getByLabel('Edit name')).toBeVisible();
+          await expect(actions.getByLabel('Refresh Wallet')).toBeVisible();
+     });
+
+     test('wallet panel Generate New Wallet keeps drawer open', async ({ page }) => {
+          await page.setViewportSize({ width: 1440, height: 900 });
+          await page.goto('/account-configurator');
+          await page.evaluate(() => {
+               localStorage.setItem('selectedNetwork', 'devnet');
+               localStorage.setItem('wallets_devnet', '[]');
+          });
+          await page.reload();
+
+          await page.locator('.desktop-accounts-toggle').click();
+          await page.locator('.account-selector-manage').click();
+
+          const drawer = page.locator('.wallet-drawer');
+          await expect(drawer).toBeVisible();
+          await drawer.getByRole('button', { name: 'Generate New Wallet', exact: true }).click();
+
+          await expect(drawer).toBeVisible();
+          await expect(drawer.getByRole('button', { name: 'Generate New Wallet', exact: true })).toHaveAttribute('aria-busy', 'true');
+     });
+
+     test('wallet management stays open and newly shown wallet can be edited', async ({ page }) => {
+          await page.setViewportSize({ width: 1440, height: 900 });
+          await page.goto('/account-configurator');
+          await page.evaluate(() => {
+               localStorage.setItem('selectedNetwork', 'devnet');
+               localStorage.setItem('wallets_devnet', JSON.stringify(JSON.stringify([{
+                    address: 'rTestWalletAddress',
+                    classicAddress: 'rTestWalletAddress',
+                    name: 'Test Wallet',
+                    balance: '100',
+               }])));
+          });
+          await page.reload();
+
+          await page.locator('.desktop-accounts-toggle').click();
+          await page.locator('.account-selector-manage').click();
+
+          const walletDrawer = page.locator('.wallet-drawer');
+          await expect(walletDrawer).toBeVisible();
+
+          const walletCard = walletDrawer.locator('.cdk-drag').first();
+          await walletCard.locator('.relative.cursor-pointer, .p-4.pl-10').first().click();
+          await expect(walletDrawer.getByTitle('Edit name')).toBeVisible();
+          await expect(walletDrawer.getByTitle('Manage wallet group')).toBeVisible();
+
+          await walletDrawer.locator('.close-wallet-drawer').click();
+          await expect(walletDrawer).toBeHidden();
+     });
+
+     test('wallet close control is centered inside wallet management header', async ({ page }) => {
+          await page.setViewportSize({ width: 1440, height: 900 });
+          await page.goto('/account-configurator');
+          await page.evaluate(() => {
+               localStorage.setItem('selectedNetwork', 'devnet');
+               localStorage.setItem('wallets_devnet', JSON.stringify(JSON.stringify([{
+                    address: 'rTestWalletAddress',
+                    classicAddress: 'rTestWalletAddress',
+                    name: 'Test Wallet',
+                    balance: '100',
+               }])));
+          });
+          await page.reload();
+
+          await page.locator('.desktop-accounts-toggle').click();
+          await page.locator('.account-selector-manage').click();
+
+          const header = page.locator('.wallet-management-header');
+          const close = page.locator('.wallet-drawer .close-wallet-drawer');
+          await header.waitFor();
+          await close.waitFor();
+
+          const headerBox = await header.boundingBox();
+          const closeBox = await close.boundingBox();
+          expect(headerBox).not.toBeNull();
+          expect(closeBox).not.toBeNull();
+          expect(Math.abs((closeBox!.y + closeBox!.height / 2) - (headerBox!.y + headerBox!.height / 2))).toBeLessThanOrEqual(2);
+          expect(Math.abs((closeBox!.x + closeBox!.width / 2) - (headerBox!.x + headerBox!.width - 12 - closeBox!.width / 2))).toBeLessThanOrEqual(2);
+     });
+
+     test('first-wallet button appears only when no wallets exist', async ({ page }) => {
+          test.setTimeout(90000);
+          await page.setViewportSize({ width: 1440, height: 900 });
+          await page.goto('/account-configurator');
+          await page.evaluate(() => localStorage.setItem('selectedNetwork', 'devnet'));
+          await page.evaluate(() => localStorage.setItem('wallets_devnet', '[]'));
+          await page.reload();
+
+          const generate = page.locator('.desktop-generate-wallet');
+          await expect(generate).toBeVisible();
+
+          await generate.click();
+          await expect(page).toHaveURL(/\/account-configurator$/);
+          await expect(page.locator('.wallet-drawer')).toBeVisible();
+          await expect(page.locator('.wallet-drawer').getByRole('button', { name: 'Generate New Wallet', exact: true })).toHaveAttribute('aria-busy', 'true');
+          await page.evaluate(() => localStorage.setItem('wallets_devnet', JSON.stringify(JSON.stringify([{
+               address: 'rTestWalletAddress',
+               classicAddress: 'rTestWalletAddress',
+               name: 'Test Wallet',
+               balance: '100',
+          }]))));
+          await page.reload();
+          await expect(page.locator('.desktop-generate-wallet')).toBeHidden();
+     });
+
+     test('status bar separates Node from Network Optimal', async ({ page }) => {
+          await page.setViewportSize({ width: 1440, height: 900 });
+          await page.goto('/account-configurator');
+
+          const statusBar = page.locator('.mobile-status-inner');
+          const node = statusBar.locator('[title="Connected node version"]');
+          const networkState = statusBar.getByText('Network Optimal');
+          await node.waitFor();
+          await networkState.waitFor();
+
+          const nodeBox = await node.boundingBox();
+          const stateBox = await networkState.boundingBox();
+          expect(nodeBox).not.toBeNull();
+          expect(stateBox).not.toBeNull();
+
+          const spaceBetween = statusBar.locator('.bg-slate-700').evaluateAll((separators, [nodeRight, stateLeft]) => separators.some(separator => {
+               const box = separator.getBoundingClientRect();
+               return box.left >= nodeRight - 2 && box.right <= stateLeft + 2;
+          }), [nodeBox!.x + nodeBox!.width, stateBox!.x]);
+          expect(await spaceBetween).toBe(true);
+     });
+
+     test('status bar hides healthy Server, Peers, and Load metrics', async ({ page }) => {
+          await page.setViewportSize({ width: 1440, height: 900 });
+          await page.goto('/account-configurator');
+
+          const statusBar = page.locator('.mobile-status-inner');
+          await statusBar.waitFor();
+
+          await expect(statusBar.locator('[title="Server state"]')).toBeHidden();
+          await expect(statusBar.locator('[title="Connected peers"]')).toBeHidden();
+          await expect(statusBar.locator('[title="Network congestion level"]')).toBeHidden();
+     });
+
+     test('dark page heading has a matching dark border', async ({ page }) => {
+          await page.setViewportSize({ width: 1440, height: 900 });
+          await page.goto('/account-configurator');
+          await page.evaluate(() => document.documentElement.classList.add('dark'));
+
+          const heading = page.locator('.page-heading');
+          await heading.waitFor();
+          const styles = await heading.evaluate(el => ({
+               bottom: getComputedStyle(el).borderBottomWidth,
+               color: getComputedStyle(el).borderBottomColor,
+          }));
+
+          expect(styles.bottom).toBe('1px');
+          expect(styles.color).toBe('rgb(51, 65, 85)');
+     });
+
      test('desktop main content is centered with a 1600px limit', async ({ page }) => {
           await page.setViewportSize({ width: 1920, height: 1080 });
           await page.goto('/account-configurator');
@@ -40,7 +299,9 @@ test.describe('overlay scroll lock and blur', () => {
           await page.goto('/trustlines');
 
           await page.locator('.desktop-inspector-toggle').click();
-          await page.getByRole('tab', { name: 'Details' }).click();
+          const detailsTab = page.locator('.context-inspector-tabs button').filter({ hasText: 'Details' });
+          await detailsTab.waitFor();
+          await detailsTab.click();
 
           await expect(page.locator('.context-inspector-panel .requirement-main')).toBeHidden();
           await expect(page.locator('.context-inspector-panel')).toContainText('Trustline');

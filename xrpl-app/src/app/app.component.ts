@@ -1,4 +1,4 @@
-import { ChangeDetectionStrategy, Component, DestroyRef, HostListener, OnInit, inject, signal, effect, computed } from '@angular/core';
+import { ChangeDetectionStrategy, Component, DestroyRef, HostListener, OnInit, ViewChild, inject, signal, effect, computed } from '@angular/core';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { Title } from '@angular/platform-browser';
 import { Router, NavigationStart, NavigationEnd, NavigationCancel, NavigationError, ActivatedRoute, RouterOutlet } from '@angular/router';
@@ -22,6 +22,7 @@ import { LucideAngularModule } from 'lucide-angular';
 import { NgIcon } from '@ng-icons/core';
 import { XrplStatusBarComponent } from './components/shared/xrpl-status-bar/xrpl-status-bar.component';
 import { NetworkModalService } from './services/utils/network-modal/network-modal.service';
+import { NavbarStore } from './services/shared/navbar/navbar-store.service';
 
 @Component({
      selector: 'app-root',
@@ -33,6 +34,9 @@ import { NetworkModalService } from './services/utils/network-modal/network-moda
      changeDetection: ChangeDetectionStrategy.OnPush,
 })
 export class AppComponent extends WalletDestinationBase implements OnInit {
+     @ViewChild(WalletPanelComponent)
+     private walletPanel?: WalletPanelComponent;
+
      readonly isNavigating = signal(false);
      readonly isMobileViewport = signal(typeof window !== 'undefined' && window.matchMedia('(max-width: 1023px)').matches);
      readonly pageTitle = signal('XRPL Utility');
@@ -50,9 +54,12 @@ export class AppComponent extends WalletDestinationBase implements OnInit {
      private readonly titleService = inject(Title);
      public readonly rightPanelService = inject(RightPanelService);
      public readonly networkModalService = inject(NetworkModalService);
+     public override readonly copyUtilService: CopyUtilService;
+     private readonly navbarStore = inject(NavbarStore);
 
      constructor(walletManager: WalletManagerService, transactionUiService: TransactionUiService, transactionDropdownService: TransactionDropdownService, walletDataService: WalletDataService, txEnvironmentService: TxEnvironmentService, copyUtilService: CopyUtilService, toastService: ToastService, acccountDataService: AcccountDataService, route: ActivatedRoute, storageService: StorageService) {
           super(walletManager, transactionUiService, transactionDropdownService, walletDataService, txEnvironmentService, copyUtilService, toastService, acccountDataService, route, storageService);
+           this.copyUtilService = copyUtilService;
           const isMobileViewport = typeof window !== 'undefined' && window.matchMedia('(max-width: 1023px)').matches;
           if (isMobileViewport) {
                this.walletDrawerOpen.set(false);
@@ -69,8 +76,7 @@ export class AppComponent extends WalletDestinationBase implements OnInit {
                const hasMobileOverlay = this.isMobileViewport() && (this.accountMenuOpen() || this.mobileWalletDrawerOpen() || this.mobileInspectorOpen());
                document.documentElement.classList.toggle('mobile-overlay-open', hasMobileOverlay);
                document.body.classList.toggle('mobile-overlay-open', hasMobileOverlay);
-               const hasScrollLock = this.accountMenuOpen() || this.walletDrawerOpen() || this.mobileWalletDrawerOpen()
-                    || this.inspectorOpen() || this.mobileInspectorOpen();
+               const hasScrollLock = this.accountMenuOpen() || this.walletDrawerOpen() || this.mobileWalletDrawerOpen() || this.inspectorOpen() || this.mobileInspectorOpen();
                document.documentElement.classList.toggle('scroll-locked', hasScrollLock);
                document.body.classList.toggle('scroll-locked', hasScrollLock);
           });
@@ -98,10 +104,24 @@ export class AppComponent extends WalletDestinationBase implements OnInit {
           this.walletDrawerOpen.set(false);
      }
 
+      onWalletGenerated(wallet: Wallet): void {
+           const index = this.walletManager.wallets().findIndex(w => w.address === (wallet.address || wallet.classicAddress));
+           if (index >= 0) {
+                this.walletManager.setSelectedIndex(index);
+           }
+           this.currentWallet.set(wallet);
+           if (this.isMobileViewport()) {
+                this.mobileWalletDrawerOpen.set(true);
+           } else {
+                this.walletDrawerOpen.set(true);
+           }
+      }
+
      readonly filteredAccountMenuWallets = computed(() => {
           const query = this.walletSearch().trim().toLowerCase();
           const groups = this.walletManager.groups();
-          return this.walletManager.wallets()
+          return this.walletManager
+               .wallets()
                .map((wallet, index) => ({
                     wallet,
                     index,
@@ -133,6 +153,27 @@ export class AppComponent extends WalletDestinationBase implements OnInit {
 
      readonly accountMenuSelectedIndex = computed(() => this.walletManager.selectedIndex());
 
+     readonly contextBanner = computed(() => {
+          if (!this.hasWallets()) {
+               return { kind: 'no-wallets', message: 'No wallets yet. Generate your first wallet to begin.', action: 'Generate Wallet' };
+          }
+
+          // const network = this.xrplService.getNetworkName();
+          // if (network === 'Mainnet') {
+          //      return { kind: 'mainnet', message: 'Mainnet selected. All transactions use real XRP.', action: 'Use Devnet' };
+          // }
+
+          if (this.xrplService.isLedgerSyncing() || this.xrplService.ledgerSyncStatus$() !== 'synced') {
+               return { kind: 'syncing', message: 'This node is syncing. Some transaction operations may be unavailable.', action: 'View Status' };
+          }
+
+          // if (network === 'Devnet') {
+          //      return { kind: 'devnet', message: 'You are using Devnet. Transactions have no real-world value.', action: 'Change Network' };
+          // }
+
+          return null;
+     });
+
      toggleAccountMenu(): void {
           const willOpen = !this.accountMenuOpen();
           if (willOpen) {
@@ -151,6 +192,18 @@ export class AppComponent extends WalletDestinationBase implements OnInit {
 
      setWalletSearch(event: Event): void {
           this.walletSearch.set((event.target as HTMLInputElement).value);
+     }
+
+     generateFirstWallet(): void {
+          if (this.isMobileViewport()) {
+               this.mobileWalletDrawerOpen.set(true);
+          } else {
+               this.walletDrawerOpen.set(true);
+          }
+
+          setTimeout(() => {
+               void this.walletPanel?.generateNewAccount();
+          }, 0);
      }
 
      selectMenuWallet(index: number): void {
@@ -270,7 +323,7 @@ export class AppComponent extends WalletDestinationBase implements OnInit {
                this.mobileInspectorOpen.set(false);
           } else {
                this.walletDrawerOpen.set(false);
-                this.inspectorOpen.set(false);
+               this.inspectorOpen.set(false);
           }
      }
 

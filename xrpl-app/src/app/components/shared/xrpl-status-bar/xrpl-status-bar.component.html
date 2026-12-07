@@ -37,6 +37,15 @@
 
           <div class="w-px h-4 bg-slate-700 flex-shrink-0"></div>
 
+          <!-- Close -->
+          <div class="flex items-center gap-1 h-full" title="Time since last ledger close">
+               <span class="status-label">Close:</span>
+
+               <span class="status-value close-value"> {{ formattedCloseTime() }} </span>
+          </div>
+
+          <div class="w-px h-4 bg-slate-700 flex-shrink-0"></div>
+
           <!-- Fee -->
           <div class="status-item" title="Current transaction fee">
                <span class="status-label">Fee:</span>
@@ -48,15 +57,7 @@
 
           <div class="w-px h-4 bg-slate-700 flex-shrink-0"></div>
 
-          <!-- Close -->
-          <div class="flex items-center gap-1 h-full" title="Time since last ledger close">
-               <span class="status-label">Close:</span>
-
-               <span class="status-value close-value"> {{ formattedCloseTime() }} </span>
-          </div>
-
-          <div class="w-px h-4 bg-slate-700 flex-shrink-0"></div>
-
+          @if (getFormattedServerState() !== 'Full') {
           <!-- Server -->
           <div class="status-item" title="Server state">
                <span class="status-label">Server:</span>
@@ -65,6 +66,7 @@
           </div>
 
           <div class="w-px h-4 bg-slate-700 flex-shrink-0"></div>
+          }
 
           <!-- Reserve -->
           <div class="status-item" title="Minimum XRP required">
@@ -86,6 +88,7 @@
                }
           </div>
 
+          @if (peerCount() < 20) {
           <div class="w-px h-4 bg-slate-700 flex-shrink-0"></div>
 
           <!-- Peers -->
@@ -100,7 +103,7 @@
                <span class="status-value text-slate-500 peer-value"> — </span>
                }
           </div>
-
+          } @if (loadFactor() > 1) {
           <div class="w-px h-4 bg-slate-700 flex-shrink-0"></div>
 
           <!-- Load -->
@@ -109,7 +112,7 @@
 
                <span class="status-value load-value" [class.text-emerald-400]="loadFactor() <= 1" [class.text-yellow-400]="loadFactor() > 1 && loadFactor() <= 2" [class.text-orange-400]="loadFactor() > 2 && loadFactor() <= 5" [class.text-red-400]="loadFactor() > 5"> {{ loadFactor().toFixed(1) }}x </span>
           </div>
-
+          } @if (ledgerLag() === 0 && loadFactor() <= 1 || ledgerLag() > 5 || loadFactor() > 2) {
           <div class="w-px h-4 bg-slate-700 flex-shrink-0"></div>
 
           <!-- Final message -->
@@ -120,6 +123,7 @@
                <span class="text-yellow-400 text-xs">Network Degraded</span>
                }
           </div>
+          }
      </div>
 </div>
 
