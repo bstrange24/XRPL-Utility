@@ -2439,9 +2439,25 @@ html.dark .immutable-flags-card .immutable-option:hover {
 }
 
 /* Compact account selector and wallet management overlay */
-.mobile-account-backdrop,
 .mobile-inspector-backdrop {
      display: none;
+}
+
+.mobile-account-backdrop {
+     display: block;
+     position: fixed;
+     inset: 0;
+     z-index: 89;
+     border: 0;
+     background: rgba(15, 23, 42, 0.28);
+     backdrop-filter: blur(2px);
+     cursor: default;
+}
+
+html.scroll-locked,
+body.scroll-locked,
+body.scroll-locked .workspace-main .overflow-auto {
+     overflow: hidden !important;
 }
 
 .wallet-management-backdrop {

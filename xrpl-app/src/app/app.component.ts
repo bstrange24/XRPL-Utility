@@ -69,6 +69,9 @@ export class AppComponent extends WalletDestinationBase implements OnInit {
                const hasMobileOverlay = this.isMobileViewport() && (this.accountMenuOpen() || this.mobileWalletDrawerOpen() || this.mobileInspectorOpen());
                document.documentElement.classList.toggle('mobile-overlay-open', hasMobileOverlay);
                document.body.classList.toggle('mobile-overlay-open', hasMobileOverlay);
+               const hasScrollLock = this.accountMenuOpen() || this.walletDrawerOpen() || this.mobileWalletDrawerOpen();
+               document.documentElement.classList.toggle('scroll-locked', hasScrollLock);
+               document.body.classList.toggle('scroll-locked', hasScrollLock);
           });
           this.transactionDropdownService.setupAutoSelectOnValidTypedAddress(this.destinationSearchQuery, this.selectedDestinationAddress, this.destinationMap);
           this.txUiService.clearAllOptionsAndMessages();
