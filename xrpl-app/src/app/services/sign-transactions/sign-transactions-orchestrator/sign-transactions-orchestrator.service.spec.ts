@@ -394,6 +394,28 @@ describe('SignTransactionsOrchestratorService', () => {
           });
      });
 
+     describe('sponsorship transaction fields', () => {
+          it('should place Sponsor fields immediately before Fee', () => {
+               const txJson = JSON.stringify({ TransactionType: 'Payment', Account: 'rTest', Fee: '10', Sequence: 5 });
+
+               const result = service.applySponsorshipToJson(txJson);
+               const keys = Object.keys(JSON.parse(result));
+
+               expect(JSON.parse(result).Sponsor).toBe('');
+               expect(JSON.parse(result).SponsorFlags).toBe(1);
+               expect(keys.indexOf('SponsorFlags')).toBe(keys.indexOf('Fee') - 1);
+          });
+
+          it('should remove Sponsor fields', () => {
+               const txJson = JSON.stringify({ TransactionType: 'Payment', Sponsor: '', SponsorFlags: 1, Fee: '10', Sequence: 5 });
+
+               const parsed = JSON.parse(service.removeSponsorshipFromJson(txJson));
+
+               expect(parsed.Sponsor).toBeUndefined();
+               expect(parsed.SponsorFlags).toBeUndefined();
+          });
+     });
+
      describe('removeMemoFromJson', () => {
           it('should remove Memos field from JSON', () => {
                const txJson = JSON.stringify({ TransactionType: 'Payment', Account: 'rTest', Memos: ['memo1'] });

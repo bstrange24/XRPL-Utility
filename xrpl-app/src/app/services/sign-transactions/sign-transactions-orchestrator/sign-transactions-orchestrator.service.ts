@@ -183,6 +183,42 @@ export class SignTransactionsOrchestratorService {
           }
      }
 
+     applySponsorshipToJson(txJson: string): string {
+           try {
+                const tx = JSON.parse(txJson);
+                const ordered: Record<string, unknown> = {};
+
+                for (const [key, value] of Object.entries(tx)) {
+                     if (key === 'Sponsor' || key === 'SponsorFlags') continue;
+                     if (key === 'Fee') {
+                          ordered['Sponsor'] = '';
+                          ordered['SponsorFlags'] = 1;
+                     }
+                     ordered[key] = value;
+                }
+
+                if (!Object.prototype.hasOwnProperty.call(tx, 'Fee')) {
+                     ordered['Sponsor'] = '';
+                     ordered['SponsorFlags'] = 1;
+                }
+
+                return JSON.stringify(ordered, null, 2);
+           } catch {
+                return txJson;
+           }
+     }
+
+     removeSponsorshipFromJson(txJson: string): string {
+           try {
+                const tx = JSON.parse(txJson);
+                delete tx.Sponsor;
+                delete tx.SponsorFlags;
+                return JSON.stringify(tx, null, 2);
+           } catch {
+                return txJson;
+           }
+     }
+
      // Ticket JSON helpers (used by component effects)
      applyTicketToJson(txJson: string, ticketSequence: string): string {
           try {

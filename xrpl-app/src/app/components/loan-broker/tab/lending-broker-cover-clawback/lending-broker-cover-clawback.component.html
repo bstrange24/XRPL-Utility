@@ -166,17 +166,18 @@
 
           <!-- Broker Selected - Show Summary -->
           @if (loanBrokerStoreService.selectedBrokerId()) {
-          <div class="rounded-2xl bg-blue-50 p-4 border border-blue-200">
+          <!-- <div class="rounded-2xl bg-blue-50 p-4 border border-blue-200"> -->
+          <div class="alert-info mt-2 mb-1">
                <div class="flex items-start gap-3">
                     <ng-icon name="heroInformationCircle" size="20" class="text-blue-500 flex-shrink-0 mt-0.5" />
-                    <div>
-                         <p class="text-sm font-medium text-blue-800">Clawback Summary</p>
-                         <p class="text-sm text-blue-700 mt-1">
+                    <div class="alert-content">
+                         <p>Clawback Summary</p>
+                         <p>
                               You are about to clawback <strong>{{ clawbackAmount || 'maximum allowed' }}</strong> from the First-Loss Capital. @if (selectedBrokerMinimumCoverRequired()) {
                               <span class="block mt-1"> Maximum allowed: <strong>{{ selectedBrokerMinimumCoverRequired() }}</strong> </span>
                               } @if (!clawbackAmount) {
                               <span class="mt-1 flex items-start gap-1.5 text-yellow-600">
-                                   <ng-icon name="heroExclamationTriangle" size="18" class="alert-icon flex-shrink-0"></ng-icon>
+                                   <!-- <ng-icon name="heroExclamationTriangle" size="18" class="alert-icon flex-shrink-0"></ng-icon> -->
                                    <span>Amount not specified - will clawback up to the minimum cover required.</span>
                               </span>
                               }

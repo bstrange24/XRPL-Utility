@@ -48,7 +48,7 @@
                <div class="space-y-2">
                     <div>
                          <div class="field-label">
-                              <label for="escrowCurrencyCode" class="label-primary">Maximum sponsored fee (XRP) <span class="text-red-500">*</span></label>
+                              <label for="escrowCurrencyCode" class="label-primary">Maximum sponsored fee (XRP)</label>
                          </div>
 
                          <div class="flex items-center gap-2">
@@ -85,30 +85,30 @@
                <div class="space-y-2">
                     <div>
                          <div class="field-label">
-                              <label for="escrowCurrencyCode" class="label-primary">Require sponsor signature for fees <span class="text-red-500">*</span></label>
+                              <label for="escrowCurrencyCode" class="label-primary">Fee sponsorship co-signing <span class="text-red-500">*</span></label>
                          </div>
                          <div class="flex items-center gap-2">
-                              <p class="text-secondary">Set whether the sponsor must sign fee-covered transactions.</p>
+                              <p class="text-secondary">Require the sponsor to co-sign transactions that use sponsored fees.</p>
                               <button type="button" (click)="toggleHelper(showFeeSignatureHelper)" class="text-gray-400 hover:text-gray-600 pb-2">
                                    <ng-icon name="heroQuestionMarkCircle" size="14" />
                               </button>
                          </div>
-                         <app-select-search-dropdown [items]="signatureRequirementItems" [value]="selectedSignatureRequirementItem(store.feeSignatureRequirement())" [showShortAddress]="false" (valueChange)="updateSignatureRequirement('feeSignatureRequirement', $event)" placeholder="Select fee signature requirement..." emptyMessage="No signature requirements available" />
+                         <app-select-search-dropdown [items]="signatureRequirementItems" [value]="selectedSignatureRequirementItem(store.feeSignatureRequirement())" [showShortAddress]="false" (valueChange)="updateSignatureRequirement('feeSignatureRequirement', $event)" placeholder="Create or update fee sponsorship..." emptyMessage="No fee co-signing options available" />
                     </div>
                     <app-field-helper title="Fee signature requirement" [items]="fieldHelpers.feeSignature" [show]="showFeeSignatureHelper" />
                </div>
                <div class="space-y-2">
                     <div>
                          <div class="field-label">
-                              <label for="escrowCurrencyCode" class="label-primary">Require sponsor signature for reserves <span class="text-red-500">*</span></label>
+                              <label for="escrowCurrencyCode" class="label-primary">Reserve sponsorship co-signing <span class="text-red-500">*</span></label>
                          </div>
                          <div class="flex items-center gap-2">
-                              <p class="text-secondary">Set whether the sponsor must sign reserve-covered transactions.</p>
+                              <p class="text-secondary">Require the sponsor to co-sign transactions that use sponsored account or ledger-object reserves.</p>
                               <button type="button" (click)="toggleHelper(showReserveSignatureHelper)" class="text-gray-400 hover:text-gray-600 pb-2">
                                    <ng-icon name="heroQuestionMarkCircle" size="14" />
                               </button>
                          </div>
-                         <app-select-search-dropdown [items]="signatureRequirementItems" [value]="selectedSignatureRequirementItem(store.reserveSignatureRequirement())" [showShortAddress]="false" (valueChange)="updateSignatureRequirement('reserveSignatureRequirement', $event)" placeholder="Select reserve signature requirement..." emptyMessage="No signature requirements available" />
+                              <app-select-search-dropdown [items]="signatureRequirementItems" [value]="selectedSignatureRequirementItem(store.reserveSignatureRequirement())" [showShortAddress]="false" (valueChange)="updateSignatureRequirement('reserveSignatureRequirement', $event)" placeholder="Create or update reserve sponsorship..." emptyMessage="No reserve co-signing options available" />
                     </div>
                     <app-field-helper title="Reserve signature requirement" [items]="fieldHelpers.reserveSignature" [show]="showReserveSignatureHelper" />
                </div>

@@ -33,45 +33,52 @@
                                    </div>
                                    <app-select-search-dropdown [showClearButton]="false" [items]="signTransactionUtilService.transactionTypeItems()" [value]="selectedTransactionItem()" (valueChange)="onTransactionSelected($event)" [showSecondaryInInput]="false" placeholder="Search transaction type..." emptyMessage="No transaction types available" />
 
+                                   <div class="card-base mt-6">
+                                        <h4 class="mb-4 text-sm font-semibold text-gray-900">Transaction Capabilities</h4>
+                                        <div class="flex flex-wrap gap-4">
+                                             <app-toggle-slider [checked]="xrplTxOptionsStore.isSponsorshipEnabled()" (checkedChange)="toggleSponsorship($event)"> Sponsorship </app-toggle-slider>
+                                        </div>
+                                   </div>
+
                                    <app-field-helper title="Transaction Details" [items]="signTransactionDetailsHelperItems" [show]="showSignTransactionDetailsHelper" />
 
                                    @if (isBatchMode()) {
                                    <app-batch-transactions (batchPrepared)="onBatchPrepared($event)"></app-batch-transactions>
                                    } @else {
                                    <div class="card-base mt-6">
-                                       <div class="mb-4">
-                                            <div class="flex items-center justify-between mb-2">
-                                                 <label for="transactionJson" class="label-primary">Transaction JSON</label>
-                                                 <div class="flex items-center gap-2">
-                                                      <button type="button" (click)="jsonEditor.format()" title="Format JSON" class="btn-utility-small">
-                                                           <ng-icon name="heroClipboardDocumentList" size="16" class="text-gray-500 mr-1"></ng-icon>
-                                                           Format JSON
-                                                      </button>
-                                                      <button type="button" (click)="copyUtilService.copySignTx(signTransationStoreService.txJson())" title="Copy Transaction" class="btn-utility-small">
-                                                           <ng-icon name="heroClipboardDocumentList" size="16" class="text-gray-500 mr-1"></ng-icon>
-                                                           Copy
-                                                      </button>
-                                                      <button type="button" (click)="downloadUtilService.downloadSignTxJson(signTransationStoreService.txJson())" title="Download Transaction" class="btn-utility-small">
-                                                           <ng-icon name="heroArrowDownOnSquareStack" size="16" class="text-gray-500 mr-1"></ng-icon>
-                                                           Download
-                                                      </button>
-                                                 </div>
-                                            </div>
-                                            <p class="text-secondary">Manually build or edit a raw XRPL transaction JSON. Must include <span class="font-medium">TransactionType</span>, <span class="font-medium">Account</span>, and other required fields.</p>
-                                       </div>
-                                       <app-json-editor [value]="signTransationStoreService.txJson()" (valueChange)="signTransactionUtilService.onTxJsonChange($event)" #jsonEditor> </app-json-editor>
+                                        <div class="mb-4">
+                                             <div class="flex items-center justify-between mb-2">
+                                                  <label for="transactionJson" class="label-primary">Transaction JSON</label>
+                                                  <div class="flex items-center gap-2">
+                                                       <button type="button" (click)="jsonEditor.format()" title="Format JSON" class="btn-utility-small">
+                                                            <ng-icon name="heroClipboardDocumentList" size="16" class="text-gray-500 mr-1"></ng-icon>
+                                                            Format JSON
+                                                       </button>
+                                                       <button type="button" (click)="copyUtilService.copySignTx(signTransationStoreService.txJson())" title="Copy Transaction" class="btn-utility-small">
+                                                            <ng-icon name="heroClipboardDocumentList" size="16" class="text-gray-500 mr-1"></ng-icon>
+                                                            Copy
+                                                       </button>
+                                                       <button type="button" (click)="downloadUtilService.downloadSignTxJson(signTransationStoreService.txJson())" title="Download Transaction" class="btn-utility-small">
+                                                            <ng-icon name="heroArrowDownOnSquareStack" size="16" class="text-gray-500 mr-1"></ng-icon>
+                                                            Download
+                                                       </button>
+                                                  </div>
+                                             </div>
+                                             <p class="text-secondary">Manually build or edit a raw XRPL transaction JSON. Must include <span class="font-medium">TransactionType</span>, <span class="font-medium">Account</span>, and other required fields.</p>
+                                        </div>
+                                        <app-json-editor [value]="signTransationStoreService.txJson()" (valueChange)="signTransactionUtilService.onTxJsonChange($event)" #jsonEditor> </app-json-editor>
                                    </div>
                                    }
 
                                    <!-- Signed Transaction Card -->
                                    <div class="card-base relative mt-6">
-                                       <div class="mb-4">
+                                        <div class="mb-4">
                                              <div class="flex items-center justify-between mb-2">
                                                   <label class="label-primary">Signed Transaction</label>
                                                   <div class="flex items-center gap-2">
                                                        <button type="button" (click)="populateTxDetails()" title="Decode JSON" class="btn-utility-small">
                                                             <ng-icon name="heroCodeBracket" size="16" class="text-gray-500 mr-1"></ng-icon>
-                                                            Decode
+                                                            View Signed Tx Json
                                                        </button>
                                                        <button type="button" (click)="copyUtilService.copySignedTx(signTransationStoreService.outputField())" title="Copy Transaction" class="btn-utility-small">
                                                             <ng-icon name="heroClipboardDocumentList" size="16" class="text-gray-500 mr-1"></ng-icon>
@@ -81,9 +88,9 @@
                                                             <ng-icon name="heroArrowDownOnSquareStack" size="16" class="text-gray-500 mr-1"></ng-icon>
                                                             Download
                                                        </button>
-                                                       <button type="button" (click)="clearSignedJsonField()" title="Clear JSON" class="btn-utility-small">
+                                                       <button type="button" (click)="clearSignedJsonField()" title="Clear Decode" class="btn-utility-small">
                                                             <ng-icon name="heroTrash" size="16" class="text-gray-500 mr-1"></ng-icon>
-                                                            Clear JSON
+                                                            Clear Blob
                                                        </button>
                                                   </div>
                                              </div>

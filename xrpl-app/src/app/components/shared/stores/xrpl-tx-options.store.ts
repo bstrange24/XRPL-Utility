@@ -16,6 +16,7 @@ export interface XrplTxOptionsState {
      isMemoEnabled: boolean;
      memos: any;
      isSimulateEnabled: boolean;
+     isSponsorshipEnabled: boolean;
      showEnableTrustline: boolean;
      isExpirationEnabled: boolean;
 
@@ -45,6 +46,7 @@ const initialState: XrplTxOptionsState = {
      isExpirationEnabled: false,
      memos: [],
      isSimulateEnabled: false,
+     isSponsorshipEnabled: false,
      showEnableTrustline: false,
 
      // Tickets
@@ -206,6 +208,7 @@ export const XrplTxOptionsStore = signalStore(
                patchState(store, {
                     isMemoEnabled: false,
                     isSimulateEnabled: false,
+                    isSponsorshipEnabled: false,
                     useMultiSign: false,
                     isRegularKeyAddress: false,
                     isTicket: false,

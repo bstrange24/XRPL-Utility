@@ -37,11 +37,12 @@ import { SignTransactionValidatorService } from '../../services/shared/validator
 import { FieldHelperComponent } from '../shared/field-helper/field-helper.component';
 import { ButtonTooltipComponent } from '../shared/button-tooltip/button-tooltip.component';
 import { BatchTransactionsComponent } from '../batch-transactions/batch-transactions.component';
+import { ToggleSliderComponent } from '../shared/toggle-slider/toggle-slider.component';
 
 @Component({
      selector: 'app-sign-transactions',
      standalone: true,
-     imports: [CommonModule, FormsModule, TabMenuWithInfoComponent, FieldHelperComponent, ButtonTooltipComponent, NgIcon, LucideAngularModule, SelectSearchDropdownComponent, TransactionPreviewComponent, JsonEditorComponent, WarningMessageComponent, ExecutionTimeDisplayComponent, TransactionOptionsComponent, BatchTransactionsComponent],
+     imports: [CommonModule, FormsModule, TabMenuWithInfoComponent, FieldHelperComponent, ButtonTooltipComponent, NgIcon, LucideAngularModule, SelectSearchDropdownComponent, TransactionPreviewComponent, JsonEditorComponent, WarningMessageComponent, ExecutionTimeDisplayComponent, TransactionOptionsComponent, BatchTransactionsComponent, ToggleSliderComponent],
      templateUrl: './sign-transactions.component.html',
      styleUrl: './sign-transactions.component.css',
      animations: [expandCollapse],
@@ -136,6 +137,7 @@ export class SignTransactionsComponent extends WalletDestinationBase implements 
                this.signTransationStoreService.setField('txJson', updated);
                this.cdr.markForCheck();
           });
+
           // effect(() => {
           //      const isMemo = this.xrplTxOptionsStore.isMemoEnabled();
           //      const memos: string[] = this.xrplTxOptionsStore.memos();
@@ -290,7 +292,10 @@ export class SignTransactionsComponent extends WalletDestinationBase implements 
                          isMemoEnabled: this.xrplTxOptionsStore.isMemoEnabled(),
                     });
 
-                    this.signTransationStoreService.setField('txJson', jsonStr);
+                    const updatedJson = this.xrplTxOptionsStore.isSponsorshipEnabled()
+                         ? this.signTransactionsOrchestratorService.applySponsorshipToJson(jsonStr)
+                         : this.signTransactionsOrchestratorService.removeSponsorshipFromJson(jsonStr);
+                    this.signTransationStoreService.setField('txJson', updatedJson);
                     this.cdr.detectChanges();
                } catch (err: any) {
                     if (err.message === 'No wallets exist. Create a new wallet before continuing.') {
@@ -495,6 +500,23 @@ export class SignTransactionsComponent extends WalletDestinationBase implements 
           });
      }
 
+     toggleSponsorship(enabled: boolean): void {
+          this.xrplTxOptionsStore.setField('isSponsorshipEnabled', enabled);
+          if (this.isBatchTransaction()) return;
+
+          const txJson = this.signTransationStoreService.txJson();
+          if (!txJson.trim()) return;
+
+          const updated = enabled
+               ? this.signTransactionsOrchestratorService.applySponsorshipToJson(txJson)
+               : this.signTransactionsOrchestratorService.removeSponsorshipFromJson(txJson);
+
+          if (updated !== txJson) {
+               this.signTransationStoreService.setField('txJson', updated);
+               this.cdr.markForCheck();
+          }
+     }
+
      async onTransactionSelected(item: SelectItem | null) {
           const tx = item?.id || '';
           if (tx === 'batch') {
@@ -618,6 +640,7 @@ export class SignTransactionsComponent extends WalletDestinationBase implements 
      protected clearInputFields(): void {
           this.selectedDestinationAddress.set('');
           this.destinationSearchQuery.set('');
+          this.xrplTxOptionsStore.setField('isSponsorshipEnabled', false);
           this.signTransationStoreService.setField('outputField', '');
           this.signTransationStoreService.setAppSigned(false);
           this.txUiService.isSignedTx.set(false);

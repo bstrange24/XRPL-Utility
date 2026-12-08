@@ -3,7 +3,7 @@
           <!-- Destination -->
           <div>
                @if (activeTab === 'issueCurrency') {
-               <div class="field-label">
+               <div class="field-label" [style.background]="isDark() ? '#111827 !important' : null" [style.border-color]="isDark() ? '#334155' : null">
                     <label for="formTitle" class="label-primary">{{ viewModel.formTitle() }}</label>
                </div>
 

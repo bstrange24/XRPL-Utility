@@ -32,8 +32,7 @@
                               <p class="text-xs font-medium" [class.text-red-700]="isSelectedVaultDateExpired(dates.subscriptionDate)" [class.text-green-700]="!isSelectedVaultDateExpired(dates.subscriptionDate)">Subscription Date</p>
                               <p class="mt-1 font-mono text-sm" [class.text-red-700]="isSelectedVaultDateExpired(dates.subscriptionDate)" [class.text-green-700]="!isSelectedVaultDateExpired(dates.subscriptionDate)">{{ displaySelectedVaultDate(dates.subscriptionDate) }}</p>
                          </div>
-                         }
-                         @if (dates.redemptionDate !== null) {
+                         } @if (dates.redemptionDate !== null) {
                          <div class="rounded-xl border border-gray-200 bg-gray-50 p-3" [class.border-red-200]="isSelectedVaultDateExpired(dates.redemptionDate)" [class.bg-red-50]="isSelectedVaultDateExpired(dates.redemptionDate)">
                               <p class="text-xs font-medium" [class.text-red-700]="isSelectedVaultDateExpired(dates.redemptionDate)" [class.text-green-700]="!isSelectedVaultDateExpired(dates.redemptionDate)">Redemption Date</p>
                               <p class="mt-1 font-mono text-sm" [class.text-red-700]="isSelectedVaultDateExpired(dates.redemptionDate)" [class.text-green-700]="!isSelectedVaultDateExpired(dates.redemptionDate)">{{ displaySelectedVaultDate(dates.redemptionDate) }}</p>
@@ -251,12 +250,13 @@
      </div>
 
      <!-- Cover Rates Note -->
-     <div class="rounded-2xl bg-blue-50 p-4 border border-blue-200">
+     <!-- <div class="rounded-2xl bg-blue-50 p-4 border border-blue-200"> -->
+     <div class="alert-info mt-2 mb-1">
           <div class="flex items-start gap-3">
                <ng-icon name="heroInformationCircle" size="20" class="text-blue-500 flex-shrink-0 mt-0.5" />
-               <div>
-                    <p class="text-sm font-medium text-blue-800">Cover Rates Note</p>
-                    <p class="text-sm text-blue-700 mt-1">@if (coverRateMinimum === 0 && coverRateLiquidation === 0) { No first-loss capital is required for this Loan Broker. } @else { First-loss capital is required. The minimum cover rate is {{ coverRateMinDisplay() }}% and liquidation rate is {{ coverRateLiquidDisplay() }}%. }</p>
+               <div class="alert-content">
+                    <p>Cover Rates Note</p>
+                    <p>@if (coverRateMinimum === 0 && coverRateLiquidation === 0) { No first-loss capital is required for this Loan Broker. } @else { First-loss capital is required. The minimum cover rate is {{ coverRateMinDisplay() }}% and liquidation rate is {{ coverRateLiquidDisplay() }}%. }</p>
                </div>
           </div>
      </div>

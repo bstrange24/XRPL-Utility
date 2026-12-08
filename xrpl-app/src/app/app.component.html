@@ -32,12 +32,12 @@
                                    <lucide-icon name="wallet" size="15"></lucide-icon>
                                    <span>{{ accountMenuSelectedName() }}</span>
                               </button>
-                              @if (!hasWallets()) {
-                              <button type="button" class="mobile-generate-wallet" (click)="generateFirstWallet()" aria-label="Generate New Wallet">
+                              <!-- @if (!hasWallets()) { -->
+                              <button type="button" class="mobile-generate-wallet" (click)="generateFirstWallet()" aria-label="Generate Wallet">
                                    <lucide-icon name="plus" size="15"></lucide-icon>
-                                   <span>Generate New Wallet</span>
+                                   <span>Generate Wallet</span>
                               </button>
-                              }
+                              <!-- } -->
                               @if (!isBalanceChangesPage() && !isSignTransactionsPage()) {
                               <button type="button" (click)="toggleInspector()" [attr.aria-expanded]="isMobileViewport() ? mobileInspectorOpen() : inspectorOpen()" aria-label="Open contextual inspector">
                                    <span>Inspector</span>
@@ -54,12 +54,12 @@
                                    </span>
                                    <lucide-icon name="chevron-down" size="12"></lucide-icon>
                               </button>
-                               @if (!hasWallets()) {
-                               <button type="button" class="desktop-generate-wallet" (click)="generateFirstWallet()" aria-label="Generate New Wallet">
-                                    <lucide-icon name="plus" size="15"></lucide-icon>
-                                    <span>Generate New Wallet</span>
-                               </button>
-                               }
+                              <!-- @if (!hasWallets()) { -->
+                              <button type="button" class="desktop-generate-wallet" (click)="generateFirstWallet()" aria-label="Generate Wallet">
+                                   <lucide-icon name="plus" size="15"></lucide-icon>
+                                   <span>Generate Wallet</span>
+                              </button>
+                              <!-- } -->
                          </div>
                          } @if (!isMobileViewport() && !isBalanceChangesPage() && !isSignTransactionsPage() && !(isMobileViewport() ? mobileInspectorOpen() : inspectorOpen())) {
                          <button type="button" class="desktop-inspector-toggle" (click)="toggleInspector()" aria-label="Open contextual inspector" title="Open inspector">Inspector</button>
@@ -142,9 +142,7 @@
                          } }
                     </div>
                </aside>
-               } @else { @if (isMobileViewport()) {
-               <button type="button" class="open-context-inspector" (click)="toggleInspector()" aria-label="Open contextual inspector" title="Open inspector">Inspector</button>
-               } } }
+               } }
           </main>
      </div>
 

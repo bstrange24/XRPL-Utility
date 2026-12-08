@@ -1,10 +1,12 @@
 import { patchState, signalStore, withMethods, withState } from '@ngrx/signals';
+import * as xrpl from 'xrpl';
 
 import { SIGNATURE_REQUIREMENT, SPONSORSHIP_ROLE, SPONSORSHIP_TRANSFER_ACTION } from '../../../components/account-sponsorship/constants/sponsorship.constants';
 import { SponsorshipFormState, SponsorshipLedgerState } from '../../../components/account-sponsorship/constants/sponsorship.types';
 
 export interface SponsorshipState extends SponsorshipFormState, SponsorshipLedgerState {
      isLedgerLoading: boolean;
+     accountObjects: xrpl.AccountObject[];
      signedTransactionJson: string;
      signedTransactionBlob: string;
      signingHash: string;
@@ -31,6 +33,7 @@ const createInitialState = (): SponsorshipState => ({
      ledgerObjects: [],
      accountSponsor: null,
      isLedgerLoading: false,
+     accountObjects: [],
      signedTransactionJson: '',
      signedTransactionBlob: '',
      signingHash: '',
@@ -68,6 +71,14 @@ export const SponsorshipStoreService = signalStore(
           },
           clearSignedTransaction(): void {
                patchState(store, { signedTransactionJson: '', signedTransactionBlob: '', signingHash: '' });
+          },
+          clearCosignTransaction(): void {
+               patchState(store, {
+                    signedTransactionInput: '',
+                    signedTransactionJson: '',
+                    signedTransactionBlob: '',
+                    signingHash: '',
+               });
           },
      }))
 );

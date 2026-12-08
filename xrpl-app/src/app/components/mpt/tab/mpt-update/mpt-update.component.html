@@ -180,8 +180,8 @@
                <p class="text-xs text-gray-600 mb-3">Set capabilites for the selected MPT</p>
                <div class="space-y-3">
                     @for (option of capabilityOptions; track option.value) {
-                    <label class="group relative flex cursor-pointer items-start gap-3 rounded-2xl border-2 p-4 transition-all hover:border-green-300" [class.border-green-500]="hasCapability(option.value)" [class.bg-green-50]="hasCapability(option.value)">
-                         <input type="checkbox" [checked]="hasCapability(option.value)" (change)="toggleCapability(option.value)" class="hidden" />
+                    <label class="group relative flex cursor-pointer items-start gap-3 rounded-2xl border-2 p-4 transition-all hover:border-green-300" [class.mpt-selected-capability]="hasCapability(option.value)" [class.border-green-500]="hasCapability(option.value)" [class.bg-green-50]="hasCapability(option.value)" [class.opacity-70]="isExistingCapability(option.value)" (pointerenter)="setCapabilityHover(option.value, $event)" (pointerleave)="clearCapabilityHover($event)">
+                         <input type="checkbox" [checked]="hasCapability(option.value)" [disabled]="isExistingCapability(option.value)" (change)="toggleCapability(option.value)" class="hidden" />
                          <div class="mt-0.5 flex h-5 w-5 flex-shrink-0 items-center justify-center rounded-md border-2" [class.border-green-500]="hasCapability(option.value)" [class.bg-green-500]="hasCapability(option.value)">@if (hasCapability(option.value)) { <lucide-icon name="check" size="12" class="text-white" /> }</div>
                          <div>
                               <div class="text-sm font-medium text-gray-900">{{ option.label }}</div>
@@ -210,8 +210,8 @@
                <p class="text-xs text-gray-600 mb-3">Once set, a capability or field can never be modified again.</p>
                <div class="space-y-3">
                     @for (option of immutableOptions; track option.value) {
-                    <label class="immutable-option group relative flex cursor-pointer items-start gap-3 rounded-2xl border-2 p-4 transition-all hover:border-red-300" [class.border-red-500]="hasImmutable(option.value)" [class.bg-red-50]="hasImmutable(option.value)">
-                         <input type="checkbox" [checked]="hasImmutable(option.value)" (change)="toggleImmutable(option.value)" class="hidden" />
+                    <label class="immutable-option group relative flex cursor-pointer items-start gap-3 rounded-2xl border-2 p-4 transition-all hover:border-red-300" [class.border-red-500]="hasImmutable(option.value)" [class.bg-red-50]="hasImmutable(option.value)" [class.opacity-70]="isExistingImmutable(option.value)">
+                         <input type="checkbox" [checked]="hasImmutable(option.value)" [disabled]="isExistingImmutable(option.value)" (change)="toggleImmutable(option.value)" class="hidden" />
                          <div class="mt-0.5 flex h-5 w-5 flex-shrink-0 items-center justify-center rounded-md border-2" [class.border-red-500]="hasImmutable(option.value)" [class.bg-red-500]="hasImmutable(option.value)">@if (hasImmutable(option.value)) { <lucide-icon name="check" size="12" class="text-white" /> }</div>
                          <div>
                               <div class="text-sm font-medium text-gray-900">{{ option.label }}</div>

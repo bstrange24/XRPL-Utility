@@ -77,9 +77,7 @@
                     </div>
                     } @if (selectedLoanMinimumPayment()) {
                     <div>
-                         <p class="text-xs text-gray-500">
-                              {{ isAssetIOU() && loanStoreService.tfLoanLatePayment() ? 'Estimated late payment minimum' : 'Minimum Payment (with interest)' }}
-                         </p>
+                         <p class="text-xs text-gray-500">{{ isAssetIOU() && loanStoreService.tfLoanLatePayment() ? 'Estimated late payment minimum' : 'Minimum Payment (with interest)' }}</p>
                          <p class="font-mono text-sm font-semibold text-gray-900">{{ selectedLoanMinimumPayment() }}</p>
                          @if (isAssetIOU() && loanStoreService.tfLoanLatePayment()) {
                          <p class="text-xs text-amber-700">Late interest continues to accrue. Enter a higher maximum payment to allow for interest before the transaction is validated; only the amount due is charged. You must hold the full maximum amount.</p>
@@ -235,12 +233,12 @@
                     </div>
                </div>
                } @if (loanStoreService.tfLoanFullPayment() && loanStoreService.selectedLoanId()) {
-               <div class="rounded-2xl bg-blue-50 p-4 border border-blue-200">
+               <div class="alert-info mt-2 mb-1">
                     <div class="flex items-start gap-3">
                          <ng-icon name="heroCheckCircle" size="20" class="text-blue-500 flex-shrink-0 mt-0.5" />
-                         <div>
-                              <p class="text-sm font-medium text-blue-800">Full Payment</p>
-                              <p class="text-sm text-blue-700 mt-1">This will be treated as a <strong>full early repayment</strong> of the loan. Close interest rates may apply.</p>
+                         <div class="alert-content">
+                              <p>Full Payment</p>
+                              <p>This will be treated as a <strong>full early repayment</strong> of the loan. Close interest rates may apply.</p>
                          </div>
                     </div>
                </div>

@@ -13,8 +13,10 @@
           </div>
      </div> -->
 
+     <!-- Menu / Tabs -->
      <app-tab-menu-with-info [tabs]="menuTabs" [active]="tab" [metaMap]="tabMeta" (activeChange)="setTab($event)" />
 
+     <!-- Warning Message -->
      @if (txUiService.warningMessage) {
      <app-warning-message [warningMessage]="safeWarningMessage()"></app-warning-message>
      } @if (tab === 'manage') {
@@ -29,8 +31,10 @@
      <app-sponsorship-ledger />
      }
 
+     <!-- Transaction Options -->
      <app-transaction-options [showWhenTab]="['manage', 'delete', 'transfer']" [activeTab]="sponsorshipViewModel.activeTab" [multiSigningEnabled]="accountConfiguratorStoreService.multiSigningEnabled()" [regularKeySigningEnabled]="accountConfiguratorStoreService.regularKeySigningEnabled()" />
 
+     <!-- Action Buttons -->
      <div class="main-button-section">
           @if (tab === 'manage') {
           <app-button-tooltip [tooltipText]="getButtonTooltip()">

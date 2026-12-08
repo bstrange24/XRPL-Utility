@@ -12,6 +12,8 @@ import { AppConstants } from '../../../../core/app.constants';
 import { TransactionUiService } from '../../../../services/transaction-ui/transaction-ui.service';
 import { PermissionedDomainStoreService } from '../../../../services/permissioned-domain/permissioned-domain-store/permissioned-domain-store.service';
 import { ToggleSliderComponent } from '../../../shared/toggle-slider/toggle-slider.component';
+import { ThemeService } from '../../../../services/utils/theme/theme.service';
+import { toSignal } from '@angular/core/rxjs-interop';
 
 @Component({
      selector: 'app-trustline-issue',
@@ -27,6 +29,8 @@ export class TrustlineIssueComponent {
      public readonly xrplTxOptionsStore = inject(XrplTxOptionsStore);
      public readonly txUiService = inject(TransactionUiService);
      public readonly permissionedDomainStoreService = inject(PermissionedDomainStoreService);
+     private readonly themeService = inject(ThemeService);
+     readonly isDark = toSignal(this.themeService.darkMode$, { initialValue: false });
 
      // === Helper Items ===
      readonly iouDestinationHelperItems = AppConstants.IOU_DESTINATION_HELPER_ITEMS;

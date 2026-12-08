@@ -26,73 +26,113 @@
                     <app-field-helper title="Transfer action" [items]="fieldHelpers.transferAction" [show]="showTransferActionHelper" />
                </div>
 
-               <!-- Object ID -->
+               @if (store.transferAction() === 'end') {
                <div class="space-y-2">
                     <div>
-                         <span class="label-primary">Object ID <span class="font-normal text-gray-500">(optional)</span></span>
+                         <div class="field-label">
+                              <label for="sponseeAccount" class="label-primary">Sponsee account</label>
+                              <!-- <label for="sponseeAccount" class="label-primary">Sponsee account <span class="font-normal text-gray-500">(required when the sponsor ends account reserve sponsorship) </span></label> -->
+                         </div>
+
                          <div class="flex items-center gap-2">
-                              <p class="text-secondary">Specify an object index, or leave blank for account-level sponsorship.</p>
-                              <button type="button" (click)="toggleHelper(showObjectIdHelper)" class="text-gray-400 hover:text-gray-600 pb-2">
+                              <p class="text-secondary">Enter the sponsored account when the selected wallet is the sponsor.</p>
+                              <button type="button" (click)="toggleHelper(showSponseeHelper)" class="text-gray-400 hover:text-gray-600 pb-2">
                                    <ng-icon name="heroQuestionMarkCircle" size="14" />
                               </button>
                          </div>
-                         <input class="input-base-font-mono" [ngModel]="store.objectId()" (ngModelChange)="setField('objectId', $event)" placeholder="64-character ledger index; blank for account" />
+
+                         <app-select-search-dropdown
+                              app-focus-border
+                              [validateXrpAddress]="true"
+                              [showClearButton]="true"
+                              [clearOnEscape]="true"
+                              [validateOn]="'blur'"
+                              [closeWhenInvalid]="true"
+                              [items]="destinationItems()"
+                              [value]="selectedTransferSponseeItem()"
+                              [searchQueryInput]="transferSponseeSearchQuery()"
+                              (searchQueryChange)="onTransferSponseeSearchQueryChange($event)"
+                              (valueChange)="onTransferSponseeSelected($event)"
+                              placeholder="Select or enter the sponsee account; leave blank if you are the sponsee"
+                         />
                     </div>
-                    <app-field-helper title="Object ID" [items]="fieldHelpers.objectId" [show]="showObjectIdHelper" />
+                    <app-field-helper title="Sponsee account" [items]="fieldHelpers.sponsee" [show]="showSponseeHelper" />
                </div>
+               } @else {
+               <!-- <div class="side-by-side-fields mt-3"> -->
+               <div class="space-y-2">
+                    <div>
+                         <div class="field-label">
+                              <label for="newSponsorAccount" class="label-primary">New sponsor account</label>
+                         </div>
+
+                         <div class="flex items-center gap-2">
+                              <p class="text-secondary">Choose the account that will take over reserve sponsorship.</p>
+                              <button type="button" (click)="toggleHelper(showNewSponsorHelper)" class="text-gray-400 hover:text-gray-600 pb-2">
+                                   <ng-icon name="heroQuestionMarkCircle" size="14" />
+                              </button>
+                         </div>
+                         <app-select-search-dropdown
+                              [items]="sponsorWalletItems()"
+                              [value]="selectedSponsorWalletItem()"
+                              [searchQueryInput]="newSponsorSearchQuery()"
+                              [validateXrpAddress]="true"
+                              [showClearButton]="true"
+                              [clearOnEscape]="true"
+                              (searchQueryChange)="onNewSponsorSearchQueryChange($event)"
+                              (valueChange)="updateSponsorWallet($event)"
+                              placeholder="Select or enter a sponsor wallet..."
+                              emptyMessage="No sponsor wallets available"
+                         />
+                         <span class="text-caption">Wallet sponsors add local co-signatures for account-level create/reassign. Custom/external sponsors are saved to the app and can be used for object sponsorship.</span>
+                    </div>
+                    <app-field-helper title="New sponsor account" [items]="fieldHelpers.newSponsor" [show]="showNewSponsorHelper" />
+               </div>
+               }
           </div>
 
-          @if (store.transferAction() === 'end') {
-          <div class="space-y-2 mt-3">
+          <!-- Object ID -->
+          <div class="space-y-2 mt-4">
                <div>
                     <div class="field-label">
-                         <label for="escrowCurrencyCode" class="label-primary">Sponsee account <span class="font-normal text-gray-500">(only when ending sponsorship as the sponsor) </span><span class="text-red-500">*</span></label>
+                         <label for="objectId" class="label-primary">Object ID <span class="font-normal text-gray-500">(required for object reserve sponsorship)</span></label>
                     </div>
 
                     <div class="flex items-center gap-2">
-                         <p class="text-secondary">Enter the sponsored account when the selected wallet is the sponsor.</p>
-                         <button type="button" (click)="toggleHelper(showSponseeHelper)" class="text-gray-400 hover:text-gray-600 pb-2">
+                         <p class="text-secondary">Specify an object index for object reserve sponsorship.</p>
+                         <button type="button" (click)="toggleHelper(showObjectIdHelper)" class="text-gray-400 hover:text-gray-600 pb-2">
                               <ng-icon name="heroQuestionMarkCircle" size="14" />
                          </button>
                     </div>
 
-                    <app-select-search-dropdown
-                         app-focus-border
-                         [validateXrpAddress]="true"
-                         [showClearButton]="true"
-                         [clearOnEscape]="true"
-                         [validateOn]="'blur'"
-                         [closeWhenInvalid]="true"
-                         [items]="destinationItems()"
-                         [value]="selectedTransferSponseeItem()"
-                         [searchQueryInput]="transferSponseeSearchQuery()"
-                         (searchQueryChange)="onTransferSponseeSearchQueryChange($event)"
-                         (valueChange)="onTransferSponseeSelected($event)"
-                         placeholder="Select or enter the sponsee account; leave blank if you are the sponsee"
-                    />
+                    <div class="relative">
+                         <app-select-search-dropdown [items]="objectIdItems()" [value]="selectedObjectIdItem()" [showShortAddress]="false" (valueChange)="updateObjectIdFromDropdown($event)" placeholder="Select an existing object..." emptyMessage="No existing objects found for this account" />
+                    </div>
+
+                    <div class="space-y-2 mt-3">
+                         <p class="text-xs text-gray-500 mb-1">Or enter Object ID manually:</p>
+                         <div class="relative">
+                              <input type="text" class="input-base-with-validation font-mono text-sm" app-focus-border [isValid]="isObjectIdValid() && store.objectId().length > 0" [isInvalid]="isObjectIdInvalid() && store.objectId().length > 0" [ngModel]="store.objectId()" (ngModelChange)="updateObjectIdFromInput($event)" placeholder="64-character hex string; leave blank for account reserve" />
+                              <app-input-icons [isValid]="isObjectIdValid() && store.objectId().length > 0" [isInvalid]="isObjectIdInvalid() && store.objectId().length > 0" [showClear]="!!store.objectId()" (clear)="updateObjectIdFromInput('')" />
+                         </div>
+
+                         @if (store.objectId().length > 0) {
+                         <div class="mt-2">
+                              <p class="text-xs" [class.text-green-600]="isObjectIdValid()" [class.text-red-600]="isObjectIdInvalid()">{{ isObjectIdValid() ? 'Valid Object ID' : 'Must be 64-character hex string' }}</p>
+                              <p class="text-xs text-gray-500">Length: {{ store.objectId().length }} / 64 characters</p>
+                         </div>
+                         }
+                    </div>
                </div>
-               <app-field-helper title="Sponsee account" [items]="fieldHelpers.sponsee" [show]="showSponseeHelper" />
+               <app-field-helper title="Object ID" [items]="fieldHelpers.objectId" [show]="showObjectIdHelper" />
           </div>
-          } @else {
-          <!-- <div class="side-by-side-fields mt-3"> -->
-          <div class="space-y-2 mt-3">
+
+          @if (store.transferAction() !== 'end') {
+          <div class="space-y-2 mt-4">
                <div>
-                    <span class="label-primary">New sponsor account</span>
-                    <div class="flex items-center gap-2">
-                         <p class="text-secondary">Choose the account that will take over reserve sponsorship.</p>
-                         <button type="button" (click)="toggleHelper(showNewSponsorHelper)" class="text-gray-400 hover:text-gray-600 pb-2">
-                              <ng-icon name="heroQuestionMarkCircle" size="14" />
-                         </button>
+                    <div class="alert-info mt-2 mb-1">
+                         <div class="alert-content"><strong>Account-level sponsorship needs two signatures.</strong> The selected wallet submits the transaction; the new sponsor wallet signs it as co-signer.</div>
                     </div>
-                    <app-select-search-dropdown [items]="sponsorWalletItems()" [value]="selectedSponsorWalletItem()" (valueChange)="updateSponsorWallet($event)" placeholder="Select a locally available sponsor wallet..." emptyMessage="No sponsor wallets available" />
-                    <span class="text-caption">A local sponsor wallet adds the required co-signature. Object sponsorship may use a prefunded relationship.</span>
-               </div>
-               <app-field-helper title="New sponsor account" [items]="fieldHelpers.newSponsor" [show]="showNewSponsorHelper" />
-          </div>
-          <!-- </div> -->
-          <div class="space-y-2">
-               <div class="alert-info mt-2 mb-1">
-                    <div class="alert-content"><strong>Account-level sponsorship needs two signatures.</strong> The selected wallet submits the transaction; the new sponsor wallet signs it as co-signer.</div>
                </div>
           </div>
           }

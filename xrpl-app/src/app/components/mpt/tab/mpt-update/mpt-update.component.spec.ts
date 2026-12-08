@@ -20,4 +20,41 @@ describe('MptUpdateComponent', () => {
   it('should create', () => {
     expect(component).toBeTruthy();
   });
+
+  it('loads existing capability and immutable flags without adding them to pending update flags', () => {
+    component.mptStoreService.setField('existingMpts', [{
+      LedgerEntryType: 'MPTokenIssuance',
+      mpt_issuance_id: 'MPT123',
+      Flags: 0x00000004 | 0x00000040,
+      ImmutableFlags: 0x00000004 | 0x00020000
+    }]);
+
+    component.onMptSelection({ id: 'MPT123', display: 'MPT', secondary: '' });
+
+    expect(component.isExistingCapability(0x00000004)).toBeTrue();
+    expect(component.isExistingCapability(0x00000040)).toBeTrue();
+    expect(component.isExistingCapability(0x00000008)).toBeFalse();
+    expect(component.isExistingImmutable(0x00000004)).toBeTrue();
+    expect(component.isExistingImmutable(0x00020000)).toBeTrue();
+    expect(component.mptStoreService.updateCapabilityFlags()).toBe(0);
+    expect(component.mptStoreService.immutableFlags()).toBe(0);
+  });
+
+  it('allows newly selected flags to remain pending for submission', () => {
+    component.mptStoreService.setField('existingMpts', [{
+      LedgerEntryType: 'MPTokenIssuance',
+      mpt_issuance_id: 'MPT123',
+      Flags: 0,
+      ImmutableFlags: 0
+    }]);
+    component.onMptSelection({ id: 'MPT123', display: 'MPT', secondary: '' });
+
+    component.toggleCapability(0x00000008);
+    component.toggleImmutable(0x00020000);
+
+    expect(component.hasCapability(0x00000008)).toBeTrue();
+    expect(component.hasImmutable(0x00020000)).toBeTrue();
+    expect(component.mptStoreService.updateCapabilityFlags()).toBe(0x00000008);
+    expect(component.mptStoreService.immutableFlags()).toBe(0x00020000);
+  });
 });

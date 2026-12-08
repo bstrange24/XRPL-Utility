@@ -79,11 +79,12 @@
 
                          <!-- Special Tabs -->
                          @if (tab === 'issueCurrency') {
-                         <div class="rounded-2xl border border-gray-200 bg-white p-5 mt-5 transition-shadow hover:shadow-card">
-                              <app-trustline-issue [activeTab]="tab" [view]="view" [destinationItems]="destinationItems()" [permissionedDomainItems]="permissionedDomainItems()" [selectedDestinationItem]="selectedDestinationItem()" [destinationSearchQuery]="destinationSearchQuery()" [canSubmit]="canSubmit()" (performAction)="performAction()" (clearFields)="clearInputFields()" (searchQueryChange)="handleSearchQueryChange($event)" (destinationChange)="handleDestinationChange($event)"> </app-trustline-issue>
+                         <div class="rounded-2xl border border-gray-200 bg-white p-5 mt-5 transition-shadow hover:shadow-card" [style.background]="isDark() ? '#111827 !important' : null" [style.border-color]="isDark() ? '#334155' : null">
+                              <app-trustline-issue [activeTab]="tab" [view]="view" [destinationItems]="destinationItems()" [permissionedDomainItems]="permissionedDomainItems()" [selectedDestinationItem]="selectedDestinationItem()" [destinationSearchQuery]="destinationSearchQuery()" [canSubmit]="canSubmit()" (performAction)="performAction()" (clearFields)="clearInputFields()" (searchQueryChange)="handleSearchQueryChange($event)" (destinationChange)="handleDestinationChange($event)">
+                              </app-trustline-issue>
                          </div>
                          } @if (tab === 'clawbackTokens') {
-                         <div class="rounded-2xl border border-gray-200 bg-white p-5 mt-5 transition-shadow hover:shadow-card">
+                         <div class="rounded-2xl border border-gray-200 bg-white p-5 mt-5 transition-shadow hover:shadow-card" [style.background]="isDark() ? '#111827 !important' : null" [style.border-color]="isDark() ? '#334155' : null">
                               <app-trustline-clawback [activeTab]="tab" [view]="view" [destinationItems]="destinationItems()" [selectedDestinationItem]="selectedDestinationItem()" [destinationSearchQuery]="destinationSearchQuery()" [canSubmit]="canSubmit()" (performAction)="performAction()" (clearFields)="clearInputFields()" (searchQueryChange)="handleSearchQueryChange($event)" (destinationChange)="handleDestinationChange($event)"> </app-trustline-clawback>
                          </div>
                          } @if (tab === 'addNewIssuers') {
@@ -105,9 +106,7 @@
                     <app-transaction-options [showWhenTab]="['setTrustline', 'removeTrustline', 'issueCurrency', 'clawbackTokens']" [activeTab]="view.activeTab" [multiSigningEnabled]="accountConfiguratorStoreService.multiSigningEnabled()" [regularKeySigningEnabled]="accountConfiguratorStoreService.regularKeySigningEnabled()">
                          @if (tab === 'setTrustline') {
                          <app-toggle-slider delegateOption [checked]="isDelegateOptionEnabled()" (checkedChange)="onDelegateOptionToggled($event)"> Delegate </app-toggle-slider>
-                         }
-
-                         @if (tab === 'setTrustline') {
+                         } @if (tab === 'setTrustline') {
                          <app-trustline-delegate delegateDetails [enabled]="isDelegateOptionEnabled()"></app-trustline-delegate>
                          }
                     </app-transaction-options>

@@ -31,8 +31,8 @@ export class SponsorshipManageComponent {
      readonly showReserveSignatureHelper = signal(false);
      readonly signatureRequirementItems: SelectItem[] = [
           { id: SIGNATURE_REQUIREMENT.UNCHANGED, display: 'Leave unchanged' },
-          { id: SIGNATURE_REQUIREMENT.REQUIRED, display: 'Require signature' },
-          { id: SIGNATURE_REQUIREMENT.NOT_REQUIRED, display: 'Do not require signature' },
+          { id: SIGNATURE_REQUIREMENT.REQUIRED, display: 'Require sponsor co-signature' },
+          { id: SIGNATURE_REQUIREMENT.NOT_REQUIRED, display: 'Do not require sponsor co-signature' },
      ];
 
      setField<K extends keyof SponsorshipFormState>(field: K, value: SponsorshipFormState[K]): void {

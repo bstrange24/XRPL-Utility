@@ -72,8 +72,21 @@ export class AccountSponsorshipComponent extends WalletDestinationBase implement
                case 'delete':
                     return xrpl.isValidAddress(form.counterpartyAddress);
                case 'transfer':
-                    if (!xrpl.isValidAddress(form.transferSponsee) || form.objectId.trim() === '') return false;
-                    if (form.transferAction === 'reassign') return xrpl.isValidAddress(form.newSponsorAddress);
+                    if (form.objectId.trim() && !/^[A-Fa-f0-9]{64}$/.test(form.objectId.trim())) return false;
+                    if (form.transferAction === 'end') {
+                         if (form.objectId.trim()) {
+                              if (form.transferSponsee.trim()) {
+                                   return xrpl.isValidAddress(form.transferSponsee) && form.transferSponsee !== this.currentWallet()?.classicAddress;
+                              }
+                              return true;
+                         }
+                         if (!form.transferSponsee.trim()) {
+                              return !!this.sponsorshipStore.accountSponsor();
+                         }
+                         return xrpl.isValidAddress(form.transferSponsee) && form.transferSponsee !== this.currentWallet()?.classicAddress;
+                    }
+                    if (!xrpl.isValidAddress(form.newSponsorAddress)) return false;
+                    if (form.newSponsorAddress === this.currentWallet()?.classicAddress) return false;
                     return true;
                case 'cosign':
                     return form.signedTransactionInput.trim() !== '';
@@ -98,9 +111,22 @@ export class AccountSponsorshipComponent extends WalletDestinationBase implement
           }
           if (tab === 'delete' && !xrpl.isValidAddress(form.counterpartyAddress)) return 'Please enter or select a valid counterparty account.';
           if (tab === 'transfer') {
-               if (!xrpl.isValidAddress(form.transferSponsee)) return 'Please enter or select a valid sponsee account.';
-               if (!form.objectId.trim()) return 'Please enter the object ID.';
-               if (form.transferAction === 'reassign' && !xrpl.isValidAddress(form.newSponsorAddress)) return 'Please select a valid new sponsor.';
+               if (form.objectId.trim() && !/^[A-Fa-f0-9]{64}$/.test(form.objectId.trim())) return 'Object ID must be a 64-character hexadecimal ledger index.';
+               if (form.transferAction === 'end') {
+                     if (form.objectId.trim()) {
+                          if (form.transferSponsee.trim() && !xrpl.isValidAddress(form.transferSponsee)) return 'Please enter or select a valid sponsee account.';
+                          if (form.transferSponsee.trim() === this.currentWallet()?.classicAddress) return 'The sponsee account must differ from the selected wallet.';
+                     } else
+                    if (!form.transferSponsee.trim()) {
+                         if (!this.sponsorshipStore.accountSponsor()) return 'Please enter or select the sponsee account.';
+                    } else {
+                         if (!xrpl.isValidAddress(form.transferSponsee)) return 'Please enter or select a valid sponsee account.';
+                         if (form.transferSponsee === this.currentWallet()?.classicAddress) return 'The sponsee account must differ from the selected wallet.';
+                    }
+               } else {
+                    if (!xrpl.isValidAddress(form.newSponsorAddress)) return 'Please select a valid new sponsor.';
+                    if (form.newSponsorAddress === this.currentWallet()?.classicAddress) return 'The new sponsor account must differ from the selected wallet.';
+               }
           }
           if (tab === 'cosign' && !form.signedTransactionInput.trim()) return 'Paste a signed transaction JSON or transaction blob.';
           if (tab === 'ledger' && this.sponsorshipStore.isLedgerLoading()) return 'Ledger data is loading. Please wait.';
@@ -145,6 +171,9 @@ export class AccountSponsorshipComponent extends WalletDestinationBase implement
                     this.clearTransactionPreview();
                     this.clearExecutionTime();
                }
+               if (nextTab === 'cosign') {
+                    this.sponsorshipStore.clearCosignTransaction();
+               }
                this.sponsorshipViewModel.activeTab.set(nextTab);
           }
      }
@@ -170,7 +199,8 @@ export class AccountSponsorshipComponent extends WalletDestinationBase implement
                const form = this.sponsorshipStore.getFormState();
                const tx = this.sponsorshipBuilder.buildSponsorshipTransfer(account, form);
                const relatedAccount = form.transferAction === 'end' ? form.transferSponsee.trim() : form.newSponsorAddress.trim();
-               await this.executeTransaction(tx, form.newSponsorAddress.trim(), relatedAccount);
+               const sponsorAddress = 'Sponsor' in tx && typeof tx.Sponsor === 'string' ? tx.Sponsor : '';
+               await this.executeTransaction(tx, sponsorAddress, relatedAccount);
           } catch (error) {
                this.toastService.error(error instanceof Error ? error.message : 'Unable to prepare sponsorship transfer.', AppConstants.TOAST.ERROR);
           }
@@ -219,6 +249,7 @@ export class AccountSponsorshipComponent extends WalletDestinationBase implement
           const selectedAddress = wallet?.classicAddress;
           if (!wallet || !selectedAddress) {
                this.sponsorshipStore.setField('ledgerObjects', []);
+               this.sponsorshipStore.setField('accountObjects', []);
                this.sponsorshipStore.setField('accountSponsor', null);
                return;
           }
@@ -257,6 +288,7 @@ export class AccountSponsorshipComponent extends WalletDestinationBase implement
      private setLedgerData(env: PrepareTxEnvironmentResult): void {
           const ledger = this.sponsorshipViewModel.buildLedgerState(env);
           this.sponsorshipStore.setField('ledgerObjects', ledger.ledgerObjects);
+          this.sponsorshipStore.setField('accountObjects', env.accountObjects?.result?.account_objects ?? []);
           this.sponsorshipStore.setField('accountSponsor', ledger.accountSponsor);
      }
 

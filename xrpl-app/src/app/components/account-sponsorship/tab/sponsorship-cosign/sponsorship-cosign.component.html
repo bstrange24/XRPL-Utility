@@ -8,12 +8,30 @@
 
           <div class="space-y-2">
                <div>
-                    <span class="label-primary">Account-signed transaction JSON or transaction blob</span>
-                    <div class="flex items-center gap-2">
-                         <p class="text-secondary">Provide the transaction that needs the sponsor's signature.</p>
-                         <button type="button" (click)="toggleHelper(showTransactionHelper)" class="text-gray-400 hover:text-gray-600 pb-2">
-                              <ng-icon name="heroQuestionMarkCircle" size="14" />
-                         </button>
+                    <div class="mb-2 flex flex-wrap items-center justify-between gap-2">
+                         <div>
+                              <span class="label-primary">Account-signed transaction JSON or transaction blob</span>
+                              <div class="flex items-center gap-2">
+                                   <p class="text-secondary">Provide the transaction that needs the sponsor's signature.</p>
+                                   <button type="button" (click)="toggleHelper(showTransactionHelper)" class="text-gray-400 hover:text-gray-600 pb-2">
+                                        <ng-icon name="heroQuestionMarkCircle" size="14" />
+                                   </button>
+                              </div>
+                         </div>
+                         <div class="flex items-center gap-2">
+                              <button type="button" class="btn-utility-small" title="Copy account-signed transaction" [disabled]="!store.signedTransactionInput()" (click)="copyText(store.signedTransactionInput())">
+                                   <ng-icon name="heroClipboardDocumentList" size="16" class="text-gray-500 mr-1" />
+                                   Copy
+                              </button>
+                              <button type="button" class="btn-utility-small" title="Download account-signed transaction" [disabled]="!store.signedTransactionInput()" (click)="downloadText(store.signedTransactionInput(), 'input')">
+                                   <ng-icon name="heroArrowDownOnSquareStack" size="16" class="text-gray-500 mr-1" />
+                                   Download
+                              </button>
+                              <button type="button" class="btn-utility-small" title="Clear account-signed transaction" [disabled]="!store.signedTransactionInput() && !store.signedTransactionJson() && !store.signedTransactionBlob()" (click)="clearInput()">
+                                   <ng-icon name="heroTrash" size="16" class="text-gray-500 mr-1" />
+                                   Clear Blob
+                              </button>
+                         </div>
                     </div>
                     <textarea class="input-base-font-mono min-h-40 text-xs" [ngModel]="store.signedTransactionInput()" (ngModelChange)="updateInput($event)" placeholder="Paste the signed transaction JSON or tx_blob provided by the submitting account"></textarea>
                </div>
@@ -31,24 +49,50 @@
                </div>
                <div class="space-y-2">
                     <div>
-                         <div class="field-label">
-                              <label for="sponseeAccount" class="label-primary">Signed transaction blob <span class="text-red-500">*</span></label>
-                         </div>
-                         <div class="flex items-center gap-2">
-                              <p class="text-secondary">This blob contains the submitting account's and sponsor's signatures.</p>
-                              <button type="button" (click)="toggleHelper(showSignedBlobHelper)" class="text-gray-400 hover:text-gray-600 pb-2">
-                                   <ng-icon name="heroQuestionMarkCircle" size="14" />
-                              </button>
+                         <div class="mb-2 flex flex-wrap items-center justify-between gap-2">
+                              <div>
+                                   <div class="field-label">
+                                        <label for="sponseeAccount" class="label-primary">Signed transaction blob <span class="text-red-500">*</span></label>
+                                   </div>
+                                   <div class="flex items-center gap-2">
+                                        <p class="text-secondary">This blob contains the submitting account's and sponsor's signatures.</p>
+                                        <button type="button" (click)="toggleHelper(showSignedBlobHelper)" class="text-gray-400 hover:text-gray-600 pb-2">
+                                             <ng-icon name="heroQuestionMarkCircle" size="14" />
+                                        </button>
+                                   </div>
+                              </div>
+                              <div class="flex items-center gap-2">
+                                   <button type="button" class="btn-utility-small" (click)="toggleSignedTxJson()" [attr.aria-expanded]="showSignedTxJson()">
+                                        <ng-icon name="heroCodeBracket" size="16" class="text-gray-500 mr-1" />
+                                        {{ showSignedTxJson() ? 'Hide Signed Tx Json' : 'View Signed Tx Json' }}
+                                   </button>
+                                   <button type="button" class="btn-utility-small" title="Copy sponsor-signed transaction" (click)="copyText(store.signedTransactionBlob())">
+                                        <ng-icon name="heroClipboardDocumentList" size="16" class="text-gray-500 mr-1" />
+                                        Copy
+                                   </button>
+                                   <button type="button" class="btn-utility-small" title="Download sponsor-signed transaction" (click)="downloadText(store.signedTransactionBlob(), 'blob')">
+                                        <ng-icon name="heroArrowDownOnSquareStack" size="16" class="text-gray-500 mr-1" />
+                                        Download
+                                   </button>
+                                   <button type="button" class="btn-utility-small" title="Clear sponsor-signed transaction" (click)="clearSignedBlob()">
+                                        <ng-icon name="heroTrash" size="16" class="text-gray-500 mr-1" />
+                                        Clear Blob
+                                   </button>
+                              </div>
                          </div>
                          <textarea class="input-base-font-mono min-h-24 text-xs" readonly [value]="store.signedTransactionBlob()"></textarea>
                     </div>
                     <app-field-helper title="Signed transaction blob" [items]="fieldHelpers.signedBlob" [show]="showSignedBlobHelper" />
                </div>
-               <button type="button" class="btn-secondary w-fit" (click)="copyText(store.signedTransactionBlob())">Copy transaction blob</button>
-               <details>
-                    <summary class="label-primary !mb-0 cursor-pointer">View signed transaction JSON</summary>
+               <div>
+                    <!-- <button type="button" class="btn-utility-small" (click)="toggleSignedTxJson()" [attr.aria-expanded]="showSignedTxJson()">
+                         <ng-icon name="heroCodeBracket" size="16" class="text-gray-500 mr-1" />
+                         {{ showSignedTxJson() ? 'Hide Signed Tx Json' : 'View Signed Tx Json' }}
+                    </button> -->
+                    @if (showSignedTxJson()) {
                     <textarea class="input-base-font-mono mt-3 min-h-48 text-xs" readonly [value]="store.signedTransactionJson()"></textarea>
-               </details>
+                    }
+               </div>
           </div>
           }
      </section>

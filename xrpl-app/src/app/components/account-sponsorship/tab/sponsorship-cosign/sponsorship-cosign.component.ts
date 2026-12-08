@@ -2,9 +2,8 @@ import { ChangeDetectionStrategy, Component, inject, signal, WritableSignal } fr
 import { FormsModule } from '@angular/forms';
 import { NgIcon } from '@ng-icons/core';
 
-import { AppConstants } from '../../../../core/app.constants';
 import { SponsorshipStoreService } from '../../../../services/sponsorship/sponsorship-store/sponsorship-store.service';
-import { ToastService } from '../../../../services/utils/toast/toast.service';
+import { CopyUtilService } from '../../../../services/utils/copy-util/copy-util.service';
 import { FieldHelperComponent } from '../../../shared/field-helper/field-helper.component';
 import { SPONSORSHIP_FIELD_HELPERS } from '../../constants/sponsorship.constants';
 import { LucideAngularModule } from 'lucide-angular';
@@ -21,7 +20,8 @@ export class SponsorshipCosignComponent {
      readonly fieldHelpers = SPONSORSHIP_FIELD_HELPERS;
      readonly showTransactionHelper = signal(false);
      readonly showSignedBlobHelper = signal(false);
-     private readonly toastService = inject(ToastService);
+     readonly showSignedTxJson = signal(false);
+     private readonly copyUtilService = inject(CopyUtilService);
 
      updateInput(value: string): void {
           this.store.setField('signedTransactionInput', value);
@@ -32,13 +32,33 @@ export class SponsorshipCosignComponent {
           helper.update(value => !value);
      }
 
+     toggleSignedTxJson(): void {
+          this.showSignedTxJson.update(value => !value);
+     }
+
      async copyText(value: string): Promise<void> {
-          try {
-               await navigator.clipboard.writeText(value);
-               this.toastService.success('Copied to clipboard.', AppConstants.TOAST.SUCCESS);
-          } catch (error) {
-               console.error('Unable to copy sponsorship data:', error);
-               this.toastService.error('Could not access the clipboard. Select and copy the value manually.', AppConstants.TOAST.ERROR);
-          }
+          if (!value) return;
+          this.copyUtilService.copySignedTx(value);
+     }
+
+     downloadText(value: string, kind: 'input' | 'blob'): void {
+          if (!value) return;
+          const trimmed = value.trim();
+          const isJson = trimmed.startsWith('{') || trimmed.startsWith('[');
+          const blob = new Blob([value], { type: isJson ? 'application/json' : 'text/plain' });
+          const url = URL.createObjectURL(blob);
+          const anchor = document.createElement('a');
+          anchor.href = url;
+          anchor.download = `sponsorship-${kind}-${Date.now()}.${isJson ? 'json' : 'txt'}`;
+          anchor.click();
+          URL.revokeObjectURL(url);
+     }
+
+     clearInput(): void {
+          this.store.clearCosignTransaction();
+     }
+
+     clearSignedBlob(): void {
+          this.store.clearSignedTransaction();
      }
 }

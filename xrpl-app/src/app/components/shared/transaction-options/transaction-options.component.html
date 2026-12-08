@@ -1,210 +1,210 @@
 <ng-container *ngIf="showPanel()">
-<div class="transaction-options-panel rounded-2xl border border-gray-200 bg-white p-5 mt-6 mb-6 transition-shadow hover:shadow-card" [style.background]="isDark() ? '#111827' : null" [style.border-color]="isDark() ? '#334155' : null">
-     <h4 class="mb-4 text-sm font-semibold text-gray-900">Transaction Options</h4>
+     <div class="transaction-options-panel rounded-2xl border border-gray-200 bg-white p-5 mt-6 mb-6 transition-shadow hover:shadow-card" [style.background]="isDark() ? '#111827' : null" [style.border-color]="isDark() ? '#334155' : null">
+          <h4 class="mb-4 text-sm font-semibold text-gray-900">Transaction Options</h4>
 
-     <div class="flex flex-wrap gap-4">
-          <!-- Memo Toggle -->
-          @if (showMemo()) {
-          <app-toggle-slider [checked]="xrplTxOptionsStore.isMemoEnabled()" (checkedChange)="onMemoToggled($event)"> Memo </app-toggle-slider>
-          }
+          <div class="flex flex-wrap gap-4">
+               <!-- Memo Toggle -->
+               @if (showMemo()) {
+               <app-toggle-slider [checked]="xrplTxOptionsStore.isMemoEnabled()" (checkedChange)="onMemoToggled($event)"> Memo </app-toggle-slider>
+               }
 
-          <!-- Multi-Sign Toggle -->
-          @if (showMultiSign() && multiSigningEnabled()) {
-          <app-toggle-slider [checked]="xrplTxOptionsStore.useMultiSign()" (checkedChange)="onMultiSignToggled($event)"> Multi-Sign </app-toggle-slider>
-          }
+               <!-- Multi-Sign Toggle -->
+               @if (showMultiSign() && multiSigningEnabled()) {
+               <app-toggle-slider [checked]="xrplTxOptionsStore.useMultiSign()" (checkedChange)="onMultiSignToggled($event)"> Multi-Sign </app-toggle-slider>
+               }
 
-          <!-- Regular Key Toggle -->
-          @if (showRegularKey() && regularKeySigningEnabled()) {
-          <app-toggle-slider [checked]="xrplTxOptionsStore.isRegularKeyAddress()" (checkedChange)="onRegularKeyToggled($event)"> Regular Key </app-toggle-slider>
-          }
+               <!-- Regular Key Toggle -->
+               @if (showRegularKey() && regularKeySigningEnabled()) {
+               <app-toggle-slider [checked]="xrplTxOptionsStore.isRegularKeyAddress()" (checkedChange)="onRegularKeyToggled($event)"> Regular Key </app-toggle-slider>
+               }
 
-          <!-- Ticket Toggle -->
-          @if (showTicket() && xrplTxOptionsStore.ticketArray().length > 0) {
-          <app-toggle-slider [checked]="xrplTxOptionsStore.isTicket()" (checkedChange)="xrplTxOptionsStore.setField('isTicket', $event)"> Ticket </app-toggle-slider>
-          }
+               <!-- Ticket Toggle -->
+               @if (showTicket() && xrplTxOptionsStore.ticketArray().length > 0) {
+               <app-toggle-slider [checked]="xrplTxOptionsStore.isTicket()" (checkedChange)="xrplTxOptionsStore.setField('isTicket', $event)"> Ticket </app-toggle-slider>
+               }
 
-          <ng-content select="[delegateOption]"></ng-content>
+               <ng-content select="[delegateOption]"></ng-content>
 
-          <!-- Simulate Toggle -->
-          @if (showSimulate()) {
-          <app-toggle-slider [checked]="xrplTxOptionsStore.isSimulateEnabled()" (checkedChange)="toggleSimulate($event)"> Simulate </app-toggle-slider>
-          }
-     </div>
-
-     <ng-content select="[delegateDetails]"></ng-content>
-</div>
-
-<!-- Active Options Sections -->
-@if (hasAnyOptionEnabled()) {
-<div class="space-y-4">
-     <!-- Memo Section -->
-     @if (xrplTxOptionsStore.isMemoEnabled()) {
-     <div class="card-base">
-          <div class="mb-3 flex items-center justify-between">
-               <div class="flex items-center gap-2">
-                    <div class="h-2 w-2 rounded-full bg-green-500"></div>
-                    <h4 class="text-sm font-semibold text-gray-900">Memos</h4>
-                    <span class="text-xs text-gray-500">({{ xrplTxOptionsStore.memos().length }} memo{{ xrplTxOptionsStore.memos().length !== 1 ? 's' : '' }})</span>
-               </div>
-
-               <div class="flex flex-col gap-3 sm:flex-row">
-                    <button type="button" class="btn-blue-small" (click)="addMemo()">+ Add Memo</button>
-               </div>
+               <!-- Simulate Toggle -->
+               @if (showSimulate()) {
+               <app-toggle-slider [checked]="xrplTxOptionsStore.isSimulateEnabled()" (checkedChange)="toggleSimulate($event)"> Simulate </app-toggle-slider>
+               }
           </div>
 
-          <!-- Memo List -->
-          <div class="space-y-3">
-               @for (memo of xrplTxOptionsStore.memos(); track $index) {
-               <div class="card-base">
-                    <div class="mb-1 flex items-center justify-between">
-                         <span class="label-primary">Memo #{{ $index + 1 }}</span>
+          <ng-content select="[delegateDetails]"></ng-content>
+     </div>
 
-                         <div class="flex gap-2">
-                              <!-- Remove Memo Button -->
-                              <button type="button" class="text-red-400 transition-colors hover:text-red-600" (click)="removeMemo($index)" title="Remove memo">
-                                   <lucide-icon name="trash-2" size="16" />
-                              </button>
-                         </div>
+     <!-- Active Options Sections -->
+     @if (hasAnyOptionEnabled()) {
+     <div class="space-y-4">
+          <!-- Memo Section -->
+          @if (xrplTxOptionsStore.isMemoEnabled()) {
+          <div class="card-base">
+               <div class="mb-3 flex items-center justify-between">
+                    <div class="flex items-center gap-2">
+                         <div class="h-2 w-2 rounded-full bg-green-500"></div>
+                         <h4 class="text-sm font-semibold text-gray-900">Memos</h4>
+                         <span class="text-xs text-gray-500">({{ xrplTxOptionsStore.memos().length }} memo{{ xrplTxOptionsStore.memos().length !== 1 ? 's' : '' }})</span>
                     </div>
 
-                    <div class="space-y-2">
-                         <!-- Memo Data with Clear Button -->
-                         <div>
-                              <p class="text-secondary">Memo Data</p>
-                              <div class="relative">
-                                   <input type="text" class="w-full rounded-lg border border-gray-300 px-3 py-2 text-sm focus:border-green-500 focus:outline-none" [class.pr-8]="memo.Memo?.MemoData && memo.Memo.MemoData.length > 0" [ngModel]="memo.Memo?.MemoData || ''" (ngModelChange)="updateMemoData($index, $event)" placeholder="Enter memo data (e.g., invoice number, reference)" />
+                    <div class="flex flex-col gap-3 sm:flex-row">
+                         <button type="button" class="btn-blue-small" (click)="addMemo()">+ Add Memo</button>
+                    </div>
+               </div>
 
-                                   <!-- Clear Memo Data button -->
-                                   @if (memo.Memo?.MemoData && memo.Memo.MemoData.length > 0) {
-                                   <button type="button" (click)="clearMemoData($index, $event)" class="absolute right-3 top-1/2 flex h-5 w-5 -translate-y-1/2 items-center justify-center rounded-full bg-gray-100 text-gray-500 transition-colors hover:bg-gray-200 hover:text-gray-700 focus:outline-none focus:ring-2 focus:ring-gray-400" aria-label="Clear memo data">
-                                        <ng-icon name="heroXMark" size="12"></ng-icon>
+               <!-- Memo List -->
+               <div class="space-y-3">
+                    @for (memo of xrplTxOptionsStore.memos(); track $index) {
+                    <div class="card-base">
+                         <div class="mb-1 flex items-center justify-between">
+                              <span class="label-primary">Memo #{{ $index + 1 }}</span>
+
+                              <div class="flex gap-2">
+                                   <!-- Remove Memo Button -->
+                                   <button type="button" class="text-red-400 transition-colors hover:text-red-600" (click)="removeMemo($index)" title="Remove memo">
+                                        <lucide-icon name="trash-2" size="16" />
                                    </button>
-                                   }
                               </div>
                          </div>
 
-                         <!-- Memo Type (Optional) with Clear Button -->
-                         <div class="space-y-1.5">
-                              <!-- Label -->
-                              <p class="text-secondary mt-4">Memo Type (Optional)</p>
+                         <div class="space-y-2">
+                              <!-- Memo Data with Clear Button -->
+                              <div>
+                                   <p class="text-secondary">Memo Data</p>
+                                   <div class="relative">
+                                        <input type="text" class="w-full rounded-lg border border-gray-300 px-3 py-2 text-sm focus:border-green-500 focus:outline-none" [class.pr-8]="memo.Memo?.MemoData && memo.Memo.MemoData.length > 0" [ngModel]="memo.Memo?.MemoData || ''" (ngModelChange)="updateMemoData($index, $event)" placeholder="Enter memo data (e.g., invoice number, reference)" />
 
-                              <!-- Select Container -->
-                              <div class="relative group">
-                                   <select class="w-full appearance-none rounded-lg border border-gray-300 px-3 py-2 text-sm focus:border-green-500 focus:outline-none hover:border-gray-400 bg-no-repeat bg-right pr-10" [class.pr-10]="memo.Memo?.MemoType && memo.Memo.MemoType.length > 0 && memo.Memo.MemoType !== 'None'" [ngModel]="memo.Memo?.MemoType || ''" (ngModelChange)="updateMemoType($index, $event)">
-                                        <option value="">None</option>
-                                        <option value="text/plain">Plain Text</option>
-                                        <option value="text/markdown">Markdown</option>
-                                        <option value="application/json">JSON</option>
-                                        <option value="invoice">Invoice</option>
-                                        <option value="receipt">Receipt</option>
-                                   </select>
+                                        <!-- Clear Memo Data button -->
+                                        @if (memo.Memo?.MemoData && memo.Memo.MemoData.length > 0) {
+                                        <button type="button" (click)="clearMemoData($index, $event)" class="absolute right-3 top-1/2 flex h-5 w-5 -translate-y-1/2 items-center justify-center rounded-full bg-gray-100 text-gray-500 transition-colors hover:bg-gray-200 hover:text-gray-700 focus:outline-none focus:ring-2 focus:ring-gray-400" aria-label="Clear memo data">
+                                             <ng-icon name="heroXMark" size="12"></ng-icon>
+                                        </button>
+                                        }
+                                   </div>
+                              </div>
 
-                                   <div class="pointer-events-none absolute right-4 top-1/2 -translate-y-1/2 text-gray-400 transition-colors group-focus-within:text-green-500">
-                                        <ng-icon name="heroChevronDown" size="16"></ng-icon>
+                              <!-- Memo Type (Optional) with Clear Button -->
+                              <div class="space-y-1.5">
+                                   <!-- Label -->
+                                   <p class="text-secondary mt-4">Memo Type (Optional)</p>
+
+                                   <!-- Select Container -->
+                                   <div class="relative group">
+                                        <select class="w-full appearance-none rounded-lg border border-gray-300 px-3 py-2 text-sm focus:border-green-500 focus:outline-none hover:border-gray-400 bg-no-repeat bg-right pr-10" [class.pr-10]="memo.Memo?.MemoType && memo.Memo.MemoType.length > 0 && memo.Memo.MemoType !== 'None'" [ngModel]="memo.Memo?.MemoType || ''" (ngModelChange)="updateMemoType($index, $event)">
+                                             <option value="">None</option>
+                                             <option value="text/plain">Plain Text</option>
+                                             <option value="text/markdown">Markdown</option>
+                                             <option value="application/json">JSON</option>
+                                             <option value="invoice">Invoice</option>
+                                             <option value="receipt">Receipt</option>
+                                        </select>
+
+                                        <div class="pointer-events-none absolute right-4 top-1/2 -translate-y-1/2 text-gray-400 transition-colors group-focus-within:text-green-500">
+                                             <ng-icon name="heroChevronDown" size="16"></ng-icon>
+                                        </div>
+                                   </div>
+                              </div>
+
+                              <!-- Memo Format (Optional) with Clear Button -->
+                              <div>
+                                   <p class="text-secondary mt-4">Memo Format (Optional)</p>
+                                   <div class="relative">
+                                        <input type="text" class="w-full rounded-lg border border-gray-300 px-3 py-2 text-sm focus:border-green-500 focus:outline-none" [class.pr-8]="memo.Memo?.MemoFormat && memo.Memo.MemoFormat.length > 0" [ngModel]="memo.Memo?.MemoFormat || ''" (ngModelChange)="updateMemoFormat($index, $event)" placeholder="e.g., text/plain, application/json" />
+
+                                        <!-- Clear Memo Format button -->
+                                        @if (memo.Memo?.MemoFormat && memo.Memo.MemoFormat.length > 0) {
+                                        <button type="button" (click)="clearMemoFormat($index, $event)" class="absolute right-3 top-1/2 flex h-5 w-5 -translate-y-1/2 items-center justify-center rounded-full bg-gray-100 text-gray-500 transition-colors hover:bg-gray-200 hover:text-gray-700 focus:outline-none focus:ring-2 focus:ring-gray-400" aria-label="Clear memo format">
+                                             <ng-icon name="heroXMark" size="12"></ng-icon>
+                                        </button>
+                                        }
                                    </div>
                               </div>
                          </div>
+                    </div>
+                    }
 
-                         <!-- Memo Format (Optional) with Clear Button -->
-                         <div>
-                              <p class="text-secondary mt-4">Memo Format (Optional)</p>
-                              <div class="relative">
-                                   <input type="text" class="w-full rounded-lg border border-gray-300 px-3 py-2 text-sm focus:border-green-500 focus:outline-none" [class.pr-8]="memo.Memo?.MemoFormat && memo.Memo.MemoFormat.length > 0" [ngModel]="memo.Memo?.MemoFormat || ''" (ngModelChange)="updateMemoFormat($index, $event)" placeholder="e.g., text/plain, application/json" />
+                    <!-- Empty State -->
+                    @if (xrplTxOptionsStore.memos().length === 0) {
+                    <div class="rounded-2xl border border-dashed border-gray-300 bg-gray-50 p-6 text-center">
+                         <ng-icon name="heroDocumentText" size="32" class="mx-auto text-gray-400" />
+                         <p class="mt-2 text-sm text-gray-500">No memos added yet</p>
+                         <button type="button" class="mt-2 text-sm text-blue-600 hover:text-blue-700" (click)="addMemo()">Add your first memo</button>
+                    </div>
+                    }
+               </div>
 
-                                   <!-- Clear Memo Format button -->
-                                   @if (memo.Memo?.MemoFormat && memo.Memo.MemoFormat.length > 0) {
-                                   <button type="button" (click)="clearMemoFormat($index, $event)" class="absolute right-3 top-1/2 flex h-5 w-5 -translate-y-1/2 items-center justify-center rounded-full bg-gray-100 text-gray-500 transition-colors hover:bg-gray-200 hover:text-gray-700 focus:outline-none focus:ring-2 focus:ring-gray-400" aria-label="Clear memo format">
-                                        <ng-icon name="heroXMark" size="12"></ng-icon>
-                                   </button>
-                                   }
-                              </div>
-                         </div>
+               <p class="mt-3 text-xs text-gray-500">Memos are attached to the transaction for reference. Each memo can have data, type, and format.</p>
+          </div>
+          }
+
+          <!-- Multi-Sign Section -->
+          @if (xrplTxOptionsStore.useMultiSign()) {
+          <div class="rounded-2xl border border-gray-200 bg-white p-5">
+               <div class="mb-4 flex items-center gap-2">
+                    <div class="h-2 w-2 rounded-full bg-green-500"></div>
+                    <h4 class="text-sm font-semibold text-gray-900">Multi-Signature Configuration</h4>
+               </div>
+
+               <div class="grid grid-cols-1 gap-6 md:grid-cols-12">
+                    <div class="space-y-2 md:col-span-5">
+                         <label for="signers" class="text-xs font-semibold uppercase tracking-wider text-gray-500">Signers</label>
+                         <textarea class="w-full rounded-2xl border border-gray-200 bg-gray-50 px-4 py-3 font-mono text-sm text-gray-600" rows="5" readonly>{{ accountConfiguratorStoreService.multiSignAddress() }}</textarea>
+                    </div>
+
+                    <div class="space-y-2 md:col-span-5">
+                         <label for="seeds" class="text-xs font-semibold uppercase tracking-wider text-gray-500">Seeds</label>
+                         <textarea class="w-full rounded-2xl border border-gray-200 bg-gray-50 px-4 py-3 font-mono text-sm text-gray-600" rows="5" readonly>{{ accountConfiguratorStoreService.multiSignSeeds() }}</textarea>
+                    </div>
+
+                    <div class="space-y-2 md:col-span-2">
+                         <label for="quorum" class="text-xs font-semibold uppercase tracking-wider text-gray-500">Quorum</label>
+                         <input type="text" class="w-full rounded-2xl border border-gray-200 bg-gray-50 px-4 py-3 text-center font-mono text-sm text-gray-600" readonly [ngModel]="accountConfiguratorStoreService.signerQuorum()" />
                     </div>
                </div>
-               }
-
-               <!-- Empty State -->
-               @if (xrplTxOptionsStore.memos().length === 0) {
-               <div class="rounded-2xl border border-dashed border-gray-300 bg-gray-50 p-6 text-center">
-                    <ng-icon name="heroDocumentText" size="32" class="mx-auto text-gray-400" />
-                    <p class="mt-2 text-sm text-gray-500">No memos added yet</p>
-                    <button type="button" class="mt-2 text-sm text-blue-600 hover:text-blue-700" (click)="addMemo()">Add your first memo</button>
-               </div>
-               }
           </div>
-
-          <p class="mt-3 text-xs text-gray-500">Memos are attached to the transaction for reference. Each memo can have data, type, and format.</p>
-     </div>
-     }
-
-     <!-- Multi-Sign Section -->
-     @if (xrplTxOptionsStore.useMultiSign()) {
-     <div class="rounded-2xl border border-gray-200 bg-white p-5">
-          <div class="mb-4 flex items-center gap-2">
-               <div class="h-2 w-2 rounded-full bg-green-500"></div>
-               <h4 class="text-sm font-semibold text-gray-900">Multi-Signature Configuration</h4>
-          </div>
-
-          <div class="grid grid-cols-1 gap-6 md:grid-cols-12">
-               <div class="space-y-2 md:col-span-5">
-                    <label for="signers" class="text-xs font-semibold uppercase tracking-wider text-gray-500">Signers</label>
-                    <textarea class="w-full rounded-2xl border border-gray-200 bg-gray-50 px-4 py-3 font-mono text-sm text-gray-600" rows="5" readonly>{{ accountConfiguratorStoreService.multiSignAddress() }}</textarea>
-               </div>
-
-               <div class="space-y-2 md:col-span-5">
-                    <label for="seeds" class="text-xs font-semibold uppercase tracking-wider text-gray-500">Seeds</label>
-                    <textarea class="w-full rounded-2xl border border-gray-200 bg-gray-50 px-4 py-3 font-mono text-sm text-gray-600" rows="5" readonly>{{ accountConfiguratorStoreService.multiSignSeeds() }}</textarea>
-               </div>
-
-               <div class="space-y-2 md:col-span-2">
-                    <label for="quorum" class="text-xs font-semibold uppercase tracking-wider text-gray-500">Quorum</label>
-                    <input type="text" class="w-full rounded-2xl border border-gray-200 bg-gray-50 px-4 py-3 text-center font-mono text-sm text-gray-600" readonly [ngModel]="accountConfiguratorStoreService.signerQuorum()" />
-               </div>
-          </div>
-     </div>
-     }
-
-     <!-- Regular Key Section -->
-     @if (xrplTxOptionsStore.isRegularKeyAddress()) {
-     <div class="rounded-2xl border border-gray-200 bg-white p-5">
-          <div class="mb-4 flex items-center gap-2">
-               <div class="h-2 w-2 rounded-full bg-green-500"></div>
-               <h4 class="text-sm font-semibold text-gray-900">Regular Key Configuration</h4>
-          </div>
-
-          <div class="side-by-side-fields">
-               <div class="space-y-2">
-                    <label for="regKeyAddr" class="text-xs font-semibold uppercase tracking-wider text-gray-500">Regular Key Address</label>
-                    <input type="text" class="w-full rounded-2xl border border-gray-200 bg-gray-50 px-4 py-3 font-mono text-sm text-gray-600" readonly [ngModel]="accountConfiguratorStoreService.regularKeyAddress()" />
-               </div>
-               <div class="space-y-2">
-                    <label for="regKeySeed" class="text-xs font-semibold uppercase tracking-wider text-gray-500">Regular Key Seed</label>
-                    <input type="text" class="w-full rounded-2xl border border-gray-200 bg-gray-50 px-4 py-3 font-mono text-sm text-gray-600" readonly [ngModel]="accountConfiguratorStoreService.regularKeySeed()" />
-               </div>
-          </div>
-     </div>
-     }
-
-     <!-- Ticket Section -->
-     @if (xrplTxOptionsStore.isTicket() && showTicket() && xrplTxOptionsStore.ticketArray().length > 0) {
-     <div class="rounded-2xl border border-gray-200 bg-white p-5">
-          <div class="mb-4 flex items-center gap-2">
-               <div class="h-2 w-2 rounded-full bg-green-500"></div>
-               <h4 class="text-sm font-semibold text-gray-900">Ticket Sequence</h4>
-          </div>
-
-          @if (xrplTxOptionsStore.multiSelectMode()) {
-          <select multiple class="input-base" [ngModel]="xrplTxOptionsStore.selectedTickets()" (ngModelChange)="xrplTxOptionsStore.setField('selectedTickets', $event)">
-               @for (ticket of xrplTxOptionsStore.ticketArray(); track ticket) {
-               <option [value]="ticket">{{ ticket }}</option>
-               }
-          </select>
-          } @else {
-          <app-select-search-dropdown [items]="ticketItems()" [value]="selectedTicketItem()" (valueChange)="xrplTxOptionsStore.setField('selectedSingleTicket', $event?.id ?? '')" placeholder="Search or select a ticket..."> </app-select-search-dropdown>
           }
-          <p class="mt-2 text-xs text-gray-500">Select a ticket sequence number for this transaction</p>
+
+          <!-- Regular Key Section -->
+          @if (xrplTxOptionsStore.isRegularKeyAddress()) {
+          <div class="rounded-2xl border border-gray-200 bg-white p-5">
+               <div class="mb-4 flex items-center gap-2">
+                    <div class="h-2 w-2 rounded-full bg-green-500"></div>
+                    <h4 class="text-sm font-semibold text-gray-900">Regular Key Configuration</h4>
+               </div>
+
+               <div class="side-by-side-fields">
+                    <div class="space-y-2">
+                         <label for="regKeyAddr" class="text-xs font-semibold uppercase tracking-wider text-gray-500">Regular Key Address</label>
+                         <input type="text" class="w-full rounded-2xl border border-gray-200 bg-gray-50 px-4 py-3 font-mono text-sm text-gray-600" readonly [ngModel]="accountConfiguratorStoreService.regularKeyAddress()" />
+                    </div>
+                    <div class="space-y-2">
+                         <label for="regKeySeed" class="text-xs font-semibold uppercase tracking-wider text-gray-500">Regular Key Seed</label>
+                         <input type="text" class="w-full rounded-2xl border border-gray-200 bg-gray-50 px-4 py-3 font-mono text-sm text-gray-600" readonly [ngModel]="accountConfiguratorStoreService.regularKeySeed()" />
+                    </div>
+               </div>
+          </div>
+          }
+
+          <!-- Ticket Section -->
+          @if (xrplTxOptionsStore.isTicket() && showTicket() && xrplTxOptionsStore.ticketArray().length > 0) {
+          <div class="rounded-2xl border border-gray-200 bg-white p-5" [style.background]="isDark() ? '#111827 !important' : null" [style.border-color]="isDark() ? '#334155' : null">
+               <div class="mb-4 flex items-center gap-2">
+                    <div class="h-2 w-2 rounded-full bg-green-500"></div>
+                    <h4 class="text-sm font-semibold text-gray-900">Ticket Sequence</h4>
+               </div>
+
+               @if (xrplTxOptionsStore.multiSelectMode()) {
+               <select multiple class="input-base" [ngModel]="xrplTxOptionsStore.selectedTickets()" (ngModelChange)="xrplTxOptionsStore.setField('selectedTickets', $event)">
+                    @for (ticket of xrplTxOptionsStore.ticketArray(); track ticket) {
+                    <option [value]="ticket">{{ ticket }}</option>
+                    }
+               </select>
+               } @else {
+               <app-select-search-dropdown [items]="ticketItems()" [value]="selectedTicketItem()" (valueChange)="xrplTxOptionsStore.setField('selectedSingleTicket', $event?.id ?? '')" placeholder="Search or select a ticket..."> </app-select-search-dropdown>
+               }
+               <p class="mt-2 text-xs text-gray-500">Select a ticket sequence number for this transaction</p>
+          </div>
+          }
      </div>
      }
-</div>
-}
 </ng-container>

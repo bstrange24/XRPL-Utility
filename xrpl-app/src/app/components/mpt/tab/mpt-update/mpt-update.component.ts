@@ -68,6 +68,7 @@ export class MptUpdateComponent {
      readonly mptMetadataHelperItems = AppConstants.MPT_META_DATA_HELPER;
      readonly mptMaxTokenHelperItems = AppConstants.MPT_MAX_TOKEN_HELPER;
      readonly domainIdHelperItems = AppConstants.DOMAIN_ID_HELPER_ITEMS;
+     hoveredCapability: number | null = null;
 
      showAssetScaleHelper = signal(false);
      showTransferFeeHelper = signal(false);
@@ -364,6 +365,8 @@ export class MptUpdateComponent {
 
      onMptSelection(item: SelectItem | null) {
           this.mptStoreService.setField('mptIssuanceId', item?.id || '');
+          this.mptStoreService.setField('updateCapabilityFlags', 0);
+          this.mptStoreService.setField('immutableFlags', 0);
           this.mptStoreService.setField('issuerEncryptionKey', '');
           this.mptStoreService.setField('auditorEncryptionKey', '');
           this.generatedIssuerPrivateKey.set('');
@@ -378,17 +381,24 @@ export class MptUpdateComponent {
      }
 
      toggleCapability(value: number) {
+          if (this.isExistingCapability(value)) return;
           const current = this.mptStoreService.updateCapabilityFlags();
           this.mptStoreService.setField('updateCapabilityFlags', current ^ value);
      }
 
      toggleImmutable(value: number) {
+          if (this.isExistingImmutable(value)) return;
           const current = this.mptStoreService.immutableFlags();
           this.mptStoreService.setField('immutableFlags', current ^ value);
      }
 
      hasCapability(value: number) {
-          return (this.mptStoreService.updateCapabilityFlags() & value) !== 0;
+          return this.isExistingCapability(value) || (this.mptStoreService.updateCapabilityFlags() & value) !== 0;
+     }
+
+     isExistingCapability(value: number): boolean {
+          const issuance = this.selectedIssuance();
+          return !!issuance && (Number(issuance.Flags ?? 0) & value) !== 0;
      }
 
      get capabilityFlagsValue(): number {
@@ -400,7 +410,12 @@ export class MptUpdateComponent {
      }
 
      hasImmutable(value: number) {
-          return (this.mptStoreService.immutableFlags() & value) !== 0;
+          return this.isExistingImmutable(value) || (this.mptStoreService.immutableFlags() & value) !== 0;
+     }
+
+     isExistingImmutable(value: number): boolean {
+          const issuance = this.selectedIssuance();
+          return !!issuance && (Number(issuance.ImmutableFlags ?? 0) & value) !== 0;
      }
 
      get immutableFlagsValue(): number {
@@ -409,6 +424,19 @@ export class MptUpdateComponent {
 
      get immutableFlagsHex(): string {
           return `0x${this.immutableFlagsValue.toString(16).toUpperCase().padStart(8, '0')}`;
+     }
+
+     setCapabilityHover(value: number, event: MouseEvent): void {
+          if (!this.hasCapability(value)) return;
+          const element = event.currentTarget as HTMLElement;
+          element.style.setProperty('border-color', '#86efac', 'important');
+          element.style.setProperty('background-color', 'rgba(34, 197, 94, 0.12)', 'important');
+     }
+
+     clearCapabilityHover(event: MouseEvent): void {
+          const element = event.currentTarget as HTMLElement;
+          element.style.removeProperty('border-color');
+          element.style.removeProperty('background-color');
      }
 
      toggleAssetScaleHelper() {

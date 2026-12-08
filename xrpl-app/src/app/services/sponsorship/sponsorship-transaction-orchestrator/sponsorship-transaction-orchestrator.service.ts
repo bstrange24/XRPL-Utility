@@ -47,15 +47,17 @@ export class SponsorshipTransactionOrchestratorService {
 
                const txOptions = this.xrplTxOptionsStore.getAll();
                const accountOptions = this.accountConfiguratorStoreService.getAll();
+               await this.validateReserveSponsorshipExists(tx, env);
                const preparedTx = await env.client.autofill(tx);
                const sponsorWalletData = sponsorAddress ? this.walletManagerService.wallets().find(item => (item.classicAddress || item.address) === sponsorAddress) : undefined;
                let preSignedTxBlob: string | undefined;
+               const hasSponsorField = 'Sponsor' in preparedTx && typeof preparedTx.Sponsor === 'string';
 
-               if (sponsorAddress && !sponsorWalletData && !('ObjectID' in preparedTx && preparedTx.ObjectID)) {
+               if (sponsorAddress && hasSponsorField && !sponsorWalletData && !('ObjectID' in preparedTx && preparedTx.ObjectID)) {
                     throw new Error('Account reserve sponsorship requires a locally available sponsor wallet to co-sign.');
                }
 
-               if (sponsorWalletData && !txOptions.isSimulateEnabled) {
+               if (sponsorAddress && hasSponsorField && sponsorWalletData && !txOptions.isSimulateEnabled) {
                     const regularKey = await this.utilsService.getRegularKeyWallet(txOptions.useMultiSign || false, accountOptions.regularKeyAddress || '', txOptions.isRegularKeyAddress || false, accountOptions.regularKeySeed || '');
                     const primarySignature = await this.xrplTransactionService.signTransaction(env.client, env.wallet, preparedTx, regularKey.useRegularKeyWalletSignTx, regularKey.regularKeyWalletSignTx, env.fee, txOptions.useMultiSign || false, accountOptions.multiSignAddress || '', accountOptions.multiSignSeeds || '');
                     if (!primarySignature) throw new Error('The submitting account could not sign the transaction.');
@@ -103,6 +105,52 @@ export class SponsorshipTransactionOrchestratorService {
                return { success: false, error: error instanceof Error ? error.message : `${tx.TransactionType} execution failed.` };
           } finally {
                this.txUiService.resetCurrentStepToIdle();
+          }
+     }
+
+     private async validateReserveSponsorshipExists(tx: xrpl.SponsorshipSet | xrpl.SponsorshipTransfer, env: any): Promise<void> {
+          if (tx.TransactionType !== 'SponsorshipTransfer') return;
+          if (tx.Flags !== xrpl.SponsorshipTransferFlags.tfSponsorshipEnd) return;
+
+          if (typeof tx.ObjectID === 'string' && tx.ObjectID.trim()) {
+               try {
+                    const response = await env.client.request({ command: 'ledger_entry', index: tx.ObjectID });
+                    const node = (response as any).result?.node ?? (response as any).node ?? (response as any).result ?? null;
+                    if (!node || typeof node.Sponsor !== 'string') {
+                         throw new Error('No reserve sponsorship exists for this object ID.');
+                    }
+                    const permittedAccounts = [node.Sponsor, node.Owner, node.Account].filter((address): address is string => typeof address === 'string');
+                    if (!permittedAccounts.includes(tx.Account)) {
+                         throw new Error('The selected account is neither the sponsor nor the owner of this reserve sponsorship.');
+                    }
+               } catch (error) {
+                    if (error instanceof Error && (error.message.startsWith('No reserve sponsorship') || error.message.startsWith('The selected account'))) throw error;
+                    throw new Error('Unable to verify reserve sponsorship for this object ID.');
+               }
+               return;
+          }
+
+          const accountData = env.accountInfo?.result?.account_data ?? {};
+          if (typeof tx.Sponsee === 'string' && tx.Sponsee.trim()) {
+               const sponsoringAccountCount = Number(accountData.SponsoringAccountCount ?? 0);
+               if (sponsoringAccountCount < 1) {
+                    throw new Error('No reserve sponsorship exists from the selected sponsor to this sponsee.');
+               }
+               try {
+                    const sponseeResponse = await env.client.request({ command: 'account_info', account: tx.Sponsee });
+                    const sponseeData = (sponseeResponse as any).result?.account_data ?? {};
+                    if (sponseeData.Sponsor !== tx.Account) {
+                         throw new Error('No reserve sponsorship exists from the selected sponsor to this sponsee.');
+                    }
+               } catch (error) {
+                    if (error instanceof Error && error.message.includes('No reserve sponsorship')) throw error;
+                    throw new Error('Unable to verify reserve sponsorship for this sponsee account.');
+               }
+               return;
+          }
+
+          if (typeof accountData.Sponsor !== 'string' || !accountData.Sponsor.trim()) {
+               throw new Error('No reserve sponsorship exists for the selected account.');
           }
      }
 }

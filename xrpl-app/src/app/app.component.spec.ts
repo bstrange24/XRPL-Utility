@@ -430,6 +430,7 @@ describe('AppComponent', () => {
                expect(mobileActions).toBeTruthy();
                expect(mobileActions.querySelector('button[aria-label="Open accounts"]')).toBeTruthy();
                expect(mobileActions.querySelector('button[aria-label="Open contextual inspector"]')).toBeTruthy();
+               expect(fixture.nativeElement.querySelector('.open-context-inspector')).toBeFalsy();
           });
 
           it('should render a consistent page heading', () => {

@@ -16,7 +16,7 @@ export class SponsorshipTransactionViewModelService {
      readonly activeTab = signal<SponsorshipTab>('manage');
      readonly manageButtonLabel = this.buildTxLabel('Submit Sponsorship');
      readonly deleteButtonLabel = this.buildTxLabel('Delete Sponsorship');
-     readonly transferButtonLabel = this.buildTxLabel('Submit Sponsorship Transfer');
+     readonly transferButtonLabel = this.buildTxLabel('Submit Transfer');
 
      readonly accountSummary = computed(() => {
           const wallet = this.walletManagerService.getSelectedWallet();
@@ -48,14 +48,39 @@ export class SponsorshipTransactionViewModelService {
           return 'LedgerEntryType' in entry ? entry.LedgerEntryType : 'Sponsored ledger entry';
      }
 
+     getDisplayAddress(address: string | null | undefined): string {
+          if (!address) return '';
+          const normalizedAddress = address.toLowerCase();
+          const wallet = this.walletManagerService.wallets().find(item => (item.classicAddress || item.address)?.toLowerCase() === normalizedAddress);
+          return wallet?.name?.trim() || address;
+     }
+
      getLedgerFields(entry: xrpl.AccountObject): { key: string; value: string }[] {
-          return Object.entries(entry)
-               .filter(([key]) => key !== 'Flags')
+          const hiddenFields = new Set(['LedgerEntryType', 'OwnerNode', 'PreviousTxnLgrSeq', 'SponseeNode', 'PreviousTxnID']);
+          const fieldOrder = ['Owner', 'Sponsee', 'FeeAmount', 'MaxFee', 'RemainingOwnerCount', 'index', 'Object ID'];
+          const fields = Object.entries(entry)
+               .filter(([key]) => key !== 'Flags' && !hiddenFields.has(key))
                .map(([key, value]) => ({ key, value: this.formatLedgerFieldValue(key, value) }));
+          const fieldMap = new Map(fields.map(field => [field.key, field]));
+          const indexField = fieldMap.get('index');
+
+          let objectIdField: { key: string; value: string } | null = null;
+          if ('ObjectID' in entry && typeof entry.ObjectID === 'string' && entry.ObjectID.trim()) {
+               objectIdField = { key: 'Object ID', value: entry.ObjectID };
+          } else if (this.getLedgerEntryType(entry) !== 'Sponsorship' && indexField) {
+               objectIdField = { key: 'Object ID', value: indexField.value };
+          } else if (this.getLedgerEntryType(entry) === 'Sponsorship') {
+               objectIdField = { key: 'Object ID', value: 'N/A - account-level sponsorship' };
+          }
+
+          return [...fieldOrder.map(key => fieldMap.get(key)).filter((field): field is { key: string; value: string } => Boolean(field)), ...(objectIdField ? [objectIdField] : []), ...fields.filter(field => !fieldOrder.includes(field.key))];
      }
 
      private formatLedgerFieldValue(key: string, value: unknown): string {
           const valueString = typeof value === 'string' ? value : (JSON.stringify(value) ?? String(value));
+          if (key === 'Owner' || key === 'Sponsee') {
+               return this.getDisplayAddress(valueString);
+          }
           if ((key !== 'FeeAmount' && key !== 'MaxFee') || !/^\d+$/.test(valueString)) return valueString;
 
           const drops = BigInt(valueString);

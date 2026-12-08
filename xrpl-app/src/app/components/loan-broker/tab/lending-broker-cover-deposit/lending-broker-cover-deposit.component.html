@@ -137,12 +137,13 @@
                     </div>
 
                     <!-- Asset Type Info -->
-                    <div class="rounded-2xl bg-blue-50 p-4 border border-blue-200">
+                    <!-- <div class="rounded-2xl bg-blue-50 p-4 border border-blue-200"> -->
+                    <div class="alert-info mt-2 mb-1">
                          <div class="flex items-start gap-3">
                               <ng-icon name="heroInformationCircle" size="20" class="text-blue-500 flex-shrink-0 mt-0.5" />
-                              <div>
-                                   <p class="text-sm font-medium text-blue-800">Asset Information</p>
-                                   <p class="text-sm text-blue-700 mt-1">
+                              <div class="alert-content">
+                                   <p>Asset Information</p>
+                                   <p>
                                         First-Loss Capital is deposited in the same asset type as the Vault's asset. @if (selectedBrokerAssetType()) {
                                         <span class="font-semibold">Asset Type: {{ selectedBrokerAssetType() }}</span>
                                         }

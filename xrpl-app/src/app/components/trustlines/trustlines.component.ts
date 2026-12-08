@@ -49,6 +49,8 @@ import { RightPanelService } from '../../services/utils/right-panel/right-panel.
 import { TrustlinesSummaryComponent } from './ui-components/trustline-summary/trustlines-summary.component';
 import { ButtonTooltipComponent } from '../shared/button-tooltip/button-tooltip.component';
 import { ToggleSliderComponent } from '../shared/toggle-slider/toggle-slider.component';
+import { toSignal } from '@angular/core/rxjs-interop';
+import { ThemeService } from '../../services/utils/theme/theme.service';
 
 @Component({
      selector: 'app-trustlines',
@@ -73,6 +75,8 @@ export class TrustlinesComponent extends WalletDestinationBase implements OnInit
      private readonly permissionedDomainStoreService = inject(PermissionedDomainStoreService);
      private readonly rightPanelService = inject(RightPanelService);
      private readonly cdr = inject(ChangeDetectorRef);
+     private readonly themeService = inject(ThemeService);
+     readonly isDark = toSignal(this.themeService.darkMode$, { initialValue: false });
      readonly permissionedDomainItems = computed<SelectItem[]>(() => {
           const walletAddress = this.currentWallet()?.classicAddress;
           if (!walletAddress || this.sharedObjectsStore.address() !== walletAddress) return [];
@@ -81,17 +85,7 @@ export class TrustlinesComponent extends WalletDestinationBase implements OnInit
           if (!Array.isArray(accountObjects)) return [];
 
           return accountObjects
-               .filter(
-                    (object: unknown): object is { LedgerEntryType: string; Owner: string; index: string } =>
-                         typeof object === 'object' &&
-                         object !== null &&
-                         'LedgerEntryType' in object &&
-                         object.LedgerEntryType === 'PermissionedDomain' &&
-                         'Owner' in object &&
-                         object.Owner === walletAddress &&
-                         'index' in object &&
-                         typeof object.index === 'string'
-               )
+               .filter((object: unknown): object is { LedgerEntryType: string; Owner: string; index: string } => typeof object === 'object' && object !== null && 'LedgerEntryType' in object && object.LedgerEntryType === 'PermissionedDomain' && 'Owner' in object && object.Owner === walletAddress && 'index' in object && typeof object.index === 'string')
                .map(domain => ({
                     id: domain.index,
                     display: `${domain.index.slice(0, 8)}...${domain.index.slice(-8)}`,
@@ -99,7 +93,7 @@ export class TrustlinesComponent extends WalletDestinationBase implements OnInit
                }))
                .sort((a, b) => a.id.localeCompare(b.id));
      });
-     public      readonly tabs = TRUSTLINE_TABS;
+     public readonly tabs = TRUSTLINE_TABS;
      public readonly tabMeta = TRUSTLINE_TAB_META;
      readonly setFlags: Record<string, any> = SET_FLAGS;
      readonly clearFlags: Record<string, any> = CLEAR_FLAGS;
@@ -111,7 +105,6 @@ export class TrustlinesComponent extends WalletDestinationBase implements OnInit
           super(walletManager, transactionUiService, transactionDropdownService, walletDataService, txEnvironmentService, copyUtilService, toastService, acccountDataService, route, storageService);
           this.transactionDropdownService.setupAutoSelectOnValidTypedAddress(this.destinationSearchQuery, this.selectedDestinationAddress, this.destinationMap);
           this.txUiService.clearAllOptionsAndMessages();
-
      }
 
      ngOnInit(): void {
@@ -706,11 +699,11 @@ export class TrustlinesComponent extends WalletDestinationBase implements OnInit
                     return 'Cannot remove trustline (balance > 0 or other restrictions)';
                }
                if (tab === 'issueCurrency') {
-                     if (!this.currencyStoreService.currency()?.trim()) return 'Please select a currency.';
-                     if (!this.currencyStoreService.issuer()?.trim()) return 'Please select an issuer.';
-                     if (this.currencyStoreService.amount() === null || Number(this.currencyStoreService.amount()) <= 0) return 'Please enter a positive amount.';
-                     if (!xrpl.isValidAddress(this.selectedDestinationAddress()?.trim())) return 'Please enter or select a valid destination address.';
-                     return 'Please complete all required issue fields.';
+                    if (!this.currencyStoreService.currency()?.trim()) return 'Please select a currency.';
+                    if (!this.currencyStoreService.issuer()?.trim()) return 'Please select an issuer.';
+                    if (this.currencyStoreService.amount() === null || Number(this.currencyStoreService.amount()) <= 0) return 'Please enter a positive amount.';
+                    if (!xrpl.isValidAddress(this.selectedDestinationAddress()?.trim())) return 'Please enter or select a valid destination address.';
+                    return 'Please complete all required issue fields.';
                }
                if (tab === 'clawbackTokens') {
                     return 'You must be the issuer to clawback tokens';
