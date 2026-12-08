@@ -3,25 +3,43 @@
           <h4 class="section-heading">Confidential MPT</h4>
           <p class="text-sm text-gray-600">Confidential MPT transactions use XLS-0096 encrypted balances and pay 10x the standard base fee. Cryptographic preparation happens locally in your browser. Confidential private keys are held only in memory and are lost when this app session ends; save your backup securely.</p>
           <div>
-               <label class="label-primary">Select MPT issuance</label>
+               <label class="label-primary">Select MPT issuance<span class="text-red-500">*</span></label>
                <app-select-search-dropdown [items]="viewModel.mptItems()" [value]="viewModel.selectedMptItem()" (valueChange)="onMptSelection($event)" placeholder="Search by issuance ID..." emptyMessage="No MPT issuances or holdings found" />
           </div>
           <div>
-               <label class="label-primary">Operation</label>
+               <label class="label-primary">Operation<span class="text-red-500">*</span></label>
                <app-select-search-dropdown [items]="operationOptions" [value]="selectedOperationItem()" (valueChange)="onOperationSelection($event)" placeholder="Search operations..." emptyMessage="No operations found" />
           </div>
 
           @if (operation() === 'convert' || operation() === 'send' || operation() === 'convertBack') {
           <div>
-               <label for="confidentialAmount" class="label-primary">Amount (MPT units)</label>
+               <label for="confidentialAmount" class="label-primary">Amount (MPT units)<span class="text-red-500">*</span></label>
                <input id="confidentialAmount" type="text" inputmode="decimal" class="input-base" [ngModel]="amount()" (ngModelChange)="amount.set($event)" [ngModelOptions]="{ standalone: true }" placeholder="Amount to convert or send" />
           </div>
-          }
-
-          @if (operation() === 'send' || operation() === 'clawback') {
+          } @if (operation() === 'send' || operation() === 'clawback') {
           <div>
-               <label for="confidentialDestination" class="label-primary">{{ operation() === 'send' ? 'Recipient address' : 'Holder address' }}</label>
-               <input id="confidentialDestination" class="input-base" [ngModel]="destination()" (ngModelChange)="destination.set($event)" [ngModelOptions]="{ standalone: true }" placeholder="XRPL address" />
+               <div class="field-label">
+                    <label for="confidentialDestination" class="label-primary">{{ operation() === 'send' ? 'Recipient' : 'Holder' }} <span class="text-red-500">*</span></label>
+               </div>
+               <div class="mb-2 flex items-center gap-2">
+                    <p class="text-secondary">{{ operation() === 'send' ? 'The unique address receiving the confidential MPT.' : 'The unique address holding the confidential MPT to claw back.' }}</p>
+                    <button type="button" (click)="toggleDestinationHelper()" class="text-gray-400 hover:text-gray-600 pb-2">
+                         <ng-icon name="heroQuestionMarkCircle" size="14" />
+                    </button>
+               </div>
+
+               <app-select-search-dropdown app-focus-border [validateXrpAddress]="true" [showClearButton]="true" [clearOnEscape]="true" [validateOn]="'blur'" [closeWhenInvalid]="true" [showInlineErrorMessage]="false" [allowCurrentAccountSelection]="true" [items]="destinationItems()" [value]="selectedDestinationItem()" (searchQueryChange)="onDestinationSearchQueryChange($event)" (valueChange)="onDestinationChange($event)" placeholder="Enter or select XRPL address"> </app-select-search-dropdown>
+
+               @if (lastIntendedDestination() && lastIntendedDestination() === currentAddress()) {
+               <p class="same-addrress-as-selected-account">
+                    <ng-icon name="heroExclamationTriangle" size="14" />
+                    This is your currently active wallet. You cannot send confidential MPT to yourself.
+               </p>
+               } @if (destinationError()) {
+               <p class="form-error mt-2">{{ destinationError() }}</p>
+               }
+
+               <app-field-helper title="Destination" [items]="mptDestinationHelperItems" [show]="showMptDestinationHelper" />
           </div>
           }
      </div>
@@ -34,8 +52,7 @@
                <button type="button" class="btn-secondary" [disabled]="!mptStoreService.mptIssuanceId() || !!selectedIssuance()?.HolderEncryptionKey" (click)="generateHolderKeypair()">Generate holder keypair</button>
                @if (generatedPrivateKey()) {
                <button type="button" class="btn-secondary" (click)="copyHolderPrivateKey()">Copy private key</button>
-               }
-               @if (generatedPublicKey()) {
+               } @if (generatedPublicKey()) {
                <button type="button" class="btn-secondary" (click)="copyHolderPublicKey()">Copy public key</button>
                }
           </div>
@@ -44,8 +61,7 @@
                <p class="font-semibold">Holder public key</p>
                <div class="mt-2 break-all font-mono">{{ generatedPublicKey() }}</div>
           </div>
-          }
-          @if (generatedPrivateKey()) {
+          } @if (generatedPrivateKey()) {
           <div class="rounded-xl border border-amber-200 bg-amber-50 p-3 text-xs text-amber-900">
                <p class="font-semibold">Save this private key now. It cannot be recovered after leaving this session.</p>
                <div class="mt-2 break-all font-mono">{{ generatedPrivateKey() }}</div>
@@ -66,9 +82,7 @@
           <p class="form-error">{{ keyImportError() }}</p>
           }
      </div>
-     }
-
-     @if (operation() === 'clawback') {
+     } @if (operation() === 'clawback') {
      <div class="card-base">
           <h4 class="section-heading">Issuer key required</h4>
           <p class="text-sm text-gray-600">Import the issuer private key matching the key registered on the ledger. Confidential clawback removes the holder's full confidential balance.</p>
@@ -87,8 +101,7 @@
                }
           </div>
      </div>
-     }
-     @if (operation() !== 'clawback') {
+     } @if (operation() !== 'clawback') {
      <div class="card-base space-y-3">
           <div class="flex items-center justify-between gap-3">
                <h4 class="section-heading">Confidential Balances</h4>

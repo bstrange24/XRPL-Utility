@@ -717,6 +717,9 @@ export class MptComponent extends WalletDestinationBase implements OnInit, OnDes
                if (Number(issuance.TransferFee ?? 0) !== 0) {
                     throw new Error('Confidential MPT operations require TransferFee to be 0. Set it to 0 on the Update tab.');
                }
+               if (request.operation === 'send' && (Number(issuance.Flags) & 0x00000020) === 0) {
+                    throw new Error('This MPT does not have MPTCanTransfer enabled. Enable it from the Update tab before sending confidential balance.');
+               }
                const assetScale = Number(issuance.AssetScale ?? 0);
                const amount = ['convert', 'send', 'convertBack'].includes(request.operation) ? this.toConfidentialBaseUnits(request.amount, assetScale) : 0n;
                const holderKeypair = this.confidentialKeyStore.get('holder', account, request.issuanceId);
@@ -726,49 +729,118 @@ export class MptComponent extends WalletDestinationBase implements OnInit, OnDes
                switch (request.operation) {
                     case 'convert':
                          if (!holderKeypair) throw new Error('Generate or import a holder keypair before converting to confidential balance.');
-                         tx = await xrpl.prepareConfidentialConvert(env.client, {
-                              account,
-                              mptIssuanceID: request.issuanceId,
-                              amount,
-                              holderKeypair,
-                         });
+                         try {
+                              tx = await xrpl.prepareConfidentialConvert(env.client, {
+                                   account,
+                                   mptIssuanceID: request.issuanceId,
+                                   amount,
+                                   holderKeypair,
+                              });
+                         } catch (error: any) {
+                              throw new Error(`Failed to prepare confidential convert transaction: ${error.message}`);
+                         }
                          break;
                     case 'send':
                          if (!holderKeypair) throw new Error('Generate or import a holder keypair before sending confidential balance.');
                          if (!xrpl.isValidAddress(request.destination)) throw new Error('Enter a valid recipient address.');
-                         tx = await xrpl.prepareConfidentialSend(env.client, {
-                              account,
-                              mptIssuanceID: request.issuanceId,
-                              amount,
-                              senderKeypair: holderKeypair,
-                              destination: request.destination,
-                         });
+                         if (request.destination === account) throw new Error('The destination cannot be the sender account.');
+                         let senderToken: Awaited<ReturnType<typeof xrpl.fetchMPToken>>;
+                         let destinationToken: Awaited<ReturnType<typeof xrpl.fetchMPToken>>;
+                         try {
+                              senderToken = await xrpl.fetchMPToken(env.client, account, request.issuanceId);
+                         } catch {
+                              throw new Error('The sender has no MPToken entry for this issuance. Convert public balance to confidential before sending.');
+                         }
+                         try {
+                              destinationToken = await xrpl.fetchMPToken(env.client, request.destination, request.issuanceId);
+                         } catch {
+                              throw new Error('The destination has no MPToken entry for this issuance. The recipient must hold or register this MPT before it can receive confidential balance.');
+                         }
+                         if (!senderToken.HolderEncryptionKey ||
+                              senderToken.HolderEncryptionKey.toUpperCase() !== holderKeypair.publicKey.toUpperCase()) {
+                              throw new Error('The stored sender holder keypair does not match the HolderEncryptionKey registered on the ledger.');
+                         }
+                         if (!destinationToken.HolderEncryptionKey) {
+                              throw new Error('The destination has not registered a HolderEncryptionKey. Convert public balance to confidential at the destination first (a zero or positive convert can register its key).');
+                         }
+                         if ((Number(issuance.Flags) & 0x00000004) !== 0) {
+                              if ((Number(senderToken.Flags) & 0x00000002) === 0) {
+                                   throw new Error('The sender is not authorized to hold this MPT. Authorize the sender on the Authorize/Unauthorize tab before sending.');
+                              }
+                              if ((Number(destinationToken.Flags) & 0x00000002) === 0) {
+                                   throw new Error('The destination is not authorized to hold this MPT. Authorize the destination on the Authorize/Unauthorize tab before sending.');
+                              }
+                         }
+                         if (!/^0[23][A-Fa-f0-9]{64}$/.test(destinationToken.HolderEncryptionKey)) {
+                              throw new Error('The destination registered an invalid HolderEncryptionKey.');
+                         }
+                         if (!senderToken.ConfidentialBalanceSpending) {
+                              throw new Error('The sender has no confidential spending balance.');
+                         }
+                         let spendingBalance: bigint;
+                         try {
+                              const crypto = await xrpl.loadMptCrypto();
+                              const balanceBound = BigInt(issuance.ConfidentialOutstandingAmount ?? 0);
+                              spendingBalance = await crypto.decryptAmount(
+                                   senderToken.ConfidentialBalanceSpending,
+                                   holderKeypair.privateKey,
+                                   balanceBound,
+                              );
+                         } catch (error: any) {
+                              throw new Error(`Unable to validate the sender's confidential balance: ${error.message}`);
+                         }
+                         if (amount > spendingBalance) {
+                              throw new Error(`Insufficient confidential spending balance. Available: ${spendingBalance}; requested: ${amount}.`);
+                         }
+                         try {
+                              tx = await xrpl.prepareConfidentialSend(env.client, {
+                                   account,
+                                   mptIssuanceID: request.issuanceId,
+                                   amount,
+                                   senderKeypair: holderKeypair,
+                                   destination: request.destination,
+                              });
+                         } catch (error: any) {
+                              throw new Error(`Failed to prepare confidential send transaction: ${error.message}`);
+                         }
                          break;
                     case 'mergeInbox':
-                         tx = await xrpl.prepareConfidentialMergeInbox(env.client, {
-                              account,
-                              mptIssuanceID: request.issuanceId,
-                         });
+                         try {
+                              tx = await xrpl.prepareConfidentialMergeInbox(env.client, {
+                                   account,
+                                   mptIssuanceID: request.issuanceId,
+                              });
+                         } catch (error: any) {
+                              throw new Error(`Failed to prepare confidential merge inbox transaction: ${error.message}`);
+                         }
                          break;
                     case 'convertBack':
                          if (!holderKeypair) throw new Error('Generate or import a holder keypair before converting to public balance.');
-                         tx = await xrpl.prepareConfidentialConvertBack(env.client, {
-                              account,
-                              mptIssuanceID: request.issuanceId,
-                              amount,
-                              holderKeypair,
-                         });
+                         try {
+                              tx = await xrpl.prepareConfidentialConvertBack(env.client, {
+                                   account,
+                                   mptIssuanceID: request.issuanceId,
+                                   amount,
+                                   holderKeypair,
+                              });
+                         } catch (error: any) {
+                              throw new Error(`Failed to prepare confidential convert back transaction: ${error.message}`);
+                         }
                          break;
                     case 'clawback':
                          if (issuer !== account) throw new Error('Only the issuing account can confidentially claw back balances.');
                          if (!issuerKeypair) throw new Error('Generate or import the issuer keypair on the Update tab before clawing back.');
                          if (!xrpl.isValidAddress(request.destination)) throw new Error('Enter a valid holder address.');
-                         tx = await xrpl.prepareConfidentialClawback(env.client, {
-                              account,
-                              mptIssuanceID: request.issuanceId,
-                              holder: request.destination,
-                              issuerKeypair,
-                         });
+                         try {
+                              tx = await xrpl.prepareConfidentialClawback(env.client, {
+                                   account,
+                                   mptIssuanceID: request.issuanceId,
+                                   holder: request.destination,
+                                   issuerKeypair,
+                              });
+                         } catch (error: any) {
+                              throw new Error(`Failed to prepare confidential clawback transaction: ${error.message}`);
+                         }
                          break;
                }
 
@@ -777,6 +849,7 @@ export class MptComponent extends WalletDestinationBase implements OnInit, OnDes
                tx.Fee = confidentialFee;
                const lastLedgerSequence = env.ledgerInfo.lastIndex + AppConstants.LAST_LEDGER_ADD_TIME;
                tx.LastLedgerSequence = lastLedgerSequence;
+               this.txUiService.setTxSignal(tx);
 
                const accountConfig = this.accountConfiguratorStoreService.getAll();
                const txOptions = this.xrplTxOptionsStore.getAll();
@@ -787,6 +860,9 @@ export class MptComponent extends WalletDestinationBase implements OnInit, OnDes
                     env: executionEnv,
                     mode: txOptions?.isSimulateEnabled ? 'simulate' : 'submit',
                     skipBalanceCheck: false,
+                    ui: {
+                         suppressPreview: true,
+                    },
                     signing: {
                          useMultiSign: txOptions?.useMultiSign,
                          multiSignAddress: accountConfig?.multiSignAddress,

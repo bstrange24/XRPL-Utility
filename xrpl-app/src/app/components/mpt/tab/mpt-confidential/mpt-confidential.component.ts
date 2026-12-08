@@ -1,5 +1,5 @@
 import { CommonModule } from '@angular/common';
-import { Component, computed, effect, inject, output, signal } from '@angular/core';
+import { Component, computed, effect, inject, input, output, signal } from '@angular/core';
 import { FormsModule } from '@angular/forms';
 import * as xrpl from 'xrpl';
 import { MptConfidentialKeyStoreService } from '../../../../services/mpt/mpt-confidential-key-store/mpt-confidential-key-store.service';
@@ -10,6 +10,10 @@ import { CopyUtilService } from '../../../../services/utils/copy-util/copy-util.
 import { TxEnvironmentService } from '../../../../services/transaction-environment/tx-environment.service';
 import { SelectItem, SelectSearchDropdownComponent } from '../../../shared/ui-components/select-search-dropdown/select-search-dropdown.component';
 import { ValidationErrorsComponent } from '../../../shared/validation-errors/validation-errors.component';
+import { FocusBorderDirective } from '../../../../services/shared/focus-border/focus-border.directive';
+import { FieldHelperComponent } from '../../../shared/field-helper/field-helper.component';
+import { NgIcon } from '@ng-icons/core';
+import { AppConstants } from '../../../../core/app.constants';
 
 export type ConfidentialMptOperation = 'convert' | 'send' | 'mergeInbox' | 'convertBack' | 'clawback';
 
@@ -23,7 +27,7 @@ export interface ConfidentialMptRequest {
 @Component({
      selector: 'app-mpt-confidential',
      standalone: true,
-     imports: [CommonModule, FormsModule, SelectSearchDropdownComponent, ValidationErrorsComponent],
+     imports: [CommonModule, FormsModule, SelectSearchDropdownComponent, ValidationErrorsComponent, FocusBorderDirective, FieldHelperComponent, NgIcon],
      templateUrl: './mpt-confidential.component.html',
 })
 export class MptConfidentialComponent {
@@ -58,9 +62,24 @@ export class MptConfidentialComponent {
      readonly balanceError = signal('');
      readonly request = output<ConfidentialMptRequest>();
      readonly canSubmitChange = output<boolean>();
+     readonly destinationItems = input<SelectItem[]>([]);
+     readonly selectedDestinationItem = input<SelectItem | null>(null);
+     readonly destinationSearchQuery = input<string>();
+     readonly currentAddress = input<string>('');
+     readonly lastIntendedDestination = input<string>('');
+     readonly searchQueryChange = output<string>();
+     readonly destinationChange = output<SelectItem | null>();
+     readonly selectedDestinationAddress = output<string>();
+     readonly showMptDestinationHelper = signal(false);
+     readonly mptDestinationHelperItems = AppConstants.MPT_DESTINATION_SEND_HELPER_ITEMS;
 
      constructor() {
           effect(() => this.canSubmitChange.emit(this.canSubmit()));
+          effect(() => {
+               const item = this.selectedDestinationItem();
+               const query = this.destinationSearchQuery();
+               this.destination.set(item?.id || query || '');
+          });
      }
 
      readonly selectedIssuance = computed(() => {
@@ -107,6 +126,9 @@ export class MptConfidentialComponent {
           if ((op === 'send' || op === 'clawback') && !xrpl.isValidAddress(this.destination().trim())) {
                errors.push(op === 'send' ? 'Enter a valid recipient address.' : 'Enter a valid holder address.');
           }
+          if (op === 'send' && this.destination().trim() === address) {
+               errors.push('You cannot send confidential MPT to yourself.');
+          }
           if (issuance?.Issuer === address && op !== 'clawback') {
                errors.push('The issuer cannot hold confidential balances for its own issuance.');
           }
@@ -134,9 +156,20 @@ export class MptConfidentialComponent {
      });
 
      readonly canSubmit = computed(() => this.validationErrors().length === 0);
+     readonly destinationError = computed(() => this.validationErrors().find(error =>
+          this.destination().trim().length > 0 && (
+               error === 'Enter a valid recipient address.' ||
+               error === 'Enter a valid holder address.' ||
+               error === 'You cannot send confidential MPT to yourself.'
+          )
+     ) ?? '');
 
      onMptSelection(item: SelectItem | null): void {
           this.mptStoreService.setField('mptIssuanceId', item?.id || '');
+          this.destination.set('');
+          this.destinationChange.emit(null);
+          this.searchQueryChange.emit('');
+          this.selectedDestinationAddress.emit('');
           this.generatedPrivateKey.set('');
           this.generatedPublicKey.set('');
           this.generatedIssuerPrivateKey.set('');
@@ -153,6 +186,27 @@ export class MptConfidentialComponent {
      onOperationSelection(item: SelectItem | null): void {
           const selected = this.operationOptions.find(option => option.id === item?.id);
           if (selected) this.operation.set(selected.operation);
+     }
+
+     onDestinationSearchQueryChange(query: string): void {
+          if (query.trim()) {
+               this.destination.set(query);
+          }
+          this.searchQueryChange.emit(query);
+          if (query.trim()) {
+               this.selectedDestinationAddress.emit(query);
+          }
+     }
+
+     onDestinationChange(item: SelectItem | null): void {
+          const address = item?.id || '';
+          this.destination.set(address);
+          this.destinationChange.emit(item);
+          this.selectedDestinationAddress.emit(address);
+     }
+
+     toggleDestinationHelper(): void {
+          this.showMptDestinationHelper.set(!this.showMptDestinationHelper());
      }
 
      generateHolderKeypair(): void {

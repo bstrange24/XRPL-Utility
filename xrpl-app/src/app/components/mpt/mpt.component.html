@@ -91,7 +91,18 @@
                          } @if (tab === 'updateMpt') {
                          <app-mpt-update [metadataByteLength]="viewModel.metadataByteLength()" [metadataIsValid]="viewModel.metadataIsValid()" [permissionedDomainItems]="permissionedDomainItems()" (canCreateMptChange)="onCanCreateMptChange($event)" (validationErrorsChange)="onMptValidationErrorsChange($event)"> </app-mpt-update>
                          } @if (tab === 'confidentialMpt') {
-                         <app-mpt-confidential (canSubmitChange)="confidentialCanSubmit.set($event)" (request)="performConfidentialAction($event)" />
+                         <app-mpt-confidential
+                              [destinationItems]="destinationItems()"
+                              [selectedDestinationItem]="selectedDestinationItem()"
+                              [destinationSearchQuery]="destinationSearchQuery()"
+                              [currentAddress]="currentAddress()"
+                              [lastIntendedDestination]="lastIntendedDestination()"
+                              (destinationChange)="handleDestinationChange($event)"
+                              (searchQueryChange)="handleSearchQueryChange($event)"
+                              (selectedDestinationAddress)="selectedDestinationAddress.set($event)"
+                              (canSubmitChange)="confidentialCanSubmit.set($event)"
+                              (request)="performConfidentialAction($event)"
+                         />
                          } @if (tab === 'destroyMpt') {
                          <app-mpt-destroy
                               [destinationItems]="destinationItems()"

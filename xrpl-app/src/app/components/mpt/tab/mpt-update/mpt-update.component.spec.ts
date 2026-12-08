@@ -25,14 +25,15 @@ describe('MptUpdateComponent', () => {
     component.mptStoreService.setField('existingMpts', [{
       LedgerEntryType: 'MPTokenIssuance',
       mpt_issuance_id: 'MPT123',
-      Flags: 0x00000004 | 0x00000040,
+      Flags: 0x00000002 | 0x00000040 | 0x00000080,
       ImmutableFlags: 0x00000004 | 0x00020000
     }]);
 
     component.onMptSelection({ id: 'MPT123', display: 'MPT', secondary: '' });
 
     expect(component.isExistingCapability(0x00000004)).toBeTrue();
-    expect(component.isExistingCapability(0x00000040)).toBeTrue();
+    expect(component.isExistingCapability(0x00000080)).toBeTrue();
+    expect(component.isExistingCapability(0x00000100)).toBeTrue();
     expect(component.isExistingCapability(0x00000008)).toBeFalse();
     expect(component.isExistingImmutable(0x00000004)).toBeTrue();
     expect(component.isExistingImmutable(0x00020000)).toBeTrue();

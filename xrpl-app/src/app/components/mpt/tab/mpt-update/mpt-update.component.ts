@@ -398,7 +398,8 @@ export class MptUpdateComponent {
 
      isExistingCapability(value: number): boolean {
           const issuance = this.selectedIssuance();
-          return !!issuance && (Number(issuance.Flags ?? 0) & value) !== 0;
+           const ledgerCapabilityBit = value >> 1;
+           return !!issuance && (Number(issuance.Flags ?? 0) & ledgerCapabilityBit) !== 0;
      }
 
      get capabilityFlagsValue(): number {
