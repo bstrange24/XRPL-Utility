@@ -9,11 +9,12 @@ import { NgIcon } from '@ng-icons/core';
 import { LucideAngularModule } from 'lucide-angular';
 import { AppConstants } from '../../../../core/app.constants';
 import { FieldHelperComponent } from '../../../shared/field-helper/field-helper.component';
+import { ErrorMessageComponent } from '../../../shared/ui-components/error-message/error-message.component';
 
 @Component({
      selector: 'app-payment-channel-renew',
      standalone: true,
-     imports: [CommonModule, FormsModule, FieldHelperComponent, NgIcon, LucideAngularModule, SelectSearchDropdownComponent],
+     imports: [CommonModule, FormsModule, FieldHelperComponent, NgIcon, LucideAngularModule, SelectSearchDropdownComponent, ErrorMessageComponent],
      templateUrl: './payment-channel-renew.component.html',
      styleUrl: './payment-channel-renew.component.css',
      changeDetection: ChangeDetectionStrategy.OnPush,

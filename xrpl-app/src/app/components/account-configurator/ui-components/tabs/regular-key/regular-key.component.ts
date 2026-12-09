@@ -16,11 +16,12 @@ import { ButtonTooltipComponent } from '../../../../shared/button-tooltip/button
 import { InputIconsComponent } from '../../../../shared/input-icons/input-icons.component';
 import { ValidationErrorsComponent } from '../../../../shared/validation-errors/validation-errors.component';
 import { FocusBorderDirective } from '../../../../../services/shared/focus-border/focus-border.directive';
+import { WarningMessageComponent } from '../../../../shared/ui-components/warning-message/warning-message.component';
 
 @Component({
      selector: 'app-regular-key',
      standalone: true,
-     imports: [CommonModule, FormsModule, FocusBorderDirective, LucideAngularModule, NgIcon, TransactionOptionsComponent, FieldHelperComponent, ButtonTooltipComponent, ValidationErrorsComponent, InputIconsComponent],
+     imports: [CommonModule, FormsModule, FocusBorderDirective, LucideAngularModule, NgIcon, TransactionOptionsComponent, FieldHelperComponent, ButtonTooltipComponent, ValidationErrorsComponent, InputIconsComponent, WarningMessageComponent],
      templateUrl: './regular-key.component.html',
      styleUrl: './regular-key.component.css',
      changeDetection: ChangeDetectionStrategy.OnPush,

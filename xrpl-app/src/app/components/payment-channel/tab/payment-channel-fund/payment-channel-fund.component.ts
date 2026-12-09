@@ -21,11 +21,12 @@ import { FieldHelperComponent } from '../../../shared/field-helper/field-helper.
 import { AppConstants } from '../../../../core/app.constants';
 import { InputIconsComponent } from '../../../shared/input-icons/input-icons.component';
 import { ValidationErrorsComponent } from '../../../shared/validation-errors/validation-errors.component';
+import { ErrorMessageComponent } from '../../../shared/ui-components/error-message/error-message.component';
 
 @Component({
      selector: 'app-payment-channel-fund',
      standalone: true,
-     imports: [CommonModule, FormsModule, NgIcon, FocusBorderDirective, FieldHelperComponent, LucideAngularModule, SelectSearchDropdownComponent, TransactionOptionsSectionComponent, MatSlideToggleModule, ToggleSliderComponent, ValidationErrorsComponent, InputIconsComponent],
+     imports: [CommonModule, FormsModule, NgIcon, FocusBorderDirective, FieldHelperComponent, LucideAngularModule, SelectSearchDropdownComponent, TransactionOptionsSectionComponent, MatSlideToggleModule, ToggleSliderComponent, ValidationErrorsComponent, InputIconsComponent, ErrorMessageComponent],
      templateUrl: './payment-channel-fund.component.html',
      styleUrl: './payment-channel-fund.component.css',
      changeDetection: ChangeDetectionStrategy.OnPush,

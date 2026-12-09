@@ -11,11 +11,12 @@ import { WalletManagerService } from '../../../../services/wallets/manager/walle
 import { LucideAngularModule } from 'lucide-angular';
 import { AppConstants } from '../../../../core/app.constants';
 import { FieldHelperComponent } from '../../../shared/field-helper/field-helper.component';
+import { ErrorMessageComponent } from '../../../shared/ui-components/error-message/error-message.component';
 
 @Component({
      selector: 'app-escrows-cancel',
      standalone: true,
-     imports: [CommonModule, FormsModule, FieldHelperComponent, LucideAngularModule, MatSlideToggleModule, SelectSearchDropdownComponent, NgIcon],
+     imports: [CommonModule, FormsModule, FieldHelperComponent, LucideAngularModule, MatSlideToggleModule, SelectSearchDropdownComponent, NgIcon, ErrorMessageComponent],
      templateUrl: './escrows-cancel.component.html',
      styleUrl: './escrows-cancel.component.css',
      changeDetection: ChangeDetectionStrategy.OnPush,

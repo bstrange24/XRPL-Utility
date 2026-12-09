@@ -7,7 +7,15 @@
 
                <div class="grid grid-cols-1 gap-3 sm:grid-cols-2">
                     <!-- ED25519 Option -->
-                    <button type="button" class="cursor-pointer rounded-2xl border-2 p-4 transition-all hover:border-gray-300" [attr.style]="isDark() && walletsStoreService.ed25519_encryption_type() ? 'background: rgba(34, 197, 94, 0.12) !important; background-color: rgba(34, 197, 94, 0.12) !important; border-color: #22c55e !important;' : null" [class.border-green-500]="walletsStoreService.ed25519_encryption_type()" [class.bg-green-50]="walletsStoreService.ed25519_encryption_type()" [class.border-gray-200]="!walletsStoreService.ed25519_encryption_type()" (click)="walletsUtilService.setEncryption('ed25519')">
+                    <button
+                         type="button"
+                         class="cursor-pointer rounded-2xl border-2 p-4 transition-all hover:border-gray-300"
+                         [attr.style]="isDark() && walletsStoreService.ed25519_encryption_type() ? 'background: rgba(34, 197, 94, 0.12) !important; background-color: rgba(34, 197, 94, 0.12) !important; border-color: #22c55e !important;' : null"
+                         [class.border-green-500]="walletsStoreService.ed25519_encryption_type()"
+                         [class.bg-green-50]="walletsStoreService.ed25519_encryption_type()"
+                         [class.border-gray-200]="!walletsStoreService.ed25519_encryption_type()"
+                         (click)="walletsUtilService.setEncryption('ed25519')"
+                    >
                          <div class="summary-item-content">
                               <div class="mt-0.5 flex-shrink-0">
                                    <div class="flex h-5 w-5 items-center justify-center rounded-full border-2 transition-all duration-200" [class.border-green-500]="walletsStoreService.ed25519_encryption_type()" [class.border-gray-300]="!walletsStoreService.ed25519_encryption_type()">
@@ -23,7 +31,15 @@
                     </button>
 
                     <!-- SECP256K1 Option -->
-                    <button type="button" class="cursor-pointer rounded-2xl border-2 p-4 transition-all hover:border-gray-300" [attr.style]="isDark() && walletsStoreService.secp256k1_encryption_type() ? 'background: rgba(34, 197, 94, 0.12) !important; background-color: rgba(34, 197, 94, 0.12) !important; border-color: #22c55e !important;' : null" [class.border-green-500]="walletsStoreService.secp256k1_encryption_type()" [class.bg-green-50]="walletsStoreService.secp256k1_encryption_type()" [class.border-gray-200]="!walletsStoreService.secp256k1_encryption_type()" (click)="walletsUtilService.setEncryption('secp256k1')">
+                    <button
+                         type="button"
+                         class="cursor-pointer rounded-2xl border-2 p-4 transition-all hover:border-gray-300"
+                         [attr.style]="isDark() && walletsStoreService.secp256k1_encryption_type() ? 'background: rgba(34, 197, 94, 0.12) !important; background-color: rgba(34, 197, 94, 0.12) !important; border-color: #22c55e !important;' : null"
+                         [class.border-green-500]="walletsStoreService.secp256k1_encryption_type()"
+                         [class.bg-green-50]="walletsStoreService.secp256k1_encryption_type()"
+                         [class.border-gray-200]="!walletsStoreService.secp256k1_encryption_type()"
+                         (click)="walletsUtilService.setEncryption('secp256k1')"
+                    >
                          <div class="summary-item-content">
                               <div class="mt-0.5 flex-shrink-0">
                                    <div class="flex h-5 w-5 items-center justify-center rounded-full border-2 transition-all duration-200" [class.border-green-500]="walletsStoreService.secp256k1_encryption_type()" [class.border-gray-300]="!walletsStoreService.secp256k1_encryption_type()">
@@ -55,9 +71,12 @@
           </div>
 
           <!-- Info Box -->
-          <div class="flex items-center gap-2 rounded-2xl border border-blue-100 bg-blue-50 p-2">
+          <div class="alert-info mt-2 mb-1">
                <ng-icon name="heroInformationCircle" size="18" class="flex-shrink-0 text-blue-600" />
-               <div class="text-sm text-blue-800"><strong class="font-semibold">Note:</strong> Generating a Mnemonic or Secret Number wallet will always use SECP256K1 encryption.</div>
+               <div class="alert-content">
+                    <!-- <p>Please ensure you securely store your mnemonic or secret numbers as they are required to recover your wallet.</p> -->
+                    <p><strong class="font-semibold">Note:</strong> Generating a Mnemonic or Secret Number wallet will always use SECP256K1 encryption.</p>
+               </div>
           </div>
 
           <!-- Generation Buttons -->

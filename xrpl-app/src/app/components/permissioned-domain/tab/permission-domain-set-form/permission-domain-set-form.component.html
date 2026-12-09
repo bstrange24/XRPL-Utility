@@ -47,10 +47,19 @@
           </div>
 
           <!-- Bottom Message -->
-          <div class="mt-4 rounded-xl bg-blue-50 p-3 text-xs text-blue-700 flex items-start gap-2">
+          <!-- <div class="alert-info mt-2 mb-1">
                @if (permissionedDomainStoreService.domainMode() === 'create') {
-               <lucide-icon name="lucidePlus" size="16" class="text-blue-600" />You're creating a new Permissioned Domain } @else { <lucide-icon name="lucideRefreshCcw" size="14" class="text-blue-600" />You're updating an existing domain — all existing credentials will be replaced.}
-          </div>
+               <div class="alert-content">
+                    <lucide-icon name="lucidePlus" size="16" class="text-blue-600" />
+                    <p>You're creating a new Permissioned Domain</p>
+               </div>
+               } @else {
+               <div class="alert-content">
+                    <lucide-icon name="lucideRefreshCcw" size="14" class="text-blue-600" />
+                    <p>You're updating an existing domain — all existing credentials will be replaced.</p>
+               </div>
+               }
+          </div> -->
      </div>
 
      <!-- Update Mode: Domain Selector (Conditional Card) -->
@@ -106,7 +115,24 @@
                          </div>
 
                          <div class="relative">
-                              <app-select-search-dropdown app-focus-border [validateXrpAddress]="true" [showInlineErrorMessage]="false" [showClearButton]="true" [clearOnEscape]="true" [validateOn]="'blur'" [closeWhenInvalid]="true" [allowCurrentAccountSelection]="true" [disableCurrentAccount]="false" (searchQueryChange)="issuerInput.set($event)" [items]="destinationItems()" [value]="issuerItem()" (valueChange)="onNewIssuerSelected($event)" (isValid)="onIssuerValidationChange($event)" placeholder="Enter or select issuer address"> </app-select-search-dropdown>
+                              <app-select-search-dropdown
+                                   app-focus-border
+                                   [validateXrpAddress]="true"
+                                   [showInlineErrorMessage]="false"
+                                   [showClearButton]="true"
+                                   [clearOnEscape]="true"
+                                   [validateOn]="'blur'"
+                                   [closeWhenInvalid]="true"
+                                   [allowCurrentAccountSelection]="true"
+                                   [disableCurrentAccount]="false"
+                                   (searchQueryChange)="issuerInput.set($event)"
+                                   [items]="destinationItems()"
+                                   [value]="issuerItem()"
+                                   (valueChange)="onNewIssuerSelected($event)"
+                                   (isValid)="onIssuerValidationChange($event)"
+                                   placeholder="Enter or select issuer address"
+                              >
+                              </app-select-search-dropdown>
                          </div>
 
                          <app-field-helper title="Issuer" [items]="issuerHelperItems" [show]="showIssuerHelper" />

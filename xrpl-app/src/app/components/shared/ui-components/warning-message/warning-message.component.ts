@@ -9,5 +9,5 @@ import { NgIcon } from '@ng-icons/core';
      changeDetection: ChangeDetectionStrategy.OnPush,
 })
 export class WarningMessageComponent {
-     @Input() warningMessage: string = '';
+     @Input() warningMessage?: string = '';
 }

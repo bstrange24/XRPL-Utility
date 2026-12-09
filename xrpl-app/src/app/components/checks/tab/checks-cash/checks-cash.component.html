@@ -166,10 +166,7 @@
           <app-toggle-slider [checked]="checkStoreService.useDeliverMin()" (checkedChange)="checkStoreService.setField('useDeliverMin', $event)"> Use DeliverMin (partial payments) </app-toggle-slider>
      </div>
      } @if (checksTransactionViewModelService.selectedCheckIsExpired()) {
-     <div class="alert-error">
-          <ng-icon name="heroExclamationTriangle" size="18" class="alert-icon" />
-          <div class="alert-content">This check has expired and can only be canceled.</div>
-     </div>
+     <app-error-message [errorMessage]="'This check has expired and can only be canceled.'"></app-error-message>
      }
 </div>
 

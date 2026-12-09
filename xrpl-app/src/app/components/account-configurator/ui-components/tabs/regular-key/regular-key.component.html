@@ -69,10 +69,7 @@
 
           <!-- Warning when seed is set but address is missing -->
           @if (accountConfiguratorStoreService.regularKeySeed() && !regularKeySeedInvalid() && !accountConfiguratorStoreService.regularKeyAddress()) {
-          <div class="alert-warning">
-               <ng-icon name="heroExclamationTriangle" size="18" class="alert-icon" />
-               <div class="alert-content">Address is required to set the regular key. Enter an address or clear the seed.</div>
-          </div>
+          <app-warning-message [warningMessage]="'Address is required to set the regular key. Enter an address or clear the seed.'"></app-warning-message>
           }
 
           <app-field-helper title="Regular Key Configuration" [items]="regularKeyHelperItems" [show]="showRegularKeyHelper" />

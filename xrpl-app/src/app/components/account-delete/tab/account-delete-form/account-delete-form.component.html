@@ -63,13 +63,16 @@
 
      <!-- Destructive Action Warning (IMPORTANT for Delete Account) -->
      @if (hasWallets()) {
-     <div class="alert-error">
+     <app-error-message
+          [errorMessage]="'Deleting this account will permanently remove it from the active XRP Ledger state. Make sure you have a secure backup of your secret key/seed. Transfer or burn all assets first, and specify a destination address to receive any remaining XRP (minus the deletion fee of ' + (view().deleteInfo()?.deleteFee ?? '~0.2') + ' XRP). The account can later be re-created by sending at least the base reserve (' + (view().deleteInfo()?.reserveBase ?? '~1') + ' XRP), but it will be treated as a brand-new account.'"
+     ></app-error-message>
+     <!-- <div class="alert-error">
           <ng-icon name="heroExclamationTriangle" size="18" class="alert-icon" />
           <div class="alert-content">
                Deleting this account will permanently remove it from the active XRP Ledger state. Make sure you have a secure backup of your secret key/seed. Transfer or burn all assets first, and specify a destination address to receive any remaining XRP (minus the deletion fee of
                <strong>{{ view().deleteInfo()?.deleteFee ?? '~0.2' }} XRP</strong>). The account can later be re-created by sending at least the base reserve (<strong>{{ view().deleteInfo()?.reserveBase ?? '~1' }} XRP</strong>), but it will be treated as a brand-new account.
           </div>
-     </div>
+     </div> -->
      }
 
      <!-- Action Buttons -->

@@ -12,11 +12,12 @@ import { LucideAngularModule } from 'lucide-angular';
 import { EscrowValidatorService } from '../../../../services/shared/validators/escrow-validator/escrow-validator.service';
 import { AppConstants } from '../../../../core/app.constants';
 import { FieldHelperComponent } from '../../../shared/field-helper/field-helper.component';
+import { ErrorMessageComponent } from '../../../shared/ui-components/error-message/error-message.component';
 
 @Component({
      selector: 'app-escrows-finish',
      standalone: true,
-     imports: [CommonModule, FormsModule, FieldHelperComponent, LucideAngularModule, MatSlideToggleModule, SelectSearchDropdownComponent, NgIcon],
+     imports: [CommonModule, FormsModule, FieldHelperComponent, LucideAngularModule, MatSlideToggleModule, SelectSearchDropdownComponent, NgIcon, ErrorMessageComponent],
      templateUrl: './escrows-finish.component.html',
      styleUrl: './escrows-finish.component.css',
      changeDetection: ChangeDetectionStrategy.OnPush,

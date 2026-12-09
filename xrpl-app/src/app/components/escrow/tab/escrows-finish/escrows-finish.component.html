@@ -161,8 +161,5 @@
 
 <!-- Expired Warning -->
 @if ((activeTab === 'cancelEscrow' || activeTab === 'finishEscrow') && selectedEscrowIsExpired()) {
-<div class="alert-error">
-     <ng-icon name="heroExclamationTriangle" size="16" class="alert-icon" />
-     <div class="alert-content">This selected escrow has expired @if (activeTab === 'finishEscrow') { and cannot be finished. }</div>
-</div>
+<app-error-message [errorMessage]="'This selected escrow has expired' + (activeTab === 'finishEscrow' ? ' and cannot be finished.' : '')"></app-error-message>
 }

@@ -351,19 +351,9 @@
                     </app-xrpl-expiration-input>
                </div>
                @if (!isConditional && escrowValidatorService.hasMissingTimeBasedExpiration()) {
-               <div class="alert-warning mb-0">
-                    <ng-icon name="heroExclamationTriangle" size="18" class="alert-icon" />
-                    <div class="alert-content">
-                         <div class="alert-content">{{ escrowValidatorService.getMissingTimeBasedErrorMessage() }}</div>
-                    </div>
-               </div>
+               <app-warning-message [warningMessage]="escrowValidatorService.getMissingTimeBasedErrorMessage()"></app-warning-message>
                } @else if (escrowValidatorService.hasMissingConditionalExpiration()) {
-               <div class="alert-warning mb-0">
-                    <ng-icon name="heroExclamationTriangle" size="18" class="alert-icon" />
-                    <div class="alert-content">
-                         <div class="alert-content">{{ escrowValidatorService.getMissingConditionalExpirationErrorMessage() }}</div>
-                    </div>
-               </div>
+               <app-warning-message [warningMessage]="escrowValidatorService.getMissingConditionalExpirationErrorMessage()"></app-warning-message>
                }
           </div>
      </div>

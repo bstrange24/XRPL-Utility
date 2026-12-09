@@ -17,11 +17,12 @@ import { AppConstants } from '../../../../core/app.constants';
 import { FieldHelperComponent } from '../../../shared/field-helper/field-helper.component';
 import { ButtonTooltipComponent } from '../../../shared/button-tooltip/button-tooltip.component';
 import { WalletManagerService } from '../../../../services/wallets/manager/wallet-manager.service';
+import { ErrorMessageComponent } from '../../../shared/ui-components/error-message/error-message.component';
 
 @Component({
      selector: 'app-account-delete-form',
      standalone: true,
-     imports: [CommonModule, FormsModule, FocusBorderDirective, SelectSearchDropdownComponent, TransactionOptionsSectionComponent, ButtonTooltipComponent, MatSlideToggleModule, TransactionOptionsComponent, NgIcon, LucideAngularModule, ToggleSliderComponent, FieldHelperComponent],
+     imports: [CommonModule, FormsModule, FocusBorderDirective, SelectSearchDropdownComponent, TransactionOptionsSectionComponent, ButtonTooltipComponent, MatSlideToggleModule, TransactionOptionsComponent, NgIcon, LucideAngularModule, ToggleSliderComponent, FieldHelperComponent, ErrorMessageComponent],
      templateUrl: './account-delete-form.component.html',
      styleUrl: './account-delete-form.component.css',
      changeDetection: ChangeDetectionStrategy.OnPush,

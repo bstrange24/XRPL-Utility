@@ -10,11 +10,12 @@ import { ConnectionGuardService } from '../../../../services/shared/connection-g
 import { LucideAngularModule } from 'lucide-angular';
 import { AppConstants } from '../../../../core/app.constants';
 import { FieldHelperComponent } from '../../../shared/field-helper/field-helper.component';
+import { ErrorMessageComponent } from '../../../shared/ui-components/error-message/error-message.component';
 
 @Component({
      selector: 'app-credential-verify',
      standalone: true,
-     imports: [CommonModule, FormsModule, FieldHelperComponent, SelectSearchDropdownComponent, NgIcon, LucideAngularModule],
+     imports: [CommonModule, FormsModule, FieldHelperComponent, SelectSearchDropdownComponent, NgIcon, LucideAngularModule, ErrorMessageComponent],
      templateUrl: './credential-verify.component.html',
      styleUrl: './credential-verify.component.css',
      changeDetection: ChangeDetectionStrategy.OnPush,

@@ -339,8 +339,8 @@
 }
 
 .dark .alert-warning {
-     background-color: #451a03 !important;
-     border-color: #a16207 !important;
+     background-color: var(--dark-surface-soft) !important;
+     border-color: var(--dark-border-strong) !important;
 }
 
 .dark .alert-warning .alert-icon {
@@ -1996,7 +1996,7 @@ pre code[class*="language-"] {
 .dark .context-inspector-header,
 .dark .transaction-options,
 .dark .wallet-drawer,
-.dark [class*="rounded-2xl"][class*="border"]:not(label):not(button):not(.opacity-60):not([class*="peer-checked"]):not(.transaction-options-panel):not(.raw-request):not(.raw-response):not(.transaction-request-summary):not(.transaction-response-summary):not(.summary-container-header) {
+.dark [class*="rounded-2xl"][class*="border"]:not(label):not(button):not(.opacity-60):not([class*="peer-checked"]):not(.transaction-options-panel):not(.raw-request):not(.raw-response):not(.transaction-request-summary):not(.transaction-response-summary):not(.summary-container-header):not(.bg-gray-50\/30):not(.bg-gray-50\/50) {
      background: var(--dark-surface) !important;
      border-color: var(--dark-border) !important;
      color: var(--dark-text) !important;
@@ -3445,7 +3445,7 @@ html.dark .card-base label.relative.flex.cursor-pointer>div.h-5.w-5.border-gray-
 /* Warning and validation surfaces */
 .dark [class*="warning"],
 .dark [class*="validation"],
-.dark [class*="error"]:not(input):not(select):not(textarea) {
+.dark [class*="error"]:not(.alert-error):not(.form-error):not(input):not(select):not(textarea) {
      background: #172033 !important;
      border-color: #475569 !important;
      color: #fbbf24 !important;
@@ -3456,6 +3456,47 @@ html.dark .card-base label.relative.flex.cursor-pointer>div.h-5.w-5.border-gray-
 .dark [class*="error"] [class*="text"] {
      color: #e5e7eb !important;
 }
+
+/* Absolute final alert-error authority in dark mode */
+html.dark body .alert-error {
+     background: rgba(239, 68, 68, 0.12) !important;
+     background-color: rgba(239, 68, 68, 0.12) !important;
+     border-color: rgba(248, 113, 113, 0.55) !important;
+}
+
+html.dark body .alert-error .alert-content,
+html.dark body .alert-error .alert-icon {
+     color: #fecaca !important;
+}
+
+/* Form errors use the dark heading/page surface in dark mode. */
+html.dark body p.form-error {
+     background: #111827 !important;
+     background-color: #111827 !important;
+}
+
+/* Shared non-dropdown input validation colors in light mode. */
+html:not(.dark) div.relative > input.border-red-500,
+html:not(.dark) div.relative > textarea.border-red-500 {
+     border-color: #ef4444 !important;
+}
+
+html:not(.dark) div.relative > input.border-green-500,
+html:not(.dark) div.relative > textarea.border-green-500 {
+     border-color: #22c55e !important;
+}
+
+html:not(.dark) input.border-red-500,
+html:not(.dark) textarea.border-red-500 {
+     border-color: #ef4444 !important;
+     box-shadow: 0 0 0 3px rgba(239, 68, 68, 0.18) !important;
+}
+
+html:not(.dark) input:not([role="combobox"]):not([readonly]):not([disabled]):not([type="checkbox"]):not([type="radio"]).ng-invalid.ng-touched,
+html:not(.dark) textarea.ng-invalid.ng-touched {
+     border-color: #ef4444 !important;
+}
+
 
 /* Sidebar selected and hover states */
 .dark .sidebar-link,
@@ -3608,8 +3649,8 @@ html.dark .card-base label.relative.flex.cursor-pointer>div.h-5.w-5.border-gray-
 
 /* Warning messages */
 .dark .alert-warning {
-     background: #451a03 !important;
-     border-color: #a16207 !important;
+     background: var(--dark-surface-soft) !important;
+     border-color: var(--dark-border-strong) !important;
      color: #fde68a !important;
 }
 
@@ -3618,9 +3659,24 @@ html.dark .card-base label.relative.flex.cursor-pointer>div.h-5.w-5.border-gray-
      color: #fde68a !important;
 }
 
+@media (max-width: 767px) {
+     .alert-warning .alert-icon {
+          flex: 0 0 18px;
+          width: 18px;
+          height: 18px;
+          overflow: visible;
+     }
+
+     .alert-warning > .alert-content {
+          flex: 1 1 auto;
+          min-width: 0;
+     }
+}
+
 .dark .alert-error {
-     background: #450a0a !important;
-     border-color: #991b1b !important;
+     background: rgba(239, 68, 68, 0.12) !important;
+     background-color: rgba(239, 68, 68, 0.12) !important;
+     border-color: rgba(248, 113, 113, 0.55) !important;
 }
 
 .dark .alert-error .alert-content,
@@ -3763,6 +3819,12 @@ html.dark .card-base label.relative.flex.cursor-pointer>div.h-5.w-5.border-gray-
 .dark app-transaction-options-section [class*="bg-white"] {
      background: #111827 !important;
      border-color: #334155 !important;
+}
+
+/* Permissioned-domain credential subcards. */
+html.dark body .app-root .app-layout app-permissioned-domain app-permission-domain-set-form [class*="bg-gray-50"] {
+     background: #111827 !important;
+     background-color: #111827 !important;
 }
 
 /* Final tab menu authority in dark mode */

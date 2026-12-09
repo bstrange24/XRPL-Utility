@@ -12,12 +12,13 @@ import * as bip39 from 'bip39';
 import { FocusBorderDirective } from '../../../../services/shared/focus-border/focus-border.directive';
 import { ButtonTooltipComponent } from '../../../shared/button-tooltip/button-tooltip.component';
 import { ThemeService } from '../../../../services/utils/theme/theme.service';
+import { ErrorMessageComponent } from '../../../shared/ui-components/error-message/error-message.component';
 import { toSignal } from '@angular/core/rxjs-interop';
 
 @Component({
      selector: 'app-wallet-derive-mnemonic',
      standalone: true,
-     imports: [CommonModule, FormsModule, FocusBorderDirective, LucideAngularModule, OverlayModule, NgIcon, ButtonTooltipComponent],
+     imports: [CommonModule, FormsModule, FocusBorderDirective, LucideAngularModule, OverlayModule, NgIcon, ButtonTooltipComponent, ErrorMessageComponent],
      templateUrl: './wallet-derive-mnemonic.component.html',
      styleUrl: './wallet-derive-mnemonic.component.css',
      changeDetection: ChangeDetectionStrategy.OnPush,

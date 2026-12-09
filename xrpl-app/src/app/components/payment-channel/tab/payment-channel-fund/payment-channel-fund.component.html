@@ -111,10 +111,7 @@
 
      <!-- Expired warning -->
      @if (viewModel.selectedIsExpired()) {
-     <div class="alert-error">
-          <ng-icon name="heroExclamationTriangle" size="18" class="alert-icon" />
-          <div class="alert-content">This selected payment channel has expired.</div>
-     </div>
+     <app-error-message [errorMessage]="'This selected payment channel has expired.'"></app-error-message>
      }
 </div>
 

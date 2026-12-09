@@ -11,12 +11,13 @@ import { NgIcon } from '@ng-icons/core';
 import { FocusBorderDirective } from '../../../../services/shared/focus-border/focus-border.directive';
 import { ButtonTooltipComponent } from '../../../shared/button-tooltip/button-tooltip.component';
 import { ThemeService } from '../../../../services/utils/theme/theme.service';
+import { ErrorMessageComponent } from '../../../shared/ui-components/error-message/error-message.component';
 import { toSignal } from '@angular/core/rxjs-interop';
 
 @Component({
      selector: 'app-wallet-derive-secret-numbers',
      standalone: true,
-     imports: [CommonModule, FormsModule, FocusBorderDirective, LucideAngularModule, OverlayModule, NgIcon, ButtonTooltipComponent],
+     imports: [CommonModule, FormsModule, FocusBorderDirective, LucideAngularModule, OverlayModule, NgIcon, ButtonTooltipComponent, ErrorMessageComponent],
      templateUrl: './wallet-derive-secret-numbers.component.html',
      styleUrl: './wallet-derive-secret-numbers.component.css',
      changeDetection: ChangeDetectionStrategy.OnPush,

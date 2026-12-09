@@ -139,7 +139,7 @@
 
           <!-- Multi-Sign Section -->
           @if (xrplTxOptionsStore.useMultiSign()) {
-          <div class="rounded-2xl border border-gray-200 bg-white p-5">
+          <div class="rounded-2xl border border-gray-200 bg-white p-5" [style.background]="isDark() ? '#111827 !important' : null" [style.border-color]="isDark() ? '#334155' : null">
                <div class="mb-4 flex items-center gap-2">
                     <div class="h-2 w-2 rounded-full bg-green-500"></div>
                     <h4 class="text-sm font-semibold text-gray-900">Multi-Signature Configuration</h4>
@@ -166,7 +166,7 @@
 
           <!-- Regular Key Section -->
           @if (xrplTxOptionsStore.isRegularKeyAddress()) {
-          <div class="rounded-2xl border border-gray-200 bg-white p-5">
+          <div class="rounded-2xl border border-gray-200 bg-white p-5" [style.background]="isDark() ? '#111827 !important' : null" [style.border-color]="isDark() ? '#334155' : null">
                <div class="mb-4 flex items-center gap-2">
                     <div class="h-2 w-2 rounded-full bg-green-500"></div>
                     <h4 class="text-sm font-semibold text-gray-900">Regular Key Configuration</h4>

@@ -195,7 +195,8 @@ export class MptSendValidatorService {
           }
 
           if (tab === 'clawbackMpt' && numAmount > availableBalance) {
-               return `Amount exceeds available balance (${availableBalance} tokens). Have any tokens been issues yet?`;
+               const suffix = availableBalance <= 0 ? ' Have any tokens been issued yet?' : '';
+               return `Amount exceeds available balance (${availableBalance} tokens).${suffix}`;
           }
 
           if (numAmount > AppConstants.MAX_TOKEN_COUNT) {

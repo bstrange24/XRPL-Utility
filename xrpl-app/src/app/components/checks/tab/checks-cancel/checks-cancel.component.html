@@ -119,8 +119,5 @@
 
 <!-- Show warning for expired checks -->
 @if (viewModel.selectedCheckIsExpired()) {
-<div class="alert-error">
-     <ng-icon name="heroExclamationTriangle" size="16" class="alert-icon" />
-     <div class="alert-content">This check has expired and can only be canceled.</div>
-</div>
+<app-error-message [errorMessage]="'This check has expired and can only be canceled.'"></app-error-message>
 }

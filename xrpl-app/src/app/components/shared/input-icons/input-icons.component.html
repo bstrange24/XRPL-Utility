@@ -5,9 +5,9 @@
      </button>
 
      <!-- Validation Icon -->
-     @if (showValidation()) { @if (isValid()) {
-     <ng-icon name="heroCheckCircle" size="18" class="text-green-500" />
-     } @else if (isInvalid()) {
+     @if (showValidation()) { @if (isInvalid()) {
      <ng-icon name="heroXCircle" size="18" class="text-red-500" />
+     } @else if (isValid()) {
+     <ng-icon name="heroCheckCircle" size="18" class="text-green-500" />
      } }
 </div>

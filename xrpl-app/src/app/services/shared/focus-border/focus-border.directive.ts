@@ -19,24 +19,24 @@ export class FocusBorderDirective {
      // Focus ring ONLY when focused and NOT invalid
      @HostBinding('class.ring-2')
      get showRing() {
-          return this.isFocused && !this.isInvalid;
+          return this.isFocused && !this.isInvalid && this.isValid;
      }
 
      @HostBinding('class.ring-green-300')
      get ringColor() {
-          return this.isFocused && !this.isInvalid;
+          return this.isFocused && !this.isInvalid && this.isValid;
      }
 
      @HostBinding('class.border-green-500')
      get focusBorder() {
-          return this.isFocused && !this.isInvalid;
+          return this.isValid && !this.isInvalid;
      }
 
      // Green border when valid
-     // @HostBinding('class.border-green-500')
-     // get validBorder() {
-     //      return this.isValid && !this.isInvalid;
-     // }
+     @HostBinding('class.border-green-500')
+     get validBorder() {
+          return this.isValid && !this.isInvalid;
+     }
 
      // Red border overrides everything
      @HostBinding('class.border-red-500')

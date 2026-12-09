@@ -9,11 +9,12 @@ import { PaymentChannelUtilService } from '../../../../services/payment-channel/
 import { LucideAngularModule } from 'lucide-angular';
 import { AppConstants } from '../../../../core/app.constants';
 import { FieldHelperComponent } from '../../../shared/field-helper/field-helper.component';
+import { ErrorMessageComponent } from '../../../shared/ui-components/error-message/error-message.component';
 
 @Component({
      selector: 'app-payment-channel-close',
      standalone: true,
-     imports: [CommonModule, FormsModule, FieldHelperComponent, NgIcon, LucideAngularModule, SelectSearchDropdownComponent],
+     imports: [CommonModule, FormsModule, FieldHelperComponent, NgIcon, LucideAngularModule, SelectSearchDropdownComponent, ErrorMessageComponent],
      templateUrl: './payment-channel-close.component.html',
      styleUrl: './payment-channel-close.component.css',
      changeDetection: ChangeDetectionStrategy.OnPush,

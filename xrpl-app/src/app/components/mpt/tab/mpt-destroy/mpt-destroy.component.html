@@ -61,7 +61,7 @@
 
 <!-- Authorized Holder Warning -->
 @if (destroyWarningMessage()) {
-<div class="alert-warning bm-0">
+<div class="alert-warning mb-0">
      <ng-icon name="heroExclamationTriangle" size="18" class="alert-icon"> </ng-icon>
 
      <div class="alert-content">
@@ -88,8 +88,5 @@
 
 <!-- Show error for outstanding mpts -->
 @if(!mptUtilService.hasNoOutstandingMpts()) {
-<div class="alert-error mb-0">
-     <ng-icon name="heroExclamationTriangle" size="18" class="alert-icon" />
-     <div class="alert-content">Cannot destroy MPT with outstanding tokens. All tokens must be clawed back or destroyed first.</div>
-</div>
+<app-error-message [errorMessage]="'Cannot destroy MPT with outstanding tokens. All tokens must be clawed back or destroyed first.'"></app-error-message>
 }

@@ -1,8 +1,5 @@
 @if (showIssuerRequiredWarning()) {
-<div class="alert-warning mb-4">
-     <ng-icon name="heroExclamationTriangle" size="18" class="alert-icon" />
-     <div class="alert-content">Only the MPT creator (issuer) can claw back tokens. Select an MPT issued by the currently selected wallet.</div>
-</div>
+<app-warning-message [warningMessage]="'Only the MPT creator (issuer) can claw back tokens. Select an MPT issued by the currently selected wallet.'"></app-warning-message>
 }
 
 <div class="card-base">
@@ -128,8 +125,8 @@
                               inputmode="decimal"
                               class="input-base-with-validation"
                               app-focus-border
-                              [isValid]="mptSendValidator.isAmountValid() && amount !== null && amount !== undefined && amount.trim().length > 0"
-                              [isInvalid]="mptSendValidator.isAmountInvalid() && amount !== null && amount !== undefined && amount.trim().length > 0"
+                              [isValid]="mptSendValidator.isAmountValid() && !mptSendValidator.getAmountErrorMessage() && amount !== null && amount !== undefined && amount.trim().length > 0"
+                              [isInvalid]="!!mptSendValidator.getAmountErrorMessage()"
                               (keydown)="utilsService.preventNegative($event)"
                               (focus)="isFocused.set(true)"
                               (input)="amountValidatorService.onAmountInput($event,'mptTransferFee')"
@@ -142,7 +139,7 @@
                          />
 
                          <!-- Icons Container -->
-                         <app-input-icons [isValid]="mptSendValidator.isAmountValid() && !!amount && amount.length > 0" [isInvalid]="mptSendValidator.isAmountInvalid() && !!amount && amount.length > 0" [showClear]="!!amount" (clear)="clearField('amount')" />
+                         <app-input-icons [isValid]="mptSendValidator.isAmountValid() && !mptSendValidator.getAmountErrorMessage() && !!amount && amount.length > 0" [isInvalid]="!!mptSendValidator.getAmountErrorMessage()" [showClear]="!!amount" (clear)="clearField('amount')" />
                     </div>
 
                     @if (mptSendValidator.getAmountErrorMessage()) {
@@ -150,7 +147,7 @@
                     }
 
                     <!-- Show formatted amount with asset scale -->
-                    @if (amount && mptSendValidator.isAmountValid() && mptIssuanceId) {
+                    @if (amount && mptSendValidator.isAmountValid() && mptIssuanceId && !mptSendValidator.getAmountErrorMessage()) {
                     <p class="text-xs text-green-600 mt-2">Will clawabck {{ formatAmountWithScale(amount) }} tokens ({{ amount }} base units)</p>
                     }
                     <app-field-helper title="Amount to Clawback" [items]="mptClawbackAmountHelperItems" [show]="showMptClawbackAmountHelper" />
