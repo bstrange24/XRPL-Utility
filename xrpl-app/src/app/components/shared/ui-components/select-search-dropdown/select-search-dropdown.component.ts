@@ -3,6 +3,7 @@ import { Overlay, OverlayRef } from '@angular/cdk/overlay';
 import { TemplatePortal } from '@angular/cdk/portal';
 import { CommonModule } from '@angular/common';
 import { LucideAngularModule } from 'lucide-angular';
+import { NgIcon } from '@ng-icons/core';
 import * as xrpl from 'xrpl';
 import { dropDownAnimation } from '../../../../services/utils/animations/animations.service';
 
@@ -25,7 +26,7 @@ export interface SelectItem {
 @Component({
      selector: 'app-select-search-dropdown',
      standalone: true,
-     imports: [CommonModule, LucideAngularModule],
+     imports: [CommonModule, LucideAngularModule, NgIcon],
      templateUrl: './select-search-dropdown.component.html',
      styleUrl: './select-search-dropdown.component.css',
      changeDetection: ChangeDetectionStrategy.OnPush,
@@ -120,6 +121,8 @@ export class SelectSearchDropdownComponent implements AfterViewInit, OnDestroy {
 
      isDisabled = computed(() => this.disabled() || this.disableCurrencySelection());
 
+     isDarkTheme = () => document.documentElement.classList.contains('dark');
+
      // Computed: Get the current value (selected item or manual entry)
      getCurrentValue = computed(() => {
           const selected = this.value();
@@ -167,6 +170,13 @@ export class SelectSearchDropdownComponent implements AfterViewInit, OnDestroy {
                return false;
           }
 
+           // Non-address dropdowns must match an available item.
+           if (!this.validateXrpAddress() && !this.validateCurrencyCode()) {
+                if (!this.isDropdownValid()) {
+                     return false;
+                }
+           }
+
           return true;
      });
 
@@ -175,6 +185,11 @@ export class SelectSearchDropdownComponent implements AfterViewInit, OnDestroy {
           // Check if validation is enabled and we have a value
           const hasValue = !!this.getCurrentValue();
           if (!hasValue) return false; // Don't show error for empty field
+
+          // Non-address dropdowns show an error immediately when text has no matches.
+          if (!this.validateXrpAddress() && !this.validateCurrencyCode() && !this.isDropdownValid()) {
+               return true;
+          }
 
           // Check if the value is actually invalid
           const isActuallyInvalid = !this.isValidValue();
@@ -200,6 +215,10 @@ export class SelectSearchDropdownComponent implements AfterViewInit, OnDestroy {
           const value = this.getCurrentValue();
           if (!value) return '';
 
+          if (!this.validateXrpAddress() && !this.validateCurrencyCode() && !this.isDropdownValid()) {
+               return 'No matching results found.';
+          }
+
           // Check XRP validation first
           if (this.validateXrpAddress() && !this.isXrpAddressValid()) {
                return 'Please enter a valid XRP address.';
@@ -222,7 +241,10 @@ export class SelectSearchDropdownComponent implements AfterViewInit, OnDestroy {
 
           // Error state takes priority
           if (this.showError()) {
-               return `${base} border-red-500 focus:border-red-500 bg-red-50`;
+                if (!this.validateXrpAddress()) {
+                     return `${base} border-red-500 focus:border-red-500`;
+                }
+               return `${base} border-red-500 focus:border-red-500`;
           }
 
           // Valid value → normal gray border when not focused, green only on focus
@@ -232,6 +254,33 @@ export class SelectSearchDropdownComponent implements AfterViewInit, OnDestroy {
 
           // Default empty state
           return `${base} border-gray-200 ${focusBorder}`;
+     });
+
+     isDropdownValid = computed(() => {
+          const value = this.getCurrentValue();
+          if (!value) return false;
+
+          if (this.validateXrpAddress()) {
+               return this.isXrpAddressValid();
+          }
+
+          if (this.value()) return true;
+
+          const normalized = value.toLowerCase();
+          if (!normalized) return false;
+
+          return this.filteredItems().length > 0;
+     });
+
+     isDropdownInvalid = computed(() => {
+          const value = this.getCurrentValue();
+          if (!value) return false;
+
+          if (this.validateXrpAddress()) {
+               return this.showError();
+          }
+
+          return !this.isDropdownValid() && (!!this.searchQuery().trim() || this.isTouched() || this.wasSubmitted());
      });
 
      // Computed

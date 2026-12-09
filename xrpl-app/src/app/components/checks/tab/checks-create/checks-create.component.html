@@ -75,7 +75,7 @@
                               <app-input-icons [isValid]="amountValidatorService.isCheckAmountValid() && !!amount && amount.length > 0" [isInvalid]="amountValidatorService.isCheckAmountInvalid() && !!amount && amount.length > 0" [showClear]="!!amount" (clear)="this.checksStoreService.setField('amount', '')" />
                          </div>
 
-               			<!-- Error Message -->
+                         <!-- Error Message -->
                          @if (checkValidatorService.getAmountErrorMessage()) {
                          <p class="form-error mt-2">{{ checkValidatorService.getAmountErrorMessage() }}</p>
                          }
@@ -197,4 +197,4 @@
 </div>
 
 <!-- Summary of validation errors -->
-<app-validation-errors [errors]="validationErrorMessages()" title="Check cash validation issues:" />
+<app-validation-errors [errors]="validationErrorMessages()" title="Check validation issues:" />

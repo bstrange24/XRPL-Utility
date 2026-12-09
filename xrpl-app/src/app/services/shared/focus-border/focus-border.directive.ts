@@ -29,13 +29,7 @@ export class FocusBorderDirective {
 
      @HostBinding('class.border-green-500')
      get focusBorder() {
-          return this.isValid && !this.isInvalid;
-     }
-
-     // Green border when valid
-     @HostBinding('class.border-green-500')
-     get validBorder() {
-          return this.isValid && !this.isInvalid;
+          return this.isFocused && this.isValid && !this.isInvalid;
      }
 
      // Red border overrides everything

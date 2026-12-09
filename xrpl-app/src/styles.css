@@ -377,6 +377,30 @@
      /* brighter red in dark mode */
 }
 
+/* Dark-theme red validation state for text fields and dropdowns */
+.dark input.border-red-500,
+.dark textarea.border-red-500,
+.dark app-select-search-dropdown input.border-red-500,
+.dark app-select-search-dropdown textarea.border-red-500 {
+     border: 1px solid #f87171 !important;
+     box-shadow: 0 0 0 1px rgba(248, 113, 113, 0.22) !important;
+}
+
+html.dark body app-select-search-dropdown input.border-red-500,
+html.dark body app-select-search-dropdown textarea.border-red-500 {
+     border: 1px solid #f87171 !important;
+     border-color: #f87171 !important;
+     box-shadow: 0 0 0 1px rgba(248, 113, 113, 0.22) !important;
+     --dropdown-invalid-border: #f87171;
+}
+
+.dark p.form-error,
+.dark app-select-search-dropdown .form-error {
+     background: #111827 !important;
+     background-color: #111827 !important;
+     color: #fca5a5 !important;
+}
+
 .dark .form-error-inline {
      background-color: #431407;
      border-color: #f87171;
@@ -726,8 +750,8 @@ select.form-control:focus {
 }
 
 /* Form inputs dark mode - without !important */
-.dark input,
-.dark textarea,
+.dark input:not(.border-red-500),
+.dark textarea:not(.border-red-500),
 .dark select {
      background-color: #374151;
      border-color: #4b5563;
@@ -2042,8 +2066,8 @@ pre code[class*="language-"] {
      border-color: var(--dark-border) !important;
 }
 
-.dark input,
-.dark textarea,
+.dark input:not(.border-red-500),
+.dark textarea:not(.border-red-500),
 .dark select {
      background: var(--dark-surface-raised) !important;
      border: 1px solid var(--dark-border-strong) !important;
@@ -2537,6 +2561,48 @@ html.dark body .mutable-option:has(input:checked):hover {
      background-color: #111827 !important;
      border: 0 !important;
      box-shadow: none !important;
+}
+
+/* Keep invalid borders red without adding a red field/dropdown background */
+html.dark body input.border-red-500,
+html.dark body textarea.border-red-500,
+html.dark body app-select-search-dropdown input.border-red-500,
+html.dark body app-select-search-dropdown textarea.border-red-500 {
+     border: 1px solid #f87171 !important;
+     border-color: #f87171 !important;
+     box-shadow: 0 0 0 1px rgba(248, 113, 113, 0.22) !important;
+}
+
+/* Absolute final dark invalid dropdown/text-field authority */
+html.dark body .dark app-select-search-dropdown input.border-red-500,
+html.dark body .dark app-select-search-dropdown textarea.border-red-500,
+html.dark body app-select-search-dropdown input.border-red-500,
+html.dark body app-select-search-dropdown textarea.border-red-500,
+html.dark body input.border-red-500,
+html.dark body textarea.border-red-500 {
+     border: 1px solid #f87171 !important;
+     border-color: #f87171 !important;
+     box-shadow: 0 0 0 1px rgba(248, 113, 113, 0.22) !important;
+}
+
+html.dark body app-select-search-dropdown input.border-red-500,
+html.dark body app-select-search-dropdown textarea.border-red-500 {
+     background: var(--dark-surface, #1e293b) !important;
+     background-color: var(--dark-surface, #1e293b) !important;
+}
+
+html.dark body input.border-red-500,
+html.dark body textarea.border-red-500 {
+     background: var(--dark-surface-raised, #253449) !important;
+     background-color: var(--dark-surface-raised, #253449) !important;
+}
+
+html:not(.dark) body app-select-search-dropdown input.border-red-500,
+html:not(.dark) body app-select-search-dropdown textarea.border-red-500,
+html:not(.dark) body input.border-red-500,
+html:not(.dark) body textarea.border-red-500 {
+     background: #ffffff !important;
+     background-color: #ffffff !important;
 }
 
 /* Blocking operation dialog */
@@ -3476,13 +3542,13 @@ html.dark body p.form-error {
 }
 
 /* Shared non-dropdown input validation colors in light mode. */
-html:not(.dark) div.relative > input.border-red-500,
-html:not(.dark) div.relative > textarea.border-red-500 {
+html:not(.dark) div.relative>input.border-red-500,
+html:not(.dark) div.relative>textarea.border-red-500 {
      border-color: #ef4444 !important;
 }
 
-html:not(.dark) div.relative > input.border-green-500,
-html:not(.dark) div.relative > textarea.border-green-500 {
+html:not(.dark) div.relative>input.border-green-500,
+html:not(.dark) div.relative>textarea.border-green-500 {
      border-color: #22c55e !important;
 }
 
@@ -3667,7 +3733,7 @@ html:not(.dark) textarea.ng-invalid.ng-touched {
           overflow: visible;
      }
 
-     .alert-warning > .alert-content {
+     .alert-warning>.alert-content {
           flex: 1 1 auto;
           min-width: 0;
      }
@@ -3887,12 +3953,12 @@ html.dark body .app-root .app-layout app-permissioned-domain app-permission-doma
 }
 
 /* Utility icon buttons in dark theme */
-.dark button.text-gray-400.rounded-full.hover\:bg-gray-100,
-.dark button[class*="text-gray-400"][class*="rounded-full"][class*="hover:bg-gray-100"] {
-     background: #374151 !important;
-     background-color: #374151 !important;
+.dark button.text-gray-400.rounded-full.hover\:bg-gray-100:not(.dropdown-icon-button),
+.dark button[class*="text-gray-400"][class*="rounded-full"][class*="hover:bg-gray-100"]:not(.dropdown-icon-button) {
+     background: var(--dark-surface-raised, #253449) !important;
+     background-color: var(--dark-surface-raised, #253449) !important;
      border: 0 !important;
-     border-radius: 6px !important;
+     border-radius: 9999px !important;
 }
 
 .dark button.text-gray-400.rounded-full.hover\:bg-gray-100:hover,
@@ -3900,6 +3966,98 @@ html.dark body .app-root .app-layout app-permissioned-domain app-permission-doma
      background: #334155 !important;
      background-color: #334155 !important;
      border: 0 !important;
+}
+
+/* Final dark utility-button authority */
+html.dark body app-select-search-dropdown .dropdown-icon-button,
+html.dark body app-select-search-dropdown .dropdown-icon-button {
+     background: var(--dark-surface, #1e293b) !important;
+     background-color: var(--dark-surface, #1e293b) !important;
+     border: 0 !important;
+     border-radius: 9999px !important;
+}
+
+html.dark body app-input-icons button {
+     background: var(--dark-surface-raised, #253449) !important;
+     background-color: var(--dark-surface-raised, #253449) !important;
+     border: 0 !important;
+     border-radius: 9999px !important;
+}
+
+html.dark body app-select-search-dropdown .dropdown-icon-button:hover,
+html.dark body app-input-icons button:hover {
+     background: #334155 !important;
+     background-color: #334155 !important;
+     border: 0 !important;
+     border-radius: 9999px !important;
+}
+
+html.dark body app-select-search-dropdown .dropdown-icon-button lucide-icon,
+html.dark body app-select-search-dropdown .dropdown-icon-button lucide-icon svg,
+html.dark body app-select-search-dropdown .dropdown-icon-button:hover lucide-icon,
+html.dark body app-select-search-dropdown .dropdown-icon-button:hover lucide-icon svg {
+     background: transparent !important;
+     background-color: transparent !important;
+}
+
+html:not(.dark) body app-select-search-dropdown .dropdown-icon-button,
+html:not(.dark) body app-input-icons button {
+     background: transparent !important;
+     background-color: transparent !important;
+     border: 0 !important;
+     border-radius: 9999px !important;
+}
+
+html:not(.dark) body app-select-search-dropdown .dropdown-icon-button:hover,
+html:not(.dark) body app-input-icons button:hover {
+     background: #f3f4f6 !important;
+     background-color: #f3f4f6 !important;
+     border: 0 !important;
+     border-radius: 9999px !important;
+}
+
+html.dark body app-select-search-dropdown input.border-red-500,
+html.dark body app-select-search-dropdown textarea.border-red-500 {
+     background: #1e293b !important;
+     background-color: #1e293b !important;
+     border: 1px solid #f87171 !important;
+     border-color: #f87171 !important;
+}
+
+html:not(.dark) body app-select-search-dropdown input.border-red-500,
+html:not(.dark) body app-select-search-dropdown textarea.border-red-500 {
+     background: #ffffff !important;
+     background-color: #ffffff !important;
+     border: 1px solid #ef4444 !important;
+     border-color: #ef4444 !important;
+     --dropdown-invalid-border: #ef4444;
+}
+
+/* Invalid dropdown border must match invalid text-field border */
+html.dark body app-select-search-dropdown input.border-red-500,
+html.dark body app-select-search-dropdown textarea.border-red-500 {
+     border: 1px solid #f87171 !important;
+     border-color: #f87171 !important;
+     box-shadow: 0 0 0 1px rgba(248, 113, 113, 0.22) !important;
+}
+
+html:not(.dark) body app-select-search-dropdown input.border-red-500,
+html:not(.dark) body app-select-search-dropdown textarea.border-red-500 {
+     border: 1px solid #ef4444 !important;
+     border-color: #ef4444 !important;
+     box-shadow: 0 0 0 3px rgba(239, 68, 68, 0.18) !important;
+}
+
+html.dark body app-select-search-dropdown .dropdown-icon-button:not(:hover) {
+     background: #1e293b !important;
+     background-color: #1e293b !important;
+     border: 0 !important;
+     border-radius: 9999px !important;
+}
+
+html.dark body app-select-search-dropdown .dropdown-icon-button:hover {
+     background: #334155 !important;
+     background-color: #334155 !important;
 }
 
 /* XRPL expiration input controls in dark theme */

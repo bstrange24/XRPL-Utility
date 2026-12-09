@@ -13,11 +13,12 @@ import { FocusBorderDirective } from '../../../../services/shared/focus-border/f
 import { ButtonTooltipComponent } from '../../../shared/button-tooltip/button-tooltip.component';
 import { ThemeService } from '../../../../services/utils/theme/theme.service';
 import { toSignal } from '@angular/core/rxjs-interop';
+import { InputIconsComponent } from '../../../shared/input-icons/input-icons.component';
 
 @Component({
      selector: 'app-wallet-derive-seed',
      standalone: true,
-     imports: [CommonModule, FormsModule, FocusBorderDirective, LucideAngularModule, OverlayModule, ButtonTooltipComponent, ErrorMessageComponent],
+     imports: [CommonModule, FormsModule, FocusBorderDirective, LucideAngularModule, OverlayModule, ButtonTooltipComponent, ErrorMessageComponent, InputIconsComponent],
      templateUrl: './wallet-derive-seed.component.html',
      styleUrl: './wallet-derive-seed.component.css',
      changeDetection: ChangeDetectionStrategy.OnPush,

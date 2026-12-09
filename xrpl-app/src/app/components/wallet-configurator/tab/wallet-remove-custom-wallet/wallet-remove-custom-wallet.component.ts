@@ -48,6 +48,13 @@ export class WalletRemoveCustomWalletComponent extends WalletDestinationBase {
      onCustomWalletSelected(event: any) {
           let address: string | undefined;
 
+          if (event === null || event === undefined) {
+               this.walletsStoreService.setField('selectedAddress', '');
+               this.typedDestination.set('');
+               this.destinationSearchQuery.set('');
+               return;
+          }
+
           if (typeof event === 'string') {
                address = event;
           } else if (event && typeof event === 'object') {

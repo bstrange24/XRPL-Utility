@@ -11,14 +11,9 @@
 
           <div class="space-y-2">
                <div class="relative">
-                    <input #seedInput type="text" class="input-base-with-validation" app-focus-border [isValid]="!isSeedValid()" [isInvalid]="isSeedInvalid()" [ngModel]="walletsStoreService.seed()" (ngModelChange)="onSeedChange($event)" placeholder="e.g. sEd7P3...." autocomplete="off" spellcheck="false" />
+                    <input #seedInput type="text" class="input-base-with-validation pr-24" app-focus-border [isValid]="isSeedValid()" [isInvalid]="isSeedInvalid()" [ngModel]="walletsStoreService.seed()" (ngModelChange)="onSeedChange($event)" placeholder="e.g. sEd7P3...." autocomplete="off" spellcheck="false" />
 
-                    <!-- Clear Button -->
-                    @if (walletsStoreService.seed()) {
-                    <button type="button" (click)="clearSeed()" class="clearInputXmark" aria-label="Clear seed">
-                         <lucide-icon name="x" size="16"></lucide-icon>
-                    </button>
-                    }
+                    <app-input-icons [isValid]="isSeedValid()" [isInvalid]="isSeedInvalid()" [showClear]="!!walletsStoreService.seed()" (clear)="clearSeed()" />
                </div>
           </div>
           <!-- Example -->
