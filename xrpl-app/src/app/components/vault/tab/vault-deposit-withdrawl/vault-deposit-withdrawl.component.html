@@ -56,7 +56,7 @@
                     </div>
 
                     <div class="relative">
-                         <app-select-search-dropdown [items]="vaultItems()" [value]="selectedVaultItem()" [showShortAddress]="false" (valueChange)="onVaultSelected($event)" placeholder="Search by amount, address, or id..." emptyMessage="No vaults available" />
+                         <app-select-search-dropdown [items]="vaultItems()" [value]="selectedVaultItem()" [showShortAddress]="false" (searchQueryChange)="handleVaultSearchQueryChange($event)" (valueChange)="onVaultSelected($event)" (isValid)="onVaultSearchValidationChange($event)" placeholder="Search by amount, address, or id..." emptyMessage="No vaults available" />
                     </div>
                     <app-field-helper title="Select Vault" [items]="vaultSelectorHelperItems" [show]="showVaultSelectorHelper" />
                </div>

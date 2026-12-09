@@ -18,8 +18,9 @@
                     [closeWhenInvalid]="true"
                     [value]="selectedDestinationItem()"
                     [searchQueryInput]="destinationSearchQuery()"
-                    (searchQueryChange)="searchQueryChange.emit($event)"
-                    (valueChange)="destinationChange.emit($event?.id || '')"
+                    (searchQueryChange)="handleSearchQueryChange($event)"
+                    (valueChange)="handleDestinationChange($event?.id || '')"
+                    (isValid)="onDestinationValidationChange($event)"
                     placeholder="Search or enter an account address..."
                     emptyMessage="No accounts found"
                />
@@ -61,3 +62,5 @@
           </div>
      </section>
 </div>
+
+<app-validation-errors [errors]="validationErrorMessages()" title="Delegate validation issues:" />

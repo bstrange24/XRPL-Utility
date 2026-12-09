@@ -63,6 +63,7 @@ export class CreateCredentialsComponent extends WalletDestinationBase implements
      public readonly credentialTabs = CREDENTIAL_TABS;
      public readonly tabMeta = CREDENTIAL_TAB_META;
      public canCreateCredential = signal(false);
+     public resetCredentialValidation = signal(0);
      public activeTabForRequirements = computed(() => this.credentialViewModelService.activeTab());
      public lastIntendedDestination = signal<string>('');
 
@@ -128,6 +129,7 @@ export class CreateCredentialsComponent extends WalletDestinationBase implements
      async setTab(tab: string): Promise<void> {
           if (!CREDENTIAL_TAB.includes(tab as any)) return;
           this.credentialViewModelService.activeTab.set(tab as CredentialActionTypes);
+          this.resetCredentialValidation.update(value => value + 1);
           this.clearInputFields();
           if (this.hasWallets()) await this.getCredentialsForAccount();
      }
@@ -270,6 +272,11 @@ export class CreateCredentialsComponent extends WalletDestinationBase implements
           }
 
           const successFullTx: boolean = await this.handleTxResult(txResult, env.client, env.wallet, subjectDestination, this.credentialStore.credentialIssuer(), '');
+          if (successFullTx && !this.xrplTxOptionsStore.isSimulateEnabled()) {
+               if (currentTab === 'createCredential' || currentTab === 'acceptCredential' || currentTab === 'deleteCredential') {
+                    this.clearInputFields();
+               }
+          }
           if (currentTab === 'deleteCredential' && successFullTx && !this.xrplTxOptionsStore.isSimulateEnabled()) {
                this.credentialStore.resetCredentialIdDropDown();
           }
@@ -454,6 +461,7 @@ export class CreateCredentialsComponent extends WalletDestinationBase implements
      }
 
      protected clearInputFields(): void {
+          this.resetCredentialValidation.update(value => value + 1);
           this.credentialUtilService.clearInputFields();
           this.selectedDestinationAddress.set('');
           this.destinationSearchQuery.set('');

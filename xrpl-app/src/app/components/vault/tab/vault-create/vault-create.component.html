@@ -23,7 +23,7 @@
                          </div>
 
                          <div class="relative">
-                              <app-select-search-dropdown [items]="currencyItems()" [value]="selectedCurrencyItem()" [showShortAddress]="false" (valueChange)="onCurrencySelected($event)" placeholder="Search currency code..." emptyMessage="No currencies available">
+                              <app-select-search-dropdown [items]="currencyItems()" [value]="selectedCurrencyItem()" [showShortAddress]="false" (searchQueryChange)="handleCurrencySearchQueryChange($event)" (valueChange)="onCurrencySelected($event)" (isValid)="onCurrencySearchValidationChange($event)" placeholder="Search currency code..." emptyMessage="No currencies available">
                                    <ng-template #itemTemplate let-item>
                                         <div class="flex items-center gap-2">
                                              @if (item.id === 'XRP') {
@@ -103,7 +103,7 @@
                     </div>
 
                     <div class="relative">
-                         <app-select-search-dropdown [items]="issuerItems()" [value]="selectedIssuerItem()" (valueChange)="onIssuerSelected($event)" placeholder="Search or select issuer..." emptyMessage="No issuers found" />
+                         <app-select-search-dropdown [validateXrpAddress]="true" [items]="issuerItems()" [value]="selectedIssuerItem()" (searchQueryChange)="handleIssuerSearchQueryChange($event)" (valueChange)="onIssuerSelected($event)" (isValid)="onIssuerSearchValidationChange($event)" placeholder="Search or select issuer..." emptyMessage="No issuers found" />
                     </div>
 
                     <app-field-helper title="Issuer" [items]="escrowIssuerHelperItems" [show]="showEscrowIssuerHelper" />
@@ -192,7 +192,7 @@
 
                          <div class="relative">
                               <!-- <app-select-search-dropdown [items]="mptViewModel.mptItems()" [value]="mptViewModel.selectedMptItem()" (valueChange)="onMptSelection($event)" placeholder="Search by ID or amount..." emptyMessage="No MPTs available. Create an MPT first in the MPT section."> </app-select-search-dropdown> -->
-                              <app-select-search-dropdown [items]="mptItems()" [value]="selectedMptItem()" (valueChange)="selectedMPT($event)" placeholder="Search by ID or amount..." emptyMessage="No MPTs available. Create an MPT first in the MPT section." />
+                              <app-select-search-dropdown [items]="mptItems()" [value]="selectedMptItem()" (searchQueryChange)="handleMptSearchQueryChange($event)" (valueChange)="selectedMPT($event)" (isValid)="onMptSearchValidationChange($event)" placeholder="Search by ID or amount..." emptyMessage="No MPTs available. Create an MPT first in the MPT section." />
                          </div>
 
                          @if (mptItems().length === 0) {
@@ -372,7 +372,7 @@
                     <p class="text-secondary">Select a Permissioned Domain owned by the selected account. This will be used to scope this payment to a XRPL Permissioned Domain.</p>
 
                     <div class="relative">
-                         <app-select-search-dropdown [items]="permissionedDomainItems()" [value]="selectedPermissionedDomainItem()" (valueChange)="onPermissionedDomainSelected($event)" placeholder="Select a Permissioned Domain ID..." emptyMessage="No Permissioned Domains found for this account" />
+                         <app-select-search-dropdown [items]="permissionedDomainItems()" [value]="selectedPermissionedDomainItem()" (searchQueryChange)="handlePermissionedDomainSearchQueryChange($event)" (valueChange)="onPermissionedDomainSelected($event)" (isValid)="onPermissionedDomainSearchValidationChange($event)" placeholder="Select a Permissioned Domain ID..." emptyMessage="No Permissioned Domains found for this account" />
                     </div>
 
                     @if (vaultStoreService.domainId()) {

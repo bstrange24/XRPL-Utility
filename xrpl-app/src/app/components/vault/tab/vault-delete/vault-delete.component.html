@@ -20,8 +20,9 @@
                </div>
 
                <div class="relative">
-                    <app-select-search-dropdown [items]="vaultItems()" [value]="selectedVaultItem()" [showShortAddress]="false" (valueChange)="onVaultSelected($event)" placeholder="Search by amount, address, or id..." emptyMessage="No vaults available to delete" />
+                    <app-select-search-dropdown [items]="vaultItems()" [value]="selectedVaultItem()" [showShortAddress]="false" (searchQueryChange)="handleVaultSearchQueryChange($event)" (valueChange)="onVaultSelected($event)" (isValid)="onVaultSearchValidationChange($event)" placeholder="Search by amount, address, or id..." emptyMessage="No vaults available to delete" />
                </div>
+
                <app-field-helper title="Select Vault" [items]="vaultSelectorHelperItems" [show]="showVaultSelectorHelper" />
 
                @if (vaultDeletionCheckLoading()) {
@@ -166,7 +167,7 @@
                          @if (getAssetType() === 'MPT') {
                          <div class="flex items-center gap-2">
                               <span class="text-sm text-gray-600">MPT Issuance ID:</span>
-                               <span class="font-mono text-xs">{{ getAssetDetails().mptId .slice(0, 15) }}...{{ getAssetDetails().mptId .slice(-15) }}</span>
+                              <span class="font-mono text-xs">{{ getAssetDetails().mptId .slice(0, 15) }}...{{ getAssetDetails().mptId .slice(-15) }}</span>
                               <!-- <code class="font-mono text-sm text-gray-900">{{ getAssetDetails().mptId }}</code> -->
                          </div>
                          } @if (getAssetType() === 'IOU') {
@@ -228,3 +229,5 @@
      </div>
      }
 </div>
+
+<app-validation-errors [errors]="validationErrorMessages()" title="Vault delete validation issues:" />

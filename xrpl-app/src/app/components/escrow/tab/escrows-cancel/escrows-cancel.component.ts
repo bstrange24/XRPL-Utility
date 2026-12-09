@@ -12,11 +12,12 @@ import { LucideAngularModule } from 'lucide-angular';
 import { AppConstants } from '../../../../core/app.constants';
 import { FieldHelperComponent } from '../../../shared/field-helper/field-helper.component';
 import { ErrorMessageComponent } from '../../../shared/ui-components/error-message/error-message.component';
+import { ValidationErrorsComponent } from '../../../shared/validation-errors/validation-errors.component';
 
 @Component({
      selector: 'app-escrows-cancel',
      standalone: true,
-     imports: [CommonModule, FormsModule, FieldHelperComponent, LucideAngularModule, MatSlideToggleModule, SelectSearchDropdownComponent, NgIcon, ErrorMessageComponent],
+     imports: [CommonModule, FormsModule, FieldHelperComponent, LucideAngularModule, MatSlideToggleModule, SelectSearchDropdownComponent, NgIcon, ErrorMessageComponent, ValidationErrorsComponent],
      templateUrl: './escrows-cancel.component.html',
      styleUrl: './escrows-cancel.component.css',
      changeDetection: ChangeDetectionStrategy.OnPush,
@@ -39,6 +40,26 @@ export class EscrowsCancelComponent {
      showEscrowAmountHelper = signal(false);
      showEscrowCreatorHelper = signal(false);
      showEscrowDestinationHelper = signal(false);
+     private readonly escrowSearchQuery = signal('');
+     private readonly escrowInteracted = signal(false);
+     private readonly isEscrowValid = signal(true);
+
+     handleEscrowSearchQueryChange(query: string) {
+          const trimmedQuery = query?.trim() ?? '';
+          this.escrowSearchQuery.set(trimmedQuery);
+          this.escrowInteracted.set(trimmedQuery.length > 0);
+     }
+
+     onEscrowValidationChange(isValid: boolean) {
+          this.isEscrowValid.set(isValid);
+     }
+
+     validationErrorMessages = computed(() => {
+          if (this.escrowInteracted() && this.escrowSearchQuery() && !this.isEscrowValid()) {
+               return ['No matching escrow found.'];
+          }
+          return [];
+     });
 
      @Input() isConditional = false;
 
@@ -70,6 +91,8 @@ export class EscrowsCancelComponent {
 
      public onEscrowSelected(item: SelectItem | null) {
           if (!item?.id) {
+                this.escrowSearchQuery.set('');
+                this.escrowInteracted.set(false);
                this.escrowStoreService.setField('escrowSequenceNumber', '');
                this.escrowStoreService.setField('escrowOwner', '');
                return;

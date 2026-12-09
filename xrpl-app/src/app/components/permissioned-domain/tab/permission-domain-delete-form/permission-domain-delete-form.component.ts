@@ -1,5 +1,5 @@
 import { CommonModule } from '@angular/common';
-import { ChangeDetectionStrategy, Component, inject, input, output, signal } from '@angular/core';
+import { ChangeDetectionStrategy, Component, computed, effect, inject, input, output, signal } from '@angular/core';
 import { FormsModule } from '@angular/forms';
 import { PermissionedDomainStoreService } from '../../../../services/permissioned-domain/permissioned-domain-store/permissioned-domain-store.service';
 import { PermissionedDomainViewModelService } from '../../../../services/permissioned-domain/permissioned-domain-view-model/permissioned-domain-view-model.service';
@@ -8,11 +8,12 @@ import { LucideAngularModule } from 'lucide-angular';
 import { NgIcon } from '@ng-icons/core';
 import { AppConstants } from '../../../../core/app.constants';
 import { FieldHelperComponent } from '../../../shared/field-helper/field-helper.component';
+import { ValidationErrorsComponent } from '../../../shared/validation-errors/validation-errors.component';
 
 @Component({
      selector: 'app-permission-domain-delete-form',
      standalone: true,
-     imports: [CommonModule, NgIcon, FormsModule, FieldHelperComponent, SelectSearchDropdownComponent, LucideAngularModule],
+     imports: [CommonModule, NgIcon, FormsModule, FieldHelperComponent, SelectSearchDropdownComponent, LucideAngularModule, ValidationErrorsComponent],
      templateUrl: './permission-domain-delete-form.component.html',
      styleUrl: './permission-domain-delete-form.component.css',
      changeDetection: ChangeDetectionStrategy.OnPush,
@@ -32,10 +33,58 @@ export class PermissionDomainDeleteFormComponent {
      performAction = output<void>();
      clearFields = output<void>();
      onDomainSelected = output<any>(); // pass the selected item up
+     searchQueryChange = output<string>(); // pass the selected item up
 
      // UI Signals
      showPDomainDeleteSelectorHelper = signal(false);
      showPDomainIdHelper = signal(false);
+     hasUserInteracted = signal(false);
+     domainSearchQuery = signal('');
+     isDomainValid = signal(true);
+
+     constructor() {
+          effect(() => {
+               if (!this.permissionedDomainStoreService.selectedDomainId()) {
+                    if (!this.domainSearchQuery()) {
+                         this.hasUserInteracted.set(false);
+                    }
+               }
+          });
+     }
+
+     handleSearchQueryChange(query: string) {
+          const trimmedQuery = query?.trim() ?? '';
+          this.domainSearchQuery.set(trimmedQuery);
+          if (trimmedQuery) {
+               this.hasUserInteracted.set(true);
+          } else {
+               this.hasUserInteracted.set(false);
+          }
+          this.searchQueryChange.emit(query);
+     }
+
+     handleDomainSelected(item: any) {
+          if (!item) {
+               this.domainSearchQuery.set('');
+               this.hasUserInteracted.set(false);
+          } else {
+               this.hasUserInteracted.set(true);
+          }
+          this.onDomainSelected.emit(item);
+     }
+
+     onDomainValidationChange(isValid: boolean) {
+          this.isDomainValid.set(isValid);
+     }
+
+     validationErrorMessages = computed(() => {
+          if (!this.hasUserInteracted()) return [];
+          if (!this.domainSearchQuery()) return [];
+          if (!this.isDomainValid()) {
+               return ['No matching Permissioned Domain found.'];
+          }
+          return [];
+     });
 
      // Toggle Methods
      togglePDomainSelectorHelper() {

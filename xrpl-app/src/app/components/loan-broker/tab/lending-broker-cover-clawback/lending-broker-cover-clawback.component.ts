@@ -40,6 +40,8 @@ export class LendingBrokerCoverClawbackComponent {
      private isBrokerSelectorTouched = signal(false);
      private isAmountTouched = signal(false);
      private isFormDirty = signal(false);
+     private brokerSearchQuery=signal(''); private brokerSearchInteracted=signal(false); private isBrokerSearchValid=signal(true);
+     handleBrokerSearchQueryChange(query:string){const t=query?.trim()??'';this.brokerSearchQuery.set(t);this.brokerSearchInteracted.set(t.length>0);} onBrokerSearchValidationChange(v:boolean){this.isBrokerSearchValid.set(v);}
 
      // Outputs
      readonly canCoverClawbackChange = output<boolean>();
@@ -87,6 +89,7 @@ export class LendingBrokerCoverClawbackComponent {
 
      public onBrokerSelected(item: SelectItem | null) {
           this.isBrokerSelectorTouched.set(true);
+           if(!item){this.brokerSearchQuery.set('');this.brokerSearchInteracted.set(false);}
           this.isFormDirty.set(true);
 
           if (!item?.id) {
@@ -228,6 +231,7 @@ export class LendingBrokerCoverClawbackComponent {
 
      validationErrorMessages = computed(() => {
           const errors: string[] = [];
+          if(this.brokerSearchInteracted() && this.brokerSearchQuery() && !this.isBrokerSearchValid()) errors.push('No matching Loan Broker found.');
 
           if (this.isSelectedBrokerXrp()) {
                errors.push('XRP cannot be clawed back. Clawback only works for issued tokens or MPTs where you are the issuer.');

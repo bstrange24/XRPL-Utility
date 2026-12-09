@@ -29,6 +29,7 @@ import { FieldHelperComponent } from '../../../shared/field-helper/field-helper.
 import { AppConstants } from '../../../../core/app.constants';
 import { InputIconsComponent } from '../../../shared/input-icons/input-icons.component';
 import { ValidationErrorsComponent } from '../../../shared/validation-errors/validation-errors.component';
+import * as xrpl from 'xrpl';
 
 @Component({
      selector: 'app-checks-create',
@@ -107,7 +108,9 @@ export class ChecksCreateComponent implements OnDestroy {
      canCreateCredentialChange = output<boolean>();
 
      // UI Signals
-     isDestinationValid = signal(false);
+     isDestinationValid = signal(true);
+     destinationInteracted = signal(false);
+     destinationSearchValue = signal('');
      showCheckCurrencyCodeHelper = signal(false);
      showCheckAmountHelper = signal(false);
      showCheckIssuerHelper = signal(false);
@@ -137,6 +140,27 @@ export class ChecksCreateComponent implements OnDestroy {
 
      onDestinationValidationChange(isValid: boolean) {
           this.isDestinationValid.set(isValid);
+     }
+
+     handleDestinationSearchQueryChange(query: string) {
+          const trimmedQuery = query?.trim() ?? '';
+          this.destinationSearchValue.set(trimmedQuery);
+          if (trimmedQuery) {
+               this.destinationInteracted.set(true);
+          } else {
+               this.destinationInteracted.set(false);
+          }
+          this.searchQueryChange.emit(query);
+     }
+
+     handleDestinationChange(item: any) {
+          if (!item) {
+               this.destinationSearchValue.set('');
+               this.destinationInteracted.set(false);
+          } else {
+               this.destinationInteracted.set(true);
+          }
+          this.destinationChange.emit(item);
      }
 
      public currencyItems() {
@@ -188,7 +212,7 @@ export class ChecksCreateComponent implements OnDestroy {
      }
 
      canCreateCheck = computed(() => {
-          const destAddr = this.selectedDestinationAddress?.() ?? '';
+          const destAddr = (this.destinationSearchQuery?.()?.trim() || this.destinationSearchValue() || this.selectedDestinationAddress?.() || '');
           const amountStr = this.checksStoreService.amount()?.trim() ?? '';
 
           if (!destAddr || !this.isDestinationValid()) return false;
@@ -203,11 +227,10 @@ export class ChecksCreateComponent implements OnDestroy {
 
      validationErrorMessages = computed(() => {
           const errors: string[] = [];
-          const destAddr = this.selectedDestinationAddress?.() ?? '';
           const amountStr = this.checksStoreService.amount()?.trim() ?? '';
 
           // Destination
-          if (destAddr && !this.isDestinationValid()) {
+          if (!this.isDestinationValid()) {
                errors.push('Destination address is invalid.');
           }
 

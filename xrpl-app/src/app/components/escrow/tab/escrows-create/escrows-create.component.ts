@@ -28,6 +28,7 @@ import { CopyUtilService } from '../../../../services/utils/copy-util/copy-util.
 import { InputIconsComponent } from '../../../shared/input-icons/input-icons.component';
 import { ValidationErrorsComponent } from '../../../shared/validation-errors/validation-errors.component';
 import { WarningMessageComponent } from '../../../shared/ui-components/warning-message/warning-message.component';
+import * as xrpl from 'xrpl';
 
 @Component({
      selector: 'app-escrows-create',
@@ -107,7 +108,9 @@ export class EscrowsCreateComponent implements OnDestroy {
      canCancelEscrowChange = output<boolean>();
 
      // Signals
-     isDestinationValid = signal(false);
+     isDestinationValid = signal(true);
+     destinationInteracted = signal(false);
+     destinationSearchValue = signal('');
      showEscrowCurrencyCodeHelper = signal(false);
      showEscrowAmountHelper = signal(false);
      showEscrowIssuerHelper = signal(false);
@@ -185,13 +188,20 @@ export class EscrowsCreateComponent implements OnDestroy {
      }
 
      public handleSearchQueryChange(query: string) {
+           const trimmedQuery = query?.trim() ?? '';
+           this.destinationSearchValue.set(trimmedQuery);
+           this.destinationInteracted.set(trimmedQuery.length > 0);
           this.viewModel.destinationSearchQuery.set(query);
+           this.searchQueryChange.emit(query);
      }
 
      public handleDestinationChange(item: SelectItem | null) {
           const addr = item?.id || '';
+           this.destinationSearchValue.set(addr);
+           this.destinationInteracted.set(!!addr);
           this.viewModel.selectedDestinationAddress.set(addr);
           this.escrowStoreService.setField('destination', addr);
+           this.destinationChange.emit(item);
      }
 
      public selectedMPT(item: any) {
@@ -342,14 +352,14 @@ export class EscrowsCreateComponent implements OnDestroy {
 
      validationErrorMessages = computed(() => {
           const errors: string[] = [];
-          const destAddr = this.viewModel.selectedDestinationAddress?.() ?? '';
+          const destAddr = this.destinationSearchValue() || this.viewModel.destinationSearchQuery()?.trim() || this.viewModel.selectedDestinationAddress?.() || '';
           const amountStr = this.escrowStoreService.amount()?.trim() ?? '';
 
           if (this.isSelectedMptIssuer()) {
                errors.push('An MPT issuer cannot create an escrow for its own MPT.');
           }
 
-          if (destAddr && !this.isDestinationValid()) errors.push('Destination address is invalid.');
+          if (this.destinationInteracted() && destAddr && !xrpl.isValidAddress(destAddr)) errors.push('Destination address is invalid.');
 
           if (amountStr) {
                const err = this.escrowValidatorService.getAmountErrorMessage();

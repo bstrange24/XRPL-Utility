@@ -60,6 +60,25 @@ export class LendingBrokerSetComponent {
      private isDebtTouched = signal(false);
      private isCoverRateTouched = signal(false);
      private isFormDirty = signal(false);
+     private vaultSearchQuery = signal('');
+     private vaultSearchInteracted = signal(false);
+     private isVaultSearchValid = signal(true);
+     private domainSearchQuery = signal('');
+     private domainSearchInteracted = signal(false);
+     private isDomainSearchValid = signal(true);
+
+     handleVaultSearchQueryChange(query: string) {
+          const trimmed = query?.trim() ?? '';
+          this.vaultSearchQuery.set(trimmed);
+          this.vaultSearchInteracted.set(trimmed.length > 0);
+     }
+     onVaultSearchValidationChange(isValid: boolean) { this.isVaultSearchValid.set(isValid); }
+     handleDomainSearchQueryChange(query: string) {
+          const trimmed = query?.trim() ?? '';
+          this.domainSearchQuery.set(trimmed);
+          this.domainSearchInteracted.set(trimmed.length > 0);
+     }
+     onDomainSearchValidationChange(isValid: boolean) { this.isDomainSearchValid.set(isValid); }
 
      // Outputs
      readonly canCreateBrokerChange = output<boolean>();
@@ -190,6 +209,8 @@ export class LendingBrokerSetComponent {
 
      public onVaultSelected(item: SelectItem | null) {
           if (!item) {
+               this.vaultSearchQuery.set('');
+               this.vaultSearchInteracted.set(false);
                this.vaultStoreService.setField('selectedVaultId', null);
                return;
           }
@@ -388,6 +409,13 @@ export class LendingBrokerSetComponent {
 
      validationErrorMessages = computed(() => {
           const errors: string[] = [];
+
+          if (this.vaultSearchInteracted() && this.vaultSearchQuery() && !this.isVaultSearchValid()) {
+               errors.push('No matching vault found.');
+          }
+          if (this.domainSearchInteracted() && this.domainSearchQuery() && !this.isDomainSearchValid()) {
+               errors.push('No matching Permissioned Domain found.');
+          }
 
           // Vault ID
           if (this.isVaultIdTouched()) {

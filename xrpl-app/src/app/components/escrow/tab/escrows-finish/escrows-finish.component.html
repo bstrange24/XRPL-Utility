@@ -20,7 +20,7 @@
                </div>
 
                <div class="relative">
-                    <app-select-search-dropdown [items]="escrowItems()" [value]="selectedEscrowItem()" [showShortAddress]="false" (valueChange)="onEscrowSelected($event)" placeholder="Search by amount, address, or sequence..." emptyMessage="No escrows available" />
+                    <app-select-search-dropdown [items]="escrowItems()" [value]="selectedEscrowItem()" [showShortAddress]="false" (searchQueryChange)="handleEscrowSearchQueryChange($event)" (valueChange)="onEscrowSelected($event)" (isValid)="onEscrowValidationChange($event)" placeholder="Search by amount, address, or sequence..." emptyMessage="No escrows available" />
                </div>
                <app-field-helper title="Select Escrow" [items]="escrowFinishSelectorHelperItems" [show]="showEscrowFinishSelectorHelper" />
           </div>
@@ -158,6 +158,8 @@
      </div>
      }
 </div>
+
+<app-validation-errors [errors]="validationErrorMessages()" title="Escrow finish validation issues:" />
 
 <!-- Expired Warning -->
 @if ((activeTab === 'cancelEscrow' || activeTab === 'finishEscrow') && selectedEscrowIsExpired()) {

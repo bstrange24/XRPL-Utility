@@ -1,4 +1,4 @@
-import { ChangeDetectionStrategy, Component, inject, signal } from '@angular/core';
+import { ChangeDetectionStrategy, Component, computed, inject, signal } from '@angular/core';
 import { PaymentChannelStoreService } from '../../../../services/payment-channel/payment-channel-store/payment-channel-store.service';
 import { PaymentChannelViewModelService } from '../../../../services/payment-channel/payment-channel-transaction-view-model/payment-channel-view-model.service';
 import { PaymentChannelUtilService } from '../../../../services/payment-channel/payment-channel-util/payment-channel-util.service';
@@ -10,11 +10,12 @@ import { LucideAngularModule } from 'lucide-angular';
 import { AppConstants } from '../../../../core/app.constants';
 import { FieldHelperComponent } from '../../../shared/field-helper/field-helper.component';
 import { ErrorMessageComponent } from '../../../shared/ui-components/error-message/error-message.component';
+import { ValidationErrorsComponent } from '../../../shared/validation-errors/validation-errors.component';
 
 @Component({
      selector: 'app-payment-channel-renew',
      standalone: true,
-     imports: [CommonModule, FormsModule, FieldHelperComponent, NgIcon, LucideAngularModule, SelectSearchDropdownComponent, ErrorMessageComponent],
+     imports: [CommonModule, FormsModule, FieldHelperComponent, NgIcon, LucideAngularModule, SelectSearchDropdownComponent, ErrorMessageComponent, ValidationErrorsComponent],
      templateUrl: './payment-channel-renew.component.html',
      styleUrl: './payment-channel-renew.component.css',
      changeDetection: ChangeDetectionStrategy.OnPush,
@@ -33,6 +34,35 @@ export class PaymentChannelRenewComponent {
      showClosePaymentChannelDetailsHelper = signal(false);
      showChannelSelectorHelper = signal(false);
      showChannelIdHelper = signal(false);
+     private readonly channelSearchQuery = signal('');
+     private readonly channelInteracted = signal(false);
+     private readonly isChannelValid = signal(true);
+
+     handleChannelSearchQueryChange(query: string) {
+          const trimmedQuery = query?.trim() ?? '';
+          this.channelSearchQuery.set(trimmedQuery);
+          if (trimmedQuery) this.channelInteracted.set(true);
+          else this.channelInteracted.set(false);
+     }
+
+     handleChannelSelected(item: any) {
+          if (!item) {
+               this.channelSearchQuery.set('');
+               this.channelInteracted.set(false);
+          }
+          this.paymentChannelUtilService.setChannelId(item);
+     }
+
+     onChannelValidationChange(isValid: boolean) {
+          this.isChannelValid.set(isValid);
+     }
+
+     validationErrorMessages = computed(() => {
+          if (this.channelInteracted() && this.channelSearchQuery() && !this.isChannelValid()) {
+               return ['No matching payment channel found.'];
+          }
+          return [];
+     });
 
      // Toggle Methods
      toggleClosePaymentChannelDetailsHelper() {

@@ -1,4 +1,4 @@
-import { ChangeDetectionStrategy, Component, computed, DestroyRef, effect, inject, input, output, signal } from '@angular/core';
+import { ChangeDetectionStrategy, Component, computed, DestroyRef, effect, inject, input, output, signal, ViewChild } from '@angular/core';
 import { AppConstants } from '../../../../core/app.constants';
 import { LoanUtilService } from '../../../../services/loan/loan-util/loan-util.service';
 import { LoanViewModelService } from '../../../../services/loan/loan-view-model/loan-view-model.service';
@@ -23,6 +23,7 @@ import { VaultStoreService } from '../../../../services/vault/vault-store/vault-
 import { TxEnvironmentService } from '../../../../services/transaction-environment/tx-environment.service';
 import { XrplCacheService } from '../../../../services/xrpl-cache/xrpl-cache.service';
 import { XrplDateService } from '../../../../core/xrpl-date.service';
+import { WalletManagerService } from '../../../../services/wallets/manager/wallet-manager.service';
 
 @Component({
      selector: 'app-loan-set',
@@ -33,6 +34,8 @@ import { XrplDateService } from '../../../../core/xrpl-date.service';
      changeDetection: ChangeDetectionStrategy.OnPush,
 })
 export class LoanSetComponent {
+     @ViewChild('counterpartyDropdown') counterpartyDropdown?: SelectSearchDropdownComponent;
+
      public readonly loanStoreService = inject(LoanStoreService);
      public readonly loanUtilService = inject(LoanUtilService);
      public readonly loanViewModelService = inject(LoanViewModelService);
@@ -45,6 +48,7 @@ export class LoanSetComponent {
      private readonly txEnvironmentService = inject(TxEnvironmentService);
      private readonly xrplCacheService = inject(XrplCacheService);
      private readonly xrplDateService = inject(XrplDateService);
+     private readonly walletManagerService = inject(WalletManagerService);
 
      private readonly rippleEpochOffset = 946684800;
      private readonly nowTick = signal(Date.now());
@@ -68,6 +72,14 @@ export class LoanSetComponent {
      private isDataTouched = signal(false);
      private isFormDirty = signal(false);
      private isCounterpartyValid = signal(false);
+     private brokerSearchQuery = signal('');
+     private brokerSearchInteracted = signal(false);
+     private isBrokerSearchValid = signal(true);
+     private counterpartySearchQuery = signal('');
+     private counterpartySearchInteracted = signal(false);
+     private lastCounterpartyAddress = '';
+     counterpartySeedInput = signal('');
+     private counterpartyCleared = false;
 
      // Inputs from parent
      readonly wantsOptions = input<boolean>(true);
@@ -97,6 +109,29 @@ export class LoanSetComponent {
           effect(() => {
                this.canCreateLoanChange.emit(this.canCreateLoan());
           });
+
+          effect(() => {
+               const item = this.loanViewModelService.selectedDestinationItem();
+               if (!item) return;
+               if (this.counterpartyCleared) return;
+
+               let addr = item?.id || '';
+               if (!xrpl.isValidAddress(addr)) {
+                    const candidateText = `${item?.display || ''} ${item?.secondary || ''} ${item?.id || ''}`;
+                    const addressMatch = candidateText.match(/\br[a-zA-Z0-HJ-NP-Z0-9]{20,}\b/);
+                    addr = addressMatch?.[0] || '';
+               }
+               if (!addr || !xrpl.isValidAddress(addr)) return;
+
+               setTimeout(() => {
+                    const seed = this.resolveStoredCounterpartySeed(addr);
+                    this.loanStoreService.setField('counterparty', addr);
+                    this.counterpartySeedInput.set(seed);
+                    this.loanStoreService.setField('counterpartySeed', seed);
+                    this.lastCounterpartyAddress = addr;
+                    this.isCounterpartyValid.set(true);
+               }, 0);
+          });
      }
 
      // Form field accessors
@@ -115,6 +150,8 @@ export class LoanSetComponent {
 
      onManualLoanBrokerIdChange(value: string) {
           this.manualBrokerEntry.set(value.trim().length > 0);
+          this.brokerSearchQuery.set(value.trim());
+          this.brokerSearchInteracted.set(value.trim().length > 0);
           this.loanBrokerId = value;
      }
 
@@ -123,7 +160,75 @@ export class LoanSetComponent {
      }
 
      set counterpartySeed(value: string) {
+          this.counterpartySeedInput.set(value);
           this.loanStoreService.setField('counterpartySeed', value);
+          if (!value?.trim()) {
+               this.clearCounterpartyPair();
+          }
+     }
+
+     clearCounterpartyPair() {
+          this.counterpartyCleared = true;
+          this.counterpartySeedInput.set('');
+          this.loanStoreService.setField('counterpartySeed', '');
+          this.loanStoreService.setField('counterparty', '');
+          this.loanViewModelService.destinationSearchQuery.set('');
+          this.loanViewModelService.selectedDestinationAddress.set('');
+          this.counterpartySearchQuery.set('');
+          this.counterpartySearchInteracted.set(false);
+          this.lastCounterpartyAddress = '';
+          this.isCounterpartyValid.set(false);
+
+          setTimeout(() => {
+               this.counterpartyCleared = true;
+               this.counterpartySeedInput.set('');
+               this.loanStoreService.setField('counterpartySeed', '');
+               this.loanStoreService.setField('counterparty', '');
+               this.loanViewModelService.destinationSearchQuery.set('');
+               this.loanViewModelService.selectedDestinationAddress.set('');
+               this.counterpartySearchQuery.set('');
+               this.counterpartySearchInteracted.set(false);
+               this.lastCounterpartyAddress = '';
+               this.isCounterpartyValid.set(false);
+               this.counterpartyDropdown?.clearInput(new Event('click'));
+          }, 0);
+     }
+
+     private resolveStoredCounterpartySeed(address: string): string {
+          const normalizedAddress = address?.trim();
+          if (!normalizedAddress) return '';
+
+          const wallet = this.walletManagerService.wallets().find(
+               item => item.address === normalizedAddress || item.classicAddress === normalizedAddress
+          );
+          if (wallet?.seed?.trim()) return wallet.seed.trim();
+
+          const environment = (localStorage.getItem('selectedNetwork') || 'devnet').toLowerCase();
+          const raw = localStorage.getItem(`wallets_${environment}`);
+          if (!raw) return '';
+
+          try {
+               const first = JSON.parse(raw);
+               const parsed = typeof first === 'string' ? JSON.parse(first) : first;
+               if (!Array.isArray(parsed)) return '';
+
+               const storedWallet = parsed.find((item: { address?: string; classicAddress?: string }) =>
+                    item.address === normalizedAddress || item.classicAddress === normalizedAddress
+               );
+               return storedWallet?.seed?.trim() || '';
+          } catch {
+               return '';
+          }
+     }
+
+     private scheduleCounterpartySeedResolution(address: string): void {
+          setTimeout(() => {
+               const seed = this.resolveStoredCounterpartySeed(address);
+               if (this.loanStoreService.counterparty()?.trim() === address) {
+                    this.counterpartySeedInput.set(seed);
+                    this.loanStoreService.setField('counterpartySeed', seed);
+               }
+          }, 0);
      }
 
      get principalRequested() {
@@ -408,12 +513,11 @@ export class LoanSetComponent {
           const selected = this.loanViewModelService.selectedDestinationItem();
           // console.log('🔍 [LoanSet] selectedDestinationItem:', selected);
 
-          // If the view model doesn't have a selection but the store does, sync it
+          // If the view model doesn't have a selection but the store does, return a matching item
           if (!selected && this.loanStoreService.counterparty()) {
                const items = this.destinationItems();
                const found = items.find(item => item.id === this.loanStoreService.counterparty());
                if (found) {
-                    this.loanViewModelService.selectedDestinationAddress.set(found.id);
                     return found;
                }
           }
@@ -422,7 +526,28 @@ export class LoanSetComponent {
      }
 
      public onSearchQueryChange(query: string) {
-          console.log('🔍 [LoanSet] onSearchQueryChange:', query);
+           const trimmed = query?.trim() ?? '';
+           if (trimmed) this.counterpartyCleared = false;
+           this.counterpartySearchQuery.set(trimmed);
+           this.counterpartySearchInteracted.set(trimmed.length > 0);
+           if (trimmed && xrpl.isValidAddress(trimmed)) {
+                this.loanStoreService.setField('counterparty', trimmed);
+                this.isCounterpartyValid.set(true);
+               if (this.lastCounterpartyAddress !== trimmed) {
+                    this.lastCounterpartyAddress = trimmed;
+                     this.scheduleCounterpartySeedResolution(trimmed);
+               }
+           } else if (!trimmed) {
+                this.loanStoreService.setField('counterparty', '');
+                this.loanStoreService.setField('counterpartySeed', '');
+                this.counterpartySeedInput.set('');
+                this.counterpartySeedInput.set('');
+                this.isCounterpartyValid.set(false);
+               this.lastCounterpartyAddress = '';
+           } else {
+                this.loanStoreService.setField('counterparty', trimmed);
+                this.isCounterpartyValid.set(false);
+           }
           this.loanViewModelService.destinationSearchQuery.set(query);
           this.searchQueryChange.emit(query);
      }
@@ -430,28 +555,36 @@ export class LoanSetComponent {
      public onCounterpartyChange(item: SelectItem | null) {
           this.isCounterpartyTouched.set(true);
           this.isFormDirty.set(true);
+          this.counterpartyCleared = false;
 
           if (!item) {
                this.loanStoreService.setField('counterparty', '');
                this.loanStoreService.setField('counterpartySeed', '');
+               this.counterpartySeedInput.set('');
                this.loanViewModelService.selectedDestinationAddress.set('');
+               this.loanViewModelService.destinationSearchQuery.set('');
+               this.counterpartySearchQuery.set('');
+               this.counterpartySearchInteracted.set(false);
+               this.lastCounterpartyAddress = '';
+               this.isCounterpartyValid.set(false);
                this.counterpartyChange.emit(null);
                return;
           }
 
-          const addr = item?.id || '';
+          let addr = item?.id || '';
+          if (!xrpl.isValidAddress(addr)) {
+               const candidateText = `${item?.display || ''} ${item?.secondary || ''} ${item?.id || ''}`;
+               const addressMatch = candidateText.match(/\br[a-zA-Z0-HJ-NP-Z0-9]{20,}\b/);
+               addr = addressMatch?.[0] || '';
+          }
 
-          // Try to find the wallet in stored wallets
-          const environment = localStorage.getItem('selectedNetwork') || 'devnet';
-          const storedWallets = this.storageService.get(`wallets_${environment}`);
-          const networkWallets = typeof storedWallets === 'string' ? JSON.parse(storedWallets) : storedWallets || [];
-          const wallet = networkWallets.find((w: { address: string }) => w.address === addr);
-          const seed = wallet?.seed;
-
-          // Store the borrower's address and seed
-          this.loanStoreService.setField('counterparty', addr); // This is the borrower
-          this.loanStoreService.setField('counterpartySeed', seed || '');
+          const seed = this.resolveStoredCounterpartySeed(addr);
+          this.loanStoreService.setField('counterparty', addr);
+          this.counterpartySeedInput.set(seed);
+          this.loanStoreService.setField('counterpartySeed', seed);
+          this.lastCounterpartyAddress = addr;
           this.loanViewModelService.selectedDestinationAddress.set(addr);
+           this.isCounterpartyValid.set(xrpl.isValidAddress(addr));
           this.counterpartyChange.emit(item);
      }
 
@@ -489,8 +622,21 @@ export class LoanSetComponent {
      // }
 
      public onDestinationValidationChange(isValid: boolean) {
-          console.log('🔍 [LoanSet] onDestinationValidationChange:', isValid);
           this.isCounterpartyValid.set(isValid);
+     }
+
+     handleBrokerSearchQueryChange(query: string) {
+          const trimmed = query?.trim() ?? '';
+          this.brokerSearchQuery.set(trimmed);
+          this.brokerSearchInteracted.set(trimmed.length > 0);
+     }
+
+     onBrokerSearchValidationChange(isValid: boolean) {
+          this.isBrokerSearchValid.set(isValid);
+     }
+
+     handleCounterpartySearchQueryChange(query: string) {
+          this.onSearchQueryChange(query);
      }
 
      public brokerItems() {
@@ -525,6 +671,10 @@ export class LoanSetComponent {
           this.isBrokerIdTouched.set(true);
           this.isFormDirty.set(true);
           this.manualBrokerEntry.set(false);
+           if (!item) {
+                this.brokerSearchQuery.set('');
+                this.brokerSearchInteracted.set(false);
+           }
 
           if (!item?.id) {
                this.loanStoreService.setField('loanBrokerId', '');
@@ -709,6 +859,9 @@ export class LoanSetComponent {
      validationErrorMessages = computed(() => {
           const errors: string[] = [];
 
+          if (this.brokerSearchInteracted() && this.brokerSearchQuery() && !this.isBrokerSearchValid()) {
+               errors.push('No matching Loan Broker found.');
+          }
           // Broker ID
           if (this.isBrokerIdTouched()) {
                if (!this.loanBrokerId) {
@@ -728,12 +881,18 @@ export class LoanSetComponent {
           }
 
           // Counterparty
-          if (!this.loanStoreService.counterparty()) {
-               errors.push('Counterparty (borrower) address is required.');
-          } else if (!this.isCounterpartyValid()) {
-               errors.push('Invalid counterparty address.');
-          } else if (!this.counterpartySeed) {
-               errors.push('Counterparty seed is required so the borrower can co-sign.');
+          if (this.counterpartySearchInteracted() || this.isCounterpartyTouched()) {
+               if (!this.loanStoreService.counterparty()) {
+                    errors.push('Counterparty (borrower) address is required.');
+               } else if (!this.isCounterpartyValid()) {
+                    errors.push('Invalid counterparty address.');
+               } else if (!this.counterpartySeed) {
+                    errors.push('Counterparty seed is required so the borrower can co-sign.');
+               }
+          }
+
+          if (this.counterpartySeed && this.isCounterPartySeedInvalid()) {
+               errors.push('Counterparty seed format is invalid.');
           }
 
           // Data

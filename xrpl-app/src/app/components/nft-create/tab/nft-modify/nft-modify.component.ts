@@ -92,8 +92,30 @@ export class NftModifyComponent {
      showNftOwnerHelper = signal(false);
      showNftHelper = signal(false);
      showUpdateNftHelper = signal(false);
+     nftSearchQuery = signal('');
+     nftSearchInteracted = signal(false);
+     isNftSearchValid = signal(true);
+
+     handleNftSearchQueryChange(query: string) {
+          const trimmed = query?.trim() ?? '';
+          this.nftSearchQuery.set(trimmed);
+          this.nftSearchInteracted.set(trimmed.length > 0);
+     }
+     onNftSearchValidationChange(isValid: boolean) {
+          this.isNftSearchValid.set(isValid);
+     }
+     nftDropdownValidationErrors = () => {
+          if (this.nftSearchInteracted() && this.nftSearchQuery() && !this.isNftSearchValid()) {
+               return ['No matching NFT found.'];
+          }
+          return [];
+     }
 
      onNftSelected(item: SelectItem | null) {
+          if (!item) {
+               this.nftSearchQuery.set('');
+               this.nftSearchInteracted.set(false);
+          }
           const id = item?.id || '';
 
           this.nftCreateStoreService.setField('nftId', id);

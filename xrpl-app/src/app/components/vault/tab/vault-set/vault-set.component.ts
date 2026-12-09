@@ -102,6 +102,32 @@ export class VaultSetComponent {
      isFocusedAssetScale = signal(false);
      private isVaultSelectorTouched = signal(false);
      private isFormDirty = signal(false);
+     private vaultSearchQuery = signal('');
+     private vaultSearchInteracted = signal(false);
+     private isVaultSearchValid = signal(true);
+     private permissionedDomainSearchQuery = signal('');
+     private permissionedDomainInteracted = signal(false);
+     private isPermissionedDomainSearchValid = signal(true);
+
+     handleVaultSearchQueryChange(query: string) {
+          const trimmed = query?.trim() ?? '';
+          this.vaultSearchQuery.set(trimmed);
+          this.vaultSearchInteracted.set(trimmed.length > 0);
+     }
+
+     onVaultSearchValidationChange(isValid: boolean) {
+          this.isVaultSearchValid.set(isValid);
+     }
+
+     handlePermissionedDomainSearchQueryChange(query: string) {
+          const trimmed = query?.trim() ?? '';
+          this.permissionedDomainSearchQuery.set(trimmed);
+          this.permissionedDomainInteracted.set(trimmed.length > 0);
+     }
+
+     onPermissionedDomainSearchValidationChange(isValid: boolean) {
+          this.isPermissionedDomainSearchValid.set(isValid);
+     }
 
      // Outputs
      canModifyVaultChange = output<boolean>();
@@ -146,6 +172,8 @@ export class VaultSetComponent {
           this.isFormDirty.set(true);
 
           if (!item?.id) {
+                this.vaultSearchQuery.set('');
+                this.vaultSearchInteracted.set(false);
                this.vaultStoreService.setField('selectedVaultId', null);
                this.vaultStoreService.setField('selectedVaultSequence', null);
                return;
@@ -229,6 +257,7 @@ export class VaultSetComponent {
 
      set vaultMetaData(value: string) {
           this.vaultStoreService.setField('vaultMetaData', value);
+          this.isFormDirty.set(true);
      }
 
      vaultMetadataByteLength = computed(() => {
@@ -325,6 +354,17 @@ export class VaultSetComponent {
      validationErrorMessages = computed(() => {
           const errors: string[] = [];
 
+         if (this.vaultMetadataError()) {
+              errors.push(this.vaultMetadataError());
+         }
+
+          if (this.vaultSearchInteracted() && this.vaultSearchQuery() && !this.isVaultSearchValid()) {
+               errors.push('No matching vault found.');
+          }
+          if (this.permissionedDomainInteracted() && this.permissionedDomainSearchQuery() && !this.isPermissionedDomainSearchValid()) {
+               errors.push('No matching Permissioned Domain found.');
+          }
+
           if (this.isVaultSelectorTouched() && !this.vaultStoreService.selectedVaultId()) {
                errors.push('Please select a vault to modify.');
           }
@@ -338,9 +378,6 @@ export class VaultSetComponent {
                     errors.push('At least one field must be modified.');
                }
 
-               if (hasMetaData && this.vaultMetadataError()) {
-                    errors.push(this.vaultMetadataError());
-               }
 
                if (hasAssetsMaximum) {
                     const amount = this.vaultStoreService.assetsMaximum();

@@ -20,7 +20,7 @@
                </div>
 
                <div class="relative">
-                    <app-select-search-dropdown [items]="nftOffersTransactionViewModelService.offerItems()" [value]="selectedOfferItem()" (valueChange)="onOfferSelected($event)" placeholder="Search by amount, NFT ID, or offer ID..." emptyMessage="No cancellable offers" />
+                    <app-select-search-dropdown [items]="nftOffersTransactionViewModelService.offerItems()" [value]="selectedOfferItem()" (searchQueryChange)="handleOfferSearchQueryChange($event)" (valueChange)="onOfferSelected($event)" (isValid)="onOfferSearchValidationChange($event)" placeholder="Search by amount, NFT ID, or offer ID..." emptyMessage="No cancellable offers" />
                </div>
 
                <app-field-helper title="Selecting an NFT" [items]="selectNftHelperItems" [show]="showSelectNftHelper" />
@@ -75,4 +75,4 @@
 </div>
 
 <!-- Summary of validation errors -->
-<app-validation-errors [errors]="nftOfferValidatorService.getAllValidationErrors()" title="NFT validation issues:" />
+<app-validation-errors [errors]="nftDropdownValidationErrors().concat(nftOfferValidatorService.getAllValidationErrors())" title="NFT offer validation issues:" />

@@ -186,9 +186,10 @@ export class SelectSearchDropdownComponent implements AfterViewInit, OnDestroy {
           const hasValue = !!this.getCurrentValue();
           if (!hasValue) return false; // Don't show error for empty field
 
-          // Non-address dropdowns show an error immediately when text has no matches.
+          // Non-address dropdowns only show an error after the user has interacted
+          // or submitted. Opening and then closing an untouched dropdown is not an error.
           if (!this.validateXrpAddress() && !this.validateCurrencyCode() && !this.isDropdownValid()) {
-               return true;
+               return this.isTouched() || this.wasSubmitted();
           }
 
           // Check if the value is actually invalid
@@ -493,11 +494,10 @@ export class SelectSearchDropdownComponent implements AfterViewInit, OnDestroy {
                return;
           }
 
+          this.searchQuery.set('');
+
           this.valueChange.emit(item);
           this.selected.emit(item);
-
-          this.searchQuery.set('');
-          this.searchQueryChange.emit('');
 
           this.isTouched.set(true);
 

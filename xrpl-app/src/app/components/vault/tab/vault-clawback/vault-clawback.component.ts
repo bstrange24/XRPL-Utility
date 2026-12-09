@@ -80,6 +80,32 @@ export class VaultClawbackComponent {
      private isHolderTouched = signal(false);
      private isAmountTouched = signal(false);
      private isFormDirty = signal(false);
+     private vaultSearchQuery = signal('');
+     private vaultSearchInteracted = signal(false);
+     private isVaultSearchValid = signal(true);
+     private holderSearchQuery = signal('');
+     private holderSearchInteracted = signal(false);
+     private isHolderSearchValid = signal(true);
+
+     handleVaultSearchQueryChange(query: string) {
+          const trimmed = query?.trim() ?? '';
+          this.vaultSearchQuery.set(trimmed);
+          this.vaultSearchInteracted.set(trimmed.length > 0);
+     }
+
+     handleHolderSearchQueryChange(query: string) {
+          const trimmed = query?.trim() ?? '';
+          this.holderSearchQuery.set(trimmed);
+          this.holderSearchInteracted.set(trimmed.length > 0);
+     }
+
+     onVaultSearchValidationChange(isValid: boolean) {
+          this.isVaultSearchValid.set(isValid);
+     }
+
+     onHolderSearchValidationChange(isValid: boolean) {
+          this.isHolderSearchValid.set(isValid);
+     }
 
      readonly currentAddress = input<string>('');
      // Outputs
@@ -186,6 +212,8 @@ export class VaultClawbackComponent {
           this.isFormDirty.set(true);
 
           if (!item?.id) {
+                this.vaultSearchQuery.set('');
+                this.vaultSearchInteracted.set(false);
                this.vaultStoreService.setField('selectedVaultId', null);
                this.vaultStoreService.setField('selectedVaultSequence', null);
                this.selectedHolder.set(null);
@@ -461,6 +489,8 @@ export class VaultClawbackComponent {
           this.isFormDirty.set(true);
 
           if (item) {
+                this.holderSearchQuery.set(item.id || '');
+                this.holderSearchInteracted.set(true);
                this.selectedHolder.set(item);
                this.vaultStoreService.setField('holder', item.id);
 
@@ -471,6 +501,8 @@ export class VaultClawbackComponent {
                     this.transactionDropdownService.addCustomDestinationIfNew(item.id);
                }
           } else {
+               this.holderSearchQuery.set('');
+               this.holderSearchInteracted.set(false);
                this.selectedHolder.set(null);
                this.vaultStoreService.setField('holder', '');
           }
@@ -658,6 +690,13 @@ export class VaultClawbackComponent {
      // Updated validation with touched/dirty state
      validationErrorMessages = computed(() => {
           const errors: string[] = [];
+
+          if (this.vaultSearchInteracted() && this.vaultSearchQuery() && !this.isVaultSearchValid()) {
+               errors.push('No matching vault found.');
+          }
+          if (this.holderSearchInteracted() && this.holderSearchQuery() && !this.isHolderSearchValid()) {
+               errors.push('No matching holder account found.');
+          }
 
           // if (this.isXrpVault()) {
           //      errors.push('Clawback is not available for XRP vaults because XRP has no issuer.');

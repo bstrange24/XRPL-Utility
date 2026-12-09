@@ -20,7 +20,7 @@
                </div>
 
                <div class="relative">
-                    <app-select-search-dropdown [items]="loanItems()" [value]="selectedLoanItem()" [showShortAddress]="false" (valueChange)="onLoanSelected($event)" placeholder="Search by Broker ID, amount, or owner..." emptyMessage="No loans available to pay" />
+                    <app-select-search-dropdown [items]="loanItems()" [value]="selectedLoanItem()" [showShortAddress]="false" (searchQueryChange)="handleLoanSearchQueryChange($event)" (valueChange)="onLoanSelected($event)" (isValid)="onLoanSearchValidationChange($event)" placeholder="Search by Broker ID, amount, or owner..." emptyMessage="No loans available to pay" />
                </div>
                <app-field-helper title="Select Loan" [items]="loanSelectorHelperItems" [show]="showLoanSelectorHelper" />
           </div>
@@ -255,8 +255,8 @@
                }
           </div>
           }
-
-          <!-- Summary of validation errors -->
-          <app-validation-errors [errors]="validationErrorMessages()" title="Loan payment validation issues:" />
      </div>
 </div>
+
+<!-- Summary of validation errors -->
+<app-validation-errors [errors]="validationErrorMessages()" title="Loan payment validation issues:" />

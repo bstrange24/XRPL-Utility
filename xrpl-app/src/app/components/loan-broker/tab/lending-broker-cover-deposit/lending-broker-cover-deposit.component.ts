@@ -45,6 +45,8 @@ export class LendingBrokerCoverDepositComponent {
      manualBrokerEntry = signal(false);
      isLoadingBroker = signal(false);
      brokerFetchError = signal<string | null>(null);
+     private brokerSearchQuery=signal(''); private brokerSearchInteracted=signal(false); private isBrokerSearchValid=signal(true);
+     handleBrokerSearchQueryChange(query:string){const t=query?.trim()??'';this.brokerSearchQuery.set(t);this.brokerSearchInteracted.set(t.length>0);} onBrokerSearchValidationChange(v:boolean){this.isBrokerSearchValid.set(v);}
 
      // Outputs
      readonly canCoverDepositChange = output<boolean>();
@@ -117,6 +119,7 @@ export class LendingBrokerCoverDepositComponent {
 
      public onBrokerSelected(item: SelectItem | null) {
           this.isBrokerSelectorTouched.set(true);
+           if(!item){this.brokerSearchQuery.set('');this.brokerSearchInteracted.set(false);}
           this.isFormDirty.set(true);
           this.manualBrokerEntry.set(false);
           this.manualBrokerId.set('');
@@ -359,6 +362,7 @@ export class LendingBrokerCoverDepositComponent {
 
      validationErrorMessages = computed(() => {
           const errors: string[] = [];
+          if(this.brokerSearchInteracted() && this.brokerSearchQuery() && !this.isBrokerSearchValid()) errors.push('No matching Loan Broker found.');
 
           // Broker selection
           if (this.isBrokerSelectorTouched() && !this.loanBrokerStoreService.selectedBrokerId()) {

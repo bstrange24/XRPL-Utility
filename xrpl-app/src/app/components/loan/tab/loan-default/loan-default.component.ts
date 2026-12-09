@@ -27,6 +27,18 @@ export class LoanDefaultComponent {
      readonly loanSelectorHelperItems = AppConstants.LOAN_SELECTOR_HELPER_ITEMS || [];
 
      private isLoanSelectorTouched = signal(false);
+     private loanSearchQuery = signal('');
+     private loanSearchInteracted = signal(false);
+     private isLoanSearchValid = signal(true);
+
+     handleLoanSearchQueryChange(query: string) {
+          const trimmed = query?.trim() ?? '';
+          this.loanSearchQuery.set(trimmed);
+          this.loanSearchInteracted.set(trimmed.length > 0);
+     }
+     onLoanSearchValidationChange(isValid: boolean) {
+          this.isLoanSearchValid.set(isValid);
+     }
      private isFormDirty = signal(false);
      readonly confirmationChecked = signal(false);
 
@@ -64,6 +76,10 @@ export class LoanDefaultComponent {
 
      public onLoanSelected(item: SelectItem | null) {
           this.isLoanSelectorTouched.set(true);
+           if (!item) {
+                this.loanSearchQuery.set('');
+                this.loanSearchInteracted.set(false);
+           }
           this.isFormDirty.set(true);
 
           if (!item?.id) {
@@ -137,6 +153,10 @@ export class LoanDefaultComponent {
 
      validationErrorMessages = computed(() => {
           const errors: string[] = [];
+
+          if (this.loanSearchInteracted() && this.loanSearchQuery() && !this.isLoanSearchValid()) {
+               errors.push('No matching loan found.');
+          }
 
           if (this.isLoanSelectorTouched() && !this.loanStoreService.selectedLoanId()) {
                errors.push('Please select a loan to default.');

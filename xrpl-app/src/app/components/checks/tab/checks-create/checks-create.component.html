@@ -156,8 +156,8 @@
                               [items]="destinationItems()"
                               [value]="selectedDestinationItem()"
                               [searchQueryInput]="destinationSearchQuery()"
-                              (searchQueryChange)="searchQueryChange.emit($event)"
-                              (valueChange)="destinationChange.emit($event)"
+                              (searchQueryChange)="handleDestinationSearchQueryChange($event)"
+                              (valueChange)="handleDestinationChange($event)"
                               (isValid)="onDestinationValidationChange($event)"
                               placeholder="Enter or select destination address"
                          >

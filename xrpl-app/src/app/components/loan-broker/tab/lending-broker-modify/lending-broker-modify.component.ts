@@ -41,6 +41,11 @@ export class LendingBrokerModifyComponent {
      private isDebtTouched = signal(false);
      private isCoverRateTouched = signal(false);
      private isFormDirty = signal(false);
+     private brokerSearchQuery = signal('');
+     private brokerSearchInteracted = signal(false);
+     private isBrokerSearchValid = signal(true);
+     handleBrokerSearchQueryChange(query: string) { const t=query?.trim()??''; this.brokerSearchQuery.set(t); this.brokerSearchInteracted.set(t.length>0); }
+     onBrokerSearchValidationChange(isValid:boolean){this.isBrokerSearchValid.set(isValid);}
 
      // Outputs
      readonly canModifyBrokerChange = output<boolean>();
@@ -149,6 +154,7 @@ export class LendingBrokerModifyComponent {
 
      public onBrokerSelected(item: SelectItem | null) {
           this.isBrokerSelectorTouched.set(true);
+           if(!item){this.brokerSearchQuery.set('');this.brokerSearchInteracted.set(false);}
           this.isFormDirty.set(true);
 
           if (!item?.id) {
@@ -330,6 +336,7 @@ export class LendingBrokerModifyComponent {
 
      validationErrorMessages = computed(() => {
           const errors: string[] = [];
+          if(this.brokerSearchInteracted() && this.brokerSearchQuery() && !this.isBrokerSearchValid()) errors.push('No matching Loan Broker found.');
 
           // Broker selection
           if (this.isBrokerSelectorTouched() && !this.loanBrokerStoreService.selectedBrokerId()) {

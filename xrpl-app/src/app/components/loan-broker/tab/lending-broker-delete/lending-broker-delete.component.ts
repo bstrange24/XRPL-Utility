@@ -39,6 +39,8 @@ export class LendingBrokerDeleteComponent {
      // === TOUCHED/DIRTY STATE TRACKING ===
      private isBrokerSelectorTouched = signal(false);
      private isFormDirty = signal(false);
+     private brokerSearchQuery=signal(''); private brokerSearchInteracted=signal(false); private isBrokerSearchValid=signal(true);
+     handleBrokerSearchQueryChange(query:string){const t=query?.trim()??'';this.brokerSearchQuery.set(t);this.brokerSearchInteracted.set(t.length>0);} onBrokerSearchValidationChange(v:boolean){this.isBrokerSearchValid.set(v);}
 
      // Confirmation state
      readonly confirmationChecked = signal(false);
@@ -113,6 +115,7 @@ export class LendingBrokerDeleteComponent {
 
      public onBrokerSelected(item: SelectItem | null) {
           this.isBrokerSelectorTouched.set(true);
+           if(!item){this.brokerSearchQuery.set('');this.brokerSearchInteracted.set(false);}
           this.isFormDirty.set(true);
 
           if (!item?.id) {
@@ -285,6 +288,7 @@ export class LendingBrokerDeleteComponent {
 
      validationErrorMessages = computed(() => {
           const errors: string[] = [];
+          if(this.brokerSearchInteracted() && this.brokerSearchQuery() && !this.isBrokerSearchValid()) errors.push('No matching Loan Broker found.');
 
           // Broker selection
           if (this.isBrokerSelectorTouched() && !this.loanBrokerStoreService.selectedBrokerId()) {

@@ -1,5 +1,5 @@
 import { CommonModule } from '@angular/common';
-import { ChangeDetectionStrategy, Component, inject, output, signal } from '@angular/core';
+import { ChangeDetectionStrategy, Component, computed, inject, output, signal } from '@angular/core';
 import { FormsModule } from '@angular/forms';
 import { ErrorMessageComponent } from '../../../shared/ui-components/error-message/error-message.component';
 import { ChecksTransactionViewModelService } from '../../../../services/checks/checks-transaction-view-model/checks-transaction-view-model.service';
@@ -12,11 +12,12 @@ import { ChecksStoreService } from '../../../../services/checks/checks-store/che
 import { CurrencyStoreService } from '../../../../services/currency/currency-store/currency-store.service';
 import { XrplTxOptionsStore } from '../../../shared/stores/xrpl-tx-options.store';
 import { UtilsService } from '../../../../services/utils/util-service/utils.service';
+import { ValidationErrorsComponent } from '../../../shared/validation-errors/validation-errors.component';
 
 @Component({
      selector: 'app-checks-cancel',
      standalone: true,
-     imports: [CommonModule, FormsModule, FieldHelperComponent, LucideAngularModule, SelectSearchDropdownComponent, NgIcon, ErrorMessageComponent],
+     imports: [CommonModule, FormsModule, FieldHelperComponent, LucideAngularModule, SelectSearchDropdownComponent, NgIcon, ErrorMessageComponent, ValidationErrorsComponent],
      templateUrl: './checks-cancel.component.html',
      styleUrl: './checks-cancel.component.css',
      changeDetection: ChangeDetectionStrategy.OnPush,
@@ -46,10 +47,33 @@ export class ChecksCancelComponent {
      showCheckIssuerHelper = signal(false);
      showCheckIdHelper = signal(false);
      showCheckAmountHelper = signal(false);
+     private readonly checkSearchQuery = signal('');
+     private readonly checkInteracted = signal(false);
+     private readonly isCheckValid = signal(true);
+
+     handleCheckSearchQueryChange(query: string) {
+          const trimmedQuery = query?.trim() ?? '';
+          this.checkSearchQuery.set(trimmedQuery);
+          if (trimmedQuery) this.checkInteracted.set(true);
+          else this.checkInteracted.set(false);
+     }
+
+     onCheckValidationChange(isValid: boolean) {
+          this.isCheckValid.set(isValid);
+     }
+
+     validationErrorMessages = computed(() => {
+          if (this.checkInteracted() && this.checkSearchQuery() && !this.isCheckValid()) {
+               return ['No matching check found.'];
+          }
+          return [];
+     });
 
      // Add this method to the ChecksCancelComponent class
      onCheckSelected(item: SelectItem | null) {
           if (!item?.id) {
+               this.checkSearchQuery.set('');
+               this.checkInteracted.set(false);
                // Clear the check details
                this.checksStoreService.setField('checkIdField', '');
                this.checksStoreService.setField('checkCreator', '');

@@ -82,7 +82,7 @@
                          </button>
                     </div>
 
-                    <app-select-search-dropdown [items]="trustlineViewModelService.currencyItems()" [value]="trustlineViewModelService.selectedCurrencyItem()" [showShortAddress]="false" (valueChange)="currencySelected.emit($event)" placeholder="Search currency code..." emptyMessage="No saved currencies">
+                    <app-select-search-dropdown [items]="trustlineViewModelService.currencyItems()" [value]="trustlineViewModelService.selectedCurrencyItem()" [showShortAddress]="false" (searchQueryChange)="handleRemoveCurrencySearchQueryChange($event)" (valueChange)="handleRemoveCurrencyChange($event)" (isValid)="onRemoveCurrencyValidationChange($event)" placeholder="Search currency code..." emptyMessage="No saved currencies">
                          <ng-template #itemTemplate let-item>
                               <div class="flex items-center gap-2">
                                    @if (item.id === 'XRP') {
@@ -111,10 +111,12 @@
                          </button>
                     </div>
 
-                    <app-select-search-dropdown [items]="trustlineViewModelService.issuerItems()" [value]="trustlineViewModelService.selectedIssuerItem()" (valueChange)="issuerSelected.emit($event)" placeholder="Select issuer to remove..." emptyMessage="No issuers for this currency" />
+                    <app-select-search-dropdown [validateXrpAddress]="true" [items]="trustlineViewModelService.issuerItems()" [value]="trustlineViewModelService.selectedIssuerItem()" (searchQueryChange)="handleRemoveIssuerSearchQueryChange($event)" (valueChange)="handleRemoveIssuerChange($event)" (isValid)="onRemoveIssuerValidationChange($event)" placeholder="Select issuer to remove..." emptyMessage="No issuers for this currency" />
 
                     <app-field-helper title="Select Issuer" [items]="removeIssuerHelperItems" [show]="showRemoveIssuerHelper" />
                </div>
+
+               <app-validation-errors [errors]="validationErrorMessages()" title="Trustline issuer validation issues:" />
           </div>
 
           <button type="button" class="btn-red mt-5" (click)="trustlineUtilService.removeCurrentCurrencyIssuer()" [disabled]="!isIdle || !trustlineUtilService.isRemoveValid()">{{ trustlineViewModelService.removeSelectedIssuerButtonLabel() }}</button>

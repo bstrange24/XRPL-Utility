@@ -95,6 +95,19 @@ export class VaultDepositWithdrawComponent {
      private isAmountTouched = signal(false);
      private isDestinationTouched = signal(false);
      private isFormDirty = signal(false);
+     private vaultSearchQuery = signal('');
+     private vaultSearchInteracted = signal(false);
+     private isVaultSearchValid = signal(true);
+
+     handleVaultSearchQueryChange(query: string) {
+          const trimmed = query?.trim() ?? '';
+          this.vaultSearchQuery.set(trimmed);
+          this.vaultSearchInteracted.set(trimmed.length > 0);
+     }
+
+     onVaultSearchValidationChange(isValid: boolean) {
+          this.isVaultSearchValid.set(isValid);
+     }
      private isActionSelected = signal(false);
      isMptAuthorized = signal<boolean | null>(null);
      isAuthorizingMpt = signal(false);
@@ -430,6 +443,10 @@ export class VaultDepositWithdrawComponent {
      public onVaultSelected(item: SelectItem | null) {
           this.isVaultSelectorTouched.set(true);
           this.isFormDirty.set(true);
+           if (!item) {
+                this.vaultSearchQuery.set('');
+                this.vaultSearchInteracted.set(false);
+           }
           this.manualVaultEntry.set(false);
           this.vaultStoreService.setField('manualVaultId', '');
 
@@ -868,6 +885,19 @@ export class VaultDepositWithdrawComponent {
      // Updated validation with touched/dirty state
      validationErrorMessages = computed(() => {
           const errors: string[] = [];
+
+          const manualVaultId = this.vaultStoreService.manualVaultId()?.trim() ?? '';
+          if (manualVaultId) {
+               if (this.vaultFetchError()) {
+                    errors.push(this.vaultFetchError()!);
+               } else if (this.isVaultIdInvalid()) {
+                     errors.push('Vault ID must be hexadecimal and at least 10 characters.');
+               }
+          }
+
+          if (this.vaultSearchInteracted() && this.vaultSearchQuery() && !this.isVaultSearchValid()) {
+               errors.push('No matching vault found.');
+          }
 
           const dateError = this.closedEndedVaultDateError();
           if (dateError) errors.push(dateError);

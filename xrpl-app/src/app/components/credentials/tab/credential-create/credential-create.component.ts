@@ -50,6 +50,7 @@ export class CredentialCreateComponent {
      selectedDestinationAddress = input<string>();
      currentAddress = input<string>('');
      lastIntendedDestination = input<string>('');
+     resetValidation = input<number>(0);
 
      // Track destination validation status from dropdown
      isDestinationValid = signal(false);
@@ -71,8 +72,19 @@ export class CredentialCreateComponent {
      readonly showSubjectHelper = signal(false);
      readonly showCredentialTypeHelper = signal(false);
      readonly showOptionalFieldsHelper = signal(false);
+     readonly hasUserInteracted = signal(false);
+     readonly subjectInteracted = signal(false);
+     readonly credentialTypeInteracted = signal(false);
 
      constructor() {
+          effect(() => {
+               this.resetValidation();
+               this.hasUserInteracted.set(false);
+               this.subjectInteracted.set(false);
+               this.credentialTypeInteracted.set(false);
+               this.isSubjectValid.set(false);
+          });
+
           // Emit overall validation status whenever relevant signals change
           effect(() => {
                this.canCreateCredentialChange.emit(this.canCreateCredential());
@@ -81,15 +93,44 @@ export class CredentialCreateComponent {
 
      // Forward events to parent
      handleSearchQueryChange(query: string) {
+           const trimmedQuery = query?.trim() ?? '';
+           if (trimmedQuery) {
+                this.hasUserInteracted.set(true);
+                this.subjectInteracted.set(true);
+           } else {
+                // Clearing a previously invalid value removes that field's error.
+                // It should not convert an empty field into a required-field error.
+                this.subjectInteracted.set(false);
+           }
           this.searchQueryChange.emit(query);
      }
 
      handleDestinationChange(item: any) {
+          this.hasUserInteracted.set(true);
+           this.subjectInteracted.set(true);
           this.destinationChange.emit(item);
      }
 
      onSubjectValidationChange(isValid: boolean) {
           this.isSubjectValid.set(isValid);
+     }
+
+     onCredentialTypeInput(event: Event) {
+          const input = event.target as HTMLInputElement;
+          const value = input.value?.trim() ?? '';
+          if (value) {
+               this.hasUserInteracted.set(true);
+               this.credentialTypeInteracted.set(true);
+          } else {
+               // Clearing the field removes its stale invalid-value summary.
+               this.credentialTypeInteracted.set(false);
+          }
+          this.credentialValidatorService.onCredentialTypeInput(event);
+     }
+
+     clearCredentialType() {
+          this.credentialUtilService.setCredentialType('');
+          this.credentialTypeInteracted.set(false);
      }
 
      onOptionsToggled(enabled: boolean) {
@@ -114,6 +155,7 @@ export class CredentialCreateComponent {
      }
 
      onOptionsValidationChange(validation: { hasError: boolean; message: string; errors: string[] }) {
+          if (validation.hasError) this.hasUserInteracted.set(true);
           this.optionsHasError.set(validation.hasError);
           this.optionsErrorMsg.set(validation.message || '');
           this.optionsErrors.set(validation.errors || []);
@@ -147,15 +189,25 @@ export class CredentialCreateComponent {
 
      validationErrorMessages = computed(() => {
           const errors: string[] = [];
+          if (!this.hasUserInteracted()) return errors;
 
-          // Only show subject error if it's invalid (not just empty)
-          if (!this.isSubjectValid() && this.selectedDestinationAddress()?.trim()) {
-               errors.push('Subject address is invalid.');
+          const subjectAddress = (this.selectedDestinationAddress()?.trim() || this.destinationSearchQuery()?.trim() || '');
+          if (this.subjectInteracted()) {
+               if (!subjectAddress) {
+                    errors.push('Subject address is required.');
+               } else if (!this.isSubjectValid()) {
+                    errors.push('Subject address is invalid.');
+               }
           }
 
           // Credential type validation error
-          if (this.credentialValidatorService.isCredentialTypeInvalid() || this.shouldShowCredentialTypeError()) {
-               errors.push(this.credentialValidatorService.credentialTypeErrorMessage());
+          const credentialType = this.credentialStore.credentialType()?.trim() ?? '';
+          if (this.credentialTypeInteracted()) {
+               if (!credentialType) {
+                    errors.push('Credential type is required.');
+               } else if (this.credentialValidatorService.isCredentialTypeInvalid() || this.shouldShowCredentialTypeError()) {
+                    errors.push(this.credentialValidatorService.credentialTypeErrorMessage());
+               }
           }
 
           // Options errors (URI, expiration, etc.)

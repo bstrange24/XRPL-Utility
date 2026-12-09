@@ -15,11 +15,12 @@ import { FieldHelperComponent } from '../../../shared/field-helper/field-helper.
 import { UtilsService } from '../../../../services/utils/util-service/utils.service';
 import { TxEnvironmentService } from '../../../../services/transaction-environment/tx-environment.service';
 import { XrplCacheService } from '../../../../services/xrpl-cache/xrpl-cache.service';
+import { ValidationErrorsComponent } from '../../../shared/validation-errors/validation-errors.component';
 
 @Component({
      selector: 'app-vault-delete',
      standalone: true,
-     imports: [CommonModule, FormsModule, FieldHelperComponent, LucideAngularModule, MatSlideToggleModule, SelectSearchDropdownComponent, NgIcon],
+     imports: [CommonModule, FormsModule, FieldHelperComponent, LucideAngularModule, MatSlideToggleModule, SelectSearchDropdownComponent, NgIcon, ValidationErrorsComponent],
      templateUrl: './vault-delete.component.html',
      styleUrl: './vault-delete.component.css',
      changeDetection: ChangeDetectionStrategy.OnPush,
@@ -59,6 +60,26 @@ export class VaultDeleteComponent {
      showVaultShareMPTIDHelper = signal(false);
      showVaultDataHelper = signal(false);
      canDeleteVaultChange = output<boolean>();
+     private vaultSearchQuery = signal('');
+     private vaultSearchInteracted = signal(false);
+     private isVaultSearchValid = signal(true);
+
+     handleVaultSearchQueryChange(query: string) {
+          const trimmed = query?.trim() ?? '';
+          this.vaultSearchQuery.set(trimmed);
+          this.vaultSearchInteracted.set(trimmed.length > 0);
+     }
+
+     onVaultSearchValidationChange(isValid: boolean) {
+          this.isVaultSearchValid.set(isValid);
+     }
+
+     validationErrorMessages = computed(() => {
+          if (this.vaultSearchInteracted() && this.vaultSearchQuery() && !this.isVaultSearchValid()) {
+               return ['No matching vault found.'];
+          }
+          return [];
+     });
 
      constructor() {
           effect(() => {
@@ -230,6 +251,8 @@ export class VaultDeleteComponent {
 
      public onVaultSelected(item: SelectItem | null) {
           if (!item?.id) {
+                this.vaultSearchQuery.set('');
+                this.vaultSearchInteracted.set(false);
                this.vaultStoreService.setField('selectedVaultId', null);
                this.vaultStoreService.setField('selectedVaultSequence', null);
                this.vaultDeletionCheckedVaultId.set(null);

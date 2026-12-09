@@ -20,7 +20,7 @@
                </div>
 
                <div class="relative">
-                    <app-select-search-dropdown [items]="loanItems()" [value]="selectedLoanItem()" [showShortAddress]="false" (valueChange)="onLoanSelected($event)" placeholder="Search by Broker ID, amount, or owner..." emptyMessage="No loans available to close" />
+                    <app-select-search-dropdown [items]="loanItems()" [value]="selectedLoanItem()" [showShortAddress]="false" (searchQueryChange)="handleLoanSearchQueryChange($event)" (valueChange)="onLoanSelected($event)" (isValid)="onLoanSearchValidationChange($event)" placeholder="Search by Broker ID, amount, or owner..." emptyMessage="No loans available to close" />
                     <!-- <app-select-search-dropdown [items]="brokerItems()" [value]="selectedBrokerItem()" [showShortAddress]="false" (valueChange)="onBrokerSelected($event)" placeholder="Search for a Loan Broker..." emptyMessage="No Loan Brokers available. Create a Loan Broker first." /> -->
                </div>
                <app-field-helper title="Select Loan" [items]="loanSelectorHelperItems" [show]="showLoanSelectorHelper" />
@@ -58,8 +58,7 @@
                          <p class="text-xs text-gray-500">Remaining Balance</p>
                          <p class="font-mono text-sm font-semibold text-gray-900">{{ selectedLoanRemainingBalance() }}</p>
                     </div>
-                    }
-                    @if (selectedLoanMinimumPayment()) {
+                    } @if (selectedLoanMinimumPayment()) {
                     <div>
                          <p class="text-xs text-gray-500">Minimum Payment (with interest)</p>
                          <p class="font-mono text-sm font-semibold text-gray-900">{{ selectedLoanMinimumPayment() }}</p>
@@ -94,9 +93,7 @@
           }
 
           <!-- Warning Messages -->
-          @if (selectedLoanItem() && loanStoreService.selectedLoanId()) {
-          @if (getSelectedLoan(); as loan) {
-          @if (loan.PaymentRemaining !== undefined && loan.PaymentRemaining !== null && loan.PaymentRemaining > 0) {
+          @if (selectedLoanItem() && loanStoreService.selectedLoanId()) { @if (getSelectedLoan(); as loan) { @if (loan.PaymentRemaining !== undefined && loan.PaymentRemaining !== null && loan.PaymentRemaining > 0) {
           <div class="rounded-2xl bg-red-50 p-4 border-2 border-red-200">
                <div class="flex items-start gap-3">
                     <ng-icon name="heroExclamationCircle" size="20" class="text-red-500 flex-shrink-0 mt-0.5" />
@@ -106,8 +103,7 @@
                     </div>
                </div>
           </div>
-          }
-          }
+          } }
           <!-- Active Loan Warning -->
           @if (selectedLoanStatus() === 'active' || selectedLoanStatus() === 'impaired') {
           <div class="rounded-2xl bg-yellow-50 p-4 border border-yellow-200">
@@ -169,8 +165,8 @@
                </div>
           </div>
           } }
-
-          <!-- Summary of validation errors -->
-          <app-validation-errors [errors]="validationErrorMessages()" title="Loan close validation issues:" />
      </div>
 </div>
+
+<!-- Summary of validation errors -->
+<app-validation-errors [errors]="validationErrorMessages()" title="Loan close validation issues:" />

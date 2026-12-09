@@ -143,6 +143,43 @@ export class VaultCreateComponent {
      showEscrowConditionHelper = signal(false);
      showEscrowFulfillmentHelper = signal(false);
      isFocused = signal(false);
+     private currencySearchQuery = signal('');
+     private issuerSearchQuery = signal('');
+     private mptSearchQuery = signal('');
+     private permissionedDomainSearchQuery = signal('');
+     private currencyInteracted = signal(false);
+     private issuerInteracted = signal(false);
+     private mptInteracted = signal(false);
+     private permissionedDomainInteracted = signal(false);
+     private isCurrencySearchValid = signal(true);
+     private isIssuerSearchValid = signal(true);
+     private isMptSearchValid = signal(true);
+     private isPermissionedDomainSearchValid = signal(true);
+
+     handleCurrencySearchQueryChange(query: string) {
+          const trimmed = query?.trim() ?? '';
+          this.currencySearchQuery.set(trimmed);
+          this.currencyInteracted.set(trimmed.length > 0);
+     }
+     handleIssuerSearchQueryChange(query: string) {
+          const trimmed = query?.trim() ?? '';
+          this.issuerSearchQuery.set(trimmed);
+          this.issuerInteracted.set(trimmed.length > 0);
+     }
+     handleMptSearchQueryChange(query: string) {
+          const trimmed = query?.trim() ?? '';
+          this.mptSearchQuery.set(trimmed);
+          this.mptInteracted.set(trimmed.length > 0);
+     }
+     handlePermissionedDomainSearchQueryChange(query: string) {
+          const trimmed = query?.trim() ?? '';
+          this.permissionedDomainSearchQuery.set(trimmed);
+          this.permissionedDomainInteracted.set(trimmed.length > 0);
+     }
+     onCurrencySearchValidationChange(isValid: boolean) { this.isCurrencySearchValid.set(isValid); }
+     onIssuerSearchValidationChange(isValid: boolean) { this.isIssuerSearchValid.set(isValid); }
+     onMptSearchValidationChange(isValid: boolean) { this.isMptSearchValid.set(isValid); }
+     onPermissionedDomainSearchValidationChange(isValid: boolean) { this.isPermissionedDomainSearchValid.set(isValid); }
      isFocusedAssetScale = signal(false);
 
      isXRP = computed(() => this.currencyStoreService.currency() === 'XRP');
@@ -218,6 +255,10 @@ export class VaultCreateComponent {
      });
 
      public async onCurrencySelected(item: SelectItem | null) {
+          if (!item) {
+               this.currencySearchQuery.set('');
+               this.currencyInteracted.set(false);
+          }
           const currency = item?.id ?? 'XRP';
           this.trustlineCurrencyService.selectCurrency(currency);
           if (currency === 'MPT') {
@@ -229,6 +270,10 @@ export class VaultCreateComponent {
      }
 
      public async onIssuerSelected(item: SelectItem | null) {
+          if (!item) {
+               this.issuerSearchQuery.set('');
+               this.issuerInteracted.set(false);
+          }
           const address = item?.id || '';
           this.trustlineCurrencyService.selectIssuer(address);
           if (this.currencyStoreService.currency() && address) {
@@ -290,6 +335,10 @@ export class VaultCreateComponent {
      }
 
      public selectedMPT(item: any) {
+          if (!item) {
+               this.mptSearchQuery.set('');
+               this.mptInteracted.set(false);
+          }
           if (!item) {
                this.mptStoreService.setField('mptIssuanceId', '');
                return;
@@ -362,6 +411,10 @@ export class VaultCreateComponent {
      }
 
      onPermissionedDomainSelected(item: SelectItem | null): void {
+          if (!item) {
+               this.permissionedDomainSearchQuery.set('');
+               this.permissionedDomainInteracted.set(false);
+          }
           this.domainid = item?.id ?? '';
      }
 
@@ -475,6 +528,33 @@ export class VaultCreateComponent {
 
      validationErrorMessages = computed(() => {
           const errors: string[] = [];
+          const currencyQuery = this.currencySearchQuery().toLowerCase();
+          if (this.currencyInteracted() && currencyQuery) {
+               const currencyMatch = this.currencyItems().some((item: SelectItem) =>
+                    item.display?.toLowerCase().includes(currencyQuery) ||
+                    item.id?.toLowerCase().includes(currencyQuery)
+               );
+               if (!currencyMatch || !this.isCurrencySearchValid()) errors.push('No matching currency found.');
+          }
+          if (this.issuerInteracted() && this.issuerSearchQuery()) {
+               if (!xrpl.isValidAddress(this.issuerSearchQuery()) || !this.isIssuerSearchValid()) errors.push('No matching issuer found.');
+          }
+          const mptQuery = this.mptSearchQuery().toLowerCase();
+          if (this.mptInteracted() && mptQuery) {
+               const mptMatch = this.mptItems().some((item: SelectItem) =>
+                    item.display?.toLowerCase().includes(mptQuery) ||
+                    item.id?.toLowerCase().includes(mptQuery)
+               );
+               if (!mptMatch || !this.isMptSearchValid()) errors.push('No matching MPT found.');
+          }
+          const domainQuery = this.permissionedDomainSearchQuery().toLowerCase();
+          if (this.permissionedDomainInteracted() && domainQuery) {
+               const domainMatch = this.permissionedDomainItems().some((item: SelectItem) =>
+                    item.display?.toLowerCase().includes(domainQuery) ||
+                    item.id?.toLowerCase().includes(domainQuery)
+               );
+               if (!domainMatch || !this.isPermissionedDomainSearchValid()) errors.push('No matching Permissioned Domain found.');
+          }
           if (!this.showValidationErrors()) return errors;
 
           if (this.subscriptionDateError()) errors.push(this.subscriptionDateError());

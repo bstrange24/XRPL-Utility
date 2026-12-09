@@ -40,6 +40,18 @@ export class LoanDeleteComponent {
 
      // Confirmation state
      readonly confirmationChecked = signal(false);
+     private loanSearchQuery = signal('');
+     private loanSearchInteracted = signal(false);
+     private isLoanSearchValid = signal(true);
+
+     handleLoanSearchQueryChange(query: string) {
+          const trimmed = query?.trim() ?? '';
+          this.loanSearchQuery.set(trimmed);
+          this.loanSearchInteracted.set(trimmed.length > 0);
+     }
+     onLoanSearchValidationChange(isValid: boolean) {
+          this.isLoanSearchValid.set(isValid);
+     }
 
      // Outputs
      readonly canDeleteLoanChange = output<boolean>();
@@ -94,6 +106,10 @@ export class LoanDeleteComponent {
      public onLoanSelected(item: SelectItem | null) {
           this.isLoanSelectorTouched.set(true);
           this.isFormDirty.set(true);
+           if (!item) {
+                this.loanSearchQuery.set('');
+                this.loanSearchInteracted.set(false);
+           }
 
           if (!item?.id) {
                this.loanStoreService.setField('selectedLoanId', null);
@@ -254,6 +270,10 @@ export class LoanDeleteComponent {
 
      validationErrorMessages = computed(() => {
           const errors: string[] = [];
+
+          if (this.loanSearchInteracted() && this.loanSearchQuery() && !this.isLoanSearchValid()) {
+               errors.push('No matching loan found.');
+          }
 
           // Loan selection
           if (this.isLoanSelectorTouched() && !this.loanStoreService.selectedLoanId()) {

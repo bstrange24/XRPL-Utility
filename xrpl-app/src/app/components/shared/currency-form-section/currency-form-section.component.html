@@ -21,7 +21,7 @@
                     </button>
                </div>
 
-               <app-select-search-dropdown app-focus-border [validateXrpAddress]="false" [showClearButton]="true" [clearOnEscape]="true" [validateOn]="'blur'" [closeWhenInvalid]="true" [items]="currencyItems" [value]="selectedCurrency" [showShortAddress]="false" [validateCurrencyCode]="false" (valueChange)="onCurrencyChange($event)" (isValid)="onCurrencyValidationChange($event)" emptyMessage="No currencies available" placeholder="Search currency code..." />
+               <app-select-search-dropdown app-focus-border [validateXrpAddress]="false" [showClearButton]="true" [clearOnEscape]="true" [validateOn]="'blur'" [closeWhenInvalid]="true" [items]="currencyItems" [value]="selectedCurrency" [showShortAddress]="false" [validateCurrencyCode]="false" (searchQueryChange)="onCurrencySearchQueryChange($event)" (valueChange)="onCurrencyChange($event)" (isValid)="onCurrencyValidationChange($event)" emptyMessage="No currencies available" placeholder="Search currency code..." />
 
                @if (isCurrencyCodeInvalid() && currencyErrorMessage()) {
                <p class="form-error mt-2">{{ currencyErrorMessage() }}</p>
@@ -43,7 +43,7 @@
                     </button>
                </div>
 
-               <app-select-search-dropdown app-focus-border [validateXrpAddress]="true" [showClearButton]="true" [clearOnEscape]="true" [validateOn]="'blur'" [disableCurrentAccount]="false" [closeWhenInvalid]="true" [items]="issuerItems" [value]="selectedIssuer" [showShortAddress]="true" (valueChange)="onIssuerChange($event)" (isValid)="onIssuerValidationChange($event)" placeholder="Search or select issuer..." emptyMessage="No issuers found" />
+               <app-select-search-dropdown app-focus-border [validateXrpAddress]="true" [showClearButton]="true" [clearOnEscape]="true" [validateOn]="'blur'" [disableCurrentAccount]="false" [closeWhenInvalid]="true" [items]="issuerItems" [value]="selectedIssuer" [showShortAddress]="true" (searchQueryChange)="onIssuerSearchQueryChange($event)" (valueChange)="onIssuerChange($event)" (isValid)="onIssuerValidationChange($event)" placeholder="Search or select issuer..." emptyMessage="No issuers found" />
 
                @if (isIssuerInvalid()) {
                <p class="form-error mt-2">Please enter a valid XRP address.</p>
@@ -111,7 +111,7 @@
                     </button>
                </div>
 
-               <app-select-search-dropdown app-focus-border [validateXrpAddress]="false" [showClearButton]="true" [clearOnEscape]="true" [validateOn]="'blur'" [closeWhenInvalid]="true" [items]="currencyItems" [value]="selectedCurrency" [showShortAddress]="false" [validateCurrencyCode]="false" (valueChange)="onCurrencyChange($event)" (isValid)="onCurrencyValidationChange($event)" emptyMessage="No currencies available" placeholder="Search currency code..." />
+               <app-select-search-dropdown app-focus-border [validateXrpAddress]="false" [showClearButton]="true" [clearOnEscape]="true" [validateOn]="'blur'" [closeWhenInvalid]="true" [items]="currencyItems" [value]="selectedCurrency" [showShortAddress]="false" [validateCurrencyCode]="false" (searchQueryChange)="onCurrencySearchQueryChange($event)" (valueChange)="onCurrencyChange($event)" (isValid)="onCurrencyValidationChange($event)" emptyMessage="No currencies available" placeholder="Search currency code..." />
 
                @if (isCurrencyCodeInvalid() && currencyErrorMessage()) {
                <p class="form-error mt-2">{{ currencyErrorMessage() }}</p>
@@ -133,7 +133,7 @@
                     </button>
                </div>
 
-               <app-select-search-dropdown app-focus-border [validateXrpAddress]="true" [showClearButton]="true" [clearOnEscape]="true" [validateOn]="'blur'" [disableCurrentAccount]="false" [closeWhenInvalid]="true" [items]="issuerItems" [value]="selectedIssuer" [showShortAddress]="true" (valueChange)="onIssuerChange($event)" (isValid)="onIssuerValidationChange($event)" placeholder="Search or select issuer..." emptyMessage="No issuers found" />
+               <app-select-search-dropdown app-focus-border [validateXrpAddress]="true" [showClearButton]="true" [clearOnEscape]="true" [validateOn]="'blur'" [disableCurrentAccount]="false" [closeWhenInvalid]="true" [items]="issuerItems" [value]="selectedIssuer" [showShortAddress]="true" (searchQueryChange)="onIssuerSearchQueryChange($event)" (valueChange)="onIssuerChange($event)" (isValid)="onIssuerValidationChange($event)" placeholder="Search or select issuer..." emptyMessage="No issuers found" />
 
                @if (isIssuerInvalid()) {
                <p class="form-error mt-2">Please enter a valid XRP address.</p>

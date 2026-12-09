@@ -20,7 +20,7 @@
                </div>
 
                <div class="relative">
-                    <app-select-search-dropdown [items]="vaultItems()" [value]="selectedVaultItem()" [showShortAddress]="false" (valueChange)="onVaultSelected($event)" placeholder="Search by amount, address, or id..." emptyMessage="No vaults available for clawback" />
+                    <app-select-search-dropdown [items]="vaultItems()" [value]="selectedVaultItem()" [showShortAddress]="false" (searchQueryChange)="handleVaultSearchQueryChange($event)" (valueChange)="onVaultSelected($event)" (isValid)="onVaultSearchValidationChange($event)" placeholder="Search by amount, address, or id..." emptyMessage="No vaults available for clawback" />
                </div>
                <app-field-helper title="Select Vault" [items]="vaultSelectorHelperItems" [show]="showVaultSelectorHelper" />
           </div>
@@ -114,7 +114,7 @@
                               <span class="ml-2 text-sm text-gray-500">Loading holders...</span>
                          </div>
                          } @else {
-                         <app-select-search-dropdown [items]="holderItems()" [value]="selectedHolderItem()" [showShortAddress]="true" (valueChange)="onHolderSelected($event)" placeholder="Search for a holder account..." emptyMessage="No holders found. Check if this vault has deposits." />
+                         <app-select-search-dropdown [validateXrpAddress]="true" [items]="holderItems()" [value]="selectedHolderItem()" [showShortAddress]="true" (searchQueryChange)="handleHolderSearchQueryChange($event)" (valueChange)="onHolderSelected($event)" (isValid)="onHolderSearchValidationChange($event)" placeholder="Search for a holder account..." emptyMessage="No holders found. Check if this vault has deposits." />
                          }
                     </div>
 
@@ -217,7 +217,7 @@
 
           }
      </div>
-
-     <!-- Summary of validation errors -->
-     <app-validation-errors [errors]="validationErrorMessages()" title="Vault deposit/withdraw validation issues:" />
 </div>
+
+<!-- Summary of validation errors -->
+<app-validation-errors [errors]="validationErrorMessages()" title="Vault clawback validation issues:" />

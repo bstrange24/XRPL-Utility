@@ -13,11 +13,12 @@ import { EscrowValidatorService } from '../../../../services/shared/validators/e
 import { AppConstants } from '../../../../core/app.constants';
 import { FieldHelperComponent } from '../../../shared/field-helper/field-helper.component';
 import { ErrorMessageComponent } from '../../../shared/ui-components/error-message/error-message.component';
+import { ValidationErrorsComponent } from '../../../shared/validation-errors/validation-errors.component';
 
 @Component({
      selector: 'app-escrows-finish',
      standalone: true,
-     imports: [CommonModule, FormsModule, FieldHelperComponent, LucideAngularModule, MatSlideToggleModule, SelectSearchDropdownComponent, NgIcon, ErrorMessageComponent],
+     imports: [CommonModule, FormsModule, FieldHelperComponent, LucideAngularModule, MatSlideToggleModule, SelectSearchDropdownComponent, NgIcon, ErrorMessageComponent, ValidationErrorsComponent],
      templateUrl: './escrows-finish.component.html',
      styleUrl: './escrows-finish.component.css',
      changeDetection: ChangeDetectionStrategy.OnPush,
@@ -45,6 +46,9 @@ export class EscrowsFinishComponent {
      showEscrowConditionHelper = signal(false);
      showEscrowFulfillmentHelper = signal(false);
      canFinishEscrowChange = output<boolean>();
+     private readonly escrowSearchQuery = signal('');
+     private readonly escrowInteracted = signal(false);
+     private readonly isEscrowValid = signal(true);
 
      @Input() isConditional = false;
 
@@ -53,6 +57,23 @@ export class EscrowsFinishComponent {
                this.canFinishEscrowChange.emit(this.canFinishEscrow());
           });
      }
+
+     handleEscrowSearchQueryChange(query: string) {
+          const trimmedQuery = query?.trim() ?? '';
+          this.escrowSearchQuery.set(trimmedQuery);
+          this.escrowInteracted.set(trimmedQuery.length > 0);
+     }
+
+     onEscrowValidationChange(isValid: boolean) {
+          this.isEscrowValid.set(isValid);
+     }
+
+     validationErrorMessages = computed(() => {
+          if (this.escrowInteracted() && this.escrowSearchQuery() && !this.isEscrowValid()) {
+               return ['No matching escrow found.'];
+          }
+          return [];
+     });
 
      public get activeTab() {
           return this.viewModel.activeTab();
@@ -85,6 +106,8 @@ export class EscrowsFinishComponent {
 
      public onEscrowSelected(item: SelectItem | null) {
           if (!item?.id) {
+                this.escrowSearchQuery.set('');
+                this.escrowInteracted.set(false);
                this.escrowStoreService.setField('escrowSequenceNumber', '');
                this.escrowStoreService.setField('escrowOwner', '');
                return;

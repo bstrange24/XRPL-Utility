@@ -1,5 +1,5 @@
 import { CommonModule } from '@angular/common';
-import { ChangeDetectionStrategy, Component, inject, input, output, signal } from '@angular/core';
+import { ChangeDetectionStrategy, Component, computed, effect, inject, input, output, signal } from '@angular/core';
 import { FormsModule } from '@angular/forms';
 import { CredentialStore } from '../../../../services/credentials/credential-store/credential-store.service';
 import { CredentialUtilService } from '../../../../services/credentials/credential-util/credential-util.service';
@@ -11,11 +11,12 @@ import { LucideAngularModule } from 'lucide-angular';
 import { AppConstants } from '../../../../core/app.constants';
 import { FieldHelperComponent } from '../../../shared/field-helper/field-helper.component';
 import { ErrorMessageComponent } from '../../../shared/ui-components/error-message/error-message.component';
+import { ValidationErrorsComponent } from '../../../shared/validation-errors/validation-errors.component';
 
 @Component({
      selector: 'app-credential-verify',
      standalone: true,
-     imports: [CommonModule, FormsModule, FieldHelperComponent, SelectSearchDropdownComponent, NgIcon, LucideAngularModule, ErrorMessageComponent],
+     imports: [CommonModule, FormsModule, FieldHelperComponent, SelectSearchDropdownComponent, NgIcon, LucideAngularModule, ErrorMessageComponent, ValidationErrorsComponent],
      templateUrl: './credential-verify.component.html',
      styleUrl: './credential-verify.component.css',
      changeDetection: ChangeDetectionStrategy.OnPush,
@@ -33,6 +34,7 @@ export class CredentialVerifyComponent {
      view = input.required<any>();
      creds = input.required<any>();
      canSubmit = input<boolean>(false);
+     resetValidation = input<number>(0);
 
      // Outputs to parent
      performAction = output<void>();
@@ -45,10 +47,33 @@ export class CredentialVerifyComponent {
      showCredentialVerifySelectorHelper = signal(false);
      showCredentialTypeHelper = signal(false);
      showCredentialIdHelper = signal(false);
+     hasUserInteracted = signal(false);
+     validationErrorMessages = computed(() => this.hasUserInteracted() && !this.credentialStore.credentialID() ? ['Credential selection is required.'] : []);
+
+     constructor() {
+          effect(() => {
+               this.resetValidation();
+               this.hasUserInteracted.set(false);
+          });
+     }
 
      // Forward events to parent if needed
      handleSearchQueryChange(query: string) {
+          const trimmedQuery = query?.trim() ?? '';
+          if (trimmedQuery) {
+               this.hasUserInteracted.set(true);
+          } else {
+               this.hasUserInteracted.set(false);
+          }
           this.searchQueryChange.emit(query);
+     }
+
+     onCredentialSelected(item: any) {
+          if (!item) {
+               // Clearing or starting a new dropdown search removes the stale selection error.
+               this.hasUserInteracted.set(false);
+          }
+          this.selectCredential.emit({ item, source: 'dropdown' });
      }
 
      handleDestinationChange(item: any) {

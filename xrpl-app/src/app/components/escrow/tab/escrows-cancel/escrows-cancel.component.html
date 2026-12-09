@@ -20,7 +20,7 @@
                </div>
 
                <div class="relative">
-                    <app-select-search-dropdown [items]="viewModel.escrowItems()" [value]="viewModel.selectedEscrowItem()" (valueChange)="onEscrowSelected($event)" placeholder="Search by amount, address, or sequence..." emptyMessage="No escrows available" />
+                    <app-select-search-dropdown [items]="viewModel.escrowItems()" [value]="viewModel.selectedEscrowItem()" (searchQueryChange)="handleEscrowSearchQueryChange($event)" (valueChange)="onEscrowSelected($event)" (isValid)="onEscrowValidationChange($event)" placeholder="Search by amount, address, or sequence..." emptyMessage="No escrows available" />
                </div>
                <app-field-helper title="Select Escrow" [items]="escrowSelectorHelperItems" [show]="showEscrowSelectorHelper" />
           </div>
@@ -114,6 +114,8 @@
      </div>
      }
 </div>
+
+<app-validation-errors [errors]="validationErrorMessages()" title="Escrow cancel validation issues:" />
 
 <!-- Expired Warning -->
 @if ((activeTab === 'cancelEscrow' || activeTab === 'finishEscrow') && viewModel.selectedEscrowIsExpired()) {

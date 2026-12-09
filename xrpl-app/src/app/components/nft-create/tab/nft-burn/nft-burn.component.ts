@@ -79,6 +79,24 @@ export class NftBurnComponent {
      // Signals
      showSelectNftHelper = signal(false);
      showNftHelper = signal(false);
+     nftSearchQuery = signal('');
+     nftSearchInteracted = signal(false);
+     isNftSearchValid = signal(true);
+
+     handleNftSearchQueryChange(query: string) {
+          const trimmed = query?.trim() ?? '';
+          this.nftSearchQuery.set(trimmed);
+          this.nftSearchInteracted.set(trimmed.length > 0);
+     }
+     onNftSearchValidationChange(isValid: boolean) {
+          this.isNftSearchValid.set(isValid);
+     }
+     nftDropdownValidationErrors = () => {
+          if (this.nftSearchInteracted() && this.nftSearchQuery() && !this.isNftSearchValid()) {
+               return ['No matching NFT found.'];
+          }
+          return [];
+     }
 
      get nftId() {
           return this.nftCreateStoreService.nftId();
@@ -89,6 +107,10 @@ export class NftBurnComponent {
      }
 
      onNftSelected(item: SelectItem | null) {
+          if (!item) {
+               this.nftSearchQuery.set('');
+               this.nftSearchInteracted.set(false);
+          }
           const id = item?.id || '';
 
           this.nftCreateStoreService.setField('nftId', id);

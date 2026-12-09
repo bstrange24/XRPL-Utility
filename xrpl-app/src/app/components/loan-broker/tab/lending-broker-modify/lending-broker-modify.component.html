@@ -19,7 +19,7 @@
                </div>
 
                <div class="relative">
-                    <app-select-search-dropdown [items]="brokerItems()" [value]="selectedBrokerItem()" [showShortAddress]="false" (valueChange)="onBrokerSelected($event)" placeholder="Search by Broker ID, Vault ID, or owner..." emptyMessage="No loan brokers available to modify" />
+                    <app-select-search-dropdown [items]="brokerItems()" [value]="selectedBrokerItem()" [showShortAddress]="false" (searchQueryChange)="handleBrokerSearchQueryChange($event)" (valueChange)="onBrokerSelected($event)" (isValid)="onBrokerSearchValidationChange($event)" placeholder="Search by Broker ID, Vault ID, or owner..." emptyMessage="No loan brokers available to modify" />
                </div>
                <app-field-helper title="Select Broker" [items]="brokerSelectorHelperItems" [show]="showBrokerSelectorHelper" />
           </div>
@@ -132,7 +132,7 @@
                     <app-field-helper title="Domain ID" [items]="domainIdHelperItems" [show]="showDomainIdHelper" />
                </div>
 
-                <!-- Management Fee Rate -->
+               <!-- Management Fee Rate -->
                <!-- <div>
                     <label class="label-primary">Management Fee Rate (%)</label>
                     <p class="text-secondary text-xs">1/10th basis point fee (0-10000 = 1%-10%)</p>
@@ -184,8 +184,8 @@
                </div> -->
           </div>
           }
-
-          <!-- Summary of validation errors -->
-          <app-validation-errors [errors]="validationErrorMessages()" title="Loan Broker modify validation issues:" />
      </div>
 </div>
+
+<!-- Summary of validation errors -->
+<app-validation-errors [errors]="validationErrorMessages()" title="Loan Broker modify validation issues:" />

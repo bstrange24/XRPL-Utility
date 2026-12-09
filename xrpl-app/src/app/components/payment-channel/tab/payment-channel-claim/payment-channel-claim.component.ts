@@ -78,6 +78,9 @@ export class PaymentChannelClaimComponent {
      showFundPaymentChannelAmountHelper = signal(false);
      showOptionalFieldsHelper = signal(false);
      isFocused = signal(false);
+     private readonly channelSearchQuery = signal('');
+     private readonly channelInteracted = signal(false);
+     private readonly isChannelValid = signal(true);
 
      constructor() {
           // Emit overall validation status whenever relevant signals change
@@ -120,8 +123,34 @@ export class PaymentChannelClaimComponent {
           return true;
      });
 
+     handleChannelSearchQueryChange(query: string) {
+          const trimmedQuery = query?.trim() ?? '';
+          this.channelSearchQuery.set(trimmedQuery);
+          if (trimmedQuery) {
+               this.channelInteracted.set(true);
+          } else {
+               this.channelInteracted.set(false);
+          }
+     }
+
+     handleChannelSelected(item: any) {
+          if (!item) {
+               this.channelSearchQuery.set('');
+               this.channelInteracted.set(false);
+          }
+          this.paymentChannelUtilService.setChannelId(item);
+     }
+
+     onChannelValidationChange(isValid: boolean) {
+          this.isChannelValid.set(isValid);
+     }
+
      validationErrorMessages = computed(() => {
           const errors: string[] = [];
+
+          if (this.channelInteracted() && this.channelSearchQuery() && !this.isChannelValid()) {
+               errors.push('No matching payment channel found.');
+          }
 
           if (this.amountValidatorService.isPaymentChannelAmountInvalid()) {
                errors.push('Amount must be greater than 0');

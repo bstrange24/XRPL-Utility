@@ -14,11 +14,13 @@ import { PermissionedDomainStoreService } from '../../../../services/permissione
 import { ToggleSliderComponent } from '../../../shared/toggle-slider/toggle-slider.component';
 import { ThemeService } from '../../../../services/utils/theme/theme.service';
 import { toSignal } from '@angular/core/rxjs-interop';
+import { ValidationErrorsComponent } from '../../../shared/validation-errors/validation-errors.component';
+import * as xrpl from 'xrpl';
 
 @Component({
      selector: 'app-trustline-issue',
      standalone: true,
-     imports: [CommonModule, FormsModule, FieldHelperComponent, FocusBorderDirective, SelectSearchDropdownComponent, NgIcon, ToggleSliderComponent],
+     imports: [CommonModule, FormsModule, FieldHelperComponent, FocusBorderDirective, SelectSearchDropdownComponent, NgIcon, ToggleSliderComponent, ValidationErrorsComponent],
      templateUrl: './trustline-issue.component.html',
      styleUrl: './trustline-issue.component.css',
      changeDetection: ChangeDetectionStrategy.OnPush,
@@ -54,7 +56,9 @@ export class TrustlineIssueComponent {
      searchQueryChange = output<string>();
      destinationChange = output<any>();
 
-     isDestinationValid = signal(false);
+     isDestinationValid = signal(true);
+     destinationInteracted = signal(false);
+     destinationSearchValue = signal('');
 
      // UI Signals
      showIouDestinationHelper = signal(false);
@@ -68,6 +72,14 @@ export class TrustlineIssueComponent {
      onDestinationValidationChange(isValid: boolean) {
           this.isDestinationValid.set(isValid);
      }
+
+     validationErrorMessages = computed(() => {
+          const address = this.destinationSearchValue() || this.destinationSearchQuery()?.trim() || '';
+          if (this.destinationInteracted() && address && !xrpl.isValidAddress(address)) {
+               return ['Destination address is invalid.'];
+          }
+          return [];
+     });
 
      isDestinationTagValid = computed(() => {
           const amount = this.xrplTxOptionsStore.destinationTag();
@@ -83,10 +95,20 @@ export class TrustlineIssueComponent {
      });
 
      handleSearchQueryChange(query: string) {
+          const trimmedQuery = query?.trim() ?? '';
+          this.destinationSearchValue.set(trimmedQuery);
+          this.destinationInteracted.set(trimmedQuery.length > 0);
           this.searchQueryChange.emit(query);
      }
 
      handleDestinationChange(item: any) {
+          if (!item) {
+               this.destinationSearchValue.set('');
+               this.destinationInteracted.set(false);
+          } else {
+               this.destinationSearchValue.set(item.id || '');
+               this.destinationInteracted.set(true);
+          }
           this.destinationChange.emit(item);
      }
 

@@ -20,8 +20,9 @@
                </div>
 
                <div class="relative">
-                    <app-select-search-dropdown [items]="viewModel.checkItems()" [value]="viewModel.selectedCheckItem()" (valueChange)="onCheckSelected($event)" placeholder="Search by amount, address, or Check ID..." emptyMessage="No checks available" />
+                    <app-select-search-dropdown [items]="viewModel.checkItems()" [value]="viewModel.selectedCheckItem()" (searchQueryChange)="handleCheckSearchQueryChange($event)" (valueChange)="onCheckSelected($event)" (isValid)="onCheckValidationChange($event)" placeholder="Search by amount, address, or Check ID..." emptyMessage="No checks available" />
                </div>
+
                <app-field-helper title="Select Check" [items]="checkCancelSelectorHelperItems" [show]="showCheckCancelSelectorHelper" />
           </div>
      </div>
@@ -116,6 +117,8 @@
      </div>
      }
 </div>
+
+<app-validation-errors [errors]="validationErrorMessages()" title="Check cancel validation issues:" />
 
 <!-- Show warning for expired checks -->
 @if (viewModel.selectedCheckIsExpired()) {

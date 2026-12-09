@@ -22,7 +22,7 @@
                          </div>
 
                          <div class="relative">
-                              <app-select-search-dropdown [items]="brokerItems()" [value]="selectedBrokerItem()" [showShortAddress]="false" (valueChange)="onBrokerSelected($event)" placeholder="Search by Broker ID, Vault ID, or owner..." emptyMessage="No loan brokers available" />
+                              <app-select-search-dropdown [items]="brokerItems()" [value]="selectedBrokerItem()" [showShortAddress]="false" (searchQueryChange)="handleBrokerSearchQueryChange($event)" (valueChange)="onBrokerSelected($event)" (isValid)="onBrokerSearchValidationChange($event)" placeholder="Search by Broker ID, Vault ID, or owner..." emptyMessage="No loan brokers available" />
                          </div>
                          <app-field-helper title="Select Broker" [items]="brokerSelectorHelperItems" [show]="showBrokerSelectorHelper" />
                     </div>
@@ -183,9 +183,9 @@
                     }
                </div>
                }
-
-               <!-- Summary of validation errors -->
-               <app-validation-errors [errors]="validationErrorMessages()" title="First-Loss Capital deposit validation issues:" />
           </div>
      </div>
 </div>
+
+<!-- Summary of validation errors -->
+<app-validation-errors [errors]="validationErrorMessages()" title="First-Loss Capital deposit validation issues:" />

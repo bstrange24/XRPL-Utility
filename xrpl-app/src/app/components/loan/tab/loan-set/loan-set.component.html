@@ -21,7 +21,7 @@
                          </div>
 
                          <div class="relative">
-                              <app-select-search-dropdown [items]="brokerItems()" [value]="selectedBrokerItem()" [showShortAddress]="false" (valueChange)="onBrokerSelected($event)" placeholder="Search for a Loan Broker..." emptyMessage="No Loan Brokers available. Create a Loan Broker first." />
+                              <app-select-search-dropdown [items]="brokerItems()" [value]="selectedBrokerItem()" [showShortAddress]="false" (searchQueryChange)="handleBrokerSearchQueryChange($event)" (valueChange)="onBrokerSelected($event)" (isValid)="onBrokerSearchValidationChange($event)" placeholder="Search for a Loan Broker..." emptyMessage="No Loan Brokers available. Create a Loan Broker first." />
                          </div>
 
                          <!-- @if (isClosedEndedVault() && (getSubscriptionDate() !== null || getRedemptionDate() !== null)) {
@@ -155,7 +155,7 @@
                <div class="space-y-2 mt-4">
                     <div>
                          <div class="field-label">
-                              <label for="counterparty" class="label-primary">Counterparty</label>
+                              <label for="counterparty" class="label-primary">Counterparty Address</label>
                          </div>
 
                          <div class="flex items-center gap-2">
@@ -167,6 +167,7 @@
 
                          <div class="relative">
                               <app-select-search-dropdown
+                                   #counterpartyDropdown
                                    app-focus-border
                                    [validateXrpAddress]="true"
                                    [showClearButton]="true"
@@ -176,8 +177,9 @@
                                    [items]="destinationItems()"
                                    [value]="selectedDestinationItem()"
                                    [searchQueryInput]="destinationSearchQuery()"
-                                   (searchQueryChange)="searchQueryChange.emit($event)"
+                                   (searchQueryChange)="handleCounterpartySearchQueryChange($event)"
                                    (valueChange)="onCounterpartyChange($event)"
+                                   (selected)="onCounterpartyChange($event)"
                                    (isValid)="onDestinationValidationChange($event)"
                                    placeholder="Enter or select counterparty address"
                               />
@@ -187,10 +189,20 @@
                     </div>
 
                     <div>
-                         <p class="text-xs text-gray-500 mb-1">Counterparty seed (if needed for cosigning):</p>
+                         <div class="field-label">
+                              <label for="counterparty-seed" class="label-primary">Counterparty Seed</label>
+                         </div>
+
+                         <div class="flex items-center gap-2">
+                              <p class="text-secondary">Counterparty seed (if needed for cosigning):</p>
+                              <!-- <button type="button" (click)="toggleCounterpartyHelper()" class="text-gray-400 hover:text-gray-600 pb-2">
+                                   <ng-icon name="heroQuestionMarkCircle" size="14" />
+                              </button> -->
+                         </div>
+
                          <div class="relative">
-                              <input type="text" class="input-base-with-validation font-mono text-sm" app-focus-border [isValid]="isCounterPartySeedValid() && counterpartySeed.length > 0" [isInvalid]="isCounterPartySeedInvalid() && counterpartySeed.length > 0" [ngModel]="counterpartySeed" (ngModelChange)="counterpartySeed = $event" placeholder="Counterparty seed (optional)" />
-                              <app-input-icons [isValid]="isCounterPartySeedValid() && counterpartySeed.length > 0" [isInvalid]="isCounterPartySeedInvalid() && counterpartySeed.length > 0" [showClear]="!!counterpartySeed" (clear)="counterpartySeed = ''" />
+                              <input type="text" class="input-base-with-validation font-mono text-sm" app-focus-border [isValid]="isCounterPartySeedValid() && counterpartySeedInput().length > 0" [isInvalid]="isCounterPartySeedInvalid() && counterpartySeedInput().length > 0" [ngModel]="counterpartySeedInput()" (ngModelChange)="counterpartySeed = $event" placeholder="Counterparty seed (optional)" />
+                              <app-input-icons [isValid]="isCounterPartySeedValid() && counterpartySeedInput().length > 0" [isInvalid]="isCounterPartySeedInvalid() && counterpartySeedInput().length > 0" [showClear]="!!counterpartySeedInput()" (clear)="clearCounterpartyPair()" />
                          </div>
                          @if (counterpartySeed && counterpartySeed.length > 0) {
                          <div class="mt-2">
@@ -215,7 +227,7 @@
                          </div>
 
                          <div class="relative">
-                              <textarea class="input-base-with-validation min-h-[80px]" app-focus-border [isValid]="isDataValid() && data.length > 0" [isInvalid]="isDataInvalid() && data.length > 0" [ngModel]="data" (ngModelChange)="data = $event" placeholder="Optional metadata (will be converted to hex)"></textarea>
+                              <textarea class="input-base-with-validation min-h-[140px]" app-focus-border [isValid]="isDataValid() && data.length > 0" [isInvalid]="isDataInvalid() && data.length > 0" [ngModel]="data" (ngModelChange)="data = $event" placeholder="Optional metadata (will be converted to hex)"></textarea>
 
                               <app-input-icons [isValid]="isDataValid() && data.length > 0" [isInvalid]="isDataInvalid() && data.length > 0" [showClear]="!!data" (clear)="data = ''" />
                          </div>

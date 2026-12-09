@@ -80,6 +80,24 @@ export class NftCancelOffersComponent {
      showSelectNftHelper = signal(false);
      showOfferIndexHelper = signal(false);
      isOfferIndexFocused = signal(false);
+     offerSearchQuery = signal('');
+     offerSearchInteracted = signal(false);
+     isOfferSearchValid = signal(true);
+
+     handleOfferSearchQueryChange(query: string) {
+          const trimmed = query?.trim() ?? '';
+          this.offerSearchQuery.set(trimmed);
+          this.offerSearchInteracted.set(trimmed.length > 0);
+     }
+     onOfferSearchValidationChange(isValid: boolean) {
+          this.isOfferSearchValid.set(isValid);
+     }
+     nftDropdownValidationErrors = () => {
+          if (this.offerSearchInteracted() && this.offerSearchQuery() && !this.isOfferSearchValid()) {
+               return ['No matching NFT offer found.'];
+          }
+          return [];
+     }
 
      onFocus(event: FocusEvent): void {
           const input = event.target as HTMLInputElement;
@@ -114,6 +132,10 @@ export class NftCancelOffersComponent {
      }
 
      onOfferSelected(item: SelectItem | null) {
+          if (!item) {
+               this.offerSearchQuery.set('');
+               this.offerSearchInteracted.set(false);
+          }
           const id = item?.id || '';
           this.nftCreateStoreService.setField('nftOfferId', id);
      }

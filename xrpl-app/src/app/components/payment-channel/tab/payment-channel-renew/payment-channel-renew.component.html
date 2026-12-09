@@ -17,7 +17,7 @@
                </button>
           </div>
           <div class="relative">
-               <app-select-search-dropdown [items]="viewModel.channelItems()" [value]="viewModel.selectedChannelItem()" (valueChange)="paymentChannelUtilService.setChannelId($event)" placeholder="Search by amount or channel Id..." emptyMessage="No Payment Channels available" />
+               <app-select-search-dropdown [items]="viewModel.channelItems()" [value]="viewModel.selectedChannelItem()" (searchQueryChange)="handleChannelSearchQueryChange($event)" (valueChange)="handleChannelSelected($event)" (isValid)="onChannelValidationChange($event)" placeholder="Search by amount or channel Id..." emptyMessage="No Payment Channels available" />
           </div>
           <app-field-helper title="Channel Selection" [items]="renewPaymentChannelDetailsHelperItems" [show]="showChannelSelectorHelper" />
      </div>
@@ -45,6 +45,8 @@
           </div>
      </div>
      }
+
+     <app-validation-errors [errors]="validationErrorMessages()" title="Payment channel renew validation issues:" />
 
      <!-- Expired warning for renewPaymentChannel tab -->
      @if (viewModel.selectedIsExpired()) {

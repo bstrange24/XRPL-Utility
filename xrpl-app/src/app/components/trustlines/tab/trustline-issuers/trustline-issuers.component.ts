@@ -13,11 +13,12 @@ import { NgIcon } from '@ng-icons/core';
 import { LucideAngularModule } from 'lucide-angular';
 import { AppConstants } from '../../../../core/app.constants';
 import { FieldHelperComponent } from '../../../shared/field-helper/field-helper.component';
+import { ValidationErrorsComponent } from '../../../shared/validation-errors/validation-errors.component';
 
 @Component({
      selector: 'app-trustline-issuers',
      standalone: true,
-     imports: [CommonModule, FormsModule, FieldHelperComponent, NgIcon, LucideAngularModule, FocusBorderDirective, SelectSearchDropdownComponent],
+     imports: [CommonModule, FormsModule, FieldHelperComponent, NgIcon, LucideAngularModule, FocusBorderDirective, SelectSearchDropdownComponent, ValidationErrorsComponent],
      templateUrl: './trustline-issuers.component.html',
      styleUrl: './trustline-issuers.component.css',
      changeDetection: ChangeDetectionStrategy.OnPush,
@@ -44,6 +45,61 @@ export class TrustlineIssuersComponent {
      showNewIssuerHelper = signal(false);
      showRemoveCurrencyHelper = signal(false);
      showRemoveIssuerHelper = signal(false);
+     removeCurrencySearchQuery = signal('');
+     removeIssuerSearchQuery = signal('');
+     removeCurrencyInteracted = signal(false);
+     removeIssuerInteracted = signal(false);
+     isRemoveCurrencyValid = signal(true);
+     isRemoveIssuerValid = signal(true);
+
+     handleRemoveCurrencySearchQueryChange(query: string) {
+          const trimmedQuery = query?.trim() ?? '';
+          this.removeCurrencySearchQuery.set(trimmedQuery);
+          this.removeCurrencyInteracted.set(trimmedQuery.length > 0);
+     }
+
+     handleRemoveIssuerSearchQueryChange(query: string) {
+          const trimmedQuery = query?.trim() ?? '';
+          this.removeIssuerSearchQuery.set(trimmedQuery);
+          this.removeIssuerInteracted.set(trimmedQuery.length > 0);
+     }
+
+     onRemoveCurrencyValidationChange(isValid: boolean) {
+          this.isRemoveCurrencyValid.set(isValid);
+     }
+
+     onRemoveIssuerValidationChange(isValid: boolean) {
+          this.isRemoveIssuerValid.set(isValid);
+     }
+
+     handleRemoveCurrencyChange(item: SelectItem | null) {
+          if (!item) {
+               this.removeCurrencySearchQuery.set('');
+               this.removeCurrencyInteracted.set(false);
+          }
+          this.currencySelected.emit(item);
+     }
+
+     handleRemoveIssuerChange(item: SelectItem | null) {
+          if (!item) {
+               this.removeIssuerSearchQuery.set('');
+               this.removeIssuerInteracted.set(false);
+          }
+          this.issuerSelected.emit(item);
+     }
+
+     validationErrorMessages = computed(() => {
+          const errors: string[] = [];
+          if (this.removeCurrencyInteracted() && this.removeCurrencySearchQuery() && !this.isRemoveCurrencyValid()) {
+               errors.push('No matching currency found.');
+          }
+          if (this.removeIssuerInteracted() && this.removeIssuerSearchQuery() && !this.isRemoveIssuerValid()) {
+               errors.push('No matching issuer found.');
+          }
+          if (this.hasInvalidCurrencyCode()) errors.push('Invalid Currency Code');
+          if (this.isInvalidAddress()) errors.push('Please enter a valid XRP address.');
+          return errors;
+     });
 
      hasValidCurrencyCode = computed(() => {
           const code = this.currencyStoreService.newCurrency()?.trim();

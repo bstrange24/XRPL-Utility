@@ -65,6 +65,10 @@ export class CurrencyFormSectionComponent implements OnChanges {
      public isAmountTouched = signal(false);
      public amountValue = signal<number | null>(null);
      isFocused = signal(false);
+     private readonly currencySearchQuery = signal('');
+     private readonly issuerSearchQuery = signal('');
+     private readonly currencyInteracted = signal(false);
+     private readonly issuerInteracted = signal(false);
 
      constructor() {
           // Emit overall validation status
@@ -126,7 +130,17 @@ export class CurrencyFormSectionComponent implements OnChanges {
 
      // Currency Code Validation
      onCurrencyChange(item: any) {
+          if (!item) {
+               this.currencySearchQuery.set('');
+               this.currencyInteracted.set(false);
+          }
           this.currencyChange.emit(item);
+     }
+
+     onCurrencySearchQueryChange(query: string) {
+          const trimmedQuery = query?.trim() ?? '';
+          this.currencySearchQuery.set(trimmedQuery);
+          this.currencyInteracted.set(trimmedQuery.length > 0);
      }
 
      onCurrencyValidationChange(isValid: boolean) {
@@ -173,7 +187,17 @@ export class CurrencyFormSectionComponent implements OnChanges {
 
      // Issuer Validation
      onIssuerChange(item: any) {
+          if (!item) {
+               this.issuerSearchQuery.set('');
+               this.issuerInteracted.set(false);
+          }
           this.issuerChange.emit(item);
+     }
+
+     onIssuerSearchQueryChange(query: string) {
+          const trimmedQuery = query?.trim() ?? '';
+          this.issuerSearchQuery.set(trimmedQuery);
+          this.issuerInteracted.set(trimmedQuery.length > 0);
      }
 
      onIssuerValidationChange(isValid: boolean) {
@@ -310,10 +334,11 @@ export class CurrencyFormSectionComponent implements OnChanges {
      public getValidationErrors = computed(() => {
           const errors: string[] = [];
 
-          if (!this.isCurrencyValid() && this.selectedCurrency?.display) {
-               errors.push(`Invalid currency code: ${this.currencyErrorMessage()}`);
+          if (this.currencyInteracted() && this.currencySearchQuery() && !this.isCurrencyValid()) {
+               const currencyMessage = this.currencyErrorMessage();
+               errors.push(currencyMessage ? `Invalid currency code: ${currencyMessage}` : 'No matching currency found.');
           }
-          if (!this.isIssuerValid() && this.selectedIssuer?.id) {
+          if (this.issuerInteracted() && this.issuerSearchQuery() && !this.isIssuerValid()) {
                errors.push('Invalid issuer address');
           }
           if (this.isAmountInvalid()) {

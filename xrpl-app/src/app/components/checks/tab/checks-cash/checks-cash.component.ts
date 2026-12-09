@@ -77,9 +77,25 @@ export class ChecksCashComponent {
      showCashAmountHelper = signal(false);
      showDeliverMinHelper = signal(false);
      isFocused = signal(false);
+     private readonly checkSearchQuery = signal('');
+     private readonly checkInteracted = signal(false);
+     private readonly isCheckValid = signal(true);
+
+     handleCheckSearchQueryChange(query: string) {
+          const trimmedQuery = query?.trim() ?? '';
+          this.checkSearchQuery.set(trimmedQuery);
+          if (trimmedQuery) this.checkInteracted.set(true);
+          else this.checkInteracted.set(false);
+     }
+
+     onCheckValidationChange(isValid: boolean) {
+          this.isCheckValid.set(isValid);
+     }
 
      onCheckSelected(item: SelectItem | null) {
           if (!item?.id) {
+               this.checkSearchQuery.set('');
+               this.checkInteracted.set(false);
                this.checksStoreService.setField('checkIdField', '');
                this.checksStoreService.setField('checkCreator', '');
                this.checksStoreService.setField('amount', '');
@@ -137,6 +153,9 @@ export class ChecksCashComponent {
 
      validationErrorMessagesForCash = computed(() => {
           const errors: string[] = [];
+          if (this.checkInteracted() && this.checkSearchQuery() && !this.isCheckValid()) {
+               errors.push('No matching check found.');
+          }
           const amountStr = this.checksStoreService.amount()?.trim() ?? '';
           const totalCheck = Number(this.checksStoreService.totalCheckAmount() || 0);
 

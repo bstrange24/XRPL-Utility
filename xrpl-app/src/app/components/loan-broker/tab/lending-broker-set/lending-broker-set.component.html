@@ -22,7 +22,7 @@
 
                     <!-- Vault dropdown with ownership filtering -->
                     <div class="relative">
-                         <app-select-search-dropdown [items]="vaultItems()" [value]="selectedVaultItem()" (valueChange)="onVaultSelected($event)" placeholder="Search by Vault ID or owner..." emptyMessage="No eligible vaults. A Loan Broker needs a closed-ended vault that you own (create it on the Vault page with Vault Kind = Closed-ended)." />
+                         <app-select-search-dropdown [items]="vaultItems()" [value]="selectedVaultItem()" (searchQueryChange)="handleVaultSearchQueryChange($event)" (valueChange)="onVaultSelected($event)" (isValid)="onVaultSearchValidationChange($event)" placeholder="Search by Vault ID or owner..." emptyMessage="No eligible vaults. A Loan Broker needs a closed-ended vault that you own (create it on the Vault page with Vault Kind = Closed-ended)." />
                     </div>
 
                     @if (getSelectedVaultDates(); as dates) {
@@ -152,7 +152,7 @@
                          </div>
 
                          <div class="relative">
-                              <app-select-search-dropdown [items]="permissionedDomainItems()" [value]="selectedPermissionedDomainItem()" (valueChange)="onPermissionedDomainSelected($event)" placeholder="Select a Permissioned Domain ID..." emptyMessage="No Permissioned Domains found for this account" />
+                              <app-select-search-dropdown [items]="permissionedDomainItems()" [value]="selectedPermissionedDomainItem()" (searchQueryChange)="handleDomainSearchQueryChange($event)" (valueChange)="onPermissionedDomainSelected($event)" (isValid)="onDomainSearchValidationChange($event)" placeholder="Select a Permissioned Domain ID..." emptyMessage="No Permissioned Domains found for this account" />
                          </div>
 
                          @if (permissionedDomainStoreService.domainId()) {
@@ -260,7 +260,7 @@
                </div>
           </div>
      </div>
-
-     <!-- Summary of validation errors -->
-     <app-validation-errors [errors]="validationErrorMessages()" title="Loan Broker validation issues:" />
 </div>
+
+<!-- Summary of validation errors -->
+<app-validation-errors [errors]="validationErrorMessages()" title="Loan Broker validation issues:" />
