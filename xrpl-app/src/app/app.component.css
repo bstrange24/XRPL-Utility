@@ -206,6 +206,19 @@
 }
 
 @media (min-width: 1024px) {
+     .app-main-grid>.wallet-drawer {
+          height: 664px;
+          align-self: start;
+     }
+
+     .app-layout.sidebar-collapsed .app-main-grid>.wallet-drawer {
+          margin-left: -177px;
+     }
+
+     .app-main-grid>.wallet-drawer .wallet-panel-body {
+          height: 675px !important;
+     }
+
      .app-main-grid {
           grid-template-columns: minmax(270px, 300px) minmax(360px, 1fr);
      }
@@ -623,9 +636,9 @@
 
      .wallet-drawer {
           position: fixed;
-          inset: 160px auto 12px 12px;
-          z-index: 70;
-          width: calc(100vw - 24px) !important;
+           inset: 204px 13px 12px 13px;
+           z-index: 90;
+           width: auto !important;
           height: calc(100dvh - 216px);
           margin: 0;
           border: 1px solid #e2e8f0;

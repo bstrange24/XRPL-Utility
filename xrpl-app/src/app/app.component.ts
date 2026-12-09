@@ -47,6 +47,7 @@ export class AppComponent extends WalletDestinationBase implements OnInit {
      mobileInspectorOpen = signal(false);
      accountMenuOpen = signal(false);
      walletSearch = signal('');
+     readonly accountMenuUngroupedCollapsed = signal(false);
      inspectorTab = signal<'summary' | 'details'>('summary');
      private readonly destroyRef = inject(DestroyRef);
      private readonly router = inject(Router);
@@ -135,6 +136,32 @@ export class AppComponent extends WalletDestinationBase implements OnInit {
                });
      });
 
+     readonly groupedAccountMenuWallets = computed(() => {
+          const items = this.filteredAccountMenuWallets();
+          const groups = this.walletManager.groups();
+          const sections = groups
+               .map(group => ({
+                    groupId: group.id,
+                    groupName: group.name,
+                    collapsed: group.collapsed,
+                    items: items.filter(item => item.wallet.groupId === group.id),
+               }))
+               .filter(section => section.items.length > 0);
+          const ungroupedItems = items.filter(item => {
+               const groupId = item.wallet.groupId;
+               return !groupId || !groups.some(group => group.id === groupId);
+          });
+          if (ungroupedItems.length > 0) {
+               sections.push({
+                    groupId: 'ungrouped',
+                    groupName: 'Ungrouped',
+                    collapsed: this.accountMenuUngroupedCollapsed(),
+                    items: ungroupedItems,
+               });
+          }
+          return sections;
+     });
+
      readonly accountMenuSelectedName = computed(() => {
           const wallet = this.walletManager.currentWallet();
           return wallet?.name || (wallet?.address ? `Wallet ${this.walletManager.selectedIndex() + 1}` : 'Accounts');
@@ -147,8 +174,8 @@ export class AppComponent extends WalletDestinationBase implements OnInit {
      });
 
      readonly accountMenuSelectedAddress = computed(() => {
-          const address = this.walletManager.currentWallet()?.address || '';
-          return address.length > 10 ? `${address.slice(0, 5)}...${address.slice(-5)}` : address;
+          const wallet = this.walletManager.currentWallet();
+          return wallet?.address || wallet?.classicAddress || '';
      });
 
      readonly accountMenuSelectedIndex = computed(() => this.walletManager.selectedIndex());
@@ -188,6 +215,14 @@ export class AppComponent extends WalletDestinationBase implements OnInit {
      closeAccountMenu(): void {
           this.accountMenuOpen.set(false);
           this.walletSearch.set('');
+     }
+
+     toggleAccountMenuGroup(groupId: string, collapsed: boolean): void {
+          if (groupId === 'ungrouped') {
+               this.accountMenuUngroupedCollapsed.set(!collapsed);
+               return;
+          }
+          this.walletManager.setGroupCollapsed(groupId, !collapsed);
      }
 
      setWalletSearch(event: Event): void {

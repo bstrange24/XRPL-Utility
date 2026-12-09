@@ -44,17 +44,19 @@
                <!-- Primary Actions -->
                <div class="flex flex-col gap-3 sm:flex-row">
                     <app-button-tooltip [tooltipText]="!canSubmit() ? 'Cannot set NFT minter. Form is invalid.' : !connectionGuard.isConnectionReady() ? 'Connection not ready. Please wait.' : isNftMinterInvalid() ? 'NFT minter configuration is invalid. Check your settings.' : ''">
-                         <button type="button" class="btn-primary" (click)="(canSubmit() && connectionGuard.isConnectionReady() && !isNftMinterInvalid()) ? performAction.emit('Y') : null" [disabled]="false" [class.opacity-50]="!canSubmit() || !connectionGuard.isConnectionReady() || isNftMinterInvalid()" [attr.aria-disabled]="!canSubmit() || !connectionGuard.isConnectionReady() || isNftMinterInvalid()">{{ accountConfiguratorUtilService.setNftMinterButtonLabel() }}</button>
+                         <button type="button" class="btn-primary" (click)="(canSubmit() && connectionGuard.isConnectionReady() && !isNftMinterInvalid()) ? performAction.emit('Y') : null" [disabled]="false" [class.opacity-50]="!canSubmit() || !connectionGuard.isConnectionReady() || isNftMinterInvalid()" [attr.aria-disabled]="!canSubmit() || !connectionGuard.isConnectionReady() || isNftMinterInvalid()">
+                              {{ isMobileViewport() ? 'Set Minter' : accountConfiguratorUtilService.setNftMinterButtonLabel() }}
+                         </button>
                     </app-button-tooltip>
 
                     <app-button-tooltip [tooltipText]="!canSubmit() ? 'Cannot remove NFT minter. Form is invalid.' : !connectionGuard.isConnectionReady() ? 'Connection not ready. Please wait.' : ''">
-                         <button type="button" class="btn-red" (click)="(canSubmit() && connectionGuard.isConnectionReady() && !isNftMinterInvalid()) ? performAction.emit('N') : null" [disabled]="false" [class.opacity-50]="!canSubmit() || !connectionGuard.isConnectionReady()" [attr.aria-disabled]="!canSubmit() || !connectionGuard.isConnectionReady()">{{ accountConfiguratorUtilService.removeNftMinterButtonLabel() }}</button>
+                         <button type="button" class="btn-red" (click)="(canSubmit() && connectionGuard.isConnectionReady() && !isNftMinterInvalid()) ? performAction.emit('N') : null" [disabled]="false" [class.opacity-50]="!canSubmit() || !connectionGuard.isConnectionReady()" [attr.aria-disabled]="!canSubmit() || !connectionGuard.isConnectionReady()">{{ isMobileViewport() ? 'Remove Minter' : accountConfiguratorUtilService.removeNftMinterButtonLabel() }}</button>
                     </app-button-tooltip>
                </div>
 
                <!-- Secondary Actions -->
                <div class="flex items-center justify-end">
-                    <button type="button" (click)="clearMinterAddresField()" class="btn-secondary">Clear Minter Address</button>
+                    <button type="button" (click)="clearMinterAddresField()" class="btn-secondary">{{ isMobileViewport() ? 'Clear Address' : 'Clear Minter Address' }}</button>
                </div>
           </div>
      </div>
@@ -184,7 +186,7 @@
           <app-field-helper title="Domain" [items]="domainHelperItems" [show]="showDomainHelper" />
 
           @if (accountConfiguratorStoreService.domain()) {
-          <div class="mt-4 rounded-2xl border border-gray-100 bg-gray-50 p-4"  [style.background]="isDark() ? '#111827 !important' : null" [style.border-color]="isDark() ? '#334155' : null">
+          <div class="mt-4 rounded-2xl border border-gray-100 bg-gray-50 p-4" [style.background]="isDark() ? '#111827 !important' : null" [style.border-color]="isDark() ? '#334155' : null">
                <div class="flex items-start justify-between gap-4">
                     <div class="flex-1">
                          <p class="mb-1 text-xs font-semibold uppercase tracking-wider text-gray-500">Stored as Hex</p>
@@ -274,7 +276,7 @@
 
           <!-- RIGHT: secondary / utility actions -->
           <div class="right-buttons">
-               <button type="button" (click)="clearFields()" class="btn-secondary">Clear Meta Data Fields</button>
+               <button type="button" (click)="clearFields()" class="btn-secondary">{{ isMobileViewport() ? 'Clear Fields' : 'Clear Meta Data Fields' }}</button>
           </div>
      </div>
 </div>

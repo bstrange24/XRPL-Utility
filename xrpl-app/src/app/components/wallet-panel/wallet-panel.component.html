@@ -92,7 +92,7 @@
                                    <span class="truncate text-sm font-semibold" [class.text-gray-800]="!isDark()" [class.text-gray-100]="isDark()">{{ section.name }}</span>
                                    <span class="text-xs" [class.text-gray-500]="!isDark()" [class.text-gray-400]="isDark()">({{ section.wallets.length }})</span>
                                    @if (section.hasSelectedWallet) {
-                                   <span class="shrink-0 rounded-full bg-white-100 border border-green-600 px-2 py-0.5 text-[9px] text-green-800" aria-label="Contains the selected wallet" [class.bg-blue-900]="isDark()" [class.text-blue-200]="isDark()" [class.border-blue-200]="isDark()"> Selected </span>
+                                   <span class="wallet-selected-badge shrink-0 rounded-full border px-2 py-0.5 text-[9px]" aria-label="Contains the selected wallet"> Selected </span>
                                    }
                               </button>
                               } @if (section.group) {
@@ -207,7 +207,7 @@
                                                   </button>
                                                   } @else {
                                                   <!-- Show "Selected" badge instead of button -->
-                                                  <span class="active-badge flex items-center gap-1">
+                                                  <span class="active-badge wallet-active-badge flex items-center gap-1">
                                                        <lucide-icon name="check" size="12" />
                                                        <span class="hidden sm:inline">Active</span>
                                                   </span>

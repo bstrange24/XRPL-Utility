@@ -9,3 +9,8 @@
      background: linear-gradient(135deg, #2a1b20 0%, #111827 72%) !important;
      border-color: #ef4444 !important;
 }
+
+.wallet-operation-result-failure .wallet-operation-error {
+     width: calc(100% + 58px);
+     margin-left: -58px;
+}

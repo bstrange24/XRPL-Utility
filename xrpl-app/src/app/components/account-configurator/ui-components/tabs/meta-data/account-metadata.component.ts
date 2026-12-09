@@ -1,4 +1,4 @@
-import { ChangeDetectionStrategy, Component, computed, effect, inject, input, output, signal } from '@angular/core';
+import { ChangeDetectionStrategy, Component, computed, effect, HostListener, inject, input, output, signal } from '@angular/core';
 import { AccountConfiguratorStoreService } from '../../../../../services/account-configurator/account-configurator-store/account-configurator-store.service';
 import { AccountConfiguratorUtilService } from '../../../../../services/account-configurator/account-configurator-util/account-configurator-util.service';
 import { TransactionUiService } from '../../../../../services/transaction-ui/transaction-ui.service';
@@ -31,6 +31,13 @@ import { ThemeService } from '../../../../../services/utils/theme/theme.service'
      changeDetection: ChangeDetectionStrategy.OnPush,
 })
 export class AccountMetadataComponent {
+     readonly isMobileViewport = signal(typeof window !== 'undefined' && window.matchMedia('(max-width: 639px)').matches);
+
+     @HostListener('window:resize')
+     updateMobileViewport(): void {
+          this.isMobileViewport.set(typeof window !== 'undefined' && window.matchMedia('(max-width: 639px)').matches);
+     }
+
      public readonly accountConfiguratorViewModelService = inject(AccountConfiguratorViewModelService);
      public readonly connectionGuard = inject(ConnectionGuardService);
      private readonly walletManagerService = inject(WalletManagerService);

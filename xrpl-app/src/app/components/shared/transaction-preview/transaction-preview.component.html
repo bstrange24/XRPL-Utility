@@ -79,7 +79,7 @@
                } @else {
                <span class="text-xs font-semibold uppercase tracking-wider" [class.text-red-700]="!isDark()" [class.text-red-300]="isDark()">Wallet operation failed</span>
                <h3 class="mt-1.5 text-xl font-semibold leading-snug" [class.text-red-950]="!isDark()" [class.text-red-100]="isDark()">Wallet {{ wallet.action }} failed</h3>
-               <div class="mt-4 rounded-xl border p-3" [style.border-color]="isDark() ? '#334155' : '#fecaca'" [style.background]="isDark() ? '#111827' : 'rgba(255,255,255,0.82)'">
+               <div class="wallet-operation-error mt-4 rounded-xl border p-3" [style.border-color]="isDark() ? '#334155' : '#fecaca'" [style.background]="isDark() ? '#111827' : 'rgba(255,255,255,0.82)'">
                     <p class="text-xs font-medium tracking-wide" [class.text-gray-500]="!isDark()" [class.text-slate-400]="isDark()">Error</p>
                     <p class="mt-1 text-sm" [class.text-red-800]="!isDark()" [class.text-red-200]="isDark()">{{ wallet.message || 'Wallet operation could not be completed.' }}</p>
                </div>

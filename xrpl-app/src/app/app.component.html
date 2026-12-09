@@ -82,19 +82,30 @@
                          </div>
                          <input type="search" class="account-selector-search" [value]="walletSearch()" (input)="setWalletSearch($event)" placeholder="Search wallets" aria-label="Search wallets" />
                          <div class="account-selector-list">
-                              @for (item of filteredAccountMenuWallets(); track item.wallet.address) {
-                              <button type="button" class="account-selector-option" [class.active]="item.index === accountMenuSelectedIndex()" (click)="selectMenuWallet(item.index)">
-                                   <span class="account-selector-option-copy">
-                                        <strong>{{ item.wallet.name || ('Wallet ' + (item.index + 1)) }}</strong>
-                                        <span>{{ item.wallet.address | slice:0:5 }}...{{ item.wallet.address | slice:-5 }} · {{ item.groupName }}</span>
-                                   </span>
-                                   <span class="account-selector-option-actions">
-                                        <button type="button" class="account-selector-copy-button" (click)="copyUtilService.copyAddress(item.wallet.address); $event.stopPropagation()" [attr.aria-label]="'Copy ' + (item.wallet.name || 'wallet') + ' address'" title="Copy address">
-                                             <lucide-icon name="copy" size="14"></lucide-icon>
-                                        </button>
-                                        <span class="account-selector-option-balance">{{ item.wallet.balance || 0 | number:'1.2-2' }} XRP</span>
-                                   </span>
-                              </button>
+                              @for (section of groupedAccountMenuWallets(); track section.groupId) {
+                              <div class="account-selector-group">
+                                   <button type="button" class="account-selector-group-heading" (click)="toggleAccountMenuGroup(section.groupId, section.collapsed); $event.stopPropagation()" [attr.aria-expanded]="!section.collapsed" [attr.aria-label]="(section.collapsed ? 'Expand ' : 'Collapse ') + section.groupName + ' group'">
+                                        <span class="account-selector-group-heading-label">
+                                             <lucide-icon [name]="section.collapsed ? 'chevron-right' : 'chevron-down'" size="12"></lucide-icon>
+                                             <span>{{ section.groupName }}</span>
+                                        </span>
+                                        <span>{{ section.items.length }}</span>
+                                   </button>
+                                   @if (!section.collapsed) { @for (item of section.items; track item.wallet.address) {
+                                   <button type="button" class="account-selector-option" [class.active]="item.index === accountMenuSelectedIndex()" (click)="selectMenuWallet(item.index)">
+                                        <span class="account-selector-option-copy">
+                                             <strong>{{ item.wallet.name || ('Wallet ' + (item.index + 1)) }}</strong>
+                                             <span>{{ item.wallet.address | slice:0:5 }}...{{ item.wallet.address | slice:-5 }}</span>
+                                        </span>
+                                        <span class="account-selector-option-actions">
+                                             <button type="button" class="account-selector-copy-button" (click)="copyUtilService.copyAddress(item.wallet.address || item.wallet.classicAddress); $event.stopPropagation()" [attr.aria-label]="'Copy ' + (item.wallet.name || 'wallet') + ' address'" title="Copy address">
+                                                  <lucide-icon name="copy" size="14"></lucide-icon>
+                                             </button>
+                                             <span class="account-selector-option-balance">{{ item.wallet.balance || 0 | number:'1.2-2' }} XRP</span>
+                                        </span>
+                                   </button>
+                                   } }
+                              </div>
                               } @empty {
                               <div class="account-selector-empty">No matching accounts</div>
                               }
