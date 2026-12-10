@@ -51,6 +51,7 @@
                <app-summary-item
                     [selected]="vault.index === vaultStoreService.selectedVaultId()"
                     [selectedColor]="tab() === 'deleteVault' ? 'red' : 'green'"
+                    [closeInspectorOnClick]="tab() !== 'createVault'"
                     [copyValue]="vault.index"
                     copyTooltip="Copy Vault ID"
                     (onClick)="onVaultClick(vault)"

@@ -58,6 +58,7 @@
                     [selected]="isHighlightEnabled() && offer.index === selectedOfferIndex()"
                     [selectedColor]="nftOffersTransactionViewModelService.activeTab() === 'cancelNftOffer' ? 'red' : 'green'"
                     [isExpired]="offer.isExpired"
+                    [closeInspectorOnClick]="true"
                     [copyValue]="offer.index"
                     [copyTooltip]="'Copy Offer ID'"
                     (onCopyClick)="copyUtilService.copyAndToast($event, 'Offer ID')"

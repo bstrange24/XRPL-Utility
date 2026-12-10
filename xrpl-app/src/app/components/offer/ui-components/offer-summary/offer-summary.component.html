@@ -49,7 +49,7 @@
           @if (sortedOffers().length > 0) {
           <div class="flex-1 overflow-auto custom-scrollbar p-1">
                @for (offer of sortedOffers(); track offer.index) {
-               <app-summary-item [selected]="false" [copyValue]="offer.index" copyTooltip="Copy Offer Index" (onClick)="onOfferClick(offer)" (onCopyClick)="copyUtilService.copyAndToast($event, 'Offer Index')">
+               <app-summary-item [selected]="false" [closeInspectorOnClick]="tab() !== 'createOffer'" [copyValue]="offer.index" copyTooltip="Copy Offer Index" (onClick)="onOfferClick(offer)" (onCopyClick)="copyUtilService.copyAndToast($event, 'Offer Index')">
                     <div item-content>
                          <div class="summary-item-content">
                               <!-- Status Icon based on offer type -->

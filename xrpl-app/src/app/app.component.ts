@@ -383,6 +383,18 @@ export class AppComponent extends WalletDestinationBase implements OnInit {
           if (!target.closest('.account-selector-wrap') && !target.closest('.account-selector-menu') && !target.closest('.mobile-drawer-actions')) {
                this.closeAccountMenu();
           }
+
+          if (target.closest('button, input, select, textarea, a.tooltip-link')) return;
+
+          const summaryItem = target.closest('app-summary-item');
+          const closeFlag = summaryItem?.querySelector<HTMLElement>('li[data-close-inspector-on-click="true"]');
+          if (!closeFlag) return;
+
+          if (this.isMobileViewport()) {
+               this.mobileInspectorOpen.set(false);
+          } else {
+               this.inspectorOpen.set(false);
+          }
      }
 
      @HostListener('document:keydown.escape')

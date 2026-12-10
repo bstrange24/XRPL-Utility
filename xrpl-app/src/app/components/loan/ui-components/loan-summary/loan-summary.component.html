@@ -47,7 +47,7 @@
           @if (sortedLoans().length > 0) {
           <div class="flex-1 overflow-auto custom-scrollbar p-1">
                @for (loan of sortedLoans(); track loan.id || loan.index) {
-               <app-summary-item [selected]="loan.id === loanUtilService.selectedLoanId()" [selectedColor]="tab() === 'deleteLoan' ? 'red' : 'green'" [isExpired]="loan.status === 'defaulted'" [class.border-red-200]="loan.status === 'defaulted'" [copyValue]="loan.id || loan.index || ''" copyTooltip="Copy Loan ID" (onClick)="onLoanClick(loan)" (onCopyClick)="copyUtilService.copyAndToast($event, 'Loan ID')">
+               <app-summary-item [selected]="loan.id === loanUtilService.selectedLoanId()" [selectedColor]="tab() === 'deleteLoan' ? 'red' : 'green'" [isExpired]="loan.status === 'defaulted'" [closeInspectorOnClick]="tab() !== 'createLoan'" [class.border-red-200]="loan.status === 'defaulted'" [copyValue]="loan.id || loan.index || ''" copyTooltip="Copy Loan ID" (onClick)="onLoanClick(loan)" (onCopyClick)="copyUtilService.copyAndToast($event, 'Loan ID')">
                     <div item-content>
                          <div class="summary-item-content">
                               <ng-icon name="heroCurrencyDollar" size="20" class="text-gray-400 mt-0.5 flex-shrink-0" />

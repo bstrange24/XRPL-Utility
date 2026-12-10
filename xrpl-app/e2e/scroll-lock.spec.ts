@@ -472,6 +472,58 @@ test.describe('overlay scroll lock and blur', () => {
           await expect(inspector).toBeHidden();
      });
 
+     test('dark theme preserves disabled blue and red button colors', async ({ page }) => {
+          await page.setViewportSize({ width: 1440, height: 900 });
+          await page.goto('/wallet-configurator');
+
+          await expect(page.locator('html')).toHaveClass(/dark/);
+          await page.getByRole('button', { name: 'Derive from Seed' }).click();
+          const blueButton = page.locator('.btn-blue.opacity-50');
+          await expect(blueButton).toBeVisible();
+          const blueStyles = await blueButton.evaluate(el => {
+               const styles = getComputedStyle(el);
+               return { background: styles.backgroundColor, border: styles.borderColor, color: styles.color };
+          });
+          expect(blueStyles.background).toBe('rgb(23, 37, 84)');
+          expect(blueStyles.border).toBe('rgb(96, 165, 250)');
+          expect(blueStyles.color).toBe('rgb(191, 219, 254)');
+
+          await blueButton.evaluate(el => {
+               el.classList.remove('opacity-50');
+               el.setAttribute('aria-disabled', 'false');
+          });
+          const enabledBlueStyles = await blueButton.evaluate(el => {
+               const styles = getComputedStyle(el);
+               return { background: styles.backgroundColor, border: styles.borderColor, color: styles.color };
+          });
+          expect(enabledBlueStyles.background).toBe('rgb(23, 37, 84)');
+          expect(enabledBlueStyles.border).toBe('rgb(96, 165, 250)');
+          expect(enabledBlueStyles.color).toBe('rgb(191, 219, 254)');
+
+          await page.getByRole('button', { name: 'Remove Custom Wallets' }).click();
+          const redButton = page.locator('.btn-red.opacity-50');
+          await expect(redButton).toBeVisible();
+          const redStyles = await redButton.evaluate(el => {
+               const styles = getComputedStyle(el);
+               return { background: styles.backgroundColor, border: styles.borderColor, color: styles.color };
+          });
+          expect(redStyles.background).toBe('rgb(69, 10, 10)');
+          expect(redStyles.border).toBe('rgb(248, 113, 113)');
+          expect(redStyles.color).toBe('rgb(252, 165, 165)');
+
+          await redButton.evaluate(el => {
+               el.classList.remove('opacity-50');
+               el.setAttribute('aria-disabled', 'false');
+          });
+          const enabledRedStyles = await redButton.evaluate(el => {
+               const styles = getComputedStyle(el);
+               return { background: styles.backgroundColor, border: styles.borderColor, color: styles.color };
+          });
+          expect(enabledRedStyles.background).toBe('rgb(69, 10, 10)');
+          expect(enabledRedStyles.border).toBe('rgb(248, 113, 113)');
+          expect(enabledRedStyles.color).toBe('rgb(252, 165, 165)');
+     });
+
      test('account dropdown and manage accounts lock scroll and blur page', async ({ page }) => {
           await page.goto('/');
           const toggle = page.locator('.desktop-accounts-toggle');

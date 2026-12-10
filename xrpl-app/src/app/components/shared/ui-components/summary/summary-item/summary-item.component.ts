@@ -20,8 +20,13 @@ export class SummaryItemComponent {
      secondaryCopyClick = output<string>();
 
      isExpired = input<boolean>(false);
+     closeInspectorOnClick = input<boolean>(false);
      onClick = output<void>();
      onCopyClick = output<string>();
+
+     onItemClick() {
+          this.onClick.emit();
+     }
 
      onCopy(event: Event) {
           event.stopPropagation();

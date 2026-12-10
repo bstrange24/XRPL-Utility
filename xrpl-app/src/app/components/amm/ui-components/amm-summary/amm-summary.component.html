@@ -47,7 +47,7 @@
           @if (sortedPools().length > 0) {
           <div class="flex-1 overflow-auto custom-scrollbar p-1">
                @for (pool of sortedPools(); track pool.poolAccount) {
-               <app-summary-item [selected]="selectedPoolAccount() === pool.poolAccount" [copyValue]="pool.poolAccount" copyTooltip="Copy AMM Account" (onClick)="onPoolClick(pool)" (onCopyClick)="copyUtilService.copyAndToast($event, 'AMM Account')">
+               <app-summary-item [selected]="selectedPoolAccount() === pool.poolAccount" [closeInspectorOnClick]="true" [copyValue]="pool.poolAccount" copyTooltip="Copy AMM Account" (onClick)="onPoolClick(pool)" (onCopyClick)="copyUtilService.copyAndToast($event, 'AMM Account')">
                     <div item-content>
                          <div class="summary-item-content">
                               <!-- Pool Icon -->

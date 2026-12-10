@@ -63,6 +63,7 @@ describe('SummaryItemComponent', () => {
           fixture.componentRef.setInput('secondaryCopyValue', '');
           fixture.componentRef.setInput('secondaryCopyTooltip', 'Copy to clipboard');
           fixture.componentRef.setInput('isExpired', false);
+          fixture.componentRef.setInput('closeInspectorOnClick', false);
 
           fixture.detectChanges();
 
@@ -103,6 +104,10 @@ describe('SummaryItemComponent', () => {
 
           it('should accept isExpired input', () => {
                expect(component.isExpired()).toBeFalse();
+          });
+
+          it('should default closeInspectorOnClick to false', () => {
+               expect(component.closeInspectorOnClick()).toBeFalse();
           });
 
           it('should update inputs when changed', () => {
@@ -171,6 +176,13 @@ describe('SummaryItemComponent', () => {
                fixture.detectChanges();
 
                expect(liElement.classes['border-red-200']).toBeTrue();
+          });
+
+          it('should expose closeInspectorOnClick as a data attribute', () => {
+               fixture.componentRef.setInput('closeInspectorOnClick', true);
+               fixture.detectChanges();
+
+               expect(liElement.attributes['data-close-inspector-on-click']).toBe('true');
           });
      });
 

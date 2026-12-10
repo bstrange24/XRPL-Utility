@@ -50,4 +50,5 @@ export class RightPanelService {
                mainInputs: this.inputs(),
           });
      }
+
 }
