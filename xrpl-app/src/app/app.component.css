@@ -253,16 +253,12 @@
 
      .context-inspector-backdrop {
           position: fixed;
-          inset: 36px 0 0 252px;
+          inset: 36px 0 0 0;
           z-index: 89;
           border: 0;
           background: rgba(15, 23, 42, 0.28);
           backdrop-filter: blur(2px);
           cursor: default;
-     }
-
-     .app-layout.sidebar-collapsed .context-inspector-backdrop {
-          left: 72px;
      }
 
      .app-main-grid>.context-inspector {
@@ -654,10 +650,10 @@
 
      .wallet-drawer {
           position: fixed;
-           inset: 204px 13px 12px 13px;
+           inset: 39px 13px 12px 13px;
            z-index: 90;
            width: auto !important;
-          height: calc(100dvh - 216px);
+          height: calc(100dvh - 51px);
           margin: 0;
           border: 1px solid #e2e8f0;
           border-radius: 16px;
@@ -684,10 +680,10 @@
 
      .context-inspector {
           position: fixed;
-          inset: 204px 12px 12px auto;
+          inset: 39px 12px 12px auto;
           z-index: 65;
           width: calc(100vw - 24px) !important;
-          height: calc(100dvh - 216px);
+          height: calc(100dvh - 51px);
           border-radius: 16px;
           box-shadow: -12px 12px 32px rgba(15, 23, 42, 0.18);
      }

@@ -2734,7 +2734,7 @@ body.scroll-locked .workspace-main .overflow-auto {
      top: 56px;
      left: 16px;
      z-index: 90;
-     width: min(360px, calc(100vw - 32px));
+     width: min(420px, calc(100vw - 32px));
      height: 675px;
      display: flex;
      flex-direction: column;
@@ -2771,6 +2771,16 @@ body.scroll-locked .workspace-main .overflow-auto {
      gap: 2px;
 }
 
+.account-selector-menu-header>.account-selector-menu-selected-actions {
+     min-width: 0;
+     display: grid;
+     grid-template-columns: repeat(2, 28px);
+     justify-content: end;
+     align-items: center;
+     column-gap: 6px;
+     row-gap: 2px;
+}
+
 .account-selector-menu-label {
      color: #94a3b8;
      font-size: 10px;
@@ -2805,6 +2815,8 @@ body.scroll-locked .workspace-main .overflow-auto {
 }
 
 .account-selector-menu-selected-actions>span {
+     grid-column: 1 / -1;
+     justify-self: end;
      color: #15803d;
      font-size: 12px;
      font-weight: 800;
@@ -2827,6 +2839,26 @@ body.scroll-locked .workspace-main .overflow-auto {
 }
 
 .account-selector-copy-button:hover {
+     border-color: #e2e8f0;
+     background: #f8fafc;
+     color: #475569;
+}
+
+.account-selector-close-button {
+     width: 28px;
+     height: 28px;
+     flex: none;
+     border: 1px solid transparent;
+     border-radius: 8px;
+     display: inline-flex;
+     align-items: center;
+     justify-content: center;
+     background: transparent;
+     color: #94a3b8;
+     cursor: pointer;
+}
+
+.account-selector-close-button:hover {
      border-color: #e2e8f0;
      background: #f8fafc;
      color: #475569;
@@ -3041,6 +3073,16 @@ body.scroll-locked .workspace-main .overflow-auto {
      color: #cbd5e1;
 }
 
+.dark .account-selector-close-button {
+     color: #94a3b8;
+}
+
+.dark .account-selector-close-button:hover {
+     border-color: #334155;
+     background: #1e293b;
+     color: #cbd5e1;
+}
+
 .dark .account-selector-manage {
      background: rgba(34, 197, 94, 0.12);
      border-color: #22c55e;
@@ -3113,12 +3155,12 @@ html.dark .mobile-drawer-actions button:hover,
 
      .account-selector-menu {
           position: fixed;
-          top: 204px;
+          top: 39px;
           right: 13px;
           left: 13px;
           width: auto;
-          height: calc(100dvh - 216px);
-          max-height: calc(100dvh - 216px);
+          height: calc(100dvh - 51px);
+          max-height: calc(100dvh - 51px);
           display: flex;
           flex-direction: column;
      }

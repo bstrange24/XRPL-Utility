@@ -418,6 +418,11 @@ test.describe('overlay scroll lock and blur', () => {
           const backdrop = page.locator('.context-inspector-backdrop');
           await expect(backdrop).toBeVisible();
           await expect(page.locator('body')).toHaveClass(/scroll-locked/);
+          const backdropBox = await backdrop.boundingBox();
+          expect(backdropBox).not.toBeNull();
+          expect(backdropBox!.x).toBe(0);
+          expect(backdropBox!.y).toBeGreaterThanOrEqual(36);
+          expect(await backdrop.evaluate(el => getComputedStyle(el).backdropFilter)).toContain('blur');
 
           const box = await inspector.boundingBox();
           expect(box).not.toBeNull();
@@ -467,10 +472,59 @@ test.describe('overlay scroll lock and blur', () => {
           expect(box).not.toBeNull();
           expect(box!.width).toBeLessThanOrEqual(366);
           expect(box!.height).toBeGreaterThan(0);
+          const statusBar = await page.locator('.status-bar-shell').boundingBox();
+          expect(statusBar).not.toBeNull();
+          expect(box!.y).toBeGreaterThanOrEqual(statusBar!.y + statusBar!.height - 1);
+          expect(box!.y).toBeLessThanOrEqual(statusBar!.y + statusBar!.height + 1);
+          expect((await page.evaluate(() => window.innerHeight)) - (box!.y + box!.height)).toBeGreaterThanOrEqual(11);
+          expect((await page.evaluate(() => window.innerHeight)) - (box!.y + box!.height)).toBeLessThanOrEqual(13);
 
           await page.keyboard.press('Escape');
           await expect(inspector).toBeHidden();
      });
+
+     test('mobile account selector starts below status bar and keeps bottom inset', async ({ page }) => {
+          await page.setViewportSize({ width: 390, height: 844 });
+          await page.goto('/account-delegate');
+
+          await page.locator('.mobile-drawer-actions button[aria-label="Open account selector"]').click();
+          const menu = page.locator('.account-selector-menu');
+          await expect(menu).toBeVisible();
+
+          const statusBar = await page.locator('.status-bar-shell').boundingBox();
+          const menuBox = await menu.boundingBox();
+          expect(statusBar).not.toBeNull();
+          expect(menuBox).not.toBeNull();
+          expect(menuBox!.y).toBeGreaterThanOrEqual(statusBar!.y + statusBar!.height - 1);
+          expect(menuBox!.y).toBeLessThanOrEqual(statusBar!.y + statusBar!.height + 1);
+          expect((await page.evaluate(() => window.innerHeight)) - (menuBox!.y + menuBox!.height)).toBeGreaterThanOrEqual(11);
+          expect((await page.evaluate(() => window.innerHeight)) - (menuBox!.y + menuBox!.height)).toBeLessThanOrEqual(13);
+
+          await page.keyboard.press('Escape');
+          await expect(menu).toBeHidden();
+      });
+
+      test('mobile wallet drawer starts below status bar and keeps bottom inset', async ({ page }) => {
+           await page.setViewportSize({ width: 390, height: 844 });
+           await page.goto('/account-delegate');
+
+           await page.locator('.mobile-drawer-actions button[aria-label="Open account selector"]').click();
+           await page.locator('.account-selector-manage').click();
+           const drawer = page.locator('.wallet-drawer');
+           await expect(drawer).toBeVisible();
+
+           const statusBar = await page.locator('.status-bar-shell').boundingBox();
+           const drawerBox = await drawer.boundingBox();
+           expect(statusBar).not.toBeNull();
+           expect(drawerBox).not.toBeNull();
+           expect(drawerBox!.y).toBeGreaterThanOrEqual(statusBar!.y + statusBar!.height - 1);
+           expect(drawerBox!.y).toBeLessThanOrEqual(statusBar!.y + statusBar!.height + 1);
+           expect((await page.evaluate(() => window.innerHeight)) - (drawerBox!.y + drawerBox!.height)).toBeGreaterThanOrEqual(11);
+           expect((await page.evaluate(() => window.innerHeight)) - (drawerBox!.y + drawerBox!.height)).toBeLessThanOrEqual(13);
+
+           await page.locator('.close-wallet-drawer').click();
+           await expect(drawer).toBeHidden();
+       });
 
      test('dark theme preserves disabled blue and red button colors', async ({ page }) => {
           await page.setViewportSize({ width: 1440, height: 900 });
@@ -522,6 +576,31 @@ test.describe('overlay scroll lock and blur', () => {
           expect(enabledRedStyles.background).toBe('rgb(69, 10, 10)');
           expect(enabledRedStyles.border).toBe('rgb(248, 113, 113)');
           expect(enabledRedStyles.color).toBe('rgb(252, 165, 165)');
+     });
+
+     test('account selector header close button closes the menu', async ({ page }) => {
+          await page.setViewportSize({ width: 390, height: 844 });
+          await page.goto('/account-delegate');
+
+          await page.locator('.mobile-drawer-actions button[aria-label="Open account selector"]').click();
+          const menu = page.locator('.account-selector-menu');
+          await expect(menu).toBeVisible();
+
+          const copyButton = menu.locator('.account-selector-copy-button').first();
+          const closeButton = menu.locator('.account-selector-close-button');
+          const copyBox = await copyButton.boundingBox();
+          const closeBox = await closeButton.boundingBox();
+          const balanceBox = await menu.locator('.account-selector-menu-selected-actions > span').boundingBox();
+          expect(copyBox).not.toBeNull();
+          expect(closeBox).not.toBeNull();
+          expect(balanceBox).not.toBeNull();
+          expect(Math.abs((copyBox?.y ?? 0) - (closeBox?.y ?? 0))).toBeLessThanOrEqual(1);
+          expect((closeBox?.x ?? 0)).toBeGreaterThan((copyBox?.x ?? 0));
+          expect((balanceBox?.x ?? 0)).toBeGreaterThan((closeBox?.x ?? 0));
+
+          await page.locator('.account-selector-close-button').click();
+          await expect(menu).toBeHidden();
+          await expect(page.locator('body')).not.toHaveClass(/mobile-overlay-open/);
      });
 
      test('account dropdown and manage accounts lock scroll and blur page', async ({ page }) => {
