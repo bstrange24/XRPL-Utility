@@ -1,0 +1,448 @@
+:host {
+     display: block;
+}
+
+:root {
+     --accent-color: #22c55e;
+     /* green-500 */
+     --accent-color-soft: color-mix(in srgb, var(--accent-color) 20%, transparent);
+}
+
+/* ---- Page shell ---- */
+.fund-wallets-page {
+     margin-top: 1.5rem;
+     margin-bottom: 1.5rem;
+     margin-left: 0.5rem;
+     margin-right: 0.5rem;
+     padding: 1.25rem;
+     border: 1px solid var(--border-color);
+     border-radius: var(--radius-card);
+     /* background: var(--card-bg); */
+     box-shadow: var(--shadow-card);
+     /* border: 1px solid var(--border-color); */
+     /* border-radius: var(--radius-card); */
+     background: var(--bg-secondary);
+}
+
+.fund-wallets-header {
+     margin-top: 10px;
+     margin-bottom: 1.0rem;
+     margin-left: 0.6rem;
+}
+
+.fund-wallets-header h2 {
+     margin: 0;
+     color: var(--text-primary);
+     font-size: 1.25rem;
+     font-weight: 700;
+}
+
+.fund-wallets-header p {
+     margin-top: 0.25rem;
+     color: var(--text-secondary);
+     font-size: 0.875rem;
+}
+
+.fund-wallets-header>p {
+     margin-top: 0.25rem;
+     color: var(--text-secondary);
+     font-size: 0.875rem;
+}
+
+.fund-wallets-header code {
+     padding: 0.125rem 0.35rem;
+     border-radius: 0.375rem;
+     background: var(--bg-secondary);
+}
+
+/* ---- Fieldset (disabled-while-running) ---- */
+
+.fund-wallets-fieldset {
+     border: 0;
+     margin: 0;
+     padding: 0;
+     min-width: 0;
+     /* prevents fieldset from breaking the grid */
+}
+
+/* ---- Grid ---- */
+
+.fund-wallets-grid {
+     display: grid;
+     grid-template-columns: repeat(2, minmax(0, 1fr));
+     gap: 1rem;
+}
+
+.fund-wallets-field {
+     min-width: 0;
+}
+
+.fund-wallets-field--full {
+     grid-column: 1 / -1;
+}
+
+/* ---- Labels & controls ---- */
+
+.fund-wallets-page label {
+     display: block;
+     margin-bottom: 0.25rem;
+     color: var(--text-primary);
+     font-size: 0.875rem;
+     font-weight: 650;
+}
+
+.fund-wallets-page :is(input, select, textarea) {
+     width: 100%;
+     box-sizing: border-box;
+     height: var(--control-height, 2.75rem);
+     padding: 0 0.875rem;
+     border: 1px solid var(--border-color);
+     border-radius: var(--radius-control);
+     background: var(--bg-primary);
+     color: var(--text-primary);
+     font-size: 0.875rem;
+     font-family: inherit;
+     transition: border-color 0.15s ease, box-shadow 0.15s ease;
+}
+
+.fund-wallets-page :is(input, select, textarea):focus-visible {
+     outline: none;
+     border-color: var(--accent-color, #3b82f6);
+     box-shadow: 0 0 0 3px color-mix(in srgb, var(--accent-color, #3b82f6) 25%, transparent);
+}
+
+.fund-wallets-page :is(input, select, textarea):disabled {
+     opacity: 0.6;
+     cursor: not-allowed;
+}
+
+.fund-wallets-page textarea {
+     height: auto;
+     padding: 0.625rem 0.75rem;
+     resize: vertical;
+     line-height: 1.4;
+}
+
+/* ---- Dark theme ---- */
+
+:host-context(.dark) .fund-wallets-page :is(input, select, textarea) {
+     background: var(--dark-surface, var(--bg-primary));
+     border-color: var(--dark-border, var(--border-color));
+     color: var(--dark-text, var(--text-primary));
+}
+
+/* ---- Inline action rows ---- */
+
+.fund-wallets-inline-action {
+     display: flex;
+     align-items: center;
+     gap: 0.5rem;
+}
+
+.fund-wallets-inline-action :is(input, select) {
+     flex: 1;
+     min-width: 0;
+}
+
+.fund-wallets-inline-action button {
+     flex-shrink: 0;
+     white-space: nowrap;
+}
+
+.fund-wallets-wallet-action {
+     margin-bottom: 0.75rem;
+}
+
+/* ---- Recipients card ---- */
+
+.fund-wallets-recipients {
+     padding: 0.875rem;
+     border: 1px solid var(--border-color);
+     border-radius: var(--radius-card);
+     background: var(--bg-secondary);
+}
+
+.fund-wallets-recipients-header {
+     display: flex;
+     justify-content: space-between;
+     align-items: baseline;
+     gap: 0.5rem;
+     margin-bottom: 0.5rem;
+}
+
+.fund-wallets-recipients-header label {
+     margin-bottom: 0;
+}
+
+.fund-wallets-help {
+     margin-top: 0.675rem;
+     color: var(--text-secondary);
+     font-size: 0.75rem;
+}
+
+/* ---- Run button ---- */
+
+.fund-wallets-run {
+     margin-top: 1.25rem;
+     display: flex;
+     align-items: center;
+     gap: 0.75rem;
+     flex-wrap: wrap;
+}
+
+.fund-wallets-spinner {
+     display: inline-block;
+     width: 0.875rem;
+     height: 0.875rem;
+     margin-right: 0.5rem;
+     border: 2px solid currentColor;
+     border-right-color: transparent;
+     border-radius: 50%;
+     animation: fund-wallets-spin 0.7s linear infinite;
+     vertical-align: -0.125em;
+}
+
+@keyframes fund-wallets-spin {
+     to {
+          transform: rotate(360deg);
+     }
+}
+
+@media (prefers-reduced-motion: reduce) {
+     .fund-wallets-spinner {
+          animation-duration: 2s;
+     }
+}
+
+/* ---- Error ---- */
+
+.fund-wallets-error {
+     margin-top: 1rem;
+     padding: 0.75rem;
+     border: 1px solid #fecaca;
+     border-radius: var(--radius-control);
+     background: #fef2f2;
+     color: #b91c1c;
+     font-size: 0.875rem;
+}
+
+:host-context(.dark) .fund-wallets-error {
+     border-color: #7f1d1d;
+     background: #450a0a;
+     color: #fecaca;
+}
+
+/* ---- Output ---- */
+
+.fund-wallets-output-block {
+     margin-top: 1rem;
+}
+
+.fund-wallets-output-header {
+     display: flex;
+     justify-content: space-between;
+     align-items: baseline;
+     margin-bottom: 0.375rem;
+}
+
+#fund-output {
+     max-height: 24rem;
+     overflow: auto;
+     margin: 0;
+     padding: 1rem;
+     border: 1px solid var(--border-color);
+     border-radius: var(--radius-control);
+     background: var(--bg-secondary);
+     color: var(--text-primary);
+     font-family: var(--font-mono, ui-monospace, SFMono-Regular, Menlo, Consolas, monospace);
+     font-size: 0.75rem;
+     line-height: 1.35;
+     white-space: pre-wrap;
+     word-break: break-word;
+}
+
+:host-context(.dark) #fund-output {
+     border-color: var(--dark-border, var(--border-color));
+     background: #090d14;
+     color: #f3f4f6;
+}
+
+/* ---- Responsive ---- */
+
+@media (max-width: 767px) {
+     .fund-wallets-page {
+          margin-top: 1rem;
+          padding: 1rem;
+     }
+
+     .fund-wallets-grid {
+          grid-template-columns: 1fr;
+     }
+
+     .fund-wallets-field--full {
+          grid-column: 1 / -1;
+     }
+}
+
+@media (max-width: 479px) {
+     .fund-wallets-inline-action {
+          flex-direction: column;
+          align-items: stretch;
+     }
+
+     .fund-wallets-inline-action button {
+          width: 100%;
+     }
+}
+
+/* ---- Recipient chip list ---- */
+
+.fund-wallets-count {
+     color: var(--text-secondary);
+     font-size: 0.75rem;
+     font-variant-numeric: tabular-nums;
+}
+
+.fund-wallets-chips {
+     display: flex;
+     flex-wrap: wrap;
+     gap: 0.375rem;
+     list-style: none;
+     margin: 0.625rem 0 0;
+     padding: 0;
+}
+
+.fund-wallets-chip {
+     display: inline-flex;
+     align-items: center;
+     gap: 0.25rem;
+     max-width: 100%;
+     padding: 0.25rem 0.25rem 0.25rem 0.625rem;
+     border: 1px solid var(--border-color);
+     border-radius: 999px;
+     background: var(--bg-primary);
+     font-size: 0.75rem;
+     color: var(--text-primary);
+}
+
+.fund-wallets-chip-address {
+     max-width: 18ch;
+     overflow: hidden;
+     text-overflow: ellipsis;
+     white-space: nowrap;
+     font-family: var(--font-mono, ui-monospace, SFMono-Regular, Menlo, Consolas, monospace);
+}
+
+.fund-wallets-chip-remove {
+     display: inline-flex;
+     align-items: center;
+     justify-content: center;
+     width: 1.125rem;
+     height: 1.125rem;
+     border: 0;
+     border-radius: 50%;
+     background: transparent;
+     color: var(--text-secondary);
+     cursor: pointer;
+     line-height: 1;
+     padding: 0;
+}
+
+.fund-wallets-chip-remove:hover {
+     background: var(--bg-secondary);
+     color: var(--text-primary);
+}
+
+.fund-wallets-chip-remove:focus-visible {
+     outline: 2px solid var(--accent-color, #3b82f6);
+     outline-offset: 1px;
+}
+
+.fund-wallets-empty {
+     margin: 0.625rem 0 0;
+     padding: 0.5rem 0.75rem;
+     border: 1px dashed var(--border-color);
+     border-radius: var(--radius-control);
+     color: var(--text-secondary);
+     font-size: 0.8125rem;
+}
+
+.fund-wallets-recipients-footer {
+     margin-top: 0.5rem;
+     display: flex;
+     justify-content: flex-end;
+}
+
+:host-context(.dark) .fund-wallets-chip {
+     background: var(--dark-surface, var(--bg-primary));
+     border-color: var(--dark-border, var(--border-color));
+     color: var(--dark-text, var(--text-primary));
+}
+
+:host-context(.dark) .fund-wallets-chip-remove:hover {
+     background: rgba(255, 255, 255, 0.06);
+}
+
+/* Focus ring — green, matches the rest of the app */
+.fund-wallets-page :is(input, select, textarea):focus-visible {
+     outline: none;
+     border-color: #22c55e;
+     /* green-500 */
+     box-shadow: 0 0 0 3px rgba(34, 197, 94, 0.25);
+}
+
+/* When a <select> holds a real value (not the empty placeholder), show green.
+   The :has() selector lets us key off the empty option without JS. */
+.fund-wallets-page select:has(option[value=""]:checked) {
+     border-color: var(--border-color);
+     color: var(--text-secondary);
+}
+
+.fund-wallets-page select:not(:has(option[value=""]:checked)) {
+     border-color: #22c55e;
+     /* background: color-mix(in srgb, #22c55e 6%, var(--bg-primary)); */
+}
+
+.fund-wallets-page select:not(:has(option[value=""]:checked)):focus-visible {
+     box-shadow: 0 0 0 3px rgba(34, 197, 94, 0.25);
+}
+
+.fund-wallets-heading {
+     display: flex;
+     align-items: center;
+     gap: 0.5rem;
+}
+
+.fund-wallets-heading h2 {
+     margin-left: 5px;
+     /* <-- the h2 default margin is what throws it off */
+     line-height: 1;
+     /* <-- tightens the text box so it's centered on the glyph */
+     color: var(--text-primary);
+     font-size: 1.15rem;
+     font-weight: 600;
+}
+
+.fund-wallets-heading .section-heading-icon-green {
+     display: inline-flex;
+     /* centers the SVG inside the ng-icon host */
+     align-items: center;
+     justify-content: center;
+     flex-shrink: 0;
+     color: #22c55e;
+     transform: translateY(+10px);
+}
+
+.fund-wallets-header>p {
+     margin-top: 0.25rem;
+     color: var(--text-secondary);
+     font-size: 0.875rem;
+}
+
+.fund-wallets-subtitle {
+     margin-top: 0.375rem;
+     margin-left: calc(30px + 0.5rem);
+     /* icon width + gap */
+     color: var(--text-secondary);
+     font-size: 1.3rem;
+}

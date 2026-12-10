@@ -50,10 +50,12 @@
      align-items: start;
      min-height: calc(100vh - 36px);
      transition: grid-template-columns 180ms ease;
+     --desktop-overlay-left: calc(252px + 51px);
 }
 
 .app-layout.sidebar-collapsed {
      grid-template-columns: 72px minmax(0, 1fr);
+     --desktop-overlay-left: calc(72px + 51px);
 }
 
 .app-main-grid {
@@ -211,10 +213,6 @@
           align-self: start;
      }
 
-     .app-layout.sidebar-collapsed .app-main-grid>.wallet-drawer {
-          margin-left: -177px;
-     }
-
      .app-main-grid>.wallet-drawer .wallet-panel-body {
           height: 675px !important;
      }
@@ -230,6 +228,26 @@
 
      .app-main-grid.wallet-drawer-closed .workspace-main,
      .app-main-grid.full-workspace .workspace-main {
+          grid-column: 1;
+     }
+
+     .app-main-grid:not(.wallet-drawer-closed):not(.full-workspace) {
+          grid-template-columns: minmax(270px, 300px) minmax(360px, 1fr);
+     }
+
+     .app-main-grid:not(.wallet-drawer-closed):not(.full-workspace) .workspace-main {
+          grid-column: 2;
+     }
+
+     .app-main-grid.wallet-drawer-closed:not(.full-workspace),
+     .app-main-grid.wallet-drawer-closed.inspector-open:not(.full-workspace),
+     .app-main-grid.wallet-drawer-closed.inspector-closed:not(.full-workspace) {
+          grid-template-columns: minmax(0, 1fr);
+     }
+
+     .app-main-grid.wallet-drawer-closed:not(.full-workspace) .workspace-main,
+     .app-main-grid.wallet-drawer-closed.inspector-open:not(.full-workspace) .workspace-main,
+     .app-main-grid.wallet-drawer-closed.inspector-closed:not(.full-workspace) .workspace-main {
           grid-column: 1;
      }
 
@@ -268,7 +286,7 @@
      .app-main-grid>.wallet-drawer {
           position: fixed;
           top: 100px;
-          left: 300px;
+          left: var(--desktop-overlay-left);
           right: auto;
           bottom: 20px;
           z-index: 70;
@@ -691,11 +709,11 @@
 @media (max-width: 1023px) {
      .context-inspector-backdrop {
           position: fixed;
-          inset: 204px 0 12px 0;
+          inset: 0;
           z-index: 64;
           border: 0;
-          background: rgba(15, 23, 42, 0.28);
-          backdrop-filter: blur(2px);
+          background: rgba(15, 23, 42, 0.32);
+          backdrop-filter: blur(6px);
           cursor: default;
      }
 

@@ -146,6 +146,11 @@ export class NavbarComponent {
           return defiRoutes.some(route => this.router.url === route || this.router.url.startsWith(route + '?'));
      }
 
+     isAdvancedActive(): boolean {
+          const routes = ['/fund-wallets', '/create-liquidity'];
+          return routes.some(route => this.router.url === route || this.router.url.startsWith(route + '?'));
+     }
+
      openNetworkModal() {
           this.openNetworkModalEvent.emit();
      }

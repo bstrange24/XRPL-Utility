@@ -1,0 +1,152 @@
+import { CommonModule } from '@angular/common';
+import { HttpClient } from '@angular/common/http';
+import { ChangeDetectionStrategy, Component, inject, signal } from '@angular/core';
+import { FormsModule } from '@angular/forms';
+import { NgIconComponent } from '@ng-icons/core';
+import { firstValueFrom } from 'rxjs';
+
+interface ScriptResult {
+     success: boolean;
+     exitCode: number;
+     stdout: string;
+     stderr: string;
+}
+
+@Component({
+     selector: 'app-create-liquidity',
+     standalone: true,
+     imports: [CommonModule, FormsModule, NgIconComponent],
+     templateUrl: './create-liquidity.component.html',
+     styleUrl: './create-liquidity.component.css',
+     changeDetection: ChangeDetectionStrategy.OnPush,
+})
+export class CreateLiquidityComponent {
+     net = 'devnet';
+     netPreset = 'devnet';
+     customNetwork = '';
+     customNetworks: string[] = [];
+     hotSeed = '';
+     warmSeed = '';
+     coldSeed = '';
+     currency = '';
+     steps = 5;
+     base = 5;
+     midPrice = 1.1;
+     spread = 20;
+     minPrice = 0.05;
+     maxPrice = 2.1;
+     fund = '';
+     trust = false;
+     issue = false;
+     buy = false;
+     sell = false;
+     cancel = false;
+     reset = false;
+     report = false;
+     reportFormat = 'table';
+     reportDepth = 15;
+     dryRun = false;
+     help = false;
+
+     readonly running = signal(false);
+     readonly output = signal('');
+     readonly error = signal('');
+     private readonly http = inject(HttpClient);
+
+     constructor() {
+          try {
+               const stored = JSON.parse(localStorage.getItem('liquidityCustomNetworks') || '[]');
+               if (Array.isArray(stored)) {
+                    this.customNetworks = stored.filter((value): value is string => typeof value === 'string');
+               }
+          } catch {
+               this.customNetworks = [];
+          }
+     }
+
+     onNetworkPresetChange(value: string): void {
+          this.netPreset = value;
+          if (value === 'devnet') this.net = 'devnet';
+          if (value === 'testnet') this.net = 'testnet';
+          if (value === 'custom' && this.customNetworks.length > 0) this.net = this.customNetworks[0];
+          if (this.customNetworks.includes(value)) this.net = value;
+     }
+
+     addCustomNetwork(): void {
+          const network = this.customNetwork.trim();
+          if (!/^wss?:\/\//i.test(network)) {
+               this.error.set('Custom network must start with ws:// or wss://.');
+               return;
+          }
+          if (!this.customNetworks.includes(network)) {
+               this.customNetworks = [...this.customNetworks, network];
+               localStorage.setItem('liquidityCustomNetworks', JSON.stringify(this.customNetworks));
+          }
+          this.net = network;
+          this.netPreset = network;
+          this.customNetwork = '';
+          this.error.set('');
+     }
+
+     async run(): Promise<void> {
+          this.error.set('');
+          this.output.set('');
+          if (!this.net.trim()) {
+               this.error.set('Network is required.');
+               return;
+          }
+          if (!this.currency.trim()) {
+               this.error.set('Currency is required.');
+               return;
+          }
+          if (!this.hotSeed.trim() || !this.warmSeed.trim() || !this.coldSeed.trim()) {
+               const missingSeeds = [!this.hotSeed.trim() ? 'Hot' : '', !this.warmSeed.trim() ? 'Warm' : '', !this.coldSeed.trim() ? 'Cold' : ''].filter(Boolean);
+               this.error.set(`${missingSeeds.join(', ')} wallet seed${missingSeeds.length === 1 ? ' is' : 's are'} required.`);
+               return;
+          }
+          this.running.set(true);
+          try {
+               const result = await firstValueFrom(
+                    this.http.post<ScriptResult>('/api/advance/create-liquidity', {
+                         net: this.net.trim(),
+                         currency: this.currency.trim(),
+                         hotSeed: this.hotSeed.trim(),
+                         warmSeed: this.warmSeed.trim(),
+                         coldSeed: this.coldSeed.trim(),
+                         steps: this.steps,
+                         base: this.base,
+                         midPrice: this.midPrice,
+                         spread: this.spread,
+                         minPrice: this.minPrice,
+                         maxPrice: this.maxPrice,
+                         fund: this.fund.trim(),
+                         trust: this.trust,
+                         issue: this.issue,
+                         buy: this.buy,
+                         sell: this.sell,
+                         cancel: this.cancel,
+                         reset: this.reset,
+                         report: this.report,
+                         reportFormat: this.reportFormat,
+                         reportDepth: this.reportDepth,
+                         'dry-run': this.dryRun,
+                         help: this.help,
+                    })
+               );
+               this.output.set([result.stdout, result.stderr].filter(Boolean).join('\n').trim());
+               if (!result.success) this.error.set(`Script exited with code ${result.exitCode}.`);
+          } catch (err: unknown) {
+               this.error.set(this.getErrorMessage(err));
+          } finally {
+               this.running.set(false);
+          }
+     }
+
+     private getErrorMessage(err: unknown): string {
+          if (typeof err === 'object' && err !== null && 'error' in err) {
+               const responseError = (err as { error?: { error?: string } }).error;
+               if (responseError?.error) return responseError.error;
+          }
+          return err instanceof Error ? err.message : 'The liquidity script failed.';
+     }
+}

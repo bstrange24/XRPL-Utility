@@ -1,20 +1,20 @@
-<div class="banner">
+<!-- <div class="banner">
      <div class="banner-content">
           <div id="navbar-container">
                <app-navbar></app-navbar>
           </div>
      </div>
-</div>
+</div> -->
 
-<!-- Main content. -->
 <div class="main-container">
      <div class="content-wrapper">
-          <!-- Left Wallet panel ==== -->
-          <app-wallet-panel (walletSelected)="onWalletSelected($event)" (walletGenerated)="onWalletSelected($event)"></app-wallet-panel>
-
-          <!-- Right form -->
+          <p style="text-align: center; font-size: 1.5rem; margin-top: 200px; margin-bottom: 200px">Check Back Later!</p>
+     </div>
+</div>
+<!-- Main content. -->
+<!-- <div class="main-container">
+     <div class="content-wrapper">
           <div class="form-panel">
-               <!-- Menu bar -->
                <div class="menu-bar">
                     <button class="menu-btn active" [class.active]="activeTab() === 'create'" (click)="setTab('create')">
                          <ng-icon name="heroPlusCircle" size="20" class="text-red-600"></ng-icon>
@@ -27,13 +27,11 @@
                     </button>
 
                     <button class="menu-btn active" [class.active]="activeTab() === 'authorize'" (click)="setTab('authorize')">
-                         <!-- <ng-icon name="heroPaperAirplane" size="20" class="text-red-600"></ng-icon> -->
                          <lucide-angular name="shield-ellipsis" size="20" class="text-red-600" style="padding-top: 5px"></lucide-angular>
                          Authorize Accounts
                     </button>
 
                     <button class="menu-btn active" [class.active]="activeTab() === 'unauthorize'" (click)="setTab('unauthorize')">
-                         <!-- <ng-icon name="heroPaperAirplane" size="20" class="text-red-600"></ng-icon> -->
                          <lucide-icon name="shield-ellipsis" size="23" style="padding-top: 5px"></lucide-icon>
                          Unauthorize Accounts
                     </button>
@@ -44,7 +42,6 @@
                     </button>
                </div>
 
-               <!-- Create firewall Menu -->
                @if (activeTab() === 'create') {
                <div>
                     <div class="submenu-info-text">
@@ -57,10 +54,7 @@
                          </div>
                     </div>
                </div>
-               }
-
-               <!-- Update firewall Menu -->
-               @if (activeTab() === 'modify') {
+               } @if (activeTab() === 'modify') {
 
                <div>
                     <div class="submenu-info-text">
@@ -73,10 +67,7 @@
                          </div>
                     </div>
                </div>
-               }
-
-               <!-- Authorize firewall Menu -->
-               @if (activeTab() === 'authorize') {
+               } @if (activeTab() === 'authorize') {
                <div>
                     <div class="submenu-info-text">
                          <div class="orange-button-submenu">
@@ -88,14 +79,10 @@
                          </div>
                     </div>
                </div>
-               }
-
-               <!-- Unauthorize firewall Menu -->
-               @if (activeTab() === 'unauthorize') {
+               } @if (activeTab() === 'unauthorize') {
                <div>
                     <div class="submenu-info-text">
                          <div class="green-button-submenu">
-                              <!-- <ng-icon name="heroPaperAirplane" size="27" class="text-red-600"></ng-icon> -->
                               <lucide-angular name="shield-ban"></lucide-angular>
                          </div>
                          <div>
@@ -104,10 +91,7 @@
                          </div>
                     </div>
                </div>
-               }
-
-               <!-- Delete firewall Menu -->
-               @if (activeTab() === 'delete') {
+               } @if (activeTab() === 'delete') {
                <div>
                     <div class="submenu-info-text">
                          <div class="red-button-submenu">
@@ -119,26 +103,17 @@
                          </div>
                     </div>
                </div>
-               }
-
-               <!-- Info Message -->
-               @if (txUiService.infoMessage) {
+               } @if (txUiService.infoMessage) {
                <div class="info-panel">
                     <ng-icon name="heroInformationCircle" size="20" class="text-blue-600"></ng-icon>
                     <div class="info-text" [innerHTML]="txUiService.safeInfo"></div>
                </div>
-               }
-
-               <!-- Warning Message -->
-               @if (txUiService.warningMessage) {
+               } @if (txUiService.warningMessage) {
                <div class="warning-panel">
                     <ng-icon name="heroExclamationTriangle" size="20" class="text-yellow-600"></ng-icon>
                     <div class="warning-text" [innerHTML]="txUiService.safeWarning"></div>
                </div>
-               }
-
-               <!-- Existing NFTs on selected account -->
-               @if (existingFirewalls.length > 0) {
+               } @if (existingFirewalls.length > 0) {
                <div class="outstanding-checks-panel">
                     <div class="panel-header" (click)="toggleExistingFirewalls()" style="cursor: pointer; user-select: none">
                          <h3 class="panel-title" style="margin: 0; font-size: 0.8rem; display: flex; align-items: center; gap: 0.5rem">
@@ -162,16 +137,6 @@
                                         } @else {
                                         <span class="badge badge-expire-not-set"> NFTokenID: Not set </span>
                                         }
-                                        <!-- @if (chk.Flags !== undefined && chk.Flags !== 0) {
-                                        <span class="badge badge-expire">
-                                             Flags: @for (f of decodeNftFlags(chk.Flags); track f) {
-                                             <span class="flag-item">{{ f }}</span>
-                                             }
-                                             <span class="flag-original">({{ chk.Flags }})</span>
-                                        </span>
-                                        } @else {
-                                        <span class="badge badge-expire-not-set"> Flags: Not set </span>
-                                        } -->
 
                                         <div class="line-break"></div>
 
@@ -203,7 +168,6 @@
                          <div>
                               <div>
                                    <div class="form-row">
-                                        <!-- Finish Time -->
                                         <div class="form-group">
                                              <label>Finish Time</label>
                                              <input type="text" id="finishTimePeriodField" placeholder="Enter time" [(ngModel)]="finishTimePeriodField" name="finishTimePeriodField" />
@@ -214,26 +178,22 @@
                                         </div>
                                    </div>
                                    <div class="form-row">
-                                        <!-- Cancel Time -->
                                         <div class="form-group">
                                              <label>Cancel Time</label>
                                              <input type="text" id="cancelTimePeriodField" placeholder="Enter time" [(ngModel)]="cancelTimePeriodField" name="cancelTimePeriodField" />
                                         </div>
-                                        <!-- Cancel Time Unit -->
                                         <div class="form-group">
                                              <label>Cancel Time Unit</label>
                                              <app-select-search-dropdown [items]="timeUnitItems()" [value]="cancelTimeUnit()" (valueChange)="cancelTimePeriodUnit.set($event?.id || 'seconds')" [showShortAddress]="false" placeholder="Select unit..." emptyMessage="No units"> </app-select-search-dropdown>
                                         </div>
                                    </div>
                                    <div class="form-row">
-                                        <!-- Total Out -->
                                         <div class="form-group">
                                              <span class="tooltip" tooltip-data="">
                                                   <label for="totalOutField">Total Out</label>
                                              </span>
                                              <input type="text" id="totalOutField" size="41" placeholder="" [(ngModel)]="totalOutField" name="totalOutField" />
                                         </div>
-                                        <!-- Amount -->
                                         <div class="form-group">
                                              <span class="tooltip" tooltip-data="Number of MPT to send.">
                                                   <label for="amountField">Amount</label>
@@ -242,44 +202,16 @@
                                         </div>
                                    </div>
                                    <div class="form-row">
-                                        <!-- Whitelist Addresses -->
                                         <div class="form-group">
                                              <label>Whitelist Addresses</label>
-
-                                             <!-- <div class="combobox-container" (clickOutside)="closeDropdown()">
-                                                  <input #dropdownOrigin type="text" [(ngModel)]="destinationField" name="destinationField" placeholder="Enter or select destination address" (input)="onDestinationInput()" (focus)="openDropdown()" (keyup.arrowdown)="onArrowDown()" (keyup.enter)="selectHighlighted()" class="combobox-input" />
-
-                                                  <button class="combobox-toggle" (click)="toggleDropdown()" type="button">
-                                                       <lucide-icon name="chevron-down" size="18"></lucide-icon>
-                                                  </button>
-                                             </div> -->
                                         </div>
 
-                                        <!-- Dropdown template -->
-                                        <!-- <ng-template #dropdownTemplate>
-                                             <div class="combobox-dropdown-overlay">
-                                                  @for (dest of filteredDestinations; track dest.address) {
-                                                  <div class="combobox-item" [class.disabled]="dest.address === currentWallet.address" [class.highlighted]="highlightedIndex === $index" (click)="selectDestination(dest.address)">
-                                                       <div class="item-name">
-                                                            {{ dest.name || 'Wallet' }} @if (dest.address === currentWallet.address) {
-                                                            <span class="self-badge">Current Account</span>
-                                                            }
-                                                       </div>
-                                                       <div class="item-address">{{ dest.address | slice:0:6 }}...{{ dest.address | slice:-6 }}</div>
-                                                  </div>
-                                                  } @empty {
-                                                  <div class="combobox-empty">No matching addresses</div>
-                                                  }
-                                             </div>
-                                        </ng-template> -->
-                                        <!-- Backup Account -->
                                         <div class="form-group">
                                              <label for="backupAccountField">Backup Account</label>
                                              <input type="text" id="backupAccountField" [(ngModel)]="backupAccountField" name="backupAccountField" />
                                         </div>
                                    </div>
 
-                                   <!-- Destination + Tag -->
                                    <div class="form-row">
                                         <div class="form-group">
                                              <label for="destination">Destination</label>
@@ -295,9 +227,6 @@
                               </div>
                          </div>
 
-                         <!-- <app-transaction-options [showWhenTab]="['create', 'modify','authorize','unauthorize','delete']" [activeTab]="activeTab" [multiSigningEnabled]="txUiService.multiSigningEnabled" [regularKeySigningEnabled]="txUiService.regularKeySigningEnabled" /> -->
-
-                         <!-- Action buttons -->
                          <div class="button-row">
                               @if (activeTab() === 'create') {
                               <button type="button" class="btn-primary-blue" (click)="createFirewall()" [disabled]="!(walletManagerService.hasWallets())">{{ 'Create Firewall' }}</button>
@@ -313,7 +242,6 @@
                               <button type="button" class="btn-secondary-clear-fields" [disabled]="!(walletManagerService.hasWallets())" (click)="clearFields(true)">Clear Fields</button>
                          </div>
 
-                         <!-- Execution time -->
                          <div class="executionTimeDisplay">
                               <input type="text" [(ngModel)]="executionTime" name="executionTime" readonly class="executionTimeDisplay" style="border: none" />
                          </div>
@@ -322,4 +250,4 @@
                </form>
           </div>
      </div>
-</div>
+</div> -->

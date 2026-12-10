@@ -1,0 +1,179 @@
+<header class="fund-wallets-header">
+     <div class="fund-wallets-heading">
+          <ng-icon name="heroPaperAirplane" size="24" class="section-heading-icon-green" aria-hidden="true"></ng-icon>
+          <h2>Create Liquidity</h2>
+     </div>
+     <p class="fund-wallets-subtitle">Run create liquidity script to generate DEX Offers with the arguments below.</p>
+</header>
+
+<section class="create-liquidity-page">
+     <fieldset class="create-liquidity-fieldset" [disabled]="running()">
+          <!-- ── Section 1: Connection & Wallets ─────────────────────────── -->
+          <div class="create-liquidity-section">
+               <h3 class="create-liquidity-section-title">Connection &amp; Wallets</h3>
+               <div class="create-liquidity-grid">
+                    <div class="create-liquidity-field">
+                         <label for="liquidity-net">Network (--net)</label>
+                         <select id="liquidity-net" [ngModel]="netPreset" (ngModelChange)="onNetworkPresetChange($event)">
+                              <option value="devnet">Devnet - wss://s.devnet.rippletest.net:51233</option>
+                              <option value="testnet">Testnet - wss://s.altnet.rippletest.net:51233</option>
+                              @for (custom of customNetworks; track custom) {
+                              <option [value]="custom">{{ custom }}</option>
+                              }
+                              <option value="custom">Add custom network...</option>
+                         </select>
+                    </div>
+
+                    @if (netPreset === 'custom') {
+                    <div class="create-liquidity-field">
+                         <label for="liquidity-custom-network">Custom network URL</label>
+                         <div class="create-liquidity-inline-action">
+                              <input id="liquidity-custom-network" [(ngModel)]="customNetwork" placeholder="wss://example-rpc.example:51233" />
+                              <button type="button" class="btn-primary" (click)="addCustomNetwork()">Add</button>
+                         </div>
+                    </div>
+                    }
+
+                    <div class="create-liquidity-field">
+                         <label for="liquidity-hot-seed">Hot wallet seed (Seller wallet)</label>
+                         <input id="liquidity-hot-seed" type="password" [(ngModel)]="hotSeed" autocomplete="off" />
+                    </div>
+
+                    <div class="create-liquidity-field">
+                         <label for="liquidity-warm-seed">Warm wallet seed (Buyer Wallet)</label>
+                         <input id="liquidity-warm-seed" type="password" [(ngModel)]="warmSeed" autocomplete="off" />
+                    </div>
+
+                    <div class="create-liquidity-field">
+                         <label for="liquidity-cold-seed">Issuer seed (Cold wallet )</label>
+                         <input id="liquidity-cold-seed" type="password" [(ngModel)]="coldSeed" autocomplete="off" />
+                    </div>
+               </div>
+          </div>
+
+          <!-- ── Section 2: Market Parameters ────────────────────────────── -->
+          <div class="create-liquidity-section">
+               <h3 class="create-liquidity-section-title">Market Parameters</h3>
+               <div class="create-liquidity-grid">
+                    <div class="create-liquidity-field">
+                         <label for="liquidity-currency">Currency (--currency)</label>
+                         <input id="liquidity-currency" [(ngModel)]="currency" />
+                    </div>
+
+                    <div class="create-liquidity-field">
+                         <label for="liquidity-steps">Steps (--steps)</label>
+                         <input id="liquidity-steps" type="number" min="1" [(ngModel)]="steps" />
+                    </div>
+
+                    <div class="create-liquidity-field">
+                         <label for="liquidity-base">Base amount (--base)</label>
+                         <input id="liquidity-base" type="number" min="0.000001" step="0.000001" [(ngModel)]="base" />
+                    </div>
+
+                    <div class="create-liquidity-field">
+                         <label for="liquidity-mid">Mid price (--midPrice)</label>
+                         <input id="liquidity-mid" type="number" min="0" step="0.000001" [(ngModel)]="midPrice" />
+                    </div>
+
+                    <div class="create-liquidity-field">
+                         <label for="liquidity-spread">Spread percent (--spread)</label>
+                         <input id="liquidity-spread" type="number" min="0" max="199" step="0.1" [(ngModel)]="spread" />
+                    </div>
+
+                    <div class="create-liquidity-field">
+                         <label for="liquidity-min">Minimum price (--minPrice)</label>
+                         <input id="liquidity-min" type="number" min="0" step="0.000001" [(ngModel)]="minPrice" />
+                    </div>
+
+                    <div class="create-liquidity-field">
+                         <label for="liquidity-max">Maximum price (--maxPrice)</label>
+                         <input id="liquidity-max" type="number" min="0" step="0.000001" [(ngModel)]="maxPrice" />
+                    </div>
+
+                    <div class="create-liquidity-field">
+                         <label for="liquidity-fund">Funding target (--fund)</label>
+                         <input id="liquidity-fund" [(ngModel)]="fund" placeholder="all, hot, warm, cold, or rAddress" />
+                    </div>
+               </div>
+          </div>
+
+          <!-- ── Section 3: Reporting ────────────────────────────────────── -->
+          <div class="create-liquidity-section">
+               <h3 class="create-liquidity-section-title">Reporting</h3>
+               <div class="create-liquidity-grid">
+                    <div class="create-liquidity-field">
+                         <label for="liquidity-report-format">Report format (--reportFormat)</label>
+                         <select id="liquidity-report-format" [(ngModel)]="reportFormat">
+                              <option value="table">table</option>
+                              <option value="json">json</option>
+                         </select>
+                    </div>
+
+                    <div class="create-liquidity-field">
+                         <label for="liquidity-report-depth">Report depth XRP (--reportDepth)</label>
+                         <input id="liquidity-report-depth" type="number" min="0" step="0.01" [(ngModel)]="reportDepth" />
+                    </div>
+               </div>
+          </div>
+
+          <!-- ── Section 4: Flags ────────────────────────────────────────── -->
+          <div class="create-liquidity-section">
+               <h3 class="create-liquidity-section-title">Action Flags</h3>
+               <div class="create-liquidity-flags">
+                    <label class="create-liquidity-checkbox">
+                         <input type="checkbox" [(ngModel)]="trust" />
+                         <span>Trustlines <small>(--trust)</small></span>
+                    </label>
+
+                    <label class="create-liquidity-checkbox">
+                         <input type="checkbox" [(ngModel)]="issue" />
+                         <span>Issue tokens <small>(--issue)</small></span>
+                    </label>
+
+                    <label class="create-liquidity-checkbox">
+                         <input type="checkbox" [(ngModel)]="buy" />
+                         <span>Create buy offers <small>(--buy)</small></span>
+                    </label>
+
+                    <label class="create-liquidity-checkbox">
+                         <input type="checkbox" [(ngModel)]="sell" />
+                         <span>Create sell offers <small>(--sell)</small></span>
+                    </label>
+
+                    <label class="create-liquidity-checkbox">
+                         <input type="checkbox" [(ngModel)]="cancel" />
+                         <span>Cancel offers <small>(--cancel)</small></span>
+                    </label>
+
+                    <label class="create-liquidity-checkbox">
+                         <input type="checkbox" [(ngModel)]="reset" />
+                         <span>Reset offers <small>(--reset)</small></span>
+                    </label>
+
+                    <label class="create-liquidity-checkbox">
+                         <input type="checkbox" [(ngModel)]="report" />
+                         <span>Generate report <small>(--report)</small></span>
+                    </label>
+
+                    <label class="create-liquidity-checkbox create-liquidity-checkbox--danger">
+                         <input type="checkbox" [(ngModel)]="dryRun" />
+                         <span>Dry run <small>(--dry-run)</small></span>
+                    </label>
+               </div>
+          </div>
+     </fieldset>
+
+     <!-- ── Run ──────────────────────────────────────────────────────── -->
+     <div class="create-liquidity-run">
+          <button type="button" class="btn-primary" [disabled]="running()" [attr.aria-busy]="running()" (click)="run()">@if (running()) { <span class="create-liquidity-spinner" aria-hidden="true"></span> } {{ running() ? 'Running liquidity script...' : 'Run Create Liquidity' }}</button>
+     </div>
+
+     @if (error()) {
+     <div class="create-liquidity-error" role="alert" aria-live="polite">{{ error() }}</div>
+     } @if (output()) {
+     <div class="create-liquidity-output-block">
+          <label for="liquidity-output">Script output</label>
+          <pre id="liquidity-output" aria-live="polite">{{ output() }}</pre>
+     </div>
+     }
+</section>

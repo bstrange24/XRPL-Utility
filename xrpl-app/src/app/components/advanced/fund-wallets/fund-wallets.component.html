@@ -1,0 +1,99 @@
+<header class="fund-wallets-header">
+     <div class="fund-wallets-heading">
+          <ng-icon name="heroPaperAirplane" size="24" class="section-heading-icon-green" aria-hidden="true"></ng-icon>
+          <h2>Fund Wallets</h2>
+     </div>
+     <p class="fund-wallets-subtitle">Run wallet funding script with the arguments below.</p>
+</header>
+
+<section class="fund-wallets-page">
+     <fieldset class="fund-wallets-fieldset" [disabled]="running()">
+          <div class="fund-wallets-grid">
+               <!-- Row 1: Network + custom URL -->
+               <div class="fund-wallets-field fund-wallets-field--full">
+                    <label for="fund-network">Network (-network)</label>
+                    <select id="fund-network" [ngModel]="networkPreset" (ngModelChange)="onNetworkPresetChange($event)">
+                         <option value="devnet">Devnet - wss://s.devnet.rippletest.net:51233</option>
+                         <option value="testnet">Testnet - wss://s.altnet.rippletest.net:51233</option>
+                         @for (custom of customNetworks; track custom) {
+                         <option [value]="custom">{{ custom }}</option>
+                         }
+                         <option value="custom">Add custom network...</option>
+                    </select>
+               </div>
+
+               @if (networkPreset === 'custom') {
+               <div class="fund-wallets-field fund-wallets-field--full">
+                    <label for="fund-custom-network">Custom network URL</label>
+                    <div class="fund-wallets-inline-action">
+                         <input id="fund-custom-network" [(ngModel)]="customNetwork" placeholder="wss://example-rpc.example:51233" />
+                         <button type="button" class="btn-primary" (click)="addCustomNetwork()">Add</button>
+                    </div>
+               </div>
+               }
+
+               <!-- Row 2: Numeric params -->
+               <div class="fund-wallets-field">
+                    <label for="fund-count">Wallets per recipient (-numberOfWallets)</label>
+                    <input id="fund-count" type="number" min="1" [(ngModel)]="numberOfWallets" />
+               </div>
+
+               <div class="fund-wallets-field">
+                    <label for="fund-concurrency">Concurrency (-concurrency)</label>
+                    <input id="fund-concurrency" type="number" min="1" [(ngModel)]="concurrency" />
+               </div>
+
+               <!-- Row 3: Recipients card -->
+               <div class="fund-wallets-field fund-wallets-field--full fund-wallets-recipients">
+                    <div class="fund-wallets-recipients-header">
+                         <label for="fund-wallet-select">Recipient addresses (-recWallets)</label>
+                         <span class="fund-wallets-count"> {{ recipients.length }} selected </span>
+                    </div>
+
+                    <!-- Pick = add. No separate Add button needed. -->
+                    <select id="fund-wallet-select" [ngModel]="selectedRecipientWallet" (ngModelChange)="onRecipientSelect($event)" aria-describedby="fund-recipients-help">
+                         <option value="">Add a wallet…</option>
+                         @for (wallet of walletManager.wallets(); track wallet.address || wallet.classicAddress) { @let addr = wallet.address || wallet.classicAddress;
+                         <option [value]="addr" [disabled]="recipients.includes(addr)">{{ wallet.name || 'Wallet' }} — {{ addr }} @if (recipients.includes(addr)) { ✓ }</option>
+                         }
+                    </select>
+
+                    <!-- Chips are the visible list; the string underneath is unchanged. -->
+                    @if (recipients.length > 0) {
+                    <ul class="fund-wallets-chips" aria-label="Selected recipients">
+                         @for (address of recipients; track address) {
+                         <li class="fund-wallets-chip">
+                              <span class="fund-wallets-chip-address" title="{{ address }}">{{ address }}</span>
+                              <button type="button" class="fund-wallets-chip-remove" [attr.aria-label]="'Remove ' + address" (click)="removeRecipient(address)">
+                                   <ng-icon name="heroXMark" size="12"></ng-icon>
+                              </button>
+                         </li>
+                         }
+                    </ul>
+                    <div class="fund-wallets-recipients-footer">
+                         <button type="button" class="btn-ghost" (click)="clearRecipients()">Clear all</button>
+                    </div>
+                    } @else {
+                    <p class="fund-wallets-empty">No recipients yet — pick a wallet above to add one.</p>
+                    }
+
+                    <p id="fund-recipients-help" class="fund-wallets-help">Stored as a comma-separated list.</p>
+               </div>
+          </div>
+     </fieldset>
+
+     <div class="fund-wallets-run">
+          <button type="button" class="btn-primary" [disabled]="running()" [attr.aria-busy]="running()" (click)="run()">@if (running()) { <span class="fund-wallets-spinner" aria-hidden="true"></span> } {{ running() ? 'Funding wallets...' : 'Run Fund Wallets' }}</button>
+     </div>
+
+     @if (error()) {
+     <div class="fund-wallets-error" role="alert" aria-live="polite">{{ error() }}</div>
+     } @if (output()) {
+     <div class="fund-wallets-output-block">
+          <div class="fund-wallets-output-header">
+               <label for="fund-output">Script output</label>
+          </div>
+          <pre #fundOutput id="fund-output" aria-live="polite">{{ output() }}</pre>
+     </div>
+     }
+</section>

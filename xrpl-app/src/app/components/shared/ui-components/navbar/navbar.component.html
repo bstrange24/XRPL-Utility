@@ -157,11 +157,24 @@
                }
           </div>
 
-          <!-- <div class="sidebar-section-label" *ngIf="!isSidebarCollapsed()">Advanced</div> -->
-          <!--  <a routerLink="/set-hook" routerLinkActive="sidebar-link-active" class="sidebar-link" [attr.title]="isSidebarCollapsed() ? 'Set Hook' : null" (click)="closeMobileMenu()">
-               <ng-icon name="heroCodeBracket" size="18"></ng-icon>
-               @if (!isSidebarCollapsed()) { <span>Set Hook</span> }
-          </a>-->
+          @if (!isSidebarCollapsed()) {
+          <div class="sidebar-section-label">Advance</div>
+          }
+          <div class="sidebar-group" [class.sidebar-group-active]="isAdvancedActive()">
+               <button type="button" class="sidebar-group-button" (click)="toggleSection('advanced', $event)" [attr.aria-expanded]="isSectionExpanded('advanced')" [attr.title]="isSidebarCollapsed() ? 'Advance' : null">
+                    <ng-icon name="heroCog" size="18"></ng-icon>
+                    @if (!isSidebarCollapsed()) {
+                    <span>Advance</span>
+                    <ng-icon class="sidebar-chevron" [name]="isSectionExpanded('advanced') ? 'heroChevronUp' : 'heroChevronDown'" size="14"></ng-icon>
+                    }
+               </button>
+               @if (!isSidebarCollapsed() && isSectionExpanded('advanced')) {
+               <div class="sidebar-submenu">
+                    <a routerLink="/fund-wallets" routerLinkActive="sidebar-sublink-active" (click)="closeMobileMenu()">Fund Test Wallets</a>
+                    <a routerLink="/create-liquidity" routerLinkActive="sidebar-sublink-active" (click)="closeMobileMenu()">Create DEX Liquidity</a>
+               </div>
+               }
+          </div>
      </nav>
 
      <!--
@@ -214,6 +227,10 @@
      <div class="sidebar-flyout-title">NFTs</div>
      <a routerLink="/create-nft" routerLinkActive="sidebar-sublink-active" (click)="flyoutSection.set(null)">Create NFT</a>
      <a routerLink="/nft-offers" routerLinkActive="sidebar-sublink-active" (click)="flyoutSection.set(null)">NFT Offers</a>
+     } @case ('advanced') {
+     <div class="sidebar-flyout-title">Advanced</div>
+     <a routerLink="/fund-wallets" routerLinkActive="sidebar-sublink-active" (click)="flyoutSection.set(null)">Fund Test Wallets</a>
+     <a routerLink="/create-liquidity" routerLinkActive="sidebar-sublink-active" (click)="flyoutSection.set(null)">Create DEX Liquidity</a>
      } }
 </div>
 }
@@ -279,8 +296,9 @@
           <span class="mobile-drawer-label">NFTs</span>
           <a routerLink="/create-nft" routerLinkActive="sidebar-link-active" (click)="closeMobileMenu()">Create NFT</a>
           <a routerLink="/nft-offers" routerLinkActive="sidebar-link-active" (click)="closeMobileMenu()">NFT Offers</a>
-          <!-- <span class="mobile-drawer-label">Advanced</span> -->
-          <!-- <a routerLink="/set-hook" routerLinkActive="sidebar-link-active" (click)="closeMobileMenu()">Set Hook</a> -->
+          <span class="mobile-drawer-label">Advanced</span>
+          <a routerLink="/fund-wallets" routerLinkActive="sidebar-link-active" (click)="closeMobileMenu()">Fund Test Wallets</a>
+          <a routerLink="/create-liquidity" routerLinkActive="sidebar-link-active" (click)="closeMobileMenu()">Create DEX Liquidity</a>
      </nav>
 </aside>
 }

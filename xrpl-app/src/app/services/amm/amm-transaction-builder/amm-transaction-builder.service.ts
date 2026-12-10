@@ -43,7 +43,8 @@ export class AmmTransactionBuilderService {
 
      toXRPLCurrency(currency: string, issuer: string): xrpl.Currency {
           if (currency === 'XRP') return { currency: 'XRP' };
-          return { currency, issuer };
+          const encodedCurrency = this.utilsService.encodeIfNeeded(currency);
+          return { currency: encodedCurrency, issuer };
      }
 
      toCurrencyAmount(currency: string, issuer: string, amount: string): string | xrpl.IssuedCurrencyAmount {
@@ -154,9 +155,7 @@ export class AmmTransactionBuilderService {
                throw new Error('A valid holder address distinct from the issuer is required for AMMClawback.');
           }
 
-          const amountValue = typeof amm.withdrawlLpTokenFromPoolField === 'string' && amm.withdrawlLpTokenFromPoolField.trim()
-               ? this.positiveAmount(amm.withdrawlLpTokenFromPoolField, 'Maximum token amount')
-               : undefined;
+          const amountValue = typeof amm.withdrawlLpTokenFromPoolField === 'string' && amm.withdrawlLpTokenFromPoolField.trim() ? this.positiveAmount(amm.withdrawlLpTokenFromPoolField, 'Maximum token amount') : undefined;
 
           return {
                TransactionType: 'AMMClawback',

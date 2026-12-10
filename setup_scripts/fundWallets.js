@@ -10,9 +10,9 @@ import * as xrpl from 'xrpl';
 // Hard-coded additional recipient addresses (edit this list)
 // ─────────────────────────────────────────────────────────────
 const HARDCODED_RECIPIENTS = [
-     'rDx5Ge4yofrsrzyJCfnwcSeyHzNkwB8phu',
-     'rhEgM2rvUpZ1JsWCXF6dRp51Pa7fzKEzCz',
-     'rLW5nDLMvy3XjdpA6zxg5yUAD7DUinjv8U',
+     '',
+     '',
+     '',
      // add as many as you want
 ];
 

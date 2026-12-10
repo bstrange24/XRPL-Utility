@@ -2709,6 +2709,12 @@ body.scroll-locked .workspace-main .overflow-auto {
 }
 
 @media (min-width: 1024px) {
+     .account-selector-menu {
+          position: fixed;
+          top: 102px;
+          left: var(--desktop-overlay-left);
+     }
+
      .wallet-panel-body {
           height: 675px !important;
      }
@@ -2757,6 +2763,8 @@ body.scroll-locked .workspace-main .overflow-auto {
      align-items: center;
      justify-content: flex-end;
      gap: 6px;
+     position: relative;
+     z-index: 3;
 }
 
 .account-selector-menu-selected-actions>span {
@@ -2769,6 +2777,8 @@ body.scroll-locked .workspace-main .overflow-auto {
      width: 28px;
      height: 28px;
      flex: none;
+     position: relative;
+     z-index: 4;
      border: 1px solid transparent;
      border-radius: 8px;
      display: inline-flex;

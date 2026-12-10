@@ -62,7 +62,7 @@ interface IssuerItem {
 @Component({
      selector: 'app-firewall',
      standalone: true,
-     imports: [CommonModule, FormsModule, NgIcon, LucideAngularModule, OverlayModule, NavbarComponent, WalletPanelComponent, TransactionPreviewComponent, SelectSearchDropdownComponent],
+     imports: [CommonModule, FormsModule, LucideAngularModule, OverlayModule],
      templateUrl: './firewall.component.html',
      styleUrl: './firewall.component.css',
      changeDetection: ChangeDetectionStrategy.OnPush,

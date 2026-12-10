@@ -354,15 +354,67 @@ test.describe('overlay scroll lock and blur', () => {
           expect(Math.abs((sidebarBox?.y ?? -100) - (statusBarBox?.height ?? 0))).toBeLessThanOrEqual(1);
      });
 
+     test('desktop account and wallet overlays stay anchored when sidebar collapses', async ({ page }) => {
+          await page.setViewportSize({ width: 1920, height: 1080 });
+          await page.goto('/account-configurator');
+
+          await page.locator('.desktop-accounts-toggle').click();
+          const accountMenu = page.locator('.account-selector-menu');
+          await accountMenu.waitFor();
+          const expandedMenu = await accountMenu.boundingBox();
+          const expandedToggle = await page.locator('.desktop-accounts-toggle').boundingBox();
+
+          await page.keyboard.press('Escape');
+          await page.locator('.sidebar-collapse-button').click();
+          await page.waitForTimeout(250);
+          await page.locator('.desktop-accounts-toggle').click();
+          await accountMenu.waitFor();
+          const collapsedMenu = await accountMenu.boundingBox();
+          const collapsedToggle = await page.locator('.desktop-accounts-toggle').boundingBox();
+
+          expect(expandedMenu).not.toBeNull();
+          expect(collapsedMenu).not.toBeNull();
+          expect(expandedToggle).not.toBeNull();
+          expect(collapsedToggle).not.toBeNull();
+          expect(Math.abs((expandedMenu?.x ?? 0) - (expandedToggle?.x ?? 0))).toBeLessThanOrEqual(4);
+          expect(Math.abs((collapsedMenu?.x ?? 0) - (collapsedToggle?.x ?? 0))).toBeLessThanOrEqual(4);
+
+          await page.getByRole('button', { name: 'Manage Accounts' }).click();
+          const walletDrawer = page.locator('.wallet-drawer');
+          await walletDrawer.waitFor();
+          const collapsedWallet = await walletDrawer.boundingBox();
+          const collapsedWalletToggle = await page.locator('.desktop-accounts-toggle').boundingBox();
+
+          await page.locator('.close-wallet-drawer').click();
+          await page.locator('.sidebar-collapse-button').click();
+          await page.waitForTimeout(250);
+          await page.locator('.desktop-accounts-toggle').click();
+          await page.getByRole('button', { name: 'Manage Accounts' }).click();
+          await walletDrawer.waitFor();
+          const expandedWallet = await walletDrawer.boundingBox();
+          const expandedWalletToggle = await page.locator('.desktop-accounts-toggle').boundingBox();
+
+          expect(collapsedWallet).not.toBeNull();
+          expect(expandedWallet).not.toBeNull();
+          expect(collapsedWalletToggle).not.toBeNull();
+          expect(expandedWalletToggle).not.toBeNull();
+          expect(Math.abs((collapsedWallet?.x ?? 0) - (collapsedWalletToggle?.x ?? 0))).toBeLessThanOrEqual(4);
+          expect(Math.abs((expandedWallet?.x ?? 0) - (expandedWalletToggle?.x ?? 0))).toBeLessThanOrEqual(4);
+     });
+
      test('desktop inspector opens as a bounded right drawer', async ({ page }) => {
           await page.setViewportSize({ width: 1440, height: 900 });
           await page.goto('/account-configurator');
 
           const inspector = page.locator('.context-inspector');
+          const mainContent = page.locator('.workspace-main');
+          const before = await mainContent.boundingBox();
           if (await inspector.count() === 0) {
                await page.locator('.desktop-inspector-toggle').click();
           }
           await inspector.waitFor();
+          await page.waitForTimeout(250);
+          const open = await mainContent.boundingBox();
           const backdrop = page.locator('.context-inspector-backdrop');
           await expect(backdrop).toBeVisible();
           await expect(page.locator('body')).toHaveClass(/scroll-locked/);
@@ -372,6 +424,10 @@ test.describe('overlay scroll lock and blur', () => {
           expect(box!.width).toBeGreaterThanOrEqual(360);
           expect(box!.width).toBeLessThanOrEqual(420);
           expect(box!.height).toBeLessThan(900);
+          expect(before).not.toBeNull();
+          expect(open).not.toBeNull();
+          expect(Math.abs((open?.x ?? 0) - (before?.x ?? 0))).toBeLessThanOrEqual(1);
+          expect(Math.abs((open?.width ?? 0) - (before?.width ?? 0))).toBeLessThanOrEqual(1);
 
           const overflow = await inspector.locator('.context-inspector-content').evaluate(el => getComputedStyle(el).overflowY);
           expect(overflow).toBe('auto');
@@ -380,6 +436,11 @@ test.describe('overlay scroll lock and blur', () => {
           await expect(inspector).toBeHidden();
           await expect(backdrop).toBeHidden();
           await expect(page.locator('body')).not.toHaveClass(/scroll-locked/);
+          await page.waitForTimeout(250);
+          const closed = await mainContent.boundingBox();
+          expect(closed).not.toBeNull();
+          expect(Math.abs((closed?.x ?? 0) - (before?.x ?? 0))).toBeLessThanOrEqual(1);
+          expect(Math.abs((closed?.width ?? 0) - (before?.width ?? 0))).toBeLessThanOrEqual(1);
      });
 
      test('mobile inspector opens and closes as a bounded drawer', async ({ page }) => {
@@ -389,8 +450,18 @@ test.describe('overlay scroll lock and blur', () => {
           await page.locator('.open-context-inspector').click();
           const inspector = page.locator('.context-inspector');
           await expect(inspector).toBeVisible();
-          await expect(page.locator('.context-inspector-backdrop')).toBeVisible();
+          const backdrop = page.locator('.context-inspector-backdrop');
+          await expect(backdrop).toBeVisible();
           await expect(page.locator('body')).toHaveClass(/scroll-locked/);
+
+          const backdropBox = await backdrop.boundingBox();
+          expect(backdropBox).not.toBeNull();
+          expect(backdropBox!.x).toBe(0);
+          expect(backdropBox!.y).toBe(0);
+          expect(backdropBox!.width).toBeGreaterThanOrEqual(380);
+          expect(backdropBox!.width).toBeLessThanOrEqual(390);
+          expect(backdropBox!.height).toBe(844);
+          expect(await backdrop.evaluate(el => getComputedStyle(el).backdropFilter)).toContain('blur');
 
           const box = await inspector.boundingBox();
           expect(box).not.toBeNull();

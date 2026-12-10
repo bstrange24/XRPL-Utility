@@ -31,4 +31,6 @@ export const routes: Routes = [
      { path: 'create-amm', loadComponent: () => import('./components/amm/amm.component').then(m => m.CreateAmmComponent), data: { title: 'AMM' } },
      { path: 'trustlines', loadComponent: () => import('./components/trustlines/trustlines.component').then(m => m.TrustlinesComponent), data: { title: 'Trustlines' } },
      { path: 'mpt', loadComponent: () => import('./components/mpt/mpt.component').then(m => m.MptComponent), data: { title: 'MPT' } },
+     { path: 'fund-wallets', loadComponent: () => import('./components/advanced/fund-wallets/fund-wallets.component').then(m => m.FundWalletsComponent), data: { title: 'Fund Test Wallets' } },
+     { path: 'create-liquidity', loadComponent: () => import('./components/advanced/create-liquidity/create-liquidity.component').then(m => m.CreateLiquidityComponent), data: { title: 'Create DEX Liquidity' } },
 ];

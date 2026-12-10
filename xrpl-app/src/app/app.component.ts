@@ -46,6 +46,9 @@ export class AppComponent extends WalletDestinationBase implements OnInit {
      mobileWalletDrawerOpen = signal(false);
      mobileInspectorOpen = signal(false);
      accountMenuOpen = signal(false);
+     readonly desktopOverlayLeft = signal(300);
+     readonly desktopOverlayTop = signal(102);
+     readonly desktopWalletOverlayTop = signal(100);
      walletSearch = signal('');
      readonly accountMenuUngroupedCollapsed = signal(false);
      inspectorTab = signal<'summary' | 'details'>('summary');
@@ -209,12 +212,30 @@ export class AppComponent extends WalletDestinationBase implements OnInit {
                this.mobileWalletDrawerOpen.set(false);
           }
           this.accountMenuOpen.set(willOpen);
+           if (willOpen) this.updateDesktopOverlayPosition();
           if (!willOpen) this.walletSearch.set('');
      }
 
      closeAccountMenu(): void {
           this.accountMenuOpen.set(false);
           this.walletSearch.set('');
+     }
+
+     updateDesktopOverlayPosition(): void {
+          if (this.isMobileViewport() || typeof document === 'undefined') return;
+          requestAnimationFrame(() => {
+               const toggle = document.querySelector<HTMLElement>('.desktop-accounts-toggle');
+               if (!toggle) return;
+               const rect = toggle.getBoundingClientRect();
+               this.desktopOverlayLeft.set(Math.round(rect.left));
+               this.desktopOverlayTop.set(Math.round(rect.bottom + 4));
+               this.desktopWalletOverlayTop.set(Math.round(rect.bottom + 2));
+          });
+     }
+
+     onSidebarCollapsedChange(collapsed: boolean): void {
+          this.sidebarCollapsed = collapsed;
+          window.setTimeout(() => this.updateDesktopOverlayPosition(), 200);
      }
 
      toggleAccountMenuGroup(groupId: string, collapsed: boolean): void {
@@ -248,6 +269,17 @@ export class AppComponent extends WalletDestinationBase implements OnInit {
           this.closeAccountMenu();
      }
 
+     async refreshAccountMenuWallet(wallet: Wallet): Promise<void> {
+          const address = wallet.address || wallet.classicAddress;
+          if (!address) return;
+          try {
+               const client = await this.xrplService.getClient();
+               await this.walletDataService.refreshWallets(client, [address]);
+          } catch (error) {
+               console.error('Refresh account menu wallet failed', error);
+          }
+     }
+
      openWalletManagement(): void {
           this.closeAccountMenu();
           if (this.isMobileViewport()) {
@@ -255,6 +287,7 @@ export class AppComponent extends WalletDestinationBase implements OnInit {
                this.mobileWalletDrawerOpen.set(true);
           } else {
                this.walletDrawerOpen.set(true);
+               this.updateDesktopOverlayPosition();
           }
      }
 
@@ -269,6 +302,7 @@ export class AppComponent extends WalletDestinationBase implements OnInit {
                return;
           }
           this.walletDrawerOpen.update(open => !open);
+          if (this.walletDrawerOpen()) this.updateDesktopOverlayPosition();
      }
 
      toggleInspector(): void {
@@ -334,6 +368,7 @@ export class AppComponent extends WalletDestinationBase implements OnInit {
           const isMobile = typeof window !== 'undefined' && window.matchMedia('(max-width: 1023px)').matches;
           const changed = this.isMobileViewport() !== isMobile;
           this.isMobileViewport.set(isMobile);
+          this.updateDesktopOverlayPosition();
           if (changed && isMobile) {
                this.walletDrawerOpen.set(false);
                this.inspectorOpen.set(false);

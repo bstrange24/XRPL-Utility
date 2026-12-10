@@ -4,13 +4,13 @@
      </div>
 
      <div class="app-layout" [class.sidebar-collapsed]="sidebarCollapsed">
-          <app-navbar class="app-sidebar" (openNetworkModalEvent)="openNetworkModal()" (sidebarCollapsedChange)="sidebarCollapsed = $event"></app-navbar>
+          <app-navbar class="app-sidebar" (openNetworkModalEvent)="openNetworkModal()" (sidebarCollapsedChange)="onSidebarCollapsedChange($event)"></app-navbar>
 
           <main class="app-main-grid" [class.wallet-drawer-open]="isMobileViewport() ? mobileWalletDrawerOpen() : false" [class.wallet-drawer-closed]="isMobileViewport() ? !mobileWalletDrawerOpen() : true" [class.inspector-open]="(isMobileViewport() ? mobileInspectorOpen() : inspectorOpen())" [class.inspector-closed]="!(isMobileViewport() ? mobileInspectorOpen() : inspectorOpen())" [class.full-workspace]="isBalanceChangesPage() || isSignTransactionsPage()">
                <!-- WALLET PANEL - Same width as before -->
                @if (isMobileViewport() ? mobileWalletDrawerOpen() : walletDrawerOpen()) {
                <button type="button" class="wallet-management-backdrop" (click)="toggleWalletDrawer()" aria-label="Close wallet management"></button>
-               <aside aria-label="Select Wallet" class="wallet-drawer min-h-0 overflow-hidden">
+               <aside aria-label="Select Wallet" class="wallet-drawer min-h-0 overflow-hidden" [style.left.px]="isMobileViewport() ? null : desktopOverlayLeft()" [style.top.px]="isMobileViewport() ? null : desktopWalletOverlayTop()">
                     <app-wallet-panel (walletSelected)="selectWallet($event)" (walletGenerated)="onWalletGenerated($event)" (closeRequested)="toggleWalletDrawer()"></app-wallet-panel>
                </aside>
                } @else { @if (isMobileViewport()) {
@@ -67,7 +67,7 @@
                     </div>
                     @if (accountMenuOpen()) {
                     <button type="button" class="mobile-account-backdrop" (click)="closeAccountMenu()" aria-label="Close account selector"></button>
-                    <div class="account-selector-menu" role="dialog" aria-label="Account selector">
+                    <div class="account-selector-menu" role="dialog" aria-label="Account selector" [style.left.px]="isMobileViewport() ? null : desktopOverlayLeft()" [style.top.px]="isMobileViewport() ? null : desktopOverlayTop()">
                          <div class="account-selector-menu-header">
                               <div>
                                    <span class="account-selector-menu-label">Selected account</span>
@@ -92,18 +92,21 @@
                                         <span>{{ section.items.length }}</span>
                                    </button>
                                    @if (!section.collapsed) { @for (item of section.items; track item.wallet.address) {
-                                   <button type="button" class="account-selector-option" [class.active]="item.index === accountMenuSelectedIndex()" (click)="selectMenuWallet(item.index)">
+                                   <div role="button" tabindex="0" class="account-selector-option" [class.active]="item.index === accountMenuSelectedIndex()" (click)="selectMenuWallet(item.index)" (keydown.enter)="selectMenuWallet(item.index)" (keydown.space)="$event.preventDefault(); selectMenuWallet(item.index)">
                                         <span class="account-selector-option-copy">
                                              <strong>{{ item.wallet.name || ('Wallet ' + (item.index + 1)) }}</strong>
                                              <span>{{ item.wallet.address | slice:0:5 }}...{{ item.wallet.address | slice:-5 }}</span>
                                         </span>
                                         <span class="account-selector-option-actions">
+                                             <button type="button" class="account-selector-copy-button" (click)="refreshAccountMenuWallet(item.wallet); $event.stopPropagation()" [attr.aria-label]="'Refresh ' + (item.wallet.name || 'wallet') + ' balance'" title="Refresh Wallet">
+                                                  <lucide-icon name="refresh-ccw" size="14"></lucide-icon>
+                                             </button>
                                              <button type="button" class="account-selector-copy-button" (click)="copyUtilService.copyAddress(item.wallet.address || item.wallet.classicAddress); $event.stopPropagation()" [attr.aria-label]="'Copy ' + (item.wallet.name || 'wallet') + ' address'" title="Copy address">
                                                   <lucide-icon name="copy" size="14"></lucide-icon>
                                              </button>
                                              <span class="account-selector-option-balance">{{ item.wallet.balance || 0 | number:'1.2-2' }} XRP</span>
                                         </span>
-                                   </button>
+                                   </div>
                                    } }
                               </div>
                               } @empty {

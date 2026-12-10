@@ -51,10 +51,16 @@ const REQUEST_TIMEOUT_MS = parsePositiveInt(XRPL_REQUEST_TIMEOUT_MS, DEFAULTS.re
 const MAX_PAGES = parsePositiveInt(XRPL_MAX_PAGES, DEFAULTS.maxPages, 'XRPL_MAX_PAGES');
 
 const WALLET_SEEDS = {
-     warm: 'shu53FFrfuqGNKDNf3qQBafi3QrjY',
-     hot: 'shprpRV3dCzfUcd7Ab4C7EpPQYy5j',
-     cold: 'ssNu5gTe8LeLRndZaCBimgTDtBgC1',
+     warm: process.env.WARM_WALLET_SEED || '',
+     hot: process.env.HOT_WALLET_SEED || '',
+     cold: process.env.COLD_WALLET_SEED || '',
 };
+
+// const WALLET_SEEDS = {
+//      warm: 'shu53FFrfuqGNKDNf3qQBafi3QrjY',
+//      hot: 'shprpRV3dCzfUcd7Ab4C7EpPQYy5j',
+//      cold: 'ssNu5gTe8LeLRndZaCBimgTDtBgC1',
+// };
 
 async function main() {
      const args = parseArgs();

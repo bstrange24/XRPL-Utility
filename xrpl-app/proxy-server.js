@@ -16,6 +16,8 @@ const { Wallet } = require('xrpl');
 const { execSync } = require('node:child_process');
 const fs = require('node:fs');
 const bip39 = require('bip39');
+const path = require('node:path');
+const { spawn } = require('node:child_process');
 
 const app = express();
 app.use(cors());
@@ -302,6 +304,142 @@ app.post('/api/derive/secretNumbers', async (req, res) => {
           console.error(err);
           res.status(500).json({ error: 'Failed to derive account from secret numbers' });
      }
+});
+
+function runSetupScript(scriptName, args, res, scriptEnv = {}) {
+     const scriptsDir = path.resolve(__dirname, '../setup_scripts');
+     const scriptPath = path.join(scriptsDir, scriptName);
+     const child = spawn(process.execPath, [scriptPath, ...args], {
+          cwd: scriptsDir,
+          env: { ...process.env, NODE_NO_WARNINGS: '1', ...scriptEnv },
+          windowsHide: true,
+     });
+
+     let stdout = '';
+     let stderr = '';
+     child.stdout.on('data', data => { stdout += data.toString(); });
+     child.stderr.on('data', data => { stderr += data.toString(); });
+     child.on('error', error => {
+          if (!res.headersSent) res.status(500).json({ error: error.message });
+     });
+     child.on('close', code => {
+          if (res.headersSent) return;
+          res.status(code === 0 ? 200 : 500).json({
+               success: code === 0,
+               exitCode: code,
+               stdout,
+               stderr,
+          });
+     });
+}
+
+app.post('/api/advance/fund-wallets', (req, res) => {
+     const { network, numberOfWallets, recWallets, concurrency } = req.body;
+     if (!network || !numberOfWallets) {
+          return res.status(400).json({ error: 'Network and number of wallets are required.' });
+     }
+     if (!/^wss?:\/\//i.test(network)) {
+          return res.status(400).json({ error: 'Network must be a WebSocket URL.' });
+     }
+
+     const args = [
+          '--network', String(network),
+          '--numberOfWallets', String(numberOfWallets),
+     ];
+     if (recWallets?.trim()) args.push('--recWallets', recWallets.trim());
+     if (concurrency) args.push('--concurrency', String(concurrency));
+     runSetupScript('fundWallets.js', args, res);
+});
+
+app.post('/api/advance/fund-wallets/stream', (req, res) => {
+     const { network, numberOfWallets, recWallets, concurrency } = req.body;
+     if (!network || !numberOfWallets) {
+          return res.status(400).json({ error: 'Network and number of wallets are required.' });
+     }
+     if (!/^wss?:\/\//i.test(network)) {
+          return res.status(400).json({ error: 'Network must be a WebSocket URL.' });
+     }
+
+     res.setHeader('Content-Type', 'text/event-stream');
+     res.setHeader('Cache-Control', 'no-cache');
+     res.setHeader('Connection', 'keep-alive');
+     res.flushHeaders();
+
+     const scriptsDir = path.resolve(__dirname, '../setup_scripts');
+     const scriptPath = path.join(scriptsDir, 'fundWallets.js');
+     const args = [
+          '--network', String(network),
+          '--numberOfWallets', String(numberOfWallets),
+     ];
+     if (recWallets?.trim()) args.push('--recWallets', recWallets.trim());
+     if (concurrency) args.push('--concurrency', String(concurrency));
+
+     const child = spawn(process.execPath, [scriptPath, ...args], {
+          cwd: scriptsDir,
+          env: { ...process.env, NODE_NO_WARNINGS: '1' },
+          windowsHide: true,
+     });
+
+     const sendEvent = payload => {
+          if (!res.destroyed) res.write(`data: ${JSON.stringify(payload)}\n\n`);
+     };
+     let stderrFilterBuffer = '';
+     const sendFilteredStderr = data => {
+          stderrFilterBuffer += data;
+          const warningStart = stderrFilterBuffer.indexOf('(node:');
+          if (warningStart === 0 || (warningStart > 0 && stderrFilterBuffer.slice(warningStart).startsWith('(node:'))) {
+               const warningEnd = stderrFilterBuffer.indexOf('(Use `node --trace-warnings ...`');
+               if (warningEnd >= 0) {
+                    const lineEnd = stderrFilterBuffer.indexOf('\n', warningEnd);
+                    stderrFilterBuffer = lineEnd >= 0 ? stderrFilterBuffer.slice(lineEnd + 1) : '';
+                    if (stderrFilterBuffer) sendEvent({ type: 'stderr', data: stderrFilterBuffer });
+                    stderrFilterBuffer = '';
+               }
+               return;
+          }
+          if (stderrFilterBuffer && !stderrFilterBuffer.includes('(node:')) {
+               sendEvent({ type: 'stderr', data: stderrFilterBuffer });
+               stderrFilterBuffer = '';
+          }
+     };
+     child.stdout.on('data', data => sendEvent({ type: 'stdout', data: data.toString() }));
+     child.stderr.on('data', data => sendFilteredStderr(data.toString()));
+     child.on('error', error => sendEvent({ type: 'error', data: error.message }));
+     child.on('close', code => {
+          sendEvent({ type: 'done', exitCode: code });
+          res.end();
+     });
+     res.on('close', () => {
+          if (!res.writableEnded && child.exitCode === null) child.kill();
+     });
+});
+
+app.post('/api/advance/create-liquidity', (req, res) => {
+     const body = req.body || {};
+     if (!body.net) return res.status(400).json({ error: 'Network is required.' });
+     if (!body.hotSeed?.trim() || !body.warmSeed?.trim() || !body.coldSeed?.trim()) {
+          return res.status(400).json({ error: 'Hot, Warm, and Cold wallet seeds are required.' });
+     }
+
+     const args = [`--net=${String(body.net)}`];
+     if (body.currency) args.push(`--currency=${String(body.currency).toUpperCase()}`);
+     if (body.steps) args.push(`--steps=${body.steps}`);
+     if (body.base) args.push(`--base=${body.base}`);
+     if (body.midPrice) args.push(`--midPrice=${body.midPrice}`);
+     if (body.spread !== undefined && body.spread !== '') args.push(`--spread=${body.spread}`);
+     if (body.minPrice) args.push(`--minPrice=${body.minPrice}`);
+     if (body.maxPrice) args.push(`--maxPrice=${body.maxPrice}`);
+     if (body.fund) args.push(`--fund=${body.fund}`);
+     if (body.reportFormat) args.push(`--reportFormat=${body.reportFormat}`);
+     if (body.reportDepth) args.push(`--reportDepth=${body.reportDepth}`);
+     for (const flag of ['trust', 'issue', 'buy', 'sell', 'cancel', 'reset', 'report', 'dry-run']) {
+          if (body[flag] === true) args.push(`--${flag}`);
+     }
+     runSetupScript('create_liquidity.js', args, res, {
+          HOT_WALLET_SEED: body.hotSeed.trim(),
+          WARM_WALLET_SEED: body.warmSeed.trim(),
+          COLD_WALLET_SEED: body.coldSeed.trim(),
+     });
 });
 
 app.listen(3000, () => console.log('Proxy running on http://localhost:3000'));
