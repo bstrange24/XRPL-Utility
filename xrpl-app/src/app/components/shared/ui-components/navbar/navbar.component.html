@@ -42,6 +42,7 @@
                     <a routerLink="/delete-account" routerLinkActive="sidebar-sublink-active" (click)="closeMobileMenu()">Delete Account</a>
                     <a routerLink="/account-delegate" routerLinkActive="sidebar-sublink-active" (click)="closeMobileMenu()">Delegate Permissions</a>
                     <a routerLink="/create-did" routerLinkActive="sidebar-sublink-active" (click)="closeMobileMenu()">DID</a>
+                    <!-- <a routerLink="/firewall" routerLinkActive="sidebar-sublink-active" (click)="closeMobileMenu()">Firewall</a> -->
                     <a routerLink="/permissioned-domain" routerLinkActive="sidebar-sublink-active" (click)="closeMobileMenu()">Permissioned Domain</a>
                     <a routerLink="/account-sponsorship" routerLinkActive="sidebar-sublink-active" (click)="closeMobileMenu()">Sponsorship</a>
                </div>
@@ -156,15 +157,11 @@
                }
           </div>
 
-          <!-- <div class="sidebar-section-label" *ngIf="!isSidebarCollapsed()">Advanced</div>
-          <a routerLink="/set-hook" routerLinkActive="sidebar-link-active" class="sidebar-link" [attr.title]="isSidebarCollapsed() ? 'Set Hook' : null" (click)="closeMobileMenu()">
+          <!-- <div class="sidebar-section-label" *ngIf="!isSidebarCollapsed()">Advanced</div> -->
+          <!--  <a routerLink="/set-hook" routerLinkActive="sidebar-link-active" class="sidebar-link" [attr.title]="isSidebarCollapsed() ? 'Set Hook' : null" (click)="closeMobileMenu()">
                <ng-icon name="heroCodeBracket" size="18"></ng-icon>
                @if (!isSidebarCollapsed()) { <span>Set Hook</span> }
-          </a>
-          <a routerLink="/firewall" routerLinkActive="sidebar-link-active" class="sidebar-link" [attr.title]="isSidebarCollapsed() ? 'Firewall' : null" (click)="closeMobileMenu()">
-               <ng-icon name="heroExclamationTriangle" size="18"></ng-icon>
-               @if (!isSidebarCollapsed()) { <span>Firewall</span> }
-          </a> -->
+          </a>-->
      </nav>
 
      <!--
@@ -256,6 +253,7 @@
           <a routerLink="/delete-account" routerLinkActive="sidebar-sublink-active" (click)="closeMobileMenu()">Delete Account</a>
           <a routerLink="/account-delegate" routerLinkActive="sidebar-sublink-active" (click)="closeMobileMenu()">Delegate Permissions</a>
           <a routerLink="/create-did" routerLinkActive="sidebar-sublink-active" (click)="closeMobileMenu()">DID</a>
+          <!-- <a routerLink="/firewall" routerLinkActive="sidebar-sublink-active" (click)="closeMobileMenu()">Firewall</a> -->
           <a routerLink="/permissioned-domain" routerLinkActive="sidebar-sublink-active" (click)="closeMobileMenu()">Permissioned Domain</a>
           <a routerLink="/account-sponsorship" routerLinkActive="sidebar-sublink-active" (click)="closeMobileMenu()">Sponsorship</a>
           <span class="mobile-drawer-label">Transactions</span>
@@ -283,7 +281,6 @@
           <a routerLink="/nft-offers" routerLinkActive="sidebar-link-active" (click)="closeMobileMenu()">NFT Offers</a>
           <!-- <span class="mobile-drawer-label">Advanced</span> -->
           <!-- <a routerLink="/set-hook" routerLinkActive="sidebar-link-active" (click)="closeMobileMenu()">Set Hook</a> -->
-          <!-- <a routerLink="/firewall" routerLinkActive="sidebar-link-active" (click)="closeMobileMenu()">Firewall</a> -->
      </nav>
 </aside>
 }
