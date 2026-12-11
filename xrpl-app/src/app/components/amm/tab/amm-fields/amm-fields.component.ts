@@ -42,6 +42,8 @@ export class AmmFieldsComponent {
           withdrawalFromAMM: { verb: 'withdraw', preposition: 'from' },
           clawbackFromAMM: { verb: 'claw back', preposition: 'from' },
           swapViaAMM: { verb: 'swap', preposition: 'through' },
+          voteAMM: { verb: 'vote', preposition: 'on' },
+          bidAMM: { verb: 'bid', preposition: 'on' },
      };
 
      // Inputs from parent (destination dropdown)
@@ -59,6 +61,9 @@ export class AmmFieldsComponent {
      withdrawOptionChange = output<keyof PoolOptions>();
      destinationSearchQueryChange = output<string>();
      destinationValueChange = output<SelectItem | null>();
+     bidMinimumChange = output<string>();
+     bidMaximumChange = output<string>();
+     authorizedAccountsChange = output<string[]>();
 
      // Helper Items
      readonly showTradingFeeHelperItems = AppConstants.AMM_TRADING_FEE_HELPER_ITEMS;
@@ -66,17 +71,49 @@ export class AmmFieldsComponent {
      readonly showSwapDestinationHelperItems = AppConstants.AMM_SWAP_DESTINATION_HELPER_ITEMS;
      readonly showClawbackAmountHelperItems = AppConstants.AMM_CLAWBACK_AMOUNT_HELPER_ITEMS;
      readonly showClawbackHolderHelperItems = AppConstants.AMM_CLAWBACK_HOLDER_HELPER_ITEMS;
+     readonly showBidMinimumHelperItems = AppConstants.AMM_BID_MINIMUM_HELPER_ITEMS;
+     readonly showBidMaximumHelperItems = AppConstants.AMM_BID_MAXIMUM_HELPER_ITEMS;
+     readonly showAuthorizedAccountsHelperItems = AppConstants.AMM_AUTHORIZED_ACCOUNTS_HELPER_ITEMS;
+     readonly showMaximumLowestBidHelperItems = AppConstants.AMM_MAXIMUM_LOWEST_BID_HELPER_ITEMS;
 
      // UI Signals
+     bidMinimumHelper = signal(false);
+     bidMaximumHelper = signal(false);
+     maximumLowestBidHelper = signal(false);
+     authorizedAccountsHelper = signal(false);
      showTradingFeeHelper = signal(false);
      showLpTokenBalanceHelper = signal(false);
      showLpHolderAddressHelper = signal(false);
      showSwapDestinationHelper = signal(false);
      showClawbackAmountHelper = signal(false);
      showClawbackHolderHelper = signal(false);
+     showAuctionSlotPriceHelper = signal(false);
+     showCurrentAuctionSlotHelper = signal(false);
+     showCurrentTimeIntervalHelper = signal(false);
      isDestinationValid = signal(false);
+     bidMinimum = signal('');
+     bidMaximum = signal('');
+     authorizedAccounts = signal<string[]>([]);
 
      // Toggle Methods
+     onAuthorizedAccountsChange(value: string) {
+          const accounts = value.split(',').map((item: string) => item.trim());
+          this.ammStoreService.setField('authorizedAccounts', accounts);
+          this.authorizedAccountsChange.emit(this.authorizedAccounts());
+     }
+
+     toggleBidMinimumHelper() {
+          this.bidMinimumHelper.set(!this.bidMinimumHelper());
+     }
+
+     toggleBidMaximumHelper() {
+          this.bidMaximumHelper.set(!this.bidMaximumHelper());
+     }
+
+     toggleAuthorizedAccountsHelper() {
+          this.authorizedAccountsHelper.set(!this.authorizedAccountsHelper());
+     }
+
      toggleTradingFeeHelper() {
           this.showTradingFeeHelper.set(!this.showTradingFeeHelper());
      }
@@ -95,6 +132,22 @@ export class AmmFieldsComponent {
 
      toggleClawbackAmountHelper() {
           this.showClawbackAmountHelper.set(!this.showClawbackAmountHelper());
+     }
+
+     toggleMaximumLowestBidHelper() {
+          this.maximumLowestBidHelper.set(!this.maximumLowestBidHelper());
+     }
+
+     toggleAuctionSlotPriceHelper() {
+          this.showAuctionSlotPriceHelper.set(!this.showAuctionSlotPriceHelper());
+     }
+
+     toggleCurrentAuctionSlotHelper() {
+          this.showCurrentAuctionSlotHelper.set(!this.showCurrentAuctionSlotHelper());
+     }
+
+     toggleCurrentTimeIntervalHelper() {
+          this.showCurrentTimeIntervalHelper.set(!this.showCurrentTimeIntervalHelper());
      }
 
      toggleClawbackHolderHelper() {

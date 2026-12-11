@@ -1,5 +1,5 @@
 import { CommonModule } from '@angular/common';
-import { ChangeDetectionStrategy, Component, ElementRef, ViewChild, inject, signal } from '@angular/core';
+import { ChangeDetectionStrategy, Component, ElementRef, HostListener, ViewChild, computed, inject, signal } from '@angular/core';
 import { FormsModule } from '@angular/forms';
 import { WalletManagerService } from '../../../services/wallets/manager/wallet-manager.service';
 import { NgIconComponent } from '@ng-icons/core';
@@ -21,12 +21,53 @@ export class FundWalletsComponent {
      recWallets = '';
      concurrency = 5;
      selectedRecipientWallet = '';
+
+     /** Combobox query typed by the user. */
+     readonly walletQuery = signal('');
+     /** Whether the suggestion popover is currently visible. */
+     readonly suggestionsOpen = signal(true);
+     /** Bulk-paste textarea visibility (plain boolean — template-only toggle). */
+     showPaste = false;
+     /** Textarea bound value for bulk paste. */
+     pasteInput = '';
+
+     // Inject ElementRef so we can detect outside clicks
+     private el = inject(ElementRef);
+
      readonly running = signal(false);
      readonly output = signal('');
      readonly error = signal('');
      readonly walletManager = inject(WalletManagerService);
 
      @ViewChild('fundOutput') fundOutput?: ElementRef<HTMLPreElement>;
+
+     /** Close the suggestion popover if the user clicks outside of this component. */
+     @HostListener('document:click', ['$event'])
+     onDocumentClick(event: MouseEvent): void {
+          if (!this.el.nativeElement.contains(event.target)) {
+               this.suggestionsOpen.set(false);
+          }
+     }
+
+     /** Wallets matching the current query (name or address), excluding already-selected. */
+     readonly filteredWallets = computed(() => {
+          const q = this.walletQuery().toLowerCase().trim();
+          const all = this.walletManager.wallets();
+          return all
+               .filter(w => {
+                    const addr = w.address || w.classicAddress || '';
+                    if (!addr) return false;
+                    if (q && !((w.name || '').toLowerCase().includes(q) || addr.toLowerCase().includes(q))) return false;
+                    return true;
+               })
+               .map(w => ({ ...w, address: w.address || w.classicAddress }));
+     });
+
+     /** Number of visible suggestions that would actually be added by "Add all matching". */
+     readonly addableCount = computed(() => {
+          const selected = new Set(this.recipients);
+          return this.filteredWallets().filter(w => !selected.has(w.address)).length;
+     });
 
      constructor() {
           try {
@@ -63,18 +104,7 @@ export class FundWalletsComponent {
           this.error.set('');
      }
 
-     // addRecipientWallet(): void {
-     //      const address = this.selectedRecipientWallet.trim();
-     //      if (!address) return;
-     //      const recipients = this.recWallets
-     //           .split(',')
-     //           .map(value => value.trim())
-     //           .filter(Boolean);
-     //      if (!recipients.includes(address)) recipients.push(address);
-     //      this.recWallets = recipients.join(',');
-     // }
-
-     // Derived view for rendering chips:
+     // ---- Recipients: derived view + mutations ----
      get recipients(): string[] {
           return this.recWallets
                .split(',')
@@ -82,15 +112,48 @@ export class FundWalletsComponent {
                .filter(Boolean);
      }
 
-     addRecipientWallet(): void {
-          this.onRecipientSelect(this.selectedRecipientWallet);
+     /** Open the menu when the user clicks into the input. */
+     onInputFocus(): void {
+          this.suggestionsOpen.set(true);
+     }
+
+     /** Template passthrough so the combobox binding stays `[(ngModel)]`-shaped. */
+     filterSuggestions(value: string): void {
+          this.walletQuery.set(value);
+          this.suggestionsOpen.set(true);
+     }
+
+     closeSuggestions(): void {
+          this.suggestionsOpen.set(false);
+     }
+
+     /** Enter in the combobox: add a matched wallet, or a pasted raw address. */
+     addFromQuery(): void {
+          const q = this.walletQuery().trim();
+          if (!q) return;
+
+          // 1) If the query matches exactly one known wallet, add it.
+          const matches = this.filteredWallets();
+          if (matches.length === 1) {
+               this.onRecipientSelect(matches[0].address);
+               this.walletQuery.set('');
+               return;
+          }
+
+          // 2) Otherwise, if it looks like a Ripple address, add it as a raw address.
+          if (/^r[1-9A-HJ-NP-Za-km-z]{24,34}$/.test(q)) {
+               this.onRecipientSelect(q);
+               this.walletQuery.set('');
+               return;
+          }
+
+          // 3) Otherwise leave the query in place and let the user keep typing.
      }
 
      onRecipientSelect(address: string): void {
-          const value = address.trim();
-          this.selectedRecipientWallet = ''; // reset the select
+          const value = (address || '').trim();
           if (!value) return;
-          if (this.recipients.includes(value)) return; // already present
+          if (this.recipients.includes(value)) return;
           this.recWallets = [...this.recipients, value].join(',');
      }
 
@@ -98,10 +161,44 @@ export class FundWalletsComponent {
           this.recWallets = this.recipients.filter(a => a !== address).join(',');
      }
 
-     /** Optional: clear all. */
      clearRecipients(): void {
           this.recWallets = '';
      }
+
+     /** Add every currently-visible suggestion (skips dupes). */
+     addAllFiltered(): void {
+          const selected = new Set(this.recipients);
+          const addrs = this.filteredWallets()
+               .map(w => w.address)
+               .filter(a => !selected.has(a));
+
+          if (!addrs.length) return;
+          const next = new Set(this.recipients);
+          for (const a of addrs) next.add(a);
+          this.recWallets = [...next].join(',');
+          this.walletQuery.set('');
+     }
+
+     /** Parse bulk-paste text (comma / newline / whitespace separated) and add all valid addresses. */
+     applyPaste(): void {
+          const tokens = this.pasteInput
+               .split(/[\s,]+/)
+               .map(t => t.trim())
+               .filter(Boolean);
+          if (!tokens.length) return;
+          const next = new Set(this.recipients);
+          for (const t of tokens) {
+               // Accept any non-empty token — server validates. Prefer exact-match
+               // against known wallets so we store the canonical address casing.
+               const known = this.walletManager.wallets().find(w => (w.address || w.classicAddress) === t);
+               next.add(known ? known.address || known.classicAddress : t);
+          }
+          this.recWallets = [...next].join(',');
+          this.pasteInput = '';
+          this.showPaste = false;
+     }
+
+     // ---- Run ----
 
      async run(): Promise<void> {
           this.error.set('');

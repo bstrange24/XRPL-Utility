@@ -34,19 +34,50 @@
                     </div>
                     }
 
-                    <div class="create-liquidity-field">
-                         <label for="liquidity-hot-seed">Hot wallet seed (Seller wallet)</label>
-                         <input id="liquidity-hot-seed" type="password" [(ngModel)]="hotSeed" autocomplete="off" />
-                    </div>
+                    <!-- Replace the Hot/Warm/Cold seed inputs with this block: -->
+                    <div class="create-liquidity-field create-liquidity-field--full create-liquidity-recipients">
+                         <div class="create-liquidity-recipients-header">
+                              <label for="liquidity-wallet-search">Hot, Warm, &amp; Cold Seeds</label>
+                              <span class="create-liquidity-count">{{ recipients.length }} selected</span>
+                         </div>
 
-                    <div class="create-liquidity-field">
-                         <label for="liquidity-warm-seed">Warm wallet seed (Buyer Wallet)</label>
-                         <input id="liquidity-warm-seed" type="password" [(ngModel)]="warmSeed" autocomplete="off" />
-                    </div>
+                         <!-- Combobox -->
+                         <div class="create-liquidity-combobox">
+                              <input id="liquidity-wallet-search" type="text" autocomplete="off" [attr.aria-expanded]="suggestionsOpen()" aria-controls="liquidity-suggestions" placeholder="Type or paste a seed and press Enter…" [ngModel]="walletQuery()" (ngModelChange)="walletQuery.set($event); suggestionsOpen.set(true)" (focus)="onInputFocus()" (keydown.enter)="addFromQuery()" (keydown.escape)="closeSuggestions()" />
 
-                    <div class="create-liquidity-field">
-                         <label for="liquidity-cold-seed">Issuer seed (Cold wallet )</label>
-                         <input id="liquidity-cold-seed" type="password" [(ngModel)]="coldSeed" autocomplete="off" />
+                              @if (suggestionsOpen() && walletQuery().trim()) {
+                              <ul id="liquidity-suggestions" role="listbox" class="create-liquidity-suggestions">
+                                   <li role="option" class="create-liquidity-suggestion" (click)="onRecipientSelect(walletQuery())">
+                                        <span class="create-liquidity-suggestion-name">Add "{{ walletQuery() }}"</span>
+                                        <ng-icon name="heroPlus" size="16"></ng-icon>
+                                   </li>
+                              </ul>
+                              }
+                         </div>
+
+                         <!-- Chips -->
+                         @if (recipients.length > 0) {
+                         <ul class="create-liquidity-chips" aria-label="Selected seeds">
+                              @for (seed of recipients; track seed; let i = $index) {
+                              <li class="create-liquidity-chip">
+                                   <!-- Add the label here -->
+                                   <span class="create-liquidity-chip-label">{{ getSeedLabel(i) }}:</span>
+
+                                   <span class="create-liquidity-chip-address" title="{{ seed }}">{{ seed }}</span>
+                                   <button type="button" class="create-liquidity-chip-remove" [attr.aria-label]="'Remove ' + getSeedLabel(i)" (click)="removeRecipient(seed)">
+                                        <ng-icon name="heroXMark" size="12"></ng-icon>
+                                   </button>
+                              </li>
+                              }
+                         </ul>
+                         <div class="create-liquidity-recipients-footer">
+                              <button type="button" class="btn-ghost" (click)="clearRecipients()">Clear all</button>
+                         </div>
+                         } @else {
+                         <p class="create-liquidity-empty">No seeds added yet. Type a seed above and press Enter.</p>
+                         }
+
+                         <p class="create-liquidity-help">Order matters: the first seed will be used as the Seller (Hot).</p>
                     </div>
                </div>
           </div>

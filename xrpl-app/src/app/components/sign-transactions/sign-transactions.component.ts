@@ -262,6 +262,11 @@ export class SignTransactionsComponent extends WalletDestinationBase implements 
           await this.measure('generateTransactionJson', true, async () => {
                this.txUiService.clearAllOptionsAndMessages();
 
+               if (!this.walletManagerService.ensureWalletSelected()) {
+                    this.toastService.error('No wallets exist. Create a new wallet before continuing.', AppConstants.TOAST.ERROR);
+                    return;
+               }
+
                try {
                     this.signTransationStoreService.updateField('buttonLoading', s => ({ ...s, getJson: true }));
                     this.signTransationStoreService.setAppSigned(false);
@@ -292,9 +297,7 @@ export class SignTransactionsComponent extends WalletDestinationBase implements 
                          isMemoEnabled: this.xrplTxOptionsStore.isMemoEnabled(),
                     });
 
-                    const updatedJson = this.xrplTxOptionsStore.isSponsorshipEnabled()
-                         ? this.signTransactionsOrchestratorService.applySponsorshipToJson(jsonStr)
-                         : this.signTransactionsOrchestratorService.removeSponsorshipFromJson(jsonStr);
+                    const updatedJson = this.xrplTxOptionsStore.isSponsorshipEnabled() ? this.signTransactionsOrchestratorService.applySponsorshipToJson(jsonStr) : this.signTransactionsOrchestratorService.removeSponsorshipFromJson(jsonStr);
                     this.signTransationStoreService.setField('txJson', updatedJson);
                     this.cdr.detectChanges();
                } catch (err: any) {
@@ -507,9 +510,7 @@ export class SignTransactionsComponent extends WalletDestinationBase implements 
           const txJson = this.signTransationStoreService.txJson();
           if (!txJson.trim()) return;
 
-          const updated = enabled
-               ? this.signTransactionsOrchestratorService.applySponsorshipToJson(txJson)
-               : this.signTransactionsOrchestratorService.removeSponsorshipFromJson(txJson);
+          const updated = enabled ? this.signTransactionsOrchestratorService.applySponsorshipToJson(txJson) : this.signTransactionsOrchestratorService.removeSponsorshipFromJson(txJson);
 
           if (updated !== txJson) {
                this.signTransationStoreService.setField('txJson', updated);

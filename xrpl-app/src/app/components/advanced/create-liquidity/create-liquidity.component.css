@@ -387,6 +387,7 @@
      align-items: center;
      gap: 0.75rem;
      flex-wrap: wrap;
+     margin-top: 5px;
 }
 
 .create-liquidity-spinner {
@@ -458,4 +459,181 @@
      border-color: var(--dark-border, var(--border-color));
      background: #090d14;
      color: #f3f4f6;
+}
+
+/* New */
+
+/* Add this inside your CSS */
+.create-liquidity-field--full {
+     grid-column: 1 / -1;
+}
+
+/* ---- Combobox ---- */
+.create-liquidity-combobox {
+     position: relative;
+}
+
+.create-liquidity-suggestions {
+     position: absolute;
+     z-index: 50;
+     top: calc(100% + 0.25rem);
+     left: 0;
+     right: 0;
+     max-height: 16rem;
+     overflow-y: auto;
+     margin: 0;
+     padding: 0.25rem;
+     list-style: none;
+     border: 1px solid var(--border-color);
+     border-radius: var(--radius-control);
+     background: var(--bg-primary);
+     box-shadow: 0 4px 12px rgba(0, 0, 0, 0.15);
+}
+
+.create-liquidity-suggestion {
+     display: flex;
+     align-items: center;
+     justify-content: space-between;
+     padding: 0.5rem;
+     border-radius: calc(var(--radius-control) - 2px);
+     cursor: pointer;
+     font-size: 0.8125rem;
+     color: var(--text-primary);
+}
+
+.create-liquidity-suggestion:hover {
+     background: color-mix(in srgb, #22c55e 10%, var(--bg-secondary));
+}
+
+/* ---- Recipients Card ---- */
+.create-liquidity-recipients {
+     padding: 0.875rem;
+     border: 1px solid var(--border-color);
+     border-radius: var(--radius-card);
+     background: var(--bg-secondary);
+}
+
+.create-liquidity-recipients-header {
+     display: flex;
+     justify-content: space-between;
+     align-items: baseline;
+     gap: 0.5rem;
+     margin-bottom: 0.5rem;
+}
+
+.create-liquidity-count {
+     color: var(--text-secondary);
+     font-size: 0.75rem;
+     font-variant-numeric: tabular-nums;
+}
+
+.create-liquidity-help {
+     margin-top: 0.675rem;
+     color: var(--text-secondary);
+     font-size: 0.75rem;
+}
+
+/* ---- Chips ---- */
+.create-liquidity-chips {
+     display: flex;
+     flex-wrap: wrap;
+     gap: 0.375rem;
+     list-style: none;
+     margin: 0.625rem 0 0;
+     padding: 0;
+}
+
+.create-liquidity-chip {
+     display: inline-flex;
+     align-items: center;
+     gap: 0.25rem;
+     max-width: 100%;
+     padding: 0.25rem 0.25rem 0.25rem 0.625rem;
+     border: 1px solid var(--border-color);
+     border-radius: 999px;
+     background: var(--bg-primary);
+     font-size: 0.75rem;
+     color: var(--text-primary);
+}
+
+.create-liquidity-chip-address {
+     max-width: 30ch;
+     overflow: hidden;
+     text-overflow: ellipsis;
+     white-space: nowrap;
+     font-family: var(--font-mono, ui-monospace, SFMono-Regular, Menlo, Consolas, monospace);
+     direction: rtl;
+     /* Shows the end of the seed string */
+     text-align: left;
+}
+
+.create-liquidity-chip-address::before {
+     content: '\200E';
+     direction: ltr;
+     unicode-bidi: bidi-override;
+}
+
+.create-liquidity-chip-remove {
+     display: inline-flex;
+     align-items: center;
+     justify-content: center;
+     width: 1.125rem;
+     height: 1.125rem;
+     border: 0;
+     border-radius: 50%;
+     background: transparent;
+     color: var(--text-secondary);
+     cursor: pointer;
+     line-height: 1;
+     padding: 0;
+}
+
+.create-liquidity-chip-remove:hover {
+     background: var(--bg-secondary);
+     color: var(--text-primary);
+}
+
+.create-liquidity-chip-remove:focus-visible {
+     outline: 2px solid #22c55e;
+     outline-offset: 1px;
+}
+
+.create-liquidity-empty {
+     margin: 0.625rem 0 0;
+     padding: 0.5rem 0.75rem;
+     border: 1px dashed var(--border-color);
+     border-radius: var(--radius-control);
+     color: var(--text-secondary);
+     font-size: 0.8125rem;
+}
+
+.create-liquidity-recipients-footer {
+     margin-top: 0.5rem;
+     display: flex;
+     justify-content: flex-end;
+}
+
+/* Dark mode tweaks */
+:host-context(.dark) .create-liquidity-suggestions {
+     border-color: var(--dark-border, var(--border-color));
+     background: var(--dark-surface, var(--bg-primary));
+     box-shadow: 0 4px 12px rgba(0, 0, 0, 0.5);
+}
+
+:host-context(.dark) .create-liquidity-chip {
+     background: var(--dark-surface, var(--bg-primary));
+     border-color: var(--dark-border, var(--border-color));
+     color: var(--dark-text, var(--text-primary));
+}
+
+.create-liquidity-chip-label {
+     font-weight: 600;
+     color: var(--text-primary);
+     margin-right: 0.25rem;
+     font-family: inherit;
+}
+
+/* Optional: Make the background of the chip slightly darker to group the label and seed */
+.create-liquidity-chip {
+     background: color-mix(in srgb, var(--bg-secondary) 50%, var(--bg-primary));
 }

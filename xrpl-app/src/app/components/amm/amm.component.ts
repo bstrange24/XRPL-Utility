@@ -260,6 +260,13 @@ export class CreateAmmComponent extends WalletDestinationBase implements OnInit,
                     });
                     if (!env) throw new Error('Unable to get environment.');
 
+                    const amm = env?.ammResponse?.result?.amm;
+                    if (env?.ammResponse?.result?.amm) {
+                         this.ammStoreService.setField('ammResponse', amm);
+                    }
+                    if (env?.ammResponse?.result?.participation) {
+                         this.ammStoreService.setField('ammParticipation', env.ammResponse.result.participation);
+                    }
                     this.updateSharedObjectsStore(env);
                     this.acccountDataService.refreshUiState(env.wallet, env.accountInfo, env.accountObjects);
                     await this.refreshAmmData();
@@ -302,6 +309,8 @@ export class CreateAmmComponent extends WalletDestinationBase implements OnInit,
                     return Number(store.weWantAmount()) > 0;
                case 'withdrawalFromAMM':
                case 'deleteAMM':
+               case 'bidAMM':
+               case 'voteAMM':
                     return true;
                default:
                     return false;
@@ -330,9 +339,7 @@ export class CreateAmmComponent extends WalletDestinationBase implements OnInit,
 
      async performAction(): Promise<void> {
           const currentTab = this.ammTransactionViewModelService.activeTab();
-          const effectiveTab = currentTab === 'depositToAMM' && this.ammStoreService.ammAction() === 'withdraw'
-               ? 'withdrawalFromAMM'
-               : currentTab;
+          const effectiveTab = currentTab === 'depositToAMM' && this.ammStoreService.ammAction() === 'withdraw' ? 'withdrawalFromAMM' : currentTab;
           const wallet = this.currentWallet();
 
           let env: any = null;
@@ -343,6 +350,8 @@ export class CreateAmmComponent extends WalletDestinationBase implements OnInit,
                     includeFee: true,
                     includeLedgerInfo: true,
                     includeServerInfo: true,
+                    // includeAmmResponse: true,
+                    // includeParticipation: true,
                });
                if (!env) throw new Error('Unable to get environment.');
           } catch (err: any) {

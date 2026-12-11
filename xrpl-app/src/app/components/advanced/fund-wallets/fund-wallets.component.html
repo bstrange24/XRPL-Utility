@@ -46,19 +46,52 @@
                <!-- Row 3: Recipients card -->
                <div class="fund-wallets-field fund-wallets-field--full fund-wallets-recipients">
                     <div class="fund-wallets-recipients-header">
-                         <label for="fund-wallet-select">Recipient addresses (-recWallets)</label>
-                         <span class="fund-wallets-count"> {{ recipients.length }} selected </span>
+                         <label for="fund-wallet-search">Recipient addresses (-recWallets)</label>
+                         <span class="fund-wallets-count">{{ recipients.length }} selected</span>
                     </div>
 
-                    <!-- Pick = add. No separate Add button needed. -->
-                    <select id="fund-wallet-select" [ngModel]="selectedRecipientWallet" (ngModelChange)="onRecipientSelect($event)" aria-describedby="fund-recipients-help">
-                         <option value="">Add a wallet…</option>
-                         @for (wallet of walletManager.wallets(); track wallet.address || wallet.classicAddress) { @let addr = wallet.address || wallet.classicAddress;
-                         <option [value]="addr" [disabled]="recipients.includes(addr)">{{ wallet.name || 'Wallet' }} — {{ addr }} @if (recipients.includes(addr)) { ✓ }</option>
-                         }
-                    </select>
+                    <!-- Toolbar: add-all + bulk paste toggle -->
+                    <div class="fund-wallets-recipients-toolbar">
+                         <button type="button" class="btn-ghost" [disabled]="addableCount() === 0" (click)="addAllFiltered()">Add all{{ walletQuery() ? ' matching' : '' }} ({{ addableCount() }})</button>
+                         <button type="button" class="btn-ghost" (click)="showPaste = !showPaste">{{ showPaste ? 'Hide paste' : 'Paste multiple…' }}</button>
+                    </div>
 
-                    <!-- Chips are the visible list; the string underneath is unchanged. -->
+                    @if (showPaste) {
+                    <div class="fund-wallets-paste">
+                         <textarea rows="3" placeholder="Paste addresses separated by commas, spaces, or newlines…" [(ngModel)]="pasteInput" aria-label="Paste recipient addresses"></textarea>
+                         <div class="fund-wallets-paste-actions">
+                              <button type="button" class="btn-ghost" (click)="showPaste = false; pasteInput = ''">Cancel</button>
+                              <button type="button" class="btn-primary" [disabled]="!pasteInput.trim()" (click)="applyPaste()">Add pasted</button>
+                         </div>
+                    </div>
+                    }
+
+                    <!-- Combobox -->
+                    <!-- Combobox -->
+                    <div class="fund-wallets-combobox">
+                         <input id="fund-wallet-search" type="text" role="combobox" autocomplete="off" [attr.aria-expanded]="suggestionsOpen()" aria-controls="fund-wallet-suggestions" aria-autocomplete="list" placeholder="Search wallets or paste an address…" [ngModel]="walletQuery()" (ngModelChange)="filterSuggestions($event)" (focus)="onInputFocus()" (keydown.enter)="addFromQuery()" (keydown.escape)="closeSuggestions()" />
+
+                         <!-- Inside the combobox -->
+                         @if (suggestionsOpen() && filteredWallets().length) {
+                         <ul id="fund-wallet-suggestions" role="listbox" class="fund-wallets-suggestions">
+                              @for (wallet of filteredWallets(); track wallet.address) { @let isSelected = recipients.includes(wallet.address);
+                              <li role="option" [attr.aria-selected]="isSelected" class="fund-wallets-suggestion" [class.is-selected]="isSelected" (click)="onRecipientSelect(wallet.address)">
+                                   <span class="fund-wallets-suggestion-name">{{ wallet.name || 'Wallet' }}</span>
+                                   <span class="fund-wallets-suggestion-addr">{{ wallet.address }}</span>
+
+                                   <!-- Add a checkmark if it's already selected -->
+                                   @if (isSelected) {
+                                   <ng-icon name="heroCheck" size="16" class="fund-wallets-suggestion-check"></ng-icon>
+                                   }
+                              </li>
+                              }
+                         </ul>
+                         } @else if (suggestionsOpen() && walletQuery() && !walletManager.wallets().length) {
+                         <p class="fund-wallets-empty">No wallets loaded yet. Import or create wallets first, or paste an address directly.</p>
+                         }
+                    </div>
+
+                    <!-- Chips (unchanged, just kept here for context) -->
                     @if (recipients.length > 0) {
                     <ul class="fund-wallets-chips" aria-label="Selected recipients">
                          @for (address of recipients; track address) {
@@ -77,7 +110,7 @@
                     <p class="fund-wallets-empty">No recipients yet — pick a wallet above to add one.</p>
                     }
 
-                    <p id="fund-recipients-help" class="fund-wallets-help">Stored as a comma-separated list.</p>
+                    <p class="fund-wallets-help">Stored as a comma-separated list.</p>
                </div>
           </div>
      </fieldset>

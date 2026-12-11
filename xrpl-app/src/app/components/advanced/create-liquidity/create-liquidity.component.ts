@@ -1,6 +1,6 @@
 import { CommonModule } from '@angular/common';
 import { HttpClient } from '@angular/common/http';
-import { ChangeDetectionStrategy, Component, inject, signal } from '@angular/core';
+import { ChangeDetectionStrategy, Component, ElementRef, HostListener, inject, signal } from '@angular/core';
 import { FormsModule } from '@angular/forms';
 import { NgIconComponent } from '@ng-icons/core';
 import { firstValueFrom } from 'rxjs';
@@ -25,9 +25,15 @@ export class CreateLiquidityComponent {
      netPreset = 'devnet';
      customNetwork = '';
      customNetworks: string[] = [];
-     hotSeed = '';
-     warmSeed = '';
-     coldSeed = '';
+
+     // Changed from strings to an array of strings to hold our chips
+     recipients: string[] = [];
+
+     // Combobox state
+     readonly walletQuery = signal('');
+     readonly suggestionsOpen = signal(false);
+     private el = inject(ElementRef);
+
      currency = '';
      steps = 5;
      base = 5;
@@ -52,6 +58,14 @@ export class CreateLiquidityComponent {
      readonly output = signal('');
      readonly error = signal('');
      private readonly http = inject(HttpClient);
+
+     /** Close the menu on outside click */
+     @HostListener('document:click', ['$event'])
+     onDocumentClick(event: MouseEvent): void {
+          if (!this.el.nativeElement.contains(event.target)) {
+               this.suggestionsOpen.set(false);
+          }
+     }
 
      constructor() {
           try {
@@ -88,6 +102,44 @@ export class CreateLiquidityComponent {
           this.error.set('');
      }
 
+     // ---- Combobox Seed Logic ----
+
+     onInputFocus(): void {
+          this.suggestionsOpen.set(true);
+     }
+
+     closeSuggestions(): void {
+          this.suggestionsOpen.set(false);
+     }
+
+     /** Enter in the combobox: add the typed seed */
+     addFromQuery(): void {
+          const q = this.walletQuery().trim();
+          if (!q) return;
+          if (!this.recipients.includes(q)) {
+               this.recipients = [...this.recipients, q];
+          }
+          this.walletQuery.set('');
+          this.suggestionsOpen.set(false);
+     }
+
+     onRecipientSelect(seed: string): void {
+          if (!this.recipients.includes(seed)) {
+               this.recipients = [...this.recipients, seed];
+          }
+          this.walletQuery.set('');
+     }
+
+     removeRecipient(seed: string): void {
+          this.recipients = this.recipients.filter(r => r !== seed);
+     }
+
+     clearRecipients(): void {
+          this.recipients = [];
+     }
+
+     // ---- Run ----
+
      async run(): Promise<void> {
           this.error.set('');
           this.output.set('');
@@ -99,20 +151,23 @@ export class CreateLiquidityComponent {
                this.error.set('Currency is required.');
                return;
           }
-          if (!this.hotSeed.trim() || !this.warmSeed.trim() || !this.coldSeed.trim()) {
-               const missingSeeds = [!this.hotSeed.trim() ? 'Hot' : '', !this.warmSeed.trim() ? 'Warm' : '', !this.coldSeed.trim() ? 'Cold' : ''].filter(Boolean);
-               this.error.set(`${missingSeeds.join(', ')} wallet seed${missingSeeds.length === 1 ? ' is' : 's are'} required.`);
+          if (this.recipients.length < 3) {
+               this.error.set('Hot, Warm, and Cold seeds are required.');
                return;
           }
+
           this.running.set(true);
           try {
+               // Send the seeds joined by commas
+               const seedsString = this.recipients.join(',');
+
                const result = await firstValueFrom(
                     this.http.post<ScriptResult>('/api/advance/create-liquidity', {
                          net: this.net.trim(),
                          currency: this.currency.trim(),
-                         hotSeed: this.hotSeed.trim(),
-                         warmSeed: this.warmSeed.trim(),
-                         coldSeed: this.coldSeed.trim(),
+                         hotSeed: seedsString,
+                         warmSeed: seedsString,
+                         coldSeed: seedsString,
                          steps: this.steps,
                          base: this.base,
                          midPrice: this.midPrice,
@@ -148,5 +203,13 @@ export class CreateLiquidityComponent {
                if (responseError?.error) return responseError.error;
           }
           return err instanceof Error ? err.message : 'The liquidity script failed.';
+     }
+
+     /** Helper to get the correct seed label based on its position */
+     getSeedLabel(index: number): string {
+          if (index === 0) return 'Hot Seed';
+          if (index === 1) return 'Warm Seed';
+          if (index === 2) return 'Cold Seed';
+          return `Seed ${index + 1}`;
      }
 }

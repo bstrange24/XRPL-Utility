@@ -4,7 +4,6 @@
 
 :root {
      --accent-color: #22c55e;
-     /* green-500 */
      --accent-color-soft: color-mix(in srgb, var(--accent-color) 20%, transparent);
 }
 
@@ -17,10 +16,7 @@
      padding: 1.25rem;
      border: 1px solid var(--border-color);
      border-radius: var(--radius-card);
-     /* background: var(--card-bg); */
      box-shadow: var(--shadow-card);
-     /* border: 1px solid var(--border-color); */
-     /* border-radius: var(--radius-card); */
      background: var(--bg-secondary);
 }
 
@@ -326,11 +322,14 @@
 }
 
 .fund-wallets-chip-address {
-     max-width: 18ch;
+     max-width: 22ch;
      overflow: hidden;
      text-overflow: ellipsis;
      white-space: nowrap;
      font-family: var(--font-mono, ui-monospace, SFMono-Regular, Menlo, Consolas, monospace);
+     direction: rtl;
+     /* keep the distinguishing suffix visible */
+     text-align: left;
 }
 
 .fund-wallets-chip-remove {
@@ -445,4 +444,128 @@
      /* icon width + gap */
      color: var(--text-secondary);
      font-size: 1.3rem;
+}
+
+.fund-wallets-chip-address::before {
+     content: '\200E';
+     /* ellipsis appears on the left */
+     direction: ltr;
+     unicode-bidi: bidi-override;
+}
+
+/* ---- Recipients toolbar ---- */
+.fund-wallets-recipients-toolbar {
+     display: flex;
+     gap: 0.5rem;
+     flex-wrap: wrap;
+     margin-bottom: 0.5rem;
+}
+
+/* ---- Bulk paste panel ---- */
+.fund-wallets-paste {
+     margin-bottom: 0.625rem;
+}
+
+.fund-wallets-paste textarea {
+     height: auto;
+     min-height: 4.5rem;
+     padding: 0.5rem 0.75rem;
+     font-family: var(--font-mono, ui-monospace, SFMono-Regular, Menlo, Consolas, monospace);
+     font-size: 0.8125rem;
+}
+
+.fund-wallets-paste-actions {
+     display: flex;
+     justify-content: flex-end;
+     gap: 0.5rem;
+     margin-top: 0.5rem;
+}
+
+/* ---- Combobox ---- */
+.fund-wallets-combobox {
+     position: relative;
+}
+
+.fund-wallets-suggestions {
+     position: absolute;
+     z-index: 50;
+     top: calc(100% + 0.25rem);
+     left: 0;
+     right: 0;
+     max-height: 16rem;
+     overflow-y: auto;
+     margin: 0;
+     padding: 0.25rem;
+     list-style: none;
+     border: 1px solid var(--border-color);
+     border-radius: var(--radius-control);
+     background: var(--bg-primary);
+     box-shadow: 0 4px 12px rgba(0, 0, 0, 0.15);
+     /* Adds a nice drop shadow */
+}
+
+.fund-wallets-suggestion-name {
+     color: var(--text-primary);
+     font-weight: 600;
+     white-space: nowrap;
+}
+
+.fund-wallets-suggestion {
+     display: flex;
+     align-items: baseline;
+     gap: 0.5rem;
+     padding: 0.5rem;
+     border-radius: calc(var(--radius-control) - 2px);
+     cursor: pointer;
+     font-size: 0.8125rem;
+     transition: background 0.1s ease;
+}
+
+.fund-wallets-suggestion:hover,
+.fund-wallets-suggestion:focus-visible {
+     background: color-mix(in srgb, #22c55e 10%, var(--bg-secondary));
+     outline: none;
+}
+
+.fund-wallets-suggestion-name {
+     color: var(--text-primary);
+     font-weight: 600;
+     white-space: nowrap;
+}
+
+.fund-wallets-suggestion-addr {
+     color: var(--text-secondary);
+     font-family: var(--font-mono, ui-monospace, SFMono-Regular, Menlo, Consolas, monospace);
+     font-size: 0.75rem;
+     overflow: hidden;
+     text-overflow: ellipsis;
+     white-space: nowrap;
+}
+
+:host-context(.dark) .fund-wallets-suggestions {
+     border-color: var(--dark-border, var(--border-color));
+     background: var(--dark-surface, var(--bg-primary));
+     box-shadow: 0 4px 12px rgba(0, 0, 0, 0.5);
+}
+
+/* Add this below .fund-wallets-suggestion:hover */
+
+.fund-wallets-suggestion.is-selected {
+     background: color-mix(in srgb, #22c55e 6%, var(--bg-secondary));
+}
+
+.fund-wallets-suggestion.is-selected .fund-wallets-suggestion-name,
+.fund-wallets-suggestion.is-selected .fund-wallets-suggestion-addr {
+     color: var(--text-secondary);
+     /* Dim the text slightly */
+}
+
+.fund-wallets-suggestion-check {
+     margin-left: auto;
+     color: #22c55e;
+     flex-shrink: 0;
+}
+
+:host-context(.dark) .fund-wallets-suggestion.is-selected {
+     background: color-mix(in srgb, #22c55e 12%, var(--dark-surface, var(--bg-primary)));
 }

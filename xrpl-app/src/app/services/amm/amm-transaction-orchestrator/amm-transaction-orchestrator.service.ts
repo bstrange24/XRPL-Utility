@@ -85,7 +85,13 @@ export class AmmTransactionOrchestratorService {
                     },
                     multiSign: {
                          enabled: txOptions?.useMultiSign,
-                         seeds: typeof account?.multiSignSeeds === 'string' ? account.multiSignSeeds.split(/[\r\n,]+/).map((seed: string) => seed.trim()).filter(Boolean) : [],
+                         seeds:
+                              typeof account?.multiSignSeeds === 'string'
+                                   ? account.multiSignSeeds
+                                          .split(/[\r\n,]+/)
+                                          .map((seed: string) => seed.trim())
+                                          .filter(Boolean)
+                                   : [],
                     },
                     multiSignAddresses: account?.multiSignAddress,
                     multiSignSeeds: account?.multiSignSeeds,
@@ -165,10 +171,15 @@ export class AmmTransactionOrchestratorService {
                     case 'clawbackFromAMM':
                          tx = this.ammTransactionBuilderService.buildClawbackFromAmmTx(effectiveWallet, amm, env);
                          break;
-                    case 'swapViaAMM': {
+                    case 'swapViaAMM':
                          tx = this.ammTransactionBuilderService.buildSwapViaAmmTx(effectiveWallet, amm, env, destination);
                          break;
-                    }
+                    case 'bidAMM':
+                         tx = this.ammTransactionBuilderService.buildBidAmmTx(effectiveWallet, amm, env);
+                         break;
+                    case 'voteAMM':
+                         tx = this.ammTransactionBuilderService.buildVoteAmmTx(effectiveWallet, amm, env);
+                         break;
                     case 'deleteAMM':
                          tx = this.ammTransactionBuilderService.buildDeleteAmmTx(effectiveWallet, amm, env);
                          break;
@@ -243,6 +254,8 @@ export class AmmTransactionOrchestratorService {
                withdrawalFromAMM: 'Simulated AMM Withdraw successfully!',
                clawbackFromAMM: 'Simulated AMM Clawback successfully!',
                swapViaAMM: 'Simulated AMM Swap successfully!',
+               voteAMM: 'Simulated AMM Vote successfully!',
+               bidAMM: 'Simulated AMM Bid successfully!',
                deleteAMM: 'Simulated AMM Delete successfully!',
           };
           return map[type] ?? 'Simulated transaction successfully!';
@@ -255,6 +268,8 @@ export class AmmTransactionOrchestratorService {
                withdrawalFromAMM: 'Withdrew from AMM successfully!',
                clawbackFromAMM: 'Clawback from AMM successful!',
                swapViaAMM: 'Swap via AMM successful!',
+               voteAMM: 'Voted on AMM successfully!',
+               bidAMM: 'Bid on AMM successfully!',
                deleteAMM: 'AMM deleted successfully!',
           };
           return map[type] ?? 'Transaction successful!';

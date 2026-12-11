@@ -190,6 +190,46 @@ export class AmmTransactionBuilderService {
           };
      }
 
+     buildBidAmmTx(wallet: xrpl.Wallet, amm: AmmState, env: any): xrpl.AMMBid {
+          this.assertTokenXrpPair(amm);
+          const weWantCurrency = this.utilsService.encodeIfNeeded(amm.weWantCurrency);
+          const weSpendCurrency = this.utilsService.encodeIfNeeded(amm.weSpendCurrency);
+
+          return {
+               TransactionType: 'AMMBid',
+               Account: wallet.classicAddress,
+               Asset: this.toXRPLCurrency(weWantCurrency, amm.weWantIssuer),
+               Asset2: this.toXRPLCurrency(weSpendCurrency, amm.weSpendIssuer),
+               BidMin: { currency: amm.ammResponse.lp_token.currency, issuer: amm.ammResponse.lp_token.issuer, value: this.positiveAmount(amm.bidMinimum, 'Bid minimum') },
+               BidMax: { currency: amm.ammResponse.lp_token.currency, issuer: amm.ammResponse.lp_token.issuer, value: this.positiveAmount(amm.bidMaximum, 'Bid maximum') },
+               AuthAccounts: (amm.authorizedAccounts || []).map(addr => ({
+                    AuthAccount: {
+                         Account: addr,
+                    },
+               })),
+               Fee: env.fee,
+               LastLedgerSequence: env.ledgerInfo.lastIndex + AppConstants.LAST_LEDGER_ADD_TIME,
+          };
+     }
+
+     buildVoteAmmTx(wallet: xrpl.Wallet, amm: AmmState, env: any): xrpl.AMMVote {
+          this.assertTokenXrpPair(amm);
+          const weWantCurrency = this.utilsService.encodeIfNeeded(amm.weWantCurrency);
+          const weSpendCurrency = this.utilsService.encodeIfNeeded(amm.weSpendCurrency);
+          const tradingFeeValue = Math.round(Number(amm.tradingFeeField) * 1000);
+
+          return {
+               TransactionType: 'AMMVote',
+               Account: wallet.classicAddress,
+               Asset: this.toXRPLCurrency(weSpendCurrency, amm.weSpendIssuer),
+               Asset2: this.toXRPLCurrency(weWantCurrency, amm.weWantIssuer),
+               TradingFee: tradingFeeValue,
+               // TradingFee: 100,
+               Fee: env.fee,
+               LastLedgerSequence: env.ledgerInfo.lastIndex + AppConstants.LAST_LEDGER_ADD_TIME,
+          };
+     }
+
      buildDeleteAmmTx(wallet: xrpl.Wallet, amm: AmmState, env: any): xrpl.AMMDelete {
           this.assertTokenXrpPair(amm);
           const weWantCurrency = this.utilsService.encodeIfNeeded(amm.weWantCurrency);

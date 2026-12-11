@@ -6,6 +6,15 @@ export interface AmmState {
      lpTokenBalance: string;
      lpTokenTotal: string;
      ammAccount: string;
+     authorizedAccounts: string[];
+     bidMaximum: string;
+     bidMinimum: string;
+     setMaximumLowestBid: number;
+     auctionSlotPrice: string;
+     currentTimeInterval: string;
+     currentAuctionSlot: string;
+     ammResponse: any;
+     ammParticipation: any;
      ammInfoWalletAddress: string;
      weWantCurrency: string;
      weSpendCurrency: string;
@@ -14,12 +23,6 @@ export interface AmmState {
      weSpendIssuer: string;
      weWantAmount: string;
      weSpendAmount: string;
-     isMarketOrder: boolean;
-     isFillOrKill: boolean;
-     isPassive: boolean;
-     existingOffers: any[];
-     existingSellOffers: any[];
-     existingBuyOffers: any[];
      holderField: string;
      insufficientLiquidityWarning: boolean;
      lpTokenBalanceField: string;
@@ -41,7 +44,12 @@ const initialState: AmmState = {
      assetPool2Balance: '',
      lpTokenBalance: '',
      lpTokenTotal: '',
+     auctionSlotPrice: '',
+     currentTimeInterval: '',
+     currentAuctionSlot: '',
      ammAccount: '',
+     ammResponse: null,
+     ammParticipation: null,
      ammInfoWalletAddress: '',
      weWantCurrency: '',
      weSpendCurrency: 'XRP',
@@ -50,16 +58,14 @@ const initialState: AmmState = {
      weSpendIssuer: '',
      weWantAmount: '',
      weSpendAmount: '',
-     isMarketOrder: false,
-     isFillOrKill: false,
-     isPassive: true,
-     existingOffers: [],
-     existingSellOffers: [],
-     existingBuyOffers: [],
      holderField: '',
      insufficientLiquidityWarning: false,
+     bidMaximum: '',
+     bidMinimum: '',
+     setMaximumLowestBid: 0,
+     authorizedAccounts: [],
      lpTokenBalanceField: '0',
-     tradingFeeField: '0.1',
+     tradingFeeField: '',
      withdrawlLpTokenFromPoolField: '',
      destination: '',
      amount: '',
@@ -118,12 +124,21 @@ export const AmmStoreService = signalStore(
           /** Reset AMM form fields */
           resetAmmFields() {
                patchState(store, {
+                    weSpendAmount: '',
+                    weWantAmount: '',
+                    holderField: '',
+                    withdrawlLpTokenFromPoolField: '',
+                    currentTimeInterval: '',
+                    tradingFeeField: '',
                     expiration: '',
                     issuerAddress: '',
                     destination: '',
                     ammIdSearchQuery: '',
                     amount: '',
                     transferFee: 0,
+                    bidMaximum: '',
+                    bidMinimum: '',
+                    authorizedAccounts: [],
                     isCollapsed: false,
                });
           },

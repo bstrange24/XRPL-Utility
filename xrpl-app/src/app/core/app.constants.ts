@@ -304,6 +304,10 @@ export const AppConstants = {
      AMM_CLAWBACK_AMOUNT_HELPER_ITEMS: ['Optional maximum amount of your issued token to claw back from this holder’s AMM position.', 'Leave this blank to claw back all of the holder’s available tokens in the pool.'],
      AMM_CLAWBACK_HOLDER_HELPER_ITEMS: ['The account whose issued tokens you want to claw back from the AMM.', 'The selected wallet must be the token issuer, and a holder address is required.'],
      AMM_LP_TOKEN_WITHDRAW_HELPER_ITEMS: ['Number of LP tokens you want to burn to withdraw your share of the pool assets.', 'When you burn LP tokens, you receive a proportional share of both assets in the pool based on your withdrawal strategy.'],
+     AMM_BID_MINIMUM_HELPER_ITEMS: ['The minimum bid allowed for this AMM.', 'Ensure your bid meets or exceeds this amount.'],
+     AMM_BID_MAXIMUM_HELPER_ITEMS: ['The maximum bid allowed for this AMM.', 'Your bid cannot exceed this amount.'],
+     AMM_AUTHORIZED_ACCOUNTS_HELPER_ITEMS: ['The accounts authorized for this AMM.', 'Only these accounts can interact with the AMM in specific ways.'],
+     AMM_MAXIMUM_LOWEST_BID_HELPER_ITEMS: ['The maximum lowest bid required for this AMM.', 'Ensure your bid meets or exceeds this amount.'],
      // AMM
 
      // VAULT

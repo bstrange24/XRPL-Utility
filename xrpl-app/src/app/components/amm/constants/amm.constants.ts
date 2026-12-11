@@ -4,6 +4,8 @@ export const AMM_TX_TYPES = {
      WITHDRAWL_FROM_AMM: 'withdrawalFromAMM',
      CLAWBACK: 'clawbackFromAMM',
      SWAP: 'swapViaAMM',
+     VOTE: 'voteAMM',
+     BID: 'bidAMM',
      DELETE: 'deleteAMM',
 } as const;
 
@@ -13,6 +15,8 @@ export const AMM_CONFIG_TX_DISPLAY_TYPES = {
      WITHDRAWL_FROM_AMM: 'withdrawalFromAMM',
      CLAWBACK: 'clawbackFromAMM',
      SWAP: 'swapViaAMM',
+     VOTE: 'voteAMM',
+     BID: 'bidAMM',
      DELETE: 'deleteAMM',
 };
 
@@ -25,5 +29,7 @@ export const AMM_VALIDATION_RULES: Record<AmmTxTypes, string> = {
      [AMM_TX_TYPES.WITHDRAWL_FROM_AMM]: 'WithdrawalFromAMM',
      [AMM_TX_TYPES.CLAWBACK]: 'ClawbackAMM',
      [AMM_TX_TYPES.SWAP]: 'SwapViaAMM',
+     [AMM_TX_TYPES.VOTE]: 'VoteAMM',
+     [AMM_TX_TYPES.BID]: 'BidAMM',
      [AMM_TX_TYPES.DELETE]: 'DeleteAMM',
 } as const;

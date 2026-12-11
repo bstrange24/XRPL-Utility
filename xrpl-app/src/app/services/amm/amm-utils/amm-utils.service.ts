@@ -46,6 +46,10 @@ export class AmmUtilsService {
                     return 'Swap Token via AMM';
                case 'deleteAMM':
                     return 'Delete AMM';
+               case 'bidAMM':
+                    return 'Place Bid on AMM';
+               case 'voteAMM':
+                    return 'Vote on AMM';
                default:
                     return 'Submit';
           }
@@ -66,6 +70,10 @@ export class AmmUtilsService {
                     return 'btn-blue';
                case 'deleteAMM':
                     return 'btn-red';
+               case 'bidAMM':
+                    return 'btn-primary';
+               case 'voteAMM':
+                    return 'btn-primary';
                default:
                     return 'btn-blue';
           }
@@ -87,7 +95,11 @@ export class AmmUtilsService {
           });
      }
 
-     // amm-utils.service.ts
+     readonly setMaximumLowestBid = (lpTotal: number, fee: number) => {
+          const feeDecimal = Number(fee) / 100_000;
+          return (Number(lpTotal) * feeDecimal) / 25;
+     };
+
      async checkAmmParticipation(displayChanges: boolean = false, ammResponse?: any, totalResponse?: any, walletAddress?: string) {
           let result: {
                isAmmPool: boolean;
@@ -100,6 +112,7 @@ export class AmmUtilsService {
                ammInfo: undefined,
                lpTokens: [],
           };
+          const tab = this.ammTransactionViewModelService.activeTab();
 
           try {
                if (ammResponse?.result?.amm) {
@@ -122,7 +135,12 @@ export class AmmUtilsService {
                          this.ammStoreService.setField('lpTokenBalance', lpTokenBalance);
                          this.ammStoreService.setField('ammAccount', ammResponse.result.amm.account || '');
                          this.ammStoreService.setField('lpTokenTotal', totalResponse?.result?.amm?.lp_token?.value || '');
-                         this.ammStoreService.setField('tradingFeeField', (Number(ammResponse.result.amm.trading_fee ?? 0) / 1000).toString());
+                         if (tab === 'createAMM') {
+                              this.ammStoreService.setField('tradingFeeField', '');
+                         } else if (tab === 'voteAMM') {
+                              const feePercent = (Number(ammResponse.result.amm.trading_fee ?? 0) / 100_000) * 100;
+                              this.ammStoreService.setField('tradingFeeField', feePercent.toString());
+                         }
                          const toDisplay = (amt: string | xrpl.IssuedCurrencyAmount): string => {
                               const value = typeof amt === 'string' ? Number(xrpl.dropsToXrp(amt)) : Number(amt.value);
                               if (!Number.isFinite(value)) {
@@ -138,6 +156,10 @@ export class AmmUtilsService {
                          // Signal whether the user is a liquidity provider
                          this.ammStoreService.setField('isLiquidityProvider', result.isLiquidityProvider);
                          this.ammStoreService.setField('ammInfoWalletAddress', walletAddress ?? '');
+                         this.ammStoreService.setField('setMaximumLowestBid', this.setMaximumLowestBid(totalResponse?.result?.amm?.lp_token?.value ?? '0', ammResponse.result.amm.trading_fee ?? '0'));
+                         this.ammStoreService.setField('auctionSlotPrice', ammResponse.result.amm.auction_slot.price.value || '');
+                         // this.ammStoreService.setField('currentAuctionSlot', ammResponse.result.amm.current_auction_slot || '');
+                         this.ammStoreService.setField('currentTimeInterval', ammResponse.result.amm.auction_slot.time_interval || '');
                     }
                } else if (displayChanges) {
                     this.ammStoreService.setField('lpTokenBalance', '0');
@@ -146,7 +168,7 @@ export class AmmUtilsService {
                     this.ammStoreService.setField('lpTokenTotal', '');
                     this.ammStoreService.setField('assetPool1Balance', '0');
                     this.ammStoreService.setField('assetPool2Balance', '0');
-                    this.ammStoreService.setField('tradingFeeField', '0.1');
+                    this.ammStoreService.setField('tradingFeeField', '');
                     this.ammStoreService.setField('isLiquidityProvider', false);
                }
           } catch (e) {
@@ -159,51 +181,15 @@ export class AmmUtilsService {
           return result;
      }
 
-     async checkAmmParticipation234324(displayChanges: boolean = false, ammResponse?: any) {
-          let result: { isAmmPool: boolean; isLiquidityProvider: boolean; ammInfo?: any; lpTokens: { issuer: string; currency: string; balance: string }[] } = {
-               isAmmPool: false,
-               isLiquidityProvider: false,
-               ammInfo: undefined,
-               lpTokens: [], // always an array
-          };
-
-          try {
-               if (ammResponse.result?.amm) {
-                    this.logService.logObjects('checkAmmParticipation', ammResponse.result.amm);
-                    result.isAmmPool = true;
-                    result.ammInfo = ammResponse.result.amm;
-                    result.lpTokens.push({
-                         issuer: ammResponse.result.amm.account,
-                         currency: ammResponse.result.amm.lp_token.currency, // Assuming LPTokenCurrency is part of the response
-                         balance: ammResponse.result.amm.lp_token.value, // Balance not directly available here
-                    });
-                    if (displayChanges) {
-                         this.ammStoreService.setField('lpTokenBalance', ammResponse.result.amm.lp_token.value);
-                         const toDisplay = (amt: any): string => {
-                              const val = typeof amt === 'string' ? xrpl.dropsToXrp(amt) : amt.value;
-                              return this.utilsService.formatTokenBalance(val, 18);
-                         };
-                         this.ammStoreService.setField('assetPool1Balance', toDisplay(result.ammInfo.amount));
-                         this.ammStoreService.setField('assetPool2Balance', toDisplay(result.ammInfo.amount2));
-                    }
-               } else if (displayChanges) {
-                    this.ammStoreService.setField('lpTokenBalance', '0');
-                    this.ammStoreService.setField('assetPool1Balance', '0');
-                    this.ammStoreService.setField('assetPool2Balance', '0');
-               }
-          } catch (e) {
-               // Not an AMM, ignore
-               console.warn('Not an AMM account:', e);
-          }
-          return result;
-     }
-
      clearInputFields(): void {
-          this.ammStoreService.setField('weWantAmount', '');
-          this.ammStoreService.setField('weSpendAmount', '');
-          this.ammStoreService.setField('tradingFeeField', '0.1');
-          this.ammStoreService.setField('holderField', '');
-          this.ammStoreService.setField('withdrawlLpTokenFromPoolField', '');
+          this.ammStoreService.resetAmmFields();
+          // this.ammStoreService.setField('weWantAmount', '');
+          // this.ammStoreService.setField('weSpendAmount', '');
+          // this.ammStoreService.setField('tradingFeeField', '');
+          // this.ammStoreService.setField('holderField', '');
+          // this.ammStoreService.setField('withdrawlLpTokenFromPoolField', '');
+          // this.ammStoreService.setField('currentTimeInterval', '');
+
           this.depositOptions.set({ bothPools: true, firstPoolOnly: false, secondPoolOnly: false });
           this.withdrawOptions.set({ bothPools: true, firstPoolOnly: false, secondPoolOnly: false });
      }

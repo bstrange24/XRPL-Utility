@@ -93,6 +93,6 @@ function createAmmStore() {
           assetPool1Balance: signal('100'),
           assetPool2Balance: signal('200'),
           lpTokenTotal: signal('20'),
-          tradingFeeField: signal('0.1'),
+          tradingFeeField: signal(''),
      };
 }
