@@ -207,8 +207,8 @@ export class SignTransactionUtilService {
 
      readonly getTransactionJsonButtonLabel = computed(() => {
           const step = this.txUiService.currentStep();
-          if (step === 'idle' || !this.signTransationStoreService.buttonLoading().getJson) return 'Get Transaction JSON';
-          if (step === 'waiting_validation') return 'Get Transaction JSON';
+          if (step === 'idle' || !this.signTransationStoreService.buttonLoading().getJson) return 'Reset Transaction JSON';
+          if (step === 'waiting_validation') return 'Reset Transaction JSON';
           return this.txUiService.stepMessage();
      });
 
@@ -872,6 +872,10 @@ export class SignTransactionUtilService {
           sponsorshipTransfer: ({ wallet, accountInfo, currentLedger, fee }) => ({
                TransactionType: 'SponsorshipTransfer',
                Account: wallet.classicAddress,
+               ObjectID: '12345....BCDEF',
+               Sponsor: 'r...',
+               SponsorFlags: 1,
+               Sponsee: 'r...',
                Flags: xrpl.SponsorshipTransferFlags.tfSponsorshipEnd,
                Fee: fee,
                LastLedgerSequence: currentLedger,

@@ -92,6 +92,10 @@
                     @if (showSignedTxJson()) {
                     <textarea class="input-base-font-mono mt-3 min-h-48 text-xs" readonly [value]="store.signedTransactionJson()"></textarea>
                     }
+
+                    <div class="alert-info mt-2 mb-1">
+                         <div class="alert-content"><a routerLink="/sign-transactions" class="alert-link">Click here</a> to go to the Signed Transaction page.</div>
+                    </div>
                </div>
           </div>
           }

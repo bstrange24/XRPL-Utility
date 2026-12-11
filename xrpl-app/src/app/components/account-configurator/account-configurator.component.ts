@@ -218,11 +218,6 @@ export class AccountConfiguratorComponent extends WalletDestinationBase implemen
                     }
 
                     txResult = await handler(config, enabled);
-
-                    // if (txResult !== null && txResult !== undefined) {
-                    //      this.toastService.error('Unexpected error when submitting transaction.', AppConstants.TOAST.ERROR);
-                    //      return;
-                    // }
                } catch (error: any) {
                     console.error(`[${currentTab}] execution failed:`, error);
                     this.toastService.error(error.message || 'Transaction failed', AppConstants.TOAST.ERROR);

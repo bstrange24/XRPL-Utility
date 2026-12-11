@@ -40,18 +40,10 @@ export class AppComponent extends WalletDestinationBase implements OnInit {
      readonly isNavigating = signal(false);
      readonly isMobileViewport = signal(typeof window !== 'undefined' && window.matchMedia('(max-width: 1023px)').matches);
      readonly pageTitle = signal('XRPL Utility');
-     sidebarCollapsed = false;
-     walletDrawerOpen = signal(true);
-     inspectorOpen = signal(false);
-     mobileWalletDrawerOpen = signal(false);
-     mobileInspectorOpen = signal(false);
-     accountMenuOpen = signal(false);
      readonly desktopOverlayLeft = signal(300);
      readonly desktopOverlayTop = signal(102);
      readonly desktopWalletOverlayTop = signal(100);
-     walletSearch = signal('');
      readonly accountMenuUngroupedCollapsed = signal(false);
-     inspectorTab = signal<'summary' | 'details'>('summary');
      private readonly destroyRef = inject(DestroyRef);
      private readonly router = inject(Router);
      private readonly activatedRoute = inject(ActivatedRoute);
@@ -61,9 +53,18 @@ export class AppComponent extends WalletDestinationBase implements OnInit {
      public override readonly copyUtilService: CopyUtilService;
      private readonly navbarStore = inject(NavbarStore);
 
+     sidebarCollapsed = false;
+     walletDrawerOpen = signal(true);
+     inspectorOpen = signal(false);
+     mobileWalletDrawerOpen = signal(false);
+     mobileInspectorOpen = signal(false);
+     accountMenuOpen = signal(false);
+     walletSearch = signal('');
+     inspectorTab = signal<'summary' | 'details'>('summary');
+
      constructor(walletManager: WalletManagerService, transactionUiService: TransactionUiService, transactionDropdownService: TransactionDropdownService, walletDataService: WalletDataService, txEnvironmentService: TxEnvironmentService, copyUtilService: CopyUtilService, toastService: ToastService, acccountDataService: AcccountDataService, route: ActivatedRoute, storageService: StorageService) {
           super(walletManager, transactionUiService, transactionDropdownService, walletDataService, txEnvironmentService, copyUtilService, toastService, acccountDataService, route, storageService);
-           this.copyUtilService = copyUtilService;
+          this.copyUtilService = copyUtilService;
           const isMobileViewport = typeof window !== 'undefined' && window.matchMedia('(max-width: 1023px)').matches;
           if (isMobileViewport) {
                this.walletDrawerOpen.set(false);
@@ -108,18 +109,18 @@ export class AppComponent extends WalletDestinationBase implements OnInit {
           this.walletDrawerOpen.set(false);
      }
 
-      onWalletGenerated(wallet: Wallet): void {
-           const index = this.walletManager.wallets().findIndex(w => w.address === (wallet.address || wallet.classicAddress));
-           if (index >= 0) {
-                this.walletManager.setSelectedIndex(index);
-           }
-           this.currentWallet.set(wallet);
-           if (this.isMobileViewport()) {
-                this.mobileWalletDrawerOpen.set(true);
-           } else {
-                this.walletDrawerOpen.set(true);
-           }
-      }
+     onWalletGenerated(wallet: Wallet): void {
+          const index = this.walletManager.wallets().findIndex(w => w.address === (wallet.address || wallet.classicAddress));
+          if (index >= 0) {
+               this.walletManager.setSelectedIndex(index);
+          }
+          this.currentWallet.set(wallet);
+          if (this.isMobileViewport()) {
+               this.mobileWalletDrawerOpen.set(true);
+          } else {
+               this.walletDrawerOpen.set(true);
+          }
+     }
 
      readonly filteredAccountMenuWallets = computed(() => {
           const query = this.walletSearch().trim().toLowerCase();
@@ -212,7 +213,7 @@ export class AppComponent extends WalletDestinationBase implements OnInit {
                this.mobileWalletDrawerOpen.set(false);
           }
           this.accountMenuOpen.set(willOpen);
-           if (willOpen) this.updateDesktopOverlayPosition();
+          if (willOpen) this.updateDesktopOverlayPosition();
           if (!willOpen) this.walletSearch.set('');
      }
 

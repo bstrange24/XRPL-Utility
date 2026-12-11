@@ -70,6 +70,28 @@
                                    </div>
                                    }
 
+                                   <div class="main-button-section">
+                                        <div class="flex flex-col gap-3 sm:flex-row">
+                                             <app-button-tooltip [tooltipText]="getJsonTooltip()">
+                                                  <button type="button" class="btn-primary" [class.opacity-50]="!canGetJson()" [attr.aria-disabled]="!canGetJson()" [attr.tabindex]="!canGetJson() ? 0 : null" (click)="canGetJson() ? getTransactionJSON() : null" [disabled]="false">{{ signTransactionUtilService.getTransactionJsonButtonLabel() }}</button>
+                                             </app-button-tooltip>
+
+                                             @if (xrplTxOptionsStore.useMultiSign()) {
+                                             <app-button-tooltip [tooltipText]="signMultiSignTooltip()">
+                                                  <button type="button" class="btn-primary" [class.opacity-50]="!canSign()" [attr.aria-disabled]="!canSign()" [attr.tabindex]="!canSign() ? 0 : null" (click)="canSign() ? signForMultiSign() : null" [disabled]="false">{{ signTransactionUtilService.signMultiSignButtonLabel() }}</button>
+                                             </app-button-tooltip>
+                                             } @else if (xrplTxOptionsStore.isRegularKeyAddress()) {
+                                             <app-button-tooltip [tooltipText]="signRegularKeyTooltip()">
+                                                  <button type="button" class="btn-primary" [class.opacity-50]="!canSign()" [attr.aria-disabled]="!canSign()" [attr.tabindex]="!canSign() ? 0 : null" (click)="canSign() ? signWithRegularKey() : null" [disabled]="false">{{ signTransactionUtilService.signWithRegularKeyButtonLabel() }}</button>
+                                             </app-button-tooltip>
+                                             } @else {
+                                             <app-button-tooltip [tooltipText]="signTooltip()">
+                                                  <button type="button" class="btn-primary" [class.opacity-50]="!canSign()" [attr.aria-disabled]="!canSign()" [attr.tabindex]="!canSign() ? 0 : null" (click)="canSign() ? signedTransaction() : null" [disabled]="false">{{ signTransactionUtilService.signTransactionButtonLabel() }}</button>
+                                             </app-button-tooltip>
+                                             }
+                                        </div>
+                                   </div>
+
                                    <!-- Signed Transaction Card -->
                                    <div class="card-base relative mt-6">
                                         <div class="mb-4">
@@ -140,12 +162,12 @@
                               <div class="main-button-section">
                                    <div class="flex flex-col gap-3 sm:flex-row">
                                         <!-- Get JSON -->
-                                        <app-button-tooltip [tooltipText]="getJsonTooltip()">
+                                        <!-- <app-button-tooltip [tooltipText]="getJsonTooltip()">
                                              <button type="button" class="btn-primary" [class.opacity-50]="!canGetJson()" [attr.aria-disabled]="!canGetJson()" [attr.tabindex]="!canGetJson() ? 0 : null" (click)="canGetJson() ? getTransactionJSON() : null" [disabled]="false">{{ signTransactionUtilService.getTransactionJsonButtonLabel() }}</button>
-                                        </app-button-tooltip>
+                                        </app-button-tooltip> -->
 
                                         <!-- Signing Button -->
-                                        @if (xrplTxOptionsStore.useMultiSign()) {
+                                        <!-- @if (xrplTxOptionsStore.useMultiSign()) {
                                         <app-button-tooltip [tooltipText]="signMultiSignTooltip()">
                                              <button type="button" class="btn-primary" [class.opacity-50]="!canSign()" [attr.aria-disabled]="!canSign()" [attr.tabindex]="!canSign() ? 0 : null" (click)="canSign() ? signForMultiSign() : null" [disabled]="false">{{ signTransactionUtilService.signMultiSignButtonLabel() }}</button>
                                         </app-button-tooltip>
@@ -157,7 +179,7 @@
                                         <app-button-tooltip [tooltipText]="signTooltip()">
                                              <button type="button" class="btn-primary" [class.opacity-50]="!canSign()" [attr.aria-disabled]="!canSign()" [attr.tabindex]="!canSign() ? 0 : null" (click)="canSign() ? signedTransaction() : null" [disabled]="false">{{ signTransactionUtilService.signTransactionButtonLabel() }}</button>
                                         </app-button-tooltip>
-                                        }
+                                        } -->
 
                                         <!-- Submit -->
                                         <app-button-tooltip [tooltipText]="submitTooltip()">
@@ -190,7 +212,9 @@
                               </div> -->
 
                               <!-- Execution Time -->
+                              @if (executionTime()) {
                               <app-execution-time-display [time]="executionTime()"></app-execution-time-display>
+                              }
 
                               <!-- Loading State Card -->
                               @if (txUiService.currentStep() !== 'idle' && txUiService.currentStep() !== 'success' && txUiService.currentStep() !== 'failed') {

@@ -11,122 +11,141 @@
 <!-- Check options flag to conditionally show/hide options section and determine what options to display based on tab -->
 @if(txUiService.wantsOptions()) {
 <div class="transaction-options-section-panel" [style.background]="isDark() ? '#111827 !important' : null" [style.border-color]="isDark() ? '#334155 !important' : null">
-<!-- Credential Expiration and URI -->
-@if(tab === 'createCredential') {
-<div class="rounded-2xl border-gray-200 bg-white p-1" [style.background]="isDark() ? '#111827 !important' : null" [style.border-color]="isDark() ? '#334155 !important' : null">
-     <div class="flex justify-between items-start">
-          <h2 class="section-heading">
-               <lucide-icon name="settings" class="section-heading-icon-green"></lucide-icon>
-               Credential Options
-          </h2>
-          <button type="button" (click)="toggleCredentialOptionsHelper()" class="text-gray-400 hover:text-gray-600">
-               <ng-icon name="heroQuestionMarkCircle" size="14" />
-          </button>
-     </div>
+     <!-- Credential Expiration and URI -->
+     @if(tab === 'createCredential') {
+     <div class="rounded-2xl border-gray-200 bg-white p-1" [style.background]="isDark() ? '#111827 !important' : null" [style.border-color]="isDark() ? '#334155 !important' : null">
+          <div class="flex justify-between items-start">
+               <h2 class="section-heading">
+                    <lucide-icon name="settings" class="section-heading-icon-green"></lucide-icon>
+                    Credential Options
+               </h2>
+               <button type="button" (click)="toggleCredentialOptionsHelper()" class="text-gray-400 hover:text-gray-600">
+                    <ng-icon name="heroQuestionMarkCircle" size="14" />
+               </button>
+          </div>
 
-     <div class="side-by-side-fields">
-          <!-- URI Section - Update to show validation properly -->
-          <div class="space-y-2">
-               <label for="uri" class="label-primary">URI</label>
-               <p class="text-secondary">Additional data about the credential (i.e. a link to the VC document).</p>
+          <div class="side-by-side-fields">
+               <!-- URI Section - Update to show validation properly -->
+               <div class="space-y-2">
+                    <label for="uri" class="label-primary">URI</label>
+                    <p class="text-secondary">Additional data about the credential (i.e. a link to the VC document).</p>
 
-               <div class="relative">
-                    <input type="url" class="input-base-with-validation pr-24" app-focus-border [isValid]="uriValidatorService.hasInvalidUri() && uri !== null && uri !== undefined && uri.length > 0" [isInvalid]="uriValidatorService.hasInvalidUri() && uri !== null && uri !== undefined && uri.length > 0" [value]="credentialStore.uri()" (input)="credentialUtilService.setCredentialUri($event.target.value)" name="uri" placeholder="Enter a URI (e.g., https://example.com/credential)" />
+                    <div class="relative">
+                         <input type="url" class="input-base-with-validation pr-24" app-focus-border [isValid]="uriValidatorService.hasInvalidUri() && uri !== null && uri !== undefined && uri.length > 0" [isInvalid]="uriValidatorService.hasInvalidUri() && uri !== null && uri !== undefined && uri.length > 0" [value]="credentialStore.uri()" (input)="credentialUtilService.setCredentialUri($event.target.value)" name="uri" placeholder="Enter a URI (e.g., https://example.com/credential)" />
 
-                    <!-- Icons Container -->
-                    <app-input-icons [isValid]="uriValidatorService.hasInvalidUri() && uri !== null && uri !== undefined && uri.length > 0" [isInvalid]="uriValidatorService.hasInvalidUri() && uri !== null && uri !== undefined && uri.length > 0" [showClear]="!!uri" (clear)="credentialUtilService.setCredentialUri('')" />
-               </div>
+                         <!-- Icons Container -->
+                         <app-input-icons [isValid]="uriValidatorService.hasInvalidUri() && uri !== null && uri !== undefined && uri.length > 0" [isInvalid]="uriValidatorService.hasInvalidUri() && uri !== null && uri !== undefined && uri.length > 0" [showClear]="!!uri" (clear)="credentialUtilService.setCredentialUri('')" />
+                    </div>
 
-               <!-- Show validation details when URI has content -->
-               @if (credentialStore.uri() && credentialStore.uri().trim().length > 0) {
-               <div class="mt-4 rounded-2xl border border-gray-100 bg-gray-50 p-4">
-                    <div class="flex items-start justify-between gap-4">
-                         <div class="flex-1">
-                              <p class="mb-1 text-xs font-semibold uppercase tracking-wider text-gray-500">URI Value</p>
-                              <code class="block break-all font-mono text-sm text-gray-700">{{ credentialStore.uri() }}</code>
+                    <!-- Show validation details when URI has content -->
+                    @if (credentialStore.uri() && credentialStore.uri().trim().length > 0) {
+                    <div class="mt-4 rounded-2xl border border-gray-100 bg-gray-50 p-4">
+                         <div class="flex items-start justify-between gap-4">
+                              <div class="flex-1">
+                                   <p class="mb-1 text-xs font-semibold uppercase tracking-wider text-gray-500">URI Value</p>
+                                   <code class="block break-all font-mono text-sm text-gray-700">{{ credentialStore.uri() }}</code>
 
-                              @if (uriValidatorService.hasInvalidUri()) {
-                              <p class="form-error mt-2">@if ((credentialStore.uri().trim().length) > 256) { URI exceeds 256 character limit } @else if (credentialStore.uri().startsWith('http://') || credentialStore.uri().startsWith('https://')) { Please enter a valid URL format } @else { Please enter a valid URI format }</p>
-                              }
-                         </div>
+                                   @if (uriValidatorService.hasInvalidUri()) {
+                                   <p class="form-error mt-2">@if ((credentialStore.uri().trim().length) > 256) { URI exceeds 256 character limit } @else if (credentialStore.uri().startsWith('http://') || credentialStore.uri().startsWith('https://')) { Please enter a valid URL format } @else { Please enter a valid URI format }</p>
+                                   }
+                              </div>
 
-                         <div class="text-right">
-                              <p class="text-secondary">Length</p>
-                              <p class="font-mono text-sm font-semibold" [class.text-red-600]="uriValidatorService.hasInvalidUri()" [class.text-green-600]="!uriValidatorService.hasInvalidUri() && uriValidatorService.isUriValid()">{{ credentialStore.uri().length || 0 }} / 256 characters</p>
+                              <div class="text-right">
+                                   <p class="text-secondary">Length</p>
+                                   <p class="font-mono text-sm font-semibold" [class.text-red-600]="uriValidatorService.hasInvalidUri()" [class.text-green-600]="!uriValidatorService.hasInvalidUri() && uriValidatorService.isUriValid()">{{ credentialStore.uri().length || 0 }} / 256 characters</p>
+                              </div>
                          </div>
                     </div>
-               </div>
-               }
-          </div>
-
-          <!-- Credential Expiration -->
-          <div class="expiration-field">
-               <app-xrpl-expiration-input
-                    [expirationSignal]="credentialStore.credentialSubjectExpirationDate"
-                    [setExpiration]="credentialStore.setCredentialSubjectExpirationDate.bind(credentialStore)"
-                    [enableSignal]="credentialStore.enableExpirationDate"
-                    [setEnable]="credentialStore.setEnableExpirationDate.bind(credentialStore)"
-                    [optionsEnabledSignal]="txUiService.wantsOptions"
-                    [resetWhenOptionsDisabled]="false"
-                    [showError]="credentialValidatorService.hasInvalidCredentialExpiration()"
-                    [errorMessage]="credentialValidatorService.getCredentialExpirationErrorMessage()"
-                    [expirationType]="'credential'"
-                    label="Credential Expiration"
-                    hint="Credential expiration. The credential will expire after this date. Leave blank for a credential that never expires."
-               >
-               </app-xrpl-expiration-input>
-          </div>
-     </div>
-
-     <app-field-helper title="Credential Options" [items]="credentialOptionsHelperItems" [show]="showCredentialOptionsHelper" />
-</div>
-}
-
-<!-- Create Payment Channel / Fund Payment Channel -->
-@else if(tab === 'createPaymentChannel' || tab === 'fundPaymentChannel') {
-<div class="rounded-2xl bg-white p-1" [style.background]="isDark() ? '#111827 !important' : null" [style.border-color]="isDark() ? '#334155 !important' : null">
-     @if(tab === 'createPaymentChannel') {
-     <div class="flex justify-between items-start">
-          <h3 class="section-heading">
-               <lucide-icon name="settings" class="section-heading-icon-green"></lucide-icon>
-               Payment Channel Options
-          </h3>
-          <button type="button" (click)="togglePaymentChannelHelper()" class="text-gray-400 hover:text-gray-600">
-               <ng-icon name="heroQuestionMarkCircle" size="14" />
-          </button>
-     </div>
-
-     <div class="side-by-side-fields">
-          <!-- Destination Tag -->
-          <div class="space-y-2">
-               <label for="destTag" class="label-primary">Destination Tag</label>
-               <p class="text-secondary">Destination Tag identifies the recipient within a shared address. Required if the receiving address belongs to an exchange or custodian.</p>
-               <div class="relative">
-                    <input
-                         type="text"
-                         inputmode="numeric"
-                         class="input-base-with-validation"
-                         app-focus-border
-                         [isValid]="!tagValidatorService.isDestinationTagInvalid() && destinationTag !== null && destinationTag !== undefined && destinationTag.length > 0"
-                         [isInvalid]="tagValidatorService.isDestinationTagInvalid() && destinationTag !== null && destinationTag !== undefined && destinationTag.length > 0"
-                         (keydown)="utilsService.preventNegative($event)"
-                         (keypress)="tagValidatorService.onDestinationTagKeyPress($event)"
-                         (input)="tagValidatorService.onDestinationTagInput($event)"
-                         (blur)="tagValidatorService.onDestinationTagBlur($event)"
-                         [ngModel]="xrplTxOptionsStore.destinationTag()"
-                         (ngModelChange)="xrplTxOptionsStore.setField('destinationTag', $event)"
-                         placeholder="e.g. 1123456"
-                    />
-
-                    <app-input-icons [isValid]="!tagValidatorService.isDestinationTagInvalid() && destinationTag !== null && destinationTag !== undefined && destinationTag.length > 0" [isInvalid]="tagValidatorService.isDestinationTagInvalid() && destinationTag !== null && destinationTag !== undefined && destinationTag.length > 0" [showClear]="!!xrplTxOptionsStore.destinationTag()" (clear)="xrplTxOptionsStore.setField('destinationTag', '')" />
+                    }
                </div>
 
-               @if (tagValidatorService.isDestinationTagInvalid()) {
-               <p class="form-error">Destination Tag must be a positive number between 1 and 4294967295</p>
-               }
+               <!-- Credential Expiration -->
+               <div class="expiration-field">
+                    <app-xrpl-expiration-input
+                         [expirationSignal]="credentialStore.credentialSubjectExpirationDate"
+                         [setExpiration]="credentialStore.setCredentialSubjectExpirationDate.bind(credentialStore)"
+                         [enableSignal]="credentialStore.enableExpirationDate"
+                         [setEnable]="credentialStore.setEnableExpirationDate.bind(credentialStore)"
+                         [optionsEnabledSignal]="txUiService.wantsOptions"
+                         [resetWhenOptionsDisabled]="false"
+                         [showError]="credentialValidatorService.hasInvalidCredentialExpiration()"
+                         [errorMessage]="credentialValidatorService.getCredentialExpirationErrorMessage()"
+                         [expirationType]="'credential'"
+                         label="Credential Expiration"
+                         hint="Credential expiration. The credential will expire after this date. Leave blank for a credential that never expires."
+                    >
+                    </app-xrpl-expiration-input>
+               </div>
           </div>
 
-          <!-- Payment Channel Expiration -->
+          <app-field-helper title="Credential Options" [items]="credentialOptionsHelperItems" [show]="showCredentialOptionsHelper" />
+     </div>
+     }
+
+     <!-- Create Payment Channel / Fund Payment Channel -->
+     @else if(tab === 'createPaymentChannel' || tab === 'fundPaymentChannel') {
+     <div class="rounded-2xl bg-white p-1" [style.background]="isDark() ? '#111827 !important' : null" [style.border-color]="isDark() ? '#334155 !important' : null">
+          @if(tab === 'createPaymentChannel') {
+          <div class="flex justify-between items-start">
+               <h3 class="section-heading">
+                    <lucide-icon name="settings" class="section-heading-icon-green"></lucide-icon>
+                    Payment Channel Options
+               </h3>
+               <button type="button" (click)="togglePaymentChannelHelper()" class="text-gray-400 hover:text-gray-600">
+                    <ng-icon name="heroQuestionMarkCircle" size="14" />
+               </button>
+          </div>
+
+          <div class="side-by-side-fields">
+               <!-- Destination Tag -->
+               <div class="space-y-2">
+                    <label for="destTag" class="label-primary">Destination Tag</label>
+                    <p class="text-secondary">Destination Tag identifies the recipient within a shared address. Required if the receiving address belongs to an exchange or custodian.</p>
+                    <div class="relative">
+                         <input
+                              type="text"
+                              inputmode="numeric"
+                              class="input-base-with-validation"
+                              app-focus-border
+                              [isValid]="!tagValidatorService.isDestinationTagInvalid() && destinationTag !== null && destinationTag !== undefined && destinationTag.length > 0"
+                              [isInvalid]="tagValidatorService.isDestinationTagInvalid() && destinationTag !== null && destinationTag !== undefined && destinationTag.length > 0"
+                              (keydown)="utilsService.preventNegative($event)"
+                              (keypress)="tagValidatorService.onDestinationTagKeyPress($event)"
+                              (input)="tagValidatorService.onDestinationTagInput($event)"
+                              (blur)="tagValidatorService.onDestinationTagBlur($event)"
+                              [ngModel]="xrplTxOptionsStore.destinationTag()"
+                              (ngModelChange)="xrplTxOptionsStore.setField('destinationTag', $event)"
+                              placeholder="e.g. 1123456"
+                         />
+
+                         <app-input-icons [isValid]="!tagValidatorService.isDestinationTagInvalid() && destinationTag !== null && destinationTag !== undefined && destinationTag.length > 0" [isInvalid]="tagValidatorService.isDestinationTagInvalid() && destinationTag !== null && destinationTag !== undefined && destinationTag.length > 0" [showClear]="!!xrplTxOptionsStore.destinationTag()" (clear)="xrplTxOptionsStore.setField('destinationTag', '')" />
+                    </div>
+
+                    @if (tagValidatorService.isDestinationTagInvalid()) {
+                    <p class="form-error">Destination Tag must be a positive number between 1 and 4294967295</p>
+                    }
+               </div>
+
+               <!-- Payment Channel Expiration -->
+               <div class="expiration-field">
+                    <app-xrpl-expiration-input
+                         [expirationSignal]="paymentChannelStoreService.paymentChannelCancelAfterTimeField"
+                         [setExpiration]="paymentChannelStoreService.setPaymentChannelCancelAfterTime.bind(paymentChannelStoreService)"
+                         [enableSignal]="xrplTxOptionsStore.isExpirationEnabled"
+                         [setEnable]="xrplTxOptionsStore.setIsExpirationEnabled.bind(xrplTxOptionsStore)"
+                         [optionsEnabledSignal]="txUiService.wantsOptions"
+                         [resetWhenOptionsDisabled]="false"
+                         [showError]="paymentChannelValidatorService.hasInvalidPaymentChannelExpiration()"
+                         [errorMessage]="paymentChannelValidatorService.getPaymentChannelExpirationErrorMessage()"
+                         [expirationType]="'paymentChannel'"
+                         label="Payment Channel Expiration"
+                         hint="Payment channel expiration. The payment channel will expire after this date. Leave blank for a channel that never expires."
+                    >
+                    </app-xrpl-expiration-input>
+               </div>
+               <app-field-helper title="Payment Channel Options" [items]="paymentChannelHelperItems" [show]="showPaymentChannelHelper" />
+          </div>
+          } @if(tab === 'fundPaymentChannel') {
           <div class="expiration-field">
                <app-xrpl-expiration-input
                     [expirationSignal]="paymentChannelStoreService.paymentChannelCancelAfterTimeField"
@@ -138,60 +157,269 @@
                     [showError]="paymentChannelValidatorService.hasInvalidPaymentChannelExpiration()"
                     [errorMessage]="paymentChannelValidatorService.getPaymentChannelExpirationErrorMessage()"
                     [expirationType]="'paymentChannel'"
-                    label="Payment Channel Expiration"
-                    hint="Payment channel expiration. The payment channel will expire after this date. Leave blank for a channel that never expires."
+                    label="New Expiration Time for the Channel"
+                    hint="This must be later than either the current time plus the SettleDelay of the channel, or the existing Expiration of the channel. After the Expiration time, any transaction that would access the channel closes the channel without taking its normal action. Any unspent XRP is returned to the source address when the channel closes."
                >
                </app-xrpl-expiration-input>
           </div>
-          <app-field-helper title="Payment Channel Options" [items]="paymentChannelHelperItems" [show]="showPaymentChannelHelper" />
-     </div>
-     } @if(tab === 'fundPaymentChannel') {
-     <div class="expiration-field">
-          <app-xrpl-expiration-input
-               [expirationSignal]="paymentChannelStoreService.paymentChannelCancelAfterTimeField"
-               [setExpiration]="paymentChannelStoreService.setPaymentChannelCancelAfterTime.bind(paymentChannelStoreService)"
-               [enableSignal]="xrplTxOptionsStore.isExpirationEnabled"
-               [setEnable]="xrplTxOptionsStore.setIsExpirationEnabled.bind(xrplTxOptionsStore)"
-               [optionsEnabledSignal]="txUiService.wantsOptions"
-               [resetWhenOptionsDisabled]="false"
-               [showError]="paymentChannelValidatorService.hasInvalidPaymentChannelExpiration()"
-               [errorMessage]="paymentChannelValidatorService.getPaymentChannelExpirationErrorMessage()"
-               [expirationType]="'paymentChannel'"
-               label="New Expiration Time for the Channel"
-               hint="This must be later than either the current time plus the SettleDelay of the channel, or the existing Expiration of the channel. After the Expiration time, any transaction that would access the channel closes the channel without taking its normal action. Any unspent XRP is returned to the source address when the channel closes."
-          >
-          </app-xrpl-expiration-input>
+          }
      </div>
      }
-</div>
-}
 
-<!-- Send XRP / Create Check / Cash Check -->
-@else if (tab === 'sendXrp' || tab === 'createCheck' || tab === 'cashCheck') {
-<div class="rounded-2xl border-gray-200 bg-white p-1" [style.background]="isDark() ? '#111827 !important' : null" [style.border-color]="isDark() ? '#334155 !important' : null">
-     <div class="flex justify-between items-start">
-          @if (tab === 'sendXrp') {
-          <h3 class="section-heading">
-               <lucide-icon name="settings" class="section-heading-icon-green"></lucide-icon>
-               Payment Options
-          </h3>
-          } @else {
-          <h3 class="section-heading">
-               <lucide-icon name="settings" class="section-heading-icon-green"></lucide-icon>
-               Check Options
-          </h3>
-          }
-          <button type="button" (click)="togglePaymentOptionsHelper()" class="text-gray-400 hover:text-gray-600">
-               <ng-icon name="heroQuestionMarkCircle" size="14" />
-          </button>
+     <!-- Send XRP / Create Check / Cash Check -->
+     @else if (tab === 'sendXrp' || tab === 'createCheck' || tab === 'cashCheck') {
+     <div class="rounded-2xl border-gray-200 bg-white p-1" [style.background]="isDark() ? '#111827 !important' : null" [style.border-color]="isDark() ? '#334155 !important' : null">
+          <div class="flex justify-between items-start">
+               @if (tab === 'sendXrp') {
+               <h3 class="section-heading">
+                    <lucide-icon name="settings" class="section-heading-icon-green"></lucide-icon>
+                    Payment Options
+               </h3>
+               } @else {
+               <h3 class="section-heading">
+                    <lucide-icon name="settings" class="section-heading-icon-green"></lucide-icon>
+                    Check Options
+               </h3>
+               }
+               <button type="button" (click)="togglePaymentOptionsHelper()" class="text-gray-400 hover:text-gray-600">
+                    <ng-icon name="heroQuestionMarkCircle" size="14" />
+               </button>
+          </div>
+
+          <div class="space-y-6">
+               <!-- Tags Row -->
+               <div class="side-by-side-fields">
+                    <!-- Destination Tag -->
+                    <div class="space-y-2">
+                         <label for="destinTag" class="label-primary">Destination Tag</label>
+                         <p class="text-secondary">Destination Tag identifies the recipient within a shared address. Required if the receiving address belongs to an exchange or custodian.</p>
+                         <div class="relative">
+                              <input
+                                   type="text"
+                                   inputmode="numeric"
+                                   class="input-base-with-validation"
+                                   app-focus-border
+                                   [isValid]="!tagValidatorService.isDestinationTagInvalid() && destinationTag !== null && destinationTag !== undefined && destinationTag.length > 0"
+                                   [isInvalid]="tagValidatorService.isDestinationTagInvalid() && destinationTag !== null && destinationTag !== undefined && destinationTag.length > 0"
+                                   (keydown)="utilsService.preventNegative($event)"
+                                   (keypress)="tagValidatorService.onDestinationTagKeyPress($event)"
+                                   (input)="tagValidatorService.onDestinationTagInput($event)"
+                                   (blur)="tagValidatorService.onDestinationTagBlur($event)"
+                                   [ngModel]="xrplTxOptionsStore.destinationTag()"
+                                   (ngModelChange)="xrplTxOptionsStore.setField('destinationTag', $event)"
+                                   placeholder="e.g. 1123456"
+                              />
+
+                              <app-input-icons [isValid]="!tagValidatorService.isDestinationTagInvalid() && destinationTag !== null && destinationTag !== undefined && destinationTag.length > 0" [isInvalid]="tagValidatorService.isDestinationTagInvalid() && destinationTag !== null && destinationTag !== undefined && destinationTag.length > 0" [showClear]="!!xrplTxOptionsStore.destinationTag()" (clear)="xrplTxOptionsStore.setField('destinationTag', '')" />
+                         </div>
+
+                         @if (tagValidatorService.isDestinationTagInvalid()) {
+                         <p class="form-error">Destination Tag must be a positive number between 1 and 4294967295</p>
+                         }
+                    </div>
+
+                    <!-- Source Tag -->
+                    <div class="space-y-2">
+                         <label for="sourceTag" class="label-primary">Source Tag</label>
+                         <p class="text-secondary">Arbitrary integer used to identify the reason for this payment, or a sender on whose behalf this transaction is made.</p>
+                         <div class="relative">
+                              <input
+                                   type="text"
+                                   inputmode="numeric"
+                                   class="input-base-with-validation"
+                                   app-focus-border
+                                   [isValid]="!tagValidatorService.isSourceTagInvalid() && sourceTag !== null && sourceTag !== undefined && sourceTag.length > 0"
+                                   [isInvalid]="tagValidatorService.isSourceTagInvalid() && sourceTag !== null && sourceTag !== undefined && sourceTag.length > 0"
+                                   (keydown)="utilsService.preventNegative($event)"
+                                   (keypress)="tagValidatorService.onSourceTagKeyPress($event)"
+                                   (input)="tagValidatorService.onSourceTagInput($event)"
+                                   (blur)="tagValidatorService.onSourceTagBlur($event)"
+                                   [ngModel]="xrplTxOptionsStore.sourceTag()"
+                                   (ngModelChange)="xrplTxOptionsStore.setField('sourceTag', $event)"
+                                   placeholder="e.g. 1123456"
+                              />
+
+                              <app-input-icons [isValid]="!tagValidatorService.isSourceTagInvalid() && sourceTag !== null && sourceTag !== undefined && sourceTag.length > 0" [isInvalid]="tagValidatorService.isSourceTagInvalid() && sourceTag !== null && sourceTag !== undefined && sourceTag.length > 0" [showClear]="!!xrplTxOptionsStore.sourceTag()" (clear)="xrplTxOptionsStore.setField('sourceTag', '')" />
+                         </div>
+
+                         @if (tagValidatorService.isSourceTagInvalid()) {
+                         <p class="form-error">Source Tag must be a positive number between 1 and 4294967295</p>
+                         }
+                    </div>
+               </div>
+
+               <div class="side-by-side-fields">
+                    <!-- Invoice ID -->
+                    <div class="space-y-2">
+                         <label for="invId" class="label-primary">Invoice ID</label>
+                         <p class="text-secondary">Arbitrary 256-bit hash representing a specific reason or a specific identifier for this payment.</p>
+
+                         <div class="relative">
+                              <input
+                                   type="text"
+                                   inputmode="numeric"
+                                   class="input-base-with-validation pr-24"
+                                   app-focus-border
+                                   [isValid]="!invoiceIdValidatorService.hasInvalidInvoiceId() && invoiceId !== null && invoiceId !== undefined && invoiceId.length > 0"
+                                   [isInvalid]="invoiceIdValidatorService.hasInvalidInvoiceId() && invoiceId !== null && invoiceId !== undefined && invoiceId.length > 0"
+                                   (keydown)="utilsService.preventNegative($event)"
+                                   [ngModel]="xrplTxOptionsStore.invoiceId()"
+                                   (ngModelChange)="xrplTxOptionsStore.setField('invoiceId', $event)"
+                                   placeholder="e.g. 1123456"
+                              />
+
+                              <app-input-icons [isValid]="!invoiceIdValidatorService.hasInvalidInvoiceId() && invoiceId !== null && invoiceId !== undefined && invoiceId.length > 0" [isInvalid]="invoiceIdValidatorService.hasInvalidInvoiceId() && invoiceId !== null && invoiceId !== undefined && invoiceId.length > 0" [showClear]="!!xrplTxOptionsStore.invoiceId()" (clear)="xrplTxOptionsStore.setField('invoiceId', '')" />
+                         </div>
+
+                         @if (xrplTxOptionsStore.invoiceId()) {
+                         <div class="mt-4 rounded-2xl border border-gray-100 bg-gray-50 p-4">
+                              <div class="flex items-start justify-between gap-4">
+                                   <div class="flex-1">
+                                        <p class="mb-1 text-xs font-semibold uppercase tracking-wider text-gray-500">Invoice ID (Hex)</p>
+                                        <code class="block break-all font-mono text-sm text-gray-700"> {{ invoiceIdValidatorService.invoiceIdHex() || '(empty)' }} </code>
+                                        @if (!invoiceIdValidatorService.isValidInvoiceId() && invoiceIdValidatorService.invoiceIdHex()) {
+                                        <p class="form-error">Must be exactly 64 hexadecimal characters (0-9, A-F)</p>
+                                        }
+                                   </div>
+
+                                   <div class="text-right">
+                                        <p class="text-secondary">Hex Length</p>
+                                        <p class="font-mono text-sm font-semibold" [class.text-red-600]="!invoiceIdValidatorService.isValidInvoiceId()" [class.text-green-600]="invoiceIdValidatorService.isValidInvoiceId()">{{ invoiceIdValidatorService.invoiceIdHexLength() }} / 64 characters</p>
+                                   </div>
+                              </div>
+                         </div>
+                         }
+                    </div>
+
+                    <!-- Domain ID -->
+                    <div class="space-y-2">
+                         <label for="domId" class="label-primary">Domain ID</label>
+                         <p class="text-secondary">@if (tab === 'sendXrp') { Select a Permissioned Domain owned by the selected account. This will be used to scope this payment to a XRPL Permissioned Domain. } @else { Permissioned Domain ID used to scope this payment to a XRPL Permissioned Domain. Must be a valid hex identifier. }</p>
+
+                         <div class="relative">
+                              @if (tab === 'sendXrp') {
+                              <app-select-search-dropdown [items]="permissionedDomainItems()" [value]="selectedPermissionedDomainItem()" (valueChange)="onPermissionedDomainSelected($event)" placeholder="Select a Permissioned Domain ID..." emptyMessage="No Permissioned Domains found for this account" />
+                              } @else {
+                              <input
+                                   type="text"
+                                   class="input-base-with-validation pr-20"
+                                   app-focus-border
+                                   [isValid]="!domainIdValidatorService.hasInvalidDomainId() && domainid !== null && domainid !== undefined && domainid.length > 0"
+                                   [isInvalid]="domainIdValidatorService.hasInvalidDomainId() && domainid !== null && domainid !== undefined && domainid.length > 0"
+                                   [ngModel]="permissionedDomainStoreService.domainId()"
+                                   (ngModelChange)="permissionedDomainStoreService.setField('domainId', $event)"
+                                   name="domainId"
+                                   placeholder="Permissioned Domain ID (hex)"
+                              />
+
+                              <!-- Icons Container -->
+                              <app-input-icons [isValid]="!domainIdValidatorService.hasInvalidDomainId() && domainid !== null && domainid !== undefined && domainid.length > 0" [isInvalid]="domainIdValidatorService.hasInvalidDomainId() && domainid !== null && domainid !== undefined && domainid.length > 0" [showClear]="!!domainid" (clear)="permissionedDomainStoreService.setField('domainId', '')" />
+                              }
+                         </div>
+
+                         @if (permissionedDomainStoreService.domainId()) {
+                         <div class="mt-4 rounded-2xl border border-gray-100 bg-gray-50 p-4">
+                              <div class="flex items-start justify-between gap-4">
+                                   <div class="flex-1">
+                                        <p class="mb-1 text-xs font-semibold uppercase tracking-wider text-gray-500">Domain Validation</p>
+
+                                        <code class="block break-all font-mono text-sm text-gray-700"> {{ permissionedDomainStoreService.domainId() }} </code>
+
+                                        @if (domainIdValidatorService.hasInvalidDomainId()) {
+                                        <p class="form-error">Must be a valid Permissioned Domain ID (hex string)</p>
+                                        }
+                                   </div>
+
+                                   <div class="text-right">
+                                        <p class="text-secondary">Length</p>
+
+                                        <p class="font-mono text-sm font-semibold" [class.text-red-600]="domainIdValidatorService.hasInvalidDomainId()" [class.text-green-600]="!domainIdValidatorService.hasInvalidDomainId()">{{ permissionedDomainStoreService.domainId().length || 0 }} / 64 chars</p>
+                                   </div>
+                              </div>
+                         </div>
+                         }
+                    </div>
+               </div>
+
+               <!-- Check Expiration (for createCheck only) -->
+               @if (tab === 'createCheck') {
+               <div class="expiration-field">
+                    <app-xrpl-expiration-input
+                         [expirationSignal]="checksStoreService.checkExpirationDate"
+                         [setExpiration]="checksStoreService.setCheckExpirationDate.bind(checksStoreService)"
+                         [enableSignal]="checksStoreService.enableExpirationDate"
+                         [setEnable]="checksStoreService.setEnableCheckExpirationDate.bind(checksStoreService)"
+                         [optionsEnabledSignal]="txUiService.wantsOptions"
+                         [resetWhenOptionsDisabled]="false"
+                         [showError]="checkValidatorService.hasInvalidCheckExpiration()"
+                         [errorMessage]="checkValidatorService.getCheckExpirationErrorMessage()"
+                         [expirationType]="'check'"
+                         label="Check Expiration Date"
+                         hint="Check expiration when the check will expire. Leave default/empty for no expiration (check never expires automatically)."
+                    >
+                    </app-xrpl-expiration-input>
+               </div>
+               }
+
+               <!-- Domain + Credential (for sendXrp only) -->
+               @if (tab === 'sendXrp') {
+               <div class="space-y-2">
+                    <label for="credIds" class="label-primary">Credential IDs</label>
+                    <p class="text-secondary">Credentials associated with the sender of this transaction. The credentials included must not be expired.</p>
+
+                    <div class="space-y-2">
+                         @for (id of credentialStore.credentialIDs(); track $index) {
+                         <div class="flex gap-2 items-center">
+                              <input type="text" class="input-base-with-validation" app-focus-border [isValid]="!credentialValidatorService.isCredentialIdInvalid(id)" [isInvalid]="credentialValidatorService.isCredentialIdInvalid(id)" [value]="id" (input)="updateCredentialId($index, $event)" [class.border-red-500]="credentialValidatorService.isCredentialIdInvalid(id)" [class.border-gray-200]="!credentialValidatorService.isCredentialIdInvalid(id)" placeholder="Credential ID" />
+                              <button type="button" (click)="credentialValidatorService.removeCredentialId($index)" class="btn-icon btn-secondary" aria-label="Remove credential ID">
+                                   <ng-icon name="heroTrash" size="16" />
+                              </button>
+                         </div>
+                         }
+                    </div>
+
+                    @if (credentialValidatorService.hasInvalidCredentialIDs()) {
+                    <p class="form-error">Each Credential ID must be non-empty and less than 256 characters</p>
+                    }
+
+                    <div class="flex gap-2 items-start mt-3">
+                         <div class="relative flex-1">
+                              <input type="text" class="input-base-with-validation flex-1 pr-10" app-focus-border [isValid]="!isEnteredCredentialIdInvalid()" [isInvalid]="isEnteredCredentialIdInvalid()" [(ngModel)]="newCredentialId" (keydown.enter)="addCredentialId()" placeholder="New credential ID" maxlength="256" />
+
+                              @if (newCredentialId()) {
+                              <button type="button" (click)="newCredentialId.set('')" class="clearInputXmark" aria-label="Clear credential ID">
+                                   <lucide-icon name="x" size="16"></lucide-icon>
+                              </button>
+                              }
+                         </div>
+
+                         <button type="button" class="btn-primary disabled:cursor-not-allowed disabled:opacity-50" (click)="addCredentialId()" [disabled]="!canAddCredentialId()">Add</button>
+                    </div>
+
+                    <div class="text-xs text-gray-500">{{ credentialStore.credentialIDs().length }} credential ID(s) added</div>
+               </div>
+               }
+          </div>
+          <app-field-helper title="Payment Options" [items]="paymentOptionsHelperItems" [show]="showPaymentOptionsHelper" />
      </div>
+     }
 
-     <div class="space-y-6">
-          <!-- Tags Row -->
+     <!-- Delete Account -->
+     @else if (tab === 'deleteAccount') {
+     <div class="rounded-2xl bg-white p-1" [style.background]="isDark() ? '#111827 !important' : null" [style.border-color]="isDark() ? '#334155 !important' : null">
+          <div class="flex justify-between items-start">
+               <h3 class="section-heading">
+                    <lucide-icon name="settings" class="section-heading-icon-green"></lucide-icon>
+                    Delete Account Options
+               </h3>
+               <button type="button" (click)="toggleDeleteOptionsHelper()" class="text-gray-400 hover:text-gray-600">
+                    <ng-icon name="heroQuestionMarkCircle" size="14" />
+               </button>
+          </div>
           <div class="side-by-side-fields">
                <!-- Destination Tag -->
                <div class="space-y-2">
-                    <label for="destinTag" class="label-primary">Destination Tag</label>
+                    <label for="desTag" class="label-primary">Destination Tag</label>
                     <p class="text-secondary">Destination Tag identifies the recipient within a shared address. Required if the receiving address belongs to an exchange or custodian.</p>
                     <div class="relative">
                          <input
@@ -220,7 +448,7 @@
 
                <!-- Source Tag -->
                <div class="space-y-2">
-                    <label for="sourceTag" class="label-primary">Source Tag</label>
+                    <label for="sourTag" class="label-primary">Source Tag</label>
                     <p class="text-secondary">Arbitrary integer used to identify the reason for this payment, or a sender on whose behalf this transaction is made.</p>
                     <div class="relative">
                          <input
@@ -247,237 +475,9 @@
                     }
                </div>
           </div>
-
-          <div class="side-by-side-fields">
-               <!-- Invoice ID -->
-               <div class="space-y-2">
-                    <label for="invId" class="label-primary">Invoice ID</label>
-                    <p class="text-secondary">Arbitrary 256-bit hash representing a specific reason or a specific identifier for this payment.</p>
-
-                    <div class="relative">
-                         <input
-                              type="text"
-                              inputmode="numeric"
-                              class="input-base-with-validation pr-24"
-                              app-focus-border
-                              [isValid]="!invoiceIdValidatorService.hasInvalidInvoiceId() && invoiceId !== null && invoiceId !== undefined && invoiceId.length > 0"
-                              [isInvalid]="invoiceIdValidatorService.hasInvalidInvoiceId() && invoiceId !== null && invoiceId !== undefined && invoiceId.length > 0"
-                              (keydown)="utilsService.preventNegative($event)"
-                              [ngModel]="xrplTxOptionsStore.invoiceId()"
-                              (ngModelChange)="xrplTxOptionsStore.setField('invoiceId', $event)"
-                              placeholder="e.g. 1123456"
-                         />
-
-                         <app-input-icons [isValid]="!invoiceIdValidatorService.hasInvalidInvoiceId() && invoiceId !== null && invoiceId !== undefined && invoiceId.length > 0" [isInvalid]="invoiceIdValidatorService.hasInvalidInvoiceId() && invoiceId !== null && invoiceId !== undefined && invoiceId.length > 0" [showClear]="!!xrplTxOptionsStore.invoiceId()" (clear)="xrplTxOptionsStore.setField('invoiceId', '')" />
-                    </div>
-
-                    @if (xrplTxOptionsStore.invoiceId()) {
-                    <div class="mt-4 rounded-2xl border border-gray-100 bg-gray-50 p-4">
-                         <div class="flex items-start justify-between gap-4">
-                              <div class="flex-1">
-                                   <p class="mb-1 text-xs font-semibold uppercase tracking-wider text-gray-500">Invoice ID (Hex)</p>
-                                   <code class="block break-all font-mono text-sm text-gray-700"> {{ invoiceIdValidatorService.invoiceIdHex() || '(empty)' }} </code>
-                                   @if (!invoiceIdValidatorService.isValidInvoiceId() && invoiceIdValidatorService.invoiceIdHex()) {
-                                   <p class="form-error">Must be exactly 64 hexadecimal characters (0-9, A-F)</p>
-                                   }
-                              </div>
-
-                              <div class="text-right">
-                                   <p class="text-secondary">Hex Length</p>
-                                   <p class="font-mono text-sm font-semibold" [class.text-red-600]="!invoiceIdValidatorService.isValidInvoiceId()" [class.text-green-600]="invoiceIdValidatorService.isValidInvoiceId()">{{ invoiceIdValidatorService.invoiceIdHexLength() }} / 64 characters</p>
-                              </div>
-                         </div>
-                    </div>
-                    }
-               </div>
-
-               <!-- Domain ID -->
-               <div class="space-y-2">
-                    <label for="domId" class="label-primary">Domain ID</label>
-                    <p class="text-secondary">@if (tab === 'sendXrp') { Select a Permissioned Domain owned by the selected account. This will be used to scope this payment to a XRPL Permissioned Domain. } @else { Permissioned Domain ID used to scope this payment to a XRPL Permissioned Domain. Must be a valid hex identifier. }</p>
-
-                    <div class="relative">
-                         @if (tab === 'sendXrp') {
-                         <app-select-search-dropdown [items]="permissionedDomainItems()" [value]="selectedPermissionedDomainItem()" (valueChange)="onPermissionedDomainSelected($event)" placeholder="Select a Permissioned Domain ID..." emptyMessage="No Permissioned Domains found for this account" />
-                         } @else {
-                         <input
-                              type="text"
-                              class="input-base-with-validation pr-20"
-                              app-focus-border
-                              [isValid]="!domainIdValidatorService.hasInvalidDomainId() && domainid !== null && domainid !== undefined && domainid.length > 0"
-                              [isInvalid]="domainIdValidatorService.hasInvalidDomainId() && domainid !== null && domainid !== undefined && domainid.length > 0"
-                              [ngModel]="permissionedDomainStoreService.domainId()"
-                              (ngModelChange)="permissionedDomainStoreService.setField('domainId', $event)"
-                              name="domainId"
-                              placeholder="Permissioned Domain ID (hex)"
-                         />
-
-                         <!-- Icons Container -->
-                         <app-input-icons [isValid]="!domainIdValidatorService.hasInvalidDomainId() && domainid !== null && domainid !== undefined && domainid.length > 0" [isInvalid]="domainIdValidatorService.hasInvalidDomainId() && domainid !== null && domainid !== undefined && domainid.length > 0" [showClear]="!!domainid" (clear)="permissionedDomainStoreService.setField('domainId', '')" />
-                         }
-                    </div>
-
-                    @if (permissionedDomainStoreService.domainId()) {
-                    <div class="mt-4 rounded-2xl border border-gray-100 bg-gray-50 p-4">
-                         <div class="flex items-start justify-between gap-4">
-                              <div class="flex-1">
-                                   <p class="mb-1 text-xs font-semibold uppercase tracking-wider text-gray-500">Domain Validation</p>
-
-                                   <code class="block break-all font-mono text-sm text-gray-700"> {{ permissionedDomainStoreService.domainId() }} </code>
-
-                                   @if (domainIdValidatorService.hasInvalidDomainId()) {
-                                   <p class="form-error">Must be a valid Permissioned Domain ID (hex string)</p>
-                                   }
-                              </div>
-
-                              <div class="text-right">
-                                   <p class="text-secondary">Length</p>
-
-                                   <p class="font-mono text-sm font-semibold" [class.text-red-600]="domainIdValidatorService.hasInvalidDomainId()" [class.text-green-600]="!domainIdValidatorService.hasInvalidDomainId()">{{ permissionedDomainStoreService.domainId().length || 0 }} / 64 chars</p>
-                              </div>
-                         </div>
-                    </div>
-                    }
-               </div>
-          </div>
-
-          <!-- Check Expiration (for createCheck only) -->
-          @if (tab === 'createCheck') {
-          <div class="expiration-field">
-               <app-xrpl-expiration-input
-                    [expirationSignal]="checksStoreService.checkExpirationDate"
-                    [setExpiration]="checksStoreService.setCheckExpirationDate.bind(checksStoreService)"
-                    [enableSignal]="checksStoreService.enableExpirationDate"
-                    [setEnable]="checksStoreService.setEnableCheckExpirationDate.bind(checksStoreService)"
-                    [optionsEnabledSignal]="txUiService.wantsOptions"
-                    [resetWhenOptionsDisabled]="false"
-                    [showError]="checkValidatorService.hasInvalidCheckExpiration()"
-                    [errorMessage]="checkValidatorService.getCheckExpirationErrorMessage()"
-                    [expirationType]="'check'"
-                    label="Check Expiration Date"
-                    hint="Check expiration when the check will expire. Leave default/empty for no expiration (check never expires automatically)."
-               >
-               </app-xrpl-expiration-input>
-          </div>
-          }
-
-          <!-- Domain + Credential (for sendXrp only) -->
-          @if (tab === 'sendXrp') {
-          <div class="space-y-2">
-               <label for="credIds" class="label-primary">Credential IDs</label>
-               <p class="text-secondary">Credentials associated with the sender of this transaction. The credentials included must not be expired.</p>
-
-               <div class="space-y-2">
-                    @for (id of credentialStore.credentialIDs(); track $index) {
-                    <div class="flex gap-2 items-center">
-                         <input type="text" class="input-base-with-validation" app-focus-border [isValid]="!credentialValidatorService.isCredentialIdInvalid(id)" [isInvalid]="credentialValidatorService.isCredentialIdInvalid(id)" [value]="id" (input)="updateCredentialId($index, $event)" [class.border-red-500]="credentialValidatorService.isCredentialIdInvalid(id)" [class.border-gray-200]="!credentialValidatorService.isCredentialIdInvalid(id)" placeholder="Credential ID" />
-                         <button type="button" (click)="credentialValidatorService.removeCredentialId($index)" class="btn-icon btn-secondary" aria-label="Remove credential ID">
-                              <ng-icon name="heroTrash" size="16" />
-                         </button>
-                    </div>
-                    }
-               </div>
-
-               @if (credentialValidatorService.hasInvalidCredentialIDs()) {
-               <p class="form-error">Each Credential ID must be non-empty and less than 256 characters</p>
-               }
-
-               <div class="flex gap-2 items-start mt-3">
-                    <div class="relative flex-1">
-                         <input type="text" class="input-base-with-validation flex-1 pr-10" app-focus-border [isValid]="!isEnteredCredentialIdInvalid()" [isInvalid]="isEnteredCredentialIdInvalid()" [(ngModel)]="newCredentialId" (keydown.enter)="addCredentialId()" placeholder="New credential ID" maxlength="256" />
-
-                         @if (newCredentialId()) {
-                         <button type="button" (click)="newCredentialId.set('')" class="clearInputXmark" aria-label="Clear credential ID">
-                              <lucide-icon name="x" size="16"></lucide-icon>
-                         </button>
-                         }
-                    </div>
-
-                    <button type="button" class="btn-primary disabled:cursor-not-allowed disabled:opacity-50" (click)="addCredentialId()" [disabled]="!canAddCredentialId()">Add</button>
-               </div>
-
-               <div class="text-xs text-gray-500">{{ credentialStore.credentialIDs().length }} credential ID(s) added</div>
-          </div>
-          }
+          <app-field-helper title="Delete Account Options" [items]="deleteOptionsHelperItems" [show]="showDeleteOptionsHelper" />
      </div>
-     <app-field-helper title="Payment Options" [items]="paymentOptionsHelperItems" [show]="showPaymentOptionsHelper" />
-</div>
-}
-
-<!-- Delete Account -->
-@else if (tab === 'deleteAccount') {
-<div class="rounded-2xl bg-white p-1" [style.background]="isDark() ? '#111827 !important' : null" [style.border-color]="isDark() ? '#334155 !important' : null">
-     <div class="flex justify-between items-start">
-          <h3 class="section-heading">
-               <lucide-icon name="settings" class="section-heading-icon-green"></lucide-icon>
-               Delete Account Options
-          </h3>
-          <button type="button" (click)="toggleDeleteOptionsHelper()" class="text-gray-400 hover:text-gray-600">
-               <ng-icon name="heroQuestionMarkCircle" size="14" />
-          </button>
-     </div>
-     <div class="side-by-side-fields">
-          <!-- Destination Tag -->
-          <div class="space-y-2">
-               <label for="desTag" class="label-primary">Destination Tag</label>
-               <p class="text-secondary">Destination Tag identifies the recipient within a shared address. Required if the receiving address belongs to an exchange or custodian.</p>
-               <div class="relative">
-                    <input
-                         type="text"
-                         inputmode="numeric"
-                         class="input-base-with-validation"
-                         app-focus-border
-                         [isValid]="!tagValidatorService.isDestinationTagInvalid() && destinationTag !== null && destinationTag !== undefined && destinationTag.length > 0"
-                         [isInvalid]="tagValidatorService.isDestinationTagInvalid() && destinationTag !== null && destinationTag !== undefined && destinationTag.length > 0"
-                         (keydown)="utilsService.preventNegative($event)"
-                         (keypress)="tagValidatorService.onDestinationTagKeyPress($event)"
-                         (input)="tagValidatorService.onDestinationTagInput($event)"
-                         (blur)="tagValidatorService.onDestinationTagBlur($event)"
-                         [ngModel]="xrplTxOptionsStore.destinationTag()"
-                         (ngModelChange)="xrplTxOptionsStore.setField('destinationTag', $event)"
-                         placeholder="e.g. 1123456"
-                    />
-
-                    <app-input-icons [isValid]="!tagValidatorService.isDestinationTagInvalid() && destinationTag !== null && destinationTag !== undefined && destinationTag.length > 0" [isInvalid]="tagValidatorService.isDestinationTagInvalid() && destinationTag !== null && destinationTag !== undefined && destinationTag.length > 0" [showClear]="!!xrplTxOptionsStore.destinationTag()" (clear)="xrplTxOptionsStore.setField('destinationTag', '')" />
-               </div>
-
-               @if (tagValidatorService.isDestinationTagInvalid()) {
-               <p class="form-error">Destination Tag must be a positive number between 1 and 4294967295</p>
-               }
-          </div>
-
-          <!-- Source Tag -->
-          <div class="space-y-2">
-               <label for="sourTag" class="label-primary">Source Tag</label>
-               <p class="text-secondary">Arbitrary integer used to identify the reason for this payment, or a sender on whose behalf this transaction is made.</p>
-               <div class="relative">
-                    <input
-                         type="text"
-                         inputmode="numeric"
-                         class="input-base-with-validation"
-                         app-focus-border
-                         [isValid]="!tagValidatorService.isSourceTagInvalid() && sourceTag !== null && sourceTag !== undefined && sourceTag.length > 0"
-                         [isInvalid]="tagValidatorService.isSourceTagInvalid() && sourceTag !== null && sourceTag !== undefined && sourceTag.length > 0"
-                         (keydown)="utilsService.preventNegative($event)"
-                         (keypress)="tagValidatorService.onSourceTagKeyPress($event)"
-                         (input)="tagValidatorService.onSourceTagInput($event)"
-                         (blur)="tagValidatorService.onSourceTagBlur($event)"
-                         [ngModel]="xrplTxOptionsStore.sourceTag()"
-                         (ngModelChange)="xrplTxOptionsStore.setField('sourceTag', $event)"
-                         placeholder="e.g. 1123456"
-                    />
-
-                    <app-input-icons [isValid]="!tagValidatorService.isSourceTagInvalid() && sourceTag !== null && sourceTag !== undefined && sourceTag.length > 0" [isInvalid]="tagValidatorService.isSourceTagInvalid() && sourceTag !== null && sourceTag !== undefined && sourceTag.length > 0" [showClear]="!!xrplTxOptionsStore.sourceTag()" (clear)="xrplTxOptionsStore.setField('sourceTag', '')" />
-               </div>
-
-               @if (tagValidatorService.isSourceTagInvalid()) {
-               <p class="form-error">Source Tag must be a positive number between 1 and 4294967295</p>
-               }
-          </div>
-     </div>
-     <app-field-helper title="Delete Account Options" [items]="deleteOptionsHelperItems" [show]="showDeleteOptionsHelper" />
-</div>
-}
+     }
 </div>
 <!-- Global Optional Fields Helper -->
 <app-field-helper title="Optional Transaction Fields" [items]="optionalFieldsHelperItems" [show]="showOptionalFieldsHelper" />}

@@ -75,7 +75,10 @@
                               </div>
 
                               <!-- Execution time -->
+                              @if (executionTime()) {
                               <app-execution-time-display [time]="executionTime()"></app-execution-time-display>
+                              }
+
                               <app-transaction-preview></app-transaction-preview>
                          </div>
                     </div>

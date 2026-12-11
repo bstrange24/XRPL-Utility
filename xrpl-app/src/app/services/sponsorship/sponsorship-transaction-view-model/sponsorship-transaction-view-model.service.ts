@@ -56,8 +56,8 @@ export class SponsorshipTransactionViewModelService {
      }
 
      getLedgerFields(entry: xrpl.AccountObject): { key: string; value: string }[] {
-          const hiddenFields = new Set(['LedgerEntryType', 'OwnerNode', 'PreviousTxnLgrSeq', 'SponseeNode', 'PreviousTxnID']);
-          const fieldOrder = ['Owner', 'Sponsee', 'FeeAmount', 'MaxFee', 'RemainingOwnerCount', 'index', 'Object ID'];
+          const hiddenFields = new Set(['LedgerEntryType', 'OwnerNode', 'PreviousTxnLgrSeq', 'SponseeNode', 'index', 'PreviousTxnID']);
+          const fieldOrder = ['Owner', 'Sponsee', 'FeeAmount', 'MaxFee', 'RemainingOwnerCount', 'Object ID'];
           const fields = Object.entries(entry)
                .filter(([key]) => key !== 'Flags' && !hiddenFields.has(key))
                .map(([key, value]) => ({ key, value: this.formatLedgerFieldValue(key, value) }));

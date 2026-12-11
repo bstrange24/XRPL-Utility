@@ -127,7 +127,6 @@ export class DepositAuthComponent {
      hasDuplicateAddresses = computed(() => {
           const addresses = this.accountConfiguratorStoreService.depositAuthAddresses();
           const validAddresses = addresses.filter((addr: { account: string }) => addr.account && xrpl.isValidAddress(addr.account)).map((addr: { account: string }) => addr.account);
-
           return new Set(validAddresses).size !== validAddresses.length;
      });
 

@@ -7,11 +7,12 @@ import { CopyUtilService } from '../../../../services/utils/copy-util/copy-util.
 import { FieldHelperComponent } from '../../../shared/field-helper/field-helper.component';
 import { SPONSORSHIP_FIELD_HELPERS } from '../../constants/sponsorship.constants';
 import { LucideAngularModule } from 'lucide-angular';
+import { RouterLink } from '@angular/router';
 
 @Component({
      selector: 'app-sponsorship-cosign',
      standalone: true,
-     imports: [FormsModule, FieldHelperComponent, LucideAngularModule, NgIcon],
+     imports: [FormsModule, FieldHelperComponent, LucideAngularModule, NgIcon, RouterLink],
      templateUrl: './sponsorship-cosign.component.html',
      changeDetection: ChangeDetectionStrategy.OnPush,
 })

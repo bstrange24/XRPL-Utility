@@ -1385,10 +1385,6 @@ label:hover .toggle-label {
      @apply absolute right-3 top-1/2 flex h-6 w-6 -translate-y-1/2 items-center justify-center rounded-full p-1 text-gray-400 transition-colors hover:bg-gray-100 hover:text-gray-600
 }
 
-.add-time {
-     @apply rounded-xl bg-gray-100 hover:bg-gray-200 text-gray-700 text-xs font-medium px-3 py-1.5 transition-all;
-}
-
 .preset-btn:hover {
      transform: translateY(-1px);
 }
@@ -4158,8 +4154,22 @@ html.dark app-xrpl-expiration-input .add-time {
 }
 
 html.dark app-xrpl-expiration-input .add-time:hover {
-     background: #334155 !important;
-     background-color: #334155 !important;
+     background: #505C6B !important;
+     background-color: #505C6B !important;
+     border: 0 !important;
+     color: #f3f4f6 !important;
+}
+
+html.dark .add-time {
+     background: #374151 !important;
+     background-color: #374151 !important;
+     border: 0 !important;
+     color: #e5e7eb !important;
+}
+
+html.dark .add-time:hover {
+     background: #505C6B !important;
+     background-color: #505C6B !important;
      border: 0 !important;
      color: #f3f4f6 !important;
 }
@@ -4252,4 +4262,16 @@ html.dark app-xrpl-expiration-input .expiration-clear-button:hover {
      background-color: #111827 !important;
      border: 0 !important;
      box-shadow: none !important;
+}
+
+.alert-link {
+     color: #22c55e;
+     /* Or your theme's primary color */
+     font-weight: 600;
+     text-decoration: underline;
+     cursor: pointer;
+}
+
+.alert-link:hover {
+     text-decoration: none;
 }

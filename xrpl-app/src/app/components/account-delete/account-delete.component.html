@@ -33,7 +33,9 @@
                </app-account-delete-form>
 
                <!-- Execution Time -->
+               @if (executionTime()) {
                <app-execution-time-display [time]="executionTime()"></app-execution-time-display>
+               }
 
                <!-- Transaction Preview -->
                <app-transaction-preview></app-transaction-preview>

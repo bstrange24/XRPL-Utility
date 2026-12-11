@@ -10,7 +10,7 @@
      @if (!required) {
      <app-toggle-slider [checked]="enabled()" (checkedChange)="toggle($event)">{{ toggleLabel }}</app-toggle-slider>
      } @if (enabled() || required) {
-     <div class="space-y-4 rounded-2xl border border-gray-200 p-4">
+     <div class="space-y-4 rounded-2xl border border-gray-200 p-4" [style.background]="isDark() ? '#111827 !important' : null" [style.border-color]="isDark() ? '#334155' : null">
           <!-- Preset Buttons -->
           <div class="flex flex-wrap gap-2">
                <button type="button" (click)="setFromNow(10)" class="add-time">10s</button>
@@ -19,7 +19,7 @@
                <button type="button" (click)="setFromNow(300)" class="add-time">5m</button>
                <button type="button" (click)="setFromNow(3600)" class="add-time">1h</button>
                <button type="button" (click)="setFromNow(86400)" class="add-time">1d</button>
-               <button type="button" (click)="setNow()" class="rounded-xl bg-blue-600 hover:bg-blue-700 text-white text-xs font-medium px-3 py-1.5 transition-all">Now</button>
+               <button type="button" (click)="setNow()" class="date-now rounded-xl bg-blue-600 hover:bg-blue-700 text-white text-xs font-medium px-3 py-1.5 transition-all">Now</button>
           </div>
 
           <!-- Custom Picker Toggle -->

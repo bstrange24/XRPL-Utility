@@ -3,7 +3,6 @@ import { ChangeDetectionStrategy, Component, computed, effect, inject, OnDestroy
 import { ActivatedRoute } from '@angular/router';
 import * as xrpl from 'xrpl';
 import { Subscription } from 'rxjs';
-
 import { AppConstants } from '../../core/app.constants';
 import { AcccountDataService } from '../../services/account-data/acccount-data.service';
 import { ConnectionGuardService } from '../../services/shared/connection-guard/connection-guard.service';
@@ -113,11 +112,10 @@ export class AccountSponsorshipComponent extends WalletDestinationBase implement
           if (tab === 'transfer') {
                if (form.objectId.trim() && !/^[A-Fa-f0-9]{64}$/.test(form.objectId.trim())) return 'Object ID must be a 64-character hexadecimal ledger index.';
                if (form.transferAction === 'end') {
-                     if (form.objectId.trim()) {
-                          if (form.transferSponsee.trim() && !xrpl.isValidAddress(form.transferSponsee)) return 'Please enter or select a valid sponsee account.';
-                          if (form.transferSponsee.trim() === this.currentWallet()?.classicAddress) return 'The sponsee account must differ from the selected wallet.';
-                     } else
-                    if (!form.transferSponsee.trim()) {
+                    if (form.objectId.trim()) {
+                         if (form.transferSponsee.trim() && !xrpl.isValidAddress(form.transferSponsee)) return 'Please enter or select a valid sponsee account.';
+                         if (form.transferSponsee.trim() === this.currentWallet()?.classicAddress) return 'The sponsee account must differ from the selected wallet.';
+                    } else if (!form.transferSponsee.trim()) {
                          if (!this.sponsorshipStore.accountSponsor()) return 'Please enter or select the sponsee account.';
                     } else {
                          if (!xrpl.isValidAddress(form.transferSponsee)) return 'Please enter or select a valid sponsee account.';

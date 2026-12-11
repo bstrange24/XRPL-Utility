@@ -6,6 +6,8 @@ import { XrplTxOptionsStore } from '../stores/xrpl-tx-options.store';
 import { NgIcon } from '@ng-icons/core';
 import { RealTimeExpirationService } from '../../../services/shared/real-time-date-expiration-check/real-time-expiration.service';
 import { ToggleSliderComponent } from '../toggle-slider/toggle-slider.component';
+import { ThemeService } from '../../../services/utils/theme/theme.service';
+import { toSignal } from '@angular/core/rxjs-interop';
 
 @Component({
      selector: 'app-xrpl-expiration-input',
@@ -19,6 +21,8 @@ export class XrplExpirationInputComponent implements AfterViewInit, OnDestroy {
      private readonly xrplDateService = inject(XrplDateService);
      private readonly xrplTxOptionsStore = inject(XrplTxOptionsStore);
      private readonly realTimeService = inject(RealTimeExpirationService);
+     private readonly themeService = inject(ThemeService);
+     readonly isDark = toSignal(this.themeService.darkMode$, { initialValue: false });
 
      @ViewChild('flatpickrInput', { static: false }) flatpickrInput!: ElementRef;
 

@@ -147,8 +147,8 @@ export interface AccountConfiguratorState {
      regularKeySeed: string;
      isRegularKeyAddress: boolean;
      regularKeySigningEnabled: boolean;
-     signerEntries: string; // was any → refine if possible (e.g. string | object)
-     formattedSignerEntries: string; // same
+     signerEntries: string;
+     formattedSignerEntries: string;
      signerQuorum: number;
      SignerWeight: number;
      signers: any;
@@ -157,7 +157,7 @@ export interface AccountConfiguratorState {
      depositAuthEnabled: boolean;
      isdepositAuthAddress: boolean;
      depositAuthAddress: string;
-     depositAuthEntries: string; // typo? consider renaming
+     depositAuthEntries: string;
      formattedDepositAuthEntries: string;
      isNFTokenMinterEnabled: boolean;
      isAuthorizedNFTokenMinter: boolean;
@@ -177,40 +177,4 @@ export interface AccountConfiguratorState {
 }
 
 export type AccountConfigAction = (typeof ACCOUNT_CONFIG_TX_TYPES)[keyof typeof ACCOUNT_CONFIG_TX_TYPES];
-
 export type AccountConfiguratorField = keyof AccountConfiguratorState;
-
-// Single, fully-typed AccountConfig — replaces any prior loose definition in this file.
-// export interface AccountConfig {
-//      account: {
-//           regularKeyAddress?: string;
-//           regularKeySeed?: string;
-//           multiSignAddress?: string;
-//           multiSignSeeds?: string;
-//           depositAuthAddresses?: Array<{ account: string }>;
-//           depsositAuthEntries?: any;
-//           authorizeFlag?: string;
-//           formattedSignerEntries?: any;
-//           signerQuorum?: any;
-//           enableNftMinter?: string;
-//           nfTokenMinterAddress?: string;
-//           enableRegularKeyFlag?: string;
-//           enableMultiSignFlag?: string;
-//           setFlags?: any[];
-//           clearFlags?: any[];
-//           [key: string]: any;
-//      };
-//      txOptions: {
-//           isSimulateEnabled?: boolean;
-//           isRegularKeyAddress?: boolean;
-//           useMultiSign?: boolean;
-//           [key: string]: any;
-//      };
-//      wallet: import('../../../services/wallets/manager/wallet-manager.service').Wallet;
-//      preFetchedEnv?: PrefetchedLedgerEnvironment;
-//      operations?: [];
-//      flagValue?: any;
-//      operation?: any;
-//      destinationAddress?: string;
-//      [key: string]: any;
-// }
