@@ -190,9 +190,7 @@
                               </div> -->
 
                               <!-- Execution Time -->
-                              <div class="execution-time">
-                                   <app-execution-time-display [time]="executionTime()"></app-execution-time-display>
-                              </div>
+                              <app-execution-time-display [time]="executionTime()"></app-execution-time-display>
 
                               <!-- Loading State Card -->
                               @if (txUiService.currentStep() !== 'idle' && txUiService.currentStep() !== 'success' && txUiService.currentStep() !== 'failed') {

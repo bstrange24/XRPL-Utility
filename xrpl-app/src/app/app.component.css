@@ -58,7 +58,7 @@
      --desktop-overlay-left: calc(72px + 51px);
 }
 
-.app-main-grid {
+/* .app-main-grid {
      display: grid;
      grid-template-columns: minmax(270px, 300px) minmax(360px, 1fr) minmax(260px, 300px);
      gap: 20px;
@@ -66,8 +66,18 @@
      min-height: 0;
      padding-top: 10px;
      padding-bottom: 10px;
-     padding-left: 34px;
-     padding-right: 34px;
+     padding-left: 200px;
+     padding-right: 200px;
+     overflow: hidden;
+} */
+
+.app-main-grid {
+     display: grid;
+     grid-template-columns: minmax(0, 280px) minmax(0, 1fr) minmax(0, 280px);
+     gap: 20px;
+     min-width: 0;
+     min-height: 0;
+     padding: 10px clamp(40px, 6vw, 180px);
      overflow: hidden;
 }
 
@@ -650,9 +660,9 @@
 
      .wallet-drawer {
           position: fixed;
-           inset: 39px 13px 12px 13px;
-           z-index: 90;
-           width: auto !important;
+          inset: 39px 13px 12px 13px;
+          z-index: 90;
+          width: auto !important;
           height: calc(100dvh - 51px);
           margin: 0;
           border: 1px solid #e2e8f0;

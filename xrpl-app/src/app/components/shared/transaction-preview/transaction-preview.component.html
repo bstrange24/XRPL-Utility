@@ -1,8 +1,8 @@
 <!-- Spinner / progress (shown during preparing → waiting_validation) -->
 @if (txUiService.txSignal().length > 0) {
-<div class="mt-4 bg-white rounded-2xl overflow-hidden border border-gray-200 shadow-sm" [style.background]="isDark() ? '#111827' : null" [style.border-color]="isDark() ? '#334155' : null">
+<div class="mt-4 bg-white rounded-2xl overflow-hidden" [style.background]="isDark() ? '#111827' : null" [style.border-color]="isDark() ? '#334155' : null">
      <!-- Preview Content -->
-     <div class="p-6">
+     <div class="pt-1 pb-1">
           <!-- Status / spinner card (only when active) -->
           @if (txUiService.currentStep() !== 'idle' && txUiService.currentStep() !== 'success' && txUiService.currentStep() !== 'failed' && txUiService.isSignedTx() === false) {
           <div class="mb-4 flex flex-col items-center gap-3 p-4 bg-white rounded-xl shadow-sm border border-blue-200" [style.background]="isDark() ? '#111827' : null" [style.border-color]="isDark() ? '#334155' : null" [style.box-shadow]="isDark() ? 'none' : null">
@@ -45,8 +45,20 @@
           } } }
      </div>
 </div>
-} @if (txUiService.walletOperationResult(); as wallet) {
-<section class="wallet-operation-result mt-4 rounded-2xl p-5 sm:p-6" [class.wallet-operation-result-success]="wallet.status === 'success'" [class.wallet-operation-result-failure]="wallet.status === 'failed'" [style.background]="isDark() ? null : (wallet.status === 'success' ? 'linear-gradient(135deg, #eff6ff 0%, #ffffff 55%, #eef2ff 100%)' : 'linear-gradient(135deg, #fef2f2 0%, #ffffff 55%, #fff1f2 100%)')" [style.border-color]="isDark() ? null : (wallet.status === 'success' ? '#bfdbfe' : '#fecaca')" [style.border-width]="'1px'" [style.border-style]="'solid'" [attr.aria-label]="wallet.status === 'success' ? 'Wallet operation success' : 'Wallet operation failure'">
+}
+
+<!-- wallet operation -->
+@if (txUiService.walletOperationResult(); as wallet) {
+<section
+     class="wallet-operation-result mt-4 rounded-2xl p-5 sm:p-6 mb-4"
+     [class.wallet-operation-result-success]="wallet.status === 'success'"
+     [class.wallet-operation-result-failure]="wallet.status === 'failed'"
+     [style.background]="isDark() ? null : (wallet.status === 'success' ? 'linear-gradient(135deg, #eff6ff 0%, #ffffff 55%, #eef2ff 100%)' : 'linear-gradient(135deg, #fef2f2 0%, #ffffff 55%, #fff1f2 100%)')"
+     [style.border-color]="isDark() ? null : (wallet.status === 'success' ? '#bfdbfe' : '#fecaca')"
+     [style.border-width]="'1px'"
+     [style.border-style]="'solid'"
+     [attr.aria-label]="wallet.status === 'success' ? 'Wallet operation success' : 'Wallet operation failure'"
+>
      <div class="flex items-start gap-4">
           <div class="wallet-operation-icon flex-shrink-0 flex h-12 w-12 items-center justify-center rounded-2xl" [style.background]="wallet.status === 'success' ? 'rgba(59, 130, 246, 0.12)' : 'rgba(239, 68, 68, 0.12)'" [style.border]="wallet.status === 'success' ? '1px solid rgba(59, 130, 246, 0.35)' : '1px solid rgba(239, 68, 68, 0.35)'">
                @if (wallet.status === 'success') {
@@ -91,17 +103,9 @@
 
 <!-- Tx Result Preview -->
 @if (txUiService.txResultSignal().length > 0) {
-<div class="mt-4 bg-white rounded-2xl overflow-hidden border border-white-200 shadow-sm" [style.background]="isDark() ? '#111827' : null" [style.border-color]="isDark() ? '#334155' : null">
-     <!-- Header -->
-     <!-- <div class="flex items-center justify-between px-6 py-4 bg-gradient-to-r from-gray-50 to-white border-b border-gray-200">
-          <div class="flex items-center gap-2">
-               <lucide-icon name="lucideZap" size="15" class="text-blue-600 dark:text-blue-400"></lucide-icon>
-               <p class="text-sm font-semibold text-gray-700 p-0 m-0">Transaction Result</p>
-          </div>
-     </div> -->
-
+<div class="mt-4 bg-white rounded-2xl overflow-hidden" [style.background]="isDark() ? '#111827' : null" [style.border-color]="isDark() ? '#334155' : null">
      <!-- Result Content -->
-     <div class="p-6">
+     <div class="pt-1 pb-6">
           @if (txUiService.txResultSignal().length > 1) {
           <div class="mb-4 flex items-center justify-between rounded-xl border border-gray-200 bg-gray-50 px-4 py-3">
                <div>

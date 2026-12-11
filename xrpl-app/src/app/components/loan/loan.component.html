@@ -35,7 +35,7 @@
                } @else if (tab === 'payLoan') {
                <app-loan-pay (canPayLoanChange)="onCanPayLoanChange($event)" (loanBrokerIdSelected)="loadLoanPaymentAsset($event)"></app-loan-pay>
                } @else if (tab === 'deleteLoan') {
-                <app-loan-delete (canDeleteLoanChange)="onCanDeleteLoanChange($event)" (loanBrokerIdSelected)="loadLoanPaymentAsset($event)" />
+               <app-loan-delete (canDeleteLoanChange)="onCanDeleteLoanChange($event)" (loanBrokerIdSelected)="loadLoanPaymentAsset($event)" />
                }
 
                <!-- Transaction Options -->
@@ -60,14 +60,10 @@
                </div>
 
                <!-- Execution Time -->
-               <div class="execution-time">
-                    <app-execution-time-display [time]="executionTime()"></app-execution-time-display>
-               </div>
+               <app-execution-time-display [time]="executionTime()"></app-execution-time-display>
 
                <!-- Transaction Preview -->
-               <div class="pt-2">
-                    <app-transaction-preview></app-transaction-preview>
-               </div>
+               <app-transaction-preview></app-transaction-preview>
           </form>
      </div>
 </div>

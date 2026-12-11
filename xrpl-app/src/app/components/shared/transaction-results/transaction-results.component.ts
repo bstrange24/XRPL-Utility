@@ -28,28 +28,6 @@ export class TransactionResultsComponent implements OnInit, OnChanges {
      showAffectedAccounts = false;
      showRawData = false;
 
-     get keyDetailGroups(): Array<{ title: string; details: KeyDetail[] }> {
-          if (!this.parsedResult) return [];
-
-          const groups = [
-               { title: 'Participants', details: [] as KeyDetail[] },
-               { title: 'Amounts & assets', details: [] as KeyDetail[] },
-               { title: 'Other details', details: [] as KeyDetail[] },
-          ];
-
-          for (const detail of this.parsedResult.keyDetails) {
-               const label = detail.label.toLowerCase();
-               const group = !/sequence/.test(label) && /sender|receiver|destination|account|owner|issuer|buyer|seller|source|recipient|signer/.test(label)
-                    ? groups[0]
-                    : /amount|fee|currency|asset|price|limit|balance|rate|cost|xrp|token/.test(label)
-                         ? groups[1]
-                         : groups[2];
-               group.details.push(detail);
-          }
-
-          return groups.filter(group => group.details.length > 0);
-     }
-
      formatDetailLabel(label: string | null | undefined): string {
           if (!label) return 'Unknown';
 
@@ -62,7 +40,7 @@ export class TransactionResultsComponent implements OnInit, OnChanges {
           const isAllCaps = label === label.toUpperCase();
 
           return words
-               .map(word => isAllCaps ? word.toLowerCase() : word.length > 1 && word === word.toUpperCase() ? word : word.toLowerCase())
+               .map(word => (isAllCaps ? word.toLowerCase() : word.length > 1 && word === word.toUpperCase() ? word : word.toLowerCase()))
                .map(word => word.charAt(0).toUpperCase() + word.slice(1))
                .join(' ');
      }

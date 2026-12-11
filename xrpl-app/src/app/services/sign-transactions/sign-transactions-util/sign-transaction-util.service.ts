@@ -54,6 +54,13 @@ export class SignTransactionUtilService {
                // Account Flags
                { id: 'accountFlagSet', display: 'Account Flag Set', group: 'Account Flags' },
                { id: 'accountFlagClear', display: 'Account Flag Clear', group: 'Account Flags' },
+               // Account Management
+               { id: 'setRegularKey', display: 'Set Regular Key', group: 'Account Management' },
+               { id: 'removeRegularKey', display: 'Remove Regular Key', group: 'Account Management' },
+               { id: 'signerListSet', display: 'Set Signer List', group: 'Account Management' },
+               { id: 'accountDelete', display: 'Delete Account', group: 'Account Management' },
+               { id: 'depositPreauth', display: 'Deposit Preauthorization', group: 'Account Management' },
+               { id: 'removeDepositPreauth', display: 'Remove Deposit Preauthorization', group: 'Account Management' },
 
                // Escrow
                { id: 'createTimeEscrow', display: 'Create Time Escrow', group: 'Escrow' },
@@ -127,6 +134,56 @@ export class SignTransactionUtilService {
                { id: 'lockMPT', display: 'Lock MPT', group: 'MPT' },
                { id: 'unlockMPT', display: 'Unlock MPT', group: 'MPT' },
                { id: 'destroyMPT', display: 'Destroy MPT', group: 'MPT' },
+               { id: 'setMPTIssuance', display: 'Update MPT Issuance', group: 'MPT' },
+               { id: 'destroyMPTIssuance', display: 'Destroy MPT Issuance', group: 'MPT' },
+
+               // Loans
+               { id: 'setLoanBroker', display: 'Configure Loan Broker', group: 'Loans' },
+               { id: 'deleteLoanBroker', display: 'Delete Loan Broker', group: 'Loans' },
+               { id: 'createLoan', display: 'Create Loan', group: 'Loans' },
+               { id: 'manageLoan', display: 'Manage Loan', group: 'Loans' },
+               { id: 'payLoan', display: 'Make Loan Payment', group: 'Loans' },
+               { id: 'closeLoan', display: 'Close Loan', group: 'Loans' },
+
+               // Vault
+               { id: 'createVault', display: 'Create Vault', group: 'Vault' },
+               { id: 'setVault', display: 'Update Vault', group: 'Vault' },
+               { id: 'deleteVault', display: 'Delete Vault', group: 'Vault' },
+               { id: 'depositVault', display: 'Deposit into Vault', group: 'Vault' },
+               { id: 'withdrawVault', display: 'Withdraw from Vault', group: 'Vault' },
+               { id: 'clawbackVault', display: 'Vault Clawback', group: 'Vault' },
+
+               // AMM
+               { id: 'createAMM', display: 'Create AMM', group: 'AMM' },
+               { id: 'depositAMM', display: 'Deposit into AMM', group: 'AMM' },
+               { id: 'withdrawAMM', display: 'Withdraw from AMM', group: 'AMM' },
+               { id: 'voteAMM', display: 'Vote on AMM Trading Fee', group: 'AMM' },
+               { id: 'bidAMM', display: 'Bid on AMM Auction Slot', group: 'AMM' },
+               { id: 'deleteAMM', display: 'Delete AMM', group: 'AMM' },
+
+               // DEX
+               { id: 'createOffer', display: 'Create Offer', group: 'DEX' },
+               { id: 'cancelOffer', display: 'Cancel Offer', group: 'DEX' },
+
+               // Oracle
+               // { id: 'setOracle', display: 'Set Oracle', group: 'Oracle' },
+
+               // Cross-Chain
+               // { id: 'createXChainBridge', display: 'Create Cross-Chain Bridge', group: 'Cross-Chain' },
+               // { id: 'modifyXChainBridge', display: 'Modify Cross-Chain Bridge', group: 'Cross-Chain' },
+               // { id: 'createXChainClaimID', display: 'Create Cross-Chain Claim ID', group: 'Cross-Chain' },
+               // { id: 'commitXChain', display: 'Commit Cross-Chain Transfer', group: 'Cross-Chain' },
+               // { id: 'claimXChain', display: 'Claim Cross-Chain Transfer', group: 'Cross-Chain' },
+               // { id: 'commitXChainAccountCreate', display: 'Commit Cross-Chain Account Creation', group: 'Cross-Chain' },
+               // { id: 'attestXChainClaim', display: 'Attest Cross-Chain Claim', group: 'Cross-Chain' },
+               // { id: 'attestXChainAccountCreate', display: 'Attest Cross-Chain Account Creation', group: 'Cross-Chain' },
+
+               // Remit
+               // { id: 'remit', display: 'Remit', group: 'Remittance' },
+
+               // Hooks
+               // { id: 'setHook', display: 'Set Hook', group: 'Hooks' },
+               // { id: 'invoke', display: 'Invoke Hook', group: 'Hooks' },
           ].map(item => ({
                id: item.id,
                display: item.display,
@@ -826,6 +883,599 @@ export class SignTransactionUtilService {
                Account: wallet.classicAddress,
                Sponsee: 'r...',
                Flags: xrpl.SponsorshipSetFlags.tfDeleteObject,
+               Fee: fee,
+               LastLedgerSequence: currentLedger,
+               Sequence: accountInfo.result.account_data.Sequence,
+          }),
+
+          // ============================================================
+          // ACCOUNT MANAGEMENT
+          // ============================================================
+
+          setRegularKey: ({ wallet, accountInfo, currentLedger, fee }) => ({
+               TransactionType: 'SetRegularKey',
+               Account: wallet.classicAddress,
+               RegularKey: 'rREGULAR_KEY_ADDRESS',
+               Fee: fee,
+               LastLedgerSequence: currentLedger,
+               Sequence: accountInfo.result.account_data.Sequence,
+          }),
+
+          removeRegularKey: ({ wallet, accountInfo, currentLedger, fee }) => ({
+               TransactionType: 'SetRegularKey',
+               Account: wallet.classicAddress,
+               Fee: fee,
+               LastLedgerSequence: currentLedger,
+               Sequence: accountInfo.result.account_data.Sequence,
+          }),
+
+          signerListSet: ({ wallet, accountInfo, currentLedger, fee }) => ({
+               TransactionType: 'SignerListSet',
+               Account: wallet.classicAddress,
+               SignerQuorum: 2,
+               SignerEntries: [
+                    {
+                         SignerEntry: {
+                              Account: 'rSIGNER_ADDRESS_1',
+                              SignerWeight: 1,
+                         },
+                    },
+                    {
+                         SignerEntry: {
+                              Account: 'rSIGNER_ADDRESS_2',
+                              SignerWeight: 1,
+                         },
+                    },
+               ],
+               Fee: fee,
+               LastLedgerSequence: currentLedger,
+               Sequence: accountInfo.result.account_data.Sequence,
+          }),
+
+          accountDelete: ({ wallet, accountInfo, currentLedger, fee }) => ({
+               TransactionType: 'AccountDelete',
+               Account: wallet.classicAddress,
+               Destination: 'rDESTINATION_ADDRESS',
+               Fee: fee,
+               LastLedgerSequence: currentLedger,
+               Sequence: accountInfo.result.account_data.Sequence,
+          }),
+
+          depositPreauth: ({ wallet, accountInfo, currentLedger, fee }) => ({
+               TransactionType: 'DepositPreauth',
+               Account: wallet.classicAddress,
+               Authorize: 'rAUTHORIZED_ADDRESS',
+               Fee: fee,
+               LastLedgerSequence: currentLedger,
+               Sequence: accountInfo.result.account_data.Sequence,
+          }),
+
+          removeDepositPreauth: ({ wallet, accountInfo, currentLedger, fee }) => ({
+               TransactionType: 'DepositPreauth',
+               Account: wallet.classicAddress,
+               Unauthorize: 'rAUTHORIZED_ADDRESS',
+               Fee: fee,
+               LastLedgerSequence: currentLedger,
+               Sequence: accountInfo.result.account_data.Sequence,
+          }),
+
+          // ============================================================
+          // DEX / OFFERS
+          // ============================================================
+
+          createOffer: ({ wallet, accountInfo, currentLedger, fee }) => ({
+               TransactionType: 'OfferCreate',
+               Account: wallet.classicAddress,
+               TakerGets: '1000000',
+               TakerPays: {
+                    currency: 'USD',
+                    issuer: 'rISSUER_ADDRESS',
+                    value: '1',
+               },
+               Fee: fee,
+               LastLedgerSequence: currentLedger,
+               Sequence: accountInfo.result.account_data.Sequence,
+          }),
+
+          cancelOffer: ({ wallet, accountInfo, currentLedger, fee }) => ({
+               TransactionType: 'OfferCancel',
+               Account: wallet.classicAddress,
+               OfferSequence: 1,
+               Fee: fee,
+               LastLedgerSequence: currentLedger,
+               Sequence: accountInfo.result.account_data.Sequence,
+          }),
+
+          // ============================================================
+          // AMM
+          // ============================================================
+
+          createAMM: ({ wallet, accountInfo, currentLedger, fee }) => ({
+               TransactionType: 'AMMCreate',
+               Account: wallet.classicAddress,
+               Amount: '1000000',
+               Amount2: {
+                    currency: 'USD',
+                    issuer: 'rISSUER_ADDRESS',
+                    value: '1',
+               },
+               TradingFee: 500,
+               Fee: fee,
+               LastLedgerSequence: currentLedger,
+               Sequence: accountInfo.result.account_data.Sequence,
+          }),
+
+          depositAMM: ({ wallet, accountInfo, currentLedger, fee }) => ({
+               TransactionType: 'AMMDeposit',
+               Account: wallet.classicAddress,
+               Asset: {
+                    currency: 'XRP',
+               },
+               Asset2: {
+                    currency: 'USD',
+                    issuer: 'rISSUER_ADDRESS',
+               },
+               Amount: '1000000',
+               Amount2: {
+                    currency: 'USD',
+                    issuer: 'rISSUER_ADDRESS',
+                    value: '1',
+               },
+               Fee: fee,
+               LastLedgerSequence: currentLedger,
+               Sequence: accountInfo.result.account_data.Sequence,
+          }),
+
+          withdrawAMM: ({ wallet, accountInfo, currentLedger, fee }) => ({
+               TransactionType: 'AMMWithdraw',
+               Account: wallet.classicAddress,
+               Asset: {
+                    currency: 'XRP',
+               },
+               Asset2: {
+                    currency: 'USD',
+                    issuer: 'rISSUER_ADDRESS',
+               },
+               LPTokenIn: {
+                    currency: 'LP',
+                    issuer: 'rAMM_ACCOUNT_ADDRESS',
+                    value: '1',
+               },
+               Fee: fee,
+               LastLedgerSequence: currentLedger,
+               Sequence: accountInfo.result.account_data.Sequence,
+          }),
+
+          voteAMM: ({ wallet, accountInfo, currentLedger, fee }) => ({
+               TransactionType: 'AMMVote',
+               Account: wallet.classicAddress,
+               Asset: {
+                    currency: 'XRP',
+               },
+               Asset2: {
+                    currency: 'USD',
+                    issuer: 'rISSUER_ADDRESS',
+               },
+               TradingFee: 500,
+               Fee: fee,
+               LastLedgerSequence: currentLedger,
+               Sequence: accountInfo.result.account_data.Sequence,
+          }),
+
+          bidAMM: ({ wallet, accountInfo, currentLedger, fee }) => ({
+               TransactionType: 'AMMBid',
+               Account: wallet.classicAddress,
+               Asset: {
+                    currency: 'XRP',
+               },
+               Asset2: {
+                    currency: 'USD',
+                    issuer: 'rISSUER_ADDRESS',
+               },
+               BidMin: {
+                    currency: 'LP',
+                    issuer: 'rAMM_ACCOUNT_ADDRESS',
+                    value: '1',
+               },
+               BidMax: {
+                    currency: 'LP',
+                    issuer: 'rAMM_ACCOUNT_ADDRESS',
+                    value: '2',
+               },
+               Fee: fee,
+               LastLedgerSequence: currentLedger,
+               Sequence: accountInfo.result.account_data.Sequence,
+          }),
+
+          deleteAMM: ({ wallet, accountInfo, currentLedger, fee }) => ({
+               TransactionType: 'AMMDelete',
+               Account: wallet.classicAddress,
+               Asset: {
+                    currency: 'XRP',
+               },
+               Asset2: {
+                    currency: 'USD',
+                    issuer: 'rISSUER_ADDRESS',
+               },
+               Fee: fee,
+               LastLedgerSequence: currentLedger,
+               Sequence: accountInfo.result.account_data.Sequence,
+          }),
+
+          // ============================================================
+          // VAULT
+          // ============================================================
+
+          createVault: ({ wallet, accountInfo, currentLedger, fee }) => ({
+               TransactionType: 'VaultCreate',
+               Account: wallet.classicAddress,
+               Asset: {
+                    currency: 'XRP',
+               },
+               WithdrawalPolicy: 0,
+               DepositFee: 0,
+               ManagementFee: 0,
+               Data: '5641554C54',
+               Fee: fee,
+               LastLedgerSequence: currentLedger,
+               Sequence: accountInfo.result.account_data.Sequence,
+          }),
+
+          setVault: ({ wallet, accountInfo, currentLedger, fee }) => ({
+               TransactionType: 'VaultSet',
+               Account: wallet.classicAddress,
+               VaultID: 'VAULT_ID',
+               Data: '555044415445',
+               Fee: fee,
+               LastLedgerSequence: currentLedger,
+               Sequence: accountInfo.result.account_data.Sequence,
+          }),
+
+          deleteVault: ({ wallet, accountInfo, currentLedger, fee }) => ({
+               TransactionType: 'VaultDelete',
+               Account: wallet.classicAddress,
+               VaultID: 'VAULT_ID',
+               Fee: fee,
+               LastLedgerSequence: currentLedger,
+               Sequence: accountInfo.result.account_data.Sequence,
+          }),
+
+          depositVault: ({ wallet, accountInfo, currentLedger, fee }) => ({
+               TransactionType: 'VaultDeposit',
+               Account: wallet.classicAddress,
+               VaultID: 'VAULT_ID',
+               Amount: '1000000',
+               Fee: fee,
+               LastLedgerSequence: currentLedger,
+               Sequence: accountInfo.result.account_data.Sequence,
+          }),
+
+          withdrawVault: ({ wallet, accountInfo, currentLedger, fee }) => ({
+               TransactionType: 'VaultWithdraw',
+               Account: wallet.classicAddress,
+               VaultID: 'VAULT_ID',
+               Amount: '1000000',
+               Fee: fee,
+               LastLedgerSequence: currentLedger,
+               Sequence: accountInfo.result.account_data.Sequence,
+          }),
+
+          clawbackVault: ({ wallet, accountInfo, currentLedger, fee }) => ({
+               TransactionType: 'VaultClawback',
+               Account: wallet.classicAddress,
+               VaultID: 'VAULT_ID',
+               Holder: 'rHOLDER_ADDRESS',
+               Amount: '1000000',
+               Fee: fee,
+               LastLedgerSequence: currentLedger,
+               Sequence: accountInfo.result.account_data.Sequence,
+          }),
+
+          // ============================================================
+          // LOANS
+          // ============================================================
+
+          setLoanBroker: ({ wallet, accountInfo, currentLedger, fee }) => ({
+               TransactionType: 'LoanBrokerSet',
+               Account: wallet.classicAddress,
+               LoanBrokerID: 'LOAN_BROKER_ID',
+               ManagementFeeRate: 1000,
+               Fee: fee,
+               LastLedgerSequence: currentLedger,
+               Sequence: accountInfo.result.account_data.Sequence,
+          }),
+
+          deleteLoanBroker: ({ wallet, accountInfo, currentLedger, fee }) => ({
+               TransactionType: 'LoanBrokerDelete',
+               Account: wallet.classicAddress,
+               LoanBrokerID: 'LOAN_BROKER_ID',
+               Fee: fee,
+               LastLedgerSequence: currentLedger,
+               Sequence: accountInfo.result.account_data.Sequence,
+          }),
+
+          createLoan: ({ wallet, accountInfo, currentLedger, fee }) => ({
+               TransactionType: 'LoanSet',
+               Account: wallet.classicAddress,
+               LoanBrokerID: 'LOAN_BROKER_ID',
+               Counterparty: 'rBORROWER_ADDRESS',
+               Principal: '1000000',
+               PaymentInterval: 2592000,
+               InterestRate: 500,
+               GracePeriod: 604800,
+               Fee: fee,
+               LastLedgerSequence: currentLedger,
+               Sequence: accountInfo.result.account_data.Sequence,
+          }),
+
+          manageLoan: ({ wallet, accountInfo, currentLedger, fee }) => ({
+               TransactionType: 'LoanSet',
+               Account: wallet.classicAddress,
+               LoanID: 'LOAN_ID',
+               Fee: fee,
+               LastLedgerSequence: currentLedger,
+               Sequence: accountInfo.result.account_data.Sequence,
+          }),
+
+          payLoan: ({ wallet, accountInfo, currentLedger, fee }) => ({
+               TransactionType: 'LoanPay',
+               Account: wallet.classicAddress,
+               LoanID: 'LOAN_ID',
+               PaymentAmount: '100000',
+               Fee: fee,
+               LastLedgerSequence: currentLedger,
+               Sequence: accountInfo.result.account_data.Sequence,
+          }),
+
+          closeLoan: ({ wallet, accountInfo, currentLedger, fee }) => ({
+               TransactionType: 'LoanDelete',
+               Account: wallet.classicAddress,
+               LoanID: 'LOAN_ID',
+               Fee: fee,
+               LastLedgerSequence: currentLedger,
+               Sequence: accountInfo.result.account_data.Sequence,
+          }),
+
+          // ============================================================
+          // MPT ISSUANCE MANAGEMENT
+          // ============================================================
+
+          setMPTIssuance: ({ wallet, accountInfo, currentLedger, fee }) => ({
+               TransactionType: 'MPTokenIssuanceSet',
+               Account: wallet.classicAddress,
+               MPTokenIssuanceID: 'MPT_ISSUANCE_ID',
+               TransferFee: 0,
+               MaximumAmount: '1000000',
+               Fee: fee,
+               LastLedgerSequence: currentLedger,
+               Sequence: accountInfo.result.account_data.Sequence,
+          }),
+
+          destroyMPTIssuance: ({ wallet, accountInfo, currentLedger, fee }) => ({
+               TransactionType: 'MPTokenIssuanceDestroy',
+               Account: wallet.classicAddress,
+               MPTokenIssuanceID: 'MPT_ISSUANCE_ID',
+               Fee: fee,
+               LastLedgerSequence: currentLedger,
+               Sequence: accountInfo.result.account_data.Sequence,
+          }),
+
+          // ============================================================
+          // ORACLE
+          // ============================================================
+
+          setOracle: ({ wallet, accountInfo, currentLedger, fee }) => ({
+               TransactionType: 'OracleSet',
+               Account: wallet.classicAddress,
+               OracleDocumentID: 1,
+               Provider: '4558414D504C45',
+               URI: '68747470733A2F2F6578616D706C652E636F6D',
+               AssetClass: '63757272656E6379',
+               PriceDataSeries: [
+                    {
+                         PriceData: {
+                              BaseAsset: 'XRP',
+                              QuoteAsset: 'USD',
+                              AssetPrice: '1000000',
+                              Scale: 6,
+                         },
+                    },
+               ],
+               Fee: fee,
+               LastLedgerSequence: currentLedger,
+               Sequence: accountInfo.result.account_data.Sequence,
+          }),
+
+          // ============================================================
+          // CROSS-CHAIN
+          // ============================================================
+
+          createXChainBridge: ({ wallet, accountInfo, currentLedger, fee }) => ({
+               TransactionType: 'XChainCreateBridge',
+               Account: wallet.classicAddress,
+               XChainBridge: {
+                    LockingChainDoor: 'rLOCKING_DOOR_ADDRESS',
+                    LockingChainIssue: { currency: 'XRP' },
+                    IssuingChainDoor: 'rISSUING_DOOR_ADDRESS',
+                    IssuingChainIssue: { currency: 'XRP' },
+               },
+               SignatureReward: '100',
+               MinAccountCreateAmount: '1000000',
+               Fee: fee,
+               LastLedgerSequence: currentLedger,
+               Sequence: accountInfo.result.account_data.Sequence,
+          }),
+
+          modifyXChainBridge: ({ wallet, accountInfo, currentLedger, fee }) => ({
+               TransactionType: 'XChainModifyBridge',
+               Account: wallet.classicAddress,
+               XChainBridge: {
+                    LockingChainDoor: 'rLOCKING_DOOR_ADDRESS',
+                    LockingChainIssue: { currency: 'XRP' },
+                    IssuingChainDoor: 'rISSUING_DOOR_ADDRESS',
+                    IssuingChainIssue: { currency: 'XRP' },
+               },
+               SignatureReward: '100',
+               MinAccountCreateAmount: '1000000',
+               Fee: fee,
+               LastLedgerSequence: currentLedger,
+               Sequence: accountInfo.result.account_data.Sequence,
+          }),
+
+          createXChainClaimID: ({ wallet, accountInfo, currentLedger, fee }) => ({
+               TransactionType: 'XChainCreateClaimID',
+               Account: wallet.classicAddress,
+               XChainBridge: {
+                    LockingChainDoor: 'rLOCKING_DOOR_ADDRESS',
+                    LockingChainIssue: { currency: 'XRP' },
+                    IssuingChainDoor: 'rISSUING_DOOR_ADDRESS',
+                    IssuingChainIssue: { currency: 'XRP' },
+               },
+               OtherChainSource: 'rOTHER_CHAIN_SOURCE',
+               SignatureReward: '100',
+               Fee: fee,
+               LastLedgerSequence: currentLedger,
+               Sequence: accountInfo.result.account_data.Sequence,
+          }),
+
+          commitXChain: ({ wallet, accountInfo, currentLedger, fee }) => ({
+               TransactionType: 'XChainCommit',
+               Account: wallet.classicAddress,
+               XChainBridge: {
+                    LockingChainDoor: 'rLOCKING_DOOR_ADDRESS',
+                    LockingChainIssue: { currency: 'XRP' },
+                    IssuingChainDoor: 'rISSUING_DOOR_ADDRESS',
+                    IssuingChainIssue: { currency: 'XRP' },
+               },
+               XChainClaimID: 1,
+               Amount: '1000000',
+               OtherChainDestination: 'rOTHER_CHAIN_DESTINATION',
+               Fee: fee,
+               LastLedgerSequence: currentLedger,
+               Sequence: accountInfo.result.account_data.Sequence,
+          }),
+
+          claimXChain: ({ wallet, accountInfo, currentLedger, fee }) => ({
+               TransactionType: 'XChainClaim',
+               Account: wallet.classicAddress,
+               XChainBridge: {
+                    LockingChainDoor: 'rLOCKING_DOOR_ADDRESS',
+                    LockingChainIssue: { currency: 'XRP' },
+                    IssuingChainDoor: 'rISSUING_DOOR_ADDRESS',
+                    IssuingChainIssue: { currency: 'XRP' },
+               },
+               XChainClaimID: 1,
+               Destination: wallet.classicAddress,
+               Fee: fee,
+               LastLedgerSequence: currentLedger,
+               Sequence: accountInfo.result.account_data.Sequence,
+          }),
+
+          commitXChainAccountCreate: ({ wallet, accountInfo, currentLedger, fee }) => ({
+               TransactionType: 'XChainAccountCreateCommit',
+               Account: wallet.classicAddress,
+               XChainBridge: {
+                    LockingChainDoor: 'rLOCKING_DOOR_ADDRESS',
+                    LockingChainIssue: { currency: 'XRP' },
+                    IssuingChainDoor: 'rISSUING_DOOR_ADDRESS',
+                    IssuingChainIssue: { currency: 'XRP' },
+               },
+               Amount: '1000000',
+               Destination: 'rNEW_ACCOUNT_ADDRESS',
+               SignatureReward: '100',
+               Fee: fee,
+               LastLedgerSequence: currentLedger,
+               Sequence: accountInfo.result.account_data.Sequence,
+          }),
+
+          attestXChainClaim: ({ wallet, accountInfo, currentLedger, fee }) => ({
+               TransactionType: 'XChainAddClaimAttestation',
+               Account: wallet.classicAddress,
+               XChainBridge: {
+                    LockingChainDoor: 'rLOCKING_DOOR_ADDRESS',
+                    LockingChainIssue: { currency: 'XRP' },
+                    IssuingChainDoor: 'rISSUING_DOOR_ADDRESS',
+                    IssuingChainIssue: { currency: 'XRP' },
+               },
+               XChainClaimID: 1,
+               OtherChainSource: 'rOTHER_CHAIN_SOURCE',
+               Amount: '1000000',
+               WasLockingChainSend: true,
+               AttestationSignerAccount: wallet.classicAddress,
+               AttestationSignerPublicKey: wallet.publicKey,
+               Signature: 'SIGNATURE_HEX',
+               Proof: 'PROOF_HEX',
+               Fee: fee,
+               LastLedgerSequence: currentLedger,
+               Sequence: accountInfo.result.account_data.Sequence,
+          }),
+
+          attestXChainAccountCreate: ({ wallet, accountInfo, currentLedger, fee }) => ({
+               TransactionType: 'XChainAddAccountCreateAttestation',
+               Account: wallet.classicAddress,
+               XChainBridge: {
+                    LockingChainDoor: 'rLOCKING_DOOR_ADDRESS',
+                    LockingChainIssue: { currency: 'XRP' },
+                    IssuingChainDoor: 'rISSUING_DOOR_ADDRESS',
+                    IssuingChainIssue: { currency: 'XRP' },
+               },
+               XChainClaimID: 1,
+               OtherChainSource: 'rOTHER_CHAIN_SOURCE',
+               Amount: '1000000',
+               Destination: 'rNEW_ACCOUNT_ADDRESS',
+               WasLockingChainSend: true,
+               AttestationSignerAccount: wallet.classicAddress,
+               AttestationSignerPublicKey: wallet.publicKey,
+               Signature: 'SIGNATURE_HEX',
+               Proof: 'PROOF_HEX',
+               Fee: fee,
+               LastLedgerSequence: currentLedger,
+               Sequence: accountInfo.result.account_data.Sequence,
+          }),
+
+          // ============================================================
+          // REMIT
+          // ============================================================
+
+          remit: ({ wallet, accountInfo, currentLedger, fee }) => ({
+               TransactionType: 'Remit',
+               Account: wallet.classicAddress,
+               Destination: 'rDESTINATION_ADDRESS',
+               Amount: '1000000',
+               InvoiceID: '0000000000000000000000000000000000000000000000000000000000000000',
+               Fee: fee,
+               LastLedgerSequence: currentLedger,
+               Sequence: accountInfo.result.account_data.Sequence,
+          }),
+
+          // ============================================================
+          // HOOKS (NETWORK-SPECIFIC)
+          // ============================================================
+
+          setHook: ({ wallet, accountInfo, currentLedger, fee }) => ({
+               TransactionType: 'SetHook',
+               Account: wallet.classicAddress,
+               Hooks: [
+                    {
+                         Hook: {
+                              CreateCode: 'HOOK_WASM_HEX',
+                              HookNamespace: '0000000000000000000000000000000000000000000000000000000000000000',
+                              HookOn: '0000000000000000000000000000000000000000000000000000000000000000',
+                              HookApiVersion: 0,
+                              HookParameters: [],
+                         },
+                    },
+               ],
+               Fee: fee,
+               LastLedgerSequence: currentLedger,
+               Sequence: accountInfo.result.account_data.Sequence,
+          }),
+
+          invoke: ({ wallet, accountInfo, currentLedger, fee }) => ({
+               TransactionType: 'Invoke',
+               Account: wallet.classicAddress,
+               Destination: 'rHOOK_ACCOUNT_ADDRESS',
+               Blob: 'HOOK_INVOKE_DATA_HEX',
                Fee: fee,
                LastLedgerSequence: currentLedger,
                Sequence: accountInfo.result.account_data.Sequence,

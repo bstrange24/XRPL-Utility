@@ -18,7 +18,22 @@
           <form #theForm="ngForm">
                <!-- Dynamic Content -->
                @if (tab === 'createVault') {
-               <app-vault-create [currentAddress]="currentAddress()" [lastIntendedDestination]="lastIntendedDestination()" [selectedDestinationAddress]="selectedDestinationAddress()" [permissionedDomainItems]="permissionedDomainItems()" [wantsOptions]="txUiService.wantsOptions()" [canSubmit]="canSubmit()" [tab]="tab" [showValidationErrors]="showValidationErrors()" (canCreateVaultChange)="setTabValidity('createVault', $event)" (clearFields)="clearInputFields()" (searchQueryChange)="handleSearchQueryChange($event)" (destinationChange)="handleDestinationChange($event)" (toggleOptions)="txUiService.toggleOptions($event)"> </app-vault-create>
+               <app-vault-create
+                    [currentAddress]="currentAddress()"
+                    [lastIntendedDestination]="lastIntendedDestination()"
+                    [selectedDestinationAddress]="selectedDestinationAddress()"
+                    [permissionedDomainItems]="permissionedDomainItems()"
+                    [wantsOptions]="txUiService.wantsOptions()"
+                    [canSubmit]="canSubmit()"
+                    [tab]="tab"
+                    [showValidationErrors]="showValidationErrors()"
+                    (canCreateVaultChange)="setTabValidity('createVault', $event)"
+                    (clearFields)="clearInputFields()"
+                    (searchQueryChange)="handleSearchQueryChange($event)"
+                    (destinationChange)="handleDestinationChange($event)"
+                    (toggleOptions)="txUiService.toggleOptions($event)"
+               >
+               </app-vault-create>
                } @if (tab === 'deleteVault') {
                <app-vault-delete (canDeleteVaultChange)="setTabValidity('deleteVault', $event)"></app-vault-delete>
                } @if (tab === 'modifyVault') {
@@ -38,7 +53,7 @@
                          @if (tab === 'createVault') {
                          <button type="button" class="btn-primary" [class.opacity-50]="!tabValidity()[tab]" [attr.aria-disabled]="!tabValidity()[tab]" [attr.tabindex]="!tabValidity()[tab] ? 0 : null" (click)="tabValidity()[tab] ? performAction() : null" [disabled]="false">{{ vaultUtilService.createVaultButtonLabel() }}</button>
                          } @else if (tab === 'deleteVault') {
-                          <button type="button" class="btn-red" [class.opacity-50]="!tabValidity()[tab]" [attr.aria-disabled]="!tabValidity()[tab]" [attr.tabindex]="!tabValidity()[tab] ? 0 : null" (click)="tabValidity()[tab] ? performAction() : null" [disabled]="false">{{ vaultUtilService.deleteVaultButtonLabel() }}</button>
+                         <button type="button" class="btn-red" [class.opacity-50]="!tabValidity()[tab]" [attr.aria-disabled]="!tabValidity()[tab]" [attr.tabindex]="!tabValidity()[tab] ? 0 : null" (click)="tabValidity()[tab] ? performAction() : null" [disabled]="false">{{ vaultUtilService.deleteVaultButtonLabel() }}</button>
                          }@else if (tab === 'modifyVault') {
                          <button type="button" class="btn-green" [class.opacity-50]="!tabValidity()[tab]" [attr.aria-disabled]="!tabValidity()[tab]" [attr.tabindex]="!tabValidity()[tab] ? 0 : null" (click)="tabValidity()[tab] ? performAction() : null" [disabled]="false">{{ vaultUtilService.modifyVaultButtonLabel() }}</button>
                          } @else if (tab === 'depositVault' || tab === 'withdrawlVault') {
@@ -55,14 +70,10 @@
                </div>
 
                <!-- Execution Time -->
-               <div class="execution-time">
-                    <app-execution-time-display [time]="executionTime()"></app-execution-time-display>
-               </div>
+               <app-execution-time-display [time]="executionTime()"></app-execution-time-display>
 
                <!-- Transaction Preview -->
-               <div class="pt-2">
-                    <app-transaction-preview></app-transaction-preview>
-               </div>
+               <app-transaction-preview></app-transaction-preview>
           </form>
      </div>
 </div>

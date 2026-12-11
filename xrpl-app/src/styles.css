@@ -434,7 +434,7 @@ html.dark body app-select-search-dropdown textarea.border-red-500 {
 @layer components {
 
      .status-bar {
-          @apply mt-6 flex items-center justify-between border-t border-gray-100 pt-4 text-sm;
+          @apply mt-6 flex items-center justify-between border-t border-gray-100 text-sm;
      }
 
      .status-count {
@@ -1005,11 +1005,11 @@ app-tooltip-link button:focus-visible {
      bottom: 10px;
      z-index: 30;
      margin-top: 16px;
-     padding: 10px;
-     border: 1px solid #e2e8f0;
-     border-radius: 12px;
-     background: rgba(255, 255, 255, 0.96);
-     box-shadow: 0 8px 24px rgba(15, 23, 42, 0.10);
+     /* padding: 10px; */
+     /* border: 1px solid #e2e8f0; */
+     /* border-radius: 12px; */
+     /* background: rgba(255, 255, 255, 0.96); */
+     /* box-shadow: 0 8px 24px rgba(15, 23, 42, 0.10); */
      backdrop-filter: blur(10px);
 }
 

@@ -7,7 +7,6 @@
           <app-navbar class="app-sidebar" (openNetworkModalEvent)="openNetworkModal()" (sidebarCollapsedChange)="onSidebarCollapsedChange($event)"></app-navbar>
 
           <main class="app-main-grid" [class.wallet-drawer-open]="isMobileViewport() ? mobileWalletDrawerOpen() : false" [class.wallet-drawer-closed]="isMobileViewport() ? !mobileWalletDrawerOpen() : true" [class.inspector-open]="(isMobileViewport() ? mobileInspectorOpen() : inspectorOpen())" [class.inspector-closed]="!(isMobileViewport() ? mobileInspectorOpen() : inspectorOpen())" [class.full-workspace]="isBalanceChangesPage() || isSignTransactionsPage()">
-               <!-- WALLET PANEL - Same width as before -->
                @if (isMobileViewport() ? mobileWalletDrawerOpen() : walletDrawerOpen()) {
                <button type="button" class="wallet-management-backdrop" (click)="toggleWalletDrawer()" aria-label="Close wallet management"></button>
                <aside aria-label="Select Wallet" class="wallet-drawer min-h-0 overflow-hidden" [style.left.px]="isMobileViewport() ? null : desktopOverlayLeft()" [style.top.px]="isMobileViewport() ? null : desktopWalletOverlayTop()">

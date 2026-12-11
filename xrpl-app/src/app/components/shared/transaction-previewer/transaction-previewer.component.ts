@@ -27,43 +27,6 @@ export class TransactionPreviewerComponent implements OnInit, OnChanges {
      parsedPreview: ParsedTransactionPreview | null = null;
      showRawData = false;
 
-     get keyDetailGroups(): Array<{ title: string; details: KeyDetail[] }> {
-          if (!this.parsedPreview) return [];
-
-          const groups = [
-               { title: 'Participants', details: [] as KeyDetail[] },
-               { title: 'Amounts & assets', details: [] as KeyDetail[] },
-               { title: 'Other details', details: [] as KeyDetail[] },
-          ];
-
-          for (const detail of this.parsedPreview.keyDetails) {
-               const label = detail.label.toLowerCase();
-               const group = !/sequence/.test(label) && /sender|receiver|destination|account|owner|issuer|buyer|seller|source|recipient|signer/.test(label)
-                    ? groups[0]
-                    : /amount|fee|currency|asset|price|limit|balance|rate|cost|xrp|token/.test(label)
-                         ? groups[1]
-                         : groups[2];
-               group.details.push(detail);
-          }
-
-          return groups.filter(group => group.details.length > 0);
-     }
-
-     formatDetailLabel(label: string): string {
-          const words = label
-               .replace(/([A-Z]+)([A-Z][a-z])/g, '$1 $2')
-               .replace(/([a-z0-9])([A-Z])/g, '$1 $2')
-               .replace(/[_-]+/g, ' ')
-               .trim()
-               .split(/\s+/);
-          const isAllCaps = label === label.toUpperCase();
-
-          return words
-               .map(word => isAllCaps ? word.toLowerCase() : word.length > 1 && word === word.toUpperCase() ? word : word.toLowerCase())
-               .map(word => word.charAt(0).toUpperCase() + word.slice(1))
-               .join(' ');
-     }
-
      constructor() {}
 
      ngOnInit() {
@@ -81,6 +44,7 @@ export class TransactionPreviewerComponent implements OnInit, OnChanges {
      }
 
      getIconForType(transactionType: string): string {
+          console.log(transactionType);
           const icons: Record<string, string> = {
                Payment: '💸',
                OfferCreate: '📈',
@@ -106,13 +70,6 @@ export class TransactionPreviewerComponent implements OnInit, OnChanges {
                DidDelete: '❌',
           };
           return icons[transactionType] || '📄';
-     }
-
-     formatValue(value: any): string {
-          if (typeof value === 'string' && value.length > 30) {
-               return value.slice(0, 27) + '...';
-          }
-          return String(value);
      }
 
      copyRawData() {
