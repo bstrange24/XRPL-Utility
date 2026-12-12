@@ -1,12 +1,3 @@
-// import express from 'express';
-// import axios from 'axios';
-// import cors from 'cors';
-// import accountlib from 'xrpl-accountlib';
-// import xrpl from 'xrpl';
-// import { Wallet } from 'xrpl';
-// import { execSync } from 'child_process';
-// import fs from 'fs';
-// import bip39 from 'bip39';
 const express = require('express');
 const axios = require('axios');
 const cors = require('cors');
@@ -104,9 +95,6 @@ app.post('/api/create-wallet/mnemonic', async (req, res) => {
 
           // Generate mnemonic with specified word count
           // Options: 12, 15, 18, 21, 24
-          // const mnemonic = bip39.generateMnemonic(wordCount === 12 ? 128 : wordCount === 15 ? 160 : wordCount === 18 ? 192 : wordCount === 21 ? 224 : 256);
-          // console.log(`bip39.generateMnemonic ${mnemonic}`);
-
           // Convert word count to strength (entropy bits)
           // 12 words = 128 bits, 15 = 160, 18 = 192, 21 = 224, 24 = 256
           let strength;
@@ -186,47 +174,6 @@ app.post('/api/create-wallet/mnemonic', async (req, res) => {
           res.status(500).json({ error: 'Failed to generate account from mnemonic' });
      }
 });
-// app.post('/api/create-wallet/mnemonic', async (req, res) => {
-//      try {
-//           console.log(`req.body ${JSON.stringify(req.body, null, '\t')}`);
-//           const { environment, algorithm = 'ed25519' } = req.body;
-
-//           console.log(`Generating account from mnemonic`);
-//           console.log(`environment ${environment}, algorithm ${algorithm}`);
-
-//           const generatedWallet = accountlib.generate.mnemonic({ algorithm: algorithm });
-//           console.log(`account ${JSON.stringify(generatedWallet, null, 2)}`);
-
-//           let facet = 'https://faucet.devnet.rippletest.net/accounts';
-
-//           if (environment !== 'mainnet') {
-//                if (environment === 'testnet') {
-//                     facet = 'https://faucet.altnet.rippletest.net/accounts';
-//                }
-
-//                const faucetResponse = await fetch(facet, {
-//                     method: 'POST',
-//                     headers: { 'Content-Type': 'application/json' },
-//                     body: JSON.stringify({ destination: generatedWallet.address }),
-//                });
-
-//                if (!faucetResponse.ok) {
-//                     throw new Error(`Faucet request failed: ${faucetResponse.statusText}`);
-//                }
-
-//                const faucetResult = await faucetResponse.json();
-//                console.log(`faucetResult ${JSON.stringify(faucetResult, null, '\t')}`);
-
-//                return res.json(generatedWallet);
-//           }
-
-//           // For mainnet just return generated wallet without funding
-//           return res.json(generatedWallet);
-//      } catch (err) {
-//           console.error(err);
-//           res.status(500).json({ error: 'Failed to generate account from mnemonic' });
-//      }
-// });
 
 // Get wallet created from a mnemonic
 app.get('/api/derive/mnemonic', async (req, res) => {
@@ -327,8 +274,12 @@ function runSetupScript(scriptName, args, res, scriptEnv = {}) {
 
      let stdout = '';
      let stderr = '';
-     child.stdout.on('data', data => { stdout += data.toString(); });
-     child.stderr.on('data', data => { stderr += data.toString(); });
+     child.stdout.on('data', data => {
+          stdout += data.toString();
+     });
+     child.stderr.on('data', data => {
+          stderr += data.toString();
+     });
      child.on('error', error => {
           console.error('SPAWN ERROR:', error);
 
@@ -336,12 +287,12 @@ function runSetupScript(scriptName, args, res, scriptEnv = {}) {
                res.status(500).json({
                     success: false,
                     error: 'Failed to start script',
-                    details: error.message
+                    details: error.message,
                });
-               }
-          });
+          }
+     });
 
-          child.on('close', (code, signal) => {
+     child.on('close', (code, signal) => {
           console.log('SCRIPT EXIT CODE:', code);
           console.log('SCRIPT SIGNAL:', signal);
           console.log('SCRIPT STDOUT:', stdout);
@@ -354,7 +305,7 @@ function runSetupScript(scriptName, args, res, scriptEnv = {}) {
                exitCode: code,
                signal,
                stdout,
-               stderr
+               stderr,
           });
      });
 }
@@ -368,10 +319,7 @@ app.post('/api/advance/fund-wallets', (req, res) => {
           return res.status(400).json({ error: 'Network must be a WebSocket URL.' });
      }
 
-     const args = [
-          '--network', String(network),
-          '--numberOfWallets', String(numberOfWallets),
-     ];
+     const args = ['--network', String(network), '--numberOfWallets', String(numberOfWallets)];
      if (recWallets?.trim()) args.push('--recWallets', recWallets.trim());
      if (concurrency) args.push('--concurrency', String(concurrency));
      runSetupScript('fundWallets.js', args, res);
@@ -393,10 +341,7 @@ app.post('/api/advance/fund-wallets/stream', (req, res) => {
 
      const scriptsDir = path.resolve(__dirname, '../setup_scripts');
      const scriptPath = path.join(scriptsDir, 'fundWallets.js');
-     const args = [
-          '--network', String(network),
-          '--numberOfWallets', String(numberOfWallets),
-     ];
+     const args = ['--network', String(network), '--numberOfWallets', String(numberOfWallets)];
      if (recWallets?.trim()) args.push('--recWallets', recWallets.trim());
      if (concurrency) args.push('--concurrency', String(concurrency));
 
