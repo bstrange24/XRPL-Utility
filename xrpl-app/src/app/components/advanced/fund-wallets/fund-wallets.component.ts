@@ -32,7 +32,7 @@ export class FundWalletsComponent {
      pasteInput = '';
 
      // Inject ElementRef so we can detect outside clicks
-     private el = inject(ElementRef);
+     @ViewChild('walletCombobox') walletCombobox?: ElementRef<HTMLElement>;
 
      readonly running = signal(false);
      readonly output = signal('');
@@ -41,10 +41,12 @@ export class FundWalletsComponent {
 
      @ViewChild('fundOutput') fundOutput?: ElementRef<HTMLPreElement>;
 
-     /** Close the suggestion popover if the user clicks outside of this component. */
+     /** Close suggestions when clicking anywhere outside the combobox. */
      @HostListener('document:click', ['$event'])
      onDocumentClick(event: MouseEvent): void {
-          if (!this.el.nativeElement.contains(event.target)) {
+          const target = event.target as Node;
+
+          if (!this.walletCombobox?.nativeElement.contains(target)) {
                this.suggestionsOpen.set(false);
           }
      }
