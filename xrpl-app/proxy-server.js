@@ -309,6 +309,16 @@ app.post('/api/derive/secretNumbers', async (req, res) => {
 function runSetupScript(scriptName, args, res, scriptEnv = {}) {
      const scriptsDir = path.resolve(__dirname, '../setup_scripts');
      const scriptPath = path.join(scriptsDir, scriptName);
+
+     console.log('========== VERCEL SCRIPT DEBUG ==========');
+     console.log('Script:', scriptPath);
+     console.log('Exists:', fs.existsSync(scriptPath));
+     console.log('Directory:', scriptsDir);
+     console.log('Directory exists:', fs.existsSync(scriptsDir));
+     console.log('Node:', process.execPath);
+     console.log('Working directory:', process.cwd());
+     console.log('=========================================');
+
      const child = spawn(process.execPath, [scriptPath, ...args], {
           cwd: scriptsDir,
           env: { ...process.env, NODE_NO_WARNINGS: '1', ...scriptEnv },
@@ -320,15 +330,31 @@ function runSetupScript(scriptName, args, res, scriptEnv = {}) {
      child.stdout.on('data', data => { stdout += data.toString(); });
      child.stderr.on('data', data => { stderr += data.toString(); });
      child.on('error', error => {
-          if (!res.headersSent) res.status(500).json({ error: error.message });
-     });
-     child.on('close', code => {
+          console.error('SPAWN ERROR:', error);
+
+          if (!res.headersSent) {
+               res.status(500).json({
+                    success: false,
+                    error: 'Failed to start script',
+                    details: error.message
+               });
+               }
+          });
+
+          child.on('close', (code, signal) => {
+          console.log('SCRIPT EXIT CODE:', code);
+          console.log('SCRIPT SIGNAL:', signal);
+          console.log('SCRIPT STDOUT:', stdout);
+          console.log('SCRIPT STDERR:', stderr);
+
           if (res.headersSent) return;
+
           res.status(code === 0 ? 200 : 500).json({
                success: code === 0,
                exitCode: code,
+               signal,
                stdout,
-               stderr,
+               stderr
           });
      });
 }
