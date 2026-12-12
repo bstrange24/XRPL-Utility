@@ -1,4 +1,4 @@
-import { main as runCreateLiquidity } from '../create_liquidity';
+import { main as runCreateLiquidity } from '../create_liquidity.ts';
 
 export const config = { runtime: 'nodejs' };
 

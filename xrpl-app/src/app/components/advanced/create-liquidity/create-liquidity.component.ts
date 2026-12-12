@@ -179,8 +179,13 @@ export class CreateLiquidityComponent {
                     }),
                });
                if (!response.ok) {
-                    const result = await response.json() as { error?: string };
-                    throw new Error(result.error || 'Unable to start the create liquidity script.');
+                    const contentType = response.headers.get('content-type') || '';
+                    if (contentType.includes('application/json')) {
+                         const result = await response.json() as { error?: string };
+                         throw new Error(result.error || 'Unable to start the create liquidity script.');
+                    }
+                    const text = await response.text();
+                    throw new Error(text || 'Unable to start the create liquidity script.');
                }
                if (!response.body) throw new Error('Streaming is not supported by this browser.');
 
