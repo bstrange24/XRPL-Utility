@@ -8,6 +8,10 @@
                "destination": "/api/advance/fund-wallets.js"
           },
           {
+               "source": "/api/advance/fund-wallets/stream",
+               "destination": "/api/advance/fund-wallets.js"
+          },
+          {
                "source": "/api/advance/create-liquidity",
                "destination": "/api/advance/create-liquidity.js"
           },
