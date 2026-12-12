@@ -5,15 +5,15 @@
      "rewrites": [
           {
                "source": "/api/advance/fund-wallets",
-               "destination": "/api/advance/fund-wallets.js"
+               "destination": "/api/advance/fund-wallets.mjs"
           },
           {
                "source": "/api/advance/fund-wallets/stream",
-               "destination": "/api/advance/fund-wallets.js"
+               "destination": "/api/advance/fund-wallets.mjs"
           },
           {
                "source": "/api/advance/create-liquidity",
-               "destination": "/api/advance/create-liquidity.js"
+               "destination": "/api/advance/create-liquidity.mjs"
           },
           {
                "source": "/api/(.*)",
