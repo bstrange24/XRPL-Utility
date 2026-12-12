@@ -25,7 +25,7 @@ export class FundWalletsComponent {
      /** Combobox query typed by the user. */
      readonly walletQuery = signal('');
      /** Whether the suggestion popover is currently visible. */
-     readonly suggestionsOpen = signal(true);
+     readonly suggestionsOpen = signal(false);
      /** Bulk-paste textarea visibility (plain boolean — template-only toggle). */
      showPaste = false;
      /** Textarea bound value for bulk paste. */
@@ -150,11 +150,24 @@ export class FundWalletsComponent {
           // 3) Otherwise leave the query in place and let the user keep typing.
      }
 
+     // onRecipientSelect(address: string): void {
+     //      const value = (address || '').trim();
+     //      if (!value) return;
+
+     //      if (!this.recipients.includes(value)) {
+     //           this.recWallets = [...this.recipients, value].join(',');
+     //      }
+
+     //      this.walletQuery.set('');
+     //      this.suggestionsOpen.set(false);
+     // }
+
      onRecipientSelect(address: string): void {
           const value = (address || '').trim();
           if (!value) return;
           if (this.recipients.includes(value)) return;
           this.recWallets = [...this.recipients, value].join(',');
+          this.walletQuery.set('');
      }
 
      removeRecipient(address: string): void {

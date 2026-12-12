@@ -4,6 +4,14 @@
      "buildCommand": "npm run build",
      "rewrites": [
           {
+               "source": "/api/advance/fund-wallets",
+               "destination": "/api/advance/fund-wallets.js"
+          },
+          {
+               "source": "/api/advance/create-liquidity",
+               "destination": "/api/advance/create-liquidity.js"
+          },
+          {
                "source": "/api/(.*)",
                "destination": "/api/$1"
           },

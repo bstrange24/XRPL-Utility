@@ -67,7 +67,6 @@
                     }
 
                     <!-- Combobox -->
-                    <!-- Combobox -->
                     <div class="fund-wallets-combobox">
                          <input id="fund-wallet-search" type="text" role="combobox" autocomplete="off" [attr.aria-expanded]="suggestionsOpen()" aria-controls="fund-wallet-suggestions" aria-autocomplete="list" placeholder="Search wallets or paste an address…" [ngModel]="walletQuery()" (ngModelChange)="filterSuggestions($event)" (focus)="onInputFocus()" (keydown.enter)="addFromQuery()" (keydown.escape)="closeSuggestions()" />
 

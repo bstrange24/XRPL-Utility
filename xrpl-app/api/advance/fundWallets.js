@@ -65,7 +65,8 @@ async function main() {
           .filter(Boolean);
 
      // Merge CLI addresses + hardcoded addresses, remove duplicates, preserve order
-     const allRecipients = [...new Set([...cliWallets, ...HARDCODED_RECIPIENTS])];
+     const hardcodedWallets = HARDCODED_RECIPIENTS.map(a => a.trim()).filter(Boolean);
+     const allRecipients = [...new Set([...cliWallets, ...hardcodedWallets].map(a => a.trim()).filter(Boolean))];
 
      if (allRecipients.length === 0) {
           console.error('No recipient addresses provided (neither via -recWallets nor hardcoded)');
@@ -76,7 +77,7 @@ async function main() {
      await client.connect();
      console.log(`Connected to ${network}`);
      console.log(`CLI recipients:     ${cliWallets.length}`);
-     console.log(`Hardcoded recipients: ${HARDCODED_RECIPIENTS.length}`);
+     console.log(`Hardcoded recipients: ${hardcodedWallets.length}`);
      console.log(`Total unique recipients: ${allRecipients.length}`);
      console.log(`Jobs: ${allRecipients.length} × ${count} = ${allRecipients.length * count}  (concurrency: ${concurrency})\n`);
 
