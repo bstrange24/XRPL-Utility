@@ -630,7 +630,9 @@ async function checkAmm(client: xrpl.Client, issuer: xrpl.Wallet, currency: stri
           }
           console.warn('\n🚨 AMM EXISTS for this pair. Offers may trade against AMM liquidity.');
           console.warn(`   AMM account: ${amm.account}`);
-          console.warn(`   Pool: ${JSON.stringify(amm.amount)} / ${JSON.stringify(amm.amount2)}`);
+          const poolAmount = JSON.stringify(amm.amount).replace(/[A-F0-9]{40}/g, code => formatCurrencyCode(code));
+          const poolAmount2 = JSON.stringify(amm.amount2).replace(/[A-F0-9]{40}/g, code => formatCurrencyCode(code));
+          console.warn(`   Pool: ${poolAmount} / ${poolAmount2}`);
           console.warn('   tfPassive does not prevent an offer from trading with an AMM.');
           return { exists: true, confirmed: true, amm };
      } catch (error) {
@@ -649,17 +651,18 @@ async function getAccountSnapshot(client: xrpl.Client, address: string) {
 
 async function checkBalances(client: xrpl.Client, hot: xrpl.Wallet, warm: xrpl.Wallet, currency: string) {
      const [hotSnapshot, warmSnapshot] = await Promise.all([getAccountSnapshot(client, hot.address), getAccountSnapshot(client, warm.address)]);
+     const displayCurrency = formatCurrencyCode(currency);
      console.log('\n=== Pre-Offer Balances ===');
      console.table([
           {
                Wallet: 'Hot (Buy)',
                XRP: dropsToXrp(hotSnapshot.account.Balance).toFixed(2),
-               [currency]: hotSnapshot.lines.find((line: any) => line.currency === currency)?.balance || '0',
+               [displayCurrency]: hotSnapshot.lines.find((line: any) => line.currency === currency)?.balance || '0',
           },
           {
                Wallet: 'Warm (Sell)',
                XRP: dropsToXrp(warmSnapshot.account.Balance).toFixed(2),
-               [currency]: warmSnapshot.lines.find((line: any) => line.currency === currency)?.balance || '0',
+               [displayCurrency]: warmSnapshot.lines.find((line: any) => line.currency === currency)?.balance || '0',
           },
      ]);
      return { hotSnapshot, warmSnapshot };
@@ -683,8 +686,9 @@ async function getAllAccountOffers(client: xrpl.Client, address: string) {
 async function checkExistingBook(client: xrpl.Client, issuer: xrpl.Wallet, currency: string) {
      try {
           const [bidOffers, askOffers] = await Promise.all([getAllBookOffers(client, { currency: 'XRP' }, { currency, issuer: issuer.address }), getAllBookOffers(client, { currency, issuer: issuer.address }, { currency: 'XRP' })]);
-          console.log(`\nExisting BID offers (XRP → ${currency}): ${bidOffers.length}`);
-          console.log(`Existing ASK offers (${currency} → XRP): ${askOffers.length}`);
+          const displayCurrency = formatCurrencyCode(currency);
+          console.log(`\nExisting BID offers (XRP → ${displayCurrency}): ${bidOffers.length}`);
+          console.log(`Existing ASK offers (${displayCurrency} → XRP): ${askOffers.length}`);
           return { bidOffers, askOffers };
      } catch (error) {
           console.error('Book check failed:', formatError(error));
@@ -738,7 +742,8 @@ async function createBuyOffers(
      reserveAvailable: number,
 ) {
      const { maxBuyPrice, minBuyPrice, minSellPrice } = priceRange;
-     console.log(`  Buy price range: ${minBuyPrice.toFixed(6)} - ${maxBuyPrice.toFixed(6)} XRP per ${currency}`);
+     const displayCurrency = formatCurrencyCode(currency);
+     console.log(`  Buy price range: ${minBuyPrice.toFixed(6)} - ${maxBuyPrice.toFixed(6)} XRP per ${displayCurrency}`);
      console.log(`  Maximum buy must remain below minimum sell: ${minSellPrice.toFixed(6)}`);
 
      const [accountInfo, existingOffers] = await Promise.all([client.request({ command: 'account_info', account: wallet.address, ledger_index: 'current' }), getAllAccountOffers(client, wallet.address)]);
@@ -769,7 +774,7 @@ async function createBuyOffers(
                TakerGets: xrpl.xrpToDrops(xrpAmount.toFixed(6)),
                TakerPays: { currency, issuer: issuer.address, value: tokenAmount.toFixed(6) },
           });
-          preview.push({ '#': index + 1, Status: 'Pending', Token: `${tokenAmount.toFixed(2)} ${currency}`, Price: price.toFixed(6), XRP: `${xrpAmount.toFixed(6)} XRP` });
+          preview.push({ '#': index + 1, Status: 'Pending', Token: `${tokenAmount.toFixed(2)} ${displayCurrency}`, Price: price.toFixed(6), XRP: `${xrpAmount.toFixed(6)} XRP` });
      }
 
      console.log('\nBuy offers to create:');
@@ -803,7 +808,8 @@ async function createSellOffers(
      priceRange: PriceRange,
 ) {
      const { minSellPrice, maxSellPrice, maxBuyPrice } = priceRange;
-     console.log(`  Sell price range: ${minSellPrice.toFixed(6)} - ${maxSellPrice.toFixed(6)} XRP per ${currency}`);
+     const displayCurrency = formatCurrencyCode(currency);
+     console.log(`  Sell price range: ${minSellPrice.toFixed(6)} - ${maxSellPrice.toFixed(6)} XRP per ${displayCurrency}`);
      console.log(`  Minimum sell must remain above maximum buy: ${maxBuyPrice.toFixed(6)}`);
 
      const [accountInfo, linesResponse, existingOffers] = await Promise.all([client.request({ command: 'account_info', account: wallet.address, ledger_index: 'current' }), client.request({ command: 'account_lines', account: wallet.address, ledger_index: 'validated' }), getAllAccountOffers(client, wallet.address)]);
@@ -838,15 +844,15 @@ async function createSellOffers(
                TakerGets: { currency, issuer: issuer.address, value: tokenAmount.toFixed(6) },
                TakerPays: xrpl.xrpToDrops(xrpAmount.toFixed(6)),
           });
-          preview.push({ '#': index + 1, Status: 'Pending', Token: `${tokenAmount.toFixed(2)} ${currency}`, Price: price.toFixed(6), XRP: `${xrpAmount.toFixed(6)} XRP` });
+          preview.push({ '#': index + 1, Status: 'Pending', Token: `${tokenAmount.toFixed(2)} ${displayCurrency}`, Price: price.toFixed(6), XRP: `${xrpAmount.toFixed(6)} XRP` });
      }
 
      console.log('\nSell offers to create:');
      console.table(preview);
-     console.log(`  Trustline balance ${currency}: ${trustlineBalance.toFixed(6)}`);
-     console.log(`  Existing sell offers: ${alreadyOfferedTokens.toFixed(6)} ${currency}`);
-     console.log(`  Available after existing offers: ${tokenBalance.toFixed(6)} ${currency}`);
-     console.log(`  Required by new offers: ${requiredTokens.toFixed(6)} ${currency}`);
+     console.log(`  Trustline balance ${displayCurrency}: ${trustlineBalance.toFixed(6)}`);
+     console.log(`  Existing sell offers: ${alreadyOfferedTokens.toFixed(6)} ${displayCurrency}`);
+     console.log(`  Available after existing offers: ${tokenBalance.toFixed(6)} ${displayCurrency}`);
+     console.log(`  Required by new offers: ${requiredTokens.toFixed(6)} ${displayCurrency}`);
      if (requiredTokens > tokenBalance + 1e-9) {
           throw new Error(`Warm wallet token balance is insufficient. Required ${requiredTokens.toFixed(6)} ${currency}; available ${tokenBalance.toFixed(6)}.`);
      }
@@ -958,9 +964,22 @@ function formatLedgerAmount(value: unknown) {
      if (typeof value === 'string') return `${dropsToXrp(value).toFixed(6)} XRP`;
      if (value && typeof value === 'object') {
           const amount = value as { value?: string | number; currency?: string };
-          return `${amount.value} ${amount.currency}`;
+          return `${amount.value} ${formatCurrencyCode(amount.currency)}`;
      }
      return '0';
+}
+
+function formatCurrencyCode(currency: string | undefined): string {
+     if (!currency) return 'XRP';
+     if (/^[A-Z0-9]{3}$/.test(currency)) return currency;
+     if (/^[A-F0-9]{40}$/.test(currency)) {
+          try {
+               return xrpl.convertHexToString(currency).replace(/\0/g, '').trim();
+          } catch {
+               return currency;
+          }
+     }
+     return currency;
 }
 
 async function assertBookNotCrossed(client: xrpl.Client, issuer: xrpl.Wallet, currency: string) {
@@ -989,10 +1008,11 @@ function bestRate(offer: any, side: 'bid' | 'ask') {
 async function generateReport(client: xrpl.Client, issuer: xrpl.Wallet, currency: string, tradeDepthXrp: number, format: string) {
      try {
           const [askOffers, bidOffers] = await Promise.all([getAllBookOffers(client, { currency, issuer: issuer.address }, { currency: 'XRP' }), getAllBookOffers(client, { currency: 'XRP' }, { currency, issuer: issuer.address })]);
-          console.log(`  ASK offers (${currency} → XRP): ${askOffers.length}`);
-          console.log(`  BID offers (XRP → ${currency}): ${bidOffers.length}`);
+          const displayCurrency = formatCurrencyCode(currency);
+          console.log(`  ASK offers (${displayCurrency} → XRP): ${askOffers.length}`);
+          console.log(`  BID offers (XRP → ${displayCurrency}): ${bidOffers.length}`);
           const report = {
-               currency,
+               currency: displayCurrency,
                tradeDepthXRP: tradeDepthXrp,
                askMetrics: computeBookMetrics(askOffers, tradeDepthXrp, 'ask'),
                bidMetrics: computeBookMetrics(bidOffers, tradeDepthXrp, 'bid'),

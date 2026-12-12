@@ -513,6 +513,8 @@ app.post('/api/advance/create-liquidity/stream', (req, res) => {
           cwd: scriptsDir,
           env: {
                ...process.env,
+               NO_COLOR: '1',
+               FORCE_COLOR: '0',
                HOT_WALLET_SEED: body.hotSeed.trim(),
                WARM_WALLET_SEED: body.warmSeed.trim(),
                COLD_WALLET_SEED: body.coldSeed.trim(),
@@ -521,7 +523,15 @@ app.post('/api/advance/create-liquidity/stream', (req, res) => {
      });
 
      const sendEvent = (type, data, exitCode) => {
-          res.write(`data: ${JSON.stringify({ type, data, exitCode })}\n\n`);
+          const cleanData = String(data)
+               .replace(/\x1B\[[0-?]*[ -/]*[@-~]/g, '')
+               .replace(/(?:\\x1b|\\u001b|\\e|\x1b)?\[[0-9;]*[a-zA-Z]/gi, '')
+               .replace(/\\x1B/gi, '')
+               .replace(/\\u001[bB]/gi, '')
+               .replace(/\x1B/g, '')
+               .replace(/[\u200E\u200F\u202A-\u202E\u2066-\u2069]/g, '')
+               .replace(/[\x00-\x08\x0B\x0C\x0E-\x1F\x7F]/g, '');
+          res.write(`data: ${JSON.stringify({ type, data: cleanData, exitCode })}\n\n`);
      };
      child.stdout.on('data', data => sendEvent('stdout', data.toString()));
      child.stderr.on('data', data => sendEvent('stderr', data.toString()));

@@ -18,7 +18,13 @@ function buildArgs(body: Record<string, unknown>): string[] {
 function formatTable(value: unknown): string {
      const cleanText = (text: unknown) =>
           String(text ?? '')
-               .replace(/\x1B(?:[@-_]|\[[0-?]*[ -/]*[@-~])/g, '')
+                .replace(/\x1B\[[0-?]*[ -/]*[@-~]/g, '')
+                .replace(/(?:\\x1b|\\u001b|\\e|\x1b)?\[[0-9;]*[a-zA-Z]/gi, '')
+                .replace(/\\x1B/gi, '')
+                .replace(/\\u001[bB]/gi, '')
+                .replace(/\x1B/g, '')
+                .replace(/\[[0-9;]*[ABCDEFGHJKSTfm]/g, '')
+                .replace(/[\x00-\x08\x0B\x0C\x0E-\x1F\x7F]/g, '')
                .replace(/[\u200E\u200F\u202A-\u202E\u2066-\u2069]/g, '');
 
      if (!Array.isArray(value) || value.length === 0) {
@@ -45,7 +51,13 @@ function formatTable(value: unknown): string {
 
 function cleanText(text: unknown): string {
      return String(text ?? '')
-          .replace(/\x1B(?:[@-_]|\[[0-?]*[ -/]*[@-~])/g, '')
+          .replace(/\x1B\[[0-?]*[ -/]*[@-~]/g, '')
+          .replace(/(?:\\x1b|\\u001b|\\e|\x1b)?\[[0-9;]*[a-zA-Z]/gi, '')
+          .replace(/\\x1B/gi, '')
+          .replace(/\\u001[bB]/gi, '')
+          .replace(/\x1B/g, '')
+          .replace(/\[[0-9;]*[ABCDEFGHJKSTfm]/g, '')
+          .replace(/[\x00-\x08\x0B\x0C\x0E-\x1F\x7F]/g, '')
           .replace(/[\u200E\u200F\u202A-\u202E\u2066-\u2069]/g, '');
 }
 
