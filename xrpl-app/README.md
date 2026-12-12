@@ -99,6 +99,7 @@ npm ls eslint-plugin-simple-import-sort
 npx eslint . --fix
 npm install -D tailwindcss@3.4.17 postcss autoprefixer
 npm install flatpickr
+npm install -D @vercel/node
 
 # Rebuild the image
 

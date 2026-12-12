@@ -4,16 +4,12 @@
      "buildCommand": "npm run build",
      "rewrites": [
           {
-               "source": "/api/advance/fund-wallets",
-               "destination": "/api/advance/fund-wallets.mjs"
-          },
-          {
                "source": "/api/advance/fund-wallets/stream",
-               "destination": "/api/advance/fund-wallets.mjs"
+               "destination": "/api/advance/fund-wallets/stream"
           },
           {
                "source": "/api/advance/create-liquidity",
-               "destination": "/api/advance/create-liquidity.mjs"
+               "destination": "/api/advance/create-liquidity.ts"
           },
           {
                "source": "/api/(.*)",

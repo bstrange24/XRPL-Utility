@@ -310,80 +310,246 @@ function runSetupScript(scriptName, args, res, scriptEnv = {}) {
      });
 }
 
-app.post('/api/advance/fund-wallets', (req, res) => {
-     const { network, numberOfWallets, recWallets, concurrency } = req.body;
-     if (!network || !numberOfWallets) {
-          return res.status(400).json({ error: 'Network and number of wallets are required.' });
-     }
-     if (!/^wss?:\/\//i.test(network)) {
-          return res.status(400).json({ error: 'Network must be a WebSocket URL.' });
-     }
+app.post('/api/advance/fund-wallets', async (req, res) => {
+     try {
+          const { network, numberOfWallets, recWallets, concurrency = 5 } = req.body;
+          const count = parseInt(numberOfWallets, 10);
+          const maxConcurrency = parseInt(concurrency, 10) || 5;
 
-     const args = ['--network', String(network), '--numberOfWallets', String(numberOfWallets)];
-     if (recWallets?.trim()) args.push('--recWallets', recWallets.trim());
-     if (concurrency) args.push('--concurrency', String(concurrency));
-     runSetupScript('fundWallets.js', args, res);
+          if (!network || !count) {
+               return res.status(400).json({ error: 'Network and numberOfWallets are required.' });
+          }
+
+          const cliWallets = (recWallets || '')
+               .split(',')
+               .map(a => a.trim())
+               .filter(Boolean);
+
+          const allRecipients = [...new Set(cliWallets)];
+
+          if (allRecipients.length === 0) {
+               return res.status(400).json({ error: 'No recipient addresses provided.' });
+          }
+
+          const client = new xrpl.Client(network);
+          await client.connect();
+
+          const logs = [];
+          logs.push(`Connected to ${network}`);
+          logs.push(`Total unique recipients: ${allRecipients.length}`);
+          logs.push(`Jobs: ${allRecipients.length} × ${count} = ${allRecipients.length * count}  (concurrency: ${maxConcurrency})\n`);
+
+          const AMOUNT_DROPS = '98990000';
+          const jobs = [];
+          for (const recWallet of allRecipients) {
+               for (let i = 0; i < count; i++) {
+                    jobs.push({ recWallet, seq: i + 1 });
+               }
+          }
+
+          let completed = 0;
+          const total = jobs.length;
+
+          // Concurrency helper
+          const mapWithConcurrency = async (items, limit, mapper) => {
+               let index = 0;
+               const workers = Array.from({ length: Math.min(limit, items.length) }, async () => {
+                    while (index < items.length) {
+                         const current = index++;
+                         await mapper(items[current]);
+                    }
+               });
+               await Promise.all(workers);
+          };
+
+          await mapWithConcurrency(jobs, maxConcurrency, async ({ recWallet, seq }) => {
+               const label = `[${seq}/${count} → ${recWallet}]`;
+               try {
+                    const { wallet, balance } = await client.fundWallet();
+                    logs.push(`${label} Funded ${wallet.address} (balance: ${balance} XRP)`);
+
+                    const prepared = await client.autofill({
+                         TransactionType: 'Payment',
+                         Account: wallet.classicAddress,
+                         Destination: recWallet,
+                         Amount: AMOUNT_DROPS,
+                    });
+
+                    const signed = wallet.sign(prepared);
+                    const result = await client.submitAndWait(signed.tx_blob);
+
+                    completed++;
+                    logs.push(`${label} Sent → ${result.result.meta.TransactionResult}  (${completed}/${total} done)`);
+               } catch (err) {
+                    completed++;
+                    logs.push(`${label} Failed: ${err.message || err}  (${completed}/${total} done)`);
+               }
+          });
+
+          await client.disconnect();
+          logs.push('\nDone.');
+
+          res.status(200).json({ success: true, logs: logs.join('\n') });
+     } catch (error) {
+          console.error(error);
+          res.status(500).json({ error: error.message });
+     }
 });
 
-app.post('/api/advance/fund-wallets/stream', (req, res) => {
-     const { network, numberOfWallets, recWallets, concurrency } = req.body;
-     if (!network || !numberOfWallets) {
-          return res.status(400).json({ error: 'Network and number of wallets are required.' });
-     }
-     if (!/^wss?:\/\//i.test(network)) {
-          return res.status(400).json({ error: 'Network must be a WebSocket URL.' });
-     }
+// app.post('/api/advance/fund-wallets', (req, res) => {
+//      const { network, numberOfWallets, recWallets, concurrency } = req.body;
+//      if (!network || !numberOfWallets) {
+//           return res.status(400).json({ error: 'Network and number of wallets are required.' });
+//      }
+//      if (!/^wss?:\/\//i.test(network)) {
+//           return res.status(400).json({ error: 'Network must be a WebSocket URL.' });
+//      }
+
+//      const args = ['--network', String(network), '--numberOfWallets', String(numberOfWallets)];
+//      if (recWallets?.trim()) args.push('--recWallets', recWallets.trim());
+//      if (concurrency) args.push('--concurrency', String(concurrency));
+//      runSetupScript('fundWallets.js', args, res);
+// });
+
+app.post('/api/advance/fund-wallets/stream', async (req, res) => {
+     const { network, numberOfWallets, recWallets, concurrency = 5 } = req.body;
 
      res.setHeader('Content-Type', 'text/event-stream');
      res.setHeader('Cache-Control', 'no-cache');
      res.setHeader('Connection', 'keep-alive');
      res.flushHeaders();
 
-     const scriptsDir = path.resolve(__dirname, '../xrpl-app/api/advance');
-     const scriptPath = path.join(scriptsDir, 'fundWallets.js');
-     const args = ['--network', String(network), '--numberOfWallets', String(numberOfWallets)];
-     if (recWallets?.trim()) args.push('--recWallets', recWallets.trim());
-     if (concurrency) args.push('--concurrency', String(concurrency));
-
-     const child = spawn(process.execPath, [scriptPath, ...args], {
-          cwd: scriptsDir,
-          env: { ...process.env, NODE_NO_WARNINGS: '1' },
-          windowsHide: true,
-     });
-
-     const sendEvent = payload => {
-          if (!res.destroyed) res.write(`data: ${JSON.stringify(payload)}\n\n`);
+     const sendEvent = (type, data, exitCode) => {
+          if (!res.destroyed) res.write(`data: ${JSON.stringify({ type, data, exitCode })}\n\n`);
      };
-     let stderrFilterBuffer = '';
-     const sendFilteredStderr = data => {
-          stderrFilterBuffer += data;
-          const warningStart = stderrFilterBuffer.indexOf('(node:');
-          if (warningStart === 0 || (warningStart > 0 && stderrFilterBuffer.slice(warningStart).startsWith('(node:'))) {
-               const warningEnd = stderrFilterBuffer.indexOf('(Use `node --trace-warnings ...`');
-               if (warningEnd >= 0) {
-                    const lineEnd = stderrFilterBuffer.indexOf('\n', warningEnd);
-                    stderrFilterBuffer = lineEnd >= 0 ? stderrFilterBuffer.slice(lineEnd + 1) : '';
-                    if (stderrFilterBuffer) sendEvent({ type: 'stderr', data: stderrFilterBuffer });
-                    stderrFilterBuffer = '';
+
+     try {
+          const count = parseInt(numberOfWallets, 10);
+          const maxConcurrency = parseInt(concurrency, 10) || 5;
+
+          if (!network || !count) throw new Error('Network and numberOfWallets are required.');
+
+          const cliWallets = (recWallets || '')
+               .split(',')
+               .map(a => a.trim())
+               .filter(Boolean);
+          const allRecipients = [...new Set(cliWallets)];
+
+          const client = new xrpl.Client(network);
+          await client.connect();
+
+          sendEvent('stdout', `Connected to ${network}\n`);
+          sendEvent('stdout', `Jobs: ${allRecipients.length * count} (concurrency: ${maxConcurrency})\n\n`);
+
+          const AMOUNT_DROPS = '98990000';
+          const jobs = [];
+          for (const recWallet of allRecipients) {
+               for (let i = 0; i < count; i++) jobs.push({ recWallet, seq: i + 1 });
+          }
+
+          let completed = 0;
+          const total = jobs.length;
+
+          // Concurrency helper
+          let index = 0;
+          const workers = Array.from({ length: Math.min(maxConcurrency, jobs.length) }, async () => {
+               while (index < jobs.length) {
+                    const { recWallet, seq } = jobs[index++];
+                    const label = `[${seq}/${count} → ${recWallet}]`;
+                    try {
+                         const { wallet, balance } = await client.fundWallet();
+                         sendEvent('stdout', `${label} Funded ${wallet.address} (balance: ${balance} XRP)\n`);
+
+                         const prepared = await client.autofill({
+                              TransactionType: 'Payment',
+                              Account: wallet.classicAddress,
+                              Destination: recWallet,
+                              Amount: AMOUNT_DROPS,
+                         });
+
+                         const signed = wallet.sign(prepared);
+                         const result = await client.submitAndWait(signed.tx_blob);
+                         completed++;
+                         sendEvent('stdout', `${label} Sent → ${result.result.meta.TransactionResult} (${completed}/${total} done)\n`);
+                    } catch (err) {
+                         completed++;
+                         sendEvent('stderr', `${label} Failed: ${err.message || err} (${completed}/${total} done)\n`);
+                    }
                }
-               return;
-          }
-          if (stderrFilterBuffer && !stderrFilterBuffer.includes('(node:')) {
-               sendEvent({ type: 'stderr', data: stderrFilterBuffer });
-               stderrFilterBuffer = '';
-          }
-     };
-     child.stdout.on('data', data => sendEvent({ type: 'stdout', data: data.toString() }));
-     child.stderr.on('data', data => sendFilteredStderr(data.toString()));
-     child.on('error', error => sendEvent({ type: 'error', data: error.message }));
-     child.on('close', code => {
-          sendEvent({ type: 'done', exitCode: code });
+          });
+
+          await Promise.all(workers);
+          await client.disconnect();
+
+          sendEvent('stdout', '\nDone.\n');
+          sendEvent('done', '', 0);
           res.end();
-     });
-     res.on('close', () => {
-          if (!res.writableEnded && child.exitCode === null) child.kill();
-     });
+     } catch (error) {
+          sendEvent('error', error.message);
+          sendEvent('done', '', 1);
+          res.end();
+     }
 });
+
+// app.post('/api/advance/fund-wallets/stream', (req, res) => {
+//      const { network, numberOfWallets, recWallets, concurrency } = req.body;
+//      if (!network || !numberOfWallets) {
+//           return res.status(400).json({ error: 'Network and number of wallets are required.' });
+//      }
+//      if (!/^wss?:\/\//i.test(network)) {
+//           return res.status(400).json({ error: 'Network must be a WebSocket URL.' });
+//      }
+
+//      res.setHeader('Content-Type', 'text/event-stream');
+//      res.setHeader('Cache-Control', 'no-cache');
+//      res.setHeader('Connection', 'keep-alive');
+//      res.flushHeaders();
+
+//      const scriptsDir = path.resolve(__dirname, '../xrpl-app/api/advance');
+//      const scriptPath = path.join(scriptsDir, 'fundWallets.js');
+//      const args = ['--network', String(network), '--numberOfWallets', String(numberOfWallets)];
+//      if (recWallets?.trim()) args.push('--recWallets', recWallets.trim());
+//      if (concurrency) args.push('--concurrency', String(concurrency));
+
+//      const child = spawn(process.execPath, [scriptPath, ...args], {
+//           cwd: scriptsDir,
+//           env: { ...process.env, NODE_NO_WARNINGS: '1' },
+//           windowsHide: true,
+//      });
+
+//      const sendEvent = payload => {
+//           if (!res.destroyed) res.write(`data: ${JSON.stringify(payload)}\n\n`);
+//      };
+//      let stderrFilterBuffer = '';
+//      const sendFilteredStderr = data => {
+//           stderrFilterBuffer += data;
+//           const warningStart = stderrFilterBuffer.indexOf('(node:');
+//           if (warningStart === 0 || (warningStart > 0 && stderrFilterBuffer.slice(warningStart).startsWith('(node:'))) {
+//                const warningEnd = stderrFilterBuffer.indexOf('(Use `node --trace-warnings ...`');
+//                if (warningEnd >= 0) {
+//                     const lineEnd = stderrFilterBuffer.indexOf('\n', warningEnd);
+//                     stderrFilterBuffer = lineEnd >= 0 ? stderrFilterBuffer.slice(lineEnd + 1) : '';
+//                     if (stderrFilterBuffer) sendEvent({ type: 'stderr', data: stderrFilterBuffer });
+//                     stderrFilterBuffer = '';
+//                }
+//                return;
+//           }
+//           if (stderrFilterBuffer && !stderrFilterBuffer.includes('(node:')) {
+//                sendEvent({ type: 'stderr', data: stderrFilterBuffer });
+//                stderrFilterBuffer = '';
+//           }
+//      };
+//      child.stdout.on('data', data => sendEvent({ type: 'stdout', data: data.toString() }));
+//      child.stderr.on('data', data => sendFilteredStderr(data.toString()));
+//      child.on('error', error => sendEvent({ type: 'error', data: error.message }));
+//      child.on('close', code => {
+//           sendEvent({ type: 'done', exitCode: code });
+//           res.end();
+//      });
+//      res.on('close', () => {
+//           if (!res.writableEnded && child.exitCode === null) child.kill();
+//      });
+// });
 
 app.post('/api/advance/create-liquidity', (req, res) => {
      const body = req.body || {};

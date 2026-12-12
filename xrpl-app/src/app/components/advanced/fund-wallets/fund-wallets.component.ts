@@ -215,6 +215,50 @@ export class FundWalletsComponent {
 
      // ---- Run ----
 
+     // async run(): Promise<void> {
+     //      this.error.set('');
+     //      this.output.set('');
+     //      if (!this.network.trim() || !this.numberOfWallets || this.numberOfWallets < 1) {
+     //           this.error.set('Network and a positive number of wallets are required.');
+     //           return;
+     //      }
+
+     //      this.running.set(true);
+     //      try {
+     //           const response = await fetch('/api/advance/fund-wallets', {
+     //                method: 'POST',
+     //                headers: { 'Content-Type': 'application/json' },
+     //                body: JSON.stringify({
+     //                     network: this.network.trim(),
+     //                     numberOfWallets: this.numberOfWallets,
+     //                     recWallets: this.recWallets,
+     //                     concurrency: this.concurrency,
+     //                }),
+     //           });
+
+     //           if (!response.ok) {
+     //                const result = await response.json();
+     //                throw new Error(result.error || 'Unable to start the fund wallet script.');
+     //           }
+
+     //           const result = await response.json();
+
+     //           // Output the logs returned from the backend
+     //           this.output.set(result.logs);
+
+     //           if (!result.success) {
+     //                this.error.set('The funding process completed with some errors. Check the output.');
+     //           }
+
+     //           this.selectedRecipientWallet = '';
+     //           this.recWallets = '';
+     //      } catch (err: unknown) {
+     //           this.error.set(this.getErrorMessage(err));
+     //      } finally {
+     //           this.running.set(false);
+     //      }
+     // }
+
      async run(): Promise<void> {
           this.error.set('');
           this.output.set('');
