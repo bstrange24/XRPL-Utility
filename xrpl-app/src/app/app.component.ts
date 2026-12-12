@@ -425,4 +425,8 @@ export class AppComponent extends WalletDestinationBase implements OnInit {
           const url = this.router.url;
           return url === '/sign-transactions' || url.startsWith('/sign-transactions?') || url.startsWith('/sign-transactions/');
      }
+
+     refreshAllWalletBalances(): void {
+          // Implement the logic to refresh all wallets here
+     }
 }
