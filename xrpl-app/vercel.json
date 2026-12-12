@@ -9,7 +9,11 @@
           },
           {
                "source": "/api/advance/create-liquidity",
-               "destination": "/api/advance/create-liquidity.ts"
+               "destination": "/api/advance/createLiquidity.ts"
+          },
+          {
+               "source": "/api/advance/create-liquidity/stream",
+               "destination": "/api/advance/create-liquidity/stream"
           },
           {
                "source": "/api/(.*)",

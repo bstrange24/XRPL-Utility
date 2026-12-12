@@ -77,7 +77,7 @@
                          <p class="create-liquidity-empty">No seeds added yet. Type a seed above and press Enter.</p>
                          }
 
-                         <p class="create-liquidity-help">Order matters: the first seed will be used as the Seller (Hot).</p>
+                         <p class="create-liquidity-help">Order matters: the first seed is Hot (buy), the second is Warm (sell), and the third is Cold (issuer).</p>
                     </div>
                </div>
           </div>
@@ -204,7 +204,7 @@
      } @if (output()) {
      <div class="create-liquidity-output-block">
           <label for="liquidity-output">Script output</label>
-          <pre id="liquidity-output" aria-live="polite">{{ output() }}</pre>
+          <pre #liquidityOutput id="liquidity-output" aria-live="polite">{{ output() }}</pre>
      </div>
      }
 </section>

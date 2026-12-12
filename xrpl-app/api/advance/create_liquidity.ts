@@ -18,8 +18,8 @@ import * as xrpl from 'xrpl';
  *   - Reserve values are read from server_info rather than hardcoded.
  *
  * Run with Node's built-in env-file support:
- *   node --env-file=.env create_liquidity.js --net=devnet --currency=BOB --buy --sell --report
- *   node create_liquidity.js --net=devnet --currency=APEX --steps=5 --base=5 --midPrice=1.1 --spread=20 --minPrice=0.05 --maxPrice=2.1 --trust --issue --fund=all --buy --sell --reportFormat=table --reportDepth=15
+ *   npx tsx create_liquidity.ts --net=devnet --currency=BOB --buy --sell --report
+ *   npx tsx create_liquidity.ts --net=devnet --currency=APEX --steps=5 --base=5 --midPrice=1.1 --spread=20 --minPrice=0.05 --maxPrice=2.1 --trust --issue --fund=all --buy --sell --reportFormat=table --reportDepth=15
  */
 
 const DEFAULTS = {
@@ -62,17 +62,20 @@ const WALLET_SEEDS = {
 //      cold: 'ssNu5gTe8LeLRndZaCBimgTDtBgC1',
 // };
 
-async function main() {
-     const args = parseArgs();
+export async function main(
+     argv: string[] = process.argv.slice(2),
+     walletSeeds: { warm: string; hot: string; cold: string } = WALLET_SEEDS,
+) {
+     const args = parseArgs(argv);
      if (args.help || args.h) {
           printHelp();
           return;
      }
 
-     validateWalletSeeds();
+     validateWalletSeeds(walletSeeds);
 
-     const netArg = args.net || 'devnet';
-     const NET = DEFAULTS.netnames[netArg] || netArg;
+     const netArg = String(args.net || 'devnet');
+     const NET = (DEFAULTS.netnames as Record<string, string>)[netArg] || netArg;
      const CURRENCY = validateCurrency(args.currency || DEFAULTS.currency);
      const steps = parsePositiveInt(args.steps, DEFAULTS.steps, 'steps');
      const baseAmount = parsePositiveNumber(args.base, DEFAULTS.baseAmount, 'base');
@@ -99,9 +102,9 @@ async function main() {
           throw new Error('--reportFormat must be table or json.');
      }
 
-     const cold = xrpl.Wallet.fromSeed(WALLET_SEEDS.cold, { algorithm: 'secp256k1' });
-     const hot = xrpl.Wallet.fromSeed(WALLET_SEEDS.hot, { algorithm: 'secp256k1' });
-     const warm = xrpl.Wallet.fromSeed(WALLET_SEEDS.warm, { algorithm: 'secp256k1' });
+     const cold = xrpl.Wallet.fromSeed(walletSeeds.cold, { algorithm: xrpl.ECDSA.secp256k1 });
+     const hot = xrpl.Wallet.fromSeed(walletSeeds.hot, { algorithm: xrpl.ECDSA.secp256k1 });
+     const warm = xrpl.Wallet.fromSeed(walletSeeds.warm, { algorithm: xrpl.ECDSA.secp256k1 });
 
      console.log(`Connecting to ${NET}`);
      console.log(`Concurrency: ${CONCURRENCY}`);
@@ -194,7 +197,7 @@ async function main() {
 
 function printHelp() {
      console.log(`
-Usage: node --env-file=.env create_liquidity.js [options]
+Usage: npx tsx create_liquidity.ts [options]
 
 Options:
   --net=devnet|testnet|WSS_URL
@@ -227,7 +230,7 @@ Environment:
 }
 
 function parseArgs(argv = process.argv.slice(2)) {
-     const args = {};
+     const args: Record<string, string | boolean> = {};
      for (const raw of argv) {
           if (!raw.startsWith('--')) continue;
           const value = raw.slice(2);
@@ -241,8 +244,8 @@ function parseArgs(argv = process.argv.slice(2)) {
      return args;
 }
 
-function validateWalletSeeds() {
-     const missing = Object.entries(WALLET_SEEDS)
+function validateWalletSeeds(walletSeeds: { warm: string; hot: string; cold: string }) {
+     const missing = Object.entries(walletSeeds)
           .filter(([, seed]) => !seed)
           .map(([role]) => `${role.toUpperCase()}_WALLET_SEED`);
      if (missing.length) {
@@ -665,7 +668,7 @@ async function getAllAccountOffers(client, address) {
      const allOffers = [];
      let marker;
      for (let page = 0; page < MAX_PAGES; page++) {
-          const request = { command: 'account_offers', account: address, ledger_index: 'validated', limit: 400 };
+          const request: any = { command: 'account_offers', account: address, ledger_index: 'validated', limit: 400 };
           if (marker !== undefined) request.marker = marker;
           const response = await client.request(request);
           allOffers.push(...(response.result.offers || []));
@@ -691,7 +694,7 @@ async function getAllBookOffers(client, takerGets, takerPays) {
      const offers = [];
      let marker;
      for (let page = 0; page < MAX_PAGES; page++) {
-          const request = {
+          const request: any = {
                command: 'book_offers',
                taker_gets: takerGets,
                taker_pays: takerPays,
@@ -1092,7 +1095,10 @@ function ensureNoCrossing(midPrice, spreadPercent, minPrice, maxPrice) {
      return { maxBuyPrice, minBuyPrice, minSellPrice, maxSellPrice, adjusted };
 }
 
-main().catch(error => {
-     console.error('\nFatal error:', formatError(error));
-     process.exitCode = 1;
-});
+if (process.argv[1]?.replace(/\\/g, '/').endsWith('/create_liquidity.ts')) {
+     main().catch(error => {
+          console.error('\nFatal error:', formatError(error));
+          process.exitCode = 1;
+     });
+}
+

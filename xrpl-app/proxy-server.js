@@ -396,21 +396,6 @@ app.post('/api/advance/fund-wallets', async (req, res) => {
      }
 });
 
-// app.post('/api/advance/fund-wallets', (req, res) => {
-//      const { network, numberOfWallets, recWallets, concurrency } = req.body;
-//      if (!network || !numberOfWallets) {
-//           return res.status(400).json({ error: 'Network and number of wallets are required.' });
-//      }
-//      if (!/^wss?:\/\//i.test(network)) {
-//           return res.status(400).json({ error: 'Network must be a WebSocket URL.' });
-//      }
-
-//      const args = ['--network', String(network), '--numberOfWallets', String(numberOfWallets)];
-//      if (recWallets?.trim()) args.push('--recWallets', recWallets.trim());
-//      if (concurrency) args.push('--concurrency', String(concurrency));
-//      runSetupScript('fundWallets.js', args, res);
-// });
-
 app.post('/api/advance/fund-wallets/stream', async (req, res) => {
      const { network, numberOfWallets, recWallets, concurrency = 5 } = req.body;
 
@@ -491,72 +476,20 @@ app.post('/api/advance/fund-wallets/stream', async (req, res) => {
      }
 });
 
-// app.post('/api/advance/fund-wallets/stream', (req, res) => {
-//      const { network, numberOfWallets, recWallets, concurrency } = req.body;
-//      if (!network || !numberOfWallets) {
-//           return res.status(400).json({ error: 'Network and number of wallets are required.' });
-//      }
-//      if (!/^wss?:\/\//i.test(network)) {
-//           return res.status(400).json({ error: 'Network must be a WebSocket URL.' });
-//      }
-
-//      res.setHeader('Content-Type', 'text/event-stream');
-//      res.setHeader('Cache-Control', 'no-cache');
-//      res.setHeader('Connection', 'keep-alive');
-//      res.flushHeaders();
-
-//      const scriptsDir = path.resolve(__dirname, '../xrpl-app/api/advance');
-//      const scriptPath = path.join(scriptsDir, 'fundWallets.js');
-//      const args = ['--network', String(network), '--numberOfWallets', String(numberOfWallets)];
-//      if (recWallets?.trim()) args.push('--recWallets', recWallets.trim());
-//      if (concurrency) args.push('--concurrency', String(concurrency));
-
-//      const child = spawn(process.execPath, [scriptPath, ...args], {
-//           cwd: scriptsDir,
-//           env: { ...process.env, NODE_NO_WARNINGS: '1' },
-//           windowsHide: true,
-//      });
-
-//      const sendEvent = payload => {
-//           if (!res.destroyed) res.write(`data: ${JSON.stringify(payload)}\n\n`);
-//      };
-//      let stderrFilterBuffer = '';
-//      const sendFilteredStderr = data => {
-//           stderrFilterBuffer += data;
-//           const warningStart = stderrFilterBuffer.indexOf('(node:');
-//           if (warningStart === 0 || (warningStart > 0 && stderrFilterBuffer.slice(warningStart).startsWith('(node:'))) {
-//                const warningEnd = stderrFilterBuffer.indexOf('(Use `node --trace-warnings ...`');
-//                if (warningEnd >= 0) {
-//                     const lineEnd = stderrFilterBuffer.indexOf('\n', warningEnd);
-//                     stderrFilterBuffer = lineEnd >= 0 ? stderrFilterBuffer.slice(lineEnd + 1) : '';
-//                     if (stderrFilterBuffer) sendEvent({ type: 'stderr', data: stderrFilterBuffer });
-//                     stderrFilterBuffer = '';
-//                }
-//                return;
-//           }
-//           if (stderrFilterBuffer && !stderrFilterBuffer.includes('(node:')) {
-//                sendEvent({ type: 'stderr', data: stderrFilterBuffer });
-//                stderrFilterBuffer = '';
-//           }
-//      };
-//      child.stdout.on('data', data => sendEvent({ type: 'stdout', data: data.toString() }));
-//      child.stderr.on('data', data => sendFilteredStderr(data.toString()));
-//      child.on('error', error => sendEvent({ type: 'error', data: error.message }));
-//      child.on('close', code => {
-//           sendEvent({ type: 'done', exitCode: code });
-//           res.end();
-//      });
-//      res.on('close', () => {
-//           if (!res.writableEnded && child.exitCode === null) child.kill();
-//      });
-// });
-
 app.post('/api/advance/create-liquidity', (req, res) => {
+     return res.status(410).json({ error: 'Use /api/advance/create-liquidity/stream.' });
+});
+
+app.post('/api/advance/create-liquidity/stream', (req, res) => {
      const body = req.body || {};
      if (!body.net) return res.status(400).json({ error: 'Network is required.' });
      if (!body.hotSeed?.trim() || !body.warmSeed?.trim() || !body.coldSeed?.trim()) {
           return res.status(400).json({ error: 'Hot, Warm, and Cold wallet seeds are required.' });
      }
+
+     res.setHeader('Content-Type', 'text/event-stream');
+     res.setHeader('Cache-Control', 'no-cache');
+     res.setHeader('Connection', 'keep-alive');
 
      const args = [`--net=${String(body.net)}`];
      if (body.currency) args.push(`--currency=${String(body.currency).toUpperCase()}`);
@@ -572,10 +505,34 @@ app.post('/api/advance/create-liquidity', (req, res) => {
      for (const flag of ['trust', 'issue', 'buy', 'sell', 'cancel', 'reset', 'report', 'dry-run']) {
           if (body[flag] === true) args.push(`--${flag}`);
      }
-     runSetupScript('create_liquidity.js', args, res, {
-          HOT_WALLET_SEED: body.hotSeed.trim(),
-          WARM_WALLET_SEED: body.warmSeed.trim(),
-          COLD_WALLET_SEED: body.coldSeed.trim(),
+
+     const scriptsDir = path.resolve(__dirname, 'api/advance');
+     const scriptPath = path.join(scriptsDir, 'create_liquidity.ts');
+     const tsxCli = path.join(__dirname, 'node_modules', 'tsx', 'dist', 'cli.mjs');
+     const child = spawn(process.execPath, [tsxCli, scriptPath, ...args], {
+          cwd: scriptsDir,
+          env: {
+               ...process.env,
+               HOT_WALLET_SEED: body.hotSeed.trim(),
+               WARM_WALLET_SEED: body.warmSeed.trim(),
+               COLD_WALLET_SEED: body.coldSeed.trim(),
+          },
+          windowsHide: true,
+     });
+
+     const sendEvent = (type, data, exitCode) => {
+          res.write(`data: ${JSON.stringify({ type, data, exitCode })}\n\n`);
+     };
+     child.stdout.on('data', data => sendEvent('stdout', data.toString()));
+     child.stderr.on('data', data => sendEvent('stderr', data.toString()));
+     child.on('error', error => {
+          sendEvent('error', error.message);
+          sendEvent('done', '', 1);
+          res.end();
+     });
+     child.on('close', code => {
+          sendEvent('done', '', code === 0 ? 0 : 1);
+          res.end();
      });
 });
 
