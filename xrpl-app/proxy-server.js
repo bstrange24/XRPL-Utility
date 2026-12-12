@@ -254,7 +254,7 @@ app.post('/api/derive/secretNumbers', async (req, res) => {
 });
 
 function runSetupScript(scriptName, args, res, scriptEnv = {}) {
-     const scriptsDir = path.resolve(__dirname, '../setup_scripts');
+     const scriptsDir = path.resolve(__dirname, '../xrpl-app/api/advance');
      const scriptPath = path.join(scriptsDir, scriptName);
 
      console.log('========== VERCEL SCRIPT DEBUG ==========');
@@ -339,7 +339,7 @@ app.post('/api/advance/fund-wallets/stream', (req, res) => {
      res.setHeader('Connection', 'keep-alive');
      res.flushHeaders();
 
-     const scriptsDir = path.resolve(__dirname, '../setup_scripts');
+     const scriptsDir = path.resolve(__dirname, '../xrpl-app/api/advance');
      const scriptPath = path.join(scriptsDir, 'fundWallets.js');
      const args = ['--network', String(network), '--numberOfWallets', String(numberOfWallets)];
      if (recWallets?.trim()) args.push('--recWallets', recWallets.trim());
