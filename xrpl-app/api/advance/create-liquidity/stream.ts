@@ -1,6 +1,5 @@
 import { main as runCreateLiquidity } from '../create_liquidity.js';
-
-export const config = { runtime: 'nodejs' };
+import type { VercelRequest, VercelResponse } from '@vercel/node';
 
 function buildArgs(body: Record<string, unknown>): string[] {
      const args = [`--net=${String(body['net'] || 'devnet')}`];
@@ -16,57 +15,49 @@ function buildArgs(body: Record<string, unknown>): string[] {
      return args;
 }
 
-export default async function handler(req: Request) {
+export default async function handler(req: VercelRequest, res: VercelResponse) {
      if (req.method !== 'POST') {
-          return new Response('Method Not Allowed', { status: 405 });
+          return res.status(405).json({ error: 'Method not allowed' });
      }
 
-     const body = await req.json() as Record<string, unknown>;
+     const body = (req.body || {}) as Record<string, unknown>;
      const hotSeed = String(body['hotSeed'] || process.env['HOT_WALLET_SEED'] || '').trim();
      const warmSeed = String(body['warmSeed'] || process.env['WARM_WALLET_SEED'] || '').trim();
      const coldSeed = String(body['coldSeed'] || process.env['COLD_WALLET_SEED'] || '').trim();
      if (!hotSeed || !warmSeed || !coldSeed) {
-          return Response.json({ error: 'Hot, Warm, and Cold wallet seeds are required.' }, { status: 400 });
+          return res.status(400).json({ error: 'Hot, Warm, and Cold wallet seeds are required.' });
      }
 
-     const stream = new ReadableStream({
-          async start(controller) {
-               const sendEvent = (type: string, data: string, exitCode?: number) => {
-                    controller.enqueue(new TextEncoder().encode(`data: ${JSON.stringify({ type, data, exitCode })}\n\n`));
-               };
+     res.setHeader('Content-Type', 'text/event-stream');
+     res.setHeader('Cache-Control', 'no-cache');
+     res.setHeader('Connection', 'keep-alive');
 
-               const originals = {
-                    log: console.log,
-                    warn: console.warn,
-                    error: console.error,
-                    table: console.table,
-               };
-               console.log = (...values: unknown[]) => sendEvent('stdout', `${values.map(String).join(' ')}\n`);
-               console.warn = (...values: unknown[]) => sendEvent('stderr', `${values.map(String).join(' ')}\n`);
-               console.error = (...values: unknown[]) => sendEvent('stderr', `${values.map(String).join(' ')}\n`);
-               console.table = (value: unknown) => sendEvent('stdout', `${JSON.stringify(value, null, 2)}\n`);
+     const sendEvent = (type: string, data: string, exitCode?: number) => {
+          res.write(`data: ${JSON.stringify({ type, data, exitCode })}\n\n`);
+     };
 
-               try {
-                    await runCreateLiquidity(buildArgs(body), { hot: hotSeed, warm: warmSeed, cold: coldSeed });
-                    sendEvent('done', '', 0);
-               } catch (error: unknown) {
-                    sendEvent('error', error instanceof Error ? error.message : String(error));
-                    sendEvent('done', '', 1);
-               } finally {
-                    console.log = originals.log;
-                    console.warn = originals.warn;
-                    console.error = originals.error;
-                    console.table = originals.table;
-                    controller.close();
-               }
-          },
-     });
+     const originals = {
+          log: console.log,
+          warn: console.warn,
+          error: console.error,
+          table: console.table,
+     };
+     console.log = (...values: unknown[]) => sendEvent('stdout', `${values.map(String).join(' ')}\n`);
+     console.warn = (...values: unknown[]) => sendEvent('stderr', `${values.map(String).join(' ')}\n`);
+     console.error = (...values: unknown[]) => sendEvent('stderr', `${values.map(String).join(' ')}\n`);
+     console.table = (value: unknown) => sendEvent('stdout', `${JSON.stringify(value, null, 2)}\n`);
 
-     return new Response(stream, {
-          headers: {
-               'Content-Type': 'text/event-stream',
-               'Cache-Control': 'no-cache',
-               Connection: 'keep-alive',
-          },
-     });
+     try {
+          await runCreateLiquidity(buildArgs(body), { hot: hotSeed, warm: warmSeed, cold: coldSeed });
+          sendEvent('done', '', 0);
+     } catch (error: unknown) {
+          sendEvent('error', error instanceof Error ? error.message : String(error));
+          sendEvent('done', '', 1);
+     } finally {
+          console.log = originals.log;
+          console.warn = originals.warn;
+          console.error = originals.error;
+          console.table = originals.table;
+          res.end();
+     }
 }
