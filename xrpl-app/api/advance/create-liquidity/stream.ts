@@ -3,8 +3,8 @@ import { main as runCreateLiquidity } from '../create_liquidity';
 export const config = { runtime: 'nodejs' };
 
 function buildArgs(body: Record<string, unknown>): string[] {
-     const args = [`--net=${String(body.net || 'devnet')}`];
-     if (body.currency) args.push(`--currency=${String(body.currency).toUpperCase()}`);
+     const args = [`--net=${String(body['net'] || 'devnet')}`];
+     if (body['currency']) args.push(`--currency=${String(body['currency']).toUpperCase()}`);
      for (const key of ['steps', 'base', 'midPrice', 'spread', 'minPrice', 'maxPrice', 'fund', 'reportFormat', 'reportDepth']) {
           if (body[key] !== undefined && body[key] !== null && body[key] !== '') {
                args.push(`--${key}=${String(body[key])}`);
@@ -22,9 +22,9 @@ export default async function handler(req: Request) {
      }
 
      const body = await req.json() as Record<string, unknown>;
-     const hotSeed = String(body.hotSeed || process.env.HOT_WALLET_SEED || '').trim();
-     const warmSeed = String(body.warmSeed || process.env.WARM_WALLET_SEED || '').trim();
-     const coldSeed = String(body.coldSeed || process.env.COLD_WALLET_SEED || '').trim();
+     const hotSeed = String(body['hotSeed'] || process.env['HOT_WALLET_SEED'] || '').trim();
+     const warmSeed = String(body['warmSeed'] || process.env['WARM_WALLET_SEED'] || '').trim();
+     const coldSeed = String(body['coldSeed'] || process.env['COLD_WALLET_SEED'] || '').trim();
      if (!hotSeed || !warmSeed || !coldSeed) {
           return Response.json({ error: 'Hot, Warm, and Cold wallet seeds are required.' }, { status: 400 });
      }

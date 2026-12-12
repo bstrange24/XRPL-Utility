@@ -835,7 +835,7 @@ async function createSellOffers(client, wallet, issuer, currency, steps, baseAmo
 // Offer cancellation
 // -----------------------------------------------------------------------------
 
-async function cancelAllOffers(client, wallet, dryRun, label = 'WALLET') {
+async function cancelAllOffers(client: xrpl.Client, wallet: xrpl.Wallet, dryRun: boolean, label = 'WALLET') {
      try {
           const offers = await getAllAccountOffers(client, wallet.address);
           if (!offers.length) {
@@ -849,7 +849,7 @@ async function cancelAllOffers(client, wallet, dryRun, label = 'WALLET') {
           }
           const info = await client.request({ command: 'account_info', account: wallet.address, ledger_index: 'current' });
           const startingSequence = info.result.account_data.Sequence;
-          const txs = offers.map((offer, index) => ({
+          const txs = offers.map((offer: any, index: number) => ({
                TransactionType: 'OfferCancel',
                Account: wallet.address,
                Sequence: startingSequence + index,
@@ -867,7 +867,7 @@ async function cancelAllOffers(client, wallet, dryRun, label = 'WALLET') {
 // Reserve checks
 // -----------------------------------------------------------------------------
 
-async function getReserveRequirements(client) {
+async function getReserveRequirements(client: xrpl.Client) {
      const response = await client.request({ command: 'server_info' });
      const validated = response.result.info?.validated_ledger;
      const base = Number(validated?.reserve_base_xrp);
@@ -878,7 +878,7 @@ async function getReserveRequirements(client) {
      return { baseReserveXrp: base, ownerReserveXrp: increment };
 }
 
-async function checkReserveRequirement(client, wallet, numNewOffers = 0) {
+async function checkReserveRequirement(client: xrpl.Client, wallet: xrpl.Wallet, numNewOffers = 0) {
      const [infoResponse, reserves] = await Promise.all([client.request({ command: 'account_info', account: wallet.address, ledger_index: 'current' }), getReserveRequirements(client)]);
      const account = infoResponse.result.account_data;
      const balance = dropsToXrp(account.Balance);
@@ -896,7 +896,7 @@ async function checkReserveRequirement(client, wallet, numNewOffers = 0) {
      return available;
 }
 
-function dropsToXrp(value) {
+function dropsToXrp(value: string | number) {
      return Number(value) / 1_000_000;
 }
 
@@ -904,13 +904,13 @@ function dropsToXrp(value) {
 // Order-book verification and reporting
 // -----------------------------------------------------------------------------
 
-async function debugOffers(client, wallet, label) {
+async function debugOffers(client: xrpl.Client, wallet: xrpl.Wallet, label: string) {
      try {
           const offers = await getAllAccountOffers(client, wallet.address);
           console.log(`\n=== ${label} offers on ${wallet.address}: ${offers.length} ===`);
           if (!offers.length) return;
           console.table(
-               offers.map((offer, index) => ({
+               offers.map((offer: any, index: number) => ({
                     '#': index + 1,
                     Sequence: offer.seq,
                     Quality: offer.quality,
@@ -923,13 +923,16 @@ async function debugOffers(client, wallet, label) {
      }
 }
 
-function formatLedgerAmount(value) {
+function formatLedgerAmount(value: unknown) {
      if (typeof value === 'string') return `${dropsToXrp(value).toFixed(6)} XRP`;
-     if (value && typeof value === 'object') return `${value.value} ${value.currency}`;
+     if (value && typeof value === 'object') {
+          const amount = value as { value?: string | number; currency?: string };
+          return `${amount.value} ${amount.currency}`;
+     }
      return '0';
 }
 
-async function assertBookNotCrossed(client, issuer, currency) {
+async function assertBookNotCrossed(client: xrpl.Client, issuer: xrpl.Wallet, currency: string) {
      try {
           const [bids, asks] = await Promise.all([getAllBookOffers(client, { currency: 'XRP' }, { currency, issuer: issuer.address }), getAllBookOffers(client, { currency, issuer: issuer.address }, { currency: 'XRP' })]);
           if (!bids.length || !asks.length) {
@@ -945,14 +948,14 @@ async function assertBookNotCrossed(client, issuer, currency) {
      }
 }
 
-function bestRate(offer, side) {
+function bestRate(offer: any, side: 'bid' | 'ask') {
      const gets = getOfferAmount(offer.taker_gets_funded ?? offer.taker_gets ?? offer.TakerGets);
      const pays = getOfferAmount(offer.taker_pays_funded ?? offer.taker_pays ?? offer.TakerPays);
      if (gets <= 0 || pays <= 0) return side === 'bid' ? 0 : Infinity;
      return side === 'bid' ? gets / pays : pays / gets;
 }
 
-async function generateReport(client, issuer, currency, tradeDepthXrp, format) {
+async function generateReport(client: xrpl.Client, issuer: xrpl.Wallet, currency: string, tradeDepthXrp: number, format: string) {
      try {
           const [askOffers, bidOffers] = await Promise.all([getAllBookOffers(client, { currency, issuer: issuer.address }, { currency: 'XRP' }), getAllBookOffers(client, { currency: 'XRP' }, { currency, issuer: issuer.address })]);
           console.log(`  ASK offers (${currency} → XRP): ${askOffers.length}`);
@@ -972,7 +975,7 @@ async function generateReport(client, issuer, currency, tradeDepthXrp, format) {
      }
 }
 
-function printReportTable(report) {
+function printReportTable(report: any) {
      console.log('\n=== Order Book Report ===');
      console.log(`Currency: ${report.currency}\n`);
      for (const [label, metrics] of [
@@ -997,7 +1000,7 @@ function printReportTable(report) {
      console.log('========================\n');
 }
 
-function computeBookMetrics(offers, tradeDepthXrp, side) {
+function computeBookMetrics(offers: any[], tradeDepthXrp: number, side: 'bid' | 'ask') {
      let totalToken = 0;
      let totalXrp = 0;
      const rates = [];
@@ -1005,7 +1008,7 @@ function computeBookMetrics(offers, tradeDepthXrp, side) {
      let depthToken = 0;
      let depthXrp = 0;
 
-     for (const offer of offers) {
+      for (const offer of offers) {
           const gets = getFundedGets(offer);
           const pays = getFundedPays(offer);
           if (gets <= 0 || pays <= 0) continue;
@@ -1049,21 +1052,24 @@ function computeBookMetrics(offers, tradeDepthXrp, side) {
      };
 }
 
-function getFundedGets(offer) {
+function getFundedGets(offer: any) {
      return getOfferAmount(offer.taker_gets_funded ?? offer.taker_gets ?? offer.TakerGets);
 }
 
-function getFundedPays(offer) {
+function getFundedPays(offer: any) {
      return getOfferAmount(offer.taker_pays_funded ?? offer.taker_pays ?? offer.TakerPays);
 }
 
-function getOfferAmount(value) {
+function getOfferAmount(value: unknown) {
      if (value == null) return 0;
      if (typeof value === 'string') {
           if (/^\d+$/.test(value)) return dropsToXrp(value);
           return Number(value) || 0;
      }
-     if (typeof value === 'object' && value.value !== undefined) return Number(value.value) || 0;
+     if (typeof value === 'object') {
+          const amount = value as { value?: string | number };
+          if (amount.value !== undefined) return Number(amount.value) || 0;
+     }
      return 0;
 }
 
@@ -1071,7 +1077,7 @@ function getOfferAmount(value) {
 // Price ladder
 // -----------------------------------------------------------------------------
 
-function ensureNoCrossing(midPrice, spreadPercent, minPrice, maxPrice) {
+function ensureNoCrossing(midPrice: number, spreadPercent: number, minPrice: number, maxPrice: number) {
      const halfSpread = spreadPercent / 200;
      let maxBuyPrice = midPrice * (1 - halfSpread);
      let minSellPrice = midPrice * (1 + halfSpread);
