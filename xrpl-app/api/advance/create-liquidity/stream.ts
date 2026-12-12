@@ -15,6 +15,40 @@ function buildArgs(body: Record<string, unknown>): string[] {
      return args;
 }
 
+function formatTable(value: unknown): string {
+     const cleanText = (text: unknown) =>
+          String(text ?? '')
+               .replace(/\x1B(?:[@-_]|\[[0-?]*[ -/]*[@-~])/g, '')
+               .replace(/[\u200E\u200F\u202A-\u202E\u2066-\u2069]/g, '');
+
+     if (!Array.isArray(value) || value.length === 0) {
+          return typeof value === 'object' && value !== null
+               ? JSON.stringify(value, null, 2).replace(/[\u200E\u200F\u202A-\u202E\u2066-\u2069]/g, '')
+               : cleanText(value);
+     }
+
+     const rows = value as Record<string, unknown>[];
+     const columns = Array.from(new Set(rows.flatMap(row => Object.keys(row))));
+     const data = rows.map(row =>
+          Object.fromEntries(columns.map(column => [column, cleanText(row[column])]))
+     );
+     const widths = columns.map(column =>
+          Math.max(column.length, ...data.map(row => row[column].length))
+     );
+     const border = `+${widths.map(width => '-'.repeat(width + 2)).join('+')}+`;
+     const header = `| ${columns.map((column, index) => column.padEnd(widths[index])).join(' | ')} |`;
+     const body = data.map(row =>
+          `| ${columns.map((column, index) => row[column].padEnd(widths[index])).join(' | ')} |`
+     ).join('\n');
+     return [border, header, border, body, border].join('\n');
+}
+
+function cleanText(text: unknown): string {
+     return String(text ?? '')
+          .replace(/\x1B(?:[@-_]|\[[0-?]*[ -/]*[@-~])/g, '')
+          .replace(/[\u200E\u200F\u202A-\u202E\u2066-\u2069]/g, '');
+}
+
 export default async function handler(req: VercelRequest, res: VercelResponse) {
      if (req.method !== 'POST') {
           return res.status(405).json({ error: 'Method not allowed' });
@@ -31,9 +65,11 @@ export default async function handler(req: VercelRequest, res: VercelResponse) {
      res.setHeader('Content-Type', 'text/event-stream');
      res.setHeader('Cache-Control', 'no-cache');
      res.setHeader('Connection', 'keep-alive');
+     res.setHeader('X-Accel-Buffering', 'no');
+     res.flushHeaders?.();
 
      const sendEvent = (type: string, data: string, exitCode?: number) => {
-          res.write(`data: ${JSON.stringify({ type, data, exitCode })}\n\n`);
+          res.write(`data: ${JSON.stringify({ type, data: cleanText(data), exitCode })}\n\n`);
      };
 
      const originals = {
@@ -45,7 +81,7 @@ export default async function handler(req: VercelRequest, res: VercelResponse) {
      console.log = (...values: unknown[]) => sendEvent('stdout', `${values.map(String).join(' ')}\n`);
      console.warn = (...values: unknown[]) => sendEvent('stderr', `${values.map(String).join(' ')}\n`);
      console.error = (...values: unknown[]) => sendEvent('stderr', `${values.map(String).join(' ')}\n`);
-     console.table = (value: unknown) => sendEvent('stdout', `${JSON.stringify(value, null, 2)}\n`);
+     console.table = (value: unknown) => sendEvent('stdout', `${formatTable(value)}\n`);
 
      try {
           await runCreateLiquidity(buildArgs(body), { hot: hotSeed, warm: warmSeed, cold: coldSeed });
@@ -58,6 +94,6 @@ export default async function handler(req: VercelRequest, res: VercelResponse) {
           console.warn = originals.warn;
           console.error = originals.error;
           console.table = originals.table;
-          res.end();
      }
+     return res.end();
 }
