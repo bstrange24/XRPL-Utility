@@ -1,5 +1,5 @@
 import type { VercelRequest, VercelResponse } from '@vercel/node';
-import { main as runCreateLiquidity } from './create_liquidity.ts';
+import { main as runCreateLiquidity } from './create_liquidity.js';
 
 function buildArgs(body: Record<string, unknown>): string[] {
      const args = [`--net=${String(body['net'] || 'devnet')}`];
