@@ -6,6 +6,8 @@ import { ConnectionGuardService } from '../../../../services/shared/connection-g
 import { AccountConfiguratorStoreService } from '../../../../services/account-configurator/account-configurator-store/account-configurator-store.service';
 import { LUCIDE_ICONS, LucideIconProvider, icons } from 'lucide-angular';
 import { ActivatedRoute } from '@angular/router';
+import { WalletManagerService } from '../../../../services/wallets/manager/wallet-manager.service';
+import { XrplTxOptionsStore } from '../../../shared/stores/xrpl-tx-options.store';
 
 describe('AccountDeleteFormComponent', () => {
      let component: AccountDeleteFormComponent;
@@ -16,6 +18,8 @@ describe('AccountDeleteFormComponent', () => {
      let txUiService: any;
      let accountConfiguratorStoreService: any;
      let route: any;
+     let xrplTxOptionsStore: any;
+     let walletManager: any;
 
      // Mock data
      const mockView = {
@@ -51,16 +55,29 @@ describe('AccountDeleteFormComponent', () => {
                regularKeySigningEnabled: signal(false),
           };
 
+          walletManager = { wallets: signal([]) };
+          xrplTxOptionsStore = {
+               isMemoEnabled: jasmine.createSpy('isMemoEnabled').and.returnValue(false),
+               useMultiSign: jasmine.createSpy('useMultiSign').and.returnValue(false),
+               isRegularKeyAddress: jasmine.createSpy('isRegularKeyAddress').and.returnValue(false),
+               isTicket: jasmine.createSpy('isTicket').and.returnValue(false),
+               isSimulateEnabled: jasmine.createSpy('isSimulateEnabled').and.returnValue(false),
+          };
+
           await TestBed.configureTestingModule({
                imports: [AccountDeleteFormComponent],
                providers: [
                     { provide: ConnectionGuardService, useValue: connectionGuard },
                     { provide: TransactionUiService, useValue: txUiService },
                     { provide: AccountConfiguratorStoreService, useValue: accountConfiguratorStoreService },
+                    { provide: WalletManagerService, useValue: walletManager },
+                    { provide: XrplTxOptionsStore, useValue: xrplTxOptionsStore },
                     { provide: LUCIDE_ICONS, useValue: new LucideIconProvider(icons), multi: true },
                     { provide: ActivatedRoute, useValue: route },
                ],
-          }).compileComponents();
+          })
+               .overrideComponent(AccountDeleteFormComponent, { set: { template: '<div></div>' } })
+               .compileComponents();
 
           fixture = TestBed.createComponent(AccountDeleteFormComponent);
           component = fixture.componentInstance;
@@ -223,6 +240,108 @@ describe('AccountDeleteFormComponent', () => {
                txUiService.wantsOptions.set(true);
                fixture.detectChanges();
                expect(component.txUiService.wantsOptions()).toBeTrue();
+          });
+     });
+
+     describe('Validation and helper behavior', () => {
+          it('should compute wallet presence', () => {
+               walletManager.wallets.set([{ address: 'rWallet' }]);
+               expect(component.hasWallets()).toBeTrue();
+               walletManager.wallets.set([]);
+               expect(component.hasWallets()).toBeFalse();
+          });
+
+          it('should return false for deletion when destination validation fails', () => {
+               component.onDestinationValidationChange(false);
+               expect(component.canDeleteWallet()).toBeFalse();
+          });
+
+          it('should normalize missing options validation fields', () => {
+               component.onOptionsValidationChange({ hasError: true, message: '', errors: null as any });
+               expect(component.validationErrorMessages()).not.toContain('');
+          });
+
+          it('should report options errors through hasValidationErrors', () => {
+               component.onDestinationValidationChange(true);
+               component.onOptionsValidationChange({ hasError: true, message: '', errors: ['Invalid URI'] });
+               txUiService.wantsOptions.set(true);
+               fixture.detectChanges();
+               expect(component.hasValidationErrors()).toBeTrue();
+               txUiService.wantsOptions.set(false);
+               fixture.detectChanges();
+               expect(component.hasValidationErrors()).toBeFalse();
+          });
+
+          it('should detect each enabled transaction option', () => {
+               xrplTxOptionsStore.useMultiSign.and.returnValue(true);
+               expect(component.hasAnyOptionEnabled()).toBeTrue();
+               xrplTxOptionsStore.useMultiSign.and.returnValue(false);
+               xrplTxOptionsStore.isRegularKeyAddress.and.returnValue(true);
+               expect(component.hasAnyOptionEnabled()).toBeTrue();
+               xrplTxOptionsStore.isRegularKeyAddress.and.returnValue(false);
+               xrplTxOptionsStore.isTicket.and.returnValue(true);
+               expect(component.hasAnyOptionEnabled()).toBeTrue();
+               xrplTxOptionsStore.isTicket.and.returnValue(false);
+               xrplTxOptionsStore.isSimulateEnabled.and.returnValue(true);
+               expect(component.hasAnyOptionEnabled()).toBeTrue();
+          });
+          it('should enable deletion only with a valid destination and valid options', () => {
+               component.onDestinationValidationChange(true);
+               component.onOptionsValidationChange({ hasError: false, message: '', errors: [] });
+               expect(component.canDeleteWallet()).toBeTrue();
+
+               component.onOptionsValidationChange({ hasError: true, message: 'Invalid option', errors: ['Invalid URI'] });
+               fixture.componentRef.setInput('wantsOptions', true);
+               fixture.detectChanges();
+               expect(component.canDeleteWallet()).toBeFalse();
+               expect(component.validationErrorMessages()).toContain('Invalid URI');
+          });
+
+          it('should expose destination and options validation errors', () => {
+               component.onDestinationValidationChange(false);
+               fixture.componentRef.setInput('wantsOptions', false);
+               fixture.detectChanges();
+               expect(component.validationErrorMessages()).toContain('Destination address is invalid. Please enter a valid XRP address.');
+               expect(component.hasValidationErrors()).toBeTrue();
+          });
+
+          it('should toggle destination and optional-field helpers', () => {
+               component.toggleDestinationHelper();
+               component.toggleOptionalFieldsHelper();
+               expect(component.showDeleteDestinationHelper()).toBeTrue();
+               expect(component.showOptionalFieldsHelper()).toBeTrue();
+          });
+
+          it('should detect enabled transaction options', () => {
+               xrplTxOptionsStore.isMemoEnabled.and.returnValue(true);
+               expect(component.hasAnyOptionEnabled()).toBeTrue();
+          });
+
+          it('should detect regular-key-only transaction options', () => {
+               xrplTxOptionsStore.isMemoEnabled.and.returnValue(false);
+               xrplTxOptionsStore.useMultiSign.and.returnValue(false);
+               xrplTxOptionsStore.isRegularKeyAddress.and.returnValue(true);
+               xrplTxOptionsStore.isTicket.and.returnValue(false);
+               xrplTxOptionsStore.isSimulateEnabled.and.returnValue(false);
+               expect(component.hasAnyOptionEnabled()).toBeTrue();
+          });
+
+          it('should detect ticket-only transaction options', () => {
+               xrplTxOptionsStore.isMemoEnabled.and.returnValue(false);
+               xrplTxOptionsStore.useMultiSign.and.returnValue(false);
+               xrplTxOptionsStore.isRegularKeyAddress.and.returnValue(false);
+               xrplTxOptionsStore.isTicket.and.returnValue(true);
+               xrplTxOptionsStore.isSimulateEnabled.and.returnValue(false);
+               expect(component.hasAnyOptionEnabled()).toBeTrue();
+          });
+
+          it('should detect simulate-only transaction options', () => {
+               xrplTxOptionsStore.isMemoEnabled.and.returnValue(false);
+               xrplTxOptionsStore.useMultiSign.and.returnValue(false);
+               xrplTxOptionsStore.isRegularKeyAddress.and.returnValue(false);
+               xrplTxOptionsStore.isTicket.and.returnValue(false);
+               xrplTxOptionsStore.isSimulateEnabled.and.returnValue(true);
+               expect(component.hasAnyOptionEnabled()).toBeTrue();
           });
      });
 

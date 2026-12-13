@@ -74,6 +74,7 @@ describe('SendChecksComponent', () => {
           explorerUrl: signal('https://testnet.xrpl.org/'),
           clearAllOptionsAndMessages: jasmine.createSpy('clearAllOptionsAndMessages'),
           clearAllFields: jasmine.createSpy('clearAllFields'),
+          disableAdditionalFields: jasmine.createSpy('disableAdditionalFields'),
           resetCurrentStepToIdle: jasmine.createSpy('resetCurrentStepToIdle'),
           setTxResultSignal: jasmine.createSpy('setTxResultSignal'),
           txResultSignal: signal([]),
@@ -151,10 +152,15 @@ describe('SendChecksComponent', () => {
           checkExpirationDate,
           destination,
           checkIdSearchQuery,
-          amount: signal(0),
+          amount: signal(''),
+          totalCheckAmount: signal(''),
+          deliverMinAmount: signal(''),
+          useDeliverMin: signal(false),
+          checkCreator: signal(''),
           checkIdField: jasmine.createSpy('checkIdField').and.returnValue(''),
           resetCheckFields: jasmine.createSpy('resetCheckFields'),
           getAll: jasmine.createSpy('getAll').and.returnValue({}),
+          setCheckExpirationDate: jasmine.createSpy('setCheckExpirationDate').and.callFake((value: string) => checkExpirationDate.set(value)),
           setField: jasmine.createSpy('setField').and.callFake((field: string, value: any) => {
                const map: Record<string, any> = {
                     outstandingChecksCollapsed,
@@ -298,7 +304,7 @@ describe('SendChecksComponent', () => {
                     { provide: TransactionDropdownService, useValue: dropdownMock },
                     { provide: XrplDateService, useValue: {} },
                     { provide: MptUtilService, useValue: {} },
-                    { provide: ConnectionGuardService, useValue: { isConnected: signal(true) } },
+                    { provide: ConnectionGuardService, useValue: { isConnected: signal(true), isConnectionReady: jasmine.createSpy('isConnectionReady').and.returnValue(true) } },
                     {
                          provide: ActivatedRoute,
                          useValue: {
@@ -339,7 +345,7 @@ describe('SendChecksComponent', () => {
      });
 
      it('should render standardized card and sticky action surfaces', () => {
-          component.viewModel.activeTab.set('createCheck');
+          component.checksTransactionViewModelService.activeTab.set('createCheck');
           fixture.detectChanges();
           const card = fixture.nativeElement.querySelector('.card-base');
           const actionBar = fixture.nativeElement.querySelector('.main-button-section');
@@ -526,7 +532,7 @@ describe('SendChecksComponent', () => {
                const validAddress = 'rnq5JCxrS2qFRRc9J8CMa8ib991J4WXhf6';
                dropdownMock.getFinalDestinationAddress.and.returnValue(validAddress);
 
-               checksStoreMock.amount.set(100);
+               checksStoreMock.amount.set('100');
 
                orchestrator.executeCheckTx.and.resolveTo({ success: true, hash: 'abc123' });
 

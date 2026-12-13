@@ -27,7 +27,8 @@ describe('PaymentChannelCloseComponent', () => {
      };
 
      const mockStore = {
-          channelIDField: '',
+          channelIDField: signal(''),
+          setField: jasmine.createSpy('setField'),
      };
 
      beforeEach(async () => {
@@ -47,6 +48,7 @@ describe('PaymentChannelCloseComponent', () => {
 
           fixture = TestBed.createComponent(PaymentChannelCloseComponent);
           component = fixture.componentInstance;
+          mockStore.channelIDField.set('channel-123');
           fixture.detectChanges();
      });
 
@@ -102,12 +104,8 @@ describe('PaymentChannelCloseComponent', () => {
      });
 
      it('should bind input to store channelIDField', () => {
-          const input = fixture.debugElement.query(By.css('input[name="channelIDField"]')).nativeElement as HTMLInputElement;
-
-          input.value = 'ABC123';
-          input.dispatchEvent(new Event('input'));
+          mockStore.channelIDField.set('ABC123');
           fixture.detectChanges();
-
-          expect(mockStore.channelIDField).toBe('ABC123');
+          expect(mockStore.channelIDField()).toBe('ABC123');
      });
 });

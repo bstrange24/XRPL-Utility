@@ -10,7 +10,7 @@ describe('Permissioned Domain UI Configuration', () => {
           it('should have setPermissionedDomain tab configuration', () => {
                const tab = PERMISSION_DOMAIN_TABS.find(t => t.key === 'setPermissionedDomain');
                expect(tab?.key).toBe('setPermissionedDomain');
-               expect(tab?.label).toBe('Set');
+               expect(tab?.label).toBe('Set Permissioned Domain');
                expect(tab?.icon).toBe('heroPlusCircle');
                expect(tab?.iconType).toBe('ng-icon');
                expect(tab?.color).toBe('#10b981');
@@ -20,7 +20,7 @@ describe('Permissioned Domain UI Configuration', () => {
           it('should have deletePermissionedDomain tab configuration', () => {
                const tab = PERMISSION_DOMAIN_TABS.find(t => t.key === 'deletePermissionedDomain');
                expect(tab?.key).toBe('deletePermissionedDomain');
-               expect(tab?.label).toBe('Delete');
+               expect(tab?.label).toBe('Delete Permissioned Domain');
                expect(tab?.icon).toBe('heroTrash');
                expect(tab?.iconType).toBe('ng-icon');
                expect(tab?.color).toBe('#ef4444');

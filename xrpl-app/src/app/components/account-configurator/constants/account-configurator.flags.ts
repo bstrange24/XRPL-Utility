@@ -30,7 +30,7 @@ export const XRPL_ACCOUNT_DEFAULT_FLAGS: Readonly<XrplAccountFlags> = {
 // Define this in your service or a constants file
 export const FLAG_LABELS: Record<string, string> = {
      disableMasterKey: 'Disable Master Key',
-     noFreeze: 'Prevent Freezing Trust Lines',
+     noFreeze: 'No Freeze',
      allowTrustLineClawback: 'Allow Trust Line Clawback',
      defaultRipple: 'Enable Rippling',
      depositAuth: 'Require Deposit Auth',

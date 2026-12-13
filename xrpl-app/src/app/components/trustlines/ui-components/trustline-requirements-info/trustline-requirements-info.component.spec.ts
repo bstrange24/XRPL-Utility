@@ -32,21 +32,21 @@ describe('TrustlineRequirementsInfoComponent', () => {
      });
 
      describe('isExpanded signal', () => {
-          it('should default to false', () => {
-               expect(component.isExpanded()).toBeFalse();
+          it('should default to true', () => {
+               expect(component.isExpanded()).toBeTrue();
           });
 
           it('should toggle to true when button clicked', () => {
                component.toggleExpanded();
-               expect(component.isExpanded()).toBeTrue();
+               expect(component.isExpanded()).toBeFalse();
           });
 
           it('should toggle back to false', () => {
                component.toggleExpanded();
-               expect(component.isExpanded()).toBeTrue();
+               expect(component.isExpanded()).toBeFalse();
 
                component.toggleExpanded();
-               expect(component.isExpanded()).toBeFalse();
+               expect(component.isExpanded()).toBeTrue();
           });
      });
 

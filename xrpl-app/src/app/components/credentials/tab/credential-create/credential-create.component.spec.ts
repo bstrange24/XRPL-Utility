@@ -5,6 +5,8 @@ import { CredentialStore } from '../../../../services/credentials/credential-sto
 import { CredentialUtilService } from '../../../../services/credentials/credential-util/credential-util.service';
 import { ConnectionGuardService } from '../../../../services/shared/connection-guard/connection-guard.service';
 import { TransactionUiService } from '../../../../services/transaction-ui/transaction-ui.service';
+import { XrplTxOptionsStore } from '../../../shared/stores/xrpl-tx-options.store';
+import { CredentialValidatorService } from '../../../../services/shared/validators/credential-validator/credential-validator.service';
 
 describe('CredentialCreateComponent', () => {
      let component: CredentialCreateComponent;
@@ -15,6 +17,8 @@ describe('CredentialCreateComponent', () => {
      let credentialUtilService: any;
      let connectionGuardService: any;
      let txUiService: any;
+     let credentialValidatorService: any;
+     let xrplTxOptionsStore: any;
 
      // Mock data
      const mockView = {
@@ -34,10 +38,12 @@ describe('CredentialCreateComponent', () => {
           credentialStore = {
                setField: jasmine.createSpy('setField'),
                getField: jasmine.createSpy('getField'),
+                credentialType: signal(''),
           };
 
           credentialUtilService = {
                validateCredential: jasmine.createSpy('validateCredential'),
+               setCredentialType: jasmine.createSpy('setCredentialType'),
           };
 
           connectionGuardService = {
@@ -51,6 +57,20 @@ describe('CredentialCreateComponent', () => {
                clearAllOptionsAndMessages: jasmine.createSpy('clearAllOptionsAndMessages'),
                toggleOptions: jasmine.createSpy('toggleOptions'),
           };
+          credentialValidatorService = {
+               onCredentialTypeInput: jasmine.createSpy('onCredentialTypeInput'),
+               isCredentialTypeLengthValid: jasmine.createSpy('isCredentialTypeLengthValid').and.returnValue(true),
+               isCredentialTypeInvalid: jasmine.createSpy('isCredentialTypeInvalid').and.returnValue(false),
+               isCredentialTypeValid: jasmine.createSpy('isCredentialTypeValid').and.returnValue(true),
+               credentialTypeErrorMessage: jasmine.createSpy('credentialTypeErrorMessage').and.returnValue('Invalid credential type'),
+          };
+          xrplTxOptionsStore = {
+               isMemoEnabled: jasmine.createSpy('isMemoEnabled').and.returnValue(false),
+               useMultiSign: jasmine.createSpy('useMultiSign').and.returnValue(false),
+               isRegularKeyAddress: jasmine.createSpy('isRegularKeyAddress').and.returnValue(false),
+               isTicket: jasmine.createSpy('isTicket').and.returnValue(false),
+               isSimulateEnabled: jasmine.createSpy('isSimulateEnabled').and.returnValue(false),
+          };
 
           await TestBed.configureTestingModule({
                imports: [CredentialCreateComponent],
@@ -59,6 +79,8 @@ describe('CredentialCreateComponent', () => {
                     { provide: CredentialUtilService, useValue: credentialUtilService },
                     { provide: ConnectionGuardService, useValue: connectionGuardService },
                     { provide: TransactionUiService, useValue: txUiService },
+                    { provide: CredentialValidatorService, useValue: credentialValidatorService },
+                    { provide: XrplTxOptionsStore, useValue: xrplTxOptionsStore },
                ],
           })
                .overrideComponent(CredentialCreateComponent, { set: { template: '<div></div>' } })
@@ -73,6 +95,8 @@ describe('CredentialCreateComponent', () => {
           fixture.componentRef.setInput('selectedDestinationItem', mockSelectedDestinationItem);
           fixture.componentRef.setInput('destinationSearchQuery', mockDestinationSearchQuery);
           fixture.componentRef.setInput('canSubmit', false);
+          fixture.componentRef.setInput('wantsOptions', false);
+          fixture.componentRef.setInput('tab', 'createCredential');
 
           fixture.detectChanges();
      });
@@ -279,6 +303,64 @@ describe('CredentialCreateComponent', () => {
 
           it('should have txUiService injected', () => {
                expect(component.txUiService).toBe(txUiService);
+          });
+     });
+
+     describe('validation and helper behavior', () => {
+          it('should track subject validation and credential type input', () => {
+               component.onSubjectValidationChange(true);
+               component.onCredentialTypeInput({ target: { value: 'KYC' } } as unknown as Event);
+               expect(credentialValidatorService.onCredentialTypeInput).toHaveBeenCalled();
+          });
+
+          it('should clear credential type through the util service', () => {
+               component.clearCredentialType();
+               expect(credentialUtilService.setCredentialType).toHaveBeenCalledWith('');
+               expect(component.credentialTypeInteracted()).toBeFalse();
+          });
+
+          it('should toggle all helper panels independently', () => {
+               component.toggleSubjectHelper();
+               component.toggleCredentialTypeHelper();
+               component.toggleOptionalFieldsHelper();
+               expect(component.showSubjectHelper()).toBeTrue();
+               expect(component.showCredentialTypeHelper()).toBeTrue();
+               expect(component.showOptionalFieldsHelper()).toBeTrue();
+          });
+
+          it('should validate submitted options', () => {
+               txUiService.wantsOptions.set(true);
+               component.onOptionsValidationChange({ hasError: true, message: 'Invalid options', errors: ['URI is invalid'] });
+               expect(component.hasUserInteracted()).toBeTrue();
+               expect(component.validationErrorMessages()).toContain('URI is invalid');
+          });
+
+          it('should compute disabled and enabled option state', () => {
+               xrplTxOptionsStore.isMemoEnabled.and.returnValue(true);
+               expect(component.hasAnyOptionEnabled()).toBeTrue();
+               component.onSubjectValidationChange(true);
+               credentialStore.credentialType.set('KYC');
+               expect(component.canCreateCredential()).toBeTrue();
+          });
+
+          it('should block create when subject or credential type is missing', () => {
+               component.onSubjectValidationChange(false);
+               credentialStore.credentialType.set('');
+               expect(component.canCreateCredential()).toBeFalse();
+          });
+
+          it('should expose credential type styling and length validation', () => {
+               credentialStore.credentialType.set('KYC');
+               expect(component.shouldShowCredentialTypeError()).toBeFalse();
+               expect(component.isCredentialTypeValidForStyling()).toBeTrue();
+               expect(component.isCredentialTypeLengthValid()).toBeTrue();
+          });
+
+          it('should reset validation interaction signals when resetValidation changes', () => {
+               component.hasUserInteracted.set(true);
+               fixture.componentRef.setInput('resetValidation', 1);
+               fixture.detectChanges();
+               expect(component.hasUserInteracted()).toBeFalse();
           });
      });
 

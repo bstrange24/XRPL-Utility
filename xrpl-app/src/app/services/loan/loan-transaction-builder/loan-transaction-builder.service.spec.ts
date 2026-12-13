@@ -35,7 +35,7 @@ describe('LoanTransactionBuilderService', () => {
      it('should honor the amount passed to LoanPay for XRP payments', () => {
           const wallet = { address: 'rWallet' } as any;
           const env = { fee: '12', ledgerInfo: { lastIndex: 100 } } as any;
-          const loanState = { paymentAmount: '5', selectedLoanId: 'loan-1' } as any;
+          const loanState = { paymentAmount: '5', selectedLoanId: 'loan-1', loanBrokerId: 'broker-1' } as any;
           const vault = { existingVaults: [{ id: 'vault-1', Asset: 'XRP' }] };
           const loanBroker = { existingBrokers: [{ id: 'broker-1', VaultID: 'vault-1' }] };
 

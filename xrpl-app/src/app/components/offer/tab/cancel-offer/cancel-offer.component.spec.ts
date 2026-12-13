@@ -46,7 +46,9 @@ describe('CancelOfferTabComponent', () => {
           };
 
           viewSpy = {
+               walletManagerService: { currentWallet: signal({ address: 'rWallet', classicAddress: 'rWallet' }) },
                formatAmount: jasmine.createSpy('formatAmount').and.callFake((amount: any) => {
+                    if (typeof amount === 'string') return { value: amount, currency: 'XRP', issuer: '' };
                     return {
                          value: amount.value,
                          currency: amount.currency,
@@ -93,6 +95,7 @@ describe('CancelOfferTabComponent', () => {
 
           fixture = TestBed.createComponent(CancelOfferTabComponent);
           component = fixture.componentInstance;
+          spyOn(component, 'ngOnDestroy').and.stub();
 
           // Mock ViewChild elements
           component.offerDropdownInput = { nativeElement: { getBoundingClientRect: () => ({ width: 300 }) } } as ElementRef;

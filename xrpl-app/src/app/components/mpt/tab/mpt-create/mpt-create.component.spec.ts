@@ -33,7 +33,12 @@ describe('MptCreateComponent', () => {
                metadataByteLength: jasmine.createSpy('metadataByteLength').and.returnValue(0),
           };
 
-          mptUtil = {};
+          mptUtil = {
+               flags: jasmine.createSpy('flags').and.returnValue({}),
+               getFlagsValue: jasmine.createSpy('getFlagsValue').and.returnValue(0),
+               metadataIsValid: jasmine.createSpy('metadataIsValid').and.returnValue(true),
+               metadataByteLength: jasmine.createSpy('metadataByteLength').and.returnValue(0),
+          };
 
           await TestBed.configureTestingModule({
                imports: [MptCreateComponent],

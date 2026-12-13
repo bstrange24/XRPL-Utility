@@ -11,7 +11,7 @@ describe('DID UI Configuration', () => {
                const tab = DID_TABS.find(t => t.key === 'setDid');
                expect(tab).toBeDefined();
                expect(tab?.key).toBe('setDid');
-               expect(tab?.label).toBe('Set');
+               expect(tab?.label).toBe('Set DID');
                expect(tab?.icon).toBe('heroPlusCircle');
                expect(tab?.iconType).toBe('ng-icon');
                expect(tab?.color).toBe('#10b981');
@@ -22,7 +22,7 @@ describe('DID UI Configuration', () => {
                const tab = DID_TABS.find(t => t.key === 'deleteDid');
                expect(tab).toBeDefined();
                expect(tab?.key).toBe('deleteDid');
-               expect(tab?.label).toBe('Delete');
+               expect(tab?.label).toBe('Delete DID');
                expect(tab?.icon).toBe('heroTrash');
                expect(tab?.iconType).toBe('ng-icon');
                expect(tab?.color).toBe('#ef4444');

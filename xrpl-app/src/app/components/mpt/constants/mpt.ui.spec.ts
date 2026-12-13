@@ -10,7 +10,7 @@ describe('MPT UI Configuration', () => {
           it('should have createMpt tab configuration', () => {
                const tab = MPT_TABS.find(t => t.key === 'createMpt');
                expect(tab?.key).toBe('createMpt');
-               expect(tab?.label).toBe('Create');
+               expect(tab?.label).toBe('Create MPT');
                expect(tab?.icon).toBe('heroPlusCircle');
                expect(tab?.iconType).toBe('ng-icon');
                expect(tab?.color).toBe('#10b981');
@@ -30,7 +30,7 @@ describe('MPT UI Configuration', () => {
           it('should have sendMpt tab configuration', () => {
                const tab = MPT_TABS.find(t => t.key === 'sendMpt');
                expect(tab?.key).toBe('sendMpt');
-               expect(tab?.label).toBe('Send');
+               expect(tab?.label).toBe('Send MPT');
                expect(tab?.icon).toBe('heroPaperAirplane');
                expect(tab?.iconType).toBe('ng-icon');
                expect(tab?.color).toBe('#10b981');
@@ -40,14 +40,14 @@ describe('MPT UI Configuration', () => {
           it('should have confidentialMpt tab configuration', () => {
                const tab = MPT_TABS.find(t => t.key === 'confidentialMpt');
                expect(tab?.key).toBe('confidentialMpt');
-               expect(tab?.label).toBe('Confidential');
+               expect(tab?.label).toBe('Confidential MPT');
                expect(tab?.iconType).toBe('ng-icon');
           });
 
           it('should have lockMpt tab configuration', () => {
                const tab = MPT_TABS.find(t => t.key === 'lockMpt');
                expect(tab?.key).toBe('lockMpt');
-               expect(tab?.label).toBe('Lock/Unlock');
+               expect(tab?.label).toBe('Lock / Unlock MPT');
                expect(tab?.icon).toBe('heroLockOpen');
                expect(tab?.iconType).toBe('ng-icon');
                expect(tab?.color).toBe('#c084fc');
@@ -57,7 +57,7 @@ describe('MPT UI Configuration', () => {
           it('should have clawbackMpt tab configuration', () => {
                const tab = MPT_TABS.find(t => t.key === 'clawbackMpt');
                expect(tab?.key).toBe('clawbackMpt');
-               expect(tab?.label).toBe('Clawback');
+               expect(tab?.label).toBe('Clawback MPT');
                expect(tab?.icon).toBe('heroArrowUturnLeft');
                expect(tab?.iconType).toBe('ng-icon');
                expect(tab?.color).toBe('#3b82f6');
@@ -67,7 +67,7 @@ describe('MPT UI Configuration', () => {
           it('should have destroyMpt tab configuration', () => {
                const tab = MPT_TABS.find(t => t.key === 'destroyMpt');
                expect(tab?.key).toBe('destroyMpt');
-               expect(tab?.label).toBe('Destroy');
+               expect(tab?.label).toBe('Destroy MPT');
                expect(tab?.icon).toBe('heroTrash');
                expect(tab?.iconType).toBe('ng-icon');
                expect(tab?.color).toBe('#ef4444');

@@ -58,6 +58,7 @@ describe('ChecksCreateComponent', () => {
                               checkExpirationDate: signal(''),
                               enableExpirationDate: signal(false),
                               setField: jasmine.createSpy('setField'),
+                              setCheckExpirationDate: jasmine.createSpy('setCheckExpirationDate'),
                          },
                     },
                     { provide: CurrencyStoreService, useValue: currencyStoreService },
@@ -84,6 +85,9 @@ describe('ChecksCreateComponent', () => {
 
           fixture = TestBed.createComponent(ChecksCreateComponent);
           component = fixture.componentInstance;
+          fixture.componentRef.setInput('destinationItems', []);
+          fixture.componentRef.setInput('selectedDestinationItem', null);
+          fixture.componentRef.setInput('destinationSearchQuery', '');
           fixture.detectChanges();
      });
 

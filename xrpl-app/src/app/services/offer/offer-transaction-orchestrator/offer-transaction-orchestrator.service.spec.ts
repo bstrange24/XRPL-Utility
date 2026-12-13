@@ -12,6 +12,7 @@ import { OfferState } from '../offer-store/offer-store.service';
 import { OfferTxType, OfferTxConfig } from '../../../components/offer/constants/offer.types';
 import { AppConstants } from '../../../core/app.constants';
 import * as xrpl from 'xrpl';
+import { UtilsService } from '../../utils/util-service/utils.service';
 
 // Mock classes
 class MockTxEnvironmentService {
@@ -29,12 +30,15 @@ class MockTransactionUiService {
      clearAllOptionsAndMessages = jasmine.createSpy();
      setTxResultSignal = jasmine.createSpy();
      addTxHashSignal = jasmine.createSpy();
+     addTxResultSignal = jasmine.createSpy();
+     currentStep = { set: jasmine.createSpy() };
      explorerUrl = jasmine.createSpy().and.returnValue('https://explorer.xrpl.org/');
 }
 
 class MockToastService {
      success = jasmine.createSpy();
      error = jasmine.createSpy();
+     info = jasmine.createSpy();
 }
 
 class MockTransactionOptionalFieldsService {
@@ -52,6 +56,11 @@ class MockXrplTransactionOrchestratorService {
 class MockOfferTransactionBuilderService {
      buildOfferCreateTx = jasmine.createSpy();
      buildOfferCancelTx = jasmine.createSpy();
+}
+
+class MockUtilsService {
+     isTxSuccessful = jasmine.createSpy().and.returnValue(true);
+     getTransactionResultMessage = jasmine.createSpy().and.returnValue('');
 }
 
 describe('OfferTransactionOrchestratorService', () => {
@@ -136,6 +145,7 @@ describe('OfferTransactionOrchestratorService', () => {
                     { provide: SufficentAccountBalanceService, useValue: sufficentAccountBalanceService },
                     { provide: XrplTransactionOrchestratorService, useValue: xrplTransactionOrchestratorService },
                     { provide: OfferTransactionBuilderService, useValue: offerTransactionBuilderService },
+                    { provide: UtilsService, useValue: new MockUtilsService() },
                ],
           });
 
@@ -230,6 +240,7 @@ describe('OfferTransactionOrchestratorService', () => {
                     mockTx = { TransactionType: 'OfferCreate', LastLedgerSequence: 123460 };
                     offerTransactionBuilderService.buildOfferCreateTx.and.returnValue(mockTx);
                     transactionOptionalFieldsService.setTxOptionalFields.and.returnValue(Promise.resolve());
+                     xrplTransactionService.waitForFinalOutcome.and.returnValue(Promise.resolve({ success: true }));
                     createConfig = {
                          offer: mockOffer,
                          account: mockAccount,
@@ -360,7 +371,7 @@ describe('OfferTransactionOrchestratorService', () => {
 
                     const result = await service.executeOfferTx('cancelOffer', simulateConfig);
 
-                    expect(toastService.success).toHaveBeenCalledWith('Simulated cancel of 3 offer(s) successfully!', AppConstants.TOAST.SUCCESS);
+                    expect(toastService.success.calls.mostRecent().args[0]).toBe('Simulated cancel of 3 offer(s) successfully!');
                     expect(result.success).toBe(true);
                });
 

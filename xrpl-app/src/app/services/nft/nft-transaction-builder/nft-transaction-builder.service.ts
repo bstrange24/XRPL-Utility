@@ -141,68 +141,26 @@ export class NftTransactionBuilderService {
      }
 
      buildBuyNftOfferDataTx(wallet: xrpl.Wallet, env: PrepareTxEnvironmentResult, nft: any, currency: any) {
-          let sendMax;
-          if (currency.currency === 'XRP') {
-               sendMax = this.xrplTransactionService.buildSendMaxAmount('XRP', '', nft.amount, false).sendMax;
-          } else {
-               sendMax = this.xrplTransactionService.buildSendMaxAmount(currency.currencyCode, currency.currencyIssuer ?? '', nft.amount, false).sendMax;
-          }
-
-          const tx: xrpl.NFTokenCreateOffer = {
-               TransactionType: 'NFTokenCreateOffer',
+          const tx: xrpl.NFTokenAcceptOffer = {
+               TransactionType: 'NFTokenAcceptOffer',
                Account: wallet.classicAddress,
-               NFTokenID: nft.nftId,
-               Amount: sendMax,
+               NFTokenSellOffer: nft.nftOfferId,
                Fee: env.fee,
                Flags: 0,
                LastLedgerSequence: env.ledgerInfo.lastIndex + AppConstants.LAST_LEDGER_ADD_TIME,
           };
-
-          if (nft.destination) {
-               tx.Destination = nft.destination;
-          }
-
-          if (nft.expiration) {
-               const rippleTime = this.utilsService.toRippleTime(nft.expiration);
-               if (rippleTime <= env.ledgerInfo.currentRippleTime) {
-                    throw new Error('NFT expiration time must be in the future');
-               }
-               this.utilsService.setExpiration(tx, Number(rippleTime));
-          }
-
           return tx;
      }
 
      buildSellNftOfferDataTx(wallet: xrpl.Wallet, env: PrepareTxEnvironmentResult, nft: any, currency: any) {
-          let sendMax;
-          if (currency.currency === 'XRP') {
-               sendMax = this.xrplTransactionService.buildSendMaxAmount('XRP', '', nft.amount, false).sendMax;
-          } else {
-               sendMax = this.xrplTransactionService.buildSendMaxAmount(currency.currencyCode, currency.currencyIssuer ?? '', nft.amount, false).sendMax;
-          }
-
-          const tx: xrpl.NFTokenCreateOffer = {
-               TransactionType: 'NFTokenCreateOffer',
+          const tx: xrpl.NFTokenAcceptOffer = {
+               TransactionType: 'NFTokenAcceptOffer',
                Account: wallet.classicAddress,
-               NFTokenID: nft.nftId,
-               Amount: sendMax,
+               NFTokenBuyOffer: nft.nftOfferId,
                Fee: env.fee,
                Flags: 1,
                LastLedgerSequence: env.ledgerInfo.lastIndex + AppConstants.LAST_LEDGER_ADD_TIME,
           };
-
-          if (nft.destination) {
-               tx.Destination = nft.destination;
-          }
-
-          if (nft.expiration) {
-               const rippleTime = this.utilsService.toRippleTime(nft.expiration);
-               if (rippleTime <= env.ledgerInfo.currentRippleTime) {
-                    throw new Error('NFT expiration time must be in the future');
-               }
-               this.utilsService.setExpiration(tx, Number(rippleTime));
-          }
-
           return tx;
      }
 

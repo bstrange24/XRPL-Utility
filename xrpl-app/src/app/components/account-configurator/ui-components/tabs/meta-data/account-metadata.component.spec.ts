@@ -35,7 +35,7 @@ describe('AccountMetadataComponent', () => {
                nfTokenMinterAddress: signal(''),
                delegatorAddress: signal(''),
                transferRate: signal(''),
-               number: signal(0),
+               tickSize: signal(''),
                domain: signal(''),
                isMessageKey: signal(false),
                multiSigningEnabled: signal(false),

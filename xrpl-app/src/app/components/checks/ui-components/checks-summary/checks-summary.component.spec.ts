@@ -53,7 +53,7 @@ describe('ChecksSummaryComponent', () => {
                currentStep: signal('idle'),
                wantsOptions: signal(false),
           };
-          checkUtilService = jasmine.createSpyObj('CheckUtilService', ['onCheckSelected']);
+          checkUtilService = jasmine.createSpyObj('CheckUtilService', ['onCheckSelected', 'onCheckSelectedInUi']);
           checksTransactionViewModelService = {
                infoData: infoDataSignal,
                activeTab: signal('createCheck'),

@@ -40,6 +40,14 @@ describe('ConditionalEscrowComponent', () => {
                cancelAfter: signal(''),
                finishAfter: signal(''),
                resetEscrowFields: jasmine.createSpy('resetEscrowFields'),
+               setEnableFinishAfter: jasmine.createSpy('setEnableFinishAfter'),
+               setEnableCancelAfter: jasmine.createSpy('setEnableCancelAfter'),
+               existingEscrow: signal([]),
+               allEscrowsRaw: signal([]),
+               expiredOrFulfilledEscrows: signal([]),
+               existingIOUs: signal([]),
+               existingMpts: signal([]),
+               escrowSequenceNumber: signal(''),
           };
 
           transactionUiService = {
@@ -352,6 +360,7 @@ describe('ConditionalEscrowComponent', () => {
           });
 
           it('should handle rapid successive updates', () => {
+               escrowStoreService.setField.calls.reset();
                for (let i = 0; i < 10; i++) {
                     component.setCondition(`condition-${i}`);
                     component.setFulfillment(`fulfillment-${i}`);

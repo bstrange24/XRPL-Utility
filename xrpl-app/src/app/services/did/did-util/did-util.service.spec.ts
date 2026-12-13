@@ -424,6 +424,7 @@ describe('DidUtilService', () => {
 
           it('should return waiting message when step is waiting_validation', () => {
                txUiServiceMock.currentStep.set('waiting_validation');
+               txUiServiceMock.stepMessage.and.returnValue('Waiting for ledger validation...');
                expect(service.setDidButtonLabel()).toBe('Waiting for ledger validation...');
           });
 

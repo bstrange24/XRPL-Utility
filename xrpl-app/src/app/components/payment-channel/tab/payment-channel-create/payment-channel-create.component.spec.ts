@@ -4,10 +4,15 @@ import { By } from '@angular/platform-browser';
 import { PaymentChannelCreateComponent } from './payment-channel-create.component';
 import { PaymentChannelStoreService } from '../../../../services/payment-channel/payment-channel-store/payment-channel-store.service';
 import { TransactionUiService } from '../../../../services/transaction-ui/transaction-ui.service';
-import { XrplTxOptionsStore } from '../../../shared/stores/xrpl-tx-options.store';
 import { SelectItem } from '../../../shared/ui-components/select-search-dropdown/select-search-dropdown.component';
 import { LUCIDE_ICONS, LucideIconProvider, icons } from 'lucide-angular';
 import { NO_ERRORS_SCHEMA } from '@angular/core';
+import { XrplTxOptionsStore } from '../../../shared/stores/xrpl-tx-options.store';
+import { ConnectionGuardService } from '../../../../services/shared/connection-guard/connection-guard.service';
+import { UtilsService } from '../../../../services/utils/util-service/utils.service';
+import { AccountConfiguratorUtilService } from '../../../../services/account-configurator/account-configurator-util/account-configurator-util.service';
+import { AmountValidatorService } from '../../../../services/shared/validators/amount-validator/amount-validator.service';
+import { PaymentChannelValidatorService } from '../../../../services/shared/validators/payment-channel-validator/payment-channel-validator.service';
 
 describe('PaymentChannelCreateComponent', () => {
      let component: PaymentChannelCreateComponent;
@@ -43,6 +48,8 @@ describe('PaymentChannelCreateComponent', () => {
                amount: amountSignal,
                settleDelay: settleDelaySignal,
                setField: jasmine.createSpy('setField'),
+               setPaymentChannelCancelAfterTime: jasmine.createSpy('setPaymentChannelCancelAfterTime'),
+               paymentChannelCancelAfterTimeField: signal(''),
           };
 
           txUiService = {
@@ -59,7 +66,35 @@ describe('PaymentChannelCreateComponent', () => {
                providers: [
                     { provide: PaymentChannelStoreService, useValue: paymentChannelStoreService },
                     { provide: TransactionUiService, useValue: txUiService },
-                    { provide: XrplTxOptionsStore, useValue: xrplTxOptionsStore },
+                    { provide: XrplTxOptionsStore, useValue: {
+                         destinationTag,
+                         setIsExpirationEnabled: jasmine.createSpy('setIsExpirationEnabled'),
+                         isExpirationEnabled: signal(false),
+                         isMemoEnabled: signal(false),
+                         useMultiSign: signal(false),
+                         isRegularKeyAddress: signal(false),
+                         isTicket: signal(false),
+                         isSimulateEnabled: signal(false),
+                    } },
+                    { provide: ConnectionGuardService, useValue: { isConnectionReady: () => true } },
+                    { provide: UtilsService, useValue: { preventNegative: jasmine.createSpy('preventNegative') } },
+                    { provide: AccountConfiguratorUtilService, useValue: {} },
+                    { provide: AmountValidatorService, useValue: {
+                         isPaymentChannelAmountValid: () => true,
+                         isPaymentChannelAmountInvalid: () => false,
+                         isAmountOverSpendable: () => false,
+                         spendableXrp: signal('100'),
+                         onAmountInput: jasmine.createSpy('onAmountInput'),
+                         onAmountBlur: jasmine.createSpy('onAmountBlur'),
+                         onAmountKeyPress: jasmine.createSpy('onAmountKeyPress'),
+                    } },
+                    { provide: PaymentChannelValidatorService, useValue: {
+                         isSettleDelayValid: () => true,
+                         isSettleDelayInvalid: () => false,
+                         isSettleDelayTooLarge: () => false,
+                         hasInvalidPaymentChannelExpiration: () => false,
+                         getPaymentChannelExpirationErrorMessage: () => '',
+                    } },
                     { provide: LUCIDE_ICONS, useValue: new LucideIconProvider(icons), multi: true },
                ],
                schemas: [NO_ERRORS_SCHEMA],
@@ -182,12 +217,12 @@ describe('PaymentChannelCreateComponent', () => {
 
      describe('Template rendering', () => {
           it('should display amount input field', () => {
-               const amountInput = fixture.debugElement.query(By.css('input[name="amountField"]'));
+               const amountInput = fixture.debugElement.query(By.css('input[placeholder="e.g. 10.5"]'));
                expect(amountInput).toBeTruthy();
           });
 
           it('should display settle delay input field', () => {
-               const settleDelayInput = fixture.debugElement.query(By.css('input[name="settleDelay"]'));
+               const settleDelayInput = fixture.debugElement.query(By.css('input[placeholder="e.g. 86400"]'));
                expect(settleDelayInput).toBeTruthy();
           });
 
@@ -197,7 +232,7 @@ describe('PaymentChannelCreateComponent', () => {
           });
 
           it('should show optional fields toggle', () => {
-               const toggleLabel = fixture.debugElement.query(By.css('.rounded-xl.border.border-gray-200'));
+               const toggleLabel = fixture.debugElement.query(By.css('.options'));
                expect(toggleLabel).toBeTruthy();
                expect(toggleLabel.nativeElement.textContent).toContain('Include optional fields');
           });

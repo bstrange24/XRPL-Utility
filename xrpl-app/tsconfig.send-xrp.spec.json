@@ -1,0 +1,12 @@
+{
+     "extends": "./tsconfig.spec.json",
+     "compilerOptions": {
+          "types": ["jasmine", "node"]
+     },
+     "include": [
+          "src/app/components/send-xrp/**/*.spec.ts",
+          "src/app/services/send-xrp/**/*.spec.ts",
+          "src/**/*.d.ts",
+          "src/test.ts"
+     ]
+}

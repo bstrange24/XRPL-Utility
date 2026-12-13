@@ -62,4 +62,42 @@ describe('PermissionDomainDeleteFormComponent', () => {
      it('should expose domain items from view model', () => {
           expect(vmMock.domainItems()).toEqual([]);
      });
+
+     it('should update and trim the domain search query', () => {
+          component.handleSearchQueryChange('  domain  ');
+          expect(component.domainSearchQuery()).toBe('domain');
+          component.handleSearchQueryChange('');
+          expect(component.domainSearchQuery()).toBe('');
+     });
+
+     it('should clear search and emit selection for null item', () => {
+          component.domainSearchQuery.set('domain');
+          spyOn(component.onDomainSelected, 'emit');
+          component.handleDomainSelected(null);
+          expect(component.domainSearchQuery()).toBe('');
+          expect(component.onDomainSelected.emit).toHaveBeenCalledWith(null);
+     });
+
+     it('should emit a selected domain item', () => {
+          spyOn(component.onDomainSelected, 'emit');
+          const item = { id: 'domain-1', display: 'Domain 1' };
+          component.handleDomainSelected(item);
+          expect(component.onDomainSelected.emit).toHaveBeenCalledWith(item);
+     });
+
+     it('should update domain validity', () => {
+          component.onDomainValidationChange(true);
+          expect(component.isDomainValid()).toBeTrue();
+          component.onDomainValidationChange(false);
+          expect(component.isDomainValid()).toBeFalse();
+     });
+
+     it('should toggle delete selector and domain-id helpers', () => {
+          expect(component.showPDomainDeleteSelectorHelper()).toBeFalse();
+          component.togglePDomainSelectorHelper();
+          expect(component.showPDomainDeleteSelectorHelper()).toBeTrue();
+          expect(component.showPDomainIdHelper()).toBeFalse();
+          component.togglePDomainIdHelper();
+          expect(component.showPDomainIdHelper()).toBeTrue();
+     });
 });

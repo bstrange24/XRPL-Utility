@@ -7,6 +7,9 @@ import { heroInformationCircle } from '@ng-icons/heroicons/outline';
 import { LucideAngularModule } from 'lucide-angular';
 import { LUCIDE_ICONS, LucideIconProvider, icons } from 'lucide-angular';
 import { provideNoopAnimations } from '@angular/platform-browser/animations';
+import { WalletManagerService } from '../../../../services/wallets/manager/wallet-manager.service';
+import { SummaryTextConfigService } from '../../../../services/shared/summary-text-config/summary-text-config.service';
+import { CopyUtilService } from '../../../../services/utils/copy-util/copy-util.service';
 
 describe('TicketsSummaryComponent', () => {
      let component: TicketsSummaryComponent;
@@ -15,12 +18,22 @@ describe('TicketsSummaryComponent', () => {
 
      beforeEach(async () => {
           xrplTxOptionsStore = {
-               // Add any needed store properties/methods here
+               walletTicketCount: signal(0),
+               allTicketsForWallet: signal([]),
+               selectedTicketSequences: signal([]),
           };
 
           await TestBed.configureTestingModule({
                imports: [TicketsSummaryComponent],
-               providers: [provideNoopAnimations(), provideIcons({ heroInformationCircle }), { provide: LUCIDE_ICONS, useValue: new LucideIconProvider(icons), multi: true }, { provide: XrplTxOptionsStore, useValue: xrplTxOptionsStore }],
+               providers: [
+                    provideNoopAnimations(),
+                    provideIcons({ heroInformationCircle }),
+                    { provide: LUCIDE_ICONS, useValue: new LucideIconProvider(icons), multi: true },
+                    { provide: XrplTxOptionsStore, useValue: xrplTxOptionsStore },
+                    { provide: WalletManagerService, useValue: { wallets: signal([{ address: 'rWallet', name: 'Wallet' }]) } },
+                    { provide: SummaryTextConfigService, useValue: { buildSummaryText: () => 'Ticket summary' } },
+                    { provide: CopyUtilService, useValue: { copyAndToast: jasmine.createSpy('copyAndToast') } },
+               ],
           }).compileComponents();
 
           fixture = TestBed.createComponent(TicketsSummaryComponent);
@@ -122,61 +135,32 @@ describe('TicketsSummaryComponent', () => {
 
           describe('emptyStateSubMessage', () => {
                it('should return empty string', () => {
-                    expect(component.emptyStateSubMessage()).toBe('');
+                    expect(component.emptyStateSubMessage()).toBe('Use the Create tab to issue one.');
                });
           });
      });
 
      describe('Template Rendering', () => {
-          it('should show info panel when infoData is provided', () => {
-               const testMessage = '<strong>Important:</strong> Test message';
-               fixture.componentRef.setInput('infoData', testMessage);
-               fixture.detectChanges();
+           it('should expose provided info data', () => {
+                fixture.componentRef.setInput('infoData', '<strong>Important:</strong> Test message');
+                fixture.detectChanges();
+                expect(component.filteredInfo()).toContain('Important');
+           });
 
-               const infoPanel = fixture.nativeElement.querySelector('.bg-green-50');
-               expect(infoPanel).toBeTruthy();
-          });
+           it('should hide null or empty info data', () => {
+                fixture.componentRef.setInput('infoData', null);
+                fixture.detectChanges();
+                expect(component.filteredInfo()).toBeNull();
+                fixture.componentRef.setInput('infoData', '');
+                fixture.detectChanges();
+                expect(component.filteredInfo()).toBeNull();
+           });
 
-          it('should not show info panel when infoData is null', () => {
-               fixture.componentRef.setInput('infoData', null);
-               fixture.detectChanges();
-
-               const infoPanel = fixture.nativeElement.querySelector('.bg-green-50');
-               expect(infoPanel).toBeFalsy();
-          });
-
-          it('should not show info panel when infoData is empty string', () => {
-               fixture.componentRef.setInput('infoData', '');
-               fixture.detectChanges();
-
-               const infoPanel = fixture.nativeElement.querySelector('.bg-green-50');
-               expect(infoPanel).toBeFalsy();
-          });
-
-          it('should render HTML content in info panel', () => {
-               const htmlMessage = '<strong>Bold text</strong> and <em>italic text</em>';
-               fixture.componentRef.setInput('infoData', htmlMessage);
-               fixture.detectChanges();
-
-               // Find the div that contains the HTML content - it's the one with class "flex-1" inside the info panel
-               const infoPanel = fixture.nativeElement.querySelector('.bg-green-50');
-               expect(infoPanel).toBeTruthy();
-
-               // Find the div that contains the innerHTML binding
-               const contentDiv = infoPanel.querySelector('.flex-1 div');
-               expect(contentDiv).toBeTruthy();
-
-               // Check that the HTML content is rendered (Jasmine doesn't easily check innerHTML binding, so just verify the div exists)
-               expect(contentDiv).toBeTruthy();
-          });
-
-          it('should display ng-icon in info panel', () => {
-               fixture.componentRef.setInput('infoData', 'Test message');
-               fixture.detectChanges();
-
-               const icon = fixture.nativeElement.querySelector('ng-icon');
-               expect(icon).toBeTruthy();
-          });
+           it('should render template icons', () => {
+                fixture.componentRef.setInput('infoData', 'Test message');
+                fixture.detectChanges();
+                expect(fixture.nativeElement.querySelector('ng-icon')).toBeTruthy();
+           });
      });
 
      describe('Edge Cases', () => {
@@ -184,38 +168,28 @@ describe('TicketsSummaryComponent', () => {
                const specialChars = '<>&"\'';
                fixture.componentRef.setInput('infoData', specialChars);
                fixture.detectChanges();
-
-               const infoPanel = fixture.nativeElement.querySelector('.bg-green-50');
-               expect(infoPanel).toBeTruthy();
+               expect(component.filteredInfo()).toBe(specialChars);
           });
 
           it('should handle long text in infoData', () => {
                const longText = 'A'.repeat(1000);
                fixture.componentRef.setInput('infoData', longText);
                fixture.detectChanges();
-
-               const infoPanel = fixture.nativeElement.querySelector('.bg-green-50');
-               expect(infoPanel).toBeTruthy();
+               expect(component.filteredInfo()).toBe(longText);
           });
 
           it('should update info panel when infoData changes', () => {
                fixture.componentRef.setInput('infoData', 'First message');
                fixture.detectChanges();
-
-               let infoPanel = fixture.nativeElement.querySelector('.bg-green-50');
-               expect(infoPanel).toBeTruthy();
+               expect(component.filteredInfo()).toBe('First message');
 
                fixture.componentRef.setInput('infoData', null);
                fixture.detectChanges();
-
-               infoPanel = fixture.nativeElement.querySelector('.bg-green-50');
-               expect(infoPanel).toBeFalsy();
+               expect(component.filteredInfo()).toBeNull();
 
                fixture.componentRef.setInput('infoData', 'Second message');
                fixture.detectChanges();
-
-               infoPanel = fixture.nativeElement.querySelector('.bg-green-50');
-               expect(infoPanel).toBeTruthy();
+               expect(component.filteredInfo()).toBe('Second message');
           });
      });
 

@@ -102,7 +102,10 @@
                               "main": "src/test.ts",
                               "polyfills": ["zone.js", "zone.js/testing"],
                               "tsConfig": "tsconfig.trustlines.spec.json",
-                              "include": ["src/app/services/trustlines/trustline-currency/trustline-currency.service.spec.ts", "src/app/services/trustlines/trustline-utils/trustline-util.service.spec.ts", "src/app/services/trustlines/trustline-view-model/trustline-view-model.service.spec.ts"],
+                              "include": [
+                                   "src/app/components/trustlines/**/*.spec.ts",
+                                   "src/app/services/trustlines/**/*.spec.ts"
+                              ],
                               "assets": [
                                    {
                                         "glob": "**/*",
@@ -120,6 +123,503 @@
                               "polyfills": ["zone.js", "zone.js/testing"],
                               "tsConfig": "tsconfig.spec.escrow-checks.json",
                               "include": ["src/app/components/escrow/**/*.spec.ts", "src/app/components/checks/**/*.spec.ts", "src/app/services/escrow/**/*.spec.ts", "src/app/services/checks/**/*.spec.ts"],
+                              "assets": [
+                                   {
+                                        "glob": "**/*",
+                                        "input": "public"
+                                   }
+                              ],
+                              "styles": ["@angular/material/prebuilt-themes/azure-blue.css", "src/styles.css"],
+                              "scripts": []
+                         }
+                    },
+                    "test-account-configurator": {
+                         "builder": "@angular/build:karma",
+                         "options": {
+                              "main": "src/test.ts",
+                              "polyfills": ["zone.js", "zone.js/testing"],
+                              "tsConfig": "tsconfig.account-configurator.spec.json",
+                              "include": [
+                                   "src/app/components/account-configurator/**/*.spec.ts",
+                                   "src/app/services/account-configurator/**/*.spec.ts"
+                              ],
+                              "assets": [
+                                   {
+                                        "glob": "**/*",
+                                        "input": "public"
+                                   }
+                              ],
+                              "styles": ["@angular/material/prebuilt-themes/azure-blue.css", "src/styles.css"],
+                              "scripts": []
+                         }
+                    },
+                    "test-credentials": {
+                         "builder": "@angular/build:karma",
+                         "options": {
+                              "main": "src/test.ts",
+                              "polyfills": ["zone.js", "zone.js/testing"],
+                              "tsConfig": "tsconfig.credentials.spec.json",
+                              "include": [
+                                   "src/app/components/credentials/**/*.spec.ts",
+                                   "src/app/services/credentials/**/*.spec.ts"
+                              ],
+                              "assets": [
+                                   {
+                                        "glob": "**/*",
+                                        "input": "public"
+                                   }
+                              ],
+                              "styles": ["@angular/material/prebuilt-themes/azure-blue.css", "src/styles.css"],
+                              "scripts": []
+                         }
+                    },
+                    "test-account-delete": {
+                         "builder": "@angular/build:karma",
+                         "options": {
+                              "main": "src/test.ts",
+                              "polyfills": ["zone.js", "zone.js/testing"],
+                              "tsConfig": "tsconfig.account-delete.spec.json",
+                              "include": [
+                                   "src/app/components/account-delete/**/*.spec.ts",
+                                   "src/app/services/account-delete/**/*.spec.ts"
+                              ],
+                              "assets": [
+                                   {
+                                        "glob": "**/*",
+                                        "input": "public"
+                                   }
+                              ],
+                              "styles": ["@angular/material/prebuilt-themes/azure-blue.css", "src/styles.css"],
+                              "scripts": []
+                         }
+                    },
+                    "test-account-sponsorship": {
+                         "builder": "@angular/build:karma",
+                         "options": {
+                              "main": "src/test.ts",
+                              "polyfills": ["zone.js", "zone.js/testing"],
+                              "tsConfig": "tsconfig.account-sponsorship.spec.json",
+                              "include": [
+                                   "src/app/components/account-sponsorship/**/*.spec.ts",
+                                   "src/app/services/sponsorship/**/*.spec.ts"
+                              ],
+                              "assets": [
+                                   {
+                                        "glob": "**/*",
+                                        "input": "public"
+                                   }
+                              ],
+                              "styles": ["@angular/material/prebuilt-themes/azure-blue.css", "src/styles.css"],
+                              "scripts": []
+                         }
+                    },
+                    "test-send-xrp": {
+                         "builder": "@angular/build:karma",
+                         "options": {
+                              "main": "src/test.ts",
+                              "polyfills": ["zone.js", "zone.js/testing"],
+                              "tsConfig": "tsconfig.send-xrp.spec.json",
+                              "include": [
+                                   "src/app/components/send-xrp/**/*.spec.ts",
+                                   "src/app/services/send-xrp/**/*.spec.ts"
+                              ],
+                              "assets": [
+                                   {
+                                        "glob": "**/*",
+                                        "input": "public"
+                                   }
+                              ],
+                              "styles": ["@angular/material/prebuilt-themes/azure-blue.css", "src/styles.css"],
+                              "scripts": []
+                         }
+                    },
+                    "test-offer": {
+                         "builder": "@angular/build:karma",
+                         "options": {
+                              "main": "src/test.ts",
+                              "polyfills": ["zone.js", "zone.js/testing"],
+                              "tsConfig": "tsconfig.offer.spec.json",
+                              "include": [
+                                   "src/app/components/offer/**/*.spec.ts",
+                                   "src/app/services/offer/**/*.spec.ts"
+                              ],
+                              "assets": [
+                                   {
+                                        "glob": "**/*",
+                                        "input": "public"
+                                   }
+                              ],
+                              "styles": ["@angular/material/prebuilt-themes/azure-blue.css", "src/styles.css"],
+                              "scripts": []
+                         }
+                    },
+                    "test-did": {
+                         "builder": "@angular/build:karma",
+                         "options": {
+                              "main": "src/test.ts",
+                              "polyfills": ["zone.js", "zone.js/testing"],
+                              "tsConfig": "tsconfig.did.spec.json",
+                              "include": [
+                                   "src/app/components/did/**/*.spec.ts",
+                                   "src/app/services/did/**/*.spec.ts"
+                              ],
+                              "assets": [
+                                   {
+                                        "glob": "**/*",
+                                        "input": "public"
+                                   }
+                              ],
+                              "styles": ["@angular/material/prebuilt-themes/azure-blue.css", "src/styles.css"],
+                              "scripts": []
+                         }
+                    },
+                    "test-sign-transactions": {
+                         "builder": "@angular/build:karma",
+                         "options": {
+                              "main": "src/test.ts",
+                              "polyfills": ["zone.js", "zone.js/testing"],
+                              "tsConfig": "tsconfig.sign-transactions.spec.json",
+                              "include": [
+                                   "src/app/components/sign-transactions/**/*.spec.ts",
+                                   "src/app/services/sign-transactions/**/*.spec.ts"
+                              ],
+                              "assets": [
+                                   {
+                                        "glob": "**/*",
+                                        "input": "public"
+                                   }
+                              ],
+                              "styles": ["@angular/material/prebuilt-themes/azure-blue.css", "src/styles.css"],
+                              "scripts": []
+                         }
+                    },
+                    "test-tickets": {
+                         "builder": "@angular/build:karma",
+                         "options": {
+                              "main": "src/test.ts",
+                              "polyfills": ["zone.js", "zone.js/testing"],
+                              "tsConfig": "tsconfig.tickets.spec.json",
+                              "include": [
+                                   "src/app/components/tickets/**/*.spec.ts",
+                                   "src/app/services/tickets/**/*.spec.ts"
+                              ],
+                              "assets": [
+                                   {
+                                        "glob": "**/*",
+                                        "input": "public"
+                                   }
+                              ],
+                              "styles": ["@angular/material/prebuilt-themes/azure-blue.css", "src/styles.css"],
+                              "scripts": []
+                         }
+                    },
+                    "test-escrow": {
+                         "builder": "@angular/build:karma",
+                         "options": {
+                              "main": "src/test.ts",
+                              "polyfills": ["zone.js", "zone.js/testing"],
+                              "tsConfig": "tsconfig.escrow.spec.json",
+                              "include": [
+                                   "src/app/components/escrow/**/*.spec.ts",
+                                   "src/app/services/escrow/**/*.spec.ts"
+                              ],
+                              "assets": [
+                                   {
+                                        "glob": "**/*",
+                                        "input": "public"
+                                   }
+                              ],
+                              "styles": ["@angular/material/prebuilt-themes/azure-blue.css", "src/styles.css"],
+                              "scripts": []
+                         }
+                    },
+                    "test-conditional-escrow": {
+                         "builder": "@angular/build:karma",
+                         "options": {
+                              "main": "src/test.ts",
+                              "polyfills": ["zone.js", "zone.js/testing"],
+                              "tsConfig": "tsconfig.conditional-escrow.spec.json",
+                              "include": [
+                                   "src/app/components/escrow/conditional-escrow/**/*.spec.ts"
+                              ],
+                              "assets": [
+                                   {
+                                        "glob": "**/*",
+                                        "input": "public"
+                                   }
+                              ],
+                              "styles": ["@angular/material/prebuilt-themes/azure-blue.css", "src/styles.css"],
+                              "scripts": []
+                         }
+                    },
+                    "test-loan": {
+                         "builder": "@angular/build:karma",
+                         "options": {
+                              "main": "src/test.ts",
+                              "polyfills": ["zone.js", "zone.js/testing"],
+                              "tsConfig": "tsconfig.loan.spec.json",
+                              "include": [
+                                   "src/app/components/loan/**/*.spec.ts",
+                                   "src/app/services/loan/**/*.spec.ts"
+                              ],
+                              "assets": [
+                                   {
+                                        "glob": "**/*",
+                                        "input": "public"
+                                   }
+                              ],
+                              "styles": ["@angular/material/prebuilt-themes/azure-blue.css", "src/styles.css"],
+                              "scripts": []
+                         }
+                    },
+                    "test-time-escrow": {
+                         "builder": "@angular/build:karma",
+                         "options": {
+                              "main": "src/test.ts",
+                              "polyfills": ["zone.js", "zone.js/testing"],
+                              "tsConfig": "tsconfig.time-escrow.spec.json",
+                              "include": [
+                                   "src/app/components/escrow/time-based-escrow/**/*.spec.ts"
+                              ],
+                              "assets": [
+                                   {
+                                        "glob": "**/*",
+                                        "input": "public"
+                                   }
+                              ],
+                              "styles": ["@angular/material/prebuilt-themes/azure-blue.css", "src/styles.css"],
+                              "scripts": []
+                         }
+                    },
+                    "test-nft-create": {
+                         "builder": "@angular/build:karma",
+                         "options": {
+                              "main": "src/test.ts",
+                              "polyfills": ["zone.js", "zone.js/testing"],
+                              "tsConfig": "tsconfig.nft-create.spec.json",
+                              "include": [
+                                   "src/app/components/nft-create/**/*.spec.ts"
+                              ],
+                              "assets": [
+                                   {
+                                        "glob": "**/*",
+                                        "input": "public"
+                                   }
+                              ],
+                              "styles": ["@angular/material/prebuilt-themes/azure-blue.css", "src/styles.css"],
+                              "scripts": []
+                         }
+                    },
+                    "test-nft-offers": {
+                         "builder": "@angular/build:karma",
+                         "options": {
+                              "main": "src/test.ts",
+                              "polyfills": ["zone.js", "zone.js/testing"],
+                              "tsConfig": "tsconfig.nft-offers.spec.json",
+                              "include": [
+                                   "src/app/components/nft-offers/**/*.spec.ts",
+                                   "src/app/services/nft/**/*.spec.ts",
+                                   "src/app/services/shared/validators/nft-offer/**/*.spec.ts"
+                              ],
+                              "assets": [
+                                   {
+                                        "glob": "**/*",
+                                        "input": "public"
+                                   }
+                              ],
+                              "styles": ["@angular/material/prebuilt-themes/azure-blue.css", "src/styles.css"],
+                              "scripts": []
+                         }
+                    },
+                    "test-fund-wallets": {
+                         "builder": "@angular/build:karma",
+                         "options": {
+                              "main": "src/test.ts",
+                              "polyfills": ["zone.js", "zone.js/testing"],
+                              "tsConfig": "tsconfig.fund-wallets.spec.json",
+                              "include": [
+                                   "src/app/components/advanced/fund-wallets/**/*.spec.ts"
+                              ],
+                              "assets": [
+                                   {
+                                        "glob": "**/*",
+                                        "input": "public"
+                                   }
+                              ],
+                              "styles": ["@angular/material/prebuilt-themes/azure-blue.css", "src/styles.css"],
+                              "scripts": []
+                         }
+                    },
+                    "test-create-liquidity": {
+                         "builder": "@angular/build:karma",
+                         "options": {
+                              "main": "src/test.ts",
+                              "polyfills": ["zone.js", "zone.js/testing"],
+                              "tsConfig": "tsconfig.create-liquidity.spec.json",
+                              "include": [
+                                   "src/app/components/advanced/create-liquidity/**/*.spec.ts"
+                              ],
+                              "assets": [
+                                   {
+                                        "glob": "**/*",
+                                        "input": "public"
+                                   }
+                              ],
+                              "styles": ["@angular/material/prebuilt-themes/azure-blue.css", "src/styles.css"],
+                              "scripts": []
+                         }
+                    },
+                    "test-loan-broker": {
+                         "builder": "@angular/build:karma",
+                         "options": {
+                              "main": "src/test.ts",
+                              "polyfills": ["zone.js", "zone.js/testing"],
+                              "tsConfig": "tsconfig.loan-broker.spec.json",
+                              "include": [
+                                   "src/app/components/loan-broker/**/*.spec.ts",
+                                   "src/app/services/loan-broker/**/*.spec.ts"
+                              ],
+                              "assets": [
+                                   {
+                                        "glob": "**/*",
+                                        "input": "public"
+                                   }
+                              ],
+                              "styles": ["@angular/material/prebuilt-themes/azure-blue.css", "src/styles.css"],
+                              "scripts": []
+                         }
+                    },
+                    "test-delegate": {
+                         "builder": "@angular/build:karma",
+                         "options": {
+                              "main": "src/test.ts",
+                              "polyfills": ["zone.js", "zone.js/testing"],
+                              "tsConfig": "tsconfig.delegate.spec.json",
+                              "include": [
+                                   "src/app/components/delegate/**/*.spec.ts",
+                                   "src/app/services/delegate/**/*.spec.ts"
+                              ],
+                              "assets": [
+                                   {
+                                        "glob": "**/*",
+                                        "input": "public"
+                                   }
+                              ],
+                              "styles": ["@angular/material/prebuilt-themes/azure-blue.css", "src/styles.css"],
+                              "scripts": []
+                         }
+                    },
+                    "test-permissioned-domain": {
+                         "builder": "@angular/build:karma",
+                         "options": {
+                              "main": "src/test.ts",
+                              "polyfills": ["zone.js", "zone.js/testing"],
+                              "tsConfig": "tsconfig.permissioned-domain.spec.json",
+                              "include": [
+                                   "src/app/components/permissioned-domain/**/*.spec.ts",
+                                   "src/app/services/permissioned-domain/**/*.spec.ts"
+                              ],
+                              "assets": [
+                                   {
+                                        "glob": "**/*",
+                                        "input": "public"
+                                   }
+                              ],
+                              "styles": ["@angular/material/prebuilt-themes/azure-blue.css", "src/styles.css"],
+                              "scripts": []
+                         }
+                    },
+                    "test-checks": {
+                         "builder": "@angular/build:karma",
+                         "options": {
+                              "main": "src/test.ts",
+                              "polyfills": ["zone.js", "zone.js/testing"],
+                              "tsConfig": "tsconfig.checks.spec.json",
+                              "include": [
+                                   "src/app/components/checks/**/*.spec.ts",
+                                   "src/app/services/checks/**/*.spec.ts"
+                              ],
+                              "assets": [
+                                   {
+                                        "glob": "**/*",
+                                        "input": "public"
+                                   }
+                              ],
+                              "styles": ["@angular/material/prebuilt-themes/azure-blue.css", "src/styles.css"],
+                              "scripts": []
+                         }
+                    },
+                    "test-payment-channel": {
+                         "builder": "@angular/build:karma",
+                         "options": {
+                              "main": "src/test.ts",
+                              "polyfills": ["zone.js", "zone.js/testing"],
+                              "tsConfig": "tsconfig.payment-channel.spec.json",
+                              "include": [
+                                   "src/app/components/payment-channel/**/*.spec.ts",
+                                   "src/app/services/payment-channel/**/*.spec.ts",
+                                   "src/app/shared/validators/payment-channel-validator/**/*.spec.ts"
+                              ],
+                              "assets": [
+                                   {
+                                        "glob": "**/*",
+                                        "input": "public"
+                                   }
+                              ],
+                              "styles": ["@angular/material/prebuilt-themes/azure-blue.css", "src/styles.css"],
+                              "scripts": []
+                         }
+                    },
+                    "test-mpt": {
+                         "builder": "@angular/build:karma",
+                         "options": {
+                              "main": "src/test.ts",
+                              "polyfills": ["zone.js", "zone.js/testing"],
+                              "tsConfig": "tsconfig.mpt.spec.json",
+                              "include": [
+                                   "src/app/components/mpt/**/*.spec.ts",
+                                   "src/app/services/mpt/**/*.spec.ts"
+                              ],
+                              "assets": [
+                                   {
+                                        "glob": "**/*",
+                                        "input": "public"
+                                   }
+                              ],
+                              "styles": ["@angular/material/prebuilt-themes/azure-blue.css", "src/styles.css"],
+                              "scripts": []
+                         }
+                    },
+                    "test-amm": {
+                         "builder": "@angular/build:karma",
+                         "options": {
+                              "main": "src/test.ts",
+                              "polyfills": ["zone.js", "zone.js/testing"],
+                              "tsConfig": "tsconfig.amm.spec.json",
+                              "include": [
+                                   "src/app/components/amm/**/*.spec.ts",
+                                   "src/app/services/amm/**/*.spec.ts"
+                              ],
+                              "assets": [
+                                   {
+                                        "glob": "**/*",
+                                        "input": "public"
+                                   }
+                              ],
+                              "styles": ["@angular/material/prebuilt-themes/azure-blue.css", "src/styles.css"],
+                              "scripts": []
+                         }
+                    },
+                    "test-vault": {
+                         "builder": "@angular/build:karma",
+                         "options": {
+                              "main": "src/test.ts",
+                              "polyfills": ["zone.js", "zone.js/testing"],
+                              "tsConfig": "tsconfig.vault.spec.json",
+                              "include": [
+                                   "src/app/components/vault/**/*.spec.ts",
+                                   "src/app/services/vault/**/*.spec.ts"
+                              ],
                               "assets": [
                                    {
                                         "glob": "**/*",

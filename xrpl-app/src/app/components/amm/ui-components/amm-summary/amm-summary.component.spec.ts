@@ -85,6 +85,8 @@ describe('AmmSummaryComponent', () => {
 function createAmmStore() {
      return {
           isLiquidityProvider: signal(false),
+          ammPoolCount: signal(0),
+          setField: jasmine.createSpy('setField'),
           lpTokenBalance: signal('0'),
           ammInfoWalletAddress: signal('rWallet1'),
           ammAccount: signal('rAMM'),

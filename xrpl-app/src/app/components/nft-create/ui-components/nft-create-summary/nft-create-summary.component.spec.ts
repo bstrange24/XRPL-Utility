@@ -44,6 +44,7 @@ describe('NftCreateSummaryComponent', () => {
 
           nftUtilService = {
                selectedNftItem: jasmine.createSpy('selectedNftItem').and.returnValue(mockSelectedNftItem),
+               onNftSelectedInUi: jasmine.createSpy('onNftSelectedInUi'),
           };
 
           summaryTextConfigService = jasmine.createSpyObj('SummaryTextConfigService', ['buildSummaryText']);
@@ -231,7 +232,7 @@ describe('NftCreateSummaryComponent', () => {
 
                component.onNftClick(mockNft);
 
-               expect(component.nftSelected.emit).toHaveBeenCalledWith(mockNft);
+               expect(component.nftSelected.emit).toHaveBeenCalledWith(jasmine.objectContaining({ NFTokenID: 'nft1' }));
           });
 
           it('should emit toggleInfoPanel for updateNFTMetadata tab', () => {

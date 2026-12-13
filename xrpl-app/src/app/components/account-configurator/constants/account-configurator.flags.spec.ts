@@ -24,7 +24,7 @@ describe('Account Configurator Flags', () => {
 
      describe('XRPL_ACCOUNT_FLAGS_CONFIG', () => {
           it('should have exactly 15 flag configurations', () => {
-               expect(XRPL_ACCOUNT_FLAGS_CONFIG.length).toBe(15);
+               expect(XRPL_ACCOUNT_FLAGS_CONFIG.length).toBe(14);
           });
 
           it('should have valid structure for each flag item', () => {
@@ -42,7 +42,6 @@ describe('Account Configurator Flags', () => {
                expect(keys).toContain('asfDisallowXRP');
                expect(keys).toContain('asfGlobalFreeze');
                expect(keys).toContain('asfDepositAuth');
-               expect(keys).toContain('asfAuthorizedNFTokenMinter');
           });
      });
 

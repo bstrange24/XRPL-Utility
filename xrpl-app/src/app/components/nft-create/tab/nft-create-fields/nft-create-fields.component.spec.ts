@@ -141,10 +141,15 @@ describe('NftCreateFieldsComponent', () => {
                taxon: signal(''),
                transferFee: signal(0),
                initialURI: signal(''),
-               nfTokenMinterAddress: signal(''),
+               nfTokenMinterAddress: signal(null),
                enableExpirationDate: signal(false),
                expiration: signal(''),
                amount: signal(''),
+               nftOwnerAddress: signal(''),
+               nftId: signal(''),
+               nftIdSearchQuery: signal(''),
+               destination: signal(''),
+               enableSellOnNftCreation: signal(false),
                setField: jasmine.createSpy('setField'),
           };
 

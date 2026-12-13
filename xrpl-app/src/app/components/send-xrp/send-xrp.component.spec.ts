@@ -102,6 +102,8 @@ describe('SendXrpComponent', () => {
                infoMessage: '',
                txSignal: signal([]),
                txResultSignal: signal([]),
+               txHashSignal: signal([]),
+               walletOperationResult: signal(null),
                stepMessage: signal(''),
                suppressTxClear: signal(false),
           });
@@ -121,7 +123,7 @@ describe('SendXrpComponent', () => {
           transactionDropdownService.getFinalDestinationAddress.and.returnValue('rDestination123');
 
           // Mock TxEnvironmentService
-          txEnvironmentService = jasmine.createSpyObj('TxEnvironmentService', ['getValidatedEnvironment', 'prepareTxEnvironmentWithWallet']);
+          txEnvironmentService = jasmine.createSpyObj('TxEnvironmentService', ['getValidatedEnvironment', 'prepareTxEnvironment', 'prepareTxEnvironmentWithWallet']);
           txEnvironmentService.getValidatedEnvironment.and.resolveTo({
                wallet: mockWallet,
                accountInfo: { result: { account_data: {} } },
@@ -165,7 +167,8 @@ describe('SendXrpComponent', () => {
           };
 
           // Mock RightPanelService
-          rightPanelService = jasmine.createSpyObj('RightPanelService', ['setPanel', 'clearPanel']);
+          rightPanelService = jasmine.createSpyObj('RightPanelService', ['setPanel', 'clearPanel', 'resetFilters']);
+          (rightPanelService as any).resetTrigger = signal(0);
 
           // Mock WalletDataService
           walletDataService = jasmine.createSpyObj('WalletDataService', ['refreshWallets']);
@@ -220,7 +223,12 @@ describe('SendXrpComponent', () => {
                     { provide: TrustlineCurrencyService, useValue: {} },
                     { provide: CredentialStore, useValue: credentialStore },
                     { provide: SendXrpViewModelService, useValue: sendXrpViewModelService },
-                    { provide: XrpReserveService, useValue: { network: signal('devnet'), clearReserves: jasmine.createSpy('clearReserves'), refreshReserves: jasmine.createSpy('refreshReserves') } },
+                    { provide: XrpReserveService, useValue: {
+                         network: signal('devnet'),
+                         amounts: signal({ balance: 100000000n, reserve: 10000000n, spendable: 90000000n, sponsorshipReserve: 0n }),
+                         clearReserves: jasmine.createSpy('clearReserves'),
+                         refreshReserves: jasmine.createSpy('refreshReserves'),
+                    } },
                     { provide: SendXrpUtilService, useValue: sendXrpUtilService },
                     { provide: RightPanelService, useValue: rightPanelService },
                     { provide: ConnectionGuardService, useValue: { isConnected: signal(true) } },
@@ -378,6 +386,104 @@ describe('SendXrpComponent', () => {
                component.handleDestinationChange(null);
                expect(component.selectedDestinationAddress()).toBe('');
           });
+     });
+
+     it('handles invalid and valid tabs', async () => {
+          await component.setTab('not-a-tab');
+          expect(sendXrpViewModelService.activeTab()).not.toBe('not-a-tab');
+          await component.setTab('sendXrp');
+          expect(sendXrpViewModelService.activeTab()).toBe('sendXrp');
+     });
+
+     it('updates can-send state and clears protected fields', () => {
+          component.handleCanSendXrpChange(true);
+          expect(component.canSendXrpFrom()).toBeTrue();
+          (component as any).clearInputFields();
+          expect(component.selectedDestinationAddress()).toBe('');
+          expect(component.destinationSearchQuery()).toBe('');
+     });
+
+     it('loads permissioned domains for the selected wallet', () => {
+          const shared = (component as any).sharedObjectsStore;
+          shared.address.set(mockWallet.classicAddress);
+          shared.accountObjects.set({
+               result: {
+                    account_objects: [
+                         { LedgerEntryType: 'PermissionedDomain', Owner: mockWallet.classicAddress, index: '1234567890abcdefghij' },
+                         { LedgerEntryType: 'Offer', Owner: mockWallet.classicAddress, index: 'bad' },
+                    ],
+               },
+          });
+          expect(component.permissionedDomainItems().length).toBe(1);
+          expect(component.permissionedDomainItems()[0].secondary).toBe('Permissioned Domain');
+
+          shared.address.set('rOther');
+          expect(component.permissionedDomainItems()).toEqual([]);
+     });
+
+     it('runs account-change setup successfully', async () => {
+          (component as any).onAccountChange.and.callThrough();
+          walletManagerService.ensureWalletSelected.and.returnValue(true);
+          txEnvironmentService.prepareTxEnvironment.and.resolveTo({
+               wallet: mockWallet,
+               accountInfo: { result: { account_data: {} } },
+               accountObjects: { result: { account_objects: [] } },
+               xrpReserve: { balance: 100n, reserve: 10n, spendable: 90n, sponsorshipReserve: 0n },
+          } as any);
+          await component.onAccountChange(true);
+          expect(acccountDataService.refreshUiState).toHaveBeenCalled();
+          expect(sendXrpUtilService.clearInputFields).toHaveBeenCalled();
+     });
+
+     it('executes a successful XRP payment flow', async () => {
+          const validDestination = 'rHb9CJAWyB4rj91VRWn96DkukG4bwdtyTh';
+          component.currentWallet.set(mockWallet);
+          component.selectedDestinationAddress.set(validDestination);
+          component.destinationSearchQuery.set('');
+          transactionDropdownService.getFinalDestinationAddress.and.returnValue(validDestination);
+          const env = {
+               client: {},
+               wallet: mockWallet,
+               accountInfo: { result: { account_data: {} } },
+               accountObjects: { result: { account_objects: [] } },
+          } as any;
+          txEnvironmentService.prepareTxEnvironmentWithWallet.and.resolveTo(env);
+          xrplService.getAccountInfo.and.resolveTo(env.accountInfo);
+          xrplService.getXrplServerInfo.and.resolveTo({ result: {} } as any);
+          sendXrpTransactionOrchestratorService.executeXrpPayment.and.resolveTo({ success: true, hash: 'hash' });
+
+          await component.performAction();
+
+          expect(accountConfiguratorStoreService.setField).toHaveBeenCalledWith('destination', validDestination);
+          expect(sendXrpTransactionOrchestratorService.executeXrpPayment).toHaveBeenCalled();
+          expect((component as any).handleTxResult).toHaveBeenCalled();
+     });
+
+     it('refreshes balance after a failed XRP payment and handles refresh failure', async () => {
+          const validDestination = 'rHb9CJAWyB4rj91VRWn96DkukG4bwdtyTh';
+          component.currentWallet.set(mockWallet);
+          component.selectedDestinationAddress.set(validDestination);
+          transactionDropdownService.getFinalDestinationAddress.and.returnValue(validDestination);
+          const env = {
+               client: {},
+               wallet: mockWallet,
+               accountInfo: { result: { account_data: {} } },
+               accountObjects: { result: { account_objects: [] } },
+          } as any;
+          txEnvironmentService.prepareTxEnvironmentWithWallet.and.resolveTo(env);
+          xrplService.getAccountInfo.and.resolveTo(env.accountInfo);
+          xrplService.getXrplServerInfo.and.resolveTo({ result: {} } as any);
+          sendXrpTransactionOrchestratorService.executeXrpPayment.and.resolveTo({ success: false, error: 'Failed' });
+
+          await component.performAction();
+          expect(xrplService.getAccountInfo).toHaveBeenCalled();
+
+          xrplService.getAccountInfo.and.returnValues(
+               Promise.resolve(env.accountInfo),
+               Promise.reject(new Error('refresh failed')),
+          );
+          await component.performAction();
+          expect(toastService.error).toHaveBeenCalledWith('Failed to refresh XRP balance after transaction failure.', AppConstants.TOAST.ERROR);
      });
 
      describe('ngOnDestroy', () => {

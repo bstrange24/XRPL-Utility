@@ -126,7 +126,7 @@ describe('TrustlineViewModelService', () => {
 
                     expect(service.canRemoveTrustline()).toEqual({
                          canRemove: false,
-                         reasons: ['You cannot remove your own trustline.'],
+                         reasons: ['The selected wallet is the issuer of the selected currency. You cannot remove your own trustline.'],
                     });
                });
 

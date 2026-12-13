@@ -156,6 +156,7 @@ export class MptClawbackComponent {
           if (!item?.id) {
                this.mptStoreService.setField('mptIssuanceId', '');
                this.mptStoreService.setField('amount', '');
+               this.selectedMPT.emit(null);
                return;
           }
 

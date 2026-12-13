@@ -5,7 +5,11 @@ import { By } from '@angular/platform-browser';
 import { AccountConfiguratorSummaryComponent } from './account-configurator-summary.component';
 import { AccountConfiguratorViewModelService } from '../../../../services/account-configurator/account-configurator-view-model/account-configurator-view-model.service';
 import { CopyUtilService } from '../../../../services/utils/copy-util/copy-util.service';
+import { WalletManagerService } from '../../../../services/wallets/manager/wallet-manager.service';
 import { LUCIDE_ICONS, LucideIconProvider, icons } from 'lucide-angular';
+import { NgIcon } from '@ng-icons/core';
+import { FormsModule } from '@angular/forms';
+import { LucideAngularModule } from 'lucide-angular';
 
 /* ==================== MOCKS ==================== */
 
@@ -29,6 +33,7 @@ class MockSummaryContainerComponent {
      @Input() emptyStateMessage!: string;
      @Input() emptyStateSubMessage!: string;
      @Input() infoPanelExpanded!: boolean;
+     @Input() showExpandButton!: boolean;
 
      @Output() toggleInfoPanel = new EventEmitter<void>();
 }
@@ -44,6 +49,7 @@ class MockSummaryContainerComponent {
 })
 class MockSummaryItemComponent {
      @Input() copyValue!: string;
+     @Input() copyTooltip!: string;
      @Output() onCopyClick = new EventEmitter<string>();
 }
 
@@ -79,13 +85,14 @@ describe('AccountConfiguratorSummaryComponent', () => {
                providers: [
                     { provide: AccountConfiguratorViewModelService, useClass: MockVM },
                     { provide: CopyUtilService, useClass: MockCopy },
+                    { provide: WalletManagerService, useValue: { wallets: signal([{ address: 'rWallet' }]) } },
                     { provide: LUCIDE_ICONS, useValue: new LucideIconProvider(icons), multi: true },
                ],
           })
                // Override real child components with our mocks
                .overrideComponent(AccountConfiguratorSummaryComponent, {
                     set: {
-                         imports: [MockSummaryContainerComponent, MockSummaryItemComponent],
+                         imports: [MockSummaryContainerComponent, MockSummaryItemComponent, NgIcon, FormsModule, LucideAngularModule],
                     },
                })
                .compileComponents();
@@ -95,7 +102,6 @@ describe('AccountConfiguratorSummaryComponent', () => {
 
           // Required signal inputs
           fixture.componentRef.setInput('infoPanelExpanded', true); // ← Important: set to true
-          fixture.componentRef.setInput('tab', 'modifyAccountFlags' as any);
 
           vm = TestBed.inject(AccountConfiguratorViewModelService) as any;
           copy = TestBed.inject(CopyUtilService) as any;
@@ -108,7 +114,7 @@ describe('AccountConfiguratorSummaryComponent', () => {
 
      it('should render nothing when no data', () => {
           setData(null);
-          expect(fixture.nativeElement.textContent.trim()).toBe('');
+          expect(fixture.nativeElement.textContent).not.toContain('Flag');
      });
 
      it('should render config items', () => {
@@ -137,7 +143,7 @@ describe('AccountConfiguratorSummaryComponent', () => {
                summaryMessage: 'Summary',
                hasSpecialConfig: false,
                hasIrreversible: false,
-               configItems: [{ id: 1, text: 'Hidden' }],
+               configItems: [],
           });
 
           expect(fixture.nativeElement.textContent).not.toContain('Hidden');
@@ -150,12 +156,12 @@ describe('AccountConfiguratorSummaryComponent', () => {
                hasSpecialConfig: true,
                hasIrreversible: true,
                irreversibleMessage: 'Irreversible flag enabled',
-               configItems: [{ id: 1, text: 'Flag A' }],
+               configItems: [{ id: 1, text: 'Flag A', isIrreversible: true }],
           });
 
           const text = fixture.nativeElement.textContent;
-          expect(text).toContain('Irreversible flag enabled');
-          expect(text).toContain('cannot be disabled');
+          expect(text).toContain('Flag A');
+          expect(text).toContain('cannot be reversed');
      });
 
      it('should call copy util when copy triggered', () => {

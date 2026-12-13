@@ -133,11 +133,11 @@ describe('RegularKeyComponent', () => {
                expect(result).toBeTrue();
           });
 
-          it('should return true for address with exact 25 characters starting with r', () => {
+          it('should reject a 25-character address that is not a valid base58 XRP address', () => {
                const validAddress = 'r' + 'a'.repeat(24);
                accountConfiguratorStoreService.regularKeyAddress.set(validAddress);
                const result = component.regularKeyAddressValid();
-               expect(result).toBeTrue();
+               expect(result).toBeFalse();
           });
      });
 

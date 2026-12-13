@@ -10,7 +10,7 @@ describe('Account Configurator UI Configuration', () => {
           it('should have modifyAccountFlags tab configuration', () => {
                const tab = ACCOUNT_CONFIG_TABS.find(t => t.key === 'modifyAccountFlags');
                expect(tab?.key).toBe('modifyAccountFlags');
-               expect(tab?.label).toBe('Account Flags');
+               expect(tab?.label).toBe('Modify Account Flags');
                expect(tab?.icon).toBe('heroArrowPath');
                expect(tab?.iconType).toBe('ng-icon');
                expect(tab?.color).toBe('#10b981');
@@ -19,22 +19,22 @@ describe('Account Configurator UI Configuration', () => {
 
           it('should have modifyMetaData tab configuration', () => {
                const tab = ACCOUNT_CONFIG_TABS.find(t => t.key === 'modifyMetaData');
-               expect(tab?.label).toBe('Meta Data');
+               expect(tab?.label).toBe('Modify Meta Data');
           });
 
           it('should have modifyDepositAuth tab configuration', () => {
                const tab = ACCOUNT_CONFIG_TABS.find(t => t.key === 'modifyDepositAuth');
-               expect(tab?.label).toBe('Deposit Auth');
+               expect(tab?.label).toBe('Modify Deposit Auth');
           });
 
           it('should have modifyMultiSigners tab configuration', () => {
                const tab = ACCOUNT_CONFIG_TABS.find(t => t.key === 'modifyMultiSigners');
-               expect(tab?.label).toBe('Multi-Sign');
+               expect(tab?.label).toBe('Modify Multi-Sign');
           });
 
           it('should have modifyRegularKey tab configuration', () => {
                const tab = ACCOUNT_CONFIG_TABS.find(t => t.key === 'modifyRegularKey');
-               expect(tab?.label).toBe('Regular Key');
+               expect(tab?.label).toBe('Modify Regular Key');
           });
 
           it('should have all tabs with unique keys', () => {

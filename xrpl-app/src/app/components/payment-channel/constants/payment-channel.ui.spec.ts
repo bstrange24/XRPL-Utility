@@ -10,7 +10,7 @@ describe('Payment Channel UI Configuration', () => {
           it('should have createPaymentChannel tab configuration', () => {
                const tab = PAYMENT_CHANNEL_TABS.find(t => t.key === 'createPaymentChannel');
                expect(tab?.key).toBe('createPaymentChannel');
-               expect(tab?.label).toBe('Create');
+               expect(tab?.label).toBe('Create Channel');
                expect(tab?.icon).toBe('heroPlusCircle');
                expect(tab?.iconType).toBe('ng-icon');
                expect(tab?.color).toBe('#10b981');
@@ -20,7 +20,7 @@ describe('Payment Channel UI Configuration', () => {
           it('should have fundPaymentChannel tab configuration', () => {
                const tab = PAYMENT_CHANNEL_TABS.find(t => t.key === 'fundPaymentChannel');
                expect(tab?.key).toBe('fundPaymentChannel');
-               expect(tab?.label).toBe('Fund');
+               expect(tab?.label).toBe('Fund Channel');
                expect(tab?.icon).toBe('banknote-arrow-down');
                expect(tab?.iconType).toBe('lucide-icon');
                expect(tab?.color).toBe('#3b82f6');
@@ -30,7 +30,7 @@ describe('Payment Channel UI Configuration', () => {
           it('should have claimPaymentChannel tab configuration', () => {
                const tab = PAYMENT_CHANNEL_TABS.find(t => t.key === 'claimPaymentChannel');
                expect(tab?.key).toBe('claimPaymentChannel');
-               expect(tab?.label).toBe('Claim');
+               expect(tab?.label).toBe('Claim Channel');
                expect(tab?.icon).toBe('banknote-arrow-up');
                expect(tab?.iconType).toBe('lucide-icon');
                expect(tab?.color).toBe('#10b981');
@@ -40,7 +40,7 @@ describe('Payment Channel UI Configuration', () => {
           it('should have renewPaymentChannel tab configuration', () => {
                const tab = PAYMENT_CHANNEL_TABS.find(t => t.key === 'renewPaymentChannel');
                expect(tab?.key).toBe('renewPaymentChannel');
-               expect(tab?.label).toBe('Renew');
+               expect(tab?.label).toBe('Renew Channel');
                expect(tab?.icon).toBe('heroPlusCircle');
                expect(tab?.iconType).toBe('ng-icon');
                expect(tab?.color).toBe('#3b82f6');

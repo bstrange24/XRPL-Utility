@@ -30,10 +30,13 @@ describe('MptClawbackComponent', () => {
           mptStoreService = {
                mptIssuanceId: signal(''),
                amount: signal(''),
+               destination: signal(''),
                setField: jasmine.createSpy('setField'),
           };
 
           viewModel = {
+               activeTab: signal('clawbackMpt'),
+               nonIssuerMptSelection: signal(null),
                mptItems: jasmine.createSpy('mptItems').and.returnValue(mockMptItems),
                selectedMptItem: jasmine.createSpy('selectedMptItem').and.returnValue(mockMptItems[0]),
           };

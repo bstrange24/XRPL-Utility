@@ -47,7 +47,7 @@ const ACCOUNT_DELETE_META: Record<AccountDeleteTxType, AccountDeleteTxMeta> = {
           }),
           buildTx: ({ orchestrator, env, wallet, accountDelete }) => orchestrator.accountDeleteTransactionBuilderService.buildAccountDeleteTx(env.wallet || wallet, env, accountDelete, env.accountInfo),
           simulationToastMessage: () => `Successfully simulated Deleting Account`,
-          successMessage: ({ env }) => `Successfully Deleted Account ${env.wallet.classicAddress}`,
+          successMessage: ({ env }) => `Successfully Deleted Account ${env.wallet?.classicAddress ?? 'selected wallet'}`,
      },
 };
 

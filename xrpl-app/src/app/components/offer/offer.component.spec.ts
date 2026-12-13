@@ -27,6 +27,7 @@ import { provideIcons } from '@ng-icons/core';
 import { OFFER_TX_TYPES } from './constants/offer.constants';
 import { SelectItem } from '../shared/ui-components/select-search-dropdown/select-search-dropdown.component';
 import { DownloadUtilService } from '../../services/utils/download-util/download-util.service';
+import { PermissionedDomainStoreService } from '../../services/permissioned-domain/permissioned-domain-store/permissioned-domain-store.service';
 
 // Mock child components
 @Component({ selector: 'app-tab-menu-with-info', template: '<div></div>', standalone: true })
@@ -148,11 +149,18 @@ describe('CreateOfferComponent', () => {
                selectWeWantIssuer: jasmine.createSpy('selectWeWantIssuer').and.returnValue(Promise.resolve()),
                selectWeSpendCurrency: jasmine.createSpy('selectWeSpendCurrency'),
                selectWeSpendIssuer: jasmine.createSpy('selectWeSpendIssuer').and.returnValue(Promise.resolve()),
+               refreshKnownIssuers: jasmine.createSpy('refreshKnownIssuers'),
           };
 
           offerStoreService = {
                getAll: jasmine.createSpy('getAll').and.returnValue({}),
                setField: jasmine.createSpy('setField'),
+               existingOffers: signal([]),
+               orderBookStats: signal(null),
+               orderBookPair: signal(''),
+               domainId: signal(''),
+               weWantAmount: signal(''),
+               weSpendAmount: signal(''),
                weWantCurrency: jasmine.createSpy('weWantCurrency').and.returnValue('BOB'),
                weWantIssuer: jasmine.createSpy('weWantIssuer').and.returnValue('rBobIssuer'),
                weSpendCurrency: jasmine.createSpy('weSpendCurrency').and.returnValue('XRP'),
@@ -163,8 +171,11 @@ describe('CreateOfferComponent', () => {
                activeTab: signal('createOffer'),
                weWantCurrency: signal(''),
                weSpendCurrency: signal(''),
+               weWantIssuer: signal(''),
+               weSpendIssuer: signal(''),
                weWantIssuersTrigger: signal(0),
                weSpendIssuersTrigger: signal(0),
+               infoData: jasmine.createSpy('infoData').and.returnValue({ offerCount: 0, stats: null }),
           };
 
           accountConfiguratorStore = { multiSigningEnabled: signal(false), regularKeySigningEnabled: signal(false) };
@@ -180,14 +191,21 @@ describe('CreateOfferComponent', () => {
                onWeWantAmountChange: jasmine.createSpy('onWeWantAmountChange'),
                onWeSpendAmountChange: jasmine.createSpy('onWeSpendAmountChange'),
                invertOrder: jasmine.createSpy('invertOrder'),
+               setIsUpdatingExchange: jasmine.createSpy('setIsUpdatingExchange'),
                actionButtonClass: signal('btn-primary'),
                actionButtonLabel: signal('Create Offer'),
           };
 
-          rightPanelService = { setPanel: jasmine.createSpy('setPanel'), resetFilters: jasmine.createSpy('resetFilters') };
+          rightPanelService = {
+               setPanel: jasmine.createSpy('setPanel'),
+               resetFilters: jasmine.createSpy('resetFilters'),
+               clearPanel: jasmine.createSpy('clearPanel'),
+               resetTrigger: signal(0),
+          };
 
           transactionUiService = {
                clearAllOptionsAndMessages: jasmine.createSpy('clearAllOptionsAndMessages'),
+               disableAdditionalFields: jasmine.createSpy('disableAdditionalFields'),
                wantsOptions: signal(false),
                toggleOptions: jasmine.createSpy('toggleOptions'),
                warningMessage: '',
@@ -267,6 +285,7 @@ describe('CreateOfferComponent', () => {
                     { provide: AcccountDataService, useValue: accountDataService },
                     { provide: StorageService, useValue: storageService },
                     { provide: AccountConfiguratorStoreService, useValue: accountConfiguratorStoreService },
+                    { provide: PermissionedDomainStoreService, useValue: { domainId: signal(''), setField: jasmine.createSpy('setField'), resetDomainFields: jasmine.createSpy('resetDomainFields') } },
                     { provide: ActivatedRoute, useValue: activatedRouteSpy },
                ],
           })
@@ -307,6 +326,7 @@ describe('CreateOfferComponent', () => {
           });
 
           it('should set right panel', () => {
+               (component as any).setRightPanel();
                expect(rightPanelService.setPanel).toHaveBeenCalled();
           });
      });

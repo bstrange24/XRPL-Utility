@@ -126,6 +126,7 @@ export class NftCancelOffersComponent {
      });
 
      onNftSelected(item: SelectItem | null) {
+          if (!item) return;
           const id = item?.id || '';
 
           this.nftCreateStoreService.setField('nftId', id);
@@ -135,6 +136,7 @@ export class NftCancelOffersComponent {
           if (!item) {
                this.offerSearchQuery.set('');
                this.offerSearchInteracted.set(false);
+               return;
           }
           const id = item?.id || '';
           this.nftCreateStoreService.setField('nftOfferId', id);

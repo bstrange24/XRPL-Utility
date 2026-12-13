@@ -23,10 +23,13 @@ describe('LoanBrokerTransactionOrchestratorService', () => {
   });
 
   it('uses simulate mode when txOptions enable simulation', async () => {
+    spyOn(service.sufficentAccountBalanceService, 'checkXrpBalance').and.resolveTo({ success: true, error: '' });
     const executeTxSpy = spyOn(service.xrplTransactionOrchestratorService, 'executeTx').and.resolveTo({
       success: true,
       mode: 'simulate',
       hash: 'SIMHASH',
+      tx: { TransactionType: 'LoanBrokerDelete', Account: 'rOwner', LoanBrokerID: 'broker-1' } as any,
+      response: {},
     });
     spyOn(service.loanBrokerTransactionBuilderService, 'buildLoanBrokerDeleteTx').and.returnValue({ TransactionType: 'LoanBrokerDelete', Account: 'rOwner', LoanBrokerID: 'broker-1' } as any);
 

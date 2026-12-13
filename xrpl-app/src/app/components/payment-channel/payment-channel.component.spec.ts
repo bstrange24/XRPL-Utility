@@ -293,6 +293,7 @@ describe('CreatePaymentChannelComponent', () => {
                setField: jasmine.createSpy('setField'),
                updateField: jasmine.createSpy('updateField'),
                resetChannelIdSelection: jasmine.createSpy('resetChannelIdSelection'),
+               resetChannelData: jasmine.createSpy('resetChannelData'),
                destination: signal(''),
           };
 
@@ -302,10 +303,14 @@ describe('CreatePaymentChannelComponent', () => {
 
           rightPanelService = {
                setPanel: jasmine.createSpy('setPanel'),
+               clearPanel: jasmine.createSpy('clearPanel'),
+               resetTrigger: jasmine.createSpy('resetTrigger').and.returnValue(0),
+               resetFilters: jasmine.createSpy('resetFilters'),
           };
 
           connectionGuardService = {
                isConnected: signal(true),
+               isConnectionReady: jasmine.createSpy('isConnectionReady').and.returnValue(true),
           };
 
           await TestBed.configureTestingModule({

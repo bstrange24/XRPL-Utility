@@ -1,0 +1,10 @@
+{
+     "extends": "./tsconfig.spec.json",
+     "include": [
+          "src/app/components/payment-channel/**/*.spec.ts",
+          "src/app/services/payment-channel/**/*.spec.ts",
+          "src/app/shared/validators/payment-channel-validator/**/*.spec.ts",
+          "src/**/*.d.ts",
+          "src/test.ts"
+     ]
+}

@@ -1,4 +1,5 @@
 import { ComponentFixture, TestBed } from '@angular/core/testing';
+import { Gem, LUCIDE_ICONS, LucideIconProvider, icons } from 'lucide-angular';
 
 import { MptUpdateComponent } from './mpt-update.component';
 
@@ -8,7 +9,10 @@ describe('MptUpdateComponent', () => {
 
   beforeEach(async () => {
     await TestBed.configureTestingModule({
-      imports: [MptUpdateComponent]
+      imports: [MptUpdateComponent],
+      providers: [
+        { provide: LUCIDE_ICONS, useValue: new LucideIconProvider({ ...icons, Gem }), multi: true }
+      ]
     })
     .compileComponents();
 

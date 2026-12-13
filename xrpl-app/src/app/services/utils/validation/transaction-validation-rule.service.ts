@@ -17,6 +17,10 @@ import { UtilsService } from '../util-service/utils.service';
 
 export interface ValidationContext {
      inputs: Record<string, any>;
+     tx?: xrpl.Transaction;
+     wallet?: any;
+     account?: any;
+     txOptions?: any;
      client?: xrpl.Client;
      accountInfo?: any;
      accountObjects?: any;

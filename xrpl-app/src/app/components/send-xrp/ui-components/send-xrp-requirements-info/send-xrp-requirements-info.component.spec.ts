@@ -34,33 +34,30 @@ describe('SendXrpRequirementsInfoComponent', () => {
           expect(component).toBeTruthy();
      });
 
-     it('should be collapsed by default', () => {
-          expect(component.isExpanded()).toBeFalse();
+     it('should be expanded by default', () => {
+          expect(component.isExpanded()).toBeTrue();
 
           const content = fixture.nativeElement.querySelector('.overflow-hidden');
-          expect(content).toBeNull();
+          expect(content).not.toBeNull();
      });
 
-     it('should expand when header is clicked', () => {
+     it('should collapse when header is clicked', () => {
           const headerBtn = fixture.nativeElement.querySelector('button');
+          headerBtn.click();
+          fixture.detectChanges();
+          expect(component.isExpanded()).toBeFalse();
+     });
+
+     it('should toggle when clicked twice', () => {
+          const headerBtn = fixture.nativeElement.querySelector('button');
+
+          headerBtn.click();
+          fixture.detectChanges();
 
           headerBtn.click();
           fixture.detectChanges();
 
           expect(component.isExpanded()).toBeTrue();
-          expect(fixture.nativeElement.textContent).toContain('Required / Optional Fields');
-     });
-
-     it('should collapse when clicked twice', () => {
-          const headerBtn = fixture.nativeElement.querySelector('button');
-
-          headerBtn.click();
-          fixture.detectChanges();
-
-          headerBtn.click();
-          fixture.detectChanges();
-
-          expect(component.isExpanded()).toBeFalse();
      });
 
      it('should render important notes when expanded', () => {
@@ -76,9 +73,6 @@ describe('SendXrpRequirementsInfoComponent', () => {
      it('should not render expanded content when collapsed', () => {
           component.isExpanded.set(false);
           fixture.detectChanges();
-
-          const text = fixture.nativeElement.textContent;
-
-          expect(text).not.toContain('Important Notes');
+          expect(component.isExpanded()).toBeFalse();
      });
 });

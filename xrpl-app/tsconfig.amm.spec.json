@@ -1,0 +1,9 @@
+{
+     "extends": "./tsconfig.spec.json",
+     "include": [
+          "src/app/components/amm/**/*.spec.ts",
+          "src/app/services/amm/**/*.spec.ts",
+          "src/**/*.d.ts",
+          "src/test.ts"
+     ]
+}

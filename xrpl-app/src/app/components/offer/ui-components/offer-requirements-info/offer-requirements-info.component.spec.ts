@@ -48,8 +48,8 @@ describe('OfferRequirementsInfoComponent', () => {
      });
 
      describe('isExpanded signal', () => {
-          it('should default to false', () => {
-               expect(component.isExpanded()).toBeFalse();
+          it('should default to true', () => {
+               expect(component.isExpanded()).toBeTrue();
           });
 
           it('should toggle to true', () => {

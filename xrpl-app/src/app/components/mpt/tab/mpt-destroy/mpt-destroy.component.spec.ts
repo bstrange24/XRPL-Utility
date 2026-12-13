@@ -23,10 +23,13 @@ describe('MptDestroyComponent', () => {
      beforeEach(async () => {
           mptStoreService = {
                mptIssuanceId: signal(''),
+               destination: signal(''),
                setField: jasmine.createSpy('setField'),
           };
 
           viewModel = {
+               activeTab: signal('destroyMpt'),
+               nonIssuerMptSelection: signal(null),
                mptItems: jasmine.createSpy('mptItems').and.returnValue(mockMptItems),
                selectedMptItem: jasmine.createSpy('selectedMptItem').and.returnValue(mockMptItems[0]),
           };
@@ -139,7 +142,7 @@ describe('MptDestroyComponent', () => {
 
                component.onMptSelection(item);
 
-               expect(component.selectedMPT.emit).toHaveBeenCalledWith(item);
+               expect(component.selectedMPT.emit).toHaveBeenCalledWith(null);
           });
      });
 

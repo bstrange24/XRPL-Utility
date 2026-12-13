@@ -105,6 +105,7 @@ describe('DidComponent', () => {
                txResultSignal: signal([]),
                stepMessage: signal(''),
                suppressTxClear: signal(false),
+               walletOperationResult: signal(null),
           });
 
           transactionDropdownService = jasmine.createSpyObj('TransactionDropdownService', ['loadCustomDestinations', 'setupAutoSelectOnValidTypedAddress', 'getFinalDestinationAddress', 'allDestinations', 'destinationMap', 'destinationItems', 'selectedDestinationItem', 'filteredDestinations', 'destinationDisplay'], {
@@ -155,7 +156,7 @@ describe('DidComponent', () => {
                regularKeySigningEnabled: false,
           });
 
-          didViewModelService = jasmine.createSpyObj('DidViewModelService', ['setDidDataEditor'], {
+          didViewModelService = jasmine.createSpyObj('DidViewModelService', ['setDidDataEditor', 'setDidDocumentEditor', 'setUriDataEditor', 'getJsonObjectError'], {
                activeTab: signal('setDid'),
                infoData: computed(() => ({
                     walletName: 'Test Wallet',
@@ -176,6 +177,9 @@ describe('DidComponent', () => {
                allFieldsValid: computed(() => true),
           });
           didViewModelService.setDidDataEditor.and.returnValue();
+          didViewModelService.setDidDocumentEditor.and.returnValue();
+          didViewModelService.setUriDataEditor.and.returnValue();
+          didViewModelService.getJsonObjectError.and.returnValue('');
 
           acccountDataService = jasmine.createSpyObj('AcccountDataService', ['refreshUiState']);
           acccountDataService.refreshUiState.and.returnValue();
@@ -197,7 +201,9 @@ describe('DidComponent', () => {
           xrplService = jasmine.createSpyObj('XrplService', ['getNet']);
           xrplService.getNet.and.returnValue({ net: 'wss://s.devnet.rippletest.net:51233', environment: 'devnet' });
 
-          rightPanelService = jasmine.createSpyObj('RightPanelService', ['setPanel', 'clearPanel']);
+          rightPanelService = jasmine.createSpyObj('RightPanelService', ['setPanel', 'clearPanel', 'resetFilters'], {
+               resetTrigger: signal(0),
+          });
 
           await TestBed.configureTestingModule({
                imports: [DidComponent],
@@ -221,7 +227,7 @@ describe('DidComponent', () => {
                     // { provide: XrplTransactionService, useValue: xrplTransactionService },
                     { provide: LUCIDE_ICONS, useValue: new LucideIconProvider(icons), multi: true },
                     { provide: ActivatedRoute, useValue: { snapshot: { queryParamMap: convertToParamMap({}) }, queryParams: of({}) } },
-                    { provide: ConnectionGuardService, useValue: { isConnected: signal(true) } },
+                    { provide: ConnectionGuardService, useValue: { isConnected: signal(true), isConnectionReady: () => true } },
                     { provide: XrplDateService, useValue: { isExpired: () => false } },
                ],
           }).compileComponents();

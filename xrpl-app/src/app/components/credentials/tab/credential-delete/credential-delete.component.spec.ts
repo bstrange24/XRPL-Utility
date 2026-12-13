@@ -35,6 +35,7 @@ describe('CredentialDeleteComponent', () => {
           credentialStore = {
                setField: jasmine.createSpy('setField'),
                getField: jasmine.createSpy('getField'),
+                credentialID: signal(''),
                deleteCredential: jasmine.createSpy('deleteCredential'),
           };
 
@@ -253,6 +254,42 @@ describe('CredentialDeleteComponent', () => {
 
           it('should have credentialViewModel injected', () => {
                expect(component.credentialViewModel).toBe(credentialViewModel);
+          });
+     });
+
+     describe('selection and helper behavior', () => {
+          it('should emit dropdown selection and clear stale errors for null', () => {
+               spyOn(component.selectCredential, 'emit');
+               component.onCredentialSelected({ id: 'cred1' });
+               expect(component.selectCredential.emit).toHaveBeenCalledWith({ item: { id: 'cred1' }, source: 'dropdown' });
+               component.onCredentialSelected(null);
+               expect(component.hasUserInteracted()).toBeFalse();
+          });
+
+          it('should toggle delete helper panels independently', () => {
+               component.toggleCredentialSelectorHelper();
+               component.toggleCredentialIssuerHelper();
+               component.toggleCredentialSubjectHelper();
+               component.toggleCredentialIdHelper();
+               expect(component.showCredentialDeleteSelectorHelper()).toBeTrue();
+               expect(component.showCredentialIssuerHelper()).toBeTrue();
+               expect(component.showCredentialSubjectHelper()).toBeTrue();
+               expect(component.showCredentialIdHelper()).toBeTrue();
+          });
+
+          it('should compute required credential validation messages', () => {
+               credentialStore.credentialID.set('');
+               component.hasUserInteracted.set(true);
+               expect(component.validationErrorMessages()).toEqual(['Credential selection is required.']);
+               credentialStore.credentialID.set('cred1');
+               expect(component.validationErrorMessages()).toEqual([]);
+          });
+
+          it('should reset interaction state when resetValidation changes', () => {
+               component.hasUserInteracted.set(true);
+               fixture.componentRef.setInput('resetValidation', 1);
+               fixture.detectChanges();
+               expect(component.hasUserInteracted()).toBeFalse();
           });
      });
 

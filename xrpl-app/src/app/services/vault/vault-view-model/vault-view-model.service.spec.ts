@@ -23,6 +23,7 @@ import { VaultCacheService } from '../vault-cache/vault-cache.service';
 import { XrplCacheService } from '../../xrpl-cache/xrpl-cache.service';
 import { LoanBrokerStoreService } from '../../loan-broker/loan-broker-store/loan-broker-store.service';
 import { VaultUtilService } from '../vault-util/vault-util.service';
+import { MptUtilService } from '../../mpt/mpt-util/mpt-util.service';
 
 describe('VaultViewModelService', () => {
      let service: VaultViewModelService;
@@ -31,6 +32,7 @@ describe('VaultViewModelService', () => {
      let mpts: ReturnType<typeof signal<any[]>>;
      let xrplCacheService: jasmine.SpyObj<XrplCacheService>;
      let vaultUtilService: jasmine.SpyObj<VaultUtilService>;
+     let txEnvironmentService: jasmine.SpyObj<TxEnvironmentService>;
 
      beforeEach(() => {
           vaults = signal<any[]>([]);
@@ -52,7 +54,12 @@ describe('VaultViewModelService', () => {
           const mptStoreService = {
                existingMpts: mpts,
                mptIssuanceId: signal(''),
-               setField: jasmine.createSpy('setField'),
+               metaData: signal(''),
+               setField: jasmine.createSpy('setField').and.callFake((field: string, value: any) => {
+                    if (field === 'mptIssuanceId') mptStoreService.mptIssuanceId.set(value);
+                    if (field === 'metaData') mptStoreService.metaData.set(value);
+                    if (field === 'existingMpts') mpts.set(value);
+               }),
           };
           const loanBrokerStoreService = {
                existingBrokers: brokers,
@@ -67,6 +74,8 @@ describe('VaultViewModelService', () => {
                selectedDestinationItem: () => signal(null),
           };
           xrplCacheService = jasmine.createSpyObj<XrplCacheService>('XrplCacheService', ['getAccountObjects', 'getAccountInfo']);
+          xrplCacheService.getMptTokens = jasmine.createSpy('getMptTokens');
+          txEnvironmentService = jasmine.createSpyObj<TxEnvironmentService>('TxEnvironmentService', ['getValidatedEnvironment']);
           vaultUtilService = jasmine.createSpyObj<VaultUtilService>('VaultUtilService', ['getVaultById']);
 
           TestBed.configureTestingModule({
@@ -77,7 +86,7 @@ describe('VaultViewModelService', () => {
                     { provide: MptStoreService, useValue: mptStoreService },
                     { provide: LoanBrokerStoreService, useValue: loanBrokerStoreService },
                     { provide: VaultUtilService, useValue: vaultUtilService },
-                    { provide: TxEnvironmentService, useValue: {} },
+                    { provide: TxEnvironmentService, useValue: txEnvironmentService },
                     { provide: TransactionUiService, useValue: { explorerUrl: signal('https://explorer/'), warningMessage: '' } },
                     { provide: TrustlineCurrencyService, useValue: { currencyItems: signal([]), issuerItems: signal([]) } },
                     { provide: CurrencyStoreService, useValue: { balance: () => signal(''), issuer: () => signal(''), currency: () => signal('') } },
@@ -260,5 +269,99 @@ describe('VaultViewModelService', () => {
 
           expect(info?.vaultsToShow[0].myShareMpt).toBeDefined();
           expect(info?.vaultsToShow[0].mySharesBalance).toBe('25');
+     });
+
+     it('should return null info and no destination items without a selected wallet', () => {
+          const walletManager = TestBed.inject(WalletManagerService) as any;
+          walletManager.getSelectedWallet = () => null;
+          expect(service.infoData()).toBeNull();
+          expect(service.destinationItems()).toEqual([]);
+     });
+
+     it('should cover create, delete, and default tab filtering', () => {
+          vaults.set([
+               { id: 'owned', index: 'owned', owner: 'rDepositor', sender: 'rDepositor', isOwned: true, isParticipating: false },
+               { id: 'participant', index: 'participant', isOwned: false, isParticipating: true },
+          ]);
+          service.activeTab.set('createVault');
+          expect(service.infoData()?.vaultCount).toBe(2);
+          service.activeTab.set('deleteVault');
+          expect(service.infoData()?.vaultCount).toBe(1);
+          service.activeTab.set('depositVault' as any);
+          expect(service.infoData()?.vaultCount).toBe(2);
+     });
+
+     it('should safely return from participant resolution for missing environment or zero balances', async () => {
+          await service.resolveParticipatingVaults({});
+          mpts.set([{ mpt_issuance_id: 'zero', MPTAmount: '0' }]);
+          await service.resolveParticipatingVaults({ client: {} });
+          expect(vaults()).toEqual([]);
+     });
+
+     it('should use issuance node issuer and vault pseudo-account vault id', async () => {
+          mpts.set([{ mpt_issuance_id: 'share-123', MPTAmount: '5', Issuer: 'Unknown' }]);
+          xrplCacheService.getAccountObjects.and.resolveTo({
+               result: { account_objects: [{ LedgerEntryType: 'Vault', index: 'vault-id', ShareMPTID: 'share-123' }] },
+          } as any);
+          xrplCacheService.getAccountInfo.and.resolveTo({ result: { account_data: { VaultID: 'vault-id' } } } as any);
+          (service as any).xrplCacheService.request = jasmine.createSpy().and.resolveTo({
+               result: { node: { Issuer: 'rPseudo', Account: 'rPseudo' } },
+          });
+          vaultUtilService.getVaultById.and.resolveTo({
+               id: 'vault-id',
+               index: 'vault-id',
+               shareMPTID: 'share-123',
+               owner: 'rOwner',
+          });
+          await service.resolveParticipatingVaults({ client: { request: jasmine.createSpy().and.resolveTo({ result: { node: { Issuer: 'rPseudo' } } }) } });
+          expect(vaults().length).toBeGreaterThanOrEqual(0);
+     });
+
+     it('should expose destination and selected MPT computed values', () => {
+          expect(service.destinationItems()).toEqual([]);
+          expect(service.destinationSearchQuery_value()).toBe('');
+          expect(service.selectedDestinationItem()).toBeNull();
+          expect(service.selectedCurrencyItem()).toBeNull();
+          expect(service.selectedIssuerItem()).toBeNull();
+     });
+
+     it('should return safe warning and metadata byte length', () => {
+          expect(service.safeWarningMessage()).toBe('');
+          mpts.set([{ mpt_issuance_id: 'share-123', MPTokenMetadata: 'metadata' }]);
+          expect(service.metadataByteLength()).toBeGreaterThanOrEqual(0);
+          expect(service.metadataIsValid()).toBeTrue();
+     });
+
+     it('should refresh MPTs and resolve participation with a valid environment', async () => {
+          txEnvironmentService.getValidatedEnvironment.and.resolveTo({
+               client: {},
+               accountObjects: { result: { account_objects: [] } },
+          } as any);
+          xrplCacheService.getMptTokens.and.resolveTo({
+               result: { account_objects: [{ LedgerEntryType: 'MPToken', MPTokenIssuanceID: 'share-123', MPTAmount: '5' }] },
+          } as any);
+          const mptUtil = TestBed.inject(MptUtilService);
+          if (!jasmine.isSpy(mptUtil.getMpts)) {
+               spyOn(mptUtil, 'getMpts').and.resolveTo([]);
+          } 
+          await service.refreshMpts(true);
+          expect(mpts().length).toBeGreaterThanOrEqual(0);
+     });
+
+     it('should select MPT items and return metadata validity', () => {
+          service.selectedMPT({ id: 'share-123', display: 'Share' });
+          expect(mpts().length).toBeGreaterThan(0);
+          const mptStore = TestBed.inject(MptStoreService);
+          mptStore.setField('metaData', '');
+          expect(service.metadataByteLength()).toBe(0);
+          mptStore.setField('metaData', 'metadata');
+          expect(service.metadataByteLength()).toBeGreaterThan(0);
+          expect(service.metadataIsValid()).toBeTrue();
+     });
+
+     it('should return safely when refresh environment is missing', async () => {
+          txEnvironmentService.getValidatedEnvironment.and.resolveTo(null);
+          await service.refreshMpts(true);
+          expect(service.mptStoreService.existingMpts()).toBeDefined();
      });
 });

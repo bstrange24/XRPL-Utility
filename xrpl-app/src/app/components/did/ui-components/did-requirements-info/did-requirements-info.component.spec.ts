@@ -42,46 +42,46 @@ describe('DidRequirementsInfoComponent', () => {
      });
 
      describe('initial state', () => {
-          it('should start collapsed', () => {
-               expect(component.isExpanded()).toBeFalse();
+          it('should start expanded', () => {
+               expect(component.isExpanded()).toBeTrue();
           });
 
-          it('should not render collapsible content when collapsed', () => {
-               expect(el.textContent).not.toContain('Create / Update DID');
-               expect(el.textContent).not.toContain('Delete DID');
-               expect(el.textContent).not.toContain('Important Notes');
+          it('should render expanded content initially', () => {
+               expect(el.textContent).toContain('Create DID');
+               expect(el.textContent).toContain('Delete DID');
+               expect(el.textContent).toContain('Important Notes');
           });
 
-          it('should show Expand label', () => {
-               expect(el.textContent).toContain('Expand');
+          it('should show expanded header', () => {
+               expect(el.textContent).toContain('Decentralized ID (DID)');
           });
      });
 
      describe('toggle behavior', () => {
-          it('should expand when header is clicked', () => {
+          it('should collapse when header is clicked', () => {
                const headerButton = el.querySelector('button') as HTMLButtonElement;
 
+               headerButton.click();
+               fixture.detectChanges();
+
+               expect(component.isExpanded()).toBeFalse();
+          });
+
+          it('should expand again when clicked twice', () => {
+               const headerButton = el.querySelector('button') as HTMLButtonElement;
+
+               headerButton.click();
                headerButton.click();
                fixture.detectChanges();
 
                expect(component.isExpanded()).toBeTrue();
           });
 
-          it('should collapse when clicked twice', () => {
-               const headerButton = el.querySelector('button') as HTMLButtonElement;
-
-               headerButton.click();
-               headerButton.click();
-               fixture.detectChanges();
-
-               expect(component.isExpanded()).toBeFalse();
-          });
-
-          it('should show Collapse label when expanded', () => {
+          it('should show expanded content when expanded', () => {
                component.isExpanded.set(true);
                fixture.detectChanges();
 
-               expect(el.textContent).toContain('Collapse');
+               expect(el.textContent).toContain('DID Document');
           });
      });
 
@@ -92,7 +92,7 @@ describe('DidRequirementsInfoComponent', () => {
           });
 
           it('should render DID sections', () => {
-               expect(el.textContent).toContain('Create / Update DID');
+               expect(el.textContent).toContain('Create DID');
                expect(el.textContent).toContain('Delete DID');
           });
 

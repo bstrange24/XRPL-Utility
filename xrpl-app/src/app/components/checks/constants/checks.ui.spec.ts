@@ -12,7 +12,7 @@ describe('Checks Types Configuration', () => {
 
                expect(createCheckTab).toBeDefined();
                expect(createCheckTab?.key).toBe('createCheck');
-               expect(createCheckTab?.label).toBe('Create');
+               expect(createCheckTab?.label).toBe('Create Check');
                expect(createCheckTab?.icon).toBe('heroPlusCircle');
                expect(createCheckTab?.iconType).toBe('ng-icon');
                expect(createCheckTab?.color).toBe('#10b981');
@@ -24,7 +24,7 @@ describe('Checks Types Configuration', () => {
 
                expect(cashCheckTab).toBeDefined();
                expect(cashCheckTab?.key).toBe('cashCheck');
-               expect(cashCheckTab?.label).toBe('Cash');
+               expect(cashCheckTab?.label).toBe('Cash Check');
                expect(cashCheckTab?.icon).toBe('heroCurrencyDollar');
                expect(cashCheckTab?.iconType).toBe('ng-icon');
                expect(cashCheckTab?.color).toBe('#3b82f6');
@@ -36,7 +36,7 @@ describe('Checks Types Configuration', () => {
 
                expect(cancelCheckTab).toBeDefined();
                expect(cancelCheckTab?.key).toBe('cancelCheck');
-               expect(cancelCheckTab?.label).toBe('Cancel');
+               expect(cancelCheckTab?.label).toBe('Cancel Check');
                expect(cancelCheckTab?.icon).toBe('heroTrash');
                expect(cancelCheckTab?.iconType).toBe('ng-icon');
                expect(cancelCheckTab?.color).toBe('#ef4444');

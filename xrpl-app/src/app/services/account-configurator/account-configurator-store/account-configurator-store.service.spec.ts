@@ -194,9 +194,9 @@ describe('AccountConfiguratorStoreService', () => {
                expect(store.isMemoEnabled()).toBeFalse();
           });
 
-          it('should reset signerQuorum to 0', () => {
+          it('should reset signerQuorum to 1', () => {
                store.resetAll();
-               expect(store.signerQuorum()).toBe(0);
+              expect(store.signerQuorum()).toBe(1);
           });
 
           it('should reset signers to one empty entry', () => {

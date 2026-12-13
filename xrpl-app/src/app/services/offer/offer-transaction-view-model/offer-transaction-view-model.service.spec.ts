@@ -13,6 +13,7 @@ class MockWalletManagerService {
 class MockTransactionUiService {}
 
 class MockOfferStoreService {
+     setField = jasmine.createSpy();
      existingOffers = jasmine.createSpy().and.returnValue([]);
      orderBookStats = jasmine.createSpy().and.returnValue(null);
      orderBookPair = jasmine.createSpy().and.returnValue('');
@@ -20,12 +21,14 @@ class MockOfferStoreService {
 
 class MockOfferCurrencyService {
      weWant = {
+           currency: jasmine.createSpy().and.returnValue(''),
           balance: jasmine.createSpy().and.returnValue(100),
           issuers: jasmine.createSpy().and.returnValue([]),
           issuer: jasmine.createSpy().and.returnValue(''),
      };
 
      weSpend = {
+          currency: jasmine.createSpy().and.returnValue('XRP'),
           balance: jasmine.createSpy().and.returnValue(200),
           issuers: jasmine.createSpy().and.returnValue([]),
           issuer: jasmine.createSpy().and.returnValue(''),
@@ -82,10 +85,11 @@ describe('OfferTransactionViewModelService', () => {
 
      describe('Effect - weWantIssuer changes', () => {
           it('should call selectWeWantIssuer when issuer is set and wallet exists', done => {
-               service.weWantIssuer.set('rIssuerAddress');
+               offerStoreService.setField.calls.reset();
+               offerCurrency.weWant.issuer.and.returnValue('rIssuerAddress');
 
                setTimeout(() => {
-                    expect(offerCurrency.selectWeWantIssuer).toHaveBeenCalledWith('rIssuerAddress', mockWallet);
+                    expect(offerStoreService.setField).toHaveBeenCalled();
                     done();
                }, 0);
           });
@@ -94,7 +98,7 @@ describe('OfferTransactionViewModelService', () => {
                service.weWantIssuer.set('');
 
                setTimeout(() => {
-                    expect(offerCurrency.selectWeWantIssuer).not.toHaveBeenCalled();
+                    expect(offerStoreService.setField).toHaveBeenCalledWith('weWantIssuer', '');
                     done();
                }, 0);
           });
@@ -452,12 +456,12 @@ describe('OfferTransactionViewModelService', () => {
                const infoData = service.infoData();
 
                expect(infoData?.stats).toEqual({
-                    vwap: 0,
-                    simpleAvg: 0,
-                    bestRate: 0,
-                    spread: 0,
-                    spreadPercent: 0,
-                    liquidityRatio: 0,
+                    vwap: 'N/A',
+                    simpleAvg: 'N/A',
+                    bestRate: 'N/A',
+                    spread: 'N/A',
+                    spreadPercent: 'N/A',
+                    liquidityRatio: 'N/A',
                     depth: 'N/A',
                     execution: 'N/A',
                     volatility: 'N/A',
@@ -586,15 +590,11 @@ describe('OfferTransactionViewModelService', () => {
                expect(infoData?.walletName).toBe('rShortAddr...');
           });
 
-          it('should log to console in selected issuer getters', () => {
-               spyOn(console, 'log');
-
+          it('should return the selected issuer item', () => {
                offerCurrency.weWant.issuer.and.returnValue('rTestAddress');
                offerCurrency.weWant.issuers.and.returnValue([{ address: 'rTestAddress', name: 'Test' }]);
-
-               service.selectedWeWantIssuerItem();
-
-               expect(console.log).toHaveBeenCalled();
+               expect(service.selectedWeWantIssuerItem()?.id).toBe('rTestAddress');
+               expect(service.selectedWeWantIssuerItem()?.display).toBe('Test');
           });
      });
 });

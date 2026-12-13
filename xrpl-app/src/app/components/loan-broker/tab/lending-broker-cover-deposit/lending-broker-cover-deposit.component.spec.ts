@@ -1,6 +1,7 @@
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 
 import { LendingBrokerCoverDepositComponent } from './lending-broker-cover-deposit.component';
+import { LUCIDE_ICONS, LucideIconProvider, icons } from 'lucide-angular';
 
 describe('LendingBrokerCoverDepositComponent', () => {
   let component: LendingBrokerCoverDepositComponent;
@@ -8,7 +9,8 @@ describe('LendingBrokerCoverDepositComponent', () => {
 
   beforeEach(async () => {
     await TestBed.configureTestingModule({
-      imports: [LendingBrokerCoverDepositComponent]
+      imports: [LendingBrokerCoverDepositComponent],
+      providers: [{ provide: LUCIDE_ICONS, useValue: new LucideIconProvider(icons), multi: true }]
     })
     .compileComponents();
 
@@ -51,7 +53,7 @@ describe('LendingBrokerCoverDepositComponent', () => {
     component.depositAmount = '1000';
     component.onBrokerSelected({
       id: 'broker-1',
-      label: 'Broker',
+      display: 'Broker',
     });
 
     expect(component.validationErrorMessages()).not.toEqual([]);

@@ -79,6 +79,15 @@ describe('NftBurnComponent', () => {
 
           nftCreateStoreService = {
                nftId: signal(''),
+               taxon: signal(''),
+               transferFee: signal(0),
+               initialURI: signal(''),
+               nfTokenMinterAddress: signal(null),
+               enableExpirationDate: signal(false),
+               nftOwnerAddress: signal(''),
+               nftIdSearchQuery: signal(''),
+               destination: signal(''),
+               enableSellOnNftCreation: signal(false),
                expiration: signal(''),
                setField: jasmine.createSpy('setField'),
           };
@@ -86,6 +95,8 @@ describe('NftBurnComponent', () => {
           nftUtilService = {
                nftItems: jasmine.createSpy('nftItems').and.returnValue(mockNftItems),
                selectedNftItem: jasmine.createSpy('selectedNftItem').and.returnValue(mockNftItems[0]),
+               nftFlags: jasmine.createSpy('nftFlags').and.returnValue({ transferableNft: true }),
+               onNftSelectedInUi: jasmine.createSpy('onNftSelectedInUi'),
           };
 
           nftTransactionOrchestrator = {};

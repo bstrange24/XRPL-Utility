@@ -119,13 +119,13 @@ export class AccountConfiguratorViewModelService {
                     isIrreversible: false,
                });
           }
-          // if (this.accountConfiguratorStoreService.isMessageKey()) {
-          //      accountSetFeatures.push({
-          //           id: `${wallet.address}-message-key`,
-          //           text: 'Message Key configured',
-          //           isIrreversible: false,
-          //      });
-          // }
+          if (this.accountConfiguratorStoreService.isMessageKey()) {
+               accountSetFeatures.push({
+                    id: `${wallet.address}-message-key`,
+                    text: 'Message Key configured',
+                    isIrreversible: false,
+               });
+          }
           if (this.accountInfo()?.result?.account_data?.nfTokenMinterAddress) {
                accountSetFeatures.push({
                     id: `${wallet.address}-nft-minter`,

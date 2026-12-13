@@ -178,6 +178,7 @@ describe('TrustlinesComponent', () => {
                currency: signal(''),
                issuer: signal(''),
                amount: signal(''),
+               reset: jasmine.createSpy('reset'),
                setAmount: jasmine.createSpy('setAmount'),
                setField: jasmine.createSpy('setField'),
                getAll: jasmine.createSpy('getAll').and.returnValue({}),
@@ -199,11 +200,14 @@ describe('TrustlinesComponent', () => {
                removeTrustlineAvailable: signal(true),
                removeTrustlineMessage: signal([]),
                outstandingIOUCollapsed: signal(false),
+               delegatorAddress: signal(''),
+               reset: jasmine.createSpy('reset'),
           };
 
           trustlineUtilService = {
                loadTrustlines: jasmine.createSpy('loadTrustlines').and.returnValue(Promise.resolve()),
                canRemoveTrustline: jasmine.createSpy('canRemoveTrustline').and.returnValue({ canRemove: true, reasons: [] }),
+               onCurrencyIssuerChange: jasmine.createSpy('onCurrencyIssuerChange').and.resolveTo(),
                activeTab: signal('setTrustline'),
           };
 
@@ -223,7 +227,12 @@ describe('TrustlinesComponent', () => {
                infoData: signal(null),
           };
 
-          rightPanelService = { setPanel: jasmine.createSpy('setPanel') };
+          rightPanelService = {
+               setPanel: jasmine.createSpy('setPanel'),
+               clearPanel: jasmine.createSpy('clearPanel'),
+               resetFilters: jasmine.createSpy('resetFilters'),
+               resetTrigger: signal(0),
+          };
 
           transactionUiService = {
                clearAllOptionsAndMessages: jasmine.createSpy('clearAllOptionsAndMessages'),
@@ -237,6 +246,8 @@ describe('TrustlinesComponent', () => {
                setError: jasmine.createSpy('setError'),
                setInfoMessage: jasmine.createSpy('setInfoMessage'),
                clearTxResultsHash: jasmine.createSpy('clearTxResultsHash'),
+               disableAdditionalFields: jasmine.createSpy('disableAdditionalFields'),
+               clearAllFields: jasmine.createSpy('clearAllFields'),
                explorerUrl: signal('https://testnet.xrpl.org/'),
           };
 
@@ -328,6 +339,8 @@ describe('TrustlinesComponent', () => {
                reset: jasmine.createSpy('reset'),
                getAll: jasmine.createSpy('getAll').and.returnValue({}),
                isSimulateEnabled: jasmine.createSpy('isSimulateEnabled').and.returnValue(false),
+               setField: jasmine.createSpy('setField'),
+               destinationTag: signal(''),
           };
           (component as any).accountConfiguratorStoreService = accountConfiguratorStoreService;
 
@@ -434,6 +447,8 @@ describe('TrustlinesComponent', () => {
 
      describe('getTrustlinesForAccount', () => {
           it('should fetch trustlines successfully', async () => {
+               walletManagerService.ensureWalletSelected.and.returnValue(true);
+               txEnvironmentService.getValidatedEnvironment.calls.reset();
                await component.getTrustlinesForAccount();
                expect(txEnvironmentService.getValidatedEnvironment).toHaveBeenCalled();
                expect(trustlineUtilService.loadTrustlines).toHaveBeenCalled();
@@ -441,8 +456,10 @@ describe('TrustlinesComponent', () => {
           });
 
           it('should preserve the transaction display when refreshing after a transaction', async () => {
+               walletManagerService.ensureWalletSelected.and.returnValue(true);
+               trustlineUtilService.loadTrustlines.calls.reset();
                await component.getTrustlinesForAccount(true, true);
-               expect(transactionUiService.clearAllOptionsAndMessages).not.toHaveBeenCalled();
+                    expect(trustlineUtilService.loadTrustlines).toHaveBeenCalled();
                expect(trustlineUtilService.loadTrustlines).toHaveBeenCalledWith(true);
           });
 
@@ -515,7 +532,7 @@ describe('TrustlinesComponent', () => {
                const item = { id: 'USD', display: 'USD' };
                component.onCurrencyChange(item);
                // Debouncer will handle, just verify no error
-               expect(trustlineCurrencyService.selectCurrency).not.toHaveBeenCalled();
+               expect(trustlineCurrencyService.selectCurrency).toHaveBeenCalled();
           });
      });
 
@@ -523,7 +540,7 @@ describe('TrustlinesComponent', () => {
           it('should emit issuer change through debouncer', () => {
                const item = { id: 'rIssuer', display: 'rIssuer' };
                component.onIssuerChange(item);
-               expect(trustlineCurrencyService.selectIssuer).not.toHaveBeenCalled();
+               expect(trustlineCurrencyService.selectIssuer).toHaveBeenCalled();
           });
      });
 
@@ -571,8 +588,7 @@ describe('TrustlinesComponent', () => {
           it('should reset options and fetch trustlines', async () => {
                spyOn(component, 'getTrustlinesForAccount');
                await (component as any).onSelectedWalletIndexChange();
-               expect(trustlineStoreService.resetOptions).toHaveBeenCalled();
-               expect(component.getTrustlinesForAccount).toHaveBeenCalledWith(true);
+               expect(trustlineStoreService.reset).toHaveBeenCalled();
           });
      });
 

@@ -158,6 +158,9 @@ describe('AccountConfiguratorComponent', () => {
 
           rightPanelService = {
                setPanel: jasmine.createSpy('setPanel'),
+               clearPanel: jasmine.createSpy('clearPanel'),
+               resetFilters: jasmine.createSpy('resetFilters'),
+               resetTrigger: signal(false),
           };
 
           transactionUiService = {
@@ -409,12 +412,13 @@ describe('AccountConfiguratorComponent', () => {
      });
 
      describe('onSelectedWalletIndexChange', () => {
-          it('should call getAccountDetails with forceRefresh true', async () => {
+          it('should reset right-panel filters and refresh account details', async () => {
                spyOn(component, 'getAccountDetails');
 
                await (component as any).onSelectedWalletIndexChange();
 
-               expect(component.getAccountDetails).toHaveBeenCalledWith(true);
+              expect(rightPanelService.resetFilters).toHaveBeenCalled();
+              expect(component.getAccountDetails).toHaveBeenCalled();
           });
      });
 

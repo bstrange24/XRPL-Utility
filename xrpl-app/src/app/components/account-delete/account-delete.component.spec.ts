@@ -18,11 +18,12 @@ import { RightPanelService } from '../../services/utils/right-panel/right-panel.
 import { ConnectionGuardService } from '../../services/shared/connection-guard/connection-guard.service';
 import { XrplTransactionService } from '../../services/xrpl-transactions/xrpl-transaction.service';
 import { DownloadUtilService } from '../../services/utils/download-util/download-util.service';
-import { ActivatedRoute } from '@angular/router';
+import { ActivatedRoute, convertToParamMap } from '@angular/router';
 import { of } from 'rxjs';
 import { provideNoopAnimations } from '@angular/platform-browser/animations';
 import { LUCIDE_ICONS, LucideIconProvider, icons } from 'lucide-angular';
 import { provideIcons } from '@ng-icons/core';
+import { XrplService } from '../../services/xrpl-services/xrpl.service';
 
 // Create a test wrapper component that overrides problematic methods
 @Component({
@@ -30,10 +31,6 @@ import { provideIcons } from '@ng-icons/core';
      standalone: true,
 })
 class TestAccountDeleteComponent extends AccountDeleteComponent {
-     override ngOnInit(): void {
-          // Override to do nothing, preventing errors
-     }
-
      override environment(): string {
           return 'devnet';
      }
@@ -62,6 +59,7 @@ describe('AccountDeleteComponent', () => {
      let accountDataService: any;
      let storageService: any;
      let activatedRouteSpy: any;
+     let xrplService: any;
 
      // Mock data
      const mockWallets: Wallet[] = [
@@ -69,7 +67,7 @@ describe('AccountDeleteComponent', () => {
           { address: 'rWallet2', classicAddress: 'rWallet2', seed: 'seed2', name: 'Wallet 2', balance: '200' },
      ];
 
-     const mockDestination = 'rDestination123';
+     const mockDestination = 'rPdYxU9dNkbzC5Y2h4jLbVJ3rMRrk7WVRL';
      const mockEnv = {
           client: { disconnect: jasmine.createSpy('disconnect') },
           wallet: mockWallets[0],
@@ -139,11 +137,14 @@ describe('AccountDeleteComponent', () => {
           deleteAccountViewModelService = {
                activeTab: signal('deleteAccount'),
                infoData: signal(null),
+               deleteBlockers: signal([]),
           };
 
           rightPanelService = {
                setPanel: jasmine.createSpy('setPanel'),
                clearPanel: jasmine.createSpy('clearPanel'),
+               resetFilters: jasmine.createSpy('resetFilters'),
+               resetTrigger: signal(0),
           };
 
           transactionUiService = {
@@ -178,10 +179,12 @@ describe('AccountDeleteComponent', () => {
           toastService = jasmine.createSpyObj('ToastService', ['success', 'error', 'info', 'warn']);
           accountDataService = jasmine.createSpyObj('AcccountDataService', ['getAccountInfo', 'refreshUiState']);
           storageService = jasmine.createSpyObj('StorageService', ['getItem', 'setItem', 'getNet']);
+          xrplService = jasmine.createSpyObj('XrplService', ['getNet']);
+          xrplService.getNet.and.returnValue({ environment: 'devnet' });
 
           activatedRouteSpy = {
                queryParams: of({}),
-               snapshot: { queryParams: {} },
+               snapshot: { queryParams: {}, queryParamMap: convertToParamMap({}) },
                firstChild: null,
           };
 
@@ -208,6 +211,7 @@ describe('AccountDeleteComponent', () => {
                     { provide: ToastService, useValue: toastService },
                     { provide: AcccountDataService, useValue: accountDataService },
                     { provide: StorageService, useValue: storageService },
+                    { provide: XrplService, useValue: xrplService },
                     { provide: ActivatedRoute, useValue: activatedRouteSpy },
                ],
           }).compileComponents();
@@ -399,28 +403,16 @@ describe('AccountDeleteComponent', () => {
                deleteAccountOrchestratorService.executeDeleteAccountTx.and.returnValue(Promise.resolve({ success: true, hash: 'txHash123' }));
           });
 
-          // it('should delete account successfully', async () => {
-          //      // Ensure no lingering calls
-          //      deleteAccountStoreService.setField.calls.reset();
+          it('should delete account successfully', async () => {
+               deleteAccountStoreService.setField.calls.reset();
+               transactionDropdownService.getFinalDestinationAddress.and.returnValue(mockDestination);
 
-          //      // Mock the environment
-          //      spyOn(component, 'environment').and.returnValue('devnet');
+               await component.deleteAccount();
 
-          //      // Set up all mocks needed for the delete flow
-          //      component.currentWallet = signal(mockWallets[0]);
-          //      transactionDropdownService.getFinalDestinationAddress.and.returnValue(mockDestination);
-          //      txEnvironmentService.prepareTxEnvironmentWithWallet.and.returnValue(Promise.resolve(mockEnv));
-          //      deleteAccountOrchestratorService.executeDeleteAccountTx.and.returnValue(Promise.resolve({ success: true, hash: 'txHash123' }));
-
-          //      // Spy on the transaction result handler
-          //      spyOn(component as any, 'handleTxResult').and.returnValue(Promise.resolve(true));
-
-          //      await component.deleteAccount();
-
-          //      // Verify the destination was set
-          //      expect(deleteAccountStoreService.setField).toHaveBeenCalledWith('destination', mockDestination);
-          //      expect(deleteAccountOrchestratorService.executeDeleteAccountTx).toHaveBeenCalled();
-          // });
+               expect(deleteAccountStoreService.setField).toHaveBeenCalledWith('destination', mockDestination);
+               expect(deleteAccountOrchestratorService.executeDeleteAccountTx).toHaveBeenCalled();
+               expect(component.isAccountDelete()).toBeFalse();
+          });
 
           it('should validate destination address', async () => {
                transactionDropdownService.getFinalDestinationAddress.and.returnValue('');
@@ -440,6 +432,18 @@ describe('AccountDeleteComponent', () => {
                expect(toastService.error).toHaveBeenCalled();
           });
 
+          it('should stop when transaction environment is missing', async () => {
+               txEnvironmentService.prepareTxEnvironmentWithWallet.and.resolveTo(null);
+               await component.deleteAccount();
+               expect(toastService.error).toHaveBeenCalledWith('Failed to prepare transaction environment', jasmine.anything());
+          });
+
+          it('should stop when the orchestrator returns no result', async () => {
+               deleteAccountOrchestratorService.executeDeleteAccountTx.and.resolveTo(null);
+               await component.deleteAccount();
+               expect(component.isAccountDelete()).toBeFalse();
+          });
+
           it('should handle transaction execution error', async () => {
                deleteAccountOrchestratorService.executeDeleteAccountTx.and.returnValue(Promise.reject(new Error('Tx failed')));
                transactionDropdownService.getFinalDestinationAddress.and.returnValue(mockDestination);
@@ -448,9 +452,24 @@ describe('AccountDeleteComponent', () => {
 
                expect(toastService.error).toHaveBeenCalled();
           });
+
+          it('should use fallback transaction error text', async () => {
+               deleteAccountOrchestratorService.executeDeleteAccountTx.and.returnValue(Promise.reject({}));
+               await component.deleteAccount();
+               expect(toastService.error).toHaveBeenCalledWith('Transaction failed', jasmine.anything());
+          });
      });
 
      describe('deleteWalletAfterDeleteTx', () => {
+          it('should set the current wallet to the remaining wallet after deletion', () => {
+               walletManagerService.wallets = signal([...mockWallets, { address: 'rWallet3', classicAddress: 'rWallet3', seed: 'seed3', name: 'Wallet 3', balance: '300' } as Wallet]);
+               (component as any).wallets.set([...mockWallets, { address: 'rWallet3', classicAddress: 'rWallet3', seed: 'seed3', name: 'Wallet 3', balance: '300' } as Wallet]);
+               walletManagerService.getSelectedIndex.and.returnValue(3);
+               walletManagerService.setSelectedIndex.and.callFake((index: number) => walletManagerService.getSelectedIndex.and.returnValue(index));
+               component.deleteWalletAfterDeleteTx(0);
+               expect(component.currentWallet().classicAddress).toBe('rWallet3');
+          });
+
           it('should delete wallet at specified index', () => {
                transactionUiService.txResultSignal = signal({ tx: 'data' });
 
@@ -503,6 +522,78 @@ describe('AccountDeleteComponent', () => {
           });
      });
 
+     describe('Final branch coverage', () => {
+          it('should track the selected destination as last intended', () => {
+               component.selectedDestinationAddress.set('rG1FVH4giSp28vc3n2LcehHn98VbprErs');
+               fixture.detectChanges();
+               expect(component.lastIntendedDestination()).toBe('rG1FVH4giSp28vc3n2LcehHn98VbprErs');
+          });
+
+          it('should apply the delete tab query parameter', async () => {
+               activatedRouteSpy.snapshot.queryParamMap = convertToParamMap({ tab: 'deleteAccount' });
+               spyOn(component, 'setTab').and.resolveTo();
+               component.ngOnInit();
+               expect(component.setTab).toHaveBeenCalledWith('deleteAccount');
+          });
+
+          it('should not set the right panel when the current wallet has no address', () => {
+               rightPanelService.setPanel.calls.reset();
+               component.currentWallet.set({} as any);
+               fixture.detectChanges();
+               expect(rightPanelService.setPanel).not.toHaveBeenCalled();
+          });
+
+          it('should set the right panel when the current wallet has an address', () => {
+               rightPanelService.setPanel.calls.reset();
+               component.currentWallet.set({ address: 'rWallet', classicAddress: 'rWallet' } as any);
+               fixture.detectChanges();
+               expect(rightPanelService.setPanel).toHaveBeenCalled();
+          });
+
+          it('should stop account details loading when the environment is missing', async () => {
+               txEnvironmentService.prepareTxEnvironment.and.resolveTo(null);
+               await component.getAccountDetails();
+               expect(deleteAccountStoreService.setField).toHaveBeenCalledWith('accountInfo', null);
+          });
+
+          it('should handle a missing selected wallet while loading details', async () => {
+               walletManagerService.getSelectedWallet.and.returnValue(null);
+               await component.getAccountDetails();
+               expect(deleteAccountStoreService.setField).toHaveBeenCalledWith('accountInfo', null);
+          });
+
+          it('should use fallback text for account detail errors without a message', async () => {
+               toastService.error.calls.reset();
+               txEnvironmentService.prepareTxEnvironment.and.rejectWith({});
+               await component.getAccountDetails();
+               expect(toastService.error).toHaveBeenCalledWith('Error getting account detail', jasmine.anything());
+          });
+
+          it('should ignore account details after the selected wallet changes', async () => {
+               accountDataService.refreshUiState.calls.reset();
+               let walletLookupCount = 0;
+               walletManagerService.getSelectedWallet.and.callFake(() => {
+                    walletLookupCount++;
+                    return walletLookupCount === 1 ? mockWallets[0] : { classicAddress: 'rDifferent' };
+               });
+               txEnvironmentService.prepareTxEnvironment.and.resolveTo(mockEnv);
+               await component.getAccountDetails();
+               expect(accountDataService.refreshUiState).not.toHaveBeenCalled();
+          });
+
+          it('should ignore account detail errors after the selected wallet changes', async () => {
+               toastService.error.calls.reset();
+               let walletLookupCount = 0;
+               walletManagerService.getSelectedWallet.and.callFake(() => {
+                    walletLookupCount++;
+                    return walletLookupCount === 1 ? mockWallets[0] : { classicAddress: 'rDifferent' };
+               });
+               txEnvironmentService.prepareTxEnvironment.and.rejectWith(new Error('Changed wallet'));
+               await component.getAccountDetails();
+               expect(toastService.error).not.toHaveBeenCalled();
+          });
+     });
+
      describe('refreshAccountObject', () => {
           it('should update store with account data', async () => {
                await (component as any).refreshAccountObject(mockEnv);
@@ -531,6 +622,36 @@ describe('AccountDeleteComponent', () => {
                const result = component.trackByAddress(0, item);
 
                expect(result).toBe('rTest123');
+          });
+     });
+
+     describe('Right panel and cache behavior', () => {
+          it('should expose ready and blocker right-panel labels', () => {
+               component.ngOnInit();
+               const panel = rightPanelService.setPanel.calls.mostRecent().args[0];
+               expect(panel.summaryLabel()).toBe('Ready to delete');
+               deleteAccountViewModelService.deleteBlockers.set([{}]);
+               expect(panel.summaryLabel()).toBe('1 Blocker found');
+               deleteAccountViewModelService.deleteBlockers.set([{}, {}]);
+               expect(panel.summaryLabel()).toBe('2 Blockers found');
+          });
+
+          it('should restore cached account objects and server data', () => {
+               spyOn(component as any, 'environment').and.returnValue('devnet');
+               spyOn((component as any).xrplCache, 'get').and.callFake((key: string) => {
+                    if (key.includes('account_info')) return { result: { account_data: { Balance: '100' } } };
+                    if (key.includes('blocking')) return { result: { account_objects: [] } };
+                    return { result: { info: { seq: 100 } } };
+               });
+               (component as any).handleCachedAccountObjects({ result: { account_objects: [] } }, mockWallets[0].classicAddress);
+               expect(deleteAccountStoreService.setField).toHaveBeenCalledWith('accountObjects', jasmine.anything());
+               expect(deleteAccountStoreService.setField).toHaveBeenCalledWith('accountInfo', jasmine.anything());
+          });
+
+          it('should ignore cached account objects for a different wallet', () => {
+               deleteAccountStoreService.setField.calls.reset();
+               (component as any).handleCachedAccountObjects({ result: { account_objects: [] } }, 'rDifferent');
+               expect(deleteAccountStoreService.setField).not.toHaveBeenCalled();
           });
      });
 

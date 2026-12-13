@@ -313,17 +313,8 @@ describe('OfferTransactionBuilderService', () => {
                     weWantAmount: '0',
                };
 
-               const tx = service.buildOfferCreateTx(mockWallet, mockOfferEmptyStrings, mockEnv);
-               expect(tx.TakerGets).toEqual({
-                    currency: '',
-                    issuer: '',
-                    value: '0',
-               });
-               expect(tx.TakerPays).toEqual({
-                    currency: '',
-                    issuer: '',
-                    value: '0',
-               });
+               expect(() => service.buildOfferCreateTx(mockWallet, mockOfferEmptyStrings, mockEnv))
+                    .toThrowError('Issuer required for currency: ');
           });
 
           it('should handle very large amounts', () => {

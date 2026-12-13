@@ -105,7 +105,7 @@ describe('CreateCredentialsComponent', () => {
           walletManager.getSelectedWallet.and.returnValue(mockWallet);
           walletManager.ensureWalletSelected.and.returnValue(true);
 
-          transactionUiService = jasmine.createSpyObj('TransactionUiService', ['clearAllOptionsAndMessages', 'resetCurrentStepToIdle', 'setTxResultSignal', 'clearMessages', 'clearAllFields'], {
+          transactionUiService = jasmine.createSpyObj('TransactionUiService', ['clearAllOptionsAndMessages', 'resetCurrentStepToIdle', 'setTxResultSignal', 'clearMessages', 'clearAllFields', 'clearTxResultSignal'], {
                currentStep: signal('idle'),
                wantsOptions: signal(false),
                spinner: signal(false),
@@ -115,6 +115,7 @@ describe('CreateCredentialsComponent', () => {
                infoMessage: '',
                txSignal: signal([]),
                txResultSignal: signal([]),
+               walletOperationResult: signal(null),
                stepMessage: signal(''),
                suppressTxClear: signal(false),
           });

@@ -1,4 +1,5 @@
 import { TestBed } from '@angular/core/testing';
+import { signal } from '@angular/core';
 
 import { VaultUtilService } from './vault-util.service';
 
@@ -210,5 +211,125 @@ describe('VaultUtilService', () => {
           );
 
           expect(error).toBeNull();
+     });
+
+     it('formats display addresses and identifies asset types', () => {
+           expect(service.getDisplayAddress(null)).toBe('');
+           expect(service.getAssetType(null)).toBe('Unknown');
+           expect(service.getAssetType({ Asset: { currency: 'XRP' } })).toBe('XRP');
+           expect(service.getAssetType({ Asset: { mpt_issuance_id: 'MPT123' } })).toBe('MPT');
+           expect(service.getAssetType({ Asset: { currency: 'USD', issuer: 'rIssuer' } })).toBe('IOU');
+           expect(service.getAssetDetails({ Asset: { mpt_issuance_id: 'MPT123' } })).toEqual(jasmine.objectContaining({ currency: 'MPT', mptId: 'MPT123' }));
+     });
+
+     it('formats XRP, MPT, IOU, and unknown vault amounts', () => {
+           expect(service.formatVaultAmount({ currency: 'XRP' }, '2000000')).toBe('2 XRP');
+           expect(service.formatVaultAmount({ mpt_issuance_id: 'MPT1234567890' }, '123')).toContain('MPT');
+           expect(service.formatVaultAmount({ currency: 'USD', issuer: 'rIssuer1234567890' }, '10')).toContain('USD');
+           expect(service.formatVaultAmount(null)).toBe('N/A');
+           expect(service.formatVaultAmount({ unknown: true }, '10')).toBe('N/A');
+     });
+
+     it('formats detailed XRP, MPT, IOU, and legacy amounts', () => {
+           expect(service.formatVaultAmountDetailed(null)).toEqual(jasmine.objectContaining({ display: 'N/A' }));
+           expect(service.formatVaultAmountDetailed({ currency: 'XRP' }, '2000000').fullDisplay).toContain('XRP');
+           expect(service.formatVaultAmountDetailed({ mpt_issuance_id: 'MPT1234567890' }, '123').fullDisplay).toContain('MPT');
+           expect(service.formatVaultAmountDetailed({ currency: 'USD', issuer: 'rIssuer1234567890' }, '10').fullDisplay).toContain('USD');
+           expect(service.formatVaultAmountDetailed('2000000').fullDisplay).toContain('XRP');
+     });
+
+     it('handles vault selection and shared MPT selection methods', () => {
+           service.onVaultSelectedInUi({ index: 'vault-1', VaultSequence: 7 } as any);
+           expect(service.vaultStoreService.selectedVaultId()).toBe('vault-1');
+           expect(service.vaultStoreService.selectedVaultSequence()).toBe(7);
+           service.onVaultSharedMptSelectedInUi({ shareMPTID: 'share-1' } as any);
+           expect(service.vaultStoreService.shareMpt()).toBe('share-1');
+     });
+
+     it('preserves open-ended vault actions', () => {
+           expect(service.isClosedEndedVault(null)).toBeFalse();
+           expect(service.isClosedEndedVault({ VaultKind: 0 })).toBeFalse();
+           expect(service.validateClosedEndedVaultAction({ VaultKind: 0 }, 'deposit')).toBeNull();
+           expect(service.isClosedEndedVault({ vaultKind: 'closed' })).toBeTrue();
+     });
+
+     it('formats vault assets and flags across all branches', () => {
+            expect((service as any).parseVaultAsset({ currency: 'XRP' })).toEqual(jasmine.objectContaining({ currency: 'XRP' }));
+            expect((service as any).parseVaultAsset({ mpt_issuance_id: 'MPT1234567890' }).currency).toBe('MPT');
+            expect((service as any).parseVaultAsset({ currency: 'USD', issuer: 'rIssuer1234567890' }).currency).toBe('USD');
+            expect((service as any).parseAssetsMaximum({ value: '12' })).toBe('12');
+            expect((service as any).parseAssetsMaximum(15)).toBe('15');
+            expect((service as any).parseAssetsMaximum('')).toBe('0');
+            expect((service as any).formatVaultBalance({ currency: 'XRP' }, '2000000')).toBe('2 XRP');
+            expect((service as any).formatVaultBalance({ mpt_issuance_id: 'MPT123' }, '344')).toBe('344 MPT');
+            expect(service.formatFlag(0x00010000)).toContain('Private');
+            expect(service.formatFlag(0x00020000)).toContain('Non Transferable');
+            expect(service.formatFlag(0x00030000)).toContain('Vault Private');
+            expect(service.formatFlag(0)).toBe('Not Private');
+     });
+
+     it('builds deposit and general vault item lists', () => {
+            const vaults = [
+                 { id: 'vault-xrp', index: 'vault-xrp', owner: 'rOwner', Asset: { currency: 'XRP' }, AssetsTotal: '2000000', AssetsMaximum: '3000000' },
+                 { id: 'vault-mpt', index: 'vault-mpt', owner: 'rOwner', Asset: { mpt_issuance_id: 'MPT123' }, AssetsTotal: '344', AssetsMaximum: '500' },
+                 { id: 'vault-xrp', index: 'vault-xrp', owner: 'rOwner', Asset: { currency: 'XRP' } },
+            ];
+            expect(service.vaultItemsForDeposit(vaults).length).toBe(2);
+            expect(service.vaultItems(vaults, 'rOwner').length).toBe(2);
+            expect(service.vaultItems([], 'rOwner')).toEqual([]);
+            expect(service.vaultItemsForDeposit([])).toEqual([]);
+            expect(service.selectedVaultItem(service.vaultItems(vaults, 'rOwner'), 'vault-xrp')?.id).toBe('vault-xrp');
+            expect(service.selectedVaultItem(service.vaultItems(vaults, 'rOwner'), null)).toBeNull();
+     });
+
+     it('formats holders and clawback amounts', () => {
+            expect(service.getVaultHolders({})).toEqual([]);
+            expect(service.getVaultHolders({
+                 Shares: [
+                      { Holder: 'rOne', Amount: '10' },
+                      { Account: 'rTwo', Amount: '1' },
+                 ],
+            }).map(item => item.id)).toEqual(['rOne', 'rTwo']);
+            expect(service.formatClawbackAmount('', { currency: 'XRP' })).toBe('0');
+            expect(service.formatClawbackAmount('1', { currency: 'XRP' })).toContain('XRP');
+            expect(service.formatClawbackAmount('344', { mpt_issuance_id: 'MPT123' })).toContain('MPT');
+            expect(service.formatClawbackAmount('10', { currency: 'USD', issuer: 'rIssuer' })).toContain('USD');
+     });
+
+     it('checks MPT authorization and handles request errors', async () => {
+            const client = { request: jasmine.createSpy('request').and.resolveTo({
+                 result: { account_objects: [{ LedgerEntryType: 'MPToken', MPTokenIssuanceID: 'MPT123' }] },
+            }) } as any;
+            expect(await service.checkMptAuthorization(client, 'MPT123', 'rHolder')).toBeTrue();
+            client.request.and.resolveTo({ result: { account_objects: [] } });
+            expect(await service.checkMptAuthorization(client, 'MPT123', 'rHolder')).toBeFalse();
+            client.request.and.rejectWith(new Error('network'));
+            expect(await service.checkMptAuthorization(client, 'MPT123', 'rHolder')).toBeFalse();
+     });
+
+     it('refreshes selected vault after a transaction', async () => {
+            service.vaultStoreService.setField('selectedVaultId', 'vault-1');
+            spyOn((service as any).xrplCache, 'getVaultInfo').and.resolveTo({
+                 result: { vault: { index: 'vault-1', Owner: 'rOwner', Asset: { currency: 'XRP' }, AssetsTotal: '1000000' } },
+            });
+            await service.refreshVaultAfterTransaction({} as any);
+            expect(service.vaultCacheService.getVault('vault-1')).toBeDefined();
+
+            service.vaultStoreService.setField('selectedVaultId', null);
+            await service.refreshVaultAfterTransaction({} as any);
+            expect(service.vaultStoreService.selectedVaultId()).toBeNull();
+     });
+
+     it('covers button labels and closed-ended action helpers', () => {
+            service.txUiService.currentStep = signal('idle') as any;
+            service.txUiService.stepMessage = signal('Working') as any;
+            expect(service.createVaultButtonLabel()).toBe('Create Vault');
+            expect(service.modifyVaultButtonLabel()).toBe('Modify Vault');
+            expect(service.clawbackVaultButtonLabel()).toBe('Clawback Vault Assets');
+            expect(service.deleteVaultButtonLabel()).toBe('Delete Vault');
+            service.vaultStoreService.setField('vaultAction', 'withdraw');
+            expect(service.depositButtonLabel()).toBe('Withdrawal Vault');
+            service.txUiService.currentStep.set('submitting');
+            expect(service.depositButtonLabel()).toBe('Working');
      });
 });

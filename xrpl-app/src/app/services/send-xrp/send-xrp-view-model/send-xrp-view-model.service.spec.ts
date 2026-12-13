@@ -36,4 +36,13 @@ describe('SendXrpViewModelService', () => {
           walletVm.set({ address: 'rOther' });
           expect(service.infoData()).toBeNull();
      });
+
+     it('handles a missing wallet and fallback wallet name', () => {
+          walletVm.set({ address: '' });
+          expect(service.infoData()).toBeNull();
+          walletVm.set({ address: 'rTestAddress' });
+          wallets.set([{ address: 'rTestAddress', name: '' }]);
+          amounts.set({ balance: 100n, reserve: 10n, sponsorshipReserve: 0n, spendable: 90n });
+          expect(service.infoData()).toContain('Selected wallet');
+     });
 });

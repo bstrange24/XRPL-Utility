@@ -41,6 +41,7 @@ describe('MptAuthorizeUnauthorizeComponent', () => {
           mptStoreService = {
                mptIssuanceId: signal(''),
                authAction: signal('authorize'),
+               destination: signal(''),
                setField: jasmine.createSpy('setField'),
           };
 

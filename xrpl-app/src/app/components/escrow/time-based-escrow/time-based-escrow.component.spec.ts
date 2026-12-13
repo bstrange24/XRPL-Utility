@@ -280,6 +280,13 @@ describe('TimeBasedEscrowComponent', () => {
           expect(component.isConditional).toBeFalse();
      });
 
+     it('should leave time escrow fields unchanged when clearing inputs', () => {
+          const escrowStore = TestBed.inject(EscrowStoreService);
+          escrowStore.setField('escrowFinishAfterExpirationDate', '2030-01-01');
+          (component as any).clearInputFields();
+          expect(escrowStore.escrowFinishAfterExpirationDate()).toBe('2030-01-01');
+     });
+
      describe('setTab', () => {
           it('should set activeTab to valid tab value', async () => {
                await component.setTab('finishEscrow');

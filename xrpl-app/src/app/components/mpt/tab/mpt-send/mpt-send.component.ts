@@ -150,6 +150,7 @@ export class MptSendComponent {
           if (!item?.id) {
                this.mptStoreService.setField('mptIssuanceId', '');
                this.mptStoreService.setField('amount', '');
+               this.selectedMPT.emit(null);
                return;
           }
 

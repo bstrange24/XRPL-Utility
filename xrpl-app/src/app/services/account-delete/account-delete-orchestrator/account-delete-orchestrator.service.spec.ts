@@ -153,6 +153,18 @@ describe('AccountDeleteOrchestratorService', () => {
                const result = await service.executeDeleteAccountTx('deleteAccount', config as any);
                expect(result.success).toBeTrue();
                expect(result.hash).toBe(mockTxHash);
+               const executeArgs = xrplTransactionOrchestratorServiceMock.executeTx.calls.mostRecent().args[0];
+               expect(executeArgs.buildTx()).toEqual(mockTx);
+          });
+
+          it('should fall back to the configured wallet when env wallet is missing', async () => {
+               const envWithoutWallet = { ...mockEnv, wallet: null };
+               const fallbackConfig = { ...config, preFetchedEnv: envWithoutWallet };
+               const result = await service.executeDeleteAccountTx('deleteAccount', fallbackConfig as any);
+               expect(result.success).toBeTrue();
+               const executeArgs = xrplTransactionOrchestratorServiceMock.executeTx.calls.mostRecent().args[0];
+               expect(executeArgs.wallet).toEqual(mockWallet);
+               expect(executeArgs.buildTx()).toEqual(mockTx);
           });
 
           it('should return validation error when validation fails', async () => {
@@ -181,19 +193,29 @@ describe('AccountDeleteOrchestratorService', () => {
                expect(toastServiceMock.success).toHaveBeenCalled();
           });
 
-          // it('should handle missing network data', async () => {
-          //      txEnvironmentServiceMock.prepareTxEnvironment.and.resolveTo({ client: mockClient });
-          //      const result = await service.executeDeleteAccountTx('deleteAccount', config as any);
-          //      expect(result.success).toBeFalse();
-          //      expect(result.error).toBeDefined();
-          // });
+          it('should handle missing network data', async () => {
+               txEnvironmentServiceMock.prepareTxEnvironment.and.resolveTo({ client: mockClient });
+               const noPrefetch = { ...config, preFetchedEnv: undefined };
+               const result = await service.executeDeleteAccountTx('deleteAccount', noPrefetch as any);
+               expect(result.success).toBeFalse();
+               expect(result.error).toBe('Required network data missing');
+          });
 
-          // it('should handle generic error', async () => {
-          //      txEnvironmentServiceMock.prepareTxEnvironment.and.rejectWith(new Error('Network error'));
-          //      const result = await service.executeDeleteAccountTx('deleteAccount', config as any);
-          //      expect(result.success).toBeFalse();
-          //      expect(xrplTransactionServiceMock.processTxError).toHaveBeenCalled();
-          // });
+          it('should handle generic error', async () => {
+               txEnvironmentServiceMock.prepareTxEnvironment.and.rejectWith(new Error('Network error'));
+               const noPrefetch = { ...config, preFetchedEnv: undefined };
+               const result = await service.executeDeleteAccountTx('deleteAccount', noPrefetch as any);
+               expect(result.success).toBeFalse();
+               expect(xrplTransactionServiceMock.processTxError).toHaveBeenCalled();
+          });
+
+          it('should use fallback error text for generic thrown values', async () => {
+               txEnvironmentServiceMock.prepareTxEnvironment.and.rejectWith({});
+               const noPrefetch = { ...config, preFetchedEnv: undefined };
+               const result = await service.executeDeleteAccountTx('deleteAccount', noPrefetch as any);
+               expect(result.success).toBeFalse();
+               expect(result.error).toBe('Unexpected error');
+          });
      });
 
      describe('handleSimulationSuccess', () => {

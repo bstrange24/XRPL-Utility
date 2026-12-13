@@ -48,7 +48,7 @@ describe('PaymentChannelSummaryComponent (logic)', () => {
                activeTab: signal('claimPaymentChannel'),
           });
 
-          paymentChannelUtilService = jasmine.createSpyObj('PaymentChannelUtilService', ['selectedPaymentChannelId']);
+          paymentChannelUtilService = jasmine.createSpyObj('PaymentChannelUtilService', ['selectedPaymentChannelId', 'selectPaymentChannelFromList']);
           walletManagerService = { wallets: signal([]) };
 
           await TestBed.configureTestingModule({
@@ -210,7 +210,7 @@ describe('PaymentChannelSummaryComponent (logic)', () => {
                });
 
                const result = component.emptyStateMessage();
-               expect(result).toBe('No payment channels found.');
+               expect(result).toBe('This wallet has not created any payment channels.');
           });
 
           it('should handle undefined infoData gracefully', () => {

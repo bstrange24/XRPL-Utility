@@ -2,8 +2,8 @@ import { AMM_TX_TYPES, AMM_CONFIG_TX_DISPLAY_TYPES, AmmTxTypes, AmmConfigTxDispl
 
 describe('AMM Constants', () => {
      describe('AMM_TX_TYPES', () => {
-          it('should have exactly 6 transaction types', () => {
-               expect(Object.keys(AMM_TX_TYPES).length).toBe(6);
+          it('should have exactly 8 transaction types', () => {
+               expect(Object.keys(AMM_TX_TYPES).length).toBe(8);
           });
 
           it('should have all properties correctly set', () => {
@@ -12,6 +12,8 @@ describe('AMM Constants', () => {
                expect(AMM_TX_TYPES.WITHDRAWL_FROM_AMM).toBe('withdrawalFromAMM');
                expect(AMM_TX_TYPES.CLAWBACK).toBe('clawbackFromAMM');
                expect(AMM_TX_TYPES.SWAP).toBe('swapViaAMM');
+               expect(AMM_TX_TYPES.VOTE).toBe('voteAMM');
+               expect(AMM_TX_TYPES.BID).toBe('bidAMM');
                expect(AMM_TX_TYPES.DELETE).toBe('deleteAMM');
           });
      });
@@ -29,11 +31,13 @@ describe('AMM Constants', () => {
                expect(AMM_VALIDATION_RULES[AMM_TX_TYPES.WITHDRAWL_FROM_AMM]).toBe('WithdrawalFromAMM');
                expect(AMM_VALIDATION_RULES[AMM_TX_TYPES.CLAWBACK]).toBe('ClawbackAMM');
                expect(AMM_VALIDATION_RULES[AMM_TX_TYPES.SWAP]).toBe('SwapViaAMM');
+               expect(AMM_VALIDATION_RULES[AMM_TX_TYPES.VOTE]).toBe('VoteAMM');
+               expect(AMM_VALIDATION_RULES[AMM_TX_TYPES.BID]).toBe('BidAMM');
                expect(AMM_VALIDATION_RULES[AMM_TX_TYPES.DELETE]).toBe('DeleteAMM');
           });
 
-          it('should have exactly 6 rules', () => {
-               expect(Object.keys(AMM_VALIDATION_RULES).length).toBe(6);
+          it('should have exactly 8 rules', () => {
+               expect(Object.keys(AMM_VALIDATION_RULES).length).toBe(8);
           });
 
           it('should be readonly', () => {
@@ -43,6 +47,8 @@ describe('AMM Constants', () => {
                     withdrawalFromAMM: 'WithdrawalFromAMM',
                     clawbackFromAMM: 'ClawbackAMM',
                     swapViaAMM: 'SwapViaAMM',
+                    voteAMM: 'VoteAMM',
+                    bidAMM: 'BidAMM',
                     deleteAMM: 'DeleteAMM',
                });
           });
@@ -65,7 +71,7 @@ describe('AMM Constants', () => {
      });
 
      describe('Cross-reference consistency', () => {
-          const expectedValues = ['createAMM', 'depositToAMM', 'withdrawalFromAMM', 'clawbackFromAMM', 'swapViaAMM', 'deleteAMM'] as const;
+          const expectedValues = ['createAMM', 'depositToAMM', 'withdrawalFromAMM', 'clawbackFromAMM', 'swapViaAMM', 'voteAMM', 'bidAMM', 'deleteAMM'] as const;
 
           it('should have consistent values across constants', () => {
                expect(Object.values(AMM_TX_TYPES)).toEqual(expectedValues);

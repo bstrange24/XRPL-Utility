@@ -121,6 +121,15 @@ describe('AccountDeleteViewModelService', () => {
                const blockers = service.blockersFromObjects();
                expect(blockers).toEqual([]);
           });
+
+          it('should handle unknown blocker types and null blocking object state', () => {
+               accountDeleteStoreServiceMock.blockingObjects.set({
+                    result: { account_objects: [{ LedgerEntryType: 'UnknownObject' }] },
+               });
+               expect(service.blockersFromObjects()[0].label).toBe('UnknownObject');
+               accountDeleteStoreServiceMock.blockingObjects.set(null);
+               expect(service.blockersFromObjects()).toEqual([]);
+          });
      });
 
      describe('eligibilityIssues', () => {
@@ -185,6 +194,17 @@ describe('AccountDeleteViewModelService', () => {
                accountDeleteStoreServiceMock.accountInfo.set(null);
                expect(service.eligibilityIssues()).toEqual([]);
           });
+
+          it('should return no server wait issues when server data is unavailable', () => {
+               accountDeleteStoreServiceMock.serverInfo.set(null);
+               expect(service.eligibilityIssues()).toEqual([]);
+          });
+
+          it('should use zero fallbacks for missing sequence and owner count', () => {
+               accountDeleteStoreServiceMock.accountInfo.set({ result: { account_data: {} } });
+               accountDeleteStoreServiceMock.serverInfo.set({ result: { info: { validated_ledger: {} } } });
+               expect(service.eligibilityIssues()).toEqual([]);
+          });
      });
 
      describe('blockersList', () => {
@@ -196,6 +216,36 @@ describe('AccountDeleteViewModelService', () => {
      });
 
      describe('balanceWarning', () => {
+          it('should include the balance warning in delete info blockers', () => {
+               const lowBalanceAccount = {
+                    result: {
+                         account_data: {
+                              Balance: '1000000',
+                              OwnerCount: 0,
+                              Sequence: 1,
+                         },
+                    },
+               };
+               accountDeleteStoreServiceMock.accountInfo.set(lowBalanceAccount);
+               accountDeleteStoreServiceMock.serverInfo.set({
+                    result: { info: { validated_ledger: { seq: 1000 }, reserve_base_xrp: 10, reserve_inc_xrp: 2 } },
+               });
+               expect(service.deleteBlockers().some((blocker: any) => blocker.label.includes('Balance too low'))).toBeTrue();
+          });
+
+          it('should use a zero balance fallback when balance is unavailable', () => {
+               accountDeleteStoreServiceMock.accountInfo.set({ result: { account_data: {} } });
+               accountDeleteStoreServiceMock.serverInfo.set({ result: { info: { validated_ledger: { seq: 100 } } } });
+               expect(service.balanceWarning()).toContain('Balance too low');
+          });
+
+          it('should return null when delete info is unavailable', () => {
+               accountDeleteStoreServiceMock.accountInfo.set(null);
+               accountDeleteStoreServiceMock.serverInfo.set(null);
+               expect(service.deleteInfo()).toBeNull();
+               expect(service.balanceWarning()).toBeNull();
+          });
+
           it('should return null when balance is sufficient', () => {
                const warning = service.balanceWarning();
                expect(warning).toBeNull();

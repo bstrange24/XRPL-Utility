@@ -3,8 +3,8 @@ import { NFT_OFFERS_TABS, NFT_OFFERS_TAB_META } from './nft-offers.ui';
 
 describe('NFT Offers UI Configuration', () => {
      describe('NFT_OFFERS_TABS', () => {
-          it('should have exactly 5 tabs', () => {
-               expect(NFT_OFFERS_TABS.length).toBe(5);
+          it('should have exactly 3 visible tabs', () => {
+               expect(NFT_OFFERS_TABS.length).toBe(3);
           });
 
           it('should have sellNft tab configuration', () => {
@@ -27,30 +27,10 @@ describe('NFT Offers UI Configuration', () => {
                expect(tab?.iconSize).toBe(AppConstants.TAB_ICON_SIZE);
           });
 
-          it('should have sellNftOffer tab configuration', () => {
-               const tab = NFT_OFFERS_TABS.find(t => t.key === 'sellNftOffer');
-               expect(tab?.key).toBe('sellNftOffer');
-               expect(tab?.label).toBe('Sell NFT Offer');
-               expect(tab?.icon).toBe('heroCurrencyDollar');
-               expect(tab?.iconType).toBe('ng-icon');
-               expect(tab?.color).toBe('#10b981');
-               expect(tab?.iconSize).toBe(AppConstants.TAB_ICON_SIZE);
-          });
-
-          it('should have buyNftOffer tab configuration', () => {
-               const tab = NFT_OFFERS_TABS.find(t => t.key === 'buyNftOffer');
-               expect(tab?.key).toBe('buyNftOffer');
-               expect(tab?.label).toBe('Buy NFT Offer');
-               expect(tab?.icon).toBe('heroCurrencyDollar');
-               expect(tab?.iconType).toBe('ng-icon');
-               expect(tab?.color).toBe('#3b82f6');
-               expect(tab?.iconSize).toBe(AppConstants.TAB_ICON_SIZE);
-          });
-
           it('should have cancelNftOffer tab configuration', () => {
                const tab = NFT_OFFERS_TABS.find(t => t.key === 'cancelNftOffer');
                expect(tab?.key).toBe('cancelNftOffer');
-               expect(tab?.label).toBe('Cancel Offer');
+               expect(tab?.label).toBe('Cancel NFT Offer');
                expect(tab?.icon).toBe('heroTrash');
                expect(tab?.iconType).toBe('ng-icon');
                expect(tab?.color).toBe('#ef4444');
@@ -82,8 +62,8 @@ describe('NFT Offers UI Configuration', () => {
      });
 
      describe('NFT_OFFERS_TAB_META', () => {
-          it('should have metadata for all 5 NFT offer types', () => {
-               expect(Object.keys(NFT_OFFERS_TAB_META).length).toBe(5);
+          it('should have metadata for all 3 visible NFT offer types', () => {
+               expect(Object.keys(NFT_OFFERS_TAB_META).length).toBe(3);
           });
 
           describe('sellNft metadata', () => {
@@ -112,31 +92,6 @@ describe('NFT Offers UI Configuration', () => {
                });
           });
 
-          describe('sellNftOffer metadata', () => {
-               const meta = NFT_OFFERS_TAB_META['sellNftOffer'];
-               it('should have correct values', () => {
-                    expect(meta.icon).toBe('heroCurrencyDollar');
-                    expect(meta.colorClass).toBe('blue-button-submenu');
-                    expect(meta.title).toBe('Sell NFT Offer');
-                    expect(meta.desc).toBe(`Create an offer to sell an NFT.`);
-                    expect(meta.color).toBe('#10b981');
-                    expect(meta.iconType).toBe('ng-icon');
-                    expect(meta.iconSize).toBe(AppConstants.TAB_META_INFO_ICON_SIZE);
-               });
-          });
-
-          describe('buyNftOffer metadata', () => {
-               const meta = NFT_OFFERS_TAB_META['buyNftOffer'];
-               it('should have correct values', () => {
-                    expect(meta.icon).toBe('heroCurrencyDollar');
-                    expect(meta.colorClass).toBe('green-button-submenu');
-                    expect(meta.title).toBe('Buy NFT Offer');
-                    expect(meta.desc).toBe('Create an offer to buy an NFT.');
-                    expect(meta.color).toBe('#3b82f6');
-                    expect(meta.iconType).toBe('ng-icon');
-                    expect(meta.iconSize).toBe(AppConstants.TAB_META_INFO_ICON_SIZE);
-               });
-          });
 
           describe('cancelNftOffer metadata', () => {
                const meta = NFT_OFFERS_TAB_META['cancelNftOffer'];
@@ -181,7 +136,7 @@ describe('NFT Offers UI Configuration', () => {
           });
 
           it('should be readonly due to as const', () => {
-               expect(NFT_OFFERS_TABS[4].key).toBe('cancelNftOffer');
+               expect(NFT_OFFERS_TABS[2].key).toBe('cancelNftOffer');
                expect(NFT_OFFERS_TAB_META['cancelNftOffer'].colorClass).toBe('red-button-submenu');
           });
      });

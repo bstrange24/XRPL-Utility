@@ -92,10 +92,11 @@ describe('MptComponent', () => {
           walletManager.ensureWalletSelected.and.returnValue(true);
           walletManager.getSelectedWallet.and.returnValue(mockWallet);
 
-          transactionUiService = jasmine.createSpyObj('TransactionUiService', ['clearAllOptionsAndMessages', 'resetCurrentStepToIdle', 'setTxResultSignal', 'clearMessages', 'clearAllFields'], {
+          transactionUiService = jasmine.createSpyObj('TransactionUiService', ['clearAllOptionsAndMessages', 'resetCurrentStepToIdle', 'setTxResultSignal', 'clearMessages', 'clearAllFields', 'disableAdditionalFields', 'clearTxResultsHash'], {
                currentStep: signal('idle'),
                wantsOptions: signal(false),
                spinner: signal(false),
+               walletOperationResult: signal(null),
                explorerUrl: signal('https://testnet.xrpl.org'),
                warningMessage: '',
                errorMessage: '',
@@ -132,6 +133,7 @@ describe('MptComponent', () => {
 
           mptViewModelService = jasmine.createSpyObj('MptTransactionViewModelService', ['getExistingNfts'], {
                activeTab: signal('createMpt'),
+               nonIssuerMptSelection: signal(null),
                infoData: computed(() => ({
                     walletName: 'Test Wallet',
                     mptCount: 3,
@@ -211,7 +213,7 @@ describe('MptComponent', () => {
           toastService = jasmine.createSpyObj('ToastService', ['error', 'success', 'info']);
 
           storageService = jasmine.createSpyObj('StorageService', ['get', 'set']);
-          rightPanelService = jasmine.createSpyObj('RightPanelService', ['setPanel', 'clearPanel'], {
+          rightPanelService = jasmine.createSpyObj('RightPanelService', ['setPanel', 'clearPanel', 'resetFilters'], {
                resetTrigger: signal(0),
           });
 
@@ -368,6 +370,9 @@ describe('MptComponent', () => {
                mptViewModelService.activeTab.set('authorizeMpt');
                mptStoreService.authAction.set('authorize');
                mptStoreService.mptIssuanceId.set(issuanceId);
+               mptStoreService.destination.set('rDestination123');
+               component.selectedDestinationAddress.set('rDestination123');
+               component.onCanAuthorizeMptChange(true);
                txEnvironmentService.prepareTxEnvironmentWithWallet.and.resolveTo({
                     client: {},
                     wallet: mockWallet,
@@ -393,6 +398,9 @@ describe('MptComponent', () => {
                mptViewModelService.activeTab.set('authorizeMpt');
                mptStoreService.authAction.set('unauthorize');
                mptStoreService.mptIssuanceId.set(issuanceId);
+               mptStoreService.destination.set('rDestination123');
+               component.selectedDestinationAddress.set('rDestination123');
+               component.onCanAuthorizeMptChange(true);
                mptStoreService.getAuthorizedHolders.and.returnValue(['rDestination123']);
                mptStoreService.getAll.and.returnValue({ mptIssuanceId: issuanceId, destination: 'rDestination123' } as any);
                txEnvironmentService.prepareTxEnvironmentWithWallet.and.resolveTo({

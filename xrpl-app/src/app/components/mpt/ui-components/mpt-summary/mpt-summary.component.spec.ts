@@ -7,6 +7,7 @@ import { CopyUtilService } from '../../../../services/utils/copy-util/copy-util.
 import { MptUtilService } from '../../../../services/mpt/mpt-util/mpt-util.service';
 import { SummaryTextConfigService } from '../../../../services/shared/summary-text-config/summary-text-config.service';
 import { MptActionTypes } from '../../constants/mpt.types';
+import { MptStoreService } from '../../../../services/mpt/mpt-store/mpt-store.service';
 
 describe('MptSummaryComponent', () => {
      let component: MptSummaryComponent;
@@ -73,7 +74,9 @@ describe('MptSummaryComponent', () => {
           viewModel = {
                infoData: signal(mockInfoData),
                activeTab: signal('createMpt'),
+               nonIssuerMptSelection: signal(null),
                isMptIssuedBySelectedWallet: jasmine.createSpy('isMptIssuedBySelectedWallet').and.returnValue(true),
+               mptStoreService: { setField: jasmine.createSpy('setField') },
           };
 
           await TestBed.configureTestingModule({
@@ -84,6 +87,7 @@ describe('MptSummaryComponent', () => {
                     { provide: TransactionUiService, useValue: txUiService },
                     { provide: MptUtilService, useValue: mptUtilService },
                     { provide: SummaryTextConfigService, useValue: summaryTextConfigService },
+                    { provide: MptStoreService, useValue: { mptIssuanceId: signal(''), setField: jasmine.createSpy('setField') } },
                ],
           })
                .overrideComponent(MptSummaryComponent, { set: { template: '<div></div>' } })

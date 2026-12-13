@@ -39,23 +39,21 @@ describe('SendXrpSummaryComponent', () => {
           fixture.componentRef.setInput('info', null);
           fixture.detectChanges();
 
-          const block = fixture.nativeElement.querySelector('.bg-green-50');
+          const block = fixture.nativeElement.querySelector('.bg-white');
           expect(block).toBeNull();
      });
 
      it('should render info block when info is provided', () => {
           fixture.componentRef.setInput('info', '<p>Test Info Message</p>');
           fixture.detectChanges();
-
-          const block = fixture.nativeElement.querySelector('.bg-green-50');
-          expect(block).not.toBeNull();
+          expect(fixture.nativeElement.textContent).toContain('Test Info Message');
      });
 
      it('should render HTML content inside info container', () => {
           fixture.componentRef.setInput('info', '<p>Test Info Message</p>');
           fixture.detectChanges();
 
-          const container = fixture.nativeElement.querySelector('.text-green-800');
+          const container = fixture.nativeElement.querySelector('.text-gray-600');
 
           expect(container.innerHTML).toContain('Test Info Message');
      });
@@ -67,9 +65,15 @@ describe('SendXrpSummaryComponent', () => {
           fixture.componentRef.setInput('info', '<p>Updated</p>');
           fixture.detectChanges();
 
-          const container = fixture.nativeElement.querySelector('.text-green-800');
+          const container = fixture.nativeElement.querySelector('.text-gray-600');
 
           expect(container.innerHTML).toContain('Updated');
           expect(container.innerHTML).not.toContain('First');
+     });
+
+     it('clears the summary search', () => {
+          component.searchQuery.set('query');
+          component.clearSearch();
+          expect(component.searchQuery()).toBe('');
      });
 });

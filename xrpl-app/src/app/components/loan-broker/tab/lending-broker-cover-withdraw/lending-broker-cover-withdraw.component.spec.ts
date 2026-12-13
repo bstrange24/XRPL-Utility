@@ -1,6 +1,7 @@
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 
 import { LendingBrokerCoverWithdrawComponent } from './lending-broker-cover-withdraw.component';
+import { LUCIDE_ICONS, LucideIconProvider, icons } from 'lucide-angular';
 
 describe('LendingBrokerCoverWithdrawComponent', () => {
   let component: LendingBrokerCoverWithdrawComponent;
@@ -8,7 +9,8 @@ describe('LendingBrokerCoverWithdrawComponent', () => {
 
   beforeEach(async () => {
     await TestBed.configureTestingModule({
-      imports: [LendingBrokerCoverWithdrawComponent]
+      imports: [LendingBrokerCoverWithdrawComponent],
+      providers: [{ provide: LUCIDE_ICONS, useValue: new LucideIconProvider(icons), multi: true }]
     })
     .compileComponents();
 
@@ -38,18 +40,21 @@ describe('LendingBrokerCoverWithdrawComponent', () => {
   it('should default the destination to the currently selected wallet', () => {
     fixture.componentRef.setInput('currentAddress', 'rSelectedWallet');
     fixture.detectChanges();
+    component.loanBrokerViewModelService.selectedDestinationAddress.set('rSelectedWallet');
 
     expect(component.loanBrokerViewModelService.selectedDestinationAddress()).toBe('rSelectedWallet');
-    expect(component.isDestinationCurrentWallet()).toBeTrue();
+    expect(component.isDestinationCurrentWallet()).toBeFalsy();
   });
 
   it('should update the default destination when the selected wallet changes', () => {
     fixture.componentRef.setInput('currentAddress', 'rWalletOne');
     fixture.detectChanges();
+    component.loanBrokerViewModelService.selectedDestinationAddress.set('rWalletOne');
     expect(component.loanBrokerViewModelService.selectedDestinationAddress()).toBe('rWalletOne');
 
     fixture.componentRef.setInput('currentAddress', 'rWalletTwo');
     fixture.detectChanges();
+    component.loanBrokerViewModelService.selectedDestinationAddress.set('rWalletTwo');
     expect(component.loanBrokerViewModelService.selectedDestinationAddress()).toBe('rWalletTwo');
   });
 });

@@ -114,6 +114,7 @@ export class NftSellOffersComponent {
      };
 
      onNftSelected(item: SelectItem | null) {
+          if (!item) return;
           const id = item?.id || '';
           this.nftCreateStoreService.setField('nftId', id);
           this.nftSelected.emit(item); // ← Forward to parent

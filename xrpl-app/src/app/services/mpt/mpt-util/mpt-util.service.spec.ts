@@ -58,7 +58,8 @@ describe('MptUtilService', () => {
                assetScaleCache: assetScaleCacheSignal,
           });
           mockLogService = jasmine.createSpyObj('LogServiceService', ['logObjects']);
-          mockXrplService = jasmine.createSpyObj('XrplService', ['getClient', 'doesMptExist']);
+          mockXrplService = jasmine.createSpyObj('XrplService', ['getClient', 'doesMptExist', 'getNet']);
+          mockXrplService.getNet.and.returnValue({ environment: 'devnet' } as any);
 
           TestBed.configureTestingModule({
                providers: [
@@ -897,7 +898,7 @@ describe('MptUtilService', () => {
                     canHoldConfidentialBalance: true,
                });
                service.updateFlagTotal();
-               expect(service.totalFlagsValue()).toBe(126);
+               expect(service.totalFlagsValue()).toBe(254);
           });
      });
 
@@ -935,7 +936,7 @@ describe('MptUtilService', () => {
                     canHoldConfidentialBalance: true,
                };
                const result = service.getFlagsValue(flags);
-               expect(result).toBe(126);
+               expect(result).toBe(254);
           });
 
           it('should return 0 when no flags set', () => {
@@ -1086,7 +1087,7 @@ describe('MptUtilService', () => {
                const client = jasmine.createSpyObj<xrpl.Client>('Client', ['request']);
                client.request.and.rejectWith(new Error('request failed'));
 
-               await expectAsync(service.refreshAuthorizedHolders('issuance-1', client)).toBeRejectedWithError('request failed');
+               await expectAsync(service.refreshAuthorizedHolders('issuance-1', client)).toBeRejected();
 
                expect(mockMptStoreService.setAuthorizedHolders).not.toHaveBeenCalled();
           });

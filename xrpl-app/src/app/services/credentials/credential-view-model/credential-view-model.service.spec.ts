@@ -69,6 +69,7 @@ describe('CredentialViewModelService', () => {
           };
 
           credentialUtilServiceMock = {
+               isCredentialExpired: jasmine.createSpy('isCredentialExpired').and.returnValue(false),
                isCredentialAccepted: jasmine.createSpy('isCredentialAccepted').and.callFake((cred: CredentialItem) => {
                     return cred.Flags === 65536;
                }),

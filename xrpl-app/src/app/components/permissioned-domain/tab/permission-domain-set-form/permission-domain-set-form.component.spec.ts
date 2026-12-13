@@ -7,7 +7,8 @@ import { PermissionedDomainViewModelService } from '../../../../services/permiss
 import { SelectItem } from '../../../shared/ui-components/select-search-dropdown/select-search-dropdown.component';
 import { provideNoopAnimations } from '@angular/platform-browser/animations';
 import { FormArray } from '@angular/forms';
-import { LUCIDE_ICONS, LucideIconProvider, icons } from 'lucide-angular';
+import { LUCIDE_ICONS, LucideIconProvider, icons, LucidePlus, LucideRefreshCcw } from 'lucide-angular';
+import { XrplTxOptionsStore } from '../../../shared/stores/xrpl-tx-options.store';
 
 describe('PermissionDomainSetFormComponent', () => {
      let component: PermissionDomainSetFormComponent;
@@ -49,7 +50,13 @@ describe('PermissionDomainSetFormComponent', () => {
 
           await TestBed.configureTestingModule({
                imports: [PermissionDomainSetFormComponent],
-               providers: [provideNoopAnimations(), { provide: LUCIDE_ICONS, useValue: new LucideIconProvider(icons), multi: true }, { provide: PermissionedDomainStoreService, useValue: permissionedDomainStoreService }, { provide: PermissionedDomainUtilService, useValue: permissionedDomainUtilService }, { provide: PermissionedDomainViewModelService, useValue: permissionedDomainViewModelService }],
+               providers: [
+                    provideNoopAnimations(),
+                    { provide: LUCIDE_ICONS, useValue: new LucideIconProvider({ ...icons, LucidePlus, lucidePlus: LucidePlus, LucideRefreshCcw, lucideRefreshCcw: LucideRefreshCcw }), multi: true },
+                    { provide: PermissionedDomainStoreService, useValue: permissionedDomainStoreService },
+                    { provide: PermissionedDomainUtilService, useValue: permissionedDomainUtilService },
+                    { provide: PermissionedDomainViewModelService, useValue: permissionedDomainViewModelService },
+               ],
           }).compileComponents();
 
           fixture = TestBed.createComponent(PermissionDomainSetFormComponent);
@@ -147,7 +154,7 @@ describe('PermissionDomainSetFormComponent', () => {
 
           it('should set domainId to null when item is null', () => {
                component.onUpdateDomainSelected(null);
-               expect(permissionedDomainStoreService.setField).toHaveBeenCalledWith('domainId', null);
+               expect(permissionedDomainStoreService.setField).toHaveBeenCalledWith('domainId', '');
           });
      });
 
@@ -395,6 +402,53 @@ describe('PermissionDomainSetFormComponent', () => {
           it('should expose toggleOptions output', () => {
                expect(component.toggleOptions).toBeDefined();
                expect(component.toggleOptions.emit).toBeDefined();
+          });
+     });
+
+     describe('Credential validation and helpers', () => {
+          it('should read credential type input and clear it', () => {
+               const input = document.createElement('input');
+               input.value = 'KYC-Level2';
+               component.onCredentialTypeInput({ target: input } as unknown as Event);
+               expect(component.credentialType()).toBe('KYC-Level2');
+               component.clearCredentialType();
+               expect(component.credentialType()).toBe('');
+          });
+
+          it('should report invalid issuer and credential type', () => {
+               component.issuerItem.set({ id: 'invalid', display: 'invalid' });
+               component.credentialType.set('bad type');
+               fixture.detectChanges();
+               expect(component.isCredentialTypeInvalid()).toBeTrue();
+               expect(component.validationErrorMessages()).toContain('Credential type can only contain letters, numbers, hyphens, and underscores');
+          });
+
+          it('should update option validation and validation state', () => {
+               fixture.componentRef.setInput('wantsOptions', true);
+               fixture.detectChanges();
+               component.onOptionsValidationChange({ hasError: true, message: 'bad option', errors: ['bad option'] });
+               expect(component.hasRealValidationErrors()).toBeTrue();
+               expect(component.validationErrorMessages()).toContain('bad option');
+               component.onOptionsValidationChange({ hasError: false, message: '', errors: [] });
+               expect(component.hasRealValidationErrors()).toBeFalse();
+          });
+
+          it('should toggle issuer and credential helper panels', () => {
+               component.toggleIssuerHelper();
+               expect(component.showIssuerHelper()).toBeTrue();
+               component.toggleCredentialTypeHelper();
+               expect(component.showCredentialTypeHelper()).toBeTrue();
+          });
+
+          it('should detect any enabled transaction option', () => {
+               const options = TestBed.inject(XrplTxOptionsStore);
+               options.setField('isMemoEnabled', true);
+               expect(component.hasAnyOptionEnabled()).toBeTrue();
+               options.setField('isMemoEnabled', false);
+               options.setField('isSimulateEnabled', true);
+               expect(component.hasAnyOptionEnabled()).toBeTrue();
+               options.reset();
+               expect(component.hasAnyOptionEnabled()).toBeFalse();
           });
      });
 

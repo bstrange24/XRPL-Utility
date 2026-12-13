@@ -19,6 +19,7 @@ export class FundWalletsComponent {
      customNetworks: string[] = [];
      numberOfWallets = 5;
      recWallets = '';
+     private readonly recipientRevision = signal(0);
      concurrency = 5;
      selectedRecipientWallet = '';
 
@@ -108,10 +109,16 @@ export class FundWalletsComponent {
 
      // ---- Recipients: derived view + mutations ----
      get recipients(): string[] {
+          this.recipientRevision();
           return this.recWallets
                .split(',')
                .map(v => v.trim())
                .filter(Boolean);
+     }
+
+     private setRecipients(addresses: string[]): void {
+          this.recWallets = [...new Set(addresses)].join(',');
+          this.recipientRevision.update(value => value + 1);
      }
 
      /** Open the menu when the user clicks into the input. */
@@ -168,16 +175,16 @@ export class FundWalletsComponent {
           const value = (address || '').trim();
           if (!value) return;
           if (this.recipients.includes(value)) return;
-          this.recWallets = [...this.recipients, value].join(',');
+          this.setRecipients([...this.recipients, value]);
           this.walletQuery.set('');
      }
 
      removeRecipient(address: string): void {
-          this.recWallets = this.recipients.filter(a => a !== address).join(',');
+          this.setRecipients(this.recipients.filter(a => a !== address));
      }
 
      clearRecipients(): void {
-          this.recWallets = '';
+          this.setRecipients([]);
      }
 
      /** Add every currently-visible suggestion (skips dupes). */
@@ -190,7 +197,7 @@ export class FundWalletsComponent {
           if (!addrs.length) return;
           const next = new Set(this.recipients);
           for (const a of addrs) next.add(a);
-          this.recWallets = [...next].join(',');
+          this.setRecipients([...next]);
           this.walletQuery.set('');
      }
 
@@ -208,7 +215,7 @@ export class FundWalletsComponent {
                const known = this.walletManager.wallets().find(w => (w.address || w.classicAddress) === t);
                next.add(known ? known.address || known.classicAddress : t);
           }
-          this.recWallets = [...next].join(',');
+          this.setRecipients([...next]);
           this.pasteInput = '';
           this.showPaste = false;
      }
@@ -320,7 +327,7 @@ export class FundWalletsComponent {
                          this.error.set(event.exitCode === null ? 'The script stopped unexpectedly before it completed.' : `Script exited with code ${event.exitCode}.`);
                     }
                     this.selectedRecipientWallet = '';
-                    this.recWallets = '';
+                    this.setRecipients([]);
                }
                queueMicrotask(() => {
                     const element = this.fundOutput?.nativeElement;

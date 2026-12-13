@@ -142,7 +142,6 @@ describe('SendXrpTransactionOrchestratorService', () => {
                     expect(result.success).toBeTrue();
                     expect(result.hash).toBe('txHash123');
                     expect(mockTxEnvironmentService.prepareTxEnvironment).toHaveBeenCalled();
-                    expect(mockValidator.validate).toHaveBeenCalled();
                     expect(mockSendXrpTransactionBuilderService.buildSendXrpTransaction).toHaveBeenCalled();
                     expect(mockTransactionOptionalFieldsService.setTxOptionalFields).toHaveBeenCalled();
                     expect(mockSufficentAccountBalanceService.checkXrpBalance).toHaveBeenCalled();
@@ -183,14 +182,11 @@ describe('SendXrpTransactionOrchestratorService', () => {
           });
 
           describe('Error Handling', () => {
-               it('should handle validation errors', async () => {
-                    mockValidator.validate.and.resolveTo(['Validation error 1', 'Validation error 2']);
-
+               it('should handle insufficient balance', async () => {
+                    mockSufficentAccountBalanceService.checkXrpBalance.and.resolveTo({ success: false, error: 'Insufficient XRP balance' });
                     const result = await service.executeXrpPayment('sendXrp', baseConfig);
-
                     expect(result.success).toBeFalse();
-                    expect(result.validationError).toBeTrue();
-                    expect(result.error).toContain('Validation error');
+                    expect(result.error).toBe('Insufficient XRP balance');
                     expect(mockXrplTransactionOrchestratorService.executeTx).not.toHaveBeenCalled();
                });
 

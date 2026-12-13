@@ -10,6 +10,12 @@ import { TransactionUiService } from '../../../../services/transaction-ui/transa
 import { WalletManagerService } from '../../../../services/wallets/manager/wallet-manager.service';
 import { LUCIDE_ICONS, LucideIconProvider, icons } from 'lucide-angular';
 import { NO_ERRORS_SCHEMA } from '@angular/core';
+import { XrplTxOptionsStore } from '../../../shared/stores/xrpl-tx-options.store';
+import { ConnectionGuardService } from '../../../../services/shared/connection-guard/connection-guard.service';
+import { UtilsService } from '../../../../services/utils/util-service/utils.service';
+import { AccountConfiguratorUtilService } from '../../../../services/account-configurator/account-configurator-util/account-configurator-util.service';
+import { AmountValidatorService } from '../../../../services/shared/validators/amount-validator/amount-validator.service';
+import { PaymentChannelValidatorService } from '../../../../services/shared/validators/payment-channel-validator/payment-channel-validator.service';
 
 describe('PaymentChannelClaimComponent', () => {
      let component: PaymentChannelClaimComponent;
@@ -42,6 +48,7 @@ describe('PaymentChannelClaimComponent', () => {
           paymentChannelUtilService = {
                setChannelId: jasmine.createSpy('setChannelId'),
                generateCreatorClaimSignature: jasmine.createSpy('generateCreatorClaimSignature').and.resolveTo(),
+               selectedPaymentChannelId: signal(''),
           };
 
           paymentChannelStoreService = {
@@ -57,6 +64,7 @@ describe('PaymentChannelClaimComponent', () => {
 
           txUiService = {
                currentStep: signal('idle'),
+               wantsOptions: signal(false),
           };
 
           walletManagerService = {
@@ -72,6 +80,28 @@ describe('PaymentChannelClaimComponent', () => {
                     { provide: CopyUtilService, useValue: copyUtilService },
                     { provide: TransactionUiService, useValue: txUiService },
                     { provide: WalletManagerService, useValue: walletManagerService },
+                    { provide: XrplTxOptionsStore, useValue: {
+                         isMemoEnabled: signal(false),
+                         useMultiSign: signal(false),
+                         isRegularKeyAddress: signal(false),
+                         isTicket: signal(false),
+                         isSimulateEnabled: signal(false),
+                    } },
+                    { provide: ConnectionGuardService, useValue: { isConnectionReady: () => true } },
+                    { provide: UtilsService, useValue: { preventNegative: jasmine.createSpy('preventNegative') } },
+                    { provide: AccountConfiguratorUtilService, useValue: {} },
+                    { provide: AmountValidatorService, useValue: {
+                         isPaymentChannelAmountValid: () => true,
+                         isPaymentChannelAmountInvalid: () => false,
+                         onAmountInput: jasmine.createSpy('onAmountInput'),
+                         onAmountBlur: jasmine.createSpy('onAmountBlur'),
+                         onAmountKeyPress: jasmine.createSpy('onAmountKeyPress'),
+                    } },
+                    { provide: PaymentChannelValidatorService, useValue: {
+                         isValidClaimSignature: () => true,
+                         hasClaimSignature: () => false,
+                         claimSignatureError: () => '',
+                    } },
                     { provide: LUCIDE_ICONS, useValue: new LucideIconProvider(icons), multi: true },
                ],
                schemas: [NO_ERRORS_SCHEMA],
@@ -79,6 +109,8 @@ describe('PaymentChannelClaimComponent', () => {
 
           fixture = TestBed.createComponent(PaymentChannelClaimComponent);
           component = fixture.componentInstance;
+          fixture.componentRef.setInput('wantsOptions', false);
+          fixture.componentRef.setInput('tab', 'claimPaymentChannel');
           fixture.detectChanges();
      });
 
@@ -187,7 +219,7 @@ describe('PaymentChannelClaimComponent', () => {
           });
 
           it('should show creator mode content when isCreatorMode is true', () => {
-               const creatorModeDiv = fixture.debugElement.query(By.css('.rounded-2xl.border.border-gray-200.bg-white.p-5'));
+               const creatorModeDiv = fixture.debugElement.query(By.css('.card-base'));
                expect(creatorModeDiv).toBeTruthy();
           });
 
@@ -246,7 +278,7 @@ describe('PaymentChannelClaimComponent', () => {
           });
 
           it('should show normal mode content when isCreatorMode is false', () => {
-               const normalModeDiv = fixture.debugElement.query(By.css('.rounded-2xl.border.border-gray-200.bg-white.p-5'));
+               const normalModeDiv = fixture.debugElement.query(By.css('.card-base'));
                expect(normalModeDiv).toBeTruthy();
           });
 
@@ -267,7 +299,7 @@ describe('PaymentChannelClaimComponent', () => {
           });
 
           it('should show signature input field', () => {
-               const signatureInput = fixture.debugElement.query(By.css('input[name="channelClaimSignatureField"]'));
+               const signatureInput = fixture.debugElement.query(By.css('input[placeholder="Enter the hexadecimal signature from the creator..."]'));
                expect(signatureInput).toBeTruthy();
           });
 
@@ -282,7 +314,7 @@ describe('PaymentChannelClaimComponent', () => {
 
      describe('Mode Toggle Switch', () => {
           it('should show mode toggle card', () => {
-               const toggleCard = fixture.debugElement.query(By.css('.rounded-2xl.border.border-gray-200.bg-white.p-5'));
+               const toggleCard = fixture.debugElement.query(By.css('.card-base'));
                expect(toggleCard).toBeTruthy();
           });
 

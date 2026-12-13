@@ -29,7 +29,7 @@ import { StorageService } from '../../services/shared/local-storage/storage.serv
 import { RightPanelService } from '../../services/utils/right-panel/right-panel.service';
 import { ConnectionGuardService } from '../../services/shared/connection-guard/connection-guard.service';
 import { XrplService } from '../../services/xrpl-services/xrpl.service';
-import { LUCIDE_ICONS, LucideIconProvider, icons } from 'lucide-angular';
+import { LUCIDE_ICONS, LucideIconProvider, icons, LucideBadgeInfo } from 'lucide-angular';
 
 // Mock performance API
 const mockPerformance = {
@@ -146,14 +146,20 @@ describe('CreateNftComponent', () => {
 
           nftCreateStoreService = jasmine.createSpyObj('CreateNftStoreService', ['setField', 'getAll', 'resetNftFields', 'resetNftIdSelection'], {
                nftId: signal(''),
+               taxon: signal(''),
+               transferFee: signal(0),
+               initialURI: signal(''),
+               nfTokenMinterAddress: signal(null),
+               enableExpirationDate: signal(false),
+               amount: signal(''),
+               nftOwnerAddress: signal(''),
+               nftIdSearchQuery: signal(''),
+               enableSellOnNftCreation: signal(false),
                existingNftsCollapsed: signal(false),
                destination: signal(''),
-               nftIdSearchQuery: signal(''),
-               enableExpirationDate: signal(false),
                expiration: signal(''),
                nftFlags: signal(0),
                existingNfts: signal([]),
-               transferFee: signal(0),
           });
           nftCreateStoreService.getAll.and.returnValue({
                nftId: '',
@@ -228,7 +234,7 @@ describe('CreateNftComponent', () => {
           toastService = jasmine.createSpyObj('ToastService', ['error', 'success', 'info']);
 
           storageService = jasmine.createSpyObj('StorageService', ['get', 'set']);
-          rightPanelService = jasmine.createSpyObj('RightPanelService', ['setPanel']);
+          rightPanelService = jasmine.createSpyObj('RightPanelService', ['setPanel', 'clearPanel', 'resetFilters'], { resetTrigger: signal(0) });
 
           await TestBed.configureTestingModule({
                imports: [CreateNftComponent],
@@ -254,11 +260,13 @@ describe('CreateNftComponent', () => {
                     { provide: StorageService, useValue: storageService },
                     { provide: RightPanelService, useValue: rightPanelService },
                     { provide: XrplService, useValue: xrplService },
-                    { provide: ConnectionGuardService, useValue: { isConnected: signal(true) } },
+                    { provide: ConnectionGuardService, useValue: { isConnected: signal(true), isConnectionReady: () => true } },
                     { provide: ActivatedRoute, useValue: { snapshot: { queryParamMap: convertToParamMap({}) } } },
-                    { provide: LUCIDE_ICONS, useValue: new LucideIconProvider(icons), multi: true },
+                    { provide: LUCIDE_ICONS, useValue: new LucideIconProvider({ ...icons, BadgeInfo: LucideBadgeInfo, badgeInfo: LucideBadgeInfo, lucideBadgeInfo: LucideBadgeInfo } as any), multi: true },
                ],
-          }).compileComponents();
+          })
+               .overrideComponent(CreateNftComponent, { set: { template: '<div></div>' } })
+               .compileComponents();
 
           fixture = TestBed.createComponent(CreateNftComponent);
           component = fixture.componentInstance;
@@ -345,10 +353,10 @@ describe('CreateNftComponent', () => {
      describe('toggleOptions', () => {
           it('should toggle wantsOptions', () => {
                component.toggleOptions(true);
-               expect(transactionUiService.wantsOptions.set).toHaveBeenCalledWith(true);
+               expect(nftCreateStoreService.setField).toHaveBeenCalledWith('enableSellOnNftCreation', true);
 
                component.toggleOptions(false);
-               expect(transactionUiService.wantsOptions.set).toHaveBeenCalledWith(false);
+               expect(nftCreateStoreService.setField).toHaveBeenCalledWith('enableSellOnNftCreation', false);
           });
      });
 

@@ -81,7 +81,8 @@ export class SendXrpFormComponent {
      isFocused = signal(false);
 
      get amount() {
-          return this.accountConfiguratorStoreService.amount();
+          const value = this.accountConfiguratorStoreService.amount();
+          return value === null || value === undefined ? '' : String(value);
      }
 
      set amount(value: string) {

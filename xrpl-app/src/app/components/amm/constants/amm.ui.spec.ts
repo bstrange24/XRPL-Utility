@@ -3,14 +3,14 @@ import { AMM_TABS, AMM_TAB_META } from './amm.ui';
 
 describe('AMM UI Configuration', () => {
      describe('AMM_TABS', () => {
-          it('should have exactly 6 tabs', () => {
-               expect(AMM_TABS.length).toBe(6);
+          it('should have exactly 7 tabs', () => {
+               expect(AMM_TABS.length).toBe(7);
           });
 
           it('should have createAMM tab configuration', () => {
                const tab = AMM_TABS.find(t => t.key === 'createAMM');
                expect(tab?.key).toBe('createAMM');
-               expect(tab?.label).toBe('Create');
+               expect(tab?.label).toBe('Create AMM');
                expect(tab?.icon).toBe('heroPlusCircle');
                expect(tab?.iconType).toBe('ng-icon');
                expect(tab?.color).toBe('#10b981');
@@ -19,34 +19,41 @@ describe('AMM UI Configuration', () => {
 
           it('should have depositToAMM tab configuration', () => {
                const tab = AMM_TABS.find(t => t.key === 'depositToAMM');
-               expect(tab?.label).toBe('Deposit');
-               expect(tab?.icon).toBe('heroCurrencyDollar');
+               expect(tab?.label).toBe('Deposit / Withdraw Asset');
+               expect(tab?.icon).toBe('heroArrowDownCircle');
                expect(tab?.color).toBe('#10b981');
-          });
-
-          it('should have withdrawalFromAMM tab configuration', () => {
-               const tab = AMM_TABS.find(t => t.key === 'withdrawalFromAMM');
-               expect(tab?.label).toBe('Withdrawl');
-               expect(tab?.color).toBe('#3b82f6');
           });
 
           it('should have clawbackFromAMM tab configuration', () => {
                const tab = AMM_TABS.find(t => t.key === 'clawbackFromAMM');
-               expect(tab?.label).toBe('Clawback');
+               expect(tab?.label).toBe('Clawback Tokens from AMM');
                expect(tab?.icon).toBe('heroArrowUturnLeft');
                expect(AMM_TAB_META['clawbackFromAMM'].desc).toContain('issuer');
           });
 
           it('should have swapViaAMM tab configuration', () => {
                const tab = AMM_TABS.find(t => t.key === 'swapViaAMM');
-               expect(tab?.label).toBe('Swap');
+               expect(tab?.label).toBe('Swap via AMM');
                expect(tab?.color).toBe('#10b981');
                expect(AMM_TAB_META['swapViaAMM'].desc).toContain('XRP');
           });
 
+          it('should have voteAMM tab configuration', () => {
+               const tab = AMM_TABS.find(t => t.key === 'voteAMM');
+               expect(tab?.label).toBe('Vote on AMM');
+               expect(tab?.icon).toBe('heroCheckCircle');
+               expect(tab?.color).toBe('#10b981');
+          });
+
+          it('should have bidAMM tab configuration', () => {
+               const tab = AMM_TABS.find(t => t.key === 'bidAMM');
+               expect(tab?.label).toBe('Bid on AMM');
+               expect(tab?.color).toBe('#10b981');
+          });
+
           it('should have deleteAMM tab configuration', () => {
                const tab = AMM_TABS.find(t => t.key === 'deleteAMM');
-               expect(tab?.label).toBe('Delete');
+               expect(tab?.label).toBe('Delete AMM');
                expect(tab?.icon).toBe('heroTrash');
                expect(tab?.color).toBe('#ef4444');
           });
@@ -76,8 +83,8 @@ describe('AMM UI Configuration', () => {
      });
 
      describe('AMM_TAB_META', () => {
-          it('should have metadata for all 6 AMM types', () => {
-               expect(Object.keys(AMM_TAB_META).length).toBe(6);
+          it('should have metadata for all 8 AMM types', () => {
+               expect(Object.keys(AMM_TAB_META).length).toBe(8);
           });
 
           describe('createAMM metadata', () => {
@@ -94,10 +101,10 @@ describe('AMM UI Configuration', () => {
           describe('depositToAMM metadata', () => {
                const meta = AMM_TAB_META['depositToAMM'];
                it('should have correct values', () => {
-                    expect(meta.icon).toBe('heroCurrencyDollar');
+                    expect(meta.icon).toBe('heroArrowDownCircle');
                     expect(meta.colorClass).toBe('blue-button-submenu');
-                    expect(meta.title).toBe('Deposit assets to AMM');
-                    expect(meta.desc).toBe(`Deposit assets to an AMM for the currency pair.`);
+                    expect(meta.title).toBe('Deposit / Withdraw AMM Assets');
+                    expect(meta.desc).toContain('withdraw');
                     expect(meta.color).toBe('#10b981');
                });
           });
@@ -136,7 +143,7 @@ describe('AMM UI Configuration', () => {
 
      describe('Type safety & readonly', () => {
           it('should enforce AmmConfigTxDisplayType keys', () => {
-               const validKeys = ['createAMM', 'depositToAMM', 'withdrawalFromAMM', 'clawbackFromAMM', 'swapViaAMM', 'deleteAMM'];
+               const validKeys = ['createAMM', 'depositToAMM', 'withdrawalFromAMM', 'clawbackFromAMM', 'swapViaAMM', 'voteAMM', 'bidAMM', 'deleteAMM'];
                AMM_TABS.forEach(tab => {
                     expect(validKeys).toContain(tab.key);
                });

@@ -42,26 +42,23 @@ describe('AccountDeleteRequirementsInfoComponent', () => {
      // -------------------------
      // Initial State
      // -------------------------
-     it('should be collapsed by default', () => {
-          expect(component.isExpanded()).toBeFalse();
-
-          const content = fixture.debugElement.query(By.css('h3'));
-          expect(content).toBeNull();
+     it('should be expanded by default', () => {
+          expect(component.isExpanded()).toBeTrue();
      });
 
      // -------------------------
      // Toggle Expand
      // -------------------------
-     it('should expand when header is clicked', () => {
+     it('should collapse when the expanded header is clicked', () => {
           const headerButton = fixture.debugElement.query(By.css('button'));
           headerButton.triggerEventHandler('click');
 
           fixture.detectChanges();
 
-          expect(component.isExpanded()).toBeTrue();
+           expect(component.isExpanded()).toBeFalse();
      });
 
-     it('should collapse when clicked again', () => {
+     it('should expand again after collapsing', () => {
           const headerButton = fixture.debugElement.query(By.css('button'));
 
           headerButton.triggerEventHandler('click');
@@ -70,7 +67,7 @@ describe('AccountDeleteRequirementsInfoComponent', () => {
           headerButton.triggerEventHandler('click');
           fixture.detectChanges();
 
-          expect(component.isExpanded()).toBeFalse();
+           expect(component.isExpanded()).toBeTrue();
      });
 
      // -------------------------
@@ -104,26 +101,23 @@ describe('AccountDeleteRequirementsInfoComponent', () => {
 
           const text = fixture.nativeElement.textContent;
 
-          expect(text).toContain('Permanent & Irreversible Action');
-          expect(text).toContain('can never be recreated');
+          expect(text).toContain('Permanent');
+          expect(text).toContain('Irreversible');
      });
 
      // -------------------------
      // Button Label State
      // -------------------------
-     it('should show "Expand" when collapsed', () => {
+     it('should show no content state when collapsed', () => {
+          component.isExpanded.set(false);
           fixture.detectChanges();
-
-          const text = fixture.nativeElement.textContent;
-          expect(text).toContain('Expand');
+          expect(component.isExpanded()).toBeFalse();
      });
 
-     it('should show "Collapse" when expanded', () => {
+     it('should show requirements content when expanded', () => {
           component.isExpanded.set(true);
           fixture.detectChanges();
-
-          const text = fixture.nativeElement.textContent;
-          expect(text).toContain('Collapse');
+          expect(fixture.nativeElement.textContent).toContain('Requirements');
      });
 
      // -------------------------

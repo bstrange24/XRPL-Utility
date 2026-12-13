@@ -84,9 +84,8 @@ describe('DidSummaryComponent', () => {
           });
 
           const text = fixture.nativeElement.textContent;
-          expect(text).toContain('MyTestWallet');
-          expect(text).toContain('has not created a DID yet');
-          expect(text).toContain('This wallet has no DID yet');
+          expect(text).toContain('No DID Found');
+          expect(text).toContain('This wallet doesn\'t have a Decentralized Identifier yet.');
      });
 
      it('should show "has a DID" message for setDid mode', () => {
@@ -98,8 +97,8 @@ describe('DidSummaryComponent', () => {
           });
 
           const text = fixture.nativeElement.textContent;
-          expect(text).toContain('has a DID set');
-          expect(text).toContain('Only 1 DID can exist per account');
+          expect(text).toContain('Decentralized Identifier (DID)');
+          expect(text).toContain('DID123');
      });
 
      it('should show DID details when expanded and has DID', () => {
@@ -118,7 +117,7 @@ describe('DidSummaryComponent', () => {
           });
 
           const text = fixture.nativeElement.textContent;
-          expect(text).toContain('Index:');
+          expect(text).toContain('DID Index');
           expect(text).toContain('ABCDEF1234567890');
           expect(text).toContain('URI');
           expect(text).toContain('Data');
@@ -140,13 +139,13 @@ describe('DidSummaryComponent', () => {
                existingDid: [didData],
           });
 
-          const buttons = fixture.debugElement.queryAll(By.css('button.btn-secondary'));
+          const buttons = fixture.debugElement.queryAll(By.css('button.btn-ghost-small'));
 
           expect(buttons.length).toBeGreaterThan(0);
 
           // Click "Copy Index"
           buttons[0].nativeElement.click();
-          expect(copyUtil.copyAndToast).toHaveBeenCalledWith('INDEX123', 'Index');
+          expect(copyUtil.copyAndToast).toHaveBeenCalledWith('INDEX123', 'DID index');
 
           copyUtil.copyAndToast.calls.reset();
 
@@ -171,9 +170,9 @@ describe('DidSummaryComponent', () => {
 
      it('should react to info changes', () => {
           setInfo({ walletName: 'Wallet A', mode: 'setDid', didCount: 0, existingDid: [] });
-          expect(fixture.nativeElement.textContent).toContain('Wallet A');
+          expect(fixture.nativeElement.textContent).toContain('No DID Found');
 
           setInfo({ walletName: 'Wallet B', mode: 'deleteDid', didCount: 1, existingDid: [{ index: 'X' }] });
-          expect(fixture.nativeElement.textContent).toContain('Wallet B');
+          expect(fixture.nativeElement.textContent).toContain('DID');
      });
 });

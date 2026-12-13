@@ -66,6 +66,7 @@ describe('PaymentChannelRenewComponent', () => {
 
           fixture = TestBed.createComponent(PaymentChannelRenewComponent);
           component = fixture.componentInstance;
+          channelIDFieldSignal.set('channel-123');
           fixture.detectChanges();
      });
 
@@ -171,7 +172,7 @@ describe('PaymentChannelRenewComponent', () => {
                selectedIsExpiredSignal.set(true);
                fixture.detectChanges();
 
-               const warning = fixture.debugElement.query(By.css('.bg-red-50'));
+               const warning = fixture.debugElement.query(By.css('app-error-message'));
                expect(warning).toBeTruthy();
                expect(warning.nativeElement.textContent).toContain('This selected payment channel has expired');
           });

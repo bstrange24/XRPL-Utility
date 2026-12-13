@@ -33,7 +33,7 @@ describe('LoanBrokerUtilService', () => {
 
     const broker = await service.getBrokerByIdFromLedger({} as xrpl.Client, 'broker-id');
 
-    expect(broker?.owner).toBe('rBrokerOwner');
+    expect(broker?.Owner).toBe('rBrokerOwner');
     expect(broker?.Account).toBe('rBrokerPseudoAccount');
     expect(broker?.id).toBe('broker-id');
   });

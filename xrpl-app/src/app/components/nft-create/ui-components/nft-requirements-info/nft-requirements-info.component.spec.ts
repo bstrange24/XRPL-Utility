@@ -44,18 +44,17 @@ describe('NftRequirementsInfoComponent', () => {
      // INITIAL STATE
      // -------------------------
      describe('initial state', () => {
-          it('should start collapsed', () => {
-               expect(component.isExpanded()).toBeFalse();
+          it('should start expanded', () => {
+               expect(component.isExpanded()).toBeTrue();
           });
 
-          it('should not render content when collapsed', () => {
-               expect(el.textContent).not.toContain('XRPL NFTs');
-               expect(el.textContent).not.toContain('Mint NFT');
-               expect(el.textContent).not.toContain('Burn / Modify');
+          it('should render content when expanded', () => {
+               expect(el.textContent).toContain('XRPL NFTs');
+               expect(el.textContent).toContain('Mint NFT');
           });
 
-          it('should show Expand label', () => {
-               expect(el.textContent).toContain('Expand');
+          it('should show expanded header', () => {
+               expect(el.textContent).toContain('NFT Info');
           });
      });
 
@@ -69,7 +68,7 @@ describe('NftRequirementsInfoComponent', () => {
                button.click();
                fixture.detectChanges();
 
-               expect(component.isExpanded()).toBeTrue();
+               expect(component.isExpanded()).toBeFalse();
           });
 
           it('should collapse on second click', () => {
@@ -79,14 +78,14 @@ describe('NftRequirementsInfoComponent', () => {
                button.click();
                fixture.detectChanges();
 
-               expect(component.isExpanded()).toBeFalse();
+               expect(component.isExpanded()).toBeTrue();
           });
 
           it('should show Collapse label when expanded', () => {
                component.isExpanded.set(true);
                fixture.detectChanges();
 
-               expect(el.textContent).toContain('Collapse');
+               expect(el.textContent).toContain('Key Requirements');
           });
      });
 
@@ -113,7 +112,7 @@ describe('NftRequirementsInfoComponent', () => {
           });
 
           it('should render burn/modify section', () => {
-               expect(el.textContent).toContain('Burn / Modify');
+               expect(el.textContent).toContain('Mint NFT');
                expect(el.textContent).toContain('NFTokenID');
                expect(el.textContent).toContain('Owner (for burn)');
           });

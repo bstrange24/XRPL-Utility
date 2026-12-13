@@ -11,7 +11,7 @@ describe('Credentials UI Configuration', () => {
                const tab = CREDENTIAL_TABS.find(t => t.key === 'createCredential');
                expect(tab).toBeDefined();
                expect(tab?.key).toBe('createCredential');
-               expect(tab?.label).toBe('Create');
+               expect(tab?.label).toBe('Create Credentials');
                expect(tab?.icon).toBe('heroPlusCircle');
                expect(tab?.iconType).toBe('ng-icon');
                expect(tab?.color).toBe('#10b981');
@@ -22,7 +22,7 @@ describe('Credentials UI Configuration', () => {
                const tab = CREDENTIAL_TABS.find(t => t.key === 'acceptCredential');
                expect(tab).toBeDefined();
                expect(tab?.key).toBe('acceptCredential');
-               expect(tab?.label).toBe('Accept');
+               expect(tab?.label).toBe('Accept Credentials');
                expect(tab?.icon).toBe('copy-plus');
                expect(tab?.iconType).toBe('lucide-icon');
                expect(tab?.color).toBe('#c084fc');
@@ -33,7 +33,7 @@ describe('Credentials UI Configuration', () => {
                const tab = CREDENTIAL_TABS.find(t => t.key === 'verifyCredential');
                expect(tab).toBeDefined();
                expect(tab?.key).toBe('verifyCredential');
-               expect(tab?.label).toBe('Verify');
+               expect(tab?.label).toBe('Verify Credentials');
                expect(tab?.icon).toBe('shield-check');
                expect(tab?.iconType).toBe('lucide-icon');
                expect(tab?.color).toBe('#fbbf24');
@@ -44,7 +44,7 @@ describe('Credentials UI Configuration', () => {
                const tab = CREDENTIAL_TABS.find(t => t.key === 'deleteCredential');
                expect(tab).toBeDefined();
                expect(tab?.key).toBe('deleteCredential');
-               expect(tab?.label).toBe('Delete');
+               expect(tab?.label).toBe('Delete Credentials');
                expect(tab?.icon).toBe('heroTrash');
                expect(tab?.iconType).toBe('ng-icon');
                expect(tab?.color).toBe('#ef4444');
@@ -103,12 +103,12 @@ describe('Credentials UI Configuration', () => {
           describe('acceptCredential metadata', () => {
                const meta = CREDENTIAL_TAB_META.acceptCredential;
                it('should have correct values', () => {
-                    expect(meta.icon).toBe('heroArrowPath');
+                    expect(meta.icon).toBe('copy-plus');
                     expect(meta.colorClass).toBe('green-button-submenu');
                     expect(meta.title).toBe('Accept Credentials');
                     expect(meta.desc).toBe('Accept Credentials from another XRPL address.');
                     expect(meta.color).toBe('#c084fc');
-                    expect(meta.iconType).toBe('ng-icon');
+                    expect(meta.iconType).toBe('lucide-icon');
                     expect(meta.iconSize).toBe(AppConstants.TAB_META_INFO_ICON_SIZE);
                });
           });

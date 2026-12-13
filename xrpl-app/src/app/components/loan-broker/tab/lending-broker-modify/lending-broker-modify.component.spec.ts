@@ -1,6 +1,7 @@
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 
 import { LendingBrokerModifyComponent } from './lending-broker-modify.component';
+import { LUCIDE_ICONS, LucideIconProvider, icons } from 'lucide-angular';
 
 describe('LendingBrokerModifyComponent', () => {
   let component: LendingBrokerModifyComponent;
@@ -8,7 +9,8 @@ describe('LendingBrokerModifyComponent', () => {
 
   beforeEach(async () => {
     await TestBed.configureTestingModule({
-      imports: [LendingBrokerModifyComponent]
+      imports: [LendingBrokerModifyComponent],
+      providers: [{ provide: LUCIDE_ICONS, useValue: new LucideIconProvider(icons), multi: true }]
     })
     .compileComponents();
 

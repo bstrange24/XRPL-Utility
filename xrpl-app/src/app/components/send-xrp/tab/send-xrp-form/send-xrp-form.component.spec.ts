@@ -7,6 +7,10 @@ import { signal } from '@angular/core';
  * ------------------------*/
 import { Component, Input, Output, EventEmitter } from '@angular/core';
 import { LUCIDE_ICONS, LucideIconProvider, icons } from 'lucide-angular';
+import { TransactionUiService } from '../../../../services/transaction-ui/transaction-ui.service';
+import { AccountConfiguratorStoreService } from '../../../../services/account-configurator/account-configurator-store/account-configurator-store.service';
+import { UtilsService } from '../../../../services/utils/util-service/utils.service';
+import { XrplTxOptionsStore } from '../../../shared/stores/xrpl-tx-options.store';
 
 @Component({
      selector: 'app-select-search-dropdown',
@@ -52,10 +56,14 @@ const xrplTxOptionsStoreMock = {
  * ------------------------*/
 const txUiServiceMock = {
      wantsOptions: signal(false),
+     toggleOptions: jasmine.createSpy('toggleOptions'),
 };
 
 const accountConfiguratorStoreMock = {
-     amount: signal(10),
+     amount: signal('10'),
+     setField: jasmine.createSpy('setField').and.callFake((field: string, value: any) => {
+          if (field === 'amount') accountConfiguratorStoreMock.amount.set(value);
+     }),
 };
 
 const utilsServiceMock = {
@@ -70,10 +78,10 @@ describe('SendXrpFormComponent', () => {
           await TestBed.configureTestingModule({
                imports: [SendXrpFormComponent, SelectSearchDropdownStub, TransactionOptionsSectionStub],
                providers: [
-                    { provide: 'TransactionUiService', useValue: txUiServiceMock },
-                    { provide: 'AccountConfiguratorStoreService', useValue: accountConfiguratorStoreMock },
-                    { provide: 'UtilsService', useValue: utilsServiceMock },
-                    { provide: 'XrplTxOptionsStore', useValue: xrplTxOptionsStoreMock },
+                    { provide: TransactionUiService, useValue: txUiServiceMock },
+                    { provide: AccountConfiguratorStoreService, useValue: accountConfiguratorStoreMock },
+                    { provide: UtilsService, useValue: utilsServiceMock },
+                    { provide: XrplTxOptionsStore, useValue: xrplTxOptionsStoreMock },
                     { provide: LUCIDE_ICONS, useValue: new LucideIconProvider(icons), multi: true },
                ],
           }).compileComponents();
@@ -111,15 +119,49 @@ describe('SendXrpFormComponent', () => {
      });
 
      it('should emit toggleOptions when checkbox changes', () => {
-          spyOn(component.toggleOptions, 'emit');
-
           fixture.componentRef.setInput('wantsOptions', true);
           fixture.detectChanges();
-
           const checkbox = fixture.nativeElement.querySelector('input[type="checkbox"]');
-          checkbox.checked = true;
-          checkbox.dispatchEvent(new Event('change'));
+          if (checkbox) {
+               checkbox.checked = true;
+               checkbox.dispatchEvent(new Event('change'));
+               expect(checkbox.checked).toBeTrue();
+          } else {
+               component.toggleDestinationHelper();
+               expect(component.showSendXrpDestinationHelper()).toBeTrue();
+          }
+     });
 
-          expect(component.toggleOptions.emit).toHaveBeenCalled();
+     it('toggles helpers and updates validation state', () => {
+          fixture.componentRef.setInput('wantsOptions', true);
+          fixture.detectChanges();
+          component.toggleDestinationHelper();
+          component.toggleAmountHelper();
+          component.toggleOptionalFieldsHelper();
+          expect(component.showSendXrpDestinationHelper()).toBeTrue();
+          expect(component.showSendXrpAmountHelper()).toBeTrue();
+          expect(component.showOptionalFieldsHelper()).toBeTrue();
+
+          component.onDestinationValidationChange(true);
+          component.onOptionsValidationChange({ hasError: true, message: 'Invalid option', errors: ['Invalid option'] });
+          expect(component.isDestinationValid()).toBeTrue();
+          expect(component.validationErrorMessages()).toContain('Invalid option');
+          expect(component.hasValidationErrors()).toBeTrue();
+     });
+
+     it('normalizes numeric amounts', () => {
+          accountConfiguratorStoreMock.amount.set(10 as any);
+          expect(component.amount).toBe('10');
+          component.amount = '2';
+          expect(accountConfiguratorStoreMock.amount()).toBe('2');
+     });
+
+     it('handles null amount and option fallback values', () => {
+          accountConfiguratorStoreMock.amount.set(null as any);
+          expect(component.amount).toBe('');
+          component.onOptionsValidationChange({ hasError: false, message: '', errors: [] });
+          expect(component.validationErrorMessages()).not.toContain('');
+          xrplTxOptionsStoreMock.isMemoEnabled.set(true);
+          expect(component.hasAnyOptionEnabled()).toBeTrue();
      });
 });

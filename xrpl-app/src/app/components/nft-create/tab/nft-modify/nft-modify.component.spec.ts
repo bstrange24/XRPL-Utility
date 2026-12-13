@@ -84,15 +84,24 @@ describe('NftModifyComponent', () => {
 
           nftCreateStoreService = {
                nftId: jasmine.createSpy('nftId').and.returnValue(''),
-               // Make initialURI a function that returns the current value
+               taxon: signal(''),
+               transferFee: signal(0),
                initialURI: jasmine.createSpy('initialURI').and.callFake(() => initialURIValue),
+               nfTokenMinterAddress: signal(null),
+               enableExpirationDate: signal(false),
+               expiration: signal(''),
+               enableSellOnNftCreation: signal(false),
                nftOwnerAddress: jasmine.createSpy('nftOwnerAddress').and.returnValue(''),
+               nftIdSearchQuery: signal(''),
+               destination: signal(''),
                setField: jasmine.createSpy('setField'),
           };
 
           nftUtilService = {
                nftItems: jasmine.createSpy('nftItems').and.returnValue(mockNftItems),
                selectedNftItem: jasmine.createSpy('selectedNftItem').and.returnValue(mockNftItems[0]),
+               nftFlags: jasmine.createSpy('nftFlags').and.returnValue({ transferableNft: true }),
+               onNftSelectedInUi: jasmine.createSpy('onNftSelectedInUi'),
           };
 
           nftTransactionOrchestrator = {};

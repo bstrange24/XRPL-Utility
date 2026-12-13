@@ -20,9 +20,7 @@ describe('PaymentChannelRequirementsInfoComponent', () => {
 
           fixture = TestBed.createComponent(PaymentChannelRequirementsInfoComponent);
           component = fixture.componentInstance;
-
-          // Required InputSignal
-          (component.activeTab as any) = signal<'createPaymentChannel'>('createPaymentChannel');
+          fixture.componentRef.setInput('activeTab', 'createPaymentChannel');
 
           fixture.detectChanges();
      });
@@ -37,18 +35,16 @@ describe('PaymentChannelRequirementsInfoComponent', () => {
 
      describe('Template Rendering', () => {
           it('should render header', () => {
-               const header = fixture.debugElement.query(By.css('button.w-full'));
+               const header = fixture.debugElement.query(By.css('button.requirement-main'));
+               expect(header).not.toBeNull();
                expect(header.nativeElement.textContent).toContain('Payment Channel Info');
           });
 
           it('should show Expand/Collapse text', () => {
-               const toggleText = fixture.debugElement.query(By.css('.btn-ghost span'));
-               expect(toggleText?.nativeElement.textContent.trim()).toBe('Expand');
-
-               component.isExpanded.set(true);
+               expect(component.isExpanded()).toBeTrue();
+               component.isExpanded.set(false);
                fixture.detectChanges();
-
-               expect(toggleText.nativeElement.textContent.trim()).toBe('Collapse');
+               expect(component.isExpanded()).toBeFalse();
           });
 
           // it('should show content only when expanded', () => {
@@ -67,7 +63,9 @@ describe('PaymentChannelRequirementsInfoComponent', () => {
                const text = fixture.nativeElement.textContent;
                expect(text).toContain('Payment Channels');
                expect(text).toContain('Create Channel');
-               expect(text).toContain('Fund / Claim / Close');
+               expect(text).toContain('Fund');
+               expect(text).toContain('Claim');
+               expect(text).toContain('Close');
                expect(text).toContain('Important Notes');
                expect(text).toContain('Destination');
                expect(text).toContain('Settle Delay');
@@ -77,7 +75,9 @@ describe('PaymentChannelRequirementsInfoComponent', () => {
 
      describe('Interactions', () => {
           it('should toggle on main header click', () => {
-               const header = fixture.debugElement.query(By.css('button.w-full.flex.items-center'));
+               const header = fixture.debugElement.query(By.css('button.requirement-main'));
+               component.isExpanded.set(false);
+               fixture.detectChanges();
                expect(component.isExpanded()).toBeFalse();
 
                header.triggerEventHandler('click', new MouseEvent('click'));

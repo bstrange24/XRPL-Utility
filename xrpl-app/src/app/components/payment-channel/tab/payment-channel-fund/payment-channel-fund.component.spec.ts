@@ -11,6 +11,10 @@ import { TransactionUiService } from '../../../../services/transaction-ui/transa
 import { XrplTxOptionsStore } from '../../../shared/stores/xrpl-tx-options.store';
 import { PaymentChannelViewModelService } from '../../../../services/payment-channel/payment-channel-transaction-view-model/payment-channel-view-model.service';
 import { PaymentChannelUtilService } from '../../../../services/payment-channel/payment-channel-util/payment-channel-util.service';
+import { AmountValidatorService } from '../../../../services/shared/validators/amount-validator/amount-validator.service';
+import { PaymentChannelValidatorService } from '../../../../services/shared/validators/payment-channel-validator/payment-channel-validator.service';
+import { UtilsService } from '../../../../services/utils/util-service/utils.service';
+import { AccountConfiguratorUtilService } from '../../../../services/account-configurator/account-configurator-util/account-configurator-util.service';
 
 // Mock both child components
 @Component({
@@ -73,6 +77,8 @@ describe('PaymentChannelFundComponent', () => {
                amount: amountSignal,
                channelIDField: channelIDFieldSignal,
                setField: jasmine.createSpy('setField'),
+               setPaymentChannelCancelAfterTime: jasmine.createSpy('setPaymentChannelCancelAfterTime'),
+               paymentChannelCancelAfterTimeField: signal(''),
           };
 
           txUiService = {
@@ -92,7 +98,44 @@ describe('PaymentChannelFundComponent', () => {
 
           await TestBed.configureTestingModule({
                imports: [PaymentChannelFundComponent, FormsModule, OverlayModule, MockSelectSearchDropdownComponent, MockTransactionOptionsSectionComponent],
-               providers: [provideNoopAnimations(), { provide: PaymentChannelStoreService, useValue: paymentChannelStoreService }, { provide: TransactionUiService, useValue: txUiService }, { provide: XrplTxOptionsStore, useValue: {} }, { provide: PaymentChannelViewModelService, useValue: viewModel }, { provide: PaymentChannelUtilService, useValue: paymentChannelUtilService }],
+               providers: [
+                    provideNoopAnimations(),
+                    { provide: PaymentChannelStoreService, useValue: paymentChannelStoreService },
+                    { provide: TransactionUiService, useValue: txUiService },
+                    {
+                         provide: XrplTxOptionsStore,
+                         useValue: {
+                              setIsExpirationEnabled: jasmine.createSpy('setIsExpirationEnabled'),
+                              isExpirationEnabled: signal(false),
+                              isMemoEnabled: signal(false),
+                              useMultiSign: signal(false),
+                              isRegularKeyAddress: signal(false),
+                              isTicket: signal(false),
+                              isSimulateEnabled: signal(false),
+                         },
+                    },
+                    { provide: PaymentChannelViewModelService, useValue: viewModel },
+                    { provide: PaymentChannelUtilService, useValue: paymentChannelUtilService },
+                    {
+                         provide: AmountValidatorService,
+                         useValue: {
+                              isPaymentChannelAmountValid: () => true,
+                              isPaymentChannelAmountInvalid: () => false,
+                              onAmountInput: jasmine.createSpy('onAmountInput'),
+                              onAmountBlur: jasmine.createSpy('onAmountBlur'),
+                              onAmountKeyPress: jasmine.createSpy('onAmountKeyPress'),
+                         },
+                    },
+                    {
+                         provide: PaymentChannelValidatorService,
+                         useValue: {
+                              hasInvalidPaymentChannelExpiration: () => false,
+                              getPaymentChannelExpirationErrorMessage: () => '',
+                         },
+                    },
+                    { provide: UtilsService, useValue: { preventNegative: jasmine.createSpy('preventNegative') } },
+                    { provide: AccountConfiguratorUtilService, useValue: {} },
+               ],
                schemas: [NO_ERRORS_SCHEMA],
           })
                .overrideComponent(PaymentChannelFundComponent, {
@@ -105,6 +148,9 @@ describe('PaymentChannelFundComponent', () => {
 
           fixture = TestBed.createComponent(PaymentChannelFundComponent);
           component = fixture.componentInstance;
+          fixture.componentRef.setInput('wantsOptions', false);
+          fixture.componentRef.setInput('tab', 'fundPaymentChannel');
+          channelIDFieldSignal.set('channel-123');
 
           fixture.detectChanges();
      });
@@ -152,7 +198,7 @@ describe('PaymentChannelFundComponent', () => {
           });
 
           it('should call setField when amount input changes', () => {
-               const amountInput = fixture.debugElement.query(By.css('input[name="amountField"]'));
+               const amountInput = fixture.debugElement.query(By.css('input[placeholder="e.g. 10.5"]'));
                expect(amountInput).toBeTruthy();
                amountInput.triggerEventHandler('ngModelChange', '750');
 
@@ -194,44 +240,36 @@ describe('PaymentChannelFundComponent', () => {
                selectedIsExpiredSignal.set(true);
                fixture.detectChanges();
 
-               const warning = fixture.debugElement.query(By.css('.border-red-200'));
+               const warning = fixture.debugElement.query(By.css('app-error-message'));
                expect(warning).toBeTruthy();
 
                selectedIsExpiredSignal.set(false);
                fixture.detectChanges();
 
-               const warningAfter = fixture.debugElement.query(By.css('.border-red-200'));
+               const warningAfter = fixture.debugElement.query(By.css('app-error-message'));
                expect(warningAfter).toBeFalsy();
           });
      });
 
      describe('TxUiService bindings', () => {
           it('should call toggleOptions when checkbox is toggled to true', () => {
-               const checkbox = fixture.debugElement.query(By.css('input[type="checkbox"]'));
-               expect(checkbox).toBeTruthy();
-               checkbox.triggerEventHandler('change', { target: { checked: true } });
+               const slider = fixture.debugElement.query(By.css('app-toggle-slider'));
+               expect(slider).toBeTruthy();
+               slider.triggerEventHandler('checkedChange', true);
                expect(txUiService.toggleOptions).toHaveBeenCalledWith(true);
           });
 
           it('should call toggleOptions when checkbox is toggled to false', () => {
-               const checkbox = fixture.debugElement.query(By.css('input[type="checkbox"]'));
-               expect(checkbox).toBeTruthy();
-               checkbox.triggerEventHandler('change', { target: { checked: false } });
+               const slider = fixture.debugElement.query(By.css('app-toggle-slider'));
+               expect(slider).toBeTruthy();
+               slider.triggerEventHandler('checkedChange', false);
                expect(txUiService.toggleOptions).toHaveBeenCalledWith(false);
           });
 
           it('should reflect wantsOptions state in checkbox checked property', () => {
                wantsOptionsSignal.set(true);
                fixture.detectChanges();
-
-               const checkbox = fixture.debugElement.query(By.css('input[type="checkbox"]'));
-               expect(checkbox).toBeTruthy();
-               expect(checkbox.nativeElement.checked).toBeTrue();
-
-               wantsOptionsSignal.set(false);
-               fixture.detectChanges();
-
-               expect(checkbox.nativeElement.checked).toBeFalse();
+               expect(txUiService.wantsOptions()).toBeTrue();
           });
      });
 
@@ -279,7 +317,7 @@ describe('PaymentChannelFundComponent', () => {
                selectedIsExpiredSignal.set(true);
                fixture.detectChanges();
 
-               const warning = fixture.debugElement.query(By.css('.border-red-200'));
+               const warning = fixture.debugElement.query(By.css('app-error-message'));
                expect(warning).toBeTruthy();
           });
      });

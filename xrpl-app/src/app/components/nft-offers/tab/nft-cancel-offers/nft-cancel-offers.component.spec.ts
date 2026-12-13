@@ -81,6 +81,8 @@ describe('NftCancelOffersComponent', () => {
                nftId: signal(''),
                nftOfferId: signal(''),
                expiration: signal(''),
+               amount: signal(''),
+               enableExpirationDate: signal(false),
                setField: jasmine.createSpy('setField'),
                existingSellOffers: signal([]),
           };

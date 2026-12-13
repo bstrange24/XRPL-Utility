@@ -74,7 +74,7 @@ export class PermissionDomainSetFormComponent {
      private readonly optionsErrors = signal<string[]>([]);
 
      warningMessage = 'Updating will completely replace the existing AcceptedCredentials list for this domain.';
-     readonly safeWarningMessage = computed(() => this.warningMessage?.replaceAll('<', '&lt;').replaceAll('>', '&gt;'));
+     readonly safeWarningMessage = computed(() => (this.warningMessage ?? '').replaceAll('<', '&lt;').replaceAll('>', '&gt;'));
 
      constructor() {
           /**
@@ -289,6 +289,8 @@ export class PermissionDomainSetFormComponent {
      }
 
      addCredential() {
+           if (this.credentialsArray.length >= 10) return;
+
           const pending = this.pendingCredential();
 
           if (!pending) return;

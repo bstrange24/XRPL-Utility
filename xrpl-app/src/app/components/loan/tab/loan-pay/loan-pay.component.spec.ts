@@ -1,6 +1,7 @@
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 
 import { LoanPayComponent } from './loan-pay.component';
+import { LUCIDE_ICONS, LucideIconProvider, icons } from 'lucide-angular';
 
 describe('LendingPayComponent', () => {
      let component: LoanPayComponent;
@@ -9,6 +10,7 @@ describe('LendingPayComponent', () => {
      beforeEach(async () => {
           await TestBed.configureTestingModule({
                imports: [LoanPayComponent],
+               providers: [{ provide: LUCIDE_ICONS, useValue: new LucideIconProvider(icons), multi: true }],
           }).compileComponents();
 
           fixture = TestBed.createComponent(LoanPayComponent);

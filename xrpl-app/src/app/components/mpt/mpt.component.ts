@@ -649,7 +649,7 @@ export class MptComponent extends WalletDestinationBase implements OnInit, OnDes
 
                case 'authorizeMpt':
                case 'unauthorizeMpt':
-                    return this.canAuthorizeMpt();
+                    return this.canAuthorizeMpt() && !!mptId && !!(storeDestination || selectedDestination);
 
                case 'sendMpt':
                     return !!mptId && !!(storeDestination || selectedDestination) && !!amount.trim();

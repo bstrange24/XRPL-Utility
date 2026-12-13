@@ -98,6 +98,9 @@ export class OfferTransactionOrchestratorService {
 
                // ── Single transaction path (createOffer) ─────────────────────────────
                const meta = OFFER_META[type];
+               if (!meta) {
+                    throw new Error(`Unknown offer transaction type: ${type}`);
+               }
                const tx = meta.buildTx({ orchestrator: this, env, wallet, offer, account, txOptions });
 
                await this.transactionOptionalFieldsService.setTxOptionalFields(client, tx, wallet, offer, type, txOptions);
@@ -229,8 +232,9 @@ export class OfferTransactionOrchestratorService {
                });
 
                if (!submitResult.success) {
-                    this.toastService.error(`Failed to cancel offer ${sequence}: ${submitResult.error ?? 'Unknown error'}`);
-                    continue;
+                    const error = `Failed to cancel offer ${sequence}: ${submitResult.error ?? 'Unknown error'}`;
+                    this.toastService.error(error);
+                    return { success: false, error: submitResult.error ?? error };
                }
 
                if (submitResult.hash) {
@@ -239,6 +243,7 @@ export class OfferTransactionOrchestratorService {
                          hash: submitResult.hash,
                          lastLedgerSequence,
                     });
+                    this.txUiService.addTxHashSignal(submitResult.hash);
                } else {
                     this.toastService.error(`Failed to confirm offer ${sequence}: no transaction hash was returned.`, AppConstants.TOAST.ERROR);
                }

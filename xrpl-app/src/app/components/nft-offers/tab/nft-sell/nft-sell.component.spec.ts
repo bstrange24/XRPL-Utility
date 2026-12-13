@@ -115,6 +115,7 @@ describe('NftSellComponent', () => {
                nftOfferId: signal(''),
                expiration: signal(''),
                amount: signal(''),
+               enableExpirationDate: signal(false),
                existingNfts: signal([]),
                setField: jasmine.createSpy('setField'),
           };

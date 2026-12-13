@@ -134,6 +134,27 @@ describe('SignTransactionUtilService', () => {
           });
      });
 
+     describe('all transaction templates', () => {
+          it('should build JSON for every supported transaction template', async () => {
+               const wallet = { classicAddress: 'rTestAccount', publicKey: 'ED'.padEnd(66, '0') } as xrpl.Wallet;
+               const accountInfo = { result: { account_data: { Sequence: 1 } } } as xrpl.AccountInfoResponse;
+               const ids = service.transactionTypeItems().filter(item => item.id !== 'batch').map(item => item.id);
+
+               for (const id of ids) {
+                    if (!service.supportsTransactionTemplate(id)) continue;
+                    const json = await service.buildTransactionText({
+                         client: {} as xrpl.Client,
+                         wallet,
+                         accountInfo,
+                         fee: '12',
+                         currentLedger: 100,
+                         selectedTransaction: id,
+                    });
+                    expect(() => JSON.parse(json)).not.toThrow();
+               }
+          });
+     });
+
      describe('sponsorship templates', () => {
           it('builds starter JSON for SponsorshipSet and SponsorshipTransfer', async () => {
                const wallet = { classicAddress: 'rTestAccount', publicKey: 'ED'.padEnd(66, '0') } as xrpl.Wallet;
@@ -204,7 +225,7 @@ describe('SignTransactionUtilService', () => {
           it('should return default label when idle and not loading', () => {
                currentStepSignal.set('idle');
                buttonLoadingSignal.set({ ...buttonLoadingSignal(), getJson: false });
-               expect(service.getTransactionJsonButtonLabel()).toBe('Get Transaction JSON');
+               expect(service.getTransactionJsonButtonLabel()).toBe('Reset Transaction JSON');
           });
 
           it('should return step message when processing', () => {
@@ -266,7 +287,7 @@ describe('SignTransactionUtilService', () => {
                const invalidJson = '{invalid json}';
                service.onTxJsonChange(invalidJson);
                expect(mockSignTransationStoreService.setField).toHaveBeenCalledWith('txJson', invalidJson);
-               expect(mockSignTransationStoreService.setField).toHaveBeenCalledWith('jsonEditorError', 'Invalid JSON');
+               expect(mockSignTransationStoreService.setField).toHaveBeenCalledWith('jsonEditorError', jasmine.any(String));
           });
      });
 

@@ -125,6 +125,7 @@ export class MptDestroyComponent {
      onMptSelection(item: SelectItem | null) {
           if (!item?.id) {
                this.mptStoreService.setField('mptIssuanceId', '');
+               this.selectedMPT.emit(null);
                return;
           }
           this.selectedMPT.emit(item);

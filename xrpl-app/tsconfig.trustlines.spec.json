@@ -1,4 +1,12 @@
 {
      "extends": "./tsconfig.spec.json",
-     "include": ["src/app/services/trustlines/trustline-currency/trustline-currency.service.spec.ts", "src/app/services/trustlines/trustline-utils/trustline-util.service.spec.ts", "src/app/services/trustlines/trustline-view-model/trustline-view-model.service.spec.ts", "src/**/*.d.ts", "src/test.ts"]
+     "compilerOptions": {
+          "types": ["jasmine", "node"]
+     },
+     "include": [
+          "src/app/components/trustlines/**/*.spec.ts",
+          "src/app/services/trustlines/**/*.spec.ts",
+          "src/**/*.d.ts",
+          "src/test.ts"
+     ]
 }

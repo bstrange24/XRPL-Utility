@@ -16,6 +16,7 @@ import { MptTxConfig, MptTxType } from '../../../components/mpt/constants/mpt.ty
 import { SufficentAccountBalanceService } from '../../utils/sufficent-account-balance/sufficent-account-balance.service';
 import { XrplTransactionOrchestratorService } from '../../xrpl-transaction-orchestrator/xrpl-transaction-orchestrator.service';
 import { DelegatePermissionService } from '../../delegate/delegate-permission/delegate-permission.service';
+import { ValidationService } from '../../utils/validation/transaction-validation-rule.service';
 
 const DELEGABLE_MPT_TX_TYPES: MptTxType[] = ['sendMpt', 'lockMpt', 'unlockMpt'];
 
@@ -108,6 +109,7 @@ export class MptOrchestratorServiceService extends PerformanceBaseComponent {
      public readonly transactionOptionalFieldsService = inject(TransactionOptionalFieldsService);
      public readonly xrplTransactionOrchestratorService = inject(XrplTransactionOrchestratorService);
      private readonly delegatePermissionService = inject(DelegatePermissionService);
+     private readonly validator = inject(ValidationService);
 
      async executeMptTx(type: MptTxType, config: MptTxConfig): Promise<{ success: boolean; hash?: string; error?: string; validationError?: boolean; tx?: xrpl.Transaction; finalResult?: any }> {
           const { account, txOptions, preFetchedEnv, wallet } = config;
@@ -144,6 +146,19 @@ export class MptOrchestratorServiceService extends PerformanceBaseComponent {
                // Build transaction
                const meta = MPT_META[type];
                const tx = meta.buildTx({ orchestrator: this, env, wallet, mpt, account, txOptions, type });
+
+               const validationErrors = await this.validator.validate(type, {
+                    inputs: { tx, env, wallet, account, txOptions },
+                    client,
+                    accountInfo: env.accountInfo,
+                    accountObjects: env.accountObjects,
+                    fee: env.fee,
+                    currentLedger: env.ledgerInfo?.lastIndex,
+                    serverInfo: env.serverInfo,
+               });
+               if (validationErrors.length > 0) {
+                    return { success: false, error: validationErrors.join(', '), validationError: true };
+               }
 
                // Optional fields
                await this.transactionOptionalFieldsService.setTxOptionalFields(client, tx, wallet, mpt, type, txOptions);

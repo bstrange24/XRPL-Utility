@@ -27,6 +27,7 @@ class MockWalletManagerService {
 class MockPermissionedDomainStoreService {
      createdPermissionedDomains = jasmine.createSpy().and.returnValue([]);
      selectedDomainId = jasmine.createSpy().and.returnValue('');
+     domainMode = jasmine.createSpy().and.returnValue('create');
      setField = jasmine.createSpy();
 }
 

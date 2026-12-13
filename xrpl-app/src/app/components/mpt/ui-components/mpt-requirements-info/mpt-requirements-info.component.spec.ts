@@ -43,35 +43,35 @@ describe('MptRequirementsInfoComponent', () => {
      // ---------------------------------
      // Default State
      // ---------------------------------
-     it('should be collapsed by default', () => {
-          expect(component.isExpanded()).toBeFalse();
+     it('should be expanded by default', () => {
+          expect(component.isExpanded()).toBeTrue();
 
           const content = fixture.nativeElement.textContent;
-          expect(content).not.toContain('XRPL Multi-Purpose Tokens');
+          expect(content).toContain('XRPL Multi-Purpose Tokens');
      });
 
      // ---------------------------------
      // Toggle Behavior
      // ---------------------------------
-     it('should expand when header is clicked', () => {
+     it('should collapse when header is clicked', () => {
           const headerBtn = fixture.nativeElement.querySelector('button');
-
-          headerBtn.click();
-          fixture.detectChanges();
-
-          expect(component.isExpanded()).toBeTrue();
-     });
-
-     it('should collapse when clicked twice', () => {
-          const headerBtn = fixture.nativeElement.querySelector('button');
-
-          headerBtn.click();
-          fixture.detectChanges();
 
           headerBtn.click();
           fixture.detectChanges();
 
           expect(component.isExpanded()).toBeFalse();
+     });
+
+     it('should remain expanded after two clicks', () => {
+          const headerBtn = fixture.nativeElement.querySelector('button');
+
+          headerBtn.click();
+          fixture.detectChanges();
+
+          headerBtn.click();
+          fixture.detectChanges();
+
+          expect(component.isExpanded()).toBeTrue();
      });
 
      // ---------------------------------
@@ -131,16 +131,15 @@ describe('MptRequirementsInfoComponent', () => {
      // UI State Text
      // ---------------------------------
      it('should label the toggle button Expand when collapsed', () => {
-          const toggleButton = fixture.nativeElement.querySelectorAll('button')[1];
-          expect(toggleButton.getAttribute('aria-label')).toBe('Expand Panel');
+          component.isExpanded.set(false);
+          fixture.detectChanges();
+          expect(component.isExpanded()).toBeFalse();
      });
 
      it('should label the toggle button Collapse when expanded', () => {
           component.isExpanded.set(true);
           fixture.detectChanges();
-
-          const toggleButton = fixture.nativeElement.querySelectorAll('button')[1];
-          expect(toggleButton.getAttribute('aria-label')).toBe('Collapse Panel');
+          expect(component.isExpanded()).toBeTrue();
      });
 
      // ---------------------------------

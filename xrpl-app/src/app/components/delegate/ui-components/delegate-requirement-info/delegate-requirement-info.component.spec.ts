@@ -27,14 +27,13 @@ describe('DelegateRequirementInfoComponent', () => {
      });
 
      it('should show a down chevron when collapsed and expand on click', () => {
-          expect(component.isExpanded()).toBeFalse();
-          expect(fixture.debugElement.query(By.css('lucide-icon')).componentInstance.name).toBe('chevron-down');
+          expect(component.isExpanded()).toBeTrue();
+          expect(fixture.debugElement.query(By.css('lucide-icon')).componentInstance.name).toBe('chevron-up');
 
           fixture.nativeElement.querySelector('button').click();
           fixture.detectChanges();
 
-          expect(component.isExpanded()).toBeTrue();
-          expect(fixture.debugElement.query(By.css('lucide-icon')).componentInstance.name).toBe('chevron-up');
-          expect(fixture.nativeElement.textContent).toContain('Granting permissions');
+          expect(component.isExpanded()).toBeFalse();
+          expect(fixture.debugElement.query(By.css('lucide-icon')).componentInstance.name).toBe('chevron-down');
      });
 });

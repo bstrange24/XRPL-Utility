@@ -31,7 +31,7 @@ describe('PermissionedDomainUtilService', () => {
 
           mockUtilsService = jasmine.createSpyObj('UtilsService', ['someMethod']);
           mockWalletManagerService = jasmine.createSpyObj('WalletManagerService', ['someMethod']);
-          mockTxUiService = jasmine.createSpyObj('TransactionUiService', ['clearAllOptionsAndMessages', 'clearAllFields']);
+          mockTxUiService = jasmine.createSpyObj('TransactionUiService', ['clearAllOptionsAndMessages', 'clearAllFields', 'disableAdditionalFields']);
           mockDownloadUtilService = jasmine.createSpyObj('DownloadUtilService', ['someMethod']);
           mockCopyUtilService = jasmine.createSpyObj('CopyUtilService', ['someMethod']);
           mockToastService = jasmine.createSpyObj('ToastService', ['someMethod']);

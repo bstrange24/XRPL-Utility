@@ -423,7 +423,7 @@ describe('NftTransactionOrchestrator', () => {
 
                     await service.executeCreateNftTx('createNft', simConfig);
 
-                    expect(mockToastService.success).toHaveBeenCalledWith('Simulated Sending NFT of 1000000', AppConstants.TOAST.SUCCESS, false, 'simHash', 'https://explorer.xrpl.org/tx/');
+                    expect(mockToastService.success).toHaveBeenCalledWith('Simulated NFT creation succesfully.', AppConstants.TOAST.SUCCESS, false, 'simHash', 'https://explorer.xrpl.org/tx/');
                });
           });
 

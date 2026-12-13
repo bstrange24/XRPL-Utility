@@ -26,6 +26,7 @@ import { StorageService } from '../../services/shared/local-storage/storage.serv
 import { RightPanelService } from '../../services/utils/right-panel/right-panel.service';
 import { ConnectionGuardService } from '../../services/shared/connection-guard/connection-guard.service';
 import { XrplService } from '../../services/xrpl-services/xrpl.service';
+import { LUCIDE_ICONS, LucideIconProvider, icons } from 'lucide-angular';
 
 // Mock performance API
 const mockPerformance = {
@@ -99,7 +100,7 @@ describe('NftOffersComponent', () => {
           walletManager.ensureWalletSelected.and.returnValue(true);
           walletManager.getSelectedWallet.and.returnValue(mockWallet);
 
-          transactionUiService = jasmine.createSpyObj('TransactionUiService', ['clearAllOptionsAndMessages', 'resetCurrentStepToIdle', 'setTxResultSignal', 'clearMessages', 'clearAllFields'], {
+          transactionUiService = jasmine.createSpyObj('TransactionUiService', ['clearAllOptionsAndMessages', 'resetCurrentStepToIdle', 'setTxResultSignal', 'clearMessages', 'clearAllFields', 'disableAdditionalFields'], {
                currentStep: signal('idle'),
                wantsOptions: signal(false),
                spinner: signal(false),
@@ -111,6 +112,9 @@ describe('NftOffersComponent', () => {
                txResultSignal: signal([]),
                stepMessage: signal(''),
                suppressTxClear: signal(false),
+               walletOperationResult: signal(null),
+               isSignedTx: signal(false),
+               detailedStatus: signal(''),
           });
           spyOn(transactionUiService.wantsOptions, 'set');
 
@@ -156,6 +160,11 @@ describe('NftOffersComponent', () => {
                existingNftsCollapsed: signal(false),
                existingSellOffersCollapsed: signal(false),
                nftCreator: signal('rIssuerAddress123'),
+               amount: signal('1000000'),
+               expiration: signal(''),
+               enableExpirationDate: signal(false),
+               nftOwnerAddress: signal('rIssuerAddress123'),
+               existingNfts: signal([]),
           });
           nftCreateStoreService.getAll.and.returnValue({
                nftId: '0000000000000001',
@@ -190,12 +199,13 @@ describe('NftOffersComponent', () => {
           toastService = jasmine.createSpyObj('ToastService', ['error', 'success', 'info']);
 
           storageService = jasmine.createSpyObj('StorageService', ['get', 'set']);
-          rightPanelService = jasmine.createSpyObj('RightPanelService', ['setPanel']);
+          rightPanelService = jasmine.createSpyObj('RightPanelService', ['setPanel', 'resetFilters', 'resetTrigger', 'clearPanel']);
 
           await TestBed.configureTestingModule({
                imports: [NftOffersComponent],
                providers: [
                     provideRouter([]),
+                    { provide: LUCIDE_ICONS, useValue: new LucideIconProvider(icons), multi: true },
                     { provide: WalletManagerService, useValue: walletManager },
                     { provide: TransactionUiService, useValue: transactionUiService },
                     { provide: DownloadUtilService, useValue: downloadUtilService },
@@ -213,7 +223,7 @@ describe('NftOffersComponent', () => {
                     { provide: StorageService, useValue: storageService },
                     { provide: RightPanelService, useValue: rightPanelService },
                     { provide: XrplService, useValue: xrplService },
-                    { provide: ConnectionGuardService, useValue: { isConnected: signal(true) } },
+                    { provide: ConnectionGuardService, useValue: { isConnected: signal(true), isConnectionReady: jasmine.createSpy('isConnectionReady').and.returnValue(true) } },
                     { provide: ActivatedRoute, useValue: { snapshot: { queryParamMap: convertToParamMap({}) } } },
                ],
           }).compileComponents();

@@ -8,6 +8,8 @@ import { AccountConfiguratorRequirementsInfoComponent } from './account-configur
 import { ACCOUNT_ACTIONS } from '../../constants/account-configurator.constants';
 
 import { LUCIDE_ICONS, LucideIconProvider, icons, LucideAngularComponent } from 'lucide-angular';
+import { provideIcons } from '@ng-icons/core';
+import { heroDocumentText, heroExclamationTriangle, heroInformationCircle, heroKey, heroPencilSquare, heroTrash } from '@ng-icons/heroicons/outline';
 
 @Component({
      standalone: true,
@@ -28,6 +30,14 @@ describe('AccountConfiguratorRequirementsInfoComponent', () => {
                providers: [
                     provideRouter([]),
                     provideNoopAnimations(), // ✅ Fix animation errors
+                    provideIcons({
+                         heroDocumentText,
+                         heroExclamationTriangle,
+                         heroInformationCircle,
+                         heroKey,
+                         heroPencilSquare,
+                         heroTrash,
+                    }),
                     {
                          provide: LUCIDE_ICONS,
                          useValue: new LucideIconProvider(icons),
@@ -45,7 +55,7 @@ describe('AccountConfiguratorRequirementsInfoComponent', () => {
      }
 
      function getToggleButton() {
-          return fixture.debugElement.query(By.css('button.w-full'));
+          return fixture.debugElement.query(By.css('button.requirement-main'));
      }
 
      function getLucideIcon(): LucideAngularComponent {
@@ -95,19 +105,19 @@ describe('AccountConfiguratorRequirementsInfoComponent', () => {
      });
 
      describe('expand/collapse behavior', () => {
-          it('should be collapsed by default', () => {
+          it('should be expanded by default', () => {
                fixture.detectChanges();
 
-               expect(fixture.nativeElement.textContent).not.toContain('Account Flags (AccountSet)');
+                   expect(fixture.nativeElement.textContent).toContain('Account Flags (AccountSet)');
           });
 
-          it('should expand when header button is clicked', () => {
+          it('should collapse when header button is clicked', () => {
                fixture.detectChanges();
 
                getToggleButton().triggerEventHandler('click');
                fixture.detectChanges();
 
-               expect(fixture.nativeElement.textContent).toContain('Account Flags (AccountSet)');
+               expect(getInnerComponent().isExpanded()).toBeFalse();
           });
 
           it('should collapse when header button clicked twice', () => {
@@ -121,18 +131,18 @@ describe('AccountConfiguratorRequirementsInfoComponent', () => {
                btn.triggerEventHandler('click');
                fixture.detectChanges();
 
-               expect(fixture.nativeElement.textContent).not.toContain('Account Flags (AccountSet)');
+               expect(getInnerComponent().isExpanded()).toBeTrue();
           });
 
-          it('should reflect correct label (Expand/Collapse)', () => {
+          it('should reflect correct chevron icon', () => {
                fixture.detectChanges();
 
-               expect(fixture.nativeElement.textContent).toContain('Expand');
+               expect(getLucideIcon().name).toBe('chevron-up');
 
                getToggleButton().triggerEventHandler('click');
                fixture.detectChanges();
 
-               expect(fixture.nativeElement.textContent).toContain('Collapse');
+               expect(getLucideIcon().name).toBe('chevron-down');
           });
      });
 

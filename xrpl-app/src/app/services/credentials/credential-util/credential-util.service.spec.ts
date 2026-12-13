@@ -95,6 +95,7 @@ describe('CredentialUtilService', () => {
      beforeEach(() => {
           txUiServiceMock = {
                clearAllFields: jasmine.createSpy('clearAllFields'),
+               disableAdditionalFields: jasmine.createSpy('disableAdditionalFields'),
           };
 
           utilsServiceMock = {
@@ -305,7 +306,7 @@ describe('CredentialUtilService', () => {
           it('should clear fields when not simulating', () => {
                xrplTxOptionsStoreMock.isSimulateEnabled.and.returnValue(false);
                service.clearInputFields();
-               expect(txUiServiceMock.clearAllFields).toHaveBeenCalled();
+               expect(txUiServiceMock.disableAdditionalFields).toHaveBeenCalled();
                expect(credentialStoreMock.resetCredentailFields).toHaveBeenCalled();
           });
 

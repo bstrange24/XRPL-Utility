@@ -86,9 +86,11 @@ describe('NftBuyOffersComponent', () => {
 
           nftCreateStoreService = {
                nftId: signal(''),
+               nftOfferId: signal(''),
                expiration: signal(''),
                nftOwnerAddress: signal(''),
                amount: signal(''),
+               enableExpirationDate: signal(false),
                setField: jasmine.createSpy('setField'),
           };
 

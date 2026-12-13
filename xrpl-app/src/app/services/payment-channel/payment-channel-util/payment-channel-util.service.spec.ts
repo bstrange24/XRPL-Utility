@@ -19,6 +19,7 @@ class MockTransactionUiService {
      setError = jasmine.createSpy();
      clearAllOptionsAndMessages = jasmine.createSpy();
      clearAllFields = jasmine.createSpy();
+     disableAdditionalFields = jasmine.createSpy();
 }
 
 class MockUtilsService {
@@ -365,7 +366,7 @@ describe('PaymentChannelUtilService', () => {
           it('should clear fields when simulate is disabled', () => {
                xrplTxOptionsStore.isSimulateEnabled.and.returnValue(false);
                service.clearInputFields();
-               expect(txUiService.clearAllFields).toHaveBeenCalled();
+               expect(txUiService.disableAdditionalFields).toHaveBeenCalled();
           });
 
           it('should not clear fields when simulate is enabled', () => {

@@ -123,7 +123,7 @@ export class MptUtilService extends PerformanceBaseComponent {
                          newCache.set(o.mpt_issuance_id, o.AssetScale ?? 0);
                          return newCache;
                     });
-               } else if (o.LedgerEntryType === 'MPToken' && o.Account === classicAddress) {
+               } else if (o.LedgerEntryType === 'MPToken' && (!o.Account || o.Account === classicAddress)) {
                     holdings.push(o);
                }
           });
@@ -150,9 +150,9 @@ export class MptUtilService extends PerformanceBaseComponent {
                     return newCache;
                });
 
-               result.push({
-                    LedgerEntryType: mptNode.LedgerEntryType,
-                    id: mptNode.index,
+               const holdingResult: any = {
+                    LedgerEntryType: 'MPToken',
+                    id: holding.index || mptNode.index,
                     // LedgerEntryType: 'MPToken',
                     // id: holding.index || mptNode.index,
                     mpt_issuance_id: mptNode.mpt_issuance_id,
@@ -174,14 +174,16 @@ export class MptUtilService extends PerformanceBaseComponent {
                     isVaultMpt: vaultShareIds.has(holding.MPTokenIssuanceID),
                     amount: holding.MPTAmount || '0',
                     Account: holding.Account || classicAddress,
-               });
+               };
+               Object.keys(holdingResult).forEach(key => holdingResult[key] === undefined && delete holdingResult[key]);
+               result.push(holdingResult);
           }
 
           // Issuances you own
           for (const [id, issuance] of issuances.entries()) {
                const alreadyAdded = result.some(r => r.mpt_issuance_id === id);
                if (!alreadyAdded) {
-                    result.push({
+                    const issuanceResult: any = {
                          LedgerEntryType: 'MPTokenIssuance',
                          id: issuance.index,
                          mpt_issuance_id: issuance.mpt_issuance_id,
@@ -201,7 +203,9 @@ export class MptUtilService extends PerformanceBaseComponent {
                          isVaultMpt: vaultShareIds.has(id),
                          amount: issuance.OutstandingAmount || '0',
                          Account: issuance.Account || issuance.Issuer || '',
-                    });
+                    };
+                    Object.keys(issuanceResult).forEach(key => issuanceResult[key] === undefined && delete issuanceResult[key]);
+                    result.push(issuanceResult);
                }
           }
 

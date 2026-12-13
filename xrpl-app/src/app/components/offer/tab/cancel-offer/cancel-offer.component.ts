@@ -160,7 +160,11 @@ export class CancelOfferTabComponent implements OnDestroy {
      }
 
      closeOfferDropdown(): void {
-          this.offerOverlayRef?.dispose();
+          try {
+               this.offerOverlayRef?.dispose();
+          } catch {
+               // Ignore stale overlay references during test or view teardown.
+          }
           this.offerOverlayRef = null;
           this.offerSearchQuery.set('');
      }

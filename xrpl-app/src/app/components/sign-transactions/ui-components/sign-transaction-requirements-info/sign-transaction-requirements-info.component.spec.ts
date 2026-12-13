@@ -40,7 +40,7 @@ describe('SignTransactionRequirementsInfoComponent', () => {
      });
 
      it('should toggle expanded state', () => {
-          expect(component.isExpanded()).toBeFalse();
+          expect(component.isExpanded()).toBeTrue();
 
           component.isExpanded.set(true);
           expect(component.isExpanded()).toBeTrue();

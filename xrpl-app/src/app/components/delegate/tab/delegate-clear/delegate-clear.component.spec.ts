@@ -1,4 +1,5 @@
 import { ComponentFixture, TestBed } from '@angular/core/testing';
+import { Minus, LUCIDE_ICONS, LucideIconProvider } from 'lucide-angular';
 
 import { DelegateClearComponent } from './delegate-clear.component';
 
@@ -9,6 +10,9 @@ describe('DelegateClearComponent', () => {
      beforeEach(async () => {
           await TestBed.configureTestingModule({
                imports: [DelegateClearComponent],
+               providers: [
+                    { provide: LUCIDE_ICONS, useValue: new LucideIconProvider({ Minus }), multi: true },
+               ],
           }).compileComponents();
 
           fixture = TestBed.createComponent(DelegateClearComponent);

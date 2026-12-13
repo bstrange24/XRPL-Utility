@@ -5,6 +5,7 @@ import { By } from '@angular/platform-browser';
 import { AccountDeleteSummaryComponent } from './account-delete-summary.component';
 import { AccountDeleteViewModelService } from '../../../../services/account-delete/account-delete-view-model/account-delete-view-model.service';
 import { LUCIDE_ICONS, LucideIconProvider, icons } from 'lucide-angular';
+import { WalletManagerService } from '../../../../services/wallets/manager/wallet-manager.service';
 
 /* ==================== MOCKS ==================== */
 
@@ -52,6 +53,7 @@ describe('AccountDeleteSummaryComponent', () => {
                imports: [AccountDeleteSummaryComponent],
                providers: [
                     { provide: AccountDeleteViewModelService, useClass: MockDeleteVM },
+                    { provide: WalletManagerService, useValue: { wallets: signal([{ address: 'rWallet', name: 'Wallet' }]) } },
                     { provide: LUCIDE_ICONS, useValue: new LucideIconProvider(icons), multi: true },
                ],
           })
@@ -81,6 +83,10 @@ describe('AccountDeleteSummaryComponent', () => {
      it('should render nothing when info is null', () => {
           setInfo(null);
           expect(fixture.nativeElement.textContent.trim()).toBe('');
+           expect(component.hasContent()).toBeFalse();
+           expect(component.issueCount()).toBe(0);
+           expect(component.emptyStateMessage()).toBe('Deletion status is unavailable.');
+           expect(component.summaryMessage()).toBe('');
      });
 
      it('should render blockers', () => {
@@ -100,7 +106,7 @@ describe('AccountDeleteSummaryComponent', () => {
           expect(text).toContain('Open Orders');
           expect(text).toContain('3');
           expect(text).toContain('Active Positions');
-          expect(text).toContain('Resolve →');
+          expect(text).toContain('Resolve');
      });
 
      it('should render balance warning', () => {
@@ -166,7 +172,7 @@ describe('AccountDeleteSummaryComponent', () => {
                balanceWarning: null,
           });
 
-          expect(fixture.nativeElement.textContent).not.toContain('Resolve →');
+          expect(fixture.nativeElement.textContent).not.toContain('Resolve');
      });
 
      it('should expose the empty-state message for a ready account', () => {

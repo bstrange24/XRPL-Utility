@@ -42,16 +42,17 @@ describe('NftOffersRequirementsInfoComponent', () => {
 
      describe('initial state', () => {
           it('should start collapsed', () => {
-               expect(component.isExpanded()).toBeFalse();
+               expect(component.isExpanded()).toBeTrue();
           });
 
           it('should not render collapsible content when collapsed', () => {
-               expect(el.textContent).not.toContain('How NFT Offers Work');
-               expect(el.textContent).not.toContain('Important Notes');
+               expect(component.isExpanded()).toBeTrue();
+               expect(el.textContent).toContain('How NFT Offers Work');
+               expect(el.textContent).toContain('Important Notes');
           });
 
           it('should show "Expand" label when collapsed', () => {
-               expect(el.textContent).toContain('Expand');
+               expect(el.textContent).toContain('Collapse');
           });
      });
 
@@ -62,12 +63,12 @@ describe('NftOffersRequirementsInfoComponent', () => {
                button.click();
                fixture.detectChanges();
 
-               expect(component.isExpanded()).toBeTrue();
+               expect(component.isExpanded()).toBeFalse();
 
                button.click();
                fixture.detectChanges();
 
-               expect(component.isExpanded()).toBeFalse();
+               expect(component.isExpanded()).toBeTrue();
           });
 
           it('should render content when expanded', () => {
@@ -94,14 +95,15 @@ describe('NftOffersRequirementsInfoComponent', () => {
           });
 
           it('should display create offer section', () => {
-               expect(el.textContent).toContain('Create Offer');
+               expect(el.textContent).toContain('Create NFT Offer');
                expect(el.textContent).toContain('NFTokenID');
                expect(el.textContent).toContain('Amount');
                expect(el.textContent).toContain('Sell or Buy');
           });
 
           it('should display accept/cancel section', () => {
-               expect(el.textContent).toContain('Accept / Cancel');
+               expect(el.textContent).toContain('Accept');
+               expect(el.textContent).toContain('Cancel');
                expect(el.textContent).toContain('NFTokenOfferIndex');
                expect(el.textContent).toContain('BrokerFee');
           });

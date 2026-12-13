@@ -33,6 +33,7 @@ describe('TrustlinesSummaryComponent', () => {
      const mockTrustlineInfo = {
           walletName: 'Test Wallet',
           trustlineCount: 3,
+          totalTrustlines: 3,
           trustlinesToShow: [
                {
                     currency: 'USD',
@@ -164,7 +165,7 @@ describe('TrustlinesSummaryComponent', () => {
           });
 
           it('should use countText from info', () => {
-               const customCountInfo = { ...mockTrustlineInfo, trustlineCount: 5, countText: 'items' };
+               const customCountInfo = { ...mockTrustlineInfo, trustlineCount: 5, totalTrustlines: 5, countText: 'items' };
                fixture.componentRef.setInput('info', customCountInfo);
                fixture.detectChanges();
                expect(component.summaryText()).toContain('has <strong>5</strong> items');
@@ -338,14 +339,14 @@ describe('TrustlinesSummaryComponent', () => {
                const undefinedCountInfo = { ...mockTrustlineInfo, trustlineCount: undefined };
                fixture.componentRef.setInput('info', undefinedCountInfo);
                fixture.detectChanges();
-               expect(component.summaryText()).toContain('has <strong>undefined</strong>');
+               expect(component.summaryText()).toContain('has <strong>3</strong> trustlines');
           });
 
           it('should handle missing countText', () => {
                const missingCountTextInfo = { ...mockTrustlineInfo, countText: undefined };
                fixture.componentRef.setInput('info', missingCountTextInfo);
                fixture.detectChanges();
-               expect(component.summaryText()).toContain('has <strong>3</strong> undefined');
+               expect(component.summaryText()).toContain('has <strong>3</strong> trustlines');
           });
 
           it('should handle wallet with only classicAddress', () => {

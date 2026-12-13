@@ -93,6 +93,7 @@ describe('CreateTicketsComponent', () => {
           explorerUrl: signal('https://testnet.xrpl.org/'),
           clearAllOptionsAndMessages: jasmine.createSpy('clearAllOptionsAndMessages'),
           clearAllFields: jasmine.createSpy('clearAllFields'),
+          disableAdditionalFields: jasmine.createSpy('disableAdditionalFields'),
           resetCurrentStepToIdle: jasmine.createSpy('resetCurrentStepToIdle'),
           setTxResultSignal: jasmine.createSpy('setTxResultSignal'),
           txResultSignal: signal([]),
@@ -172,7 +173,7 @@ describe('CreateTicketsComponent', () => {
           processTxError: jasmine.createSpy('processTxError'),
      };
 
-     rightPanelServiceSpy = jasmine.createSpyObj('RightPanelService', ['setPanel']);
+     rightPanelServiceSpy = jasmine.createSpyObj('RightPanelService', ['setPanel', 'clearPanel', 'resetFilters'], { resetTrigger: signal(0) });
 
      beforeEach(async () => {
           spyOn(console, 'error');
@@ -287,7 +288,7 @@ describe('CreateTicketsComponent', () => {
 
           it('should call txUiService.clearAllFields', () => {
                (component as any).clearInputFields();
-               expect(txUiMock.clearAllFields).toHaveBeenCalled();
+               expect(txUiMock.disableAdditionalFields).toHaveBeenCalled();
           });
      });
 

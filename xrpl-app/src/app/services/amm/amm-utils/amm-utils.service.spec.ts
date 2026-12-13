@@ -26,6 +26,10 @@ describe('AmmUtilsService', () => {
                     trading_fee: 300,
                     amount: '1000000', // 1 XRP in drops
                     amount2: { value: '500', currency: 'USD', issuer: 'rIssuer' },
+                    auction_slot: {
+                         price: { value: '1' },
+                         time_interval: 0,
+                    },
                },
           },
      };
@@ -33,6 +37,8 @@ describe('AmmUtilsService', () => {
      beforeEach(() => {
           ammStoreServiceMock = {
                setField: jasmine.createSpy('setField'),
+               resetAmmFields: jasmine.createSpy('resetAmmFields'),
+               ammAction: signal('deposit'),
           };
 
           txUiServiceMock = {};
@@ -210,6 +216,7 @@ describe('AmmUtilsService', () => {
           });
 
           it('should publish the pool trading fee as a percentage', async () => {
+               ammTransactionViewModelServiceMock.activeTab.set('voteAMM');
                await service.checkAmmParticipation(true, mockAmmResponse);
                expect(ammStoreServiceMock.setField).toHaveBeenCalledWith('tradingFeeField', '0.3');
           });
@@ -250,11 +257,7 @@ describe('AmmUtilsService', () => {
      describe('clearInputFields', () => {
           it('should clear all input fields', () => {
                service.clearInputFields();
-               expect(ammStoreServiceMock.setField).toHaveBeenCalledWith('weWantAmount', '');
-               expect(ammStoreServiceMock.setField).toHaveBeenCalledWith('weSpendAmount', '');
-               expect(ammStoreServiceMock.setField).toHaveBeenCalledWith('tradingFeeField', '0.1');
-               expect(ammStoreServiceMock.setField).toHaveBeenCalledWith('holderField', '');
-               expect(ammStoreServiceMock.setField).toHaveBeenCalledWith('withdrawlLpTokenFromPoolField', '');
+               expect(ammStoreServiceMock.resetAmmFields).toHaveBeenCalled();
           });
 
           it('should reset depositOptions to both pools', () => {

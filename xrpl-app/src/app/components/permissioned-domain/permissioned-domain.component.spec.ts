@@ -178,9 +178,10 @@ describe('PermissionedDomainComponent', () => {
                resetDomainDropDown: jasmine.createSpy('resetDomainDropDown'),
                selectedDomainId: signal(''),
                credentialIssuer: signal(''),
+               domainMode: signal('create'),
           };
 
-          rightPanelService = { setPanel: jasmine.createSpy('setPanel') };
+          rightPanelService = { setPanel: jasmine.createSpy('setPanel'), clearPanel: jasmine.createSpy('clearPanel'), resetTrigger: signal(0) };
 
           transactionUiService = {
                clearAllOptionsAndMessages: jasmine.createSpy('clearAllOptionsAndMessages'),
@@ -223,7 +224,7 @@ describe('PermissionedDomainComponent', () => {
           storageService = {
                getItem: jasmine.createSpy('getItem'),
                setItem: jasmine.createSpy('setItem'),
-               getNet: jasmine.createSpy('getNet').and.returnValue('devnet'),
+               getNet: jasmine.createSpy('getNet').and.returnValue({ environment: 'devnet' }),
           };
 
           accountDataService = jasmine.createSpyObj('AcccountDataService', ['refreshUiState']);
@@ -423,6 +424,53 @@ describe('PermissionedDomainComponent', () => {
                const initial = component.summaryExpanded();
                component.toggleSummaryPanel();
                expect(component.summaryExpanded()).toBe(!initial);
+          });
+     });
+
+     describe('Additional branch coverage', () => {
+          it('should run base initialization and set the right panel', () => {
+               (component as any).setRightPanel();
+               expect(rightPanelService.setPanel).toHaveBeenCalled();
+          });
+
+          it('should compute create and clear action availability', () => {
+               permissionedDomainViewModelService.activeTab.set('setPermissionedDomain');
+               component.selectedDestinationAddress.set('rDestination');
+               (component as any).onCanSetPermissionDomainChange(true);
+               expect(component.canPerformAction()).toBeTrue();
+
+               permissionedDomainViewModelService.activeTab.set('deletePermissionedDomain');
+               permissionedDomainStoreService.selectedDomainId.set('domain1');
+               expect(component.canPerformAction()).toBeTrue();
+          });
+
+          it('should return connection and form tooltips', () => {
+               connectionGuardService.isConnectionReady.and.returnValue(false);
+               expect(component.getButtonTooltip()).toContain('Connection not ready');
+               connectionGuardService.isConnectionReady.and.returnValue(true);
+               permissionedDomainViewModelService.activeTab.set('setPermissionedDomain');
+               permissionedDomainStoreService.domainMode.set('create');
+               component.selectedDestinationAddress.set('');
+               expect(component.getButtonTooltip()).toContain('Issuer');
+               component.selectedDestinationAddress.set('rDestination');
+               (component as any).onCanSetPermissionDomainChange(false);
+               expect(component.getButtonTooltip()).toContain('required fields');
+          });
+
+          it('should handle form validity and list selection', () => {
+               (component as any).onCanSetPermissionDomainChange(true);
+               expect(component.canSetPermissionDomainForm()).toBeTrue();
+               (component as any).selectPermissionedDomainFromList({ index: 'domain1' });
+               expect(permissionedDomainUtilService.onDomainSelected).toHaveBeenCalled();
+          });
+
+          it('should handle cached account objects', () => {
+               (component as any).handleCachedAccountObjects([], 'rWallet1');
+               expect(permissionedDomainViewModelService.getCreatedPermissionedDomains).toHaveBeenCalled();
+          });
+
+          it('should expose current summary info', () => {
+               expect(component.currentInfo()).toBeDefined();
           });
      });
 

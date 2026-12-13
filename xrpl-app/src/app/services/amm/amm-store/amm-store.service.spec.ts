@@ -16,10 +16,10 @@ describe('AmmStoreService', () => {
           const state = store.getAll();
 
           expect(state.weSpendCurrency).toBe('XRP');
-          expect(state.isMarketOrder).toBeFalse();
-          expect(state.isPassive).toBeTrue();
+          expect(state.isCollapsed).toBeFalse();
+          expect(state.isLiquidityProvider).toBeFalse();
           expect(state.lpTokenBalanceField).toBe('0');
-          expect(state.tradingFeeField).toBe('0.1');
+          expect(state.tradingFeeField).toBe('');
           expect(state.availableCurrencies).toEqual([]);
      });
 
@@ -37,9 +37,9 @@ describe('AmmStoreService', () => {
           });
 
           it('should set boolean field', () => {
-               store.setField('isMarketOrder', true);
+               store.setField('isCollapsed', true);
 
-               expect(store.isMarketOrder()).toBeTrue();
+               expect(store.isCollapsed()).toBeTrue();
           });
      });
 
@@ -61,25 +61,25 @@ describe('AmmStoreService', () => {
           });
 
           it('should update array immutably', () => {
-               store.setField('existingOffers', [1, 2] as any);
+               store.setField('authorizedAccounts', ['r1', 'r2']);
 
-               store.updateField('existingOffers', current => [...current, 3] as any);
+               store.updateField('authorizedAccounts', current => [...current, 'r3']);
 
-               expect(store.existingOffers()).toEqual([1, 2, 3]);
+               expect(store.authorizedAccounts()).toEqual(['r1', 'r2', 'r3']);
           });
      });
 
      describe('resetAll', () => {
           it('should restore full initial state', () => {
                store.setField('destination', 'rX');
-               store.setField('isMarketOrder', true);
+               store.setField('isCollapsed', true);
 
                store.resetAll();
 
                const state = store.getAll();
 
                expect(state.destination).toBe('');
-               expect(state.isMarketOrder).toBeFalse();
+               expect(state.isCollapsed).toBeFalse();
                expect(state.weSpendCurrency).toBe('XRP');
           });
      });
@@ -122,12 +122,12 @@ describe('AmmStoreService', () => {
      describe('getAll', () => {
           it('should return full snapshot', () => {
                store.setField('destination', 'rSNAP');
-               store.setField('isPassive', false);
+               store.setField('isLiquidityProvider', true);
 
                const snapshot = store.getAll();
 
                expect(snapshot.destination).toBe('rSNAP');
-               expect(snapshot.isPassive).toBeFalse();
+               expect(snapshot.isLiquidityProvider).toBeTrue();
           });
 
           it('should not throw on internal store fields', () => {

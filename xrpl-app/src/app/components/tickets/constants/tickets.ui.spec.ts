@@ -10,7 +10,7 @@ describe('Tickets UI Configuration', () => {
           it('should have createTicket tab configuration', () => {
                const tab = TICKET_TABS.find(t => t.key === 'createTicket');
                expect(tab?.key).toBe('createTicket');
-               expect(tab?.label).toBe('Create');
+               expect(tab?.label).toBe('Create Ticket');
                expect(tab?.icon).toBe('heroTicket');
                expect(tab?.iconType).toBe('ng-icon');
                expect(tab?.color).toBe('#10b981');
@@ -20,7 +20,7 @@ describe('Tickets UI Configuration', () => {
           it('should have deleteTicket tab configuration', () => {
                const tab = TICKET_TABS.find(t => t.key === 'deleteTicket');
                expect(tab?.key).toBe('deleteTicket');
-               expect(tab?.label).toBe('Delete');
+               expect(tab?.label).toBe('Delete Ticket');
                expect(tab?.icon).toBe('heroTrash');
                expect(tab?.iconType).toBe('ng-icon');
                expect(tab?.color).toBe('#ef4444');

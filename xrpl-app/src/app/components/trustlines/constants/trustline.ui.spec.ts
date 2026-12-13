@@ -29,7 +29,7 @@ describe('Trustline UI Configuration', () => {
           it('should have setTrustline tab configuration', () => {
                const tab = TRUSTLINE_TABS.find(t => t.key === 'setTrustline');
                expect(tab?.key).toBe('setTrustline');
-               expect(tab?.label).toBe('Set');
+               expect(tab?.label).toBe('Set Trustline');
                expect(tab?.icon).toBe('heroAdjustmentsVertical');
                expect(tab?.iconType).toBe('ng-icon');
                expect(tab?.color).toBe('#10b981');
@@ -38,21 +38,21 @@ describe('Trustline UI Configuration', () => {
 
           it('should have issueCurrency tab configuration', () => {
                const tab = TRUSTLINE_TABS.find(t => t.key === 'issueCurrency');
-               expect(tab?.label).toBe('Send / Issue');
+               expect(tab?.label).toBe('Send / Issue Currency');
                expect(tab?.icon).toBe('heroCurrencyDollar');
                expect(tab?.color).toBe('#10b981');
           });
 
           it('should have clawbackTokens tab configuration', () => {
                const tab = TRUSTLINE_TABS.find(t => t.key === 'clawbackTokens');
-               expect(tab?.label).toBe('Clawback');
-               expect(tab?.icon).toBe('heroTrash');
+               expect(tab?.label).toBe('Clawback Tokens');
+               expect(tab?.icon).toBe('heroArrowUturnLeft');
                expect(tab?.color).toBe('#3b82f6');
           });
 
           it('should have removeTrustline tab configuration', () => {
                const tab = TRUSTLINE_TABS.find(t => t.key === 'removeTrustline');
-               expect(tab?.label).toBe('Remove');
+               expect(tab?.label).toBe('Remove Trustline');
                expect(tab?.color).toBe('#ef4444');
           });
 

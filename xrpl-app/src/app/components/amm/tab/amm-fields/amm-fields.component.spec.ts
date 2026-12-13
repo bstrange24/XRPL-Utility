@@ -23,6 +23,10 @@ describe('AmmFieldsComponent', () => {
           storeMock = jasmine.createSpyObj('AmmStoreService', ['setField'], {
                weWantAmount: () => '',
                weSpendAmount: () => '',
+               ammAction: () => 'deposit',
+               bidMinimum: () => '',
+               bidMaximum: () => '',
+               setMaximumLowestBid: () => 0,
                assetPool1Balance: () => '0',
                assetPool2Balance: () => '0',
                tradingFeeField: () => '',
@@ -76,7 +80,9 @@ describe('AmmFieldsComponent', () => {
                     { provide: ConnectionGuardService, useValue: {} },
                     { provide: LUCIDE_ICONS, useValue: new LucideIconProvider(icons), multi: true },
                ],
-          }).compileComponents();
+          })
+               .overrideComponent(AmmFieldsComponent, { set: { template: '' } })
+               .compileComponents();
 
           fixture = TestBed.createComponent(AmmFieldsComponent);
           component = fixture.componentInstance;

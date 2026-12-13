@@ -1,0 +1,12 @@
+{
+     "extends": "./tsconfig.spec.json",
+     "compilerOptions": {
+          "types": ["jasmine", "node"]
+     },
+     "include": [
+          "src/app/components/delegate/**/*.spec.ts",
+          "src/app/services/delegate/**/*.spec.ts",
+          "src/**/*.d.ts",
+          "src/test.ts"
+     ]
+}

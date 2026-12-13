@@ -1,0 +1,13 @@
+{
+     "extends": "./tsconfig.spec.json",
+     "compilerOptions": {
+          "types": ["jasmine", "node"]
+     },
+     "include": [
+          "src/app/components/nft-offers/**/*.spec.ts",
+          "src/app/services/nft/**/*.spec.ts",
+          "src/app/services/shared/validators/nft-offer/**/*.spec.ts",
+          "src/**/*.d.ts",
+          "src/test.ts"
+     ]
+}

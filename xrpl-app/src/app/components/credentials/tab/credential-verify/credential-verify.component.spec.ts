@@ -35,6 +35,7 @@ describe('CredentialVerifyComponent', () => {
           credentialStore = {
                setField: jasmine.createSpy('setField'),
                getField: jasmine.createSpy('getField'),
+                credentialID: signal(''),
                verifyCredential: jasmine.createSpy('verifyCredential'),
           };
 
@@ -253,6 +254,40 @@ describe('CredentialVerifyComponent', () => {
 
           it('should have credentialViewModel injected', () => {
                expect(component.credentialViewModel).toBe(credentialViewModel);
+          });
+     });
+
+     describe('selection and helper behavior', () => {
+          it('should emit dropdown selection and clear stale errors for null', () => {
+               spyOn(component.selectCredential, 'emit');
+               component.onCredentialSelected({ id: 'cred1' });
+               expect(component.selectCredential.emit).toHaveBeenCalledWith({ item: { id: 'cred1' }, source: 'dropdown' });
+               component.onCredentialSelected(null);
+               expect(component.hasUserInteracted()).toBeFalse();
+          });
+
+          it('should toggle verify helper panels independently', () => {
+               component.toggleCredentialSelectorHelper();
+               component.toggleCredentialTypeHelper();
+               component.toggleCredentialIdHelper();
+               expect(component.showCredentialVerifySelectorHelper()).toBeTrue();
+               expect(component.showCredentialTypeHelper()).toBeTrue();
+               expect(component.showCredentialIdHelper()).toBeTrue();
+          });
+
+          it('should compute required credential validation messages', () => {
+               credentialStore.credentialID.set('');
+               component.hasUserInteracted.set(true);
+               expect(component.validationErrorMessages()).toEqual(['Credential selection is required.']);
+               credentialStore.credentialID.set('cred1');
+               expect(component.validationErrorMessages()).toEqual([]);
+          });
+
+          it('should reset interaction state when resetValidation changes', () => {
+               component.hasUserInteracted.set(true);
+               fixture.componentRef.setInput('resetValidation', 1);
+               fixture.detectChanges();
+               expect(component.hasUserInteracted()).toBeFalse();
           });
      });
 

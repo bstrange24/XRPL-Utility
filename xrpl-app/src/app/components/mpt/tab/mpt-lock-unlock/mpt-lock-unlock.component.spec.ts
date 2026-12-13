@@ -23,6 +23,7 @@ describe('MptLockUnlockComponent', () => {
           mptStoreService = {
                lockAction: signal('unlock'),
                mptIssuanceId: signal(''),
+               destination: signal(''),
                setField: jasmine.createSpy('setField'),
           };
 

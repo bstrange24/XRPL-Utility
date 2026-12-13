@@ -8,6 +8,7 @@ import { UtilsService } from '../../../../services/utils/util-service/utils.serv
 import { provideNoopAnimations } from '@angular/platform-browser/animations';
 import { LUCIDE_ICONS, LucideIconProvider, icons } from 'lucide-angular';
 import { provideIcons } from '@ng-icons/core';
+import { WalletManagerService } from '../../../../services/wallets/manager/wallet-manager.service';
 
 // Mock child components
 @Component({ selector: 'app-summary-container', template: '<div>Mock Summary Container</div>', standalone: true })
@@ -31,6 +32,7 @@ describe('PermissionedDomainsSummaryComponent', () => {
      let permissionedDomainStoreServiceSpy: any;
      let txUiServiceSpy: any;
      let utilsServiceSpy: jasmine.SpyObj<UtilsService>;
+     let walletManagerSpy: any;
 
      // Mock data
      const mockDomains: PermissionedDomainItem[] = [
@@ -69,10 +71,16 @@ describe('PermissionedDomainsSummaryComponent', () => {
           txUiServiceSpy = {
                explorerUrl: signal('https://testnet.xrpl.org/'),
           };
+          walletManagerSpy = {
+               wallets: signal([
+                    { address: 'rIssuer1', classicAddress: 'rIssuer1', name: 'Issuer One' },
+                    { address: 'rIssuer2', classicAddress: 'rIssuer2', name: 'Issuer Two' },
+               ]),
+          };
 
           await TestBed.configureTestingModule({
                imports: [PermissionedDomainsSummaryComponent],
-               providers: [provideNoopAnimations(), provideIcons({}), { provide: LUCIDE_ICONS, useValue: new LucideIconProvider(icons), multi: true }, { provide: CopyUtilService, useValue: copyUtilServiceSpy }, { provide: PermissionedDomainStoreService, useValue: permissionedDomainStoreServiceSpy }, { provide: TransactionUiService, useValue: txUiServiceSpy }, { provide: UtilsService, useValue: utilsServiceSpy }],
+               providers: [provideNoopAnimations(), provideIcons({}), { provide: LUCIDE_ICONS, useValue: new LucideIconProvider(icons), multi: true }, { provide: CopyUtilService, useValue: copyUtilServiceSpy }, { provide: PermissionedDomainStoreService, useValue: permissionedDomainStoreServiceSpy }, { provide: TransactionUiService, useValue: txUiServiceSpy }, { provide: UtilsService, useValue: utilsServiceSpy }, { provide: WalletManagerService, useValue: walletManagerSpy }],
           })
                .overrideComponent(PermissionedDomainsSummaryComponent, {
                     set: {
@@ -160,7 +168,7 @@ describe('PermissionedDomainsSummaryComponent', () => {
                fixture.detectChanges();
 
                const result = component.emptyStateMessage();
-               expect(result).toBe('This wallet has not created any Permissioned Domains yet.');
+               expect(result).toBe('This wallet has no Permissioned Domains.');
           });
 
           it('should return delete message for deletePermissionedDomain tab with no domains', () => {
@@ -291,6 +299,68 @@ describe('PermissionedDomainsSummaryComponent', () => {
           });
      });
 
+     describe('Filtering, sorting, and display helpers', () => {
+          it('should return empty display address for null and name for a matching wallet', () => {
+               expect(component.getDisplayAddress(null)).toBe('');
+               expect(component.getDisplayAddress('rIssuer1')).toBe('Issuer One');
+               expect(component.getDisplayAddress('rUnknown')).toBe('rUnknown');
+          });
+
+          it('should match wallet names and addresses', () => {
+               expect(component.matchesWalletName(null, 'issuer')).toBeFalse();
+               expect(component.matchesWalletName('rIssuer1', 'issuer')).toBeTrue();
+               expect(component.matchesWalletName('rIssuer1', 'two')).toBeFalse();
+          });
+
+          it('should update search and quick filters', () => {
+               component.onSearchChange('KYC');
+               expect(component.searchQuery()).toBe('KYC');
+               component.setQuickFilter('hasCredentials');
+               expect(component.activeQuickFilter()).toBe('hasCredentials');
+               component.clearAllFilters();
+               expect(component.searchQuery()).toBe('');
+               expect(component.activeQuickFilter()).toBe('all');
+          });
+
+          it('should filter by text and credential count', () => {
+               component.onSearchChange('aml');
+               expect(component.filteredDomains().length).toBe(1);
+               component.clearAllFilters();
+               component.setQuickFilter('hasCredentials');
+               expect(component.filteredDomains().length).toBe(2);
+               component.setQuickFilter('noCredentials');
+               expect(component.filteredDomains().length).toBe(0);
+          });
+
+          it('should sort by index and credential count', () => {
+               component.onSortChange({ key: 'index', direction: 'asc' } as any);
+               expect(component.sortBy()).toBe('index');
+               component.onSortChange({ key: 'credentialCount', direction: 'desc' } as any);
+               expect(component.sortBy()).toBe('credentialCount');
+               component.onSortChange({ key: 'invalid', direction: 'asc' } as any);
+               expect(component.sortBy()).toBe('credentialCount');
+          });
+
+          it('should return summary and filter metadata', () => {
+               expect(component.hasDomains()).toBeTrue();
+               expect(component.filteredCount()).toBe(2);
+               expect(component.totalCount()).toBe(2);
+               expect(component.hasActiveFilters()).toBeFalse();
+               expect(component.getQuickFilterClass('all')).toContain('btn-filter');
+               expect(component.getQuickFilterClass('hasCredentials')).toContain('btn-filter');
+               expect(component.getQuickFilterClass('noCredentials')).toContain('btn-filter');
+          });
+
+          it('should produce empty and sub-empty filter messages', () => {
+               component.onSearchChange('missing');
+               expect(component.emptyStateMessage()).toContain('No domains matching');
+               component.clearAllFilters();
+               component.setQuickFilter('noCredentials');
+               expect(component.emptyStateMessage()).toContain('No domains with');
+               expect(component.emptyStateSubMessage().length).toBeGreaterThan(0);
+          });
+     });
+
      describe('Edge Cases', () => {
           it('should handle info with undefined permissionedDomainsToShow', () => {
                fixture.componentRef.setInput('info', {
@@ -301,7 +371,7 @@ describe('PermissionedDomainsSummaryComponent', () => {
                fixture.detectChanges();
 
                expect(component.info()).toBeDefined();
-               expect(component.emptyStateMessage()).toBe('This wallet has not created any Permissioned Domains yet.');
+               expect(component.emptyStateMessage()).toBe('This wallet has no Permissioned Domains.');
           });
      });
 });
