@@ -52,6 +52,11 @@ export class WithdrawlAmmComponent {
      showLpHolderAddressHelper = signal(false);
      showSwapDestinationHelper = signal(false);
 
+     isInvalidWithdrawAmount(): boolean {
+          const value = this.ammStoreService.withdrawlLpTokenFromPoolField()?.trim() ?? '';
+          return value.length > 0 && (!/^(?:\d+(?:\.\d*)?|\.\d+)$/.test(value) || Number(value) <= 0);
+     }
+
      // Toggle Methods
      toggleLpWithdrawHelper() {
           this.showLpWithdrawHelper.set(!this.showLpWithdrawHelper());

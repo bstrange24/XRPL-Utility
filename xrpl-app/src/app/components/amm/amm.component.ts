@@ -212,6 +212,7 @@ export class CreateAmmComponent extends WalletDestinationBase implements OnInit,
      async setTab(tab: string): Promise<void> {
           const allowed = Object.values(AMM_TX_TYPES) as string[];
           if (!allowed.includes(tab)) return;
+          this.transactionDropdownService.resetDestinationInputs(this.destinationSearchQuery, this.selectedDestinationAddress);
           if (tab === 'withdrawalFromAMM') {
                this.ammStoreService.setField('ammAction', 'withdraw');
                this.ammTransactionViewModelService.activeTab.set('depositToAMM');
@@ -221,9 +222,12 @@ export class CreateAmmComponent extends WalletDestinationBase implements OnInit,
                }
                this.ammTransactionViewModelService.activeTab.set(tab as AmmActionTypes);
           }
-          this.ammUtilsService.clearInputFields();
+          this.clearInputFields();
           this.txUiService.clearAllOptionsAndMessages();
           if (this.hasWallets()) await this.onAccountChange(false);
+          // Account refreshes and delayed dropdown blur events can otherwise
+          // reintroduce destination state from the previous tab.
+          this.transactionDropdownService.resetDestinationInputs(this.destinationSearchQuery, this.selectedDestinationAddress);
      }
 
      async onAccountChange(forceRefresh = false): Promise<void> {
@@ -298,23 +302,36 @@ export class CreateAmmComponent extends WalletDestinationBase implements OnInit,
           if (!wantCurrency || !spendCurrency) return false;
           if (wantCurrency !== 'XRP' && !xrpl.isValidAddress(wantIssuer)) return false;
           if (spendCurrency !== 'XRP' && !xrpl.isValidAddress(spendIssuer)) return false;
+          const isPositiveAmount = (value: string): boolean => {
+               const trimmed = value?.trim() ?? '';
+               return /^(?:\d+(?:\.\d*)?|\.\d+)$/.test(trimmed) && Number(trimmed) > 0;
+          };
+          const isTradingFeeValid = (value: string): boolean => {
+               const trimmed = value?.trim() ?? '';
+               return trimmed.length > 0 && /^(?:\d+(?:\.\d*)?|\.\d+)$/.test(trimmed) && Number(trimmed) >= 0 && Number(trimmed) <= 1;
+          };
 
           switch (tab) {
                case 'createAMM':
-                    return Number(store.weWantAmount()) > 0 && Number(store.weSpendAmount()) > 0 && Number(store.tradingFeeField()) >= 0;
+                    return isPositiveAmount(store.weWantAmount()) && isPositiveAmount(store.weSpendAmount()) && isTradingFeeValid(store.tradingFeeField());
                case 'depositToAMM':
                     if (store.ammAction() === 'withdraw') {
-                         return !!store.withdrawlLpTokenFromPoolField()?.trim();
+                         return isPositiveAmount(store.withdrawlLpTokenFromPoolField());
                     }
-                    return Number(store.weWantAmount()) > 0 || Number(store.weSpendAmount()) > 0;
-               case 'clawbackFromAMM':
-                    return xrpl.isValidAddress(this.selectedDestinationAddress()?.trim() || store.holderField());
+                    return isPositiveAmount(store.weWantAmount()) || isPositiveAmount(store.weSpendAmount());
+               case 'clawbackFromAMM': {
+                    const clawbackHolder = this.selectedDestinationAddress()?.trim() || store.holderField();
+                    return xrpl.isValidAddress(clawbackHolder) && (!store.withdrawlLpTokenFromPoolField()?.trim() || isPositiveAmount(store.withdrawlLpTokenFromPoolField()));
+               }
                case 'swapViaAMM':
-                    return Number(store.weWantAmount()) > 0;
+                    return isPositiveAmount(store.weWantAmount()) && isPositiveAmount(store.weSpendAmount());
                case 'withdrawalFromAMM':
-               case 'deleteAMM':
+                    return isPositiveAmount(store.withdrawlLpTokenFromPoolField());
                case 'bidAMM':
+                    return isPositiveAmount(store.bidMinimum()) && isPositiveAmount(store.bidMaximum()) && store.authorizedAccounts().every((address: string) => !address.trim() || xrpl.isValidAddress(address.trim()));
                case 'voteAMM':
+                    return isTradingFeeValid(store.tradingFeeField());
+               case 'deleteAMM':
                     return true;
                default:
                     return false;
@@ -488,6 +505,10 @@ export class CreateAmmComponent extends WalletDestinationBase implements OnInit,
 
                     if (env) {
                          this.updateSharedObjectsStore(env);
+                         const amm = env?.ammResponse?.result?.amm;
+                         if (amm) this.ammStoreService.setField('ammResponse', amm);
+                         const participation = env?.ammResponse?.result?.participation;
+                         if (participation) this.ammStoreService.setField('ammParticipation', participation);
                          this.acccountDataService.refreshUiState(env.wallet, env.accountInfo, env.accountObjects);
                          this.offerCurrency.refreshXrpBalance(wallet);
                     }

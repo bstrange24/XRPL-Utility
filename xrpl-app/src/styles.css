@@ -1237,7 +1237,7 @@ app-tooltip-link button:focus-visible {
           display: flex;
           flex-direction: column;
           align-items: stretch;
-      }
+     }
 
      .main-button-section>.right-buttons,
      .main-button-section>.flex.items-center.justify-end,
@@ -1853,6 +1853,23 @@ pre code[class*="language-"] {
 
 .helper-text-ul {
      @apply space-y-1 mb-2;
+}
+
+:host-context(.dark) app-field-helper .helper-text-main-div,
+.dark app-field-helper .helper-text-main-div {
+     background: #10255f !important;
+     border: 1px solid #3b82f6 !important;
+     color: #dbeafe !important;
+}
+
+:host-context(.dark) app-field-helper .helper-text-paragraph,
+.dark app-field-helper .helper-text-paragraph {
+     color: #dbeafe !important;
+}
+
+:host-context(.dark) app-field-helper .helper-text-ul,
+.dark app-field-helper .helper-text-ul {
+     color: #bfdbfe !important;
 }
 
 .helper-button {
@@ -3057,6 +3074,7 @@ body.scroll-locked .workspace-main .overflow-auto {
      from {
           transform: rotate(0deg);
      }
+
      to {
           transform: rotate(360deg);
      }

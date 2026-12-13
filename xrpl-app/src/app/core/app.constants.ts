@@ -308,6 +308,8 @@ export const AppConstants = {
      AMM_BID_MAXIMUM_HELPER_ITEMS: ['The maximum bid allowed for this AMM.', 'Your bid cannot exceed this amount.'],
      AMM_AUTHORIZED_ACCOUNTS_HELPER_ITEMS: ['The accounts authorized for this AMM.', 'Only these accounts can interact with the AMM in specific ways.'],
      AMM_MAXIMUM_LOWEST_BID_HELPER_ITEMS: ['The maximum lowest bid required for this AMM.', 'Ensure your bid meets or exceeds this amount.'],
+     AMM_CURRENT_TIME_INTERVAL_HELPER_ITEMS: ['The current time interval of the AMM auction slot.', 'Auction slot timing determines when the active bid period changes.'],
+     AMM_AUCTION_SLOT_PRICE_HELPER_ITEMS: ['The current auction slot price in LP tokens.', 'This value indicates the cost associated with the active auction slot.'],
      // AMM
 
      // VAULT

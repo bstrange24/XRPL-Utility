@@ -31,7 +31,10 @@
                          </button>
                     </div>
 
-                    <input type="text" [ngModel]="ammStoreService.withdrawlLpTokenFromPoolField()" (ngModelChange)="ammStoreService.setField('withdrawlLpTokenFromPoolField', $event)" class="input-base" placeholder="Enter amount to withdraw" />
+                    <input type="text" inputmode="decimal" [ngModel]="ammStoreService.withdrawlLpTokenFromPoolField()" (ngModelChange)="ammStoreService.setField('withdrawlLpTokenFromPoolField', $event)" class="input-base" [class.border-red-500]="isInvalidWithdrawAmount()" placeholder="Enter amount to withdraw" />
+                    @if (isInvalidWithdrawAmount()) {
+                    <p class="mt-2 text-xs text-red-600">LP Tokens to Withdraw must be a positive number.</p>
+                    }
                </div>
                <app-field-helper title="LP Token Withdrawal" [items]="showLpTokenBalanceHelperItems" [show]="showLpWithdrawHelper" />
           </div>

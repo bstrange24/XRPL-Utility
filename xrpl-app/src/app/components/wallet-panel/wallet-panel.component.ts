@@ -1,4 +1,4 @@
-import { Component, inject, effect, ChangeDetectorRef, Output, EventEmitter, ViewChild, ElementRef, ChangeDetectionStrategy, computed, signal, OnInit } from '@angular/core';
+import { Component, inject, effect, ChangeDetectorRef, Output, EventEmitter, ViewChild, ElementRef, ChangeDetectionStrategy, computed, signal, OnInit, Input } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { FormsModule } from '@angular/forms';
 import { LucideAngularModule } from 'lucide-angular';
@@ -73,6 +73,9 @@ export class WalletPanelComponent extends PerformanceBaseComponent implements On
      @Output() walletSelected = new EventEmitter<Wallet>();
      @Output() walletGenerated = new EventEmitter<Wallet>();
      @Output() closeRequested = new EventEmitter<void>();
+     @Output() pinRequested = new EventEmitter<void>();
+     @Output() dragRequested = new EventEmitter<PointerEvent>();
+     @Input() pinned = false;
      @ViewChild('nameInput') nameInput!: ElementRef<HTMLInputElement>;
      @ViewChild('groupNameInput') groupNameInput!: ElementRef<HTMLInputElement>;
 
@@ -87,6 +90,12 @@ export class WalletPanelComponent extends PerformanceBaseComponent implements On
      issuerManagementIndex = signal<number | null>(null);
      issuerCurrencyInput = '';
      groupManagementIndex = signal<number | null>(null);
+
+     onHeaderPointerDown(event: PointerEvent): void {
+          const target = event.target as HTMLElement;
+          if (!this.pinned || target.closest('button')) return;
+          this.dragRequested.emit(event);
+     }
 
      private readonly _hasWalletsEffect = effect(() => {
           if (this.walletManagerService.hasWallets()) {

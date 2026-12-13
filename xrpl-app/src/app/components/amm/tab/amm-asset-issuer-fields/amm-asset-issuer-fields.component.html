@@ -37,7 +37,7 @@
                </div>
                <app-field-helper title="Asset 1" [items]="showAsset1HelperItems" [show]="showAsset1Helper" />
 
-               <div class="mt-6 space-y-2">
+               <div class="amm-issuer-section space-y-2">
                     <div>
                          <div class="field-label">
                               <label for="issuerAsset1" class="label-primary">Issuer <span class="text-red-500">*</span></label>
@@ -70,7 +70,10 @@
                               <label for="mobileAmountAsset1" class="label-primary">Asset 1 Amount</label>
                          </div>
                          <p class="text-secondary">Amount of Asset 1 to use in the pool.</p>
-                         <input id="mobileAmountAsset1" type="text" [ngModel]="ammStoreService.weWantAmount()" (ngModelChange)="ammStoreService.setField('weWantAmount', $event)" placeholder="e.g. 10.5" class="input-base" />
+                         <input id="mobileAmountAsset1" type="text" inputmode="decimal" [ngModel]="ammStoreService.weWantAmount()" (ngModelChange)="ammStoreService.setField('weWantAmount', $event)" placeholder="e.g. 10.5" class="input-base" [class.border-red-500]="isInvalidAmount(ammStoreService.weWantAmount())" />
+                         @if (isInvalidAmount(ammStoreService.weWantAmount())) {
+                         <p class="mt-2 text-xs text-red-600">Asset 1 / target amount must be a positive number.</p>
+                         }
                     </div>
                </div>
           </div>
@@ -109,7 +112,10 @@
                               <label for="mobileAmountAsset2" class="label-primary">Asset 2 Amount</label>
                          </div>
                          <p class="text-secondary">Amount of XRP to use in the pool.</p>
-                         <input id="mobileAmountAsset2" type="text" [ngModel]="ammStoreService.weSpendAmount()" (ngModelChange)="ammStoreService.setField('weSpendAmount', $event)" placeholder="e.g. 10.5" class="input-base" />
+                         <input id="mobileAmountAsset2" type="text" inputmode="decimal" [ngModel]="ammStoreService.weSpendAmount()" (ngModelChange)="ammStoreService.setField('weSpendAmount', $event)" placeholder="e.g. 10.5" class="input-base" [class.border-red-500]="isInvalidAmount(ammStoreService.weSpendAmount())" />
+                         @if (isInvalidAmount(ammStoreService.weSpendAmount())) {
+                         <p class="mt-2 text-xs text-red-600">Asset 2 / spend amount must be a positive number.</p>
+                         }
                     </div>
                </div>
           </div>

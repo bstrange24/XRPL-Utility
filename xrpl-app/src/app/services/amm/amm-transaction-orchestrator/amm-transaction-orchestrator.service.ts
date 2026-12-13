@@ -108,7 +108,7 @@ export class AmmTransactionOrchestratorService {
 
                // Resolve the selected pool for operations that require an existing AMM.
                let lpToken: { currency: string; issuer: string; balance: string } | undefined;
-               if (type === 'withdrawalFromAMM' || type === 'clawbackFromAMM' || type === 'deleteAMM' || type === 'swapViaAMM') {
+               if (type === 'withdrawalFromAMM' || type === 'clawbackFromAMM' || type === 'deleteAMM' || type === 'swapViaAMM' || type === 'bidAMM') {
                     const pool1Asset = this.ammTransactionBuilderService.toXRPLCurrency(amm.weWantCurrency, amm.weWantIssuer);
                     const pool2Asset = this.ammTransactionBuilderService.toXRPLCurrency(amm.weSpendCurrency, amm.weSpendIssuer);
                     try {
@@ -124,6 +124,9 @@ export class AmmTransactionOrchestratorService {
                                    currency: ammInfo.lp_token.currency,
                                    balance: ammInfo.lp_token.value || '0',
                               };
+                         }
+                         if (type === 'bidAMM') {
+                              amm.ammResponse = ammInfo;
                          }
                     } catch (error) {
                          console.error('Failed to load AMM pool:', error);

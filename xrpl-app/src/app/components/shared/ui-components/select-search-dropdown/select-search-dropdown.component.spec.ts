@@ -9,7 +9,7 @@ import { LUCIDE_ICONS, LucideIconProvider, icons } from 'lucide-angular';
 @Component({
      standalone: true,
      imports: [SelectSearchDropdownComponent],
-     template: ` <app-select-search-dropdown [items]="items()" [value]="value()" [placeholder]="'Search...'" [disabled]="disabled()" (valueChange)="onValueChange($event)" (selected)="onSelected($event)" (searchQueryChange)="onSearch($event)" /> `,
+     template: ` <app-select-search-dropdown [items]="items()" [value]="value()" [searchQueryInput]="searchQuery()" [validateXrpAddress]="validateXrpAddress()" [placeholder]="'Search...'" [disabled]="disabled()" (valueChange)="onValueChange($event)" (selected)="onSelected($event)" (searchQueryChange)="onSearch($event)" /> `,
 })
 class TestHostComponent {
      items = signal<SelectItem[]>([
@@ -20,6 +20,8 @@ class TestHostComponent {
 
      value = signal<SelectItem | null>(null);
      disabled = signal(false);
+     searchQuery = signal('');
+     validateXrpAddress = signal(false);
 
      onValueChange = jasmine.createSpy('valueChange');
      onSelected = jasmine.createSpy('selected');
@@ -225,6 +227,25 @@ describe('SelectSearchDropdownComponent', () => {
           input.dispatchEvent(new Event('input'));
 
           expect(host.onSearch).toHaveBeenCalledWith('xrp');
+     });
+
+     it('should clear validation state when the external search query is reset', () => {
+          host.validateXrpAddress.set(true);
+          fixture.detectChanges();
+
+          const input = getInput();
+          input.value = 'bad-address';
+          input.dispatchEvent(new Event('input'));
+          input.dispatchEvent(new Event('blur'));
+          fixture.detectChanges();
+
+          expect(input.classList.contains('border-red-500')).toBeTrue();
+
+          host.searchQuery.set('');
+          fixture.detectChanges();
+
+          expect(input.value).toBe('');
+          expect(input.classList.contains('border-red-500')).toBeFalse();
      });
 
      /* ---------------- STATIC INSTANCE ---------------- */

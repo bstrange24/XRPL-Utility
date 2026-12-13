@@ -1,4 +1,4 @@
-import { ChangeDetectionStrategy, Component, inject, input, output, signal } from '@angular/core';
+import { ChangeDetectionStrategy, Component, effect, inject, input, output, signal } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { FormsModule } from '@angular/forms';
 import { SelectItem, SelectSearchDropdownComponent } from '../../../shared/ui-components/select-search-dropdown/select-search-dropdown.component';
@@ -18,11 +18,14 @@ import { DepositAmmComponent } from '../deposit-amm/deposit-amm.component';
 import { WithdrawlAmmComponent } from '../withdrawl-amm/withdrawl-amm.component';
 import { AppConstants } from '../../../../core/app.constants';
 import { FieldHelperComponent } from '../../../shared/field-helper/field-helper.component';
+import * as xrpl from 'xrpl';
+import { LucideAngularModule } from 'lucide-angular';
+import { ValidationErrorsComponent } from '../../../shared/validation-errors/validation-errors.component';
 
 @Component({
      selector: 'app-amm-fields',
      standalone: true,
-     imports: [CommonModule, FormsModule, FieldHelperComponent, SelectSearchDropdownComponent, NgIcon, AmmAssetIssuerFieldsComponent, AmmBalanceFieldsComponent, AmmAmountFieldsComponent, DepositAmmComponent, WithdrawlAmmComponent],
+     imports: [CommonModule, FormsModule, FieldHelperComponent, SelectSearchDropdownComponent, NgIcon, LucideAngularModule, AmmAssetIssuerFieldsComponent, AmmBalanceFieldsComponent, AmmAmountFieldsComponent, DepositAmmComponent, WithdrawlAmmComponent, ValidationErrorsComponent],
      templateUrl: './amm-fields.component.html',
      styleUrl: './amm-fields.component.css',
      changeDetection: ChangeDetectionStrategy.OnPush,
@@ -75,6 +78,9 @@ export class AmmFieldsComponent {
      readonly showBidMaximumHelperItems = AppConstants.AMM_BID_MAXIMUM_HELPER_ITEMS;
      readonly showAuthorizedAccountsHelperItems = AppConstants.AMM_AUTHORIZED_ACCOUNTS_HELPER_ITEMS;
      readonly showMaximumLowestBidHelperItems = AppConstants.AMM_MAXIMUM_LOWEST_BID_HELPER_ITEMS;
+     readonly showLpTokenBalanceHelperItems = AppConstants.AMM_LP_TOKEN_BALANCE_HELPER_ITEMS;
+     readonly showCurrentTimeIntervalHelperItems = AppConstants.AMM_CURRENT_TIME_INTERVAL_HELPER_ITEMS;
+     readonly showAuctionSlotPriceHelperItems = AppConstants.AMM_AUCTION_SLOT_PRICE_HELPER_ITEMS;
 
      // UI Signals
      bidMinimumHelper = signal(false);
@@ -94,12 +100,96 @@ export class AmmFieldsComponent {
      bidMinimum = signal('');
      bidMaximum = signal('');
      authorizedAccounts = signal<string[]>([]);
+     readonly maxAuthorizedAccounts = 4;
+
+     private isValidPositiveAmount(value: string): boolean {
+          const trimmed = value?.trim() ?? '';
+          return /^(?:\d+(?:\.\d*)?|\.\d+)$/.test(trimmed) && Number(trimmed) > 0;
+     }
+
+     isInvalidPositiveAmount(value: string): boolean {
+          const trimmed = value?.trim() ?? '';
+          return trimmed.length > 0 && !this.isValidPositiveAmount(trimmed);
+     }
+
+     isInvalidTradingFee(value: string): boolean {
+          const trimmed = value?.trim() ?? '';
+          if (!trimmed) return false;
+          return !/^(?:\d+(?:\.\d*)?|\.\d+)$/.test(trimmed) || Number(trimmed) < 0 || Number(trimmed) > 1;
+     }
+
+     ammValidationErrors = (): string[] => {
+          const tab = this.tab();
+          const store = this.ammStoreService;
+          const errors: string[] = [];
+
+          if (tab === 'createAMM' || tab === 'depositToAMM' || tab === 'withdrawalFromAMM' || tab === 'swapViaAMM') {
+               if (this.isInvalidPositiveAmount(store.weWantAmount())) errors.push('Asset 1 / target amount must be a positive number.');
+               if (this.isInvalidPositiveAmount(store.weSpendAmount())) errors.push('Asset 2 / spend amount must be a positive number.');
+          }
+          if (tab === 'createAMM' || tab === 'voteAMM') {
+               if (this.isInvalidTradingFee(store.tradingFeeField())) errors.push('Trading Fee must be a number between 0 and 1.');
+          }
+          if (tab === 'bidAMM') {
+               if (this.isInvalidPositiveAmount(store.bidMinimum())) errors.push('Bid Minimum must be a positive number.');
+               if (this.isInvalidPositiveAmount(store.bidMaximum())) errors.push('Bid Maximum must be a positive number.');
+               for (const account of store.authorizedAccounts()) {
+                    if (account.trim() && !xrpl.isValidAddress(account.trim())) errors.push('Authorized Accounts must contain valid XRP addresses.');
+               }
+          }
+          if (tab === 'clawbackFromAMM' || tab === 'withdrawalFromAMM' || (tab === 'depositToAMM' && store.ammAction() === 'withdraw')) {
+               if (this.isInvalidPositiveAmount(store.withdrawlLpTokenFromPoolField())) {
+                    errors.push(tab === 'clawbackFromAMM' ? 'Maximum Token Amount must be a positive number.' : 'LP Tokens to Withdraw must be a positive number.');
+               }
+          }
+          const destinationQuery = this.destinationSearchQuery()?.trim() ?? '';
+          if (tab === 'clawbackFromAMM' && destinationQuery) {
+               if (!xrpl.isValidAddress(destinationQuery)) {
+                    errors.push('Holder Address must be a valid XRP address.');
+               }
+          }
+          if (tab === 'swapViaAMM' && destinationQuery) {
+               if (!xrpl.isValidAddress(destinationQuery)) {
+                    errors.push('Destination Account must be a valid XRP address.');
+               }
+          }
+          return [...new Set(errors)];
+     };
+
+     constructor() {
+          effect(() => {
+               const accounts = this.ammStoreService.authorizedAccounts?.() ?? [];
+               this.authorizedAccounts.set(accounts.map((address: string) => address || '').slice(0, this.maxAuthorizedAccounts));
+          });
+     }
 
      // Toggle Methods
-     onAuthorizedAccountsChange(value: string) {
-          const accounts = value.split(',').map((item: string) => item.trim());
+     onAuthorizedAccountChange(index: number, value: string): void {
+          const accounts = [...this.authorizedAccounts()];
+          while (accounts.length < this.maxAuthorizedAccounts) accounts.push('');
+          accounts[index] = value.trim();
+          const normalized = accounts.slice(0, this.maxAuthorizedAccounts);
+          this.authorizedAccounts.set(normalized);
+           const filledAccounts = normalized.filter(address => address.length > 0);
+           this.ammStoreService.setField('authorizedAccounts', filledAccounts);
+           this.authorizedAccountsChange.emit(filledAccounts);
+     }
+
+     addAuthorizedAccount(): void {
+          if (this.authorizedAccounts().length >= this.maxAuthorizedAccounts) return;
+          this.authorizedAccounts.update(accounts => [...accounts, '']);
+           this.ammStoreService.setField('authorizedAccounts', this.authorizedAccounts().filter(address => address.length > 0));
+     }
+
+     removeAuthorizedAccount(index: number): void {
+          const accounts = this.authorizedAccounts().filter((_, accountIndex) => accountIndex !== index);
+          this.authorizedAccounts.set(accounts);
           this.ammStoreService.setField('authorizedAccounts', accounts);
-          this.authorizedAccountsChange.emit(this.authorizedAccounts());
+          this.authorizedAccountsChange.emit(accounts);
+     }
+
+     isAuthorizedAccountValid(address: string): boolean {
+          return !address.trim() || xrpl.isValidAddress(address.trim());
      }
 
      toggleBidMinimumHelper() {

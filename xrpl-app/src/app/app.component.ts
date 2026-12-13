@@ -57,6 +57,10 @@ export class AppComponent extends WalletDestinationBase implements OnInit {
 
      sidebarCollapsed = false;
      walletDrawerOpen = signal(true);
+     walletDrawerPinned = signal(false);
+     floatingWalletLeft = signal(300);
+     floatingWalletTop = signal(100);
+     private walletDragOffset: { x: number; y: number } | null = null;
      inspectorOpen = signal(false);
      mobileWalletDrawerOpen = signal(false);
      mobileInspectorOpen = signal(false);
@@ -82,10 +86,10 @@ export class AppComponent extends WalletDestinationBase implements OnInit {
           });
           effect(() => {
                if (typeof document === 'undefined') return;
-               const hasMobileOverlay = this.isMobileViewport() && (this.accountMenuOpen() || this.mobileWalletDrawerOpen() || this.mobileInspectorOpen());
+               const hasMobileOverlay = this.isMobileViewport() && (this.accountMenuOpen() || (this.mobileWalletDrawerOpen() && !this.walletDrawerPinned()) || this.mobileInspectorOpen());
                document.documentElement.classList.toggle('mobile-overlay-open', hasMobileOverlay);
                document.body.classList.toggle('mobile-overlay-open', hasMobileOverlay);
-               const hasScrollLock = this.accountMenuOpen() || this.walletDrawerOpen() || this.mobileWalletDrawerOpen() || this.inspectorOpen() || this.mobileInspectorOpen();
+               const hasScrollLock = this.accountMenuOpen() || (this.walletDrawerOpen() && !this.walletDrawerPinned()) || (this.mobileWalletDrawerOpen() && !this.walletDrawerPinned()) || this.inspectorOpen() || this.mobileInspectorOpen();
                document.documentElement.classList.toggle('scroll-locked', hasScrollLock);
                document.body.classList.toggle('scroll-locked', hasScrollLock);
           });
@@ -110,7 +114,13 @@ export class AppComponent extends WalletDestinationBase implements OnInit {
                     this.walletManager.setSelectedIndex(index);
                }
           }
-          this.walletDrawerOpen.set(false);
+          if (!this.walletDrawerPinned()) {
+               if (this.isMobileViewport()) {
+                    this.mobileWalletDrawerOpen.set(false);
+               } else {
+                    this.walletDrawerOpen.set(false);
+               }
+          }
      }
 
      onWalletGenerated(wallet: Wallet): void {
@@ -251,7 +261,7 @@ export class AppComponent extends WalletDestinationBase implements OnInit {
                this.allWalletBalancesRefreshStatus.set('');
                this.mobileInspectorOpen.set(false);
                this.inspectorOpen.set(false);
-               this.mobileWalletDrawerOpen.set(false);
+               if (!this.walletDrawerPinned()) this.mobileWalletDrawerOpen.set(false);
           }
           this.accountMenuOpen.set(willOpen);
           if (willOpen) this.updateDesktopOverlayPosition();
@@ -352,11 +362,66 @@ export class AppComponent extends WalletDestinationBase implements OnInit {
           if (this.walletDrawerOpen()) this.updateDesktopOverlayPosition();
      }
 
+     toggleWalletDrawerPin(): void {
+          if (this.isMobileViewport()) return;
+          const willPin = !this.walletDrawerPinned();
+          if (willPin) {
+               const drawer = document.querySelector<HTMLElement>('aside.wallet-drawer');
+               const rect = drawer?.getBoundingClientRect();
+               if (rect) {
+                    this.floatingWalletLeft.set(Math.round(rect.left));
+                    this.floatingWalletTop.set(Math.round(rect.top));
+               }
+          }
+          this.walletDrawerPinned.set(willPin);
+     }
+
+     startWalletDrawerDrag(event: PointerEvent): void {
+          if (!this.walletDrawerPinned()) return;
+          const drawer = document.querySelector<HTMLElement>('aside.wallet-drawer');
+          const rect = drawer?.getBoundingClientRect();
+          if (!rect) return;
+          this.walletDragOffset = { x: event.clientX - rect.left, y: event.clientY - rect.top };
+          event.preventDefault();
+     }
+
+     @HostListener('document:pointermove', ['$event'])
+     moveWalletDrawer(event: PointerEvent): void {
+          if (!this.walletDragOffset || !this.walletDrawerPinned()) return;
+          const drawer = document.querySelector<HTMLElement>('aside.wallet-drawer');
+          const width = drawer?.getBoundingClientRect().width ?? 420;
+          const height = drawer?.getBoundingClientRect().height ?? 660;
+          const left = Math.max(8, Math.min(window.innerWidth - width - 8, event.clientX - this.walletDragOffset.x));
+          const top = Math.max(8, Math.min(window.innerHeight - height - 8, event.clientY - this.walletDragOffset.y));
+          this.floatingWalletLeft.set(Math.round(left));
+          this.floatingWalletTop.set(Math.round(top));
+     }
+
+     @HostListener('document:pointerup')
+     endWalletDrawerDrag(): void {
+          this.walletDragOffset = null;
+     }
+
+     closeWalletDrawerFromBackdrop(): void {
+          if (this.walletDrawerPinned()) return;
+          this.toggleWalletDrawer();
+     }
+
+     closeWalletDrawer(): void {
+          this.walletDrawerPinned.set(false);
+          this.walletDragOffset = null;
+          if (this.isMobileViewport()) {
+               this.mobileWalletDrawerOpen.set(false);
+          } else {
+               this.walletDrawerOpen.set(false);
+          }
+     }
+
      toggleInspector(): void {
           if (this.isMobileViewport()) {
                const willOpen = !this.mobileInspectorOpen();
                if (willOpen) {
-                    this.mobileWalletDrawerOpen.set(false);
+                    if (!this.walletDrawerPinned()) this.mobileWalletDrawerOpen.set(false);
                     this.closeAccountMenu();
                }
                this.mobileInspectorOpen.set(willOpen);
@@ -1237,10 +1302,19 @@ export class AppComponent extends WalletDestinationBase implements OnInit {
           this.isMobileViewport.set(isMobile);
           this.updateDesktopOverlayPosition();
           if (changed && isMobile) {
-               this.walletDrawerOpen.set(false);
                this.inspectorOpen.set(false);
-               this.mobileWalletDrawerOpen.set(false);
                this.mobileInspectorOpen.set(false);
+               if (this.walletDrawerPinned()) {
+                    this.walletDrawerPinned.set(false);
+                    this.walletDrawerOpen.set(false);
+                    this.mobileWalletDrawerOpen.set(true);
+               } else {
+                    this.walletDrawerOpen.set(false);
+                    this.mobileWalletDrawerOpen.set(false);
+               }
+          } else if (changed && this.walletDrawerPinned()) {
+               this.mobileWalletDrawerOpen.set(false);
+               this.walletDrawerOpen.set(true);
           }
      }
 
@@ -1267,6 +1341,7 @@ export class AppComponent extends WalletDestinationBase implements OnInit {
      @HostListener('document:keydown.escape')
      onEscapeKey(): void {
           this.closeAccountMenu();
+          if (this.walletDrawerPinned()) return;
           if (this.isMobileViewport()) {
                this.mobileWalletDrawerOpen.set(false);
                this.mobileInspectorOpen.set(false);

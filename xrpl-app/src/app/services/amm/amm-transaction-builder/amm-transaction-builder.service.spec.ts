@@ -192,6 +192,52 @@ describe('AmmTransactionBuilderService', () => {
           });
      });
 
+     describe('buildBidAmmTx', () => {
+          it('should use the live AMM response from the environment when store data is stale', () => {
+               const bidAmm = {
+                    ...mockAmmState,
+                    bidMinimum: '1',
+                    bidMaximum: '10',
+                    ammResponse: null,
+               };
+               const liveEnv = {
+                    ...mockEnv,
+                    ammResponse: { result: { amm: { lp_token: { currency: 'LP', issuer: 'rIssuerLP' } } } },
+               };
+
+               const result = service.buildBidAmmTx(mockWallet, bidAmm, liveEnv);
+
+               expect(result.BidMin).toEqual({ currency: 'LP', issuer: 'rIssuerLP', value: '1' });
+               expect(result.BidMax).toEqual({ currency: 'LP', issuer: 'rIssuerLP', value: '10' });
+          });
+
+          it('should include unique valid authorized accounts', () => {
+               const bidAmm = {
+                    ...mockAmmState,
+                    bidMinimum: '1',
+                    bidMaximum: '10',
+                    authorizedAccounts: ['rHb9CJAWyB4rj91VRWn96DkukG4bwdtyTh', 'rHb9CJAWyB4rj91VRWn96DkukG4bwdtyTh'],
+                    ammResponse: { lp_token: { currency: 'LP', issuer: 'rIssuerLP' } },
+               };
+
+               const result = service.buildBidAmmTx(mockWallet, bidAmm, mockEnv);
+
+               expect(result.AuthAccounts).toEqual([{ AuthAccount: { Account: 'rHb9CJAWyB4rj91VRWn96DkukG4bwdtyTh' } }]);
+          });
+
+          it('should reject invalid authorized accounts', () => {
+               const bidAmm = {
+                    ...mockAmmState,
+                    bidMinimum: '1',
+                    bidMaximum: '10',
+                    authorizedAccounts: ['not-an-xrp-address'],
+                    ammResponse: { lp_token: { currency: 'LP', issuer: 'rIssuerLP' } },
+               };
+
+               expect(() => service.buildBidAmmTx(mockWallet, bidAmm, mockEnv)).toThrowError('Authorized accounts must contain valid XRP addresses.');
+          });
+     });
+
      describe('buildSwapViaAmmTx', () => {
           const destination = 'rDestination';
 

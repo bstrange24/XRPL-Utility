@@ -97,6 +97,8 @@ import {
      Coins,
      Pencil,
      Minus,
+     Pin,
+     PinOff,
      ChartNoAxesCombined,
      SlidersHorizontal,
 } from 'lucide-angular';
@@ -277,6 +279,8 @@ bootstrapApplication(AppComponent, {
                     LucidePlus,
                     Handshake,
                     LandmarkIcon,
+                    Pin,
+                    PinOff,
                })
           ),
           importProvidersFrom(

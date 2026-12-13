@@ -194,19 +194,27 @@ export class AmmTransactionBuilderService {
           this.assertTokenXrpPair(amm);
           const weWantCurrency = this.utilsService.encodeIfNeeded(amm.weWantCurrency);
           const weSpendCurrency = this.utilsService.encodeIfNeeded(amm.weSpendCurrency);
+          const ammInfo = amm.ammResponse?.lp_token ? amm.ammResponse : env?.ammResponse?.result?.amm;
+          if (!ammInfo?.lp_token) {
+               throw new Error('AMM pool LP token information is unavailable.');
+          }
+          const authorizedAccounts = [...new Set((amm.authorizedAccounts || []).map(address => address?.trim()).filter((address): address is string => !!address))].slice(0, 4);
+          if (authorizedAccounts.some(address => !xrpl.isValidAddress(address))) {
+               throw new Error('Authorized accounts must contain valid XRP addresses.');
+          }
 
           return {
                TransactionType: 'AMMBid',
                Account: wallet.classicAddress,
                Asset: this.toXRPLCurrency(weWantCurrency, amm.weWantIssuer),
                Asset2: this.toXRPLCurrency(weSpendCurrency, amm.weSpendIssuer),
-               BidMin: { currency: amm.ammResponse.lp_token.currency, issuer: amm.ammResponse.lp_token.issuer, value: this.positiveAmount(amm.bidMinimum, 'Bid minimum') },
-               BidMax: { currency: amm.ammResponse.lp_token.currency, issuer: amm.ammResponse.lp_token.issuer, value: this.positiveAmount(amm.bidMaximum, 'Bid maximum') },
-               AuthAccounts: (amm.authorizedAccounts || []).map(addr => ({
+               BidMin: { currency: ammInfo.lp_token.currency, issuer: ammInfo.lp_token.issuer || ammInfo.account, value: this.positiveAmount(amm.bidMinimum, 'Bid minimum') },
+               BidMax: { currency: ammInfo.lp_token.currency, issuer: ammInfo.lp_token.issuer || ammInfo.account, value: this.positiveAmount(amm.bidMaximum, 'Bid maximum') },
+               ...(authorizedAccounts.length > 0 ? { AuthAccounts: authorizedAccounts.map(addr => ({
                     AuthAccount: {
                          Account: addr,
                     },
-               })),
+               })) } : {}),
                Fee: env.fee,
                LastLedgerSequence: env.ledgerInfo.lastIndex + AppConstants.LAST_LEDGER_ADD_TIME,
           };

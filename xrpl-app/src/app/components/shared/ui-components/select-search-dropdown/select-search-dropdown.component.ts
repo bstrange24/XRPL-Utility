@@ -81,6 +81,14 @@ export class SelectSearchDropdownComponent implements AfterViewInit, OnDestroy {
           effect(() => {
                const external = this.searchQueryInput();
                this.searchQuery.set(external ?? '');
+
+               // A tab change or clear action replaces the external value with an
+               // empty string. Reset prior touched/submitted validation state so
+               // validation from one form context cannot carry into another.
+               if (!external?.trim() && !this.value()) {
+                    this.isTouched.set(false);
+                    this.wasSubmitted.set(false);
+               }
           });
 
           // Close dropdown ONLY when validation fails AND field loses focus
@@ -116,7 +124,7 @@ export class SelectSearchDropdownComponent implements AfterViewInit, OnDestroy {
           if (SelectSearchDropdownComponent.openInstance === this) {
                SelectSearchDropdownComponent.openInstance = null;
           }
-          this.close();
+          this.close(true);
      }
 
      isDisabled = computed(() => this.disabled() || this.disableCurrencySelection());
@@ -454,8 +462,10 @@ export class SelectSearchDropdownComponent implements AfterViewInit, OnDestroy {
                this.isTouched.set(true);
           }
 
-          // Always emit current state when closing
-          this.searchQueryChange.emit(this.searchQuery());
+          // Do not emit stale input from a closing/destroyed instance.
+          if (!skipTouchMarking) {
+               this.searchQueryChange.emit(this.searchQuery());
+          }
 
           if (SelectSearchDropdownComponent.openInstance === this) {
                SelectSearchDropdownComponent.openInstance = null;

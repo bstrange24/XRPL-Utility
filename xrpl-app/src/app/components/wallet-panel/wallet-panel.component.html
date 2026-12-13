@@ -1,6 +1,6 @@
 <div class="w-full h-full rounded-2xl flex flex-col overflow-hidden shadow-sm hover:shadow-card transition-shadow" [class.bg-white]="!isDark()" [class.bg-gray-800]="isDark()">
      <div class="wallet-panel-body p-3">
-          <div class="wallet-management-header">
+          <div class="wallet-management-header" [class.pinned]="pinned" (pointerdown)="onHeaderPointerDown($event)">
                <div class="flex items-center gap-3">
                     <lucide-icon name="wallet" size="20" [class.text-green-600]="!isDark()" [class.text-green-400]="isDark()" />
                     <div>
@@ -8,9 +8,14 @@
                          <div class="wallet-management-count" [class.text-gray-500]="!isDark()" [class.text-gray-400]="isDark()">{{ wallets.length }} {{ wallets.length === 1 ? 'account' : 'accounts' }}</div>
                     </div>
                </div>
-               <button type="button" class="close-wallet-drawer" (click)="closeRequested.emit()" aria-label="Close wallet management" title="Close wallet management">
-                    <span aria-hidden="true">×</span>
-               </button>
+               <div class="wallet-management-header-actions">
+                    <button type="button" class="pin-wallet-drawer" [class.active]="pinned" (click)="pinRequested.emit()" [attr.aria-pressed]="pinned" [attr.aria-label]="pinned ? 'Unpin wallet management' : 'Keep wallet management open'" [title]="pinned ? 'Unpin wallet management' : 'Keep wallet management open'">
+                         <lucide-icon [name]="pinned ? 'pin-off' : 'pin'" size="16" />
+                    </button>
+                    <button type="button" class="close-wallet-drawer" (click)="closeRequested.emit()" aria-label="Close wallet management" title="Close wallet management">
+                         <span aria-hidden="true">×</span>
+                    </button>
+               </div>
           </div>
 
           <div [@expandCollapse] class="flex-1 flex flex-col overflow-hidden">

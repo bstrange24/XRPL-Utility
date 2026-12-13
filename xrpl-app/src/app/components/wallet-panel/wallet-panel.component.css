@@ -16,7 +16,24 @@
      background: #ffffff;
 }
 
-.close-wallet-drawer {
+.wallet-management-header.pinned {
+     cursor: grab;
+     touch-action: none;
+     user-select: none;
+}
+
+.wallet-management-header.pinned:active {
+     cursor: grabbing;
+}
+
+.wallet-management-header-actions {
+     display: flex;
+     align-items: center;
+     gap: 8px;
+}
+
+.close-wallet-drawer,
+.pin-wallet-drawer {
      width: 34px;
      height: 34px;
      flex: none;
@@ -31,17 +48,30 @@
      cursor: pointer;
 }
 
-.close-wallet-drawer:hover {
+.close-wallet-drawer:hover,
+.pin-wallet-drawer:hover,
+.pin-wallet-drawer.active {
      border-color: #22c55e;
      background: #ecfdf3;
      color: #15803d;
 }
 
 :host-context(.dark) .close-wallet-drawer,
-.dark .close-wallet-drawer {
+.dark .close-wallet-drawer,
+:host-context(.dark) .pin-wallet-drawer,
+.dark .pin-wallet-drawer {
      background: #1e293b;
      border-color: #334155;
      color: #cbd5e1;
+}
+
+:host-context(.dark) .pin-wallet-drawer:hover,
+:host-context(.dark) .pin-wallet-drawer.active,
+.dark .pin-wallet-drawer:hover,
+.dark .pin-wallet-drawer.active {
+     background: #263449;
+     border-color: #22c55e;
+     color: #86efac;
 }
 
 .wallet-management-title {
@@ -63,6 +93,10 @@
      overflow: hidden;
 }
 
+:host-context(.wallet-drawer.pinned) .wallet-panel-body {
+     height: 100% !important;
+}
+
 .wallet-panel-body>.flex-1 {
      min-height: 0;
      flex: 1 1 auto;
@@ -74,6 +108,10 @@
      flex: 1 1 auto;
      overflow-y: auto !important;
      overscroll-behavior: contain;
+}
+
+:host-context(.dark) .wallet-panel-body .hover\:bg-gray-700:hover {
+     background-color: #1a2433 !important;
 }
 
 :host-context(.dark) .wallet-summary-button,
@@ -229,6 +267,12 @@
      align-items: stretch !important;
 }
 
+@media (max-width: 1023px) {
+     .pin-wallet-drawer {
+          display: none;
+     }
+}
+
 .wallet-actions-stack>button {
      width: 100%;
      height: 38px;
@@ -280,6 +324,12 @@
 .wallet-action-button:hover {
      border-color: #e2e8f0;
      background: #f8fafc;
+}
+
+:host-context(.dark) .wallet-action-button:hover,
+.dark .wallet-action-button:hover {
+     border-color: #2d3a4d;
+     background: #1a2433;
 }
 
 .wallet-group-row {

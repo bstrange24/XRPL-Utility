@@ -66,8 +66,12 @@
                               </button>
                          </div>
 
-                         <input type="text" [ngModel]="store.tradingFeeField()" (ngModelChange)="store.setField('tradingFeeField', $event)" placeholder="e.g. 0.3" class="input-base" />
+                         <input type="text" inputmode="decimal" [ngModel]="store.tradingFeeField()" (ngModelChange)="store.setField('tradingFeeField', $event)" placeholder="e.g. 0.3" class="input-base" [class.border-red-500]="isInvalidTradingFee(store.tradingFeeField())" />
+                         @if (isInvalidTradingFee(store.tradingFeeField())) {
+                         <p class="mt-2 text-xs text-red-600">Trading Fee must be a number between 0 and 1.</p>
+                         }
                     </div>
+                    <app-field-helper title="Trading Fee (%)" [items]="showTradingFeeHelperItems" [show]="showTradingFeeHelper" />
                </div>
                } @if (tab() === 'createAMM') {
                <div class="space-y-2">
@@ -85,6 +89,7 @@
 
                          <input type="text" readonly class="input-disabled" [value]="store.lpTokenBalance() || '0'" />
                     </div>
+                    <app-field-helper title="LP Token Balance" [items]="showLpTokenBalanceHelperItems" [show]="showLpTokenBalanceHelper" />
                </div>
                }
           </div>
@@ -106,8 +111,12 @@
                               </button>
                          </div>
 
-                         <input type="text" [ngModel]="store.bidMinimum()" (ngModelChange)="store.setField('bidMinimum', $event)" placeholder="e.g. 0.3" class="input-base" />
+                         <input type="text" inputmode="decimal" [ngModel]="store.bidMinimum()" (ngModelChange)="store.setField('bidMinimum', $event)" placeholder="e.g. 0.3" class="input-base" [class.border-red-500]="isInvalidPositiveAmount(store.bidMinimum())" />
+                         @if (isInvalidPositiveAmount(store.bidMinimum())) {
+                         <p class="mt-2 text-xs text-red-600">Bid Minimum must be a positive number.</p>
+                         }
                     </div>
+                    <app-field-helper title="Bid Minimum" [items]="showBidMinimumHelperItems" [show]="bidMinimumHelper" />
                </div>
 
                <div class="space-y-2">
@@ -123,8 +132,12 @@
                               </button>
                          </div>
 
-                         <input type="text" [ngModel]="store.bidMaximum()" (ngModelChange)="store.setField('bidMaximum', $event)" placeholder="e.g. 1.0" class="input-base" />
+                         <input type="text" inputmode="decimal" [ngModel]="store.bidMaximum()" (ngModelChange)="store.setField('bidMaximum', $event)" placeholder="e.g. 1.0" class="input-base" [class.border-red-500]="isInvalidPositiveAmount(store.bidMaximum())" />
+                         @if (isInvalidPositiveAmount(store.bidMaximum())) {
+                         <p class="mt-2 text-xs text-red-600">Bid Maximum must be a positive number.</p>
+                         }
                     </div>
+                    <app-field-helper title="Bid Maximum" [items]="showBidMaximumHelperItems" [show]="bidMaximumHelper" />
                </div>
                <div class="space-y-2">
                     <div>
@@ -141,6 +154,7 @@
 
                          <input type="text" readonly class="input-disabled" [value]="store.setMaximumLowestBid() || '0'" />
                     </div>
+                    <app-field-helper title="Maximum Lowest Bid" [items]="showMaximumLowestBidHelperItems" [show]="maximumLowestBidHelper" />
                </div>
 
                <!-- <div class="space-y-2">
@@ -175,6 +189,7 @@
 
                          <input type="text" readonly class="input-disabled" [value]="store.currentTimeInterval() || '0'" />
                     </div>
+                    <app-field-helper title="Current Time Interval" [items]="showCurrentTimeIntervalHelperItems" [show]="showCurrentTimeIntervalHelper" />
                </div>
 
                <div class="space-y-2">
@@ -192,9 +207,9 @@
 
                          <input type="text" readonly class="input-disabled" [value]="store.auctionSlotPrice() || '0'" />
                     </div>
+                    <app-field-helper title="Auction Slot Price" [items]="showAuctionSlotPriceHelperItems" [show]="showAuctionSlotPriceHelper" />
                </div>
-          </div>
-          <div class="side-by-side-fields mt-5">
+
                <div class="space-y-2">
                     <div>
                          <div class="field-label">
@@ -210,6 +225,7 @@
 
                          <input type="text" readonly class="input-disabled" [value]="store.lpTokenBalance() || '0'" />
                     </div>
+                    <app-field-helper title="LP Token Balance" [items]="showLpTokenBalanceHelperItems" [show]="showLpTokenBalanceHelper" />
                </div>
                <div class="space-y-2">
                     <div>
@@ -224,8 +240,40 @@
                               </button>
                          </div>
 
-                         <input type="text" [ngModel]="store.authorizedAccounts().join(', ')" (ngModelChange)="onAuthorizedAccountsChange($event)" placeholder="Enter authorized accounts" class="input-base" />
+                         <div class="authorized-accounts-list">
+                              @for (account of authorizedAccounts(); track $index) {
+                              <div class="authorized-account-row">
+                                   <div class="min-w-0">
+                                        <input
+                                             type="text"
+                                             [ngModel]="account"
+                                             (ngModelChange)="onAuthorizedAccountChange($index, $event)"
+                                             [attr.aria-label]="'Authorized account ' + ($index + 1)"
+                                             placeholder="rAuthorizedAddress..."
+                                             class="input-base"
+                                             [class.border-red-500]="account.trim() && !isAuthorizedAccountValid(account)"
+                                        />
+                                        @if (account.trim() && !isAuthorizedAccountValid(account)) {
+                                        <p class="mt-2 text-xs text-red-600">Authorized Account {{ $index + 1 }} must be a valid XRP address.</p>
+                                        }
+                                   </div>
+                                   <button type="button" class="authorized-account-remove" (click)="removeAuthorizedAccount($index)" [attr.aria-label]="'Remove authorized account ' + ($index + 1)" title="Remove address">
+                                        <span aria-hidden="true">&times;</span>
+                                   </button>
+                              </div>
+                              } @empty {
+                              <input type="text" [ngModel]="''" (ngModelChange)="onAuthorizedAccountChange(0, $event)" aria-label="Authorized account 1" placeholder="rAuthorizedAddress..." class="input-base" />
+                              }
+                              @if (authorizedAccounts().length < maxAuthorizedAccounts) {
+                              <button type="button" class="authorized-account-add" (click)="addAuthorizedAccount()">
+                                   <lucide-icon name="plus" size="16" />
+                                   Add account
+                              </button>
+                              }
+                         </div>
+
                     </div>
+                    <app-field-helper title="Authorized Accounts" [items]="showAuthorizedAccountsHelperItems" [show]="authorizedAccountsHelper" />
                </div>
           </div>
           }
@@ -253,7 +301,10 @@
                               </button>
                          </div>
 
-                         <input id="clawbackAmount" type="text" [ngModel]="ammStoreService.withdrawlLpTokenFromPoolField()" (ngModelChange)="ammStoreService.setField('withdrawlLpTokenFromPoolField', $event)" class="input-base" placeholder="Enter maximum token amount" />
+                         <input id="clawbackAmount" type="text" inputmode="decimal" [ngModel]="ammStoreService.withdrawlLpTokenFromPoolField()" (ngModelChange)="ammStoreService.setField('withdrawlLpTokenFromPoolField', $event)" class="input-base" [class.border-red-500]="isInvalidPositiveAmount(ammStoreService.withdrawlLpTokenFromPoolField())" placeholder="Enter maximum token amount" />
+                         @if (isInvalidPositiveAmount(ammStoreService.withdrawlLpTokenFromPoolField())) {
+                         <p class="mt-2 text-xs text-red-600">Maximum Token Amount must be a positive number.</p>
+                         }
                     </div>
                     <app-field-helper title="Maximum Clawback Amount" [items]="showClawbackAmountHelperItems" [show]="showClawbackAmountHelper" />
                </div>
@@ -312,7 +363,10 @@
                          <app-select-search-dropdown [items]="destinationItems()" [value]="selectedDestinationItem()" [searchQueryInput]="destinationSearchQuery()" [validateXrpAddress]="true" [validateOn]="'blur'" [closeWhenInvalid]="true" (searchQueryChange)="destinationSearchQueryChange.emit($event)" (valueChange)="destinationValueChange.emit($event)" (isValid)="onDestinationValidationChange($event)" placeholder="Enter or select destination address" />
                     </div>
                </div>
+               <app-field-helper title="Destination Account (optional)" [items]="showSwapDestinationHelperItems" [show]="showSwapDestinationHelper" />
           </div>
           }
      </div>
+
+     <app-validation-errors [errors]="ammValidationErrors()" title="AMM validation issues:" />
 </div>

@@ -8,9 +8,11 @@
 
           <main class="app-main-grid" [class.wallet-drawer-open]="isMobileViewport() ? mobileWalletDrawerOpen() : false" [class.wallet-drawer-closed]="isMobileViewport() ? !mobileWalletDrawerOpen() : true" [class.inspector-open]="(isMobileViewport() ? mobileInspectorOpen() : inspectorOpen())" [class.inspector-closed]="!(isMobileViewport() ? mobileInspectorOpen() : inspectorOpen())" [class.full-workspace]="isBalanceChangesPage() || isSignTransactionsPage()">
                @if (isMobileViewport() ? mobileWalletDrawerOpen() : walletDrawerOpen()) {
-               <button type="button" class="wallet-management-backdrop" (click)="toggleWalletDrawer()" aria-label="Close wallet management"></button>
-               <aside aria-label="Select Wallet" class="wallet-drawer min-h-0 overflow-hidden" [style.left.px]="isMobileViewport() ? null : desktopOverlayLeft()" [style.top.px]="isMobileViewport() ? null : desktopWalletOverlayTop()">
-                    <app-wallet-panel (walletSelected)="selectWallet($event)" (walletGenerated)="onWalletGenerated($event)" (closeRequested)="toggleWalletDrawer()"></app-wallet-panel>
+               @if (!walletDrawerPinned()) {
+               <button type="button" class="wallet-management-backdrop" (click)="closeWalletDrawerFromBackdrop()" aria-label="Close wallet management"></button>
+               }
+               <aside aria-label="Select Wallet" class="wallet-drawer min-h-0 overflow-hidden" [class.pinned]="walletDrawerPinned()" [style.left.px]="walletDrawerPinned() ? floatingWalletLeft() : (isMobileViewport() ? null : desktopOverlayLeft())" [style.top.px]="walletDrawerPinned() ? floatingWalletTop() : (isMobileViewport() ? null : desktopWalletOverlayTop())">
+                    <app-wallet-panel [pinned]="walletDrawerPinned()" (walletSelected)="selectWallet($event)" (walletGenerated)="onWalletGenerated($event)" (closeRequested)="closeWalletDrawer()" (pinRequested)="toggleWalletDrawerPin()" (dragRequested)="startWalletDrawerDrag($event)"></app-wallet-panel>
                </aside>
                } @else { @if (isMobileViewport()) {
                <button type="button" class="open-wallet-drawer" (click)="toggleWalletDrawer()" aria-label="Open wallet drawer" title="Open wallets">

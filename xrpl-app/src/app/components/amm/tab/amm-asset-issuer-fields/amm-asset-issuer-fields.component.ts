@@ -53,6 +53,16 @@ export class AmmAssetIssuerFieldsComponent {
      showIssuerAsset1Helper = signal(false);
      showIssuerAsset2Helper = signal(false);
 
+     private isValidPositiveAmount(value: string): boolean {
+          const trimmed = value?.trim() ?? '';
+          return /^(?:\d+(?:\.\d*)?|\.\d+)$/.test(trimmed) && Number(trimmed) > 0;
+     }
+
+     isInvalidAmount(value: string): boolean {
+          const trimmed = value?.trim() ?? '';
+          return trimmed.length > 0 && !this.isValidPositiveAmount(trimmed);
+     }
+
      // Toggle Methods
      toggleAsset1Helper() {
           this.showAsset1Helper.set(!this.showAsset1Helper());

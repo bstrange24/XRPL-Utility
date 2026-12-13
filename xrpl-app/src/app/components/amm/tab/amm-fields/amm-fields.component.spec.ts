@@ -29,6 +29,7 @@ describe('AmmFieldsComponent', () => {
                lpTokenBalance: () => '0',
                withdrawlLpTokenFromPoolField: () => '',
                holderField: () => '',
+               authorizedAccounts: () => [],
           });
 
           vmMock = jasmine.createSpyObj('AmmTransactionViewModelService', [], {
