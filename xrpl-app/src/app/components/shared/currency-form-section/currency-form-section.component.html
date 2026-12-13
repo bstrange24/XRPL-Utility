@@ -72,6 +72,10 @@
                     <app-input-icons [isValid]="!isReadOnly && !isAmountInvalid() && getAmount !== null" [isInvalid]="!isReadOnly && isAmountInvalid() && getAmount !== null" [showClear]="!isReadOnly && getAmount !== null" (clear)="clearAmount()" />
                </div>
 
+               @if (activeTab === 'clawbackTokens' && isClawbackAmountOverBalance()) {
+               <p class="form-error mt-1.5">Amount exceeds available token balance of {{ formatAmount(currencyBalance) }}.</p>
+               }
+
                <app-field-helper title="{{ limitLabel }}" [items]="amountHelperItems" [show]="showAmountHelper" />
           </div>
 
@@ -163,6 +167,10 @@
                     <!-- Icons Container -->
                     <app-input-icons [isValid]="!isReadOnly && !isAmountInvalid() && getAmount !== null" [isInvalid]="!isReadOnly && isAmountInvalid() && getAmount !== null" [showClear]="!isReadOnly && getAmount !== null" (clear)="clearAmount()" />
                </div>
+
+               @if (activeTab === 'clawbackTokens' && isClawbackAmountOverBalance()) {
+               <p class="form-error mt-1.5">Amount exceeds available token balance of {{ formatAmount(currencyBalance) }}.</p>
+               }
 
                <app-field-helper title="{{ limitLabel }}" [items]="amountHelperItems" [show]="showAmountHelper" />
           </div>

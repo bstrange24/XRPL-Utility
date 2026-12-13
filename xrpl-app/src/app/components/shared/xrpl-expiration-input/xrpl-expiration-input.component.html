@@ -10,7 +10,7 @@
      @if (!required) {
      <app-toggle-slider [checked]="enabled()" (checkedChange)="toggle($event)">{{ toggleLabel }}</app-toggle-slider>
      } @if (enabled() || required) {
-     <div class="space-y-4 rounded-2xl border border-gray-200 p-4" [style.background]="isDark() ? '#111827 !important' : null" [style.border-color]="isDark() ? '#334155' : null">
+     <div class="xrpl-expiration-panel space-y-4 p-4" [class.rounded-2xl]="!isDark()" [class.border]="!isDark()" [class.border-gray-200]="!isDark()" [style.background]="isDark() ? 'transparent' : null" [style.background-color]="isDark() ? 'transparent' : null" [style.border]="isDark() ? '1px solid #334155' : null" [style.border-radius]="isDark() ? '1rem' : null" [style.border-color]="isDark() ? '#334155' : null">
           <!-- Preset Buttons -->
           <div class="flex flex-wrap gap-2">
                <button type="button" (click)="setFromNow(10)" class="add-time">10s</button>
@@ -27,22 +27,22 @@
 
           <!-- Flatpickr DateTime Picker -->
           @if (showPicker) {
-          <div class="flex gap-2">
-               <input #flatpickrInput type="text" class="flex-1 rounded-2xl border border-gray-200 px-4 py-2.5 text-sm focus:outline-none focus:border-green-500 transition-all cursor-pointer" placeholder="Select date and time..." readonly />
-               <button type="button" (click)="openPicker()" class="px-4 py-2.5 rounded-2xl bg-blue-600 hover:bg-blue-700 text-white text-sm transition-all whitespace-nowrap">Choose</button>
+          <div class="expiration-picker-row flex gap-2">
+               <input #flatpickrInput type="text" class="expiration-picker-input flex-1 rounded-2xl border border-gray-200 px-4 py-2.5 text-sm focus:outline-none focus:border-green-500 transition-all cursor-pointer" placeholder="Select date and time..." readonly />
+               <button type="button" (click)="openPicker()" class="expiration-picker-button px-4 py-2.5 rounded-2xl bg-blue-600 hover:bg-blue-700 text-white text-sm transition-all whitespace-nowrap">Choose</button>
           </div>
           }
 
           <!-- Countdown Display with Urgency Styling -->
           @if (expirationSignal() && !showError) {
-          <div class="rounded-xl px-3 py-2 transition-all duration-300" [class.bg-amber-50]="isUrgent() && !isCritical()" [class.bg-red-50]="isCritical()" [class.bg-gray-50]="!isUrgent() && !isCritical()">
+          <div class="expiration-status-card rounded-xl px-3 py-2 transition-all duration-300" [class.bg-amber-50]="isUrgent() && !isCritical()" [class.bg-red-50]="isCritical()" [class.bg-gray-50]="!isUrgent() && !isCritical()" [class.expiration-status-urgent]="isUrgent() && !isCritical()" [class.expiration-status-critical]="isCritical()">
                <div class="options">
-                    <div class="text-xs text-gray-600">Time remaining:</div>
-                    <div class="font-mono font-bold text-sm" [class.text-amber-600]="isUrgent() && !isCritical()" [class.text-red-600]="isCritical()" [class.animate-pulse]="isCritical()">{{ getCountdownDisplay() }}</div>
+                    <div class="text-xs text-gray-600" [class.text-slate-300]="isDark()">Time remaining:</div>
+                    <div class="font-mono font-bold text-sm" [class.text-amber-600]="isUrgent() && !isCritical()" [class.text-red-600]="isCritical()" [class.text-amber-300]="isDark() && isUrgent() && !isCritical()" [class.text-red-300]="isDark() && isCritical()" [class.animate-pulse]="isCritical()">{{ getCountdownDisplay() }}</div>
                </div>
 
                @if (isUrgent()) {
-               <div class="mt-1 text-xs" [class.text-amber-600]="!isCritical()" [class.text-red-600]="isCritical()">
+               <div class="mt-1 text-xs" [class.text-amber-600]="!isCritical()" [class.text-red-600]="isCritical()" [class.text-amber-300]="isDark() && !isCritical()" [class.text-red-300]="isDark() && isCritical()">
                     @if (isCritical()) {
                     <span class="flex items-center gap-1">
                          <ng-icon name="heroClock" size="12" />
@@ -57,21 +57,21 @@
                </div>
                }
 
-               <div class="mt-1 text-xs text-gray-400">{{ atLabel }}: {{ formatted() }}</div>
+               <div class="mt-1 text-xs text-gray-400" [class.text-slate-400]="isDark()">{{ atLabel }}: {{ formatted() }}</div>
           </div>
           } @else if (expirationSignal() && showError) {
           <!-- Expired State -->
-          <div class="bg-red-50 border border-red-200 rounded-xl px-3 py-2">
+          <div class="expiration-status-card expiration-status-critical bg-red-50 border border-red-200 rounded-xl px-3 py-2">
                <div class="options">
-                    <div class="text-xs text-red-600">Status:</div>
-                    <div class="font-mono font-bold text-sm text-red-600">{{ expirationType === 'generic' ? 'Invalid' : 'Expired' }}</div>
+                    <div class="text-xs text-red-600" [class.text-red-300]="isDark()">Status:</div>
+                    <div class="font-mono font-bold text-sm text-red-600" [class.text-red-300]="isDark()">{{ expirationType === 'generic' ? 'Invalid' : 'Expired' }}</div>
                </div>
-               <div class="mt-1 text-xs text-red-500">{{ expirationType === 'generic' && errorMessage ? errorMessage : 'Expired at: ' + formatted() }}</div>
+               <div class="mt-1 text-xs text-red-500" [class.text-red-200]="isDark()">{{ expirationType === 'generic' && errorMessage ? errorMessage : 'Expired at: ' + formatted() }}</div>
           </div>
           }
 
           <!-- Action Buttons -->
-          <div class="flex gap-2 pt-1">
+          <div class="expiration-action-row flex gap-2 pt-1">
                <button (click)="addSeconds(10)" class="expiration-adjust-button text-xs text-gray-500 hover:text-gray-700 hover:bg-gray-100 px-3 py-1.5 rounded-xl transition-all">+10s</button>
                <button (click)="addSeconds(30)" class="expiration-adjust-button text-xs text-gray-500 hover:text-gray-700 hover:bg-gray-100 px-3 py-1.5 rounded-xl transition-all">+30s</button>
                <button (click)="addSeconds(45)" class="expiration-adjust-button text-xs text-gray-500 hover:text-gray-700 hover:bg-gray-100 px-3 py-1.5 rounded-xl transition-all">+45s</button>

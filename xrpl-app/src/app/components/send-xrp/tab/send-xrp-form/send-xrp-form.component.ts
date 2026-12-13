@@ -94,6 +94,7 @@ export class SendXrpFormComponent {
 
           // Must have valid amount (> 0)
           if (!this.amountValidatorService.isAmountValid()) return false;
+          if (this.amountValidatorService.isAmountOverSpendable(this.amount)) return false;
 
           // Check options validation if enabled
           if (this.wantsOptions() && this.optionsHasError()) return false;
@@ -123,6 +124,9 @@ export class SendXrpFormComponent {
           // Amount error
           if (this.amountValidatorService.isAmountInvalid()) {
                errors.push('Amount must be a positive number greater than 0.');
+          }
+          if (this.amountValidatorService.isAmountOverSpendable(this.amount)) {
+               errors.push(`Amount exceeds your spendable balance of ${this.amountValidatorService.spendableXrp()} XRP.`);
           }
 
           // Options errors

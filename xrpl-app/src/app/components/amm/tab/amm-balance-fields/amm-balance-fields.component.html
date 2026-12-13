@@ -2,7 +2,8 @@
 @let view = ammTransactionViewModelService;
 
 <div class="side-by-side-fields mt-5">
-     <div class="space-y-2">
+     <div class="amm-asset1-balance space-y-2">
+          <h4 class="amm-mobile-side-heading section-heading">Asset 1</h4>
           <div>
                <div class="field-label">
                     <label for="balanceAsset1" class="label-primary">Asset 1 Balance</label>
@@ -19,7 +20,8 @@
           </div>
           <app-field-helper title="Asset 1 Balance" [items]="showAsset1TotalBalanceHelperItems" [show]="showAsset1TotalBalanceHelper" />
      </div>
-     <div class="space-y-2">
+     <div class="amm-asset2-balance space-y-2">
+          <h4 class="amm-mobile-side-heading section-heading">Asset 2</h4>
           <div>
                <div class="field-label">
                     <label for="balanceAsset2" class="label-primary">Asset 2 Balance</label>

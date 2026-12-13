@@ -67,10 +67,10 @@
 
 <!-- Dropdown Template -->
 <ng-template #ticketDropdownTemplate>
-     <div class="absolute z-50 mt-1 w-full rounded-xl border border-gray-200 bg-white shadow-lg" (mousedown)="$event.stopPropagation()">
+     <div class="absolute z-50 mt-1 w-full rounded-xl border border-gray-200 bg-white shadow-lg" (mousedown)="$event.stopPropagation()" (mouseleave)="ticketStore.setField('highlightedTicketIndex', -1)">
           <div class="max-h-[340px] overflow-y-auto rounded-xl">
                <!-- Header: Select All + Clear -->
-               <div class="sticky top-0 flex items-center justify-between border-b border-gray-200 bg-gray-50 px-4 py-2">
+               <div class="sticky top-0 flex items-center justify-between border-b border-gray-200 bg-gray-50 px-4 py-2" (mouseenter)="ticketStore.setField('highlightedTicketIndex', -1)">
                     <label class="flex cursor-pointer items-center gap-2 select-none text-sm font-semibold text-gray-700">
                          <input type="checkbox" [checked]="ticketsViewModelService.allTicketsSelected()" (change)="toggleSelectAllTickets()" class="h-4 w-4 rounded border-gray-300 text-blue-600 focus:ring-blue-500" />
                          <span>Select All</span>

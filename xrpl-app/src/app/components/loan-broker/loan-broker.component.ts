@@ -480,6 +480,10 @@ export class LoanBrokerComponent extends WalletDestinationBase implements OnInit
                mainInputs: {
                     activeTab: this.activeTabForRequirements,
                },
+               summaryLabel: () => {
+                    const count = this.loanBrokerViewModelService.infoData()?.brokerCount ?? 0;
+                    return `${count} ${count === 1 ? 'Loan Broker' : 'Loan Brokers'}`;
+               },
           });
      }
 

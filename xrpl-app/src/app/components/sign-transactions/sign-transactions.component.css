@@ -12,3 +12,36 @@
      flex-direction: column;
      overflow: hidden;
 }
+
+.sign-json-toolbar,
+.signed-json-toolbar {
+     gap: 12px;
+}
+
+.sign-json-actions,
+.signed-json-actions {
+     justify-content: flex-end;
+}
+
+@media (max-width: 640px) {
+     .sign-json-toolbar,
+     .signed-json-toolbar {
+          align-items: flex-start;
+          flex-direction: column;
+     }
+
+     .sign-json-actions,
+     .signed-json-actions {
+          width: 100%;
+          display: grid;
+          grid-template-columns: repeat(2, minmax(0, 1fr));
+          gap: 8px;
+     }
+
+     .sign-json-actions .btn-utility-small,
+     .signed-json-actions .btn-utility-small {
+          width: 100%;
+          min-height: 36px;
+          padding-inline: 8px;
+     }
+}

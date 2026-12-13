@@ -161,7 +161,6 @@ export class AccountConfiguratorComponent extends WalletDestinationBase implemen
 
                     this.refreshAccountObject(env);
                     this.updateSharedObjectsStore(env);
-                    if (currentTab === 'modifyMultiSigners') this.accountConfiguratorStoreService.setField('signerQuorum', 1);
                } catch (error: any) {
                     if (this.walletManagerService.getSelectedWallet()?.classicAddress !== address) return;
                     console.error('Error in getAccountDetails:', error);
@@ -262,7 +261,6 @@ export class AccountConfiguratorComponent extends WalletDestinationBase implemen
           this.accountConfiguratorStoreService.setField('accountInfo', accountInfo);
           this.accountConfiguratorUtilService.setAccountFlags(currentTab, accountInfo);
           this.refreshAccountObject(env);
-          if (currentTab === 'modifyMultiSigners') this.accountConfiguratorStoreService.setField('signerQuorum', 1);
      }
 
      // In account-configurator.component.ts

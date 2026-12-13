@@ -465,6 +465,10 @@ export class NftOffersComponent extends WalletDestinationBase implements OnInit 
                mainInputs: {
                     activeTab: this.activeTabForRequirements,
                },
+               summaryLabel: () => {
+                    const count = this.nftOffersTransactionViewModelService.infoData()?.offerCount ?? 0;
+                    return `${count} ${count === 1 ? 'NFT Offer' : 'NFT Offers'}`;
+               },
           });
      }
 

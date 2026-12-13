@@ -1034,7 +1034,11 @@ export class OfferUtilsService {
      canCreateOffer = computed(() => {
           const weWantAmount = this.offerStoreService.weWantAmount() ?? '';
           const weSpendAmount = this.offerStoreService.weSpendAmount() ?? '';
-          return weWantAmount.trim().length > 0 && weSpendAmount.trim().length > 0 && Number.parseFloat(weWantAmount) > 0 && Number.parseFloat(weSpendAmount) > 0;
+          const isValidAmount = (value: string): boolean => {
+               const trimmed = value.trim();
+               return /^(?:\d+(?:\.\d*)?|\.\d+)$/.test(trimmed) && Number(trimmed) > 0;
+          };
+          return isValidAmount(weWantAmount) && isValidAmount(weSpendAmount);
      });
 
      canCancelOffer = computed(() => {

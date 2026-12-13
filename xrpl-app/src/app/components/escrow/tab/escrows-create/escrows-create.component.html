@@ -59,7 +59,7 @@
                                    class="input-base-with-validation"
                                    app-focus-border
                                    [isValid]="amountValidatorService.isEscrowAmountValid() && amount !== null && amount !== undefined && amount.trim().length > 0"
-                                   [isInvalid]="amountValidatorService.isEscrowAmountInvalid() && amount !== null && amount !== undefined && amount.trim().length > 0"
+                                   [isInvalid]="(amountValidatorService.isEscrowAmountInvalid() || (currencyStoreService.currency() === 'XRP' && amountValidatorService.isAmountOverSpendable(amount))) && amount !== null && amount !== undefined && amount.trim().length > 0"
                                    (keydown)="utilsService.preventNegative($event)"
                                    (focus)="isFocused.set(true)"
                                    (input)="amountValidatorService.onAmountInput($event,'escrow')"
@@ -72,12 +72,15 @@
                               />
 
                               <!-- Icons Container -->
-                              <app-input-icons [isValid]="amountValidatorService.isEscrowAmountValid() && !!amount && amount.length > 0" [isInvalid]="amountValidatorService.isEscrowAmountInvalid() && !!amount && amount.length > 0" [showClear]="!!amount" (clear)="this.escrowStoreService.setField('amount', '')" />
+                              <app-input-icons [isValid]="amountValidatorService.isEscrowAmountValid() && !(currencyStoreService.currency() === 'XRP' && amountValidatorService.isAmountOverSpendable(amount)) && !!amount && amount.length > 0" [isInvalid]="(amountValidatorService.isEscrowAmountInvalid() || (currencyStoreService.currency() === 'XRP' && amountValidatorService.isAmountOverSpendable(amount))) && !!amount && amount.length > 0" [showClear]="!!amount" (clear)="this.escrowStoreService.setField('amount', '')" />
                          </div>
 
                          <!-- Error Message -->
                          @if (escrowValidatorService.getAmountErrorMessage()) {
                          <p class="form-error mt-2">{{ escrowValidatorService.getAmountErrorMessage() }}</p>
+                         }
+                         @if (currencyStoreService.currency() === 'XRP' && amountValidatorService.isAmountOverSpendable(amount)) {
+                         <p class="form-error mt-2">Amount exceeds your spendable balance of {{ amountValidatorService.spendableXrp() }} XRP.</p>
                          }
 
                          <app-field-helper title="Escrow Amount" [items]="escrowAmountHelperItems" [show]="showEscrowAmountHelper" />

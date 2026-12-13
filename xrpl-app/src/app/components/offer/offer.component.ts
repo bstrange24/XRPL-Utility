@@ -366,6 +366,10 @@ export class CreateOfferComponent extends WalletDestinationBase implements OnIni
                mainInputs: {
                     activeTab: this.activeTabForRequirements,
                },
+               summaryLabel: () => {
+                    const count = this.offerTransactionViewModelService.infoData()?.offerCount ?? 0;
+                    return `${count} ${count === 1 ? 'Offer' : 'Offers'}`;
+               },
           });
      }
 

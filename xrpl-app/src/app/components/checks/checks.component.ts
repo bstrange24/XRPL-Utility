@@ -450,6 +450,13 @@ export class SendChecksComponent extends WalletDestinationBase implements OnInit
                     tab: this.checksTransactionViewModelService.activeTab(),
                     resetTrigger: this.rightPanelService.resetTrigger(),
                },
+               summaryLabel: () => {
+                    const count = this.checksTransactionViewModelService.checkCount();
+                    const tab = this.checksTransactionViewModelService.activeTab();
+                    if (tab === 'cashCheck') return `${count} ${count === 1 ? 'Check' : 'Checks'} cashable`;
+                    if (tab === 'cancelCheck') return `${count} ${count === 1 ? 'Check' : 'Checks'} cancellable`;
+                    return `${count} ${count === 1 ? 'Check' : 'Checks'} created`;
+               },
           });
      }
 

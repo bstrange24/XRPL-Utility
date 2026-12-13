@@ -11,6 +11,15 @@
      height: 100% !important;
 }
 
+:host-context(.dark) {
+     background: var(--dark-page-bg) !important;
+}
+
+:host-context(.dark) .account-changes-table-panel,
+:host-context(.dark) .account-changes-table-heading {
+     background: var(--dark-page-bg) !important;
+}
+
 .table-wrapper {
      display: flex;
      flex-direction: column;
@@ -194,4 +203,78 @@
 .end-row {
      color: #9ca3af;
      font-size: 13px;
+}
+
+@media (max-width: 767px) {
+     :host {
+          flex: none;
+          height: 100%;
+          margin-bottom: 1rem !important;
+     }
+
+     .account-changes-table-panel {
+          margin: 0.5rem !important;
+          border-radius: 0.75rem;
+     }
+
+     .account-changes-table-heading {
+          display: none;
+     }
+
+     .balance-change-row {
+          box-sizing: border-box;
+          display: grid !important;
+          grid-template-columns: minmax(0, 1fr) auto;
+          align-items: center;
+          gap: 8px 12px;
+          height: 132px;
+          min-height: 132px;
+          padding: 14px 16px;
+     }
+
+     .balance-change-row > div {
+          min-width: 0;
+     }
+
+     .balance-change-date {
+          grid-column: 1;
+          grid-row: 1;
+          font-size: 0.75rem;
+     }
+
+     .balance-change-type {
+          grid-column: 2;
+          grid-row: 1;
+          text-align: right;
+     }
+
+     .balance-change-transaction {
+          grid-column: 1 / -1;
+          grid-row: 2;
+          overflow: hidden;
+     }
+
+     .balance-change-transaction a {
+          overflow: hidden;
+          text-overflow: ellipsis;
+          white-space: nowrap;
+     }
+
+     .balance-change-amount {
+          grid-column: 1;
+          grid-row: 3;
+          text-align: left;
+     }
+
+     .balance-change-fee {
+          grid-column: 2;
+          grid-row: 3;
+          white-space: nowrap;
+     }
+
+     .balance-change-counterparty {
+          grid-column: 1 / -1;
+          grid-row: 4;
+          font-size: 0.75rem;
+     }
 }

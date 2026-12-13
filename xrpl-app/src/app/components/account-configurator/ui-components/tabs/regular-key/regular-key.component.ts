@@ -124,12 +124,15 @@ export class RegularKeyComponent {
      // Check if Remove Regular Key button should be enabled
      canRemoveRegularKey = computed(() => {
           const address = this.accountConfiguratorStoreService.regularKeyAddress();
+          const seed = this.accountConfiguratorStoreService.regularKeySeed();
+          const hasAddress = !!address?.trim();
+          const hasSeed = !!seed?.trim();
 
-          // Need valid address (seed is optional for removal)
-          // If address is provided, it must be valid
-          const hasValidAddress = !address || this.regularKeyAddressValid();
+          const addressValid = !hasAddress || this.regularKeyAddressValid();
+          const seedValid = !hasSeed || this.regularKeySeedValid();
+          const hasConfiguredKey = hasAddress || hasSeed;
 
-          return this.canSubmit() && this.connectionGuard.isConnectionReady() && hasValidAddress;
+          return this.canSubmit() && this.connectionGuard.isConnectionReady() && hasConfiguredKey && addressValid && seedValid;
      });
 
      // Check if there are any validation errors

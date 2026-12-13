@@ -344,6 +344,15 @@ describe('AccountConfiguratorComponent', () => {
                expect(component.isSummaryLoading()).toBeFalse();
           });
 
+          it('should preserve the ledger signer quorum after a multi-sign refresh', async () => {
+               accountConfiguratorViewModelService.activeTab.set('modifyMultiSigners');
+
+               await component.getAccountDetails();
+
+               expect(accountDataService.refreshUiState).toHaveBeenCalledWith(mockEnv.wallet, mockEnv.accountInfo, mockEnv.accountObjects);
+               expect(accountConfiguratorStoreService.setField).not.toHaveBeenCalledWith('signerQuorum', 1);
+          });
+
           it('should handle error when fetching account details', async () => {
                txEnvironmentService.getValidatedEnvironment.and.returnValue(Promise.reject(new Error('Failed to fetch')));
 

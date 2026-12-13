@@ -1,0 +1,25 @@
+@media (max-width: 639px) {
+     :host>.space-y-6>.card-base {
+          display: grid;
+          grid-template-columns: minmax(0, 1fr);
+          gap: 12px;
+     }
+
+     :host>.space-y-6>.card-base>:first-child {
+          grid-row: 1;
+     }
+
+     :host>.space-y-6>.card-base>.side-by-side-fields {
+          display: contents;
+     }
+
+     :host>.space-y-6>.card-base .offer-taker-gets,
+     :host>.space-y-6>.card-base .offer-taker-pays {
+          width: 100%;
+     }
+
+     :host>.space-y-6>.card-base .offer-currency-get { grid-row: 2; }
+     :host>.space-y-6>.card-base .offer-issuer-get { grid-row: 3; }
+     :host>.space-y-6>.card-base .offer-currency-pays { grid-row: 4; }
+     :host>.space-y-6>.card-base .offer-issuer-pays { grid-row: 5; }
+}

@@ -400,6 +400,11 @@ export class CreateCredentialsComponent extends WalletDestinationBase implements
                     tab: currentTab,
                     resetTrigger: this.rightPanelService.resetTrigger(),
                },
+               summaryLabel: () => {
+                    const vm = this.credentialViewModelService.credentialVm();
+                    const count = vm.list?.length || 0;
+                    return `${count} ${count === 1 ? 'Credential' : 'Credentials'}`;
+               },
           });
      }
 

@@ -41,15 +41,11 @@ export class AcccountDataService extends PerformanceBaseComponent {
           const hasSignerList = signerAccounts?.length > 0;
           store.setField('signerQuorum', signerQuorum);
 
-          const checkForMultiSigner = signerAccounts?.length > 0;
-          checkForMultiSigner ? this.setupMultiSignersConfiguration(wallet) : this.clearMultiSignersConfiguration();
           store.setField('multiSigningEnabled', hasSignerList);
           if (hasSignerList) {
-               const entries = this.storageService.get(`${wallet.classicAddress}signerEntries`) || [];
-               if (entries.length > 0) store.setField('signers', entries);
-               else store.setField('signers', [{ Account: '', seed: '', SignerWeight: 1 }]);
+               this.setupMultiSignersConfiguration(wallet, signerAccounts);
           } else {
-               store.setField('signers', [{ Account: '', seed: '', SignerWeight: 1 }]);
+               this.clearMultiSignersConfiguration();
           }
 
           this.setRegularKeyProperties(accountInfo);
@@ -82,8 +78,19 @@ export class AcccountDataService extends PerformanceBaseComponent {
           store.setField('regularKeySeed', rkProps.regularKeySeed);
      }
 
-     public setupMultiSignersConfiguration(wallet: xrpl.Wallet): void {
-          const signerEntries = this.storageService.get(`${wallet.classicAddress}signerEntries`) || [];
+     public setupMultiSignersConfiguration(wallet: xrpl.Wallet, signerAccounts: string[] = []): void {
+          const storedEntries = this.storageService.get(`${wallet.classicAddress}signerEntries`) || [];
+          const signerEntries = signerAccounts.length
+               ? signerAccounts.map(value => {
+                      const [Account, weight] = value.split('~');
+                      const stored = storedEntries.find((entry: { Account: string }) => entry.Account === Account);
+                      return {
+                           Account,
+                           seed: stored?.seed || '',
+                           SignerWeight: Number(weight) || stored?.SignerWeight || 1,
+                      };
+                 })
+               : storedEntries;
           const store = this.accountConfiguratorStoreService;
           store.setField('signers', signerEntries);
           store.setField('multiSignAddress', signerEntries.map((e: { Account: any }) => e.Account).join(',\n'));

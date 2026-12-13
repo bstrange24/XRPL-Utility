@@ -2,7 +2,7 @@
 @let view = ammTransactionViewModelService;
 
 <div>
-     <h4 class="section-heading">
+     <h4 class="amm-pool-assets-heading section-heading">
           <lucide-icon name="chart-no-axes-combined" class="section-heading-icon-green"></lucide-icon>
           Pool Assets
      </h4>
@@ -10,7 +10,8 @@
      <!-- Asset 1 + Asset 2 -->
      <div class="side-by-side-fields">
           <!-- Asset 1 -->
-          <div class="space-y-2">
+          <div class="amm-asset1 space-y-2">
+               <h4 class="amm-mobile-side-heading section-heading">Asset 1</h4>
                <div>
                     <div class="field-label">
                          <label for="asset1" class="label-primary">Asset 1 <span class="text-red-500">*</span></label>
@@ -35,10 +36,48 @@
                     </div>
                </div>
                <app-field-helper title="Asset 1" [items]="showAsset1HelperItems" [show]="showAsset1Helper" />
+
+               <div class="mt-6 space-y-2">
+                    <div>
+                         <div class="field-label">
+                              <label for="issuerAsset1" class="label-primary">Issuer <span class="text-red-500">*</span></label>
+                         </div>
+
+                         <div class="flex items-center gap-2">
+                              <p class="text-secondary">Issuer of the pool token.</p>
+                              <button type="button" (click)="toggleIssuerAsset1Helper()" class="text-gray-400 hover:text-gray-600 pb-2">
+                                   <ng-icon name="heroQuestionMarkCircle" size="14" />
+                              </button>
+                         </div>
+
+                         <div class="relative">
+                              <app-select-search-dropdown [items]="view.pool1IssuerItems()" [value]="view.selectedPool1IssuerItem()" [showShortAddress]="true" (valueChange)="pool1IssuerSelected.emit($event)" placeholder="Search issuer..." emptyMessage="No issuers available" />
+                         </div>
+                    </div>
+                    <app-field-helper title="Issuer (Asset 1)" [items]="showIssuerAsset1HelperItems" [show]="showIssuerAsset1Helper" />
+               </div>
+
+               <div class="amm-mobile-asset-fields mt-6 space-y-4">
+                    <div class="space-y-2">
+                         <div class="field-label">
+                              <label class="label-primary">Asset 1 Balance</label>
+                         </div>
+                         <p class="text-secondary">Your available balance of {{ view.pool1Currency() || 'Asset 1' }}</p>
+                         <input type="text" readonly class="input-disabled" [value]="view.asset1UserBalance() || '0'" />
+                    </div>
+                    <div class="space-y-2">
+                         <div class="field-label">
+                              <label for="mobileAmountAsset1" class="label-primary">Asset 1 Amount</label>
+                         </div>
+                         <p class="text-secondary">Amount of Asset 1 to use in the pool.</p>
+                         <input id="mobileAmountAsset1" type="text" [ngModel]="ammStoreService.weWantAmount()" (ngModelChange)="ammStoreService.setField('weWantAmount', $event)" placeholder="e.g. 10.5" class="input-base" />
+                    </div>
+               </div>
           </div>
 
           <!-- Asset 2 -->
-          <div class="space-y-2">
+          <div class="amm-asset2 space-y-2">
+               <h4 class="amm-mobile-side-heading section-heading">Asset 2</h4>
                <div>
                     <div class="field-label">
                          <label for="asset2" class="label-primary">Asset 2</label>
@@ -56,49 +95,23 @@
                     </div>
                </div>
                <app-field-helper title="Asset 2" [items]="showAsset2HelperItems" [show]="showAsset2Helper" />
-          </div>
-     </div>
 
-     <!-- Issuer 1 + Issuer 2 -->
-     <div class="mt-6 grid grid-cols-1 gap-6 md:grid-cols-2">
-          <div class="space-y-2">
-               <div>
-                    <div class="field-label">
-                         <label for="issuerAsset1" class="label-primary">Issuer <span class="text-red-500">*</span></label>
+               <div class="amm-mobile-asset-fields mt-6 space-y-4">
+                    <div class="space-y-2">
+                         <div class="field-label">
+                              <label class="label-primary">Asset 2 Balance</label>
+                         </div>
+                         <p class="text-secondary">Your available balance of XRP</p>
+                         <input type="text" readonly class="input-disabled" [value]="view.asset2UserBalance() || '0'" />
                     </div>
-
-                    <div class="flex items-center gap-2">
-                         <p class="text-secondary">Issuer of the pool token.</p>
-                         <button type="button" (click)="toggleIssuerAsset1Helper()" class="text-gray-400 hover:text-gray-600 pb-2">
-                              <ng-icon name="heroQuestionMarkCircle" size="14" />
-                         </button>
-                    </div>
-
-                    <div class="relative">
-                         <app-select-search-dropdown [items]="view.pool1IssuerItems()" [value]="view.selectedPool1IssuerItem()" [showShortAddress]="true" (valueChange)="pool1IssuerSelected.emit($event)" placeholder="Search issuer..." emptyMessage="No issuers available" />
+                    <div class="space-y-2">
+                         <div class="field-label">
+                              <label for="mobileAmountAsset2" class="label-primary">Asset 2 Amount</label>
+                         </div>
+                         <p class="text-secondary">Amount of XRP to use in the pool.</p>
+                         <input id="mobileAmountAsset2" type="text" [ngModel]="ammStoreService.weSpendAmount()" (ngModelChange)="ammStoreService.setField('weSpendAmount', $event)" placeholder="e.g. 10.5" class="input-base" />
                     </div>
                </div>
-               <app-field-helper title="Issuer (Asset 1)" [items]="showIssuerAsset1HelperItems" [show]="showIssuerAsset1Helper" />
           </div>
-
-          <!-- <div class="space-y-2">
-               <div>
-                    <div class="field-label">
-                         <label for="issuerAsset2" class="label-primary">Issuer (Asset 2) <span class="text-red-500">*</span></label>
-                    </div>
-
-                    <div class="flex items-center gap-2">
-                         <p class="text-secondary">Issuer of the second token (ignored for XRP).</p>
-                         <button type="button" (click)="toggleIssuerAsset2Helper()" class="text-gray-400 hover:text-gray-600 pb-2">
-                              <ng-icon name="heroQuestionMarkCircle" size="14" />
-                         </button>
-                    </div>
-
-                    <div class="relative">
-                         <app-select-search-dropdown [items]="view.pool2IssuerItems()" [value]="view.selectedPool2IssuerItem()" [showShortAddress]="true" (valueChange)="pool2IssuerSelected.emit($event)" placeholder="Search issuer..." emptyMessage="No issuers available" />
-                    </div>
-               </div>
-               <app-field-helper title="Issuer (Asset 2)" [items]="showIssuerAsset2HelperItems" [show]="showIssuerAsset2Helper" />
-          </div> -->
      </div>
 </div>

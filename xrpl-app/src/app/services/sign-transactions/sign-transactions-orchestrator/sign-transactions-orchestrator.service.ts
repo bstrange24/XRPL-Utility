@@ -140,7 +140,7 @@ export class SignTransactionsOrchestratorService {
                     const resultMsg = this.utilsService.getTransactionResultMessage(response);
                     const userMessage = '\n' + this.utilsService.processErrorMessageFromLedger(resultMsg);
                     if (response.result) response.result.errorMessage = userMessage;
-                    return { success: false, error: userMessage };
+                    return { success: false, error: userMessage, response };
                }
 
                const hash = response.result.hash ?? response.result.tx_json?.hash ?? 'unknown';

@@ -11,12 +11,13 @@ import { AppConstants } from '../../../../core/app.constants';
 import { FieldHelperComponent } from '../../../shared/field-helper/field-helper.component';
 import { PermissionedDomainStoreService } from '../../../../services/permissioned-domain/permissioned-domain-store/permissioned-domain-store.service';
 import { DomainIdValidatorService } from '../../../../services/shared/validators/domain-id-validator/domain-id-validator.service';
+import { ValidationErrorsComponent } from '../../../shared/validation-errors/validation-errors.component';
 
 @Component({
      selector: 'app-create-offer',
      standalone: true,
      changeDetection: ChangeDetectionStrategy.OnPush,
-     imports: [CommonModule, FormsModule, FieldHelperComponent, LucideAngularModule, SelectSearchDropdownComponent, NgIcon],
+     imports: [CommonModule, FormsModule, FieldHelperComponent, LucideAngularModule, SelectSearchDropdownComponent, NgIcon, ValidationErrorsComponent],
      templateUrl: './create-offer.component.html',
      styleUrl: './create-offer.component.css',
 })
@@ -63,6 +64,54 @@ export class CreateOfferTabComponent {
      showBalance2Helper = signal(false);
      showTakerGetsDomainIdHelper = signal(false);
      showTakerPaysDomainIdHelper = signal(false);
+     weWantAmountTouched = signal(false);
+     weSpendAmountTouched = signal(false);
+
+     private isValidAmount(value: string): boolean {
+          const trimmed = value?.trim() ?? '';
+          return /^(?:\d+(?:\.\d*)?|\.\d+)$/.test(trimmed) && Number(trimmed) > 0;
+     }
+
+     isWeWantAmountInvalid(): boolean {
+          const value = this.offerStoreService.weWantAmount();
+          return this.weWantAmountTouched() && value.trim().length > 0 && !this.isValidAmount(value);
+     }
+
+     isWeSpendAmountInvalid(): boolean {
+          const value = this.offerStoreService.weSpendAmount();
+          return this.weSpendAmountTouched() && value.trim().length > 0 && !this.isValidAmount(value);
+     }
+
+     onWeWantAmountChange(value: string): void {
+          this.offerStoreService.setField('weWantAmount', value);
+          this.weWantAmountTouched.set(value.trim().length > 0);
+          this.weWantAmountChange.emit();
+     }
+
+     onWeSpendAmountChange(value: string): void {
+          this.offerStoreService.setField('weSpendAmount', value);
+          this.weSpendAmountTouched.set(value.trim().length > 0);
+          this.weSpendAmountChange.emit();
+     }
+
+     clearWeWantAmount(): void {
+          this.onWeWantAmountChange('');
+     }
+
+     clearWeSpendAmount(): void {
+          this.onWeSpendAmountChange('');
+     }
+
+     amountValidationErrors = () => {
+          const errors: string[] = [];
+          if (this.isWeWantAmountInvalid()) {
+               errors.push('Amount – Taker Gets must be a positive number.');
+          }
+          if (this.isWeSpendAmountInvalid()) {
+               errors.push('Amount – Taker Pays must be a positive number.');
+          }
+          return errors;
+     };
 
      readonly offerFlagsConfig = [
           { key: 'isPassive' as const, title: 'Passive', desc: 'The offer does not consume offers that exactly match it, and instead becomes an Offer object in the ledger.' },

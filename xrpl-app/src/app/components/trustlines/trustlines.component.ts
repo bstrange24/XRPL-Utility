@@ -318,7 +318,12 @@ export class TrustlinesComponent extends WalletDestinationBase implements OnInit
                     return !!issueCurrency && !!issueIssuer && issueAmount !== null && issueAmount !== undefined && Number(issueAmount) > 0 && xrpl.isValidAddress(issueDestination) && tagValid;
 
                case 'clawbackTokens':
-                    return this.trustlineViewModelService.isIssuerForSelected();
+                    const clawbackAmount = this.currencyStoreService.amount();
+                    if (!this.trustlineViewModelService.isIssuerForSelected()) return false;
+                    if (clawbackAmount === null || clawbackAmount === undefined || Number(clawbackAmount) <= 0) return false;
+                    const availableBalance = Math.abs(Number(this.trustlineViewModelService.displayedBalance()));
+                    if (!Number.isFinite(availableBalance) || Number(clawbackAmount) > availableBalance) return false;
+                    return xrpl.isValidAddress(this.selectedDestinationAddress()?.trim());
 
                default:
                     return false;
@@ -659,6 +664,10 @@ export class TrustlinesComponent extends WalletDestinationBase implements OnInit
                },
 
                mainComponent: TrustlineRequirementsInfoComponent,
+               summaryLabel: () => {
+                    const count = this.trustlineViewModelService.infoData()?.trustlineCount ?? 0;
+                    return `${count} ${count === 1 ? 'Trustline' : 'Trustlines'}`;
+               },
           });
      }
 

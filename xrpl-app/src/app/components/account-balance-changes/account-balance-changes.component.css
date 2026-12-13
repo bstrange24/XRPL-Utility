@@ -17,9 +17,34 @@
      height: 100%;
 }
 
+:host-context(.dark) .account-changes-filter-section {
+     background: var(--dark-page-bg) !important;
+}
+
 @media (max-width: 1023px) {
      .account-balance-page {
           height: auto !important;
           min-height: 600px;
+          overflow: visible !important;
+     }
+
+     .account-balance-page>div,
+     .account-balance-page>div>div {
+          height: auto;
+     }
+}
+
+@media (max-width: 767px) {
+     .account-changes-content-card {
+          flex: none;
+          height: auto;
+          min-height: 0;
+     }
+
+     .account-changes-table-area {
+          flex: none;
+          height: 70dvh;
+          min-height: 440px;
+          overflow: hidden;
      }
 }

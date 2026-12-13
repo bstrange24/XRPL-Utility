@@ -122,6 +122,16 @@ export class AccountMetadataComponent {
           return !!address && !xrpl.isValidAddress(address);
      });
 
+     canSetNftMinter = computed(() => {
+          const address = this.accountConfiguratorStoreService.nfTokenMinterAddress()?.trim();
+          return this.canSubmit() && this.connectionGuard.isConnectionReady() && !!address && this.isNftMinterValid();
+     });
+
+     canRemoveNftMinter = computed(() => {
+          const address = this.accountConfiguratorStoreService.nfTokenMinterAddress()?.trim();
+          return this.canSubmit() && this.connectionGuard.isConnectionReady() && !!address && this.isNftMinterValid();
+     });
+
      // Check if Transfer Rate is valid
      isTransferRateValid = computed(() => {
           const rate = this.accountConfiguratorStoreService.transferRate();

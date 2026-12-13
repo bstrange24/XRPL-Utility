@@ -558,6 +558,10 @@ export abstract class EscrowBaseComponent extends WalletDestinationBase implemen
                     activeTab: this.activeTabForRequirements,
                     page: this.activeTabForRequirements,
                },
+               summaryLabel: () => {
+                    const count = this.escrowTransactionViewModelService.infoData()?.escrowCount ?? 0;
+                    return `${count} ${count === 1 ? 'Escrow' : 'Escrows'}`;
+               },
           });
      }
 

@@ -79,6 +79,10 @@ export class SignTransactionsComponent extends WalletDestinationBase implements 
      public readonly signTxTabs = SIGN_TRANSACTION_TABS;
      public readonly tabMeta = SIGN_TRANSACTION_TAB_META;
      readonly isBatchMode = signal(false);
+     readonly isSponsorshipTransactionType = computed(() => {
+          const selected = this.signTransationStoreService.selectedTransaction();
+          return ['sponsorshipSet', 'sponsorshipTransfer', 'sponsorshipDelete'].includes(selected);
+     });
      // === Helper Items ===
      readonly signTransactionDetailsHelperItems = AppConstants.SIGN_TRANSACTION_DETAILS_HELPER_ITEMS;
      // UI State
@@ -218,6 +222,9 @@ export class SignTransactionsComponent extends WalletDestinationBase implements 
      async onTransactionChange(): Promise<void> {
           this.signTransationStoreService.setField('txJson', '');
           this.signTransationStoreService.setField('outputField', '');
+          this.xrplTxOptionsStore.reset();
+          this.txUiService.clearTxResultsHash();
+          this.txUiService.clearAllOptionsAndMessages();
           this.txUiService.isError.set(false);
           this.clearMessages();
           await this.generateTransactionJson();
@@ -477,7 +484,6 @@ export class SignTransactionsComponent extends WalletDestinationBase implements 
                          const response = (result as any).response;
                          if (response?.result) {
                               this.txUiService.setTxResultSignal(response.result);
-                              this.txUiService.addTxResultSignal(response.result);
                          }
                          this.txUiService.setError(result.error ?? 'Transaction failed');
                          return this.toastService.error(result.error ?? 'Transaction failed', AppConstants.TOAST.ERROR);
@@ -520,6 +526,10 @@ export class SignTransactionsComponent extends WalletDestinationBase implements 
 
      async onTransactionSelected(item: SelectItem | null) {
           const tx = item?.id || '';
+           if (['sponsorshipSet', 'sponsorshipTransfer', 'sponsorshipDelete'].includes(tx)) {
+                this.xrplTxOptionsStore.setField('isSponsorshipEnabled', false);
+                this.signTransationStoreService.setField('txJson', '');
+           }
           if (tx === 'batch') {
                this.isBatchMode.set(true);
                this.xrplTxOptionsStore.reset();

@@ -27,7 +27,7 @@
                               class="input-base-with-validation"
                               app-focus-border
                               [isValid]="amountValidatorService.isPaymentChannelAmountValid() && amount !== null && amount !== undefined && amount.trim().length > 0"
-                              [isInvalid]="amountValidatorService.isPaymentChannelAmountInvalid() && amount !== null && amount !== undefined && amount.trim().length > 0"
+                              [isInvalid]="(amountValidatorService.isPaymentChannelAmountInvalid() || amountValidatorService.isAmountOverSpendable(amount)) && amount !== null && amount !== undefined && amount.trim().length > 0"
                               (keydown)="utilsService.preventNegative($event)"
                               (focus)="isFocused.set(true)"
                               (input)="amountValidatorService.onAmountInput($event,'paymentChannel')"
@@ -40,8 +40,12 @@
                          />
 
                          <!-- Icons Container -->
-                         <app-input-icons [isValid]="amountValidatorService.isPaymentChannelAmountValid() && !!amount && amount.length > 0" [isInvalid]="amountValidatorService.isPaymentChannelAmountInvalid() && !!amount && amount.length > 0" [showClear]="!!amount" (clear)="this.paymentChannelStoreService.setField('amount', '')" />
+                         <app-input-icons [isValid]="amountValidatorService.isPaymentChannelAmountValid() && !amountValidatorService.isAmountOverSpendable(amount) && !!amount && amount.length > 0" [isInvalid]="(amountValidatorService.isPaymentChannelAmountInvalid() || amountValidatorService.isAmountOverSpendable(amount)) && !!amount && amount.length > 0" [showClear]="!!amount" (clear)="this.paymentChannelStoreService.setField('amount', '')" />
                     </div>
+
+                    @if (amountValidatorService.isAmountOverSpendable(amount)) {
+                    <p class="form-error mt-1.5">Amount exceeds your spendable balance of {{ amountValidatorService.spendableXrp() }} XRP.</p>
+                    }
 
                     <app-field-helper title="XRP Amount" [items]="paymentChannelAmountHelperItems" [show]="showPaymentChannelAmountHelper" />
                </div>

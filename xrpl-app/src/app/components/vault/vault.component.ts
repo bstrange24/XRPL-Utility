@@ -492,6 +492,10 @@ export class VaultComponent extends WalletDestinationBase implements OnInit, OnD
                mainInputs: {
                     activeTab: this.activeTabForRequirements,
                },
+               summaryLabel: () => {
+                    const count = this.vaultViewModelService.infoData()?.vaultCount ?? 0;
+                    return `${count} ${count === 1 ? 'Vault' : 'Vaults'}`;
+               },
           });
      }
 

@@ -18,15 +18,15 @@
                     </div>
 
                     <div class="relative">
-                         <input type="text" class="input-base-with-validation pr-10" app-focus-border [isValid]="!hasInvalidCurrencyCode()" [isInvalid]="hasInvalidCurrencyCode()" [ngModel]="currencyStoreService.newCurrency()" (ngModelChange)="currencyStoreService.setField('newCurrency', $event)" placeholder="e.g. USDC, EUR, BTC" />
+                         <input type="text" class="input-base-with-validation pr-10" app-focus-border [isValid]="isCurrencyCodeTouched() && hasValidCurrencyCode()" [isInvalid]="isCurrencyCodeTouched() && hasInvalidCurrencyCode()" [ngModel]="currencyStoreService.newCurrency()" (ngModelChange)="onNewCurrencyChange($event)" placeholder="e.g. USDC, EUR, BTC" />
 
-                         <button type="button" class="clearInputXmark" aria-label="Clear currency code" (click)="currencyStoreService.setField('newCurrency', '')">
+                         <button type="button" class="clearInputXmark" aria-label="Clear currency code" (click)="clearNewCurrency()">
                               <lucide-icon name="x" size="16"></lucide-icon>
                          </button>
                     </div>
 
-                    @if (hasInvalidCurrencyCode()) {
-                    <p class="form-error">Invalid Currency Code</p>
+                    @if (isCurrencyCodeTouched() && hasInvalidCurrencyCode()) {
+                    <p class="form-error">{{ currencyCodeErrorMessage() || 'Invalid Currency Code.' }}</p>
                     }
 
                     <app-field-helper title="Currency Code" [items]="newCurrencyCodeHelperItems" [show]="showNewCurrencyCodeHelper" />
@@ -61,6 +61,7 @@
                </div>
           </div>
 
+          <app-validation-errors [errors]="addValidationErrorMessages()" title="Add currency / issuer validation issues:" />
           <button type="button" class="btn-primary mt-5" (click)="trustlineUtilService.addNewCurrencyIssuer()" [disabled]="!isIdle || !trustlineUtilService.isAddValid()">{{ trustlineViewModelService.addCurrencyIssuerButtonLabel() }}</button>
      </div>
 
@@ -116,7 +117,7 @@
                     <app-field-helper title="Select Issuer" [items]="removeIssuerHelperItems" [show]="showRemoveIssuerHelper" />
                </div>
 
-               <app-validation-errors [errors]="validationErrorMessages()" title="Trustline issuer validation issues:" />
+               <app-validation-errors [errors]="removeValidationErrorMessages()" title="Remove currency / issuer validation issues:" />
           </div>
 
           <button type="button" class="btn-red mt-5" (click)="trustlineUtilService.removeCurrentCurrencyIssuer()" [disabled]="!isIdle || !trustlineUtilService.isRemoveValid()">{{ trustlineViewModelService.removeSelectedIssuerButtonLabel() }}</button>

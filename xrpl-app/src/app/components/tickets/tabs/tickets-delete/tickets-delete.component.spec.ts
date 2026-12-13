@@ -113,6 +113,25 @@ describe('TicketsDeleteComponent', () => {
           expect(xrplStore.updateField).toHaveBeenCalled();
      });
 
+     it('should clear the search and close the dropdown after selecting an exact search match', () => {
+          ticketStore.ticketSearchQuery.and.returnValue('17741');
+          spyOn(component, 'closeTicketDropdown').and.callThrough();
+
+          component.toggleTicketSelection('17741');
+
+          expect(component.closeTicketDropdown).toHaveBeenCalled();
+          expect(ticketStore.setField).toHaveBeenCalledWith('ticketSearchQuery', '');
+     });
+
+     it('should keep the dropdown open for multi-select without an exact search', () => {
+          ticketStore.ticketSearchQuery.and.returnValue('');
+          spyOn(component, 'closeTicketDropdown');
+
+          component.toggleTicketSelection('17741');
+
+          expect(component.closeTicketDropdown).not.toHaveBeenCalled();
+     });
+
      // -------------------------
      // Clear All
      // -------------------------
@@ -207,6 +226,7 @@ describe('TicketsDeleteComponent', () => {
           component.closeTicketDropdown();
 
           expect((component as any).ticketOverlayRef).toBeNull();
+          expect(ticketStore.setField).toHaveBeenCalledWith('ticketSearchQuery', '');
      });
 
      it('should toggle dropdown', () => {

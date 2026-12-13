@@ -115,6 +115,9 @@ export class CancelOfferTabComponent implements OnDestroy {
           const seq = offer.Sequence;
           if (!Number.isInteger(seq) || seq <= 0) return;
           this.selectedOfferSequences.update(list => (list.includes(seq) ? list.filter(s => s !== seq) : [...list, seq]));
+          if (this.offerSearchQuery().trim() === seq.toString()) {
+               this.closeOfferDropdown();
+          }
      }
 
      toggleSelectAllOffers(): void {
@@ -159,6 +162,7 @@ export class CancelOfferTabComponent implements OnDestroy {
      closeOfferDropdown(): void {
           this.offerOverlayRef?.dispose();
           this.offerOverlayRef = null;
+          this.offerSearchQuery.set('');
      }
 
      toggleOfferDropdown(): void {

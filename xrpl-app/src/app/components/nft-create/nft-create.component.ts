@@ -414,6 +414,10 @@ export class CreateNftComponent extends WalletDestinationBase implements OnInit,
                mainInputs: {
                     activeTab: this.activeTabForRequirements,
                },
+               summaryLabel: () => {
+                    const count = this.nftCreateTransactionViewModelService.infoData()?.nftCount ?? 0;
+                    return `${count} ${count === 1 ? 'NFT' : 'NFTs'}`;
+               },
           });
      }
 

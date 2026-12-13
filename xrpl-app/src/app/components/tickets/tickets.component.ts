@@ -256,6 +256,10 @@ export class CreateTicketsComponent extends WalletDestinationBase implements OnI
                mainInputs: {
                     activeTab: this.activeTabForRequirements,
                },
+               summaryLabel: () => {
+                    const count = this.xrplTxOptionsStore.walletTicketCount();
+                    return `${count} ${count === 1 ? 'Ticket' : 'Tickets'}`;
+               },
           });
      }
 

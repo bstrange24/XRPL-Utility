@@ -152,6 +152,8 @@ describe('AppComponent', () => {
                inputs: signal({}),
                summaryComponent: signal(null),
                summaryInputs: signal({}),
+               summaryLabel: signal(''),
+               executionSteps: signal([]),
           };
 
           xrplService = jasmine.createSpyObj('XrplService', ['getClient', 'getNet']);

@@ -93,6 +93,10 @@ export class AccountDelegateComponent extends WalletDestinationBase implements O
           this.rightPanelService.setPanel({
                summaryComponent: DelegateSummaryComponent,
                mainComponent: DelegateRequirementInfoComponent,
+               summaryLabel: () => {
+                    const count = this.delegateTransactionViewModelService.infoData()?.delegationCount ?? 0;
+                    return `${count} ${count === 1 ? 'Delegation' : 'Delegations'}`;
+               },
           });
      }
 

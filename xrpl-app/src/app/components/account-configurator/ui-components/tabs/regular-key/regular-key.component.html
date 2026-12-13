@@ -89,7 +89,7 @@
                </app-button-tooltip>
 
                <app-button-tooltip [tooltipText]="(!canRemoveRegularKey() || !connectionGuard.isConnectionReady()) ? 'Cannot remove regular key at this time. Check for missing or invalid fields.' : !connectionGuard.isConnectionReady() ? 'Connection not ready. Please wait.' : ''">
-                    <button type="button" class="btn-red" (click)="(canRemoveRegularKey() && connectionGuard.isConnectionReady()) ? performAction.emit('N') : null" [disabled]="false" [class.opacity-50]="!canRemoveRegularKey() || !connectionGuard.isConnectionReady()" [attr.aria-disabled]="!canRemoveRegularKey() || !connectionGuard.isConnectionReady()">{{ accountConfiguratorUtilService.removeRegularKeyButtonLabel() }}</button>
+                    <button type="button" class="btn-red" (click)="performAction.emit('N')" [disabled]="!canRemoveRegularKey() || !connectionGuard.isConnectionReady()" [class.opacity-50]="!canRemoveRegularKey() || !connectionGuard.isConnectionReady()" [attr.aria-disabled]="!canRemoveRegularKey() || !connectionGuard.isConnectionReady()">{{ accountConfiguratorUtilService.removeRegularKeyButtonLabel() }}</button>
                </app-button-tooltip>
           </div>
 

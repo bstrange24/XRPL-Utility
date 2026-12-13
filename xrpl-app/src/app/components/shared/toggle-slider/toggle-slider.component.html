@@ -1,6 +1,6 @@
-<label class="flex cursor-pointer items-center gap-3">
+<label class="flex items-center gap-3" [class.cursor-pointer]="!disabled" [class.cursor-not-allowed]="disabled" [class.opacity-50]="disabled">
      <div class="relative inline-flex items-center">
-          <input type="checkbox" class="peer sr-only" [checked]="checked" (change)="onChange($event)" />
+          <input type="checkbox" class="peer sr-only" [checked]="checked" [disabled]="disabled" (change)="onChange($event)" />
           <div class="h-5 w-10 rounded-full bg-gray-200 shadow-inner transition-all duration-300 peer-checked:bg-gradient-to-r peer-checked:from-green-500 peer-checked:to-green-600"></div>
           <div class="absolute left-0.5 h-4 w-4 transform rounded-full bg-white shadow-md transition-all duration-300 peer-checked:translate-x-5"></div>
      </div>

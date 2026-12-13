@@ -1,5 +1,6 @@
 <div class="side-by-side-fields mt-5">
-     <div class="space-y-2">
+     <div class="amm-asset1-amount space-y-2">
+          <h4 class="amm-mobile-side-heading section-heading">Asset 1</h4>
           <div>
                <div class="field-label">
                     <label for="amountAsset1" class="label-primary">{{ ammTransactionViewModelService.activeTab() === 'swapViaAMM' ? 'Target Token Amount' : 'Asset 1 Amount' }}</label>
@@ -22,7 +23,8 @@
           </div>
           <app-field-helper title="Amount" [items]="showAmount1HelperItems" [show]="showAmount1Helper" />
      </div>
-     <div class="space-y-2">
+     <div class="amm-asset2-amount space-y-2">
+          <h4 class="amm-mobile-side-heading section-heading">Asset 2</h4>
           <div>
                <div class="field-label">
                     <label for="amountAsset2" class="label-primary">{{ ammTransactionViewModelService.activeTab() === 'swapViaAMM' ? 'Maximum XRP to Spend' : 'Asset 2 Amount' }}</label>

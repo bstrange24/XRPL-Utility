@@ -175,6 +175,10 @@ export class CreateAmmComponent extends WalletDestinationBase implements OnInit,
                mainInputs: {
                     activeTab: this.activeTabForRequirements,
                },
+               summaryLabel: () => {
+                    const count = this.ammStoreService.ammPoolCount();
+                    return `${count} ${count === 1 ? 'AMM Pool' : 'AMM Pools'}`;
+               },
           });
      }
 

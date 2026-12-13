@@ -218,6 +218,7 @@ export class ChecksCreateComponent implements OnDestroy {
           if (!destAddr || !this.isDestinationValid()) return false;
           if (!amountStr) return false;
           if (this.amountValidatorService.isCheckAmountInvalid()) return false;
+          if (this.currencyStoreService.currency() === 'XRP' && this.amountValidatorService.isAmountOverSpendable(amountStr)) return false;
 
           if (this.txUiService.wantsOptions() && this.optionsHasError()) return false;
           if (this.checkValidatorService.hasInvalidCheckExpiration()) return false;
@@ -238,6 +239,9 @@ export class ChecksCreateComponent implements OnDestroy {
           if (amountStr) {
                const amountErr = this.checkValidatorService.getAmountErrorMessage();
                if (amountErr) errors.push(amountErr);
+               if (this.currencyStoreService.currency() === 'XRP' && this.amountValidatorService.isAmountOverSpendable(amountStr)) {
+                    errors.push(`Amount exceeds your spendable balance of ${this.amountValidatorService.spendableXrp()} XRP.`);
+               }
           }
 
           // Options

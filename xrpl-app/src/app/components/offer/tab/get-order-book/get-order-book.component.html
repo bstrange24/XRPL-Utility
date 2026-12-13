@@ -29,22 +29,13 @@
                </div>
           </div>
 
-          <!-- Headers -->
-          <div class="side-by-side-fields">
-               <h4 class="section-heading">
-                    <lucide-icon name="dollarSign" class="section-heading-icon-green"></lucide-icon>
-                    Taker Gets – Buy Side
-               </h4>
-
-               <h4 class="section-heading">
-                    <lucide-icon name="dollarSign" class="section-heading-icon-green"></lucide-icon>
-                    Taker Pays – Sell Side
-               </h4>
-          </div>
-
           <!-- Currency Codes -->
           <div class="side-by-side-fields">
-               <div class="space-y-2">
+               <div class="offer-taker-gets offer-currency-get space-y-2">
+                     <h4 class="section-heading">
+                          <lucide-icon name="dollarSign" class="section-heading-icon-green"></lucide-icon>
+                          Taker Gets – Buy Side
+                     </h4>
                     <!-- Currency Code -->
                     <div>
                          <div class="field-label">
@@ -72,7 +63,11 @@
                     <app-field-helper title="Taker Gets Currency" [items]="takerGetsCurrencyHelperItems" [show]="showTakerGetsCurrencyHelper" />
                </div>
 
-               <div class="space-y-2">
+               <div class="offer-taker-pays offer-currency-pays space-y-2">
+                    <h4 class="section-heading">
+                         <lucide-icon name="dollarSign" class="section-heading-icon-green"></lucide-icon>
+                         Taker Pays – Sell Side
+                    </h4>
                     <div>
                          <div class="field-label">
                               <label for="currencyCodeSpend" class="label-primary">Currency Code <span class="text-red-500">*</span></label>
@@ -100,7 +95,7 @@
 
           <!-- Issuers -->
           <div class="side-by-side-fields mt-3">
-               <div class="space-y-2">
+               <div class="offer-taker-gets offer-issuer-get space-y-2">
                     <!-- Issuer -->
                     <div>
                          <div class="field-label">
@@ -121,7 +116,7 @@
                     <app-field-helper title="Taker Gets Issuer" [items]="takerGetsIssuerHelperItems" [show]="showTakerGetsIssuerHelper" />
                </div>
 
-               <div class="space-y-2">
+               <div class="offer-taker-pays offer-issuer-pays space-y-2">
                     <div>
                          <div class="field-label">
                               <label for="issuerSpend" class="label-primary">Issuer <span class="text-red-500">*</span></label>

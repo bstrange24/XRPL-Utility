@@ -45,6 +45,9 @@ export class TicketsDeleteComponent {
 
      toggleTicketSelection(seq: string): void {
           this.xrplTxOptionsStore.updateField('selectedTicketSequences', list => (list.includes(seq) ? list.filter(t => t !== seq) : [...list, seq]));
+          if (this.ticketStore.ticketSearchQuery().trim() === seq.toString()) {
+               this.closeTicketDropdown();
+          }
      }
 
      clearAllSelections(): void {
@@ -107,6 +110,7 @@ export class TicketsDeleteComponent {
           this.ticketOverlayRef?.dispose();
           this.ticketOverlayRef = null;
           this.ticketStore.setField('isTicketDropdownOpen', false);
+          this.ticketStore.setField('ticketSearchQuery', '');
      }
 
      toggleTicketDropdown(): void {

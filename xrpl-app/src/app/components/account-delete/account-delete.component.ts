@@ -274,6 +274,10 @@ export class AccountDeleteComponent extends WalletDestinationBase implements OnI
                     tab: this.deleteAccountViewModelService.activeTab(),
                     resetTrigger: this.rightPanelService.resetTrigger(),
                },
+               summaryLabel: () => {
+                    const count = this.deleteAccountViewModelService.deleteBlockers().length;
+                    return count === 0 ? 'Ready to delete' : `${count} ${count === 1 ? 'Blocker' : 'Blockers'} found`;
+               },
           });
      }
 

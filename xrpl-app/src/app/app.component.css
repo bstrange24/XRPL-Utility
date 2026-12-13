@@ -173,6 +173,31 @@
      justify-self: end;
 }
 
+.desktop-inspector-actions {
+     grid-column: 3;
+     grid-row: 1;
+     justify-self: end;
+     display: flex;
+     align-items: center;
+     justify-content: flex-end;
+     gap: 8px;
+     max-width: 100%;
+}
+
+.inspector-summary-label {
+     max-width: 220px;
+     overflow: hidden;
+     text-overflow: ellipsis;
+     white-space: nowrap;
+     color: #64748b;
+     font-size: 11px;
+     font-weight: 700;
+}
+
+.mobile-inspector-summary-label {
+     display: none;
+}
+
 .page-heading-eyebrow {
      margin: 0 0 2px;
      color: #94a3b8;
@@ -443,6 +468,70 @@
      border: 1.5px solid transparent;
 }
 
+.execution-steps-panel {
+     display: flex;
+     flex-direction: column;
+     gap: 10px;
+     padding: 14px 12px 16px;
+     background: #f8fafc !important;
+}
+
+.execution-step {
+     border: 1px solid #e2e8f0;
+     border-left: 3px solid #22c55e;
+     border-radius: 10px;
+     padding: 12px 12px 11px;
+     background: #ffffff;
+     box-shadow: 0 2px 8px rgba(15, 23, 42, 0.055);
+}
+
+.execution-step h3 {
+     margin: 0 0 6px;
+     color: #0f172a;
+     font-size: 12.5px;
+     line-height: 1.35;
+     letter-spacing: -0.01em;
+}
+
+.execution-step p {
+     margin: 0;
+     color: #475569;
+     font-size: 12.25px;
+     line-height: 1.6;
+     white-space: pre-line;
+}
+
+.execution-step:first-child {
+     border-left-color: #16a34a;
+     background: #f0fdf4;
+}
+
+.execution-step:nth-child(2),
+.execution-step:nth-child(3),
+.execution-step:nth-child(4) {
+     border-left-color: #3b82f6;
+}
+
+.execution-step:last-child {
+     border-left-color: #f59e0b;
+     background: #fffbeb;
+}
+
+.execution-steps-placeholder {
+     text-align: center;
+}
+
+.execution-steps-placeholder strong,
+.execution-steps-placeholder span {
+     display: block;
+}
+
+.execution-steps-placeholder span {
+     margin-top: 4px;
+     color: #94a3b8;
+     font-size: 12px;
+}
+
 .context-inspector-close {
      width: 32px;
      height: 32px;
@@ -627,6 +716,33 @@
           color: #15803d;
      }
 
+     .mobile-inspector-summary-label {
+          display: block;
+          min-width: 0;
+          flex: 1;
+          overflow: hidden;
+          text-overflow: ellipsis;
+          white-space: nowrap;
+          color: #64748b;
+          font-size: 10px;
+          font-weight: 700;
+          text-align: right;
+     }
+
+     .mobile-drawer-actions button span {
+          min-width: 0;
+     }
+
+     .mobile-drawer-actions button[aria-label="Open account selector"] {
+          max-width: 38%;
+     }
+
+     .mobile-drawer-actions button[aria-label="Open account selector"] span {
+          overflow: hidden;
+          text-overflow: ellipsis;
+          white-space: nowrap;
+     }
+
      .open-wallet-drawer {
           display: none;
      }
@@ -723,12 +839,97 @@
           cursor: default;
      }
 
+     .context-inspector-header {
+          padding-left: 8px;
+          padding-right: 8px;
+     }
+
+     .context-inspector-tabs {
+          min-width: 0;
+          flex: 1;
+     }
+
+     .context-inspector-tabs button {
+          min-width: 0;
+          padding: 0 7px;
+          white-space: nowrap;
+          font-size: 11px;
+     }
+
      .balance-changes-shell {
           display: block;
           height: auto;
           min-height: 100vh;
           overflow: visible;
      }
+}
+
+@media (max-width: 480px) {
+     .mobile-drawer-actions .mobile-generate-wallet {
+          display: none;
+     }
+
+     .mobile-drawer-actions button[aria-label="Open account selector"] {
+          max-width: 34%;
+     }
+
+     .mobile-inspector-summary-label {
+          text-align: center;
+          font-size: 9px;
+     }
+
+     .execution-steps-panel {
+          padding: 10px 8px 12px;
+          gap: 8px;
+     }
+
+     .execution-step {
+          padding: 10px 10px 9px;
+          border-radius: 9px;
+     }
+}
+
+:host-context(.dark) .execution-step,
+.dark .execution-step {
+     border-color: #334155;
+     background: #111827;
+     box-shadow: 0 2px 8px rgba(0, 0, 0, 0.18);
+}
+
+:host-context(.dark) .execution-steps-panel,
+.dark .execution-steps-panel {
+     background: #111827 !important;
+}
+
+:host-context(.dark) .execution-step:first-child,
+.dark .execution-step:first-child {
+     border-left-color: #22c55e;
+     background: #10251a;
+}
+
+:host-context(.dark) .execution-step:nth-child(2),
+:host-context(.dark) .execution-step:nth-child(3),
+:host-context(.dark) .execution-step:nth-child(4),
+.dark .execution-step:nth-child(2),
+.dark .execution-step:nth-child(3),
+.dark .execution-step:nth-child(4) {
+     border-left-color: #60a5fa;
+}
+
+:host-context(.dark) .execution-step:last-child,
+.dark .execution-step:last-child {
+     border-left-color: #fbbf24;
+     background: #2a2112;
+}
+
+:host-context(.dark) .execution-step h3,
+.dark .execution-step h3 {
+     color: #f1f5f9;
+}
+
+:host-context(.dark) .execution-step p,
+.dark .execution-step p {
+     color: #cbd5e1;
 }
 
 @keyframes loading-slide {
@@ -747,6 +948,55 @@
 :host-context(.dark) .context-inspector-panel summary {
      background: #111827 !important;
      border-color: #334155 !important;
+}
+
+.app-toast-card {
+     background: #ffffff !important;
+     border-width: 2px;
+     border-style: solid;
+     box-shadow: 0 18px 40px rgba(15, 23, 42, 0.22), 0 4px 12px rgba(15, 23, 42, 0.12);
+}
+
+.app-toast-message {
+     color: #111827;
+}
+
+.app-toast-close {
+     color: #64748b;
+}
+
+.app-toast-close:hover {
+     color: #334155;
+}
+
+.app-toast-progress-track {
+     background: #e2e8f0;
+}
+
+.dark .app-toast-card,
+:host-context(.dark) .app-toast-card {
+     background: #0f172a !important;
+     box-shadow: 0 18px 40px rgba(0, 0, 0, 0.48), 0 0 0 1px rgba(148, 163, 184, 0.16);
+}
+
+.dark .app-toast-message,
+:host-context(.dark) .app-toast-message {
+     color: #f1f5f9;
+}
+
+.dark .app-toast-close,
+:host-context(.dark) .app-toast-close {
+     color: #94a3b8;
+}
+
+.dark .app-toast-close:hover,
+:host-context(.dark) .app-toast-close:hover {
+     color: #e2e8f0;
+}
+
+.dark .app-toast-progress-track,
+:host-context(.dark) .app-toast-progress-track {
+     background: #1e293b;
 }
 
 :host-context(.dark) .context-inspector,

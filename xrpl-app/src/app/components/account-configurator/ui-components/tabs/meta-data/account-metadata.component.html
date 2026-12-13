@@ -43,14 +43,14 @@
           <div class="main-button-section">
                <!-- Primary Actions -->
                <div class="flex flex-col gap-3 sm:flex-row">
-                    <app-button-tooltip [tooltipText]="!canSubmit() ? 'Cannot set NFT minter. Form is invalid.' : !connectionGuard.isConnectionReady() ? 'Connection not ready. Please wait.' : isNftMinterInvalid() ? 'NFT minter configuration is invalid. Check your settings.' : ''">
-                         <button type="button" class="btn-primary" (click)="(canSubmit() && connectionGuard.isConnectionReady() && !isNftMinterInvalid()) ? performAction.emit('Y') : null" [disabled]="false" [class.opacity-50]="!canSubmit() || !connectionGuard.isConnectionReady() || isNftMinterInvalid()" [attr.aria-disabled]="!canSubmit() || !connectionGuard.isConnectionReady() || isNftMinterInvalid()">
+                    <app-button-tooltip [tooltipText]="!canSetNftMinter() ? 'Cannot set NFT minter. Enter a valid NFT minter address.' : ''">
+                         <button type="button" class="btn-primary" (click)="performAction.emit('Y')" [disabled]="!canSetNftMinter()" [class.opacity-50]="!canSetNftMinter()" [attr.aria-disabled]="!canSetNftMinter()">
                               {{ isMobileViewport() ? 'Set Minter' : accountConfiguratorUtilService.setNftMinterButtonLabel() }}
                          </button>
                     </app-button-tooltip>
 
-                    <app-button-tooltip [tooltipText]="!canSubmit() ? 'Cannot remove NFT minter. Form is invalid.' : !connectionGuard.isConnectionReady() ? 'Connection not ready. Please wait.' : ''">
-                         <button type="button" class="btn-red" (click)="(canSubmit() && connectionGuard.isConnectionReady() && !isNftMinterInvalid()) ? performAction.emit('N') : null" [disabled]="false" [class.opacity-50]="!canSubmit() || !connectionGuard.isConnectionReady()" [attr.aria-disabled]="!canSubmit() || !connectionGuard.isConnectionReady()">{{ isMobileViewport() ? 'Remove Minter' : accountConfiguratorUtilService.removeNftMinterButtonLabel() }}</button>
+                    <app-button-tooltip [tooltipText]="!canRemoveNftMinter() ? 'Cannot remove NFT minter. Enter a valid NFT minter address.' : ''">
+                         <button type="button" class="btn-red" (click)="performAction.emit('N')" [disabled]="!canRemoveNftMinter()" [class.opacity-50]="!canRemoveNftMinter()" [attr.aria-disabled]="!canRemoveNftMinter()">{{ isMobileViewport() ? 'Remove Minter' : accountConfiguratorUtilService.removeNftMinterButtonLabel() }}</button>
                     </app-button-tooltip>
                </div>
 

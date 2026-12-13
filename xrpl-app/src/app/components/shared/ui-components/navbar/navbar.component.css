@@ -4,12 +4,12 @@
 }
 
 @media (min-width: 1024px) {
-      :host {
-           position: sticky;
-           top: 36px;
-           height: calc(100vh - 36px);
-           z-index: 60;
-      }
+     :host {
+          position: sticky;
+          top: 36px;
+          height: calc(100vh - 36px);
+          z-index: 60;
+     }
 }
 
 .sidebar-desktop {
@@ -238,7 +238,7 @@
 }
 
 .sidebar-link-active,
-.sidebar-group-active > .sidebar-group-button {
+.sidebar-group-active>.sidebar-group-button {
      background: #ecfdf3;
      color: #15803d;
 }
@@ -253,7 +253,7 @@
      gap: 2px;
      margin: 2px 0 6px 25px;
      padding-left: 10px;
-     border-left: 1px solid #e2e8f0;
+     border-left: 1px solid #3f4955;
 }
 
 .sidebar-submenu a {

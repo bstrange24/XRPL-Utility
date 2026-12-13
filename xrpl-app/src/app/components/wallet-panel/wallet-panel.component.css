@@ -231,11 +231,14 @@
 
 .wallet-actions-stack>button {
      width: 100%;
+     height: 38px;
+     min-height: 38px;
+     border-radius: 9px;
      justify-content: center;
 }
 
 .wallet-actions-stack>button.btn-green-small {
-     height: 26.5px;
+     height: 38px;
 }
 
 .wallet-actions-stack>button.btn-ghost-small {

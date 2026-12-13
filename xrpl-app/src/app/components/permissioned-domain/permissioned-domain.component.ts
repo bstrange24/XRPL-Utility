@@ -300,6 +300,10 @@ export class PermissionedDomainComponent extends WalletDestinationBase implement
                mainInputs: {
                     activeTab: this.activeTabForRequirements,
                },
+               summaryLabel: () => {
+                    const count = this.permissionedDomainViewModelService.infoData()?.permissionedDomainCount ?? 0;
+                    return `${count} ${count === 1 ? 'Permissioned Domain' : 'Permissioned Domains'}`;
+               },
           });
      }
 

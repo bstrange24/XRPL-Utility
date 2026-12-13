@@ -409,6 +409,10 @@ export class CreatePaymentChannelComponent extends WalletDestinationBase impleme
                mainInputs: {
                     activeTab: this.activeTabForRequirements,
                },
+               summaryLabel: () => {
+                    const count = this.paymentChannelViewModelService.infoData()?.channelCount ?? 0;
+                    return `${count} ${count === 1 ? 'Payment Channel' : 'Payment Channels'}`;
+               },
           });
      }
 

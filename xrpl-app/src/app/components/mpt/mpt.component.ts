@@ -601,6 +601,10 @@ export class MptComponent extends WalletDestinationBase implements OnInit, OnDes
                mainInputs: {
                     activeTab: this.activeTabForRequirements,
                },
+               summaryLabel: () => {
+                    const count = this.mptTransactionViewModelService.infoData()?.mptCount ?? 0;
+                    return `${count} ${count === 1 ? 'MPT' : 'MPTs'}`;
+               },
           });
      }
 

@@ -593,6 +593,10 @@ export class LoanComponent extends WalletDestinationBase implements OnInit, OnDe
                mainInputs: {
                     activeTab: this.activeTabForRequirements,
                },
+               summaryLabel: () => {
+                    const count = this.loanViewModelService.infoData()?.loanCount ?? 0;
+                    return `${count} ${count === 1 ? 'Loan' : 'Loans'}`;
+               },
           });
      }
 

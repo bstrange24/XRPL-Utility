@@ -6,6 +6,7 @@ export interface AmmState {
      lpTokenBalance: string;
      lpTokenTotal: string;
      ammAccount: string;
+     ammPoolCount: number;
      authorizedAccounts: string[];
      bidMaximum: string;
      bidMinimum: string;
@@ -48,6 +49,7 @@ const initialState: AmmState = {
      currentTimeInterval: '',
      currentAuctionSlot: '',
      ammAccount: '',
+     ammPoolCount: 0,
      ammResponse: null,
      ammParticipation: null,
      ammInfoWalletAddress: '',

@@ -124,7 +124,7 @@
                </app-button-tooltip>
 
                <app-button-tooltip [tooltipText]="!canRemoveMultiSign() ? 'Cannot remove multi-sign at this time. Check for missing or invalid fields.' : !connectionGuard.isConnectionReady() ? 'Connection not ready. Please wait.' : ''">
-                    <button type="button" class="btn-red" (click)="(canRemoveMultiSign() && connectionGuard.isConnectionReady()) ? performAction.emit('N') : null" [disabled]="false" [class.opacity-50]="!canRemoveMultiSign() || !connectionGuard.isConnectionReady()" [attr.aria-disabled]="!canRemoveMultiSign() || !connectionGuard.isConnectionReady()">{{ accountConfiguratorUtilService.removeMultiSignButtonLabel() }}</button>
+                    <button type="button" class="btn-red" (click)="performAction.emit('N')" [disabled]="!canRemoveMultiSign() || !connectionGuard.isConnectionReady()" [class.opacity-50]="!canRemoveMultiSign() || !connectionGuard.isConnectionReady()" [attr.aria-disabled]="!canRemoveMultiSign() || !connectionGuard.isConnectionReady()">{{ accountConfiguratorUtilService.removeMultiSignButtonLabel() }}</button>
                </app-button-tooltip>
           </div>
 

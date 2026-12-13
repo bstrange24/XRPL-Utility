@@ -14,6 +14,7 @@ import { AmountValidatorService } from '../../../services/shared/validators/amou
 import { InputIconsComponent } from '../input-icons/input-icons.component';
 import { ValidationErrorsComponent } from '../validation-errors/validation-errors.component';
 import { formatTrustlineAmount } from '../../trustlines/constants/trustline.ui';
+import Decimal from 'decimal.js';
 
 @Component({
      selector: 'app-currency-form-section',
@@ -261,7 +262,25 @@ export class CurrencyFormSectionComponent implements OnChanges {
 
      public isAmountInvalid = computed(() => {
           if (!this.isAmountTouched()) return false;
+          if (this.activeTab === 'clawbackTokens' && this.isClawbackAmountOverBalance()) {
+               return true;
+          }
           return !this.isAmountValid();
+     });
+
+     public isClawbackAmountOverBalance = computed(() => {
+          if (this.activeTab !== 'clawbackTokens') return false;
+          const amount = this.amountValue();
+          if (amount === null || amount === undefined) return false;
+
+          const balance = String(this.currencyBalance ?? '').trim();
+          if (!/^[+-]?(?:\d+(?:\.\d*)?|\.\d+)$/.test(balance)) return false;
+
+          try {
+               return new Decimal(amount).gt(new Decimal(balance).abs());
+          } catch {
+               return false;
+          }
      });
 
      public amountErrorMessage = computed(() => {
@@ -279,6 +298,10 @@ export class CurrencyFormSectionComponent implements OnChanges {
 
           if (!Number.isFinite(amt)) {
                return 'Please enter a valid number';
+          }
+
+          if (this.isClawbackAmountOverBalance()) {
+               return `Amount exceeds available token balance of ${formatTrustlineAmount(this.currencyBalance)}.`;
           }
 
           return '';

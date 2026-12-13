@@ -5,6 +5,81 @@
 @tailwind components;
 @tailwind utilities;
 
+.dark .flatpickr-calendar,
+.dark .flatpickr-calendar.hasTime {
+     background: #1e293b;
+     border: 1px solid #475569;
+     box-shadow: 0 18px 40px rgba(0, 0, 0, 0.55);
+}
+
+.dark .flatpickr-calendar:before,
+.dark .flatpickr-calendar:after {
+     border-bottom-color: #1e293b;
+}
+
+.dark .flatpickr-months,
+.dark .flatpickr-month,
+.dark .flatpickr-weekdays,
+.dark .flatpickr-innerContainer,
+.dark .flatpickr-time {
+     background: #1e293b;
+}
+
+.dark .flatpickr-monthDropdown-months,
+.dark .flatpickr-months .flatpickr-month,
+.dark .flatpickr-current-month,
+.dark .flatpickr-current-month input.cur-year,
+.dark .flatpickr-current-month .flatpickr-monthDropdown-months,
+.dark .flatpickr-weekday,
+.dark .flatpickr-day,
+.dark .flatpickr-time input,
+.dark .flatpickr-time .flatpickr-time-separator,
+.dark .flatpickr-time .flatpickr-am-pm {
+     color: #e5e7eb;
+}
+
+.dark .flatpickr-months .flatpickr-prev-month,
+.dark .flatpickr-months .flatpickr-next-month {
+     color: #94a3b8;
+     fill: #94a3b8;
+}
+
+.dark .flatpickr-months .flatpickr-prev-month:hover,
+.dark .flatpickr-months .flatpickr-next-month:hover {
+     color: #f8fafc;
+}
+
+.dark .flatpickr-day {
+     border-color: transparent;
+}
+
+.dark .flatpickr-day.prevMonthDay,
+.dark .flatpickr-day.nextMonthDay {
+     color: #64748b;
+}
+
+.dark .flatpickr-day.today {
+     border-color: #22c55e;
+}
+
+.dark .flatpickr-day:hover,
+.dark .flatpickr-day.prevMonthDay:hover,
+.dark .flatpickr-day.nextMonthDay:hover,
+.dark span.flatpickr-weekday {
+     background: #334155;
+}
+
+.dark .flatpickr-day.selected,
+.dark .flatpickr-day.startRange,
+.dark .flatpickr-day.endRange,
+.dark .flatpickr-day.selected:hover,
+.dark .flatpickr-day.startRange:hover,
+.dark .flatpickr-day.endRange:hover {
+     background: #16a34a;
+     border-color: #16a34a;
+     color: #ffffff;
+}
+
 /* ============================================
    REUSABLE TEXT & LABEL CLASSES
    ============================================ */
@@ -992,7 +1067,11 @@ app-tooltip-link button:focus-visible {
 }
 
 .right-buttons {
-     @apply flex flex-wrap items-center justify-end gap-2;
+     display: flex;
+     flex-wrap: wrap;
+     align-items: center;
+     justify-content: flex-end;
+     gap: 0.5rem;
 }
 
 .main-button-section {
@@ -1021,6 +1100,87 @@ app-tooltip-link button:focus-visible {
 }
 
 @media (max-width: 639px) {
+     .amm-mobile-side-heading {
+          display: flex;
+          margin-bottom: 0.75rem;
+     }
+
+     .amm-mobile-asset-fields {
+          display: block;
+     }
+
+     .amm-token-balances,
+     .amm-token-amounts {
+          display: none !important;
+     }
+
+     .amm-create-card {
+          display: grid;
+          grid-template-columns: minmax(0, 1fr);
+          gap: 12px;
+     }
+
+     .amm-create-card>.amm-pool-assets {
+          display: contents;
+     }
+
+     .amm-create-card>.amm-token-balances {
+          display: contents;
+     }
+
+     .amm-create-card>.amm-token-amounts {
+          display: contents;
+     }
+
+     .amm-create-card amm-asset-issuer-fields>div,
+     .amm-create-card amm-balance-fields>div,
+     .amm-create-card amm-amount-fields>div,
+     .amm-create-card .side-by-side-fields {
+          display: contents;
+     }
+
+     .amm-create-card .amm-asset1,
+     .amm-create-card .amm-asset1-balance,
+     .amm-create-card .amm-asset1-amount {
+          width: 100%;
+          grid-column: 1;
+     }
+
+     .amm-create-card .amm-asset2,
+     .amm-create-card .amm-asset2-balance,
+     .amm-create-card .amm-asset2-amount {
+          width: 100%;
+          grid-column: 1;
+     }
+
+     .amm-create-card .amm-pool-assets-heading {
+          grid-row: 1;
+     }
+
+     .amm-create-card .amm-asset1 {
+          grid-row: 2;
+     }
+
+     .amm-create-card .amm-asset1-balance {
+          grid-row: 3;
+     }
+
+     .amm-create-card .amm-asset1-amount {
+          grid-row: 4;
+     }
+
+     .amm-create-card .amm-asset2 {
+          grid-row: 5;
+     }
+
+     .amm-create-card .amm-asset2-balance {
+          grid-row: 6;
+     }
+
+     .amm-create-card .amm-asset2-amount {
+          grid-row: 7;
+     }
+
      .field-label {
           flex-wrap: wrap;
           gap: 8px;
@@ -1057,7 +1217,7 @@ app-tooltip-link button:focus-visible {
 
      .main-button-section>.flex.flex-col.gap-3.sm\:flex-row:has(app-button-tooltip) {
           display: grid;
-          grid-template-columns: repeat(2, minmax(0, 1fr));
+          grid-template-columns: minmax(0, 1fr);
      }
 
      .main-button-section app-button-tooltip,
@@ -1066,8 +1226,31 @@ app-tooltip-link button:focus-visible {
           min-width: 0;
      }
 
+     .main-button-section app-button-tooltip,
+     .main-button-section app-button-tooltip>.button-tooltip-trigger,
+     .main-button-section app-button-tooltip span {
+          display: block;
+          width: 100%;
+     }
+
+     .main-button-section>.flex.flex-col.gap-3.sm\:flex-row {
+          display: flex;
+          flex-direction: column;
+          align-items: stretch;
+      }
+
+     .main-button-section>.right-buttons,
+     .main-button-section>.flex.items-center.justify-end,
+     .main-button-section>.flex.items-center.justify-end.right-buttons {
+          display: grid;
+          grid-template-columns: minmax(0, 1fr);
+          justify-items: stretch;
+          align-items: stretch;
+     }
+
      .main-button-section app-button-tooltip button,
-     .main-button-section .right-buttons button {
+     .main-button-section .right-buttons button,
+     .main-button-section>button {
           width: 100%;
           min-width: 0;
           padding-inline: 8px;
@@ -1332,8 +1515,28 @@ label:hover .toggle-label {
      @apply grid grid-cols-1 gap-6 md:grid-cols-2;
 }
 
+.amm-mobile-side-heading {
+     display: none;
+}
+
 .expiration-field {
      @apply rounded-2xl p-1 transition-shadow;
+}
+
+@media (min-width: 640px) {
+     .amm-mobile-asset-fields {
+          display: none;
+     }
+}
+
+@media (max-width: 639px) {
+     .amm-mobile-side-heading {
+          display: flex;
+     }
+
+     .amm-mobile-asset-fields {
+          display: block;
+     }
 }
 
 .execution-time {
@@ -2770,7 +2973,7 @@ body.scroll-locked .workspace-main .overflow-auto {
 .account-selector-menu-header>.account-selector-menu-selected-actions {
      min-width: 0;
      display: grid;
-     grid-template-columns: repeat(2, 28px);
+     grid-template-columns: repeat(3, 28px);
      justify-content: end;
      align-items: center;
      column-gap: 6px;
@@ -2840,6 +3043,38 @@ body.scroll-locked .workspace-main .overflow-auto {
      color: #475569;
 }
 
+.account-selector-copy-button:disabled {
+     cursor: wait;
+     opacity: 0.75;
+}
+
+.account-selector-copy-button.refreshing lucide-icon,
+.account-selector-copy-button.refreshing lucide-icon svg {
+     animation: account-selector-refresh-spin 0.8s linear infinite;
+}
+
+@keyframes account-selector-refresh-spin {
+     from {
+          transform: rotate(0deg);
+     }
+     to {
+          transform: rotate(360deg);
+     }
+}
+
+.account-selector-refresh-status {
+     margin: -2px 14px 8px;
+     min-height: 18px;
+     color: #15803d;
+     font-size: 11px;
+     font-weight: 700;
+     text-align: right;
+}
+
+.account-selector-refresh-status.refreshing {
+     color: #2563eb;
+}
+
 .account-selector-close-button {
      width: 28px;
      height: 28px;
@@ -2870,6 +3105,15 @@ body.scroll-locked .workspace-main .overflow-auto {
      background: #f8fafc;
      color: #0f172a;
      font-size: 12px;
+}
+
+.account-selector-generate-button {
+     width: calc(100% - 28px);
+     height: 38px;
+     min-height: 38px;
+     margin: 0 14px 8px;
+     border-radius: 9px;
+     justify-content: center;
 }
 
 .account-selector-list {
@@ -3083,6 +3327,67 @@ body.scroll-locked .workspace-main .overflow-auto {
      background: rgba(34, 197, 94, 0.12);
      border-color: #22c55e;
      color: #86efac;
+}
+
+html:not(.dark) .account-selector-manage.btn-green-small {
+     height: 38px;
+     min-height: 38px;
+     margin: 10px 14px 14px;
+     gap: 7px;
+     padding: 3.5px 10.5px;
+     border: 1px solid #16a34a;
+     border-radius: 9px;
+     background: #ffffff;
+     background-color: #ffffff;
+     color: #15803d;
+     font-size: 10.5px;
+     line-height: 14px;
+     font-weight: 500;
+     box-shadow: none;
+}
+
+html:not(.dark) .account-selector-manage.btn-green-small:hover {
+     background: #f0fdf4;
+     background-color: #f0fdf4;
+     border-color: #15803d;
+     color: #166534;
+}
+
+.dark .account-selector-generate-button,
+:host-context(.dark) .account-selector-generate-button,
+.dark .account-selector-manage.btn-green-small,
+:host-context(.dark) .account-selector-manage.btn-green-small,
+.dark .wallet-actions-stack>button.btn-green-small,
+:host-context(.dark) .wallet-actions-stack>button.btn-green-small {
+     background: rgba(34, 197, 94, 0.12) !important;
+     background-color: rgba(34, 197, 94, 0.12) !important;
+     border: 1px solid #22c55e !important;
+     border-color: #22c55e !important;
+     color: #86efac !important;
+     box-shadow: none !important;
+}
+
+.dark .account-selector-manage.btn-green-small,
+:host-context(.dark) .account-selector-manage.btn-green-small {
+     height: 38px;
+     min-height: 38px;
+     gap: 12px;
+     padding: 3.5px 10.5px;
+     font-size: 10.5px;
+     line-height: 14px;
+     font-weight: 500;
+}
+
+.dark .account-selector-generate-button:hover,
+:host-context(.dark) .account-selector-generate-button:hover,
+.dark .account-selector-manage.btn-green-small:hover,
+:host-context(.dark) .account-selector-manage.btn-green-small:hover,
+.dark .wallet-actions-stack>button.btn-green-small:hover,
+:host-context(.dark) .wallet-actions-stack>button.btn-green-small:hover {
+     background: rgba(34, 197, 94, 0.18) !important;
+     background-color: rgba(34, 197, 94, 0.18) !important;
+     border-color: #34d399 !important;
+     color: #bbf7d0 !important;
 }
 
 html.dark .mobile-drawer-actions button,

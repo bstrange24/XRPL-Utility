@@ -412,6 +412,8 @@ export class VaultUtilService {
                          DomainID: vault.DomainID || '',
                          Data: vault.Data || '',
                          vaultKind: vault.VaultKind ?? vault.vaultKind ?? 0,
+                         subscriptionDate: vault.SubscriptionDate ?? vault.subscriptionDate,
+                         redemptionDate: vault.RedemptionDate ?? vault.redemptionDate,
                          currency: asset?.currency === 'XRP' ? 'XRP' : asset?.mpt_issuance_id ? 'MPT' : asset?.currency ? 'IOU' : 'Unknown',
                          issuer: asset?.mpt_issuance_id || asset?.issuer || '',
                     };

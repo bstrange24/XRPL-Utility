@@ -112,6 +112,30 @@ describe('VaultUtilService', () => {
           expect(vault?.vaultKind).toBe(0);
      });
 
+     it('should keep closed-ended dates when fetching a vault by ID so withdrawal timing is still enforced', async () => {
+          const rippleEpochOffset = 946684800;
+          const nowMs = Date.UTC(2026, 11, 2, 12, 0, 0);
+          const redemptionDate = Math.floor(nowMs / 1000) - rippleEpochOffset + 3600;
+          spyOn((service as any).xrplCache, 'getVaultInfo').and.resolveTo({
+               result: {
+                    vault: {
+                         index: 'vault-id',
+                         Owner: 'rOwner',
+                         Asset: { currency: 'XRP' },
+                         AssetsTotal: '400000000',
+                         VaultKind: 1,
+                         RedemptionDate: redemptionDate,
+                    },
+               },
+          });
+
+          const vault = await service.getVaultById({} as any, 'vault-id');
+          const error = service.validateClosedEndedVaultAction(vault, 'withdraw', nowMs);
+
+          expect(vault?.redemptionDate).toBe(redemptionDate);
+          expect(error).toContain('Redemption Date');
+     });
+
      it('should deduplicate vault ledger objects by vault index', async () => {
           const vaults = await service.getExistingVaults(
                {

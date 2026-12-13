@@ -206,7 +206,8 @@ export class MultiSignComponent {
 
      // Combined validation for Remove Multi-Sign button
      canRemoveMultiSign = computed(() => {
-          return this.canSubmit() && this.connectionGuard.isConnectionReady();
+          const hasConfiguredSigner = this.accountConfiguratorStoreService.signers().some((signer: { Account: string; seed: string }) => !!signer.Account?.trim() || !!signer.seed?.trim());
+          return this.canSubmit() && this.connectionGuard.isConnectionReady() && (this.accountConfiguratorStoreService.multiSigningEnabled() || hasConfiguredSigner);
      });
 
      hasUserInput = computed(() => {

@@ -8,10 +8,15 @@ import { Component, Input, Output, EventEmitter } from '@angular/core';
 })
 export class ToggleSliderComponent {
      @Input() checked = false;
+     @Input() disabled = false;
      @Output() checkedChange = new EventEmitter<boolean>();
 
      onChange(event: Event) {
           const target = event.target as HTMLInputElement;
+          if (this.disabled) {
+               event.preventDefault();
+               return;
+          }
           this.checkedChange.emit(target.checked);
      }
 }

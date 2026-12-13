@@ -134,6 +134,7 @@ export class PaymentChannelCreateComponent implements OnDestroy {
      canCreatePaymentChannel = computed(() => {
           if (!this.isDestinationValid()) return false;
           if (!this.amountValidatorService.isPaymentChannelAmountValid()) return false;
+          if (this.amountValidatorService.isAmountOverSpendable(this.amount)) return false;
           if (!this.paymentChannelValidatorService.isSettleDelayValid()) return false;
 
           if (this.txUiService.wantsOptions() && this.optionsHasError()) return false;
@@ -157,6 +158,9 @@ export class PaymentChannelCreateComponent implements OnDestroy {
 
           if (this.amountValidatorService.isPaymentChannelAmountInvalid()) {
                errors.push('Amount must be greater than 0');
+          }
+          if (this.amountValidatorService.isAmountOverSpendable(this.amount)) {
+               errors.push(`Amount exceeds your spendable balance of ${this.amountValidatorService.spendableXrp()} XRP.`);
           }
 
           if (this.paymentChannelValidatorService.isSettleDelayInvalid()) {

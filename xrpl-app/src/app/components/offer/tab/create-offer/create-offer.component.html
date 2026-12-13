@@ -27,22 +27,13 @@
                </div>
           </div>
 
-          <!-- Taker Gets (Buy Side) / Taker Pays (Sell Side) Headers -->
-          <div class="side-by-side-fields">
-               <h4 class="section-heading">
-                    <lucide-icon name="dollarSign" class="section-heading-icon-green"></lucide-icon>
-                    Taker Gets – Buy Side
-               </h4>
-
-               <h4 class="section-heading">
-                    <lucide-icon name="dollarSign" class="section-heading-icon-green"></lucide-icon>
-                    Taker Pays – Sell Side
-               </h4>
-          </div>
-
           <!-- Currency Code -->
           <div class="side-by-side-fields">
-               <div class="space-y-2">
+               <div class="offer-taker-gets offer-currency-get space-y-2">
+                    <h4 class="section-heading">
+                         <lucide-icon name="dollarSign" class="section-heading-icon-green"></lucide-icon>
+                         Taker Gets – Buy Side
+                    </h4>
                     <!-- Currency Code -->
                     <div>
                          <div class="field-label">
@@ -70,7 +61,11 @@
                     <app-field-helper title="Taker Gets Currency" [items]="takerGetsCurrencyHelperItems" [show]="showTakerGetsCurrencyHelper" />
                </div>
 
-               <div class="space-y-2">
+               <div class="offer-taker-pays offer-currency-pays space-y-2">
+                    <h4 class="section-heading">
+                         <lucide-icon name="dollarSign" class="section-heading-icon-green"></lucide-icon>
+                         Taker Pays – Sell Side
+                    </h4>
                     <div>
                          <div class="field-label">
                               <label for="currencyCodeSpend" class="label-primary">Currency Code <span class="text-red-500">*</span></label>
@@ -98,7 +93,7 @@
 
           <!-- Issuers -->
           <div class="side-by-side-fields mt-3">
-               <div class="space-y-2">
+               <div class="offer-taker-gets offer-issuer-get space-y-2">
                     <!-- Issuer -->
                     <div>
                          <div class="field-label">
@@ -119,7 +114,7 @@
                     <app-field-helper title="Taker Gets Issuer" [items]="takerGetsIssuerHelperItems" [show]="showTakerGetsIssuerHelper" />
                </div>
 
-               <div class="space-y-2">
+               <div class="offer-taker-pays offer-issuer-pays space-y-2">
                     <div>
                          <div class="field-label">
                               <label for="issuerSpend" class="label-primary">Issuer <span class="text-red-500">*</span></label>
@@ -142,7 +137,7 @@
 
           <!-- Your Balances -->
           <div class="side-by-side-fields mt-3">
-               <div class="space-y-2">
+               <div class="offer-taker-gets offer-balance-get space-y-2">
                     <div>
                          <div class="field-label">
                               <label for="balance1" class="label-primary">Your Balance – Asset 1</label>
@@ -162,7 +157,7 @@
                     <app-field-helper title="Your Balance (Receive)" [items]="balance1HelperItems" [show]="showBalance1Helper" />
                </div>
 
-               <div class="space-y-2">
+               <div class="offer-taker-pays offer-balance-pays space-y-2">
                     <div>
                          <div class="field-label">
                               <label for="balance2" class="label-primary">Your Balance – Asset 2</label>
@@ -185,7 +180,7 @@
 
           <!-- Amounts -->
           <div class="side-by-side-fields mt-3">
-               <div class="space-y-2">
+               <div class="offer-taker-gets offer-amount-get space-y-2">
                     <div>
                          <div class="field-label">
                               <label for="amountTakerGets" class="label-primary">Amount – Taker Gets</label>
@@ -198,12 +193,22 @@
                               </button>
                          </div>
 
-                         <input type="text" [ngModel]="store.weWantAmount()" (ngModelChange)="store.setField('weWantAmount', $event); weWantAmountChange.emit()" placeholder="e.g. 10.5" class="input-base" />
+                         <div class="relative">
+                              <input type="text" inputmode="decimal" [ngModel]="store.weWantAmount()" (ngModelChange)="onWeWantAmountChange($event)" (blur)="weWantAmountTouched.set(store.weWantAmount().trim().length > 0)" placeholder="e.g. 10.5" class="input-base pr-12" [class.border-red-500]="isWeWantAmountInvalid()" />
+                              @if (store.weWantAmount()) {
+                              <button type="button" class="absolute inset-y-0 right-0 flex items-center px-3 text-red-500" (click)="clearWeWantAmount()" aria-label="Clear Taker Gets amount">
+                                   <lucide-icon name="x" size="16"></lucide-icon>
+                              </button>
+                              }
+                         </div>
+                         @if (isWeWantAmountInvalid()) {
+                         <p class="mt-2 text-xs text-red-600">Amount – Taker Gets must be a positive number.</p>
+                         }
                     </div>
                     <app-field-helper title="Taker Gets Amount" [items]="takerGetsAmountHelperItems" [show]="showTakerGetsAmountHelper" />
                </div>
 
-               <div class="space-y-2">
+               <div class="offer-taker-pays offer-amount-pays space-y-2">
                     <div>
                          <div class="field-label">
                               <label for="amountTakerPays" class="label-primary">Amount – Taker Pays</label>
@@ -216,7 +221,17 @@
                               </button>
                          </div>
 
-                         <input type="text" [ngModel]="store.weSpendAmount()" (ngModelChange)="store.setField('weSpendAmount', $event); weSpendAmountChange.emit()" placeholder="e.g. 10.5" class="input-base" />
+                         <div class="relative">
+                              <input type="text" inputmode="decimal" [ngModel]="store.weSpendAmount()" (ngModelChange)="onWeSpendAmountChange($event)" (blur)="weSpendAmountTouched.set(store.weSpendAmount().trim().length > 0)" placeholder="e.g. 10.5" class="input-base pr-12" [class.border-red-500]="isWeSpendAmountInvalid()" />
+                              @if (store.weSpendAmount()) {
+                              <button type="button" class="absolute inset-y-0 right-0 flex items-center px-3 text-red-500" (click)="clearWeSpendAmount()" aria-label="Clear Taker Pays amount">
+                                   <lucide-icon name="x" size="16"></lucide-icon>
+                              </button>
+                              }
+                         </div>
+                         @if (isWeSpendAmountInvalid()) {
+                         <p class="mt-2 text-xs text-red-600">Amount – Taker Pays must be a positive number.</p>
+                         }
                     </div>
                     <app-field-helper title="Taker Pays Amount" [items]="takerPaysAmountHelperItems" [show]="showTakerPaysAmountHelper" />
                </div>
@@ -281,5 +296,8 @@
                     }
                </div>
           </div>
+
      </div>
+
+     <app-validation-errors [errors]="amountValidationErrors()" title="Offer validation issues:" />
 </div>

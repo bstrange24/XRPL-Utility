@@ -1,4 +1,4 @@
-import { Component, inject, output, ChangeDetectionStrategy, signal, effect } from '@angular/core';
+import { Component, inject, output, ChangeDetectionStrategy, signal, effect, OnDestroy } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { ScrollingModule } from '@angular/cdk/scrolling';
 import { MatButtonModule } from '@angular/material/button';
@@ -19,7 +19,7 @@ import { BalanceChange } from '../../constants/account-balance.types';
      templateUrl: './account-changes-table.component.html',
      styleUrl: './account-changes-table.component.css',
 })
-export class AccountChangesTableComponent {
+export class AccountChangesTableComponent implements OnDestroy {
      public readonly store = inject(AccountChangesStoreService);
      public readonly viewModel = inject(AccountChangesViewModelService);
      public readonly txUiService = inject(TransactionUiService);
@@ -27,13 +27,21 @@ export class AccountChangesTableComponent {
 
      readonly scrolledToBottom = output<void>();
      readonly endReached = signal(false);
+     private readonly mobileMediaQuery = window.matchMedia('(max-width: 767px)');
+     readonly rowItemSize = signal(this.mobileMediaQuery.matches ? 132 : 52);
+     private readonly onMobileChange = (event: MediaQueryListEvent) => this.rowItemSize.set(event.matches ? 132 : 52);
 
      constructor() {
+          this.mobileMediaQuery.addEventListener('change', this.onMobileChange);
           effect(() => {
                if (this.store.loadingInitial()) {
                     this.endReached.set(false);
                }
           });
+     }
+
+     ngOnDestroy(): void {
+          this.mobileMediaQuery.removeEventListener('change', this.onMobileChange);
      }
 
      onScroll(event: Event): void {

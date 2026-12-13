@@ -278,7 +278,11 @@ export class RealTimeExpirationService implements OnDestroy {
           const hours = Math.floor(minutes / 60);
           const days = Math.floor(hours / 24);
 
-          if (days > 0) return `${days}d ${hours % 24}h remaining`;
+          if (days > 0) {
+              const remainingMinutes = minutes % 60;
+              const hourText = `${hours % 24}h`;
+              return remainingMinutes > 0 ? `${days}d ${hourText} ${remainingMinutes}m remaining` : `${days}d ${hourText} remaining`;
+          }
           if (hours > 0) return `${hours}h ${minutes % 60}m remaining`;
           if (minutes > 0) return `${minutes}m ${seconds % 60}s remaining`;
           return `${seconds}s remaining`;

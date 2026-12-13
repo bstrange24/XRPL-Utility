@@ -142,6 +142,17 @@ export class XrplExpirationInputComponent implements AfterViewInit, OnDestroy {
 
           if (seconds <= 0) return '';
 
+          const days = Math.floor(seconds / 86400);
+          if (days > 0) {
+               const remainingHours = Math.floor((seconds % 86400) / 3600);
+               const remainingMinutes = Math.floor((seconds % 3600) / 60);
+               const parts = [`${days}d`, `${remainingHours}h`];
+               if (remainingMinutes > 0) {
+                    parts.push(`${remainingMinutes}m`);
+               }
+               return `${parts.join(' ')} remaining`;
+          }
+
           // For less than 60 seconds, show just seconds
           if (seconds < 60) {
                return `${seconds}s`;

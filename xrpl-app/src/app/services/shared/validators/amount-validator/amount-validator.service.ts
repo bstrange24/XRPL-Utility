@@ -10,6 +10,8 @@ import { EscrowStoreService } from '../../../escrow/escrow-store/escrow-store.se
 import { ChecksStoreService } from '../../../checks/checks-store/checks-store.service';
 import { AppConstants } from '../../../../core/app.constants';
 import { VaultStoreService } from '../../../vault/vault-store/vault-store.service';
+import { XrpReserveService } from '../../xrp-reserve/xrp-reserve.service';
+import { WalletManagerService } from '../../../wallets/manager/wallet-manager.service';
 
 @Injectable({
      providedIn: 'root',
@@ -25,6 +27,35 @@ export class AmountValidatorService {
      public readonly escrowStoreService = inject(EscrowStoreService);
      public readonly checksStoreService = inject(ChecksStoreService);
      public readonly vaultStoreService = inject(VaultStoreService);
+     private readonly xrpReserveService = inject(XrpReserveService);
+     private readonly walletManagerService = inject(WalletManagerService);
+
+     private xrpToDrops(value: string): bigint | null {
+          const trimmed = value.trim();
+          if (!/^\d+(?:\.\d{1,6})?$/.test(trimmed)) return null;
+          const [whole, fraction = ''] = trimmed.split('.');
+          return BigInt(whole) * 1000000n + BigInt(fraction.padEnd(6, '0'));
+     }
+
+     readonly spendableXrp = computed(() => {
+          const reserveAmounts = this.xrpReserveService.amounts();
+          if (reserveAmounts) {
+               const drops = reserveAmounts.spendable;
+               const whole = drops / 1000000n;
+               const fraction = (drops % 1000000n).toString().padStart(6, '0').replace(/0+$/, '');
+               return fraction ? `${whole}.${fraction}` : whole.toString();
+          }
+
+          const wallet = this.walletManagerService.getSelectedWallet();
+          return (wallet?.spendableXrp || wallet?.balance || '0').toString();
+     });
+
+     isAmountOverSpendable(amount: string | null | undefined): boolean {
+          if (amount == null || amount.trim() === '') return false;
+          const amountDrops = this.xrpToDrops(amount);
+          const spendableDrops = this.xrpToDrops(this.spendableXrp());
+          return amountDrops !== null && spendableDrops !== null && amountDrops > spendableDrops;
+     }
 
      // Simplified validation - just amount and options now
      isAmountValid = computed(() => {

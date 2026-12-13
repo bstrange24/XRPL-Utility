@@ -70,3 +70,46 @@
      position: absolute;
      right: 4px;
 }
+
+:host-context(.dark) .date-preset-button {
+     background: var(--dark-surface) !important;
+     border-color: var(--dark-border) !important;
+     color: var(--dark-text-muted) !important;
+}
+
+:host-context(.dark) .date-preset-button:hover {
+     background: var(--dark-surface-raised) !important;
+     border-color: var(--dark-accent) !important;
+     color: #86efac !important;
+}
+
+:host-context(.dark) .date-preset-button[aria-pressed='true'] {
+     background: rgba(34, 197, 94, 0.16) !important;
+     border-color: var(--dark-accent) !important;
+     color: #86efac !important;
+}
+
+:host-context(.dark) .direction-options {
+     background: var(--dark-surface-soft);
+     border-color: var(--dark-border) !important;
+}
+
+:host-context(.dark) .direction-option {
+     background: transparent;
+     color: var(--dark-text-muted) !important;
+}
+
+:host-context(.dark) .direction-option:hover {
+     background: var(--dark-surface-raised) !important;
+     color: var(--dark-text) !important;
+}
+
+:host-context(.dark) .direction-option[aria-pressed='true'] {
+     background: rgba(34, 197, 94, 0.16) !important;
+     color: #86efac !important;
+}
+
+:host-context(.dark) .date-preset-button:focus-visible,
+:host-context(.dark) .direction-option:focus-visible {
+     box-shadow: 0 0 0 2px rgba(34, 197, 94, 0.35);
+}

@@ -123,7 +123,11 @@
                <div class="mt-2">
                     @if (isAmountInvalid()) {
                     <p class="form-error mt-2">Invalid amount format. Please enter a valid number.</p>
-                    } @if (!isAmountInvalid() && parseFloat(clawbackAmount) > 0) {
+                    } @else if (isAmountExceedsCoverBalance()) {
+                    <p class="form-error mt-2">Amount exceeds the available first-loss capital balance of {{ selectedBrokerCoverBalance() }}.</p>
+                    } @else if (isAmountExceedsMaximum()) {
+                    <p class="form-error mt-2">Amount cannot exceed the minimum cover required of {{ selectedBrokerMinimumCoverRequired() }}.</p>
+                    } @if (!isAmountInvalid() && !isAmountExceedsCoverBalance() && !isAmountExceedsMaximum() && parseFloat(clawbackAmount) > 0) {
                     <p class="text-xs text-green-600">Valid amount</p>
                     }
                </div>

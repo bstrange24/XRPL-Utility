@@ -8,7 +8,6 @@ import { TrustlineUtilService } from '../../../../services/trustlines/trustline-
 import { CurrencyStoreService } from '../../../../services/currency/currency-store/currency-store.service';
 import { FocusBorderDirective } from '../../../../services/shared/focus-border/focus-border.directive';
 import * as xrpl from 'xrpl';
-import { convertStringToHex } from 'xrpl';
 import { NgIcon } from '@ng-icons/core';
 import { LucideAngularModule } from 'lucide-angular';
 import { AppConstants } from '../../../../core/app.constants';
@@ -51,6 +50,8 @@ export class TrustlineIssuersComponent {
      removeIssuerInteracted = signal(false);
      isRemoveCurrencyValid = signal(true);
      isRemoveIssuerValid = signal(true);
+     isCurrencyCodeTouched = signal(false);
+     currencyCodeErrorMessage = signal('');
 
      handleRemoveCurrencySearchQueryChange(query: string) {
           const trimmedQuery = query?.trim() ?? '';
@@ -90,37 +91,79 @@ export class TrustlineIssuersComponent {
 
      validationErrorMessages = computed(() => {
           const errors: string[] = [];
+          errors.push(...this.addValidationErrorMessages());
+          errors.push(...this.removeValidationErrorMessages());
+          return errors;
+     });
+
+     addValidationErrorMessages = computed(() => {
+          const errors: string[] = [];
+          if (this.isCurrencyCodeTouched() && this.hasInvalidCurrencyCode()) {
+               errors.push(this.currencyCodeErrorMessage() || 'Invalid Currency Code.');
+          }
+          if (this.isInvalidAddress()) errors.push('Please enter a valid XRP address.');
+          return errors;
+     });
+
+     removeValidationErrorMessages = computed(() => {
+          const errors: string[] = [];
           if (this.removeCurrencyInteracted() && this.removeCurrencySearchQuery() && !this.isRemoveCurrencyValid()) {
                errors.push('No matching currency found.');
           }
           if (this.removeIssuerInteracted() && this.removeIssuerSearchQuery() && !this.isRemoveIssuerValid()) {
                errors.push('No matching issuer found.');
           }
-          if (this.hasInvalidCurrencyCode()) errors.push('Invalid Currency Code');
-          if (this.isInvalidAddress()) errors.push('Please enter a valid XRP address.');
           return errors;
      });
+
+     onNewCurrencyChange(value: string): void {
+          this.isCurrencyCodeTouched.set(true);
+          this.currencyStoreService.setField('newCurrency', value);
+          const code = value?.trim() ?? '';
+          if (!code) {
+               this.currencyCodeErrorMessage.set('');
+               return;
+          }
+          this.currencyCodeErrorMessage.set(this.getCurrencyCodeErrorMessage(code));
+     }
+
+     clearNewCurrency(): void {
+          this.isCurrencyCodeTouched.set(false);
+          this.currencyCodeErrorMessage.set('');
+          this.currencyStoreService.setField('newCurrency', '');
+     }
+
+     private getCurrencyCodeErrorMessage(code: string): string {
+          if (code.toUpperCase() === 'XRP') {
+               return 'XRP is reserved and cannot be added as an issued currency.';
+          }
+          if (/^[A-Fa-f0-9]{40}$/.test(code)) {
+               return '';
+          }
+          if (/^[A-Za-z0-9]{3}$/.test(code)) {
+               return '';
+          }
+          if (/^[A-Za-z0-9]{4,20}$/.test(code)) {
+               return '';
+          }
+          if (code.length > 20) {
+               return 'Currency Code must be 3–20 characters or a 40-character hexadecimal code.';
+          }
+          if (code.length < 3) {
+               return 'Currency Code must be at least 3 characters.';
+          }
+          return 'Currency Code must contain only letters and numbers, or be a 40-character hexadecimal code.';
+     }
 
      hasValidCurrencyCode = computed(() => {
           const code = this.currencyStoreService.newCurrency()?.trim();
           if (!code) return false;
 
-          // Reject raw XRP
           if (code.toUpperCase() === 'XRP') return false;
+          if (/^[A-Fa-f0-9]{40}$/.test(code)) return true;
+          if (/^[A-Za-z0-9]{3,20}$/.test(code)) return true;
 
-          // If user already entered a valid 3-char code, accept it
-          if (/^[A-Za-z0-9?!@#$%^&*<>(){}[\]|]{3}$/.test(code)) {
-               return true;
-          }
-
-          // Otherwise, assume it's a ticker like "APEX" and convert to hex
-          try {
-               const hexCode = convertStringToHex(code).padEnd(40, '0').toUpperCase();
-               // Validate the converted hex is 40 chars and doesn't start with 00
-               return /^[A-F0-9]{40}$/.test(hexCode) && !hexCode.startsWith('00');
-          } catch {
-               return false;
-          }
+          return false;
      });
 
      // hasValidCurrencyCode = computed(() => {

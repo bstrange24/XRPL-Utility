@@ -222,6 +222,25 @@ describe('CancelOfferTabComponent', () => {
                component.toggleOfferSelection(offer);
                expect(component.selectedOfferSequences()).not.toContain(1);
           });
+
+          it('should clear the search and close the dropdown after selecting an exact search match', () => {
+               component.offerSearchQuery.set('1');
+               spyOn(component, 'closeOfferDropdown').and.callThrough();
+
+               component.toggleOfferSelection(mockOffers[0]);
+
+               expect(component.closeOfferDropdown).toHaveBeenCalled();
+               expect(component.offerSearchQuery()).toBe('');
+          });
+
+          it('should keep the dropdown open for multi-select without an exact search', () => {
+               component.offerSearchQuery.set('');
+               spyOn(component, 'closeOfferDropdown');
+
+               component.toggleOfferSelection(mockOffers[0]);
+
+               expect(component.closeOfferDropdown).not.toHaveBeenCalled();
+          });
      });
 
      describe('toggleSelectAllOffers', () => {
@@ -300,8 +319,10 @@ describe('CancelOfferTabComponent', () => {
                     hasAttached: jasmine.createSpy('hasAttached').and.returnValue(true),
                };
                (component as any).offerOverlayRef = mockOverlayRef;
+               component.offerSearchQuery.set('17741');
                component.closeOfferDropdown();
                expect(mockOverlayRef.dispose).toHaveBeenCalled();
+               expect(component.offerSearchQuery()).toBe('');
           });
      });
 

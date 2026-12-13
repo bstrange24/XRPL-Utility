@@ -69,10 +69,10 @@
 
 <!-- ==================== DROPDOWN TEMPLATE (CDK Overlay) ==================== -->
 <ng-template #offerDropdownTemplate>
-     <div class="absolute z-50 mt-1 w-full rounded-xl border border-gray-200 bg-white shadow-lg">
+     <div class="absolute z-50 mt-1 w-full rounded-xl border border-gray-200 bg-white shadow-lg" (mouseleave)="highlightedOfferIndex.set(-1)">
           <div class="max-h-[340px] overflow-y-auto rounded-xl">
                <!-- Header -->
-               <div class="sticky top-0 flex items-center justify-between border-b border-gray-200 bg-gray-50 px-4 py-2">
+               <div class="sticky top-0 flex items-center justify-between border-b border-gray-200 bg-gray-50 px-4 py-2" (mouseenter)="highlightedOfferIndex.set(-1)">
                     <label class="flex cursor-pointer items-center gap-2 select-none text-sm font-semibold text-gray-700">
                          <input type="checkbox" [checked]="allOffersSelected()" (change)="toggleSelectAllOffers()" class="h-4 w-4 rounded border-gray-300 text-blue-600 focus:ring-blue-500" />
                          <span>Select All</span>

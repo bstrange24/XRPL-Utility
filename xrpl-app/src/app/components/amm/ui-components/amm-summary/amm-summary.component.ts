@@ -230,6 +230,7 @@ export class AmmSummaryComponent {
           const wallet = this.walletManagerService?.getSelectedWallet();
           if (!wallet?.address) {
                this.fetchedPools.set([]);
+               this.ammStoreService.setField('ammPoolCount', 0);
                return;
           }
 
@@ -266,9 +267,11 @@ export class AmmSummaryComponent {
                }
 
                this.fetchedPools.set(pools);
+               this.ammStoreService.setField('ammPoolCount', pools.length);
           } catch (error) {
                console.error('Failed to fetch AMM pools for wallet:', error);
                this.fetchedPools.set([]);
+               this.ammStoreService.setField('ammPoolCount', 0);
           } finally {
                this.isLoading.set(false);
           }

@@ -207,6 +207,18 @@ export class LendingBrokerCoverClawbackComponent {
           return amountNum > maxNum;
      }
 
+     isAmountExceedsCoverBalance(): boolean {
+          const amount = this.clawbackAmount;
+          if (!amount) return false;
+          const coverBalance = this.selectedBrokerCoverBalance();
+          if (!coverBalance) return false;
+
+          const amountNum = parseFloat(amount);
+          const coverNum = parseFloat(coverBalance);
+          if (isNaN(amountNum) || isNaN(coverNum)) return false;
+          return amountNum > coverNum;
+     }
+
      // Computed validation
      canCoverClawback = computed(() => {
           const hasBrokerSelected = !!this.loanBrokerStoreService.selectedBrokerId();
@@ -224,6 +236,7 @@ export class LendingBrokerCoverClawbackComponent {
 
                // Check if amount exceeds maximum allowed
                if (this.isAmountExceedsMaximum()) return false;
+               if (this.isAmountExceedsCoverBalance()) return false;
           }
 
           return true;
@@ -258,6 +271,9 @@ export class LendingBrokerCoverClawbackComponent {
                     if (this.isAmountExceedsMaximum()) {
                          const maxAllowed = this.selectedBrokerMinimumCoverRequired();
                          errors.push(`Amount cannot exceed the minimum cover required of ${maxAllowed}.`);
+                    }
+                    if (this.isAmountExceedsCoverBalance()) {
+                         errors.push(`Amount exceeds the available first-loss capital balance of ${this.selectedBrokerCoverBalance()}.`);
                     }
                }
           }

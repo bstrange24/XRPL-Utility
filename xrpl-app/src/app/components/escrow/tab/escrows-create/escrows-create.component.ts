@@ -275,6 +275,9 @@ export class EscrowsCreateComponent implements OnDestroy {
           if (!amountStr || !amountValid) {
                return false;
           }
+          if (this.currencyStoreService.currency() === 'XRP' && this.amountValidatorService.isAmountOverSpendable(amountStr)) {
+               return false;
+          }
 
           if (this.isConditional) {
                // Condition validation - only check format if condition is provided
@@ -364,6 +367,9 @@ export class EscrowsCreateComponent implements OnDestroy {
           if (amountStr) {
                const err = this.escrowValidatorService.getAmountErrorMessage();
                if (err) errors.push(err);
+               if (this.currencyStoreService.currency() === 'XRP' && this.amountValidatorService.isAmountOverSpendable(amountStr)) {
+                    errors.push(`Amount exceeds your spendable balance of ${this.amountValidatorService.spendableXrp()} XRP.`);
+               }
           }
 
           if (this.isConditional) {
