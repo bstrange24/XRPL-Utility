@@ -68,6 +68,7 @@ export class EscrowsCreateComponent implements OnDestroy {
                     this.escrowStoreService.setEscrowCancelAfterExpirationDate('');
                     this.escrowStoreService.setEscrowFinishAfterExpirationDate('');
                     this.xrplTxOptionsStore.setIsExpirationEnabled(false);
+                    this.xrplTxOptionsStore.setField('destinationTag', '');
                }
           });
      }
@@ -81,6 +82,7 @@ export class EscrowsCreateComponent implements OnDestroy {
      readonly escrowDestTagHelperItems = AppConstants.ESCROW_DEST_TAG_HELPER_ITEMS;
      readonly escrowConditionHelperItems = AppConstants.ESCROW_CONDITION_HELPER_ITEMS;
      readonly escrowFulfillmentHelperItems = AppConstants.ESCROW_FULFILLMENT_HELPER_ITEMS;
+     readonly optionalFieldsHelperItems = AppConstants.OPTIONAL_FIELDS_HELPER_ITEMS;
 
      private readonly optionsHasError = signal(false);
      private readonly optionsErrorMsg = signal('');
@@ -117,6 +119,7 @@ export class EscrowsCreateComponent implements OnDestroy {
      showEscrowMptHelper = signal(false);
      showEscrowDestinationHelper = signal(false);
      showEscrowDestTagHelper = signal(false);
+     showOptionalFieldsHelper = signal(false);
      showEscrowConditionHelper = signal(false);
      showEscrowFulfillmentHelper = signal(false);
      isFocused = signal(false);
@@ -251,6 +254,10 @@ export class EscrowsCreateComponent implements OnDestroy {
      onOptionsToggled(enabled: boolean) {
           this.txUiService.toggleOptions(enabled);
           this.optionsToggled.emit(enabled);
+     }
+
+     toggleOptionalFieldsHelper() {
+          this.showOptionalFieldsHelper.update(value => !value);
      }
 
      onOptionsValidationChange(validation: { hasError: boolean; message: string; errors: string[] }) {

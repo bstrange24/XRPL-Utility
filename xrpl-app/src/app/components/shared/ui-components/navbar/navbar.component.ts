@@ -147,7 +147,7 @@ export class NavbarComponent {
      }
 
      isAdvancedActive(): boolean {
-          const routes = ['/fund-wallets', '/create-liquidity'];
+          const routes = ['/fund-wallets', '/create-liquidity', '/xrpl-hex-visualizer', '/xrpl-binary-visualizer'];
           return routes.some(route => this.router.url === route || this.router.url.startsWith(route + '?'));
      }
 

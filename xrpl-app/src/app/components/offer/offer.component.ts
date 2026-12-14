@@ -12,7 +12,7 @@ import { WalletManagerService, Wallet } from '../../services/wallets/manager/wal
 import { WalletDataService } from '../../services/wallets/refresh-wallet/refresh-wallets.service';
 import { TransactionOptionsComponent } from '../shared/transaction-options/transaction-options.component';
 import { TransactionPreviewComponent } from '../shared/transaction-preview/transaction-preview.component';
-import { SelectItem } from '../shared/ui-components/select-search-dropdown/select-search-dropdown.component';
+import { SelectItem, SelectSearchDropdownComponent } from '../shared/ui-components/select-search-dropdown/select-search-dropdown.component';
 import { ToastService } from '../../services/utils/toast/toast.service';
 import { TrustlineCurrencyService } from '../../services/trustlines/trustline-currency/trustline-currency.service';
 import { ActivatedRoute } from '@angular/router';
@@ -39,11 +39,16 @@ import { OfferCurrencyService } from '../../services/offer/offer-currency/offer-
 import { RightPanelService } from '../../services/utils/right-panel/right-panel.service';
 import { ButtonTooltipComponent } from '../shared/button-tooltip/button-tooltip.component';
 import { PermissionedDomainStoreService } from '../../services/permissioned-domain/permissioned-domain-store/permissioned-domain-store.service';
+import { ToggleSliderComponent } from '../shared/toggle-slider/toggle-slider.component';
+import { FieldHelperComponent } from '../shared/field-helper/field-helper.component';
+import { DomainIdValidatorService } from '../../services/shared/validators/domain-id-validator/domain-id-validator.service';
+import { NgIcon } from '@ng-icons/core';
+import { FocusBorderDirective } from '../../services/shared/focus-border/focus-border.directive';
 
 @Component({
      selector: 'app-offer',
      standalone: true,
-     imports: [CommonModule, FormsModule, LucideAngularModule, ButtonTooltipComponent, OverlayModule, TransactionOptionsComponent, ExecutionTimeDisplayComponent, TabMenuWithInfoComponent, WarningMessageComponent, TransactionPreviewComponent, OfferFieldsComponent],
+     imports: [CommonModule, FormsModule, LucideAngularModule, ButtonTooltipComponent, OverlayModule, TransactionOptionsComponent, ExecutionTimeDisplayComponent, TabMenuWithInfoComponent, WarningMessageComponent, TransactionPreviewComponent, OfferFieldsComponent, ToggleSliderComponent, FieldHelperComponent, SelectSearchDropdownComponent, NgIcon, FocusBorderDirective],
      templateUrl: './offer.component.html',
      styleUrl: './offer.component.css',
      changeDetection: ChangeDetectionStrategy.OnPush,
@@ -60,9 +65,14 @@ export class CreateOfferComponent extends WalletDestinationBase implements OnIni
      public readonly offerTransactionOrchestratorService = inject(OfferTransactionOrchestratorService);
      public readonly offerUtilsService = inject(OfferUtilsService);
      public readonly permissionedDomainStoreService = inject(PermissionedDomainStoreService);
+     public readonly domainIdValidatorService = inject(DomainIdValidatorService);
      private readonly rightPanelService = inject(RightPanelService);
      public readonly tabs = OFFER_TABS;
      public readonly tabMeta = OFFER_TAB_META;
+     readonly optionalFieldsHelperItems = AppConstants.OPTIONAL_FIELDS_HELPER_ITEMS;
+     readonly domainIdHelperItems = AppConstants.DOMAIN_ID_HELPER_ITEMS;
+     readonly showOptionalFieldsHelper = signal(false);
+     readonly showDomainIdHelper = signal(false);
 
      readonly permissionedDomainItems = computed<SelectItem[]>(() => {
           const walletAddress = this.currentWallet()?.classicAddress;
@@ -91,6 +101,11 @@ export class CreateOfferComponent extends WalletDestinationBase implements OnIni
                .sort((a, b) => a.id.localeCompare(b.id));
      });
 
+     readonly selectedPermissionedDomainItem = computed(() => {
+          const domainId = this.permissionedDomainStoreService.domainId();
+          return this.permissionedDomainItems().find(item => item.id === domainId) ?? null;
+     });
+
      private isInitialized = false;
      private currencySyncInProgress = false;
      readonly activeTabForRequirements = computed(() => this.offerTransactionViewModelService.activeTab());
@@ -100,6 +115,13 @@ export class CreateOfferComponent extends WalletDestinationBase implements OnIni
           super(walletManager, transactionUiService, transactionDropdownService, walletDataService, txEnvironmentService, copyUtilService, toastService, acccountDataService, route, storageService);
 
           this.txUiService.clearAllOptionsAndMessages();
+
+          effect(() => {
+               if (!this.txUiService.wantsOptions()) {
+                    this.permissionedDomainStoreService.resetDomainFields();
+                    this.offerStoreService.setField('domainId', '');
+               }
+          });
 
           // FIXED: Use runInInjectionContext and prevent race conditions
           effect(() => {
@@ -576,6 +598,24 @@ export class CreateOfferComponent extends WalletDestinationBase implements OnIni
           }
 
           return '';
+     }
+
+     toggleOptionalFieldsHelper(): void {
+          this.showOptionalFieldsHelper.update(value => !value);
+     }
+
+     toggleDomainIdHelper(): void {
+          this.showDomainIdHelper.update(value => !value);
+     }
+
+     toggleOptions(enabled: boolean): void {
+          this.txUiService.wantsOptions.set(enabled);
+     }
+
+     onPermissionedDomainSelected(item: SelectItem | null): void {
+          const domainId = item?.id ?? '';
+          this.permissionedDomainStoreService.setField('domainId', domainId);
+          this.offerStoreService.setField('domainId', domainId);
      }
 
      protected clearInputFields(): void {

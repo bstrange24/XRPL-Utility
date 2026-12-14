@@ -235,6 +235,12 @@
      width: 100%;
      max-width: 1600px;
      justify-self: center;
+     border: 0;
+}
+
+.workspace-main>.flex-1,
+.workspace-main>.flex-1>.overflow-auto {
+     border: 0;
 }
 
 .wallet-drawer {

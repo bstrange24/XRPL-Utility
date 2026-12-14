@@ -1,0 +1,64 @@
+<header class="binary-header">
+     <div class="binary-heading">
+          <ng-icon name="heroCube" size="24" class="section-heading-icon-green" aria-hidden="true"></ng-icon>
+          <h2>XRPL Binary Visualizer</h2>
+     </div>
+     <p>Decode XRPL STObject binary into a readable field tree, or encode a JSON STObject back into hexadecimal.</p>
+</header>
+
+<section class="binary-page">
+     <div class="binary-tabs" role="tablist" aria-label="Binary visualizer mode">
+          <button type="button" role="tab" [class.active]="mode === 'decode'" [attr.aria-selected]="mode === 'decode'" (click)="setMode('decode')">Decode binary</button>
+          <button type="button" role="tab" [class.active]="mode === 'encode'" [attr.aria-selected]="mode === 'encode'" (click)="setMode('encode')">Encode JSON</button>
+     </div>
+
+     <div class="binary-input-card">
+          <label for="binary-input">{{ mode === 'decode' ? 'Binary hexadecimal' : 'STObject JSON' }}</label>
+          <textarea id="binary-input" rows="9" [(ngModel)]="input" [placeholder]="mode === 'decode' ? decodePlaceholder : encodePlaceholder" spellcheck="false"></textarea>
+          <div class="binary-actions">
+               <button type="button" class="btn-primary" (click)="process()">{{ mode === 'decode' ? 'Decode' : 'Encode' }}</button>
+               <button type="button" class="btn-ghost" [disabled]="!input" (click)="clear()">Clear</button>
+               @if (byteCount()) { <span class="binary-count">{{ byteCount() }} bytes</span> }
+          </div>
+          @if (error()) { <p class="binary-error" role="alert">{{ error() }}</p>; }
+     </div>
+
+     @if (encodedHex()) {
+     <article class="binary-output-card">
+          <div class="binary-output-heading">
+               <h3>Encoded HEX</h3>
+               <button type="button" class="binary-copy" (click)="copy(encodedHex())" aria-label="Copy encoded HEX">
+                    <ng-icon name="heroClipboardDocumentList" size="15"></ng-icon>
+               </button>
+          </div>
+          <code class="binary-hex">{{ encodedHex() }}</code>
+     </article>
+     }
+
+     @if (rows().length) {
+     <div class="binary-results">
+          <article class="binary-tree-card">
+               <h3>STObject tree</h3>
+               <div class="binary-tree" role="table" aria-label="Decoded XRPL fields">
+                    @for (row of rows(); track $index) {
+                    <div class="binary-tree-row" role="row" [class.binary-tree-root-row]="row.depth === 0" [style.padding-left.px]="row.depth === 0 ? 18 : row.depth * 18">
+                         <span class="binary-key" role="rowheader">{{ row.key }}</span>
+                         <span class="binary-type" role="cell">{{ row.type }}</span>
+                         @if (row.value) { <code class="binary-value" role="cell">{{ row.value }}</code> }
+                    </div>
+                    }
+               </div>
+          </article>
+
+          <article class="binary-output-card">
+               <div class="binary-output-heading">
+                    <h3>JSON</h3>
+                    <button type="button" class="binary-copy" (click)="copy(jsonOutput())" aria-label="Copy JSON">
+                         <ng-icon name="heroClipboardDocumentList" size="15"></ng-icon>
+                    </button>
+               </div>
+               <pre>{{ jsonOutput() }}</pre>
+          </article>
+     </div>
+     }
+</section>

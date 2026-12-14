@@ -36,6 +36,7 @@ import { ConnectionGuardService } from '../../../services/shared/connection-guar
 import { RightPanelService } from '../../../services/utils/right-panel/right-panel.service';
 import { EscrowRequirementsInfoComponent } from '../ui-components/escrow-requirements-info/escrow-requirements-info.component';
 import { EscrowSummaryComponent } from '../ui-components/escrow-summary/escrow-summary.component';
+import { TagValidatorService } from '../../../services/shared/validators/tag-validator/tag-validator.service';
 
 @Component({
      standalone: true,
@@ -60,6 +61,7 @@ export abstract class EscrowBaseComponent extends WalletDestinationBase implemen
      public readonly escrowUtilService = inject(EscrowUtilService);
      public readonly escrowStoreService = inject(EscrowStoreService);
      public readonly mptStoreService = inject(MptStoreService);
+     public readonly tagValidatorService = inject(TagValidatorService);
      private readonly rightPanelService = inject(RightPanelService);
      public readonly timeMenuTabs = TIME_ESCROW_TABS;
      public readonly timeTabMeta = TIME_ESCROW_TAB_META;
@@ -70,6 +72,10 @@ export abstract class EscrowBaseComponent extends WalletDestinationBase implemen
      public canFinishEscrowForm = signal<boolean>(false);
      public canCancelEscrowForm = signal<boolean>(false);
      public resetTrigger = input<number>(0);
+     public readonly optionalFieldsHelperItems = AppConstants.OPTIONAL_FIELDS_HELPER_ITEMS;
+     public readonly escrowDestTagHelperItems = AppConstants.ESCROW_DEST_TAG_HELPER_ITEMS;
+     public readonly showOptionalFieldsHelper = signal(false);
+     public readonly showEscrowDestTagHelper = signal(false);
      private readonly _lastIntendedDestination = signal<string>('');
      public readonly lastIntendedDestination = computed(() => this._lastIntendedDestination());
 
@@ -537,6 +543,14 @@ export abstract class EscrowBaseComponent extends WalletDestinationBase implemen
 
      toggleOptions(enabled: boolean): void {
           this.txUiService.wantsOptions.set(enabled);
+     }
+
+     toggleOptionalFieldsHelper(): void {
+         this.showOptionalFieldsHelper.update(value => !value);
+     }
+
+     toggleDestinationTagHelper(): void {
+         this.showEscrowDestTagHelper.update(value => !value);
      }
 
      private async syncAfterSelection(load = true) {

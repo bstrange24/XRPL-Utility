@@ -1,0 +1,36 @@
+<header class="visualizer-header">
+     <div class="visualizer-heading">
+          <ng-icon name="heroCodeBracket" size="24" class="section-heading-icon-green" aria-hidden="true"></ng-icon>
+          <h2>XRPL HEX Visualizer</h2>
+     </div>
+     <p>Convert hexadecimal values into text, bytes, binary, integers, Base64, and XRPL account identifiers.</p>
+</header>
+
+<section class="visualizer-page">
+     <div class="visualizer-input-card">
+          <label for="hex-input">Hexadecimal string</label>
+          <textarea id="hex-input" rows="5" [(ngModel)]="hexInput" (ngModelChange)="convert()" placeholder="e.g. 5354584C 697374" spellcheck="false"></textarea>
+          <div class="visualizer-actions">
+               <button type="button" class="btn-primary" (click)="convert()">Convert</button>
+               <button type="button" class="btn-ghost" [disabled]="!hexInput" (click)="clear()">Clear</button>
+               @if (bytesCount()) { <span class="visualizer-count">{{ bytesCount() }} bytes</span> }
+          </div>
+          @if (error()) { <p class="visualizer-error" role="alert">{{ error() }}</p>; }
+     </div>
+
+     @if (fields().length) {
+     <div class="visualizer-results">
+          @for (field of fields(); track field.label) {
+          <article class="visualizer-result">
+               <div class="visualizer-result-heading">
+                    <span>{{ field.label }}</span>
+                    <button type="button" class="visualizer-copy" (click)="copy(field.value)" [attr.aria-label]="'Copy ' + field.label">
+                         <ng-icon name="heroClipboardDocumentList" size="15"></ng-icon>
+                    </button>
+               </div>
+               <code>{{ field.value }}</code>
+          </article>
+          }
+     </div>
+     }
+</section>

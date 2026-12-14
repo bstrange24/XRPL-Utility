@@ -201,46 +201,6 @@
                     <app-field-helper title="Destination" [items]="escrowDestinationHelperItems" [show]="showEscrowDestinationHelper" />
                </div>
 
-               <!-- Destination Tag -->
-               <div class="space-y-2">
-                    <div>
-                         <div class="field-label">
-                              <label for="destinationTag" class="label-primary">Destination Tag</label>
-                         </div>
-
-                         <div class="flex items-center gap-2">
-                              <p class="text-secondary">Destination Tag identifies the recipient within a shared address.</p>
-                              <button type="button" (click)="toggleDestinationTagHelper()" class="text-gray-400 hover:text-gray-600 pb-2">
-                                   <ng-icon name="heroQuestionMarkCircle" size="14" />
-                              </button>
-                         </div>
-
-                         <div class="relative">
-                              <input
-                                   type="text"
-                                   inputmode="numeric"
-                                   class="input-base-with-validation"
-                                   app-focus-border
-                                   [isValid]="!tagValidatorService.isDestinationTagInvalid()"
-                                   [isInvalid]="tagValidatorService.isDestinationTagInvalid()"
-                                   (keydown)="utilsService.preventNegative($event)"
-                                   (keypress)="tagValidatorService.onDestinationTagKeyPress($event)"
-                                   (input)="tagValidatorService.onDestinationTagInput($event)"
-                                   (blur)="tagValidatorService.onDestinationTagBlur($event)"
-                                   [ngModel]="xrplTxOptionsStore.destinationTag()"
-                                   (ngModelChange)="xrplTxOptionsStore.setField('destinationTag', $event)"
-                                   placeholder="e.g. 1123456"
-                              />
-
-                              @if (xrplTxOptionsStore.destinationTag() && xrplTxOptionsStore.destinationTag()!.trim().length > 0) {
-                              <button type="button" (click)="this.xrplTxOptionsStore.setField('destinationTag', '')" class="clearInputXmark" aria-label="Clear Source Tag Field">
-                                   <lucide-icon name="x" size="16"></lucide-icon>
-                              </button>
-                              }
-                         </div>
-                    </div>
-                    <app-field-helper title="Destination Tag" [items]="escrowDestTagHelperItems" [show]="showEscrowDestTagHelper" />
-               </div>
           </div>
 
           <!-- Condition & Fulfillment (Conditional Escrow Only) -->

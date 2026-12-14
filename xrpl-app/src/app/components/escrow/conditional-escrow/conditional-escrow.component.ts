@@ -15,11 +15,15 @@ import { EscrowsCancelComponent } from '../tab/escrows-cancel/escrows-cancel.com
 import { EscrowsCreateComponent } from '../tab/escrows-create/escrows-create.component';
 import { EscrowsFinishComponent } from '../tab/escrows-finish/escrows-finish.component';
 import { ButtonTooltipComponent } from '../../shared/button-tooltip/button-tooltip.component';
+import { ToggleSliderComponent } from '../../shared/toggle-slider/toggle-slider.component';
+import { FieldHelperComponent } from '../../shared/field-helper/field-helper.component';
+import { FocusBorderDirective } from '../../../services/shared/focus-border/focus-border.directive';
+import { NgIcon } from '@ng-icons/core';
 
 @Component({
      selector: 'app-conditional-escrow',
      standalone: true,
-     imports: [CommonModule, FormsModule, LucideAngularModule, ButtonTooltipComponent, OverlayModule, TransactionPreviewComponent, ExecutionTimeDisplayComponent, TabMenuWithInfoComponent, WarningMessageComponent, MatSlideToggleModule, TransactionOptionsComponent, EscrowsCreateComponent, EscrowsCancelComponent, EscrowsFinishComponent],
+     imports: [CommonModule, FormsModule, LucideAngularModule, ButtonTooltipComponent, OverlayModule, TransactionPreviewComponent, ExecutionTimeDisplayComponent, TabMenuWithInfoComponent, WarningMessageComponent, MatSlideToggleModule, TransactionOptionsComponent, EscrowsCreateComponent, EscrowsCancelComponent, EscrowsFinishComponent, ToggleSliderComponent, FieldHelperComponent, FocusBorderDirective, NgIcon],
      templateUrl: './conditional-escrow.component.html',
      styleUrl: './conditional-escrow.component.css',
      changeDetection: ChangeDetectionStrategy.OnPush,

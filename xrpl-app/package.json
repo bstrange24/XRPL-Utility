@@ -92,6 +92,7 @@
           "ngx-toastr": "^19.1.0",
           "prismjs": "^1.30.0",
           "process": "^0.11.10",
+          "ripple-binary-codec": "^2.11.1",
           "ripple-keypairs": "^2.0.0",
           "ripple-lib-transactionparser": "^0.8.2",
           "rxjs": "~7.8.0",

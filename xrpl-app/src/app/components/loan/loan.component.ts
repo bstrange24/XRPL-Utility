@@ -55,11 +55,16 @@ import { LoanStoreService } from '../../services/loan/loan-store/loan-store.serv
 import { LoanBrokerStoreService } from '../../services/loan-broker/loan-broker-store/loan-broker-store.service';
 import { LoanBrokerUtilService } from '../../services/loan-broker/loan-broker-util/loan-broker-util.service';
 import { LoanRequirementsInfoComponent } from './ui-components/loan-requirements-info/loan-requirements-info.component';
+import { ToggleSliderComponent } from '../shared/toggle-slider/toggle-slider.component';
+import { FieldHelperComponent } from '../shared/field-helper/field-helper.component';
+import { NgIcon } from '@ng-icons/core';
+import { InputIconsComponent } from '../shared/input-icons/input-icons.component';
+import { FocusBorderDirective } from '../../services/shared/focus-border/focus-border.directive';
 
 @Component({
      selector: 'app-loan',
      standalone: true,
-     imports: [WorkflowStepperComponent, CommonModule, FormsModule, LucideAngularModule, ButtonTooltipComponent, OverlayModule, TransactionPreviewComponent, ExecutionTimeDisplayComponent, TabMenuWithInfoComponent, WarningMessageComponent, TransactionOptionsComponent, LoanSetComponent, LoanPayComponent, LoanDeleteComponent],
+     imports: [WorkflowStepperComponent, CommonModule, FormsModule, LucideAngularModule, ButtonTooltipComponent, OverlayModule, TransactionPreviewComponent, ExecutionTimeDisplayComponent, TabMenuWithInfoComponent, WarningMessageComponent, TransactionOptionsComponent, LoanSetComponent, LoanPayComponent, LoanDeleteComponent, ToggleSliderComponent, FieldHelperComponent, NgIcon, InputIconsComponent, FocusBorderDirective],
      templateUrl: './loan.component.html',
      styleUrl: './loan.component.css',
      changeDetection: ChangeDetectionStrategy.OnPush,
@@ -99,6 +104,10 @@ export class LoanComponent extends WalletDestinationBase implements OnInit, OnDe
      public canCreateLoan = signal(false);
      public canPayLoan = signal(false);
      public canDeleteLoan = signal(false);
+     readonly optionalFieldsHelperItems = AppConstants.OPTIONAL_FIELDS_HELPER_ITEMS;
+     readonly dataHelperItems = AppConstants.LOAN_DATA_HELPER_ITEMS || [];
+     readonly showOptionalFieldsHelper = signal(false);
+     readonly showDataHelper = signal(false);
 
      public vaultValidationErrors = signal<string[]>([]);
      public resetTrigger = input<number>(0);
@@ -109,6 +118,12 @@ export class LoanComponent extends WalletDestinationBase implements OnInit, OnDe
           super(walletManager, transactionUiService, transactionDropdownService, walletDataService, txEnvironmentService, copyUtilService, toastService, acccountDataService, route, storageService);
           this.transactionDropdownService.setupAutoSelectOnValidTypedAddress(this.destinationSearchQuery, this.selectedDestinationAddress, this.destinationMap);
           this.txUiService.clearAllOptionsAndMessages();
+
+          effect(() => {
+               if (!this.txUiService.wantsOptions()) {
+                    this.loanStoreService.setField('data', '');
+               }
+          });
 
           // Auto-clear search when parent tells us to reset
           effect(() => {
@@ -577,6 +592,27 @@ export class LoanComponent extends WalletDestinationBase implements OnInit, OnDe
 
      toggleOptions(enabled: boolean): void {
           this.txUiService.wantsOptions.set(enabled);
+     }
+
+     toggleOptionalFieldsHelper(): void {
+          this.showOptionalFieldsHelper.update(value => !value);
+     }
+
+     toggleDataHelper(): void {
+          this.showDataHelper.update(value => !value);
+     }
+
+     get data(): string {
+          return this.loanStoreService.data();
+     }
+
+     set data(value: string) {
+          this.loanStoreService.setField('data', value);
+     }
+
+     isDataValid(): boolean {
+          const value = this.data;
+          return !value || this.loanUtilService.validateData(value);
      }
 
      private setRightPanel(): void {

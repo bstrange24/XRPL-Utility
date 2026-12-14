@@ -2208,12 +2208,23 @@ pre code[class*="language-"] {
      --dark-accent-hover: #16a34a;
 }
 
+html:not(.dark) .app-main-grid {
+     background: #ffffff !important;
+     background-color: #ffffff !important;
+}
+
+html:not(.dark) .app-root,
+html:not(.dark) .app-layout {
+     background: #ffffff !important;
+     background-color: #ffffff !important;
+}
+
 .dark,
 .dark body,
 .dark .app-root,
 .dark .app-layout,
 .dark .app-main-grid {
-     background: var(--dark-app-bg) !important;
+     background: #111827 !important;
      color: var(--dark-text) !important;
 }
 
@@ -2249,6 +2260,11 @@ pre code[class*="language-"] {
 .dark .bg-gray-800,
 .dark .bg-gray-900 {
      background-color: var(--dark-surface-soft) !important;
+}
+
+html.dark body .app-root {
+     background: #111827 !important;
+     background-color: #111827 !important;
 }
 
 .dark .wallet-summary-button,
@@ -3907,7 +3923,7 @@ html.dark .card-base label.relative.flex.cursor-pointer>div.h-5.w-5.border-gray-
 }
 
 .dark .workspace-main {
-     border: 1px solid #334155 !important;
+     border: 0 !important;
      border-radius: 16px;
 }
 
