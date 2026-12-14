@@ -1,4 +1,5 @@
 import { Injectable } from '@angular/core';
+import BigNumber from 'bignumber.js';
 import * as xrpl from 'xrpl';
 
 @Injectable({
@@ -25,7 +26,7 @@ export class XrplWrapperService {
           return xrpl.dropsToXrp(drops);
      }
 
-     xrpToDrops(xrp: string | number | BigNumber): string {
+     xrpToDrops(xrp: BigNumber.Value): string {
           return xrpl.xrpToDrops(xrp);
      }
 }
