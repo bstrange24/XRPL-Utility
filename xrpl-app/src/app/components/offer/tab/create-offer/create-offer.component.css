@@ -30,3 +30,210 @@
      :host>.space-y-6>.card-base .offer-balance-pays { grid-row: 8; }
      :host>.space-y-6>.card-base .offer-amount-pays { grid-row: 9; }
 }
+
+:host-context(.dark) .offer-flag-card {
+     background: #111827 !important;
+     border: 2px solid #334155 !important;
+     border-color: #334155 !important;
+}
+
+:host-context(.dark) .offer-flag-card:hover {
+     background: #111827 !important;
+     border: 2px solid #86efac !important;
+     border-color: #86efac !important;
+     box-shadow: 0 3px 10px rgb(15 23 42 / 6%) !important;
+}
+
+:host-context(.dark) .offer-flag-card:has(input:checked),
+:host-context(.dark) .offer-flag-card:has(input:checked):hover {
+     background: rgba(34, 197, 94, 0.12) !important;
+     border: 2px solid #22c55e !important;
+     border-color: #22c55e !important;
+}
+
+:host-context(.dark) .offer-flag-card:has(input:checked):hover {
+     border: 2px solid #86efac !important;
+     border-color: #86efac !important;
+}
+
+:host-context(.dark) .offer-flag-card:not(:has(input:checked)) > div:nth-of-type(1) > div {
+     border-color: #64748b !important;
+}
+
+:host-context(.dark) .offer-flag-card:has(input:checked) > div:nth-of-type(1) > div,
+:host-context(.dark) .offer-flag-card:has(input:checked):hover > div:nth-of-type(1) > div {
+     background: #22c55e !important;
+     border: 2px solid #22c55e !important;
+     border-color: #22c55e !important;
+}
+
+:host-context(.dark) .offer-flag-card:has(input:checked) > div:nth-of-type(1) > div > div,
+:host-context(.dark) .offer-flag-card:has(input:checked):hover > div:nth-of-type(1) > div > div {
+     background: #22c55e !important;
+}
+
+:host-context(.dark) .offer-flag-card.offer-flag-card {
+     background: #111827 !important;
+     background-color: #111827 !important;
+     border: 2px solid #334155 !important;
+     border-color: #334155 !important;
+}
+
+:host-context(.dark) .offer-flag-card.offer-flag-card:hover {
+     background: #111827 !important;
+     background-color: #111827 !important;
+     border: 2px solid #86efac !important;
+     border-color: #86efac !important;
+}
+
+:host-context(.dark) .offer-flag-card.offer-flag-card:has(input:checked),
+:host-context(.dark) .offer-flag-card.offer-flag-card:has(input:checked):hover {
+     background: rgba(34, 197, 94, 0.12) !important;
+     background-color: rgba(34, 197, 94, 0.12) !important;
+     border: 2px solid #22c55e !important;
+     border-color: #22c55e !important;
+}
+
+:host-context(.dark) .offer-flag-card.offer-flag-card:has(input:checked):hover {
+     border: 2px solid #86efac !important;
+     border-color: #86efac !important;
+}
+
+:host-context(.dark) .offer-flag-card.offer-flag-card:not(:has(input:checked)) > div:nth-of-type(1) > div,
+:host-context(.dark) .offer-flag-card.offer-flag-card:has(input:checked) > div:nth-of-type(1) > div,
+:host-context(.dark) .offer-flag-card.offer-flag-card:has(input:checked):hover > div:nth-of-type(1) > div {
+     border: 2px solid #64748b !important;
+     border-color: #64748b !important;
+}
+
+:host-context(.dark) .offer-flag-card.offer-flag-card:has(input:checked) > div:nth-of-type(1) > div,
+:host-context(.dark) .offer-flag-card.offer-flag-card:has(input:checked):hover > div:nth-of-type(1) > div {
+     border: 2px solid #22c55e !important;
+     border-color: #22c55e !important;
+}
+
+:host-context(.dark) .offer-flag-card.offer-flag-card:has(input:checked) > div:nth-of-type(1) > div > div,
+:host-context(.dark) .offer-flag-card.offer-flag-card:has(input:checked):hover > div:nth-of-type(1) > div > div {
+     background: #22c55e !important;
+     background-color: #22c55e !important;
+}
+
+:host-context(.dark) .offer-flag-card.offer-flag-card.offer-flag-card {
+     background: #111827 !important;
+     background-color: #111827 !important;
+     border: 2px solid #334155 !important;
+     border-color: #334155 !important;
+}
+
+:host-context(.dark) .offer-flag-card.offer-flag-card.offer-flag-card:hover {
+     background: #111827 !important;
+     background-color: #111827 !important;
+     border: 2px solid #86efac !important;
+     border-color: #86efac !important;
+}
+
+:host-context(.dark) .offer-flag-card.offer-flag-card.offer-flag-card.offer-flag-selected,
+:host-context(.dark) .offer-flag-card.offer-flag-card.offer-flag-card.offer-flag-selected:hover {
+     background: rgba(34, 197, 94, 0.12) !important;
+     background-color: rgba(34, 197, 94, 0.12) !important;
+     border: 2px solid #22c55e !important;
+     border-color: #22c55e !important;
+}
+
+:host-context(.dark) .offer-flag-card.offer-flag-card.offer-flag-card.offer-flag-selected:hover {
+     border: 2px solid #86efac !important;
+     border-color: #86efac !important;
+}
+
+:host-context(.dark) label.offer-flag-card.offer-flag-card.offer-flag-card.offer-flag-selected,
+:host-context(.dark) label.offer-flag-card.offer-flag-card.offer-flag-card.offer-flag-selected:hover {
+     background: rgba(34, 197, 94, 0.12) !important;
+     background-color: rgba(34, 197, 94, 0.12) !important;
+     border: 2px solid #22c55e !important;
+     border-color: #22c55e !important;
+}
+
+:host-context(.dark) label.offer-flag-card.offer-flag-card.offer-flag-card.offer-flag-selected:hover {
+     border: 2px solid #86efac !important;
+     border-color: #86efac !important;
+}
+
+:host-context(.dark) label.offer-flag-card.offer-flag-card.offer-flag-card:not(.offer-flag-selected) {
+     background: #111827 !important;
+     background-color: #111827 !important;
+     border: 2px solid #334155 !important;
+     border-color: #334155 !important;
+}
+
+:host-context(.dark) label.offer-flag-card.offer-flag-card.offer-flag-card:not(.offer-flag-selected):hover {
+     background: #111827 !important;
+     background-color: #111827 !important;
+     border: 2px solid #86efac !important;
+     border-color: #86efac !important;
+}
+
+:host-context(.dark) label.offer-flag-card .offer-flag-ring.offer-flag-selected-ring,
+:host-context(.dark) label.offer-flag-card.offer-flag-selected .offer-flag-ring {
+     background: #22c55e !important;
+     background-color: #22c55e !important;
+     border: 2px solid #22c55e !important;
+     border-color: #22c55e !important;
+}
+
+:host-context(.dark) label.offer-flag-card .offer-flag-ring:not(.offer-flag-selected-ring) {
+     background: #111827 !important;
+     background-color: #111827 !important;
+     border: 2px solid #64748b !important;
+     border-color: #64748b !important;
+}
+
+:host-context(.dark) .offer-flag-card.offer-flag-card.border-green-500.bg-green-50,
+:host-context(.dark) .offer-flag-card.offer-flag-card.border-green-500.bg-green-50:hover {
+     background: rgba(34, 197, 94, 0.12) !important;
+     background-color: rgba(34, 197, 94, 0.12) !important;
+     border: 2px solid #22c55e !important;
+     border-color: #22c55e !important;
+}
+
+:host-context(.dark) .offer-flag-card.offer-flag-card.border-green-500.bg-green-50:hover {
+     border: 2px solid #86efac !important;
+     border-color: #86efac !important;
+}
+
+:host-context(.dark) .offer-flag-card.offer-flag-selected,
+:host-context(.dark) .offer-flag-card.offer-flag-selected:hover {
+     background: rgba(34, 197, 94, 0.12) !important;
+     background-color: rgba(34, 197, 94, 0.12) !important;
+     border: 2px solid #22c55e !important;
+     border-color: #22c55e !important;
+}
+
+:host-context(.dark) .offer-flag-card.offer-flag-selected:hover {
+     border: 2px solid #86efac !important;
+     border-color: #86efac !important;
+}
+
+:host-context(.dark) .offer-flag-ring.offer-flag-selected-ring {
+     background: #22c55e !important;
+     background-color: #22c55e !important;
+     border: 2px solid #22c55e !important;
+     border-color: #22c55e !important;
+}
+
+:host-context(.dark) .offer-flag-dot.offer-flag-selected-dot {
+     background: #22c55e !important;
+     background-color: #22c55e !important;
+}
+
+:host-context(.dark) label.offer-flag-card.offer-flag-card.offer-flag-card.offer-flag-card.offer-flag-selected,
+:host-context(.dark) label.offer-flag-card.offer-flag-card.offer-flag-card.offer-flag-card.offer-flag-selected:hover {
+     background: rgba(34, 197, 94, 0.12) !important;
+     background-color: rgba(34, 197, 94, 0.12) !important;
+     border: 2px solid #22c55e !important;
+     border-color: #22c55e !important;
+}
+
+:host-context(.dark) label.offer-flag-card.offer-flag-card.offer-flag-card.offer-flag-card.offer-flag-selected:hover {
+     border: 2px solid #86efac !important;
+     border-color: #86efac !important;
+}

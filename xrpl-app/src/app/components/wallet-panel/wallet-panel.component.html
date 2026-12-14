@@ -259,7 +259,7 @@
                                         </div>
 
                                         <div class="mt-2 flex gap-2">
-                                             <input type="text" [(ngModel)]="issuerCurrencyInput" (click)="$event.stopPropagation()" aria-label="Currency code to add" placeholder="Currency code (e.g. USD)" class="min-w-0 flex-1 rounded-lg border px-2 py-1.5 text-sm focus:outline-none focus:ring-2 focus:ring-blue-500" [class.border-gray-300]="!isDark()" [class.border-gray-600]="isDark()" [class.bg-gray-900]="isDark()" [class.text-gray-100]="isDark()" />
+                                             <input #issuerCurrencyInputElement type="text" [(ngModel)]="issuerCurrencyInput" (click)="$event.stopPropagation()" aria-label="Currency code to add" placeholder="Currency code (e.g. USD)" class="min-w-0 flex-1 rounded-lg border px-2 py-1.5 text-sm focus:outline-none focus:ring-2 focus:ring-blue-500" [class.border-gray-300]="!isDark()" [class.border-gray-600]="isDark()" [class.bg-gray-900]="isDark()" [class.text-gray-100]="isDark()" />
                                              <button type="button" (click)="addWalletIssuer(i)" [disabled]="!issuerCurrencyInput.trim()" class="rounded-lg bg-blue-600 px-3 py-1.5 text-sm font-medium text-white disabled:cursor-not-allowed disabled:opacity-50">Add</button>
                                         </div>
 

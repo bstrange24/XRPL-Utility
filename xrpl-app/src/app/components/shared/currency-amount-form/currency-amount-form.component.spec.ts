@@ -4,6 +4,8 @@ import { CurrencyAmountFormComponent } from './currency-amount-form.component';
 import { SelectItem } from '../ui-components/select-search-dropdown/select-search-dropdown.component';
 import { FormsModule } from '@angular/forms';
 import { LUCIDE_ICONS, LucideIconProvider, icons } from 'lucide-angular';
+import { UtilsService } from '../../../services/utils/util-service/utils.service';
+import { AmountValidatorService } from '../../../services/shared/validators/amount-validator/amount-validator.service';
 
 describe('CurrencyAmountFormComponent', () => {
      let component: CurrencyAmountFormComponent;
@@ -28,7 +30,11 @@ describe('CurrencyAmountFormComponent', () => {
      beforeEach(async () => {
           await TestBed.configureTestingModule({
                imports: [CurrencyAmountFormComponent, FormsModule],
-               providers: [{ provide: LUCIDE_ICONS, useValue: new LucideIconProvider(icons), multi: true }],
+               providers: [
+                    { provide: LUCIDE_ICONS, useValue: new LucideIconProvider(icons), multi: true },
+                    { provide: UtilsService, useValue: {} },
+                    { provide: AmountValidatorService, useValue: {} },
+               ],
                schemas: [NO_ERRORS_SCHEMA], // Add this to ignore child components
           }).compileComponents();
 
@@ -207,39 +213,50 @@ describe('CurrencyAmountFormComponent', () => {
 
      describe('Default values', () => {
           it('should have default amountLabel as "Amount"', () => {
-               const newComponent = new CurrencyAmountFormComponent();
-               expect(newComponent.amountLabel).toBe('Amount');
+               expect(component.amountLabel).toBe('Amount');
+          });
+          it('emits amount input and clears amount', () => {
+               spyOn(component.amountChange, 'emit');
+               component.onAmountInput({ target: { value: '12.34' } });
+               expect(component.amountChange.emit).toHaveBeenCalledWith('12.34');
+               component.clearAmount();
+               expect(component.amount).toBe('');
+               expect(component.amountChange.emit).toHaveBeenCalledWith('');
+          });
+
+          it('toggles all helper panels', () => {
+               component.toggleCurrencyCodeHelper();
+               component.toggleAmountHelper();
+               component.toggleIssuerHelper();
+               expect(component.showCurrencyCodeHelper()).toBeTrue();
+               expect(component.showAmountHelper()).toBeTrue();
+               expect(component.showIssuerHelper()).toBeTrue();
           });
 
           it('should have default amountHint with precision note', () => {
-               const newComponent = new CurrencyAmountFormComponent();
-               expect(newComponent.amountHint).toContain('0.000001');
+               expect(component.amountHint).toContain('Amount');
           });
 
           it('should have default amountPlaceholder as "e.g. 10.5"', () => {
-               const newComponent = new CurrencyAmountFormComponent();
-               expect(newComponent.amountPlaceholder).toBe('e.g. 10.5');
+               expect(component.amountPlaceholder).toBe('e.g. 10.5');
           });
 
           it('should have default showAmount as true', () => {
-               const newComponent = new CurrencyAmountFormComponent();
-               expect(newComponent.showAmount).toBeTrue();
+               expect(component.showAmount).toBeTrue();
           });
 
           it('should have default disableCurrencySelection as false', () => {
-               const newComponent = new CurrencyAmountFormComponent();
-               expect(newComponent.disableCurrencySelection).toBeFalse();
+               expect(component.disableCurrencySelection).toBeFalse();
           });
 
           it('should have default forceXrpOnly as false', () => {
-               const newComponent = new CurrencyAmountFormComponent();
-               expect(newComponent.forceXrpOnly).toBeFalse();
+               expect(component.forceXrpOnly).toBeFalse();
           });
 
           it('should have default showXrpOnlyBadge as false', () => {
-               const newComponent = new CurrencyAmountFormComponent();
-               expect(newComponent.showXrpOnlyBadge).toBeFalse();
+               expect(component.showXrpOnlyBadge).toBeFalse();
           });
+
      });
 
      describe('Edge cases', () => {

@@ -2455,25 +2455,57 @@ pre code[class*="language-"] {
 }
 
 /* Flag and selectable-option cards inside card-base surfaces */
-.dark .card-base label.group.relative,
-.dark .card-base label[class*="cursor-pointer"][class*="rounded-2xl"] {
+.dark .card-base label.group.relative:not(.metadata-option-card):not(.flag-selector-card):not(.mpt-capability-card):not(.mpt-immutable-card):not(.mpt-mutable-option):not(.account-flag-card):not(.offer-flag-card),
+.dark .card-base label[class*="cursor-pointer"][class*="rounded-2xl"]:not(.metadata-option-card):not(.flag-selector-card):not(.mpt-capability-card):not(.mpt-immutable-card):not(.mpt-mutable-option):not(.account-flag-card):not(.offer-flag-card) {
      background: #111827 !important;
      border-color: #334155 !important;
 }
 
-.dark .card-base label.group.relative:not(.immutable-option):not(.mpt-selected-capability):not([class*="hover:border-amber"]):hover,
-.dark .card-base label[class*="cursor-pointer"][class*="rounded-2xl"]:not(.immutable-option):not(.mpt-selected-capability):not([class*="hover:border-amber"]):hover {
+html.dark app-account-metadata label.metadata-option-card,
+.dark app-account-metadata label.metadata-option-card {
+     background: #111827 !important;
+     border-color: #334155 !important;
+}
+
+html.dark app-account-metadata label.metadata-option-card:hover,
+.dark app-account-metadata label.metadata-option-card:hover {
+     background: #111827 !important;
+     border-color: #86efac !important;
+     box-shadow: 0 3px 10px rgb(15 23 42 / 6%);
+}
+
+html.dark app-account-metadata label.metadata-option-card:has(input:checked),
+html.dark app-account-metadata label.metadata-option-card:has(input:checked):hover,
+.dark app-account-metadata label.metadata-option-card:has(input:checked),
+.dark app-account-metadata label.metadata-option-card:has(input:checked):hover {
+     background: rgba(34, 197, 94, 0.12) !important;
+     border-color: #22c55e !important;
+}
+
+html.dark app-account-metadata label.metadata-option-card:has(input:checked):hover,
+.dark app-account-metadata label.metadata-option-card:has(input:checked):hover {
      border-color: #86efac !important;
 }
 
-.dark .card-base label.group.relative:has(input:checked),
-.dark .card-base label[class*="cursor-pointer"][class*="rounded-2xl"]:has(input:checked) {
+html.dark app-account-metadata label.metadata-option-card:has(input:checked) .h-5.w-5,
+.dark app-account-metadata label.metadata-option-card:has(input:checked) .h-5.w-5 {
+     background: #22c55e !important;
+     border-color: #22c55e !important;
+}
+
+.dark .card-base label.group.relative:not(.metadata-option-card):not(.flag-selector-card):not(.mpt-capability-card):not(.mpt-immutable-card):not(.offer-flag-card):not(.immutable-option):not(.mpt-selected-capability):not([class*="hover:border-amber"]):hover,
+.dark .card-base label[class*="cursor-pointer"][class*="rounded-2xl"]:not(.metadata-option-card):not(.flag-selector-card):not(.mpt-capability-card):not(.mpt-immutable-card):not(.mpt-mutable-option):not(.offer-flag-card):not(.immutable-option):not(.mpt-selected-capability):not([class*="hover:border-amber"]):hover {
+     border-color: #86efac !important;
+}
+
+.dark .card-base label.group.relative:not(.metadata-option-card):not(.flag-selector-card):not(.mpt-capability-card):not(.mpt-immutable-card):not(.account-flag-card):not(.offer-flag-card):has(input:checked),
+.dark .card-base label[class*="cursor-pointer"][class*="rounded-2xl"]:not(.metadata-option-card):not(.flag-selector-card):not(.mpt-capability-card):not(.mpt-immutable-card):not(.mpt-mutable-option):not(.account-flag-card):not(.offer-flag-card):has(input:checked) {
      background: transparent !important;
      border-color: transparent !important;
 }
 
-.dark .card-base label.group.relative:has(input:checked) .h-5.w-5,
-.dark .card-base label[class*="cursor-pointer"][class*="rounded-2xl"]:has(input:checked) .h-5.w-5 {
+.dark .card-base label.group.relative:not(.metadata-option-card):not(.flag-selector-card):not(.mpt-capability-card):not(.mpt-immutable-card):not(.account-flag-card):has(input:checked) .h-5.w-5,
+.dark .card-base label[class*="cursor-pointer"][class*="rounded-2xl"]:not(.metadata-option-card):not(.flag-selector-card):not(.mpt-capability-card):not(.mpt-immutable-card):not(.mpt-mutable-option):not(.account-flag-card):has(input:checked) .h-5.w-5 {
      background: #111827 !important;
 }
 
@@ -2502,14 +2534,14 @@ html.dark body .immutable-flags-card label.mpt-selected-capability:hover {
      border-color: #86efac !important;
 }
 
-html.dark .card-base label.group.relative,
-html.dark .card-base label[class*="cursor-pointer"][class*="rounded-2xl"] {
+html.dark .card-base label.group.relative:not(.metadata-option-card):not(.flag-selector-card):not(.mpt-capability-card):not(.mpt-immutable-card):not(.mpt-mutable-option):not(.account-flag-card):not(.offer-flag-card),
+html.dark .card-base label[class*="cursor-pointer"][class*="rounded-2xl"]:not(.metadata-option-card):not(.flag-selector-card):not(.mpt-capability-card):not(.mpt-immutable-card):not(.mpt-mutable-option):not(.account-flag-card):not(.offer-flag-card) {
      background: #111827 !important;
      border-color: #334155 !important;
 }
 
-html.dark .card-base label.group.relative:not(.immutable-option):not(.mpt-selected-capability):not([class*="hover:border-amber"]):hover,
-html.dark .card-base label[class*="cursor-pointer"][class*="rounded-2xl"]:not(.immutable-option):not(.mpt-selected-capability):not([class*="hover:border-amber"]):hover {
+html.dark .card-base label.group.relative:not(.metadata-option-card):not(.flag-selector-card):not(.mpt-capability-card):not(.mpt-immutable-card):not(.account-flag-card):not(.offer-flag-card):not(.immutable-option):not(.mpt-selected-capability):not([class*="hover:border-amber"]):hover,
+html.dark .card-base label[class*="cursor-pointer"][class*="rounded-2xl"]:not(.metadata-option-card):not(.flag-selector-card):not(.mpt-capability-card):not(.mpt-immutable-card):not(.mpt-mutable-option):not(.account-flag-card):not(.offer-flag-card):not(.immutable-option):not(.mpt-selected-capability):not([class*="hover:border-amber"]):hover {
      background: #172033 !important;
      border-color: #86efac !important;
 }
@@ -2560,8 +2592,8 @@ html.dark app-trustline-flags label[class*="hover:border-green-300"]:hover:not(.
      border-color: #86efac !important;
 }
 
-html.dark .card-base label.group.relative:has(input:checked),
-html.dark .card-base label[class*="cursor-pointer"][class*="rounded-2xl"]:has(input:checked) {
+html.dark .card-base label.group.relative:not(.metadata-option-card):not(.flag-selector-card):not(.mpt-capability-card):not(.mpt-immutable-card):not(.account-flag-card):not(.offer-flag-card):has(input:checked),
+html.dark .card-base label[class*="cursor-pointer"][class*="rounded-2xl"]:not(.metadata-option-card):not(.flag-selector-card):not(.mpt-capability-card):not(.mpt-immutable-card):not(.mpt-mutable-option):not(.account-flag-card):not(.offer-flag-card):has(input:checked) {
      background: transparent !important;
      border-color: transparent !important;
 }
@@ -2730,8 +2762,8 @@ html.dark .immutable-flags-card .immutable-option:hover {
      border-color: #f87171 !important;
 }
 
-.dark .card-base label.group.relative .h-5.w-5,
-.dark .card-base label[class*="cursor-pointer"][class*="rounded-2xl"] .h-5.w-5 {
+.dark .card-base label.group.relative:not(.flag-selector-card):not(.mpt-capability-card):not(.mpt-immutable-card):not(.metadata-option-card) .h-5.w-5,
+.dark .card-base label[class*="cursor-pointer"][class*="rounded-2xl"]:not(.flag-selector-card):not(.mpt-capability-card):not(.mpt-immutable-card):not(.mpt-mutable-option):not(.metadata-option-card) .h-5.w-5 {
      background: #111827 !important;
      border-color: #64748b !important;
 }
@@ -2766,7 +2798,7 @@ html.dark .immutable-flags-card .immutable-option:hover {
 
 .dark .immutable-option:hover,
 .dark .immutable-option.border-red-500.bg-red-50:hover,
-.dark .immutable-option:has(input:checked):hover {
+.dark .immutable-option:not(.mpt-immutable-card):has(input:checked):hover {
      background: rgba(239, 68, 68, 0.12) !important;
      border: 2px solid #ef4444 !important;
      box-shadow: 0 3px 10px rgb(15 23 42 / 6%) !important;
@@ -3492,14 +3524,14 @@ html.dark .mobile-drawer-actions button:hover,
 }
 
 /* Absolute final card-base flag-card overrides */
-.dark .card-base label.group.relative,
-.dark .card-base label[class*="cursor-pointer"][class*="rounded-2xl"] {
+.dark .card-base label.group.relative:not(.metadata-option-card):not(.flag-selector-card):not(.mpt-capability-card):not(.mpt-immutable-card):not(.mpt-mutable-option):not(.account-flag-card),
+.dark .card-base label[class*="cursor-pointer"][class*="rounded-2xl"]:not(.metadata-option-card):not(.flag-selector-card):not(.mpt-capability-card):not(.mpt-immutable-card):not(.mpt-mutable-option):not(.account-flag-card) {
      background: #111827 !important;
      border-color: #334155 !important;
 }
 
-.dark .card-base label.group.relative:not(.immutable-option):not(.mpt-selected-capability):not([class*="hover:border-amber"]):hover,
-.dark .card-base label[class*="cursor-pointer"][class*="rounded-2xl"]:not(.immutable-option):not(.mpt-selected-capability):not([class*="hover:border-amber"]):hover {
+.dark .card-base label.group.relative:not(.metadata-option-card):not(.flag-selector-card):not(.mpt-capability-card):not(.mpt-immutable-card):not(.account-flag-card):not(.immutable-option):not(.mpt-selected-capability):not([class*="hover:border-amber"]):hover,
+.dark .card-base label[class*="cursor-pointer"][class*="rounded-2xl"]:not(.metadata-option-card):not(.flag-selector-card):not(.mpt-capability-card):not(.mpt-immutable-card):not(.mpt-mutable-option):not(.account-flag-card):not(.immutable-option):not(.mpt-selected-capability):not([class*="hover:border-amber"]):hover {
      background: #172033 !important;
      border-color: #86efac !important;
 }
@@ -3520,26 +3552,26 @@ html.dark body .immutable-flags-card label.mpt-selected-capability-hover {
      box-shadow: none !important;
 }
 
-.dark .card-base label.group.relative:has(input:checked),
-.dark .card-base label[class*="cursor-pointer"][class*="rounded-2xl"]:has(input:checked) {
+.dark .card-base label.group.relative:not(.metadata-option-card):not(.flag-selector-card):not(.mpt-capability-card):not(.mpt-immutable-card):not(.account-flag-card):has(input:checked),
+.dark .card-base label[class*="cursor-pointer"][class*="rounded-2xl"]:not(.metadata-option-card):not(.flag-selector-card):not(.mpt-capability-card):not(.mpt-immutable-card):not(.mpt-mutable-option):not(.account-flag-card):has(input:checked) {
      background: transparent !important;
      border-color: transparent !important;
 }
 
-.dark .card-base label.group.relative .h-5.w-5,
-.dark .card-base label[class*="cursor-pointer"][class*="rounded-2xl"] .h-5.w-5 {
+.dark .card-base label.group.relative:not(.flag-selector-card):not(.mpt-capability-card):not(.mpt-immutable-card):not(.metadata-option-card) .h-5.w-5,
+.dark .card-base label[class*="cursor-pointer"][class*="rounded-2xl"]:not(.flag-selector-card):not(.mpt-capability-card):not(.mpt-immutable-card):not(.mpt-mutable-option):not(.metadata-option-card) .h-5.w-5 {
      background: #111827 !important;
      border-color: #64748b !important;
 }
 
-.dark .card-base label.group.relative:has(input:checked) .h-5.w-5,
-.dark .card-base label[class*="cursor-pointer"][class*="rounded-2xl"]:has(input:checked) .h-5.w-5 {
+.dark .card-base label.group.relative:not(.flag-selector-card):not(.mpt-capability-card):not(.mpt-immutable-card):not(.account-flag-card):not(.metadata-option-card):has(input:checked) .h-5.w-5,
+.dark .card-base label[class*="cursor-pointer"][class*="rounded-2xl"]:not(.flag-selector-card):not(.mpt-capability-card):not(.mpt-immutable-card):not(.mpt-mutable-option):not(.account-flag-card):not(.metadata-option-card):has(input:checked) .h-5.w-5 {
      background: #111827 !important;
 }
 
 /* Action radio rings preserve their semantic color in dark mode */
-html.dark .card-base label.group.relative>div.h-5.w-5,
-html.dark .card-base label.relative.flex.cursor-pointer>div.h-5.w-5 {
+html.dark .card-base label.group.relative:not(.mpt-immutable-card):not(.account-flag-card):not(.metadata-option-card)>div.h-5.w-5,
+html.dark .card-base label.relative.flex.cursor-pointer:not(.mpt-immutable-card):not(.account-flag-card):not(.metadata-option-card)>div.h-5.w-5 {
      background: #111827 !important;
 }
 
@@ -4597,4 +4629,381 @@ html.dark app-xrpl-expiration-input .expiration-clear-button:hover {
 
 .alert-link:hover {
      text-decoration: none;
+}
+
+/* Mutable MPT field cards match delegate permission-card states */
+html.dark body app-mpt-update label.mpt-mutable-option,
+html.dark body app-mpt-update label.mpt-mutable-option.mpt-mutable-option {
+     background: #111827 !important;
+     background-color: #111827 !important;
+     border: 2px solid #334155 !important;
+     border-color: #334155 !important;
+}
+
+html.dark body app-mpt-update label.mpt-mutable-option:hover,
+html.dark body app-mpt-update label.mpt-mutable-option.mpt-mutable-option:hover {
+     background: #111827 !important;
+     background-color: #111827 !important;
+     border: 2px solid #86efac !important;
+     border-color: #86efac !important;
+     box-shadow: 0 3px 10px rgb(15 23 42 / 6%) !important;
+}
+
+html.dark body app-mpt-update label.mpt-mutable-option:has(input:checked),
+html.dark body app-mpt-update label.mpt-mutable-option:has(input:checked):hover,
+html.dark body app-mpt-update label.mpt-mutable-option.mpt-mutable-option:has(input:checked),
+html.dark body app-mpt-update label.mpt-mutable-option.mpt-mutable-option:has(input:checked):hover {
+     background: rgba(34, 197, 94, 0.12) !important;
+     background-color: rgba(34, 197, 94, 0.12) !important;
+     border: 2px solid #22c55e !important;
+     border-color: #22c55e !important;
+}
+
+html.dark body app-mpt-update label.mpt-mutable-option:has(input:checked):hover,
+html.dark body app-mpt-update label.mpt-mutable-option.mpt-mutable-option:has(input:checked):hover {
+     border: 2px solid #86efac !important;
+     border-color: #86efac !important;
+     box-shadow: 0 3px 10px rgb(15 23 42 / 6%) !important;
+}
+
+html.dark body app-mpt-update label.mpt-mutable-option:has(input:checked) > div:nth-of-type(1),
+html.dark body app-mpt-update label.mpt-mutable-option:has(input:checked):hover > div:nth-of-type(1),
+html.dark body app-mpt-update label.mpt-mutable-option.mpt-mutable-option:has(input:checked) > div:nth-of-type(1),
+html.dark body app-mpt-update label.mpt-mutable-option.mpt-mutable-option:has(input:checked):hover > div:nth-of-type(1) {
+     background: #22c55e !important;
+     background-color: #22c55e !important;
+     border: 2px solid #22c55e !important;
+     border-color: #22c55e !important;
+}
+
+/* Create-offer flags are isolated from shared card selectors */
+html.dark body app-create-offer label.offer-flag-card,
+html.dark body app-create-offer label.offer-flag-card.offer-flag-card {
+     background: #111827 !important;
+     background-color: #111827 !important;
+     border: 2px solid #334155 !important;
+     border-color: #334155 !important;
+}
+
+html.dark body app-create-offer label.offer-flag-card:hover,
+html.dark body app-create-offer label.offer-flag-card.offer-flag-card:hover {
+     background: #111827 !important;
+     background-color: #111827 !important;
+     border: 2px solid #86efac !important;
+     border-color: #86efac !important;
+     box-shadow: 0 3px 10px rgb(15 23 42 / 6%) !important;
+}
+
+html.dark body app-create-offer label.offer-flag-card:has(input:checked),
+html.dark body app-create-offer label.offer-flag-card:has(input:checked):hover,
+html.dark body app-create-offer label.offer-flag-card.offer-flag-card:has(input:checked),
+html.dark body app-create-offer label.offer-flag-card.offer-flag-card:has(input:checked):hover {
+     background: rgba(34, 197, 94, 0.12) !important;
+     background-color: rgba(34, 197, 94, 0.12) !important;
+     border: 2px solid #22c55e !important;
+     border-color: #22c55e !important;
+}
+
+html.dark body app-create-offer label.offer-flag-card:has(input:checked):hover,
+html.dark body app-create-offer label.offer-flag-card.offer-flag-card:has(input:checked):hover {
+     border: 2px solid #86efac !important;
+     border-color: #86efac !important;
+}
+
+html.dark body app-create-offer label.offer-flag-card:not(:has(input:checked)) > div:nth-of-type(1) > div {
+     border-color: #64748b !important;
+}
+
+html.dark body app-create-offer label.offer-flag-card:has(input:checked) > div:nth-of-type(1) > div,
+html.dark body app-create-offer label.offer-flag-card:has(input:checked):hover > div:nth-of-type(1) > div {
+     background: #22c55e !important;
+     background-color: #22c55e !important;
+     border: 2px solid #22c55e !important;
+     border-color: #22c55e !important;
+}
+
+html.dark body app-create-offer label.offer-flag-card:has(input:checked) > div:nth-of-type(1) > div > div,
+html.dark body app-create-offer label.offer-flag-card:has(input:checked):hover > div:nth-of-type(1) > div > div {
+     background: #22c55e !important;
+     background-color: #22c55e !important;
+}
+
+html.dark body app-account-metadata label.metadata-option-card.metadata-option-card:has(input:checked) .h-5.w-5,
+html.dark body app-account-metadata label.metadata-option-card.metadata-option-card:has(input:checked):hover .h-5.w-5 {
+     background: #22c55e !important;
+     background-color: #22c55e !important;
+     border: 2px solid #22c55e !important;
+     border-color: #22c55e !important;
+}
+
+html.dark body app-account-metadata label.metadata-option-card.metadata-option-card:has(input:checked):hover {
+     border: 2px solid #86efac !important;
+     border-color: #86efac !important;
+     box-shadow: 0 3px 10px rgb(15 23 42 / 6%) !important;
+}
+
+/* Account flags match delegate permission-card states in dark mode */
+html.dark body app-account-flags label.account-flag-card,
+html.dark body app-account-flags label.account-flag-card.account-flag-card {
+     background: #111827 !important;
+     background-color: #111827 !important;
+     border: 2px solid #334155 !important;
+     border-color: #334155 !important;
+}
+
+html.dark body app-account-flags label.account-flag-card:hover,
+html.dark body app-account-flags label.account-flag-card.account-flag-card:hover {
+     background: #111827 !important;
+     background-color: #111827 !important;
+     border: 2px solid #86efac !important;
+     border-color: #86efac !important;
+     box-shadow: 0 3px 10px rgb(15 23 42 / 6%) !important;
+}
+
+html.dark body app-account-flags label.account-flag-card:has(input:checked),
+html.dark body app-account-flags label.account-flag-card:has(input:checked):hover,
+html.dark body app-account-flags label.account-flag-card.account-flag-card:has(input:checked),
+html.dark body app-account-flags label.account-flag-card.account-flag-card:has(input:checked):hover {
+     background: rgba(34, 197, 94, 0.12) !important;
+     background-color: rgba(34, 197, 94, 0.12) !important;
+     border: 2px solid #22c55e !important;
+     border-color: #22c55e !important;
+}
+
+html.dark body app-account-flags label.account-flag-card:has(input:checked):hover,
+html.dark body app-account-flags label.account-flag-card.account-flag-card:has(input:checked):hover {
+     border: 2px solid #86efac !important;
+     border-color: #86efac !important;
+     box-shadow: 0 3px 10px rgb(15 23 42 / 6%) !important;
+}
+
+html.dark body app-account-flags label.account-flag-card:has(input:checked) .h-5.w-5,
+html.dark body app-account-flags label.account-flag-card:has(input:checked):hover .h-5.w-5,
+html.dark body app-account-flags label.account-flag-card.account-flag-card:has(input:checked) .h-5.w-5,
+html.dark body app-account-flags label.account-flag-card.account-flag-card:has(input:checked):hover .h-5.w-5 {
+     background: #22c55e !important;
+     background-color: #22c55e !important;
+     border: 2px solid #22c55e !important;
+     border-color: #22c55e !important;
+}
+
+html.dark body app-account-flags label.account-flag-card.account-flag-card.border-green-500.bg-green-50,
+html.dark body app-account-flags label.account-flag-card.account-flag-card.border-green-500.bg-green-50:hover {
+     background: rgba(34, 197, 94, 0.12) !important;
+     background-color: rgba(34, 197, 94, 0.12) !important;
+     border: 2px solid #22c55e !important;
+     border-color: #22c55e !important;
+}
+
+html.dark body app-account-flags label.account-flag-card.account-flag-card.border-green-500.bg-green-50:hover {
+     border: 2px solid #86efac !important;
+     border-color: #86efac !important;
+     box-shadow: 0 3px 10px rgb(15 23 42 / 6%) !important;
+}
+
+/* Flag-selector cards match delegate permission-card states in dark mode */
+html.dark body app-flag-selector label.flag-selector-card {
+     background: #111827 !important;
+     background-color: #111827 !important;
+     border: 2px solid #334155 !important;
+     border-color: #334155 !important;
+}
+
+html.dark body app-flag-selector label.flag-selector-card:hover {
+     background: #111827 !important;
+     background-color: #111827 !important;
+     border: 2px solid #86efac !important;
+     border-color: #86efac !important;
+     box-shadow: 0 3px 10px rgb(15 23 42 / 6%) !important;
+}
+
+html.dark body app-flag-selector label.flag-selector-card:has(input:checked),
+html.dark body app-flag-selector label.flag-selector-card:has(input:checked):hover {
+     background: rgba(34, 197, 94, 0.12) !important;
+     background-color: rgba(34, 197, 94, 0.12) !important;
+     border: 2px solid #22c55e !important;
+     border-color: #22c55e !important;
+}
+
+html.dark body app-flag-selector label.flag-selector-card:has(input:checked):hover {
+     border: 2px solid #86efac !important;
+     border-color: #86efac !important;
+     box-shadow: 0 3px 10px rgb(15 23 42 / 6%) !important;
+}
+
+html.dark body app-flag-selector label.flag-selector-card:has(input:checked) .h-5.w-5 {
+     background: #22c55e !important;
+     background-color: #22c55e !important;
+     border: 2px solid #22c55e !important;
+     border-color: #22c55e !important;
+}
+
+/* Immutable MPT capability cards match delegate permission-card states */
+html.dark body app-mpt-update .immutable-flags-card label.mpt-capability-card {
+     background: #111827 !important;
+     background-color: #111827 !important;
+     border: 2px solid #334155 !important;
+     border-color: #334155 !important;
+}
+
+html.dark body app-mpt-update .immutable-flags-card label.mpt-capability-card:hover {
+     background: #111827 !important;
+     background-color: #111827 !important;
+     border: 2px solid #86efac !important;
+     border-color: #86efac !important;
+     box-shadow: 0 3px 10px rgb(15 23 42 / 6%) !important;
+}
+
+html.dark body app-mpt-update .immutable-flags-card label.mpt-capability-card:has(input:checked),
+html.dark body app-mpt-update .immutable-flags-card label.mpt-capability-card:has(input:checked):hover {
+     background: rgba(34, 197, 94, 0.12) !important;
+     background-color: rgba(34, 197, 94, 0.12) !important;
+     border: 2px solid #22c55e !important;
+     border-color: #22c55e !important;
+}
+
+html.dark body app-mpt-update .immutable-flags-card label.mpt-capability-card:has(input:checked):hover {
+     border: 2px solid #86efac !important;
+     border-color: #86efac !important;
+     box-shadow: 0 3px 10px rgb(15 23 42 / 6%) !important;
+}
+
+html.dark body app-mpt-update .immutable-flags-card label.mpt-capability-card:has(input:checked) > div:nth-of-type(1),
+html.dark body app-mpt-update .immutable-flags-card label.mpt-capability-card:has(input:checked):hover > div:nth-of-type(1) {
+     background: #22c55e !important;
+     background-color: #22c55e !important;
+     border: 2px solid #22c55e !important;
+     border-color: #22c55e !important;
+}
+
+/* Immutable MPT cards keep red hover and selected states in dark mode */
+html.dark body app-mpt-update label.mpt-immutable-card,
+html.dark body app-mpt-update label.mpt-immutable-card:not(:has(input:checked)) {
+     background: #111827 !important;
+     background-color: #111827 !important;
+     border: 2px solid #334155 !important;
+     border-color: #334155 !important;
+}
+
+html.dark body app-mpt-update label.mpt-immutable-card:hover {
+     background: #111827 !important;
+     background-color: #111827 !important;
+     border: 2px solid #f87171 !important;
+     border-color: #f87171 !important;
+     box-shadow: 0 3px 10px rgb(15 23 42 / 6%) !important;
+}
+
+html.dark body app-mpt-update label.mpt-immutable-card:has(input:checked),
+html.dark body app-mpt-update label.mpt-immutable-card:has(input:checked):hover {
+     background: rgba(239, 68, 68, 0.12) !important;
+     background-color: rgba(239, 68, 68, 0.12) !important;
+     border: 2px solid #ef4444 !important;
+     border-color: #ef4444 !important;
+}
+
+html.dark body app-mpt-update label.mpt-immutable-card:has(input:checked):hover {
+     border: 2px solid #f87171 !important;
+     border-color: #f87171 !important;
+     box-shadow: 0 3px 10px rgb(15 23 42 / 6%) !important;
+}
+
+html.dark body app-mpt-update label.mpt-immutable-card:has(input:checked) > div:nth-of-type(1),
+html.dark body app-mpt-update label.mpt-immutable-card:has(input:checked):hover > div:nth-of-type(1) {
+     background: #dc2626 !important;
+     background-color: #dc2626 !important;
+     border: 2px solid #dc2626 !important;
+     border-color: #dc2626 !important;
+}
+
+html.dark body app-mpt-update label.mpt-immutable-card.mpt-immutable-card:has(input:checked) > div:nth-of-type(1),
+html.dark body app-mpt-update label.mpt-immutable-card.mpt-immutable-card:has(input:checked):hover > div:nth-of-type(1) {
+     background: #dc2626 !important;
+     background-color: #dc2626 !important;
+     border: 2px solid #dc2626 !important;
+     border-color: #dc2626 !important;
+}
+
+html.dark body app-mpt-update label.mpt-immutable-card.mpt-immutable-card:has(input:checked) {
+     border: 2px solid #ef4444 !important;
+     border-color: #ef4444 !important;
+}
+
+html.dark body app-mpt-update label.mpt-immutable-card.mpt-immutable-card:has(input:checked):hover {
+     border: 2px solid #f87171 !important;
+     border-color: #f87171 !important;
+}
+
+/* Absolute final metadata-option card authority in dark mode */
+html.dark body app-account-metadata label.metadata-option-card,
+html.dark body app-account-metadata label.metadata-option-card:not(:has(input:checked)) {
+     background: #111827 !important;
+     background-color: #111827 !important;
+     border: 2px solid #334155 !important;
+     border-color: #334155 !important;
+}
+
+html.dark body app-account-metadata label.metadata-option-card:not(:has(input:checked)):hover {
+     background: #111827 !important;
+     background-color: #111827 !important;
+     border: 2px solid #86efac !important;
+     border-color: #86efac !important;
+     box-shadow: 0 3px 10px rgb(15 23 42 / 6%) !important;
+}
+
+html.dark body app-account-metadata label.metadata-option-card:has(input:checked),
+html.dark body app-account-metadata label.metadata-option-card:has(input:checked):hover {
+     background: rgba(34, 197, 94, 0.12) !important;
+     background-color: rgba(34, 197, 94, 0.12) !important;
+     border: 2px solid #22c55e !important;
+     border-color: #22c55e !important;
+}
+
+html.dark body app-account-metadata label.metadata-option-card:has(input:checked):hover {
+     border: 2px solid #86efac !important;
+     border-color: #86efac !important;
+     box-shadow: 0 3px 10px rgb(15 23 42 / 6%) !important;
+}
+
+html.dark body app-account-metadata label.metadata-option-card:has(input:checked) .h-5.w-5,
+html.dark body app-account-metadata label.metadata-option-card:has(input:checked):hover .h-5.w-5 {
+     background: #22c55e !important;
+     background-color: #22c55e !important;
+     border: 2px solid #22c55e !important;
+     border-color: #22c55e !important;
+}
+
+/* Exact metadata-option card authority (duplicate class raises specificity over shared card-base rules) */
+html.dark body app-account-metadata label.metadata-option-card.metadata-option-card:not(:has(input:checked)),
+html.dark body app-account-metadata label.metadata-option-card.metadata-option-card:not(:has(input:checked)):hover {
+     background: #111827 !important;
+     background-color: #111827 !important;
+}
+
+html.dark body app-account-metadata label.metadata-option-card.metadata-option-card:not(:has(input:checked)) {
+     border: 2px solid #334155 !important;
+     border-color: #334155 !important;
+}
+
+html.dark body app-account-metadata label.metadata-option-card.metadata-option-card:not(:has(input:checked)):hover {
+     border: 2px solid #86efac !important;
+     border-color: #86efac !important;
+     box-shadow: 0 3px 10px rgb(15 23 42 / 6%) !important;
+}
+
+html.dark body app-account-metadata label.metadata-option-card.metadata-option-card:has(input:checked),
+html.dark body app-account-metadata label.metadata-option-card.metadata-option-card:has(input:checked):hover {
+     background: rgba(34, 197, 94, 0.12) !important;
+     background-color: rgba(34, 197, 94, 0.12) !important;
+}
+
+html.dark body app-account-metadata label.metadata-option-card.metadata-option-card:has(input:checked) {
+     border: 2px solid #22c55e !important;
+     border-color: #22c55e !important;
+     box-shadow: none !important;
+}
+
+html.dark body app-account-metadata label.metadata-option-card.metadata-option-card:has(input:checked):hover {
+     border: 2px solid #86efac !important;
+     border-color: #86efac !important;
+     box-shadow: 0 3px 10px rgb(15 23 42 / 6%) !important;
 }

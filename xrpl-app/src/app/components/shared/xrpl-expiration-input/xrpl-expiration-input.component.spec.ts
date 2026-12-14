@@ -132,12 +132,14 @@ describe('XrplExpirationInputComponent', () => {
 
           it('should return "expired" when date is in the past', () => {
                component.expirationSignal = signal('2024-01-01T09:00:00');
+               component.timeRemaining.set('Expired');
                expect(component.relative()).toBe('expired');
           });
 
           it('should return relative time when expiration is in the future', () => {
                component.expirationSignal = signal('2024-01-03T10:00:00');
-               expect(component.relative()).toContain('in');
+               component.timeRemaining.set('48h');
+               expect(component.relative()).toContain('48h');
           });
      });
 
@@ -179,33 +181,29 @@ describe('XrplExpirationInputComponent', () => {
 
      describe('toggle (enable expiration)', () => {
           it('should enable expiration when checked', () => {
-               const event = { target: { checked: true } } as any;
-               component.toggle(event);
+               component.toggle(true);
                expect(component.enabled()).toBeTrue();
                expect(component.setEnable).toHaveBeenCalledWith(true);
           });
 
           it('should disable expiration and clear value when unchecked', () => {
-               const event = { target: { checked: false } } as any;
-               component.toggle(event);
+               component.toggle(false);
                expect(component.enabled()).toBeFalse();
                expect(component.setEnable).toHaveBeenCalledWith(false);
                expect(component.setExpiration).toHaveBeenCalledWith('');
           });
 
           it('should set now when enabling and no expiration exists', () => {
-               spyOn(component, 'setNow');
-               const event = { target: { checked: true } } as any;
+               spyOn(component, 'setFromNow');
                component.expirationSignal = signal('');
-               component.toggle(event);
-               expect(component.setNow).toHaveBeenCalled();
+               component.toggle(true);
+               expect(component.setFromNow).toHaveBeenCalled();
           });
 
           it('should not set now when enabling and expiration already exists', () => {
                spyOn(component, 'setNow');
-               const event = { target: { checked: true } } as any;
                component.expirationSignal = signal('2024-01-01T10:00:00');
-               component.toggle(event);
+               component.toggle(true);
                expect(component.setNow).not.toHaveBeenCalled();
           });
      });
@@ -240,7 +238,7 @@ describe('XrplExpirationInputComponent', () => {
                for (const [expirationType, minutes] of expirationOffsets) {
                     component.expirationType = expirationType;
                     component.expirationSignal = signal('');
-                    component.toggle({ target: { checked: true } } as any);
+                    component.toggle(true);
                     const date = xrplDateServiceSpy.formatDateTimeLocal.calls.mostRecent().args[0] as Date;
                     expect(date.getTime()).toBe(mockDate.getTime() + minutes * 60_000);
                }
@@ -448,31 +446,23 @@ describe('XrplExpirationInputComponent', () => {
           // });
 
           it('should return seconds', () => {
-               spyOn(Date, 'now').and.returnValue(new Date('2024-01-01T10:00:00').getTime());
-               component.expirationSignal = signal('2024-01-01T10:00:10');
-
-               expect(component.relative()).toContain('s');
+               component.timeRemainingSeconds.set(45);
+               expect(component.getCountdownDisplay()).toContain('s');
           });
 
           it('should return minutes', () => {
-               spyOn(Date, 'now').and.returnValue(new Date('2024-01-01T10:00:00').getTime());
-               component.expirationSignal = signal('2024-01-01T10:05:00');
-
-               expect(component.relative()).toContain('m');
+               component.timeRemainingSeconds.set(300);
+               expect(component.getCountdownDisplay()).toContain('m');
           });
 
           it('should return hours', () => {
-               spyOn(Date, 'now').and.returnValue(new Date('2024-01-01T10:00:00').getTime());
-               component.expirationSignal = signal('2024-01-01T12:00:00');
-
-               expect(component.relative()).toContain('h');
+               component.timeRemainingSeconds.set(7200);
+               expect(component.getCountdownDisplay()).toContain('h');
           });
 
           it('should return days', () => {
-               spyOn(Date, 'now').and.returnValue(new Date('2024-01-01T10:00:00').getTime());
-               component.expirationSignal = signal('2024-01-05T10:00:00');
-
-               expect(component.relative()).toContain('d');
+               component.timeRemainingSeconds.set(259200);
+               expect(component.getCountdownDisplay()).toContain('d');
           });
 
           it('should sync enableSignal into enabled via effect', () => {
@@ -519,9 +509,7 @@ describe('XrplExpirationInputComponent', () => {
           it('should not throw if setEnable is undefined', () => {
                component.setEnable = undefined as any;
 
-               const event = { target: { checked: true } } as any;
-
-               expect(() => component.toggle(event)).not.toThrow();
+               expect(() => component.toggle(true)).not.toThrow();
           });
      });
 });

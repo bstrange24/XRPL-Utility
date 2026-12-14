@@ -12,6 +12,7 @@ import { PaymentChannelStoreService } from '../../../services/payment-channel/pa
 import { ChecksStoreService } from '../../../services/checks/checks-store/checks-store.service';
 import { NO_ERRORS_SCHEMA } from '@angular/core';
 import * as xrpl from 'xrpl';
+import { LUCIDE_ICONS, LucideIconProvider, icons } from 'lucide-angular';
 
 describe('TransactionOptionsSectionComponent', () => {
      let component: TransactionOptionsSectionComponent;
@@ -38,10 +39,12 @@ describe('TransactionOptionsSectionComponent', () => {
           credentialStore = {
                uri: signal(''),
                credentialSubjectExpirationDate: signal(''),
+               enableExpirationDate: signal(false),
                credentialID: signal(''),
                credentialIDs: signal([]),
                setField: jasmine.createSpy('setField'),
                setCredentialSubjectExpirationDate: jasmine.createSpy('setCredentialSubjectExpirationDate'),
+               setEnableExpirationDate: jasmine.createSpy('setEnableExpirationDate'),
           };
 
           xrplTxOptionsStore = {
@@ -49,6 +52,8 @@ describe('TransactionOptionsSectionComponent', () => {
                sourceTag: signal(''),
                invoiceId: signal(''),
                setField: jasmine.createSpy('setField'),
+               isExpirationEnabled: signal(false),
+               setIsExpirationEnabled: jasmine.createSpy('setIsExpirationEnabled'),
           };
 
           credentialUtilService = {
@@ -71,11 +76,14 @@ describe('TransactionOptionsSectionComponent', () => {
                checkExpirationDate: signal(''),
                enableExpirationDate: signal(false),
                setField: jasmine.createSpy('setField'),
+               setCheckExpirationDate: jasmine.createSpy('setCheckExpirationDate'),
+               setEnableCheckExpirationDate: jasmine.createSpy('setEnableCheckExpirationDate'),
           };
 
           await TestBed.configureTestingModule({
                imports: [TransactionOptionsSectionComponent],
                providers: [
+                    { provide: LUCIDE_ICONS, useValue: new LucideIconProvider(icons), multi: true },
                     { provide: TransactionUiService, useValue: txUiService },
                     { provide: UtilsService, useValue: utilsService },
                     { provide: CredentialStore, useValue: credentialStore },
@@ -151,8 +159,8 @@ describe('TransactionOptionsSectionComponent', () => {
           });
 
           it('should calculate correct byte length', () => {
-               xrplTxOptionsStore.invoiceId.set('test');
-               const hex = xrpl.convertStringToHex('test');
+               xrplTxOptionsStore.invoiceId.set('74657374');
+               const hex = xrplTxOptionsStore.invoiceId();
                const expectedLength = Math.ceil(hex.length / 2);
                const result = component.invoiceIdValidatorService.invoiceIdHexLengthBytes();
                expect(result).toBe(expectedLength);
@@ -307,5 +315,66 @@ describe('TransactionOptionsSectionComponent', () => {
                fixture.detectChanges();
                expect(checksStoreService.checkExpirationDate()).toBe('2025-12-31');
           });
+     });
+
+     it('validates, adds, updates, and prevents duplicate credential IDs', () => {
+          component.newCredentialId.set('');
+          expect(component.isEnteredCredentialIdInvalid()).toBeFalse();
+          expect(component.canAddCredentialId()).toBeFalse();
+          component.newCredentialId.set('not-hex');
+          expect(component.isEnteredCredentialIdInvalid()).toBeTrue();
+          component.newCredentialId.set('A'.repeat(64));
+          expect(component.canAddCredentialId()).toBeTrue();
+          component.addCredentialId();
+          expect(credentialStore.setField).toHaveBeenCalled();
+
+          credentialStore.credentialIDs.set(['A'.repeat(64)]);
+          component.newCredentialId.set('A'.repeat(64));
+          component.addCredentialId();
+          expect(component.newCredentialId()).not.toBe('');
+
+          const input = document.createElement('input');
+          input.value = 'B'.repeat(64);
+          component.updateCredentialId(0, { target: input } as unknown as Event);
+          expect(credentialStore.setField).toHaveBeenCalled();
+
+          input.value = '';
+          component.updateCredentialId(0, { target: input } as unknown as Event);
+     });
+
+     it('covers credential, check, send, and delete-account validation branches', () => {
+          fixture.componentRef.setInput('activeTab', 'createCredential');
+          fixture.detectChanges();
+          expect(component.optionsErrorMessages()).toBeDefined();
+          credentialStore.uri.set('https://example.com');
+          expect(component.optionsErrorMessages()).toBeDefined();
+
+          fixture.componentRef.setInput('activeTab', 'createCheck');
+          xrplTxOptionsStore.destinationTag.set('123');
+          xrplTxOptionsStore.sourceTag.set('456');
+          permissionedDomainStoreService.domainId.set('example.com');
+          fixture.detectChanges();
+          expect(component.optionsErrorMessages()).toBeDefined();
+
+          fixture.componentRef.setInput('activeTab', 'sendXrp');
+          xrplTxOptionsStore.destinationTag.set('');
+          xrplTxOptionsStore.sourceTag.set('');
+          fixture.detectChanges();
+          expect(component.optionsErrorMessages()).toBeDefined();
+
+          fixture.componentRef.setInput('activeTab', 'deleteAccount');
+          fixture.detectChanges();
+          expect(component.optionsErrorMessages()).toBeDefined();
+     });
+
+     it('covers helper toggles and check expiration', () => {
+          component.showOptionalFieldsHelper.set(true);
+          component.showCredentialOptionsHelper.set(true);
+          component.showPaymentChannelHelper.set(true);
+          component.showPaymentOptionsHelper.set(true);
+          component.showDeleteOptionsHelper.set(true);
+          component.setCheckExpirationDate('2026-12-31');
+          expect(checksStoreService.setField).toHaveBeenCalledWith('checkExpirationDate', '2026-12-31');
+          expect(checksStoreService.setField).toHaveBeenCalledWith('enableExpirationDate', true);
      });
 });

@@ -2,6 +2,8 @@ import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { WarningMessageComponent } from './warning-message.component';
 import { By } from '@angular/platform-browser';
 import { NgIcon } from '@ng-icons/core';
+import { provideIcons } from '@ng-icons/core';
+import { heroExclamationTriangle } from '@ng-icons/heroicons/outline';
 
 describe('WarningMessageComponent', () => {
      let fixture: ComponentFixture<WarningMessageComponent>;
@@ -10,6 +12,7 @@ describe('WarningMessageComponent', () => {
      beforeEach(async () => {
           await TestBed.configureTestingModule({
                imports: [WarningMessageComponent, NgIcon],
+               providers: [provideIcons({ heroExclamationTriangle })],
           }).compileComponents();
 
           fixture = TestBed.createComponent(WarningMessageComponent);
@@ -49,11 +52,10 @@ describe('WarningMessageComponent', () => {
           component.warningMessage = 'Warning';
           fixture.detectChanges();
 
-          const wrapper = fixture.debugElement.query(By.css('.flex.items-start'));
+          const wrapper = fixture.debugElement.query(By.css('.alert-warning'));
           expect(wrapper).not.toBeNull();
 
           const el: HTMLElement = wrapper.nativeElement;
-          expect(el.className).toContain('bg-yellow-50');
-          expect(el.className).toContain('border-yellow-200');
+          expect(el.className).toContain('alert-warning');
      });
 });

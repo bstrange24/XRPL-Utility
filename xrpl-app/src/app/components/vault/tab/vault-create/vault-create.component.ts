@@ -1,6 +1,7 @@
 import { CommonModule } from '@angular/common';
 import { XrplExpirationInputComponent } from '../../../shared/xrpl-expiration-input/xrpl-expiration-input.component';
 import { ChangeDetectionStrategy, Component, DestroyRef, computed, effect, inject, input, output, signal } from '@angular/core';
+import { toSignal } from '@angular/core/rxjs-interop';
 import { FormsModule } from '@angular/forms';
 import { NgIcon } from '@ng-icons/core';
 import { LucideAngularModule } from 'lucide-angular';
@@ -31,6 +32,7 @@ import { PermissionedDomainStoreService } from '../../../../services/permissione
 import { DomainIdValidatorService } from '../../../../services/shared/validators/domain-id-validator/domain-id-validator.service';
 import * as xrpl from 'xrpl';
 import { MptTransactionViewModelService } from '../../../../services/mpt/mpt-transaction-view-model/mpt-transaction-view-model.service';
+import { ThemeService } from '../../../../services/utils/theme/theme.service';
 
 @Component({
      selector: 'app-vault-create',
@@ -41,6 +43,19 @@ import { MptTransactionViewModelService } from '../../../../services/mpt/mpt-tra
      changeDetection: ChangeDetectionStrategy.OnPush,
 })
 export class VaultCreateComponent {
+     private readonly themeService = inject(ThemeService);
+     readonly isDarkTheme = toSignal(this.themeService.darkMode$, { initialValue: this.themeService.isDark });
+     readonly hoveredVaultKind = signal<'open' | 'closed' | null>(null);
+     readonly hoveredVaultFlag = signal<string | null>(null);
+
+     setVaultKindHover(kind: 'open' | 'closed' | null): void {
+          this.hoveredVaultKind.set(kind);
+     }
+
+     setVaultFlagHover(key: string | null): void {
+          this.hoveredVaultFlag.set(key);
+     }
+
      public readonly currencyStoreService = inject(CurrencyStoreService);
      public readonly trustlineCurrencyService = inject(TrustlineCurrencyService);
      public readonly mptStoreService = inject(MptStoreService);

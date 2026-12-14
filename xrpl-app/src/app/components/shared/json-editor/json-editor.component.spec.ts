@@ -1,6 +1,8 @@
 import { ComponentFixture, TestBed, fakeAsync, tick } from '@angular/core/testing';
 import { JsonEditorComponent } from './json-editor.component';
 import { By } from '@angular/platform-browser';
+import { ThemeService } from '../../../services/utils/theme/theme.service';
+import { of } from 'rxjs';
 
 describe('JsonEditorComponent', () => {
      let fixture: ComponentFixture<JsonEditorComponent>;
@@ -9,6 +11,7 @@ describe('JsonEditorComponent', () => {
      beforeEach(async () => {
           await TestBed.configureTestingModule({
                imports: [JsonEditorComponent],
+               providers: [{ provide: ThemeService, useValue: { isDark: false, darkMode$: of(false) } }],
           }).compileComponents();
 
           fixture = TestBed.createComponent(JsonEditorComponent);
@@ -56,7 +59,7 @@ describe('JsonEditorComponent', () => {
           component.jsonError.set('Unexpected token } in JSON at position 15');
           fixture.detectChanges();
 
-          const errorBanner = fixture.debugElement.query(By.css('.json-error-banner'));
+          const errorBanner = fixture.debugElement.query(By.css('.form-error'));
           expect(errorBanner).toBeTruthy();
           expect(fixture.nativeElement.textContent).toContain('Unexpected token');
      });
@@ -65,7 +68,7 @@ describe('JsonEditorComponent', () => {
           component.jsonError.set('');
           fixture.detectChanges();
 
-          const errorBanner = fixture.debugElement.query(By.css('.json-error-banner'));
+          const errorBanner = fixture.debugElement.query(By.css('.form-error'));
           expect(errorBanner).toBeFalsy();
      });
 

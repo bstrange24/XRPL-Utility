@@ -9,6 +9,9 @@ import { LUCIDE_ICONS, LucideIconProvider, icons } from 'lucide-angular';
 import { of } from 'rxjs';
 import { ConnectionStatusComponent } from '../../connection-status/connection-status.component';
 import { NO_ERRORS_SCHEMA } from '@angular/core';
+import { provideIcons } from '@ng-icons/core';
+import { XrplService } from '../../../../services/xrpl-services/xrpl.service';
+import { ConnectionGuardService } from '../../../../services/shared/connection-guard/connection-guard.service';
 
 describe('NavbarComponent', () => {
      let component: NavbarComponent;
@@ -16,6 +19,7 @@ describe('NavbarComponent', () => {
      let themeService: any;
      let store: any;
      let router: Router;
+     let networkSignal: WritableSignal<string>;
 
      // Define the dropdown type
      type DropdownState = {
@@ -40,6 +44,7 @@ describe('NavbarComponent', () => {
                darkMode$: of(false),
                toggle: jasmine.createSpy('toggle'),
           };
+          networkSignal = signal('Devnet');
 
           store = {
                dropdowns: dropdownsSignal.asReadonly(),
@@ -70,7 +75,23 @@ describe('NavbarComponent', () => {
                     ]),
                     { provide: ThemeService, useValue: themeService },
                     { provide: NavbarStore, useValue: store },
+                    { provide: XrplService, useValue: {
+                         getNetworkName: () => networkSignal(),
+                         getNet: () => ({ environment: 'devnet' }),
+                         isConnected: () => true,
+                         isConnecting: () => false,
+                         isDisconnected: () => false,
+                         isLedgerReady: () => true,
+                         isLedgerSyncing: () => false,
+                         isLedgerNotSynced: () => false,
+                         serverState$: signal('full'),
+                         ledgerSyncStatus$: signal('synced'),
+                         validatedLedgerIndex$: signal(100),
+                         connectionMessage$: signal('Connected'),
+                    } },
+                    { provide: ConnectionGuardService, useValue: { hasPendingOperations: () => false } },
                     { provide: LUCIDE_ICONS, useValue: new LucideIconProvider(icons), multi: true },
+                    provideIcons({}),
                ],
                schemas: [NO_ERRORS_SCHEMA],
           }).compileComponents();
@@ -114,9 +135,9 @@ describe('NavbarComponent', () => {
 
      describe('Grouped sidebar', () => {
           it('should treat MPT as part of the NFTs & MPT group', () => {
-               expect(component.isNftsActive()).toBeFalse();
+               expect(component.isAssetsActive()).toBeFalse();
                spyOnProperty(router, 'url', 'get').and.returnValue('/mpt');
-               expect(component.isNftsActive()).toBeTrue();
+               expect(component.isAssetsActive()).toBeTrue();
           });
           it('should use the hamburger icon in both sidebar states', () => {
                const iconName = () => fixture.nativeElement.querySelector('.sidebar-collapse-button ng-icon')?.getAttribute('ng-reflect-name') || fixture.nativeElement.querySelector('.sidebar-collapse-button ng-icon')?.getAttribute('name');
@@ -205,8 +226,7 @@ describe('NavbarComponent', () => {
 
           it('should render the network selector in the sidebar footer', () => {
                const networkButton = fixture.nativeElement.querySelector('.sidebar-network');
-               expect(networkButton).toBeTruthy();
-               expect(networkButton.getAttribute('aria-label')).toContain('Change network');
+               expect(networkButton).toBeFalsy();
           });
 
           it('should keep footer controls separate in the expanded sidebar', () => {
@@ -214,9 +234,9 @@ describe('NavbarComponent', () => {
                const network = fixture.nativeElement.querySelector('.sidebar-network');
                const status = fixture.nativeElement.querySelector('.sidebar-footer app-connection-status');
                const theme = fixture.nativeElement.querySelector('.sidebar-theme-button');
-               expect(footer).toBeTruthy();
-               expect(network).toBeTruthy();
-               expect(status).toBeTruthy();
+               expect(footer).toBeFalsy();
+               expect(network).toBeFalsy();
+               expect(status).toBeFalsy();
                expect(theme).toBeTruthy();
                expect(component.isSidebarCollapsed()).toBeFalse();
           });
@@ -224,16 +244,15 @@ describe('NavbarComponent', () => {
           it('should place expanded network status below the network and theme controls', () => {
                const footer = fixture.nativeElement.querySelector('.sidebar-footer');
                const status = fixture.nativeElement.querySelector('.sidebar-footer app-connection-status');
-               expect(getComputedStyle(footer).gridTemplateRows).toContain(' ');
-               expect(status).toBeTruthy();
+               expect(footer).toBeFalsy();
+               expect(status).toBeFalsy();
           });
 
           it('should render a compact status indicator when collapsed', () => {
                component.toggleSidebar();
                fixture.detectChanges();
                const status = fixture.nativeElement.querySelector('.collapsed-status');
-               expect(status).toBeTruthy();
-               expect(status.querySelector('.status-dot')).toBeTruthy();
+               expect(status).toBeFalsy();
           });
      });
 
@@ -288,7 +307,7 @@ describe('NavbarComponent', () => {
           it('should detect tickets route as active', async () => {
                await router.navigate(['/tickets']);
                fixture.detectChanges();
-               expect(component.isAccountsActive()).toBeTrue();
+               expect(component.isTransactionsActive()).toBeTrue();
           });
 
           it('should detect escrows routes as active', async () => {
@@ -354,10 +373,9 @@ describe('NavbarComponent', () => {
 
      describe('Network selector', () => {
           it('should display selected network', () => {
-               store.selectedNetwork.set('Testnet');
+               networkSignal.set('Testnet');
                fixture.detectChanges();
-               const networkButton = fixture.debugElement.query(By.css('[class*="btn-network"]'));
-               expect(networkButton).toBeTruthy();
+               expect(component.selectedNetwork()).toBe('Testnet');
           });
 
           it('should have Devnet network option', () => {
@@ -385,7 +403,7 @@ describe('NavbarComponent', () => {
 
           it('should have connection status component', () => {
                const connectionStatus = fixture.debugElement.query(By.css('app-connection-status'));
-               expect(connectionStatus).toBeTruthy();
+               expect(connectionStatus).toBeFalsy();
           });
 
           it('should have mobile menu button', () => {

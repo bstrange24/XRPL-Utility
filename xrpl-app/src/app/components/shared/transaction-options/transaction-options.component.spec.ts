@@ -46,6 +46,10 @@ describe('TransactionOptionsComponent', () => {
                updateMemos: jasmine.createSpy('updateMemos'),
                toggleMemo: jasmine.createSpy('toggleMemo'),
                clearMemos: jasmine.createSpy('clearMemos'),
+               clearMemoData: jasmine.createSpy('clearMemoData'),
+               clearMemoType: jasmine.createSpy('clearMemoType'),
+               clearMemoFormat: jasmine.createSpy('clearMemoFormat'),
+               clearAllMemoFields: jasmine.createSpy('clearAllMemoFields'),
           };
 
           accountConfiguratorStoreService = {
@@ -243,7 +247,7 @@ describe('TransactionOptionsComponent', () => {
 
           it('should call addMemo with empty string when disabled', () => {
                component.onMemoToggled(false);
-               expect(xrplTxOptionsStore.addMemo).toHaveBeenCalledWith('');
+               expect(xrplTxOptionsStore.updateMemos).toHaveBeenCalledWith([]);
           });
      });
 
@@ -360,5 +364,36 @@ describe('TransactionOptionsComponent', () => {
 
                expect(utilsService.toggleMultiSign).toHaveBeenCalled();
           });
+     });
+
+     it('adds, removes, updates, and clears memo fields', () => {
+          xrplTxOptionsStore.memos.set([]);
+          component.addMemo();
+          expect(xrplTxOptionsStore.updateMemos).toHaveBeenCalled();
+
+          xrplTxOptionsStore.memos.set([{ Memo: { MemoData: 'old', MemoType: 'old', MemoFormat: 'old' } }]);
+          component.updateMemoData(0, 'new');
+          component.updateMemoType(0, 'text/plain');
+          component.updateMemoFormat(0, 'utf-8');
+          expect(xrplTxOptionsStore.updateMemos).toHaveBeenCalled();
+
+          component.removeMemo(0);
+          expect(xrplTxOptionsStore.updateMemos).toHaveBeenCalled();
+
+          const event = new MouseEvent('click');
+          spyOn(event, 'stopPropagation');
+          component.clearMemoData(0, event);
+          component.clearMemoType(0, event);
+          component.clearMemoFormat(0, event);
+          component.clearAllMemoFields(0);
+          expect(event.stopPropagation).toHaveBeenCalled();
+     });
+
+     it('covers showEnableTrustline and memo enable branches', () => {
+          component.toggleShowEnableTrustline(true);
+          expect(xrplTxOptionsStore.setField).toHaveBeenCalledWith('showEnableTrustline', true);
+          xrplTxOptionsStore.memos.set([]);
+          component.onMemoToggled(true);
+          expect(xrplTxOptionsStore.updateMemos).toHaveBeenCalled();
      });
 });

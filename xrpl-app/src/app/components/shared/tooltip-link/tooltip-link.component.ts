@@ -132,25 +132,23 @@ export class TooltipLinkComponent implements OnDestroy {
 
      private hideTooltip() {
           if (!this.tooltipEl) return;
-
-          this.renderer.removeClass(this.tooltipEl, 'show');
-
-          setTimeout(() => {
-               if (this.tooltipEl) {
-                    try {
-                         this.renderer.removeChild(document.body, this.tooltipEl);
-                    } catch {}
-                    this.tooltipEl = null;
-               }
-          }, 150);
+          try {
+               this.renderer.removeChild(document.body, this.tooltipEl);
+          } catch {}
+          this.tooltipEl = null;
      }
 
      ngOnDestroy() {
+           if (this.showTimeout) globalThis.clearTimeout(this.showTimeout);
+           if (this.hideTimeout) globalThis.clearTimeout(this.hideTimeout);
+           this.showTimeout = undefined;
+           this.hideTimeout = undefined;
           if (this.tooltipEl) {
                try {
                     this.renderer.removeChild(document.body, this.tooltipEl);
                } catch {}
                this.tooltipEl = null;
           }
+          document.querySelectorAll('.app-tooltip').forEach(el => el.remove());
      }
 }

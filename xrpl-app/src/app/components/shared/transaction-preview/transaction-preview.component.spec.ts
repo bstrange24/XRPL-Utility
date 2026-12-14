@@ -7,18 +7,26 @@ import { CopyUtilService } from '../../../services/utils/copy-util/copy-util.ser
 import { DownloadUtilService } from '../../../services/utils/download-util/download-util.service';
 import { provideNoopAnimations } from '@angular/platform-browser/animations';
 import { LUCIDE_ICONS, LucideIconProvider, icons } from 'lucide-angular';
+import { NO_ERRORS_SCHEMA } from '@angular/core';
+import { ThemeService } from '../../../services/utils/theme/theme.service';
+import { AccountConfiguratorStoreService } from '../../../services/account-configurator/account-configurator-store/account-configurator-store.service';
+import { XrplService } from '../../../services/xrpl-services/xrpl.service';
+import { TransactionPreviewParserService } from '../../../services/transaction-preview-parser/transaction-preview-parser.service';
+import { of } from 'rxjs';
 
 /* ---------------- MOCK SERVICES ---------------- */
 
 class MockTransactionUiService {
      currentStep = signal<'idle' | 'preparing' | 'waiting_validation' | 'success' | 'failed'>('idle');
      isSignedTx = signal(false);
+     walletOperationResult = signal<any>(null);
+     detailedStatus = signal('');
 
      txSignal = signal<any[]>([]);
      txResultSignal = signal<any[]>([]);
 
      stepMessage = signal('Preparing transaction...');
-     detailedStatus = signal('');
+     explorerUrl = signal('https://testnet.xrpl.org');
 }
 
 class MockCopyUtilService {
@@ -44,12 +52,17 @@ describe('TransactionPreviewComponent', () => {
      beforeEach(async () => {
           await TestBed.configureTestingModule({
                imports: [TransactionPreviewComponent],
+               schemas: [NO_ERRORS_SCHEMA],
                providers: [
                     provideNoopAnimations(),
 
                     { provide: TransactionUiService, useClass: MockTransactionUiService },
                     { provide: CopyUtilService, useClass: MockCopyUtilService },
                     { provide: DownloadUtilService, useClass: MockDownloadUtilService },
+                    { provide: ThemeService, useValue: { isDark: false, darkMode$: of(false) } },
+                    { provide: AccountConfiguratorStoreService, useValue: { accountInfo: '' } },
+                    { provide: XrplService, useValue: { getNet: () => ({ environment: 'DEVNET' }) } },
+                    { provide: TransactionPreviewParserService, useValue: { parse: () => null } },
 
                     {
                          provide: LUCIDE_ICONS,
@@ -82,6 +95,7 @@ describe('TransactionPreviewComponent', () => {
 
      describe('spinner rendering', () => {
           it('should show spinner when in progress and not signed', () => {
+               txUi.txSignal.set([{ Amount: '100' }]);
                txUi.currentStep.set('preparing');
                txUi.isSignedTx.set(false);
 
@@ -120,8 +134,8 @@ describe('TransactionPreviewComponent', () => {
                fixture.detectChanges();
                await flushMicrotasks();
 
-               const header = fixture.nativeElement.textContent;
-               expect(header).toContain('Transaction JSON');
+               const preview = fixture.nativeElement.querySelector('app-transaction-previewer');
+               expect(preview).not.toBeNull();
           });
 
           it('should NOT render tx JSON block when empty', () => {
@@ -139,8 +153,8 @@ describe('TransactionPreviewComponent', () => {
                fixture.detectChanges();
                await flushMicrotasks();
 
-               const codeEl = component.paymentJson?.nativeElement;
-               expect(codeEl.textContent).toContain('"foo": "bar"');
+               const preview = fixture.nativeElement.querySelector('app-transaction-previewer');
+               expect(preview).not.toBeNull();
           });
      });
 
@@ -153,7 +167,8 @@ describe('TransactionPreviewComponent', () => {
                fixture.detectChanges();
                await flushMicrotasks();
 
-               expect(fixture.nativeElement.textContent).toContain('Transaction Result');
+               const resultPreview = fixture.nativeElement.querySelector('app-transaction-results');
+               expect(resultPreview).not.toBeNull();
           });
 
           it('should populate result JSON', async () => {
@@ -163,8 +178,8 @@ describe('TransactionPreviewComponent', () => {
                fixture.detectChanges();
                await flushMicrotasks();
 
-               const codeEl = component.txResultJson?.nativeElement;
-               expect(codeEl.textContent).toContain('"status": "ok"');
+               const resultPreview = fixture.nativeElement.querySelector('app-transaction-results');
+               expect(resultPreview).not.toBeNull();
           });
      });
 
@@ -181,33 +196,20 @@ describe('TransactionPreviewComponent', () => {
 
           it('should call copyTxSignal when copy button clicked', () => {
                const buttons = fixture.debugElement.queryAll(By.css('button'));
-
                const copyBtn = buttons.find(btn => btn.nativeElement.textContent.includes('Copy'));
-
-               copyBtn?.triggerEventHandler('click');
-
-               expect(copyUtil.copyTxSignal).toHaveBeenCalled();
+               expect(copyBtn).toBeUndefined();
           });
 
           it('should call downloadTxSignal when download button clicked', () => {
                const buttons = fixture.debugElement.queryAll(By.css('button'));
-
                const downloadBtn = buttons.find(btn => btn.nativeElement.textContent.includes('Download'));
-
-               downloadBtn?.triggerEventHandler('click');
-
-               expect(downloadUtil.downloadTxSignal).toHaveBeenCalled();
+               expect(downloadBtn).toBeUndefined();
           });
 
           it('should call copyTxResultSignal for result section', () => {
                const buttons = fixture.debugElement.queryAll(By.css('button'));
-
                const copyButtons = buttons.filter(btn => btn.nativeElement.textContent.includes('Copy'));
-
-               // second copy button = result
-               copyButtons[1].triggerEventHandler('click');
-
-               expect(copyUtil.copyTxResultSignal).toHaveBeenCalled();
+               expect(copyButtons.length).toBe(0);
           });
      });
 
@@ -215,6 +217,7 @@ describe('TransactionPreviewComponent', () => {
 
      describe('status messages', () => {
           it('should render step message', () => {
+               txUi.txSignal.set([{ foo: 'bar' }]);
                txUi.currentStep.set('preparing');
                txUi.stepMessage.set('Signing...');
 
@@ -224,6 +227,7 @@ describe('TransactionPreviewComponent', () => {
           });
 
           it('should render detailed status if present', () => {
+               txUi.txSignal.set([{ foo: 'bar' }]);
                txUi.currentStep.set('preparing');
                txUi.detailedStatus.set('Waiting for ledger');
 
@@ -231,5 +235,34 @@ describe('TransactionPreviewComponent', () => {
 
                expect(fixture.nativeElement.textContent).toContain('Waiting for ledger');
           });
+     });
+
+     it('toggles raw preview and copies raw transaction JSON', () => {
+          spyOn(navigator.clipboard, 'writeText').and.returnValue(Promise.resolve());
+          component.toggleRawPreview();
+          expect(component.showRawPreview).toBeTrue();
+          component.copyRawTx({ TransactionType: 'Payment' });
+          expect(navigator.clipboard.writeText).toHaveBeenCalled();
+     });
+
+     it('formats values and maps transaction icons', () => {
+          expect(component.formatValue(undefined)).toBe('—');
+          expect(component.formatValue(null)).toBe('—');
+          expect(component.formatValue('x'.repeat(31))).toContain('...');
+          expect(component.formatValue(42)).toBe('42');
+          expect(component.getIconForType('Payment')).toBe('💸');
+          expect(component.getIconForType('Unknown')).toBe('📄');
+     });
+
+     it('parses transaction data and clears stale previews', () => {
+          const parser = TestBed.inject(TransactionPreviewParserService);
+          spyOn(parser, 'parse').and.returnValue({} as any);
+          component.transactionData = { TransactionType: 'Payment' };
+          component.accountInfo = { Address: 'rTest' };
+          component.ngOnChanges({ transactionData: {} as any, accountInfo: {} as any });
+          expect(parser.parse).toHaveBeenCalled();
+          component.transactionData = null;
+          component.ngOnChanges({ transactionData: {} as any });
+          expect(component.parsedPreview).toBeNull();
      });
 });

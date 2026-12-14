@@ -1,5 +1,6 @@
 import { CommonModule } from '@angular/common';
 import { Component, inject, output, signal } from '@angular/core';
+import { toSignal } from '@angular/core/rxjs-interop';
 import { FormsModule } from '@angular/forms';
 import { NgIcon } from '@ng-icons/core';
 import { AmmStoreService } from '../../../../services/amm/amm-store/amm-store.service';
@@ -13,6 +14,7 @@ import { SelectItem } from '../../../shared/ui-components/select-search-dropdown
 import { PoolOptions } from '../../constants/amm.types';
 import { AppConstants } from '../../../../core/app.constants';
 import { FieldHelperComponent } from '../../../shared/field-helper/field-helper.component';
+import { ThemeService } from '../../../../services/utils/theme/theme.service';
 
 @Component({
      selector: 'deposit-amm',
@@ -22,6 +24,14 @@ import { FieldHelperComponent } from '../../../shared/field-helper/field-helper.
      styleUrl: './deposit-amm.component.css',
 })
 export class DepositAmmComponent {
+     private readonly themeService = inject(ThemeService);
+     readonly isDarkTheme = toSignal(this.themeService.darkMode$, { initialValue: this.themeService.isDark });
+     readonly hoveredDepositOption = signal<string | null>(null);
+
+     setDepositOptionHover(key: string | null): void {
+          this.hoveredDepositOption.set(key);
+     }
+
      public readonly connectionGuard = inject(ConnectionGuardService);
      public readonly ammStoreService = inject(AmmStoreService);
      public readonly ammTransactionViewModelService = inject(AmmTransactionViewModelService);

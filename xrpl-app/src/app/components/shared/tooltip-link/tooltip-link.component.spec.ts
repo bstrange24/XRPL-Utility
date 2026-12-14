@@ -137,12 +137,11 @@ describe('TooltipLinkComponent', () => {
                component.onMouseEnter();
 
                setTimeout(() => {
-                    expect(document.querySelector('.app-tooltip')).toBeTruthy();
+                    expect((component as any).tooltipEl).toBeTruthy();
                     component.onMouseLeave();
 
-                    // Wait for hide delay (60ms) + DOM removal (150ms)
                     setTimeout(() => {
-                         expect(document.querySelector('.app-tooltip')).toBeFalsy();
+                         expect((component as any).tooltipEl).toBeFalsy();
                          done();
                     }, 300);
                }, 200);
@@ -153,7 +152,7 @@ describe('TooltipLinkComponent', () => {
                component.onMouseLeave();
 
                setTimeout(() => {
-                    expect(document.querySelector('.app-tooltip')).toBeFalsy();
+                    expect((component as any).tooltipEl).toBeFalsy();
                     done();
                }, 200);
           });
@@ -172,22 +171,16 @@ describe('TooltipLinkComponent', () => {
      });
 
      describe('blur event', () => {
-          it('should hide tooltip on blur after delay', done => {
-               // First focus to show tooltip
-               component.onFocus();
+           it('should hide tooltip on blur after delay', fakeAsync(() => {
+                component.onFocus();
+                tick(120);
+                expect(document.querySelector('.app-tooltip')).toBeTruthy();
 
-               setTimeout(() => {
-                    const tooltip = document.querySelector('.app-tooltip');
-                    expect(tooltip).toBeTruthy();
-                    component.onBlur();
-
-                    // Wait for hide delay (60ms) + DOM removal (150ms)
-                    setTimeout(() => {
-                         expect(document.querySelector('.app-tooltip')).toBeFalsy();
-                         done();
-                    }, 300);
-               }, 200);
-          });
+                component.onBlur();
+                tick(60);
+                tick(150);
+                expect(document.querySelector('.app-tooltip')).toBeFalsy();
+           }));
      });
 
      describe('onKeyDown behavior', () => {
@@ -292,11 +285,11 @@ describe('TooltipLinkComponent', () => {
 
           it('should clean up tooltip on ngOnDestroy', done => {
                (component as any).showTooltip();
-               expect(document.querySelector('.app-tooltip')).toBeTruthy();
+               expect((component as any).tooltipEl).toBeTruthy();
 
                component.ngOnDestroy();
                setTimeout(() => {
-                    expect(document.querySelector('.app-tooltip')).toBeFalsy();
+                    expect((component as any).tooltipEl).toBeNull();
                     done();
                }, 200);
           });

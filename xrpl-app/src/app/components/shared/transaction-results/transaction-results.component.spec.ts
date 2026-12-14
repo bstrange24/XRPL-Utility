@@ -48,4 +48,40 @@ describe('TransactionResultsComponent', () => {
     expect(fixture.nativeElement.textContent).not.toContain('Transaction Hash:');
     expect(fixture.nativeElement.textContent).not.toContain('Timestamp:');
   });
+
+  it('formats labels and shortens hashes across edge cases', () => {
+    expect(component.formatDetailLabel('')).toBe('Unknown');
+    expect(component.formatDetailLabel('PAYMENT_CHANNEL_FUND')).toBe('Payment Channel Fund');
+    expect(component.formatDetailLabel('ABC')).toBe('Abc');
+    expect(component.shortenHash('')).toBe('');
+    expect(component.shortenHash('1234567890abcdef')).toBe('12345678...90abcdef');
+  });
+
+  it('parses result changes and toggles result sections', () => {
+    fixture.componentRef.setInput('resultData', { meta: { TransactionResult: 'tesSUCCESS' } });
+    fixture.componentRef.setInput('explorerUrl', 'https://example.com');
+    fixture.detectChanges();
+    component.ngOnChanges();
+    component.showAffectedAccounts = true;
+    component.showRawData = true;
+    expect(component.showAffectedAccounts).toBeTrue();
+    expect(component.showRawData).toBeTrue();
+  });
+
+  it('copies raw result data when available', () => {
+    spyOn(navigator.clipboard, 'writeText').and.returnValue(Promise.resolve());
+    component.parsedResult = { rawData: { tx: true } } as any;
+    component.copyRawData();
+    expect(navigator.clipboard.writeText).toHaveBeenCalled();
+  });
+
+  it('downloads raw result data', () => {
+    spyOn(URL, 'createObjectURL').and.returnValue('blob:test');
+    spyOn(URL, 'revokeObjectURL');
+    spyOn(HTMLAnchorElement.prototype, 'click');
+    component.parsedResult = { rawData: { tx: true } } as any;
+    component.downloadRawData();
+    expect(URL.createObjectURL).toHaveBeenCalled();
+    expect(HTMLAnchorElement.prototype.click).toHaveBeenCalled();
+  });
 });

@@ -250,12 +250,17 @@
                <!-- <label class="label-primary">Vault Type</label> -->
                <p class="text-secondary">The the type of the vault. Choose between open-ended and closed-ended options. This cannot be changed after the vault is created.</p>
                <div class="grid grid-cols-1 gap-3 md:grid-cols-2">
-                    <label class="group relative flex cursor-pointer items-start gap-3 rounded-2xl border-2 p-4 transition-all hover:border-green-300" [class.border-green-500]="vaultStoreService.vaultKind() === 'open'" [class.bg-green-50]="vaultStoreService.vaultKind() === 'open'" [class.border-gray-200]="vaultStoreService.vaultKind() !== 'open'">
+                    <label class="vault-kind-option group relative flex cursor-pointer items-start gap-3 rounded-2xl border-2 p-4 transition-all hover:border-green-300" [class.border-green-500]="vaultStoreService.vaultKind() === 'open'" [class.bg-green-50]="vaultStoreService.vaultKind() === 'open'" [class.border-gray-200]="vaultStoreService.vaultKind() !== 'open'"
+                         (mouseenter)="setVaultKindHover('open')" (mouseleave)="setVaultKindHover(null)"
+                         [style.background]="isDarkTheme() ? (vaultStoreService.vaultKind() === 'open' ? 'rgba(34, 197, 94, 0.12) !important' : '#111827 !important') : null"
+                         [style.border-color]="isDarkTheme() ? (hoveredVaultKind() === 'open' ? '#86efac !important' : (vaultStoreService.vaultKind() === 'open' ? '#22c55e !important' : '#334155 !important')) : null">
                          <input type="radio" name="vaultKind" value="open" [checked]="vaultStoreService.vaultKind() === 'open'" (change)="onVaultKindChange('open')" class="hidden" />
 
                          <div class="mt-0.5 flex-shrink-0">
-                              <div class="flex h-5 w-5 items-center justify-center rounded-full border-2 transition-all duration-200" [class.border-green-500]="vaultStoreService.vaultKind() === 'open'" [class.border-gray-300]="vaultStoreService.vaultKind() !== 'open'">
-                                   <div class="h-2.5 w-2.5 rounded-full transition-transform duration-200 bg-green-500" [class.scale-100]="vaultStoreService.vaultKind() === 'open'" [class.scale-0]="vaultStoreService.vaultKind() !== 'open'"></div>
+                              <div class="vault-kind-ring flex h-5 w-5 items-center justify-center rounded-full border-2 transition-all duration-200" [class.border-green-500]="vaultStoreService.vaultKind() === 'open'" [class.border-gray-300]="vaultStoreService.vaultKind() !== 'open'"
+                                   [style.background]="isDarkTheme() ? (vaultStoreService.vaultKind() === 'open' ? '#22c55e !important' : '#111827 !important') : null"
+                                   [style.border-color]="isDarkTheme() ? (vaultStoreService.vaultKind() === 'open' ? '#22c55e !important' : '#64748b !important') : null">
+                                   <div class="vault-kind-dot h-2.5 w-2.5 rounded-full transition-transform duration-200 bg-green-500" [class.scale-100]="vaultStoreService.vaultKind() === 'open'" [class.scale-0]="vaultStoreService.vaultKind() !== 'open'"></div>
                               </div>
                          </div>
 
@@ -265,12 +270,17 @@
                          </div>
                     </label>
 
-                    <label class="group relative flex cursor-pointer items-start gap-3 rounded-2xl border-2 p-4 transition-all hover:border-green-300" [class.border-green-500]="vaultStoreService.vaultKind() === 'closed'" [class.bg-green-50]="vaultStoreService.vaultKind() === 'closed'" [class.border-gray-200]="vaultStoreService.vaultKind() !== 'closed'">
+                    <label class="vault-kind-option group relative flex cursor-pointer items-start gap-3 rounded-2xl border-2 p-4 transition-all hover:border-green-300" [class.border-green-500]="vaultStoreService.vaultKind() === 'closed'" [class.bg-green-50]="vaultStoreService.vaultKind() === 'closed'" [class.border-gray-200]="vaultStoreService.vaultKind() !== 'closed'"
+                         (mouseenter)="setVaultKindHover('closed')" (mouseleave)="setVaultKindHover(null)"
+                         [style.background]="isDarkTheme() ? (vaultStoreService.vaultKind() === 'closed' ? 'rgba(34, 197, 94, 0.12) !important' : '#111827 !important') : null"
+                         [style.border-color]="isDarkTheme() ? (hoveredVaultKind() === 'closed' ? '#86efac !important' : (vaultStoreService.vaultKind() === 'closed' ? '#22c55e !important' : '#334155 !important')) : null">
                          <input type="radio" name="vaultKind" value="closed" [checked]="vaultStoreService.vaultKind() === 'closed'" (change)="onVaultKindChange('closed')" class="hidden" />
 
                          <div class="mt-0.5 flex-shrink-0">
-                              <div class="flex h-5 w-5 items-center justify-center rounded-full border-2 transition-all duration-200" [class.border-green-500]="vaultStoreService.vaultKind() === 'closed'" [class.border-gray-300]="vaultStoreService.vaultKind() !== 'closed'">
-                                   <div class="h-2.5 w-2.5 rounded-full transition-transform duration-200 bg-green-500" [class.scale-100]="vaultStoreService.vaultKind() === 'closed'" [class.scale-0]="vaultStoreService.vaultKind() !== 'closed'"></div>
+                              <div class="vault-kind-ring flex h-5 w-5 items-center justify-center rounded-full border-2 transition-all duration-200" [class.border-green-500]="vaultStoreService.vaultKind() === 'closed'" [class.border-gray-300]="vaultStoreService.vaultKind() !== 'closed'"
+                                   [style.background]="isDarkTheme() ? (vaultStoreService.vaultKind() === 'closed' ? '#22c55e !important' : '#111827 !important') : null"
+                                   [style.border-color]="isDarkTheme() ? (vaultStoreService.vaultKind() === 'closed' ? '#22c55e !important' : '#64748b !important') : null">
+                                   <div class="vault-kind-dot h-2.5 w-2.5 rounded-full transition-transform duration-200 bg-green-500" [class.scale-100]="vaultStoreService.vaultKind() === 'closed'" [class.scale-0]="vaultStoreService.vaultKind() !== 'closed'"></div>
                               </div>
                          </div>
 
@@ -328,13 +338,18 @@
 
                <div class="grid grid-cols-1 gap-3 md:grid-cols-3">
                     @for (flag of vaultFlagsConfig; track flag.key) {
-                    <label class="group relative flex cursor-pointer items-start gap-3 rounded-2xl border-2 p-4 transition-all hover:border-green-300" [class.border-green-500]="vaultStoreService[flag.key]()" [class.bg-green-50]="vaultStoreService[flag.key]()">
+                    <label class="vault-flag-option group relative flex cursor-pointer items-start gap-3 rounded-2xl border-2 p-4 transition-all hover:border-green-300" [class.border-green-500]="vaultStoreService[flag.key]()" [class.bg-green-50]="vaultStoreService[flag.key]()"
+                         (mouseenter)="setVaultFlagHover(flag.key)" (mouseleave)="setVaultFlagHover(null)"
+                         [style.background]="isDarkTheme() ? (vaultStoreService[flag.key]() ? 'rgba(34, 197, 94, 0.12) !important' : '#111827 !important') : null"
+                         [style.border-color]="isDarkTheme() ? (hoveredVaultFlag() === flag.key ? '#86efac !important' : (vaultStoreService[flag.key]() ? '#22c55e !important' : '#334155 !important')) : null">
                          <!-- <input type="radio" name="offerFlag" [value]="flag.key" [checked]="vaultStoreService[flag.key]()" (change)="selectFlag(flag.key)" class="hidden" /> -->
                          <input type="checkbox" [checked]="vaultStoreService[flag.key]()" (change)="selectFlag(flag.key)" class="hidden" />
 
                          <div class="mt-0.5 flex-shrink-0">
-                              <div class="flex h-5 w-5 items-center justify-center rounded-full border-2 transition-all duration-200" [class.border-green-500]="vaultStoreService[flag.key]()" [class.border-gray-300]="!vaultStoreService[flag.key]()">
-                                   <div class="h-2.5 w-2.5 rounded-full transition-transform duration-200 bg-green-500" [class.scale-100]="vaultStoreService[flag.key]()" [class.scale-0]="!vaultStoreService[flag.key]()"></div>
+                              <div class="vault-flag-ring flex h-5 w-5 items-center justify-center rounded-full border-2 transition-all duration-200" [class.border-green-500]="vaultStoreService[flag.key]()" [class.border-gray-300]="!vaultStoreService[flag.key]()"
+                                   [style.background]="isDarkTheme() ? (vaultStoreService[flag.key]() ? '#22c55e !important' : '#111827 !important') : null"
+                                   [style.border-color]="isDarkTheme() ? (vaultStoreService[flag.key]() ? '#22c55e !important' : '#64748b !important') : null">
+                                   <div class="vault-flag-dot h-2.5 w-2.5 rounded-full transition-transform duration-200 bg-green-500" [class.scale-100]="vaultStoreService[flag.key]()" [class.scale-0]="!vaultStoreService[flag.key]()"></div>
                               </div>
                          </div>
 

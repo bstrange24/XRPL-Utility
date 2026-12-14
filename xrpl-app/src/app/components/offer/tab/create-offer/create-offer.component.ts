@@ -1,4 +1,5 @@
 import { Component, inject, output, ChangeDetectionStrategy, signal, input, computed } from '@angular/core';
+import { toSignal } from '@angular/core/rxjs-interop';
 import { CommonModule } from '@angular/common';
 import { FormsModule } from '@angular/forms';
 import { LucideAngularModule } from 'lucide-angular';
@@ -12,6 +13,7 @@ import { FieldHelperComponent } from '../../../shared/field-helper/field-helper.
 import { PermissionedDomainStoreService } from '../../../../services/permissioned-domain/permissioned-domain-store/permissioned-domain-store.service';
 import { DomainIdValidatorService } from '../../../../services/shared/validators/domain-id-validator/domain-id-validator.service';
 import { ValidationErrorsComponent } from '../../../shared/validation-errors/validation-errors.component';
+import { ThemeService } from '../../../../services/utils/theme/theme.service';
 
 @Component({
      selector: 'app-create-offer',
@@ -22,6 +24,14 @@ import { ValidationErrorsComponent } from '../../../shared/validation-errors/val
      styleUrl: './create-offer.component.css',
 })
 export class CreateOfferTabComponent {
+     private readonly themeService = inject(ThemeService);
+     readonly isDarkTheme = toSignal(this.themeService.darkMode$, { initialValue: this.themeService.isDark });
+     readonly hoveredOfferFlag = signal<string | null>(null);
+
+     setOfferFlagHover(key: string | null): void {
+          this.hoveredOfferFlag.set(key);
+     }
+
      public readonly offerStoreService = inject(OfferStoreService);
      public readonly view = inject(OfferTransactionViewModelService);
      public readonly txUiService = inject(TransactionUiService);

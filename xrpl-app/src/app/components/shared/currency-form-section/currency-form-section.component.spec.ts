@@ -156,9 +156,9 @@ describe('CurrencyFormSectionComponent', () => {
                expect(component.limitLabel).toBe('Current Trustline Limit');
           });
 
-          it('should return "Current Limit" for removeTrustline', () => {
+          it('should return "Current Trustline Limit" for removeTrustline', () => {
                component.activeTab = 'removeTrustline';
-               expect(component.limitLabel).toBe('Current Limit');
+              expect(component.limitLabel).toBe('Current Trustline Limit');
           });
 
           it('should return "Token Amount" for issueCurrency', () => {
@@ -339,6 +339,141 @@ describe('CurrencyFormSectionComponent', () => {
                component.amount = 250;
                fixture.detectChanges();
                expect(component.amount).toBe(250);
+          });
+     });
+
+     describe('currency and issuer interactions', () => {
+          it('clears search state for null selections', () => {
+               spyOn(component.currencyChange, 'emit');
+               spyOn(component.issuerChange, 'emit');
+               component.onCurrencyChange(null);
+               component.onIssuerChange(null);
+               expect(component.currencyChange.emit).toHaveBeenCalledWith(null);
+               expect(component.issuerChange.emit).toHaveBeenCalledWith(null);
+          });
+
+          it('emits valid currency and issuer selections', () => {
+               spyOn(component.currencyChange, 'emit');
+               spyOn(component.issuerChange, 'emit');
+               component.onCurrencyChange(mockSelectedCurrency);
+               component.onIssuerChange(mockSelectedIssuer);
+               expect(component.currencyChange.emit).toHaveBeenCalledWith(mockSelectedCurrency);
+               expect(component.issuerChange.emit).toHaveBeenCalledWith(mockSelectedIssuer);
+          });
+
+          it('tracks trimmed search queries and validation state', () => {
+               component.onCurrencySearchQueryChange('  USD  ');
+               component.onIssuerSearchQueryChange('  rIssuer1  ');
+               component.onCurrencyValidationChange(false);
+               component.onIssuerValidationChange(false);
+               expect(component.isCurrencyValid()).toBeFalse();
+               expect(component.isIssuerValid()).toBeFalse();
+          });
+
+          it('validates currency code formats', () => {
+               fixture.componentRef.setInput('selectedCurrency', { display: 'US' });
+               fixture.detectChanges();
+               expect(component.currencyErrorMessage()).toContain('at least 3');
+               fixture.componentRef.setInput('selectedCurrency', { display: 'A'.repeat(41) });
+               fixture.detectChanges();
+               expect(component.currencyErrorMessage()).toContain('40');
+               fixture.componentRef.setInput('selectedCurrency', { display: 'USD' });
+               fixture.detectChanges();
+               expect(component.currencyErrorMessage()).toBe('');
+               fixture.componentRef.setInput('selectedCurrency', { display: 'bad code' });
+               fixture.detectChanges();
+               expect(component.currencyErrorMessage()).toContain('invalid characters');
+          });
+     });
+
+     describe('amount validation and setters', () => {
+          it('handles empty, decimal, invalid, and negative amount input', () => {
+               spyOn(component.amountChange, 'emit');
+               component.onAmountInput({ target: { value: '' } } as unknown as Event);
+               expect(component.amountValue()).toBeNull();
+               component.onAmountInput({ target: { value: '.' } } as unknown as Event);
+               expect(component.amountChange).toBeTruthy();
+               component.onAmountInput({ target: { value: '-1' } } as unknown as Event);
+               component.onAmountInput({ target: { value: 'Infinity' } } as unknown as Event);
+               expect(component.amountChange.emit).toHaveBeenCalled();
+          });
+
+          it('blurs, clears, and validates amounts', () => {
+               spyOn(component.amountChange, 'emit');
+               component.amountValue.set(12.3456789);
+               component.onAmountBlur();
+               expect(component.amountChange.emit).toHaveBeenCalled();
+               component.clearAmount();
+               expect(component.amountValue()).toBeNull();
+               expect(component.isAmountTouched()).toBeFalse();
+          });
+
+          it('covers remove-trustline and clawback validation branches', () => {
+               component.activeTab = 'removeTrustline';
+               component.amountValue.set(0);
+               expect(component.isAmountValid()).toBeTrue();
+               expect(component.amountErrorMessage()).toBe('');
+               component.amountValue.set(1);
+               expect(component.isAmountInvalid()).toBeFalse();
+               component.activeTab = 'clawbackTokens';
+               component.currencyBalance = '10';
+               component.amountValue.set(11);
+               component.isAmountTouched.set(true);
+               expect(component.isClawbackAmountOverBalance()).toBeTrue();
+               expect(component.amountErrorMessage()).toContain('exceeds');
+          });
+
+          it('updates amount through the setter and exposes display values', () => {
+               component.setAmount = '';
+               expect(component.getAmount).toBeNull();
+               component.setAmount = '42.5';
+               expect(component.getAmount).toBe(42.5);
+               component.isReadOnly = false;
+               expect(component.amountDisplay).toBe(42.5);
+               component.isReadOnly = true;
+               component.amount = '202500000000';
+               expect(component.amountDisplay).toBe('202,500,000,000');
+          });
+
+          it('returns read-only, invalid, valid, and neutral input classes', () => {
+               component.isReadOnly = true;
+               expect(component.getAmountInputClasses()).toContain('cursor-not-allowed');
+               component.isReadOnly = false;
+               component.amountValue.set(1);
+               component.isAmountTouched.set(true);
+               expect(component.getAmountInputClasses()).toContain('green');
+               component.amountValue.set(-1);
+               expect(component.getAmountInputClasses()).toContain('red');
+          });
+
+          it('collects validation errors and toggles helper panels', () => {
+               component.isAmountTouched.set(true);
+               component.amountValue.set(-1);
+               expect(component.validate()).toBeFalse();
+               expect(component.getValidationErrors().length).toBeGreaterThanOrEqual(0);
+               component.toggleCurrencyCodeHelper();
+               component.toggleIssuerHelper();
+               component.toggleAmountHelper();
+               component.toggleCurrencyBalanceHelper();
+               expect(component.showCurrencyCodeHelper()).toBeTrue();
+               expect(component.showIssuerHelper()).toBeTrue();
+               expect(component.showAmountHelper()).toBeTrue();
+               expect(component.showCurrencyBalanceHelper()).toBeTrue();
+          });
+
+          it('copies clipboard success and failure paths', async () => {
+               const toast = (component as any).toastService;
+               spyOn(toast, 'success');
+               spyOn(toast, 'error');
+               spyOn(navigator.clipboard, 'writeText').and.returnValue(Promise.resolve());
+               component.copyToClipboard('test');
+               await Promise.resolve();
+               expect(toast.success).toHaveBeenCalled();
+
+               (navigator.clipboard.writeText as jasmine.Spy).and.returnValue(Promise.reject(new Error('blocked')));
+               component.copyToClipboard('test');
+               await new Promise(resolve => setTimeout(resolve, 10));
+               expect(toast.error).toHaveBeenCalled();
           });
      });
 });

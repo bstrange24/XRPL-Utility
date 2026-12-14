@@ -1,0 +1,25 @@
+:host-context(.dark) .flag-selector-card {
+     background: #111827 !important;
+     border-color: #334155 !important;
+}
+
+:host-context(.dark) .flag-selector-card:hover {
+     background: #111827 !important;
+     border-color: #86efac !important;
+     box-shadow: 0 3px 10px rgb(15 23 42 / 6%) !important;
+}
+
+:host-context(.dark) .flag-selector-card:has(input:checked),
+:host-context(.dark) .flag-selector-card:has(input:checked):hover {
+     background: rgba(34, 197, 94, 0.12) !important;
+     border-color: #22c55e !important;
+}
+
+:host-context(.dark) .flag-selector-card:has(input:checked):hover {
+     border-color: #86efac !important;
+}
+
+:host-context(.dark) .flag-selector-card:has(input:checked) .h-5.w-5 {
+     background: #22c55e !important;
+     border-color: #22c55e !important;
+}

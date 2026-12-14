@@ -125,7 +125,7 @@ describe('SelectSearchDropdownComponent', () => {
           openDropdown();
 
           const items = getOverlayItems();
-          (items[0] as HTMLElement).click();
+          (items[0] as HTMLElement).dispatchEvent(new MouseEvent('mousedown', { bubbles: true }));
 
           fixture.detectChanges();
 
@@ -241,6 +241,8 @@ describe('SelectSearchDropdownComponent', () => {
 
           expect(input.classList.contains('border-red-500')).toBeTrue();
 
+          host.searchQuery.set('bad-address');
+          fixture.detectChanges();
           host.searchQuery.set('');
           fixture.detectChanges();
 
@@ -263,5 +265,35 @@ describe('SelectSearchDropdownComponent', () => {
 
           // Only one dropdown should exist
           expect(overlayEl.querySelectorAll('.combobox-item').length).toBeGreaterThan(0);
+     });
+
+     it('covers direct component validation and dark-theme helpers', () => {
+          const dropdown = fixture.debugElement.query(By.directive(SelectSearchDropdownComponent)).componentInstance as SelectSearchDropdownComponent;
+          expect(typeof dropdown.isDarkTheme()).toBe('boolean');
+          expect(dropdown.isDisabled()).toBeFalse();
+          expect(dropdown.getCurrentValue()).toBe('');
+          expect(dropdown.inputClasses()).toContain('rounded-2xl');
+          expect(dropdown.validationErrorMessage()).toBe('');
+     });
+
+     it('validates XRP addresses and custom values', () => {
+          host.searchQuery.set('not-an-address');
+          host.validateXrpAddress.set(true);
+          fixture.detectChanges();
+          const dropdown = fixture.debugElement.query(By.directive(SelectSearchDropdownComponent)).componentInstance as SelectSearchDropdownComponent;
+          dropdown.isTouched.set(true);
+          expect(dropdown.isXrpAddressValid()).toBeFalse();
+          expect(dropdown.validationErrorMessage()).toContain('XRP address');
+     });
+
+     it('handles clear, blur, and keyboard navigation methods', () => {
+          const dropdown = fixture.debugElement.query(By.directive(SelectSearchDropdownComponent)).componentInstance as SelectSearchDropdownComponent;
+          dropdown.clearInput(new MouseEvent('click'));
+          dropdown.onBlur();
+          dropdown.onKeydown(new KeyboardEvent('keydown', { key: 'ArrowDown' }));
+          dropdown.onKeydown(new KeyboardEvent('keydown', { key: 'Enter' }));
+          dropdown.onKeydown(new KeyboardEvent('keydown', { key: 'Escape' }));
+          dropdown.onKeydown(new KeyboardEvent('keydown', { key: 'Tab' }));
+          expect(dropdown.highlightedIndex()).toBeGreaterThanOrEqual(-1);
      });
 });

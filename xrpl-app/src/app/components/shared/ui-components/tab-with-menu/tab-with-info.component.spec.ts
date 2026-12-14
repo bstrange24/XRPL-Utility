@@ -6,6 +6,11 @@ import { ThemeService } from '../../../../services/utils/theme/theme.service';
 import { MptStoreService } from '../../../../services/mpt/mpt-store/mpt-store.service';
 import { LUCIDE_ICONS, LucideIconProvider, icons } from 'lucide-angular';
 import { of } from 'rxjs';
+import { VaultStoreService } from '../../../../services/vault/vault-store/vault-store.service';
+import { AmmStoreService } from '../../../../services/amm/amm-store/amm-store.service';
+import { LoanBrokerStoreService } from '../../../../services/loan-broker/loan-broker-store/loan-broker-store.service';
+import { provideIcons } from '@ng-icons/core';
+import { heroPlus, heroLockClosed } from '@ng-icons/heroicons/outline';
 
 describe('TabMenuWithInfoComponent', () => {
      let component: TabMenuWithInfoComponent;
@@ -72,7 +77,11 @@ describe('TabMenuWithInfoComponent', () => {
                providers: [
                     { provide: ThemeService, useValue: themeService },
                     { provide: MptStoreService, useValue: mptStoreService },
+                    { provide: VaultStoreService, useValue: { vaultAction: signal('deposit').asReadonly() } },
+                    { provide: AmmStoreService, useValue: { ammAction: signal('deposit').asReadonly() } },
+                    { provide: LoanBrokerStoreService, useValue: { impairmentAction: signal('impair').asReadonly(), coverAction: signal('deposit').asReadonly() } },
                     { provide: LUCIDE_ICONS, useValue: new LucideIconProvider(icons), multi: true },
+                    provideIcons({ heroPlus, heroLockClosed }),
                ],
           }).compileComponents();
 
@@ -347,7 +356,7 @@ describe('TabMenuWithInfoComponent', () => {
 
                const button = fixture.debugElement.query(By.css('button'));
                expect(button).toBeTruthy();
-               expect(button.classes['px-6']).toBeTrue();
+               expect(button.classes['menu-btn']).toBeTrue();
           });
 
           it('should handle missing metaMap entry', () => {

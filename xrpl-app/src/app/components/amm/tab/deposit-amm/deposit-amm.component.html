@@ -27,12 +27,17 @@
 
           <div class="grid grid-cols-1 gap-3 sm:grid-cols-3">
                <!-- Both Pools (Proportional) -->
-               <label class="group relative flex cursor-pointer items-start gap-3 rounded-2xl border-2 p-4 transition-all hover:border-green-300" [class.border-green-500]="opts.depositOptions().bothPools" [class.bg-green-50]="opts.depositOptions().bothPools">
+               <label class="amm-deposit-option group relative flex cursor-pointer items-start gap-3 rounded-2xl border-2 p-4 transition-all hover:border-green-300" [class.border-green-500]="opts.depositOptions().bothPools" [class.bg-green-50]="opts.depositOptions().bothPools"
+                    (mouseenter)="setDepositOptionHover('bothPools')" (mouseleave)="setDepositOptionHover(null)"
+                    [style.background]="isDarkTheme() ? (opts.depositOptions().bothPools ? 'rgba(34, 197, 94, 0.12) !important' : '#111827 !important') : null"
+                    [style.border-color]="isDarkTheme() ? (hoveredDepositOption() === 'bothPools' ? '#86efac !important' : (opts.depositOptions().bothPools ? '#22c55e !important' : '#334155 !important')) : null">
                     <input type="radio" name="depositStrategy" value="bothPools" [checked]="opts.depositOptions().bothPools" (change)="selectDepositOption('bothPools')" class="hidden" />
 
                     <div class="mt-0.5 flex-shrink-0">
-                         <div class="flex h-5 w-5 items-center justify-center rounded-full border-2 transition-all duration-200" [class.border-green-500]="opts.depositOptions().bothPools" [class.border-gray-300]="!opts.depositOptions().bothPools">
-                              <div class="h-2.5 w-2.5 rounded-full transition-transform duration-200 bg-green-500" [class.scale-100]="opts.depositOptions().bothPools" [class.scale-0]="!opts.depositOptions().bothPools"></div>
+                         <div class="amm-deposit-ring flex h-5 w-5 items-center justify-center rounded-full border-2 transition-all duration-200" [class.border-green-500]="opts.depositOptions().bothPools" [class.border-gray-300]="!opts.depositOptions().bothPools"
+                              [style.background]="isDarkTheme() ? (opts.depositOptions().bothPools ? '#22c55e !important' : '#111827 !important') : null"
+                              [style.border-color]="isDarkTheme() ? (opts.depositOptions().bothPools ? '#22c55e !important' : '#64748b !important') : null">
+                              <div class="amm-deposit-dot h-2.5 w-2.5 rounded-full transition-transform duration-200 bg-green-500" [class.scale-100]="opts.depositOptions().bothPools" [class.scale-0]="!opts.depositOptions().bothPools"></div>
                          </div>
                     </div>
 
@@ -46,12 +51,17 @@
                </label>
 
                <!-- Asset 1 Only -->
-               <label class="group relative flex cursor-pointer items-start gap-3 rounded-2xl border-2 p-4 transition-all hover:border-green-300" [class.border-green-500]="opts.depositOptions().firstPoolOnly" [class.bg-green-50]="opts.depositOptions().firstPoolOnly">
+               <label class="amm-deposit-option group relative flex cursor-pointer items-start gap-3 rounded-2xl border-2 p-4 transition-all hover:border-green-300" [class.border-green-500]="opts.depositOptions().firstPoolOnly" [class.bg-green-50]="opts.depositOptions().firstPoolOnly"
+                    (mouseenter)="setDepositOptionHover('firstPoolOnly')" (mouseleave)="setDepositOptionHover(null)"
+                    [style.background]="isDarkTheme() ? (opts.depositOptions().firstPoolOnly ? 'rgba(34, 197, 94, 0.12) !important' : '#111827 !important') : null"
+                    [style.border-color]="isDarkTheme() ? (hoveredDepositOption() === 'firstPoolOnly' ? '#86efac !important' : (opts.depositOptions().firstPoolOnly ? '#22c55e !important' : '#334155 !important')) : null">
                     <input type="radio" name="depositStrategy" value="firstPoolOnly" [checked]="opts.depositOptions().firstPoolOnly" (change)="selectDepositOption('firstPoolOnly')" class="hidden" />
 
                     <div class="mt-0.5 flex-shrink-0">
-                         <div class="flex h-5 w-5 items-center justify-center rounded-full border-2 transition-all duration-200" [class.border-green-500]="opts.depositOptions().firstPoolOnly" [class.border-gray-300]="!opts.depositOptions().firstPoolOnly">
-                              <div class="h-2.5 w-2.5 rounded-full transition-transform duration-200 bg-green-500" [class.scale-100]="opts.depositOptions().firstPoolOnly" [class.scale-0]="!opts.depositOptions().firstPoolOnly"></div>
+                         <div class="amm-deposit-ring flex h-5 w-5 items-center justify-center rounded-full border-2 transition-all duration-200" [class.border-green-500]="opts.depositOptions().firstPoolOnly" [class.border-gray-300]="!opts.depositOptions().firstPoolOnly"
+                              [style.background]="isDarkTheme() ? (opts.depositOptions().firstPoolOnly ? '#22c55e !important' : '#111827 !important') : null"
+                              [style.border-color]="isDarkTheme() ? (opts.depositOptions().firstPoolOnly ? '#22c55e !important' : '#64748b !important') : null">
+                              <div class="amm-deposit-dot h-2.5 w-2.5 rounded-full transition-transform duration-200 bg-green-500" [class.scale-100]="opts.depositOptions().firstPoolOnly" [class.scale-0]="!opts.depositOptions().firstPoolOnly"></div>
                          </div>
                     </div>
 
@@ -65,12 +75,17 @@
                </label>
 
                <!-- Asset 2 Only -->
-               <label class="group relative flex cursor-pointer items-start gap-3 rounded-2xl border-2 p-4 transition-all hover:border-green-300" [class.border-green-500]="opts.depositOptions().secondPoolOnly" [class.bg-green-50]="opts.depositOptions().secondPoolOnly">
+               <label class="amm-deposit-option group relative flex cursor-pointer items-start gap-3 rounded-2xl border-2 p-4 transition-all hover:border-green-300" [class.border-green-500]="opts.depositOptions().secondPoolOnly" [class.bg-green-50]="opts.depositOptions().secondPoolOnly"
+                    (mouseenter)="setDepositOptionHover('secondPoolOnly')" (mouseleave)="setDepositOptionHover(null)"
+                    [style.background]="isDarkTheme() ? (opts.depositOptions().secondPoolOnly ? 'rgba(34, 197, 94, 0.12) !important' : '#111827 !important') : null"
+                    [style.border-color]="isDarkTheme() ? (hoveredDepositOption() === 'secondPoolOnly' ? '#86efac !important' : (opts.depositOptions().secondPoolOnly ? '#22c55e !important' : '#334155 !important')) : null">
                     <input type="radio" name="depositStrategy" value="secondPoolOnly" [checked]="opts.depositOptions().secondPoolOnly" (change)="selectDepositOption('secondPoolOnly')" class="hidden" />
 
                     <div class="mt-0.5 flex-shrink-0">
-                         <div class="flex h-5 w-5 items-center justify-center rounded-full border-2 transition-all duration-200" [class.border-green-500]="opts.depositOptions().secondPoolOnly" [class.border-gray-300]="!opts.depositOptions().secondPoolOnly">
-                              <div class="h-2.5 w-2.5 rounded-full transition-transform duration-200 bg-green-500" [class.scale-100]="opts.depositOptions().secondPoolOnly" [class.scale-0]="!opts.depositOptions().secondPoolOnly"></div>
+                         <div class="amm-deposit-ring flex h-5 w-5 items-center justify-center rounded-full border-2 transition-all duration-200" [class.border-green-500]="opts.depositOptions().secondPoolOnly" [class.border-gray-300]="!opts.depositOptions().secondPoolOnly"
+                              [style.background]="isDarkTheme() ? (opts.depositOptions().secondPoolOnly ? '#22c55e !important' : '#111827 !important') : null"
+                              [style.border-color]="isDarkTheme() ? (opts.depositOptions().secondPoolOnly ? '#22c55e !important' : '#64748b !important') : null">
+                              <div class="amm-deposit-dot h-2.5 w-2.5 rounded-full transition-transform duration-200 bg-green-500" [class.scale-100]="opts.depositOptions().secondPoolOnly" [class.scale-0]="!opts.depositOptions().secondPoolOnly"></div>
                          </div>
                     </div>
 

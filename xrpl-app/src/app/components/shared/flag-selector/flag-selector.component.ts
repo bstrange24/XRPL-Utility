@@ -13,6 +13,7 @@ export interface FlagOption<K extends string = string> {
      standalone: true,
      imports: [LucideAngularModule],
      templateUrl: './flag-selector.component.html',
+     styleUrl: './flag-selector.component.css',
 })
 export class FlagSelectorComponent<K extends string = string> {
      title = input.required<string>();

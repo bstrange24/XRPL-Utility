@@ -180,7 +180,8 @@
      display: flex;
      align-items: center;
      justify-content: flex-end;
-     gap: 8px;
+     flex-wrap: nowrap;
+     gap: 6px;
      max-width: 100%;
 }
 
@@ -692,6 +693,10 @@
 
 
 @media (max-width: 1023px) {
+     .desktop-inspector-actions {
+          display: none !important;
+     }
+
      .page-heading {
           min-height: 96px;
           display: flex;
@@ -738,7 +743,7 @@
      .mobile-inspector-summary-label {
           display: block;
           min-width: 0;
-          flex: 1;
+          max-width: 160px;
           overflow: hidden;
           text-overflow: ellipsis;
           white-space: nowrap;
@@ -746,6 +751,16 @@
           font-size: 10px;
           font-weight: 700;
           text-align: right;
+     }
+
+     .mobile-inspector-actions {
+          display: flex;
+          align-items: center;
+          justify-content: flex-end;
+          flex-wrap: nowrap;
+          min-width: 0;
+          gap: 6px;
+          margin-left: auto;
      }
 
      .mobile-drawer-actions button span {

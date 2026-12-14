@@ -39,12 +39,15 @@
                                    <span>Generate Wallet</span>
                               </button>
                               <!-- } -->
-                              @if (!isBalanceChangesPage() && !isSignTransactionsPage()) { @if (rightPanelService.summaryLabel()) {
-                              <span class="mobile-inspector-summary-label">{{ rightPanelService.summaryLabel() }}</span>
-                              }
-                              <button type="button" (click)="toggleInspector()" [attr.aria-expanded]="isMobileViewport() ? mobileInspectorOpen() : inspectorOpen()" aria-label="Open contextual inspector">
-                                   <span>Inspector</span>
-                              </button>
+                              @if (!isBalanceChangesPage() && !isSignTransactionsPage()) {
+                              <div class="mobile-inspector-actions">
+                                   @if (rightPanelService.summaryLabel()) {
+                                   <span class="mobile-inspector-summary-label">{{ rightPanelService.summaryLabel() }}</span>
+                                   }
+                                   <button type="button" (click)="toggleInspector()" [attr.aria-expanded]="isMobileViewport() ? mobileInspectorOpen() : inspectorOpen()" aria-label="Open contextual inspector">
+                                        <span>Inspector</span>
+                                   </button>
+                              </div>
                               }
                          </div>
                          @if (!isMobileViewport()) {

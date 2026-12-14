@@ -175,7 +175,8 @@ describe('SummaryItemComponent', () => {
                fixture.componentRef.setInput('isExpired', true);
                fixture.detectChanges();
 
-               expect(liElement.classes['border-red-200']).toBeTrue();
+               liElement = fixture.debugElement.query(By.css('li'));
+               expect(liElement.classes['border-red-400']).toBeTrue();
           });
 
           it('should expose closeInspectorOnClick as a data attribute', () => {
@@ -356,9 +357,9 @@ describe('SummaryItemComponent', () => {
                fixture.detectChanges();
 
                const liElement = fixture.debugElement.query(By.css('li'));
-               expect(liElement.classes['bg-blue-50']).toBeTrue();
-               expect(liElement.classes['border-blue-300']).toBeTrue();
-               expect(liElement.classes['border-red-200']).toBeTrue();
+               expect(liElement.classes['bg-green-50']).toBeTrue();
+               expect(liElement.classes['border-green-300']).toBeTrue();
+               expect(liElement.classes['border-red-400']).toBeTrue();
           });
      });
 });

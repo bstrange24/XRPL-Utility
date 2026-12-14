@@ -182,4 +182,42 @@ describe('XrplTxOptionsStore (signalStore)', () => {
           expect(before.length).toBe(1);
           expect(after.length).toBe(2);
      });
+
+     it('clears individual memo fields for memo and plain entries', () => {
+          store.setField('memos', [{ Memo: { MemoData: 'data', MemoType: 'type', MemoFormat: 'format' } }]);
+          store.clearMemoData(0);
+          store.clearMemoType(0);
+          store.clearMemoFormat(0);
+          expect(store.getAll().memos[0].Memo).toEqual({ MemoData: '', MemoType: '', MemoFormat: '' });
+
+          store.setField('memos', ['plain']);
+          store.clearMemoData(0);
+          store.clearMemoType(0);
+          store.clearMemoFormat(0);
+          store.clearAllMemoFields(0);
+          expect(store.getAll().memos[0]).toEqual({ Memo: { MemoData: '', MemoType: '', MemoFormat: '' } });
+     });
+
+     it('toggles expiration and sponsorship flags', () => {
+          store.setIsExpirationEnabled(true);
+          store.toggleIsExpirationEnabled(false);
+          store.setField('isSponsorshipEnabled', true);
+          store.setField('showEnableTrustline', true);
+          expect(store.getAll().isExpirationEnabled).toBeFalse();
+          expect(store.getAll().isSponsorshipEnabled).toBeTrue();
+          expect(store.getAll().showEnableTrustline).toBeTrue();
+     });
+
+     it('updates ticket fields and selected ticket state', () => {
+          store.setField('ticketArray', ['123', '456']);
+          store.setField('selectedTickets', ['123']);
+          store.setField('selectedTicketSequences', ['456']);
+          store.setField('allTicketsForWallet', ['123', '456']);
+          store.setField('walletTicketCount', 2);
+          store.setField('selectedSingleTicket', '123');
+          store.setField('multiSelectMode', true);
+          expect(store.getAll().ticketArray).toEqual(['123', '456']);
+          expect(store.getAll().selectedSingleTicket).toBe('123');
+          expect(store.getAll().multiSelectMode).toBeTrue();
+     });
 });

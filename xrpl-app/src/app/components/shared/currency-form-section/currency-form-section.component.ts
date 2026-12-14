@@ -153,7 +153,7 @@ export class CurrencyFormSectionComponent implements OnChanges {
           return !this.isCurrencyValid();
      });
 
-     public currencyErrorMessage = computed(() => {
+     public currencyErrorMessage = () => {
           if (!this.selectedCurrency?.display) return '';
 
           const currency = this.selectedCurrency.display;
@@ -184,7 +184,7 @@ export class CurrencyFormSectionComponent implements OnChanges {
           }
 
           return 'Invalid currency code format';
-     });
+     };
 
      // Issuer Validation
      onIssuerChange(item: any) {

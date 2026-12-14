@@ -164,6 +164,9 @@ describe('WalletPanelComponent', () => {
 
           walletsStoreService = {
                encryptionType: signal('familySeed'),
+               buttonLoading: () => ({
+                    generateNewWalletFromSeed: false,
+               }),
                updateField: jasmine.createSpy('updateField'),
           };
 
@@ -486,6 +489,16 @@ describe('WalletPanelComponent', () => {
 
                expect(component.issuerManagementIndex()).toBeNull();
           });
+
+          it('should focus the currency input when issuer management opens', fakeAsync(() => {
+               component.toggleIssuerManagement(0);
+               fixture.detectChanges();
+               tick();
+
+               const input = fixture.nativeElement.querySelector('input[aria-label="Currency code to add"]') as HTMLInputElement;
+               expect(input).not.toBeNull();
+               expect(document.activeElement).toBe(input);
+          }));
 
           it('should add a valid IOU currency for the selected wallet', () => {
                component.issuerCurrencyInput = 'USD';

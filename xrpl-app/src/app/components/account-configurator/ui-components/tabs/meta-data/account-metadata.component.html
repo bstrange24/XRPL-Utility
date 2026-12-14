@@ -211,11 +211,11 @@
      <!-- Message Key Card -->
      <div class="card-base">
           <div class="space-y-3">
-               <label class="group relative flex cursor-pointer items-start gap-3 rounded-2xl border-2 p-4 transition-all hover:border-green-300" [class.border-green-500]="accountConfiguratorStoreService.isMessageKey()" [class.bg-green-50]="accountConfiguratorStoreService.isMessageKey()">
+               <label class="metadata-option-card group relative flex cursor-pointer items-start gap-3 rounded-2xl border-2 p-4 transition-all hover:border-green-300" [class.border-green-500]="accountConfiguratorStoreService.isMessageKey()" [class.bg-green-50]="accountConfiguratorStoreService.isMessageKey()">
                     <input type="checkbox" [checked]="accountConfiguratorStoreService.isMessageKey()" (change)="accountConfiguratorUtilService.toggleMessageKey()" class="hidden" />
 
                     <div class="mt-0.5 flex-shrink-0">
-                         <div class="flex h-5 w-5 items-center justify-center rounded-md border-2 transition-all duration-200" [class.border-green-500]="accountConfiguratorStoreService.isMessageKey()" [class.border-gray-300]="!accountConfiguratorStoreService.isMessageKey()" [class.bg-green-500]="accountConfiguratorStoreService.isMessageKey()">
+                         <div class="metadata-selected-checkbox flex h-5 w-5 items-center justify-center rounded-md border-2 transition-all duration-200" [class.border-green-500]="accountConfiguratorStoreService.isMessageKey()" [class.border-gray-300]="!accountConfiguratorStoreService.isMessageKey()" [class.bg-green-500]="accountConfiguratorStoreService.isMessageKey()">
                               @if (accountConfiguratorStoreService.isMessageKey()) {
                               <lucide-icon name="check" size="12" class="text-white transition-transform duration-200" />
                               }

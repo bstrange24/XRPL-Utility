@@ -78,6 +78,7 @@ export class WalletPanelComponent extends PerformanceBaseComponent implements On
      @Input() pinned = false;
      @ViewChild('nameInput') nameInput!: ElementRef<HTMLInputElement>;
      @ViewChild('groupNameInput') groupNameInput!: ElementRef<HTMLInputElement>;
+     @ViewChild('issuerCurrencyInputElement') issuerCurrencyInputElement!: ElementRef<HTMLInputElement>;
 
      wallets: Wallet[] = [];
      newGroupName = '';
@@ -247,6 +248,7 @@ export class WalletPanelComponent extends PerformanceBaseComponent implements On
           this.issuerManagementIndex.set(index);
           this.issuerCurrencyInput = '';
           if (!this.isWalletExpanded(index)) this.toggleWalletExpansion(index);
+          setTimeout(() => this.issuerCurrencyInputElement?.nativeElement.focus(), 0);
      }
 
      toggleGroupManagement(index: number): void {
