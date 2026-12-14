@@ -159,6 +159,12 @@ export class AmmFieldsComponent {
      constructor() {
           effect(() => {
                const accounts = this.ammStoreService.authorizedAccounts?.() ?? [];
+               if (accounts.length === 0) {
+                    if (this.authorizedAccounts().length === 0) {
+                         this.authorizedAccounts.set(['']);
+                    }
+                    return;
+               }
                this.authorizedAccounts.set(accounts.map((address: string) => address || '').slice(0, this.maxAuthorizedAccounts));
           });
      }
@@ -166,7 +172,6 @@ export class AmmFieldsComponent {
      // Toggle Methods
      onAuthorizedAccountChange(index: number, value: string): void {
           const accounts = [...this.authorizedAccounts()];
-          while (accounts.length < this.maxAuthorizedAccounts) accounts.push('');
           accounts[index] = value.trim();
           const normalized = accounts.slice(0, this.maxAuthorizedAccounts);
           this.authorizedAccounts.set(normalized);
@@ -178,7 +183,9 @@ export class AmmFieldsComponent {
      addAuthorizedAccount(): void {
           if (this.authorizedAccounts().length >= this.maxAuthorizedAccounts) return;
           this.authorizedAccounts.update(accounts => [...accounts, '']);
-           this.ammStoreService.setField('authorizedAccounts', this.authorizedAccounts().filter(address => address.length > 0));
+           const accounts = this.authorizedAccounts();
+           this.ammStoreService.setField('authorizedAccounts', accounts);
+           this.authorizedAccountsChange.emit(accounts.filter(address => address.length > 0));
      }
 
      removeAuthorizedAccount(index: number): void {

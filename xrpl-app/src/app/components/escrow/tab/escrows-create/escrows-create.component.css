@@ -13,3 +13,22 @@
 .animate-slideDown {
      animation: slideDown 0.2s ease-out;
 }
+
+@media (max-width: 767px) {
+     :host .btn-utility-small.-mt-1 {
+          width: 100%;
+          min-height: 34px;
+          margin-top: 0;
+          border-radius: 9px;
+     }
+
+     :host .flex.items-center.justify-between.mb-1:has(> .btn-utility-small.-mt-1) {
+          align-items: stretch;
+          flex-direction: column;
+          gap: 0.5rem;
+     }
+
+     :host .flex.items-center.justify-between.mb-1:has(> .btn-utility-small.-mt-1) > div {
+          width: 100%;
+     }
+}

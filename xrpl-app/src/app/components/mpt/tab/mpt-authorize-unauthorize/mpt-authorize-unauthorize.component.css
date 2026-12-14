@@ -18,3 +18,22 @@
 :host .rounded-2xl.border.border-gray-200.bg-gray-50.p-4 {
      margin-bottom: 1rem;
 }
+
+@media (max-width: 767px) {
+     :host .rounded-2xl.border.border-gray-200.bg-gray-50.p-4 > div.flex.items-center.justify-center.gap-2 {
+          align-items: flex-start;
+          justify-content: flex-start;
+          gap: 12px;
+     }
+
+     :host .rounded-2xl.border.border-gray-200.bg-gray-50.p-4 > div.flex.items-center.justify-center.gap-2 > ng-icon {
+          flex: 0 0 18px;
+          align-self: flex-start;
+     }
+
+     :host .rounded-2xl.border.border-gray-200.bg-gray-50.p-4 > div.flex.items-center.justify-center.gap-2 > p {
+          flex: 1 1 0;
+          min-width: 0;
+          text-align: left;
+     }
+}

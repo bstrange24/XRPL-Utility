@@ -102,9 +102,6 @@
                          </li>
                          }
                     </ul>
-                    <div class="fund-wallets-recipients-footer">
-                         <button type="button" class="btn-ghost" (click)="clearRecipients()">Clear all</button>
-                    </div>
                     } @else {
                     <p class="fund-wallets-empty">No recipients yet — pick a wallet above to add one.</p>
                     }
@@ -116,6 +113,9 @@
 
      <div class="fund-wallets-run">
           <button type="button" class="btn-primary" [disabled]="running()" [attr.aria-busy]="running()" (click)="run()">@if (running()) { <span class="fund-wallets-spinner" aria-hidden="true"></span> } {{ running() ? 'Funding wallets...' : 'Run Fund Wallets' }}</button>
+          @if (recipients.length > 0) {
+          <button type="button" class="btn-ghost" (click)="clearRecipients()">Clear all</button>
+          }
      </div>
 
      @if (error()) {

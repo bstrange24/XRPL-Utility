@@ -18,3 +18,36 @@
 :host ::ng-deep .btn-utility-small {
      white-space: nowrap;
 }
+
+@media (max-width: 767px) {
+     :host ::ng-deep .workflow-section > div.mb-2 > div.flex.items-center.justify-between.mb-2,
+     :host ::ng-deep .workflow-section > div.mb-4 > div.flex.items-center.justify-between.mb-2 {
+          align-items: stretch;
+          flex-direction: column;
+          gap: 0.5rem;
+     }
+
+     :host ::ng-deep .workflow-section > div.mb-2 > div.flex.items-center.justify-between.mb-2 > div.flex.items-center.gap-2,
+     :host ::ng-deep .workflow-section > div.mb-4 > div.flex.items-center.justify-between.mb-2 > div.flex.items-center.gap-2 {
+          display: grid;
+          grid-template-columns: repeat(2, minmax(0, 1fr));
+          width: 100%;
+          align-items: center;
+          gap: 0.5rem;
+     }
+
+     :host ::ng-deep .workflow-section .btn-utility-small {
+          width: 100%;
+          min-height: 34px;
+          border-radius: 9px;
+     }
+
+     :host ::ng-deep .workflow-section a.text-green-600 {
+          grid-column: 1 / -1;
+          justify-self: center;
+          min-height: 28px;
+          display: inline-flex;
+          align-items: center;
+          justify-content: center;
+     }
+}

@@ -147,4 +147,29 @@ describe('AmmFieldsComponent', () => {
 
           expect(component.withdrawOptionChange.emit).toHaveBeenCalledWith('firstPoolOnly');
      });
+
+     it('should add authorized account rows up to the maximum of four', () => {
+          spyOn(component.authorizedAccountsChange, 'emit');
+
+          component.addAuthorizedAccount();
+          component.addAuthorizedAccount();
+          component.addAuthorizedAccount();
+          component.addAuthorizedAccount();
+          component.addAuthorizedAccount();
+
+          expect(component.authorizedAccounts()).toEqual(['', '', '', '']);
+          expect(storeMock.setField).toHaveBeenCalledWith('authorizedAccounts', ['', '', '', '']);
+          expect(component.authorizedAccountsChange.emit).toHaveBeenCalled();
+     });
+
+     it('should remove an authorized account row', () => {
+          spyOn(component.authorizedAccountsChange, 'emit');
+          component.authorizedAccounts.set(['rOne', 'rTwo']);
+
+          component.removeAuthorizedAccount(0);
+
+          expect(component.authorizedAccounts()).toEqual(['rTwo']);
+          expect(storeMock.setField).toHaveBeenCalledWith('authorizedAccounts', ['rTwo']);
+          expect(component.authorizedAccountsChange.emit).toHaveBeenCalledWith(['rTwo']);
+     });
 });

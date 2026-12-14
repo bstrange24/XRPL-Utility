@@ -151,6 +151,13 @@
      gap: 0.5rem;
 }
 
+@media (min-width: 768px) {
+     .minter-actions > .btn-secondary,
+     .metadata-actions-buttons > .btn-secondary {
+          margin-left: auto;
+     }
+}
+
 @media (max-width: 767px) {
      .minter-controls,
      .metadata-fields {

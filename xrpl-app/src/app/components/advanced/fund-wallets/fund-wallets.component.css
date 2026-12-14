@@ -197,6 +197,10 @@
      flex-wrap: wrap;
 }
 
+.fund-wallets-run > .btn-ghost {
+     margin-left: auto;
+}
+
 .fund-wallets-spinner {
      display: inline-block;
      width: 0.875rem;

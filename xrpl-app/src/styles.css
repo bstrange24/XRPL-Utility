@@ -2347,6 +2347,38 @@ html:not(.dark) body app-account-metadata .metadata-option-card.message-key-enab
      color: #052e16 !important;
 }
 
+/* Dark-theme wallet generation buttons match the inspector control radius.
+   Keep the light-theme button styles unchanged. */
+.dark div.grid.grid-cols-1.gap-3.sm\:grid-cols-2.lg\:grid-cols-3 > .btn-green {
+     border-radius: 9px !important;
+     color: #fff !important;
+}
+
+.dark div.grid.grid-cols-1.gap-3.sm\:grid-cols-2.lg\:grid-cols-3 > .btn-green:hover,
+.dark div.grid.grid-cols-1.gap-3.sm\:grid-cols-2.lg\:grid-cols-3 > .btn-green:active {
+     color: #fff !important;
+}
+
+/* Disabled blue and red wallet actions keep their dark-theme accent colors
+   while matching the inspector control radius and using white text. */
+.dark .card-base .btn-blue.opacity-50,
+.dark .card-base .btn-blue[aria-disabled="true"] {
+     border-radius: 9px !important;
+     color: #fff !important;
+}
+
+.dark .card-base .btn-red.opacity-50,
+.dark .card-base .btn-red[aria-disabled="true"] {
+     border-radius: 9px !important;
+     color: #fff !important;
+}
+
+/* Submit controls use the same radius in dark theme. */
+.dark button[type="submit"],
+.dark input[type="submit"] {
+     border-radius: 9px !important;
+}
+
 .dark .btn-blue,
 .dark .btn-blue-small,
 .dark .btn-secondary,
@@ -2702,6 +2734,46 @@ html.dark .card-base label[class*="cursor-pointer"][class*="rounded-2xl"]:not(.m
      background-color: #450a0a !important;
      border-color: #f87171 !important;
      color: #fca5a5 !important;
+}
+
+/* Final dark green button authority: match the colored border, tinted
+   background, and text treatment used by blue/red action buttons. */
+.dark .btn-green,
+.dark .btn-green-small {
+     background: #14532d !important;
+     background-color: #14532d !important;
+     border-color: #86efac !important;
+     color: #fff !important;
+}
+
+.dark .btn-green:hover,
+.dark .btn-green-small:hover,
+.dark .btn-green:active,
+.dark .btn-green-small:active {
+     background: #166534 !important;
+     background-color: #166534 !important;
+     border-color: #86efac !important;
+     color: #fff !important;
+}
+
+.dark .btn-green:focus,
+.dark .btn-green-small:focus {
+     --tw-ring-opacity: 1;
+     --tw-ring-color: rgb(134 239 172 / var(--tw-ring-opacity));
+}
+
+.dark .btn-green.opacity-50,
+.dark .btn-green-small.opacity-50,
+.dark .btn-green[aria-disabled="true"],
+.dark .btn-green-small[aria-disabled="true"],
+.dark .btn-green:disabled,
+.dark .btn-green-small:disabled {
+     background: #14532d !important;
+     background-color: #14532d !important;
+     border-color: #86efac !important;
+     color: #fff !important;
+     opacity: 0.5;
+     cursor: not-allowed;
 }
 
 html.dark .card-base button[class*="cursor-pointer"][class*="rounded-2xl"] {
@@ -5204,6 +5276,398 @@ html.dark body app-mpt-update .mpt-update-flag-row.mpt-update-immutable-enabled:
      border-bottom: 1px solid #334155 !important;
      border-radius: 0 !important;
      box-shadow: none !important;
+}
+
+/* Ghost actions use the secondary-button family in both themes.
+   The Fund Wallets "Add all" action is the green add-account exception. */
+html body button.btn-ghost {
+     height: 33.5px;
+     border-width: 1px;
+     border-radius: 9px !important;
+     padding: 7px 14px;
+     font-size: 0.875rem;
+     line-height: 17.5px;
+     font-weight: 600;
+}
+
+html:not(.dark) body button.btn-ghost {
+     background: #fff !important;
+     background-color: #fff !important;
+     border-color: #d1d5db !important;
+     color: #374151 !important;
+}
+
+html:not(.dark) body button.btn-ghost:hover,
+html:not(.dark) body button.btn-ghost:active {
+     background: #f9fafb !important;
+     background-color: #f9fafb !important;
+     border-color: #9ca3af !important;
+     color: #1f2937 !important;
+}
+
+html.dark body button.btn-ghost {
+     background: var(--dark-surface-raised) !important;
+     background-color: var(--dark-surface-raised) !important;
+     border-color: var(--dark-border-strong) !important;
+     color: #fff !important;
+}
+
+html.dark body button.btn-ghost:hover,
+html.dark body button.btn-ghost:active {
+     background: #263449 !important;
+     background-color: #263449 !important;
+     border-color: #86efac !important;
+     color: #fff !important;
+}
+
+html body button.btn-ghost:disabled {
+     opacity: 0.5;
+     cursor: not-allowed;
+}
+
+html body .fund-wallets-recipients-toolbar > button.btn-ghost:first-child {
+     height: 33.5px;
+     display: inline-flex;
+     align-items: center;
+     justify-content: center;
+     border-radius: 9px !important;
+     padding: 7px 14px;
+     font-size: 0.875rem;
+     line-height: 17.5px;
+     font-weight: 600;
+}
+
+html:not(.dark) body .fund-wallets-recipients-toolbar > button.btn-ghost:first-child {
+     background: transparent !important;
+     background-color: transparent !important;
+     border-color: #22c55e !important;
+     color: #16a34a !important;
+}
+
+html.dark body .fund-wallets-recipients-toolbar > button.btn-ghost:first-child {
+     background: transparent !important;
+     background-color: transparent !important;
+     border-color: #22c55e !important;
+     color: #86efac !important;
+}
+
+@media (max-width: 767px) {
+     html body .minter-actions,
+     html body .metadata-actions-buttons,
+     html body .workflow-actions {
+          display: flex !important;
+          flex-direction: column !important;
+          align-items: stretch !important;
+          justify-content: flex-start !important;
+          width: 100%;
+          margin-left: 0 !important;
+     }
+
+     html body .minter-actions app-button-tooltip,
+     html body .minter-actions app-button-tooltip > .button-tooltip-trigger,
+     html body .metadata-actions-buttons app-button-tooltip,
+     html body .metadata-actions-buttons app-button-tooltip > .button-tooltip-trigger,
+     html body .workflow-actions app-button-tooltip,
+     html body .workflow-actions app-button-tooltip > .button-tooltip-trigger,
+     html body .workflow-actions > div,
+     html body .workflow-actions > div > div,
+     html body .workflow-actions button,
+     html body .minter-actions button,
+     html body .metadata-actions-buttons button {
+          width: 100% !important;
+          max-width: 100% !important;
+     }
+
+     html body .workflow-add-action,
+     html body .workflow-add-action > button.btn-blue {
+          width: 100% !important;
+          max-width: 100% !important;
+     }
+}
+
+/* Final account and wallet action authority.
+   Dark: match the tinted action palette and 9px radius.
+   Light: radius only; preserve existing light-theme colors. */
+html:not(.dark) body .main-button-section button,
+html:not(.dark) body button.btn-red,
+html:not(.dark) body button.btn-blue,
+html:not(.dark) body button.btn-green,
+html:not(.dark) body button.btn-primary,
+html:not(.dark) body button.btn-secondary {
+     border-radius: 9px !important;
+}
+
+html.dark body .main-button-section button,
+html.dark body button.btn-red,
+html.dark body button.btn-blue,
+html.dark body button.btn-green,
+html.dark body button.btn-primary,
+html.dark body button.btn-secondary {
+     border-radius: 9px !important;
+}
+
+html.dark body button.btn-primary,
+html.dark body button.btn-green:not(.btn-red):not(.btn-blue) {
+     background: #14532d !important;
+     background-color: #14532d !important;
+     border-color: #86efac !important;
+     color: #fff !important;
+}
+
+html.dark body button.btn-primary:hover,
+html.dark body button.btn-primary:active,
+html.dark body button.btn-green:not(.btn-red):not(.btn-blue):hover,
+html.dark body button.btn-green:not(.btn-red):not(.btn-blue):active {
+     background: #166534 !important;
+     background-color: #166534 !important;
+     border-color: #86efac !important;
+     color: #fff !important;
+}
+
+html.dark body button.btn-blue {
+     background: #172554 !important;
+     background-color: #172554 !important;
+     border-color: #60a5fa !important;
+     color: #fff !important;
+}
+
+html.dark body button.btn-blue:hover,
+html.dark body button.btn-blue:active {
+     background: #1e3a8a !important;
+     background-color: #1e3a8a !important;
+     border-color: #93c5fd !important;
+     color: #fff !important;
+}
+
+html.dark body button.btn-secondary {
+     background: var(--dark-surface-raised) !important;
+     background-color: var(--dark-surface-raised) !important;
+     border-color: var(--dark-border-strong) !important;
+     color: #fff !important;
+}
+
+html.dark body button.btn-red,
+html.dark body button.btn-green.btn-red {
+     background: #450a0a !important;
+     background-color: #450a0a !important;
+     border-color: #f87171 !important;
+     color: #fff !important;
+}
+
+html.dark body button.btn-red:hover,
+html.dark body button.btn-red:active,
+html.dark body button.btn-green.btn-red:hover,
+html.dark body button.btn-green.btn-red:active {
+     background: #5a1111 !important;
+     background-color: #5a1111 !important;
+     border-color: #fca5a5 !important;
+     color: #fff !important;
+}
+
+html.dark body button.btn-primary.opacity-50,
+html.dark body button.btn-primary:disabled,
+html.dark body button.btn-primary[aria-disabled="true"],
+html.dark body button.btn-green.opacity-50,
+html.dark body button.btn-green:disabled,
+html.dark body button.btn-green[aria-disabled="true"],
+html.dark body button.btn-blue.opacity-50,
+html.dark body button.btn-blue:disabled,
+html.dark body button.btn-blue[aria-disabled="true"],
+html.dark body button.btn-red.opacity-50,
+html.dark body button.btn-red:disabled,
+html.dark body button.btn-red[aria-disabled="true"],
+html.dark body button.btn-secondary.opacity-50,
+html.dark body button.btn-secondary:disabled,
+html.dark body button.btn-secondary[aria-disabled="true"] {
+     opacity: 0.5;
+     cursor: not-allowed;
+}
+
+/* Final disabled accent authority for named action controls. */
+html.dark body .main-button-section button.btn-primary,
+html.dark body .main-button-section button.btn-green:not(.btn-red):not(.btn-blue),
+html.dark body button.btn-primary:disabled,
+html.dark body button.btn-green:disabled {
+     background: #14532d !important;
+     background-color: #14532d !important;
+     border-color: #86efac !important;
+     color: #fff !important;
+}
+
+html.dark body .main-button-section button.btn-blue,
+html.dark body button.btn-blue:disabled,
+html.dark body button.btn-blue.opacity-50,
+html.dark body button.btn-blue[aria-disabled="true"] {
+     background: #172554 !important;
+     background-color: #172554 !important;
+     border-color: #60a5fa !important;
+     color: #fff !important;
+}
+
+html.dark body .main-button-section button.btn-red,
+html.dark body button.btn-red:disabled,
+html.dark body button.btn-red.opacity-50,
+html.dark body button.btn-red[aria-disabled="true"],
+html.dark body button.btn-green.btn-red:disabled,
+html.dark body button.btn-green.btn-red.opacity-50,
+html.dark body button.btn-green.btn-red[aria-disabled="true"] {
+     background: #450a0a !important;
+     background-color: #450a0a !important;
+     border-color: #f87171 !important;
+     color: #fff !important;
+}
+
+html.dark body .main-button-section button.btn-secondary,
+html.dark body button.btn-secondary:disabled,
+html.dark body button.btn-secondary.opacity-50,
+html.dark body button.btn-secondary[aria-disabled="true"] {
+     background: var(--dark-surface-raised) !important;
+     background-color: var(--dark-surface-raised) !important;
+     border-color: var(--dark-border-strong) !important;
+     color: #fff !important;
+}
+
+/* Execution-time inputs use the same dark heading surface as the page heading. */
+html.dark body app-execution-time-display input.bg-transparent.w-full.outline-none.cursor-default {
+     background: #111827 !important;
+     background-color: #111827 !important;
+     border: 0 !important;
+     border-color: transparent !important;
+}
+
+/* Light-theme wallet action controls match the dark-theme 9px radius only. */
+html:not(.dark) body div.grid.grid-cols-1.gap-3.sm\:grid-cols-2.lg\:grid-cols-3 > button,
+html:not(.dark) body div.main-button-section button {
+     border-radius: 9px !important;
+}
+
+/* Account configurator action controls use the shared 9px radius.
+   Dark theme also uses tinted backgrounds and white text for these actions. */
+html:not(.dark) body button.btn-green,
+html:not(.dark) body button.btn-secondary,
+html:not(.dark) body button.btn-blue,
+html:not(.dark) body .minter-actions button,
+html:not(.dark) body .metadata-actions-buttons button,
+html:not(.dark) body .workflow-actions button {
+     border-radius: 9px !important;
+}
+
+html.dark body button.btn-green,
+html.dark body button.btn-secondary,
+html.dark body button.btn-blue,
+html.dark body .minter-actions button,
+html.dark body .metadata-actions-buttons button,
+html.dark body .workflow-actions button {
+     border-radius: 9px !important;
+     color: #fff !important;
+}
+
+html.dark body button.btn-green,
+html.dark body button.btn-green-small,
+html.dark body button.btn-primary,
+html.dark body .workflow-actions button.btn-green,
+html.dark body .workflow-actions button.btn-primary,
+html.dark body .minter-actions button.btn-primary,
+html.dark body .metadata-actions-buttons button.btn-primary {
+     background: #14532d !important;
+     background-color: #14532d !important;
+     border-color: #86efac !important;
+     color: #fff !important;
+}
+
+html.dark body button.btn-green:hover,
+html.dark body button.btn-green:active,
+html.dark body button.btn-green-small:hover,
+html.dark body button.btn-green-small:active,
+html.dark body button.btn-primary:hover,
+html.dark body button.btn-primary:active {
+     background: #166534 !important;
+     background-color: #166534 !important;
+     border-color: #86efac !important;
+     color: #fff !important;
+}
+
+html.dark body button.btn-blue,
+html.dark body .workflow-actions button.btn-blue,
+html.dark body .minter-actions button.btn-blue,
+html.dark body .metadata-actions-buttons button.btn-blue {
+     background: #172554 !important;
+     background-color: #172554 !important;
+     border-color: #60a5fa !important;
+     color: #fff !important;
+}
+
+html.dark body button.btn-blue:hover,
+html.dark body button.btn-blue:active {
+     background: #1e3a8a !important;
+     background-color: #1e3a8a !important;
+     border-color: #93c5fd !important;
+     color: #fff !important;
+}
+
+html.dark body button.btn-secondary,
+html.dark body .workflow-actions button.btn-secondary,
+html.dark body .minter-actions button.btn-secondary,
+html.dark body .metadata-actions-buttons button.btn-secondary {
+     background: var(--dark-surface-raised) !important;
+     background-color: var(--dark-surface-raised) !important;
+     border-color: var(--dark-border-strong) !important;
+     color: #fff !important;
+}
+
+html.dark body button.btn-secondary:hover,
+html.dark body button.btn-secondary:active {
+     background: #263449 !important;
+     background-color: #263449 !important;
+     border-color: #86efac !important;
+     color: #fff !important;
+}
+
+html.dark body button.btn-red,
+html.dark body .workflow-actions button.btn-red,
+html.dark body .minter-actions button.btn-red,
+html.dark body .metadata-actions-buttons button.btn-red {
+     background: #450a0a !important;
+     background-color: #450a0a !important;
+     border-color: #f87171 !important;
+     color: #fff !important;
+}
+
+html.dark body button.btn-red:hover,
+html.dark body button.btn-red:active {
+     background: #5a1111 !important;
+     background-color: #5a1111 !important;
+     border-color: #fca5a5 !important;
+     color: #fff !important;
+}
+
+html.dark body button.btn-green.opacity-50,
+html.dark body button.btn-green[aria-disabled="true"],
+html.dark body button.btn-green:disabled,
+html.dark body button.btn-blue.opacity-50,
+html.dark body button.btn-blue[aria-disabled="true"],
+html.dark body button.btn-blue:disabled,
+html.dark body button.btn-primary.opacity-50,
+html.dark body button.btn-primary[aria-disabled="true"],
+html.dark body button.btn-primary:disabled,
+html.dark body button.btn-red.opacity-50,
+html.dark body button.btn-red[aria-disabled="true"],
+html.dark body button.btn-red:disabled,
+html.dark body button.btn-secondary.opacity-50,
+html.dark body button.btn-secondary[aria-disabled="true"],
+html.dark body button.btn-secondary:disabled {
+     opacity: 0.5;
+     cursor: not-allowed;
+}
+
+/* Final disabled blue/red wallet action authority.
+   These remain blue/red, with white text and the shared 9px control radius. */
+html.dark body .card-base button.btn-blue.opacity-50,
+html.dark body .card-base button.btn-blue[aria-disabled="true"],
+html.dark body .card-base button.btn-red.opacity-50,
+html.dark body .card-base button.btn-red[aria-disabled="true"] {
+     border-radius: 9px !important;
+     color: #fff !important;
 }
 
 /* Final Offer flag radio-row authority */

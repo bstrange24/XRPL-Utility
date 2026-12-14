@@ -79,6 +79,10 @@ input[type="radio"] {
      border-top: 1px solid var(--workflow-border);
 }
 
+:host ::ng-deep .status-count {
+     padding-top: 6px;
+}
+
 .credential-entry {
      padding: 0.85rem 0.5rem 1rem;
      border: 0;
