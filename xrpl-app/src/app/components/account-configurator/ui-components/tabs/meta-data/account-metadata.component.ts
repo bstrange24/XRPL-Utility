@@ -277,4 +277,16 @@ export class AccountMetadataComponent {
      toggleMessageKeyHelper() {
           this.showMessageKeyHelper.set(!this.showMessageKeyHelper());
      }
+
+     onMessageKeyHelperClick(event: MouseEvent) {
+          event.preventDefault();
+          event.stopPropagation();
+          this.toggleMessageKeyHelper();
+     }
+
+     onMessageKeyCardClick(event: MouseEvent) {
+          const target = event.target as HTMLElement;
+          if (target.closest('button') || target.closest('input[type="checkbox"]')) return;
+          this.accountConfiguratorUtilService.toggleMessageKey();
+     }
 }

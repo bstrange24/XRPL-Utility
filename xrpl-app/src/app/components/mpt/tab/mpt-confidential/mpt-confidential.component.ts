@@ -28,6 +28,7 @@ export interface ConfidentialMptRequest {
      selector: 'app-mpt-confidential',
      standalone: true,
      imports: [CommonModule, FormsModule, SelectSearchDropdownComponent, ValidationErrorsComponent, FocusBorderDirective, FieldHelperComponent, NgIcon],
+     styleUrls: ['./mpt-confidential.component.css'],
      templateUrl: './mpt-confidential.component.html',
 })
 export class MptConfidentialComponent {

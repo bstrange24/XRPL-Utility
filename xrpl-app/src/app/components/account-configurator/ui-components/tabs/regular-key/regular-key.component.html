@@ -1,6 +1,5 @@
-<div class="space-y-6">
-     <!-- Regular Key Configuration -->
-     <div class="card-base">
+<div class="regular-key-workflow">
+     <section class="workflow-section">
           <h4 class="section-heading">
                <ng-icon name="heroKey" class="section-heading-icon-green"></ng-icon>
                Regular Key Configuration
@@ -13,7 +12,7 @@
                </button>
           </div>
 
-          <div class="grid grid-cols-1 gap-6 mt-5 md:grid-cols-2">
+          <div class="regular-key-fields">
                <!-- Regular Key Address -->
                <div>
                     <div class="field-label">
@@ -73,15 +72,16 @@
           }
 
           <app-field-helper title="Regular Key Configuration" [items]="regularKeyHelperItems" [show]="showRegularKeyHelper" />
-     </div>
+     </section>
 
-     <!-- Transaction Options -->
+     <div class="transaction-section">
      <app-transaction-options [showWhenTab]="['modifyMultiSigners','modifyRegularKey','modifyMetaData','modifyDepositAuth','modifyAccountFlags']" [activeTab]="accountConfiguratorViewModelService.activeTab" [multiSigningEnabled]="accountConfiguratorStoreService.multiSigningEnabled()" [regularKeySigningEnabled]="accountConfiguratorStoreService.regularKeySigningEnabled()"> </app-transaction-options>
+     </div>
 
      <!-- Summary of validation errors -->
      <app-validation-errors [errors]="validationErrorMessages()" title="Regular key validation issues:" />
 
-     <div class="main-button-section">
+     <div class="workflow-actions">
           <!-- Primary Actions -->
           <div class="flex flex-col gap-3 sm:flex-row">
                <app-button-tooltip [tooltipText]="(!canSetRegularKey() || !connectionGuard.isConnectionReady()) ? 'Cannot set regular key at this time. Check for missing or invalid fields.' : !connectionGuard.isConnectionReady() ? 'Connection not ready. Please wait.' : ''">

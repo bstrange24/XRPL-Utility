@@ -1,6 +1,5 @@
-<div class="space-y-6">
-     <!-- Multi-Sign Configuration -->
-     <div class="card-base">
+<div class="multi-sign-workflow">
+     <section class="workflow-section">
           <h4 class="section-heading">
                <ng-icon name="heroUserGroup" class="section-heading-icon-green"></ng-icon>
                Multi-Signer Configuration
@@ -13,12 +12,11 @@
                </button>
           </div>
 
-          <!-- Signers List -->
-          <div class="space-y-4">
+          <div class="signer-list">
                @for (signer of accountConfiguratorStoreService.signers(); track $index; let i = $index) {
-               <div class="card-base">
-                    <div class="mb-4 flex items-center justify-between">
-                         <span class="text-sm font-medium text-gray-800">Signer {{ i + 1 }}</span>
+               <div class="signer-row">
+                    <div class="signer-row-heading">
+                         <span>Signer {{ i + 1 }}</span>
                          @if (accountConfiguratorStoreService.signers().length > 1) {
                          <button type="button" (click)="accountConfiguratorUtilService.removeSigner(i)" class="text-red-400 transition-colors hover:text-red-600">
                               <lucide-icon name="trash-2" size="16" />
@@ -26,9 +24,9 @@
                          }
                     </div>
 
-                    <div class="grid grid-cols-1 gap-4 md:grid-cols-12">
+                    <div class="signer-fields">
                          <!-- Account -->
-                         <div class="md:col-span-5">
+                         <div>
                               <label for="multiSignAccount" class="multi-sign-field-label">Account <span class="text-red-500">*</span></label>
                               <p class="text-secondary">The account address to use for multi signing</p>
 
@@ -45,7 +43,7 @@
                          </div>
 
                          <!-- Seed -->
-                         <div class="md:col-span-4">
+                         <div>
                               <label for="multiSignSeed" class="multi-sign-field-label">Seed <span class="text-red-500">*</span></label>
                               <p class="text-secondary">Family seed (s...) or secret numbers</p>
 
@@ -63,7 +61,7 @@
                          </div>
 
                          <!-- Weight -->
-                         <div class="md:col-span-3">
+                         <div>
                               <label for="multiSignWeight" class="multi-sign-field-label">Weight <span class="text-red-500">*</span></label>
                               <p class="text-secondary">Total weight of the signer</p>
                               <div class="relative">
@@ -80,15 +78,11 @@
                }
           </div>
 
-          <!-- Add Signer Button -->
-          <div class="main-button-section">
-               <div class="flex flex-col gap-3 sm:flex-row">
-                    <button type="button" class="btn-blue" (click)="accountConfiguratorUtilService.addSigner()">+ Add Another Signer</button>
-               </div>
+          <div class="workflow-add-action">
+               <button type="button" class="btn-blue" (click)="accountConfiguratorUtilService.addSigner()">+ Add Another Signer</button>
           </div>
 
-          <!-- Quorum -->
-          <div class="mt-6 border-t border-gray-100 pt-6">
+          <div class="quorum-section">
                <label for="multiSignQuorum" class="label-primary">Total Signer Quorum</label>
                <p class="text-secondary">Minimum total weight required to authorize a transaction</p>
 
@@ -106,17 +100,18 @@
           </div>
 
           <app-field-helper title="Multi-Signer Configuration" [items]="multiSignHelperItems" [show]="showMultiSignHelper" />
-     </div>
+     </section>
 
-     <!-- Transaction Options -->
+     <div class="transaction-section">
      <app-transaction-options [showWhenTab]="['modifyMultiSigners','modifyRegularKey','modifyMetaData','modifyDepositAuth','modifyAccountFlags']" [activeTab]="accountConfiguratorViewModelService.activeTab" [multiSigningEnabled]="accountConfiguratorStoreService.multiSigningEnabled()" [regularKeySigningEnabled]="accountConfiguratorStoreService.regularKeySigningEnabled()"> </app-transaction-options>
+     </div>
 
      <!-- Summary of validation errors -->
      @if (hasValidationErrors() && hasSigners()) {
      <app-validation-errors [errors]="validationErrorMessage()" title="Multi sign validation issues:" />
      }
 
-     <div class="main-button-section">
+     <div class="workflow-actions">
           <!-- Primary Actions -->
           <div class="flex flex-col gap-3 sm:flex-row">
                <app-button-tooltip [tooltipText]="!canSetMultiSign() ? 'Cannot set multi-sign at this time. Check for missing or invalid fields.' : !connectionGuard.isConnectionReady() ? 'Connection not ready. Please wait.' : ''">

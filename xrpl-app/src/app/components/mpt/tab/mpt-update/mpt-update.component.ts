@@ -20,6 +20,8 @@ import { CopyUtilService } from '../../../../services/utils/copy-util/copy-util.
 import { PermissionedDomainStoreService } from '../../../../services/permissioned-domain/permissioned-domain-store/permissioned-domain-store.service';
 import { DomainIdValidatorService } from '../../../../services/shared/validators/domain-id-validator/domain-id-validator.service';
 import { FieldHelperComponent } from '../../../shared/field-helper/field-helper.component';
+import { ThemeService } from '../../../../services/utils/theme/theme.service';
+import { toSignal } from '@angular/core/rxjs-interop';
 
 @Component({
      selector: 'app-mpt-update',
@@ -29,6 +31,9 @@ import { FieldHelperComponent } from '../../../shared/field-helper/field-helper.
 })
 export class MptUpdateComponent {
      @ViewChild('jsonEditor') jsonEditor!: JsonEditorComponent;
+
+     private readonly themeService = inject(ThemeService);
+     readonly isDark = toSignal(this.themeService.darkMode$, { initialValue: false });
 
      public readonly mptStoreService = inject(MptStoreService);
      public readonly viewModel = inject(MptTransactionViewModelService);

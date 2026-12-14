@@ -1,0 +1,72 @@
+:host ::ng-deep .card-base {
+     margin: 0;
+     padding: 0.5rem 0.25rem 1.5rem;
+     border: 0;
+     border-top: 1px solid var(--border-color);
+     border-radius: 0;
+     background: transparent;
+     box-shadow: none;
+}
+
+:host ::ng-deep .card-base.pt-2\.5 {
+     padding-top: 0.625rem;
+     padding-bottom: 0.625rem;
+}
+
+:host ::ng-deep app-trustline-issue .card-base.pt-2\.5 > .side-by-side-fields {
+     margin-top: 1rem;
+}
+
+:host ::ng-deep div.rounded-2xl.border.border-gray-200.bg-white.p-5.mt-5 {
+     margin-top: 0;
+     padding: 0.5rem 0.25rem 1.5rem;
+     border: 0;
+     border-top: 1px solid var(--border-color);
+     border-radius: 0;
+     background: transparent;
+     box-shadow: none;
+}
+
+:host-context(.dark) ::ng-deep .card-base,
+:host-context(.dark) ::ng-deep div.rounded-2xl.border.border-gray-200.bg-white.p-5.mt-5 {
+     border: 0;
+     border-top: 1px solid var(--dark-border);
+     border-radius: 0;
+     background: transparent !important;
+     background-color: transparent !important;
+     box-shadow: none !important;
+}
+
+:host div.rounded-2xl.border.border-gray-200.bg-white.p-5.mt-5,
+:host-context(.dark) div.rounded-2xl.border.border-gray-200.bg-white.p-5.mt-5 {
+     margin-top: 0;
+     padding: 0.5rem 0.25rem 1.5rem;
+     border: 0;
+     border-top: 1px solid var(--border-color);
+     border-radius: 0;
+     background: transparent !important;
+     background-color: transparent !important;
+     box-shadow: none !important;
+}
+
+:host .trustline-special-section,
+:host-context(.dark) .trustline-special-section {
+     margin-top: 0;
+     padding: 0.5rem 0.25rem 1.5rem;
+     border: 0;
+     border-top: 1px solid var(--border-color);
+     border-radius: 0;
+     background: transparent !important;
+     background-color: transparent !important;
+     box-shadow: none !important;
+}
+
+:host ::ng-deep .card-base:hover,
+:host ::ng-deep div.rounded-2xl.border.border-gray-200.bg-white.p-5.mt-5:hover,
+:host ::ng-deep .trustline-special-section:hover,
+:host-context(.dark) ::ng-deep .card-base:hover,
+:host-context(.dark) ::ng-deep div.rounded-2xl.border.border-gray-200.bg-white.p-5.mt-5:hover,
+:host-context(.dark) ::ng-deep .trustline-special-section:hover {
+     box-shadow: none !important;
+     transition: none;
+}

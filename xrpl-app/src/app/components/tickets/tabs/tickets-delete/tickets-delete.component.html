@@ -1,5 +1,5 @@
-<div class="space-y-4">
-     <div class="card-base">
+<div class="tickets-workflow">
+     <section class="ticket-workflow-section">
           <h4 class="section-heading">
                <ng-icon name="heroTicket" class="section-heading-icon-green"></ng-icon>
                Ticket Details
@@ -43,7 +43,7 @@
 
           <!-- Selected Tickets Chips -->
           @if (xrplTxOptionsStore.selectedTicketSequences().length > 0) {
-          <div class="rounded-xl border border-gray-200 bg-gray-50 p-3 mt-3">
+          <div class="selected-tickets-section">
                <!-- List of selected tickets -->
                <div class="mb-2 flex flex-wrap gap-2">
                     @for (ticketSeq of xrplTxOptionsStore.selectedTicketSequences(); track ticketSeq) {
@@ -62,7 +62,7 @@
                </div>
           </div>
           }
-     </div>
+     </section>
 </div>
 
 <!-- Dropdown Template -->

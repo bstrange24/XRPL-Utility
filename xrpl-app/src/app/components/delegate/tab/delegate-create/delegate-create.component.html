@@ -1,5 +1,5 @@
-<div class="space-y-6">
-     <section class="card-base">
+<div class="delegate-create-workflow">
+     <section class="workflow-section">
           <h3 class="section-heading">
                <lucide-icon name="plus" class="section-heading-icon-green"></lucide-icon>
                Grant permissions
@@ -27,7 +27,7 @@
           </div>
      </section>
 
-     <section class="card-base">
+     <section class="workflow-section permissions-workflow">
           <div class="delegate-permissions-heading">
                <div>
                     <h3 class="section-heading">Permissions <span class="text-red-500">*</span></h3>
@@ -43,17 +43,12 @@
                     <div class="permission-grid">
                          @for (action of section.actions; track action.id) {
                          <label class="permission-card" [class.permission-card-selected]="selectedActions().has(action.id)" [class.permission-card-disabled]="!selectedActions().has(action.id) && selectedActions().size >= 10">
-                              <input type="checkbox" [checked]="selectedActions().has(action.id)" [disabled]="!selectedActions().has(action.id) && selectedActions().size >= 10" (change)="actionToggle.emit(action.id)" class="hidden" />
-                              <span class="mt-0.5 flex h-5 w-5 flex-shrink-0 items-center justify-center rounded-md border-2 transition-all duration-200" [class.border-green-500]="selectedActions().has(action.id)" [class.border-gray-300]="!selectedActions().has(action.id)" [class.bg-green-500]="selectedActions().has(action.id)">
-                                   @if (selectedActions().has(action.id)) {
-                                   <lucide-icon name="check" size="12" class="text-white transition-transform duration-200" />
-                                   }
-                              </span>
                               <span class="permission-card-copy">
                                    <span class="permission-name">{{ action.key }}</span>
                                    <span class="permission-type">{{ action.txType }}</span>
                                    <span class="permission-description">{{ action.description }}</span>
                               </span>
+                              <input type="checkbox" [checked]="selectedActions().has(action.id)" [disabled]="!selectedActions().has(action.id) && selectedActions().size >= 10" (change)="actionToggle.emit(action.id)" />
                          </label>
                          }
                     </div>

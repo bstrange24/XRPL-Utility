@@ -1,6 +1,5 @@
-<div class="space-y-6">
-     <!-- Configuration Templates Card -->
-     <div class="card-base">
+<div class="flags-workflow">
+     <section class="workflow-section">
           <h4 class="section-heading">
                <lucide-icon name="layout-template" class="section-heading-icon-green"></lucide-icon>
                Configuration Templates
@@ -13,56 +12,39 @@
                </button>
           </div>
 
-          <div class="flex flex-wrap gap-3">
-               <!-- Holder -->
-               <label class="min-w-[140px] flex-1 cursor-pointer group">
-                    <input type="radio" name="configurationType" value="holder" [checked]="configurationType() === 'holder'" (change)="accountConfiguratorStoreService.setField('configurationType', 'holder'); accountConfiguratorUtilService.onConfigurationChange()" class="peer sr-only" />
-
-                    <div class="rounded-2xl border-2 border-gray-200 p-5 text-center transition-all duration-200 peer-checked:border-green-500 peer-checked:bg-green-50 peer-checked:shadow-sm hover:bg-gray-50 hover:border-green-300">
-                         <!-- Icon + Title -->
-                         <div class="flex items-center justify-center gap-2.5">
-                              <lucide-icon name="package" size="22" class="text-green-700 transition-colors duration-200 peer-checked:text-green-600 group-hover:text-green-600" />
-                              <div class="font-medium text-gray-900 text-base">Holder</div>
-                         </div>
-
-                         <div class="mt-3 text-xs text-gray-500">Default / Receiving assets</div>
-                    </div>
+          <div class="template-options">
+               <label class="template-option">
+                    <input type="radio" name="configurationType" value="holder" [checked]="configurationType() === 'holder'" (change)="selectConfiguration('holder')" class="peer sr-only" />
+                    <lucide-icon name="package" size="18"></lucide-icon>
+                    <span>
+                         <strong>Holder</strong>
+                         <small>Receiving assets</small>
+                    </span>
                </label>
 
-               <!-- Exchanger -->
-               <label class="min-w-[140px] flex-1 cursor-pointer group">
-                    <input type="radio" name="configurationType" value="exchanger" [checked]="configurationType() === 'exchanger'" (change)="accountConfiguratorStoreService.setField('configurationType', 'exchanger'); accountConfiguratorUtilService.onConfigurationChange()" class="peer sr-only" />
-
-                    <div class="rounded-2xl border-2 border-gray-200 p-5 text-center transition-all duration-200 peer-checked:border-green-500 peer-checked:bg-green-50 peer-checked:shadow-sm hover:bg-gray-50 hover:border-green-300">
-                         <div class="flex items-center justify-center gap-2.5">
-                              <lucide-icon name="shuffle" size="22" class="text-green-700 transition-colors duration-200 peer-checked:text-green-600 group-hover:text-green-600" />
-                              <div class="font-medium text-gray-900 text-base">Exchanger</div>
-                         </div>
-
-                         <div class="mt-3 text-xs text-gray-500">Trading / Liquidity</div>
-                    </div>
+               <label class="template-option">
+                    <input type="radio" name="configurationType" value="exchanger" [checked]="configurationType() === 'exchanger'" (change)="selectConfiguration('exchanger')" class="peer sr-only" />
+                    <lucide-icon name="shuffle" size="18"></lucide-icon>
+                    <span>
+                         <strong>Exchanger</strong>
+                         <small>Trading / liquidity</small>
+                    </span>
                </label>
 
-               <!-- Issuer -->
-               <label class="min-w-[140px] flex-1 cursor-pointer group">
-                    <input type="radio" name="configurationType" value="issuer" [checked]="configurationType() === 'issuer'" (change)="accountConfiguratorStoreService.setField('configurationType', 'issuer'); accountConfiguratorUtilService.onConfigurationChange()" class="peer sr-only" />
-
-                    <div class="rounded-2xl border-2 border-gray-200 p-5 text-center transition-all duration-200 peer-checked:border-green-500 peer-checked:bg-green-50 peer-checked:shadow-sm hover:bg-gray-50 hover:border-green-300">
-                         <div class="flex items-center justify-center gap-2.5">
-                              <lucide-icon name="tag" size="22" class="text-green-700 transition-colors duration-200 peer-checked:text-green-600 group-hover:text-green-600" />
-                              <div class="font-medium text-gray-900 text-base">Issuer</div>
-                         </div>
-
-                         <div class="mt-3 text-xs text-gray-500">Token issuance</div>
-                    </div>
+               <label class="template-option">
+                    <input type="radio" name="configurationType" value="issuer" [checked]="configurationType() === 'issuer'" (change)="selectConfiguration('issuer')" class="peer sr-only" />
+                    <lucide-icon name="tag" size="18"></lucide-icon>
+                    <span>
+                         <strong>Issuer</strong>
+                         <small>Token issuance</small>
+                    </span>
                </label>
           </div>
 
           <app-field-helper title="Configuration Templates" [items]="configTemplatesHelperItems" [show]="showConfigTemplatesHelper" />
-     </div>
+     </section>
 
-     <!-- Account Flags Card -->
-     <div class="card-base">
+     <section class="workflow-section flags-section">
           <h4 class="section-heading">
                <lucide-icon name="flag" class="section-heading-icon-green"></lucide-icon>
                Account Flags
@@ -81,54 +63,80 @@
           </div>
           }
 
-          <div class="grid grid-cols-1 gap-3 md:grid-cols-2 lg:grid-cols-3">
-               @for (flag of accountConfiguratorUtilService.accountFlagsConfig; track flag.key) {
-               <label class="account-flag-card group relative flex cursor-pointer items-start gap-3 rounded-2xl border-2 p-4 transition-all hover:border-green-300" [class.border-green-500]="accountConfiguratorUtilService.flags[flag.key]" [class.bg-green-50]="accountConfiguratorUtilService.flags[flag.key]">
-                    <!-- REAL checkbox (accessible, focusable, keyboard works automatically) -->
-                    <input type="checkbox" [checked]="accountConfiguratorUtilService.flags[flag.key]" (change)="accountConfiguratorUtilService.toggleFlag(flag.key)" class="sr-only" />
-
-                    <!-- Custom checkbox UI -->
-                    <div class="mt-0.5 flex-shrink-0">
-                         <div class="flex h-5 w-5 items-center justify-center rounded-md border-2 transition-all duration-200" [class.border-green-500]="accountConfiguratorUtilService.flags[flag.key]" [class.border-gray-300]="!accountConfiguratorUtilService.flags[flag.key]" [class.bg-green-500]="accountConfiguratorUtilService.flags[flag.key]">
-                              @if (accountConfiguratorUtilService.flags[flag.key]) {
-                              <lucide-icon name="check" size="12" class="text-white"></lucide-icon>
-                              }
-                         </div>
+          <div class="flag-groups">
+               @for (group of flagGroups; track group.title) {
+               @if (!group.advanced) {
+               <section class="flag-group" [attr.aria-labelledby]="'group-' + $index">
+                    <div class="flag-group-heading">
+                         <h5 [id]="'group-' + $index">{{ group.title }}</h5>
+                         <p>{{ group.description }}</p>
                     </div>
-
-                    <!-- Content -->
-                    <div class="flex-1">
-                         <div class="text-sm font-medium text-gray-900">{{ flag.title }}</div>
-                         <div class="mt-1 font-mono text-xs text-gray-500">{{ accountConfiguratorUtilService.FLAG_VALUES[flag.key] }} • {{ flag.key }}</div>
-                         <div class="mt-2 text-xs text-gray-600">{{ flag.desc }}</div>
+                    <div class="flag-list">
+                         @for (flag of flagsFor(group.keys); track flag.key) {
+                         <label class="flag-row" [class.flag-row-enabled]="accountConfiguratorUtilService.flags[flag.key]">
+                              <span class="flag-copy">
+                                   <span class="flag-title">{{ flag.title }}</span>
+                                   <span class="flag-description">{{ flag.desc }}</span>
+                                   <span class="flag-technical">{{ accountConfiguratorUtilService.FLAG_VALUES[flag.key] }} • {{ flag.key }}</span>
+                              </span>
+                              <input type="checkbox" [checked]="accountConfiguratorUtilService.flags[flag.key]" (change)="accountConfiguratorUtilService.toggleFlag(flag.key)" />
+                         </label>
+                         }
                     </div>
-               </label>
+               </section>
+               } @else {
+               <details class="flag-group advanced-group" [open]="advancedFlagsOpen()">
+                    <summary (click)="toggleAdvancedFlags($event)">
+                         <span class="flag-group-heading">
+                              <span class="advanced-title-row">
+                                   <span class="special-section-badge">Special section</span>
+                                   <span class="flag-group-title">{{ group.title }}</span>
+                              </span>
+                              <span class="advanced-description">{{ group.description }}</span>
+                         </span>
+                         <ng-icon name="heroChevronDown" class="advanced-chevron" size="18"></ng-icon>
+                    </summary>
+                    <div class="flag-list">
+                         @for (flag of flagsFor(group.keys); track flag.key) {
+                         <label class="flag-row" [class.flag-row-enabled]="accountConfiguratorUtilService.flags[flag.key]" [class.flag-row-warning]="isIrreversible(flag.key)">
+                              <span class="flag-copy">
+                                   <span class="flag-title-line">
+                                        <span class="flag-title">{{ flag.title }}</span>
+                                        @if (isIrreversible(flag.key)) {
+                                        <span class="irreversible-badge">Irreversible</span>
+                                        }
+                                   </span>
+                                   <span class="flag-description">{{ flag.desc }}</span>
+                                   <span class="flag-technical">{{ accountConfiguratorUtilService.FLAG_VALUES[flag.key] }} • {{ flag.key }}</span>
+                              </span>
+                              <input type="checkbox" [checked]="accountConfiguratorUtilService.flags[flag.key]" (change)="accountConfiguratorUtilService.toggleFlag(flag.key)" />
+                         </label>
+                         }
+                    </div>
+               </details>
+               }
                }
           </div>
+     </section>
 
-          <!-- Total Flags Summary -->
-          <div class="mt-5 border-t border-gray-100 pt-4">
-               <div class="flex items-center justify-between rounded-xl bg-gray-50 px-3 py-2">
-                    <span class="text-xs font-medium text-gray-600">Total Flags Value</span>
-                    <div class="flex items-baseline gap-2">
-                         <span class="font-mono text-small font-semibold text-gray-900">{{ accountConfiguratorStoreService.totalFlagsValue() }}</span>
-                         <span class="font-mono text-small text-gray-500">{{ accountConfiguratorStoreService.totalFlagsHex() }}</span>
-                    </div>
-               </div>
-          </div>
+     <div class="transaction-section">
+          <app-transaction-options [showWhenTab]="['modifyMultiSigners','modifyRegularKey','modifyMetaData','modifyDepositAuth','modifyAccountFlags']" [activeTab]="accountConfiguratorViewModelService.activeTab" [multiSigningEnabled]="accountConfiguratorStoreService.multiSigningEnabled()" [regularKeySigningEnabled]="accountConfiguratorStoreService.regularKeySigningEnabled()"> </app-transaction-options>
      </div>
 
-     <!-- Transaction Options -->
-     <app-transaction-options [showWhenTab]="['modifyMultiSigners','modifyRegularKey','modifyMetaData','modifyDepositAuth','modifyAccountFlags']" [activeTab]="accountConfiguratorViewModelService.activeTab" [multiSigningEnabled]="accountConfiguratorStoreService.multiSigningEnabled()" [regularKeySigningEnabled]="accountConfiguratorStoreService.regularKeySigningEnabled()"> </app-transaction-options>
-
-     <!-- Action Button -->
-     <div class="main-button-section">
-          <!-- LEFT: primary action -->
-          <button type="button" class="btn-green" (click)="performAction.emit('')" [disabled]="!canSubmit() || !connectionGuard.isConnectionReady()">{{ accountConfiguratorUtilService.modifyAccountFlagsButtonLabel() }}</button>
-
-          <!-- RIGHT: secondary / utility actions -->
-          <div class="right-buttons">
+     <div class="change-summary" aria-label="Account flag change summary">
+          <div class="change-summary-actions">
+               <button type="button" class="btn-green" (click)="performAction.emit('')" [disabled]="!canSubmit() || !connectionGuard.isConnectionReady()">{{ accountConfiguratorUtilService.modifyAccountFlagsButtonLabel() }}</button>
                <button type="button" (click)="clearFlags()" class="btn-secondary">Clear Flags</button>
+          </div>
+          <div class="change-summary-details">
+               <div>
+                    <strong>{{ enabledFlagCount() }} {{ enabledFlagCount() === 1 ? 'flag' : 'flags' }} enabled</strong>
+                    <span>{{ configurationType() ? (configurationType() + ' template') : 'Custom configuration' }}</span>
+               </div>
+               <div class="flag-total">
+                    <span>Total value</span>
+                    <code>{{ accountConfiguratorStoreService.totalFlagsValue() }} · {{ accountConfiguratorStoreService.totalFlagsHex() }}</code>
+               </div>
           </div>
      </div>
 </div>

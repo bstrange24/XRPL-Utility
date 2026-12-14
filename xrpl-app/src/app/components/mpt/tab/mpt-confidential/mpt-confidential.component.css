@@ -1,0 +1,8 @@
+:host ::ng-deep app-validation-errors {
+     display: block;
+     margin-bottom: 1rem;
+}
+
+:host ::ng-deep app-validation-errors .alert-error.mb-0 {
+     margin-bottom: 1rem;
+}

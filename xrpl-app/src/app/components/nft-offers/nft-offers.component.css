@@ -1,0 +1,34 @@
+:host ::ng-deep app-nft-sell .card-base,
+:host ::ng-deep app-nft-buy .card-base,
+:host ::ng-deep app-nft-buy-offers .card-base,
+:host ::ng-deep app-nft-sell-offers .card-base,
+:host ::ng-deep app-nft-cancel-offers .card-base {
+     margin: 0;
+     padding: 0.5rem 0.25rem 1.5rem;
+     border: 0;
+     border-top: 1px solid var(--border-color);
+     border-radius: 0;
+     background: transparent;
+     box-shadow: none;
+}
+
+:host ::ng-deep app-nft-sell .card-base:hover,
+:host ::ng-deep app-nft-buy .card-base:hover,
+:host ::ng-deep app-nft-buy-offers .card-base:hover,
+:host ::ng-deep app-nft-sell-offers .card-base:hover,
+:host ::ng-deep app-nft-cancel-offers .card-base:hover {
+     box-shadow: none;
+}
+
+:host-context(.dark) ::ng-deep app-nft-sell .card-base,
+:host-context(.dark) ::ng-deep app-nft-buy .card-base,
+:host-context(.dark) ::ng-deep app-nft-buy-offers .card-base,
+:host-context(.dark) ::ng-deep app-nft-sell-offers .card-base,
+:host-context(.dark) ::ng-deep app-nft-cancel-offers .card-base {
+     border: 0;
+     border-top: 1px solid var(--dark-border);
+     border-radius: 0;
+     background: transparent !important;
+     background-color: transparent !important;
+     box-shadow: none !important;
+}

@@ -1,3 +1,78 @@
 :host {
      display: block;
 }
+
+:host {
+     --sponsorship-border: var(--border-color);
+}
+
+:host .sponsorship-workflow {
+     --sponsorship-border: var(--border-color);
+}
+
+:host .sponsorship-workflow .workflow-section {
+     padding: 1.25rem 0.25rem 1.5rem;
+     border: 0;
+     border-radius: 0;
+     background: transparent !important;
+     box-shadow: none !important;
+}
+
+:host .sponsorship-workflow .workflow-section + .workflow-section {
+     border-top: 1px solid var(--sponsorship-border);
+}
+
+:host .sponsorship-workflow .card-base-sm {
+     margin: 0;
+     padding: 0.85rem 0.25rem 1rem;
+     border: 0;
+     border-bottom: 1px solid var(--sponsorship-border);
+     border-radius: 0;
+     background: transparent !important;
+     box-shadow: none !important;
+}
+
+:host .sponsorship-workflow .workflow-section {
+     padding-bottom: 2.25rem;
+}
+
+:host .sponsorship-workflow .workflow-section:last-child {
+     padding-bottom: 2.25rem;
+}
+
+:host app-transaction-options {
+     display: block;
+     margin-top: 1.5rem;
+}
+
+:host app-workflow-stepper .card-base-sm {
+     margin: 0 0 0.75rem;
+     padding: 0.5rem 0.25rem 1.5rem;
+     border: 0;
+     border-top: 0 !important;
+     border-radius: 0;
+     background: transparent !important;
+     background-color: transparent !important;
+     box-shadow: none !important;
+}
+
+:host-context(.dark) app-workflow-stepper .card-base-sm {
+     border: 0;
+     border-top: 0 !important;
+     border-radius: 0;
+     background: transparent !important;
+     background-color: transparent !important;
+     box-shadow: none !important;
+}
+
+:host ::ng-deep app-workflow-stepper .card-base-sm,
+:host-context(.dark) ::ng-deep app-workflow-stepper .card-base-sm {
+     margin: 0 0 0.75rem !important;
+     padding: 0.5rem 0.25rem 1.5rem !important;
+     border: 0 !important;
+     border-top: 0 !important;
+     border-radius: 0 !important;
+     background: transparent !important;
+     background-color: transparent !important;
+     box-shadow: none !important;
+}

@@ -1,0 +1,64 @@
+:host ::ng-deep app-nft-create-fields .card-base,
+:host ::ng-deep app-nft-modify .card-base,
+:host ::ng-deep app-nft-burn .card-base,
+:host ::ng-deep app-nft-flags .card-base,
+:host ::ng-deep app-flag-selector .card-base {
+     margin: 0;
+     padding: 0.5rem 0.25rem 1.5rem;
+     border: 0;
+     border-top: 1px solid var(--border-color);
+     border-radius: 0;
+     background: transparent;
+     box-shadow: none;
+}
+
+:host ::ng-deep app-nft-create-fields .card-base:hover,
+:host ::ng-deep app-nft-modify .card-base:hover,
+:host ::ng-deep app-nft-burn .card-base:hover,
+:host ::ng-deep app-nft-flags .card-base:hover,
+:host ::ng-deep app-flag-selector .card-base:hover {
+     box-shadow: none;
+}
+
+:host ::ng-deep app-nft-create-fields .card-base.pt-2\.5.pb-2\.5 {
+     margin-top: 0.75rem;
+     border: 0;
+     border-top: 1px solid var(--border-color) !important;
+}
+
+:host ::ng-deep app-nft-create-fields .card-base.pt-2\.5.pb-2\.5:has(input:not(:checked)) {
+     border-bottom: 1px solid var(--border-color) !important;
+}
+
+:host ::ng-deep app-nft-create-fields .card-base.pt-2\.5.pb-2\.5:has(input:checked) {
+     border-bottom: 0 !important;
+}
+
+:host ::ng-deep app-nft-create-fields .card-base.pt-2\.5.pb-2\.5 + .card-base {
+     margin-top: 1rem;
+     border: 0 !important;
+     border-top: 0 !important;
+}
+
+:host-context(.dark) ::ng-deep app-nft-create-fields .card-base,
+:host-context(.dark) ::ng-deep app-nft-modify .card-base,
+:host-context(.dark) ::ng-deep app-nft-burn .card-base,
+:host-context(.dark) ::ng-deep app-nft-flags .card-base,
+:host-context(.dark) ::ng-deep app-flag-selector .card-base {
+     border: 0;
+     border-top: 1px solid var(--dark-border);
+     border-radius: 0;
+     background: transparent !important;
+     background-color: transparent !important;
+     box-shadow: none !important;
+}
+
+:host-context(.dark) ::ng-deep app-nft-create-fields .card-base.pt-2\.5.pb-2\.5 {
+     border: 0 !important;
+     border-top: 1px solid var(--dark-border) !important;
+}
+
+:host-context(.dark) ::ng-deep app-nft-create-fields .card-base.pt-2\.5.pb-2\.5 + .card-base {
+     border: 0 !important;
+     border-top: 0 !important;
+}

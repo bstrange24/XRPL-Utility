@@ -1,0 +1,10 @@
+.tickets-workflow {
+     padding-bottom: 0.25rem;
+}
+
+.ticket-workflow-section {
+     padding: 0.5rem 0.25rem 1.5rem;
+     border: 0;
+     border-radius: 0;
+     background: transparent;
+}

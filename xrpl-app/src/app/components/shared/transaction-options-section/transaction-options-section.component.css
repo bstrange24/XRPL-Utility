@@ -19,3 +19,32 @@
      background: #111827 !important;
      border-color: #334155 !important;
 }
+
+:host {
+     --option-border: var(--border-color);
+}
+
+:host .transaction-options-section-panel {
+     margin: 0;
+     padding: 0;
+     border: 0;
+     border-top: 1px solid var(--option-border);
+     border-radius: 0;
+     background: transparent !important;
+     box-shadow: none;
+}
+
+:host .transaction-options-section-panel > [class*="rounded-2xl"] {
+     margin: 0;
+     padding: 1rem 0.25rem;
+     border: 0;
+     border-radius: 0;
+     background: transparent !important;
+     box-shadow: none;
+}
+
+:host-context(.dark) .transaction-options-section-panel,
+:host-context(.dark) .transaction-options-section-panel > [class*="rounded-2xl"] {
+     background: transparent !important;
+     border-color: var(--dark-border);
+}

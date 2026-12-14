@@ -1,6 +1,6 @@
-<div class="space-y-6">
+<div class="sponsorship-workflow">
      <!-- Sponsorship Details Card -->
-     <section class="card-base">
+     <section class="workflow-section">
           <h4 class="section-heading">
                <lucide-icon name="handshake" class="section-heading-icon-green"></lucide-icon>
                Prefunded sponsorship relationship
@@ -108,7 +108,7 @@
                                    <ng-icon name="heroQuestionMarkCircle" size="14" />
                               </button>
                          </div>
-                              <app-select-search-dropdown [items]="signatureRequirementItems" [value]="selectedSignatureRequirementItem(store.reserveSignatureRequirement())" [showShortAddress]="false" (valueChange)="updateSignatureRequirement('reserveSignatureRequirement', $event)" placeholder="Create or update reserve sponsorship..." emptyMessage="No reserve co-signing options available" />
+                         <app-select-search-dropdown [items]="signatureRequirementItems" [value]="selectedSignatureRequirementItem(store.reserveSignatureRequirement())" [showShortAddress]="false" (valueChange)="updateSignatureRequirement('reserveSignatureRequirement', $event)" placeholder="Create or update reserve sponsorship..." emptyMessage="No reserve co-signing options available" />
                     </div>
                     <app-field-helper title="Reserve signature requirement" [items]="fieldHelpers.reserveSignature" [show]="showReserveSignatureHelper" />
                </div>

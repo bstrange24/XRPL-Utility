@@ -80,14 +80,20 @@
      margin-bottom: 1.5rem;
      margin-left: 0.5rem;
      margin-right: 0.5rem;
-     padding: 1.25rem;
-     border: 1px solid var(--border-color);
-     border-radius: var(--radius-card);
-     /* background: var(--card-bg); */
-     box-shadow: var(--shadow-card);
-     /* border: 1px solid var(--border-color); */
-     /* border-radius: var(--radius-card); */
-     background: var(--bg-secondary);
+     padding: 0.5rem 0.25rem 1.5rem;
+     border: 0;
+     border-top: 1px solid var(--border-color);
+     border-radius: 0;
+     box-shadow: none;
+     background: transparent;
+}
+
+:host-context(.dark) .create-liquidity-page {
+     border: 0;
+     border-top: 1px solid var(--dark-border);
+     border-radius: 0;
+     background: transparent !important;
+     box-shadow: none !important;
 }
 
 .create-liquidity-fieldset {
@@ -509,10 +515,19 @@
 
 /* ---- Recipients Card ---- */
 .create-liquidity-recipients {
-     padding: 0.875rem;
-     border: 1px solid var(--border-color);
-     border-radius: var(--radius-card);
-     background: var(--bg-secondary);
+     padding: 0.5rem 0.25rem 1.5rem;
+     border: 0;
+     border-top: 1px solid var(--border-color);
+     border-radius: 0;
+     background: transparent;
+}
+
+:host-context(.dark) .create-liquidity-recipients {
+     border: 0;
+     border-top: 1px solid var(--dark-border);
+     border-radius: 0;
+     background: transparent !important;
+     box-shadow: none !important;
 }
 
 .create-liquidity-recipients-header {

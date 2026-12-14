@@ -1,6 +1,5 @@
-<div class="space-y-6">
-     <!-- Deposit Authorization Section -->
-     <div class="card-base">
+<div class="deposit-auth-workflow">
+     <section class="workflow-section">
           <h4 class="section-heading">
                <ng-icon name="heroUserGroup" class="section-heading-icon-green"></ng-icon>
                Deposit Authorization Addresses
@@ -13,12 +12,11 @@
                </button>
           </div>
 
-          <!-- Dynamic List -->
-          <div class="space-y-4">
+          <div class="authorization-list">
                @for (depositAuthAddress of accountConfiguratorStoreService.depositAuthAddresses(); track trackByIndex($index, depositAuthAddress); let i = $index) {
-               <div class="card-base">
-                    <div class="mb-4 flex items-center justify-between">
-                         <span class="text-sm font-medium text-gray-800">Address {{ i + 1 }}</span>
+               <div class="authorization-row">
+                    <div class="authorization-row-heading">
+                         <span>Address {{ i + 1 }}</span>
                          @if (accountConfiguratorStoreService.depositAuthAddresses().length > 1) {
                          <button type="button" (click)="removeAddress(i)" class="text-red-400 transition-colors hover:text-red-600">
                               <lucide-icon name="trash-2" size="16" />
@@ -54,24 +52,22 @@
                }
           </div>
 
-          <!-- Add Button -->
-          <div class="main-button-section">
-               <div class="flex flex-col gap-3 sm:flex-row">
-                    <button type="button" class="btn-blue" (click)="addAddress()">+ Add Another Authorized Address</button>
-               </div>
+          <div class="workflow-add-action">
+               <button type="button" class="btn-blue" (click)="addAddress()">+ Add Another Authorized Address</button>
           </div>
 
           <app-field-helper title="Deposit Authorization" [items]="depositAuthHelperItems" [show]="showDepositAuthHelper" />
-     </div>
+     </section>
 
-     <!-- Transaction Options -->
+     <div class="transaction-section">
      <app-transaction-options [showWhenTab]="['modifyMultiSigners','modifyRegularKey','modifyMetaData','modifyDepositAuth','modifyAccountFlags']" [activeTab]="accountConfiguratorViewModelService.activeTab" [multiSigningEnabled]="accountConfiguratorStoreService.multiSigningEnabled()" [regularKeySigningEnabled]="accountConfiguratorStoreService.regularKeySigningEnabled()"> </app-transaction-options>
+     </div>
 
      <!-- Summary of validation errors -->
      <app-validation-errors [errors]="validationErrorMessages()" title="Deposit authorization validation issues:" />
 
      <!-- Action Buttons -->
-     <div class="main-button-section">
+     <div class="workflow-actions">
           <!-- Primary Actions -->
           <div class="flex flex-col gap-3 sm:flex-row">
                <app-button-tooltip [tooltipText]="(!canSetDepositAuth() || !connectionGuard.isConnectionReady()) ? 'Cannot set deposit auth at this time. Check for missing or invalid fields.' : !connectionGuard.isConnectionReady() ? 'Connection not ready. Please wait.' : ''">

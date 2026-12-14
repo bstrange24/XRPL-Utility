@@ -1,7 +1,7 @@
 <!-- Mode: Create New vs Update Existing -->
-<div class="space-y-6">
+<div class="permission-domain-workflow">
      <!-- Domain Action Selector Card -->
-     <div class="card-base">
+     <section class="workflow-section">
           <h4 class="section-heading">
                <ng-icon name="heroShieldCheck" size="18" class="text-green-700" />
                Permission Domain Details
@@ -60,11 +60,11 @@
                </div>
                }
           </div> -->
-     </div>
+     </section>
 
      <!-- Update Mode: Domain Selector (Conditional Card) -->
      @if (permissionedDomainStoreService.domainMode() === 'update') {
-     <div class="card-base">
+     <section class="workflow-section">
           <div class="mb-4">
                <label for="selectPDomainToUpdate" class="label-primary"> Select Domain to Update <span class="text-red-500">*</span></label>
                <p class="text-sm text-gray-600">Choose one of your existing Permissioned Domains. This will <strong class="font-semibold text-amber-600">replace</strong> its AcceptedCredentials list.</p>
@@ -89,18 +89,18 @@
                </div>
           </div>
           }
-     </div>
+     </section>
      }
 
      <!-- Credentials Management Card -->
-     <div class="card-base">
+     <section class="workflow-section credentials-workflow">
           <h4 class="section-heading">
                <lucide-icon name="scroll-text" class="section-heading-icon-tan"></lucide-icon>
                Accepted Credentials
           </h4>
 
           <!-- Add New Credential (Dashed sub-card) -->
-          <div class="mb-6 rounded-2xl border border-dashed border-gray-300 bg-gray-50/30 p-5">
+          <div class="credential-adder">
                <div class="grid grid-cols-1 items-start gap-4 md:grid-cols-12">
                     <div class="md:col-span-5">
                          <div class="field-label">
@@ -189,7 +189,7 @@
           <form [formGroup]="form">
                <div formArrayName="credentials" class="space-y-4">
                     @for (control of credentialsArray.controls; track $index; let i = $index) {
-                    <div [formGroupName]="i" class="rounded-2xl border border-gray-200 bg-gray-50/50 p-5 transition-all hover:border-gray-300">
+                    <div [formGroupName]="i" class="credential-entry">
                          <div class="mb-4 flex items-center justify-between">
                               <span class="font-medium text-gray-800">Credential {{ i + 1 }}</span>
                               <button type="button" (click)="removeCredential(i)" class="text-red-400 transition-colors hover:text-red-600">
@@ -216,7 +216,7 @@
                     }
                </div>
           </form>
-     </div>
+     </section>
 </div>
 
 @if (isCredentialTypeLengthValid()) {

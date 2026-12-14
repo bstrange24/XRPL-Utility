@@ -1,0 +1,33 @@
+:host .space-y-6 > .card-base {
+     margin-top: 0;
+     margin-bottom: 0;
+     padding: 0.5rem 0.25rem 1.5rem;
+     border: 0;
+     border-top: 1px solid var(--border-color);
+     border-radius: 0;
+     background: transparent;
+    box-shadow: none;
+}
+
+:host-context(.dark) .space-y-6 > .card-base {
+     border: 0;
+     border-top: 1px solid var(--dark-border);
+     border-radius: 0;
+     background: transparent !important;
+     background-color: transparent !important;
+     box-shadow: none !important;
+}
+
+:host .space-y-6 > .card-base.pt-2\.5 {
+     padding-top: 0.625rem;
+     padding-bottom: 0.625rem;
+}
+
+:host app-transaction-options-section {
+     display: block;
+     margin-top: 1rem;
+}
+
+:host ::ng-deep app-transaction-options-section .transaction-options-section-panel {
+     border-top: 0 !important;
+}

@@ -13,11 +13,12 @@
      margin-bottom: 1.5rem;
      margin-left: 0.5rem;
      margin-right: 0.5rem;
-     padding: 1.25rem;
-     border: 1px solid var(--border-color);
-     border-radius: var(--radius-card);
-     box-shadow: var(--shadow-card);
-     background: var(--bg-secondary);
+     padding: 0.5rem 0.25rem 1.5rem;
+     border: 0;
+     border-top: 1px solid var(--border-color);
+     border-radius: 0;
+     box-shadow: none;
+     background: transparent;
 }
 
 .fund-wallets-header {
@@ -152,10 +153,20 @@
 /* ---- Recipients card ---- */
 
 .fund-wallets-recipients {
-     padding: 0.875rem;
-     border: 1px solid var(--border-color);
-     border-radius: var(--radius-card);
-     background: var(--bg-secondary);
+     padding: 0.5rem 0.25rem 1.5rem;
+     border: 0;
+     border-top: 1px solid var(--border-color);
+     border-radius: 0;
+     background: transparent;
+}
+
+:host-context(.dark) .fund-wallets-page,
+:host-context(.dark) .fund-wallets-recipients {
+     border: 0;
+     border-top: 1px solid var(--dark-border);
+     border-radius: 0;
+     background: transparent !important;
+     box-shadow: none !important;
 }
 
 .fund-wallets-recipients-header {

@@ -1,0 +1,62 @@
+.deposit-auth-workflow {
+     --workflow-border: var(--border-color);
+     --workflow-muted: var(--text-secondary);
+     padding: 0.25rem;
+}
+
+.workflow-section {
+     padding: 1.25rem 0.25rem 1.5rem;
+}
+
+.transaction-section {
+     border-top: 0;
+}
+
+:host ::ng-deep .transaction-options-panel {
+     margin: 0;
+     padding: 1.25rem 0.25rem;
+     border: 0;
+     border-radius: 0;
+     background: transparent;
+     box-shadow: none;
+}
+
+.authorization-list {
+     margin-top: 1rem;
+     border-top: 1px solid var(--workflow-border);
+}
+
+.authorization-row {
+     padding: 0.9rem 0.5rem 1.1rem;
+     border-bottom: 1px solid var(--workflow-border);
+}
+
+.authorization-row-heading {
+     display: flex;
+     align-items: center;
+     justify-content: space-between;
+     margin-bottom: 0.65rem;
+     color: var(--text-primary);
+     font-size: 0.875rem;
+     font-weight: 600;
+}
+
+.workflow-add-action {
+     margin-top: 1rem;
+}
+
+.workflow-actions {
+     display: flex;
+     align-items: center;
+     justify-content: space-between;
+     gap: 1rem;
+     padding: 1rem 0.25rem 0.25rem;
+     border-top: 1px solid var(--workflow-border);
+}
+
+@media (max-width: 639px) {
+     .workflow-actions {
+          align-items: stretch;
+          flex-direction: column;
+     }
+}

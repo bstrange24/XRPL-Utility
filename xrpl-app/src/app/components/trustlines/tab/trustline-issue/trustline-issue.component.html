@@ -47,10 +47,8 @@
           </div>
 
           <app-field-helper title="Optional Fields" [items]="optionalFieldsHelperItems" [show]="showOptionalFieldsHelper" />
-     </div>
 
-     @if (txUiService.wantsOptions()) {
-     <div class="card-base">
+          @if (txUiService.wantsOptions()) {
           <div class="side-by-side-fields">
                <!-- Destination Tag -->
                <div>
@@ -83,6 +81,6 @@
                     <app-select-search-dropdown [items]="permissionedDomainItems()" [value]="selectedPermissionedDomainItem()" (valueChange)="onPermissionedDomainSelected($event)" placeholder="Select a Permissioned Domain ID..." emptyMessage="No Permissioned Domains found for this account" />
                </div>
           </div>
+          }
      </div>
-     }
 </div>

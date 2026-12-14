@@ -2,6 +2,20 @@
      width: 100%;
 }
 
+.delegate-create-workflow,
+.delegate-clear-workflow {
+     --delegate-border: var(--border-color);
+     --delegate-muted: var(--text-secondary);
+}
+
+.workflow-section {
+     padding: 1.25rem 0.25rem 1.5rem;
+}
+
+.permissions-workflow {
+     border-top: 1px solid var(--delegate-border);
+}
+
 .delegate-field app-select-search-dropdown {
      display: block;
      width: 100%;
@@ -34,49 +48,69 @@
 
 .permission-grid {
      display: grid;
-     grid-template-columns: repeat(auto-fit, minmax(min(100%, 17rem), 1fr));
-     gap: 0.75rem;
      margin-top: 1rem;
+     border-top: 1px solid var(--delegate-border);
 }
 
 .permission-card {
      display: flex;
-     align-items: flex-start;
-     gap: 0.75rem;
-     min-height: 7rem;
-     padding: 1rem;
-     border: 2px solid var(--border-color);
-     border-radius: 1rem;
-     background: var(--card-bg, #fff);
+     align-items: center;
+     gap: 1rem;
+     min-height: 3.75rem;
+     padding: 0.85rem 0.5rem;
+     border: 0;
+     border-bottom: 1px solid var(--delegate-border);
+     border-radius: 0;
+     background: transparent;
      cursor: pointer;
-     transition: border-color 150ms ease, background-color 150ms ease, box-shadow 150ms ease;
+     transition: background-color 150ms ease;
 }
 
-.permission-card:hover {
-     border-color: #86efac;
-     box-shadow: 0 3px 10px rgb(15 23 42 / 6%);
+.permission-card:not(.permission-card-selected):not(.permission-card-disabled):hover {
+     background: rgb(148 163 184 / 7%);
 }
 
 .permission-card-selected {
-     border-color: #22c55e;
-     background: rgb(240 253 244 / 70%);
+     background: rgb(34 197 94 / 5%);
+}
+
+.permission-card-selected:hover {
+     background: rgb(34 197 94 / 10%);
+}
+
+.permission-card input[type="checkbox"] {
+     width: 1.1rem;
+     height: 1.1rem;
+     flex: 0 0 auto;
+     margin: 0;
+     cursor: pointer;
+     accent-color: #16a34a;
 }
 
 :host-context(.dark) .permission-card,
 .dark .permission-card {
-     background: #111827;
-     border-color: #334155;
+     background: transparent;
+     border-color: var(--dark-border);
 }
 
-:host-context(.dark) .permission-card:hover,
-.dark .permission-card:hover {
-     border-color: #86efac;
+:host-context(.dark) .permission-card:not(.permission-card-selected):not(.permission-card-disabled):hover,
+.dark .permission-card:not(.permission-card-selected):not(.permission-card-disabled):hover {
+     background: rgb(148 163 184 / 10%);
 }
 
 :host-context(.dark) .permission-card-selected,
 .dark .permission-card-selected {
-     border-color: #22c55e;
      background: rgba(34, 197, 94, 0.12);
+}
+
+:host-context(.dark) .permission-card-selected:hover,
+.dark .permission-card-selected:hover {
+     background: rgba(34, 197, 94, 0.12);
+}
+
+:host-context(.dark) .permission-card input[type="checkbox"],
+.dark .permission-card input[type="checkbox"] {
+     accent-color: #22c55e;
 }
 
 .permission-card-disabled {
@@ -86,6 +120,8 @@
 
 .permission-card-copy {
      display: grid;
+     flex: 1;
+     min-width: 0;
      gap: 0.25rem;
 }
 

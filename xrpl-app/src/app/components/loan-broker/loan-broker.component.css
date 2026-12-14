@@ -1,0 +1,37 @@
+:host ::ng-deep app-workflow-stepper .card-base-sm {
+     margin: 0 0 0.75rem;
+     padding: 0.5rem 0.25rem 1.5rem;
+     border: 0;
+     border-top: 0 !important;
+     border-radius: 0;
+     background: transparent;
+     box-shadow: none;
+}
+
+:host ::ng-deep .card-base {
+     margin: 0;
+     padding: 0.5rem 0.25rem 1.5rem;
+     border: 0;
+     border-top: 1px solid var(--border-color);
+     border-radius: 0;
+     background: transparent;
+     box-shadow: none;
+}
+
+:host ::ng-deep .card-base.mb-5 {
+     margin-bottom: 1.25rem;
+}
+
+:host ::ng-deep .card-base:hover,
+:host ::ng-deep .card-base-sm:hover {
+     box-shadow: none;
+}
+
+:host-context(.dark) ::ng-deep app-workflow-stepper .card-base-sm,
+:host-context(.dark) ::ng-deep .card-base {
+     border: 0;
+     border-radius: 0;
+     background: transparent !important;
+     background-color: transparent !important;
+     box-shadow: none !important;
+}

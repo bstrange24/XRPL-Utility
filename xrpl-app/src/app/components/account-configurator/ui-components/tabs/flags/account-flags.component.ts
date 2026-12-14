@@ -8,7 +8,7 @@ import { TransactionUiService } from '../../../../../services/transaction-ui/tra
 import { ConnectionGuardService } from '../../../../../services/shared/connection-guard/connection-guard.service';
 import { AccountConfiguratorViewModelService } from '../../../../../services/account-configurator/account-configurator-view-model/account-configurator-view-model.service';
 import { TransactionOptionsComponent } from '../../../../shared/transaction-options/transaction-options.component';
-import { XrplAccountFlags } from '../../../constants/account-configurator.types';
+import { XrplAccountFlagKey, XrplAccountFlags } from '../../../constants/account-configurator.types';
 import { NgIcon } from '@ng-icons/core';
 import { FieldHelperComponent } from '../../../../shared/field-helper/field-helper.component';
 import { AppConstants } from '../../../../../core/app.constants';
@@ -38,6 +38,45 @@ export class AccountFlagsComponent {
      // UI State signals
      showConfigTemplatesHelper = signal(false);
      showAccountFlagsHelper = signal(false);
+     advancedFlagsOpen = signal(['exchanger', 'issuer'].includes(this.accountConfiguratorStoreService.configurationType() ?? ''));
+
+     readonly flagGroups: {
+          title: string;
+          description: string;
+          advanced: boolean;
+          keys: readonly XrplAccountFlagKey[];
+     }[] = [
+          {
+               title: 'Common controls',
+               description: 'Frequently used controls for receiving XRP and payments.',
+               advanced: false,
+               keys: ['asfRequireDest', 'asfDisallowXRP', 'asfDepositAuth'],
+          },
+          {
+               title: 'Incoming transactions',
+               description: 'Choose which transaction types other accounts may send you.',
+               advanced: false,
+               keys: ['asfDisallowIncomingNFTokenOffer', 'asfDisallowIncomingCheck', 'asfDisallowIncomingPayChan', 'asfDisallowIncomingTrustline'],
+          },
+          {
+               title: 'Advanced issuer and security settings',
+               description: 'Specialized controls, including some irreversible settings.',
+               advanced: true,
+               keys: ['asfRequireAuth', 'asfDisableMaster', 'asfNoFreeze', 'asfGlobalFreeze', 'asfDefaultRipple', 'asfAllowTrustLineClawback', 'asfAllowTrustLineLocking'],
+          },
+     ];
+
+     flagsFor(keys: readonly XrplAccountFlagKey[]) {
+          return this.accountConfiguratorUtilService.accountFlagsConfig.filter(flag => keys.includes(flag.key));
+     }
+
+     enabledFlagCount() {
+          return this.accountConfiguratorUtilService.accountFlagsConfig.filter(flag => this.accountConfiguratorUtilService.flags[flag.key]).length;
+     }
+
+     isIrreversible(key: XrplAccountFlagKey) {
+          return key === 'asfDisableMaster' || key === 'asfNoFreeze' || key === 'asfAllowTrustLineClawback';
+     }
 
      onFlagKeyDown(event: KeyboardEvent, key: keyof XrplAccountFlags) {
           if (event.key === ' ' || event.key === 'Enter') {
@@ -49,6 +88,27 @@ export class AccountFlagsComponent {
      clearFlags() {
           this.accountConfiguratorUtilService.resetFlags();
           this.accountConfiguratorStoreService.setField('configurationType', null);
+         this.advancedFlagsOpen.set(false);
+     }
+
+     selectConfiguration(type: 'holder' | 'exchanger' | 'issuer') {
+          this.accountConfiguratorStoreService.setField('configurationType', type);
+          this.accountConfiguratorUtilService.onConfigurationChange();
+
+          if (type === 'exchanger' || type === 'issuer') {
+               this.advancedFlagsOpen.set(true);
+          } else {
+               this.advancedFlagsOpen.set(false);
+          }
+     }
+
+     syncAdvancedFlags(open: boolean) {
+          this.advancedFlagsOpen.set(open);
+     }
+
+     toggleAdvancedFlags(event: MouseEvent) {
+          event.preventDefault();
+          this.advancedFlagsOpen.update(open => !open);
      }
 
      // Toggle methods

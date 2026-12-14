@@ -22,3 +22,51 @@
      accent-color: #4caf50;
      cursor: pointer;
 }
+
+:host ::ng-deep app-checks-create .card-base,
+:host ::ng-deep app-checks-cash .card-base,
+:host ::ng-deep app-checks-cancel .card-base {
+     margin: 0;
+     padding: 0.5rem 0.25rem 1.5rem;
+     border: 0;
+     border-top: 1px solid var(--border-color);
+     border-radius: 0;
+     background: transparent;
+     box-shadow: none;
+}
+
+:host ::ng-deep app-checks-create .card-base.pt-2\.5,
+:host ::ng-deep app-checks-cash .card-base.pt-2\.5 {
+     padding-top: 0.625rem;
+     padding-bottom: 0.625rem;
+}
+
+:host-context(.dark) ::ng-deep app-checks-create .card-base,
+:host-context(.dark) ::ng-deep app-checks-cash .card-base,
+:host-context(.dark) ::ng-deep app-checks-cancel .card-base {
+     border: 0;
+     border-top: 1px solid var(--dark-border);
+     border-radius: 0;
+     background: transparent !important;
+     background-color: transparent !important;
+     box-shadow: none !important;
+}
+
+:host ::ng-deep app-checks-create app-transaction-options-section {
+     display: block;
+     margin-top: 1rem;
+}
+
+:host ::ng-deep app-checks-create app-transaction-options-section .transaction-options-section-panel {
+     border-top: 0 !important;
+}
+
+:host ::ng-deep app-checks-create .card-base:hover,
+:host ::ng-deep app-checks-cash .card-base:hover,
+:host ::ng-deep app-checks-cancel .card-base:hover,
+:host-context(.dark) ::ng-deep app-checks-create .card-base:hover,
+:host-context(.dark) ::ng-deep app-checks-cash .card-base:hover,
+:host-context(.dark) ::ng-deep app-checks-cancel .card-base:hover {
+     box-shadow: none !important;
+     transition: none;
+}

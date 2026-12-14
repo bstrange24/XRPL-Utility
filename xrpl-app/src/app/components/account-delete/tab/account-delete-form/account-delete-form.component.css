@@ -1,0 +1,69 @@
+.delete-account-workflow {
+     --workflow-border: var(--border-color);
+}
+
+:host .space-y-6 {
+     --workflow-border: var(--border-color);
+}
+
+:host .space-y-6 > .card-base {
+     margin: 0;
+     padding: 1.25rem 0.25rem 1.5rem;
+     border: 0;
+     border-radius: 0;
+     background: transparent !important;
+     box-shadow: none !important;
+}
+
+:host .space-y-6 > .card-base + .card-base {
+     border-top: 1px solid var(--workflow-border);
+}
+
+:host .space-y-6 > .card-base:hover {
+     box-shadow: none !important;
+}
+
+:host .options {
+     display: flex;
+     align-items: center;
+     gap: 0.5rem;
+}
+
+:host app-transaction-options-section {
+     display: block;
+     margin-top: 1rem;
+}
+
+:host ::ng-deep app-transaction-options-section .transaction-options-section-panel {
+     border-top: 0 !important;
+}
+
+:host .main-button-section {
+     margin: 2.25rem 0 0;
+     padding: 1rem 0.25rem 0.25rem;
+     position: static;
+     bottom: auto;
+     border: 0;
+     border-top: 1px solid var(--workflow-border);
+     border-radius: 0;
+     background: transparent !important;
+     box-shadow: none;
+}
+
+:host app-error-message {
+     display: block;
+}
+
+:host app-error-message .alert-error {
+     margin-bottom: 2.25rem;
+}
+
+:host .space-y-6 {
+     padding-bottom: 1.5rem;
+}
+
+:host-context(.dark) .space-y-6 > .card-base,
+:host-context(.dark) .main-button-section {
+     background: transparent !important;
+     border-color: var(--dark-border);
+}

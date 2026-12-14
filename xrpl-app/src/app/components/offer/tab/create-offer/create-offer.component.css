@@ -1,239 +1,110 @@
 @media (max-width: 639px) {
-     :host>.space-y-6>.card-base {
+     :host > .space-y-6 > .card-base {
           display: grid;
           grid-template-columns: minmax(0, 1fr);
           gap: 12px;
      }
 
-     :host>.space-y-6>.card-base>:first-child {
+     :host > .space-y-6 > .card-base > :first-child {
           grid-row: 1;
      }
 
-     :host>.space-y-6>.card-base>.side-by-side-fields {
+     :host > .space-y-6 > .card-base > .side-by-side-fields {
           display: contents;
      }
 
-     :host>.space-y-6>.card-base .offer-taker-gets {
+     :host > .space-y-6 > .card-base .offer-taker-gets,
+     :host > .space-y-6 > .card-base .offer-taker-pays {
           width: 100%;
      }
 
-     :host>.space-y-6>.card-base .offer-taker-pays {
-          width: 100%;
+     :host > .space-y-6 > .card-base .offer-currency-get { grid-row: 2; }
+     :host > .space-y-6 > .card-base .offer-issuer-get { grid-row: 3; }
+     :host > .space-y-6 > .card-base .offer-balance-get { grid-row: 4; }
+     :host > .space-y-6 > .card-base .offer-amount-get { grid-row: 5; }
+     :host > .space-y-6 > .card-base .offer-currency-pays { grid-row: 6; }
+     :host > .space-y-6 > .card-base .offer-issuer-pays { grid-row: 7; }
+     :host > .space-y-6 > .card-base .offer-balance-pays { grid-row: 8; }
+     :host > .space-y-6 > .card-base .offer-amount-pays { grid-row: 9; }
+}
+
+:host ::ng-deep .offer-flag-card {
+     display: flex;
+     align-items: center;
+     gap: 1rem;
+     min-height: 3.75rem;
+     padding: 0.85rem 0.75rem;
+     border: 0;
+     border-bottom: 1px solid #e5e7eb;
+     border-radius: 0;
+     background: transparent;
+     box-shadow: none;
+     cursor: pointer;
+     transition: background-color 150ms ease;
+}
+
+:host ::ng-deep .offer-flag-card:not(.offer-flag-selected):hover {
+     background: rgb(241 245 249);
+}
+
+:host ::ng-deep .offer-flag-card.offer-flag-selected,
+:host ::ng-deep .offer-flag-card.offer-flag-selected:hover {
+     background: rgb(34 197 94 / 5%);
+}
+
+:host ::ng-deep .offer-flag-card.offer-flag-selected:hover {
+     background: rgb(34 197 94 / 10%);
+}
+
+:host ::ng-deep .offer-flag-card input[type="radio"] {
+     appearance: auto;
+     -webkit-appearance: auto;
+     width: 15px;
+     height: 15px;
+     flex: 0 0 auto;
+     margin: 0 0 0 auto;
+     accent-color: #16a34a;
+     cursor: pointer;
+}
+
+:host-context(.dark) ::ng-deep .offer-flag-card {
+     border: 0;
+     border-bottom: 1px solid #334155;
+     border-radius: 0;
+     background: transparent;
+     background-color: transparent;
+     box-shadow: none;
+}
+
+:host-context(.dark) ::ng-deep .offer-flag-card:not(.offer-flag-selected):hover {
+     background: rgb(148 163 184 / 10%);
+     background-color: rgb(148 163 184 / 10%);
+}
+
+:host-context(.dark) ::ng-deep .offer-flag-card.offer-flag-selected,
+:host-context(.dark) ::ng-deep .offer-flag-card.offer-flag-selected:hover {
+     background: rgba(34, 197, 94, 0.12);
+     background-color: rgba(34, 197, 94, 0.12);
+}
+
+:host-context(.dark) ::ng-deep .offer-flag-card input[type="radio"] {
+     accent-color: #22c55e;
+}
+
+@media (min-width: 768px) {
+     :host ::ng-deep .offer-flag-card {
+          border-right: 1px solid #e5e7eb;
      }
 
-     :host>.space-y-6>.card-base .offer-currency-get { grid-row: 2; }
-     :host>.space-y-6>.card-base .offer-issuer-get { grid-row: 3; }
-     :host>.space-y-6>.card-base .offer-balance-get { grid-row: 4; }
-     :host>.space-y-6>.card-base .offer-amount-get { grid-row: 5; }
-     :host>.space-y-6>.card-base .offer-currency-pays { grid-row: 6; }
-     :host>.space-y-6>.card-base .offer-issuer-pays { grid-row: 7; }
-     :host>.space-y-6>.card-base .offer-balance-pays { grid-row: 8; }
-     :host>.space-y-6>.card-base .offer-amount-pays { grid-row: 9; }
-}
+     :host ::ng-deep .offer-flag-card:last-of-type {
+          border-right: 0;
+     }
 
-:host-context(.dark) .offer-flag-card {
-     background: #111827 !important;
-     border: 2px solid #334155 !important;
-     border-color: #334155 !important;
-}
+     :host-context(.dark) ::ng-deep .offer-flag-card {
+          border-right: 1px solid #334155;
+     }
 
-:host-context(.dark) .offer-flag-card:hover {
-     background: #111827 !important;
-     border: 2px solid #86efac !important;
-     border-color: #86efac !important;
-     box-shadow: 0 3px 10px rgb(15 23 42 / 6%) !important;
-}
-
-:host-context(.dark) .offer-flag-card:has(input:checked),
-:host-context(.dark) .offer-flag-card:has(input:checked):hover {
-     background: rgba(34, 197, 94, 0.12) !important;
-     border: 2px solid #22c55e !important;
-     border-color: #22c55e !important;
-}
-
-:host-context(.dark) .offer-flag-card:has(input:checked):hover {
-     border: 2px solid #86efac !important;
-     border-color: #86efac !important;
-}
-
-:host-context(.dark) .offer-flag-card:not(:has(input:checked)) > div:nth-of-type(1) > div {
-     border-color: #64748b !important;
-}
-
-:host-context(.dark) .offer-flag-card:has(input:checked) > div:nth-of-type(1) > div,
-:host-context(.dark) .offer-flag-card:has(input:checked):hover > div:nth-of-type(1) > div {
-     background: #22c55e !important;
-     border: 2px solid #22c55e !important;
-     border-color: #22c55e !important;
-}
-
-:host-context(.dark) .offer-flag-card:has(input:checked) > div:nth-of-type(1) > div > div,
-:host-context(.dark) .offer-flag-card:has(input:checked):hover > div:nth-of-type(1) > div > div {
-     background: #22c55e !important;
-}
-
-:host-context(.dark) .offer-flag-card.offer-flag-card {
-     background: #111827 !important;
-     background-color: #111827 !important;
-     border: 2px solid #334155 !important;
-     border-color: #334155 !important;
-}
-
-:host-context(.dark) .offer-flag-card.offer-flag-card:hover {
-     background: #111827 !important;
-     background-color: #111827 !important;
-     border: 2px solid #86efac !important;
-     border-color: #86efac !important;
-}
-
-:host-context(.dark) .offer-flag-card.offer-flag-card:has(input:checked),
-:host-context(.dark) .offer-flag-card.offer-flag-card:has(input:checked):hover {
-     background: rgba(34, 197, 94, 0.12) !important;
-     background-color: rgba(34, 197, 94, 0.12) !important;
-     border: 2px solid #22c55e !important;
-     border-color: #22c55e !important;
-}
-
-:host-context(.dark) .offer-flag-card.offer-flag-card:has(input:checked):hover {
-     border: 2px solid #86efac !important;
-     border-color: #86efac !important;
-}
-
-:host-context(.dark) .offer-flag-card.offer-flag-card:not(:has(input:checked)) > div:nth-of-type(1) > div,
-:host-context(.dark) .offer-flag-card.offer-flag-card:has(input:checked) > div:nth-of-type(1) > div,
-:host-context(.dark) .offer-flag-card.offer-flag-card:has(input:checked):hover > div:nth-of-type(1) > div {
-     border: 2px solid #64748b !important;
-     border-color: #64748b !important;
-}
-
-:host-context(.dark) .offer-flag-card.offer-flag-card:has(input:checked) > div:nth-of-type(1) > div,
-:host-context(.dark) .offer-flag-card.offer-flag-card:has(input:checked):hover > div:nth-of-type(1) > div {
-     border: 2px solid #22c55e !important;
-     border-color: #22c55e !important;
-}
-
-:host-context(.dark) .offer-flag-card.offer-flag-card:has(input:checked) > div:nth-of-type(1) > div > div,
-:host-context(.dark) .offer-flag-card.offer-flag-card:has(input:checked):hover > div:nth-of-type(1) > div > div {
-     background: #22c55e !important;
-     background-color: #22c55e !important;
-}
-
-:host-context(.dark) .offer-flag-card.offer-flag-card.offer-flag-card {
-     background: #111827 !important;
-     background-color: #111827 !important;
-     border: 2px solid #334155 !important;
-     border-color: #334155 !important;
-}
-
-:host-context(.dark) .offer-flag-card.offer-flag-card.offer-flag-card:hover {
-     background: #111827 !important;
-     background-color: #111827 !important;
-     border: 2px solid #86efac !important;
-     border-color: #86efac !important;
-}
-
-:host-context(.dark) .offer-flag-card.offer-flag-card.offer-flag-card.offer-flag-selected,
-:host-context(.dark) .offer-flag-card.offer-flag-card.offer-flag-card.offer-flag-selected:hover {
-     background: rgba(34, 197, 94, 0.12) !important;
-     background-color: rgba(34, 197, 94, 0.12) !important;
-     border: 2px solid #22c55e !important;
-     border-color: #22c55e !important;
-}
-
-:host-context(.dark) .offer-flag-card.offer-flag-card.offer-flag-card.offer-flag-selected:hover {
-     border: 2px solid #86efac !important;
-     border-color: #86efac !important;
-}
-
-:host-context(.dark) label.offer-flag-card.offer-flag-card.offer-flag-card.offer-flag-selected,
-:host-context(.dark) label.offer-flag-card.offer-flag-card.offer-flag-card.offer-flag-selected:hover {
-     background: rgba(34, 197, 94, 0.12) !important;
-     background-color: rgba(34, 197, 94, 0.12) !important;
-     border: 2px solid #22c55e !important;
-     border-color: #22c55e !important;
-}
-
-:host-context(.dark) label.offer-flag-card.offer-flag-card.offer-flag-card.offer-flag-selected:hover {
-     border: 2px solid #86efac !important;
-     border-color: #86efac !important;
-}
-
-:host-context(.dark) label.offer-flag-card.offer-flag-card.offer-flag-card:not(.offer-flag-selected) {
-     background: #111827 !important;
-     background-color: #111827 !important;
-     border: 2px solid #334155 !important;
-     border-color: #334155 !important;
-}
-
-:host-context(.dark) label.offer-flag-card.offer-flag-card.offer-flag-card:not(.offer-flag-selected):hover {
-     background: #111827 !important;
-     background-color: #111827 !important;
-     border: 2px solid #86efac !important;
-     border-color: #86efac !important;
-}
-
-:host-context(.dark) label.offer-flag-card .offer-flag-ring.offer-flag-selected-ring,
-:host-context(.dark) label.offer-flag-card.offer-flag-selected .offer-flag-ring {
-     background: #22c55e !important;
-     background-color: #22c55e !important;
-     border: 2px solid #22c55e !important;
-     border-color: #22c55e !important;
-}
-
-:host-context(.dark) label.offer-flag-card .offer-flag-ring:not(.offer-flag-selected-ring) {
-     background: #111827 !important;
-     background-color: #111827 !important;
-     border: 2px solid #64748b !important;
-     border-color: #64748b !important;
-}
-
-:host-context(.dark) .offer-flag-card.offer-flag-card.border-green-500.bg-green-50,
-:host-context(.dark) .offer-flag-card.offer-flag-card.border-green-500.bg-green-50:hover {
-     background: rgba(34, 197, 94, 0.12) !important;
-     background-color: rgba(34, 197, 94, 0.12) !important;
-     border: 2px solid #22c55e !important;
-     border-color: #22c55e !important;
-}
-
-:host-context(.dark) .offer-flag-card.offer-flag-card.border-green-500.bg-green-50:hover {
-     border: 2px solid #86efac !important;
-     border-color: #86efac !important;
-}
-
-:host-context(.dark) .offer-flag-card.offer-flag-selected,
-:host-context(.dark) .offer-flag-card.offer-flag-selected:hover {
-     background: rgba(34, 197, 94, 0.12) !important;
-     background-color: rgba(34, 197, 94, 0.12) !important;
-     border: 2px solid #22c55e !important;
-     border-color: #22c55e !important;
-}
-
-:host-context(.dark) .offer-flag-card.offer-flag-selected:hover {
-     border: 2px solid #86efac !important;
-     border-color: #86efac !important;
-}
-
-:host-context(.dark) .offer-flag-ring.offer-flag-selected-ring {
-     background: #22c55e !important;
-     background-color: #22c55e !important;
-     border: 2px solid #22c55e !important;
-     border-color: #22c55e !important;
-}
-
-:host-context(.dark) .offer-flag-dot.offer-flag-selected-dot {
-     background: #22c55e !important;
-     background-color: #22c55e !important;
-}
-
-:host-context(.dark) label.offer-flag-card.offer-flag-card.offer-flag-card.offer-flag-card.offer-flag-selected,
-:host-context(.dark) label.offer-flag-card.offer-flag-card.offer-flag-card.offer-flag-card.offer-flag-selected:hover {
-     background: rgba(34, 197, 94, 0.12) !important;
-     background-color: rgba(34, 197, 94, 0.12) !important;
-     border: 2px solid #22c55e !important;
-     border-color: #22c55e !important;
-}
-
-:host-context(.dark) label.offer-flag-card.offer-flag-card.offer-flag-card.offer-flag-card.offer-flag-selected:hover {
-     border: 2px solid #86efac !important;
-     border-color: #86efac !important;
+     :host-context(.dark) ::ng-deep .offer-flag-card:last-of-type {
+          border-right: 0;
+     }
 }

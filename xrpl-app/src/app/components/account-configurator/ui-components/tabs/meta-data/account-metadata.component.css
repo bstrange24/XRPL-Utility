@@ -1,37 +1,165 @@
+.metadata-workflow {
+     --workflow-border: var(--border-color);
+     --workflow-muted: var(--text-secondary);
+     padding: 0.25rem;
+}
+
+.workflow-section {
+     padding: 1.25rem 0.25rem 1.5rem;
+}
+
+.workflow-section + .workflow-section,
+.transaction-section {
+     border-top: 1px solid var(--workflow-border);
+}
+
+.minter-controls,
+.metadata-fields {
+     display: grid;
+     gap: 1.25rem;
+     margin-top: 1rem;
+}
+
+.minter-controls {
+     grid-template-columns: minmax(0, 1fr);
+     align-items: stretch;
+}
+
+.field-control {
+     min-width: 0;
+}
+
+.minter-actions {
+     display: flex;
+     flex-wrap: wrap;
+     align-items: center;
+     gap: 0.5rem;
+}
+
+.metadata-fields {
+     grid-template-columns: repeat(2, minmax(0, 1fr));
+}
+
+.domain-preview {
+     margin-top: 1rem;
+     padding: 0.85rem 1rem;
+     background: rgb(148 163 184 / 6%);
+     border-top: 1px solid var(--workflow-border);
+     border-bottom: 1px solid var(--workflow-border);
+}
+
+.compact-section {
+     padding-top: 1rem;
+     padding-bottom: 1rem;
+}
+
+.metadata-workflow > .workflow-section.compact-section,
+.metadata-workflow > .transaction-section {
+     border-top: 0;
+}
+
+.metadata-option-card {
+     display: flex;
+     align-items: center;
+     gap: 0.85rem;
+     padding: 0.75rem 0.5rem;
+     cursor: pointer;
+     border: 0;
+     border-bottom: 0;
+     transition: background-color 150ms ease;
+}
+
+.metadata-option-card:not(.message-key-enabled):hover {
+     background: rgb(148 163 184 / 7%);
+}
+
+.metadata-option-card.message-key-enabled {
+     background: rgb(34 197 94 / 5%);
+}
+
+.metadata-option-card.message-key-enabled:hover,
+.metadata-option-card.message-key-enabled:focus-within {
+     background: rgb(34 197 94 / 10%);
+}
+
+.metadata-option-card input[type="checkbox"] {
+     width: 1.1rem;
+     height: 1.1rem;
+     flex: 0 0 auto;
+     cursor: pointer;
+     accent-color: #16a34a;
+}
+
+.metadata-option-card.message-key-enabled:hover input[type="checkbox"]:checked {
+     accent-color: #16a34a !important;
+}
+
+.metadata-option-card .field-label {
+     margin-bottom: 0.15rem;
+}
+
+.metadata-option-card .flex-1 {
+     min-width: 0;
+}
+
+.message-key-enabled {
+     background: rgb(34 197 94 / 5%);
+}
+
 :host-context(.dark) .metadata-option-card {
-     background: #111827 !important;
-     border-color: #334155 !important;
+     border: 0;
+     border-bottom: 0;
 }
 
-:host-context(.dark) .metadata-option-card:hover {
-     background: #111827 !important;
-     border-color: #86efac !important;
-     box-shadow: 0 3px 10px rgb(15 23 42 / 6%);
+:host-context(.dark) .metadata-option-card:not(.message-key-enabled):hover {
+     background: rgb(148 163 184 / 10%);
 }
 
-:host-context(.dark) .metadata-option-card:has(input:checked),
-:host-context(.dark) .metadata-option-card:has(input:checked):hover {
-     background: rgba(34, 197, 94, 0.12) !important;
-     border-color: #22c55e !important;
+:host-context(.dark) .metadata-option-card.message-key-enabled,
+:host-context(.dark) .metadata-option-card.message-key-enabled:hover,
+:host-context(.dark) .metadata-option-card.message-key-enabled:focus-within {
+     background: rgba(34, 197, 94, 0.12);
 }
 
-:host-context(.dark) .metadata-option-card:has(input:checked):hover {
-     border-color: #86efac !important;
+:host-context(.dark) .metadata-option-card.message-key-enabled:hover input[type="checkbox"]:checked {
+     accent-color: #22c55e !important;
 }
 
-:host-context(.dark) .metadata-option-card:has(input:checked) .h-5.w-5 {
-     background: #22c55e !important;
-     border-color: #22c55e !important;
+
+.transaction-section {
+     padding-top: 0.25rem;
 }
 
-:host-context(.dark) .metadata-option-card:has(input:checked) lucide-icon {
-     color: #fff;
+:host ::ng-deep .transaction-options-panel {
+     margin: 0;
+     padding: 1.25rem 0.25rem;
+     border-width: 0;
+     border-radius: 0;
+     background: transparent;
+     box-shadow: none;
 }
 
-:host-context(.dark) .metadata-option-card:has(input:checked) .metadata-selected-checkbox,
-:host-context(.dark) .metadata-option-card:has(input:checked):hover .metadata-selected-checkbox {
-     background: #22c55e !important;
-     background-color: #22c55e !important;
-     border: 2px solid #22c55e !important;
-     border-color: #22c55e !important;
+.metadata-actions {
+     padding: 1rem 0.25rem 0.25rem;
+     border-top: 1px solid var(--workflow-border);
+}
+
+.metadata-actions-buttons {
+     display: flex;
+     align-items: center;
+     flex-wrap: wrap;
+     gap: 0.5rem;
+}
+
+@media (max-width: 767px) {
+     .minter-controls,
+     .metadata-fields {
+          grid-template-columns: 1fr;
+     }
+
+     .minter-actions,
+     .metadata-actions-buttons {
+          display: grid;
+          grid-template-columns: 1fr;
+     }
 }

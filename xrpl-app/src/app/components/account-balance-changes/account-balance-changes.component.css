@@ -18,7 +18,38 @@
 }
 
 :host-context(.dark) .account-changes-filter-section {
-     background: var(--dark-page-bg) !important;
+     background: transparent !important;
+}
+
+.account-changes-content-card {
+     border: 0 !important;
+     border-top: 1px solid var(--border-color) !important;
+     border-radius: 0 !important;
+     background: transparent !important;
+     box-shadow: none !important;
+}
+
+.account-changes-content-card:hover {
+     box-shadow: none !important;
+}
+
+.account-changes-filter-section {
+     border: 0 !important;
+     border-bottom: 1px solid var(--border-color) !important;
+     background: transparent;
+}
+
+:host-context(.dark) .account-changes-content-card,
+:host-context(.dark) .account-changes-filter-section {
+     border-color: var(--dark-border) !important;
+}
+
+:host-context(.dark) .account-changes-content-card,
+:host-context(.dark) .account-changes-content-card:hover,
+:host-context(.dark) .account-changes-filter-section {
+     background: transparent !important;
+     background-color: transparent !important;
+     box-shadow: none !important;
 }
 
 @media (max-width: 1023px) {

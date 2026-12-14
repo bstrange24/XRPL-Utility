@@ -1,0 +1,18 @@
+.tickets-workflow {
+     padding-bottom: 0.25rem;
+}
+
+.ticket-workflow-section {
+     padding: 0.5rem 0.25rem 1.5rem;
+     border: 0;
+     border-radius: 0;
+     background: transparent;
+}
+
+.selected-tickets-section {
+     margin-top: 1rem;
+     padding: 0.75rem 0.25rem 0;
+     border: 0;
+     border-top: 1px solid var(--border-color);
+     background: transparent;
+}

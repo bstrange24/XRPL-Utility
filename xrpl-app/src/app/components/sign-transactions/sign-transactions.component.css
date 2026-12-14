@@ -23,6 +23,7 @@
      justify-content: flex-end;
 }
 
+
 @media (max-width: 640px) {
      .sign-json-toolbar,
      .signed-json-toolbar {
@@ -44,4 +45,41 @@
           min-height: 36px;
           padding-inline: 8px;
      }
+}
+
+:host {
+     --sign-workflow-border: var(--border-color);
+}
+
+:host .space-y-6 > .card-base {
+     margin: 0;
+     padding: 1.25rem 0.25rem 1.5rem;
+     border: 0;
+     border-radius: 0;
+     background: transparent !important;
+     box-shadow: none !important;
+}
+
+:host .space-y-6 > .card-base > .card-base {
+     margin: 1.25rem 0 0;
+     padding: 1.25rem 0.25rem 0;
+     border: 0;
+     border-top: 1px solid var(--sign-workflow-border);
+     border-radius: 0;
+     background: transparent !important;
+     box-shadow: none !important;
+}
+
+:host .space-y-6 > .card-base > .card-base.relative {
+     padding-bottom: 1.25rem;
+}
+
+:host-context(.dark) .space-y-6 > .card-base,
+:host-context(.dark) .space-y-6 > .card-base > .card-base {
+     background: transparent !important;
+     border-color: var(--dark-border);
+}
+
+:host .signed-transaction-editor {
+     background: transparent !important;
 }

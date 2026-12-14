@@ -1,0 +1,59 @@
+:host ::ng-deep app-workflow-stepper .card-base-sm {
+     margin: 0 0 0.75rem;
+     padding: 0.5rem 0.25rem 1.5rem;
+     border: 0;
+     border-top: 0 !important;
+     border-radius: 0;
+     background: transparent;
+     box-shadow: none;
+}
+
+:host ::ng-deep app-loan-set .card-base,
+:host ::ng-deep app-loan-pay .card-base,
+:host ::ng-deep app-loan-delete .card-base,
+:host ::ng-deep app-loan-manage .card-base,
+:host ::ng-deep app-loan-default .card-base,
+:host ::ng-deep app-loan-impair .card-base,
+:host ::ng-deep app-loan-unimpair .card-base {
+     margin: 0;
+     padding: 0.5rem 0.25rem 1.5rem;
+     border: 0;
+     border-top: 1px solid var(--border-color);
+     border-radius: 0;
+     background: transparent;
+     box-shadow: none;
+}
+
+:host ::ng-deep app-loan-set .card-base:hover,
+:host ::ng-deep app-loan-pay .card-base:hover,
+:host ::ng-deep app-loan-delete .card-base:hover,
+:host ::ng-deep app-loan-manage .card-base:hover,
+:host ::ng-deep app-loan-default .card-base:hover,
+:host ::ng-deep app-loan-impair .card-base:hover,
+:host ::ng-deep app-loan-unimpair .card-base:hover {
+     box-shadow: none;
+}
+
+:host-context(.dark) ::ng-deep app-workflow-stepper .card-base-sm {
+     border: 0;
+     border-top: 0 !important;
+     border-radius: 0;
+     background: transparent !important;
+     background-color: transparent !important;
+     box-shadow: none !important;
+}
+
+:host-context(.dark) ::ng-deep app-loan-set .card-base,
+:host-context(.dark) ::ng-deep app-loan-pay .card-base,
+:host-context(.dark) ::ng-deep app-loan-delete .card-base,
+:host-context(.dark) ::ng-deep app-loan-manage .card-base,
+:host-context(.dark) ::ng-deep app-loan-default .card-base,
+:host-context(.dark) ::ng-deep app-loan-impair .card-base,
+:host-context(.dark) ::ng-deep app-loan-unimpair .card-base {
+     border: 0;
+     border-top: 1px solid var(--dark-border);
+     border-radius: 0;
+     background: transparent !important;
+     background-color: transparent !important;
+     box-shadow: none !important;
+}

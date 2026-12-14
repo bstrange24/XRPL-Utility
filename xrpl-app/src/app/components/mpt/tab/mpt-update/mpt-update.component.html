@@ -101,17 +101,12 @@
                     Mutable Fields
                </h4>
 
-               <label class="mpt-mutable-option mutable-option flex items-start gap-3 rounded-2xl border-2 p-4 cursor-pointer transition-all hover:border-green-300" [class.border-green-500]="updateMetadataEnabled" [class.bg-green-50]="updateMetadataEnabled">
-                    <input type="checkbox" class="hidden" [(ngModel)]="updateMetadataEnabled" />
-                    <div class="mt-0.5 flex h-5 w-5 flex-shrink-0 items-center justify-center rounded-md border-2 transition-all duration-200" [class.border-green-500]="updateMetadataEnabled" [class.bg-green-500]="updateMetadataEnabled" [class.border-gray-300]="!updateMetadataEnabled">
-                         @if (updateMetadataEnabled) {
-                         <lucide-icon name="check" size="12" class="text-white" />
-                         }
-                    </div>
+               <label class="mpt-mutable-option mpt-mutable-option-row" style="border:0 !important;border-top:0 !important;border-right:0 !important;border-left:0 !important;border-bottom:1px solid var(--border-color) !important;border-radius:0 !important;box-shadow:none !important;" [class.mpt-mutable-option-enabled]="updateMetadataEnabled">
                     <div>
                          <div class="text-sm font-medium text-gray-900">Update MPTokenMetadata</div>
                          <div class="text-xs text-gray-600">Replace metadata, or clear it by using an empty value.</div>
                     </div>
+                    <input type="checkbox" [(ngModel)]="updateMetadataEnabled" />
                </label>
 
                @if (updateMetadataEnabled) {
@@ -136,17 +131,12 @@
                </div>
                }
 
-               <label class="mpt-mutable-option mutable-option flex items-start gap-3 rounded-2xl border-2 p-4 cursor-pointer transition-all hover:border-green-300" [class.border-green-500]="updateTransferFeeEnabled" [class.bg-green-50]="updateTransferFeeEnabled">
-                    <input type="checkbox" class="hidden" [(ngModel)]="updateTransferFeeEnabled" />
-                    <div class="mt-0.5 flex h-5 w-5 flex-shrink-0 items-center justify-center rounded-md border-2 transition-all duration-200" [class.border-green-500]="updateTransferFeeEnabled" [class.bg-green-500]="updateTransferFeeEnabled" [class.border-gray-300]="!updateTransferFeeEnabled">
-                         @if (updateTransferFeeEnabled) {
-                         <lucide-icon name="check" size="12" class="text-white" />
-                         }
-                    </div>
+               <label class="mpt-mutable-option mpt-mutable-option-row" style="border:0 !important;border-top:0 !important;border-right:0 !important;border-left:0 !important;border-bottom:1px solid var(--border-color) !important;border-radius:0 !important;box-shadow:none !important;" [class.mpt-mutable-option-enabled]="updateTransferFeeEnabled">
                     <div>
                          <div class="text-sm font-medium text-gray-900">Update TransferFee</div>
                          <div class="text-xs text-gray-600">Set 0 to remove the transfer fee. Maximum is 50,000 (50%).</div>
                     </div>
+                    <input type="checkbox" [(ngModel)]="updateTransferFeeEnabled" />
                </label>
 
                @if (updateTransferFeeEnabled) {
@@ -178,16 +168,15 @@
                     <span class="text-sm font-semibold text-gray-900">Set Capabilities</span>
                </div>
                <p class="text-xs text-gray-600 mb-3">Set capabilites for the selected MPT</p>
-               <div class="space-y-3">
+               <div class="mpt-update-flag-list">
                     @for (option of capabilityOptions; track option.value) {
-                    <label class="mpt-capability-card group relative flex cursor-pointer items-start gap-3 rounded-2xl border-2 p-4 transition-all hover:border-green-300" [class.mpt-selected-capability]="hasCapability(option.value)" [class.border-green-500]="hasCapability(option.value)" [class.bg-green-50]="hasCapability(option.value)" [class.opacity-70]="isExistingCapability(option.value)" (pointerenter)="setCapabilityHover(option.value, $event)" (pointerleave)="clearCapabilityHover($event)">
-                         <input type="checkbox" [checked]="hasCapability(option.value)" [disabled]="isExistingCapability(option.value)" (change)="toggleCapability(option.value)" class="hidden" />
-                         <div class="mt-0.5 flex h-5 w-5 flex-shrink-0 items-center justify-center rounded-md border-2" [class.border-green-500]="hasCapability(option.value)" [class.bg-green-500]="hasCapability(option.value)">@if (hasCapability(option.value)) { <lucide-icon name="check" size="12" class="text-white" /> }</div>
+                    <label class="mpt-update-flag-row" [attr.style]="isDark() ? 'border:0 !important;border-top:0 !important;border-right:0 !important;border-left:0 !important;border-bottom:1px solid #334155 !important;border-radius:0 !important;box-shadow:none !important;' : null" [class.mpt-update-flag-enabled]="hasCapability(option.value)" [class.opacity-70]="isExistingCapability(option.value)">
                          <div>
                               <div class="text-sm font-medium text-gray-900">{{ option.label }}</div>
                               <div class="mt-0.5 font-mono text-xs text-gray-500">{{ option.hex }}</div>
                               <div class="mt-0.5 text-xs text-gray-600">{{ option.description }}</div>
                          </div>
+                         <input type="checkbox" [checked]="hasCapability(option.value)" [disabled]="isExistingCapability(option.value)" (change)="toggleCapability(option.value)" />
                     </label>
                     }
                </div>
@@ -208,16 +197,15 @@
                     <span class="text-sm font-semibold text-gray-900">ImmutableFlags</span>
                </div>
                <p class="text-xs text-gray-600 mb-3">Once set, a capability or field can never be modified again.</p>
-               <div class="space-y-3">
+               <div class="mpt-update-flag-list">
                     @for (option of immutableOptions; track option.value) {
-                    <label class="mpt-immutable-card immutable-option group relative flex cursor-pointer items-start gap-3 rounded-2xl border-2 p-4 transition-all hover:border-red-300" [class.border-red-500]="hasImmutable(option.value)" [class.bg-red-50]="hasImmutable(option.value)" [class.opacity-70]="isExistingImmutable(option.value)">
-                         <input type="checkbox" [checked]="hasImmutable(option.value)" [disabled]="isExistingImmutable(option.value)" (change)="toggleImmutable(option.value)" class="hidden" />
-                         <div class="mt-0.5 flex h-5 w-5 flex-shrink-0 items-center justify-center rounded-md border-2" [class.border-red-500]="hasImmutable(option.value)" [class.bg-red-500]="hasImmutable(option.value)">@if (hasImmutable(option.value)) { <lucide-icon name="check" size="12" class="text-white" /> }</div>
+                    <label class="mpt-update-flag-row" [attr.style]="isDark() ? 'border:0 !important;border-top:0 !important;border-right:0 !important;border-left:0 !important;border-bottom:1px solid #334155 !important;border-radius:0 !important;box-shadow:none !important;' : null" [class.mpt-update-immutable-enabled]="hasImmutable(option.value)" [class.opacity-70]="isExistingImmutable(option.value)">
                          <div>
                               <div class="text-sm font-medium text-gray-900">{{ option.label }}</div>
                               <div class="mt-0.5 font-mono text-xs text-gray-500">{{ option.hex }}</div>
                               <div class="mt-0.5 text-xs text-gray-600">{{ option.description }}</div>
                          </div>
+                         <input type="checkbox" [checked]="hasImmutable(option.value)" [disabled]="isExistingImmutable(option.value)" (change)="toggleImmutable(option.value)" />
                     </label>
                     }
                </div>

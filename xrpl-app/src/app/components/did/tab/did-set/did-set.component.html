@@ -1,7 +1,7 @@
 @if (hasNoExistingDid()) {
-<div class="space-y-6">
+<div class="did-set-workflow">
      <!-- DID Document Card -->
-     <div class="card-base">
+     <section class="workflow-section">
           <div class="mb-2">
                <div class="flex items-center justify-between mb-2">
                     <div class="flex justify-between items-baseline flex-1">
@@ -61,10 +61,10 @@
                </p>
                }}
           </div>
-     </div>
+     </section>
 
      <!-- URI Data Card -->
-     <div class="card-base">
+     <section class="workflow-section">
           <div class="mb-2">
                <div class="flex items-center justify-between mb-2">
                     <div class="field-label">
@@ -122,10 +122,10 @@
                </p>
                }}
           </div>
-     </div>
+     </section>
 
      <!-- DID Data Card -->
-     <div class="card-base">
+     <section class="workflow-section">
           <div class="mb-4">
                <div class="flex items-center justify-between mb-2">
                     <div class="field-label">
@@ -184,7 +184,7 @@
                </p>
                }}
           </div>
-     </div>
+     </section>
 </div>
 } @else {
 <div class="mt-1 rounded-xl border border-blue-200 bg-blue-50 p-3">

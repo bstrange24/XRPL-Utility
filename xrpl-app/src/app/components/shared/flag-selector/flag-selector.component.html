@@ -4,24 +4,15 @@
           <span class="text-sm font-semibold text-gray-900">{{ title() }}</span>
      </div>
 
-     <div class="space-y-3">
+     <div class="flag-selector-list">
           @for (flag of flagsConfig(); track flag.key) {
-          <label class="flag-selector-card group relative flex cursor-pointer items-start gap-3 rounded-2xl border-2 p-4 transition-all hover:border-green-300" [class.border-green-500]="isFlagSet(flag.key)" [class.bg-green-50]="isFlagSet(flag.key)">
-               <input type="checkbox" [checked]="isFlagSet(flag.key)" (change)="toggleFlag()(flag.key)" class="hidden" />
-
-               <div class="mt-0.5 flex-shrink-0">
-                    <div class="flex h-5 w-5 items-center justify-center rounded-md border-2 transition-all duration-200" [class.border-green-500]="isFlagSet(flag.key)" [class.border-gray-300]="!isFlagSet(flag.key)" [class.bg-green-500]="isFlagSet(flag.key)">
-                         @if (isFlagSet(flag.key)) {
-                         <lucide-icon name="check" size="12" class="text-white transition-transform duration-200" />
-                         }
-                    </div>
-               </div>
-
+          <label class="flag-selector-card" [class.flag-selector-card-enabled]="isFlagSet(flag.key)">
                <div class="flex-1">
                     <div class="text-sm font-medium text-gray-900">{{ flag.label }}</div>
                     <div class="mt-0.5 font-mono text-xs text-gray-500">{{ flag.hex }}</div>
                     <div class="mt-0.5 text-xs text-gray-600">{{ flag.description }}</div>
                </div>
+               <input type="checkbox" [checked]="isFlagSet(flag.key)" (change)="toggleFlag()(flag.key)" />
           </label>
           }
      </div>

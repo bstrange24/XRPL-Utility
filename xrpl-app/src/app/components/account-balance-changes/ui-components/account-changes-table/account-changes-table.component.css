@@ -20,6 +20,14 @@
      background: var(--dark-page-bg) !important;
 }
 
+.account-changes-table-panel {
+     margin: 0;
+     border: 0;
+     border-radius: 0;
+     background: transparent;
+     box-shadow: none;
+}
+
 .table-wrapper {
      display: flex;
      flex-direction: column;

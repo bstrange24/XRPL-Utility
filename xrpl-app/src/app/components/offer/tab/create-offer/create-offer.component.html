@@ -277,26 +277,14 @@
                     <span class="text-sm font-semibold text-gray-900">Offer Flags</span>
                </div>
 
-               <div class="grid grid-cols-1 gap-3 md:grid-cols-3">
+               <div class="grid grid-cols-1 md:grid-cols-3">
                     @for (flag of offerFlagsConfig; track flag.key) {
-                    <label class="offer-flag-card group relative flex cursor-pointer items-start gap-3 rounded-2xl border-2 p-4 transition-all hover:border-green-300" [class.offer-flag-selected]="store[flag.key]()" [class.border-green-500]="store[flag.key]()" [class.bg-green-50]="store[flag.key]()"
-                         (mouseenter)="setOfferFlagHover(flag.key)" (mouseleave)="setOfferFlagHover(null)"
-                         [style.background]="isDarkTheme() ? (store[flag.key]() ? 'rgba(34, 197, 94, 0.12) !important' : '#111827 !important') : null"
-                         [style.border-color]="isDarkTheme() ? (hoveredOfferFlag() === flag.key ? '#86efac !important' : (store[flag.key]() ? '#22c55e !important' : '#334155 !important')) : null">
-                         <input type="radio" name="offerFlag" [value]="flag.key" [checked]="store[flag.key]()" (change)="selectFlag(flag.key)" class="hidden" />
-
-                         <div class="mt-0.5 flex-shrink-0">
-                              <div class="offer-flag-ring flex h-5 w-5 items-center justify-center rounded-full border-2 transition-all duration-200" [class.offer-flag-selected-ring]="store[flag.key]()" [class.border-green-500]="store[flag.key]()" [class.border-gray-300]="!store[flag.key]()"
-                                   [style.background]="isDarkTheme() ? (store[flag.key]() ? '#22c55e !important' : '#111827 !important') : null"
-                                   [style.border-color]="isDarkTheme() ? (store[flag.key]() ? '#22c55e !important' : '#64748b !important') : null">
-                                   <div class="offer-flag-dot h-2.5 w-2.5 rounded-full transition-transform duration-200 bg-green-500" [class.offer-flag-selected-dot]="store[flag.key]()" [class.scale-100]="store[flag.key]()" [class.scale-0]="!store[flag.key]()"></div>
-                              </div>
-                         </div>
-
+                    <label class="offer-flag-card" [class.offer-flag-selected]="store[flag.key]()">
                          <div class="flex-1">
                               <div class="text-sm font-medium text-gray-900">{{ flag.title }}</div>
                               <div class="mt-1 text-xs leading-relaxed text-gray-600">{{ flag.desc }}</div>
                          </div>
+                         <input type="radio" name="offerFlag" [value]="flag.key" [checked]="store[flag.key]()" (change)="selectFlag(flag.key)" />
                     </label>
                     }
                </div>

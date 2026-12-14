@@ -132,14 +132,12 @@
           </div>
 
           <app-field-helper title="Optional Fields" [items]="optionalFieldsHelperItems" [show]="showOptionalFieldsHelper" />
-     </div>
 
-     <!-- Optional Fields Section -->
-     @if (txUiService.wantsOptions()) {
-     <div class="card-base">
+          <!-- Optional Fields Section -->
+          @if (txUiService.wantsOptions()) {
           <app-transaction-options-section [activeTab]="'createPaymentChannel'" (optionsValidationChange)="onOptionsValidationChange($event)"> </app-transaction-options-section>
+          }
      </div>
-     }
 </div>
 
 <!-- Summary of validation errors -->

@@ -14,3 +14,7 @@
 .no-require-auth {
      color: #4338ca;
 }
+
+:host .rounded-2xl.border.border-gray-200.bg-gray-50.p-4 {
+     margin-bottom: 1rem;
+}

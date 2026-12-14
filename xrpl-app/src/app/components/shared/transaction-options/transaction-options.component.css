@@ -1,0 +1,87 @@
+/* Open transaction option details use flat divider-based sections everywhere. */
+:host .transaction-options-panel {
+     margin: 0;
+     padding: 1.25rem 0.25rem 1.5rem;
+     border: 0;
+     border-top: 1px solid var(--border-color);
+     border-radius: 0;
+     background: transparent !important;
+     box-shadow: none;
+}
+
+:host-context(.dark) .transaction-options-panel {
+     background: transparent !important;
+     border-color: var(--dark-border);
+}
+:host .space-y-4 {
+     margin-top: 0;
+}
+
+:host .space-y-4 > .card-base {
+     margin: 0;
+     padding: 1rem 0.25rem 1.25rem;
+     border: 0;
+     border-top: 1px solid var(--border-color);
+     border-radius: 0;
+     background: transparent !important;
+     box-shadow: none !important;
+}
+
+:host .space-y-4 > .card-base .space-y-3 {
+     border-top: 1px solid var(--border-color);
+}
+
+:host .space-y-4 > .card-base .card-base {
+     margin: 0;
+     padding: 0.85rem 0.25rem 1rem;
+     border: 0;
+     border-bottom: 1px solid var(--border-color);
+     border-radius: 0;
+     background: transparent !important;
+     box-shadow: none !important;
+}
+
+:host .space-y-4 > .card-base .card-base:hover {
+     box-shadow: none !important;
+}
+
+:host .space-y-4 > .rounded-2xl {
+     margin: 0;
+     padding: 1rem 0.25rem 1.25rem;
+     border: 0;
+     border-top: 1px solid var(--border-color);
+     border-radius: 0;
+     background: transparent !important;
+}
+
+:host-context(.dark) .space-y-4 > .card-base,
+:host-context(.dark) .space-y-4 > .card-base .card-base,
+:host-context(.dark) .space-y-4 > .rounded-2xl {
+     background: transparent !important;
+     border-color: var(--dark-border);
+}
+
+:host .memo-panel,
+:host .memo-entry,
+:host .transaction-detail-panel {
+     margin: 0;
+     padding: 1rem 0.25rem 1.25rem;
+     border: 0;
+     border-top: 1px solid var(--border-color);
+     border-radius: 0;
+     background: transparent !important;
+     box-shadow: none !important;
+}
+
+:host .memo-entry {
+     padding: 0.85rem 0.25rem 1rem;
+     border-top: 0;
+     border-bottom: 1px solid var(--border-color);
+}
+
+:host-context(.dark) .memo-panel,
+:host-context(.dark) .memo-entry,
+:host-context(.dark) .transaction-detail-panel {
+     background: transparent !important;
+     border-color: var(--dark-border);
+}

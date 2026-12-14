@@ -20,3 +20,39 @@
 .json-schema-error {
      color: #ef4444;
 }
+
+:host ::ng-deep .card-base {
+     margin: 0;
+     padding: 0.5rem 0.25rem 1.5rem;
+     border: 0;
+     border-top: 1px solid var(--border-color);
+     border-radius: 0;
+     background: transparent;
+     box-shadow: none;
+}
+
+:host-context(.dark) ::ng-deep .card-base {
+     border: 0;
+     border-top: 1px solid var(--dark-border);
+     border-radius: 0;
+     background: transparent !important;
+     background-color: transparent !important;
+     box-shadow: none !important;
+}
+
+:host ::ng-deep app-mpt-update .card-base,
+:host ::ng-deep app-mpt-confidential .card-base {
+     margin-bottom: 1rem;
+}
+
+:host ::ng-deep app-mpt-update app-validation-errors,
+:host ::ng-deep app-mpt-confidential app-validation-errors {
+     display: block;
+     margin-bottom: 1rem;
+}
+
+:host ::ng-deep .card-base:hover,
+:host-context(.dark) ::ng-deep .card-base:hover {
+     box-shadow: none !important;
+     transition: none;
+}

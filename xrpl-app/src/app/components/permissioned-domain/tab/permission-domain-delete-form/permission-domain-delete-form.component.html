@@ -1,7 +1,7 @@
-<div class="space-y-6">
+<div class="permission-domain-delete-workflow">
      <!-- Permission Domain Selector Card -->
      @if (permissionedDomainStoreService.createdPermissionedDomains().length > 0) {
-     <div class="card-base">
+     <section class="workflow-section">
           <h4 class="section-heading">
                <!-- <lucide-icon name="scroll-text" class="section-heading-icon-tan"></lucide-icon> -->
                <ng-icon name="heroShieldCheck" size="18" class="text-green-700" />
@@ -31,11 +31,11 @@
           >
           </app-select-search-dropdown>
           <app-field-helper title="Select Permissioned Domain" [items]="pDomainDeleteSelectorHelperItems" [show]="showPDomainDeleteSelectorHelper" />
-     </div>
+     </section>
 
      <!-- Selected Domain ID -->
      @if (permissionedDomainStoreService.selectedDomainId()) {
-     <div class="card-base">
+     <section class="workflow-section">
           <div class="field-label">
                <label for="domainID" class="label-primary"> Domain ID </label>
           </div>
@@ -51,7 +51,7 @@
                <input type="text" readonly class="input-disabled" [value]="permissionedDomainStoreService.selectedDomainId()" />
           </div>
           <app-field-helper title="Domain ID" [items]="pDomainIdHelperItems" [show]="showPDomainIdHelper" />
-     </div>
+     </section>
      } }
 </div>
 

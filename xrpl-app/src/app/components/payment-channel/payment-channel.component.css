@@ -6,3 +6,85 @@
 .tab-content-columns.no-flex {
      display: block;
 }
+
+:host ::ng-deep app-payment-channel-create .card-base,
+:host ::ng-deep app-payment-channel-fund .card-base,
+:host ::ng-deep app-payment-channel-renew .card-base,
+:host ::ng-deep app-payment-channel-close .card-base,
+:host ::ng-deep app-payment-channel-claim .card-base,
+:host ::ng-deep app-payment-channel-flags .card-base {
+     margin: 0;
+     padding: 0.5rem 0.25rem 1.5rem;
+     border: 0;
+     border-top: 1px solid var(--border-color);
+     border-radius: 0;
+     background: transparent;
+     box-shadow: none;
+}
+
+:host ::ng-deep app-payment-channel-create .card-base.pt-2\.5,
+:host ::ng-deep app-payment-channel-fund .card-base.pt-2\.5 {
+     padding-top: 0.625rem;
+     padding-bottom: 0.625rem;
+}
+
+:host ::ng-deep app-payment-channel-flags .card-base [class*="rounded-2xl"][class*="border"] {
+     padding: 0.75rem 0.25rem;
+     border: 0;
+     border-top: 1px solid var(--border-color);
+     border-radius: 0;
+     background: transparent;
+     box-shadow: none;
+}
+
+:host-context(.dark) ::ng-deep app-payment-channel-create .card-base,
+:host-context(.dark) ::ng-deep app-payment-channel-fund .card-base,
+:host-context(.dark) ::ng-deep app-payment-channel-renew .card-base,
+:host-context(.dark) ::ng-deep app-payment-channel-close .card-base,
+:host-context(.dark) ::ng-deep app-payment-channel-claim .card-base,
+:host-context(.dark) ::ng-deep app-payment-channel-flags .card-base {
+     border: 0;
+     border-top: 1px solid var(--dark-border);
+     border-radius: 0;
+     background: transparent !important;
+     background-color: transparent !important;
+     box-shadow: none !important;
+}
+
+:host-context(.dark) ::ng-deep app-payment-channel-flags .card-base [class*="rounded-2xl"][class*="border"] {
+     border: 0;
+     border-top: 1px solid var(--dark-border);
+     border-radius: 0;
+     background: transparent !important;
+     background-color: transparent !important;
+     box-shadow: none !important;
+}
+
+:host ::ng-deep app-payment-channel-create app-transaction-options-section,
+:host ::ng-deep app-payment-channel-fund app-transaction-options-section {
+     display: block;
+     margin-top: 1rem;
+}
+
+:host ::ng-deep app-payment-channel-create app-transaction-options-section .transaction-options-section-panel,
+:host ::ng-deep app-payment-channel-fund app-transaction-options-section .transaction-options-section-panel {
+     border-top: 0 !important;
+}
+
+:host ::ng-deep app-payment-channel-create .card-base:hover,
+:host ::ng-deep app-payment-channel-fund .card-base:hover,
+:host ::ng-deep app-payment-channel-renew .card-base:hover,
+:host ::ng-deep app-payment-channel-close .card-base:hover,
+:host ::ng-deep app-payment-channel-claim .card-base:hover,
+:host ::ng-deep app-payment-channel-flags .card-base:hover,
+:host ::ng-deep app-payment-channel-flags .card-base [class*="rounded-2xl"][class*="border"]:hover,
+:host-context(.dark) ::ng-deep app-payment-channel-create .card-base:hover,
+:host-context(.dark) ::ng-deep app-payment-channel-fund .card-base:hover,
+:host-context(.dark) ::ng-deep app-payment-channel-renew .card-base:hover,
+:host-context(.dark) ::ng-deep app-payment-channel-close .card-base:hover,
+:host-context(.dark) ::ng-deep app-payment-channel-claim .card-base:hover,
+:host-context(.dark) ::ng-deep app-payment-channel-flags .card-base:hover,
+:host-context(.dark) ::ng-deep app-payment-channel-flags .card-base [class*="rounded-2xl"][class*="border"]:hover {
+     box-shadow: none !important;
+     transition: none;
+}

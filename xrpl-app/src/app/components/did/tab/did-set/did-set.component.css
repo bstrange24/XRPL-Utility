@@ -1,0 +1,20 @@
+.did-set-workflow {
+     --workflow-border: var(--border-color);
+}
+
+.workflow-section {
+     padding: 1.25rem 0.25rem 1.5rem;
+}
+
+.workflow-section + .workflow-section {
+     border-top: 1px solid var(--workflow-border);
+}
+
+:host ::ng-deep app-json-editor .codemirror-editor {
+     border: 1px solid var(--workflow-border);
+     border-radius: 0.5rem;
+}
+
+:host ::ng-deep .btn-utility-small {
+     white-space: nowrap;
+}

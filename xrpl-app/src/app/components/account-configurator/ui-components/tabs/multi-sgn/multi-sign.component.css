@@ -1,12 +1,89 @@
-/* Hide number input spinners */
 input[type="number"]::-webkit-inner-spin-button,
 input[type="number"]::-webkit-outer-spin-button {
      opacity: 0;
      pointer-events: none;
 }
 
-/* Optional: Add custom spinners if needed */
 input[type="number"] {
      -moz-appearance: textfield;
      appearance: textfield;
+}
+
+.multi-sign-workflow {
+     --workflow-border: var(--border-color);
+     --workflow-muted: var(--text-secondary);
+     padding: 0.25rem;
+}
+
+.workflow-section {
+     padding: 1.25rem 0.25rem 1.5rem;
+}
+
+.signer-list {
+     margin-top: 1rem;
+     border-top: 1px solid var(--workflow-border);
+}
+
+.signer-row {
+     padding: 0.9rem 0.5rem 1.1rem;
+     border-bottom: 1px solid var(--workflow-border);
+}
+
+.signer-row-heading {
+     display: flex;
+     align-items: center;
+     justify-content: space-between;
+     margin-bottom: 0.75rem;
+     color: var(--text-primary);
+     font-size: 0.875rem;
+     font-weight: 600;
+}
+
+.signer-fields {
+     display: grid;
+     grid-template-columns: minmax(0, 5fr) minmax(0, 4fr) minmax(120px, 3fr);
+     gap: 1rem;
+}
+
+.workflow-add-action {
+     margin-top: 1rem;
+}
+
+.quorum-section {
+     margin-top: 1.25rem;
+     padding-top: 1.25rem;
+     border-top: 1px solid var(--workflow-border);
+}
+
+.transaction-section {
+     border-top: 0;
+}
+
+:host ::ng-deep .transaction-options-panel {
+     margin: 0;
+     padding: 1.25rem 0.25rem;
+     border: 0;
+     border-radius: 0;
+     background: transparent;
+     box-shadow: none;
+}
+
+.workflow-actions {
+     display: flex;
+     align-items: center;
+     justify-content: space-between;
+     gap: 1rem;
+     padding: 1rem 0.25rem 0.25rem;
+     border-top: 1px solid var(--workflow-border);
+}
+
+@media (max-width: 767px) {
+     .signer-fields {
+          grid-template-columns: 1fr;
+     }
+
+     .workflow-actions {
+          align-items: stretch;
+          flex-direction: column;
+     }
 }
