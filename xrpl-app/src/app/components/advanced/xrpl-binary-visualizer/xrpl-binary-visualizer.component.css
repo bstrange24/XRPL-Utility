@@ -10,7 +10,9 @@
 .binary-input-card { display: grid; gap: 0.5rem; }
 .binary-input-card label { color: var(--text-primary); font-size: 0.875rem; font-weight: 650; }
 .binary-input-card textarea { width: 100%; box-sizing: border-box; resize: vertical; min-height: 11rem; padding: 0.875rem; border: 1px solid var(--border-color); border-radius: var(--radius-control); background: var(--bg-primary); color: var(--text-primary); font-family: monospace; }
-.binary-actions { display: flex; align-items: center; gap: 0.5rem; margin: 1rem 0 0.75rem; }
+.binary-actions { display: flex; align-items: center; gap: 0.5rem; margin: 1rem 0 0.75rem; padding-top: 0.75rem; border-top: 1px solid var(--border-color); }
+
+:host-context(.dark) .binary-actions { border-top-color: var(--dark-border); }
 .binary-count { margin-left: auto; color: var(--text-secondary); font-size: 0.75rem; }
 .binary-error { color: #dc2626; font-size: 0.875rem; }
 .binary-results { display: grid; grid-template-columns: minmax(0, 1.15fr) minmax(0, 0.85fr); gap: 0.75rem; margin-top: 1rem; align-items: start; }

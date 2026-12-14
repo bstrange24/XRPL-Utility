@@ -20,11 +20,20 @@
 
 :host ::ng-deep .card-base.mb-5 {
      margin-bottom: 1.25rem;
+     border: 0;
+     border-top: 1px solid var(--border-color);
+     border-bottom: 1px solid var(--border-color);
+     border-radius: 0;
 }
 
 :host ::ng-deep .card-base:hover,
 :host ::ng-deep .card-base-sm:hover {
      box-shadow: none;
+}
+
+:host ::ng-deep app-lending-broker-cover-deposit .card-base {
+     border: 0;
+     border-radius: 0;
 }
 
 :host-context(.dark) ::ng-deep app-workflow-stepper .card-base-sm,
@@ -34,4 +43,26 @@
      background: transparent !important;
      background-color: transparent !important;
      box-shadow: none !important;
+}
+
+:host-context(.dark) ::ng-deep app-lending-broker-cover-deposit .card-base {
+     border: 0;
+     border-radius: 0;
+}
+
+:host ::ng-deep app-loan-impair .card-base {
+     border: 0;
+     border-radius: 0;
+}
+
+:host-context(.dark) ::ng-deep app-loan-impair .card-base {
+     border: 0;
+     border-radius: 0;
+}
+
+:host-context(.dark) ::ng-deep .card-base.mb-5 {
+     border: 0;
+     border-top: 1px solid var(--dark-border);
+     border-bottom: 1px solid var(--dark-border);
+     border-radius: 0;
 }

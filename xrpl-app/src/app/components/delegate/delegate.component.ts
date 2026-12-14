@@ -1,5 +1,5 @@
 import { CommonModule } from '@angular/common';
-import { ChangeDetectionStrategy, Component, OnDestroy, OnInit, computed, effect, inject, untracked } from '@angular/core';
+import { ChangeDetectionStrategy, Component, OnDestroy, OnInit, computed, effect, inject, signal, untracked } from '@angular/core';
 import { FormsModule } from '@angular/forms';
 import { ActivatedRoute } from '@angular/router';
 import * as xrpl from 'xrpl';
@@ -55,6 +55,7 @@ export class AccountDelegateComponent extends WalletDestinationBase implements O
      readonly menuTabs: TabConfig[] = DELEGATE_TABS;
      readonly tabMeta: Record<string, TabMetaInfo> = DELEGATE_TAB_META;
      private accountDetailsRequestId = 0;
+     readonly showExecutionTime = signal(false);
 
      readonly canPerformAction = computed(() => {
           if (!this.connectionGuard.isConnectionReady() || !this.isIdle() || !this.hasWallets()) return false;
@@ -101,6 +102,8 @@ export class AccountDelegateComponent extends WalletDestinationBase implements O
      }
 
      ngOnInit(): void {
+          this.showExecutionTime.set(false);
+          this.clearExecutionTime();
           this.applyTabFromQueryParam(this.route, DELEGATE_TAB, tab => this.setTab(tab));
      }
 
@@ -132,9 +135,12 @@ export class AccountDelegateComponent extends WalletDestinationBase implements O
 
      async setTab(tab: string): Promise<void> {
           if (!DELEGATE_TAB.includes(tab as DelegateActionTypes)) return;
+          this.showExecutionTime.set(false);
           this.delegateTransactionViewModelService.activeTab.set(tab as DelegateActionTypes);
           this.clearInputFields();
           if (this.hasWallets()) await this.getAccountDetails(false);
+          this.showExecutionTime.set(false);
+          this.clearExecutionTime();
      }
 
      toggleSelection(id: number): void {
@@ -148,6 +154,7 @@ export class AccountDelegateComponent extends WalletDestinationBase implements O
      }
 
      async getAccountDetails(forceRefresh = false): Promise<void> {
+          this.showExecutionTime.set(false);
           const selectedAddress = this.walletManagerService.getSelectedWallet()?.address;
           const requestId = ++this.accountDetailsRequestId;
           this.isSummaryLoading.set(true);
@@ -243,12 +250,15 @@ export class AccountDelegateComponent extends WalletDestinationBase implements O
           }
 
           await this.handleTxResult(txResult, env.client, env.wallet, '', '', '', { includeTicketObjects: true });
+          this.showExecutionTime.set(true);
           this.txUiService.resetCurrentStepToIdle();
      }
 
      clearFields(): void {
+          this.showExecutionTime.set(false);
           this.clearInputFields();
           this.txUiService.clearAllOptionsAndMessages();
+          this.clearExecutionTime();
      }
 
      protected async refreshAccountObject(env: any): Promise<void> {

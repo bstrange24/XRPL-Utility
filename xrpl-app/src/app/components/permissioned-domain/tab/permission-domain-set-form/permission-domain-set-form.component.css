@@ -44,6 +44,11 @@ input[type="radio"] {
      padding: 1.25rem 0.25rem 1.5rem;
 }
 
+.permission-domain-workflow > .workflow-section:first-child {
+     border-bottom: 0;
+}
+
+
 .workflow-section + .workflow-section {
      border-top: 1px solid var(--workflow-border);
 }
@@ -92,6 +97,12 @@ input[type="radio"] {
      transition: background-color 150ms ease;
 }
 
-.credential-entry:hover {
-     background: rgb(148 163 184 / 7%) !important;
+.credential-entry:last-child {
+     border-bottom: 0;
+}
+
+.credential-entry:hover,
+:host-context(.dark) .credential-entry:hover,
+.dark .credential-entry:hover {
+     background: transparent !important;
 }

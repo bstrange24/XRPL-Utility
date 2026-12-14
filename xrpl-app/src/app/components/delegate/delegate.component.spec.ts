@@ -180,9 +180,19 @@ describe('AccountDelegateComponent', () => {
           expect(component).toBeTruthy();
      });
 
+     it('should clear execution time on initialization', () => {
+          component['executionTime'].set('Execution time: 50 ms');
+          component.showExecutionTime.set(true);
+          component.ngOnInit();
+          expect(component['executionTime']()).toBe('');
+          expect(component.showExecutionTime()).toBeFalse();
+     });
+
      it('should set the create tab', async () => {
+          component['executionTime'].set('Execution time: 50 ms');
           await component.setTab('delegateCreate');
           expect(viewModel.activeTab()).toBe('delegateCreate');
+          expect(component['executionTime']()).toBe('');
      });
 
      it('should ignore an invalid tab', async () => {
@@ -227,9 +237,11 @@ describe('AccountDelegateComponent', () => {
      it('should clear fields', () => {
           component.selectedDestinationAddress.set('rDelegate');
           delegateStore.destination.set('rDelegate');
+          component['executionTime'].set('Execution time: 50 ms');
           component.clearFields();
           expect(component.selectedDestinationAddress()).toBe('');
           expect(delegateStore.destination()).toBe('');
+          expect(component['executionTime']()).toBe('');
           expect(txUi.clearAllOptionsAndMessages).toHaveBeenCalled();
      });
 

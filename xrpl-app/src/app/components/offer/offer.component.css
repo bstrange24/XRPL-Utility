@@ -147,6 +147,11 @@
      box-shadow: none;
 }
 
+:host ::ng-deep app-get-order-book .card-base {
+     border-top: 0;
+     border-bottom: 1px solid var(--border-color);
+}
+
 :host-context(.dark) ::ng-deep app-create-offer .card-base,
 :host-context(.dark) ::ng-deep app-get-order-book .card-base,
 :host-context(.dark) ::ng-deep app-cancel-offer .card-base {
@@ -156,6 +161,11 @@
      background: transparent !important;
      background-color: transparent !important;
      box-shadow: none !important;
+}
+
+:host-context(.dark) ::ng-deep app-get-order-book .card-base {
+     border-top: 0;
+     border-bottom: 1px solid var(--dark-border);
 }
 
 :host ::ng-deep app-create-offer .card-base:hover,

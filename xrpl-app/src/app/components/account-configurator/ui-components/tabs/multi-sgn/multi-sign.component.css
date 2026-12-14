@@ -29,6 +29,10 @@ input[type="number"] {
      border-bottom: 1px solid var(--workflow-border);
 }
 
+.signer-row:last-child {
+     border-bottom: 0;
+}
+
 .signer-row-heading {
      display: flex;
      align-items: center;
@@ -46,7 +50,7 @@ input[type="number"] {
 }
 
 .workflow-add-action {
-     margin-top: 1rem;
+     margin-top: 0.5rem;
 }
 
 .quorum-section {

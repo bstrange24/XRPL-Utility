@@ -156,6 +156,7 @@
      padding: 0.5rem 0.25rem 1.5rem;
      border: 0;
      border-top: 1px solid var(--border-color);
+     border-bottom: 1px solid var(--border-color);
      border-radius: 0;
      background: transparent;
 }
@@ -164,6 +165,7 @@
 :host-context(.dark) .fund-wallets-recipients {
      border: 0;
      border-top: 1px solid var(--dark-border);
+     border-bottom: 1px solid var(--dark-border);
      border-radius: 0;
      background: transparent !important;
      box-shadow: none !important;

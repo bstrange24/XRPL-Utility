@@ -31,6 +31,10 @@
      border-bottom: 1px solid var(--workflow-border);
 }
 
+.authorization-row:last-child {
+     border-bottom: 0;
+}
+
 .authorization-row-heading {
      display: flex;
      align-items: center;
@@ -42,7 +46,7 @@
 }
 
 .workflow-add-action {
-     margin-top: 1rem;
+     margin-top: 0.5rem;
 }
 
 .workflow-actions {

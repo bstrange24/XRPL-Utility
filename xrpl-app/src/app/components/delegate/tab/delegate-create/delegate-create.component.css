@@ -66,6 +66,10 @@
      transition: background-color 150ms ease;
 }
 
+.permission-card:last-child {
+     border-bottom: 0;
+}
+
 .permission-card:not(.permission-card-selected):not(.permission-card-disabled):hover {
      background: rgb(148 163 184 / 7%);
 }
@@ -153,6 +157,7 @@
      display: grid;
      gap: 1.5rem;
      margin-top: 1rem;
+     border-bottom: 0;
 }
 
 .permission-section-heading {
@@ -162,10 +167,4 @@
      font-weight: 700;
      letter-spacing: 0.05em;
      text-transform: uppercase;
-}
-
-/* Optional: subtle divider between sections */
-.permission-section+.permission-section {
-     padding-top: 1.25rem;
-     border-top: 1px solid var(--border-color);
 }

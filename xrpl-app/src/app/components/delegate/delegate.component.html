@@ -31,7 +31,7 @@
                </div>
           </div>
 
-          @if (executionTime()) {
+          @if (showExecutionTime() && executionTime()) {
           <app-execution-time-display [time]="executionTime()"></app-execution-time-display>
           }
 
