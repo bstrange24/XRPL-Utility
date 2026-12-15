@@ -423,12 +423,12 @@
 
           <div class="grid grid-cols-1 gap-3">
                @for (flag of loanFlagsConfig; track flag.key) {
-               <label class="group relative flex cursor-pointer items-start gap-3 rounded-2xl border-2 p-4 transition-all hover:border-green-300" [class.border-green-500]="loanStoreService[flag.key]()" [class.bg-green-50]="loanStoreService[flag.key]()">
+               <label class="loan-set-option-card" [class.loan-set-option-selected]="loanStoreService[flag.key]()">
                     <input type="checkbox" [checked]="loanStoreService[flag.key]()" (change)="selectFlag(flag.key)" class="hidden" />
 
                     <div class="mt-0.5 flex-shrink-0">
-                         <div class="flex h-5 w-5 items-center justify-center rounded-full border-2 transition-all duration-200" [class.border-green-500]="loanStoreService[flag.key]()" [class.border-gray-300]="!loanStoreService[flag.key]()">
-                              <div class="h-2.5 w-2.5 rounded-full transition-transform duration-200 bg-green-500" [class.scale-100]="loanStoreService[flag.key]()" [class.scale-0]="!loanStoreService[flag.key]()"></div>
+                         <div class="loan-set-radio-ring">
+                              <div class="loan-set-radio-dot"></div>
                          </div>
                     </div>
 

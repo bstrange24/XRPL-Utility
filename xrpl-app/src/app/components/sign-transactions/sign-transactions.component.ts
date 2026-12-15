@@ -199,7 +199,15 @@ export class SignTransactionsComponent extends WalletDestinationBase implements 
           this.signTransationStoreService.setField('selectedTransaction', 'sendXrp');
           this.clearMessages();
           this.txUiService.clearAllOptionsAndMessages();
-          this.clearSignedJsonField();
+
+          const pendingBlob = this.signTransationStoreService.takePendingSignedBlob?.() ?? '';
+          if (pendingBlob && this.signTransactionValidatorService.isValidBlob(pendingBlob)) {
+               this.signTransationStoreService.setField('outputField', pendingBlob);
+               this.signTransationStoreService.setAppSigned(true);
+               this.cdr.markForCheck();
+          } else {
+               this.clearSignedJsonField();
+          }
           this.clearFields();
      }
 

@@ -28,3 +28,11 @@
 .alert-warning li {
      margin-bottom: 0.25rem;
 } */
+
+:host ::ng-deep app-error-message .alert-error.mb-0 {
+     margin-bottom: 1rem;
+}
+
+:host ::ng-deep .card-base {
+     padding-bottom: 0.5rem;
+}

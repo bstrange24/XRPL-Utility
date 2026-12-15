@@ -24,9 +24,34 @@
 
 :host ::ng-deep app-payment-channel-create .card-base.pt-2\.5,
 :host ::ng-deep app-payment-channel-fund .card-base.pt-2\.5 {
+     margin-top: 0;
      padding-top: 0.625rem;
      padding-bottom: 0.625rem;
 }
+
+
+:host ::ng-deep app-payment-channel-claim .card-base {
+     margin-top: 0;
+     padding-bottom: 0.5rem;
+}
+
+:host ::ng-deep app-payment-channel-claim .card-base.ng-star-inserted > .space-y-6 {
+     margin-bottom: 1rem;
+}
+
+:host ::ng-deep app-payment-channel-claim > .space-y-6 > .card-base + .card-base {
+     margin-top: 0 !important;
+}
+
+:host ::ng-deep app-payment-channel-fund .card-base.ng-star-inserted {
+     margin-top: 0;
+     padding-top: 1.5rem;
+}
+
+:host ::ng-deep app-payment-channel-renew .card-base {
+     padding-bottom: 0.5rem;
+}
+
 
 :host ::ng-deep app-payment-channel-flags .card-base [class*="rounded-2xl"][class*="border"] {
      padding: 0.75rem 0.25rem;

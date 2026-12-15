@@ -8,6 +8,9 @@
      box-shadow: none;
 }
 
+:host ::ng-deep app-amm-fields .amm-create-card {
+     padding-bottom: 0.5rem;
+}
 :host-context(.dark) ::ng-deep .card-base {
      border: 0;
      border-top: 1px solid var(--dark-border);

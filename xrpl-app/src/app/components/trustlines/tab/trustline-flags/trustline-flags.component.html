@@ -1,15 +1,15 @@
 @if (trustlineViewModelService.activeTab() === 'setTrustline' || trustlineViewModelService.activeTab() === 'removeTrustline') {
-<div class="card-base">
+<div class="card-base" [class.trustline-remove-card]="trustlineViewModelService.activeTab() === 'removeTrustline'">
      <!-- Header -->
      <div class="mb-4 flex items-center gap-2">
           <lucide-icon name="flag" size="18" class="section-heading-icon-green" />
           <span class="text-sm font-semibold text-gray-900">Trustline Flags</span>
      </div>
 
-     <div class="space-y-3">
+     <div class="flag-selector-list">
           @for (flag of (trustlineViewModelService.activeTab() === 'setTrustline' ? trustlineCurrencyService.setFlags : trustlineCurrencyService.clearFlags); track flag.key) { @let isEnabled = trustlineCurrencyService.flags()[flag.key]; @let isRemove = trustlineViewModelService.activeTab() === 'removeTrustline'; @let isRequired = isRemove && flag.isClearFlag && isEnabled;
 
-          <label class="trustline-flag-row" [class.trustline-flag-enabled]="isEnabled && !isRequired" [class.trustline-flag-orange]="isRemove" [class.trustline-flag-required]="isRequired" [class.trustline-flag-disabled]="isRequired">
+          <label class="trustline-flag-row flag-selector-card" [class.trustline-flag-enabled]="isEnabled && !isRequired" [class.trustline-flag-orange]="isRemove" [class.trustline-flag-required]="isRequired" [class.trustline-flag-disabled]="isRequired" [class.trustline-remove-checked]="isEnabled && isRemove">
                <div class="flex-1">
                     <div class="flex flex-wrap items-center justify-between gap-2">
                          <span class="text-sm font-medium" [class.text-gray-900]="!isRequired" [class.text-gray-900]="isRequired"> {{ flag.title }} </span>
@@ -17,10 +17,10 @@
                          <span class="rounded-full bg-red-100 px-2.5 py-0.5 text-xs font-medium text-gray-900">Required</span>
                          }
                     </div>
-                    <div class="mt-0.5 font-mono text-xs" [class.text-gray-500]="!isRequired" [class.text-gray-900]="isRequired">{{ flag.hex }}</div>
-                    <div class="mt-0.5 text-xs" [class.text-gray-600]="!isRequired" [class.text-gray-900]="isRequired">{{ flag.desc }}</div>
+                    <div class="mt-0.5 font-mono text-xs" [class.text-gray-500]="true">{{ flag.hex }}</div>
+                    <div class="mt-0.5 text-xs" [class.text-gray-500]="isRequired" [class.text-gray-600]="!isRequired">{{ flag.desc }}</div>
                     @if (isRequired) {
-                    <p class="mt-2 text-xs font-medium text-gray-900">This flag must be enabled when removing the trustline.</p>
+                    <p class="mt-2 text-xs font-medium text-gray-500">This flag must be enabled when removing the trustline.</p>
                     }
                </div>
                <input type="checkbox" [checked]="isEnabled" [disabled]="isRequired" (change)="!isRequired && trustlineCurrencyService.toggleFlag(flag.key)" />
@@ -29,7 +29,7 @@
      </div>
 
      <!-- Total Flags -->
-     <div class="mt-5 border-t border-gray-100 pt-4">
+     <div class="border-t border-gray-100 pt-4">
           <div class="flex items-center justify-between rounded-xl bg-gray-50 px-3 py-2">
                <span class="text-xs font-medium text-gray-600">Total Flags Value</span>
                <span class="font-mono text-sm font-semibold text-gray-800">

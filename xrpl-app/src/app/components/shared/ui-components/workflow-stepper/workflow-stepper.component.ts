@@ -86,7 +86,7 @@ const TAB_HINTS: Record<string, string> = {
      imports: [RouterLink],
      changeDetection: ChangeDetectionStrategy.OnPush,
      template: `
-          <div class="card-base-sm mb-3">
+          <div class="card-base-sm">
                <div class="flex items-center justify-between">
                     <h4 class="section-heading-xs !mb-0">{{ title() }}</h4>
                     <button type="button" class="text-xs font-medium text-gray-500 hover:text-gray-700" (click)="open.set(!open())">{{ open() ? 'Hide steps' : 'Show steps' }}</button>

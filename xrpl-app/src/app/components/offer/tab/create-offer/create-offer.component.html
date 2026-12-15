@@ -256,7 +256,7 @@
                     <span class="text-sm font-semibold text-gray-900">Offer Flags</span>
                </div>
 
-               <div class="grid grid-cols-1 md:grid-cols-3">
+               <div class="grid grid-cols-1 gap-3 md:grid-cols-3">
                     @for (flag of offerFlagsConfig; track flag.key) {
                     <label class="offer-flag-card" [class.offer-flag-selected]="store[flag.key]()">
                          <div class="flex-1">

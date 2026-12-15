@@ -1,8 +1,8 @@
-:host ::ng-deep app-wallet-generate > .card-base,
-:host ::ng-deep app-wallet-derive-seed > .card-base,
-:host ::ng-deep app-wallet-derive-mnemonic > .card-base,
-:host ::ng-deep app-wallet-derive-secret-numbers > .card-base,
-:host ::ng-deep app-wallet-remove-custom-wallet > .card-base {
+:host ::ng-deep app-wallet-generate>.card-base,
+:host ::ng-deep app-wallet-derive-seed>.card-base,
+:host ::ng-deep app-wallet-derive-mnemonic>.card-base,
+:host ::ng-deep app-wallet-derive-secret-numbers>.card-base,
+:host ::ng-deep app-wallet-remove-custom-wallet>.card-base {
      margin-bottom: 0;
      padding: 0.5rem 0.25rem 1.5rem;
      border: 0;
@@ -11,45 +11,67 @@
      box-shadow: none;
 }
 
+:host ::ng-deep app-wallet-generate>.card-base {
+     border-top: 1px solid var(--border-color);
+}
+
+:host ::ng-deep app-wallet-derive-seed>.card-base,
+:host ::ng-deep app-wallet-derive-mnemonic>.card-base,
+:host ::ng-deep app-wallet-derive-secret-numbers>.card-base,
+:host ::ng-deep app-wallet-remove-custom-wallet>.card-base {
+     border-top: 1px solid var(--border-color);
+}
+
 :host ::ng-deep .encryption-option {
      min-height: 3.75rem;
-     padding: 0.85rem 0.75rem !important;
-     border: 0 !important;
-     border-bottom: 1px solid #e5e7eb !important;
-     border-radius: 0 !important;
-     background: transparent !important;
-     box-shadow: none !important;
+     padding: 0.75rem 1rem !important;
+     border: 1px solid #dfe4ea !important;
+     border-radius: 12px !important;
+     background: #ffffff !important;
+     box-shadow: 0 1px 2px rgb(15 23 42 / 4%) !important;
+     text-align: left;
 }
 
 :host ::ng-deep .encryption-option:not(.encryption-option-selected):hover {
-     border-color: #e5e7eb !important;
-     background: rgb(148 163 184 / 7%);
+     border-color: #a7b0bc !important;
+     background: #f8fafc !important;
+     box-shadow: 0 4px 10px rgb(15 23 42 / 8%) !important;
 }
 
 :host ::ng-deep .encryption-option.encryption-option-selected {
-     border-color: #e5e7eb !important;
-     background: rgb(34 197 94 / 5%);
+     border-color: #22c55e !important;
+     background: rgb(34 197 94 / 8%) !important;
+     box-shadow: 0 0 0 3px rgb(34 197 94 / 10%) !important;
 }
 
 :host ::ng-deep .encryption-option.encryption-option-selected:hover {
-     border-color: #e5e7eb !important;
-     background: rgb(34 197 94 / 10%);
+     border-color: #16a34a !important;
+     background: rgb(34 197 94 / 12%) !important;
 }
 
-:host-context(html:not(.dark)) ::ng-deep app-wallet-generate > .card-base,
-:host-context(html:not(.dark)) ::ng-deep app-wallet-derive-seed > .card-base,
-:host-context(html:not(.dark)) ::ng-deep app-wallet-derive-mnemonic > .card-base,
-:host-context(html:not(.dark)) ::ng-deep app-wallet-derive-secret-numbers > .card-base,
-:host-context(html:not(.dark)) ::ng-deep app-wallet-remove-custom-wallet > .card-base,
-:host-context(html:not(.dark)) ::ng-deep .encryption-option,
+:host ::ng-deep .encryption-option:focus-visible {
+     outline: 2px solid #22c55e !important;
+     outline-offset: 3px;
+}
+
+:host-context(html:not(.dark)) ::ng-deep app-wallet-generate>.card-base,
+:host-context(html:not(.dark)) ::ng-deep app-wallet-derive-seed>.card-base,
+:host-context(html:not(.dark)) ::ng-deep app-wallet-derive-mnemonic>.card-base,
+:host-context(html:not(.dark)) ::ng-deep app-wallet-derive-secret-numbers>.card-base,
+:host-context(html:not(.dark)) ::ng-deep app-wallet-remove-custom-wallet>.card-base,
 :host-context(html:not(.dark)) ::ng-deep .encryption-option .summary-item-content {
      background: transparent !important;
      background-color: transparent !important;
 }
 
+:host-context(html:not(.dark)) ::ng-deep .encryption-option:not(.encryption-option-selected) {
+     background: #f9fafb !important;
+     background-color: #f9fafb !important;
+}
+
 :host-context(html:not(.dark)) ::ng-deep .encryption-option:not(.encryption-option-selected):hover {
-     background: rgb(241 245 249) !important;
-     background-color: rgb(241 245 249) !important;
+     background: #f9fafb !important;
+     background-color: #f9fafb !important;
 }
 
 :host-context(html:not(.dark)) ::ng-deep .encryption-option.encryption-option-selected {
@@ -76,21 +98,11 @@
      width: 100%;
 }
 
-@media (min-width: 768px) {
-     :host ::ng-deep .encryption-option {
-          border-right: 1px solid #e5e7eb !important;
-     }
-
-     :host ::ng-deep .encryption-option:last-of-type {
-          border-right: 0 !important;
-     }
-}
-
-:host-context(.dark) ::ng-deep app-wallet-generate > .card-base,
-:host-context(.dark) ::ng-deep app-wallet-derive-seed > .card-base,
-:host-context(.dark) ::ng-deep app-wallet-derive-mnemonic > .card-base,
-:host-context(.dark) ::ng-deep app-wallet-derive-secret-numbers > .card-base,
-:host-context(.dark) ::ng-deep app-wallet-remove-custom-wallet > .card-base {
+:host-context(.dark) ::ng-deep app-wallet-generate>.card-base,
+:host-context(.dark) ::ng-deep app-wallet-derive-seed>.card-base,
+:host-context(.dark) ::ng-deep app-wallet-derive-mnemonic>.card-base,
+:host-context(.dark) ::ng-deep app-wallet-derive-secret-numbers>.card-base,
+:host-context(.dark) ::ng-deep app-wallet-remove-custom-wallet>.card-base {
      border: 0 !important;
      border-radius: 0 !important;
      background: transparent !important;
@@ -98,51 +110,76 @@
      box-shadow: none !important;
 }
 
-:host-context(.dark) ::ng-deep .encryption-option {
+:host-context(.dark) ::ng-deep app-wallet-generate>.card-base {
      border: 0 !important;
-     border-bottom: 1px solid #334155 !important;
-     border-radius: 0 !important;
-     background: transparent !important;
-     background-color: transparent !important;
+     border-top: 1px solid var(--dark-border) !important;
+}
+
+:host-context(.dark) ::ng-deep app-wallet-derive-seed>.card-base,
+:host-context(.dark) ::ng-deep app-wallet-derive-mnemonic>.card-base,
+:host-context(.dark) ::ng-deep app-wallet-derive-secret-numbers>.card-base,
+:host-context(.dark) ::ng-deep app-wallet-remove-custom-wallet>.card-base {
+     border: 0 !important;
+     border-top: 1px solid var(--dark-border) !important;
+}
+
+:host ::ng-deep app-wallet-generate>.card-base .grid.grid-cols-1.gap-3,
+:host ::ng-deep app-wallet-derive-mnemonic>.card-base .main-button-section,
+:host ::ng-deep app-wallet-derive-secret-numbers>.card-base .main-button-section,
+:host ::ng-deep app-wallet-remove-custom-wallet>.card-base .main-button-section {
+     border: 0;
+     border-top: 1px solid var(--border-color);
+     border-radius: 0;
+     padding-top: 1.5rem;
+}
+
+:host-context(.dark) ::ng-deep app-wallet-generate>.card-base .grid.grid-cols-1.gap-3,
+:host-context(.dark) ::ng-deep app-wallet-derive-mnemonic>.card-base .main-button-section,
+:host-context(.dark) ::ng-deep app-wallet-derive-secret-numbers>.card-base .main-button-section,
+:host-context(.dark) ::ng-deep app-wallet-remove-custom-wallet>.card-base .main-button-section {
+     border: 0;
+     border-top: 1px solid var(--dark-border);
+     border-radius: 0;
+     padding-top: 1.5rem;
+}
+
+:host-context(.dark) ::ng-deep .encryption-option {
+     border: 1px solid #334155 !important;
+     border-radius: 12px !important;
+     background: #111827 !important;
+     background-color: #111827 !important;
+     box-shadow: 0 1px 2px rgb(0 0 0 / 12%) !important;
 }
 
 :host-context(.dark) ::ng-deep .encryption-option:not(.encryption-option-selected):hover {
-     border-color: #334155 !important;
-     background: rgb(148 163 184 / 10%) !important;
-     background-color: rgb(148 163 184 / 10%) !important;
+     border-color: #64748b !important;
+     background: #172033 !important;
+     background-color: #172033 !important;
+     box-shadow: 0 4px 12px rgb(0 0 0 / 18%) !important;
 }
 
 :host-context(.dark) ::ng-deep .encryption-option.encryption-option-selected,
 :host-context(.dark) ::ng-deep .encryption-option.encryption-option-selected:hover {
-     border-color: #334155 !important;
-     background: rgba(34, 197, 94, 0.12) !important;
-     background-color: rgba(34, 197, 94, 0.12) !important;
-}
-
-@media (min-width: 768px) {
-     :host-context(.dark) ::ng-deep .encryption-option {
-          border-right: 1px solid #334155 !important;
-     }
-
-     :host-context(.dark) ::ng-deep .encryption-option:last-of-type {
-          border-right: 0 !important;
-     }
+     border-color: #22c55e !important;
+     background: rgba(34, 197, 94, 0.14) !important;
+     background-color: rgba(34, 197, 94, 0.14) !important;
+     box-shadow: 0 0 0 3px rgb(34 197 94 / 12%) !important;
 }
 
 :host-context(.dark) ::ng-deep .encryption-option input[type="radio"] {
      accent-color: #22c55e;
 }
 
-:host ::ng-deep app-wallet-generate > .card-base:hover,
-:host ::ng-deep app-wallet-derive-seed > .card-base:hover,
-:host ::ng-deep app-wallet-derive-mnemonic > .card-base:hover,
-:host ::ng-deep app-wallet-derive-secret-numbers > .card-base:hover,
-:host ::ng-deep app-wallet-remove-custom-wallet > .card-base:hover,
-:host-context(.dark) ::ng-deep app-wallet-generate > .card-base:hover,
-:host-context(.dark) ::ng-deep app-wallet-derive-seed > .card-base:hover,
-:host-context(.dark) ::ng-deep app-wallet-derive-mnemonic > .card-base:hover,
-:host-context(.dark) ::ng-deep app-wallet-derive-secret-numbers > .card-base:hover,
-:host-context(.dark) ::ng-deep app-wallet-remove-custom-wallet > .card-base:hover {
+:host ::ng-deep app-wallet-generate>.card-base:hover,
+:host ::ng-deep app-wallet-derive-seed>.card-base:hover,
+:host ::ng-deep app-wallet-derive-mnemonic>.card-base:hover,
+:host ::ng-deep app-wallet-derive-secret-numbers>.card-base:hover,
+:host ::ng-deep app-wallet-remove-custom-wallet>.card-base:hover,
+:host-context(.dark) ::ng-deep app-wallet-generate>.card-base:hover,
+:host-context(.dark) ::ng-deep app-wallet-derive-seed>.card-base:hover,
+:host-context(.dark) ::ng-deep app-wallet-derive-mnemonic>.card-base:hover,
+:host-context(.dark) ::ng-deep app-wallet-derive-secret-numbers>.card-base:hover,
+:host-context(.dark) ::ng-deep app-wallet-remove-custom-wallet>.card-base:hover {
      box-shadow: none !important;
      transition: none;
 }

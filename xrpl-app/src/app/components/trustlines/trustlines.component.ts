@@ -72,7 +72,7 @@ export class TrustlinesComponent extends WalletDestinationBase implements OnInit
      public readonly trustlineStoreService = inject(TrustlineStoreService);
      public readonly trustlineUtilService = inject(TrustlineUtilService);
      public readonly trustlineViewModelService = inject(TrustlineViewModelService);
-     private readonly permissionedDomainStoreService = inject(PermissionedDomainStoreService);
+     public readonly permissionedDomainStoreService = inject(PermissionedDomainStoreService);
      private readonly rightPanelService = inject(RightPanelService);
      private readonly cdr = inject(ChangeDetectorRef);
      private readonly themeService = inject(ThemeService);
@@ -100,6 +100,15 @@ export class TrustlinesComponent extends WalletDestinationBase implements OnInit
      private isSwitchingWallet = false;
      readonly summaryExpanded = signal<boolean>(false);
      readonly delegateOptionEnabled = signal(false);
+     readonly showOptionalFieldsHelper = signal(false);
+     readonly optionalFieldsHelperItems = AppConstants.OPTIONAL_FIELDS_HELPER_ITEMS;
+     readonly iouDestinationTagHelperItems = AppConstants.IOU_DESTINATION_TAG_HELPER_ITEMS;
+     readonly showIouDestinationTagHelper = signal(false);
+
+     readonly selectedPermissionedDomainItem = computed(() => {
+          const domainId = this.permissionedDomainStoreService.domainId();
+          return this.permissionedDomainItems().find(item => item.id === domainId) ?? null;
+     });
 
      constructor(walletManager: WalletManagerService, transactionUiService: TransactionUiService, transactionDropdownService: TransactionDropdownService, walletDataService: WalletDataService, txEnvironmentService: TxEnvironmentService, copyUtilService: CopyUtilService, toastService: ToastService, acccountDataService: AcccountDataService, route: ActivatedRoute, storageService: StorageService) {
           super(walletManager, transactionUiService, transactionDropdownService, walletDataService, txEnvironmentService, copyUtilService, toastService, acccountDataService, route, storageService);
@@ -433,6 +442,33 @@ export class TrustlinesComponent extends WalletDestinationBase implements OnInit
           if (this.hasWallets() && this.trustlineStoreService.isLoaded()) {
                await this.trustlineUtilService.onCurrencyIssuerChange();
           }
+     }
+
+     toggleOptionalFieldsHelper(): void {
+          this.showOptionalFieldsHelper.set(!this.showOptionalFieldsHelper());
+     }
+
+     toggleDestinationTagHelper(): void {
+          this.showIouDestinationTagHelper.set(!this.showIouDestinationTagHelper());
+     }
+
+     onOptionalFieldsToggled(enabled: boolean): void {
+          this.txUiService.toggleOptions(enabled);
+          if (!enabled) {
+               this.xrplTxOptionsStore.setField('destinationTag', '');
+               this.permissionedDomainStoreService.setField('domainId', '');
+          }
+     }
+
+     onPermissionedDomainSelected(item: SelectItem | null): void {
+          this.permissionedDomainStoreService.setField('domainId', item?.id ?? '');
+     }
+
+     isDestinationTagInvalid(): boolean {
+          const amount = this.xrplTxOptionsStore.destinationTag();
+          if (amount === null || amount === '') return false;
+          const numericAmount = Number(amount);
+          return !Number.isSafeInteger(numericAmount) || numericAmount <= 0 || numericAmount > 4294967295;
      }
 
      async getTrustlinesForAccount(forceRefresh = false, preserveTransactionDisplay = false): Promise<void> {

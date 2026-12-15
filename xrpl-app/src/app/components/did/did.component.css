@@ -49,3 +49,7 @@
      opacity: 1;
      padding: 12px 0;
 }
+
+:host ::ng-deep>.p-1>div>form>.flex.flex-col.lg\:flex-row.gap-6>.flex-1.min-w-0 {
+     margin-bottom: 1rem;
+}

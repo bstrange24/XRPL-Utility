@@ -60,8 +60,8 @@
                     <div class="fund-wallets-paste">
                          <textarea rows="3" placeholder="Paste addresses separated by commas, spaces, or newlines…" [(ngModel)]="pasteInput" aria-label="Paste recipient addresses"></textarea>
                          <div class="fund-wallets-paste-actions">
-                              <button type="button" class="btn-ghost" (click)="showPaste = false; pasteInput = ''">Cancel</button>
                               <button type="button" class="btn-primary" [disabled]="!pasteInput.trim()" (click)="applyPaste()">Add pasted</button>
+                              <button type="button" class="btn-ghost" (click)="showPaste = false; pasteInput = ''">Cancel</button>
                          </div>
                     </div>
                     }

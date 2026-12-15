@@ -33,11 +33,12 @@ import { DomainIdValidatorService } from '../../../../services/shared/validators
 import * as xrpl from 'xrpl';
 import { MptTransactionViewModelService } from '../../../../services/mpt/mpt-transaction-view-model/mpt-transaction-view-model.service';
 import { ThemeService } from '../../../../services/utils/theme/theme.service';
+import { TransactionOptionsSectionComponent } from '../../../shared/transaction-options-section/transaction-options-section.component';
 
 @Component({
      selector: 'app-vault-create',
      standalone: true,
-     imports: [CommonModule, FormsModule, FocusBorderDirective, FieldHelperComponent, LucideAngularModule, NgIcon, SelectSearchDropdownComponent, ValidationErrorsComponent, InputIconsComponent, XrplExpirationInputComponent, ToggleSliderComponent],
+     imports: [CommonModule, FormsModule, FocusBorderDirective, FieldHelperComponent, LucideAngularModule, NgIcon, SelectSearchDropdownComponent, ValidationErrorsComponent, InputIconsComponent, XrplExpirationInputComponent, ToggleSliderComponent, TransactionOptionsSectionComponent],
      templateUrl: './vault-create.component.html',
      styleUrl: './vault-create.component.css',
      changeDetection: ChangeDetectionStrategy.OnPush,

@@ -43,6 +43,30 @@
      box-shadow: none;
 }
 
+:host .issue-currency-options-panel {
+     border-top: 0;
+}
+
+:host .create-mpt-options-panel {
+     border-top: 0;
+}
+
+:host .create-vault-options-panel {
+     border-top: 0;
+}
+
+:host:has(.create-mpt-options-panel) .transaction-options-section-panel {
+     border-top: 0;
+}
+
+:host:has(.create-vault-options-panel) .transaction-options-section-panel {
+     border-top: 0;
+}
+
+:host:has(.issue-currency-options-panel) .transaction-options-section-panel {
+     border-top: 0;
+}
+
 :host-context(.dark) .transaction-options-section-panel,
 :host-context(.dark) .transaction-options-section-panel > [class*="rounded-2xl"] {
      background: transparent !important;

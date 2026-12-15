@@ -1,74 +1,76 @@
 @let tab = sponsorshipViewModel.activeTab();
 
 <div class="p-1">
-     <app-workflow-stepper page="sponsorship" [activeTab]="tab"></app-workflow-stepper>
+     <div>
+          <app-workflow-stepper page="sponsorship" [activeTab]="tab"></app-workflow-stepper>
 
-     <!-- <div class="card-base mb-4">
-          <div class="flex flex-wrap items-start justify-between gap-3">
-               <div>
-                    <h1 class="label-primary !mb-1 text-2xl">Sponsored fees &amp; reserves</h1>
-                    <p class="text-secondary !mb-0 max-w-3xl">Fund transaction fees or ledger reserves for another account, transfer reserve sponsorship, and review sponsor signatures.</p>
+          <!-- <div class="card-base mb-4">
+               <div class="flex flex-wrap items-start justify-between gap-3">
+                    <div>
+                         <h1 class="label-primary !mb-1 text-2xl">Sponsored fees &amp; reserves</h1>
+                         <p class="text-secondary !mb-0 max-w-3xl">Fund transaction fees or ledger reserves for another account, transfer reserve sponsorship, and review sponsor signatures.</p>
+                    </div>
+                    <a class="text-sm font-medium text-green-700 underline underline-offset-4 hover:text-green-800 dark:text-green-400" href="https://xls.xrpl.org/xls/XLS-0068-sponsored-fees-and-reserves.html" target="_blank" rel="noopener noreferrer">Read XLS-0068</a>
                </div>
-               <a class="text-sm font-medium text-green-700 underline underline-offset-4 hover:text-green-800 dark:text-green-400" href="https://xls.xrpl.org/xls/XLS-0068-sponsored-fees-and-reserves.html" target="_blank" rel="noopener noreferrer">Read XLS-0068</a>
-          </div>
-     </div> -->
+          </div> -->
 
-     <!-- Menu / Tabs -->
-     <app-tab-menu-with-info [tabs]="menuTabs" [active]="tab" [metaMap]="tabMeta" (activeChange)="setTab($event)" />
+          <!-- Menu / Tabs -->
+          <app-tab-menu-with-info [tabs]="menuTabs" [active]="tab" [metaMap]="tabMeta" (activeChange)="setTab($event)" />
 
-     <!-- Warning Message -->
-     @if (txUiService.warningMessage) {
-     <app-warning-message [warningMessage]="safeWarningMessage()"></app-warning-message>
-     } @if (tab === 'manage') {
-     <app-sponsorship-manage [destinationItems]="destinationItems()" />
-     } @else if (tab === 'transfer') {
-     <app-sponsorship-transfer [destinationItems]="destinationItems()" />
-     } @else if (tab === 'delete') {
-     <app-sponsorship-delete [destinationItems]="destinationItems()" />
-     } @else if (tab === 'cosign') {
-     <app-sponsorship-cosign />
-     } @else if (tab === 'ledger') {
-     <app-sponsorship-ledger />
-     }
-
-     <!-- Transaction Options -->
-     <app-transaction-options [showWhenTab]="['manage', 'delete', 'transfer']" [activeTab]="sponsorshipViewModel.activeTab" [multiSigningEnabled]="accountConfiguratorStoreService.multiSigningEnabled()" [regularKeySigningEnabled]="accountConfiguratorStoreService.regularKeySigningEnabled()" />
-
-     <!-- Action Buttons -->
-     <div class="main-button-section">
-          @if (tab === 'manage') {
-          <app-button-tooltip [tooltipText]="getButtonTooltip()">
-               <button type="button" class="btn-primary" [class.opacity-50]="!canPerformAction()" [disabled]="false" [attr.aria-disabled]="!canPerformAction()" [attr.tabindex]="!canPerformAction() ? 0 : null" (click)="canPerformAction() ? submitSponsorshipSet() : null">{{ sponsorshipViewModel.manageButtonLabel() }}</button>
-          </app-button-tooltip>
-          } @else if (tab === 'delete') {
-          <app-button-tooltip [tooltipText]="getButtonTooltip()">
-               <button type="button" class="btn-primary" [class.opacity-50]="!canPerformAction()" [disabled]="false" [attr.aria-disabled]="!canPerformAction()" [attr.tabindex]="!canPerformAction() ? 0 : null" (click)="canPerformAction() ? submitSponsorshipSet(true) : null">{{ sponsorshipViewModel.deleteButtonLabel() }}</button>
-          </app-button-tooltip>
-          } @else if (tab === 'transfer') {
-          <app-button-tooltip [tooltipText]="getButtonTooltip()">
-               <button type="button" class="btn-primary" [class.opacity-50]="!canPerformAction()" [disabled]="false" [attr.aria-disabled]="!canPerformAction()" [attr.tabindex]="!canPerformAction() ? 0 : null" (click)="canPerformAction() ? submitSponsorshipTransfer() : null">{{ sponsorshipViewModel.transferButtonLabel() }}</button>
-          </app-button-tooltip>
-          } @else if (tab === 'cosign') {
-          <app-button-tooltip [tooltipText]="getButtonTooltip()">
-               <button type="button" class="btn-primary" [class.opacity-50]="!canPerformAction()" [disabled]="false" [attr.aria-disabled]="!canPerformAction()" [attr.tabindex]="!canPerformAction() ? 0 : null" (click)="canPerformAction() ? signAsSponsor() : null">Add Sponsor Signature</button>
-          </app-button-tooltip>
-          } @else if (tab === 'ledger') {
-          <app-button-tooltip [tooltipText]="getButtonTooltip()">
-               <button type="button" class="btn-primary" [class.opacity-50]="!canPerformAction()" [disabled]="false" [attr.aria-disabled]="!canPerformAction()" [attr.tabindex]="!canPerformAction() ? 0 : null" (click)="canPerformAction() ? getAccountDetails(true) : null">{{ sponsorshipStore.isLedgerLoading() ? 'Refreshing…' : 'Refresh ledger data' }}</button>
-          </app-button-tooltip>
+          <!-- Warning Message -->
+          @if (txUiService.warningMessage) {
+          <app-warning-message [warningMessage]="safeWarningMessage()"></app-warning-message>
           }
-          <div class="right-buttons">
-               <app-button-tooltip [tooltipText]="!isIdle() ? 'Wait for the current transaction to finish.' : ''">
-                    <button type="button" class="btn-secondary" [disabled]="!isIdle() || !hasWallets()" (click)="clearFields()">Clear Fields</button>
-               </app-button-tooltip>
-          </div>
+
+          <!-- Main Form Area -->
+          <form #theForm="ngForm">
+               @if (tab === 'manage') {
+               <app-sponsorship-manage [destinationItems]="destinationItems()" />
+               } @else if (tab === 'transfer') {
+               <app-sponsorship-transfer [destinationItems]="destinationItems()" />
+               } @else if (tab === 'delete') {
+               <app-sponsorship-delete [destinationItems]="destinationItems()" />
+               } @else if (tab === 'cosign') {
+               <app-sponsorship-cosign />
+               } @else if (tab === 'ledger') {
+               <app-sponsorship-ledger />
+               }
+
+               <!-- Transaction Options -->
+               <app-transaction-options [showWhenTab]="['manage', 'delete', 'transfer']" [activeTab]="sponsorshipViewModel.activeTab" [multiSigningEnabled]="accountConfiguratorStoreService.multiSigningEnabled()" [regularKeySigningEnabled]="accountConfiguratorStoreService.regularKeySigningEnabled()" />
+
+               <!-- Action Buttons -->
+               <div class="main-button-section" [class.sponsorship-action-bordered]="tab === 'cosign' || tab === 'ledger'">
+                    <app-button-tooltip [tooltipText]="getButtonTooltip()">
+                         @if (tab === 'manage') {
+                         <button type="button" class="btn-primary" [class.opacity-50]="!canPerformAction()" [disabled]="false" [attr.aria-disabled]="!canPerformAction()" [attr.tabindex]="!canPerformAction() ? 0 : null" (click)="canPerformAction() ? submitSponsorshipSet() : null">{{ sponsorshipViewModel.manageButtonLabel() }}</button>
+                         } @else if (tab === 'delete') {
+                         <button type="button" class="btn-primary" [class.opacity-50]="!canPerformAction()" [disabled]="false" [attr.aria-disabled]="!canPerformAction()" [attr.tabindex]="!canPerformAction() ? 0 : null" (click)="canPerformAction() ? submitSponsorshipSet(true) : null">{{ sponsorshipViewModel.deleteButtonLabel() }}</button>
+                         } @else if (tab === 'transfer') {
+                         <button type="button" class="btn-primary" [class.opacity-50]="!canPerformAction()" [disabled]="false" [attr.aria-disabled]="!canPerformAction()" [attr.tabindex]="!canPerformAction() ? 0 : null" (click)="canPerformAction() ? submitSponsorshipTransfer() : null">{{ sponsorshipViewModel.transferButtonLabel() }}</button>
+                         } @else if (tab === 'cosign') {
+                         <button type="button" class="btn-primary" [class.opacity-50]="!canPerformAction()" [disabled]="false" [attr.aria-disabled]="!canPerformAction()" [attr.tabindex]="!canPerformAction() ? 0 : null" (click)="canPerformAction() ? signAsSponsor() : null">Add Sponsor Signature</button>
+                         } @else if (tab === 'ledger') {
+                         <button type="button" class="btn-primary" [class.opacity-50]="!canPerformAction()" [disabled]="false" [attr.aria-disabled]="!canPerformAction()" [attr.tabindex]="!canPerformAction() ? 0 : null" (click)="canPerformAction() ? getAccountDetails(true) : null">{{ sponsorshipStore.isLedgerLoading() ? 'Refreshing…' : 'Refresh ledger data' }}</button>
+                         }
+                    </app-button-tooltip>
+
+                    <!-- Clear Fields -->
+                    <div class="right-buttons">
+                         <app-button-tooltip [tooltipText]="!isIdle() ? 'Wait for the current transaction to finish.' : ''">
+                              <button type="button" class="btn-secondary" [disabled]="!isIdle() || !hasWallets()" (click)="clearFields()">Clear Fields</button>
+                         </app-button-tooltip>
+                    </div>
+               </div>
+
+               <!-- Execution Time -->
+               @if (executionTime()) {
+               <app-execution-time-display [time]="executionTime()"></app-execution-time-display>
+               }
+
+               <!-- Transaction Preview -->
+               <app-transaction-preview></app-transaction-preview>
+          </form>
+          <!-- <p class="mt-4 px-2 text-xs text-gray-500 dark:text-gray-400">Sponsorship transactions require the Sponsor amendment to be enabled on the connected network. Fees and reserve amounts are subject to XRPL ledger rules.</p> -->
      </div>
-
-     @if (executionTime()) {
-     <app-execution-time-display [time]="executionTime()"></app-execution-time-display>
-     }
-
-     <app-transaction-preview></app-transaction-preview>
-
-     <!-- <p class="mt-4 px-2 text-xs text-gray-500 dark:text-gray-400">Sponsorship transactions require the Sponsor amendment to be enabled on the connected network. Fees and reserve amounts are subject to XRPL ledger rules.</p> -->
 </div>

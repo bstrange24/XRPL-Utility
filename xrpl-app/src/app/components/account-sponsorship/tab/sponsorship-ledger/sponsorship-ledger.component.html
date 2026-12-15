@@ -1,6 +1,6 @@
-<div class="sponsorship-workflow">
+<div class="space-y-6">
      <!-- Sponsorship Data Card -->
-     <section class="workflow-section">
+     <div class="card-base">
           <h4 class="section-heading">
                <lucide-icon name="handshake" class="section-heading-icon-green"></lucide-icon>
                Selected account sponsorship data
@@ -46,5 +46,5 @@
           } @else {
           <div class="empty-state min-h-32">{{ store.isLedgerLoading() ? 'Loading sponsorship data…' : 'No sponsorship objects or sponsored ledger entries were returned for this account.' }}</div>
           }
-     </section>
+     </div>
 </div>

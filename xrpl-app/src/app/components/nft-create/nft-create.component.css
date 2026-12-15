@@ -24,6 +24,7 @@
      margin-top: 0.75rem;
      border: 0;
      border-top: 1px solid var(--border-color) !important;
+     padding-bottom: 0.5rem;
 }
 
 :host ::ng-deep app-nft-create-fields .card-base.pt-2\.5.pb-2\.5:has(input:not(:checked)) {
@@ -61,4 +62,32 @@
 :host-context(.dark) ::ng-deep app-nft-create-fields .card-base.pt-2\.5.pb-2\.5 + .card-base {
      border: 0 !important;
      border-top: 0 !important;
+}
+
+:host ::ng-deep app-nft-flags .mt-5.border-t.border-gray-100.pt-4 {
+     border-top-width: 0;
+}
+
+:host ::ng-deep app-nft-modify > .card-base,
+:host ::ng-deep app-nft-burn .space-y-6 > .card-base,
+:host ::ng-deep app-nft-create-fields > .card-base {
+     padding-bottom: 0.5rem;
+}
+
+:host ::ng-deep app-nft-modify > .card-base {
+     margin-bottom: 1rem;
+}
+
+:host ::ng-deep app-nft-burn .space-y-6 > .card-base {
+     margin-bottom: 1rem;
+}
+
+:host:has(app-nft-create-fields) ::ng-deep app-flag-selector .mt-5.border-t.border-gray-100.pt-4 {
+     border-top-width: 0;
+}
+
+:host ::ng-deep app-nft-create-fields
+     .card-base.pt-2\.5.pb-2\.5
+     + .card-base.ng-star-inserted {
+     padding-bottom: 0.5rem;
 }

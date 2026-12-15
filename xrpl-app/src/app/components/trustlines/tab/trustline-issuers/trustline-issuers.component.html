@@ -120,6 +120,6 @@
                <app-validation-errors [errors]="removeValidationErrorMessages()" title="Remove currency / issuer validation issues:" />
           </div>
 
-          <button type="button" class="btn-red mt-5" (click)="trustlineUtilService.removeCurrentCurrencyIssuer()" [disabled]="!isIdle || !trustlineUtilService.isRemoveValid()">{{ trustlineViewModelService.removeSelectedIssuerButtonLabel() }}</button>
+          <button type="button" class="btn-red" (click)="trustlineUtilService.removeCurrentCurrencyIssuer()" [disabled]="!isIdle || !trustlineUtilService.isRemoveValid()">{{ trustlineViewModelService.removeSelectedIssuerButtonLabel() }}</button>
      </div>
 </div>

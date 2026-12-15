@@ -113,6 +113,36 @@
      cursor: not-allowed;
 }
 
+:host .fund-wallets-recipients-toolbar > button.btn-ghost:first-child {
+     background: #fff !important;
+     background-color: #fff !important;
+     border-color: #16a34a !important;
+     color: #15803d !important;
+}
+
+:host .fund-wallets-recipients-toolbar > button.btn-ghost:first-child:hover,
+:host .fund-wallets-recipients-toolbar > button.btn-ghost:first-child:active {
+     background: #f0fdf4 !important;
+     background-color: #f0fdf4 !important;
+     border-color: #15803d !important;
+     color: #166534 !important;
+}
+
+:host-context(.dark) .fund-wallets-recipients-toolbar > button.btn-ghost:first-child {
+     background: #14532d !important;
+     background-color: #14532d !important;
+     border-color: #86efac !important;
+     color: #fff !important;
+}
+
+:host-context(.dark) .fund-wallets-recipients-toolbar > button.btn-ghost:first-child:hover,
+:host-context(.dark) .fund-wallets-recipients-toolbar > button.btn-ghost:first-child:active {
+     background: #166534 !important;
+     background-color: #166534 !important;
+     border-color: #86efac !important;
+     color: #fff !important;
+}
+
 .fund-wallets-page textarea {
      height: auto;
      padding: 0.625rem 0.75rem;
@@ -153,7 +183,7 @@
 /* ---- Recipients card ---- */
 
 .fund-wallets-recipients {
-     padding: 0.5rem 0.25rem 1.5rem;
+     padding: 0.5rem 0.25rem;
      border: 0;
      border-top: 1px solid var(--border-color);
      border-bottom: 1px solid var(--border-color);

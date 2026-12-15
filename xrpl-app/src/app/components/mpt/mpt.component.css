@@ -23,12 +23,24 @@
 
 :host ::ng-deep .card-base {
      margin: 0;
-     padding: 0.5rem 0.25rem 1.5rem;
+     padding: 0.5rem 0.25rem;
      border: 0;
      border-top: 1px solid var(--border-color);
      border-radius: 0;
      background: transparent;
      box-shadow: none;
+     margin-bottom: 0.5rem !important;
+}
+
+:host ::ng-deep .card-base .space-y-6 {
+     margin-bottom: 0.5rem !important;
+}
+
+:host ::ng-deep .rounded-2xl.border.p-4.transition-all.duration-200.border-blue-200.bg-blue-50 {
+     padding-top: 1rem !important;
+     padding-bottom: 1rem !important;
+     margin-top: 7px !important;
+     margin-bottom: 1.5rem !important;
 }
 
 :host-context(.dark) ::ng-deep .card-base {
@@ -49,6 +61,25 @@
 :host ::ng-deep app-mpt-confidential app-validation-errors {
      display: block;
      margin-bottom: 1rem;
+}
+
+:host ::ng-deep app-mpt-update .mpt-mutable-fields-card.card-base.space-y-6 {
+     margin-bottom: 0 !important;
+}
+
+:host form > .card-base.pt-2\.5.pb-2\.5.mt-3 {
+     margin: 0;
+     padding: 0.625rem 0.25rem;
+     border: 0;
+     border-top: 1px solid var(--border-color);
+     border-radius: 0;
+     background: transparent;
+     box-shadow: none;
+     margin-bottom: 0 !important;
+}
+
+:host ::ng-deep .create-mpt-layout app-flag-selector .mt-5.border-t.border-gray-100.pt-4 {
+     border-top-width: 0;
 }
 
 :host ::ng-deep .card-base:hover,

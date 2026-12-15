@@ -10,9 +10,15 @@
      margin: 0;
      padding: 1.25rem 0.25rem 1.5rem;
      border: 0;
+     border-top: 1px solid var(--workflow-border);
      border-radius: 0;
      background: transparent !important;
      box-shadow: none !important;
+}
+
+:host .space-y-6 > .card-base.pt-2\.5.pb-2\.5 {
+     padding-top: 0.5rem;
+     padding-bottom: 0.5rem;
 }
 
 :host .space-y-6 > .card-base + .card-base {

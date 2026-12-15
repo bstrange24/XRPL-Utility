@@ -26,7 +26,7 @@
                     <div class="min-w-0 flex-1">
                          <!-- Currency Flow Section -->
                          @if (isCurrencyFlow() && !isDelegating()) {
-                         <div class="card-base">
+                         <div class="card-base currency-form-card">
                               <app-currency-form-section
                                    #currencyFormRef
                                    [layout]="view.currencyLayout()"
@@ -57,7 +57,7 @@
 
                          <!-- Trustline Exists Warning -->
                          @if (tab === 'setTrustline' && trustlineViewModelService.doesTrustlineExist() && !trustlineViewModelService.isSelfTrustline()) {
-                         <div class="mt-3 rounded-xl border border-amber-200 bg-amber-50 p-3">
+                         <div class="mt-3 rounded-xl border border-amber-200 bg-amber-50 p-3 trustline-exists-warning">
                               <div class="flex items-center gap-2">
                                    <ng-icon name="heroExclamationTriangle" size="20" class="text-amber-600" />
                                    <p class="text-sm text-amber-800">Trustline already exists for this currency/issuer pair.</p>
@@ -67,7 +67,7 @@
 
                          <!-- Get the computed removal status -->
                          @if (tab === 'removeTrustline') { @let removalStatus = trustlineViewModelService.canRemoveTrustline(); @if (this.hasWallets() && !removalStatus.canRemove) {
-                         <div class="mt-3 rounded-xl border border-red-200 bg-red-50 p-3">
+                         <div class="mt-3 rounded-xl border border-red-200 bg-red-50 p-3 removal-validation-warning">
                               <p class="mb-2 text-sm font-semibold text-red-800">Unable to remove trustline:</p>
                               <ul class="ml-5 list-disc space-y-1 text-sm text-red-700">
                                    @for (reason of removalStatus.reasons; track reason) {
@@ -79,10 +79,55 @@
 
                          <!-- Special Tabs -->
                          @if (tab === 'issueCurrency') {
-                         <div class="trustline-special-section">
+                         <div class="trustline-special-section" [style.padding-bottom]="'0.25rem'">
                               <app-trustline-issue [activeTab]="tab" [view]="view" [destinationItems]="destinationItems()" [permissionedDomainItems]="permissionedDomainItems()" [selectedDestinationItem]="selectedDestinationItem()" [destinationSearchQuery]="destinationSearchQuery()" [canSubmit]="canSubmit()" (performAction)="performAction()" (clearFields)="clearInputFields()" (searchQueryChange)="handleSearchQueryChange($event)" (destinationChange)="handleDestinationChange($event)">
                               </app-trustline-issue>
                          </div>
+                         <!-- <div class="card-base pt-2.5 pb-2.5 trustline-issue-options">
+                              <div class="options">
+                                   <app-toggle-slider [checked]="txUiService.wantsOptions()" (checkedChange)="onOptionalFieldsToggled($event)"> Include optional fields in transaction </app-toggle-slider>
+                                   <button type="button" (click)="toggleOptionalFieldsHelper()" class="text-gray-400 hover:text-gray-600" title="Include optional fields in transaction">
+                                        <ng-icon name="heroQuestionMarkCircle" size="14"></ng-icon>
+                                   </button>
+                              </div>
+
+                              <app-field-helper title="Optional Fields" [items]="optionalFieldsHelperItems" [show]="showOptionalFieldsHelper" />
+
+                              @if (txUiService.wantsOptions()) {
+                              <div class="flex justify-between items-start">
+                                   <h3 class="section-heading">
+                                        <lucide-icon name="settings" class="section-heading-icon-green"></lucide-icon>
+                                        Optional Fields
+                                   </h3>
+                                   <button type="button" (click)="toggleOptionalFieldsHelper()" class="text-gray-400 hover:text-gray-600">
+                                        <ng-icon name="heroQuestionMarkCircle" size="14" />
+                                   </button>
+                              </div>
+
+                              <div class="side-by-side-fields">
+                                   <div>
+                                        <div class="field-label">
+                                             <label for="destinationTag" class="label-primary">Destination Tag</label>
+                                        </div>
+                                        <div class="flex items-center gap-2">
+                                             <p class="text-secondary">Destination Tag identifies the recipient within a shared address. Required if the receiving address belongs to an exchange or custodian.</p>
+                                             <button type="button" (click)="toggleDestinationTagHelper()" class="text-gray-400 hover:text-gray-600 pb-2">
+                                                  <ng-icon name="heroQuestionMarkCircle" size="14" />
+                                             </button>
+                                        </div>
+                                        <input type="number" name="trustlineDestinationTag" class="input-base-with-validation" app-focus-border [isValid]="!isDestinationTagInvalid()" [isInvalid]="isDestinationTagInvalid()" [ngModel]="xrplTxOptionsStore.destinationTag()" (ngModelChange)="xrplTxOptionsStore.setField('destinationTag', $event)" placeholder="e.g. 1123456" step="1" min="0" max="4294967295" />
+                                        <app-field-helper title="Destination Tag" [items]="iouDestinationTagHelperItems" [show]="showIouDestinationTagHelper" />
+                                   </div>
+                                   <div>
+                                        <div class="field-label">
+                                             <label for="trustlineDomainId" class="label-primary">Permissioned Domain</label>
+                                        </div>
+                                        <p class="text-secondary">Select a Permissioned Domain owned by the selected account.</p>
+                                        <app-select-search-dropdown [items]="permissionedDomainItems()" [value]="selectedPermissionedDomainItem()" (valueChange)="onPermissionedDomainSelected($event)" placeholder="Select a Permissioned Domain ID..." emptyMessage="No Permissioned Domains found for this account" />
+                                   </div>
+                              </div>
+                              }
+                         </div> -->
                          } @if (tab === 'clawbackTokens') {
                          <div class="trustline-special-section">
                               <app-trustline-clawback [activeTab]="tab" [view]="view" [destinationItems]="destinationItems()" [selectedDestinationItem]="selectedDestinationItem()" [destinationSearchQuery]="destinationSearchQuery()" [canSubmit]="canSubmit()" (performAction)="performAction()" (clearFields)="clearInputFields()" (searchQueryChange)="handleSearchQueryChange($event)" (destinationChange)="handleDestinationChange($event)"> </app-trustline-clawback>
@@ -102,7 +147,7 @@
 
                <!-- Transaction Options -->
                @if (tab !== 'addNewIssuers') {
-               <div class="mt-6">
+               <div class="trustline-transaction-options">
                     <app-transaction-options [showWhenTab]="['setTrustline', 'removeTrustline', 'issueCurrency', 'clawbackTokens']" [activeTab]="view.activeTab" [multiSigningEnabled]="accountConfiguratorStoreService.multiSigningEnabled()" [regularKeySigningEnabled]="accountConfiguratorStoreService.regularKeySigningEnabled()">
                          @if (tab === 'setTrustline') {
                          <app-toggle-slider delegateOption [checked]="isDelegateOptionEnabled()" (checkedChange)="onDelegateOptionToggled($event)"> Delegate </app-toggle-slider>

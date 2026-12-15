@@ -12,6 +12,18 @@
      box-shadow: none;
 }
 
+:host ::ng-deep app-nft-sell .card-base {
+     padding: 0.5rem 0.25rem 0.5rem;
+}
+
+:host ::ng-deep app-nft-buy .card-base {
+     padding: 0.5rem 0.25rem 0.5rem;
+}
+
+:host ::ng-deep app-nft-cancel-offers .card-base {
+     padding: 0.5rem 0.25rem 0.5rem;
+}
+
 :host ::ng-deep app-nft-sell .card-base:hover,
 :host ::ng-deep app-nft-buy .card-base:hover,
 :host ::ng-deep app-nft-buy-offers .card-base:hover,

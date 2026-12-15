@@ -16,78 +16,75 @@
      align-items: center;
      gap: 1rem;
      min-height: 3.75rem;
-     padding: 0.85rem 0.75rem;
-     border: 0;
-     border-bottom: 1px solid #e5e7eb;
-     border-radius: 0;
-     background: transparent;
-     box-shadow: none;
+     padding: 0.75rem 1rem;
+     border: 1px solid #dfe4ea;
+     border-radius: 12px;
+     background: #f9fafb;
+     box-shadow: 0 1px 2px rgb(15 23 42 / 4%);
      cursor: pointer;
-     transition: background-color 150ms ease;
+     transition: border-color 160ms ease, box-shadow 160ms ease, background-color 160ms ease;
 }
 
 :host ::ng-deep .amm-deposit-option:not(.amm-deposit-selected):hover {
-     background: rgb(241 245 249);
+     border-color: #a7b0bc;
+     background: #f9fafb;
+     box-shadow: 0 4px 10px rgb(15 23 42 / 8%);
 }
 
 :host ::ng-deep .amm-deposit-option.amm-deposit-selected,
 :host ::ng-deep .amm-deposit-option.amm-deposit-selected:hover {
-     background: rgb(34 197 94 / 5%);
-}
-
-:host ::ng-deep .amm-deposit-option.amm-deposit-selected:hover {
-     background: rgb(34 197 94 / 10%);
+     border-color: #22c55e;
+     background: rgb(34 197 94 / 8%);
+     box-shadow: 0 0 0 3px rgb(34 197 94 / 10%);
 }
 
 :host ::ng-deep .amm-deposit-option input[type="radio"] {
-     appearance: auto;
-     -webkit-appearance: auto;
+     appearance: none;
+     -webkit-appearance: none;
      width: 15px;
      height: 15px;
      flex: 0 0 auto;
      margin: 0 0 0 auto;
-     accent-color: #16a34a;
      cursor: pointer;
+     border: 1.5px solid #9ca3af;
+     border-radius: 50%;
+     background: #ffffff;
+}
+
+:host ::ng-deep .amm-deposit-option input[type="radio"]:checked {
+     border-color: #16a34a;
+     background: radial-gradient(circle, #16a34a 0 3px, #ffffff 3.5px 100%);
 }
 
 :host-context(.dark) ::ng-deep .amm-deposit-option {
-     border: 0;
-     border-bottom: 1px solid #334155;
-     border-radius: 0;
-     background: transparent;
-     background-color: transparent;
-     box-shadow: none;
+     border: 1px solid #334155;
+     border-radius: 12px;
+     background: #111827;
+     background-color: #111827;
+     box-shadow: 0 1px 2px rgb(0 0 0 / 12%);
 }
 
 :host-context(.dark) ::ng-deep .amm-deposit-option:not(.amm-deposit-selected):hover {
-     background: rgb(148 163 184 / 10%);
-     background-color: rgb(148 163 184 / 10%);
+     border-color: #64748b;
+     background: #172033;
+     background-color: #172033;
+     box-shadow: 0 4px 12px rgb(0 0 0 / 18%);
 }
 
 :host-context(.dark) ::ng-deep .amm-deposit-option.amm-deposit-selected,
 :host-context(.dark) ::ng-deep .amm-deposit-option.amm-deposit-selected:hover {
-     background: rgba(34, 197, 94, 0.12);
-     background-color: rgba(34, 197, 94, 0.12);
+     border-color: #22c55e;
+     background: rgba(34, 197, 94, 0.14);
+     background-color: rgba(34, 197, 94, 0.14);
+     box-shadow: 0 0 0 3px rgb(34 197 94 / 12%);
 }
 
 :host-context(.dark) ::ng-deep .amm-deposit-option input[type="radio"] {
-     accent-color: #22c55e;
+     border-color: #64748b;
+     background: #111827;
 }
 
-@media (min-width: 768px) {
-     :host ::ng-deep .amm-deposit-option {
-          border-right: 1px solid #e5e7eb;
-     }
-
-     :host ::ng-deep .amm-deposit-option:last-of-type {
-          border-right: 0;
-     }
-
-     :host-context(.dark) ::ng-deep .amm-deposit-option {
-          border-right: 1px solid #334155;
-     }
-
-     :host-context(.dark) ::ng-deep .amm-deposit-option:last-of-type {
-          border-right: 0;
-     }
+:host-context(.dark) ::ng-deep .amm-deposit-option input[type="radio"]:checked {
+     border-color: #22c55e;
+     background: radial-gradient(circle, #22c55e 0 3px, #111827 3.5px 100%);
 }

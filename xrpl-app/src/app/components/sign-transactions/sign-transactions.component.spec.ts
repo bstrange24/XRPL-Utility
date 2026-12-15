@@ -115,6 +115,7 @@ describe('SignTransactionsComponent', () => {
                setField: jasmine.createSpy(),
                updateField: jasmine.createSpy(),
                setAppSigned: jasmine.createSpy(),
+               takePendingSignedBlob: jasmine.createSpy().and.returnValue(''),
                getAll: jasmine.createSpy().and.returnValue({}),
           };
           accountStore = {
@@ -187,6 +188,13 @@ describe('SignTransactionsComponent', () => {
           expect(store.setField).toHaveBeenCalledWith('selectedTransaction', 'sendXrp');
           expect(txUi.clearAllOptionsAndMessages).toHaveBeenCalled();
      });
+
+      it('should consume a valid pending signed blob on initialization', () => {
+           store.takePendingSignedBlob.and.returnValue('ABC123');
+           component.ngOnInit();
+           expect(store.setField).toHaveBeenCalledWith('outputField', 'ABC123');
+           expect(store.setAppSigned).toHaveBeenCalledWith(true);
+      });
 
      it('should switch wallets and clear matching destination', () => {
           component.selectedDestinationAddress.set('rNew');

@@ -6,6 +6,7 @@
 
 .workflow-section {
      padding: 1.25rem 0.25rem 1.5rem;
+     border-top: 1px solid var(--workflow-border);
 }
 
 .regular-key-fields {

@@ -9,3 +9,15 @@
      background-color: transparent !important;
      box-shadow: none !important;
 }
+
+/* :host ::ng-deep input[placeholder="e.g. USDC, EUR, BTC"],
+:host ::ng-deep input[placeholder="r..."],
+:host ::ng-deep app-select-search-dropdown input[placeholder="Search currency code..."],
+:host ::ng-deep app-select-search-dropdown input[placeholder="Select issuer to remove..."] {
+     margin-bottom: 1rem;
+}
+
+:host ::ng-deep app-select-search-dropdown input[placeholder="Search currency code..."] + div.absolute.right-3,
+:host ::ng-deep app-select-search-dropdown input[placeholder="Select issuer to remove..."] + div.absolute.right-3 {
+     top: 20.25px;
+} */

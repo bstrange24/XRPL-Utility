@@ -1,5 +1,5 @@
-<div class="sponsorship-workflow">
-     <section class="workflow-section">
+<div class="space-y-6">
+     <div class="card-base">
           <h4 class="section-heading">
                <lucide-icon name="handshake" class="section-heading-icon-green"></lucide-icon>
                Co-sign a transaction as sponsor
@@ -80,7 +80,7 @@
                                    </button>
                               </div>
                          </div>
-                         <textarea class="input-base-font-mono min-h-24 text-xs" readonly [value]="store.signedTransactionBlob()"></textarea>
+                         <textarea class="input-base-font-mono min-h-40 text-xs" readonly [value]="store.signedTransactionBlob()"></textarea>
                     </div>
                     <app-field-helper title="Signed transaction blob" [items]="fieldHelpers.signedBlob" [show]="showSignedBlobHelper" />
                </div>
@@ -94,10 +94,10 @@
                     }
 
                     <div class="alert-info mt-2 mb-1">
-                         <div class="alert-content"><a routerLink="/sign-transactions" class="alert-link">Click here</a> to go to the Signed Transaction page.</div>
+                    <div class="alert-content"><a routerLink="/sign-transactions" class="alert-link" (click)="goToSignTransactions()">Click here</a> to go to the Signed Transaction page.</div>
                     </div>
                </div>
           </div>
           }
-     </section>
+     </div>
 </div>

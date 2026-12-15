@@ -8,6 +8,10 @@
      box-shadow: none !important;
 }
 
+:host > .card-base {
+     padding-bottom: 0.5rem;
+}
+
 :host .card-base.pt-2\.5.pb-2\.5 {
      margin-top: 1rem;
 }

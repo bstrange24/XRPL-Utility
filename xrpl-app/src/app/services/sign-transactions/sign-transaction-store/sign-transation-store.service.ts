@@ -16,6 +16,7 @@ export interface SignTransactionState {
      selectedQuorum: number;
      flagResults: string;
      buttonLoading: ButtonLoadingState;
+     pendingSignedBlob: string;
 }
 
 const initialState: SignTransactionState = {
@@ -32,6 +33,7 @@ const initialState: SignTransactionState = {
      requiredQuorum: 0,
      selectedQuorum: 0,
      flagResults: '',
+     pendingSignedBlob: '',
      buttonLoading: {
           getJson: false,
           signed: false,
@@ -71,6 +73,7 @@ export const SignTransationStoreService = signalStore(
                     account: '',
                     txJson: '',
                     outputField: '',
+                    pendingSignedBlob: '',
                     editedTxJson: '',
                     multiSignedTxBlob: '',
                     availableSigners: [],
@@ -89,6 +92,16 @@ export const SignTransationStoreService = signalStore(
 
           setAppSigned(value: boolean) {
                patchState(store, { isAppSigned: value });
+          },
+
+          setPendingSignedBlob(value: string) {
+               patchState(store, { pendingSignedBlob: value.trim() });
+          },
+
+          takePendingSignedBlob(): string {
+               const value = store.pendingSignedBlob();
+               patchState(store, { pendingSignedBlob: '' });
+               return value;
           },
 
           /** Snapshot */

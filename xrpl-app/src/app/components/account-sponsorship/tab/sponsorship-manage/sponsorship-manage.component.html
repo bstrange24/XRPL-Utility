@@ -1,30 +1,49 @@
-<div class="sponsorship-workflow">
+<div class="space-y-6">
      <!-- Sponsorship Details Card -->
-     <section class="workflow-section">
+     <div class="card-base">
           <h4 class="section-heading">
                <lucide-icon name="handshake" class="section-heading-icon-green"></lucide-icon>
                Prefunded sponsorship relationship
           </h4>
           <!-- <p class="text-secondary">Create or update the on-ledger budget used to cover a sponsee's fees and reserves.</p> -->
 
-          <div class="space-y-2">
-               <div>
-                    <div class="field-label">
-                         <label for="sponseeAccount" class="label-primary">Sponsee account <span class="text-red-500">*</span></label>
-                    </div>
+          <div class="side-by-side-fields">
+               <!-- Sponsee account -->
+               <div class="space-y-2">
+                    <div>
+                         <div class="field-label">
+                              <label for="sponseeAccount" class="label-primary">Sponsee account <span class="text-red-500">*</span></label>
+                         </div>
 
-                    <div class="flex items-center gap-2">
-                         <p class="text-secondary">Select or enter the sponsee account for this sponsorship relationship.</p>
-                         <button type="button" (click)="toggleHelper(showCounterpartyHelper)" class="text-gray-400 hover:text-gray-600 pb-2">
-                              <ng-icon name="heroQuestionMarkCircle" size="14" />
-                         </button>
+                         <div class="flex items-center gap-2">
+                              <p class="text-secondary">Select or enter the sponsee account for this sponsorship relationship.</p>
+                              <button type="button" (click)="toggleHelper(showCounterpartyHelper)" class="text-gray-400 hover:text-gray-600 pb-2">
+                                   <ng-icon name="heroQuestionMarkCircle" size="14" />
+                              </button>
+                         </div>
+                         <app-select-search-dropdown app-focus-border [validateXrpAddress]="true" [showClearButton]="true" [clearOnEscape]="true" [validateOn]="'blur'" [closeWhenInvalid]="true" [items]="destinationItems()" [value]="selectedSponseeItem()" [searchQueryInput]="sponseeSearchQuery()" (searchQueryChange)="onSponseeSearchQueryChange($event)" (valueChange)="onSponseeSelected($event)" placeholder="Enter or select sponsee account address" />
                     </div>
-                    <app-select-search-dropdown app-focus-border [validateXrpAddress]="true" [showClearButton]="true" [clearOnEscape]="true" [validateOn]="'blur'" [closeWhenInvalid]="true" [items]="destinationItems()" [value]="selectedSponseeItem()" [searchQueryInput]="sponseeSearchQuery()" (searchQueryChange)="onSponseeSearchQueryChange($event)" (valueChange)="onSponseeSelected($event)" placeholder="Enter or select sponsee account address" />
+                    <app-field-helper title="Counterparty account" [items]="fieldHelpers.counterparty" [show]="showCounterpartyHelper" />
                </div>
-               <app-field-helper title="Counterparty account" [items]="fieldHelpers.counterparty" [show]="showCounterpartyHelper" />
+
+               <!-- Reserve allowance change -->
+               <div class="space-y-2">
+                    <div>
+                         <div class="field-label">
+                              <label for="escrowCurrencyCode" class="label-primary">Reserve allowance change <span class="text-red-500">*</span></label>
+                         </div>
+                         <div class="flex items-center gap-2">
+                              <p class="text-secondary">Adjust how many future owner reserves the sponsor covers.</p>
+                              <button type="button" (click)="toggleHelper(showReserveAllowanceHelper)" class="text-gray-400 hover:text-gray-600 pb-2">
+                                   <ng-icon name="heroQuestionMarkCircle" size="14" />
+                              </button>
+                         </div>
+                         <input class="input-base" type="number" step="1" [ngModel]="store.ownerCountDelta()" (ngModelChange)="setNumericField('ownerCountDelta', $event)" placeholder="e.g. 3 or -1" />
+                    </div>
+                    <app-field-helper title="Reserve allowance change" [items]="fieldHelpers.reserveAllowance" [show]="showReserveAllowanceHelper" />
+               </div>
           </div>
 
-          <!-- Fees -->
           <div class="side-by-side-fields mt-3">
                <!-- Fee budget change -->
                <div class="space-y-2">
@@ -63,25 +82,8 @@
                </div>
           </div>
 
-          <!-- Reserve allowance change -->
-          <div class="space-y-2 mt-3">
-               <div>
-                    <div class="field-label">
-                         <label for="escrowCurrencyCode" class="label-primary">Reserve allowance change <span class="text-red-500">*</span></label>
-                    </div>
-                    <div class="flex items-center gap-2">
-                         <p class="text-secondary">Adjust how many future owner reserves the sponsor covers.</p>
-                         <button type="button" (click)="toggleHelper(showReserveAllowanceHelper)" class="text-gray-400 hover:text-gray-600 pb-2">
-                              <ng-icon name="heroQuestionMarkCircle" size="14" />
-                         </button>
-                    </div>
-                    <input class="input-base" type="number" step="1" [ngModel]="store.ownerCountDelta()" (ngModelChange)="setNumericField('ownerCountDelta', $event)" placeholder="e.g. 3 or -1" />
-               </div>
-               <app-field-helper title="Reserve allowance change" [items]="fieldHelpers.reserveAllowance" [show]="showReserveAllowanceHelper" />
-          </div>
-
-          <!-- Signature -->
           <div class="side-by-side-fields mt-3">
+               <!-- Signature -->
                <div class="space-y-2">
                     <div>
                          <div class="field-label">
@@ -97,6 +99,8 @@
                     </div>
                     <app-field-helper title="Fee signature requirement" [items]="fieldHelpers.feeSignature" [show]="showFeeSignatureHelper" />
                </div>
+
+               <!-- Reserve signature -->
                <div class="space-y-2">
                     <div>
                          <div class="field-label">
@@ -113,5 +117,5 @@
                     <app-field-helper title="Reserve signature requirement" [items]="fieldHelpers.reserveSignature" [show]="showReserveSignatureHelper" />
                </div>
           </div>
-     </section>
+     </div>
 </div>

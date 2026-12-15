@@ -8,6 +8,8 @@ import { FieldHelperComponent } from '../../../shared/field-helper/field-helper.
 import { SPONSORSHIP_FIELD_HELPERS } from '../../constants/sponsorship.constants';
 import { LucideAngularModule } from 'lucide-angular';
 import { RouterLink } from '@angular/router';
+import { SignTransationStoreService } from '../../../../services/sign-transactions/sign-transaction-store/sign-transation-store.service';
+import { SignTransactionValidatorService } from '../../../../services/shared/validators/sign-transaction-validator/sign-transaction-validator.service';
 
 @Component({
      selector: 'app-sponsorship-cosign',
@@ -23,6 +25,8 @@ export class SponsorshipCosignComponent {
      readonly showSignedBlobHelper = signal(false);
      readonly showSignedTxJson = signal(false);
      private readonly copyUtilService = inject(CopyUtilService);
+     private readonly signTransactionStore = inject(SignTransationStoreService);
+     private readonly signTransactionValidator = inject(SignTransactionValidatorService);
 
      updateInput(value: string): void {
           this.store.setField('signedTransactionInput', value);
@@ -61,5 +65,12 @@ export class SponsorshipCosignComponent {
 
      clearSignedBlob(): void {
           this.store.clearSignedTransaction();
+     }
+
+     goToSignTransactions(): void {
+          const blob = this.store.signedTransactionBlob().trim();
+          if (!this.signTransactionValidator.isValidBlob(blob)) return;
+
+          this.signTransactionStore.setPendingSignedBlob(blob);
      }
 }

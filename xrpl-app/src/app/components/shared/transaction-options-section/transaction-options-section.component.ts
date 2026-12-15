@@ -29,6 +29,7 @@ import { SelectItem, SelectSearchDropdownComponent } from '../ui-components/sele
 import { OverlayModule } from '@angular/cdk/overlay';
 import { ThemeService } from '../../../services/utils/theme/theme.service';
 import { toSignal } from '@angular/core/rxjs-interop';
+import { VaultStoreService } from '../../../services/vault/vault-store/vault-store.service';
 
 @Component({
      selector: 'app-transaction-options-section',
@@ -58,6 +59,7 @@ export class TransactionOptionsSectionComponent {
      public readonly credentialValidatorService = inject(CredentialValidatorService);
      public readonly paymentChannelValidatorService = inject(PaymentChannelValidatorService);
      public readonly checkValidatorService = inject(CheckValidatorService);
+     public readonly vaultStoreService = inject(VaultStoreService);
      permissionedDomainItems = input<SelectItem[]>([]);
 
      // === Helper Items ===
@@ -66,8 +68,13 @@ export class TransactionOptionsSectionComponent {
      readonly paymentChannelHelperItems = AppConstants.PAYMENT_CHANNEL_HELPER_ITEMS;
      readonly paymentOptionsHelperItems = AppConstants.PAYMENT_OPTIONS_HELPER_ITEMS;
      readonly deleteOptionsHelperItems = AppConstants.DELETE_OPTIONS_HELPER_ITEMS;
+     readonly issueCurrencyHelperItems = AppConstants.ISSUE_CURRENCY_HELPER_ITEMS;
+     readonly domainIdHelperItems = AppConstants.DOMAIN_ID_HELPER_ITEMS;
+     readonly showDomainIdHelper = signal(false);
+     readonly vaultMetaDataHelperItems = AppConstants.URI_HELPER_ITEMS;
+     readonly showVaultMetaDataHelper = signal(false);
 
-     activeTab = input.required<'sendXrp' | 'createCredential' | 'createPaymentChannel' | 'fundPaymentChannel' | 'acceptCredential' | 'deleteCredential' | 'verifyCredential' | 'cashCheck' | 'cancelCheck' | 'createCheck' | 'deleteAccount' | 'set' | 'delete' | 'accept' | 'verify' | 'setPermissionedDomain' | 'deletePermissionedDomain'>();
+     activeTab = input.required<'sendXrp' | 'createCredential' | 'createPaymentChannel' | 'fundPaymentChannel' | 'acceptCredential' | 'deleteCredential' | 'verifyCredential' | 'cashCheck' | 'cancelCheck' | 'createCheck' | 'deleteAccount' | 'set' | 'delete' | 'accept' | 'verify' | 'setPermissionedDomain' | 'deletePermissionedDomain' | 'issueCurrency' | 'createMpt' | 'createVault'>();
      @Input() wantsOptions: boolean = this.txUiService.wantsOptions();
      optionsValidationChange = output<{
           hasError: boolean;
@@ -89,6 +96,7 @@ export class TransactionOptionsSectionComponent {
      showCredentialOptionsHelper = signal(false);
      showPaymentChannelHelper = signal(false);
      showPaymentOptionsHelper = signal(false);
+     showIssueCurrencyHelper = signal(false);
      showDeleteOptionsHelper = signal(false);
 
      constructor() {
@@ -254,12 +262,28 @@ export class TransactionOptionsSectionComponent {
                }
           }
 
+          // Create MPT Tab
+          if (currentTab === 'createMpt' && this.permissionedDomainStoreService.domainId()) {
+               if (this.domainIdValidatorService.hasInvalidDomainId()) {
+                    errors.push('Must be a valid Permissioned Domain ID (hex string)');
+               }
+          }
+
           if (currentTab === 'deleteAccount') {
                if (!this.tagValidatorService.isDestinationTagValid()) {
                     errors.push('Destination Tag must be a positive number');
                }
                if (!this.tagValidatorService.isSourceTagValid()) {
                     errors.push('Source Tag must be a positive number');
+               }
+          }
+
+          if (currentTab === 'createVault') {
+               if (this.domainIdValidatorService.hasInvalidDomainId()) {
+                    errors.push('Domain ID must contain an even number of hexadecimal characters.');
+               }
+               if (this.vaultMetadataError()) {
+                    errors.push(this.vaultMetadataError());
                }
           }
 
@@ -323,7 +347,24 @@ export class TransactionOptionsSectionComponent {
 
      onPermissionedDomainSelected(item: SelectItem | null): void {
           this.domainid = item?.id ?? '';
+          this.vaultStoreService.setField('domainId', item?.id ?? '');
      }
+
+     get vaultMetaData(): string {
+          return this.vaultStoreService.vaultMetaData() ?? '';
+     }
+
+     set vaultMetaData(value: string) {
+          this.vaultStoreService.setField('vaultMetaData', value);
+     }
+
+     vaultMetadataByteLength = computed(() => new TextEncoder().encode(this.vaultMetaData).length);
+
+     vaultMetadataError = computed(() => {
+          const metadata = this.vaultMetaData.trim();
+          if (!metadata) return '';
+          return this.vaultMetadataByteLength() > 256 ? 'Vault metadata exceeds 256 bytes.' : '';
+     });
 
      // Toggle Methods
      toggleOptionalFieldsHelper() {
@@ -340,6 +381,18 @@ export class TransactionOptionsSectionComponent {
 
      togglePaymentOptionsHelper() {
           this.showPaymentOptionsHelper.set(!this.showPaymentOptionsHelper());
+     }
+
+     toggleIssueCurrencyHelper() {
+          this.showIssueCurrencyHelper.set(!this.showIssueCurrencyHelper());
+     }
+
+     toggleDomainIdHelper() {
+          this.showDomainIdHelper.set(!this.showDomainIdHelper());
+     }
+
+     toggleVaultMetaDataHelper() {
+          this.showVaultMetaDataHelper.update(value => !value);
      }
 
      toggleDeleteOptionsHelper() {

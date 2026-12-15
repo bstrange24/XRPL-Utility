@@ -8,13 +8,53 @@
      box-shadow: none;
 }
 
+:host ::ng-deep app-trustline-issuers .card-base {
+     padding-bottom: 0.5rem;
+}
+
+:host ::ng-deep .trustline-transaction-options {
+     margin-top: 0;
+}
+
+:host ::ng-deep .currency-form-card {
+     padding-bottom: 0.5rem;
+     margin-top: 0 !important;
+     margin-bottom: 1rem;
+}
+
+:host ::ng-deep .trustline-issue-options.card-base.pt-2\.5.pb-2\.5 {
+     margin: 0;
+     padding: 0.625rem 0.25rem;
+     border: 0;
+     border-top: 1px solid var(--border-color);
+     border-radius: 0;
+     background: transparent;
+     box-shadow: none;
+}
+
 :host ::ng-deep .card-base.pt-2\.5 {
      padding-top: 0.625rem;
      padding-bottom: 0.625rem;
 }
 
-:host ::ng-deep app-trustline-issue .card-base.pt-2\.5 > .side-by-side-fields {
+:host ::ng-deep app-trustline-issue .card-base.pt-2\.5>.side-by-side-fields {
      margin-top: 1rem;
+}
+
+:host ::ng-deep app-trustline-issue > .card-base {
+     padding-bottom: 0.5rem;
+}
+
+:host ::ng-deep app-trustline-issue > .card-base > .options {
+     border-bottom: 0;
+}
+
+:host ::ng-deep app-trustline-issue .card-base.pt-2\.5.pb-2\.5 {
+     margin-top: 1.5rem;
+     margin-bottom: 0;
+     padding-top: 0.625rem;
+     padding-bottom: 0.625rem;
+     border-bottom: 1px solid var(--border-color);
 }
 
 :host ::ng-deep div.rounded-2xl.border.border-gray-200.bg-white.p-5.mt-5 {
@@ -37,6 +77,10 @@
      box-shadow: none !important;
 }
 
+:host-context(.dark) ::ng-deep app-trustline-issue .card-base.pt-2\.5.pb-2\.5 {
+     border-bottom: 1px solid var(--dark-border);
+}
+
 :host div.rounded-2xl.border.border-gray-200.bg-white.p-5.mt-5,
 :host-context(.dark) div.rounded-2xl.border.border-gray-200.bg-white.p-5.mt-5 {
      margin-top: 0;
@@ -52,13 +96,42 @@
 :host .trustline-special-section,
 :host-context(.dark) .trustline-special-section {
      margin-top: 0;
-     padding: 0.5rem 0.25rem 1.5rem;
+     padding: 0.5rem 0.25rem;
      border: 0;
      border-top: 1px solid var(--border-color);
      border-radius: 0;
      background: transparent !important;
      background-color: transparent !important;
      box-shadow: none !important;
+}
+
+:host ::ng-deep .trustline-special-section:has(app-trustline-issue) {
+     margin-bottom: 0;
+}
+
+:host ::ng-deep .trustline-special-section:has(app-trustline-clawback) {
+     margin-bottom: 1rem;
+}
+
+:host ::ng-deep .removal-validation-warning {
+     margin-bottom: 1rem;
+}
+
+:host ::ng-deep .trustline-exists-warning {
+     margin-bottom: 1rem;
+}
+
+:host ::ng-deep app-trustline-issue app-select-search-dropdown input[placeholder="Enter or select destination address"] {
+     margin-bottom: 1rem;
+}
+
+:host ::ng-deep app-trustline-issue app-select-search-dropdown input[placeholder="Enter or select destination address"] + div.absolute.right-3 {
+     top: 20.25px;
+}
+
+:host ::ng-deep form > .flex.flex-col.gap-6.lg\:flex-row > .min-w-0.flex-1 {
+     border-bottom-width: 0;
+     border-bottom-style: none;
 }
 
 :host ::ng-deep .card-base:hover,

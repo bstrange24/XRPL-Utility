@@ -16,11 +16,12 @@ import { ThemeService } from '../../../../services/utils/theme/theme.service';
 import { toSignal } from '@angular/core/rxjs-interop';
 import { ValidationErrorsComponent } from '../../../shared/validation-errors/validation-errors.component';
 import * as xrpl from 'xrpl';
+import { TransactionOptionsSectionComponent } from '../../../shared/transaction-options-section/transaction-options-section.component';
 
 @Component({
      selector: 'app-trustline-issue',
      standalone: true,
-     imports: [CommonModule, FormsModule, FieldHelperComponent, FocusBorderDirective, SelectSearchDropdownComponent, NgIcon, ToggleSliderComponent, ValidationErrorsComponent],
+     imports: [CommonModule, FormsModule, FieldHelperComponent, FocusBorderDirective, SelectSearchDropdownComponent, NgIcon, ToggleSliderComponent, ValidationErrorsComponent, TransactionOptionsSectionComponent],
      templateUrl: './trustline-issue.component.html',
      styleUrl: './trustline-issue.component.css',
      changeDetection: ChangeDetectionStrategy.OnPush,
@@ -38,6 +39,10 @@ export class TrustlineIssueComponent {
      readonly iouDestinationHelperItems = AppConstants.IOU_DESTINATION_HELPER_ITEMS;
      readonly iouDestinationTagHelperItems = AppConstants.IOU_DESTINATION_TAG_HELPER_ITEMS;
      readonly optionalFieldsHelperItems = AppConstants.OPTIONAL_FIELDS_HELPER_ITEMS;
+
+     private readonly optionsHasError = signal(false);
+     private readonly optionsErrorMsg = signal('');
+     private readonly optionsErrors = signal<string[]>([]);
 
      @Input() activeTab!: 'issueCurrency' | 'clawbackTokens';
      @Input() destinationTag: string = '';
@@ -122,6 +127,12 @@ export class TrustlineIssueComponent {
                this.xrplTxOptionsStore.setField('destinationTag', '');
                this.permissionedDomainStoreService.setField('domainId', '');
           }
+     }
+
+     onOptionsValidationChange(validation: { hasError: boolean; message: string; errors: string[] }) {
+          this.optionsHasError.set(validation.hasError);
+          this.optionsErrorMsg.set(validation.message || '');
+          this.optionsErrors.set(validation.errors || []);
      }
 
      // Toggle Methods

@@ -1,11 +1,12 @@
 :host ::ng-deep app-workflow-stepper .card-base-sm {
      margin: 0 0 0.75rem;
-     padding: 0.5rem 0.25rem 1.5rem;
+     padding: 0.5rem 0.25rem 0.5rem;
      border: 0;
      border-top: 0 !important;
      border-radius: 0;
-     background: transparent;
-     box-shadow: none;
+     background: transparent !important;
+     background-color: transparent !important;
+     box-shadow: none !important;
 }
 
 :host ::ng-deep app-vault-create .card-base,
@@ -30,22 +31,44 @@
      box-shadow: none;
 }
 
+:host app-workflow-stepper .card-base-sm {
+     margin: 0 0 0.75rem;
+     padding: 0.5rem 0.25rem 0.5rem;
+     border: 0;
+     border-top: 0 !important;
+     border-radius: 0;
+     background: transparent !important;
+     background-color: transparent !important;
+     box-shadow: none !important;
+}
+
+:host-context(.dark) ::ng-deep app-workflow-stepper .card-base-sm:hover {
+     background: transparent !important;
+     background-color: transparent !important;
+     box-shadow: none !important;
+}
+
 :host ::ng-deep app-vault-create .card-base.pt-2\.5,
 :host ::ng-deep app-vault-set .card-base.pt-2\.5 {
      margin-top: 0.75rem;
+     padding-bottom: 0.5rem;
      border: 0;
      border-top: 1px solid var(--border-color) !important;
 }
 
-:host ::ng-deep app-vault-create .card-base.pt-2\.5 + .card-base,
-:host ::ng-deep app-vault-set .card-base.pt-2\.5 + .card-base {
+:host ::ng-deep app-vault-set>.card-base {
+     padding-bottom: 0.5rem;
+}
+
+:host ::ng-deep app-vault-create .card-base.pt-2\.5+.card-base,
+:host ::ng-deep app-vault-set .card-base.pt-2\.5+.card-base {
      margin-top: 1rem;
      border: 0 !important;
      border-top: 0 !important;
 }
 
-:host ::ng-deep app-vault-create .card-base.pt-2\.5 > .space-y-6,
-:host ::ng-deep app-vault-set .card-base.pt-2\.5 > .space-y-6 {
+:host ::ng-deep app-vault-create .card-base.pt-2\.5>.space-y-6,
+:host ::ng-deep app-vault-set .card-base.pt-2\.5>.space-y-6 {
      margin-top: 1rem;
 }
 

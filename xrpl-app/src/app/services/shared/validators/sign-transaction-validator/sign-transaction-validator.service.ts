@@ -12,10 +12,8 @@ export class SignTransactionValidatorService {
 
      isValidBlob(blob: string): boolean {
           if (!blob) return false;
-
-          // Check if it's non-empty and has reasonable length
           const trimmed = blob.trim();
-          return trimmed.length > 0 && trimmed.length < 100000; // Max 100k chars
+          return /^[0-9a-fA-F]+$/.test(trimmed) && trimmed.length >= 64 && trimmed.length < 100000;
      }
 
      validateBlob() {

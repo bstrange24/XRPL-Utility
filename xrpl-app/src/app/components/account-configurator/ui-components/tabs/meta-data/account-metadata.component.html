@@ -203,7 +203,11 @@
      @if (!isDelegateOptionEnabled()) {
      <section class="workflow-section compact-section">
           <div class="space-y-3">
-               <div class="metadata-option-card" [class.message-key-enabled]="accountConfiguratorStoreService.isMessageKey()" (click)="onMessageKeyCardClick($event)">
+               <button type="button"
+                    class="metadata-option-card cursor-pointer transition-all"
+                    [class.message-key-enabled]="accountConfiguratorStoreService.isMessageKey()"
+                    [attr.aria-pressed]="accountConfiguratorStoreService.isMessageKey()"
+                    (click)="onMessageKeyCardClick($event)">
                     <div class="flex-1">
                          <div class="field-label">
                               <span class="label-primary"> Save Message Key </span>
@@ -211,13 +215,19 @@
 
                          <div class="flex items-center gap-2">
                               <p class="text-secondary">Public key for receiving encrypted messages.</p>
-                              <button type="button" (click)="onMessageKeyHelperClick($event)" class="text-gray-400 hover:text-gray-600 pb-2">
+                              <span role="button" tabindex="0"
+                                   (click)="onMessageKeyHelperClick($event)"
+                                   (keydown.enter)="onMessageKeyHelperClick($event)"
+                                   (keydown.space)="onMessageKeyHelperClick($event)"
+                                   class="text-gray-400 hover:text-gray-600 pb-2">
                                    <ng-icon name="heroQuestionMarkCircle" size="14" />
-                              </button>
+                              </span>
                          </div>
                     </div>
-                    <input type="checkbox" [checked]="accountConfiguratorStoreService.isMessageKey()" (change)="accountConfiguratorUtilService.toggleMessageKey()" />
-               </div>
+                    <span class="metadata-radio"
+                         [class.metadata-radio-selected]="accountConfiguratorStoreService.isMessageKey()"
+                         aria-hidden="true"></span>
+               </button>
 
                <app-field-helper title="Message Key" [items]="messageKeyHelperItems" [show]="showMessageKeyHelper" />
           </div>

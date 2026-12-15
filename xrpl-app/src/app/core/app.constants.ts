@@ -180,6 +180,7 @@ export const AppConstants = {
      PAYMENT_CHANNEL_HELPER_ITEMS: ['Destination Tag: Required by many exchanges', 'Expiration: When the payment channel automatically closes'],
      PAYMENT_OPTIONS_HELPER_ITEMS: ['Destination Tag: Helps identify recipient on shared addresses', 'Source Tag: Identifies the sender or purpose', 'Invoice ID: Unique identifier for the payment', 'Credential IDs: Used for permissioned/credential-based payments'],
      DELETE_OPTIONS_HELPER_ITEMS: ['Tags help identify the purpose of the final XRP transfer during account deletion', 'Useful when sending remaining XRP to an exchange or custodian'],
+     ISSUE_CURRENCY_HELPER_ITEMS: ['Specifies the details for issuing a new currency on the XRPL', 'Includes fields like Currency Code, Amount, and Destination', 'Ensure the destination account is prepared to receive the issued currency'],
      // Transaction Options
 
      // Permission Domain

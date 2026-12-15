@@ -52,21 +52,20 @@ import { DialogService } from '../../services/shared/dialog/dialog.service';
 import { MptAuthorizedStorageService } from '../../services/mpt/mpt-authorized-storage/mpt-authorized-storage.service';
 import { ButtonTooltipComponent } from '../shared/button-tooltip/button-tooltip.component';
 import { ToggleSliderComponent } from '../shared/toggle-slider/toggle-slider.component';
+import { TransactionOptionsSectionComponent } from '../shared/transaction-options-section/transaction-options-section.component';
 import { MptUpdateComponent } from './tab/mpt-update/mpt-update.component';
 import { MptConfidentialComponent, ConfidentialMptRequest } from './tab/mpt-confidential/mpt-confidential.component';
 import { MptConfidentialKeyStoreService } from '../../services/mpt/mpt-confidential-key-store/mpt-confidential-key-store.service';
 import { XrplTransactionOrchestratorService } from '../../services/xrpl-transaction-orchestrator/xrpl-transaction-orchestrator.service';
 import { PermissionedDomainStoreService } from '../../services/permissioned-domain/permissioned-domain-store/permissioned-domain-store.service';
 import { DomainIdValidatorService } from '../../services/shared/validators/domain-id-validator/domain-id-validator.service';
-import { FieldHelperComponent } from '../shared/field-helper/field-helper.component';
-import { SelectSearchDropdownComponent } from '../shared/ui-components/select-search-dropdown/select-search-dropdown.component';
-import { FocusBorderDirective } from '../../services/shared/focus-border/focus-border.directive';
 import { NgIcon } from '@ng-icons/core';
+import { FieldHelperComponent } from '../shared/field-helper/field-helper.component';
 
 @Component({
      selector: 'app-mpt',
      standalone: true,
-     imports: [CommonModule, FormsModule, LucideAngularModule, ButtonTooltipComponent, OverlayModule, TransactionPreviewComponent, ExecutionTimeDisplayComponent, TabMenuWithInfoComponent, WarningMessageComponent, TransactionOptionsComponent, MptAuthorizeUnauthorizeComponent, MptLockUnlockComponent, MptSendComponent, MptDestroyComponent, MptClawbackComponent, MptCreateComponent, FlagSelectorComponent, MptDelegateComponent, MptUpdateComponent, MptConfidentialComponent, ToggleSliderComponent, FieldHelperComponent, SelectSearchDropdownComponent, FocusBorderDirective, NgIcon],
+     imports: [CommonModule, FormsModule, LucideAngularModule, ButtonTooltipComponent, OverlayModule, TransactionPreviewComponent, ExecutionTimeDisplayComponent, TabMenuWithInfoComponent, WarningMessageComponent, TransactionOptionsComponent, TransactionOptionsSectionComponent, MptAuthorizeUnauthorizeComponent, MptLockUnlockComponent, MptSendComponent, MptDestroyComponent, MptClawbackComponent, MptCreateComponent, FlagSelectorComponent, MptDelegateComponent, MptUpdateComponent, MptConfidentialComponent, ToggleSliderComponent, FieldHelperComponent, NgIcon],
      templateUrl: './mpt.component.html',
      styleUrl: './mpt.component.css',
      changeDetection: ChangeDetectionStrategy.OnPush,
@@ -99,14 +98,13 @@ export class MptComponent extends WalletDestinationBase implements OnInit, OnDes
      public readonly mptFlagsConfig = MPT_FLAGS_CONFIG;
      private _jsonEditor?: JsonEditorComponent;
      public canCreateMpt = signal(false);
+     public mptOptionsValidationError = signal(false);
      public canAuthorizeMpt = signal(false);
      public mptValidationErrors = signal<string[]>([]);
      public lastIntendedDestination = signal<string>('');
      public resetTrigger = input<number>(0);
      readonly optionalFieldsHelperItems = AppConstants.OPTIONAL_FIELDS_HELPER_ITEMS;
-     readonly domainIdHelperItems = AppConstants.DOMAIN_ID_HELPER_ITEMS;
      readonly showOptionalFieldsHelper = signal(false);
-     readonly showDomainIdHelper = signal(false);
 
      readonly permissionedDomainItems = computed<SelectItem[]>(() => {
           const walletAddress = this.currentWallet()?.classicAddress;
@@ -593,6 +591,10 @@ export class MptComponent extends WalletDestinationBase implements OnInit, OnDes
           this.mptValidationErrors.set(errors);
      }
 
+     onOptionsValidationChange(event: { hasError: boolean }): void {
+          this.mptOptionsValidationError.set(event.hasError);
+     }
+
      handleDestinationChange(item: SelectItem | null) {
           const addr = item?.id || '';
           this.selectedDestinationAddress.set(addr);
@@ -661,7 +663,7 @@ export class MptComponent extends WalletDestinationBase implements OnInit, OnDes
 
           switch (tab) {
                case 'createMpt':
-                    return this.canCreateMpt();
+                    return this.canCreateMpt() && !this.mptOptionsValidationError();
 
                case 'authorizeMpt':
                case 'unauthorizeMpt':
@@ -986,21 +988,8 @@ export class MptComponent extends WalletDestinationBase implements OnInit, OnDes
           return '';
      }
 
-     readonly selectedPermissionedDomainItem = computed(() => {
-          const domainId = this.permissionedDomainStoreService.domainId();
-          return this.permissionedDomainItems().find(item => item.id === domainId) ?? null;
-     });
-
-     onPermissionedDomainSelected(item: SelectItem | null): void {
-          this.permissionedDomainStoreService.setField('domainId', item?.id ?? '');
-     }
-
      toggleOptionalFieldsHelper(): void {
           this.showOptionalFieldsHelper.update(value => !value);
-     }
-
-     toggleDomainIdHelper(): void {
-          this.showDomainIdHelper.update(value => !value);
      }
 
      toggleOptions(enabled: boolean): void {

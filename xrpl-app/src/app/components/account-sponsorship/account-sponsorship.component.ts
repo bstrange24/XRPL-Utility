@@ -37,11 +37,12 @@ import { SponsorshipManageComponent } from './tab/sponsorship-manage/sponsorship
 import { SponsorshipTransferComponent } from './tab/sponsorship-transfer/sponsorship-transfer.component';
 import { SponsorshipRequirementInfoComponent } from './ui-components/sponsorship-requirement-info/sponsorship-requirement-info.component';
 import { SponsorshipSummaryComponent } from './ui-components/sponsorship-summary/sponsorship-summary.component';
+import { FormsModule } from '@angular/forms';
 
 @Component({
      selector: 'app-account-sponsorship',
      standalone: true,
-     imports: [CommonModule, TabMenuWithInfoComponent, WarningMessageComponent, ButtonTooltipComponent, TransactionOptionsComponent, TransactionPreviewComponent, ExecutionTimeDisplayComponent, WorkflowStepperComponent, SponsorshipManageComponent, SponsorshipTransferComponent, SponsorshipCosignComponent, SponsorshipDeleteComponent, SponsorshipLedgerComponent],
+     imports: [CommonModule, TabMenuWithInfoComponent, FormsModule, WarningMessageComponent, ButtonTooltipComponent, TransactionOptionsComponent, TransactionPreviewComponent, ExecutionTimeDisplayComponent, WorkflowStepperComponent, SponsorshipManageComponent, SponsorshipTransferComponent, SponsorshipCosignComponent, SponsorshipDeleteComponent, SponsorshipLedgerComponent],
      templateUrl: './account-sponsorship.component.html',
      styleUrl: './account-sponsorship.component.css',
      changeDetection: ChangeDetectionStrategy.OnPush,
@@ -157,71 +158,73 @@ export class AccountSponsorshipComponent extends WalletDestinationBase implement
      ngOnDestroy(): void {
           this.routeQueryParamsSubscription?.unsubscribe();
           this.accountDetailsRequestId++;
-         this.rightPanelService.clearPanel();
+          this.sponsorshipStore.clearCosignTransaction();
+          this.rightPanelService.clearPanel();
      }
 
      private setRightPanel(): void {
-         const tab = this.sponsorshipViewModel.activeTab();
-         this.rightPanelService.setPanel({
-              summaryComponent: SponsorshipSummaryComponent,
-              mainComponent: SponsorshipRequirementInfoComponent,
-              summaryLabel: () => {
-                   const summary = this.sponsorshipViewModel.accountSummary();
-                   const count = (summary?.sponsorshipEntries ?? 0) + (summary?.sponsoredEntries ?? 0);
-                   return `${count} ${count === 1 ? 'Sponsorship Object' : 'Sponsorship Objects'}`;
-              },
-              executionSteps: tab === 'cosign'
-                   ? [
-                        {
-                             title: 'Co-sign as Transaction',
-                             body: 'This tab signs a transaction for a submitting account; it does not submit the transaction.',
-                        },
-                        {
-                             title: 'Step One: Wallet B constructs and signs',
-                             body: 'Construct a Payment transaction with Account set to Wallet B, Destination set to Wallet C, the XRP Amount, Sponsor set to Wallet A, and SponsorFlags set to 1. Use a reasonable Fee value before signing. Wallet A must sign the exact Fee value; changing it later invalidates the sponsor signature.',
-                        },
-                        {
-                             title: 'Step Two: Wallet A adds the sponsor signature',
-                             body: '1. Select Wallet A in the wallet panel.\n2. Paste the signed transaction JSON or blob from Wallet B.\n3. Confirm that Sponsor is Wallet A and SponsorFlags is 1.\n4. Select Add Sponsor Signature.\n5. Copy the resulting signed transaction blob containing both signatures.',
-                        },
-                        {
-                             title: 'Step Three: Wallet B submits',
-                             body: 'Return to Wallet B and paste the final signed blob into the submission interface, then submit it to the XRPL network.',
-                        },
-                        {
-                             title: 'Important Notes',
-                             body: 'The fee is deducted from the prefunded Sponsorship balance before falling back to Wallet A. The Fee cannot exceed the Sponsorship MaxFee or the transaction will fail. Sponsorship does not transfer XRP; Wallet B must hold enough XRP for the Amount transfer.',
-                        },
-                   ]
-                   : tab === 'transfer'
-                        ? [
-                             {
-                                  title: 'Transfer Reserve',
-                                  body: 'Change reserve sponsorship by ending, creating, or reassigning sponsorship.',
-                             },
-                             {
-                                  title: 'Step One: Choose the Transfer action',
-                                  body: 'End sponsorship: leave Object ID blank for account-level sponsorship or enter a 64-character ledger index for an object. If the selected wallet is the sponsor, select the sponsee; if it is the sponsee, leave that field blank.\n\nSponsor or reassign: enter an Object ID for object-level sponsorship or leave it blank for account-level sponsorship. Select the New sponsor account wallet.',
-                             },
-                             {
-                                  title: 'Step Two: Review and submit',
-                                  body: 'Review the preview and select Submit SponsorshipTransfer. Account-level create and reassign operations require signatures from the submitting account and new sponsor. A local new sponsor is signed automatically when Simulate is off.',
-                             },
-                             {
-                                  title: 'Step Three: Add the new sponsor signature if required',
-                                  body: 'If the app provides a partially signed transaction, select the new sponsor wallet, paste the transaction JSON or blob, confirm its sponsorship fields, and select Add Sponsor Signature. Copy the resulting blob containing both signatures.',
-                             },
-                             {
-                                  title: 'Step Four: Submit the final transaction',
-                                  body: 'Return to the submitting account, paste the final blob containing both signatures, and submit it to the XRPL network.',
-                             },
-                             {
-                                  title: 'Important Notes',
-                                  body: 'Sponsorship shifts reserve responsibility; it does not transfer funds. The sponsor must have enough available reserve. A multi-sign sponsor may require additional signer weight. Object-level operations affect only the selected ledger object.',
-                             },
-                        ]
-                        : null,
-         });
+          const tab = this.sponsorshipViewModel.activeTab();
+          this.rightPanelService.setPanel({
+               summaryComponent: SponsorshipSummaryComponent,
+               mainComponent: SponsorshipRequirementInfoComponent,
+               summaryLabel: () => {
+                    const summary = this.sponsorshipViewModel.accountSummary();
+                    const count = (summary?.sponsorshipEntries ?? 0) + (summary?.sponsoredEntries ?? 0);
+                    return `${count} ${count === 1 ? 'Sponsorship Object' : 'Sponsorship Objects'}`;
+               },
+               executionSteps:
+                    tab === 'cosign'
+                         ? [
+                                {
+                                     title: 'Co-sign as Transaction',
+                                     body: 'This tab signs a transaction for a submitting account; it does not submit the transaction.',
+                                },
+                                {
+                                     title: 'Step One: Wallet B constructs and signs',
+                                     body: 'Construct a Payment transaction with Account set to Wallet B, Destination set to Wallet C, the XRP Amount, Sponsor set to Wallet A, and SponsorFlags set to 1. Use a reasonable Fee value before signing. Wallet A must sign the exact Fee value; changing it later invalidates the sponsor signature.',
+                                },
+                                {
+                                     title: 'Step Two: Wallet A adds the sponsor signature',
+                                     body: '1. Select Wallet A in the wallet panel.\n2. Paste the signed transaction JSON or blob from Wallet B.\n3. Confirm that Sponsor is Wallet A and SponsorFlags is 1.\n4. Select Add Sponsor Signature.\n5. Copy the resulting signed transaction blob containing both signatures.',
+                                },
+                                {
+                                     title: 'Step Three: Wallet B submits',
+                                     body: 'Return to Wallet B and paste the final signed blob into the submission interface, then submit it to the XRPL network.',
+                                },
+                                {
+                                     title: 'Important Notes',
+                                     body: 'The fee is deducted from the prefunded Sponsorship balance before falling back to Wallet A. The Fee cannot exceed the Sponsorship MaxFee or the transaction will fail. Sponsorship does not transfer XRP; Wallet B must hold enough XRP for the Amount transfer.',
+                                },
+                           ]
+                         : tab === 'transfer'
+                           ? [
+                                  {
+                                       title: 'Transfer Reserve',
+                                       body: 'Change reserve sponsorship by ending, creating, or reassigning sponsorship.',
+                                  },
+                                  {
+                                       title: 'Step One: Choose the Transfer action',
+                                       body: 'End sponsorship: leave Object ID blank for account-level sponsorship or enter a 64-character ledger index for an object. If the selected wallet is the sponsor, select the sponsee; if it is the sponsee, leave that field blank.\n\nSponsor or reassign: enter an Object ID for object-level sponsorship or leave it blank for account-level sponsorship. Select the New sponsor account wallet.',
+                                  },
+                                  {
+                                       title: 'Step Two: Review and submit',
+                                       body: 'Review the preview and select Submit SponsorshipTransfer. Account-level create and reassign operations require signatures from the submitting account and new sponsor. A local new sponsor is signed automatically when Simulate is off.',
+                                  },
+                                  {
+                                       title: 'Step Three: Add the new sponsor signature if required',
+                                       body: 'If the app provides a partially signed transaction, select the new sponsor wallet, paste the transaction JSON or blob, confirm its sponsorship fields, and select Add Sponsor Signature. Copy the resulting blob containing both signatures.',
+                                  },
+                                  {
+                                       title: 'Step Four: Submit the final transaction',
+                                       body: 'Return to the submitting account, paste the final blob containing both signatures, and submit it to the XRPL network.',
+                                  },
+                                  {
+                                       title: 'Important Notes',
+                                       body: 'Sponsorship shifts reserve responsibility; it does not transfer funds. The sponsor must have enough available reserve. A multi-sign sponsor may require additional signer weight. Object-level operations affect only the selected ledger object.',
+                                  },
+                             ]
+                           : null,
+          });
      }
 
      setTab(tab: string): void {

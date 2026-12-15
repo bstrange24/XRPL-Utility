@@ -1,0 +1,107 @@
+.payment-channel-claim-flag {
+     min-height: 3.75rem;
+     align-items: flex-start;
+     gap: 1rem;
+     padding: 0.85rem 0.5rem;
+     border: 0;
+     border-bottom: 1px solid var(--border-color);
+     border-radius: 0;
+     background: transparent;
+     cursor: pointer;
+     transition: background-color 150ms ease;
+}
+
+.payment-channel-claim-flag:not(.flag-selector-card-enabled):hover {
+     background: rgb(148 163 184 / 7%);
+}
+
+.payment-channel-claim-flag.flag-selector-card-enabled {
+     background: rgb(34 197 94 / 5%);
+     border-bottom-color: var(--border-color);
+}
+
+.payment-channel-claim-flag.flag-selector-card-enabled:hover {
+     background: rgb(34 197 94 / 10%);
+     border-bottom-color: var(--border-color);
+}
+
+.payment-channel-claim-flag input[type="checkbox"] {
+     width: 1.1rem;
+     height: 1.1rem;
+     flex: 0 0 auto;
+     margin: 0 0 0 auto;
+     cursor: pointer;
+     accent-color: #16a34a;
+}
+
+.payment-channel-claim-flag.payment-channel-claim-locked {
+     opacity: 1;
+     cursor: not-allowed !important;
+}
+
+.payment-channel-claim-flag.payment-channel-claim-locked:hover {
+     background: rgb(148 163 184 / 7%);
+}
+
+:host-context(.dark) .payment-channel-claim-flag {
+     border-bottom-color: #334155;
+}
+
+:host-context(.dark) .payment-channel-claim-flag:not(.flag-selector-card-enabled):hover {
+     background: rgb(148 163 184 / 10%);
+}
+
+:host-context(.dark) .payment-channel-claim-flag.flag-selector-card-enabled,
+:host-context(.dark) .payment-channel-claim-flag.flag-selector-card-enabled:hover {
+     background: rgba(34, 197, 94, 0.12);
+     border-bottom-color: #334155;
+}
+
+:host-context(.dark) .payment-channel-claim-flag input[type="checkbox"] {
+     accent-color: #22c55e;
+}
+
+.payment-channel-locked-flag {
+     min-height: 3.75rem;
+     align-items: center;
+     gap: 1rem;
+     padding: 0.85rem 0.5rem;
+     border: 0;
+     border-bottom: 1px solid var(--border-color);
+     border-radius: 0;
+     background: transparent;
+     cursor: not-allowed;
+     opacity: 1;
+     transition: background-color 150ms ease;
+}
+
+.payment-channel-locked-flag:hover {
+     background: rgb(148 163 184 / 7%);
+}
+
+.payment-channel-locked-flag .summary-item-content {
+     display: flex;
+     align-items: flex-start;
+     gap: 1rem;
+     width: 100%;
+}
+
+.payment-channel-locked-flag input[type="checkbox"] {
+     width: 1.1rem;
+     height: 1.1rem;
+     flex: 0 0 auto;
+     margin: 0 0 0 auto;
+     cursor: not-allowed;
+}
+
+:host-context(.dark) .payment-channel-locked-flag {
+     border-bottom-color: #334155;
+}
+
+:host-context(.dark) .payment-channel-locked-flag:hover {
+     background: rgb(148 163 184 / 10%);
+}
+
+:host-context(.dark) .payment-channel-claim-flag.payment-channel-claim-locked:hover {
+     background: rgb(148 163 184 / 10%);
+}

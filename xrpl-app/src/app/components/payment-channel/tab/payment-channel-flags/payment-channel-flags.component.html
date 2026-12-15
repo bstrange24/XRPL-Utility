@@ -7,19 +7,7 @@
      <div class="space-y-3">
           <!-- Claim & Close Flag -->
           @if (viewModel.activeTab() === 'claimPaymentChannel') {
-          <label class="group relative flex cursor-pointer items-start gap-3 rounded-2xl border-2 p-4 transition-all hover:border-green-300" [class.border-green-500]="paymentChannelStoreService.flags.claimAndClose()" [class.bg-green-50]="paymentChannelStoreService.flags.claimAndClose()" [class.opacity-60]="!paymentChannelStoreService.isCreatorMode()" [class.cursor-not-allowed]="!paymentChannelStoreService.isCreatorMode()">
-               <input type="checkbox" [checked]="paymentChannelStoreService.flags.claimAndClose()" (change)="paymentChannelStoreService.isCreatorMode() && paymentChannelUtilService.toggleFlag('claimAndClose')" [disabled]="!paymentChannelStoreService.isCreatorMode()" class="hidden" />
-
-               <div class="mt-0.5 flex-shrink-0">
-                    <div class="flex h-5 w-5 items-center justify-center rounded-md border-2 transition-all" [class.border-green-500]="paymentChannelStoreService.flags.claimAndClose()" [class.border-gray-300]="!paymentChannelStoreService.flags.claimAndClose()" [class.bg-green-500]="paymentChannelStoreService.flags.claimAndClose()" [class.bg-gray-200]="!paymentChannelStoreService.isCreatorMode()">
-                         @if (paymentChannelStoreService.flags.claimAndClose()) {
-                         <lucide-icon name="check" size="12" class="text-white" />
-                         } @else if (!paymentChannelStoreService.isCreatorMode()) {
-                         <lucide-icon name="lock" size="12" class="text-gray-500" />
-                         }
-                    </div>
-               </div>
-
+          <label class="payment-channel-claim-flag flag-selector-card group relative flex cursor-pointer items-start gap-3" [class.flag-selector-card-enabled]="paymentChannelStoreService.isCreatorMode() && paymentChannelStoreService.flags.claimAndClose()" [class.payment-channel-claim-locked]="!paymentChannelStoreService.isCreatorMode()" [class.cursor-not-allowed]="!paymentChannelStoreService.isCreatorMode()">
                <div class="flex-1">
                     <div class="flex flex-wrap items-center justify-between gap-2">
                          <span class="text-sm font-medium text-gray-900">Claim and Close (tfClose)</span>
@@ -41,18 +29,14 @@
                          } }
                     </div>
                </div>
+               <input type="checkbox" [checked]="paymentChannelStoreService.flags.claimAndClose()" (change)="paymentChannelStoreService.isCreatorMode() && paymentChannelUtilService.toggleFlag('claimAndClose')" [disabled]="!paymentChannelStoreService.isCreatorMode()" />
           </label>
           }
 
           <!-- Renew & Close - Locked States -->
           @if (viewModel.activeTab() === 'renewPaymentChannel' || viewModel.activeTab() === 'closePaymentChannel') {
-          <div class="rounded-2xl border-2 border-gray-200 bg-gray-50 p-4 opacity-60 cursor-not-allowed transition-all hover:border-green-300">
+          <div class="payment-channel-locked-flag flag-selector-card cursor-not-allowed">
                <div class="summary-item-content">
-                    <div class="mt-0.5 flex-shrink-0">
-                         <div class="flex h-5 w-5 items-center justify-center rounded-md border-2 border-gray-300 bg-gray-200">
-                              <lucide-icon name="lock" size="12" class="text-gray-500" />
-                         </div>
-                    </div>
                     <div class="flex-1">
                          <div class="flex flex-wrap items-center justify-between gap-2">
                               <div>
@@ -66,6 +50,7 @@
                               <strong class="mt-1 block font-medium text-gray-700">Only available as the channel creator.</strong>
                          </p>
                     </div>
+                    <input type="checkbox" disabled />
                </div>
           </div>
           }

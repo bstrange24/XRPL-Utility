@@ -1,6 +1,6 @@
-<div class="sponsorship-workflow">
+<div class="space-y-6">
      <!-- Checks Details Card -->
-     <section class="workflow-section">
+     <div class="card-base">
           <h4 class="section-heading">
                <lucide-icon name="handshake" class="section-heading-icon-green"></lucide-icon>
                Reserve sponsorship transfer
@@ -72,18 +72,7 @@
                                    <ng-icon name="heroQuestionMarkCircle" size="14" />
                               </button>
                          </div>
-                         <app-select-search-dropdown
-                              [items]="sponsorWalletItems()"
-                              [value]="selectedSponsorWalletItem()"
-                              [searchQueryInput]="newSponsorSearchQuery()"
-                              [validateXrpAddress]="true"
-                              [showClearButton]="true"
-                              [clearOnEscape]="true"
-                              (searchQueryChange)="onNewSponsorSearchQueryChange($event)"
-                              (valueChange)="updateSponsorWallet($event)"
-                              placeholder="Select or enter a sponsor wallet..."
-                              emptyMessage="No sponsor wallets available"
-                         />
+                         <app-select-search-dropdown [items]="sponsorWalletItems()" [value]="selectedSponsorWalletItem()" [searchQueryInput]="newSponsorSearchQuery()" [validateXrpAddress]="true" [showClearButton]="true" [clearOnEscape]="true" (searchQueryChange)="onNewSponsorSearchQueryChange($event)" (valueChange)="updateSponsorWallet($event)" placeholder="Select or enter a sponsor wallet..." emptyMessage="No sponsor wallets available" />
                          <span class="text-caption">Wallet sponsors add local co-signatures for account-level create/reassign. Custom/external sponsors are saved to the app and can be used for object sponsorship.</span>
                     </div>
                     <app-field-helper title="New sponsor account" [items]="fieldHelpers.newSponsor" [show]="showNewSponsorHelper" />
@@ -136,5 +125,5 @@
                </div>
           </div>
           }
-     </section>
+     </div>
 </div>

@@ -19,8 +19,12 @@
      display: inline-flex;
      align-items: center;
      justify-content: center;
-     color: #ef4444;
+     color: #f87171;
      background: transparent;
+}
+
+:host .authorized-account-remove:hover {
+     color: #ef4444;
 }
 
 .authorized-account-add {
@@ -43,10 +47,18 @@
 
 :host-context(.dark) .authorized-account-remove {
      border-color: #f87171;
-     color: #fca5a5;
+     color: #f87171;
+}
+
+:host-context(.dark) .authorized-account-remove:hover {
+     color: #ef4444;
 }
 
 :host-context(.dark) .authorized-account-add {
-     border-color: #22c55e;
-     color: #86efac;
+     background: #14532d !important;
+     background-color: #14532d !important;
+     border-color: #86efac;
+     color: #fff;
+     opacity: 0.5;
+     cursor: not-allowed;
 }

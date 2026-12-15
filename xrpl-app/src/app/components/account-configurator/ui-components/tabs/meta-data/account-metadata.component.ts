@@ -278,7 +278,7 @@ export class AccountMetadataComponent {
           this.showMessageKeyHelper.set(!this.showMessageKeyHelper());
      }
 
-     onMessageKeyHelperClick(event: MouseEvent) {
+     onMessageKeyHelperClick(event: Event) {
           event.preventDefault();
           event.stopPropagation();
           this.toggleMessageKeyHelper();
@@ -286,7 +286,7 @@ export class AccountMetadataComponent {
 
      onMessageKeyCardClick(event: MouseEvent) {
           const target = event.target as HTMLElement;
-          if (target.closest('button') || target.closest('input[type="checkbox"]')) return;
+          if (target.closest('[role="button"]')) return;
           this.accountConfiguratorUtilService.toggleMessageKey();
      }
 }
