@@ -55,6 +55,7 @@ describe('PermissionDomainDeleteFormComponent', () => {
           expect(storeMock.createdPermissionedDomains()).toEqual([]);
      });
 
+
      it('should expose selected domain id as null by default', () => {
           expect(storeMock.selectedDomainId()).toBeNull();
      });

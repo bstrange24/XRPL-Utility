@@ -160,6 +160,70 @@ describe('SponsorshipTransactionOrchestratorService', () => {
           expect((await service.executeTransaction(tx)).error).toBe('No reserve sponsorship exists from the selected sponsor to this sponsee.');
      });
 
+     it('validates the submitting signature, sponsor, SponsorFlags, Fee, and duplicate sponsor signature', () => {
+          builder.parseSponsorSignInput.and.returnValue({
+               TransactionType: 'Payment',
+               Account: 'rSubmitting',
+               Sponsor: 'rWallet',
+               SponsorFlags: 1,
+               Fee: '12',
+               TxnSignature: 'SIGNED',
+          });
+          expect(() => service.validateSponsorTransactionInput('json', wallet as any)).not.toThrow();
+
+          builder.parseSponsorSignInput.and.returnValue({
+               TransactionType: 'Payment',
+               Account: 'rSubmitting',
+               Sponsor: 'rWallet',
+               SponsorFlags: 1,
+               Fee: '12',
+          });
+          expect(() => service.validateSponsorTransactionInput('json', wallet as any)).toThrowError(/already be signed/i);
+
+          builder.parseSponsorSignInput.and.returnValue({
+               TransactionType: 'Payment',
+               Account: 'rSubmitting',
+               Sponsor: 'rWallet',
+               SponsorFlags: 1,
+               Fee: '13',
+               TxnSignature: 'SIGNED',
+          });
+          expect(() => service.validateSponsorTransactionInput('json', wallet as any, '12')).toThrowError(/Fee changed/i);
+
+          builder.parseSponsorSignInput.and.returnValue({
+               TransactionType: 'Payment',
+               Account: 'rSubmitting',
+               Sponsor: 'rWallet',
+               SponsorFlags: 1,
+               Fee: '12',
+               TxnSignature: 'SIGNED',
+               Signers: [{ Signer: { Account: 'rWallet', TxnSignature: 'SPONSOR' } }],
+          });
+          expect(() => service.validateSponsorTransactionInput('json', wallet as any)).toThrowError(/already been signed/i);
+     });
+
+     it('returns a submitting-signed partial blob for an external sponsor', async () => {
+          xrplTxService.signTransaction.and.resolveTo({ tx_blob: 'PARTIAL', hash: 'partial-hash' });
+          const tx: any = {
+               TransactionType: 'SponsorshipTransfer',
+               Account: 'rWallet',
+               Flags: xrpl.SponsorshipTransferFlags.tfSponsorshipCreate,
+               ObjectID: 'A'.repeat(64),
+               Sponsor: 'rExternal',
+               SponsorFlags: xrpl.SponsorFlags.spfSponsorReserve,
+          };
+          const client = { autofill: jasmine.createSpy().and.resolveTo(tx) };
+          txEnvironment.prepareTxEnvironmentWithWallet.and.resolveTo({ fee: '12', client, wallet });
+          xrplOrchestrator.executeTx.and.resolveTo({ success: true, mode: 'submit', hash: 'hash' });
+
+          const result = await service.executeTransaction(tx);
+          expect(result.success).toBeTrue();
+          expect(result.needsSponsorSignature).toBeTrue();
+          expect(result.partialSignedTxBlob).toBe('PARTIAL');
+          expect(result.partialSignedTxHash).toBe('partial-hash');
+          expect(xrplOrchestrator.executeTx).not.toHaveBeenCalled();
+     });
+
      it('signs transactions as sponsor', () => {
           expect(() => service.signAsSponsor('tx', wallet as any)).toThrow();
           expect(builder.parseSponsorSignInput).toHaveBeenCalledWith('tx');

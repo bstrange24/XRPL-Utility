@@ -1,5 +1,5 @@
 import { CommonModule } from '@angular/common';
-import { ChangeDetectionStrategy, Component, computed, inject, input, signal, WritableSignal } from '@angular/core';
+import { ChangeDetectionStrategy, Component, computed, effect, inject, input, output, signal, WritableSignal } from '@angular/core';
 import { FormsModule } from '@angular/forms';
 import { NgIcon } from '@ng-icons/core';
 
@@ -24,6 +24,8 @@ import * as xrpl from 'xrpl';
 })
 export class SponsorshipTransferComponent {
      readonly store = inject(SponsorshipStoreService);
+     readonly validationChange = output<string[]>();
+     private readonly hasInteracted = signal(false);
      readonly walletManagerService = inject(WalletManagerService);
      private readonly transactionDropdownService = inject(TransactionDropdownService);
      readonly destinationItems = input.required<SelectItem[]>();
@@ -91,6 +93,7 @@ export class SponsorshipTransferComponent {
      });
 
      updateObjectIdFromInput(value: string): void {
+          this.hasInteracted.set(true);
           this.setField('objectId', value.trim());
      }
 
@@ -107,6 +110,7 @@ export class SponsorshipTransferComponent {
      }
 
      updateObjectIdFromDropdown(item: SelectItem | null): void {
+          this.hasInteracted.set(true);
           this.setField('objectId', item?.id ?? '');
      }
 
@@ -125,6 +129,7 @@ export class SponsorshipTransferComponent {
      }
 
      onTransferSponseeSearchQueryChange(query: string): void {
+          this.hasInteracted.set(true);
           this.transferSponseeSearchQuery.set(query);
           if (query) {
                this.setField('transferSponsee', query);
@@ -135,6 +140,7 @@ export class SponsorshipTransferComponent {
      }
 
      onTransferSponseeSelected(item: SelectItem | null): void {
+          this.hasInteracted.set(true);
           this.setField('transferSponsee', item?.id ?? '');
      }
 
@@ -149,11 +155,13 @@ export class SponsorshipTransferComponent {
      }
 
      updateSponsorWallet(item: SelectItem | null): void {
+          this.hasInteracted.set(true);
           this.setField('newSponsorAddress', item?.id ?? '');
           this.newSponsorSearchQuery.set('');
      }
 
      onNewSponsorSearchQueryChange(query: string): void {
+          this.hasInteracted.set(true);
           this.newSponsorSearchQuery.set(query);
           if (query) {
                this.setField('newSponsorAddress', query);
@@ -165,5 +173,24 @@ export class SponsorshipTransferComponent {
 
      toggleHelper(helper: WritableSignal<boolean>): void {
           helper.update(value => !value);
+     }
+
+     constructor() {
+          effect(() => {
+               if (!this.hasInteracted()) {
+                    this.validationChange.emit([]);
+                    return;
+               }
+               const errors: string[] = [];
+               if (this.isObjectIdInvalid()) errors.push('Object ID must be a 64-character hexadecimal ledger index.');
+               if (this.store.transferAction() === 'end') {
+                    const sponsee = this.store.transferSponsee().trim();
+                    if (sponsee && !xrpl.isValidAddress(sponsee)) errors.push('Sponsee account must be a valid XRPL address.');
+               } else {
+                    const sponsor = this.store.newSponsorAddress().trim();
+                    if (sponsor && !xrpl.isValidAddress(sponsor)) errors.push('New sponsor account must be a valid XRPL address.');
+               }
+               this.validationChange.emit(errors);
+          });
      }
 }

@@ -17,7 +17,7 @@
 
                <!-- Quick Filter Chips -->
                <div class="flex flex-wrap gap-2">
-                    @for (filter of quickFilters; track filter.key) {
+                    @for (filter of quickFilters(); track filter.key) {
                     <button (click)="setQuickFilter(filter.key)" [class]="getQuickFilterClass(filter.key)">
                          <ng-icon [name]="filter.icon" size="16" />
                          <span>{{ filter.label }}</span>
@@ -65,15 +65,14 @@
 
                               <div class="flex-1 min-w-0">
                                    <!-- Amount + Expired Badge -->
-                                   <div class="flex items-center gap-2 flex-wrap">
+                                   <app-summary-key-value label="Total Funded">
                                         <app-tooltip-link [href]="explorerUrl() + 'entry/' + channel.id" tooltipText="View Channel on XRPL Explorer">
                                              <strong class="text-gray-900 hover:text-blue-600 transition-colors" [class.text-red-500]="isChannelExpired(channel)"> {{ channel.totalAmount }} </strong>
-
-                                             @if (isChannelExpired(channel)) {
-                                             <span class="px-2.5 py-0.5 text-xs font-medium bg-red-100 text-red-700 rounded-full"> Expired </span>
-                                             }
                                         </app-tooltip-link>
-                                   </div>
+                                        @if (isChannelExpired(channel)) {
+                                        <span class="ml-2 px-2.5 py-0.5 text-xs font-medium bg-red-100 text-red-700 rounded-full"> Expired </span>
+                                        }
+                                   </app-summary-key-value>
 
                                    <!-- Metadata -->
                                    <div class="mt-3 text-sm">
@@ -90,7 +89,9 @@
                                         <!-- Remaining -->
                                         <app-summary-key-value label="Remaining">
                                              <span class="font-mono">{{ channel.remaining }}</span>
-                                             <span class="font-mono"> ({{ channel.balance }} claimed)</span>
+                                        </app-summary-key-value>
+                                        <app-summary-key-value label="Claimed">
+                                             <span class="font-mono">{{ channel.balance }}</span>
                                         </app-summary-key-value>
 
                                         <!-- Expiration -->

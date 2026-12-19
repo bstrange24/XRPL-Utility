@@ -120,7 +120,8 @@ export class AccountConfiguratorComponent extends WalletDestinationBase implemen
      async setTab(tab: string): Promise<void> {
           const isValidTab = (t: string): t is AccountConfigAction => Object.values(ACCOUNT_CONFIG_ACTIONS).includes(t as AccountConfigAction);
           if (!isValidTab(tab)) return;
-          if (tab !== this.accountConfiguratorViewModelService.activeTab()) {
+          const previousTab = this.accountConfiguratorViewModelService.activeTab();
+          if (tab !== previousTab) {
                this.txUiService.clearTxResultsHash();
                this.txUiService.clearAllOptionsAndMessages();
                this.txUiService.resetCurrentStepToIdle();

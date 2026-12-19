@@ -136,8 +136,7 @@ describe('DidComponent', () => {
           didOrchestrator = jasmine.createSpyObj('DidTransactionOrchestratorService', ['executeDidTx']);
           didOrchestrator.executeDidTx.and.resolveTo({ success: true, hash: 'txHash123' });
 
-          didUtilService = jasmine.createSpyObj('DidUtilService', ['populateDidDefaultData', 'getExistingDid']);
-          didUtilService.populateDidDefaultData.and.returnValue();
+               didUtilService = jasmine.createSpyObj('DidUtilService', ['getExistingDid']);
           didUtilService.getExistingDid.and.returnValue();
 
           didStoreService = jasmine.createSpyObj('DidStoreService', ['setField', 'getAll', 'clearDidFields'], {
@@ -145,6 +144,7 @@ describe('DidComponent', () => {
                uriData: signal(''),
                didDocumentData: signal(''),
                existingDid: existingDidSignal.asReadonly(), // This makes it a signal that returns the array
+               didFieldsDirty: signal(false),
           });
           didStoreService.clearDidFields.and.returnValue();
           didStoreService.getAll.and.returnValue({
@@ -154,6 +154,7 @@ describe('DidComponent', () => {
                createdDids: false,
                existingDid: [],
                regularKeySigningEnabled: false,
+               didFieldsDirty: false,
           });
 
           didViewModelService = jasmine.createSpyObj('DidViewModelService', ['setDidDataEditor', 'setDidDocumentEditor', 'setUriDataEditor', 'getJsonObjectError'], {
@@ -252,7 +253,6 @@ describe('DidComponent', () => {
      describe('ngOnInit', () => {
           it('should set active tab, load data and set right panel', () => {
                expect(didViewModelService.activeTab()).toBe('setDid');
-               expect(didUtilService.populateDidDefaultData).toHaveBeenCalled();
                expect(rightPanelService.setPanel).toHaveBeenCalled();
           });
      });
@@ -265,11 +265,14 @@ describe('DidComponent', () => {
      });
 
      describe('setTab', () => {
-          it('should change active tab and clear fields', async () => {
+          it('should change active tab without clearing unsaved fields or refetching', async () => {
+               didStoreService.setField('didData', '{"draft":true}');
+               txEnvironmentService.getValidatedEnvironment.calls.reset();
                await component.setTab('deleteDid');
                expect(didViewModelService.activeTab()).toBe('deleteDid');
-               expect(didUtilService.populateDidDefaultData).toHaveBeenCalled();
                expect(transactionUiService.clearAllOptionsAndMessages).toHaveBeenCalled();
+               expect(didStoreService.clearDidFields).not.toHaveBeenCalled();
+               expect(txEnvironmentService.getValidatedEnvironment).not.toHaveBeenCalled();
           });
      });
 
@@ -282,9 +285,11 @@ describe('DidComponent', () => {
 
           it('should switch wallet', () => {
                const newWallet = { ...mockWallet, address: 'rNewWallet123' };
+               didStoreService.setField('didData', '{"draft":true}');
                component.selectWallet(newWallet);
                expect(component.currentWallet()).toEqual(newWallet);
-               expect(didUtilService.populateDidDefaultData).toHaveBeenCalled();
+               expect(didStoreService.setField).toHaveBeenCalledWith('didData', '');
+               expect(didStoreService.setField).toHaveBeenCalledWith('didFieldsDirty', false);
           });
      });
 
@@ -302,7 +307,63 @@ describe('DidComponent', () => {
                await component.getDidForAccount();
                expect(toastService.error).toHaveBeenCalled();
           });
+
+          it('should ignore stale DID responses after a newer load starts', async () => {
+               let resolveFirst!: (value: any) => void;
+               let resolveSecond!: (value: any) => void;
+               const first = new Promise(resolve => (resolveFirst = resolve));
+               const second = new Promise(resolve => (resolveSecond = resolve));
+
+               txEnvironmentService.getValidatedEnvironment.and.returnValues(first as any, second as any);
+
+               const firstLoad = component.getDidForAccount();
+               const secondLoad = component.getDidForAccount();
+
+               resolveSecond({
+                    wallet: mockWallet,
+                    accountInfo: { result: { account_data: {} } },
+                    accountObjects: { result: { account_objects: [{ LedgerEntryType: 'DID', index: 'new' }] } },
+                    client: {},
+               });
+               await secondLoad;
+
+               didUtilService.getExistingDid.calls.reset();
+               resolveFirst({
+                    wallet: mockWallet,
+                    accountInfo: { result: { account_data: {} } },
+                    accountObjects: { result: { account_objects: [{ LedgerEntryType: 'DID', index: 'old' }] } },
+                    client: {},
+               });
+               await firstLoad;
+
+               expect(didUtilService.getExistingDid).not.toHaveBeenCalled();
+          });
      });
+
+      describe('update mode', () => {
+           it('should show Update DID when an existing DID is present', () => {
+                existingDidSignal.set([{ index: 'did-index' }]);
+                didViewModelService.activeTab.set('setDid');
+
+                expect(component.actionButtonText()).toBe('Update DID');
+           });
+
+           it('should show Set DID when no existing DID is present', () => {
+                existingDidSignal.set([]);
+                didViewModelService.activeTab.set('setDid');
+
+                expect(component.actionButtonText()).toBe('Set DID');
+           });
+
+           it('should keep the action label during ledger validation', () => {
+                existingDidSignal.set([{ index: 'did-index' }]);
+                didViewModelService.activeTab.set('setDid');
+                transactionUiService.currentStep.set('waiting_validation');
+                (transactionUiService as any).stepMessage.set('Waiting for ledger validation (usually 4–10 seconds)...');
+
+                expect(component.actionButtonText()).toBe('Update DID');
+           });
+      });
 
      describe('performAction', () => {
           beforeEach(() => {

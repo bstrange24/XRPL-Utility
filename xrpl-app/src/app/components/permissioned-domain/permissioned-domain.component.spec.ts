@@ -362,6 +362,25 @@ describe('PermissionedDomainComponent', () => {
                expect(permissionedDomainOrchestratorService.executePermissionDomainTx).toHaveBeenCalled();
           });
 
+          it('should refresh Permissioned Domains after a successful set or delete', async () => {
+               permissionedDomainViewModelService.activeTab.set('setPermissionedDomain');
+               component.setFormComponent = {
+                    getAllCredentialsForSubmit: jasmine.createSpy('getAllCredentialsForSubmit').and.returnValue([{ issuer: 'rIssuer', credentialType: 'KYC' }]),
+               } as any;
+
+               await component.performAction();
+
+               expect((component as any).handleTxResult).toHaveBeenCalledWith(
+                    jasmine.objectContaining({ success: true }),
+                    mockEnv.client,
+                    mockEnv.wallet,
+                    '',
+                    '',
+                    '',
+                    { includePermissionedDomains: true }
+               );
+          });
+
           it('should show error when no credentials for setPermissionedDomain', async () => {
                permissionedDomainViewModelService.activeTab.set('setPermissionedDomain');
                component.setFormComponent = {

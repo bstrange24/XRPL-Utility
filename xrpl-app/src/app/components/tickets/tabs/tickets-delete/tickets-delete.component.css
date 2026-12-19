@@ -1,19 +1,24 @@
-.tickets-workflow {
-     padding-bottom: 0.25rem;
+.ticket-sequence-badge {
+     min-width: 36px;
+     width: fit-content;
+     padding-left: 8px;
+     padding-right: 8px;
+     white-space: nowrap;
 }
 
-.ticket-workflow-section {
-     padding: 0.5rem 0.25rem 1.5rem;
-     border: 0;
-     border-top: 1px solid var(--border-color);
-     border-radius: 0;
-     background: transparent;
+:host-context(.dark) {
+     --ticket-delete-dark-red: #450a0a;
 }
 
-.selected-tickets-section {
-     margin-top: 1rem;
-     padding: 0.75rem 0.25rem 0;
-     border: 0;
-     border-top: 1px solid var(--border-color);
-     background: transparent;
+:host-context(.dark) ::ng-deep span.flex.h-7.w-7.items-center.justify-center.rounded-lg.bg-red-50.text-red-600 {
+     background: var(--ticket-delete-dark-red) !important;
+}
+
+:host-context(.dark) section.selected-tickets-section button.ticket-clear-all:hover {
+     background: #450a0a !important;
+     color: #fff !important;
+}
+
+:host-context(.dark) ::ng-deep .selected-tickets-section .divide-y>div {
+     border-color: var(--dark-border) !important;
 }

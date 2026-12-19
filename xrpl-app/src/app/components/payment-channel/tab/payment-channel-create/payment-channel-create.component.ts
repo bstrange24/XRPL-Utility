@@ -18,13 +18,12 @@ import { FocusBorderDirective } from '../../../../services/shared/focus-border/f
 import { PaymentChannelValidatorService } from '../../../../services/shared/validators/payment-channel-validator/payment-channel-validator.service';
 import { FieldHelperComponent } from '../../../shared/field-helper/field-helper.component';
 import { AppConstants } from '../../../../core/app.constants';
-import { ValidationErrorsComponent } from '../../../shared/validation-errors/validation-errors.component';
 import { InputIconsComponent } from '../../../shared/input-icons/input-icons.component';
 
 @Component({
      selector: 'app-payment-channel-create',
      standalone: true,
-     imports: [CommonModule, FormsModule, FocusBorderDirective, FieldHelperComponent, NgIcon, LucideAngularModule, SelectSearchDropdownComponent, TransactionOptionsSectionComponent, MatSlideToggleModule, ToggleSliderComponent, ValidationErrorsComponent, InputIconsComponent],
+     imports: [CommonModule, FormsModule, FocusBorderDirective, FieldHelperComponent, NgIcon, LucideAngularModule, SelectSearchDropdownComponent, TransactionOptionsSectionComponent, MatSlideToggleModule, ToggleSliderComponent, InputIconsComponent],
      templateUrl: './payment-channel-create.component.html',
      styleUrl: './payment-channel-create.component.css',
      changeDetection: ChangeDetectionStrategy.OnPush,
@@ -53,6 +52,7 @@ export class PaymentChannelCreateComponent implements OnDestroy {
      destinationItems = input.required<any[]>();
      selectedDestinationItem = input.required<any>();
      destinationSearchQuery = input.required<string>();
+     resetTrigger = input<number>(0);
      wantsOptions = input.required<boolean>();
      canSubmit = input<boolean>(false);
      tab = input.required<string>();
@@ -69,6 +69,7 @@ export class PaymentChannelCreateComponent implements OnDestroy {
      toggleOptions = output<boolean>();
      canCreateCredentialChange = output<boolean>();
      canCreatePaymentChannelChange = output<boolean>();
+     validationErrorsChange = output<string[]>();
 
      // UI State
      isDestinationValid = signal(false);
@@ -80,9 +81,15 @@ export class PaymentChannelCreateComponent implements OnDestroy {
      isFocused = signal(false);
 
      constructor() {
+          effect(() => {
+               this.resetTrigger();
+               this.isDestinationValid.set(false);
+          });
+
           // Emit overall validation status whenever relevant signals change
           effect(() => {
                this.canCreatePaymentChannelChange.emit(this.canCreatePaymentChannel());
+               this.validationErrorsChange.emit(this.validationErrorMessages());
           });
 
           effect(() => {

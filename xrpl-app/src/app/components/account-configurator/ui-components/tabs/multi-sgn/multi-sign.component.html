@@ -1,5 +1,5 @@
 <div class="multi-sign-workflow">
-     <section class="workflow-section">
+     <section class="workflow-section card-section card-section--divided stack">
           <h4 class="section-heading">
                <ng-icon name="heroUserGroup" class="section-heading-icon-green"></ng-icon>
                Multi-Signer Configuration
@@ -106,12 +106,10 @@
      <app-transaction-options [showWhenTab]="['modifyMultiSigners','modifyRegularKey','modifyMetaData','modifyDepositAuth','modifyAccountFlags']" [activeTab]="accountConfiguratorViewModelService.activeTab" [multiSigningEnabled]="accountConfiguratorStoreService.multiSigningEnabled()" [regularKeySigningEnabled]="accountConfiguratorStoreService.regularKeySigningEnabled()"> </app-transaction-options>
      </div>
 
-     <!-- Summary of validation errors -->
-     @if (hasValidationErrors() && hasSigners()) {
-     <app-validation-errors [errors]="validationErrorMessage()" title="Multi sign validation issues:" />
-     }
-
      <div class="workflow-actions">
+          @if (hasValidationErrors() && hasSigners()) {
+          <app-validation-errors [errors]="validationErrorMessage()" title="Multi sign validation issues:" />
+          }
           <!-- Primary Actions -->
           <div class="flex flex-col gap-3 sm:flex-row">
                <app-button-tooltip [tooltipText]="!canSetMultiSign() ? 'Cannot set multi-sign at this time. Check for missing or invalid fields.' : !connectionGuard.isConnectionReady() ? 'Connection not ready. Please wait.' : ''">
@@ -125,7 +123,7 @@
 
           <!-- Secondary Actions -->
           <div class="flex items-center justify-end">
-               <button type="button" (click)="clearFields()" class="btn-secondary">Clear Fields</button>
+               <button type="button" (click)="clearFields()" class="btn-secondary">Clear All Fields</button>
           </div>
      </div>
 </div>

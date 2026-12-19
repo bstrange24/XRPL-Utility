@@ -18,12 +18,14 @@ import { AmountValidatorService } from '../../../../services/shared/validators/a
 import { AppConstants } from '../../../../core/app.constants';
 import { FieldHelperComponent } from '../../../shared/field-helper/field-helper.component';
 import { InputIconsComponent } from '../../../shared/input-icons/input-icons.component';
-import { ValidationErrorsComponent } from '../../../shared/validation-errors/validation-errors.component';
+import { XrplService } from '../../../../services/xrpl-services/xrpl.service';
+import { XrplCacheService } from '../../../../services/xrpl-cache/xrpl-cache.service';
+import * as xrpl from 'xrpl';
 
 @Component({
      selector: 'app-send-xrp-form',
      standalone: true,
-     imports: [CommonModule, FormsModule, FocusBorderDirective, SelectSearchDropdownComponent, FieldHelperComponent, FieldHelperComponent, TransactionOptionsSectionComponent, MatSlideToggleModule, ToggleSliderComponent, NgIcon, LucideAngularModule, ValidationErrorsComponent, InputIconsComponent],
+     imports: [CommonModule, FormsModule, FocusBorderDirective, SelectSearchDropdownComponent, FieldHelperComponent, FieldHelperComponent, TransactionOptionsSectionComponent, MatSlideToggleModule, ToggleSliderComponent, NgIcon, LucideAngularModule, InputIconsComponent],
      templateUrl: './send-xrp-form.component.html',
      styleUrl: './send-xrp-form.component.css',
      changeDetection: ChangeDetectionStrategy.OnPush,
@@ -36,6 +38,8 @@ export class SendXrpFormComponent {
      public readonly accountConfiguratorUtilService = inject(AccountConfiguratorUtilService);
      public readonly xrplTxOptionsStore = inject(XrplTxOptionsStore);
      public readonly amountValidatorService = inject(AmountValidatorService);
+     private readonly xrplService = inject(XrplService);
+     private readonly xrplCache = inject(XrplCacheService);
 
      private readonly optionsHasError = signal(false);
      private readonly optionsErrorMsg = signal('');
@@ -48,6 +52,17 @@ export class SendXrpFormComponent {
           // Emit overall validation status whenever relevant signals change
           effect(() => {
                this.canSendXrpChange.emit(this.canSendXrp());
+          });
+
+          effect(() => {
+               const destination = this.resolvedDestinationAddress();
+               this.isDestinationValid.set(!!destination && xrpl.isValidAddress(destination));
+          });
+
+          effect(() => {
+               if (!this.resolvedDestinationAddress() && !this.amount.trim()) {
+                    this.hasUserInteracted.set(false);
+               }
           });
      }
 
@@ -79,6 +94,19 @@ export class SendXrpFormComponent {
      showSendXrpAmountHelper = signal(false);
      showOptionalFieldsHelper = signal(false);
      isFocused = signal(false);
+     readonly hasUserInteracted = signal(false);
+
+     markUserInteracted(): void {
+          this.hasUserInteracted.set(true);
+     }
+
+     resetValidationState(): void {
+          this.hasUserInteracted.set(false);
+          this.isDestinationValid.set(false);
+          this.optionsHasError.set(false);
+          this.optionsErrorMsg.set('');
+          this.optionsErrors.set([]);
+     }
 
      get amount() {
           const value = this.accountConfiguratorStoreService.amount();
@@ -89,8 +117,13 @@ export class SendXrpFormComponent {
           this.accountConfiguratorStoreService.setField('amount', value);
      }
 
+
      canSendXrp = computed(() => {
+          if (!this.connectionGuard.isConnectionReady()) return false;
+          if (this.isSendingToCurrentWallet()) return false;
+
           // Must have valid destination (from dropdown validation)
+          if (!this.resolvedDestinationAddress()) return false;
           if (!this.isDestinationValid()) return false;
 
           // Must have valid amount (> 0)
@@ -103,8 +136,70 @@ export class SendXrpFormComponent {
           return true;
      });
 
+     readonly resolvedDestinationAddress = computed(() => {
+          const selectedAddress = (this.selectedDestinationAddress() || '').toString().trim();
+          if (selectedAddress) return selectedAddress;
+          return (this.destinationSearchQuery() || '').toString().trim();
+     });
+
+     readonly isSendingToCurrentWallet = computed(() => {
+          const destination = this.resolvedDestinationAddress();
+          const currentAddress = (this.currentAddress() || '').toString().trim();
+          return !!destination && !!currentAddress && destination === currentAddress;
+     });
+
+     readonly remainingSpendableXrp = computed(() => {
+          const spendable = this.amountValidatorService.spendableXrp();
+          const spendableDrops = this.toDrops(spendable);
+          const amountDrops = this.toDrops(this.amount);
+          if (spendableDrops === null || amountDrops === null) return spendable;
+          const remaining = spendableDrops - amountDrops;
+          return this.formatDrops(remaining < 0n ? 0n : remaining);
+     });
+
+     async setMaxAmount(): Promise<void> {
+          const spendable = this.amountValidatorService.spendableXrp();
+          const spendableDrops = this.toDrops(spendable);
+          if (spendableDrops === null) return;
+
+          let baseFeeDrops = 12n;
+          try {
+               const fee = await this.xrplCache.getFee(this.xrplService, false);
+               if (/^\d+$/.test(fee)) baseFeeDrops = BigInt(fee);
+          } catch (error) {
+               const baseFee = this.xrplService.baseFee$();
+               if (Number.isSafeInteger(baseFee) && baseFee > 0) baseFeeDrops = BigInt(baseFee);
+          }
+
+          let signerCount = 0;
+          if (this.xrplTxOptionsStore.useMultiSign()) {
+               signerCount = this.utilsService.getMultiSignAddress(this.accountConfiguratorStoreService.multiSignAddress()).length;
+               if (signerCount === 0) {
+                    signerCount = this.utilsService.getMultiSignSeeds(this.accountConfiguratorStoreService.multiSignSeeds()).length;
+               }
+          }
+
+          const feeDrops = baseFeeDrops * (BigInt(signerCount + 1));
+          const maxDrops = spendableDrops - feeDrops;
+          this.accountConfiguratorStoreService.setField('amount', this.formatDrops(maxDrops < 0n ? 0n : maxDrops));
+     }
+
+     private toDrops(value: string): bigint | null {
+          const trimmed = value.trim();
+          if (!/^\d+(?:\.\d{1,6})?$/.test(trimmed)) return null;
+          const [whole, fraction = ''] = trimmed.split('.');
+          return BigInt(whole) * 1000000n + BigInt(fraction.padEnd(6, '0'));
+     }
+
+     private formatDrops(drops: bigint): string {
+          const whole = drops / 1000000n;
+          const fraction = (drops % 1000000n).toString().padStart(6, '0').replace(/0+$/, '');
+          return fraction ? `${whole}.${fraction}` : whole.toString();
+     }
+
      onDestinationValidationChange(isValid: boolean) {
-          this.isDestinationValid.set(isValid);
+         const destination = this.resolvedDestinationAddress();
+         this.isDestinationValid.set(isValid && !!destination && xrpl.isValidAddress(destination));
      }
 
      onOptionsValidationChange(validation: { hasError: boolean; message: string; errors: string[] }) {
@@ -117,8 +212,14 @@ export class SendXrpFormComponent {
      validationErrorMessages = computed(() => {
           const errors: string[] = [];
 
+          if (this.isSendingToCurrentWallet()) {
+               errors.push('Destination cannot be the currently active wallet.');
+          }
+
           // Destination error
-          if (!this.isDestinationValid()) {
+          if (!this.resolvedDestinationAddress()) {
+               errors.push('Destination address is required.');
+          } else if (!this.isDestinationValid()) {
                errors.push('Destination address is invalid. Please enter a valid XRP address.');
           }
 

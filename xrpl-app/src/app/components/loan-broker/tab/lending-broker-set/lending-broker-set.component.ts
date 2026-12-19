@@ -3,10 +3,7 @@ import { ChangeDetectionStrategy, Component, computed, DestroyRef, effect, injec
 import { FormsModule } from '@angular/forms';
 import { NgIcon } from '@ng-icons/core';
 import { LucideAngularModule } from 'lucide-angular';
-import { FocusBorderDirective } from '../../../../services/shared/focus-border/focus-border.directive';
 import { FieldHelperComponent } from '../../../shared/field-helper/field-helper.component';
-import { InputIconsComponent } from '../../../shared/input-icons/input-icons.component';
-import { ValidationErrorsComponent } from '../../../shared/validation-errors/validation-errors.component';
 import { AppConstants } from '../../../../core/app.constants';
 import { LoanBrokerStoreService } from '../../../../services/loan-broker/loan-broker-store/loan-broker-store.service';
 import { LoanBrokerUtilService } from '../../../../services/loan-broker/loan-broker-util/loan-broker-util.service';
@@ -24,7 +21,7 @@ import { DomainIdValidatorService } from '../../../../services/shared/validators
 @Component({
      selector: 'app-lending-broker-set',
      standalone: true,
-     imports: [CommonModule, FormsModule, FocusBorderDirective, FieldHelperComponent, LucideAngularModule, NgIcon, ValidationErrorsComponent, InputIconsComponent, SelectSearchDropdownComponent],
+     imports: [CommonModule, FormsModule, FieldHelperComponent, LucideAngularModule, NgIcon, SelectSearchDropdownComponent],
      templateUrl: './lending-broker-set.component.html',
      styleUrl: './lending-broker-set.component.css',
      changeDetection: ChangeDetectionStrategy.OnPush,
@@ -72,22 +69,28 @@ export class LendingBrokerSetComponent {
           this.vaultSearchQuery.set(trimmed);
           this.vaultSearchInteracted.set(trimmed.length > 0);
      }
-     onVaultSearchValidationChange(isValid: boolean) { this.isVaultSearchValid.set(isValid); }
+     onVaultSearchValidationChange(isValid: boolean) {
+          this.isVaultSearchValid.set(isValid);
+     }
      handleDomainSearchQueryChange(query: string) {
           const trimmed = query?.trim() ?? '';
           this.domainSearchQuery.set(trimmed);
           this.domainSearchInteracted.set(trimmed.length > 0);
      }
-     onDomainSearchValidationChange(isValid: boolean) { this.isDomainSearchValid.set(isValid); }
+     onDomainSearchValidationChange(isValid: boolean) {
+          this.isDomainSearchValid.set(isValid);
+     }
 
      // Outputs
      readonly canCreateBrokerChange = output<boolean>();
+     readonly validationErrorsChange = output<string[]>();
 
      // UI Signals
      showVaultIdHelper = signal(false);
      showBrokerIdHelper = signal(false);
      showDataHelper = signal(false);
      showDomainIdHelper = signal(false);
+     readonly showOptionalFields = signal(false);
      readonly domainIdHelperItems = AppConstants.DOMAIN_ID_HELPER_ITEMS;
      permissionedDomainItems = input<SelectItem[]>([]);
      selectedPermissionedDomainItem = computed(() => {
@@ -98,6 +101,7 @@ export class LendingBrokerSetComponent {
      constructor() {
           effect(() => {
                this.canCreateBrokerChange.emit(this.canCreateBroker());
+               this.validationErrorsChange.emit(this.validationErrorMessages());
           });
      }
 
@@ -268,7 +272,29 @@ export class LendingBrokerSetComponent {
                return owner === currentAddress && vault.vaultKind === 1;
           });
 
-          return this.vaultUtilService.vaultItems(ownedVaults, currentAddress || '');
+          return this.vaultUtilService.vaultItems(ownedVaults, currentAddress || '').map(item => {
+               const vault = ownedVaults.find(v => (v.index || v.id) === item.id);
+               const subscription = vault?.SubscriptionDate ?? vault?.subscriptionDate;
+               const redemption = vault?.RedemptionDate ?? vault?.redemptionDate;
+               const detailFields: Array<{ label: string; value: string; expired?: boolean }> = [{ label: 'Vault ID', value: item.id }];
+               if (subscription !== undefined && subscription !== null) {
+                    const subscriptionNumber = Number(subscription);
+                    detailFields.push({
+                         label: 'Subscription Date',
+                         value: this.displaySelectedVaultDate(subscriptionNumber),
+                         expired: this.isSelectedVaultDateExpired(subscriptionNumber),
+                    });
+               }
+               if (redemption !== undefined && redemption !== null) {
+                    const redemptionNumber = Number(redemption);
+                    detailFields.push({
+                         label: 'Redemption Date',
+                         value: this.displaySelectedVaultDate(redemptionNumber),
+                         expired: this.isSelectedVaultDateExpired(redemptionNumber),
+                    });
+               }
+               return { ...item, detailFields };
+          });
      }
 
      async validateVaultOwnership(vaultId: string): Promise<boolean> {
@@ -475,6 +501,10 @@ export class LendingBrokerSetComponent {
 
      toggleDomainIdHelper() {
           this.showDomainIdHelper.set(!this.showDomainIdHelper());
+     }
+
+     toggleOptionalFields(enabled: boolean) {
+          this.showOptionalFields.set(enabled);
      }
 
      onPermissionedDomainSelected(item: SelectItem | null): void {

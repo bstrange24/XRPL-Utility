@@ -15,6 +15,7 @@
 
 .permissions-workflow {
      border-top: 1px solid var(--delegate-border);
+     padding-bottom: 0;
 }
 
 .delegate-field app-select-search-dropdown {

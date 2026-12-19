@@ -16,6 +16,7 @@
           <!-- Form -->
           <form #theForm="ngForm">
                <app-send-xrp-form
+                    #sendXrpForm
                     [view]="view"
                     [info]="view.infoData()"
                     [destinationItems]="destinationItems()"
@@ -41,15 +42,26 @@
                <app-transaction-options [showWhenTab]="['sendXrp']" [activeTab]="view.activeTab" [multiSigningEnabled]="accountConfiguratorStoreService.multiSigningEnabled()" [regularKeySigningEnabled]="accountConfiguratorStoreService.regularKeySigningEnabled()"> </app-transaction-options>
 
                <div class="main-button-section">
+                    @if (sendXrpForm.hasUserInteracted() && sendXrpForm.hasValidationErrors()) {
+                    <app-validation-errors [errors]="sendXrpForm.validationErrorMessages()" title="Payment validation issues:" />
+                    }
                     <!-- LEFT: primary action -->
-                    <!-- <button type="button" (click)="performAction()" [disabled]="!isIdle() || !hasWallets() || !canSendXrpFrom()" class="btn-green">{{ sendXrpUtilService.sendButtonLabel() }}</button> -->
-                    <app-button-tooltip [tooltipText]="!canSendXrpFrom() ? 'Cannot send XRP at this time. Check for missing or invalid fields.' : !isIdle() ? 'Wallet is busy. Please wait.' : !hasWallets() ? 'No wallets available.' : ''">
-                         <button type="button" class="btn-green" (click)="canSendXrpFrom() && isIdle() && hasWallets() ? performAction() : null" [disabled]="false" [class.opacity-50]="!canSendXrpFrom() || !isIdle() || !hasWallets()" [attr.aria-disabled]="!canSendXrpFrom() || !isIdle() || !hasWallets()">{{ sendXrpUtilService.sendButtonLabel() }}</button>
+                    <app-button-tooltip [tooltipText]="submissionInProgress() ? 'Submitting XRP. Please wait.' : !connectionGuard.isConnectionReady() ? 'Waiting for XRPL connection.' : !canSendXrpFrom() ? 'Cannot send XRP at this time. Check for missing or invalid fields.' : !isIdle() ? 'Wallet is busy. Please wait.' : !hasWallets() ? 'No wallets available.' : ''">
+                         <button
+                              type="button"
+                              class="btn-green"
+                              (click)="canSendXrpFrom() && connectionGuard.isConnectionReady() && isIdle() && hasWallets() && !submissionInProgress() ? performAction() : null"
+                              [disabled]="submissionInProgress() || !connectionGuard.isConnectionReady() || !canSendXrpFrom() || !isIdle() || !hasWallets()"
+                              [class.opacity-50]="submissionInProgress() || !connectionGuard.isConnectionReady() || !canSendXrpFrom() || !isIdle() || !hasWallets()"
+                              [attr.aria-disabled]="submissionInProgress() || !connectionGuard.isConnectionReady() || !canSendXrpFrom() || !isIdle() || !hasWallets()"
+                         >
+                              {{ sendXrpUtilService.sendButtonLabel() }}
+                         </button>
                     </app-button-tooltip>
 
                     <!-- RIGHT: secondary / utility actions -->
                     <div class="right-buttons">
-                         <button type="button" (click)="clearInputFields()" [disabled]="!isIdle() || !hasWallets()" class="btn-secondary">Clear All Fields</button>
+                         <button type="button" (click)="sendXrpForm.resetValidationState(); clearInputFields()" [disabled]="!isIdle() || !hasWallets()" class="btn-secondary">Clear All Fields</button>
                     </div>
                </div>
 

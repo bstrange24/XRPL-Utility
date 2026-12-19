@@ -41,49 +41,50 @@ export class CheckUtilService extends PerformanceBaseComponent {
      readonly selectedCheckIndex = computed(() => this.checksStoreService.checkIdField());
      readonly checksLength = computed(() => this.checksStoreService.existingChecks().length);
 
+     clearSelectedCheck(): void {
+          this.checksStoreService.clearSelectedCheck();
+          this.currencyStoreService.resetOptions();
+          this.xrplTxOptionsStore.setField('showEnableTrustline', false);
+     }
+
+     private normalizeCheckObject(obj: any): any {
+          const sendMax = obj.SendMax;
+          let amount = '0';
+          let currency = 'XRP';
+          let issuer: string | null = null;
+
+          if (typeof sendMax === 'string') {
+               amount = String(xrpl.dropsToXrp(sendMax));
+          } else if (sendMax?.value) {
+               amount = sendMax.value;
+               currency = this.utilsService.normalizeCurrencyCode(sendMax.currency);
+               issuer = sendMax.issuer || null;
+          }
+
+          const expiration = obj.Expiration;
+          const expirationUnix = expiration ? expiration + AppConstants.RIPPLE_EPOCH_START : undefined;
+          const nowUnix = Math.floor(Date.now() / 1000);
+
+          return {
+               id: obj.index,
+               index: obj.index,
+               amount: `${amount} ${currency}`,
+               issuer,
+               sender: obj.Account,
+               destination: obj.Destination,
+               sendMax,
+               expiration,
+               isExpired: expirationUnix ? nowUnix > expirationUnix : false,
+               destinationTag: obj.DestinationTag,
+               invoiceId: obj.InvoiceID,
+               sourceTag: obj.SourceTag,
+          };
+     }
+
      getExistingChecks(checkObjects: xrpl.AccountObjectsResponse, classicAddress: string) {
           const mapped = (checkObjects.result.account_objects ?? [])
                .filter((obj: any) => obj.LedgerEntryType === 'Check' && obj.Account === classicAddress)
-               .map((obj: any) => {
-                    const sendMax = obj.SendMax;
-
-                    let amount = '0';
-                    let currency = 'XRP';
-                    let issuer: string | null = null;
-
-                    if (typeof sendMax === 'string') {
-                         amount = String(xrpl.dropsToXrp(sendMax));
-                    } else if (sendMax?.value) {
-                         amount = sendMax.value;
-                         currency = this.utilsService.normalizeCurrencyCode(sendMax.currency);
-                         issuer = sendMax.issuer || null;
-                    }
-
-                    const expiration = obj.Expiration;
-
-                    let isExpired = false;
-
-                    if (expiration) {
-                         const expirationUnix = expiration + AppConstants.RIPPLE_EPOCH_START;
-                         const nowUnix = Math.floor(Date.now() / 1000);
-                         isExpired = nowUnix > expirationUnix;
-                    }
-
-                    return {
-                         id: obj.index,
-                         index: obj.index,
-                         amount: `${amount} ${currency}`,
-                         issuer: issuer,
-                         sender: obj.Account,
-                         destination: obj.Destination,
-                         sendMax,
-                         expiration: obj.Expiration,
-                         isExpired,
-                         destinationTag: obj.DestinationTag,
-                         invoiceId: obj.InvoiceID,
-                         sourceTag: obj.SourceTag,
-                    };
-               })
+               .map((obj: any) => this.normalizeCheckObject(obj))
                .sort((a, b) => a.destination.localeCompare(b.destination));
           this.logService.logObjects('existingChecks', mapped);
           return mapped;
@@ -92,45 +93,7 @@ export class CheckUtilService extends PerformanceBaseComponent {
      getCashableChecks(checkObjects: xrpl.AccountObjectsResponse, classicAddress: string) {
           const mapped = (checkObjects.result.account_objects ?? [])
                .filter((obj: any) => obj.LedgerEntryType === 'Check' && obj.Destination === classicAddress)
-               .map((obj: any) => {
-                    const sendMax = obj.SendMax;
-
-                    let amount = '0';
-                    let currency = 'XRP';
-                    let issuer: string | null = null;
-
-                    if (typeof sendMax === 'string') {
-                         amount = String(xrpl.dropsToXrp(sendMax));
-                    } else if (sendMax?.value) {
-                         amount = sendMax.value;
-                         currency = this.utilsService.normalizeCurrencyCode(sendMax.currency);
-                         issuer = sendMax.issuer || null;
-                    }
-
-                    const expiration = obj.Expiration;
-
-                    let isExpired = false;
-
-                    if (expiration) {
-                         const expirationUnix = expiration + AppConstants.RIPPLE_EPOCH_START;
-                         const nowUnix = Math.floor(Date.now() / 1000);
-                         isExpired = nowUnix > expirationUnix;
-                    }
-
-                    return {
-                         id: obj.index,
-                         index: obj.index,
-                         amount: `${amount} ${currency}`,
-                         issuer: issuer,
-                         sender: obj.Account,
-                         destination: obj.Destination,
-                         sendMax,
-                         expiration: obj.Expiration,
-                         isExpired,
-                         destinationTag: obj.DestinationTag,
-                         invoiceId: obj.InvoiceID,
-                    };
-               })
+               .map((obj: any) => this.normalizeCheckObject(obj))
                .sort((a, b) => a.sender.localeCompare(b.sender));
           this.logService.logObjects('cashableChecks', mapped);
           return mapped;
@@ -139,45 +102,7 @@ export class CheckUtilService extends PerformanceBaseComponent {
      getCancelableChecks(checkObjects: xrpl.AccountObjectsResponse, sender: string) {
           const mapped = (checkObjects.result.account_objects ?? [])
                .filter((obj: any) => obj.LedgerEntryType === 'Check' && obj.Account === sender)
-               .map((obj: any) => {
-                    const sendMax = obj.SendMax;
-
-                    let amount = '0';
-                    let currency = 'XRP';
-                    let issuer: string | null = null;
-
-                    if (typeof sendMax === 'string') {
-                         amount = String(xrpl.dropsToXrp(sendMax));
-                    } else if (sendMax?.value) {
-                         amount = sendMax.value;
-                         currency = this.utilsService.normalizeCurrencyCode(sendMax.currency);
-                         issuer = sendMax.issuer || null;
-                    }
-
-                    const expiration = obj.Expiration;
-
-                    let isExpired = false;
-
-                    if (expiration) {
-                         const expirationUnix = expiration + AppConstants.RIPPLE_EPOCH_START;
-                         const nowUnix = Math.floor(Date.now() / 1000);
-                         isExpired = nowUnix > expirationUnix;
-                    }
-
-                    return {
-                         id: obj.index,
-                         index: obj.index,
-                         amount: `${amount} ${currency}`,
-                         issuer: issuer,
-                         sender: obj.Account,
-                         destination: obj.Destination,
-                         sendMax,
-                         expiration: obj.Expiration,
-                         isExpired,
-                         destinationTag: obj.DestinationTag,
-                         invoiceId: obj.InvoiceID,
-                    };
-               })
+               .map((obj: any) => this.normalizeCheckObject(obj))
                .sort((a, b) => a.destination.localeCompare(b.destination));
           this.logService.logObjects('cancellableChecks', mapped);
           return mapped;
@@ -223,6 +148,27 @@ export class CheckUtilService extends PerformanceBaseComponent {
                          secondary: check.id,
                          isCurrentAccount: false,
                          currency: check.sendMax?.currency || 'XRP',
+                         title: 'Check',
+                         icon: 'file-check',
+                         badge: amount,
+                         badgeTone: check.isExpired ? 'red' : 'blue',
+                         detailFields: currentMode === 'cashCheck'
+                              ? [
+                                   { label: 'Check ID', value: check.id },
+                                   { label: 'Check Amount', value: amount },
+                                   { label: 'Check Creator', value: check.sender || 'Unknown' },
+                                    ...(check.issuer || check.sendMax?.issuer
+                                         ? [{ label: 'Issuer', value: check.issuer || check.sendMax?.issuer }]
+                                         : []),
+                                ]
+                              : [
+                                   { label: 'Check ID', value: check.id },
+                                   { label: 'Check Amount', value: amount },
+                                   { label: 'Destination', value: check.destination || 'Unknown' },
+                                    ...(check.issuer || check.sendMax?.issuer
+                                         ? [{ label: 'Issuer', value: check.issuer || check.sendMax?.issuer }]
+                                         : []),
+                                ],
 
                          // ← ADD THESE
                          issuer: check.issuer || check.sendMax?.issuer || '',

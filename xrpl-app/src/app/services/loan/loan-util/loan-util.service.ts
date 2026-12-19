@@ -225,12 +225,18 @@ export class LoanUtilService {
                const principal = loan.remainingBalance || loan.PrincipalOutstanding || '0';
                const owner = loan.Borrower || loan.Account || '';
                const shortOwner = owner.length > 12 ? `${owner.slice(0, 6)}...${owner.slice(-6)}` : owner;
+               const badgeTone: 'blue' = 'blue';
 
                return {
                     id: loanId,
                     label: `Loan ${shortBrokerId} - ${principal}`,
                     secondaryLabel: `Owner: ${shortOwner}`,
                     display: `${principal} (${brokerId})`,
+                    secondary: `Loan ID: ${loanId} • Broker: ${brokerId} • Owner: ${owner}`,
+                    title: 'Loan',
+                    icon: 'coins',
+                    badge: principal,
+                    badgeTone,
                     brokerId: brokerId,
                };
           });

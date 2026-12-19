@@ -1,54 +1,114 @@
 @let store = offerStoreService; @let vm = view;
 
-<div class="space-y-6">
+<div class="card-stack card-stack--flush card-stack--divided">
      <!-- DEX Offer Details Card -->
-     <div class="card-base">
-          <div class="flex flex-col gap-3 border-b border-gray-100 pb-4 sm:flex-row sm:items-center sm:justify-between" style="margin-bottom: 1em">
-               <div>
-                    <h3 class="text-sm font-semibold text-gray-900">Order direction</h3>
-                    <p class="text-xs text-gray-500">Choose whether you are buying or selling.</p>
-               </div>
-               <div class="flex items-center gap-3 self-start rounded-full bg-gray-100 px-3 py-2 sm:self-auto">
-                    <span class="text-sm font-medium text-gray-700">Sell XRP</span>
-                    <button
-                         type="button"
-                         role="switch"
-                         [attr.aria-checked]="vm.weWantCurrency() === 'XRP'"
-                         aria-label="Switch between buying and selling"
-                         [disabled]="orderSwitchDisabled()"
-                         class="relative inline-flex h-6 w-11 shrink-0 cursor-pointer rounded-full border-2 border-transparent transition-colors focus:outline-none focus:ring-2 focus:ring-blue-500 focus:ring-offset-2 disabled:cursor-not-allowed disabled:opacity-50"
-                         [class.bg-blue-600]="vm.weWantCurrency() === 'XRP'"
-                         [class.bg-gray-300]="vm.weWantCurrency() !== 'XRP'"
-                         (click)="invertOrder.emit()"
-                    >
-                         <span aria-hidden="true" class="pointer-events-none inline-block h-5 w-5 transform rounded-full bg-white shadow ring-0 transition" [class.translate-x-5]="vm.weWantCurrency() === 'XRP'" [class.translate-x-0]="vm.weWantCurrency() !== 'XRP'"></span>
-                    </button>
-                    <span class="text-sm font-medium text-gray-700">Buy XRP</span>
-               </div>
-          </div>
-
-          <!-- Currency Code -->
-          <div class="side-by-side-fields">
-               <div class="offer-taker-gets offer-currency-get space-y-2">
-                    <h4 class="section-heading">
-                         <lucide-icon name="dollarSign" class="section-heading-icon-green"></lucide-icon>
-                         Taker Gets – Buy Side
-                    </h4>
-                    <!-- Currency Code -->
+     <div class="card-section card-section--divided">
+          <div class="stack">
+               <div class="flex flex-col gap-3 border-b border-gray-100 pb-4 sm:flex-row sm:items-center sm:justify-between">
                     <div>
-                         <div class="field-label">
-                              <label for="currencyCode" class="label-primary">Currency Code <span class="text-red-500">*</span></label>
-                         </div>
+                         <h3 class="text-sm font-semibold text-gray-900">Order direction</h3>
+                         <p class="text-xs text-gray-500">Choose whether you are buying or selling.</p>
+                    </div>
+                    <div class="flex items-center gap-3 self-start rounded-full bg-gray-100 px-3 py-2 sm:self-auto">
+                         <span class="text-sm font-medium text-gray-700">Sell XRP</span>
+                         <button
+                              type="button"
+                              role="switch"
+                              [attr.aria-checked]="store.weWantCurrency() === 'XRP'"
+                              aria-label="Switch between buying and selling"
+                              [disabled]="orderSwitchDisabled()"
+                              class="relative inline-flex h-6 w-11 shrink-0 cursor-pointer rounded-full border-2 border-transparent transition-colors focus:outline-none focus:ring-2 focus:ring-blue-500 focus:ring-offset-2 disabled:cursor-not-allowed disabled:opacity-50"
+                              [class.bg-blue-600]="vm.weWantCurrency() === 'XRP'"
+                              [class.bg-gray-300]="vm.weWantCurrency() !== 'XRP'"
+                              (click)="invertOrder.emit()"
+                         >
+                              <span aria-hidden="true" class="pointer-events-none inline-block h-5 w-5 transform rounded-full bg-white shadow ring-0 transition" [class.translate-x-5]="vm.weWantCurrency() === 'XRP'" [class.translate-x-0]="vm.weWantCurrency() !== 'XRP'"></span>
+                         </button>
+                         <span class="text-sm font-medium text-gray-700">Buy XRP</span>
+                    </div>
+               </div>
 
-                         <div class="flex items-center gap-2">
-                              <p class="text-secondary">The token you want to receive.</p>
-                              <button type="button" (click)="toggleTakerGetsCurrencyHelper()" class="text-gray-400 hover:text-gray-600 pb-2">
-                                   <ng-icon name="heroQuestionMarkCircle" size="14" />
-                              </button>
-                         </div>
+               <!-- Currency Code -->
+               <div class="side-by-side-fields">
+                    <div class="offer-taker-gets offer-currency-get space-y-2">
+                         <h4 class="section-heading">
+                              <lucide-icon name="dollarSign" class="section-heading-icon-green"></lucide-icon>
+                              Taker Gets – Buy Side
+                         </h4>
+                         <!-- Currency Code -->
+                         <div>
+                              <div class="field-label">
+                                   <label for="currencyCode" class="label-primary">Currency Code <span class="text-red-500">*</span></label>
+                              </div>
 
-                         <div class="relative">
-                              <app-select-search-dropdown [items]="vm.weWantCurrencyItems()" [value]="vm.selectedWeWantCurrencyItem()" [showShortAddress]="false" (valueChange)="weWantCurrencySelected.emit($event)" placeholder="Search currency code..." emptyMessage="No currencies available">
+                              <div class="flex items-center gap-2">
+                                   <p class="text-secondary">The token you want to receive.</p>
+                                   <button type="button" (click)="toggleTakerGetsCurrencyHelper()" class="text-gray-400 hover:text-gray-600 pb-2">
+                                        <ng-icon name="heroQuestionMarkCircle" size="14" />
+                                   </button>
+                              </div>
+
+                              <div class="relative">
+                                   <app-select-search-dropdown
+                                        [resetTrigger]="resetTrigger()"
+                                        [required]="true"
+                                        [showInlineErrorMessage]="false"
+                                        [items]="vm.weWantCurrencyItems()"
+                                        [value]="vm.selectedWeWantCurrencyItem()"
+                                        [showShortAddress]="false"
+                                        [validateOn]="'realtime'"
+                                        (searchQueryChange)="createInteracted.set(true)"
+                                        (valueChange)="weWantCurrencySelected.emit($event); createInteracted.set(true)"
+                                        (isValid)="onWeWantCurrencyValidationChange($event)"
+                                        placeholder="Search currency code..."
+                                        emptyMessage="No currencies available"
+                                   >
+                                        <ng-template #itemTemplate let-item>
+                                             <div class="flex items-center gap-2">
+                                                  <span>{{ item.display }}</span>
+                                                  <span class="text-xs text-gray-500">({{ item.secondary }})</span>
+                                             </div>
+                                        </ng-template>
+                                   </app-select-search-dropdown>
+                                   @if (createInteracted() && !isWeWantCurrencyValid()) {
+                                   <p class="form-error mt-2">No matching currency code found.</p>
+                                   }
+                              </div>
+                         </div>
+                         <app-field-helper title="Taker Gets Currency" [items]="takerGetsCurrencyHelperItems" [show]="showTakerGetsCurrencyHelper" />
+                    </div>
+
+                    <div class="offer-taker-pays offer-currency-pays space-y-2">
+                         <h4 class="section-heading">
+                              <lucide-icon name="dollarSign" class="section-heading-icon-green"></lucide-icon>
+                              Taker Pays – Sell Side
+                         </h4>
+                         <div>
+                              <div class="field-label">
+                                   <label for="currencyCodeSpend" class="label-primary">Currency Code <span class="text-red-500">*</span></label>
+                              </div>
+
+                              <div class="flex items-center gap-2">
+                                   <p class="text-secondary">The token you want to spend.</p>
+                                   <button type="button" (click)="toggleTakerPaysCurrencyHelper()" class="text-gray-400 hover:text-gray-600 pb-2">
+                                        <ng-icon name="heroQuestionMarkCircle" size="14" />
+                                   </button>
+                              </div>
+
+                              <app-select-search-dropdown
+                                   [resetTrigger]="resetTrigger()"
+                                   [required]="true"
+                                   [showInlineErrorMessage]="false"
+                                   [items]="vm.weSpendCurrencyItems()"
+                                   [value]="vm.selectedWeSpendCurrencyItem()"
+                                   [showShortAddress]="false"
+                                   [validateOn]="'realtime'"
+                                   (searchQueryChange)="createInteracted.set(true)"
+                                   (valueChange)="weSpendCurrencySelected.emit($event); createInteracted.set(true)"
+                                   (isValid)="onWeSpendCurrencyValidationChange($event)"
+                                   placeholder="Search currency code..."
+                                   emptyMessage="No currencies available"
+                              >
                                    <ng-template #itemTemplate let-item>
                                         <div class="flex items-center gap-2">
                                              <span>{{ item.display }}</span>
@@ -56,220 +116,232 @@
                                         </div>
                                    </ng-template>
                               </app-select-search-dropdown>
-                         </div>
-                    </div>
-                    <app-field-helper title="Taker Gets Currency" [items]="takerGetsCurrencyHelperItems" [show]="showTakerGetsCurrencyHelper" />
-               </div>
-
-               <div class="offer-taker-pays offer-currency-pays space-y-2">
-                    <h4 class="section-heading">
-                         <lucide-icon name="dollarSign" class="section-heading-icon-green"></lucide-icon>
-                         Taker Pays – Sell Side
-                    </h4>
-                    <div>
-                         <div class="field-label">
-                              <label for="currencyCodeSpend" class="label-primary">Currency Code <span class="text-red-500">*</span></label>
-                         </div>
-
-                         <div class="flex items-center gap-2">
-                              <p class="text-secondary">The token you want to spend.</p>
-                              <button type="button" (click)="toggleTakerPaysCurrencyHelper()" class="text-gray-400 hover:text-gray-600 pb-2">
-                                   <ng-icon name="heroQuestionMarkCircle" size="14" />
-                              </button>
-                         </div>
-
-                         <app-select-search-dropdown [items]="vm.weSpendCurrencyItems()" [value]="vm.selectedWeSpendCurrencyItem()" [showShortAddress]="false" (valueChange)="weSpendCurrencySelected.emit($event)" placeholder="Search currency code..." emptyMessage="No currencies available">
-                              <ng-template #itemTemplate let-item>
-                                   <div class="flex items-center gap-2">
-                                        <span>{{ item.display }}</span>
-                                        <span class="text-xs text-gray-500">({{ item.secondary }})</span>
-                                   </div>
-                              </ng-template>
-                         </app-select-search-dropdown>
-                    </div>
-                    <app-field-helper title="Taker Pays Currency" [items]="takerPaysCurrencyHelperItems" [show]="showTakerPaysCurrencyHelper" />
-               </div>
-          </div>
-
-          <!-- Issuers -->
-          <div class="side-by-side-fields mt-3">
-               <div class="offer-taker-gets offer-issuer-get space-y-2">
-                    <!-- Issuer -->
-                    <div>
-                         <div class="field-label">
-                              <label for="issuer" class="label-primary">Issuer <span class="text-red-500">*</span></label>
-                         </div>
-
-                         <div class="flex items-center gap-2">
-                              <p class="text-secondary">The XRPL account that issues the token you want to receive.</p>
-                              <button type="button" (click)="toggleTakerGetsIssuerHelper()" class="text-gray-400 hover:text-gray-600 pb-2">
-                                   <ng-icon name="heroQuestionMarkCircle" size="14" />
-                              </button>
-                         </div>
-
-                         <div class="relative">
-                              <app-select-search-dropdown [items]="vm.weWantIssuerItems()" [value]="vm.selectedWeWantIssuerItem()" [showShortAddress]="true" (valueChange)="weWantIssuerSelected.emit($event)" placeholder="Search issuer address or name..." emptyMessage="No issuers available for this currency" />
-                         </div>
-                    </div>
-                    <app-field-helper title="Taker Gets Issuer" [items]="takerGetsIssuerHelperItems" [show]="showTakerGetsIssuerHelper" />
-               </div>
-
-               <div class="offer-taker-pays offer-issuer-pays space-y-2">
-                    <div>
-                         <div class="field-label">
-                              <label for="issuerSpend" class="label-primary">Issuer <span class="text-red-500">*</span></label>
-                         </div>
-
-                         <div class="flex items-center gap-2">
-                              <p class="text-secondary">The XRPL account that issues the token you want to spend.</p>
-                              <button type="button" (click)="toggleTakerPaysIssuerHelper()" class="text-gray-400 hover:text-gray-600 pb-2">
-                                   <ng-icon name="heroQuestionMarkCircle" size="14" />
-                              </button>
-                         </div>
-
-                         <div class="relative">
-                              <app-select-search-dropdown [items]="vm.weSpendIssuerItems()" [value]="vm.selectedWeSpendIssuerItem()" [showShortAddress]="true" (valueChange)="weSpendIssuerSelected.emit($event)" placeholder="Search issuer address or name..." emptyMessage="No issuers available for this currency" />
-                         </div>
-                    </div>
-                    <app-field-helper title="Taker Pays Issuer" [items]="takerPaysIssuerHelperItems" [show]="showTakerPaysIssuerHelper" />
-               </div>
-          </div>
-
-          <!-- Your Balances -->
-          <div class="side-by-side-fields mt-3">
-               <div class="offer-taker-gets offer-balance-get space-y-2">
-                    <div>
-                         <div class="field-label">
-                              <label for="balance1" class="label-primary">Your Balance – Asset 1</label>
-                         </div>
-
-                         <div class="flex items-center gap-2">
-                              <p class="text-secondary">How much of the first token your connected wallet currently holds.</p>
-                              <button type="button" (click)="toggleBalance1Helper()" class="text-gray-400 hover:text-gray-600 pb-2">
-                                   <ng-icon name="heroQuestionMarkCircle" size="14" />
-                              </button>
-                         </div>
-
-                         <div class="relative">
-                              <input type="text" readonly class="input-disabled" [value]="vm.weWantUserBalance() || '0'" />
-                         </div>
-                    </div>
-                    <app-field-helper title="Your Balance (Receive)" [items]="balance1HelperItems" [show]="showBalance1Helper" />
-               </div>
-
-               <div class="offer-taker-pays offer-balance-pays space-y-2">
-                    <div>
-                         <div class="field-label">
-                              <label for="balance2" class="label-primary">Your Balance – Asset 2</label>
-                         </div>
-
-                         <div class="flex items-center gap-2">
-                              <p class="text-secondary">How much of the second token your connected wallet currently holds.</p>
-                              <button type="button" (click)="toggleBalance2Helper()" class="text-gray-400 hover:text-gray-600 pb-2">
-                                   <ng-icon name="heroQuestionMarkCircle" size="14" />
-                              </button>
-                         </div>
-
-                         <div class="relative">
-                              <input type="text" readonly class="input-disabled" [value]="vm.weSpendUserBalance() || '0'" />
-                         </div>
-                    </div>
-                    <app-field-helper title="Your Balance (Spend)" [items]="balance2HelperItems" [show]="showBalance2Helper" />
-               </div>
-          </div>
-
-          <!-- Amounts -->
-          <div class="side-by-side-fields mt-3">
-               <div class="offer-taker-gets offer-amount-get space-y-2">
-                    <div>
-                         <div class="field-label">
-                              <label for="amountTakerGets" class="label-primary">Amount – Taker Gets</label>
-                         </div>
-
-                         <div class="flex items-center gap-2">
-                              <p class="text-secondary">The amount of this asset you want to receive.</p>
-                              <button type="button" (click)="toggleTakerGetsAmountHelper()" class="text-gray-400 hover:text-gray-600 pb-2">
-                                   <ng-icon name="heroQuestionMarkCircle" size="14" />
-                              </button>
-                         </div>
-
-                         <div class="relative">
-                              <input type="text" inputmode="decimal" [ngModel]="store.weWantAmount()" (ngModelChange)="onWeWantAmountChange($event)" (blur)="weWantAmountTouched.set(store.weWantAmount().trim().length > 0)" placeholder="e.g. 10.5" class="input-base pr-12" [class.border-red-500]="isWeWantAmountInvalid()" />
-                              @if (store.weWantAmount()) {
-                              <button type="button" class="absolute inset-y-0 right-0 flex items-center px-3 text-red-500" (click)="clearWeWantAmount()" aria-label="Clear Taker Gets amount">
-                                   <lucide-icon name="x" size="16"></lucide-icon>
-                              </button>
+                              @if (createInteracted() && !isWeSpendCurrencyValid()) {
+                              <p class="form-error mt-2">No matching currency code found.</p>
                               }
                          </div>
-                         @if (isWeWantAmountInvalid()) {
-                         <p class="mt-2 text-xs text-red-600">Amount – Taker Gets must be a positive number.</p>
-                         }
+                         <app-field-helper title="Taker Pays Currency" [items]="takerPaysCurrencyHelperItems" [show]="showTakerPaysCurrencyHelper" />
                     </div>
-                    <app-field-helper title="Taker Gets Amount" [items]="takerGetsAmountHelperItems" [show]="showTakerGetsAmountHelper" />
                </div>
 
-               <div class="offer-taker-pays offer-amount-pays space-y-2">
-                    <div>
-                         <div class="field-label">
-                              <label for="amountTakerPays" class="label-primary">Amount – Taker Pays</label>
-                         </div>
+               <!-- Issuers -->
+               <div class="side-by-side-fields">
+                    <div class="offer-taker-gets offer-issuer-get space-y-2">
+                         @if (shouldShowWeWantIssuer()) {
+                         <!-- Issuer -->
+                         <div>
+                              <div class="field-label">
+                                   <label for="issuer" class="label-primary">Issuer <span class="text-red-500">*</span></label>
+                              </div>
 
-                         <div class="flex items-center gap-2">
-                              <p class="text-secondary">The amount of this asset you are offering to pay.</p>
-                              <button type="button" (click)="toggleTakerPaysAmountHelper()" class="text-gray-400 hover:text-gray-600 pb-2">
-                                   <ng-icon name="heroQuestionMarkCircle" size="14" />
-                              </button>
-                         </div>
+                              <div class="flex items-center gap-2">
+                                   <p class="text-secondary">The XRPL account that issues the token you want to receive.</p>
+                                   <button type="button" (click)="toggleTakerGetsIssuerHelper()" class="text-gray-400 hover:text-gray-600 pb-2">
+                                        <ng-icon name="heroQuestionMarkCircle" size="14" />
+                                   </button>
+                              </div>
 
-                         <div class="relative">
-                              <input type="text" inputmode="decimal" [ngModel]="store.weSpendAmount()" (ngModelChange)="onWeSpendAmountChange($event)" (blur)="weSpendAmountTouched.set(store.weSpendAmount().trim().length > 0)" placeholder="e.g. 10.5" class="input-base pr-12" [class.border-red-500]="isWeSpendAmountInvalid()" />
-                              @if (store.weSpendAmount()) {
-                              <button type="button" class="absolute inset-y-0 right-0 flex items-center px-3 text-red-500" (click)="clearWeSpendAmount()" aria-label="Clear Taker Pays amount">
-                                   <lucide-icon name="x" size="16"></lucide-icon>
-                              </button>
+                              <div class="relative">
+                                   <app-select-search-dropdown
+                                        [resetTrigger]="resetTrigger()"
+                                        [required]="store.weWantCurrency() !== 'XRP'"
+                                        [showInlineErrorMessage]="false"
+                                        [items]="vm.weWantIssuerItems()"
+                                        [value]="vm.selectedWeWantIssuerItem()"
+                                        [showShortAddress]="true"
+                                        [validateXrpAddress]="store.weWantCurrency() !== 'XRP'"
+                                        [validateOn]="'blur'"
+                                        (searchQueryChange)="onWeWantIssuerSearchChange($event)"
+                                        (valueChange)="weWantIssuerSelected.emit($event); createInteracted.set(true)"
+                                        (isValid)="onWeWantIssuerValidationChange($event)"
+                                        placeholder="Search issuer address or name..."
+                                        emptyMessage="No issuers available for this currency"
+                                   />
+                                   @if (createInteracted() && store.weWantCurrency() !== 'XRP' && !store.weWantIssuer()) {
+                                   <p class="form-error mt-2">Issuer address is invalid.</p>
+                                   }
+                              </div>
+                         </div>
+                         <app-field-helper title="Taker Gets Issuer" [items]="takerGetsIssuerHelperItems" [show]="showTakerGetsIssuerHelper" />
+                         } @else {
+                         <div class="h-[104px]" aria-hidden="true"></div>
+                         }
+                    </div>
+
+                    <div class="offer-taker-pays offer-issuer-pays space-y-2">
+                         @if (shouldShowWeSpendIssuer()) {
+                         <div>
+                              <div class="field-label">
+                                   <label for="issuerSpend" class="label-primary">Issuer <span class="text-red-500">*</span></label>
+                              </div>
+
+                              <div class="flex items-center gap-2">
+                                   <p class="text-secondary">The XRPL account that issues the token you want to spend.</p>
+                                   <button type="button" (click)="toggleTakerPaysIssuerHelper()" class="text-gray-400 hover:text-gray-600 pb-2">
+                                        <ng-icon name="heroQuestionMarkCircle" size="14" />
+                                   </button>
+                              </div>
+
+                              <div class="relative">
+                                   <app-select-search-dropdown
+                                        [resetTrigger]="resetTrigger()"
+                                        [required]="store.weSpendCurrency() !== 'XRP'"
+                                        [showInlineErrorMessage]="false"
+                                        [items]="vm.weSpendIssuerItems()"
+                                        [value]="vm.selectedWeSpendIssuerItem()"
+                                        [showShortAddress]="true"
+                                        [validateXrpAddress]="store.weSpendCurrency() !== 'XRP'"
+                                        [validateOn]="'blur'"
+                                        (searchQueryChange)="onWeSpendIssuerSearchChange($event)"
+                                        (valueChange)="weSpendIssuerSelected.emit($event); createInteracted.set(true)"
+                                        (isValid)="onWeSpendIssuerValidationChange($event)"
+                                        placeholder="Search issuer address or name..."
+                                        emptyMessage="No issuers available for this currency"
+                                   />
+                                   @if (createInteracted() && store.weSpendCurrency() !== 'XRP' && !store.weSpendIssuer()) {
+                                   <p class="form-error mt-2">Issuer address is invalid.</p>
+                                   }
+                              </div>
+                         </div>
+                         <app-field-helper title="Taker Pays Issuer" [items]="takerPaysIssuerHelperItems" [show]="showTakerPaysIssuerHelper" />
+                         } @else {
+                         <div class="h-[104px]" aria-hidden="true"></div>
+                         }
+                    </div>
+               </div>
+
+               <!-- Your Balances -->
+               <div class="side-by-side-fields">
+                    <div class="offer-taker-gets offer-balance-get space-y-2">
+                         <div>
+                              <div class="field-label">
+                                   <label for="balance1" class="label-primary">Your Balance – Asset 1</label>
+                              </div>
+
+                              <div class="flex items-center gap-2">
+                                   <p class="text-secondary">How much of the first token your connected wallet currently holds.</p>
+                                   <button type="button" (click)="toggleBalance1Helper()" class="text-gray-400 hover:text-gray-600 pb-2">
+                                        <ng-icon name="heroQuestionMarkCircle" size="14" />
+                                   </button>
+                              </div>
+
+                              <div class="relative">
+                                   <input type="text" readonly class="input-disabled" [value]="vm.weWantUserBalance() || '0'" />
+                              </div>
+                         </div>
+                         <app-field-helper title="Your Balance (Receive)" [items]="balance1HelperItems" [show]="showBalance1Helper" />
+                    </div>
+
+                    <div class="offer-taker-pays offer-balance-pays space-y-2">
+                         <div>
+                              <div class="field-label">
+                                   <label for="balance2" class="label-primary">Your Balance – Asset 2</label>
+                              </div>
+
+                              <div class="flex items-center gap-2">
+                                   <p class="text-secondary">How much of the second token your connected wallet currently holds.</p>
+                                   <button type="button" (click)="toggleBalance2Helper()" class="text-gray-400 hover:text-gray-600 pb-2">
+                                        <ng-icon name="heroQuestionMarkCircle" size="14" />
+                                   </button>
+                              </div>
+
+                              <div class="relative">
+                                   <input type="text" readonly class="input-disabled" [value]="vm.weSpendUserBalance() || '0'" />
+                              </div>
+                         </div>
+                         <app-field-helper title="Your Balance (Spend)" [items]="balance2HelperItems" [show]="showBalance2Helper" />
+                    </div>
+               </div>
+
+               <!-- Amounts -->
+               <div class="side-by-side-fields">
+                    <div class="offer-taker-gets offer-amount-get space-y-2">
+                         <div>
+                              <div class="field-label">
+                                   <label for="amountTakerGets" class="label-primary">Amount – Taker Gets</label>
+                              </div>
+
+                              <div class="flex items-center gap-2">
+                                   <p class="text-secondary">The amount of this asset you want to receive.</p>
+                                   <button type="button" (click)="toggleTakerGetsAmountHelper()" class="text-gray-400 hover:text-gray-600 pb-2">
+                                        <ng-icon name="heroQuestionMarkCircle" size="14" />
+                                   </button>
+                              </div>
+
+                              <div class="relative">
+                                   <input #weWantAmountControl="ngModel" type="text" inputmode="decimal" class="input-base-with-validation pr-24" app-focus-border [isValid]="!isWeWantAmountInvalid() && store.weWantAmount().trim().length > 0" [isInvalid]="isWeWantAmountInvalid()" [ngModel]="store.weWantAmount()" (ngModelChange)="onWeWantAmountChange($event)" (blur)="onWeWantAmountBlur()" placeholder="e.g. 10.5" />
+                                   <app-input-icons [isValid]="!isWeWantAmountInvalid() && store.weWantAmount().trim().length > 0" [isInvalid]="isWeWantAmountInvalid()" [showClear]="!!store.weWantAmount()" (clear)="clearWeWantAmount()" />
+                              </div>
+                              @if (isWeWantAmountInvalid()) {
+                              <p class="form-error mt-2">{{ store.weWantAmount().trim() ? 'Amount – Taker Gets must be a positive number.' : 'Amount – Taker Gets is required.' }}</p>
                               }
                          </div>
-                         @if (isWeSpendAmountInvalid()) {
-                         <p class="mt-2 text-xs text-red-600">Amount – Taker Pays must be a positive number.</p>
+                         <app-field-helper title="Taker Gets Amount" [items]="takerGetsAmountHelperItems" [show]="showTakerGetsAmountHelper" />
+                    </div>
+
+                    <div class="offer-taker-pays offer-amount-pays space-y-2">
+                         <div>
+                              <div class="field-label">
+                                   <label for="amountTakerPays" class="label-primary">Amount – Taker Pays</label>
+                              </div>
+
+                              <div class="flex items-center gap-2">
+                                   <p class="text-secondary">The amount of this asset you are offering to pay.</p>
+                                   <button type="button" (click)="toggleTakerPaysAmountHelper()" class="text-gray-400 hover:text-gray-600 pb-2">
+                                        <ng-icon name="heroQuestionMarkCircle" size="14" />
+                                   </button>
+                              </div>
+
+                              <div class="relative">
+                                   <input #weSpendAmountControl="ngModel" type="text" inputmode="decimal" class="input-base-with-validation pr-24" app-focus-border [isValid]="!isWeSpendAmountInvalid() && store.weSpendAmount().trim().length > 0" [isInvalid]="isWeSpendAmountInvalid()" [ngModel]="store.weSpendAmount()" (ngModelChange)="onWeSpendAmountChange($event)" (blur)="onWeSpendAmountBlur()" placeholder="e.g. 10.5" />
+                                   <app-input-icons [isValid]="!isWeSpendAmountInvalid() && store.weSpendAmount().trim().length > 0" [isInvalid]="isWeSpendAmountInvalid()" [showClear]="!!store.weSpendAmount()" (clear)="clearWeSpendAmount()" />
+                              </div>
+                              @if (isWeSpendAmountInvalid()) {
+                              <p class="form-error mt-2">{{ store.weSpendAmount().trim() ? 'Amount – Taker Pays must be a positive number.' : 'Amount – Taker Pays is required.' }}</p>
+                              }
+                         </div>
+                         <app-field-helper title="Taker Pays Amount" [items]="takerPaysAmountHelperItems" [show]="showTakerPaysAmountHelper" />
+                    </div>
+               </div>
+
+               @if (store.isQuoteLoading()) {
+               <p class="mt-3 text-xs text-blue-600">Calculating the current quote...</p>
+               } @else if (store.isQuoteStale()) {
+               <p class="mt-3 text-xs text-amber-600">Quote is being recalculated.</p>
+               }
+
+               <p class="mt-4 text-xs text-gray-500">When no order-book offers are available, the estimate uses the AMM pool reserves and trading fee. The final execution price may change.</p>
+
+               <!-- Insufficient Liquidity Warning -->
+               @if (store.insufficientLiquidityWarning()) {
+               <div class="rounded-xl border border-amber-200 bg-amber-50 p-2 mt-4">
+                    <div class="flex gap-3">
+                         <ng-icon name="heroExclamationTriangle" size="18" class="text-amber-600 flex-shrink-0 mt-0.5" />
+                         <div class="text-sm text-amber-800">Insufficient liquidity to fill the full amount at current market rates.</div>
+                    </div>
+               </div>
+               }
+
+               <!-- Offer Flags -->
+               <div class="mt-6">
+                    <div class="mb-4 flex items-center gap-2">
+                         <lucide-icon name="flag" size="18" class="section-heading-icon-green" />
+                         <span class="text-sm font-semibold text-gray-900">Offer Flags</span>
+                    </div>
+
+                    <div class="grid grid-cols-1 gap-3 md:grid-cols-3">
+                         @for (flag of offerFlagsConfig; track flag.key) {
+                         <label class="offer-flag-card" [class.offer-flag-selected]="store[flag.key]()">
+                              <div class="flex-1">
+                                   <div class="text-sm font-medium text-gray-900">{{ flag.title }}</div>
+                                   <div class="mt-1 text-xs leading-relaxed text-gray-600">{{ flag.desc }}</div>
+                              </div>
+                              <input type="radio" name="offerFlag" [value]="flag.key" [checked]="store[flag.key]()" (change)="selectFlag(flag.key)" />
+                         </label>
                          }
                     </div>
-                    <app-field-helper title="Taker Pays Amount" [items]="takerPaysAmountHelperItems" [show]="showTakerPaysAmountHelper" />
                </div>
           </div>
-
-          <p class="mt-4 text-xs text-gray-500">When no order-book offers are available, the estimate uses the AMM pool reserves and trading fee. The final execution price may change.</p>
-
-          <!-- Insufficient Liquidity Warning -->
-          @if (store.insufficientLiquidityWarning()) {
-          <div class="rounded-xl border border-amber-200 bg-amber-50 p-2 mt-4">
-               <div class="flex gap-3">
-                    <ng-icon name="heroExclamationTriangle" size="18" class="text-amber-600 flex-shrink-0 mt-0.5" />
-                    <div class="text-sm text-amber-800">Insufficient liquidity to fill the full amount at current market rates.</div>
-               </div>
-          </div>
-          }
-
-          <!-- Offer Flags -->
-          <div class="mt-6">
-               <div class="mb-4 flex items-center gap-2">
-                    <lucide-icon name="flag" size="18" class="section-heading-icon-green" />
-                    <span class="text-sm font-semibold text-gray-900">Offer Flags</span>
-               </div>
-
-               <div class="grid grid-cols-1 gap-3 md:grid-cols-3">
-                    @for (flag of offerFlagsConfig; track flag.key) {
-                    <label class="offer-flag-card" [class.offer-flag-selected]="store[flag.key]()">
-                         <div class="flex-1">
-                              <div class="text-sm font-medium text-gray-900">{{ flag.title }}</div>
-                              <div class="mt-1 text-xs leading-relaxed text-gray-600">{{ flag.desc }}</div>
-                         </div>
-                         <input type="radio" name="offerFlag" [value]="flag.key" [checked]="store[flag.key]()" (change)="selectFlag(flag.key)" />
-                    </label>
-                    }
-               </div>
-          </div>
-
      </div>
 
-     <app-validation-errors [errors]="amountValidationErrors()" title="Offer validation issues:" />
 </div>

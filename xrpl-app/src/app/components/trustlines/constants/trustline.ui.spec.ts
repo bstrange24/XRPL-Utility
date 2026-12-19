@@ -22,8 +22,8 @@ describe('Trustline UI Configuration', () => {
      });
 
      describe('TRUSTLINE_TABS', () => {
-          it('should have exactly 5 tabs', () => {
-               expect(TRUSTLINE_TABS.length).toBe(5);
+          it('should have exactly 6 tabs', () => {
+               expect(TRUSTLINE_TABS.length).toBe(6);
           });
 
           it('should have setTrustline tab configuration', () => {
@@ -36,9 +36,16 @@ describe('Trustline UI Configuration', () => {
                expect(tab?.iconSize).toBe(AppConstants.TAB_ICON_SIZE);
           });
 
+          it('should have sendCurrency tab configuration', () => {
+               const tab = TRUSTLINE_TABS.find(t => t.key === 'sendCurrency');
+               expect(tab?.label).toBe('Send Currency');
+               expect(tab?.icon).toBe('heroArrowUpRight');
+               expect(tab?.color).toBe('#10b981');
+          });
+
           it('should have issueCurrency tab configuration', () => {
                const tab = TRUSTLINE_TABS.find(t => t.key === 'issueCurrency');
-               expect(tab?.label).toBe('Send / Issue Currency');
+               expect(tab?.label).toBe('Issue Currency');
                expect(tab?.icon).toBe('heroCurrencyDollar');
                expect(tab?.color).toBe('#10b981');
           });
@@ -88,8 +95,8 @@ describe('Trustline UI Configuration', () => {
      });
 
      describe('TRUSTLINE_TAB_META', () => {
-          it('should have metadata for all 5 types', () => {
-               expect(Object.keys(TRUSTLINE_TAB_META).length).toBe(5);
+          it('should have metadata for all 6 types', () => {
+               expect(Object.keys(TRUSTLINE_TAB_META).length).toBe(6);
           });
 
           describe('setTrustline metadata', () => {
@@ -106,7 +113,7 @@ describe('Trustline UI Configuration', () => {
           describe('issueCurrency metadata', () => {
                const meta = TRUSTLINE_TAB_META.issueCurrency;
                it('should have correct values', () => {
-                    expect(meta.title).toBe('Send / Issue Currency');
+                    expect(meta.title).toBe('Issue Currency');
                     expect(meta.colorClass).toBe('green-button-submenu');
                });
           });
@@ -142,7 +149,7 @@ describe('Trustline UI Configuration', () => {
 
      describe('Type safety & readonly', () => {
           it('should enforce TrustlineConfigTxDisplayType keys', () => {
-               const validKeys = ['setTrustline', 'removeTrustline', 'issueCurrency', 'clawbackTokens', 'addNewIssuers'];
+               const validKeys = ['setTrustline', 'removeTrustline', 'sendCurrency', 'issueCurrency', 'clawbackTokens', 'addNewIssuers'];
                TRUSTLINE_TABS.forEach(tab => {
                     expect(validKeys).toContain(tab.key);
                });

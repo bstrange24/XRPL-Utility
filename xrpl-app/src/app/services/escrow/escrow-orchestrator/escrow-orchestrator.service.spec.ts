@@ -48,6 +48,9 @@ describe('EscrowOrchestratorService', () => {
                resetCurrentStepToIdle: jasmine.createSpy('resetCurrentStepToIdle'),
                clearAllOptionsAndMessages: jasmine.createSpy('clearAllOptionsAndMessages'),
                setTxResultSignal: jasmine.createSpy('setTxResultSignal'),
+               addTxHashSignal: jasmine.createSpy('addTxHashSignal'),
+               setSuccess: jasmine.createSpy('setSuccess'),
+               setError: jasmine.createSpy('setError'),
                explorerUrl: signal('https://explorer/'),
                currentStep: signal('idle'),
                stepMessage: jasmine.createSpy('stepMessage').and.returnValue(''),
@@ -65,7 +68,7 @@ describe('EscrowOrchestratorService', () => {
           orchestratorSpy = jasmine.createSpyObj('XrplTransactionOrchestratorService', ['executeTx']);
           orchestratorSpy.executeTx.and.resolveTo({ success: true, hash: 'TESTHASH', mode: 'submit' });
           xrplTxSpy = jasmine.createSpyObj('XrplTransactionService', ['waitForFinalOutcome', 'processTxFinalResult', 'processTxError']);
-          xrplTxSpy.waitForFinalOutcome.and.resolveTo({ result: 'tesSUCCESS' });
+          xrplTxSpy.waitForFinalOutcome.and.resolveTo({ meta: { TransactionResult: 'tesSUCCESS' } });
 
           TestBed.configureTestingModule({
                providers: [
@@ -81,7 +84,7 @@ describe('EscrowOrchestratorService', () => {
                     { provide: TransactionOptionalFieldsService, useValue: { setTxOptionalFields: jasmine.createSpy().and.resolveTo() } },
                     { provide: SufficentAccountBalanceService, useValue: balanceSpy },
                     { provide: XrplTransactionOrchestratorService, useValue: orchestratorSpy },
-                    { provide: UtilsService, useValue: { encodeIfNeeded: (v: string) => v, toRippleTime: () => 200 } },
+                    { provide: UtilsService, useValue: { encodeIfNeeded: (v: string) => v, toRippleTime: () => 200, isTxSuccessful: (response: any) => response?.result?.meta?.TransactionResult === 'tesSUCCESS' } },
                     {
                          provide: EscrowUtilService,
                          useValue: {
@@ -228,6 +231,34 @@ describe('EscrowOrchestratorService', () => {
                const result = await service.executeEscrowTx('createEscrow', baseConfig);
                expect(result.success).toBeFalse();
                expect(result.error).toBe('Ledger error');
+          });
+
+          it('reports the validated ledger failure rather than a submission success', async () => {
+               const finalResult = { validated: true, meta: { TransactionResult: 'tecNO_PERMISSION' } };
+               xrplTxSpy.waitForFinalOutcome.and.resolveTo(finalResult);
+
+               const result = await service.executeEscrowTx('finishEscrow', baseConfig);
+
+               expect(result.success).toBeFalse();
+               expect(result.mode).toBe('submit');
+               expect(result.finalResult).toEqual(finalResult);
+               expect(result.error).toContain('tecNO_PERMISSION');
+          });
+
+          it('checks MPT units separately from XRP fees', async () => {
+               builderSpy.buildCreateEscrowTx.and.returnValue({ TransactionType: 'EscrowCreate', Amount: { mpt_issuance_id: 'MPTID', value: '100' }, LastLedgerSequence: 6000 });
+               const config = {
+                    ...baseConfig,
+                    currency: { currency: 'MPT' },
+                    preFetchedEnv: { ...mockEnv, accountObjects: { result: { account_objects: [{ LedgerEntryType: 'MPToken', MPTokenIssuanceID: 'MPTID', MPTAmount: '99' }] } } },
+               };
+
+               const result = await service.executeEscrowTx('createEscrow', config);
+
+               expect(result.success).toBeFalse();
+               expect(result.error).toContain('MPT balance');
+               expect(balanceSpy.checkXrpBalance).toHaveBeenCalledWith(config.preFetchedEnv, jasmine.any(Object), '0');
+               expect(orchestratorSpy.executeTx).not.toHaveBeenCalled();
           });
      });
 });

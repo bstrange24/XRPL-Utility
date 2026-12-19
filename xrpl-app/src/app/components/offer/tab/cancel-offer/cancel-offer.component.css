@@ -1,0 +1,15 @@
+.offer-sequence-badge {
+     min-width: 36px;
+     width: fit-content;
+     padding-left: 8px;
+     padding-right: 8px;
+     white-space: nowrap;
+}
+
+:host-context(.dark) ::ng-deep .offer-clear-icon {
+     background: #450a0a !important;
+}
+
+:host-context(.dark) ::ng-deep .mt-3.overflow-hidden.rounded-2xl.border.border-gray-200.bg-white.shadow-sm .divide-y>div {
+     border-color: var(--dark-border) !important;
+}

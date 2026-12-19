@@ -98,7 +98,7 @@ export const VAULT_TAB_META: Record<
           icon: 'heroArrowUturnLeft',
           colorClass: 'red-button-submenu',
           title: 'Clawback Asset',
-          desc: `Clawback an exiting asset in the vault.`,
+          desc: `Claw back an existing asset in the vault.`,
           color: '#3b82f6',
           iconType: 'ng-icon',
           iconSize: AppConstants.TAB_META_INFO_ICON_SIZE,

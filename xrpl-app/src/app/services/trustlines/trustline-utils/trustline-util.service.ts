@@ -13,6 +13,37 @@ import { CurrencyStoreService } from '../../currency/currency-store/currency-sto
 import { AcccountDataService } from '../../account-data/acccount-data.service';
 import { AppConstants } from '../../../core/app.constants';
 
+export function evaluateTrustlineRemoval(args: {
+     currency?: string | null;
+     issuer?: string | null;
+     walletAddress?: string | null;
+     trustline?: any | null;
+     clearFlags?: Record<string, boolean>;
+}): { canRemove: boolean; reasons: string[] } {
+     const currency = args.currency?.trim();
+     const issuer = args.issuer?.trim();
+     if (!currency || !issuer) return { canRemove: false, reasons: ['No currency or issuer selected'] };
+     if (args.walletAddress && issuer === args.walletAddress) {
+          return { canRemove: false, reasons: ['The selected wallet is the issuer of the selected currency. You cannot remove your own trustline.'] };
+     }
+     if (!args.trustline) return { canRemove: false, reasons: ['No trustline exists for this currency/issuer pair'] };
+
+     const trustline = args.trustline;
+     const clearFlags = args.clearFlags ?? {};
+     const reasons: string[] = [];
+     const balance = typeof trustline.balance === 'string' ? Number.parseFloat(trustline.balance) : Number(trustline.balance);
+
+     if (!Number.isFinite(balance) || balance !== 0) {
+          reasons.push(`Balance is ${formatTrustlineAmount(trustline.balance)} (must be 0 to remove)`);
+     }
+     if (trustline.flags?.includes('Freeze') && !clearFlags['tfClearFreeze']) reasons.push('Trustline is frozen');
+     if (trustline.flags?.includes('DeepFreeze') && !clearFlags['tfClearDeepFreeze']) reasons.push('Trustline is deep-frozen');
+     if (trustline.flags?.includes('NoRipple') && !clearFlags['tfClearNoRipple']) reasons.push('NoRipple flag must be cleared first');
+     if (trustline.flags?.includes('Authorized')) reasons.push('Trustline is authorized');
+
+     return { canRemove: reasons.length === 0, reasons };
+}
+
 @Injectable({
      providedIn: 'root',
 })
@@ -200,12 +231,7 @@ export class TrustlineUtilService {
 
      async onCurrencyChange(currency: string) {
           this.trustlineCurrencyService.selectCurrency(currency);
-
-          const env = await this.txEnvironmentService.refreshEnvironment({
-               includeTrustlines: true,
-          });
-
-          this.checkForExistingTrustline(env);
+           await this.onCurrencyIssuerChange();
      }
 
      checkForExistingTrustline(env: any): boolean {
@@ -375,45 +401,12 @@ export class TrustlineUtilService {
      }
 
      canRemoveTrustline(trustline: any): { canRemove: boolean; reasons: string[] } {
-          const reasons: string[] = [];
-
-          // Parse balance and limit as numbers
-          const balance = typeof trustline.balance === 'string' ? Number.parseFloat(trustline.balance) : Number(trustline.balance);
-
-          // Keep the removal criteria simple and stable
-
-          // Check balance (must be 0)
-          if (balance !== 0) {
-               reasons.push(`Balance is ${formatTrustlineAmount(trustline.balance)} (must be 0 to remove)`);
-          }
-
-          // Check if frozen
-          if (trustline.flags?.includes('Freeze') && !this.trustlineCurrencyService.flags().tfClearFreeze) {
-               reasons.push(`Trustline is frozen - must be unfrozen first`);
-          }
-
-          // Check NoRipple flag
-          if (trustline.flags?.includes('NoRipple')) {
-               const clearNoRipple = this.trustlineCurrencyService.flags().tfClearNoRipple;
-               if (!clearNoRipple) {
-                    reasons.push(`NoRipple flag is set - must be cleared before removal`);
-               }
-          }
-
-          if (trustline.flags?.includes('DeepFreeze') && !this.trustlineCurrencyService.flags().tfClearDeepFreeze) {
-               reasons.push(`Trustline is deep-frozen - must be unfrozen first`);
-          }
-
-          // Check if authorized
-          if (trustline.flags?.includes('Authorized')) {
-               reasons.push(`Trustline is authorized - must be unauthorised first`);
-          }
-
-          const canRemove = reasons.length === 0;
-
-          return {
-               canRemove,
-               reasons,
-          };
+          return evaluateTrustlineRemoval({
+               currency: this.currencyStoreService.currency(),
+               issuer: this.currencyStoreService.issuer(),
+               walletAddress: this.walletManager.getSelectedWallet()?.classicAddress,
+               trustline,
+               clearFlags: this.trustlineCurrencyService.flags(),
+          });
      }
 }

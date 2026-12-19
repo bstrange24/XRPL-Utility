@@ -18,6 +18,8 @@ export class OfferFieldsComponent {
      public readonly view = inject(OfferTransactionViewModelService);
 
      readonly tab = input.required<string>();
+     readonly resetTrigger = input<number>(0);
+     readonly amountResetTrigger = input<number>(0);
      readonly orderSwitchDisabled = input(false);
      readonly permissionedDomainItems = input<SelectItem[]>([]);
 
@@ -28,4 +30,5 @@ export class OfferFieldsComponent {
      readonly weWantAmountChange = output<void>();
      readonly weSpendAmountChange = output<void>();
      readonly invertOrder = output<void>();
+     readonly validationErrorsChange = output<string[]>();
 }

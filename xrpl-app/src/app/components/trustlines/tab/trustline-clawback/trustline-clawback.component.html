@@ -1,31 +1,30 @@
-<div class="space-y-6">
+<div class="space-y-2">
      <div>
-          @if (activeTab === 'issueCurrency') {
-          <div class="field-label">
-               <label for="formTitle" class="label-primary">{{ viewModel.formTitle() }}</label>
-          </div>
-          <div class="flex items-center gap-2">
-               <p class="text-secondary">{{ viewModel.hintText() }}</p>
-               <button type="button" (click)="toggleDestinationHelper()" class="text-gray-400 hover:text-gray-600 pb-2">
-                    <ng-icon name="heroQuestionMarkCircle" size="14" />
-               </button>
-          </div>
-          } @else {
-          <div class="field-label">
-               <label for="tokenHolder" class="label-primary">Token Holder</label>
-          </div>
-          <div class="flex items-center gap-2">
-               <p class="text-secondary">The unique address of the account holding the tokens. Select destination from the dropdown or manually enter a new destination.</p>
-               <button type="button" (click)="toggleDestinationHelper()" class="text-gray-400 hover:text-gray-600 pb-2">
-                    <ng-icon name="heroQuestionMarkCircle" size="14" />
-               </button>
-          </div>
-          }
+          <div>
+               @if (activeTab === 'issueCurrency') {
+               <div class="field-label">
+                    <label for="formTitle" class="label-primary">{{ viewModel.formTitle() }}</label>
+               </div>
+               <div class="flex items-center gap-2">
+                    <p class="text-secondary">{{ viewModel.hintText() }}</p>
+                    <button type="button" (click)="toggleDestinationHelper()" class="text-gray-400 hover:text-gray-600 pb-2">
+                         <ng-icon name="heroQuestionMarkCircle" size="14" />
+                    </button>
+               </div>
+               } @else {
+               <div class="field-label">
+                    <label for="tokenHolder" class="label-primary">Token Holder</label>
+               </div>
+               <div class="flex items-center gap-2">
+                    <p class="text-secondary">The unique address of the account holding the tokens. Select destination from the dropdown or manually enter a new destination.</p>
+                    <button type="button" (click)="toggleDestinationHelper()" class="text-gray-400 hover:text-gray-600 pb-2">
+                         <ng-icon name="heroQuestionMarkCircle" size="14" />
+                    </button>
+               </div>
+               }
 
-          <app-select-search-dropdown [validateXrpAddress]="true" [items]="destinationItems()" [value]="selectedDestinationItem()" [searchQueryInput]="destinationSearchQuery()" (searchQueryChange)="handleSearchQueryChange($event)" (valueChange)="handleDestinationChange($event)" (isValid)="onDestinationValidationChange($event)" placeholder="Enter or select destination address" />
-
+               <app-select-search-dropdown [validateXrpAddress]="true" [items]="destinationItems()" [value]="selectedDestinationItem()" [searchQueryInput]="destinationSearchQuery()" (searchQueryChange)="handleSearchQueryChange($event)" (valueChange)="handleDestinationChange($event)" (isValid)="onDestinationValidationChange($event)" placeholder="Enter or select destination address" />
+          </div>
           <app-field-helper title="{{ activeTab === 'issueCurrency' ? 'Destination (Issue To)' : 'Token Holder' }}" [items]="clawbackDestinationHelperItems" [show]="showClawbackDestinationHelper" />
      </div>
-
-     <app-validation-errors [errors]="validationErrorMessages()" title="Trustline clawback validation issues:" />
 </div>

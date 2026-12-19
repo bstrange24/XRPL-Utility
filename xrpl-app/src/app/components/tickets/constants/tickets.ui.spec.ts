@@ -62,7 +62,7 @@ describe('Tickets UI Configuration', () => {
                     expect(meta.icon).toBe('heroTicket');
                     expect(meta.colorClass).toBe('blue-button-submenu');
                     expect(meta.title).toBe('Create Ticket');
-                    expect(meta.desc).toBe('Create Ticket to another XRPL address.');
+                    expect(meta.desc).toBe('Reserve sequence numbers for this account.');
                     expect(meta.color).toBe('#10b981');
                     expect(meta.iconType).toBe('ng-icon');
                     expect(meta.iconSize).toBe(AppConstants.TAB_META_INFO_ICON_SIZE);
@@ -75,7 +75,7 @@ describe('Tickets UI Configuration', () => {
                     expect(meta.icon).toBe('heroTrash');
                     expect(meta.colorClass).toBe('red-button-submenu');
                     expect(meta.title).toBe('Delete Ticket');
-                    expect(meta.desc).toBe('Delete Ticket to another XRPL address.');
+                    expect(meta.desc).toBe('Remove unused Ticket sequence numbers from this account.');
                     expect(meta.color).toBe('#ef4444');
                     expect(meta.iconType).toBe('ng-icon');
                     expect(meta.iconSize).toBe(AppConstants.TAB_META_INFO_ICON_SIZE);

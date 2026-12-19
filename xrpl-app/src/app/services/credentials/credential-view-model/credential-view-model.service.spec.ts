@@ -169,6 +169,23 @@ describe('CredentialViewModelService', () => {
                service.activeTab.set('acceptCredential');
                const vm = service.credentialVm();
                expect(vm.list.length).toBe(1);
+               expect(vm.list[0].index).toBe('cred3');
+               expect(vm.dropdown[0].status).toBe('Pending');
+          });
+
+          it('should not include accepted credentials in acceptCredential dropdown', () => {
+               service.activeTab.set('acceptCredential');
+               const vm = service.credentialVm();
+               expect(vm.dropdown.every((item: any) => item.status !== 'Accepted')).toBeTrue();
+          });
+
+          it('should include credential status and parties in dropdown details', () => {
+               service.activeTab.set('verifyCredential');
+               const vm = service.credentialVm();
+               expect(vm.dropdown[0].secondary).toContain('Status:');
+               expect(vm.dropdown[0].secondary).toContain('Issuer:');
+               expect(vm.dropdown[0].secondary).toContain('Subject:');
+               expect(vm.dropdown[0].secondary).toContain('Expires:');
           });
 
           it('should return credentials for deleteCredential tab', () => {

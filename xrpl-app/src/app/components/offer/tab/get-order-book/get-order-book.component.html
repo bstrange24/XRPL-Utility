@@ -3,180 +3,269 @@
 <!-- Get the info data from the view model -->
 @let infoData = vm.infoData();
 
-<div class="space-y-6">
-     <div class="card-base">
-          <div class="flex flex-col gap-3 border-b border-gray-100 pb-4 sm:flex-row sm:items-center sm:justify-between" style="margin-bottom: 1em">
-               <div>
-                    <h3 class="text-sm font-semibold text-gray-900">Order direction</h3>
-                    <p class="text-xs text-gray-500">Choose whether you are buying or selling.</p>
-               </div>
-               <div class="flex items-center gap-3 self-start rounded-full bg-gray-100 px-3 py-2 sm:self-auto">
-                    <span class="text-sm font-medium text-gray-700">Sell XRP</span>
-                    <button
-                         type="button"
-                         role="switch"
-                         [attr.aria-checked]="vm.weWantCurrency() === 'XRP'"
-                         aria-label="Switch between buying and selling"
-                         [disabled]="orderSwitchDisabled()"
-                         class="relative inline-flex h-6 w-11 shrink-0 cursor-pointer rounded-full border-2 border-transparent transition-colors focus:outline-none focus:ring-2 focus:ring-blue-500 focus:ring-offset-2 disabled:cursor-not-allowed disabled:opacity-50"
-                         [class.bg-blue-600]="vm.weWantCurrency() === 'XRP'"
-                         [class.bg-gray-300]="vm.weWantCurrency() !== 'XRP'"
-                         (click)="invertOrder.emit()"
-                    >
-                         <span aria-hidden="true" class="pointer-events-none inline-block h-5 w-5 transform rounded-full bg-white shadow ring-0 transition" [class.translate-x-5]="vm.weWantCurrency() === 'XRP'" [class.translate-x-0]="vm.weWantCurrency() !== 'XRP'"></span>
-                    </button>
-                    <span class="text-sm font-medium text-gray-700">Buy XRP</span>
-               </div>
-          </div>
-
-          <!-- Currency Codes -->
-          <div class="side-by-side-fields">
-               <div class="offer-taker-gets offer-currency-get space-y-2">
-                     <h4 class="section-heading">
-                          <lucide-icon name="dollarSign" class="section-heading-icon-green"></lucide-icon>
-                          Taker Gets – Buy Side
-                     </h4>
-                    <!-- Currency Code -->
+<div class="card-stack card-stack--flush card-stack--divided">
+     <div class="card-section card-section--divided">
+          <div class="stack">
+               <!-- @if (offerStoreService.isOrderBookLoading()) {
+               <p class="mb-3 text-xs text-blue-600">Loading the latest order book...</p>
+               } -->
+               <div class="flex flex-col gap-3 border-b border-gray-100 pb-4 sm:flex-row sm:items-center sm:justify-between">
                     <div>
-                         <div class="field-label">
-                              <label for="currencyCode" class="label-primary">Currency Code <span class="text-red-500">*</span></label>
-                         </div>
-
-                         <div class="flex items-center gap-2">
-                              <p class="text-secondary">The token you want to receive.</p>
-                              <button type="button" (click)="toggleTakerGetsCurrencyHelper()" class="text-gray-400 hover:text-gray-600 pb-2">
-                                   <ng-icon name="heroQuestionMarkCircle" size="14" />
-                              </button>
-                         </div>
-
-                         <div class="relative">
-                              <app-select-search-dropdown [items]="vm.weWantCurrencyItems()" [value]="vm.selectedWeWantCurrencyItem()" [showShortAddress]="false" (valueChange)="weWantCurrencySelected.emit($event)" placeholder="Search currency code..." emptyMessage="No currencies available">
-                                   <ng-template #itemTemplate let-item>
-                                        <div class="flex items-center gap-2">
-                                             <span>{{ item.display }}</span>
-                                             <span class="text-xs text-gray-500">({{ item.secondary }})</span>
-                                        </div>
-                                   </ng-template>
-                              </app-select-search-dropdown>
-                         </div>
+                         <h3 class="text-sm font-semibold text-gray-900">Order direction</h3>
+                         <p class="text-xs text-gray-500">Choose whether you are buying or selling.</p>
                     </div>
-                    <app-field-helper title="Taker Gets Currency" [items]="takerGetsCurrencyHelperItems" [show]="showTakerGetsCurrencyHelper" />
+                    <div class="flex items-center gap-3 self-start rounded-full bg-gray-100 px-3 py-2 sm:self-auto">
+                         <span class="text-sm font-medium text-gray-700">Sell XRP</span>
+                         <button
+                              type="button"
+                              role="switch"
+                              [attr.aria-checked]="offerStoreService.weWantCurrency() === 'XRP'"
+                              aria-label="Switch between buying and selling"
+                              [disabled]="orderSwitchDisabled()"
+                              class="relative inline-flex h-6 w-11 shrink-0 cursor-pointer rounded-full border-2 border-transparent transition-colors focus:outline-none focus:ring-2 focus:ring-blue-500 focus:ring-offset-2 disabled:cursor-not-allowed disabled:opacity-50"
+                              [class.bg-blue-600]="vm.weWantCurrency() === 'XRP'"
+                              [class.bg-gray-300]="vm.weWantCurrency() !== 'XRP'"
+                              (click)="invertOrder.emit()"
+                         >
+                              <span aria-hidden="true" class="pointer-events-none inline-block h-5 w-5 transform rounded-full bg-white shadow ring-0 transition" [class.translate-x-5]="vm.weWantCurrency() === 'XRP'" [class.translate-x-0]="vm.weWantCurrency() !== 'XRP'"></span>
+                         </button>
+                         <span class="text-sm font-medium text-gray-700">Buy XRP</span>
+                    </div>
                </div>
 
-               <div class="offer-taker-pays offer-currency-pays space-y-2">
-                    <h4 class="section-heading">
-                         <lucide-icon name="dollarSign" class="section-heading-icon-green"></lucide-icon>
-                         Taker Pays – Sell Side
-                    </h4>
-                    <div>
-                         <div class="field-label">
-                              <label for="currencyCodeSpend" class="label-primary">Currency Code <span class="text-red-500">*</span></label>
+               <!-- Currency Codes -->
+               <div class="side-by-side-fields">
+                    <div class="space-y-2">
+                         <div>
+                              <h4 class="section-heading">
+                                   <lucide-icon name="dollarSign" class="section-heading-icon-green"></lucide-icon>
+                                   Taker Gets – Buy Side
+                              </h4>
                          </div>
 
-                         <div class="flex items-center gap-2">
-                              <p class="text-secondary">The token you want to spend.</p>
-                              <button type="button" (click)="toggleTakerPaysIssuerHelper()" class="text-gray-400 hover:text-gray-600 pb-2">
-                                   <ng-icon name="heroQuestionMarkCircle" size="14" />
-                              </button>
-                         </div>
-
-                         <app-select-search-dropdown [items]="vm.weSpendCurrencyItems()" [value]="vm.selectedWeSpendCurrencyItem()" [showShortAddress]="false" (valueChange)="weSpendCurrencySelected.emit($event)" placeholder="Search currency code..." emptyMessage="No currencies available">
-                              <ng-template #itemTemplate let-item>
-                                   <div class="flex items-center gap-2">
-                                        <span>{{ item.display }}</span>
-                                        <span class="text-xs text-gray-500">({{ item.secondary }})</span>
+                         <!-- Currency Code -->
+                         <div class="space-y-2">
+                              <div>
+                                   <div class="field-label">
+                                        <label for="currencyCode" class="label-primary">Currency Code <span class="text-red-500">*</span></label>
                                    </div>
-                              </ng-template>
-                         </app-select-search-dropdown>
-                    </div>
-                    <app-field-helper title="Taker Pays Currency" [items]="takerPaysCurrencyHelperItems" [show]="showTakerPaysCurrencyHelper" />
-               </div>
-          </div>
 
-          <!-- Issuers -->
-          <div class="side-by-side-fields mt-3">
-               <div class="offer-taker-gets offer-issuer-get space-y-2">
-                    <!-- Issuer -->
-                    <div>
-                         <div class="field-label">
-                              <label for="issuer" class="label-primary">Issuer <span class="text-red-500">*</span></label>
-                         </div>
+                                   <div class="flex items-center gap-2">
+                                        <p class="text-secondary">The token you want to receive.</p>
+                                        <button type="button" (click)="toggleTakerGetsCurrencyHelper()" class="text-gray-400 hover:text-gray-600 pb-2">
+                                             <ng-icon name="heroQuestionMarkCircle" size="14" />
+                                        </button>
+                                   </div>
 
-                         <div class="flex items-center gap-2">
-                              <p class="text-secondary">The XRPL account that issues the token you want to receive.</p>
-                              <button type="button" (click)="toggleTakerGetsIssuerHelper()" class="text-gray-400 hover:text-gray-600 pb-2">
-                                   <ng-icon name="heroQuestionMarkCircle" size="14" />
-                              </button>
-                         </div>
-
-                         <div class="relative">
-                              <app-select-search-dropdown [items]="vm.weWantIssuerItems()" [value]="vm.selectedWeWantIssuerItem()" [showShortAddress]="true" (valueChange)="weWantIssuerSelected.emit($event)" placeholder="Search issuer address or name..." emptyMessage="No issuers available for this currency" />
-                         </div>
-                    </div>
-                    <app-field-helper title="Taker Gets Issuer" [items]="takerGetsIssuerHelperItems" [show]="showTakerGetsIssuerHelper" />
-               </div>
-
-               <div class="offer-taker-pays offer-issuer-pays space-y-2">
-                    <div>
-                         <div class="field-label">
-                              <label for="issuerSpend" class="label-primary">Issuer <span class="text-red-500">*</span></label>
-                         </div>
-
-                         <div class="flex items-center gap-2">
-                              <p class="text-secondary">The XRPL account that issues the token you want to spend.</p>
-                              <button type="button" (click)="toggleTakerPaysCurrencyHelper()" class="text-gray-400 hover:text-gray-600 pb-2">
-                                   <ng-icon name="heroQuestionMarkCircle" size="14" />
-                              </button>
-                         </div>
-
-                         <div class="relative">
-                              <app-select-search-dropdown [items]="vm.weSpendIssuerItems()" [value]="vm.selectedWeSpendIssuerItem()" [showShortAddress]="true" (valueChange)="weSpendIssuerSelected.emit($event)" placeholder="Search issuer address or name..." emptyMessage="No issuers available for this currency" />
+                                   <div class="relative">
+                                        <app-select-search-dropdown
+                                             [resetTrigger]="resetTrigger()"
+                                             [required]="true"
+                                             [showInlineErrorMessage]="false"
+                                             [items]="vm.weWantCurrencyItems()"
+                                             [value]="vm.selectedWeWantCurrencyItem()"
+                                             [showShortAddress]="false"
+                                             [validateOn]="'realtime'"
+                                             (searchQueryChange)="orderBookInteracted.set(true)"
+                                             (valueChange)="weWantCurrencySelected.emit($event); orderBookInteracted.set(true)"
+                                             (isValid)="onWeWantCurrencyValidationChange($event)"
+                                             placeholder="Search currency code..."
+                                             emptyMessage="No currencies available"
+                                        >
+                                             <ng-template #itemTemplate let-item>
+                                                  <div class="flex items-center gap-2">
+                                                       <span>{{ item.display }}</span>
+                                                       <span class="text-xs text-gray-500">({{ item.secondary }})</span>
+                                                  </div>
+                                             </ng-template>
+                                        </app-select-search-dropdown>
+                                        @if (orderBookInteracted() && !isWeWantCurrencyValid()) {
+                                        <p class="form-error mt-2">No matching currency code found.</p>
+                                        }
+                                   </div>
+                              </div>
+                              <app-field-helper title="Taker Gets Currency" [items]="takerGetsCurrencyHelperItems" [show]="showTakerGetsCurrencyHelper" />
                          </div>
                     </div>
-                    <app-field-helper title="Taker Pays Issuer" [items]="takerPaysIssuerHelperItems" [show]="showTakerPaysIssuerHelper" />
+
+                    <div class="space-y-2">
+                         <div>
+                              <h4 class="section-heading">
+                                   <lucide-icon name="dollarSign" class="section-heading-icon-green"></lucide-icon>
+                                   Taker Pays – Sell Side
+                              </h4>
+                         </div>
+
+                         <div class="space-y-2">
+                              <div>
+                                   <div class="field-label">
+                                        <label for="currencyCodeSpend" class="label-primary">Currency Code <span class="text-red-500">*</span></label>
+                                   </div>
+
+                                   <div class="flex items-center gap-2">
+                                        <p class="text-secondary">The token you want to spend.</p>
+                                        <button type="button" (click)="toggleTakerPaysIssuerHelper()" class="text-gray-400 hover:text-gray-600 pb-2">
+                                             <ng-icon name="heroQuestionMarkCircle" size="14" />
+                                        </button>
+                                   </div>
+
+                                   <app-select-search-dropdown
+                                        [resetTrigger]="resetTrigger()"
+                                        [required]="true"
+                                        [showInlineErrorMessage]="false"
+                                        [items]="vm.weSpendCurrencyItems()"
+                                        [value]="vm.selectedWeSpendCurrencyItem()"
+                                        [showShortAddress]="false"
+                                        [validateOn]="'realtime'"
+                                        (searchQueryChange)="orderBookInteracted.set(true)"
+                                        (valueChange)="weSpendCurrencySelected.emit($event); orderBookInteracted.set(true)"
+                                        (isValid)="onWeSpendCurrencyValidationChange($event)"
+                                        placeholder="Search currency code..."
+                                        emptyMessage="No currencies available"
+                                   >
+                                        <ng-template #itemTemplate let-item>
+                                             <div class="flex items-center gap-2">
+                                                  <span>{{ item.display }}</span>
+                                                  <span class="text-xs text-gray-500">({{ item.secondary }})</span>
+                                             </div>
+                                        </ng-template>
+                                   </app-select-search-dropdown>
+                                   @if (orderBookInteracted() && !isWeSpendCurrencyValid()) {
+                                   <p class="form-error mt-2">No matching currency code found.</p>
+                                   }
+                              </div>
+                              <app-field-helper title="Taker Pays Currency" [items]="takerPaysCurrencyHelperItems" [show]="showTakerPaysCurrencyHelper" />
+                         </div>
+                    </div>
                </div>
+
+               <!-- Issuers -->
+               <div class="side-by-side-fields">
+                    <div class="space-y-2">
+                         @if (shouldShowWeWantIssuer()) {
+                         <!-- Issuer -->
+                         <div>
+                              <div class="field-label">
+                                   <label for="issuer" class="label-primary">Issuer <span class="text-red-500">*</span></label>
+                              </div>
+
+                              <div class="flex items-center gap-2">
+                                   <p class="text-secondary">The XRPL account that issues the token you want to receive.</p>
+                                   <button type="button" (click)="toggleTakerGetsIssuerHelper()" class="text-gray-400 hover:text-gray-600 pb-2">
+                                        <ng-icon name="heroQuestionMarkCircle" size="14" />
+                                   </button>
+                              </div>
+
+                              <div class="relative">
+                                   <app-select-search-dropdown
+                                        [resetTrigger]="resetTrigger()"
+                                        [required]="offerStoreService.weWantCurrency() !== 'XRP'"
+                                        [showInlineErrorMessage]="false"
+                                        [items]="vm.weWantIssuerItems()"
+                                        [value]="vm.selectedWeWantIssuerItem()"
+                                        [showShortAddress]="true"
+                                        [validateXrpAddress]="offerStoreService.weWantCurrency() !== 'XRP'"
+                                        [validateOn]="'blur'"
+                                        (searchQueryChange)="onWeWantIssuerSearchChange($event)"
+                                        (valueChange)="weWantIssuerSelected.emit($event); orderBookInteracted.set(true)"
+                                        (isValid)="onWeWantIssuerValidationChange($event)"
+                                        placeholder="Search issuer address or name..."
+                                        emptyMessage="No issuers available for this currency"
+                                   />
+                                   @if (orderBookInteracted() && offerStoreService.weWantCurrency() !== 'XRP' && !offerStoreService.weWantIssuer()) {
+                                   <p class="form-error mt-2">Issuer address is invalid.</p>
+                                   }
+                              </div>
+                         </div>
+                         <app-field-helper title="Taker Gets Issuer" [items]="takerGetsIssuerHelperItems" [show]="showTakerGetsIssuerHelper" />
+                         } @else {
+                         <div class="h-[104px]" aria-hidden="true"></div>
+                         }
+                    </div>
+
+                    <div class="space-y-2">
+                         @if (shouldShowWeSpendIssuer()) {
+                         <div>
+                              <div class="field-label">
+                                   <label for="issuerSpend" class="label-primary">Issuer <span class="text-red-500">*</span></label>
+                              </div>
+
+                              <div class="flex items-center gap-2">
+                                   <p class="text-secondary">The XRPL account that issues the token you want to spend.</p>
+                                   <button type="button" (click)="toggleTakerPaysCurrencyHelper()" class="text-gray-400 hover:text-gray-600 pb-2">
+                                        <ng-icon name="heroQuestionMarkCircle" size="14" />
+                                   </button>
+                              </div>
+
+                              <div class="relative">
+                                   <app-select-search-dropdown
+                                        [resetTrigger]="resetTrigger()"
+                                        [required]="offerStoreService.weSpendCurrency() !== 'XRP'"
+                                        [showInlineErrorMessage]="false"
+                                        [items]="vm.weSpendIssuerItems()"
+                                        [value]="vm.selectedWeSpendIssuerItem()"
+                                        [showShortAddress]="true"
+                                        [validateXrpAddress]="offerStoreService.weSpendCurrency() !== 'XRP'"
+                                        [validateOn]="'blur'"
+                                        (searchQueryChange)="onWeSpendIssuerSearchChange($event)"
+                                        (valueChange)="weSpendIssuerSelected.emit($event); orderBookInteracted.set(true)"
+                                        (isValid)="onWeSpendIssuerValidationChange($event)"
+                                        placeholder="Search issuer address or name..."
+                                        emptyMessage="No issuers available for this currency"
+                                   />
+                                   @if (orderBookInteracted() && offerStoreService.weSpendCurrency() !== 'XRP' && !offerStoreService.weSpendIssuer()) {
+                                   <p class="form-error mt-2">Issuer address is invalid.</p>
+                                   }
+                              </div>
+                         </div>
+                         <app-field-helper title="Taker Pays Issuer" [items]="takerPaysIssuerHelperItems" [show]="showTakerPaysIssuerHelper" />
+                         } @else {
+                         <div class="h-[104px]" aria-hidden="true"></div>
+                         }
+                    </div>
+               </div>
+
+               @if (infoData?.isOrderBookTab && infoData?.stats) {
+               <div class="card-section card-section--divided">
+                    <div class="field-label">
+                         <label for="orderBookData" class="label-primary">Order Book Data</label>
+                    </div>
+                    <div class="flex flex-wrap gap-2">
+                         <div class="bg-gray-50 rounded-lg px-3 py-1.5">
+                              <span class="text-xs text-gray-500">VWAP: </span>
+                              <span class="text-sm font-mono font-medium text-gray-700 ml-1">{{ infoData?.stats.vwap }} {{ infoData?.pair }}</span>
+                         </div>
+                         <div class="bg-gray-50 rounded-lg px-3 py-1.5">
+                              <span class="text-xs text-gray-500">Simple Avg: </span>
+                              <span class="text-sm font-mono font-medium text-gray-700 ml-1">{{ infoData?.stats.simpleAvg }} {{ infoData?.pair }}</span>
+                         </div>
+                         <div class="bg-gray-50 rounded-lg px-3 py-1.5">
+                              <span class="text-xs text-gray-500">Best Rate: </span>
+                              <span class="text-sm font-mono font-medium text-gray-700 ml-1">{{ infoData?.stats.bestRate }} {{ infoData?.pair }}</span>
+                         </div>
+                         <div class="bg-gray-50 rounded-lg px-3 py-1.5">
+                              <span class="text-xs text-gray-500">Spread: </span>
+                              <span class="text-sm font-mono font-medium text-gray-700 ml-1">{{ infoData?.stats.spread }} ({{ infoData?.stats.spreadPercent }}%)</span>
+                         </div>
+                         <div class="bg-gray-50 rounded-lg px-3 py-1.5">
+                              <span class="text-xs text-gray-500">Depth (30% slippage): </span>
+                              <span class="text-sm font-mono font-medium text-gray-700 ml-1">{{ infoData?.stats.depth }} {{ infoData?.pair }}</span>
+                         </div>
+                         <div class="bg-gray-50 rounded-lg px-3 py-1.5">
+                              <span class="text-xs text-gray-500">Execution (15 input): </span>
+                              <span class="text-sm font-mono font-medium text-gray-700 ml-1">{{ infoData?.stats.execution }} {{ infoData?.pair }}</span>
+                         </div>
+                         <div class="bg-gray-50 rounded-lg px-3 py-1.5">
+                              <span class="text-xs text-gray-500">Volatility: </span>
+                              <span class="text-sm font-mono font-medium text-gray-700 ml-1">{{ infoData?.stats.volatility }} {{ infoData?.pair }}</span>
+                         </div>
+                         <div class="bg-gray-50 rounded-lg px-3 py-1.5">
+                              <span class="text-xs text-gray-500">Liquidity Ratio: </span>
+                              <span class="text-sm font-mono font-medium text-gray-700 ml-1">{{ infoData?.stats.liquidityRatio }} {{ infoData?.pair }}</span>
+                         </div>
+                    </div>
+               </div>
+               }
           </div>
      </div>
-
-     @if (infoData?.isOrderBookTab && infoData?.stats) {
-     <div class="card-base">
-          <div class="field-label">
-               <label for="orderBookData" class="label-primary">Order Book Data</label>
-          </div>
-          <div class="flex flex-wrap gap-2">
-               <div class="bg-gray-50 rounded-lg px-3 py-1.5">
-                    <span class="text-xs text-gray-500">VWAP: </span>
-                    <span class="text-sm font-mono font-medium text-gray-700 ml-1">{{ infoData?.stats.vwap }} {{ infoData?.pair }}</span>
-               </div>
-               <div class="bg-gray-50 rounded-lg px-3 py-1.5">
-                    <span class="text-xs text-gray-500">Simple Avg: </span>
-                    <span class="text-sm font-mono font-medium text-gray-700 ml-1">{{ infoData?.stats.simpleAvg }} {{ infoData?.pair }}</span>
-               </div>
-               <div class="bg-gray-50 rounded-lg px-3 py-1.5">
-                    <span class="text-xs text-gray-500">Best Rate: </span>
-                    <span class="text-sm font-mono font-medium text-gray-700 ml-1">{{ infoData?.stats.bestRate }} {{ infoData?.pair }}</span>
-               </div>
-               <div class="bg-gray-50 rounded-lg px-3 py-1.5">
-                    <span class="text-xs text-gray-500">Spread: </span>
-                    <span class="text-sm font-mono font-medium text-gray-700 ml-1">{{ infoData?.stats.spread }} ({{ infoData?.stats.spreadPercent }}%)</span>
-               </div>
-               <div class="bg-gray-50 rounded-lg px-3 py-1.5">
-                    <span class="text-xs text-gray-500">Depth (30% slippage): </span>
-                    <span class="text-sm font-mono font-medium text-gray-700 ml-1">{{ infoData?.stats.depth }} {{ infoData?.pair }}</span>
-               </div>
-               <div class="bg-gray-50 rounded-lg px-3 py-1.5">
-                    <span class="text-xs text-gray-500">Execution (15 input): </span>
-                    <span class="text-sm font-mono font-medium text-gray-700 ml-1">{{ infoData?.stats.execution }} {{ infoData?.pair }}</span>
-               </div>
-               <div class="bg-gray-50 rounded-lg px-3 py-1.5">
-                    <span class="text-xs text-gray-500">Volatility: </span>
-                    <span class="text-sm font-mono font-medium text-gray-700 ml-1">{{ infoData?.stats.volatility }} {{ infoData?.pair }}</span>
-               </div>
-               <div class="bg-gray-50 rounded-lg px-3 py-1.5">
-                    <span class="text-xs text-gray-500">Liquidity Ratio: </span>
-                    <span class="text-sm font-mono font-medium text-gray-700 ml-1">{{ infoData?.stats.liquidityRatio }} {{ infoData?.pair }}</span>
-               </div>
-          </div>
-     </div>
-     }
 </div>

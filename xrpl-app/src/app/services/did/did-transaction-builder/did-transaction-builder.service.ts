@@ -21,10 +21,10 @@ export class DidTransactionBuilderService {
                LastLedgerSequence: env.ledgerInfo.lastIndex + AppConstants.LAST_LEDGER_ADD_TIME,
           };
 
-          if (did.didDocumentData) tx.DIDDocument = this.didUtilService.jsonToHex(did.didDocumentData);
-          if (did.uriData) tx.URI = this.didUtilService.jsonToHex(did.uriData);
-          if (did.didData) {
-               const result = this.didUtilService.validateAndConvertDidJson(did.didData, didSchema);
+          if (did.didDocumentData?.trim()) tx.DIDDocument = this.didUtilService.jsonToHex(did.didDocumentData.trim());
+          if (did.uriData?.trim()) tx.URI = this.didUtilService.jsonToHex(did.uriData.trim());
+          if (did.didData?.trim()) {
+               const result = this.didUtilService.validateAndConvertDidJson(did.didData.trim(), didSchema);
                if (!result.success) throw new Error(result.errors ?? 'Invalid DID data');
                tx.Data = result.hexData;
           }

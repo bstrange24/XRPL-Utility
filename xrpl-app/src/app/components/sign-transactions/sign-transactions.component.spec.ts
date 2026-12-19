@@ -113,6 +113,8 @@ describe('SignTransactionsComponent', () => {
                accountInfo: signal(mockEnv.accountInfo),
                buttonLoading: signal({ getJson: false, signed: false, submit: false, multiSign: false, regularKeySign: false }),
                setField: jasmine.createSpy(),
+               setTxJson: jasmine.createSpy(),
+               setSignedOutput: jasmine.createSpy(),
                updateField: jasmine.createSpy(),
                setAppSigned: jasmine.createSpy(),
                takePendingSignedBlob: jasmine.createSpy().and.returnValue(''),
@@ -155,7 +157,13 @@ describe('SignTransactionsComponent', () => {
                     { provide: SignTransactionUtilService, useValue: util },
                     { provide: SignTransactionsOrchestratorService, useValue: orchestrator },
                     { provide: SignTransationStoreService, useValue: store },
-                    { provide: SignTransactionValidatorService, useValue: { isValidBlob: jasmine.createSpy().and.returnValue(true) } },
+                    { provide: SignTransactionValidatorService, useValue: {
+                         isValidBlob: jasmine.createSpy().and.returnValue(true),
+                         blobDecodes: jasmine.createSpy().and.returnValue(true),
+                         transactionJsonIsValid: jasmine.createSpy().and.returnValue(true),
+                         signedBlobMatchesJson: jasmine.createSpy().and.returnValue(true),
+                         jsonIsValid: signal(true),
+                    } },
                     { provide: RightPanelService, useValue: rightPanel },
                     { provide: ConnectionGuardService, useValue: { isConnected: signal(true), isConnectionReady: () => true } },
                     { provide: XrplTxOptionsStore, useValue: xrplOptions },
@@ -266,6 +274,31 @@ describe('SignTransactionsComponent', () => {
           expect(txUi.addTxHashSignal).toHaveBeenCalledWith('txHash');
      });
 
+     it('should display direct XRPL failure results on the preview', async () => {
+          store.txJson.set('{"TransactionType":"Payment","Account":"rWallet","Destination":"rDestination","Amount":"1000000"}');
+          store.outputField.set('signed_blob');
+          orchestrator.submitTransaction.and.resolveTo({
+               success: false,
+               error: 'tecNO_PERMISSION',
+               response: {
+                    result: {
+                         engine_result: 'tecNO_PERMISSION',
+                         engine_result_message: 'No permission',
+                    },
+               },
+          });
+
+          await component.submitTransaction();
+
+          expect(txUi.setTxResultSignal).toHaveBeenCalledWith(jasmine.objectContaining({
+               engine_result: 'tecNO_PERMISSION',
+               tx_json: jasmine.objectContaining({ TransactionType: 'Payment' }),
+          }));
+          expect(txUi.currentStep()).toBe('failed');
+          expect(txUi.setError).toHaveBeenCalled();
+          expect(toast.error).toHaveBeenCalled();
+     });
+
      it('should toggle sponsorship and update JSON', () => {
           store.txJson.set('{"TransactionType":"Payment"}');
           component.toggleSponsorship(true);
@@ -280,13 +313,44 @@ describe('SignTransactionsComponent', () => {
           expect(component.isSponsorshipTransactionType()).toBeFalse();
      });
 
-     it('should clear protected input fields', () => {
+     it('should clear only signing confirmation and signed blob fields', () => {
           component.selectedDestinationAddress.set('rDestination');
           component.destinationSearchQuery.set('search');
+          store.txJson.set('{"TransactionType":"Payment","Account":"rWallet"}');
+          store.selectedTransaction.set('sendXrp');
+          component.isBatchMode.set(true);
+          component.signingConfirmed.set(true);
           (component as any).clearInputFields();
-          expect(component.selectedDestinationAddress()).toBe('');
-          expect(component.destinationSearchQuery()).toBe('');
+          expect(component.selectedDestinationAddress()).toBe('rDestination');
+          expect(component.destinationSearchQuery()).toBe('search');
           expect(store.setAppSigned).toHaveBeenCalledWith(false);
+          expect(store.setField).toHaveBeenCalledWith('outputField', '');
+          expect(store.setTxJson).not.toHaveBeenCalled();
+          expect(store.selectedTransaction()).toBe('sendXrp');
+          expect(component.isBatchMode()).toBeTrue();
+          expect(component.signingConfirmed()).toBeFalse();
+     });
+
+     it('should require signing review confirmation', () => {
+          store.txJson.set('{"TransactionType":"Payment","Account":"rWallet"}');
+          store.outputField.set('');
+          component.signingConfirmed.set(false);
+          expect(component.canSign()).toBeFalse();
+          component.signingConfirmed.set(true);
+          expect(component.canSign()).toBeTrue();
+     });
+
+     it('should require a valid signed blob for submission', () => {
+          store.outputField.set('');
+          expect(component.canSubmitTx()).toBeFalse();
+          store.outputField.set('signed_blob');
+          expect(component.canSubmitTx()).toBeTrue();
+     });
+
+     it('should invalidate the signed blob when transaction JSON changes', () => {
+          store.outputField.set('old_blob');
+          component.signTransationStoreService.setTxJson('{"TransactionType":"Payment","Account":"rWallet"}');
+          expect(store.setTxJson).toHaveBeenCalled();
      });
 
      it('should reset transaction and generate JSON', async () => {
@@ -318,6 +382,34 @@ describe('SignTransactionsComponent', () => {
           store.outputField.set('');
           component.populateTxDetails();
           expect(toast.error).toHaveBeenCalled();
+     });
+
+     it('should import a pasted signed blob into the store and decoded JSON', () => {
+          const blob = '1200002400088A62201B00088C376140000000000F424068400000000000000A732103606CC2EA6D316F92BADD07CFE1B9638F7C340195A2790A2DE2925722972399D1744630440220726F020FF302019F9943C36502E09E5473BCB048A516A296E2C104A747550BF4022043ADE183C11E4DF3634FD4619C667E239AADCBFF8D3B38452679A5F0306F97A681141C85D1544572C69A32503F6866C5375E6EE951298314CCCE714D3B89B1B6A800A25369CEA683D78F9C18';
+          const event = {
+               preventDefault: jasmine.createSpy(),
+               clipboardData: {
+                    getData: jasmine.createSpy().and.returnValue(blob),
+               },
+          } as unknown as ClipboardEvent;
+
+          component.onPaste(event);
+
+          expect(event.preventDefault).toHaveBeenCalled();
+          expect(store.setField).toHaveBeenCalledWith('outputField', blob);
+          expect(store.setAppSigned).toHaveBeenCalledWith(false);
+     });
+
+     it('should sync manually entered blob text to the store', () => {
+          const event = {
+               target: { value: '1200123001' },
+          } as unknown as Event;
+
+          component.onSignedTxInput(event);
+
+          expect(store.setField).toHaveBeenCalledWith('outputField', '1200123001');
+          expect(store.setAppSigned).toHaveBeenCalledWith(false);
+          expect(component.signingConfirmed()).toBeFalse();
      });
 
      it('should allow modifier and navigation keys', () => {

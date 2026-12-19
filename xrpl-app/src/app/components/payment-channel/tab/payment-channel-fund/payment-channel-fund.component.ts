@@ -20,13 +20,12 @@ import { FocusBorderDirective } from '../../../../services/shared/focus-border/f
 import { FieldHelperComponent } from '../../../shared/field-helper/field-helper.component';
 import { AppConstants } from '../../../../core/app.constants';
 import { InputIconsComponent } from '../../../shared/input-icons/input-icons.component';
-import { ValidationErrorsComponent } from '../../../shared/validation-errors/validation-errors.component';
 import { ErrorMessageComponent } from '../../../shared/ui-components/error-message/error-message.component';
 
 @Component({
      selector: 'app-payment-channel-fund',
      standalone: true,
-     imports: [CommonModule, FormsModule, NgIcon, FocusBorderDirective, FieldHelperComponent, LucideAngularModule, SelectSearchDropdownComponent, TransactionOptionsSectionComponent, MatSlideToggleModule, ToggleSliderComponent, ValidationErrorsComponent, InputIconsComponent, ErrorMessageComponent],
+     imports: [CommonModule, FormsModule, NgIcon, FocusBorderDirective, FieldHelperComponent, LucideAngularModule, SelectSearchDropdownComponent, TransactionOptionsSectionComponent, MatSlideToggleModule, ToggleSliderComponent, InputIconsComponent, ErrorMessageComponent],
      templateUrl: './payment-channel-fund.component.html',
      styleUrl: './payment-channel-fund.component.css',
      changeDetection: ChangeDetectionStrategy.OnPush,
@@ -57,6 +56,7 @@ export class PaymentChannelFundComponent implements OnDestroy {
      wantsOptions = input.required<boolean>();
      canSubmit = input<boolean>(false);
      tab = input.required<string>();
+     resetTrigger = input<number>(0);
 
      // Outputs to parent
      performAction = output<void>();
@@ -64,6 +64,7 @@ export class PaymentChannelFundComponent implements OnDestroy {
      optionsToggled = output<boolean>();
      toggleOptions = output<boolean>();
      canFundPaymentChannelChange = output<boolean>();
+     validationErrorsChange = output<string[]>();
 
      // UI State
      showFundPaymentSelectionDetailsHelper = signal(false);
@@ -77,9 +78,17 @@ export class PaymentChannelFundComponent implements OnDestroy {
      private readonly isChannelValid = signal(true);
 
      constructor() {
+          effect(() => {
+               this.resetTrigger();
+               this.channelSearchQuery.set('');
+               this.channelInteracted.set(false);
+               this.isChannelValid.set(true);
+          });
+
           // Emit overall validation status whenever relevant signals change
           effect(() => {
                this.canFundPaymentChannelChange.emit(this.canFundPaymentChannel());
+               this.validationErrorsChange.emit(this.validationErrorMessages());
           });
 
           effect(() => {
@@ -122,7 +131,7 @@ export class PaymentChannelFundComponent implements OnDestroy {
                this.channelSearchQuery.set('');
                this.channelInteracted.set(false);
           }
-          this.paymentChannelUtilService.setChannelId(item);
+          this.paymentChannelUtilService.selectChannel(item?.id ?? '', this.viewModel.activeTab());
      }
 
      onChannelValidationChange(isValid: boolean) {

@@ -202,6 +202,7 @@ export class OfferTransactionOrchestratorService {
           this.toastService.info(`Cancelling ${sequences.length} offer(s)...`, AppConstants.TOAST.INFO);
 
           const submitted: { sequence: number; hash: string; lastLedgerSequence: number }[] = [];
+           const submitFailures: { sequence: number; error: string }[] = [];
 
           for (const sequence of sequences) {
                const perOffer = { ...offer, offerSequenceField: sequence.toString() };
@@ -234,7 +235,8 @@ export class OfferTransactionOrchestratorService {
                if (!submitResult.success) {
                     const error = `Failed to cancel offer ${sequence}: ${submitResult.error ?? 'Unknown error'}`;
                     this.toastService.error(error);
-                    return { success: false, error: submitResult.error ?? error };
+                    submitFailures.push({ sequence, error: submitResult.error ?? error });
+                    continue;
                }
 
                if (submitResult.hash) {
@@ -250,6 +252,7 @@ export class OfferTransactionOrchestratorService {
           }
 
           const deletedHashes: { sequence: number; hash: string }[] = [];
+           const confirmationFailures: number[] = [];
           for (const { hash, sequence, lastLedgerSequence } of submitted) {
                try {
                     const finalResult = await this.xrplTransactionService.waitForFinalOutcome(client, hash, lastLedgerSequence);
@@ -259,15 +262,17 @@ export class OfferTransactionOrchestratorService {
                     } else {
                          const resultMessage = this.utilsService.getTransactionResultMessage({ result: finalResult });
                          this.toastService.error(`Offer ${sequence} cancellation failed: ${resultMessage}`, AppConstants.TOAST.ERROR);
+                          confirmationFailures.push(sequence);
                     }
                } catch (waitError) {
                     console.warn(`Confirmation wait failed for offer ${sequence}:`, waitError);
                     this.toastService.error(`Could not confirm cancellation of offer ${sequence}.`, AppConstants.TOAST.ERROR);
+                     confirmationFailures.push(sequence);
                }
           }
 
           if (deletedHashes.length === 0) {
-               return { success: false, error: 'All offer cancellations failed.' };
+                return { success: false, error: 'All offer cancellations failed.', deletedHashes: [] };
           }
 
           const successfulOffer = { ...offer, offerSequenceField: deletedHashes.map(item => item.sequence).join(',') };

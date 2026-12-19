@@ -1,4 +1,4 @@
-import { ChangeDetectionStrategy, Component, EventEmitter, Input, Output, computed, inject, input, output, signal } from '@angular/core';
+import { ChangeDetectionStrategy, Component, EventEmitter, Input, Output, computed, effect, inject, input, output, signal } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { FormsModule } from '@angular/forms';
 import { TrustlineViewModelService } from '../../../../services/trustlines/trustline-view-model/trustline-view-model.service';
@@ -14,14 +14,13 @@ import { PermissionedDomainStoreService } from '../../../../services/permissione
 import { ToggleSliderComponent } from '../../../shared/toggle-slider/toggle-slider.component';
 import { ThemeService } from '../../../../services/utils/theme/theme.service';
 import { toSignal } from '@angular/core/rxjs-interop';
-import { ValidationErrorsComponent } from '../../../shared/validation-errors/validation-errors.component';
 import * as xrpl from 'xrpl';
 import { TransactionOptionsSectionComponent } from '../../../shared/transaction-options-section/transaction-options-section.component';
 
 @Component({
      selector: 'app-trustline-issue',
      standalone: true,
-     imports: [CommonModule, FormsModule, FieldHelperComponent, FocusBorderDirective, SelectSearchDropdownComponent, NgIcon, ToggleSliderComponent, ValidationErrorsComponent, TransactionOptionsSectionComponent],
+     imports: [CommonModule, FormsModule, FieldHelperComponent, FocusBorderDirective, SelectSearchDropdownComponent, NgIcon, ToggleSliderComponent, TransactionOptionsSectionComponent],
      templateUrl: './trustline-issue.component.html',
      styleUrl: './trustline-issue.component.css',
      changeDetection: ChangeDetectionStrategy.OnPush,
@@ -44,7 +43,7 @@ export class TrustlineIssueComponent {
      private readonly optionsErrorMsg = signal('');
      private readonly optionsErrors = signal<string[]>([]);
 
-     @Input() activeTab!: 'issueCurrency' | 'clawbackTokens';
+     @Input() activeTab!: 'sendCurrency' | 'issueCurrency' | 'clawbackTokens';
      @Input() destinationTag: string = '';
 
      @Output() destinationTagChange = new EventEmitter<string>();
@@ -60,6 +59,7 @@ export class TrustlineIssueComponent {
      clearFields = output<void>();
      searchQueryChange = output<string>();
      destinationChange = output<any>();
+     validationErrorsChange = output<string[]>();
 
      isDestinationValid = signal(true);
      destinationInteracted = signal(false);
@@ -73,6 +73,12 @@ export class TrustlineIssueComponent {
           const domainId = this.permissionedDomainStoreService.domainId();
           return this.permissionedDomainItems().find(item => item.id === domainId) ?? null;
      });
+
+     constructor() {
+          effect(() => {
+               this.validationErrorsChange.emit(this.validationErrorMessages());
+          });
+     }
 
      onDestinationValidationChange(isValid: boolean) {
           this.isDestinationValid.set(isValid);

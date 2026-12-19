@@ -50,19 +50,30 @@
 
 :host ::ng-deep app-vault-create .card-base.pt-2\.5,
 :host ::ng-deep app-vault-set .card-base.pt-2\.5 {
-     margin-top: 0.75rem;
+     margin-top: 0;
      padding-bottom: 0.5rem;
      border: 0;
      border-top: 1px solid var(--border-color) !important;
+     border-bottom: 1px solid var(--border-color) !important;
 }
 
 :host ::ng-deep app-vault-set>.card-base {
      padding-bottom: 0.5rem;
 }
 
+:host ::ng-deep app-vault-set .vault-meta-preview-card {
+     background: #ffffff !important;
+     background-color: #ffffff !important;
+}
+
+:host-context(.dark) ::ng-deep app-vault-set .vault-meta-preview-card {
+     background: var(--dark-surface) !important;
+     background-color: var(--dark-surface) !important;
+}
+
 :host ::ng-deep app-vault-create .card-base.pt-2\.5+.card-base,
 :host ::ng-deep app-vault-set .card-base.pt-2\.5+.card-base {
-     margin-top: 1rem;
+     margin-top: 0;
      border: 0 !important;
      border-top: 0 !important;
 }
@@ -89,4 +100,41 @@
 :host-context(.dark) ::ng-deep app-vault-set .card-base.pt-2\.5 {
      border: 0 !important;
      border-top: 1px solid var(--dark-border) !important;
+     border-bottom: 1px solid var(--dark-border) !important;
+}
+
+:host ::ng-deep .main-button-section {
+     display: grid !important;
+     grid-template-columns: minmax(0, 1fr) auto;
+     align-items: center;
+     gap: 12px 16px;
+     margin-top: 24px;
+     padding: 21px 0.25rem 0.25rem;
+}
+
+:host ::ng-deep .main-button-section app-validation-errors {
+     grid-column: 1 / -1;
+}
+
+:host ::ng-deep .main-button-section app-validation-errors .alert-error.mb-0 {
+     margin: 0 0 12px !important;
+}
+
+:host ::ng-deep .main-button-section app-button-tooltip {
+     grid-column: 1;
+}
+
+:host ::ng-deep .main-button-section > .right-buttons {
+     grid-column: 2;
+}
+
+@media (max-width: 639px) {
+     :host ::ng-deep .main-button-section {
+          grid-template-columns: 1fr;
+     }
+
+     :host ::ng-deep .main-button-section app-button-tooltip,
+     :host ::ng-deep .main-button-section > .right-buttons {
+          grid-column: 1;
+     }
 }

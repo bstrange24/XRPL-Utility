@@ -34,8 +34,10 @@ const ACCOUNT_DELETE_META: Record<AccountDeleteTxType, AccountDeleteTxMeta> = {
                network: {
                     accountInfo: env.accountInfo,
                     accountObjects: env.accountObjects,
+                    blockingObjects: env.blockingObjects,
                     fee: env.fee,
                     currentLedger: env.ledgerInfo.lastIndex,
+                    serverInfo: env.serverInfo,
                },
                regularKey: {
                     isRegularKey: txOptions.isRegularKeyAddress,
@@ -43,7 +45,8 @@ const ACCOUNT_DELETE_META: Record<AccountDeleteTxType, AccountDeleteTxMeta> = {
                     seed: account.regularKeySeed,
                },
                env,
-               destination: { destination: accountDelete.destination },
+               txOptions,
+               destination: accountDelete.destination,
           }),
           buildTx: ({ orchestrator, env, wallet, accountDelete }) => orchestrator.accountDeleteTransactionBuilderService.buildAccountDeleteTx(env.wallet || wallet, env, accountDelete, env.accountInfo),
           simulationToastMessage: () => `Successfully simulated Deleting Account`,

@@ -1,4 +1,4 @@
-import { ChangeDetectionStrategy, Component, computed, inject, signal } from '@angular/core';
+import { ChangeDetectionStrategy, Component, computed, effect, inject, input, output, signal } from '@angular/core';
 import { SelectSearchDropdownComponent } from '../../../shared/ui-components/select-search-dropdown/select-search-dropdown.component';
 import { CommonModule } from '@angular/common';
 import { FormsModule } from '@angular/forms';
@@ -10,20 +10,21 @@ import { LucideAngularModule } from 'lucide-angular';
 import { AppConstants } from '../../../../core/app.constants';
 import { FieldHelperComponent } from '../../../shared/field-helper/field-helper.component';
 import { ErrorMessageComponent } from '../../../shared/ui-components/error-message/error-message.component';
-import { ValidationErrorsComponent } from '../../../shared/validation-errors/validation-errors.component';
 
 @Component({
      selector: 'app-payment-channel-close',
      standalone: true,
-     imports: [CommonModule, FormsModule, FieldHelperComponent, NgIcon, LucideAngularModule, SelectSearchDropdownComponent, ErrorMessageComponent, ValidationErrorsComponent],
+     imports: [CommonModule, FormsModule, FieldHelperComponent, NgIcon, LucideAngularModule, SelectSearchDropdownComponent, ErrorMessageComponent],
      templateUrl: './payment-channel-close.component.html',
      styleUrl: './payment-channel-close.component.css',
      changeDetection: ChangeDetectionStrategy.OnPush,
 })
 export class PaymentChannelCloseComponent {
      public readonly viewModel = inject(PaymentChannelViewModelService);
+     resetTrigger = input<number>(0);
      public readonly paymentChannelUtilService = inject(PaymentChannelUtilService);
      public readonly paymentChannelStoreService = inject(PaymentChannelStoreService);
+     validationErrorsChange = output<string[]>();
 
      // === Helper Items ===
      readonly closePaymentChannelDetailsHelperItems = AppConstants.CLOSE_PAYMENT_CHANNEL_DETAILS_HELPER_ITEMS;
@@ -38,6 +39,19 @@ export class PaymentChannelCloseComponent {
      private readonly channelInteracted = signal(false);
      private readonly isChannelValid = signal(true);
 
+     constructor() {
+          effect(() => {
+               this.resetTrigger();
+               this.channelSearchQuery.set('');
+               this.channelInteracted.set(false);
+               this.isChannelValid.set(true);
+          });
+
+          effect(() => {
+               this.validationErrorsChange.emit(this.validationErrorMessages());
+          });
+     }
+
      handleChannelSearchQueryChange(query: string) {
           const trimmedQuery = query?.trim() ?? '';
           this.channelSearchQuery.set(trimmedQuery);
@@ -50,7 +64,7 @@ export class PaymentChannelCloseComponent {
                this.channelSearchQuery.set('');
                this.channelInteracted.set(false);
           }
-          this.paymentChannelUtilService.setChannelId(item);
+          this.paymentChannelUtilService.selectChannel(item?.id ?? '', this.viewModel.activeTab());
      }
 
      onChannelValidationChange(isValid: boolean) {

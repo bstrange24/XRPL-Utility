@@ -1,6 +1,9 @@
 <ng-container *ngIf="showPanel()">
-     <div class="transaction-options-panel">
-          <h4 class="mb-4 text-sm font-semibold text-gray-900">Transaction Options</h4>
+     <div class="transaction-options-panel stack">
+          <h4 class="section-heading flex items-center gap-2">
+               <lucide-icon name="sliders-horizontal" size="18" class="section-heading-icon-green" />
+               <span>Transaction Options</span>
+          </h4>
 
           <div class="flex flex-wrap gap-4">
                <!-- Memo Toggle -->
@@ -36,10 +39,10 @@
 
      <!-- Active Options Sections -->
      @if (hasAnyOptionEnabled()) {
-     <div class="space-y-4">
+     <div class="stack">
           <!-- Memo Section -->
           @if (xrplTxOptionsStore.isMemoEnabled()) {
-          <div class="memo-panel">
+          <div class="memo-panel stack">
                <div class="mb-3 flex items-center justify-between">
                     <div class="flex items-center gap-2">
                          <div class="h-2 w-2 rounded-full bg-green-500"></div>
@@ -53,7 +56,7 @@
                </div>
 
                <!-- Memo List -->
-               <div class="space-y-3">
+               <div class="stack">
                     @for (memo of xrplTxOptionsStore.memos(); track $index) {
                     <div class="memo-entry">
                          <div class="mb-1 flex items-center justify-between">
@@ -86,7 +89,7 @@
                               <!-- Memo Type (Optional) with Clear Button -->
                               <div class="space-y-1.5">
                                    <!-- Label -->
-                                   <p class="text-secondary mt-4">Memo Type (Optional)</p>
+                                   <p class="text-secondary">Memo Type (Optional)</p>
 
                                    <!-- Select Container -->
                                    <div class="relative group">
@@ -107,7 +110,7 @@
 
                               <!-- Memo Format (Optional) with Clear Button -->
                               <div>
-                                   <p class="text-secondary mt-4">Memo Format (Optional)</p>
+                                   <p class="text-secondary">Memo Format (Optional)</p>
                                    <div class="relative">
                                         <input type="text" class="w-full rounded-lg border border-gray-300 px-3 py-2 text-sm focus:border-green-500 focus:outline-none" [class.pr-8]="memo.Memo?.MemoFormat && memo.Memo.MemoFormat.length > 0" [ngModel]="memo.Memo?.MemoFormat || ''" (ngModelChange)="updateMemoFormat($index, $event)" placeholder="e.g., text/plain, application/json" />
 
@@ -133,13 +136,13 @@
                     }
                </div>
 
-               <p class="mt-3 text-xs text-gray-500">Memos are attached to the transaction for reference. Each memo can have data, type, and format.</p>
+               <p class="text-xs text-gray-500">Memos are attached to the transaction for reference. Each memo can have data, type, and format.</p>
           </div>
           }
 
           <!-- Multi-Sign Section -->
           @if (xrplTxOptionsStore.useMultiSign()) {
-          <div class="transaction-detail-panel">
+          <div class="transaction-detail-panel stack">
                <div class="mb-4 flex items-center gap-2">
                     <div class="h-2 w-2 rounded-full bg-green-500"></div>
                     <h4 class="text-sm font-semibold text-gray-900">Multi-Signature Configuration</h4>
@@ -166,7 +169,7 @@
 
           <!-- Regular Key Section -->
           @if (xrplTxOptionsStore.isRegularKeyAddress()) {
-          <div class="transaction-detail-panel">
+          <div class="transaction-detail-panel stack">
                <div class="mb-4 flex items-center gap-2">
                     <div class="h-2 w-2 rounded-full bg-green-500"></div>
                     <h4 class="text-sm font-semibold text-gray-900">Regular Key Configuration</h4>
@@ -187,7 +190,7 @@
 
           <!-- Ticket Section -->
           @if (xrplTxOptionsStore.isTicket() && showTicket() && xrplTxOptionsStore.ticketArray().length > 0) {
-          <div class="transaction-detail-panel">
+          <div class="transaction-detail-panel stack">
                <div class="mb-4 flex items-center gap-2">
                     <div class="h-2 w-2 rounded-full bg-green-500"></div>
                     <h4 class="text-sm font-semibold text-gray-900">Ticket Sequence</h4>

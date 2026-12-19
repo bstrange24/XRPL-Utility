@@ -1,17 +1,40 @@
+:host {
+     display: block;
+}
+
+:host:has(.transaction-options-panel) {
+     margin-top: var(--space-6);
+     margin-bottom: var(--space-6);
+     border: 0;
+     border-top: 0;
+}
+
+:host > .stack {
+     margin-top: var(--space-6);
+}
+
 /* Open transaction option details use flat divider-based sections everywhere. */
 :host .transaction-options-panel {
      margin: 0;
-     padding: 0.75rem 0.25rem;
+     padding: 0;
      border: 0;
-     border-top: 1px solid var(--border-color);
-     border-bottom: 1px solid var(--border-color);
+     border-top: 0;
+     border-bottom: 0;
      border-radius: 0;
      background: transparent !important;
      box-shadow: none;
 }
 
+:host .transaction-options-panel .section-heading {
+     margin: 0;
+}
+
 :host-context(.dark) .transaction-options-panel {
      background: transparent !important;
+     border-color: var(--dark-border);
+}
+
+:host-context(.dark):has(.transaction-options-panel) {
      border-color: var(--dark-border);
 }
 :host .space-y-4 {
@@ -66,18 +89,49 @@
 :host .memo-entry,
 :host .transaction-detail-panel {
      margin: 0;
-     padding: 1rem 0.25rem 1.25rem;
+     padding: 0;
      border: 0;
-     border-top: 1px solid var(--border-color);
+     border-top: 0;
      border-radius: 0;
      background: transparent !important;
      box-shadow: none !important;
+     display: flex;
+     flex-direction: column;
+     gap: var(--stack-gap);
+}
+
+:host .memo-panel,
+:host .transaction-detail-panel {
+     border-bottom: 1px solid var(--border-color);
+     padding-bottom: var(--space-6);
+}
+
+:host-context(.dark) .memo-panel,
+:host-context(.dark) .transaction-detail-panel {
+     border-color: var(--dark-border);
 }
 
 :host .memo-entry {
-     padding: 0.85rem 0.25rem 1rem;
+     border-bottom: 0;
+     padding-bottom: 0;
+}
+
+:host .memo-panel .mb-3,
+:host .memo-entry .mb-1,
+:host .transaction-detail-panel .mb-4 {
+     margin-bottom: 0;
+}
+
+:host .memo-entry > .space-y-2 {
+     display: flex;
+     flex-direction: column;
+     gap: var(--field-gap);
+}
+
+:host .memo-entry {
      border-top: 0;
-     border-bottom: 1px solid var(--border-color);
+     border-bottom: 0;
+     padding: 0;
 }
 
 :host-context(.dark) .memo-panel,

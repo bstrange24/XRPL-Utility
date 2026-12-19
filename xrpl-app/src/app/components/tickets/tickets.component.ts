@@ -38,11 +38,12 @@ import { TicketsSummaryComponent } from './ui-components/tickets-summary/tickets
 import { RightPanelService } from '../../services/utils/right-panel/right-panel.service';
 import { NgIcon } from '@ng-icons/core';
 import { ButtonTooltipComponent } from '../shared/button-tooltip/button-tooltip.component';
+import { ValidationErrorsComponent } from '../shared/validation-errors/validation-errors.component';
 
 @Component({
      selector: 'app-tickets',
      standalone: true,
-     imports: [CommonModule, FormsModule, LucideAngularModule, ButtonTooltipComponent, NgIcon, OverlayModule, TransactionPreviewComponent, TabMenuWithInfoComponent, WarningMessageComponent, ExecutionTimeDisplayComponent, TransactionOptionsComponent, TicketsCreateComponent, TicketsDeleteComponent],
+     imports: [CommonModule, FormsModule, LucideAngularModule, ButtonTooltipComponent, ValidationErrorsComponent, NgIcon, OverlayModule, TransactionPreviewComponent, TabMenuWithInfoComponent, WarningMessageComponent, ExecutionTimeDisplayComponent, TransactionOptionsComponent, TicketsCreateComponent, TicketsDeleteComponent],
      templateUrl: './tickets.component.html',
      styleUrl: './tickets.component.css',
      changeDetection: ChangeDetectionStrategy.OnPush,
@@ -61,6 +62,7 @@ export class CreateTicketsComponent extends WalletDestinationBase implements OnI
      public readonly tabs = TICKET_TABS;
      public readonly tabMeta = TICKET_TAB_META;
      public canCreateTicket = signal(false);
+     readonly validationErrors = signal<string[]>([]);
 
      constructor(walletManager: WalletManagerService, transactionUiService: TransactionUiService, transactionDropdownService: TransactionDropdownService, walletDataService: WalletDataService, txEnvironmentService: TxEnvironmentService, copyUtilService: CopyUtilService, toastService: ToastService, acccountDataService: AcccountDataService, route: ActivatedRoute, storageService: StorageService) {
           super(walletManager, transactionUiService, transactionDropdownService, walletDataService, txEnvironmentService, copyUtilService, toastService, acccountDataService, route, storageService);
@@ -106,6 +108,7 @@ export class CreateTicketsComponent extends WalletDestinationBase implements OnI
 
      async setTab(tab: string): Promise<void> {
           if (!TICKET_TAB.includes(tab as any)) return;
+          this.validationErrors.set([]);
           this.ticketsViewModelService.activeTab.set(tab as TicketActionTypes);
           this.clearInputFields();
           if (this.hasWallets()) await this.getTickets(false);
@@ -239,6 +242,9 @@ export class CreateTicketsComponent extends WalletDestinationBase implements OnI
           this.xrplTxOptionsStore.setField('walletTicketCount', newCount);
           const allTicketsForWallet: string[] = (ticketObjects?.result?.account_objects ?? []).map((ticket: any) => String(ticket.TicketSequence)).sort((a, b) => Number(a) - Number(b)); // keeps them in ascending order
           this.xrplTxOptionsStore.setField('allTicketsForWallet', allTicketsForWallet);
+          this.xrplTxOptionsStore.setField('ticketArray', allTicketsForWallet);
+          const availableTickets = new Set(allTicketsForWallet);
+          this.xrplTxOptionsStore.updateField('selectedTicketSequences', selected => selected.filter(ticket => availableTickets.has(ticket)));
      }
 
      private setRightPanel(): void {
@@ -313,6 +319,7 @@ export class CreateTicketsComponent extends WalletDestinationBase implements OnI
      }
 
      protected clearInputFields(): void {
+          this.validationErrors.set([]);
           this.destinationSearchQuery.set('');
           this.selectedDestinationAddress.set('');
           this.txUiService.disableAdditionalFields();

@@ -5,11 +5,11 @@ import * as xrpl from 'xrpl';
 import { NFtState } from '../../../services/nft/nft-store/nft-store.service';
 import { CurrencyState } from '../../../services/currency/constants/currency.types';
 
-export type NftOfferActionTypes = 'buyNft' | 'sellNft' | 'buyNftOffer' | 'sellNftOffer' | 'cancelNftOffer';
-export type NftOfferConfigTxDisplayType = 'buyNft' | 'sellNft' | 'buyNftOffer' | 'sellNftOffer' | 'cancelNftOffer';
+export type NftOfferActionTypes = 'buyNft' | 'sellNft' | 'cancelNftOffer';
+export type NftOfferConfigTxDisplayType = 'buyNft' | 'sellNft' | 'cancelNftOffer';
 
-export type NftOfferTxType = 'buyNft' | 'sellNft' | 'buyNftOffer' | 'sellNftOffer' | 'cancelNftOffer';
-export type NftOfferFlagKey = 'buyNft' | 'sellNft' | 'buyNftOffer' | 'sellNftOffer' | 'cancelNftOffer';
+export type NftOfferTxType = 'buyNft' | 'sellNft' | 'cancelNftOffer';
+export type NftOfferFlagKey = 'buyNft' | 'sellNft' | 'cancelNftOffer';
 
 export interface NftOfferTxConfig {
      nft: NFtState;
@@ -32,7 +32,6 @@ export interface NftOfferTxConfig {
 export interface NftFlags {
      burnableNft: boolean;
      onlyXrpNft: boolean;
-     trustLine: boolean;
      transferableNft: boolean;
      mutableNft: boolean;
 }

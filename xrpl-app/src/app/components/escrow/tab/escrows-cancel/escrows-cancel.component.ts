@@ -1,4 +1,4 @@
-import { ChangeDetectionStrategy, Component, computed, inject, Input, signal } from '@angular/core';
+import { ChangeDetectionStrategy, Component, computed, effect, inject, Input, output, signal } from '@angular/core';
 import { SelectSearchDropdownComponent, SelectItem } from '../../../shared/ui-components/select-search-dropdown/select-search-dropdown.component';
 import { CommonModule } from '@angular/common';
 import { FormsModule } from '@angular/forms';
@@ -12,12 +12,12 @@ import { LucideAngularModule } from 'lucide-angular';
 import { AppConstants } from '../../../../core/app.constants';
 import { FieldHelperComponent } from '../../../shared/field-helper/field-helper.component';
 import { ErrorMessageComponent } from '../../../shared/ui-components/error-message/error-message.component';
-import { ValidationErrorsComponent } from '../../../shared/validation-errors/validation-errors.component';
+import { EscrowLookupComponent } from '../../ui-components/escrow-lookup/escrow-lookup.component';
 
 @Component({
      selector: 'app-escrows-cancel',
      standalone: true,
-     imports: [CommonModule, FormsModule, FieldHelperComponent, LucideAngularModule, MatSlideToggleModule, SelectSearchDropdownComponent, NgIcon, ErrorMessageComponent, ValidationErrorsComponent],
+     imports: [CommonModule, FormsModule, FieldHelperComponent, LucideAngularModule, MatSlideToggleModule, SelectSearchDropdownComponent, NgIcon, ErrorMessageComponent, EscrowLookupComponent],
      templateUrl: './escrows-cancel.component.html',
      styleUrl: './escrows-cancel.component.css',
      changeDetection: ChangeDetectionStrategy.OnPush,
@@ -27,6 +27,13 @@ export class EscrowsCancelComponent {
      public readonly escrowUtilService = inject(EscrowUtilService);
      public readonly viewModel = inject(EscrowTransactionViewModelService);
      private readonly walletManager = inject(WalletManagerService);
+     readonly validationErrorsChange = output<string[]>();
+
+     constructor() {
+          effect(() => {
+               this.validationErrorsChange.emit(this.validationErrorMessages());
+          });
+     }
 
      readonly escrowSelectorHelperItems = AppConstants.ESCROW_SELECTOR_HELPER_ITEMS;
      readonly escrowSequenceHelperItems = AppConstants.ESCROW_SEQUENCE_HELPER_ITEMS;
@@ -43,6 +50,7 @@ export class EscrowsCancelComponent {
      private readonly escrowSearchQuery = signal('');
      private readonly escrowInteracted = signal(false);
      private readonly isEscrowValid = signal(true);
+     readonly lookupValidationErrors = signal<string[]>([]);
 
      handleEscrowSearchQueryChange(query: string) {
           const trimmedQuery = query?.trim() ?? '';
@@ -55,10 +63,15 @@ export class EscrowsCancelComponent {
      }
 
      validationErrorMessages = computed(() => {
+          const errors: string[] = [];
+          errors.push(...this.lookupValidationErrors());
           if (this.escrowInteracted() && this.escrowSearchQuery() && !this.isEscrowValid()) {
-               return ['No matching escrow found.'];
+               errors.push('No matching escrow found.');
           }
-          return [];
+          if (this.viewModel.selectedFullEscrow() && this.viewModel.readinessError()) {
+               errors.push(this.viewModel.readinessError());
+          }
+          return errors;
      });
 
      @Input() isConditional = false;
@@ -82,7 +95,7 @@ export class EscrowsCancelComponent {
      }
 
      public selectedEscrowItem() {
-          return this.escrowUtilService.selectedEscrowItem(this.escrowItems(), this.escrowStoreService.escrowSequenceNumber());
+          return this.viewModel.selectedEscrowItem();
      }
 
      public selectedEscrowIsExpired(): boolean {
@@ -97,10 +110,10 @@ export class EscrowsCancelComponent {
                this.escrowStoreService.setField('escrowOwner', '');
                return;
           }
-          this.escrowStoreService.setField('escrowSequenceNumber', item.id);
           // Look up the Sender from allEscrowsRaw so escrowOwner is always correct
-          const escrow = this.escrowStoreService.allEscrowsRaw().find((e: any) => e.EscrowSequence?.toString() === item.id);
+          const escrow = this.escrowStoreService.allEscrowsRaw().find((e: any) => `${e.Sender}:${e.EscrowSequence}` === item.id);
           if (escrow) {
+               this.escrowStoreService.setField('escrowSequenceNumber', String(escrow.EscrowSequence));
                this.escrowStoreService.setField('escrowOwner', escrow.Sender);
           }
      }

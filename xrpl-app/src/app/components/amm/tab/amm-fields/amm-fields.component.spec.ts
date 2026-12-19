@@ -34,6 +34,8 @@ describe('AmmFieldsComponent', () => {
                withdrawlLpTokenFromPoolField: () => '',
                holderField: () => '',
                authorizedAccounts: () => [],
+               weWantCurrency: () => 'USD',
+               weWantIssuer: () => '',
           });
 
           vmMock = jasmine.createSpyObj('AmmTransactionViewModelService', [], {
@@ -89,6 +91,7 @@ describe('AmmFieldsComponent', () => {
 
           // required inputs (Angular 17+ input API)
           fixture.componentRef.setInput('tab', 'createAMM');
+          fixture.componentRef.setInput('resetTrigger', 0);
           fixture.componentRef.setInput('destinationItems', []);
           fixture.componentRef.setInput('selectedDestinationItem', null);
           fixture.componentRef.setInput('destinationSearchQuery', '');
@@ -146,6 +149,39 @@ describe('AmmFieldsComponent', () => {
           component.withdrawOptionChange.emit('firstPoolOnly');
 
           expect(component.withdrawOptionChange.emit).toHaveBeenCalledWith('firstPoolOnly');
+     });
+
+     it('should add inline currency and issuer validation errors after pool interaction', () => {
+          component.onPool1CurrencySelected(null);
+          component.onPool1IssuerValidationChange(false);
+
+          expect(component.ammValidationErrors()).toContain('No matching currency code found.');
+          expect(component.ammValidationErrors()).toContain('Issuer address is invalid.');
+     });
+
+     it('should require Asset 2 to remain XRP', () => {
+          component.onPool2CurrencySelected({ id: 'USD', display: 'USD' } as any);
+
+          expect(component.ammValidationErrors()).toContain('Asset 2 must be XRP.');
+     });
+
+     it('should mark pool validation after currency search interaction', () => {
+          component.onPool1CurrencyValidationChange(false);
+
+          expect(component.poolInteracted()).toBeTrue();
+          expect(component.ammValidationErrors()).toContain('No matching currency code found.');
+     });
+
+     it('should clear pool validation state when resetTrigger changes', () => {
+          component.onPool1CurrencyValidationChange(false);
+          component.onPool1IssuerValidationChange(false);
+
+          fixture.componentRef.setInput('resetTrigger', 1);
+          fixture.detectChanges();
+
+          expect(component.poolInteracted()).toBeFalse();
+          expect(component.isPool1CurrencyValid()).toBeTrue();
+          expect(component.isPool1IssuerValid()).toBeTrue();
      });
 
      it('should add authorized account rows up to the maximum of four', () => {

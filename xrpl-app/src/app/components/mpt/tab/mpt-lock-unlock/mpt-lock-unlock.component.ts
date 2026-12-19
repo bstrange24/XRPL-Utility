@@ -11,14 +11,12 @@ import { MptAuthorizeValidatorService } from '../../../../services/shared/valida
 import { FocusBorderDirective } from '../../../../services/shared/focus-border/focus-border.directive';
 import { AppConstants } from '../../../../core/app.constants';
 import { FieldHelperComponent } from '../../../shared/field-helper/field-helper.component';
-import { ValidationErrorsComponent } from '../../../shared/validation-errors/validation-errors.component';
-import { InputIconsComponent } from '../../../shared/input-icons/input-icons.component';
 import { WarningMessageComponent } from '../../../shared/ui-components/warning-message/warning-message.component';
 
 @Component({
      selector: 'app-mpt-lock-unlock',
      standalone: true,
-     imports: [CommonModule, FormsModule, FieldHelperComponent, NgIcon, LucideAngularModule, SelectSearchDropdownComponent, FocusBorderDirective, ValidationErrorsComponent, InputIconsComponent, WarningMessageComponent],
+     imports: [CommonModule, FormsModule, FieldHelperComponent, NgIcon, LucideAngularModule, SelectSearchDropdownComponent, FocusBorderDirective, WarningMessageComponent],
      templateUrl: './mpt-lock-unlock.component.html',
      styleUrl: './mpt-lock-unlock.component.css',
      changeDetection: ChangeDetectionStrategy.OnPush,
@@ -55,6 +53,7 @@ export class MptLockUnlockComponent {
      showMptHelper = signal(false);
      isMptIssuanceIdFocused = signal(false);
      isDestinationValid = signal(false);
+     readonly mptSearchQuery = signal('');
      showMptLockActionHelper = signal(false);
      showMptDestinationHelper = signal(false);
      showMptIssuanceIdHelper = signal(false);
@@ -70,7 +69,15 @@ export class MptLockUnlockComponent {
           // Emit validation status changes
           effect(() => {
                this.canAuthorizeChange.emit(this.mptAuthorizeValidator.canAuthorize());
-               this.validationErrorsChange.emit(this.mptAuthorizeValidator.getAllValidationErrors());
+               const errors = [...this.mptAuthorizeValidator.getAllValidationErrors()];
+               const query = this.mptSearchQuery().trim();
+               if (query) {
+                    const matches = this.mptTransactionViewModelService.issuerMptItems().some(item =>
+                         item.id === query || item.display.toLowerCase().includes(query.toLowerCase()) || item.secondary.toLowerCase().includes(query.toLowerCase())
+                    );
+                    if (!matches) errors.push('Selected MPT not found among MPTs issued by this wallet.');
+               }
+               this.validationErrorsChange.emit(errors);
           });
      }
 
@@ -132,10 +139,15 @@ export class MptLockUnlockComponent {
      }
 
      onMptSelection(item: SelectItem | null) {
+          this.mptSearchQuery.set('');
           this.mptTransactionViewModelService.nonIssuerMptSelection.set(null);
           const id = item?.id || '';
           this.setMptIssuanceId(id);
           this.selectedMPT.emit(item);
+     }
+
+     onMptSearchQueryChange(query: string) {
+          this.mptSearchQuery.set(query);
      }
 
      onMptIssuanceIdBlur() {

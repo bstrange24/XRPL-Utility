@@ -32,6 +32,7 @@ describe('SignTransactionUtilService', () => {
      let buttonLoadingSignal: WritableSignal<any>;
      let currentStepSignal: WritableSignal<string>;
      let stepMessageSignal: WritableSignal<string>;
+     let txJsonSignal: WritableSignal<string>;
 
      beforeEach(() => {
           selectedTransactionSignal = signal<string>('sendXrp');
@@ -44,11 +45,15 @@ describe('SignTransactionUtilService', () => {
           });
           currentStepSignal = signal<string>('idle');
           stepMessageSignal = signal<string>('');
+          txJsonSignal = signal<string>('');
 
           mockSignTransationStoreService = {
                selectedTransaction: selectedTransactionSignal,
                buttonLoading: buttonLoadingSignal,
+               txJson: txJsonSignal,
                setField: jasmine.createSpy(),
+               setTxJson: jasmine.createSpy(),
+               setSignedOutput: jasmine.createSpy(),
                getAll: jasmine.createSpy(),
           };
           mockXrplService = jasmine.createSpyObj('XrplService', ['checkTicketExists']);
@@ -113,7 +118,7 @@ describe('SignTransactionUtilService', () => {
 
           it('should include NFT, credential, delegate, DID, domain, and ticket transactions', () => {
                const expectedIds = [
-                    'createNft', 'burnNft', 'updateNFTMetadata', 'buyNft', 'sellNft', 'buyNftOffer', 'sellNftOffer', 'cancelNftOffer',
+                    'createNft', 'burnNft', 'updateNFTMetadata', 'buyNft', 'sellNft', 'cancelNftOffer',
                     'createCredential', 'acceptCredential', 'deleteCredential',
                     'delegateCreate', 'delegateClear',
                     'setDid', 'deleteDid',
@@ -225,6 +230,13 @@ describe('SignTransactionUtilService', () => {
           it('should return default label when idle and not loading', () => {
                currentStepSignal.set('idle');
                buttonLoadingSignal.set({ ...buttonLoadingSignal(), getJson: false });
+               txJsonSignal.set('');
+               expect(service.getTransactionJsonButtonLabel()).toBe('Generate Transaction JSON');
+          });
+
+          it('should return reset label when transaction JSON already exists', () => {
+               currentStepSignal.set('idle');
+               txJsonSignal.set('{"TransactionType":"Payment"}');
                expect(service.getTransactionJsonButtonLabel()).toBe('Reset Transaction JSON');
           });
 
@@ -279,14 +291,14 @@ describe('SignTransactionUtilService', () => {
           it('should set txJson and clear error for valid JSON', () => {
                const validJson = '{"test": "value"}';
                service.onTxJsonChange(validJson);
-               expect(mockSignTransationStoreService.setField).toHaveBeenCalledWith('txJson', validJson);
+               expect(mockSignTransationStoreService.setTxJson).toHaveBeenCalledWith(validJson);
                expect(mockSignTransationStoreService.setField).toHaveBeenCalledWith('jsonEditorError', '');
           });
 
           it('should set error for invalid JSON', () => {
                const invalidJson = '{invalid json}';
                service.onTxJsonChange(invalidJson);
-               expect(mockSignTransationStoreService.setField).toHaveBeenCalledWith('txJson', invalidJson);
+               expect(mockSignTransationStoreService.setTxJson).toHaveBeenCalledWith(invalidJson);
                expect(mockSignTransationStoreService.setField).toHaveBeenCalledWith('jsonEditorError', jasmine.any(String));
           });
      });
@@ -295,7 +307,7 @@ describe('SignTransactionUtilService', () => {
           it('should set txJson field', () => {
                const json = '{"test": "value"}';
                service.setTxJson(json);
-               expect(mockSignTransationStoreService.setField).toHaveBeenCalledWith('txJson', json);
+               expect(mockSignTransationStoreService.setTxJson).toHaveBeenCalledWith(json);
           });
      });
 
@@ -303,7 +315,7 @@ describe('SignTransactionUtilService', () => {
           it('should set outputField', () => {
                const blob = 'signed_blob';
                service.setSigned(blob);
-               expect(mockSignTransationStoreService.setField).toHaveBeenCalledWith('outputField', blob);
+               expect(mockSignTransationStoreService.setSignedOutput).toHaveBeenCalledWith(blob);
           });
      });
 

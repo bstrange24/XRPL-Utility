@@ -11,6 +11,13 @@ export interface SelectItem {
      id: string;
      display: string;
      secondary?: string;
+     subject?: string;
+     expiration?: string;
+     badge?: string;
+     badgeTone?: 'green' | 'blue' | 'orange' | 'red' | 'gray';
+     title?: string;
+     icon?: string;
+     detailFields?: Array<{ label: string; value: string; expired?: boolean }>;
      isCurrentAccount?: boolean;
      currency?: string;
      sender?: string;
@@ -21,6 +28,7 @@ export interface SelectItem {
      pending?: boolean;
      showSecondaryInInput?: boolean;
      issuer?: string;
+     status?: 'Accepted' | 'Pending' | 'Expired';
 }
 
 @Component({
@@ -41,6 +49,7 @@ export class SelectSearchDropdownComponent implements AfterViewInit, OnDestroy {
      private overlayRef: OverlayRef | null = null;
      private portal!: TemplatePortal<any>;
      private isDropdownOpening = false;
+     private lastResetTrigger = -1;
 
      // Inputs
      items = input.required<SelectItem[]>();
@@ -49,6 +58,7 @@ export class SelectSearchDropdownComponent implements AfterViewInit, OnDestroy {
      closeWhenInvalid = input<boolean>(false);
      showInlineErrorMessage = input<boolean>(true);
      searchQueryInput = input<string>('');
+     resetTrigger = input<number>(0);
      value = input<SelectItem | null>(null);
      validateXrpAddress = input<boolean>(false);
      customValidation = input<(value: string) => boolean>(() => true);
@@ -63,6 +73,9 @@ export class SelectSearchDropdownComponent implements AfterViewInit, OnDestroy {
      disableCurrencySelection = input<boolean>(false);
      disableCurrentAccount = input<boolean>(true);
      allowCurrentAccountSelection = input<boolean>(false);
+     required = input<boolean>(false);
+     chipMode = input<boolean>(false);
+     optionCardMode = input<boolean>(false);
 
      // Outputs
      valueChange = output<SelectItem | null>();
@@ -75,8 +88,27 @@ export class SelectSearchDropdownComponent implements AfterViewInit, OnDestroy {
      highlightedIndex = signal(-1);
      isTouched = signal(false);
      wasSubmitted = signal(false);
+     private readonly editingInvalidQuery = signal(false);
 
      constructor() {
+          effect(() => {
+                const trigger = this.resetTrigger();
+                if (trigger === this.lastResetTrigger) return;
+                this.lastResetTrigger = trigger;
+                if (trigger === 0) return;
+
+               this.searchQuery.set('');
+               this.highlightedIndex.set(-1);
+               this.isTouched.set(false);
+               this.wasSubmitted.set(false);
+               this.editingInvalidQuery.set(false);
+                this.searchQueryChange.emit('');
+                if (this.value()) {
+                     this.valueChange.emit(null);
+                }
+               this.close(true);
+          });
+
           // Sync parent's [searchQueryInput] → internal writable searchQuery
           effect(() => {
                const external = this.searchQueryInput();
@@ -102,10 +134,7 @@ export class SelectSearchDropdownComponent implements AfterViewInit, OnDestroy {
 
           // Emit validation status whenever it changes
           effect(() => {
-               // Only emit false if there's an error AND we should show it
-               const shouldShowError = this.showError();
-               const isValid = !shouldShowError;
-               this.isValid.emit(isValid);
+               this.isValid.emit(this.isValidValue());
           });
 
           // Watch for external submit trigger
@@ -161,7 +190,7 @@ export class SelectSearchDropdownComponent implements AfterViewInit, OnDestroy {
      // Update isValidValue to include currency validation
      isValidValue = computed(() => {
           const value = this.getCurrentValue();
-          if (!value) return true;
+          if (!value) return !this.required();
 
           // Check XRP validation if enabled
           if (this.validateXrpAddress() && !this.isXrpAddressValid()) {
@@ -171,6 +200,17 @@ export class SelectSearchDropdownComponent implements AfterViewInit, OnDestroy {
           // Check currency validation if enabled
           if (this.validateCurrencyCode() && !this.isCurrencyCodeValid()) {
                return false;
+          }
+
+          // Currency dropdown values must match an available currency unless the
+          // value was already selected by the dropdown.
+          if (this.validateCurrencyCode() && !this.value()) {
+               const normalized = value.toLowerCase();
+               const exactMatch = this.items().some(item =>
+                    item.id.toLowerCase() === normalized ||
+                    item.display.toLowerCase() === normalized
+               );
+               if (!exactMatch) return false;
           }
 
           // Check custom validation
@@ -192,7 +232,9 @@ export class SelectSearchDropdownComponent implements AfterViewInit, OnDestroy {
      showError = computed(() => {
           // Check if validation is enabled and we have a value
           const hasValue = !!this.getCurrentValue();
-          if (!hasValue) return false; // Don't show error for empty field
+          if (!hasValue) {
+               return this.required() && (this.isTouched() || this.wasSubmitted());
+          }
 
           // Non-address dropdowns only show an error after the user has interacted
           // or submitted. Opening and then closing an untouched dropdown is not an error.
@@ -222,7 +264,9 @@ export class SelectSearchDropdownComponent implements AfterViewInit, OnDestroy {
           if (!this.showError()) return '';
 
           const value = this.getCurrentValue();
-          if (!value) return '';
+          if (!value) {
+               return this.required() ? 'This field is required.' : '';
+          }
 
           if (!this.validateXrpAddress() && !this.validateCurrencyCode() && !this.isDropdownValid()) {
                return 'No matching results found.';
@@ -231,6 +275,21 @@ export class SelectSearchDropdownComponent implements AfterViewInit, OnDestroy {
           // Check XRP validation first
           if (this.validateXrpAddress() && !this.isXrpAddressValid()) {
                return 'Please enter a valid XRP address.';
+          }
+
+          if (this.validateCurrencyCode()) {
+               if (!this.isCurrencyCodeValid()) {
+                    return 'Please enter a valid currency code.';
+               }
+
+               const normalized = value.toLowerCase();
+               const exactMatch = this.items().some(item =>
+                    item.id.toLowerCase() === normalized ||
+                    item.display.toLowerCase() === normalized
+               );
+               if (!this.value() && !exactMatch) {
+                    return 'No matching currency code found.';
+               }
           }
 
           // Check custom validation
@@ -286,10 +345,10 @@ export class SelectSearchDropdownComponent implements AfterViewInit, OnDestroy {
           if (!value) return false;
 
           if (this.validateXrpAddress()) {
-               return this.showError();
+               return this.editingInvalidQuery() && !this.isXrpAddressValid();
           }
 
-          return !this.isDropdownValid() && (!!this.searchQuery().trim() || this.isTouched() || this.wasSubmitted());
+          return this.editingInvalidQuery() && !this.isDropdownValid();
      });
 
      // Computed
@@ -299,6 +358,14 @@ export class SelectSearchDropdownComponent implements AfterViewInit, OnDestroy {
 
           const sel = this.value();
           if (!sel) return '';
+
+          if (this.chipMode()) {
+               return sel.display;
+          }
+
+          if (this.optionCardMode()) {
+               return sel.display;
+          }
 
           if (this.showSecondaryInInput()) {
                const short = sel.secondary ? `${sel.secondary.slice(0, 7)}...${sel.secondary.slice(-7)}` : '';
@@ -403,8 +470,7 @@ export class SelectSearchDropdownComponent implements AfterViewInit, OnDestroy {
                .withPush(false);
 
           this.overlayRef = this.overlay.create({
-               hasBackdrop: true,
-               backdropClass: 'cdk-overlay-transparent-backdrop',
+               hasBackdrop: false,
                positionStrategy,
                scrollStrategy: this.overlay.scrollStrategies.reposition(),
                width: this.inputEl.nativeElement.getBoundingClientRect().width,
@@ -475,14 +541,13 @@ export class SelectSearchDropdownComponent implements AfterViewInit, OnDestroy {
      // Event handlers
      onInput(e: Event) {
           const value = (e.target as HTMLInputElement).value;
-
-          // If user starts typing, clear selected item
+          this.isTouched.set(true);
+          this.editingInvalidQuery.set(true);
+          this.searchQuery.set(value);
+          this.searchQueryChange.emit(value);
           if (this.value()) {
                this.valueChange.emit(null);
           }
-
-          this.searchQuery.set(value);
-          this.searchQueryChange.emit(value);
 
           this.open();
      }
@@ -505,6 +570,7 @@ export class SelectSearchDropdownComponent implements AfterViewInit, OnDestroy {
           }
 
           this.searchQuery.set('');
+           this.editingInvalidQuery.set(false);
 
           this.valueChange.emit(item);
           this.selected.emit(item);
@@ -618,15 +684,14 @@ export class SelectSearchDropdownComponent implements AfterViewInit, OnDestroy {
      // Clear method
      clearInput(event: Event) {
           event.stopPropagation();
+          this.editingInvalidQuery.set(false);
 
           // Clear the search query
           this.searchQuery.set('');
           this.searchQueryChange.emit('');
 
           // Clear the selected value
-          if (this.value()) {
-               this.valueChange.emit(null);
-          }
+          this.valueChange.emit(null);
 
           // Focus the input after clearing
           this.inputEl.nativeElement.blur();

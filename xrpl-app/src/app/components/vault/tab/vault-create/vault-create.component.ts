@@ -8,7 +8,6 @@ import { LucideAngularModule } from 'lucide-angular';
 import { FocusBorderDirective } from '../../../../services/shared/focus-border/focus-border.directive';
 import { FieldHelperComponent } from '../../../shared/field-helper/field-helper.component';
 import { InputIconsComponent } from '../../../shared/input-icons/input-icons.component';
-import { ValidationErrorsComponent } from '../../../shared/validation-errors/validation-errors.component';
 import { ToggleSliderComponent } from '../../../shared/toggle-slider/toggle-slider.component';
 import { SelectItem, SelectSearchDropdownComponent } from '../../../shared/ui-components/select-search-dropdown/select-search-dropdown.component';
 import { CurrencyStoreService } from '../../../../services/currency/currency-store/currency-store.service';
@@ -38,7 +37,7 @@ import { TransactionOptionsSectionComponent } from '../../../shared/transaction-
 @Component({
      selector: 'app-vault-create',
      standalone: true,
-     imports: [CommonModule, FormsModule, FocusBorderDirective, FieldHelperComponent, LucideAngularModule, NgIcon, SelectSearchDropdownComponent, ValidationErrorsComponent, InputIconsComponent, XrplExpirationInputComponent, ToggleSliderComponent, TransactionOptionsSectionComponent],
+     imports: [CommonModule, FormsModule, FocusBorderDirective, FieldHelperComponent, LucideAngularModule, NgIcon, SelectSearchDropdownComponent, InputIconsComponent, XrplExpirationInputComponent, ToggleSliderComponent, TransactionOptionsSectionComponent],
      templateUrl: './vault-create.component.html',
      styleUrl: './vault-create.component.css',
      changeDetection: ChangeDetectionStrategy.OnPush,
@@ -82,6 +81,7 @@ export class VaultCreateComponent {
           // Emit overall validation status whenever relevant signals change
           effect(() => {
                this.canCreateVaultChange.emit(this.canCreateVault());
+                this.validationErrorsChange.emit(this.validationErrorMessages());
           });
 
           effect(() => {
@@ -141,6 +141,7 @@ export class VaultCreateComponent {
      toggleOptions = output<boolean>();
      // readonly selectedMPT = output<SelectItem | null>();
      canCreateVaultChange = output<boolean>();
+     validationErrorsChange = output<string[]>();
      canFinishEscrowChange = output<boolean>();
      canCancelEscrowChange = output<boolean>();
 

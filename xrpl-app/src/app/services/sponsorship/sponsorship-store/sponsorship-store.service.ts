@@ -10,6 +10,8 @@ export interface SponsorshipState extends SponsorshipFormState, SponsorshipLedge
      signedTransactionJson: string;
      signedTransactionBlob: string;
      signingHash: string;
+     cosignValidationError: string;
+     cosignReferenceFee: string;
 }
 
 const initialFormState = (): SponsorshipFormState => ({
@@ -37,6 +39,8 @@ const createInitialState = (): SponsorshipState => ({
      signedTransactionJson: '',
      signedTransactionBlob: '',
      signingHash: '',
+     cosignValidationError: '',
+     cosignReferenceFee: '',
 });
 
 export const SponsorshipStoreService = signalStore(
@@ -70,7 +74,7 @@ export const SponsorshipStoreService = signalStore(
                };
           },
           clearSignedTransaction(): void {
-               patchState(store, { signedTransactionJson: '', signedTransactionBlob: '', signingHash: '' });
+               patchState(store, { signedTransactionJson: '', signedTransactionBlob: '', signingHash: '', cosignValidationError: '' });
           },
           clearCosignTransaction(): void {
                patchState(store, {
@@ -78,6 +82,8 @@ export const SponsorshipStoreService = signalStore(
                     signedTransactionJson: '',
                     signedTransactionBlob: '',
                     signingHash: '',
+                    cosignValidationError: '',
+                    cosignReferenceFee: '',
                });
           },
      }))

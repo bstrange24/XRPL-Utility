@@ -128,6 +128,10 @@ describe('CancelOfferTabComponent', () => {
                expect(component.filteredOffers().length).toBe(3);
           });
 
+           it('should sort offers by sequence descending', () => {
+                expect(component.filteredOffers().map(offer => offer.Sequence)).toEqual([3, 2, 1]);
+           });
+
           it('should filter offers by sequence number', () => {
                // Search for a sequence number that is unique and not in other display strings
                // Use '2' which is less likely to appear in other places
@@ -148,6 +152,23 @@ describe('CancelOfferTabComponent', () => {
                component.offerSearchQuery.set('999');
                fixture.detectChanges();
                expect(component.filteredOffers().length).toBe(0);
+          });
+     });
+
+     describe('selection updates', () => {
+          it('should update the selected sequences and store immediately', () => {
+               component.toggleOfferSelection(mockOffers[0]);
+               expect(component.selectedOfferSequences()).toEqual([1]);
+               expect(offerStoreServiceSpy.setField).toHaveBeenCalledWith('offerSequenceField', '1');
+               expect(offerStoreServiceSpy.setField).toHaveBeenCalledWith('selectedOffersToCancel', [mockOffers[0]]);
+          });
+
+          it('should clear the selected sequences and store', () => {
+               component.selectedOfferSequences.set([1, 2]);
+               component.clearAllOfferSelections();
+               expect(component.selectedOfferSequences()).toEqual([]);
+               expect(offerStoreServiceSpy.setField).toHaveBeenCalledWith('offerSequenceField', '');
+               expect(offerStoreServiceSpy.setField).toHaveBeenCalledWith('selectedOffersToCancel', []);
           });
      });
 

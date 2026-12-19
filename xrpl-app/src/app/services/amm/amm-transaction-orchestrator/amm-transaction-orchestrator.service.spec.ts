@@ -108,6 +108,8 @@ describe('AmmTransactionOrchestratorService', () => {
                buildWithdrawFromAmmTx: jasmine.createSpy('buildWithdrawFromAmmTx').and.returnValue(mockTx),
                buildClawbackFromAmmTx: jasmine.createSpy('buildClawbackFromAmmTx').and.returnValue(mockTx),
                buildSwapViaAmmTx: jasmine.createSpy('buildSwapViaAmmTx').and.returnValue(mockTx),
+               buildVoteAmmTx: jasmine.createSpy('buildVoteAmmTx').and.returnValue(mockTx),
+               buildBidAmmTx: jasmine.createSpy('buildBidAmmTx').and.returnValue(mockTx),
                buildDeleteAmmTx: jasmine.createSpy('buildDeleteAmmTx').and.returnValue(mockTx),
                toXRPLCurrency: jasmine.createSpy('toXRPLCurrency').and.callFake((currency: string, issuer: string) => (currency === 'XRP' ? { currency: 'XRP' } : { currency, issuer })),
           };
@@ -275,6 +277,39 @@ describe('AmmTransactionOrchestratorService', () => {
                     const result = await service.executeAmmTx('swapViaAMM', baseConfig as any);
                     expect(result.success).toBeTrue();
                     expect(ammTransactionBuilderServiceMock.buildSwapViaAmmTx).toHaveBeenCalled();
+               });
+          });
+
+          describe('voteAMM', () => {
+               it('should execute voteAMM transaction when the selected pool exists', async () => {
+                    const result = await service.executeAmmTx('voteAMM', baseConfig as any);
+                    expect(result.success).toBeTrue();
+                    expect(ammTransactionBuilderServiceMock.buildVoteAmmTx).toHaveBeenCalled();
+               });
+
+               it('should reject voteAMM when the selected pool does not exist', async () => {
+                    xrplServiceMock.getAMMInfo.and.resolveTo([]);
+                    const result = await service.executeAmmTx('voteAMM', baseConfig as any);
+                    expect(result.success).toBeFalse();
+                    expect(result.error).toBe('AMM pool not found for this asset pair.');
+               });
+          });
+
+          describe('bidAMM', () => {
+               it('should execute bidAMM transaction when the selected pool exists', async () => {
+                    const bidConfig = {
+                         ...baseConfig,
+                         amm: {
+                              ...baseConfig.amm,
+                              ammResponse: { lp_token: { currency: 'LP_TOKEN', issuer: 'rAMMAccount' } },
+                              bidMinimum: '1',
+                              bidMaximum: '10',
+                              authorizedAccounts: [],
+                         },
+                    };
+                    const result = await service.executeAmmTx('bidAMM', bidConfig as any);
+                    expect(result.success).toBeTrue();
+                    expect(ammTransactionBuilderServiceMock.buildBidAmmTx).toHaveBeenCalled();
                });
           });
 

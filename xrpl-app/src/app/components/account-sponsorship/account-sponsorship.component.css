@@ -75,7 +75,7 @@
 :host ::ng-deep app-sponsorship-cosign .mt-6.space-y-4.ng-star-inserted {
      border: 0;
      border-top: 1px solid var(--sponsorship-border) !important;
-     /* margin-top: 0.75rem; */
+     margin-top: 6px;
 }
 
 :host ::ng-deep app-sponsorship-cosign .mt-6.space-y-4.ng-star-inserted>.flex.flex-wrap.items-center.justify-between.gap-2 {
@@ -187,4 +187,61 @@
      background: transparent !important;
      background-color: transparent !important;
      box-shadow: none !important;
+}
+
+:host app-sponsorship-ledger .card-base-sm,
+:host app-sponsorship-ledger .card-base-sm:hover,
+:host-context(.dark) app-sponsorship-ledger .card-base-sm,
+:host-context(.dark) app-sponsorship-ledger .card-base-sm:hover {
+     box-shadow: none !important;
+}
+
+:host ::ng-deep app-sponsorship-cosign .card-section.card-section--divided.stack,
+:host ::ng-deep app-sponsorship-ledger .card-section.card-section--divided.stack {
+     border-bottom: 0 !important;
+}
+
+:host ::ng-deep app-sponsorship-cosign .card-section.card-section--divided.stack>.stack {
+     border-top: 0 !important;
+}
+
+:host ::ng-deep .main-button-section {
+     display: grid !important;
+     grid-template-columns: minmax(0, 1fr) auto;
+     align-items: center;
+     gap: 12px 16px;
+     margin-top: 24px;
+     padding: 21px 0.25rem 0.25rem;
+}
+
+:host ::ng-deep .main-button-section app-validation-errors {
+     grid-column: 1 / -1;
+}
+
+:host ::ng-deep .main-button-section app-validation-errors .alert-error.mb-0 {
+     margin: 0 0 12px !important;
+}
+
+:host ::ng-deep .main-button-section app-button-tooltip {
+     grid-column: 1;
+}
+
+:host ::ng-deep .main-button-section>.right-buttons {
+     grid-column: 2;
+}
+
+:host ::ng-deep .main-button-section.sponsorship-action-bordered {
+     border-top: 1px solid var(--sponsorship-border) !important;
+     padding: 21px 0.25rem 0.25rem;
+}
+
+@media (max-width: 639px) {
+     :host ::ng-deep .main-button-section {
+          grid-template-columns: 1fr;
+     }
+
+     :host ::ng-deep .main-button-section app-button-tooltip,
+     :host ::ng-deep .main-button-section>.right-buttons {
+          grid-column: 1;
+     }
 }

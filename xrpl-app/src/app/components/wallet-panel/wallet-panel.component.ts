@@ -72,6 +72,7 @@ export class WalletPanelComponent extends PerformanceBaseComponent implements On
 
      @Output() walletSelected = new EventEmitter<Wallet>();
      @Output() walletGenerated = new EventEmitter<Wallet>();
+     @Output() accountMenuRequested = new EventEmitter<void>();
      @Output() closeRequested = new EventEmitter<void>();
      @Output() pinRequested = new EventEmitter<void>();
      @Output() dragRequested = new EventEmitter<PointerEvent>();
@@ -82,6 +83,7 @@ export class WalletPanelComponent extends PerformanceBaseComponent implements On
 
      wallets: Wallet[] = [];
      newGroupName = '';
+     walletGenerationCount = 1;
      editingGroupId = signal<string | null>(null);
      editingGroupName = '';
      selectedWalletIndex = 0;
@@ -413,39 +415,7 @@ export class WalletPanelComponent extends PerformanceBaseComponent implements On
                this.txUiService.resetCurrentStepToIdle();
 
                try {
-                    this.txUiService.currentStep.set('waiting_for_wallet_creation');
-
-                    const newWallet = await this.walletGenerator.generateWallet('familySeed', this.environment(), this.walletsStoreService.encryptionType());
-
-                    const client = await this.xrplService.getClient();
-                    await this.walletDataService.refreshWallets(client, [newWallet.address]);
-
-                    const generatedAddress = newWallet.address || newWallet.classicAddress || newWallet.wallet?.classicAddress;
-                    const generatedIndex = this.walletManagerService.wallets().findIndex(wallet =>
-                         wallet.address === generatedAddress || wallet.classicAddress === generatedAddress
-                    );
-
-                    if (generatedIndex >= 0) {
-                         this.walletManagerService.setSelectedIndex(generatedIndex);
-                         this.selectedWalletIndex = generatedIndex;
-                         this.isWalletPanelExpanded.set(true);
-                         this.expandedWallets.update(set => {
-                              const newSet = new Set(set);
-                              newSet.add(generatedIndex);
-                              return newSet;
-                         });
-
-                         const generatedWallet = this.walletManagerService.wallets()[generatedIndex];
-                         if (generatedWallet?.groupId) {
-                              this.walletManagerService.setGroupCollapsed(generatedWallet.groupId, false);
-                         }
-                    }
-
-                    this.updateCurrentWallet();
-                    this.walletGenerated.emit(this.currentWallet);
-
-                    this.txUiService.setWalletOperationResult(newWallet, 'created');
-                    this.toastService.success(`Generated ${newWallet.address || newWallet.wallet?.classicAddress} wallet successfully!`, AppConstants.TOAST.SUCCESS, false);
+                    await this.generateAndAddWallet();
                } catch (error: any) {
                     console.error('Generate account failed', error);
                     const message = error.message || 'Wallet generation failed';
@@ -462,6 +432,112 @@ export class WalletPanelComponent extends PerformanceBaseComponent implements On
                     this.cdr.detectChanges();
                }
           });
+     }
+
+     async generateNewAccounts() {
+          if (this.walletsStoreService.buttonLoading().generateNewWalletFromSeed) return;
+
+          const parsedCount = Number(this.walletGenerationCount);
+          const count = Number.isFinite(parsedCount) ? Math.min(5, Math.max(1, Math.trunc(parsedCount))) : 1;
+          this.walletGenerationCount = count;
+
+          const loadingDialog = this.dialogService.openLoading(
+               `Generating ${count} wallet${count === 1 ? '' : 's'}`,
+               `Creating and funding ${count} wallet${count === 1 ? '' : 's'}. Please wait...`
+          );
+
+          this.walletsStoreService.updateField('buttonLoading', state => ({
+               ...state,
+               generateNewWalletFromSeed: true,
+          }));
+
+          await this.withPerf('generateNewAccounts', async () => {
+               this.txUiService.clearTxResultsHash();
+               this.txUiService.resetCurrentStepToIdle();
+               let successful = 0;
+
+               for (let i = 0; i < count; i++) {
+                    if (await this.generateAndAddWallet(false)) {
+                         successful++;
+                    }
+               }
+
+               if (successful === count) {
+                    this.toastService.success(
+                         `Generated ${count} wallet${count === 1 ? '' : 's'} successfully!`,
+                         AppConstants.TOAST.SUCCESS,
+                         false
+                    );
+               } else if (successful > 0) {
+                    this.toastService.success(
+                         `Generated ${successful} of ${count} wallets successfully.`,
+                         AppConstants.TOAST.SUCCESS,
+                         false
+                    );
+               }
+
+               this.txUiService.resetCurrentStepToIdle();
+               this.walletsStoreService.updateField('buttonLoading', state => ({
+                    ...state,
+                    generateNewWalletFromSeed: false,
+               }));
+               loadingDialog.close();
+               this.cdr.detectChanges();
+          });
+     }
+
+     private async generateAndAddWallet(showIndividualSuccess = true): Promise<boolean> {
+          try {
+               this.txUiService.currentStep.set('waiting_for_wallet_creation');
+
+               const newWallet = await this.walletGenerator.generateWallet(
+                    'familySeed',
+                    this.environment(),
+                    this.walletsStoreService.encryptionType()
+               );
+
+               const client = await this.xrplService.getClient();
+               await this.walletDataService.refreshWallets(client, [newWallet.address]);
+
+               const generatedAddress = newWallet.address || newWallet.classicAddress || newWallet.wallet?.classicAddress;
+               const generatedIndex = this.walletManagerService.wallets().findIndex(wallet =>
+                    wallet.address === generatedAddress || wallet.classicAddress === generatedAddress
+               );
+
+               if (generatedIndex >= 0) {
+                    this.walletManagerService.setSelectedIndex(generatedIndex);
+                    this.selectedWalletIndex = generatedIndex;
+                    this.isWalletPanelExpanded.set(true);
+                    this.expandedWallets.update(set => {
+                         const newSet = new Set(set);
+                         newSet.add(generatedIndex);
+                         return newSet;
+                    });
+
+                    const generatedWallet = this.walletManagerService.wallets()[generatedIndex];
+                    if (generatedWallet?.groupId) {
+                         this.walletManagerService.setGroupCollapsed(generatedWallet.groupId, false);
+                    }
+               }
+
+               this.updateCurrentWallet();
+               this.walletGenerated.emit(this.currentWallet);
+               this.txUiService.setWalletOperationResult(newWallet, 'created');
+               if (showIndividualSuccess) {
+                    this.toastService.success(
+                         `Generated ${newWallet.address || newWallet.wallet?.classicAddress} wallet successfully!`,
+                         AppConstants.TOAST.SUCCESS,
+                         false
+                    );
+               }
+               return true;
+          } catch (error: any) {
+               console.error('Generate account failed', error);
+               const message = error.message || 'Wallet generation failed';
+               this.txUiService.setWalletOperationFailure?.('created', message);
+               this.toastService.error(message, AppConstants.TOAST.ERROR);
+               return false;
+          }
      }
 
      drop(event: CdkDragDrop<WalletDisplayItem[]>) {

@@ -231,7 +231,7 @@ export class OfferCurrencyService {
                const cacheKey = `${walletAddr}_${currency}_${issuer}`;
                const cached = this.balanceCache.get(cacheKey);
 
-               if (cached && Date.now() - cached.timestamp < 8000) {
+               if (cached && Date.now() - cached.timestamp < 15000) {
                     const balance = this.extractBalance(cached.data, currency, issuer);
                     if (!this.isCurrentBalanceRefresh(side, requestId, walletAddr, currency, issuer)) return;
                     side.balance.set(balance || '0');

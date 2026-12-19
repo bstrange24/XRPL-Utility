@@ -161,6 +161,17 @@ describe('SendXrpTransactionOrchestratorService', () => {
                          includeServerInfo: true,
                     });
                });
+
+               it('should report a validated ledger failure instead of success', async () => {
+                    mockXrplTransactionService.waitForFinalOutcome.and.resolveTo({
+                         meta: { TransactionResult: 'tecUNFUNDED_PAYMENT' },
+                    });
+
+                    const result = await service.executeXrpPayment('sendXrp', baseConfig);
+
+                    expect(result.success).toBeFalse();
+                    expect(result.error).toBe('tecUNFUNDED_PAYMENT');
+               });
           });
 
           describe('Environment Handling', () => {

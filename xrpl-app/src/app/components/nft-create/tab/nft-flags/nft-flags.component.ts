@@ -18,7 +18,7 @@ export class NftFlagsComponent {
      public readonly nftUtilService = inject(NftUtilService);
      public readonly nftFlags = NFT_FLAGS_CONFIG;
 
-     toggleFlag(key: 'burnableNft' | 'onlyXrpNft' | 'transferableNft' | 'mutableNft' | 'trustLine') {
+     toggleFlag(key: 'burnableNft' | 'onlyXrpNft' | 'transferableNft' | 'mutableNft') {
           this.nftUtilService.nftFlags.update(current => ({
                ...current,
                [key]: !current[key],
@@ -33,7 +33,6 @@ export class NftFlagsComponent {
           if (flags.onlyXrpNft) sum |= this.nftUtilService.nftFlagValues.onlyXrpNft;
           if (flags.transferableNft) sum |= this.nftUtilService.nftFlagValues.transferableNft;
           if (flags.mutableNft) sum |= this.nftUtilService.nftFlagValues.mutableNft;
-          if (flags.trustLine) sum |= this.nftUtilService.nftFlagValues.trustLine;
 
           this.nftUtilService.totalFlagsValue.set(sum);
           this.nftUtilService.totalFlagsHex.set('0x' + sum.toString(16).toUpperCase().padStart(8, '0'));

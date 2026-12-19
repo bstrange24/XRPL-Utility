@@ -1,64 +1,70 @@
-<div class="space-y-6">
-     <!-- Deposit / Withdraw Action -->
-     <div class="card-base">
-          <div class="field-label">
-               <label for="action" class="label-primary">Action <span class="text-red-500">*</span></label>
-          </div>
-          <div class="flex items-center gap-2">
-               <p class="text-secondary">Select whether to deposit or withdraw assets from the vault.</p>
-               <button type="button" (click)="toggleActionHelper()" class="text-gray-400 hover:text-gray-600 pb-2">
-                    <ng-icon name="heroQuestionMarkCircle" size="14" />
-               </button>
-          </div>
-          <div class="flex flex-wrap gap-6">
-               <label class="relative flex cursor-pointer items-center gap-2 group">
-                    <input type="radio" name="vaultAction" value="deposit" [checked]="vaultAction === 'deposit'" (change)="setVaultAction('deposit')" class="hidden" />
-                    <div class="flex h-5 w-5 items-center justify-center rounded-full border-2 transition-all duration-200" [class.border-green-500]="vaultAction === 'deposit'" [class.border-gray-300]="vaultAction !== 'deposit'">
-                         <div class="h-2.5 w-2.5 rounded-full transition-transform duration-200 bg-green-500" [class.scale-100]="vaultAction === 'deposit'" [class.scale-0]="vaultAction !== 'deposit'"></div>
-                    </div>
-                    <ng-icon name="heroArrowDownCircle" size="18" class="text-green-500"></ng-icon>
-                    <span class="text-sm font-medium text-gray-900">Deposit</span>
-               </label>
-               <label class="relative flex cursor-pointer items-center gap-2 group">
-                    <input type="radio" name="vaultAction" value="withdraw" [checked]="vaultAction === 'withdraw'" (change)="setVaultAction('withdraw')" class="hidden" />
-                    <div class="flex h-5 w-5 items-center justify-center rounded-full border-2 transition-all duration-200" [class.border-blue-500]="vaultAction === 'withdraw'" [class.border-gray-300]="vaultAction !== 'withdraw'">
-                         <div class="h-2.5 w-2.5 rounded-full transition-transform duration-200 bg-blue-500" [class.scale-100]="vaultAction === 'withdraw'" [class.scale-0]="vaultAction !== 'withdraw'"></div>
-                    </div>
-                    <ng-icon name="heroArrowUpCircle" size="18" class="text-blue-500"></ng-icon>
-                    <span class="text-sm font-medium text-gray-900">Withdraw</span>
-               </label>
-          </div>
-          @if (vaultDepositValidator.getActionErrorMessage()) {
-          <p class="form-error mt-2">{{ vaultDepositValidator.getActionErrorMessage() }}</p>
-          }
-          <app-field-helper title="Action" [items]="vaultActionHelperItems" [show]="showVaultActionHelper" />
+<!-- Deposit / Withdraw Action -->
+<!-- <div class="card-section card-section--divided"> -->
+<div class="card-base" style="padding-top: 12px; padding-bottom: 12px">
+     <div class="field-label">
+          <label for="action" class="label-primary">Action <span class="text-red-500">*</span></label>
      </div>
+     <!-- <div class="flex items-center gap-2"> -->
+     <p class="text-secondary mb-3">Select whether to deposit or withdraw assets from the vault.</p>
+     <!-- <button type="button" (click)="toggleActionHelper()" class="text-gray-400 hover:text-gray-600 pb-2">
+               <ng-icon name="heroQuestionMarkCircle" size="14" />
+          </button> -->
+     <!-- </div> -->
+     <div class="flex flex-wrap gap-6">
+          <label class="relative flex cursor-pointer items-center gap-2 group">
+               <input type="radio" name="vaultAction" value="deposit" [checked]="vaultAction === 'deposit'" (change)="setVaultAction('deposit')" class="hidden" />
+               <div class="flex h-5 w-5 items-center justify-center rounded-full border-2 transition-all duration-200" [class.border-green-500]="vaultAction === 'deposit'" [class.border-gray-300]="vaultAction !== 'deposit'">
+                    <div class="h-2.5 w-2.5 rounded-full transition-transform duration-200 bg-green-500" [class.scale-100]="vaultAction === 'deposit'" [class.scale-0]="vaultAction !== 'deposit'"></div>
+               </div>
+               <ng-icon name="heroArrowDownCircle" size="18" class="text-green-500"></ng-icon>
+               <span class="text-sm font-medium text-gray-900">Deposit</span>
+          </label>
+          <label class="relative flex cursor-pointer items-center gap-2 group">
+               <input type="radio" name="vaultAction" value="withdraw" [checked]="vaultAction === 'withdraw'" (change)="setVaultAction('withdraw')" class="hidden" />
+               <div class="flex h-5 w-5 items-center justify-center rounded-full border-2 transition-all duration-200" [class.border-blue-500]="vaultAction === 'withdraw'" [class.border-gray-300]="vaultAction !== 'withdraw'">
+                    <div class="h-2.5 w-2.5 rounded-full transition-transform duration-200 bg-blue-500" [class.scale-100]="vaultAction === 'withdraw'" [class.scale-0]="vaultAction !== 'withdraw'"></div>
+               </div>
+               <ng-icon name="heroArrowUpCircle" size="18" class="text-blue-500"></ng-icon>
+               <span class="text-sm font-medium text-gray-900">Withdraw</span>
+          </label>
+     </div>
+     @if (vaultDepositValidator.getActionErrorMessage()) {
+     <p class="form-error mt-2">{{ vaultDepositValidator.getActionErrorMessage() }}</p>
+     }
+     <app-field-helper title="Action" [items]="vaultActionHelperItems" [show]="showVaultActionHelper" />
+</div>
+<!-- </div> -->
 
+<div class="card-stack card-stack--flush card-stack--divided">
      <!-- Vault Details Card -->
-     <div class="card-base">
-          <div class="space-y-6">
+     <div class="card-section card-section--divided">
+          <div class="stack">
                <h4 class="section-heading">
                     <lucide-icon name="VaultIcon" class="section-heading-icon-green"></lucide-icon>
                     Vault Details
                </h4>
 
                <!-- Select Vault -->
-               <div>
-                    <div class="field-label">
-                         <label for="selectVault" class="label-primary">Select Vault <span class="text-red-500">*</span></label>
-                    </div>
+               <div class="space-y-2">
+                    <div>
+                         <div>
+                              <div class="field-label">
+                                   <label for="selectVault" class="label-primary">Select Vault <span class="text-red-500">*</span></label>
+                              </div>
+                         </div>
 
-                    <div class="flex items-center gap-2">
-                         <p class="text-secondary">Select a vault to deposit or withdraw assets from.</p>
-                         <button type="button" (click)="toggleVaultSelectorHelper()" class="text-gray-400 hover:text-gray-600 pb-2">
-                              <ng-icon name="heroQuestionMarkCircle" size="14" />
-                         </button>
-                    </div>
+                         <div class="flex items-center gap-2">
+                              <p class="text-secondary">Select a vault to deposit or withdraw assets from.</p>
+                              <button type="button" (click)="toggleVaultSelectorHelper()" class="text-gray-400 hover:text-gray-600 pb-2">
+                                   <ng-icon name="heroQuestionMarkCircle" size="14" />
+                              </button>
+                         </div>
 
-                    <div class="relative">
-                         <app-select-search-dropdown [items]="vaultItems()" [value]="selectedVaultItem()" [showShortAddress]="false" (searchQueryChange)="handleVaultSearchQueryChange($event)" (valueChange)="onVaultSelected($event)" (isValid)="onVaultSearchValidationChange($event)" placeholder="Search by amount, address, or id..." emptyMessage="No vaults available" />
+                         <div class="relative">
+                              <app-select-search-dropdown [items]="vaultItems()" [value]="selectedVaultItem()" [optionCardMode]="true" [showShortAddress]="false" (searchQueryChange)="handleVaultSearchQueryChange($event)" (valueChange)="onVaultSelected($event)" (isValid)="onVaultSearchValidationChange($event)" placeholder="Search by amount, address, or id..." emptyMessage="No vaults available" />
+                         </div>
+                         <app-field-helper title="Select Vault" [items]="vaultSelectorHelperItems" [show]="showVaultSelectorHelper" />
                     </div>
-                    <app-field-helper title="Select Vault" [items]="vaultSelectorHelperItems" [show]="showVaultSelectorHelper" />
                </div>
 
                @if (!selectedVaultItem() || manualVaultEntry()) {
@@ -154,61 +160,62 @@
 
                <!-- Amount -->
                @if (vaultStoreService.selectedVaultId()) {
-               <div>
-                    <div class="field-label">
-                         <label for="vaultAmount" class="label-primary">Amount <span class="text-red-500">*</span></label>
-                    </div>
+               <div class="space-y-2">
+                    <div>
+                         <div class="field-label">
+                              <label for="vaultAmount" class="label-primary">Amount <span class="text-red-500">*</span></label>
+                         </div>
 
-                    <div class="flex items-center gap-2">
-                         <p class="text-secondary">The amount to {{ vaultAction }} {{ vaultAction === 'deposit' ? 'into' : 'from' }} the vault.</p>
-                         <button type="button" (click)="toggleAmountHelper()" class="text-gray-400 hover:text-gray-600 pb-2">
-                              <ng-icon name="heroQuestionMarkCircle" size="14" />
-                         </button>
-                    </div>
+                         <div class="flex items-center gap-2">
+                              <p class="text-secondary">The amount to {{ vaultAction }} {{ vaultAction === 'deposit' ? 'into' : 'from' }} the vault.</p>
+                              <button type="button" (click)="toggleAmountHelper()" class="text-gray-400 hover:text-gray-600 pb-2">
+                                   <ng-icon name="heroQuestionMarkCircle" size="14" />
+                              </button>
+                         </div>
 
-                    <div class="relative">
-                         <input
-                              type="text"
-                              inputmode="decimal"
-                              class="input-base-with-validation"
-                              app-focus-border
-                              [isValid]="isAmountValid() && vaultAmount !== null && vaultAmount !== undefined && vaultAmount.trim().length > 0"
-                              [isInvalid]="isAmountInvalid() && vaultAmount !== null && vaultAmount !== undefined && vaultAmount.trim().length > 0"
-                              (keydown)="utilsService.preventNegative($event)"
-                              (focus)="isFocused.set(true)"
-                              (input)="amountValidatorService.onAmountInput($event,'vaultDepositWithdraw')"
-                              (blur)="amountValidatorService.onAmountBlur($event,'vaultDepositWithdraw')"
-                              (keypress)="amountValidatorService.onAmountKeyPress($event)"
-                              (input)="amountValidatorService.onAmountInput($event,'vaultDepositWithdraw')"
-                              [ngModel]="vaultStoreService.vaultAmount()"
-                              (ngModelChange)="vaultStoreService.setField('vaultAmount', $event)"
-                              [placeholder]="'Amount to ' + vaultAction"
-                         />
+                         <div class="relative">
+                              <input
+                                   type="text"
+                                   inputmode="decimal"
+                                   class="input-base-with-validation"
+                                   app-focus-border
+                                   [isValid]="isAmountValid() && vaultAmount !== null && vaultAmount !== undefined && vaultAmount.trim().length > 0"
+                                   [isInvalid]="isAmountInvalid() && vaultAmount !== null && vaultAmount !== undefined && vaultAmount.trim().length > 0"
+                                   (keydown)="utilsService.preventNegative($event)"
+                                   (focus)="isFocused.set(true)"
+                                   (input)="amountValidatorService.onAmountInput($event,'vaultDepositWithdraw')"
+                                   (blur)="amountValidatorService.onAmountBlur($event,'vaultDepositWithdraw')"
+                                   (keypress)="amountValidatorService.onAmountKeyPress($event)"
+                                   (input)="amountValidatorService.onAmountInput($event,'vaultDepositWithdraw')"
+                                   [ngModel]="vaultStoreService.vaultAmount()"
+                                   (ngModelChange)="vaultStoreService.setField('vaultAmount', $event)"
+                                   [placeholder]="'Amount to ' + vaultAction"
+                              />
 
-                         <!-- Icons Container -->
-                         <app-input-icons [isValid]="isAmountValid() && !!vaultAmount && vaultAmount.length > 0" [isInvalid]="isAmountInvalid() && !!vaultAmount && vaultAmount.length > 0" [showClear]="!!vaultAmount" (clear)="vaultStoreService.setField('vaultAmount', '')" />
-                    </div>
+                              <!-- Icons Container -->
+                              <app-input-icons [isValid]="isAmountValid() && !!vaultAmount && vaultAmount.length > 0" [isInvalid]="isAmountInvalid() && !!vaultAmount && vaultAmount.length > 0" [showClear]="!!vaultAmount" (clear)="vaultStoreService.setField('vaultAmount', '')" />
+                         </div>
 
-                    <!-- @if (vaultAmount && vaultAmount.trim().length > 0) {
-                    <div class="mt-2">
-                         @if (vaultAction === 'deposit') {
-                         <p class="text-xs text-gray-500">
-                              Maximum deposit: <strong>{{ selectedVaultAvailableSpace() }}</strong>
-                              @if (parseFloat(vaultAmount) > parseFloat(selectedVaultAvailableSpace() || '0')) {
-                              <span class="text-red-500 block mt-1">Amount exceeds available space in vault</span>
+                         <!-- @if (vaultAmount && vaultAmount.trim().length > 0) {
+                         <div class="mt-2">
+                              @if (vaultAction === 'deposit') {
+                              <p class="text-xs text-gray-500">
+                                   Maximum deposit: <strong>{{ selectedVaultAvailableSpace() }}</strong>
+                                   @if (parseFloat(vaultAmount) > parseFloat(selectedVaultAvailableSpace() || '0')) {
+                                   <span class="text-red-500 block mt-1">Amount exceeds available space in vault</span>
+                                   }
+                              </p>
+                              } @else {
+                              <p class="text-xs text-gray-500">
+                                   Maximum withdrawal: <strong>{{ selectedVaultAvailableBalance() }}</strong>
+                                   @if (parseFloat(vaultAmount) > parseFloat(selectedVaultAvailableBalance() || '0')) {
+                                   <span class="text-red-500 block mt-1">Amount exceeds available balance</span>
+                                   }
+                              </p>
                               }
-                         </p>
-                         } @else {
-                         <p class="text-xs text-gray-500">
-                              Maximum withdrawal: <strong>{{ selectedVaultAvailableBalance() }}</strong>
-                              @if (parseFloat(vaultAmount) > parseFloat(selectedVaultAvailableBalance() || '0')) {
-                              <span class="text-red-500 block mt-1">Amount exceeds available balance</span>
-                              }
-                         </p>
-                         }
+                         </div>
+                         } -->
                     </div>
-                    } -->
-
                     <app-field-helper title="Amount" [items]="vaultAmountHelperItems" [show]="showVaultAmountHelper" />
                </div>
                }
@@ -313,5 +320,3 @@
           </div>
      </div>
 </div>
-
-<app-validation-errors [errors]="validationErrorMessages()" title="Vault deposit/withdraw validation issues:" />

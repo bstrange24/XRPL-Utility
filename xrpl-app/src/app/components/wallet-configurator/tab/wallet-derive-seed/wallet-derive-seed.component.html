@@ -1,94 +1,85 @@
 @if (walletsViewModelService.activeTab() === 'deriveSeed') {
-<div class="card-base mb-3">
-     <div class="space-y-6">
-          <!-- Seed Input -->
-          <div class="space-y-2">
-               <div class="flex items-center justify-between gap-4">
-                    <label for="enterSeed" class="label-primary">Family Seed</label>
+<div class="card-stack card-stack--flush card-stack--divided">
+     <div class="card-section card-section--divided">
+          <div class="stack">
+               <!-- Seed Input -->
+               <div class="space-y-2">
+                    <h4 class="section-heading">
+                         <ng-icon name="heroShieldCheck" class="section-heading-icon-green"></ng-icon>
+                         Family Seed
+                    </h4>
+
+                    <div class="flex items-center gap-2">
+                         <p class="text-secondary">Enter a valid XRPL family seed (starts with <code class="font-mono">s</code>).</p>
+                    </div>
                </div>
-               <p class="text-secondary">Enter a valid XRPL family seed (starts with <code class="font-mono">s</code>).</p>
-          </div>
 
-          <div class="space-y-2">
-               <div class="relative">
-                    <input #seedInput type="text" class="input-base-with-validation pr-24" app-focus-border [isValid]="isSeedValid()" [isInvalid]="isSeedInvalid()" [ngModel]="walletsStoreService.seed()" (ngModelChange)="onSeedChange($event)" placeholder="e.g. sEd7P3...." autocomplete="off" spellcheck="false" />
+               <div class="space-y-2">
+                    <div class="relative">
+                         <input #seedInput type="text" class="input-base-with-validation pr-24" app-focus-border [isValid]="isSeedValid()" [isInvalid]="isSeedInvalid()" [ngModel]="walletsStoreService.seed()" (ngModelChange)="onSeedChange($event)" placeholder="e.g. sEd7P3...." autocomplete="off" spellcheck="false" />
 
-                    <app-input-icons [isValid]="isSeedValid()" [isInvalid]="isSeedInvalid()" [showClear]="!!walletsStoreService.seed()" (clear)="clearSeed()" />
+                         <app-input-icons [isValid]="isSeedValid()" [isInvalid]="isSeedInvalid()" [showClear]="!!walletsStoreService.seed()" (clear)="clearSeed()" />
+                    </div>
                </div>
-          </div>
-          <!-- Example -->
-          <div class="rounded-2xl border border-gray-100 bg-gray-50 p-4" [style.background]="isDark() ? '#111827 !important' : null" [style.border-color]="isDark() ? '#334155' : null">
-               <p class="mb-1 text-xs font-semibold uppercase tracking-wider text-gray-500">Example</p>
-               <code class="block break-all font-mono text-sm text-gray-700">sEdTsEED8psEEDsEED5XvTtsEEDM2</code>
-          </div>
+               <!-- Example -->
+               <div class="rounded-2xl border border-gray-100 bg-gray-50 p-4" [style.background]="isDark() ? '#111827 !important' : null" [style.border-color]="isDark() ? '#334155' : null">
+                    <p class="mb-1 text-xs font-semibold uppercase tracking-wider text-gray-500">Example</p>
+                    <code class="block break-all font-mono text-sm text-gray-700">sEdTsEED8psEEDsEED5XvTtsEEDM2</code>
+               </div>
 
-          <!-- Encryption Type Toggle -->
-          <div class="space-y-1">
-               <label for="encryptionType" class="label-primary">Encryption Type</label>
+               <!-- Encryption Type Toggle -->
+               <div class="space-y-1">
+                    <label for="encryptionType" class="label-primary">Encryption Type</label>
 
-               <div class="grid grid-cols-1 gap-3 md:grid-cols-2">
-                    <!-- ED25519 Option -->
-                    <button
-                         type="button"
-                         class="encryption-option cursor-pointer transition-all"
-                         [class.encryption-option-selected]="walletsStoreService.ed25519_encryption_type()"
-                         (click)="walletsUtilService.setEncryption('ed25519')"
-                    >
-                         <div class="summary-item-content">
-                              <div class="flex-1">
-                                   <div class="text-sm font-semibold text-gray-900">ED25519</div>
-                                   <p class="mt-1 text-xs text-gray-500">Modern encryption, faster transactions</p>
+                    <div class="grid grid-cols-1 gap-3 md:grid-cols-2">
+                         <!-- ED25519 Option -->
+                         <button type="button" class="encryption-option cursor-pointer transition-all" [class.encryption-option-selected]="walletsStoreService.ed25519_encryption_type()" (click)="walletsUtilService.setEncryption('ed25519')">
+                              <div class="summary-item-content">
+                                   <div class="flex-1">
+                                        <div class="text-sm font-semibold text-gray-900">ED25519</div>
+                                        <p class="mt-1 text-xs text-gray-500">Modern encryption, faster transactions</p>
+                                   </div>
+                                   <input type="radio" name="deriveSeedEncryptionType" [checked]="walletsStoreService.ed25519_encryption_type()" (change)="walletsUtilService.setEncryption('ed25519')" />
                               </div>
-                              <input type="radio" name="deriveSeedEncryptionType" [checked]="walletsStoreService.ed25519_encryption_type()" (change)="walletsUtilService.setEncryption('ed25519')" />
-                         </div>
-                    </button>
+                         </button>
 
-                    <!-- SECP256K1 Option -->
-                    <button
-                         type="button"
-                         class="encryption-option cursor-pointer transition-all"
-                         [class.encryption-option-selected]="walletsStoreService.secp256k1_encryption_type()"
-                         (click)="walletsUtilService.setEncryption('secp256k1')"
-                    >
-                         <div class="summary-item-content">
-                              <div class="flex-1">
-                                   <div class="text-sm font-semibold text-gray-900">SECP256K1</div>
-                                   <p class="mt-1 text-xs text-gray-500">Legacy encryption, widely compatible</p>
+                         <!-- SECP256K1 Option -->
+                         <button type="button" class="encryption-option cursor-pointer transition-all" [class.encryption-option-selected]="walletsStoreService.secp256k1_encryption_type()" (click)="walletsUtilService.setEncryption('secp256k1')">
+                              <div class="summary-item-content">
+                                   <div class="flex-1">
+                                        <div class="text-sm font-semibold text-gray-900">SECP256K1</div>
+                                        <p class="mt-1 text-xs text-gray-500">Legacy encryption, widely compatible</p>
+                                   </div>
+                                   <input type="radio" name="deriveSeedEncryptionType" [checked]="walletsStoreService.secp256k1_encryption_type()" (change)="walletsUtilService.setEncryption('secp256k1')" />
                               </div>
-                              <input type="radio" name="deriveSeedEncryptionType" [checked]="walletsStoreService.secp256k1_encryption_type()" (change)="walletsUtilService.setEncryption('secp256k1')" />
-                         </div>
-                    </button>
+                         </button>
+                    </div>
                </div>
-          </div>
 
-          <!-- Validation Summary -->
-          @if (hasValidationErrors()) {
-          <app-error-message [errorMessage]="validationErrorMessage()"></app-error-message>
-          <!-- <div class="alert-error">
-               <ng-icon name="heroXCircle" size="18" class="alert-icon flex-shrink-0" />
-               <div class="alert-content">{{ validationErrorMessage() }}</div>
-          </div> -->
-          }
+               <!-- Action Buttons -->
+               <div class="main-button-section" style="margin-top: 0">
+                    @if (hasValidationErrors()) {
+                    <app-error-message [errorMessage]="validationErrorMessage()"></app-error-message>
+                    }
 
-          <!-- Action Buttons -->
-          <div class="main-button-section">
-               <!-- LEFT: primary action -->
-               <app-button-tooltip [tooltipText]="!isSeedValid() ? 'Please enter a valid family seed.' : ''">
-                    <button
-                         type="button"
-                         class="btn-blue"
-                         (click)="isSeedValid() && !walletsStoreService.buttonLoading().deriveWalletFromFamilySeed && !walletsUtilService.isAnyButtonLoading ? walletConfiguratorComponent.deriveWalletFromFamilySeed() : null"
-                         [disabled]="false"
-                         [class.opacity-50]="!isSeedValid() || walletsStoreService.buttonLoading().deriveWalletFromFamilySeed || walletsUtilService.isAnyButtonLoading"
-                         [attr.aria-disabled]="!isSeedValid() || walletsStoreService.buttonLoading().deriveWalletFromFamilySeed || walletsUtilService.isAnyButtonLoading"
-                    >
-                         {{ walletsStoreService.buttonLoading().deriveWalletFromFamilySeed ? 'Processing...' : 'Derive Wallet from Family Seed' }}
-                    </button>
-               </app-button-tooltip>
+                    <!-- LEFT: primary action -->
+                    <app-button-tooltip [tooltipText]="!isSeedValid() ? 'Please enter a valid family seed.' : ''">
+                         <button
+                              type="button"
+                              class="btn-blue"
+                              (click)="isSeedValid() && !walletsStoreService.buttonLoading().deriveWalletFromFamilySeed && !walletsUtilService.isAnyButtonLoading ? walletConfiguratorComponent.deriveWalletFromFamilySeed() : null"
+                              [disabled]="false"
+                              [class.opacity-50]="!isSeedValid() || walletsStoreService.buttonLoading().deriveWalletFromFamilySeed || walletsUtilService.isAnyButtonLoading"
+                              [attr.aria-disabled]="!isSeedValid() || walletsStoreService.buttonLoading().deriveWalletFromFamilySeed || walletsUtilService.isAnyButtonLoading"
+                         >
+                              {{ walletsStoreService.buttonLoading().deriveWalletFromFamilySeed ? 'Processing...' : 'Derive Wallet from Family Seed' }}
+                         </button>
+                    </app-button-tooltip>
 
-               <!-- RIGHT: secondary / utility actions -->
-               <div class="right-buttons">
-                    <button type="button" class="btn-secondary" (click)="clearSeed()">Clear Seed</button>
+                    <!-- RIGHT: secondary / utility actions -->
+                    <div class="right-buttons">
+                         <button type="button" class="btn-secondary" (click)="clearSeed()">Clear Seed</button>
+                    </div>
                </div>
           </div>
      </div>

@@ -14,6 +14,11 @@
      animation: slideDown 0.2s ease-out;
 }
 
+:host .escrow-create-validation-errors app-validation-errors {
+     display: block;
+     margin-bottom: 1rem;
+}
+
 @media (max-width: 767px) {
      :host .btn-utility-small.-mt-1 {
           width: 100%;

@@ -35,11 +35,12 @@ import { AccountDeleteConfig } from './constants/account-delete.types';
 import { StorageService } from '../../services/shared/local-storage/storage.service';
 import { ConnectionGuardService } from '../../services/shared/connection-guard/connection-guard.service';
 import { RightPanelService } from '../../services/utils/right-panel/right-panel.service';
+import { DialogService } from '../../services/shared/dialog/dialog.service';
 
 @Component({
      selector: 'app-account-delete',
      standalone: true,
-     imports: [CommonModule, FormsModule, LucideAngularModule, OverlayModule, TransactionPreviewComponent, RouterModule, ExecutionTimeDisplayComponent, TabMenuWithInfoComponent, WarningMessageComponent, AccountDeleteFormComponent, AccountDeleteFormComponent],
+     imports: [CommonModule, FormsModule, LucideAngularModule, OverlayModule, TransactionPreviewComponent, RouterModule, ExecutionTimeDisplayComponent, TabMenuWithInfoComponent, WarningMessageComponent, AccountDeleteFormComponent],
      templateUrl: './account-delete.component.html',
      styleUrl: './account-delete.component.css',
      changeDetection: ChangeDetectionStrategy.OnPush,
@@ -54,6 +55,7 @@ export class AccountDeleteComponent extends WalletDestinationBase implements OnI
      public readonly deleteAccountViewModelService = inject(AccountDeleteViewModelService);
      public readonly deleteAccountStoreService = inject(AccountDeleteStoreService);
      private readonly rightPanelService = inject(RightPanelService);
+     private readonly dialogService = inject(DialogService);
      public readonly accountDeleteTabs = ACCOUNT_DELETE_TABS;
      public readonly tabMeta = ACCOUNT_DELETE_TAB_META;
 
@@ -184,11 +186,13 @@ export class AccountDeleteComponent extends WalletDestinationBase implements OnI
                env = await this.txEnvironmentService.prepareTxEnvironmentWithWallet(wallet, {
                     includeAccountInfo: true,
                     includeAccountObject: true,
+                    includeDestinationAccountInfo: true,
                     includeFee: true,
                     includeLedgerInfo: true,
                     includeServerInfo: true,
                     includeBlockingObjects: true,
                     destinationAddress: destination,
+                    forceRefresh: true,
                });
                if (!env) throw new Error('Unable to get environment.');
           } catch (err: any) {
@@ -197,10 +201,48 @@ export class AccountDeleteComponent extends WalletDestinationBase implements OnI
                return;
           }
 
+          this.deleteAccountStoreService.setField('accountInfo', env.accountInfo);
+          this.deleteAccountStoreService.setField('accountObjects', env.accountObjects);
+          this.deleteAccountStoreService.setField('serverInfo', env.serverInfo);
+          this.deleteAccountStoreService.setField('blockingObjects', env.blockingObjects);
           this.deleteAccountStoreService.setField('destination', destination);
+
+          const freshBlockers = this.deleteAccountViewModelService.deleteBlockers();
+          if (freshBlockers.length > 0) {
+               const blockerMessage = freshBlockers.map(blocker => blocker.label).join('\n• ');
+               this.toastService.error(`Account deletion is blocked:\n• ${blockerMessage}`, AppConstants.TOAST.ERROR);
+               return;
+          }
+
+          if (!env.destinationAccountInfo?.result?.account_data) {
+               this.toastService.error('Destination account is not funded or does not exist on the ledger.', AppConstants.TOAST.ERROR);
+               return;
+          }
+
+          if (destination === wallet?.address || destination === wallet?.classicAddress) {
+               this.toastService.error('Destination cannot be the account being deleted.', AppConstants.TOAST.ERROR);
+               return;
+          }
+
           const accountDeleteState = this.deleteAccountStoreService.getAll();
           const accountState = this.accountConfiguratorStoreService.getAll();
           const txOptionsState = this.xrplTxOptionsStore.getAll();
+
+          if (!txOptionsState.isSimulateEnabled) {
+               const sourceBalanceXrp = Number(xrpl.dropsToXrp(String(env.accountInfo?.result?.account_data?.Balance ?? '0')));
+               const reserveIncXrp = Number(env.serverInfo?.result?.info?.reserve_inc_xrp
+                    ?? env.serverInfo?.result?.info?.validated_ledger?.reserve_inc_xrp
+                    ?? 0.2);
+               const remainingXrp = Math.max(0, sourceBalanceXrp - reserveIncXrp);
+               const confirmed = await this.dialogService.confirm(
+                    `Wallet: ${wallet?.name || wallet?.classicAddress || 'Selected wallet'}\nDestination: ${destination}\nRemaining XRP: approximately ${remainingXrp.toFixed(6)} XRP\nDeletion fee: ${reserveIncXrp.toFixed(6)} XRP\n\nThis permanently removes the account ledger state and cannot be undone.`,
+                    'Confirm Permanent Account Deletion'
+               );
+               if (!confirmed) {
+                    this.toastService.info('Account deletion cancelled.', AppConstants.TOAST.INFO);
+                    return;
+               }
+          }
 
           const config: AccountDeleteConfig = {
                accountDelete: accountDeleteState,
@@ -225,6 +267,12 @@ export class AccountDeleteComponent extends WalletDestinationBase implements OnI
                if (!txResult) return;
 
                if (txResult) {
+                    if (txResult.success && this.xrplTxOptionsStore.isSimulateEnabled()) {
+                         this.xrplTxOptionsStore.setField('isSimulateEnabled', false);
+                         this.toastService.success('Account deletion simulation succeeded. Review the details and confirm before final submission.', AppConstants.TOAST.SUCCESS);
+                         return;
+                    }
+
                     this.isAccountDelete.set(true);
                     const successFullTx: boolean = await this.handleTxResult(txResult, env.client, env.wallet, destination, '', '');
                     if (successFullTx && !this.xrplTxOptionsStore.isSimulateEnabled()) {
@@ -275,8 +323,11 @@ export class AccountDeleteComponent extends WalletDestinationBase implements OnI
                     resetTrigger: this.rightPanelService.resetTrigger(),
                },
                summaryLabel: () => {
-                    const count = this.deleteAccountViewModelService.deleteBlockers().length;
-                    return count === 0 ? 'Ready to delete' : `${count} ${count === 1 ? 'Blocker' : 'Blockers'} found`;
+                    if (!this.hasWallets()) return 'No wallet selected';
+                    if (this.isSummaryLoading()) return 'Loading account';
+                    const eligibility = this.deleteAccountViewModelService.eligibility();
+                    if (!eligibility.canDelete) return eligibility.status === 'Blocked' ? `${eligibility.blockers.length} ${eligibility.blockers.length === 1 ? 'Blocker' : 'Blockers'} found` : eligibility.status;
+                    return 'Ready to delete';
                },
           });
      }

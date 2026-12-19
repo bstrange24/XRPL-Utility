@@ -31,7 +31,7 @@
                                    <app-flag-selector [title]="'MPT Flags'" [flagsConfig]="mptFlagsConfig" [flags]="mptUtilService.flags()" [totalValue]="mptUtilService.totalFlagsValue()" [totalHex]="mptUtilService.totalFlagsHex()" [toggleFlag]="mptUtilService.toggleFlag.bind(mptUtilService)" />
                               </div>
                          </div>
-                         } @if (tab === 'authorizeMpt' || tab === 'unauthorizeMpt') {
+                         } @if (tab === 'authorizeMpt') {
                          <app-mpt-authorize-unauthorize
                               [destinationItems]="destinationItems()"
                               [currentAddress]="currentAddress()"
@@ -43,9 +43,10 @@
                               (searchQueryChange)="handleSearchQueryChange($event)"
                               (selectedDestinationAddress)="selectedDestinationAddress.set($event)"
                               (canAuthorizeChange)="onCanAuthorizeMptChange($event)"
+                              (validationErrorsChange)="onMptValidationErrorsChange($event)"
                          >
                          </app-mpt-authorize-unauthorize>
-                         } @if (tab === 'lockMpt' || tab === 'unlockMpt') {
+                         } @if (tab === 'lockMpt') {
                          <app-mpt-lock-unlock
                               [destinationItems]="destinationItems()"
                               [currentAddress]="currentAddress()"
@@ -56,6 +57,7 @@
                               (destinationChange)="handleDestinationChange($event)"
                               (searchQueryChange)="handleSearchQueryChange($event)"
                               (selectedDestinationAddress)="selectedDestinationAddress.set($event)"
+                              (validationErrorsChange)="onMptValidationErrorsChange($event)"
                          >
                          </app-mpt-lock-unlock>
                          } @if (tab === 'sendMpt') {
@@ -71,6 +73,7 @@
                               (searchQueryChange)="handleSearchQueryChange($event)"
                               (selectedDestinationAddress)="selectedDestinationAddress.set($event)"
                               (selectedMPT)="selectedMPT($event)"
+                              (validationErrorsChange)="onMptValidationErrorsChange($event)"
                          >
                          </app-mpt-send>
                          } @if (tab === 'clawbackMpt') {
@@ -86,6 +89,7 @@
                               (searchQueryChange)="handleSearchQueryChange($event)"
                               (selectedDestinationAddress)="selectedDestinationAddress.set($event)"
                               (selectedMPT)="selectedMPT($event)"
+                              (validationErrorsChange)="onMptValidationErrorsChange($event)"
                          >
                          </app-mpt-clawback>
                          } @if (tab === 'updateMpt') {
@@ -101,6 +105,7 @@
                               (searchQueryChange)="handleSearchQueryChange($event)"
                               (selectedDestinationAddress)="selectedDestinationAddress.set($event)"
                               (canSubmitChange)="confidentialCanSubmit.set($event)"
+                              (validationErrorsChange)="onMptValidationErrorsChange($event)"
                               (request)="performConfidentialAction($event)"
                          />
                          } @if (tab === 'destroyMpt') {
@@ -116,16 +121,17 @@
                               (selectedDestinationAddress)="selectedDestinationAddress.set($event)"
                               [mptItems]="viewModel.mptItems()"
                               (selectedMPT)="selectedMPT($event)"
+                              (validationErrorsChange)="onMptValidationErrorsChange($event)"
                          >
                          </app-mpt-destroy>
                          }
                     </div>
                </div>
 
-               @if (tab === 'createMpt') {
-               <div class="card-base pt-2.5 pb-2.5 mt-3">
+               <!-- @if (tab === 'createMpt') {
+               <div class="card-section pt-2.5 pb-2.5 option-section-card">
                     <div class="options">
-                         <app-toggle-slider [checked]="txUiService.wantsOptions()" (checkedChange)="toggleOptions($event)"> Include optional fields in transaction </app-toggle-slider>
+                         <app-toggle-slider [checked]="txUiService.wantsOptions()" [iconName]="'sliders-horizontal'" (checkedChange)="toggleOptions($event)"> Include optional fields in transaction </app-toggle-slider>
                          <button type="button" (click)="toggleOptionalFieldsHelper()" class="text-gray-400 hover:text-gray-600" title="Include optional fields in transaction">
                               <ng-icon name="heroQuestionMarkCircle" size="14"></ng-icon>
                          </button>
@@ -136,27 +142,30 @@
                     <app-transaction-options-section [activeTab]="'createMpt'" [permissionedDomainItems]="permissionedDomainItems()" (optionsValidationChange)="onOptionsValidationChange($event)"></app-transaction-options-section>
                     }
                </div>
-               }
+               } -->
 
                <!-- Transaction Options -->
-               <app-transaction-options [showWhenTab]="['createMpt', 'authorizeMpt', 'unauthorizeMpt', 'sendMpt', 'lockMpt', 'unlockMpt', 'updateMpt', 'clawbackMpt', 'destroyMpt', 'confidentialMpt']" [activeTab]="viewModel.activeTab" [multiSigningEnabled]="accountConfiguratorStoreService.multiSigningEnabled()" [regularKeySigningEnabled]="accountConfiguratorStoreService.regularKeySigningEnabled()">
-                    @if (tab === 'lockMpt' || tab === 'unlockMpt' || tab === 'sendMpt') {
+               <app-transaction-options [showWhenTab]="['createMpt', 'authorizeMpt', 'sendMpt', 'lockMpt', 'updateMpt', 'clawbackMpt', 'destroyMpt', 'confidentialMpt']" [activeTab]="viewModel.activeTab" [multiSigningEnabled]="accountConfiguratorStoreService.multiSigningEnabled()" [regularKeySigningEnabled]="accountConfiguratorStoreService.regularKeySigningEnabled()">
+                    @if (tab === 'lockMpt' || tab === 'sendMpt') {
                     <app-toggle-slider delegateOption [checked]="isDelegateOptionEnabled()" (checkedChange)="onDelegateOptionToggled($event)"> Delegate </app-toggle-slider>
-                    } @if (tab === 'lockMpt' || tab === 'unlockMpt' || tab === 'sendMpt') {
+                    } @if (tab === 'lockMpt' || tab === 'sendMpt') {
                     <app-mpt-delegate delegateDetails [enabled]="isDelegateOptionEnabled()"></app-mpt-delegate>
                     }
                </app-transaction-options>
 
                <!-- Action Buttons -->
                <div class="main-button-section">
+                    @if (mptValidationErrors().length > 0) {
+                    <app-validation-errors [errors]="mptValidationErrors()" [title]="mptValidationTitle()" />
+                    }
                     <app-button-tooltip [tooltipText]="getButtonTooltip()">
                          @if (tab === 'createMpt') {
                          <button type="button" class="btn-primary" [class.opacity-50]="!canPerformAction()" [attr.aria-disabled]="!canPerformAction()" [attr.tabindex]="!canPerformAction() ? 0 : null" (click)="canPerformAction() ? performAction() : null" [disabled]="false">{{ mptUtilService.createMptButtonLabel() }}</button>
-                         } @else if (tab === 'authorizeMpt' || tab === 'unauthorizeMpt') {
+                         } @else if (tab === 'authorizeMpt') {
                          <button type="button" class="btn-primary" [ngClass]="{'btn-amber': mptStoreService.authAction() === 'authorize', 'btn-red': mptStoreService.authAction() === 'unauthorize'}" [class.opacity-50]="!canPerformAction()" [attr.aria-disabled]="!canPerformAction()" [attr.tabindex]="!canPerformAction() ? 0 : null" (click)="canPerformAction() ? performAction() : null" [disabled]="false">{{ mptUtilService.authorizeButtonLabel() }}</button>
                          } @else if (tab === 'sendMpt') {
                          <button type="button" class="btn-primary" [class.opacity-50]="!canPerformAction()" [attr.aria-disabled]="!canPerformAction()" [attr.tabindex]="!canPerformAction() ? 0 : null" (click)="canPerformAction() ? performAction() : null" [disabled]="false">{{ mptUtilService.sendMptButtonLabel() }}</button>
-                         } @else if (tab === 'lockMpt' || tab === 'unlockMpt') {
+                         } @else if (tab === 'lockMpt') {
                          <button type="button" class="btn-primary" [ngClass]="{'btn-red': mptStoreService.lockAction() === 'lock', 'btn-purple': mptStoreService.lockAction() === 'unlock'}" [class.opacity-50]="!canPerformAction()" [attr.aria-disabled]="!canPerformAction()" [attr.tabindex]="!canPerformAction() ? 0 : null" (click)="canPerformAction() ? performAction() : null" [disabled]="false">{{ mptUtilService.lockMptButtonLabel() }}</button>
                          } @else if (tab === 'updateMpt') {
                          <button type="button" class="btn-primary" [class.opacity-50]="!canPerformAction()" [attr.aria-disabled]="!canPerformAction()" [attr.tabindex]="!canPerformAction() ? 0 : null" (click)="canPerformAction() ? performAction() : null" [disabled]="false">Update MPT</button>
@@ -171,7 +180,7 @@
 
                     <!-- Clear Fields -->
                     <div class="right-buttons">
-                         <button type="button" class="btn-secondary" (click)="clearFields(true)" [disabled]="!isIdle() || !hasWallets()">Clear Fields</button>
+                         <button type="button" class="btn-secondary" (click)="clearFields(true)" [disabled]="!isIdle() || !hasWallets()">Clear All Fields</button>
                     </div>
                </div>
 

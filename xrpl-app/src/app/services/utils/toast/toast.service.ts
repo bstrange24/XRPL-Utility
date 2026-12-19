@@ -43,14 +43,18 @@ export class ToastService {
           let finalMessage: string | SafeHtml = message;
 
           if (results && results.length > 0) {
-               const linksHtml = results
+               const visibleResults = results.slice(0, 5);
+               const linksHtml = visibleResults
                     .map(r => {
                          const link = `${explorerBaseUrl}${r.hash}`;
-                         return `Ticket <code>${r.ticketSeq}</code> → <a href="${link}" target="_blank" rel="noopener noreferrer" class="underline hover:text-blue-200">${r.hash}</a>`;
+                         const shortHash = r.hash.length > 18 ? `${r.hash.slice(0, 10)}…${r.hash.slice(-8)}` : r.hash;
+                         return `Ticket <code>${r.ticketSeq}</code> → <a href="${link}" target="_blank" rel="noopener noreferrer" class="underline hover:text-blue-200">${shortHash}</a>`;
                     })
                     .join('<br>');
 
-               const html = `${message}<br>${linksHtml}`;
+               const remainingCount = results.length - visibleResults.length;
+               const remainingHtml = remainingCount > 0 ? `<br><span class="text-xs opacity-75">and ${remainingCount} more transaction${remainingCount === 1 ? '' : 's'}</span>` : '';
+               const html = `${message}<br>${linksHtml}${remainingHtml}`;
                finalMessage = this.sanitizer.bypassSecurityTrustHtml(html);
           }
 

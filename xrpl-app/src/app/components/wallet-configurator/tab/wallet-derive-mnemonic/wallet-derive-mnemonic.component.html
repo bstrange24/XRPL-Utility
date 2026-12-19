@@ -1,116 +1,122 @@
 @if (walletsViewModelService.activeTab() === 'deriveMnemonic') {
-<div class="card-base mb-3">
-     <div class="space-y-6">
-          <!-- Header -->
-          <div class="space-y-2">
-               <div class="flex items-center justify-between gap-4">
-                    <label for="recoverMnemonic" class="label-primary"> Recovery Mnemonic </label>
+<div class="card-stack card-stack--flush card-stack--divided">
+     <div class="card-section card-section--divided">
+          <div class="stack" style="padding-top: 8px">
+               <!-- Header -->
+               <div class="space-y-2">
+                    <div class="flex items-center justify-between gap-4">
+                         <h4 class="section-heading">
+                              <ng-icon name="heroShieldCheck" class="section-heading-icon-green"></ng-icon>
+                              Recovery Mnemonic
+                         </h4>
 
-                    <div class="flex items-center gap-3">
-                         <!-- Word count selector -->
-                         <label class="text-sm font-medium text-gray-700">Derive with:</label>
-                         <div class="relative">
-                              <select [ngModel]="selectedWordCount()" (ngModelChange)="onWordCountChange($event)" class="text-sm border border-gray-200 rounded-xl pl-4 pr-8 py-2 bg-white focus:outline-none focus:border-green-500 appearance-none cursor-pointer min-w-[140px]">
-                                   <option [ngValue]="12">12 words</option>
-                                   <option [ngValue]="15">15 words</option>
-                                   <option [ngValue]="18">18 words</option>
-                                   <option [ngValue]="21">21 words</option>
-                                   <option [ngValue]="24">24 words</option>
-                              </select>
-                              <ng-icon name="heroChevronDown" size="14" class="absolute right-3 top-1/2 -translate-y-1/2 text-gray-400 pointer-events-none" />
+                         <div class="flex items-center gap-3">
+                              <!-- Word count selector -->
+                              <label class="text-sm font-medium text-gray-700">Derive with:</label>
+                              <div class="relative">
+                                   <select [ngModel]="selectedWordCount()" (ngModelChange)="onWordCountChange($event)" class="text-sm border border-gray-200 rounded-xl pl-4 pr-8 py-2 bg-white focus:outline-none focus:border-green-500 appearance-none cursor-pointer min-w-[140px]">
+                                        <option [ngValue]="12">12 words</option>
+                                        <option [ngValue]="15">15 words</option>
+                                        <option [ngValue]="18">18 words</option>
+                                        <option [ngValue]="21">21 words</option>
+                                        <option [ngValue]="24">24 words</option>
+                                   </select>
+                                   <ng-icon name="heroChevronDown" size="14" class="absolute right-3 top-1/2 -translate-y-1/2 text-gray-400 pointer-events-none" />
+                              </div>
+
+                              @if (enteredWordCount() > 0) {
+                              <span class="rounded-xl bg-gray-100 px-2 py-1 text-xs font-medium text-gray-700"> {{ enteredWordCount() }}/{{ selectedWordCount() }} words </span>
+                              }
                          </div>
+                    </div>
 
-                         @if (enteredWordCount() > 0) {
-                         <span class="rounded-xl bg-gray-100 px-2 py-1 text-xs font-medium text-gray-700"> {{ enteredWordCount() }}/{{ selectedWordCount() }} words </span>
+                    <div class="flex items-center gap-2">
+                         <p class="text-secondary">Enter a valid BIP39 mnemonic phrase ({{ selectedWordCount() }} words). You may type or paste the full phrase.</p>
+                    </div>
+               </div>
+
+               <!-- Word Grid - Only show number of inputs matching selected word count -->
+               <div class="grid grid-cols-2 gap-3 sm:grid-cols-3 lg:grid-cols-4">
+                    @for (word of mnemonicWords(); track $index; let idx = $index) { @if (idx < selectedWordCount()) {
+                    <div class="relative">
+                         <!-- Word Index -->
+                         <div class="pointer-events-none absolute top-1/2 left-3.5 -translate-y-1/2 text-xs font-semibold text-gray-400 z-10">{{ idx + 1 }}</div>
+
+                         <input #mnemonicInput type="text" autocomplete="off" spellcheck="false" class="input-base-with-validation h-11 w-full pl-9 pr-11 font-mono text-sm lowercase" app-focus-border [isValid]="isValidMnemonicWord(word)" [isInvalid]="word.length > 0 && !isValidMnemonicWord(word)" [value]="word" (input)="onMnemonicWordInput(idx, $event)" (keydown)="onMnemonicKeydown(idx, $event)" (paste)="onMnemonicWordPaste(idx, $event)" placeholder="word" />
+
+                         <!-- Status -->
+                         <div class="absolute top-1/2 right-3.5 -translate-y-1/2 flex items-center gap-1">
+                              @if (word.length > 0) {
+                              <button type="button" class="flex items-center text-gray-400 transition hover:text-red-500" (click)="clearMnemonicWord(idx)" [attr.aria-label]="'Clear mnemonic word ' + (idx + 1)">
+                                   <ng-icon name="heroXMark" size="16"></ng-icon>
+                              </button>
+                              @if (isValidMnemonicWord(word)) {
+                              <ng-icon name="heroCheckCircle" size="20" class="text-green-500 translate-y-0.5"></ng-icon>
+                              } @else {
+                              <ng-icon name="heroXCircle" size="20" class="text-red-500 translate-y-0.5"></ng-icon>
+                              } }
+                         </div>
+                    </div>
+                    } }
+               </div>
+
+               <!-- Paste Full Mnemonic -->
+               <div class="space-y-2">
+                    <label class="label-primary text-sm"> Paste Full Mnemonic Phrase </label>
+
+                    <div class="relative">
+                         <textarea rows="3" class="input-base-with-validation min-h-[90px] resize-y pr-12 font-mono text-sm" app-focus-border [ngModel]="walletsStoreService.mnemonic()" (ngModelChange)="onMnemonicPaste($event)" placeholder="Paste your mnemonic phrase here..." spellcheck="false" autocomplete="off"></textarea>
+
+                         @if (walletsStoreService.mnemonic()) {
+                         <button type="button" (click)="clearMnemonic()" class="absolute top-4 right-4 text-gray-400 transition hover:text-red-500" aria-label="Clear mnemonic">
+                              <ng-icon name="heroXMark" size="18"></ng-icon>
+                         </button>
                          }
                     </div>
                </div>
 
-               <p class="text-secondary">Enter a valid BIP39 mnemonic phrase ({{ selectedWordCount() }} words). You may type or paste the full phrase.</p>
-          </div>
+               <!-- Example - Update to show example based on selected word count -->
+               <div class="rounded-2xl border border-gray-100 bg-gray-50 p-4" [style.background]="isDark() ? '#111827 !important' : null" [style.border-color]="isDark() ? '#334155' : null">
+                    <p class="mb-1 text-xs font-semibold uppercase tracking-wider text-gray-500">Example</p>
+                    <code class="block break-all font-mono text-sm text-gray-700">
+                         @if (selectedWordCount() === 12) { abandon abandon abandon abandon abandon abandon abandon abandon abandon abandon abandon about } @else if (selectedWordCount() === 15) { abandon abandon abandon abandon abandon abandon abandon abandon abandon abandon abandon abandon abandon abandon about } @else { abandon abandon abandon abandon abandon abandon abandon abandon abandon abandon abandon abandon abandon abandon abandon abandon abandon abandon abandon abandon abandon abandon
+                         abandon about }
+                    </code>
+               </div>
 
-          <!-- Word Grid - Only show number of inputs matching selected word count -->
-          <div class="grid grid-cols-2 gap-3 sm:grid-cols-3 lg:grid-cols-4">
-               @for (word of mnemonicWords(); track $index; let idx = $index) { @if (idx < selectedWordCount()) {
-               <div class="relative">
-                    <!-- Word Index -->
-                    <div class="pointer-events-none absolute top-1/2 left-3.5 -translate-y-1/2 text-xs font-semibold text-gray-400 z-10">{{ idx + 1 }}</div>
-
-                    <input #mnemonicInput type="text" autocomplete="off" spellcheck="false" class="input-base-with-validation h-11 w-full pl-9 pr-11 font-mono text-sm lowercase" app-focus-border [isValid]="isValidMnemonicWord(word)" [isInvalid]="word.length > 0 && !isValidMnemonicWord(word)" [value]="word" (input)="onMnemonicWordInput(idx, $event)" (keydown)="onMnemonicKeydown(idx, $event)" (paste)="onMnemonicWordPaste(idx, $event)" placeholder="word" />
-
-                    <!-- Status -->
-                    <div class="absolute top-1/2 right-3.5 -translate-y-1/2">
-                         @if (word.length > 0) { @if (isValidMnemonicWord(word)) {
-                         <ng-icon name="heroCheckCircle" size="20" class="text-green-500 translate-y-0.5"></ng-icon>
-                         } @else {
-                         <ng-icon name="heroXCircle" size="20" class="text-red-500 translate-y-0.5"></ng-icon>
-                         } }
+               <!-- Info -->
+               <div class="alert-info" style="margin-top: 0; margin-bottom: 0">
+                    <ng-icon name="heroInformationCircle" size="18" class="flex-shrink-0 text-blue-600" />
+                    <div class="alert-content">
+                         <p><strong class="font-semibold">Note:</strong> Mnemonic-derived XRPL wallets always use SECP256K1 encryption.</p>
                     </div>
                </div>
-               } }
-          </div>
 
-          <!-- Paste Full Mnemonic -->
-          <div class="space-y-2">
-               <label class="label-primary text-sm"> Paste Full Mnemonic Phrase </label>
-
-               <div class="relative">
-                    <textarea rows="3" class="input-base-with-validation min-h-[90px] resize-y pr-12 font-mono text-sm" app-focus-border [ngModel]="walletsStoreService.mnemonic()" (ngModelChange)="onMnemonicPaste($event)" placeholder="Paste your mnemonic phrase here..." spellcheck="false" autocomplete="off"></textarea>
-
-                    @if (walletsStoreService.mnemonic()) {
-                    <button type="button" (click)="clearMnemonic()" class="absolute top-4 right-4 text-gray-400 transition hover:text-red-500" aria-label="Clear mnemonic">
-                         <ng-icon name="heroXMark" size="18"></ng-icon>
-                    </button>
+               <!-- Buttons -->
+               <div class="main-button-section" style="margin-top: 0">
+                    @if (hasValidationErrors()) {
+                    <app-error-message [errorMessage]="validationErrorMessage()"></app-error-message>
                     }
-               </div>
-          </div>
 
-          <!-- Example - Update to show example based on selected word count -->
-          <div class="rounded-2xl border border-gray-100 bg-gray-50 p-4" [style.background]="isDark() ? '#111827 !important' : null" [style.border-color]="isDark() ? '#334155' : null">
-               <p class="mb-1 text-xs font-semibold uppercase tracking-wider text-gray-500">Example</p>
-               <code class="block break-all font-mono text-sm text-gray-700">
-                    @if (selectedWordCount() === 12) { abandon abandon abandon abandon abandon abandon abandon abandon abandon abandon abandon about } @else if (selectedWordCount() === 15) { abandon abandon abandon abandon abandon abandon abandon abandon abandon abandon abandon abandon abandon abandon about } @else { abandon abandon abandon abandon abandon abandon abandon abandon abandon abandon abandon abandon abandon abandon abandon abandon abandon abandon abandon abandon abandon abandon
-                    abandon about }
-               </code>
-          </div>
+                    <!-- LEFT: primary action -->
+                    <!-- <button type="button" class="btn-blue" (click)="deriveWalletFromMnemonic()" [disabled]="walletsStoreService.buttonLoading().deriveWalletFromMnemonic || walletsUtilService.isAnyButtonLoading || !isMnemonicValid()">{{ walletsStoreService.buttonLoading().deriveWalletFromMnemonic ? 'Processing...' : 'Derive Wallet from Mnemonic' }}</button> -->
+                    <app-button-tooltip [tooltipText]="!isMnemonicValid() ? 'Please enter a valid mnemonic phrase.' : ''">
+                         <button
+                              type="button"
+                              class="btn-blue"
+                              (click)="isMnemonicValid() && !walletsStoreService.buttonLoading().deriveWalletFromMnemonic && !walletsUtilService.isAnyButtonLoading ? deriveWalletFromMnemonic() : null"
+                              [disabled]="false"
+                              [class.opacity-50]="!isMnemonicValid() || walletsStoreService.buttonLoading().deriveWalletFromMnemonic || walletsUtilService.isAnyButtonLoading"
+                              [attr.aria-disabled]="!isMnemonicValid() || walletsStoreService.buttonLoading().deriveWalletFromMnemonic || walletsUtilService.isAnyButtonLoading"
+                         >
+                              {{ walletsStoreService.buttonLoading().deriveWalletFromMnemonic ? 'Processing...' : 'Derive Wallet from Mnemonic' }}
+                         </button>
+                    </app-button-tooltip>
 
-          <!-- Validation Summary -->
-          @if (hasValidationErrors()) {
-          <app-error-message [errorMessage]="validationErrorMessage()"></app-error-message>
-          <!-- <div class="alert-error">
-               <ng-icon name="heroXCircle" size="18" class="alert-icon flex-shrink-0" />
-               <div class="alert-content">{{ validationErrorMessage() }}</div>
-          </div> -->
-          }
-
-          <!-- Info -->
-          <div class="alert-info mt-2 mb-1">
-               <ng-icon name="heroInformationCircle" size="18" class="flex-shrink-0 text-blue-600" />
-               <div class="alert-content">
-                    <p><strong class="font-semibold">Note:</strong> Mnemonic-derived XRPL wallets always use SECP256K1 encryption.</p>
-               </div>
-          </div>
-
-          <!-- Buttons -->
-          <div class="main-button-section">
-               <!-- LEFT: primary action -->
-               <!-- <button type="button" class="btn-blue" (click)="deriveWalletFromMnemonic()" [disabled]="walletsStoreService.buttonLoading().deriveWalletFromMnemonic || walletsUtilService.isAnyButtonLoading || !isMnemonicValid()">{{ walletsStoreService.buttonLoading().deriveWalletFromMnemonic ? 'Processing...' : 'Derive Wallet from Mnemonic' }}</button> -->
-               <app-button-tooltip [tooltipText]="!isMnemonicValid() ? 'Please enter a valid mnemonic phrase.' : ''">
-                    <button
-                         type="button"
-                         class="btn-blue"
-                         (click)="isMnemonicValid() && !walletsStoreService.buttonLoading().deriveWalletFromMnemonic && !walletsUtilService.isAnyButtonLoading ? deriveWalletFromMnemonic() : null"
-                         [disabled]="false"
-                         [class.opacity-50]="!isMnemonicValid() || walletsStoreService.buttonLoading().deriveWalletFromMnemonic || walletsUtilService.isAnyButtonLoading"
-                         [attr.aria-disabled]="!isMnemonicValid() || walletsStoreService.buttonLoading().deriveWalletFromMnemonic || walletsUtilService.isAnyButtonLoading"
-                    >
-                         {{ walletsStoreService.buttonLoading().deriveWalletFromMnemonic ? 'Processing...' : 'Derive Wallet from Mnemonic' }}
-                    </button>
-               </app-button-tooltip>
-
-               <!-- RIGHT: secondary / utility actions -->
-               <div class="right-buttons">
-                    <button type="button" class="btn-secondary" (click)="clearMnemonic()">Clear Mnemonic</button>
+                    <!-- RIGHT: secondary / utility actions -->
+                    <div class="right-buttons">
+                         <button type="button" class="btn-secondary" (click)="clearMnemonic()">Clear Mnemonic</button>
+                    </div>
                </div>
           </div>
      </div>

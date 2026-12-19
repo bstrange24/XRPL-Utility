@@ -8,7 +8,16 @@
      @if (delegations().length) {
      <div class="delegation-list">
           @for (delegation of delegations(); track delegation.index) {
-          <div class="delegation-card" [class.delegation-card-selected]="isDelegationSelected(delegation)" (click)="toggleDelegation(delegation)">
+          <div
+               class="delegation-card"
+               [class.delegation-card-selected]="isDelegationSelected(delegation)"
+               role="radio"
+               [attr.aria-checked]="isDelegationSelected(delegation)"
+               tabindex="0"
+               (click)="toggleDelegation(delegation)"
+               (keydown.enter)="toggleDelegation(delegation)"
+               (keydown.space)="toggleDelegation(delegation)"
+          >
                <input type="radio" name="delegate-to-clear" class="pointer-events-none" [value]="delegation.Authorize" [checked]="isDelegationSelected(delegation)" tabindex="-1" readonly />
                <span class="delegation-card-copy">
                     <span class="delegation-permissions">Delegate account</span>

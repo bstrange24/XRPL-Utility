@@ -1,86 +1,106 @@
-<div class="space-y-6">
+<div class="card-stack card-stack--flush card-stack--divided">
      <!-- Send XRP Details Card -->
-     <div class="card-base">
-          <h4 class="section-heading">
-               <ng-icon name="heroPaperAirplane" class="section-heading-icon-green"></ng-icon>
-               Payment Details
-          </h4>
+     <div class="card-section card-section--divided">
+          <div class="stack">
+               <h4 class="section-heading">
+                    <ng-icon name="heroPaperAirplane" class="section-heading-icon-green"></ng-icon>
+                    Payment Details
+               </h4>
 
-          <div class="side-by-side-fields">
-               <!-- Destination -->
-               <div>
-                    <div class="field-label">
-                         <label for="credentialSubject" class="label-primary"> Destination <span class="text-red-500">*</span></label>
+               <div class="side-by-side-fields">
+                    <!-- Destination -->
+                    <div class="space-y-2">
+                         <div>
+                              <div class="field-label">
+                                   <label for="credentialSubject" class="label-primary"> Destination <span class="text-red-500">*</span></label>
+                              </div>
+
+                              <div class="flex items-center gap-2">
+                                   <p class="text-secondary">The unique address receiving the XRP payment.</p>
+                                   <button type="button" (click)="toggleDestinationHelper()" class="text-gray-400 hover:text-gray-600 pb-2">
+                                        <ng-icon name="heroQuestionMarkCircle" size="14" />
+                                   </button>
+                              </div>
+
+                              <app-select-search-dropdown
+                                   app-focus-border
+                                   [validateXrpAddress]="true"
+                                   [showClearButton]="true"
+                                   [clearOnEscape]="true"
+                                   [validateOn]="'blur'"
+                                   [closeWhenInvalid]="true"
+                                   [items]="destinationItems()"
+                                   [value]="selectedDestinationItem()"
+                                   [searchQueryInput]="destinationSearchQuery()"
+                                   (searchQueryChange)="markUserInteracted(); searchQueryChange.emit($event)"
+                                   (valueChange)="markUserInteracted(); destinationChange.emit($event)"
+                                   placeholder="Enter or select destination address"
+                              >
+                              </app-select-search-dropdown>
+
+                              @if (isSendingToCurrentWallet()) {
+                              <p class="same-addrress-as-selected-account">
+                                   <ng-icon name="heroExclamationTriangle" size="14" />
+                                   This is your currently active wallet. You cannot send XRP to yourself.
+                              </p>
+                              }
+                         </div>
+                         <app-field-helper title="Destination" [items]="sendXrpDestinationHelperItems" [show]="showSendXrpDestinationHelper" />
                     </div>
 
-                    <div class="flex items-center gap-2">
-                         <p class="text-secondary">The unique address receiving the XRP payment.</p>
-                         <button type="button" (click)="toggleDestinationHelper()" class="text-gray-400 hover:text-gray-600 pb-2">
-                              <ng-icon name="heroQuestionMarkCircle" size="14" />
-                         </button>
+                    <!-- XRP Amount -->
+                    <div class="space-y-2">
+                         <div>
+                              <div class="field-label">
+                                   <label for="credentialSubject" class="label-primary"> XRP Amount <span class="text-red-500">*</span></label>
+                                   <button type="button" class="text-sm font-medium text-emerald-600 hover:text-emerald-700" (click)="setMaxAmount()">Max</button>
+                              </div>
+
+                              <div class="flex items-center gap-2">
+                                   <p class="text-secondary">Amount in XRP (precision up to 0.000001).</p>
+                                   <button type="button" (click)="toggleAmountHelper()" class="text-gray-400 hover:text-gray-600 pb-2">
+                                        <ng-icon name="heroQuestionMarkCircle" size="14" />
+                                   </button>
+                              </div>
+
+                              <div class="relative">
+                                   <input
+                                        type="text"
+                                        inputmode="decimal"
+                                        class="input-base-with-validation"
+                                        app-focus-border
+                                        [isValid]="amountValidatorService.isAmountValid() && amount !== null && amount !== undefined && amount.trim().length > 0"
+                                        [isInvalid]="(amountValidatorService.isAmountInvalid() || amountValidatorService.isAmountOverSpendable(amount)) && amount !== null && amount !== undefined && amount.trim().length > 0"
+                                        (keydown)="utilsService.preventNegative($event)"
+                                        (focus)="isFocused.set(true)"
+                                        (input)="markUserInteracted(); amountValidatorService.onAmountInput($event, 'accountConfig')"
+                                        (blur)="amountValidatorService.onAmountBlur($event, 'accountConfig'); isFocused.set(false)"
+                                        (keypress)="amountValidatorService.onAmountKeyPress($event)"
+                                        [ngModel]="amount"
+                                        (ngModelChange)="amount = $event"
+                                        placeholder="e.g. 10.5"
+                                   />
+
+                                   <!-- Icons Container -->
+                                   <app-input-icons [isValid]="amountValidatorService.isAmountValid() && !amountValidatorService.isAmountOverSpendable(amount) && !!amount && amount.length > 0" [isInvalid]="(amountValidatorService.isAmountInvalid() || amountValidatorService.isAmountOverSpendable(amount)) && !!amount && amount.length > 0" [showClear]="!!amount" (clear)="this.accountConfiguratorStoreService.setField('amount', '')" />
+                              </div>
+
+                              @if (amountValidatorService.isAmountOverSpendable(amount)) {
+                              <p class="form-error mt-1.5">Amount exceeds your spendable balance of {{ amountValidatorService.spendableXrp() }} XRP.</p>
+                              } @else {
+                              <p class="mt-1.5 text-xs text-gray-500">Remaining spendable: <strong>{{ remainingSpendableXrp() }} XRP</strong></p>
+                              }
+                         </div>
+                         <app-field-helper title="XRP Amount" [items]="sendXrpAmountHelperItems" [show]="showSendXrpAmountHelper" />
                     </div>
-
-                    <app-select-search-dropdown app-focus-border [validateXrpAddress]="true" [showClearButton]="true" [clearOnEscape]="true" [validateOn]="'blur'" [closeWhenInvalid]="true" [items]="destinationItems()" [value]="selectedDestinationItem()" [searchQueryInput]="destinationSearchQuery()" (searchQueryChange)="searchQueryChange.emit($event)" (valueChange)="destinationChange.emit($event)" (isValid)="onDestinationValidationChange($event)" placeholder="Enter or select destination address">
-                    </app-select-search-dropdown>
-
-                    @if (lastIntendedDestination() && lastIntendedDestination() === currentAddress()) {
-                    <p class="same-addrress-as-selected-account">
-                         <ng-icon name="heroExclamationTriangle" size="14" />
-                         This is your currently active wallet. You cannot send XRP to yourself.
-                    </p>
-                    }
-
-                    <app-field-helper title="Destination" [items]="sendXrpDestinationHelperItems" [show]="showSendXrpDestinationHelper" />
-               </div>
-
-               <!-- XRP Amount -->
-               <div>
-                    <div class="field-label">
-                         <label for="credentialSubject" class="label-primary"> XRP Amount <span class="text-red-500">*</span></label>
-                    </div>
-
-                    <div class="flex items-center gap-2">
-                         <p class="text-secondary">Amount in XRP (precision up to 0.000001).</p>
-                         <button type="button" (click)="toggleAmountHelper()" class="text-gray-400 hover:text-gray-600 pb-2">
-                              <ng-icon name="heroQuestionMarkCircle" size="14" />
-                         </button>
-                    </div>
-
-                    <div class="relative">
-                         <input
-                              type="text"
-                              inputmode="decimal"
-                              class="input-base-with-validation"
-                              app-focus-border
-                              [isValid]="amountValidatorService.isAmountValid() && amount !== null && amount !== undefined && amount.trim().length > 0"
-                              [isInvalid]="(amountValidatorService.isAmountInvalid() || amountValidatorService.isAmountOverSpendable(amount)) && amount !== null && amount !== undefined && amount.trim().length > 0"
-                              (keydown)="utilsService.preventNegative($event)"
-                              (focus)="isFocused.set(true)"
-                              (input)="amountValidatorService.onAmountInput($event, 'accountConfig')"
-                              (blur)="amountValidatorService.onAmountBlur($event, 'accountConfig'); isFocused.set(false)"
-                              (keypress)="amountValidatorService.onAmountKeyPress($event)"
-                              [ngModel]="amount"
-                              (ngModelChange)="amount = $event"
-                              placeholder="e.g. 10.5"
-                         />
-
-                         <!-- Icons Container -->
-                         <app-input-icons [isValid]="amountValidatorService.isAmountValid() && !amountValidatorService.isAmountOverSpendable(amount) && !!amount && amount.length > 0" [isInvalid]="(amountValidatorService.isAmountInvalid() || amountValidatorService.isAmountOverSpendable(amount)) && !!amount && amount.length > 0" [showClear]="!!amount" (clear)="this.accountConfiguratorStoreService.setField('amount', '')" />
-                    </div>
-
-                    @if (amountValidatorService.isAmountOverSpendable(amount)) {
-                    <p class="form-error mt-1.5">Amount exceeds your spendable balance of {{ amountValidatorService.spendableXrp() }} XRP.</p>
-                    }
-
-                    <app-field-helper title="XRP Amount" [items]="sendXrpAmountHelperItems" [show]="showSendXrpAmountHelper" />
                </div>
           </div>
      </div>
 
      <!-- Toggle optional fields Card -->
-     <div class="card-base pt-2.5 pb-2.5">
+     <div class="card-section stack pt-2.5 pb-2.5 option-section-card">
           <div class="options">
-               <app-toggle-slider [checked]="txUiService.wantsOptions()" (checkedChange)="txUiService.toggleOptions($event)"> Include optional fields in transaction </app-toggle-slider>
+               <app-toggle-slider [checked]="txUiService.wantsOptions()" [iconName]="'sliders-horizontal'" (checkedChange)="toggleOptions.emit($event)"> Include optional fields in transaction </app-toggle-slider>
 
                <button type="button" (click)="toggleOptionalFieldsHelper()" class="text-gray-400 hover:text-gray-600" title="Include optional fields in transaction ">
                     <ng-icon name="heroQuestionMarkCircle" size="14"></ng-icon>
@@ -95,6 +115,3 @@
           }
      </div>
 </div>
-
-<!-- Summary of validation errors -->
-<app-validation-errors [errors]="validationErrorMessages()" title="Payment validation issues:" />

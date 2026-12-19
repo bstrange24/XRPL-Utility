@@ -15,7 +15,6 @@ export type NftFlagKey = 'burnableNft' | 'onlyXrpNft' | 'transferableNft' | 'mut
 export interface NftFlags {
      burnableNft: boolean;
      onlyXrpNft: boolean;
-     trustLine: boolean;
      transferableNft: boolean;
      mutableNft: boolean;
 }
@@ -41,7 +40,6 @@ export interface NftCreateTxConfig {
 export interface NftFlags {
      burnableNft: boolean;
      onlyXrpNft: boolean;
-     trustLine: boolean;
      transferableNft: boolean;
      mutableNft: boolean;
 }

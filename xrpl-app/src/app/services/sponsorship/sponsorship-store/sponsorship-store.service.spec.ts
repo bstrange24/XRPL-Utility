@@ -66,4 +66,15 @@ describe('SponsorshipStoreService', () => {
           expect(service.signedTransactionBlob()).toBe('');
           expect(service.signingHash()).toBe('');
      });
+
+     it('stores and resets co-sign validation reference state', () => {
+          service.setField('cosignReferenceFee', '12');
+          service.setField('cosignValidationError', 'Invalid transaction');
+          expect(service.cosignReferenceFee()).toBe('12');
+          expect(service.cosignValidationError()).toBe('Invalid transaction');
+
+          service.clearCosignTransaction();
+          expect(service.cosignReferenceFee()).toBe('');
+          expect(service.cosignValidationError()).toBe('');
+     });
 });

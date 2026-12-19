@@ -69,12 +69,16 @@ export class PaymentChannelValidatorService {
                return 'Claim Signature must contain an even number of characters';
           }
 
+          if (signature.length === 128) {
+               return null;
+          }
+
           if (signature.length < 140 || signature.length > 144) {
-               return 'Claim Signature must be between 140 and 144 characters';
+               return 'Claim Signature must be 128 characters for Ed25519 or between 140 and 144 characters for DER-encoded signatures';
           }
 
           if (!signature.startsWith('30')) {
-               return 'Claim Signature must be a valid DER-encoded signature';
+               return 'DER-encoded Claim Signature must start with 30';
           }
 
           return null;

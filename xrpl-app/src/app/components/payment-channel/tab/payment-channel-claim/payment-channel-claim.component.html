@@ -1,27 +1,25 @@
-<div class="space-y-6">
+<div class="card-stack card-stack--flush card-stack--divided">
      <!-- Mode Toggle Card -->
-     <div class="card-base">
-          <div class="flex flex-wrap items-center justify-center gap-4">
-               <span class="text-sm font-medium" [class.text-gray-900]="!paymentChannelStoreService.isCreatorMode()" [class.text-gray-400]="paymentChannelStoreService.isCreatorMode()"> Normal Claim (as Destination) </span>
+     <div class="card-section card-section--divided">
+          <div class="stack">
+               <div class="flex flex-wrap items-center justify-center gap-4">
+                    <span class="text-sm font-medium" [class.text-gray-900]="!paymentChannelStoreService.isCreatorMode()" [class.text-gray-400]="paymentChannelStoreService.isCreatorMode()"> Normal Claim (as Destination) </span>
 
-               <label class="flex cursor-pointer items-center">
-                    <span class="sr-only">Creator Mode</span>
+                    <label class="flex cursor-pointer items-center">
+                         <span class="sr-only">Creator Mode</span>
 
-                    <div class="relative inline-flex items-center">
-                         <input type="checkbox" class="peer sr-only" aria-label="Creator Mode" [checked]="paymentChannelStoreService.isCreatorMode()" (change)="toggleCreatorMode($event.target.checked)" />
-                         <div class="h-6 w-11 rounded-full bg-gray-200 shadow-inner transition-all duration-300 peer-checked:bg-gradient-to-r peer-checked:from-green-500 peer-checked:to-green-600"></div>
-                         <div class="absolute left-0.5 h-5 w-5 transform rounded-full bg-white shadow-md transition-all duration-300 peer-checked:translate-x-5"></div>
-                    </div>
-               </label>
+                         <div class="relative inline-flex items-center">
+                              <input type="checkbox" class="peer sr-only" aria-label="Creator Mode" [checked]="paymentChannelStoreService.isCreatorMode()" (change)="toggleCreatorMode($event.target.checked)" />
+                              <div class="h-6 w-11 rounded-full bg-gray-200 shadow-inner transition-all duration-300 peer-checked:bg-gradient-to-r peer-checked:from-green-500 peer-checked:to-green-600"></div>
+                              <div class="absolute left-0.5 h-5 w-5 transform rounded-full bg-white shadow-md transition-all duration-300 peer-checked:translate-x-5"></div>
+                         </div>
+                    </label>
 
-               <span class="text-sm font-medium" [class.text-gray-900]="paymentChannelStoreService.isCreatorMode()" [class.text-gray-400]="!paymentChannelStoreService.isCreatorMode()"> Generate Signature (as Creator) </span>
-          </div>
-     </div>
+                    <span class="text-sm font-medium" [class.text-gray-900]="paymentChannelStoreService.isCreatorMode()" [class.text-gray-400]="!paymentChannelStoreService.isCreatorMode()"> Generate Signature (as Creator) </span>
+               </div>
 
-     <!-- Creator Mode -->
-     @if (paymentChannelStoreService.isCreatorMode()) {
-     <div class="card-base">
-          <div class="space-y-6">
+               <!-- Creator Mode -->
+               @if (paymentChannelStoreService.isCreatorMode()) {
                <!-- Info Banner -->
                <div class="alert-info mt-2 mb-1">
                     <ng-icon name="heroInformationCircle" size="18" class="alert-icon flex-shrink-0" />
@@ -36,26 +34,29 @@
                </h4>
 
                <!-- Select Channel -->
-               <div>
-                    <div class="field-label">
-                         <label for="selectCreatedChanel" class="label-primary">Select Your Created Channel <span class="text-red-500">*</span></label>
-                    </div>
+               <div class="space-y-2">
+                    <div>
+                         <div>
+                              <div class="field-label">
+                                   <label for="selectCreatedChanel" class="label-primary">Select Your Created Channel <span class="text-red-500">*</span></label>
+                              </div>
 
-                    <div class="flex items-center gap-2">
-                         <p class="text-secondary">Choose one of your created channels to generate a signature.</p>
-                         <button type="button" (click)="toggleChannelSelectorHelper()" class="text-gray-400 hover:text-gray-600 pb-2">
-                              <ng-icon name="heroQuestionMarkCircle" size="14" />
-                         </button>
+                              <div class="flex items-center gap-2">
+                                   <p class="text-secondary">Choose one of your created channels to generate a signature.</p>
+                                   <button type="button" (click)="toggleChannelSelectorHelper()" class="text-gray-400 hover:text-gray-600 pb-2">
+                                        <ng-icon name="heroQuestionMarkCircle" size="14" />
+                                   </button>
+                              </div>
+                              <div class="relative">
+                                   <app-select-search-dropdown [items]="viewModel.channelItems()" [value]="viewModel.selectedChannelItem()" [optionCardMode]="true" [resetTrigger]="resetTrigger()" (searchQueryChange)="handleChannelSearchQueryChange($event)" (valueChange)="handleChannelSelected($event)" (isValid)="onChannelValidationChange($event)" placeholder="Search by amount or channel Id..." emptyMessage="No Payment Channels available" />
+                              </div>
+                         </div>
+                         <app-field-helper title="Channel Selection" [items]="fundPaymentChannelSelectionHelperItems" [show]="showFundPaymentSelectionDetailsHelper" />
                     </div>
-                    <div class="relative">
-                         <app-select-search-dropdown [items]="viewModel.channelItems()" [value]="viewModel.selectedChannelItem()" (searchQueryChange)="handleChannelSearchQueryChange($event)" (valueChange)="handleChannelSelected($event)" (isValid)="onChannelValidationChange($event)" placeholder="Search by amount or channel Id..." emptyMessage="No Payment Channels available" />
-                    </div>
-
-                    <app-field-helper title="Channel Selection" [items]="fundPaymentChannelSelectionHelperItems" [show]="showFundPaymentSelectionDetailsHelper" />
                </div>
 
                <!-- Channel ID -->
-               <div>
+               <!-- <div>
                     <div class="field-label">
                          <label for="channelID" class="label-primary">Channel ID <span class="text-red-500">*</span></label>
                     </div>
@@ -68,95 +69,106 @@
                     </div>
 
                     <div class="relative">
-                         <input type="text" [(ngModel)]="paymentChannelStoreService.channelIDField" name="channelIDField" readonly class="w-full cursor-not-allowed rounded-2xl border border-gray-100 bg-gray-50 px-4 py-3 font-mono text-sm text-gray-700" />
+                         <input type="text" name="channelIDField" readonly [ngModel]="paymentChannelStoreService.channelIDField()" class="w-full cursor-not-allowed rounded-2xl border border-gray-100 bg-gray-50 px-4 py-3 font-mono text-sm text-gray-700" />
                     </div>
 
                     <app-field-helper title="Channel ID" [items]="paymentChannelIdHelperItems" [show]="showPaymentChannelIdHelper" />
-               </div>
+               </div> -->
 
                <!-- Amount -->
-               <div>
-                    <div class="field-label">
-                         <label for="xrpAmount" class="label-primary">XRP Amount to Authorize <span class="text-red-500">*</span></label>
+               <div class="space-y-2">
+                    <div>
+                         <div class="field-label">
+                              <label for="xrpAmount" class="label-primary">XRP Amount to Authorize <span class="text-red-500">*</span></label>
+                         </div>
+
+                         <div class="flex items-center gap-2">
+                              <p class="text-secondary">The amount the destination is allowed to claim. Must not exceed remaining balance (precision up to 0.000001).</p>
+                              <button type="button" (click)="toggleFundAmountHelper()" class="text-gray-400 hover:text-gray-600 pb-2">
+                                   <ng-icon name="heroQuestionMarkCircle" size="14" />
+                              </button>
+                         </div>
+
+                         <div class="relative">
+                              <input
+                                   type="text"
+                                   inputmode="decimal"
+                                   class="input-base-with-validation"
+                                   app-focus-border
+                                   [isValid]="amountValidatorService.isPaymentChannelAmountValid() && amount !== null && amount !== undefined && amount.trim().length > 0"
+                                   [isInvalid]="amountValidatorService.isPaymentChannelAmountInvalid() && amount !== null && amount !== undefined && amount.trim().length > 0"
+                                   (keydown)="utilsService.preventNegative($event)"
+                                   (focus)="isFocused.set(true)"
+                                   (blur)="amountValidatorService.onAmountBlur($event,'paymentChannel')"
+                                   (keypress)="amountValidatorService.onAmountKeyPress($event)"
+                                   (input)="amountValidatorService.onAmountInput($event,'paymentChannel')"
+                                   [ngModel]="paymentChannelStoreService.amount()"
+                                   (ngModelChange)="paymentChannelStoreService.setField('amount', $event)"
+                                   placeholder="e.g. 10.5"
+                              />
+
+                              <!-- Icons Container -->
+                              <app-input-icons [isValid]="amountValidatorService.isPaymentChannelAmountValid() && !!amount && amount.length > 0" [isInvalid]="amountValidatorService.isPaymentChannelAmountInvalid() && !!amount && amount.length > 0" [showClear]="!!amount" (clear)="this.paymentChannelStoreService.setField('amount', '')" />
+                         </div>
                     </div>
-
-                    <div class="flex items-center gap-2">
-                         <p class="text-secondary">The amount the destination is allowed to claim. Must not exceed remaining balance (precision up to 0.000001).</p>
-                         <button type="button" (click)="toggleFundAmountHelper()" class="text-gray-400 hover:text-gray-600 pb-2">
-                              <ng-icon name="heroQuestionMarkCircle" size="14" />
-                         </button>
-                    </div>
-
-                    <div class="relative">
-                         <input
-                              type="text"
-                              inputmode="decimal"
-                              class="input-base-with-validation"
-                              app-focus-border
-                              [isValid]="amountValidatorService.isPaymentChannelAmountValid() && amount !== null && amount !== undefined && amount.trim().length > 0"
-                              [isInvalid]="amountValidatorService.isPaymentChannelAmountInvalid() && amount !== null && amount !== undefined && amount.trim().length > 0"
-                              (keydown)="utilsService.preventNegative($event)"
-                              (focus)="isFocused.set(true)"
-                              (input)="amountValidatorService.onAmountInput($event,'paymentChannel')"
-                              (blur)="amountValidatorService.onAmountBlur($event,'paymentChannel')"
-                              (keypress)="amountValidatorService.onAmountKeyPress($event)"
-                              (input)="amountValidatorService.onAmountInput($event,'paymentChannel')"
-                              [ngModel]="paymentChannelStoreService.amount()"
-                              (ngModelChange)="paymentChannelStoreService.setField('amount', $event)"
-                              placeholder="e.g. 10.5"
-                         />
-
-                         <!-- Icons Container -->
-                         <app-input-icons [isValid]="amountValidatorService.isPaymentChannelAmountValid() && !!amount && amount.length > 0" [isInvalid]="amountValidatorService.isPaymentChannelAmountInvalid() && !!amount && amount.length > 0" [showClear]="!!amount" (clear)="this.paymentChannelStoreService.setField('amount', '')" />
-                    </div>
-
                     <app-field-helper title="XRP Amount to Authorize" [items]="fundPaymentChannelAmountHelperItems" [show]="showFundPaymentChannelAmountHelper" />
                </div>
 
                <!-- Generated Signature -->
                @if (paymentChannelStoreService.channelClaimSignatureField()) {
                <div class="space-y-2">
-                    <label for="generateSign" class="label-primary"> Generated Signature </label>
-                    <div class="flex flex-col sm:flex-row items-stretch sm:items-center gap-2">
-                         <input type="text" [value]="paymentChannelStoreService.channelClaimSignatureField()" readonly class="w-full flex-1 rounded-2xl border border-gray-100 bg-gray-50 px-4 py-3 font-mono text-sm text-gray-700" />
-                         <button type="button" class="btn-green whitespace-nowrap" (click)="copyUtilService.copyAndToast(paymentChannelStoreService.channelClaimSignatureField(), 'Signature')">Copy Signature</button>
-                    </div>
-               </div>
-               }
-          </div>
-     </div>
-     }
+                    <div>
+                         <div>
+                              <div class="field-label">
+                                   <label for="generateSign" class="label-primary">Generated Signature</label>
+                              </div>
+                         </div>
 
-     <!-- Normal Claim (Destination) -->
-     @if (!paymentChannelStoreService.isCreatorMode()) {
-     <div class="card-base">
-          <div class="space-y-6">
+                         <div class="flex items-center gap-2">
+                              <p class="text-secondary">The signature generated for the destination to claim XRP.</p>
+                              <button type="button" (click)="toggleGeneratedSignatureHelper()" class="text-gray-400 hover:text-gray-600 pb-2">
+                                   <ng-icon name="heroQuestionMarkCircle" size="14" />
+                              </button>
+                         </div>
+
+                         <div class="flex flex-col sm:flex-row items-stretch sm:items-center gap-2">
+                              <input type="text" [value]="paymentChannelStoreService.channelClaimSignatureField()" readonly class="w-full flex-1 rounded-2xl border border-gray-100 bg-gray-50 px-4 py-3 font-mono text-sm text-gray-700" />
+                              <button type="button" class="btn-green whitespace-nowrap" (click)="copyUtilService.copyAndToast(paymentChannelStoreService.channelClaimSignatureField(), 'Signature')">Copy Signature</button>
+                         </div>
+                    </div>
+                    <app-field-helper title="Generated Signature" [items]="['Share this signature with the channel destination.', 'The destination uses it together with the channel ID and claimed amount.']" [show]="showGeneratedSignatureHelper" />
+               </div>
+               } }
+
+               <!-- Normal Claim (Destination) -->
+               @if (!paymentChannelStoreService.isCreatorMode()) {
                <h4 class="section-heading">
                     <lucide-icon name="signal" class="section-heading-icon-green"></lucide-icon>
                     Payment Channel Details
                </h4>
 
                <!-- Select Channel -->
-               <div>
-                    <div class="field-label">
-                         <label for="selectChannelToClaim" class="label-primary">Select Payment Channel to Claim <span class="text-red-500">*</span></label>
-                    </div>
+               <div class="space-y-2">
+                    <div>
+                         <div class="field-label">
+                              <label for="selectChannelToClaim" class="label-primary">Select Payment Channel to Claim <span class="text-red-500">*</span></label>
+                         </div>
 
-                    <div class="flex items-center gap-2">
-                         <p class="text-secondary">Select an existing payment channel to claim funds from.</p>
-                         <button type="button" (click)="toggleChannelSelectorHelper()" class="text-gray-400 hover:text-gray-600 pb-2">
-                              <ng-icon name="heroQuestionMarkCircle" size="14" />
-                         </button>
+                         <div class="flex items-center gap-2">
+                              <p class="text-secondary">Select an existing payment channel to claim funds from.</p>
+                              <button type="button" (click)="toggleChannelSelectorHelper()" class="text-gray-400 hover:text-gray-600 pb-2">
+                                   <ng-icon name="heroQuestionMarkCircle" size="14" />
+                              </button>
+                         </div>
+                         <div class="relative">
+                              <app-select-search-dropdown [items]="viewModel.channelItems()" [value]="viewModel.selectedChannelItem()" [optionCardMode]="true" [resetTrigger]="resetTrigger()" (searchQueryChange)="handleChannelSearchQueryChange($event)" (valueChange)="handleChannelSelected($event)" (isValid)="onChannelValidationChange($event)" placeholder="Search by amount or channel Id..." emptyMessage="No Payment Channels available" />
+                         </div>
                     </div>
-                    <div class="relative">
-                         <app-select-search-dropdown [items]="viewModel.channelItems()" [value]="viewModel.selectedChannelItem()" (searchQueryChange)="handleChannelSearchQueryChange($event)" (valueChange)="handleChannelSelected($event)" (isValid)="onChannelValidationChange($event)" placeholder="Search by amount or channel Id..." emptyMessage="No Payment Channels available" />
-                    </div>
-
                     <app-field-helper title="Channel Selection" [items]="fundPaymentChannelSelectionHelperItems" [show]="showFundPaymentSelectionDetailsHelper" />
                </div>
 
                <!-- Channel ID -->
-               <div>
+               <!-- <div>
                     <div class="field-label">
                          <label for="channelID" class="label-primary">Channel ID <span class="text-red-500">*</span></label>
                     </div>
@@ -169,80 +181,92 @@
                     </div>
 
                     <div class="relative">
-                         <input type="text" [(ngModel)]="paymentChannelStoreService.channelIDField" name="channelIDField" class="w-full cursor-not-allowed rounded-2xl border border-gray-100 bg-gray-50 px-4 py-3 font-mono text-sm text-gray-700" />
+                         <input type="text" name="channelIDField" readonly [ngModel]="paymentChannelStoreService.channelIDField()" class="w-full cursor-not-allowed rounded-2xl border border-gray-100 bg-gray-50 px-4 py-3 font-mono text-sm text-gray-700" />
                     </div>
 
                     <app-field-helper title="Channel ID" [items]="paymentChannelIdHelperItems" [show]="showPaymentChannelIdHelper" />
-               </div>
+               </div> -->
 
                <!-- Amount to Claim -->
-               <div>
-                    <div class="field-label">
-                         <label for="xrpAmount" class="label-primary">XRP Amount to Claim <span class="text-red-500">*</span></label>
+               <div class="space-y-2">
+                    <div>
+                         <div class="field-label">
+                              <label for="xrpAmount" class="label-primary">XRP Amount to Claim <span class="text-red-500">*</span></label>
+                         </div>
+
+                         <div class="flex items-center gap-2">
+                              <p class="text-secondary">The amount of XRP to claim from the channel (precision up to 0.000001).</p>
+                              <button type="button" (click)="toggleFundAmountHelper()" class="text-gray-400 hover:text-gray-600 pb-2">
+                                   <ng-icon name="heroQuestionMarkCircle" size="14" />
+                              </button>
+                         </div>
+
+                         <div class="relative">
+                              <input
+                                   type="text"
+                                   inputmode="decimal"
+                                   class="input-base-with-validation"
+                                   app-focus-border
+                                   [isValid]="amountValidatorService.isPaymentChannelAmountValid() && amount !== null && amount !== undefined && amount.trim().length > 0"
+                                   [isInvalid]="amountValidatorService.isPaymentChannelAmountInvalid() && amount !== null && amount !== undefined && amount.trim().length > 0"
+                                   (keydown)="utilsService.preventNegative($event)"
+                                   (focus)="isFocused.set(true)"
+                                   (blur)="amountValidatorService.onAmountBlur($event,'paymentChannel')"
+                                   (keypress)="amountValidatorService.onAmountKeyPress($event)"
+                                   (input)="amountValidatorService.onAmountInput($event,'paymentChannel')"
+                                   [ngModel]="paymentChannelStoreService.amount()"
+                                   (ngModelChange)="paymentChannelStoreService.setField('amount', $event)"
+                                   placeholder="e.g. 10.5"
+                              />
+
+                              <!-- Icons Container -->
+                              <app-input-icons [isValid]="amountValidatorService.isPaymentChannelAmountValid() && !!amount && amount.length > 0" [isInvalid]="amountValidatorService.isPaymentChannelAmountInvalid() && !!amount && amount.length > 0" [showClear]="!!amount" (clear)="this.paymentChannelStoreService.setField('amount', '')" />
+                         </div>
                     </div>
-
-                    <div class="flex items-center gap-2">
-                         <p class="text-secondary">The amount of XRP to claim from the channel (precision up to 0.000001).</p>
-                         <button type="button" (click)="toggleFundAmountHelper()" class="text-gray-400 hover:text-gray-600 pb-2">
-                              <ng-icon name="heroQuestionMarkCircle" size="14" />
-                         </button>
-                    </div>
-
-                    <div class="relative">
-                         <input
-                              type="text"
-                              inputmode="decimal"
-                              class="input-base-with-validation"
-                              app-focus-border
-                              [isValid]="amountValidatorService.isPaymentChannelAmountValid() && amount !== null && amount !== undefined && amount.trim().length > 0"
-                              [isInvalid]="amountValidatorService.isPaymentChannelAmountInvalid() && amount !== null && amount !== undefined && amount.trim().length > 0"
-                              (keydown)="utilsService.preventNegative($event)"
-                              (focus)="isFocused.set(true)"
-                              (input)="amountValidatorService.onAmountInput($event,'paymentChannel')"
-                              (blur)="amountValidatorService.onAmountBlur($event,'paymentChannel')"
-                              (keypress)="amountValidatorService.onAmountKeyPress($event)"
-                              (input)="amountValidatorService.onAmountInput($event,'paymentChannel')"
-                              [ngModel]="paymentChannelStoreService.amount()"
-                              (ngModelChange)="paymentChannelStoreService.setField('amount', $event)"
-                              placeholder="e.g. 10.5"
-                         />
-
-                         <!-- Icons Container -->
-                         <app-input-icons [isValid]="amountValidatorService.isPaymentChannelAmountValid() && !!amount && amount.length > 0" [isInvalid]="amountValidatorService.isPaymentChannelAmountInvalid() && !!amount && amount.length > 0" [showClear]="!!amount" (clear)="this.paymentChannelStoreService.setField('amount', '')" />
-                    </div>
-
                     <app-field-helper title="XRP Amount to Claim" [items]="fundPaymentChannelAmountHelperItems" [show]="showFundPaymentChannelAmountHelper" />
                </div>
 
                <!-- Signature -->
                <div class="space-y-2">
-                    <label for="claimSign" class="label-primary">Claim Signature <span class="text-red-500">*</span></label>
-                    <p class="text-secondary">The signed message from the channel creator.</p>
+                    <div>
+                         <div>
+                              <div class="field-label">
+                                   <label for="claimSign" class="label-primary">Claim Signature <span class="text-red-500">*</span></label>
+                              </div>
+                         </div>
 
-                    <div class="relative">
-                         <input
-                              type="text"
-                              class="input-base-with-validation pr-10 font-mono"
-                              app-focus-border
-                              [isValid]="paymentChannelValidatorService.isValidClaimSignature() && paymentChannelValidatorService.hasClaimSignature()"
-                              [isInvalid]="paymentChannelValidatorService.hasClaimSignature() && !paymentChannelValidatorService.isValidClaimSignature()"
-                              [value]="paymentChannelStoreService.channelClaimSignatureField() || ''"
-                              (input)="onClaimSignatureInput($event)"
-                              placeholder="Enter the hexadecimal signature from the creator..."
-                              spellcheck="false"
-                              autocomplete="off"
-                         />
+                         <div class="flex items-center gap-2">
+                              <p class="text-secondary">The signed message from the channel creator.</p>
+                              <button type="button" (click)="toggleClaimSignatureHelper()" class="text-gray-400 hover:text-gray-600 pb-2">
+                                   <ng-icon name="heroQuestionMarkCircle" size="14" />
+                              </button>
+                         </div>
 
-                         <!-- Optional: Clear button -->
-                         <app-input-icons [isValid]="paymentChannelValidatorService.isValidClaimSignature() && paymentChannelValidatorService.hasClaimSignature()" [isInvalid]="paymentChannelValidatorService.hasClaimSignature() && !paymentChannelValidatorService.isValidClaimSignature()" [showClear]="!!paymentChannelStoreService.channelClaimSignatureField()" (clear)="paymentChannelStoreService.setField('channelClaimSignatureField', '')" />
+                         <div class="relative">
+                              <input
+                                   type="text"
+                                   class="input-base-with-validation pr-10 font-mono"
+                                   app-focus-border
+                                   [isValid]="paymentChannelValidatorService.isValidClaimSignature() && paymentChannelValidatorService.hasClaimSignature()"
+                                   [isInvalid]="paymentChannelValidatorService.hasClaimSignature() && !paymentChannelValidatorService.isValidClaimSignature()"
+                                   [value]="paymentChannelStoreService.channelClaimSignatureField() || ''"
+                                   (input)="onClaimSignatureInput($event)"
+                                   placeholder="Enter the hexadecimal signature from the creator..."
+                                   spellcheck="false"
+                                   autocomplete="off"
+                              />
+
+                              <!-- Optional: Clear button -->
+                              <app-input-icons [isValid]="paymentChannelValidatorService.isValidClaimSignature() && paymentChannelValidatorService.hasClaimSignature()" [isInvalid]="paymentChannelValidatorService.hasClaimSignature() && !paymentChannelValidatorService.isValidClaimSignature()" [showClear]="!!paymentChannelStoreService.channelClaimSignatureField()" (clear)="paymentChannelStoreService.setField('channelClaimSignatureField', '')" />
+                         </div>
                     </div>
+                    <app-field-helper title="Claim Signature" [items]="['Paste the hexadecimal signature generated by the channel creator.', 'The signature authorizes the destination to claim the specified XRP amount.']" [show]="showClaimSignatureHelper" />
                </div>
+               }
           </div>
      </div>
-     } @if (paymentChannelUtilService.selectedPaymentChannelId() && viewModel.selectedIsExpired()) {
+
+     @if (paymentChannelUtilService.selectedPaymentChannelId() && viewModel.selectedIsExpired()) {
      <app-error-message [errorMessage]="'This selected payment channel has expired.'"></app-error-message>
      }
 </div>
-
-<!-- Summary of validation errors -->
-<app-validation-errors [errors]="validationErrorMessages()" title="Payment channel claim validation issues:" />

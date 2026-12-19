@@ -1,4 +1,4 @@
-export const LOAN_BROKER_TAB = ['createBroker', 'modifyBroker', 'deleteBroker', 'coverWithdraw', 'coverDeposit', 'coverClawback', 'modifyLoan', 'impairLoan', 'unimpairLoan', 'defaultLoan'] as const;
+export const LOAN_BROKER_TAB = ['createBroker', 'modifyBroker', 'deleteBroker', 'coverWithdraw', 'coverDeposit', 'coverClawback'] as const;
 export type LoanBrokerTab = (typeof LOAN_BROKER_TAB)[number];
 
 export const LOAN_BROKER_TX_TYPE_MAP = {

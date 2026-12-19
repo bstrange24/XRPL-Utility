@@ -9,6 +9,7 @@ import { UtilsService } from '../../../../services/utils/util-service/utils.serv
 import { SummaryTextConfigService } from '../../../../services/shared/summary-text-config/summary-text-config.service';
 import { CheckActionTypes } from '../../constants/checks.types';
 import { WalletManagerService } from '../../../../services/wallets/manager/wallet-manager.service';
+import { AppConstants } from '../../../../core/app.constants';
 
 describe('ChecksSummaryComponent', () => {
      let component: ChecksSummaryComponent;
@@ -93,6 +94,25 @@ describe('ChecksSummaryComponent', () => {
 
      it('should create', () => {
           expect(component).toBeTruthy();
+     });
+
+     it('should convert Ripple expiration timestamps for sorting', () => {
+          const firstRippleExpiration = 10;
+          const secondRippleExpiration = 20;
+          infoDataSignal.set({
+               walletName: 'Test Wallet',
+               checkCount: 2,
+               checksToShow: [
+                    { tab: 'createCheck', id: 'later', index: 'later', amount: '2 XRP', destination: 'rLater', expiration: secondRippleExpiration, isExpired: false },
+                    { tab: 'createCheck', id: 'earlier', index: 'earlier', amount: '1 XRP', destination: 'rEarlier', expiration: firstRippleExpiration, isExpired: false },
+               ],
+          });
+
+          component.onSortChange({ key: 'expiration', direction: 'asc' });
+
+          expect(component.sortedChecks().map(check => check.id)).toEqual(['earlier', 'later']);
+          const privateComponent = component as any;
+          expect(privateComponent.getExpirationTimestamp({ expiration: firstRippleExpiration })).toBe((firstRippleExpiration + AppConstants.RIPPLE_EPOCH_OFFSET) * 1000);
      });
 
      it('should display and search wallet names for recipient, creator, and issuer addresses', () => {

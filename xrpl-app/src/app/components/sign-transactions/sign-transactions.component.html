@@ -12,7 +12,7 @@
           <form #theForm="ngForm">
                <div class="flex flex-col lg:flex-row gap-6">
                     <!-- Main Content Area -->
-                    <div class="flex-1 min-w-0">
+                    <div class="flex-1 min-w-0" style="margin-bottom: 0">
                          <!-- Transaction Type Card -->
                          <div class="space-y-6">
                               <div class="card-base">
@@ -70,6 +70,27 @@
                                    </div>
                                    }
 
+                                   <div class="card-base mt-6">
+                                        <div class="mb-3">
+                                             <h4 class="mb-1 text-sm font-semibold text-gray-900">Signing Review</h4>
+                                             <p class="text-xs text-gray-500">Confirm the transaction details and signing mode before creating a signature.</p>
+                                        </div>
+                                        <dl class="grid grid-cols-1 gap-2 rounded-xl border border-gray-200 bg-gray-50 p-3 text-xs sm:grid-cols-2">
+                                             <div>
+                                                  <dt class="text-gray-500">Signing wallet</dt>
+                                                  <dd class="mt-1 break-all font-medium text-gray-900">{{ currentWallet().classicAddress || 'No wallet selected' }}</dd>
+                                             </div>
+                                             <div>
+                                                  <dt class="text-gray-500">Signing mode</dt>
+                                                  <dd class="mt-1 font-medium text-gray-900">@if (xrplTxOptionsStore.useMultiSign()) { Multi-sign } @else if (xrplTxOptionsStore.isRegularKeyAddress()) { Regular key } @else { Master/selected key }</dd>
+                                             </div>
+                                        </dl>
+                                        <label class="mt-3 flex items-start gap-2 text-sm text-gray-700">
+                                             <input type="checkbox" [checked]="signingConfirmed()" (change)="signingConfirmed.set($any($event.target).checked)" [disabled]="!!signTransationStoreService.outputField().trim()" />
+                                             <span>I reviewed the transaction JSON and confirm the signing wallet and signing mode.</span>
+                                        </label>
+                                   </div>
+
                                    <div class="main-button-section">
                                         <div class="flex flex-col gap-3 sm:flex-row">
                                              <app-button-tooltip [tooltipText]="getJsonTooltip()">
@@ -119,19 +140,19 @@
                                              <p class="text-secondary mb-3">Signed transaction blob after signing. Copy or download the blob for submission to the XRPL.</p>
                                         </div>
 
-                                        <div
+                                        <textarea
                                              #signedEditable
-                                             contenteditable="true"
-                                             (keydown)="preventTyping($event)"
+                                             spellcheck="false"
+                                             autocapitalize="off"
+                                             autocomplete="off"
                                              (paste)="onPaste($event)"
                                              class="signed-transaction-editor w-full min-h-[160px] rounded-2xl border border-gray-200 bg-white p-4 font-mono text-sm text-gray-900 transition-colors duration-200 focus:outline-none focus:border-green-500 resize-y overflow-auto break-words whitespace-pre-wrap cursor-text"
                                              [class.border-amber-300]="isExternallySignedTx()"
                                              [class.bg-amber-50]="isExternallySignedTx()"
-                                             [innerHTML]="signTransationStoreService.outputField()"
                                              (input)="onSignedTxInput($event)"
                                              (blur)="onSignedTxBlur()"
                                              placeholder="Paste signed transaction blob here..."
-                                        ></div>
+                                        ></textarea>
 
                                         @if (signTransationStoreService.outputField()) {
                                         <div class="mt-2 flex justify-end">
@@ -148,6 +169,10 @@
                                                   <ng-icon name="heroCheckCircle" size="18" class="text-amber-600" />
                                                   <p class="text-sm text-amber-800">This is a signed transaction from an external source. You can submit it directly.</p>
                                              </div>
+                                        </div>
+                                        } @if (signTransationStoreService.outputField() && !signedBlobMatchesJson()) {
+                                        <div class="mt-3 rounded-xl border border-red-200 bg-red-50 p-3">
+                                             <p class="text-sm text-red-800">The signed blob does not match the current transaction JSON. Clear the blob or re-sign after making edits.</p>
                                         </div>
                                         }
                                    </div>
@@ -187,9 +212,9 @@
                                         </app-button-tooltip>
                                    </div>
 
-                                   <!-- Clear Fields -->
+                                   <!-- Clear All Fields -->
                                    <div class="flex items-center justify-end">
-                                        <button type="button" class="btn-secondary" (click)="clearInputFields()" [disabled]="!isIdle() || !hasWallets()">Clear Fields</button>
+                                        <button type="button" class="btn-secondary" (click)="clearInputFields()" [disabled]="!isIdle() || !hasWallets()">Clear All Fields</button>
                                    </div>
                               </div>
                               <!-- <div class="main-button-section">
@@ -207,7 +232,7 @@
                                         <button type="button" class="btn-primary" (click)="submitTransaction()" [disabled]="!isIdle() || !hasWallets() || !signTransactionValidatorService.jsonIsValid() || signTransationStoreService.buttonLoading().submit || signTransactionUtilService.isAnyButtonLoading">{{ signTransactionUtilService.submitTransactionButtonLabel() }}</button>
                                    </div>
                                    <div class="flex items-center justify-end">
-                                        <button type="button" (click)="clearInputFields()" [disabled]="!isIdle() || !hasWallets()" class="btn-primary">Clear Fields</button>
+                                        <button type="button" (click)="clearInputFields()" [disabled]="!isIdle() || !hasWallets()" class="btn-primary">Clear All Fields</button>
                                    </div>
                               </div> -->
 

@@ -5,7 +5,7 @@
 
 <div class="p-1">
      <div>
-          <app-workflow-stepper page="vault" [activeTab]="tab"></app-workflow-stepper>
+          <app-workflow-stepper page="vault" [activeTab]="tab" [vaultReady]="vaultStoreService.existingVaults().length > 0"></app-workflow-stepper>
           <!-- Menu / Tabs -->
           <app-tab-menu-with-info [tabs]="tabs" [active]="tab" [metaMap]="tabMeta" (activeChange)="setTab($event)"> </app-tab-menu-with-info>
 
@@ -32,16 +32,17 @@
                     (searchQueryChange)="handleSearchQueryChange($event)"
                     (destinationChange)="handleDestinationChange($event)"
                     (toggleOptions)="txUiService.toggleOptions($event)"
+                    (validationErrorsChange)="vaultValidationErrors.set($event)"
                >
                </app-vault-create>
                } @if (tab === 'deleteVault') {
-               <app-vault-delete (canDeleteVaultChange)="setTabValidity('deleteVault', $event)"></app-vault-delete>
+               <app-vault-delete (canDeleteVaultChange)="setTabValidity('deleteVault', $event)" (validationErrorsChange)="vaultValidationErrors.set($event)"></app-vault-delete>
                } @if (tab === 'modifyVault') {
-               <app-vault-set [permissionedDomainItems]="permissionedDomainItems()" (canModifyVaultChange)="setTabValidity('modifyVault', $event)"></app-vault-set>
+               <app-vault-set [permissionedDomainItems]="permissionedDomainItems()" (canModifyVaultChange)="setTabValidity('modifyVault', $event)" (validationErrorsChange)="vaultValidationErrors.set($event)"></app-vault-set>
                } @if (tab === 'clawbackVault') {
-               <app-vault-clawback (canClawbackVaultChange)="setTabValidity('clawbackVault', $event)"></app-vault-clawback>
+               <app-vault-clawback (canClawbackVaultChange)="setTabValidity('clawbackVault', $event)" (validationErrorsChange)="vaultValidationErrors.set($event)"></app-vault-clawback>
                } @if (tab === 'depositVault') {
-               <app-vault-deposit-withdraw [currentAddress]="currentAddress()" [lastIntendedDestination]="lastIntendedDestination()" [showValidationErrors]="showValidationErrors()" (canDepositWithdrawChange)="setTabValidity('depositVault', $event)" (searchQueryChange)="handleSearchQueryChange($event)" (destinationChange)="handleDestinationChange($event)"> </app-vault-deposit-withdraw>
+               <app-vault-deposit-withdraw [currentAddress]="currentAddress()" [lastIntendedDestination]="lastIntendedDestination()" [showValidationErrors]="showValidationErrors()" (canDepositWithdrawChange)="setTabValidity('depositVault', $event)" (validationErrorsChange)="vaultValidationErrors.set($event)" (searchQueryChange)="handleSearchQueryChange($event)" (destinationChange)="handleDestinationChange($event)"> </app-vault-deposit-withdraw>
                }
 
                <!-- Transaction Options -->
@@ -49,24 +50,27 @@
 
                <!-- Action Buttons -->
                <div class="main-button-section">
+                    @if (vaultValidationErrors().length > 0) {
+                    <app-validation-errors [errors]="vaultValidationErrors()" [title]="tab === 'createVault' ? 'Vault create validation issues:' : tab === 'deleteVault' ? 'Vault delete validation issues:' : tab === 'modifyVault' ? 'Vault modify validation issues:' : tab === 'clawbackVault' ? 'Vault clawback validation issues:' : 'Vault deposit/withdraw validation issues:'" />
+                    }
                     <app-button-tooltip [tooltipText]="getButtonTooltip()">
                          @if (tab === 'createVault') {
-                         <button type="button" class="btn-primary" [class.opacity-50]="!tabValidity()[tab]" [attr.aria-disabled]="!tabValidity()[tab]" [attr.tabindex]="!tabValidity()[tab] ? 0 : null" (click)="tabValidity()[tab] ? performAction() : null" [disabled]="false">{{ vaultUtilService.createVaultButtonLabel() }}</button>
+                         <button type="button" class="btn-primary" [class.opacity-50]="!tabValidity()[tab]" [attr.aria-disabled]="!tabValidity()[tab]" [attr.tabindex]="!tabValidity()[tab] ? 0 : null" (click)="tabValidity()[tab] ? performAction() : null" [disabled]="!tabValidity()[tab]">{{ vaultUtilService.createVaultButtonLabel() }}</button>
                          } @else if (tab === 'deleteVault') {
-                         <button type="button" class="btn-red" [class.opacity-50]="!tabValidity()[tab]" [attr.aria-disabled]="!tabValidity()[tab]" [attr.tabindex]="!tabValidity()[tab] ? 0 : null" (click)="tabValidity()[tab] ? performAction() : null" [disabled]="false">{{ vaultUtilService.deleteVaultButtonLabel() }}</button>
+                         <button type="button" class="btn-red" [class.opacity-50]="!tabValidity()[tab]" [attr.aria-disabled]="!tabValidity()[tab]" [attr.tabindex]="!tabValidity()[tab] ? 0 : null" (click)="tabValidity()[tab] ? performAction() : null" [disabled]="!tabValidity()[tab]">{{ vaultUtilService.deleteVaultButtonLabel() }}</button>
                          }@else if (tab === 'modifyVault') {
-                         <button type="button" class="btn-green" [class.opacity-50]="!tabValidity()[tab]" [attr.aria-disabled]="!tabValidity()[tab]" [attr.tabindex]="!tabValidity()[tab] ? 0 : null" (click)="tabValidity()[tab] ? performAction() : null" [disabled]="false">{{ vaultUtilService.modifyVaultButtonLabel() }}</button>
+                         <button type="button" class="btn-green" [class.opacity-50]="!tabValidity()[tab]" [attr.aria-disabled]="!tabValidity()[tab]" [attr.tabindex]="!tabValidity()[tab] ? 0 : null" (click)="tabValidity()[tab] ? performAction() : null" [disabled]="!tabValidity()[tab]">{{ vaultUtilService.modifyVaultButtonLabel() }}</button>
                          } @else if (tab === 'depositVault' || tab === 'withdrawlVault') {
-                         <button type="button" class="btn-primary" [ngClass]="{'btn-green': vaultStoreService.vaultAction() === 'deposit', 'btn-blue': vaultStoreService.vaultAction() === 'withdraw'}" [class.opacity-50]="!tabValidity()[tab]" [attr.aria-disabled]="!tabValidity()[tab]" [attr.tabindex]="!tabValidity()[tab] ? 0 : null" (click)="tabValidity()[tab] ? performAction() : null" [disabled]="false">{{ vaultUtilService.depositButtonLabel() }}</button>
+                         <button type="button" class="btn-primary" [ngClass]="{'btn-green': vaultStoreService.vaultAction() === 'deposit', 'btn-blue': vaultStoreService.vaultAction() === 'withdraw'}" [class.opacity-50]="!tabValidity()[tab]" [attr.aria-disabled]="!tabValidity()[tab]" [attr.tabindex]="!tabValidity()[tab] ? 0 : null" (click)="tabValidity()[tab] ? performAction() : null" [disabled]="!tabValidity()[tab]">{{ vaultUtilService.depositButtonLabel() }}</button>
                          } @else if (tab === 'clawbackVault') {
-                         <button type="button" class="btn-blue" [class.opacity-50]="!tabValidity()[tab]" [attr.aria-disabled]="!tabValidity()[tab]" [attr.tabindex]="!tabValidity()[tab] ? 0 : null" (click)="tabValidity()[tab] ? performAction() : null" [disabled]="false">{{ vaultUtilService.clawbackVaultButtonLabel() }}</button>
+                         <button type="button" class="btn-blue" [class.opacity-50]="!tabValidity()[tab]" [attr.aria-disabled]="!tabValidity()[tab]" [attr.tabindex]="!tabValidity()[tab] ? 0 : null" (click)="tabValidity()[tab] ? performAction() : null" [disabled]="!tabValidity()[tab]">{{ vaultUtilService.clawbackVaultButtonLabel() }}</button>
                          }
                     </app-button-tooltip>
 
                     <!-- Clear Fields -->
                     <div class="right-buttons">
                          <app-button-tooltip [tooltipText]="!isIdle() ? 'Wait for the current transaction to finish.' : ''">
-                              <button type="button" class="btn-secondary" (click)="clearInputFields()" [disabled]="!isIdle() || !hasWallets()">Clear Fields</button>
+                              <button type="button" class="btn-secondary" (click)="clearInputFields()" [disabled]="!isIdle() || !hasWallets()">Clear All Fields</button>
                          </app-button-tooltip>
                     </div>
                </div>

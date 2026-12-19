@@ -10,10 +10,7 @@
      @if (isExpanded()) {
      <div id="loan-broker-requirements-content" [@expandCollapse] class="space-y-6 overflow-hidden">
           <div class="rounded-2xl border border-gray-200 bg-white p-5" [style.background]="isDark() ? '#111827 !important' : null" [style.border-color]="isDark() ? '#334155' : null">
-               <h3 class="font-semibold text-gray-900 mb-2">
-                    @switch (activeTab()()) { @case ('createBroker') { Create Loan Broker } @case ('modifyBroker') { Modify Loan Broker } @case ('deleteBroker') { Delete Loan Broker } @case ('coverWithdraw') { Withdraw First-Loss Capital } @case ('coverDeposit') { Deposit First-Loss Capital } @case ('coverClawback') { Clawback First-Loss Capital } @case ('modifyLoan') { Modify Loan } @case ('defaultLoan') { Default Loan } @case ('impairLoan') { Impair Loan } @case ('unimpairLoan') { Unimpair
-                    Loan } }
-               </h3>
+               <h3 class="font-semibold text-gray-900 mb-2">@switch (activeTab()()) { @case ('createBroker') { Create Loan Broker } @case ('modifyBroker') { Modify Loan Broker } @case ('deleteBroker') { Delete Loan Broker } @case ('coverWithdraw') { Withdraw First-Loss Capital } @case ('coverDeposit') { Deposit First-Loss Capital } @case ('coverClawback') { Clawback First-Loss Capital } }</h3>
                <p class="text-sm text-gray-600">A Loan Broker links a vault to a lending protocol and manages its debt, fees, and first-loss capital requirements.</p>
           </div>
 
@@ -55,23 +52,6 @@
                          <div class="flex justify-between items-center"><span class="text-gray-700">Outstanding Loans</span><span class="text-amber-600 font-medium">Must be cleared</span></div>
                          <div class="flex justify-between items-center"><span class="text-gray-700">Broker Owner Authorization</span><span class="text-green-600 font-medium">Required</span></div>
                     </div>
-                    } @case ('modifyLoan') {
-                    <div class="text-sm text-amber-700">XRPL does not currently support modifying an existing loan's terms or metadata.</div>
-                    } @case ('defaultLoan') {
-                    <div class="space-y-3 text-sm">
-                         <div class="flex justify-between items-center"><span class="text-gray-700">Loan ID</span><span class="text-green-600 font-medium">Required</span></div>
-                         <div class="flex justify-between items-center"><span class="text-gray-700">Loan Default Eligibility</span><span class="text-amber-600 font-medium">Must be met</span></div>
-                    </div>
-                    } @case ('impairLoan') {
-                    <div class="space-y-3 text-sm">
-                         <div class="flex justify-between items-center"><span class="text-gray-700">Loan ID</span><span class="text-green-600 font-medium">Required</span></div>
-                         <div class="flex justify-between items-center"><span class="text-gray-700">Authorized Broker Action</span><span class="text-green-600 font-medium">Required</span></div>
-                    </div>
-                    } @case ('unimpairLoan') {
-                    <div class="space-y-3 text-sm">
-                         <div class="flex justify-between items-center"><span class="text-gray-700">Loan ID</span><span class="text-green-600 font-medium">Required</span></div>
-                         <div class="flex justify-between items-center"><span class="text-gray-700">Loan Status</span><span class="text-amber-600 font-medium">Must be impaired</span></div>
-                    </div>
                     } }
                </div>
           </div>
@@ -83,6 +63,7 @@
                     <li>Cover Rate Minimum and Cover Rate Liquidation must both be zero or both be non-zero.</li>
                     <li>First-loss capital protects the vault's liquidity against loan losses.</li>
                     <li>Default and impairment actions can have irreversible financial consequences.</li>
+                    <li>Preflight: Debt Maximum must cover the largest principal; paired cover rates must both be zero or both non-zero.</li>
                </ul>
           </div>
 

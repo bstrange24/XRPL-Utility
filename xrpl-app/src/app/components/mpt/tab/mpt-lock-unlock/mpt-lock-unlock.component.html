@@ -1,144 +1,105 @@
-<div class="space-y-6">
+<!-- Lock / Unlock Action -->
+<div class="card-base" style="padding-top: 12px; padding-bottom: 12px">
+     <div class="field-label">
+          <label for="action" class="label-primary">Action <span class="text-red-500">*</span></label>
+     </div>
+     <div class="flex items-center gap-2">
+          <p class="text-secondary">Select whether to lock or unlock the MPT.</p>
+          <button type="button" (click)="toggleActionHelper()" class="text-gray-400 hover:text-gray-600 pb-2">
+               <ng-icon name="heroQuestionMarkCircle" size="14" />
+          </button>
+     </div>
+     <div class="flex flex-wrap gap-6">
+          <label class="relative flex cursor-pointer items-center gap-2 group">
+               <input type="radio" name="lockAction" value="unlock" [checked]="mptStoreService.lockAction() === 'unlock'" (change)="mptStoreService.setField('lockAction', 'unlock')" class="hidden" />
+               <div class="flex h-5 w-5 items-center justify-center rounded-full border-2 transition-all duration-200" [class.border-purple-500]="mptStoreService.lockAction() === 'unlock'" [class.border-gray-300]="mptStoreService.lockAction() !== 'unlock'">
+                    <div class="h-2.5 w-2.5 rounded-full transition-transform duration-200 bg-purple-500" [class.scale-100]="mptStoreService.lockAction() === 'unlock'" [class.scale-0]="mptStoreService.lockAction() !== 'unlock'"></div>
+               </div>
+               <ng-icon name="heroLockOpen" size="18" class="text-purple-600"></ng-icon>
+               <span class="text-sm font-medium text-gray-900">Unlock</span>
+          </label>
+          <label class="relative flex cursor-pointer items-center gap-2 group">
+               <input type="radio" name="lockAction" value="lock" [checked]="mptStoreService.lockAction() === 'lock'" (change)="mptStoreService.setField('lockAction', 'lock')" class="hidden" />
+               <div class="flex h-5 w-5 items-center justify-center rounded-full border-2 transition-all duration-200" [class.border-red-500]="mptStoreService.lockAction() === 'lock'" [class.border-gray-300]="mptStoreService.lockAction() !== 'lock'">
+                    <div class="h-2.5 w-2.5 rounded-full transition-transform duration-200 bg-red-500" [class.scale-100]="mptStoreService.lockAction() === 'lock'" [class.scale-0]="mptStoreService.lockAction() !== 'lock'"></div>
+               </div>
+               <ng-icon name="heroLockClosed" size="18" class="text-red-600"></ng-icon>
+               <span class="text-sm font-medium text-gray-900">Lock</span>
+          </label>
+     </div>
+     @if (mptAuthorizeValidator.getActionErrorMessage()) {
+     <p class="form-error mt-2">{{ mptAuthorizeValidator.getActionErrorMessage() }}</p>
+     }
+     <app-field-helper title="Action" [items]="mptLockActionHelperItems" [show]="showMptLockActionHelper" />
+</div>
+
+<div class="card-stack card-stack--flush card-stack--divided">
      @if (showIssuerRequiredWarning()) {
      <app-warning-message [warningMessage]="'Only the MPT creator (issuer) can lock or unlock its holders. Select an MPT issued by the currently selected wallet.'"></app-warning-message>
      }
 
-     <!-- Lock / Unlock Action -->
-     <div class="card-base">
-          <div class="field-label">
-               <label for="action" class="label-primary">Action <span class="text-red-500">*</span></label>
-          </div>
-          <div class="flex items-center gap-2">
-               <p class="text-secondary">Select whether to lock or unlock the MPT.</p>
-               <button type="button" (click)="toggleActionHelper()" class="text-gray-400 hover:text-gray-600 pb-2">
-                    <ng-icon name="heroQuestionMarkCircle" size="14" />
-               </button>
-          </div>
-          <div class="flex flex-wrap gap-6">
-               <label class="relative flex cursor-pointer items-center gap-2 group">
-                    <input type="radio" name="lockAction" value="unlock" [checked]="mptStoreService.lockAction() === 'unlock'" (change)="mptStoreService.setField('lockAction', 'unlock')" class="hidden" />
-                    <div class="flex h-5 w-5 items-center justify-center rounded-full border-2 transition-all duration-200" [class.border-purple-500]="mptStoreService.lockAction() === 'unlock'" [class.border-gray-300]="mptStoreService.lockAction() !== 'unlock'">
-                         <div class="h-2.5 w-2.5 rounded-full transition-transform duration-200 bg-purple-500" [class.scale-100]="mptStoreService.lockAction() === 'unlock'" [class.scale-0]="mptStoreService.lockAction() !== 'unlock'"></div>
-                    </div>
-                    <ng-icon name="heroLockOpen" size="18" class="text-purple-600"></ng-icon>
-                    <span class="text-sm font-medium text-gray-900">Unlock</span>
-               </label>
-               <label class="relative flex cursor-pointer items-center gap-2 group">
-                    <input type="radio" name="lockAction" value="lock" [checked]="mptStoreService.lockAction() === 'lock'" (change)="mptStoreService.setField('lockAction', 'lock')" class="hidden" />
-                    <div class="flex h-5 w-5 items-center justify-center rounded-full border-2 transition-all duration-200" [class.border-red-500]="mptStoreService.lockAction() === 'lock'" [class.border-gray-300]="mptStoreService.lockAction() !== 'lock'">
-                         <div class="h-2.5 w-2.5 rounded-full transition-transform duration-200 bg-red-500" [class.scale-100]="mptStoreService.lockAction() === 'lock'" [class.scale-0]="mptStoreService.lockAction() !== 'lock'"></div>
-                    </div>
-                    <ng-icon name="heroLockClosed" size="18" class="text-red-600"></ng-icon>
-                    <span class="text-sm font-medium text-gray-900">Lock</span>
-               </label>
-          </div>
-          @if (mptAuthorizeValidator.getActionErrorMessage()) {
-          <p class="form-error mt-2">{{ mptAuthorizeValidator.getActionErrorMessage() }}</p>
-          }
-          <app-field-helper title="Action" [items]="mptLockActionHelperItems" [show]="showMptLockActionHelper" />
-     </div>
-
      <!-- MPT Details Card -->
-     <div class="card-base">
-          <div class="space-y-6">
+     <div class="card-section card-section--divided">
+          <div class="stack">
                <h4 class="section-heading">
                     <lucide-icon name="gem" class="section-heading-icon-green"></lucide-icon>
                     MPT Details
                </h4>
 
-               <!-- MPT Holder -->
-               <div>
-                    <div class="field-label">
-                         <label for="mptIssuerHolder" class="label-primary"> MPT Holder <span class="text-red-500">*</span> </label>
-                    </div>
-
-                    <div class="flex items-center gap-2">
-                         <p class="text-secondary">Holder account whose MPT balance will be locked or unlocked.</p>
-                         <button type="button" (click)="toggleDestinationHelper()" class="text-gray-400 hover:text-gray-600 pb-2">
-                              <ng-icon name="heroQuestionMarkCircle" size="14" />
-                         </button>
-                    </div>
-
-                    <div>
-                         <app-select-search-dropdown app-focus-border [validateXrpAddress]="true" [showClearButton]="true" [clearOnEscape]="true" [validateOn]="'blur'" [closeWhenInvalid]="true" [showInlineErrorMessage]="false" [items]="destinationItems()" [value]="selectedDestinationItem()" (searchQueryChange)="searchQueryChange.emit($event)" (valueChange)="destinationChange.emit($event)" (isValid)="onDestinationValidationChange($event)" placeholder="Enter or select destination address">
-                         </app-select-search-dropdown>
-                    </div>
-
-                    @if (lastIntendedDestination() && lastIntendedDestination() === currentAddress()) {
-                    <p class="same-addrress-as-selected-account">
-                         <ng-icon name="heroExclamationTriangle" size="14" />
-                         This is your currently active wallet. You cannot lock/unlock yourself.
-                    </p>
-                    } @if (mptAuthorizeValidator.getDestinationErrorMessage()) {
-                    <p class="form-error mt-2">{{ mptAuthorizeValidator.getDestinationErrorMessage() }}</p>
-                    }
-
-                    <app-field-helper title="MPT Holder" [items]="mptDestinationHelperItems" [show]="showMptDestinationHelper" />
-               </div>
-
                <!-- Select MPT -->
-               <div>
-                    <div class="field-label">
-                         <label for="selectMptToLockUnlock" class="label-primary">Select MPT <span class="text-red-500">*</span></label>
-                    </div>
+               <div class="space-y-2">
+                    <div>
+                         <div class="field-label">
+                              <label for="selectMptToLockUnlock" class="label-primary">Select MPT <span class="text-red-500">*</span></label>
+                         </div>
 
-                    <div class="flex items-center gap-2">
-                         <p class="text-secondary">Select an MPT issued by the currently selected wallet.</p>
-                         <button type="button" (click)="toggleMptHelper()" class="text-gray-400 hover:text-gray-600 pb-2">
-                              <ng-icon name="heroQuestionMarkCircle" size="14" />
-                         </button>
-                    </div>
-
-                    <div class="relative">
-                         <app-select-search-dropdown [items]="mptTransactionViewModelService.issuerMptItems()" [value]="mptTransactionViewModelService.selectedIssuerMptItem()" (valueChange)="onMptSelection($event)" placeholder="Search by ID or amount..." emptyMessage="No MPTs issued by this wallet" />
-                    </div>
-
-                    <app-field-helper title="Select MPT" [items]="mptLockUnlockSelectHelperItems" [show]="showMptHelper" />
-               </div>
-
-               <!-- MPT Issuance ID -->
-               <div>
-                    <div class="field-label">
-                         <label for="mptIssueID" class="label-primary"> MPT Issuance ID <span class="text-red-500">*</span> </label>
-                    </div>
-
-                    <div class="flex items-center gap-2">
-                         <p class="text-secondary">Unique identifier of the MPTokenIssuance to lock/unlock.</p>
-                         <div class="flex gap-2">
-                              <button type="button" (click)="toggleMptIssuanceHelper()" class="text-gray-400 hover:text-gray-600 pb-2">
+                         <div class="flex items-center gap-2">
+                              <p class="text-secondary">Select an MPT issued by the currently selected wallet.</p>
+                              <button type="button" (click)="toggleMptHelper()" class="text-gray-400 hover:text-gray-600 pb-2">
                                    <ng-icon name="heroQuestionMarkCircle" size="14" />
                               </button>
                          </div>
+
+                         <div class="relative">
+                              <app-select-search-dropdown [items]="mptTransactionViewModelService.issuerMptItems()" [value]="mptTransactionViewModelService.selectedIssuerMptItem()" [optionCardMode]="true" (searchQueryChange)="onMptSearchQueryChange($event)" (valueChange)="onMptSelection($event)" placeholder="Search by ID or amount..." emptyMessage="No MPTs issued by this wallet" />
+                         </div>
+
+                         <app-field-helper title="Select MPT" [items]="mptLockUnlockSelectHelperItems" [show]="showMptHelper" />
                     </div>
+               </div>
 
-                    <div class="relative">
-                         <input
-                              type="text"
-                              [ngModel]="mptIssuanceId"
-                              (ngModelChange)="setMptIssuanceId($event)"
-                              (blur)="onMptIssuanceIdBlur()"
-                              (focus)="onMptIssuanceIdFocus()"
-                              placeholder="Enter 48-character hex MPT Issuance ID"
-                              class="input-base-with-validation pr-24 font-mono text-sm"
-                              app-focus-border
-                              [isValid]="!!(mptAuthorizeValidator.isMptIssuanceIdValid() && mptIssuanceId && mptIssuanceId.length > 0)"
-                              [isInvalid]="!!(mptAuthorizeValidator.isMptIssuanceIdInvalid() && mptIssuanceId && mptIssuanceId.length > 0)"
-                         />
+               <!-- MPT Holder -->
+               <div class="space-y-2">
+                    <div>
+                         <div class="field-label">
+                              <label for="mptIssuerHolder" class="label-primary"> MPT Holder <span class="text-red-500">*</span> </label>
+                         </div>
 
-                         <!-- Icons Container -->
-                         <app-input-icons [isValid]="mptAuthorizeValidator.isMptIssuanceIdValid() && mptIssuanceId !== null && mptIssuanceId !== undefined" [isInvalid]="mptAuthorizeValidator.isMptIssuanceIdInvalid() && mptIssuanceId !== null && mptIssuanceId !== undefined" [showClear]="!!mptIssuanceId" (clear)="clearMptIssuanceId()" />
+                         <div class="flex items-center gap-2">
+                              <p class="text-secondary">Holder account whose MPT balance will be locked or unlocked.</p>
+                              <button type="button" (click)="toggleDestinationHelper()" class="text-gray-400 hover:text-gray-600 pb-2">
+                                   <ng-icon name="heroQuestionMarkCircle" size="14" />
+                              </button>
+                         </div>
+
+                         <div>
+                              <app-select-search-dropdown app-focus-border [validateXrpAddress]="true" [showClearButton]="true" [clearOnEscape]="true" [validateOn]="'blur'" [closeWhenInvalid]="true" [showInlineErrorMessage]="false" [items]="destinationItems()" [value]="selectedDestinationItem()" (searchQueryChange)="searchQueryChange.emit($event)" (valueChange)="destinationChange.emit($event)" (isValid)="onDestinationValidationChange($event)" placeholder="Enter or select destination address">
+                              </app-select-search-dropdown>
+                         </div>
+
+                         @if (lastIntendedDestination() && lastIntendedDestination() === currentAddress()) {
+                         <p class="same-addrress-as-selected-account">
+                              <ng-icon name="heroExclamationTriangle" size="14" />
+                              This is your currently active wallet. You cannot lock/unlock yourself.
+                         </p>
+                         } @if (mptAuthorizeValidator.getDestinationErrorMessage()) {
+                         <p class="form-error mt-2">{{ mptAuthorizeValidator.getDestinationErrorMessage() }}</p>
+                         }
                     </div>
-
-                    <!-- MPT ID length indicator -->
-                    @if (mptIssuanceId && mptIssuanceId.length > 0) {
-                    <div class="mt-2 text-xs" [class.text-green-600]="mptIssuanceId.length === 48" [class.text-red-600]="mptIssuanceId.length !== 48 && mptIssuanceId.length > 0">Character count: {{ mptIssuanceId.length }} / 48</div>
-                    }
-
-                    <app-field-helper title="MPT Issuance ID" [items]="mptIssuanceIdHelperItems" [show]="showMptIssuanceIdHelper" />
+                    <app-field-helper title="MPT Holder" [items]="mptDestinationHelperItems" [show]="showMptDestinationHelper" />
                </div>
           </div>
      </div>
-
-     <!-- Summary of validation errors -->
-     <app-validation-errors [errors]="mptAuthorizeValidator.getAllValidationErrors()" title="MPT lock/unlock validation issues:" />
 </div>
+
+<!-- Summary of validation errors -->

@@ -1,4 +1,4 @@
-import { ChangeDetectionStrategy, Component, computed, inject, input } from '@angular/core';
+import { ChangeDetectionStrategy, Component, computed, effect, ElementRef, inject, input } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { FormsModule } from '@angular/forms';
 import { MatSlideToggleModule } from '@angular/material/slide-toggle';
@@ -24,6 +24,7 @@ import { toSignal } from '@angular/core/rxjs-interop';
 })
 export class TransactionOptionsComponent {
      private readonly themeService = inject(ThemeService);
+     private readonly elementRef = inject(ElementRef);
      readonly isDark = toSignal(this.themeService.darkMode$, { initialValue: false });
      public readonly txUiService = inject(TransactionUiService);
      public readonly utilsService = inject(UtilsService);
@@ -44,6 +45,31 @@ export class TransactionOptionsComponent {
      readonly showRegularKey = input<boolean>(true);
      readonly showTicket = input<boolean>(true);
      readonly showSimulate = input<boolean>(true);
+
+     readonly isDeleteAccount = computed(() => {
+          const activeTab: unknown = this.activeTab?.();
+          if (typeof activeTab !== 'function') return false;
+          return (activeTab as () => unknown)() === 'deleteAccount';
+     });
+
+     private readonly applyDeleteAccountDividerEffect = effect(() => {
+          const isDelete = this.isDeleteAccount();
+          queueMicrotask(() => {
+               const panel = this.elementRef.nativeElement.querySelector('.transaction-options-panel') as HTMLElement | null;
+               if (!panel) return;
+               if (isDelete) {
+                    panel.style.setProperty('border', '0', 'important');
+                    panel.style.setProperty('border-bottom', `1px solid ${this.isDark() ? '#334155' : '#374151'}`, 'important');
+                    panel.style.setProperty('margin-bottom', '0', 'important');
+                    panel.style.setProperty('padding-bottom', '20px', 'important');
+               } else {
+                    panel.style.removeProperty('border');
+                    panel.style.removeProperty('border-bottom');
+                    panel.style.removeProperty('margin-bottom');
+                    panel.style.removeProperty('padding-bottom');
+               }
+          });
+     });
 
      // Computed
      showPanel = computed(() => {

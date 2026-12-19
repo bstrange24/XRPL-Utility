@@ -47,6 +47,7 @@ describe('AccountDeleteViewModelService', () => {
 
      beforeEach(() => {
           walletManagerMock = {
+               wallets: signal([mockWallet]),
                getSelectedWallet: jasmine.createSpy('getSelectedWallet').and.returnValue(mockWallet),
           };
 
@@ -302,6 +303,41 @@ describe('AccountDeleteViewModelService', () => {
           it('should return false when there are blockers', () => {
                const canDelete = service.canDelete();
                expect(canDelete).toBeFalse();
+          });
+     });
+
+     describe('eligibility', () => {
+          it('should report blocked status when deletion blockers exist', () => {
+               const eligibility = service.eligibility();
+               expect(eligibility.status).toBe('Blocked');
+               expect(eligibility.hasWallet).toBeTrue();
+               expect(eligibility.canDelete).toBeFalse();
+          });
+
+          it('should report no wallet selected when the wallet list is empty', () => {
+               walletManagerMock.wallets.set([]);
+               const eligibility = service.eligibility();
+               expect(eligibility.status).toBe('No wallet selected');
+               expect(eligibility.hasWallet).toBeFalse();
+               expect(eligibility.canDelete).toBeFalse();
+          });
+
+          it('should report ready to delete when no blockers remain', () => {
+               accountDeleteStoreServiceMock.blockingObjects.set({ result: { account_objects: [] } });
+               accountDeleteStoreServiceMock.accountInfo.set({
+                    result: {
+                         account_data: {
+                              Balance: '1000000000',
+                              OwnerCount: 0,
+                              Sequence: 1,
+                         },
+                    },
+               });
+               accountDeleteStoreServiceMock.serverInfo.set({
+                    result: { info: { validated_ledger: { seq: 1000 }, reserve_base_xrp: 10, reserve_inc_xrp: 2 } },
+               });
+               expect(service.eligibility().status).toBe('Ready to delete');
+               expect(service.eligibility().canDelete).toBeTrue();
           });
      });
 

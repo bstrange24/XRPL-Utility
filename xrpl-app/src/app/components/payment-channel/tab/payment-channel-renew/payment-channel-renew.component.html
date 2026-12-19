@@ -1,31 +1,55 @@
-<div class="space-y-6">
-     <div class="card-base">
-          <h4 class="section-heading">
-               <lucide-icon name="signal" class="section-heading-icon-green"></lucide-icon>
-               Payment Channel Details
-          </h4>
+<div class="card-stack card-stack--flush card-stack--divided">
+     <div class="card-section card-section--divided">
+          <div class="stack">
+               <h4 class="section-heading">
+                    <lucide-icon name="signal" class="section-heading-icon-green"></lucide-icon>
+                    Payment Channel Details
+               </h4>
 
-          <!-- Select Payment Channel to Renew -->
-          <div class="field-label">
-               <label for="selectChannelToRenew" class="label-primary">Select Payment Channel to Renew <span class="text-red-500">*</span></label>
-          </div>
+               <div class="space-y-2">
+                    <div>
+                         <!-- Select Payment Channel to Renew -->
+                         <div>
+                              <div class="field-label">
+                                   <label for="selectChannelToRenew" class="label-primary">Select Payment Channel to Renew <span class="text-red-500">*</span></label>
+                              </div>
+                         </div>
 
-          <div class="flex items-center gap-2">
-               <p class="text-secondary">Select a channel you created (source account).</p>
-               <button type="button" (click)="toggleChannelSelectorHelper()" class="text-gray-400 hover:text-gray-600 pb-2">
-                    <ng-icon name="heroQuestionMarkCircle" size="14" />
-               </button>
+                         <div class="flex items-center gap-2">
+                              <p class="text-secondary">Select a channel you created (source account).</p>
+                              <button type="button" (click)="toggleChannelSelectorHelper()" class="text-gray-400 hover:text-gray-600 pb-2">
+                                   <ng-icon name="heroQuestionMarkCircle" size="14" />
+                              </button>
+                         </div>
+
+                         <div class="relative">
+                              <app-select-search-dropdown [items]="viewModel.channelItems()" [value]="viewModel.selectedChannelItem()" [optionCardMode]="true" [resetTrigger]="resetTrigger()" (searchQueryChange)="handleChannelSearchQueryChange($event)" (valueChange)="handleChannelSelected($event)" (isValid)="onChannelValidationChange($event)" placeholder="Search by amount or channel Id..." emptyMessage="No Payment Channels available" />
+                         </div>
+                    </div>
+                    <app-field-helper title="Channel Selection" [items]="renewPaymentChannelDetailsHelperItems" [show]="showChannelSelectorHelper" />
+               </div>
           </div>
-          <div class="relative">
-               <app-select-search-dropdown [items]="viewModel.channelItems()" [value]="viewModel.selectedChannelItem()" (searchQueryChange)="handleChannelSearchQueryChange($event)" (valueChange)="handleChannelSelected($event)" (isValid)="onChannelValidationChange($event)" placeholder="Search by amount or channel Id..." emptyMessage="No Payment Channels available" />
-          </div>
-          <app-field-helper title="Channel Selection" [items]="renewPaymentChannelDetailsHelperItems" [show]="showChannelSelectorHelper" />
      </div>
 
-     @if (paymentChannelStoreService.channelIDField()) {
+     <!-- @if (paymentChannelStoreService.channelIDField()) {
      <div class="card-base">
-          <!-- Channel ID -->
-          <div>
+          @if (viewModel.selectedChannel(); as channel) {
+          <div class="grid grid-cols-1 gap-3 md:grid-cols-3 mb-4 text-sm">
+               <div>
+                    <span class="text-secondary">Remaining</span>
+                    <div class="font-mono font-semibold">{{ channel.remaining }}</div>
+               </div>
+               <div>
+                    <span class="text-secondary">Settle Delay</span>
+                    <div class="font-mono font-semibold">{{ channel.settleDelay }}s</div>
+               </div>
+               <div>
+                    <span class="text-secondary">{{ viewModel.selectedIsExpired() ? 'Expired' : 'Expires' }}</span>
+                    <div class="font-mono font-semibold">{{ channel.expiration }}</div>
+               </div>
+          </div>
+          }
+           <div>
                <div class="field-label">
                     <label for="channelID" class="label-primary">Channel ID <span class="text-red-500">*</span></label>
                </div>
@@ -42,11 +66,9 @@
                </div>
 
                <app-field-helper title="Channel ID" [items]="channelIdHelperItems" [show]="showChannelIdHelper" />
-          </div>
+          </div> 
      </div>
-     }
-
-     <app-validation-errors [errors]="validationErrorMessages()" title="Payment channel renew validation issues:" />
+     } -->
 
      <!-- Expired warning for renewPaymentChannel tab -->
      @if (viewModel.selectedIsExpired()) {

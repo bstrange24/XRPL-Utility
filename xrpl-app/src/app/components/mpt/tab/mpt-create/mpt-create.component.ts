@@ -13,16 +13,18 @@ import { AmountValidatorService } from '../../../../services/shared/validators/a
 import { UtilsService } from '../../../../services/utils/util-service/utils.service';
 import { AppConstants } from '../../../../core/app.constants';
 import { FieldHelperComponent } from '../../../shared/field-helper/field-helper.component';
-import { ValidationErrorsComponent } from '../../../shared/validation-errors/validation-errors.component';
 import { InputIconsComponent } from '../../../shared/input-icons/input-icons.component';
 import { SelectItem } from '../../../shared/ui-components/select-search-dropdown/select-search-dropdown.component';
 import { PermissionedDomainStoreService } from '../../../../services/permissioned-domain/permissioned-domain-store/permissioned-domain-store.service';
 import { DomainIdValidatorService } from '../../../../services/shared/validators/domain-id-validator/domain-id-validator.service';
+import { TransactionUiService } from '../../../../services/transaction-ui/transaction-ui.service';
+import { TransactionOptionsSectionComponent } from '../../../shared/transaction-options-section/transaction-options-section.component';
+import { ToggleSliderComponent } from '../../../shared/toggle-slider/toggle-slider.component';
 
 @Component({
      selector: 'app-mpt-create',
      standalone: true,
-     imports: [CommonModule, FormsModule, FocusBorderDirective, FieldHelperComponent, LucideAngularModule, JsonEditorComponent, NgIcon, ValidationErrorsComponent, InputIconsComponent],
+     imports: [CommonModule, FormsModule, FocusBorderDirective, FieldHelperComponent, LucideAngularModule, JsonEditorComponent, NgIcon, InputIconsComponent, TransactionOptionsSectionComponent, ToggleSliderComponent],
      templateUrl: './mpt-create.component.html',
      styleUrl: './mpt-create.component.css',
      changeDetection: ChangeDetectionStrategy.OnPush,
@@ -38,6 +40,7 @@ export class MptCreateComponent {
      public readonly utilsService = inject(UtilsService);
      public readonly permissionedDomainStoreService = inject(PermissionedDomainStoreService);
      public readonly domainIdValidatorService = inject(DomainIdValidatorService);
+     public readonly txUiService = inject(TransactionUiService);
 
      // Pass these from parent if needed
      readonly metadataByteLength = input.required<number>();
@@ -61,6 +64,7 @@ export class MptCreateComponent {
      readonly mptMetadataHelperItems = AppConstants.MPT_META_DATA_HELPER;
      readonly mptMaxTokenHelperItems = AppConstants.MPT_MAX_TOKEN_HELPER;
      readonly domainIdHelperItems = AppConstants.DOMAIN_ID_HELPER_ITEMS;
+     readonly optionalFieldsHelperItems = AppConstants.OPTIONAL_FIELDS_HELPER_ITEMS;
 
      showAssetScaleHelper = signal(false);
      showTransferFeeHelper = signal(false);
@@ -71,6 +75,8 @@ export class MptCreateComponent {
      isFocusedTokenCount = signal(false);
      isFocusedAssetScale = signal(false);
      isFocusedTransferFee = signal(false);
+     readonly showOptionalFieldsHelper = signal(false);
+     public mptOptionsValidationError = signal(false);
 
      constructor() {
           // Emit validation status changes
@@ -128,6 +134,12 @@ export class MptCreateComponent {
           this.mptStoreService.setField('metaData', newMetadata.trim());
      }
 
+     loadExampleMetadata() {
+          const exampleMetadata = this.mptStoreService.XLS89_TEMPLATE();
+          this.mptStoreService.setField('metaData', exampleMetadata);
+          queueMicrotask(() => this.jsonEditor?.format());
+     }
+
      setPresetTokenCount(count: number) {
           this.mptStoreService.setField('tokenCount', count);
      }
@@ -166,5 +178,17 @@ export class MptCreateComponent {
 
      toggleDomainIdHelper() {
           this.showDomainIdHelper.set(!this.showDomainIdHelper());
+     }
+
+     onOptionsValidationChange(event: { hasError: boolean }): void {
+          this.mptOptionsValidationError.set(event.hasError);
+     }
+
+     toggleOptionalFieldsHelper(): void {
+          this.showOptionalFieldsHelper.update(value => !value);
+     }
+
+     toggleOptions(enabled: boolean): void {
+          this.txUiService.wantsOptions.set(enabled);
      }
 }

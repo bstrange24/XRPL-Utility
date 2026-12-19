@@ -9,6 +9,7 @@ import { FormsModule } from '@angular/forms';
 import { LucideAngularModule } from 'lucide-angular';
 import { WalletConfiguratorComponent } from '../../wallet-configurator.component';
 import * as xrpl from 'xrpl';
+import { NgIcon } from '@ng-icons/core';
 import { FocusBorderDirective } from '../../../../services/shared/focus-border/focus-border.directive';
 import { ButtonTooltipComponent } from '../../../shared/button-tooltip/button-tooltip.component';
 import { ThemeService } from '../../../../services/utils/theme/theme.service';
@@ -18,7 +19,7 @@ import { InputIconsComponent } from '../../../shared/input-icons/input-icons.com
 @Component({
      selector: 'app-wallet-derive-seed',
      standalone: true,
-     imports: [CommonModule, FormsModule, FocusBorderDirective, LucideAngularModule, OverlayModule, ButtonTooltipComponent, ErrorMessageComponent, InputIconsComponent],
+     imports: [CommonModule, FormsModule, FocusBorderDirective, LucideAngularModule, OverlayModule, ButtonTooltipComponent, ErrorMessageComponent, InputIconsComponent, NgIcon],
      templateUrl: './wallet-derive-seed.component.html',
      styleUrl: './wallet-derive-seed.component.css',
      changeDetection: ChangeDetectionStrategy.OnPush,

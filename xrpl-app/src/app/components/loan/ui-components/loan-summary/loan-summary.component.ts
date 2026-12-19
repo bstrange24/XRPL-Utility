@@ -86,11 +86,8 @@ export class LoanSummaryComponent {
           });
 
           effect(() => {
-               const info = this.infoData();
-               const walletAddr = this.wallet()?.address;
-               console.log('Summary - infoData changed:', info?.loanCount, 'loansToShow:', info?.loansToShow?.length);
-               console.log('Summary - wallet address:', walletAddr);
-               console.log('Summary - filteredLoans:', this.filteredLoans().length);
+               this.infoData();
+               this.filteredLoans();
           });
      }
 

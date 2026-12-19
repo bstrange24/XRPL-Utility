@@ -22,6 +22,8 @@ import { EscrowStoreService } from '../escrow-store/escrow-store.service';
 import { EscrowActionTypes, EscrowDisplayItem } from '../../../components/escrow/constants/time-escrow.types';
 import { EscrowOrchestratorService } from '../escrow-orchestrator/escrow-orchestrator.service';
 import { MptStoreService } from '../../mpt/mpt-store/mpt-store.service';
+import { XrplService } from '../../xrpl-services/xrpl.service';
+import { escrowReadinessError } from '../../../components/escrow/constants/escrow-readiness';
 
 @Injectable({
      providedIn: 'root',
@@ -48,6 +50,7 @@ export class EscrowTransactionViewModelService {
      public readonly trustlineStoreService = inject(TrustlineStoreService);
      public readonly escrowStoreService = inject(EscrowStoreService);
      public readonly mptStoreService = inject(MptStoreService);
+     private readonly xrplService = inject(XrplService);
      readonly activeTab = signal<EscrowActionTypes>('createEscrow');
 
      readonly selectedDestinationAddress = signal<string>('');
@@ -89,7 +92,7 @@ export class EscrowTransactionViewModelService {
 
      escrowItems = computed(() => this.escrowUtilService.escrowItems(this.escrowStoreService.allEscrowsRaw(), this.walletManagerService.getSelectedWallet()?.address!, this.activeTab() === 'cancelEscrow'));
 
-     selectedEscrowItem = computed(() => this.escrowUtilService.selectedEscrowItem(this.escrowItems(), this.escrowStoreService.escrowSequenceNumber()));
+     selectedEscrowItem = computed(() => this.escrowUtilService.selectedEscrowItem(this.escrowItems(), this.escrowStoreService.escrowSequenceNumber(), this.escrowStoreService.escrowOwner()));
 
      selectedIssuerAddress = computed(() => this.currencyStoreService.issuer());
 
@@ -148,7 +151,7 @@ export class EscrowTransactionViewModelService {
                     finishAfter: e.FinishAfter ? Number(e.FinishAfter) : undefined,
                     cancelAfter: e.CancelAfter ? Number(e.CancelAfter) : undefined,
                     isExpired: this.escrowUtilService.isEscrowExpired(e.CancelAfter, e.FinishAfter, tab),
-                    id: e.Sequence?.toString() || 'Unknown',
+                    id: `${e.Account}:${e.Sequence?.toString() || 'Unknown'}`,
                     display: `${this.formatEscrowAmount(e.Amount)} → ${e.Destination.slice(0, 8)}...`,
                     secondary: `Seq: ${e.Sequence?.toString() || 'Unknown'} • You created • ${e.Destination.slice(0, 8)}...`,
                }));
@@ -173,7 +176,7 @@ export class EscrowTransactionViewModelService {
                          cancelAfter: e.CancelAfter ? Number(e.CancelAfter) : undefined,
                          isExpired: this.escrowUtilService.isEscrowExpired(e.CancelAfter, e.FinishAfter, tab),
 
-                         id: sequence,
+                         id: `${e.Sender}:${sequence}`,
                          display: `${amtStr} ← ${e.Sender.slice(0, 8)}...`,
                          secondary: `Seq: ${sequence} • Sent to you`,
                     } satisfies EscrowDisplayItem;
@@ -192,7 +195,7 @@ export class EscrowTransactionViewModelService {
                     cancelAfter: e.CancelAfter ? Number(e.CancelAfter) : undefined,
                     isExpired: this.escrowUtilService.isEscrowExpired(e.CancelAfter, e.FinishAfter, tab),
                     // id must match what escrowItems() produces — EscrowSequence, not Sequence
-                    id: e.EscrowSequence?.toString() || 'Unknown',
+                    id: `${e.Sender}:${e.EscrowSequence?.toString() || 'Unknown'}`,
                     display: `${this.formatEscrowAmount(e.Amount)} → ${e.Destination?.slice(0, 8)}...`,
                     secondary: `Seq: ${e.EscrowSequence?.toString() || 'Unknown'} • You created • ${e.Destination?.slice(0, 8)}...`,
                     sender: e.Sender,
@@ -251,12 +254,13 @@ export class EscrowTransactionViewModelService {
           // Only relevant on finish and cancel tabs
           if (tab !== 'finishEscrow' && tab !== 'cancelEscrow') return false;
 
-          const fullEscrow = this.escrowStoreService.allEscrowsRaw().find((e: any) => e.EscrowSequence?.toString() === seq.toString());
+          const fullEscrow = this.selectedFullEscrow();
 
           // If the sequence number doesn't match any loaded escrow, don't show warning
           if (!fullEscrow) return false;
 
-          return this.escrowUtilService.isEscrowExpired(fullEscrow.CancelAfter, fullEscrow.FinishAfter, tab);
+          const ledgerTime = this.xrplService.closeTime$();
+          return !!ledgerTime && !!fullEscrow.CancelAfter && ledgerTime > fullEscrow.CancelAfter;
      });
 
      // MPT Dropdown Items
@@ -286,7 +290,15 @@ export class EscrowTransactionViewModelService {
           const seq = this.escrowStoreService.escrowSequenceNumber();
           if (!seq) return null;
 
-          return this.escrowStoreService.allEscrowsRaw().find((e: any) => e.EscrowSequence?.toString() === seq.toString()) ?? null;
+          const owner = this.escrowStoreService.escrowOwner();
+          return this.escrowStoreService.allEscrowsRaw().find((e: any) => e.Sender === owner && e.EscrowSequence?.toString() === seq.toString()) ?? null;
+     });
+
+     readonly readinessError = computed(() => {
+          const escrow = this.selectedFullEscrow();
+          if (!escrow) return 'Select an escrow or look one up by owner and sequence.';
+          const action = this.activeTab() === 'cancelEscrow' ? 'cancelEscrow' : 'finishEscrow';
+          return escrowReadinessError(escrow, action, this.xrplService.closeTime$(), this.escrowStoreService.condition(), this.escrowStoreService.fulfillment());
      });
 
      selectedEscrowSequence = computed(() => this.escrowStoreService.escrowSequenceNumber() ?? '');

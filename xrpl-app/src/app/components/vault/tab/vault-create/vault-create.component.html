@@ -1,336 +1,338 @@
-<div class="space-y-6">
-     <div class="card-base">
-          <!-- Vault Creation Form -->
-          <h4 class="section-heading">
-               <lucide-icon name="VaultIcon" class="section-heading-icon-green"></lucide-icon>
-               Vault Details
-          </h4>
+<div class="card-stack card-stack--flush card-stack--divided">
+     <div class="card-section card-section--divided">
+          <div class="stack">
+               <!-- Vault Creation Form -->
+               <h4 class="section-heading">
+                    <lucide-icon name="VaultIcon" class="section-heading-icon-green"></lucide-icon>
+                    Vault Details
+               </h4>
 
-          <!-- Currency + Amount -->
-          <div class="side-by-side-fields">
-               <!-- Currency Code -->
-               <div class="space-y-2">
-                    <div>
-                         <div class="field-label">
-                              <label for="escrowCurrencyCode" class="label-primary">Currency Code <span class="text-red-500">*</span></label>
-                         </div>
+               <!-- Currency + Amount -->
+               <div class="side-by-side-fields">
+                    <!-- Currency Code -->
+                    <div class="space-y-2">
+                         <div>
+                              <div class="field-label">
+                                   <label for="escrowCurrencyCode" class="label-primary">Currency Code <span class="text-red-500">*</span></label>
+                              </div>
 
-                         <div class="flex items-center gap-2">
-                              <p class="text-secondary">Issued asset combined with the issuer to uniquely define a token.</p>
-                              <button type="button" (click)="toggleCurrencyCodeHelper()" class="text-gray-400 hover:text-gray-600 pb-2">
-                                   <ng-icon name="heroQuestionMarkCircle" size="14" />
-                              </button>
-                         </div>
+                              <div class="flex items-center gap-2">
+                                   <p class="text-secondary">Issued asset combined with the issuer to uniquely define a token.</p>
+                                   <button type="button" (click)="toggleCurrencyCodeHelper()" class="text-gray-400 hover:text-gray-600 pb-2">
+                                        <ng-icon name="heroQuestionMarkCircle" size="14" />
+                                   </button>
+                              </div>
 
-                         <div class="relative">
-                              <app-select-search-dropdown [items]="currencyItems()" [value]="selectedCurrencyItem()" [showShortAddress]="false" (searchQueryChange)="handleCurrencySearchQueryChange($event)" (valueChange)="onCurrencySelected($event)" (isValid)="onCurrencySearchValidationChange($event)" placeholder="Search currency code..." emptyMessage="No currencies available">
-                                   <ng-template #itemTemplate let-item>
-                                        <div class="flex items-center gap-2">
-                                             @if (item.id === 'XRP') {
-                                             <span class="font-bold text-yellow-500">XRP</span>
-                                             } @else {
-                                             <span>{{ item.display }}</span>
-                                             }
-                                             <span class="text-xs text-gray-500">({{ item.secondary }})</span>
-                                        </div>
-                                   </ng-template>
-                              </app-select-search-dropdown>
-                         </div>
-                    </div>
-                    <app-field-helper title="Currency Code" [items]="escrowCurrencyCodeHelperItems" [show]="showEscrowCurrencyCodeHelper" />
-               </div>
-
-               <!-- Amount -->
-               <div class="space-y-2">
-                    <div>
-                         <div class="field-label">
-                              <label for="xrpAmount" class="label-primary">Maximum Asset Amount <span class="text-red-500">*</span></label>
-                         </div>
-
-                         <div class="flex items-center gap-2">
-                              <p class="text-secondary">The maximum asset amount that can be held in a vault. Enter 0 for no cap.</p>
-                              <button type="button" (click)="toggleAmountHelper()" class="text-gray-400 hover:text-gray-600 pb-2">
-                                   <ng-icon name="heroQuestionMarkCircle" size="14" />
-                              </button>
-                         </div>
-
-                         <div class="relative">
-                              <input
-                                   type="text"
-                                   inputmode="decimal"
-                                   class="input-base-with-validation"
-                                   app-focus-border
-                                   [isValid]="!isMaximumAmountInvalid() && amount !== null && amount !== undefined && amount.trim().length > 0"
-                                   [isInvalid]="isMaximumAmountInvalid() && amount !== null && amount !== undefined && amount.trim().length > 0"
-                                   (keydown)="utilsService.preventNegative($event)"
-                                   (focus)="isFocused.set(true)"
-                                   (input)="amountValidatorService.onAmountInput($event,'vaultCreate')"
-                                   (blur)="amountValidatorService.onAmountBlur($event,'vaultCreate')"
-                                   (keypress)="amountValidatorService.onAmountKeyPress($event)"
-                                   [ngModel]="vaultStoreService.amount()"
-                                   (ngModelChange)="vaultStoreService.setField('amount', $event)"
-                                   placeholder="e.g. 10.5"
-                              />
-
-                              <!-- Icons Container -->
-                              <app-input-icons [isValid]="!isMaximumAmountInvalid() && !!amount && amount.length > 0" [isInvalid]="isMaximumAmountInvalid() && !!amount && amount.length > 0" [showClear]="!!amount" (clear)="this.vaultStoreService.setField('amount', '')" />
-                         </div>
-
-                         <!-- Error Message -->
-                         @if (amount && isMaximumAmountInvalid()) {
-                         <p class="form-error mt-2">Maximum asset amount must be zero or a positive number within the supported limit.</p>
-                         }
-
-                         <app-field-helper title="Escrow Amount" [items]="escrowAmountHelperItems" [show]="showEscrowAmountHelper" />
-                    </div>
-               </div>
-          </div>
-
-          <!-- Issuer + Balance (non-XRP, non-MPT) -->
-          @if (currencyStoreService.currency() !== 'XRP' && currencyStoreService.currency() !== 'MPT') {
-          <div class="side-by-side-fields mt-3">
-               <div>
-                    <!-- Issuer -->
-                    <div class="field-label">
-                         <label for="escrowCurrencyIssuer" class="label-primary">Issuer <span class="text-red-500">*</span></label>
-                    </div>
-
-                    <div class="flex items-center gap-2">
-                         <p class="text-secondary">The XRPL account that issues and controls this currency.</p>
-                         <button type="button" (click)="toggleIssuerHelper()" class="text-gray-400 hover:text-gray-600 pb-2">
-                              <ng-icon name="heroQuestionMarkCircle" size="14" />
-                         </button>
-                    </div>
-
-                    <div class="relative">
-                         <app-select-search-dropdown [validateXrpAddress]="true" [items]="issuerItems()" [value]="selectedIssuerItem()" (searchQueryChange)="handleIssuerSearchQueryChange($event)" (valueChange)="onIssuerSelected($event)" (isValid)="onIssuerSearchValidationChange($event)" placeholder="Search or select issuer..." emptyMessage="No issuers found" />
-                    </div>
-
-                    <app-field-helper title="Issuer" [items]="escrowIssuerHelperItems" [show]="showEscrowIssuerHelper" />
-               </div>
-
-               <!-- Currency Balance -->
-               <div class="space-y-2">
-                    <div>
-                         <label for="escrowCurrencyBalance" class="label-primary">Currency Balance</label>
-                         <p class="text-secondary">Total currency balance held by this account.</p>
-                         <input type="text" readonly class="input-disabled" [value]="currencyStoreService.balance()" />
-                    </div>
-               </div>
-          </div>
-          }
-
-          <!-- Asset Scale - ONLY for IOU -->
-          @if (currencyStoreService.currency() !== 'XRP' && currencyStoreService.currency() !== 'MPT') {
-          <div class="side-by-side-fields mt-6">
-               <div class="space-y-2 mt-4 mb-2">
-                    <div>
-                         <div class="field-label">
-                              <label for="vaultAssetScale" class="label-primary">Vault Share Precision (Scale)</label>
-                              <div class="flex gap-2">
-                                   @for (preset of assetScalePresets; track preset) {
-                                   <button type="button" (click)="setPresetAssetScale(preset)" class="preset-amount-btn">{{ preset }}</button>
-                                   }
+                              <div class="relative">
+                                   <app-select-search-dropdown [items]="currencyItems()" [value]="selectedCurrencyItem()" [showShortAddress]="false" (searchQueryChange)="handleCurrencySearchQueryChange($event)" (valueChange)="onCurrencySelected($event)" (isValid)="onCurrencySearchValidationChange($event)" placeholder="Search currency code..." emptyMessage="No currencies available">
+                                        <ng-template #itemTemplate let-item>
+                                             <div class="flex items-center gap-2">
+                                                  @if (item.id === 'XRP') {
+                                                  <span class="font-bold text-yellow-500">XRP</span>
+                                                  } @else {
+                                                  <span>{{ item.display }}</span>
+                                                  }
+                                                  <span class="text-xs text-gray-500">({{ item.secondary }})</span>
+                                             </div>
+                                        </ng-template>
+                                   </app-select-search-dropdown>
                               </div>
                          </div>
+                         <app-field-helper title="Currency Code" [items]="escrowCurrencyCodeHelperItems" [show]="showEscrowCurrencyCodeHelper" />
+                    </div>
 
-                         <div class="flex items-center gap-2">
-                              <p class="text-secondary">Decimal places for the token (0-15). Example: 2 = 0.01 precision.</p>
-                              <button type="button" (click)="toggleAssetScaleHelper()" class="text-gray-400 hover:text-gray-600 pb-2">
-                                   <ng-icon name="heroQuestionMarkCircle" size="14" />
-                              </button>
+                    <!-- Amount -->
+                    <div class="space-y-2">
+                         <div>
+                              <div class="field-label">
+                                   <label for="xrpAmount" class="label-primary">Maximum Asset Amount <span class="text-red-500">*</span></label>
+                              </div>
+
+                              <div class="flex items-center gap-2">
+                                   <p class="text-secondary">The maximum asset amount that can be held in a vault. Enter 0 for no cap.</p>
+                                   <button type="button" (click)="toggleAmountHelper()" class="text-gray-400 hover:text-gray-600 pb-2">
+                                        <ng-icon name="heroQuestionMarkCircle" size="14" />
+                                   </button>
+                              </div>
+
+                              <div class="relative">
+                                   <input
+                                        type="text"
+                                        inputmode="decimal"
+                                        class="input-base-with-validation"
+                                        app-focus-border
+                                        [isValid]="!isMaximumAmountInvalid() && amount !== null && amount !== undefined && amount.trim().length > 0"
+                                        [isInvalid]="isMaximumAmountInvalid() && amount !== null && amount !== undefined && amount.trim().length > 0"
+                                        (keydown)="utilsService.preventNegative($event)"
+                                        (focus)="isFocused.set(true)"
+                                        (input)="amountValidatorService.onAmountInput($event,'vaultCreate')"
+                                        (blur)="amountValidatorService.onAmountBlur($event,'vaultCreate')"
+                                        (keypress)="amountValidatorService.onAmountKeyPress($event)"
+                                        [ngModel]="vaultStoreService.amount()"
+                                        (ngModelChange)="vaultStoreService.setField('amount', $event)"
+                                        placeholder="e.g. 10.5"
+                                   />
+
+                                   <!-- Icons Container -->
+                                   <app-input-icons [isValid]="!isMaximumAmountInvalid() && !!amount && amount.length > 0" [isInvalid]="isMaximumAmountInvalid() && !!amount && amount.length > 0" [showClear]="!!amount" (clear)="this.vaultStoreService.setField('amount', '')" />
+                              </div>
+
+                              <!-- Error Message -->
+                              @if (amount && isMaximumAmountInvalid()) {
+                              <p class="form-error mt-2">Maximum asset amount must be zero or a positive number within the supported limit.</p>
+                              }
+
+                              <app-field-helper title="Escrow Amount" [items]="escrowAmountHelperItems" [show]="showEscrowAmountHelper" />
                          </div>
-
-                         <div class="relative">
-                              <input
-                                   type="text"
-                                   inputmode="decimal"
-                                   class="input-base-with-validation"
-                                   app-focus-border
-                                   [isValid]="!isVaultAssetScaleInvalid() && assetScale !== null && assetScale !== undefined"
-                                   [isInvalid]="isVaultAssetScaleInvalid() && assetScale !== null && assetScale !== undefined"
-                                   (keydown)="utilsService.preventNegative($event)"
-                                   (input)="amountValidatorService.onAmountInput($event,'vaultAssetScale')"
-                                   (blur)="amountValidatorService.onAmountBlur($event,'vaultAssetScale'); isFocusedAssetScale.set(false)"
-                                   (focus)="isFocusedAssetScale.set(true)"
-                                   (keypress)="amountValidatorService.onAmountKeyPress($event)"
-                                   [ngModel]="assetScale"
-                                   (ngModelChange)="assetScale = $event"
-                                   placeholder="e.g. 2"
-                              />
-
-                              <!-- Icons Container -->
-                              <app-input-icons [isValid]="!isVaultAssetScaleInvalid() && assetScale !== null && assetScale !== undefined" [isInvalid]="isVaultAssetScaleInvalid() && assetScale !== null && assetScale !== undefined" [showClear]="!!assetScale" (clear)="clearField('assetScale')" />
-                         </div>
-
-                         @if (assetScale !== null && assetScale !== undefined && isVaultAssetScaleInvalid()) {
-                         <p class="form-error mt-2">{{ mptValidator.getAssetScaleErrorMessage() }}</p>
-                         }
-
-                         <app-field-helper title="Asset Scale Guidelines" [items]="assetScaleHelperItems" [show]="showAssetScaleHelper" />
                     </div>
                </div>
-          </div>
-          }
 
-          <!-- Token Metadata - ONLY for MPT -->
-          @if (currencyStoreService.currency() === 'MPT') {
-          <div class="side-by-side-fields mt-3">
-               <!-- Select Existing MPT -->
-               <div class="space-y-2">
-                    <div>
-                         <div class="field-label">
-                              <label for="selectMpt" class="label-primary">Select Existing MPT <span class="text-red-500">*</span></label>
-                         </div>
-
-                         <div class="flex items-center gap-2">
-                              <p class="text-secondary">Select an existing MPT that you have issued to use for this vault.</p>
-                              <button type="button" (click)="toggleMptHelper()" class="text-gray-400 hover:text-gray-600 pb-2">
-                                   <ng-icon name="heroQuestionMarkCircle" size="14" />
-                              </button>
-                         </div>
-
-                         <div class="relative">
-                              <!-- <app-select-search-dropdown [items]="mptViewModel.mptItems()" [value]="mptViewModel.selectedMptItem()" (valueChange)="onMptSelection($event)" placeholder="Search by ID or amount..." emptyMessage="No MPTs available. Create an MPT first in the MPT section."> </app-select-search-dropdown> -->
-                              <app-select-search-dropdown [items]="mptItems()" [value]="selectedMptItem()" (searchQueryChange)="handleMptSearchQueryChange($event)" (valueChange)="selectedMPT($event)" (isValid)="onMptSearchValidationChange($event)" placeholder="Search by ID or amount..." emptyMessage="No MPTs available. Create an MPT first in the MPT section." />
-                         </div>
-
-                         @if (mptItems().length === 0) {
-                         <p class="text-xs text-amber-600 mt-1 flex items-center gap-1">
-                              <ng-icon name="heroExclamationTriangle" size="14" />
-                              You need to create an MPT first before creating a vault with MPT.
-                         </p>
-                         }
-                    </div>
-                    <app-field-helper title="MPT" [items]="escrowMptHelperItems" [show]="showEscrowMptHelper" />
-               </div>
-
-               <!-- MPT Issuance ID (Read-only) -->
-               <div class="space-y-2">
-                    <label for="mptIssuanceID" class="label-primary">MPT Issuance ID</label>
-                    <p class="text-secondary">The unique identifier of the selected MPT.</p>
-                    <input type="text" [ngModel]="mptStoreService.mptIssuanceId()" readonly class="input-disabled font-mono text-sm" [class.bg-gray-100]="!mptStoreService.mptIssuanceId()" />
-               </div>
-          </div>
-
-          <!-- Token Metadata (Read-only reference) -->
-          @if (mptStoreService.mptIssuanceId()) {
-          <div class="mt-4">
-               <div class="flex items-center gap-2 mb-2">
-                    <label class="label-primary flex items-center gap-2">
-                         Token Metadata
-                         <a href="https://github.com/XRPLF/XRPL-Standards/tree/master/XLS-0089-multi-purpose-token-metadata-schema" target="_blank" rel="noopener noreferrer" class="text-blue-600 hover:text-blue-700 underline text-sm font-medium"> (XLS-89) </a>
-                    </label>
-                    <span class="text-xs text-gray-500 mb-2">(Read-only reference from MPT)</span>
-               </div>
-
-               <div class="rounded-2xl bg-gray-50 p-4 border border-gray-200">
-                    @if (selectedMptMetadata()) {
-                    <pre class="text-xs font-mono text-gray-700 whitespace-pre-wrap break-all max-h-48 overflow-y-auto">{{ selectedMptMetadata() | json }}</pre>
-                    } @else {
-                    <p class="text-sm text-gray-500">No metadata associated with this MPT.</p>
-                    }
-               </div>
-
-               <!-- Metadata Info -->
-               @if (selectedMptMetadata()) {
-               <div class="mt-2 flex flex-wrap items-center justify-between gap-2 rounded-xl bg-gray-50 px-3 py-2 text-xs">
-                    <span class="text-gray-600"> Metadata size: <strong class="font-semibold text-gray-900">{{ selectedMptMetadataLength() }} bytes</strong> </span>
-               </div>
-               }
-          </div>
-          } }
-
-          <!-- Vault Type -->
-          <div class="mt-4 space-y-2">
-               <div class="mb-4 flex items-center gap-2">
-                    <lucide-icon name="layers" size="18" class="section-heading-icon-green" />
-                    <span class="text-sm font-semibold text-gray-900">Vault Type</span>
-               </div>
-               <!-- <label class="label-primary">Vault Type</label> -->
-               <p class="text-secondary">The the type of the vault. Choose between open-ended and closed-ended options. This cannot be changed after the vault is created.</p>
-               <div class="grid grid-cols-1 gap-3 md:grid-cols-2">
-                    <label class="vault-kind-option" [class.vault-kind-selected]="vaultStoreService.vaultKind() === 'open'">
-                         <div class="flex-1">
-                              <div class="text-sm font-medium text-gray-900">Open-ended</div>
-                              <div class="mt-1 text-xs leading-relaxed text-gray-600">Accept deposits and withdrawals at any time. Cannot be used for lending.</div>
-                         </div>
-                         <input type="radio" name="vaultKind" value="open" [checked]="vaultStoreService.vaultKind() === 'open'" (change)="onVaultKindChange('open')" />
-                    </label>
-
-                    <label class="vault-kind-option" [class.vault-kind-selected]="vaultStoreService.vaultKind() === 'closed'">
-                         <div class="flex-1">
-                              <div class="text-sm font-medium text-gray-900">Closed-ended (for lending)</div>
-                              <div class="mt-1 text-xs leading-relaxed text-gray-600">Deposits close at the Subscription Date and redemptions open at the Redemption Date.</div>
-                         </div>
-                         <input type="radio" name="vaultKind" value="closed" [checked]="vaultStoreService.vaultKind() === 'closed'" (change)="onVaultKindChange('closed')" />
-                    </label>
-               </div>
-
-               @if (vaultStoreService.vaultKind() === 'closed') {
+               <!-- Issuer + Balance (non-XRP, non-MPT) -->
+               @if (currencyStoreService.currency() !== 'XRP' && currencyStoreService.currency() !== 'MPT') {
                <div class="side-by-side-fields mt-3">
-                    <div class="expiration-field">
-                         <app-xrpl-expiration-input
-                              [expirationSignal]="vaultStoreService.subscriptionDate"
-                              [setExpiration]="setSubscriptionDate"
-                              [expirationType]="'generic'"
-                              [required]="true"
-                              [showError]="!!subscriptionDateError()"
-                              [errorMessage]="subscriptionDateError()"
-                              toggleLabel="Set Subscription Date"
-                              atLabel="Subscription date"
-                              class="required-label"
-                              label="Subscription Date"
-                              hint="Deposits are accepted until this time. After it, the investment period begins: deposits close, and the Loan Broker can originate loans using the vault's funds. Loans can only be created during this period, so deposit before this date and create Loans after it."
-                         >
-                         </app-xrpl-expiration-input>
+                    <div>
+                         <!-- Issuer -->
+                         <div class="field-label">
+                              <label for="escrowCurrencyIssuer" class="label-primary">Issuer <span class="text-red-500">*</span></label>
+                         </div>
+
+                         <div class="flex items-center gap-2">
+                              <p class="text-secondary">The XRPL account that issues and controls this currency.</p>
+                              <button type="button" (click)="toggleIssuerHelper()" class="text-gray-400 hover:text-gray-600 pb-2">
+                                   <ng-icon name="heroQuestionMarkCircle" size="14" />
+                              </button>
+                         </div>
+
+                         <div class="relative">
+                              <app-select-search-dropdown [validateXrpAddress]="true" [items]="issuerItems()" [value]="selectedIssuerItem()" (searchQueryChange)="handleIssuerSearchQueryChange($event)" (valueChange)="onIssuerSelected($event)" (isValid)="onIssuerSearchValidationChange($event)" placeholder="Search or select issuer..." emptyMessage="No issuers found" />
+                         </div>
+
+                         <app-field-helper title="Issuer" [items]="escrowIssuerHelperItems" [show]="showEscrowIssuerHelper" />
                     </div>
-                    <div class="expiration-field">
-                         <app-xrpl-expiration-input
-                              [expirationSignal]="vaultStoreService.redemptionDate"
-                              [setExpiration]="setRedemptionDate"
-                              [expirationType]="'generic'"
-                              [required]="true"
-                              [showError]="!!redemptionDateError()"
-                              [errorMessage]="redemptionDateError()"
-                              toggleLabel="Set Redemption Date"
-                              atLabel="Redemption date"
-                              class="required-label"
-                              label="Redemption Date"
-                              hint="The investment period ends and depositors can redeem their shares after this time. Must be at least 3 minutes after the Subscription Date. The final payment of every loan must fall at least 60 seconds before this date."
-                         >
-                         </app-xrpl-expiration-input>
+
+                    <!-- Currency Balance -->
+                    <div class="space-y-2">
+                         <div>
+                              <label for="escrowCurrencyBalance" class="label-primary">Currency Balance</label>
+                              <p class="text-secondary">Total currency balance held by this account.</p>
+                              <input type="text" readonly class="input-disabled" [value]="currencyStoreService.balance()" />
+                         </div>
                     </div>
                </div>
                }
-          </div>
 
-          <!-- Vault Flags -->
-          <div class="mt-6">
-               <div class="mb-4 flex items-center gap-2">
-                    <lucide-icon name="flag" size="18" class="section-heading-icon-green" />
-                    <span class="text-sm font-semibold text-gray-900">Vault Flags</span>
+               <!-- Asset Scale - ONLY for IOU -->
+               @if (currencyStoreService.currency() !== 'XRP' && currencyStoreService.currency() !== 'MPT') {
+               <div class="side-by-side-fields mt-6">
+                    <div class="space-y-2 mt-4 mb-2">
+                         <div>
+                              <div class="field-label">
+                                   <label for="vaultAssetScale" class="label-primary">Vault Share Precision (Scale)</label>
+                                   <div class="flex gap-2">
+                                        @for (preset of assetScalePresets; track preset) {
+                                        <button type="button" (click)="setPresetAssetScale(preset)" class="preset-amount-btn">{{ preset }}</button>
+                                        }
+                                   </div>
+                              </div>
+
+                              <div class="flex items-center gap-2">
+                                   <p class="text-secondary">Decimal places for the token (0-15). Example: 2 = 0.01 precision.</p>
+                                   <button type="button" (click)="toggleAssetScaleHelper()" class="text-gray-400 hover:text-gray-600 pb-2">
+                                        <ng-icon name="heroQuestionMarkCircle" size="14" />
+                                   </button>
+                              </div>
+
+                              <div class="relative">
+                                   <input
+                                        type="text"
+                                        inputmode="decimal"
+                                        class="input-base-with-validation"
+                                        app-focus-border
+                                        [isValid]="!isVaultAssetScaleInvalid() && assetScale !== null && assetScale !== undefined"
+                                        [isInvalid]="isVaultAssetScaleInvalid() && assetScale !== null && assetScale !== undefined"
+                                        (keydown)="utilsService.preventNegative($event)"
+                                        (input)="amountValidatorService.onAmountInput($event,'vaultAssetScale')"
+                                        (blur)="amountValidatorService.onAmountBlur($event,'vaultAssetScale'); isFocusedAssetScale.set(false)"
+                                        (focus)="isFocusedAssetScale.set(true)"
+                                        (keypress)="amountValidatorService.onAmountKeyPress($event)"
+                                        [ngModel]="assetScale"
+                                        (ngModelChange)="assetScale = $event"
+                                        placeholder="e.g. 2"
+                                   />
+
+                                   <!-- Icons Container -->
+                                   <app-input-icons [isValid]="!isVaultAssetScaleInvalid() && assetScale !== null && assetScale !== undefined" [isInvalid]="isVaultAssetScaleInvalid() && assetScale !== null && assetScale !== undefined" [showClear]="!!assetScale" (clear)="clearField('assetScale')" />
+                              </div>
+
+                              @if (assetScale !== null && assetScale !== undefined && isVaultAssetScaleInvalid()) {
+                              <p class="form-error mt-2">{{ mptValidator.getAssetScaleErrorMessage() }}</p>
+                              }
+
+                              <app-field-helper title="Asset Scale Guidelines" [items]="assetScaleHelperItems" [show]="showAssetScaleHelper" />
+                         </div>
+                    </div>
+               </div>
+               }
+
+               <!-- Token Metadata - ONLY for MPT -->
+               @if (currencyStoreService.currency() === 'MPT') {
+               <div class="side-by-side-fields mt-3">
+                    <!-- Select Existing MPT -->
+                    <div class="space-y-2">
+                         <div>
+                              <div class="field-label">
+                                   <label for="selectMpt" class="label-primary">Select Existing MPT <span class="text-red-500">*</span></label>
+                              </div>
+
+                              <div class="flex items-center gap-2">
+                                   <p class="text-secondary">Select an existing MPT that you have issued to use for this vault.</p>
+                                   <button type="button" (click)="toggleMptHelper()" class="text-gray-400 hover:text-gray-600 pb-2">
+                                        <ng-icon name="heroQuestionMarkCircle" size="14" />
+                                   </button>
+                              </div>
+
+                              <div class="relative">
+                                   <!-- <app-select-search-dropdown [items]="mptViewModel.mptItems()" [value]="mptViewModel.selectedMptItem()" (valueChange)="onMptSelection($event)" placeholder="Search by ID or amount..." emptyMessage="No MPTs available. Create an MPT first in the MPT section."> </app-select-search-dropdown> -->
+                                   <app-select-search-dropdown [items]="mptItems()" [value]="selectedMptItem()" (searchQueryChange)="handleMptSearchQueryChange($event)" (valueChange)="selectedMPT($event)" (isValid)="onMptSearchValidationChange($event)" placeholder="Search by ID or amount..." emptyMessage="No MPTs available. Create an MPT first in the MPT section." />
+                              </div>
+
+                              @if (mptItems().length === 0) {
+                              <p class="text-xs text-amber-600 mt-1 flex items-center gap-1">
+                                   <ng-icon name="heroExclamationTriangle" size="14" />
+                                   You need to create an MPT first before creating a vault with MPT.
+                              </p>
+                              }
+                         </div>
+                         <app-field-helper title="MPT" [items]="escrowMptHelperItems" [show]="showEscrowMptHelper" />
+                    </div>
+
+                    <!-- MPT Issuance ID (Read-only) -->
+                    <div class="space-y-2">
+                         <label for="mptIssuanceID" class="label-primary">MPT Issuance ID</label>
+                         <p class="text-secondary">The unique identifier of the selected MPT.</p>
+                         <input type="text" [ngModel]="mptStoreService.mptIssuanceId()" readonly class="input-disabled font-mono text-sm" [class.bg-gray-100]="!mptStoreService.mptIssuanceId()" />
+                    </div>
                </div>
 
-               <div class="grid grid-cols-1 gap-3 md:grid-cols-3">
-                    @for (flag of vaultFlagsConfig; track flag.key) {
-                    <label class="vault-flag-option" [class.vault-flag-enabled]="vaultStoreService[flag.key]()">
-                         <div class="flex-1">
-                              <div class="text-sm font-medium text-gray-900">{{ flag.title }}</div>
-                              <div class="mt-1 text-xs leading-relaxed text-gray-600">{{ flag.desc }}</div>
-                         </div>
-                         <input type="checkbox" [checked]="vaultStoreService[flag.key]()" (change)="selectFlag(flag.key)" />
-                    </label>
+               <!-- Token Metadata (Read-only reference) -->
+               @if (mptStoreService.mptIssuanceId()) {
+               <div class="mt-4">
+                    <div class="flex items-center gap-2 mb-2">
+                         <label class="label-primary flex items-center gap-2">
+                              Token Metadata
+                              <a href="https://github.com/XRPLF/XRPL-Standards/tree/master/XLS-0089-multi-purpose-token-metadata-schema" target="_blank" rel="noopener noreferrer" class="text-blue-600 hover:text-blue-700 underline text-sm font-medium"> (XLS-89) </a>
+                         </label>
+                         <span class="text-xs text-gray-500 mb-2">(Read-only reference from MPT)</span>
+                    </div>
+
+                    <div class="rounded-2xl bg-gray-50 p-4 border border-gray-200">
+                         @if (selectedMptMetadata()) {
+                         <pre class="text-xs font-mono text-gray-700 whitespace-pre-wrap break-all max-h-48 overflow-y-auto">{{ selectedMptMetadata() | json }}</pre>
+                         } @else {
+                         <p class="text-sm text-gray-500">No metadata associated with this MPT.</p>
+                         }
+                    </div>
+
+                    <!-- Metadata Info -->
+                    @if (selectedMptMetadata()) {
+                    <div class="mt-2 flex flex-wrap items-center justify-between gap-2 rounded-xl bg-gray-50 px-3 py-2 text-xs">
+                         <span class="text-gray-600"> Metadata size: <strong class="font-semibold text-gray-900">{{ selectedMptMetadataLength() }} bytes</strong> </span>
+                    </div>
                     }
-                    <div class="text-xs text-gray-500 mt-2">Select one or none. First Come First Serve is independent.</div>
+               </div>
+               } }
+
+               <!-- Vault Type -->
+               <div class="mt-4 space-y-2">
+                    <div class="mb-4 flex items-center gap-2">
+                         <lucide-icon name="layers" size="18" class="section-heading-icon-green" />
+                         <span class="text-sm font-semibold text-gray-900">Vault Type</span>
+                    </div>
+                    <!-- <label class="label-primary">Vault Type</label> -->
+                    <p class="text-secondary">The the type of the vault. Choose between open-ended and closed-ended options. This cannot be changed after the vault is created.</p>
+                    <div class="grid grid-cols-1 gap-3 md:grid-cols-2">
+                         <label class="vault-kind-option" [class.vault-kind-selected]="vaultStoreService.vaultKind() === 'open'">
+                              <div class="flex-1">
+                                   <div class="text-sm font-medium text-gray-900">Open-ended</div>
+                                   <div class="mt-1 text-xs leading-relaxed text-gray-600">Accept deposits and withdrawals at any time. Cannot be used for lending.</div>
+                              </div>
+                              <input type="radio" name="vaultKind" value="open" [checked]="vaultStoreService.vaultKind() === 'open'" (change)="onVaultKindChange('open')" />
+                         </label>
+
+                         <label class="vault-kind-option" [class.vault-kind-selected]="vaultStoreService.vaultKind() === 'closed'">
+                              <div class="flex-1">
+                                   <div class="text-sm font-medium text-gray-900">Closed-ended (for lending)</div>
+                                   <div class="mt-1 text-xs leading-relaxed text-gray-600">Deposits close at the Subscription Date and redemptions open at the Redemption Date.</div>
+                              </div>
+                              <input type="radio" name="vaultKind" value="closed" [checked]="vaultStoreService.vaultKind() === 'closed'" (change)="onVaultKindChange('closed')" />
+                         </label>
+                    </div>
+
+                    @if (vaultStoreService.vaultKind() === 'closed') {
+                    <div class="side-by-side-fields mt-3">
+                         <div class="expiration-field">
+                              <app-xrpl-expiration-input
+                                   [expirationSignal]="vaultStoreService.subscriptionDate"
+                                   [setExpiration]="setSubscriptionDate"
+                                   [expirationType]="'generic'"
+                                   [required]="true"
+                                   [showError]="!!subscriptionDateError()"
+                                   [errorMessage]="subscriptionDateError()"
+                                   toggleLabel="Set Subscription Date"
+                                   atLabel="Subscription date"
+                                   class="required-label"
+                                   label="Subscription Date"
+                                   hint="Deposits are accepted until this time. After it, the investment period begins: deposits close, and the Loan Broker can originate loans using the vault's funds. Loans can only be created during this period, so deposit before this date and create Loans after it."
+                              >
+                              </app-xrpl-expiration-input>
+                         </div>
+                         <div class="expiration-field">
+                              <app-xrpl-expiration-input
+                                   [expirationSignal]="vaultStoreService.redemptionDate"
+                                   [setExpiration]="setRedemptionDate"
+                                   [expirationType]="'generic'"
+                                   [required]="true"
+                                   [showError]="!!redemptionDateError()"
+                                   [errorMessage]="redemptionDateError()"
+                                   toggleLabel="Set Redemption Date"
+                                   atLabel="Redemption date"
+                                   class="required-label"
+                                   label="Redemption Date"
+                                   hint="The investment period ends and depositors can redeem their shares after this time. Must be at least 3 minutes after the Subscription Date. The final payment of every loan must fall at least 60 seconds before this date."
+                              >
+                              </app-xrpl-expiration-input>
+                         </div>
+                    </div>
+                    }
+               </div>
+
+               <!-- Vault Flags -->
+               <div class="mt-6">
+                    <div class="mb-4 flex items-center gap-2">
+                         <lucide-icon name="flag" size="18" class="section-heading-icon-green" />
+                         <span class="text-sm font-semibold text-gray-900">Vault Flags</span>
+                    </div>
+
+                    <div class="grid grid-cols-1 gap-3 md:grid-cols-3">
+                         @for (flag of vaultFlagsConfig; track flag.key) {
+                         <label class="vault-flag-option" [class.vault-flag-enabled]="vaultStoreService[flag.key]()">
+                              <div class="flex-1">
+                                   <div class="text-sm font-medium text-gray-900">{{ flag.title }}</div>
+                                   <div class="mt-1 text-xs leading-relaxed text-gray-600">{{ flag.desc }}</div>
+                              </div>
+                              <input type="checkbox" [checked]="vaultStoreService[flag.key]()" (change)="selectFlag(flag.key)" />
+                         </label>
+                         }
+                         <div class="text-xs text-gray-500 mt-2">Select one or none. First Come First Serve is independent.</div>
+                    </div>
                </div>
           </div>
      </div>
 
      <!-- Toggle optional fields Card -->
-     <div class="card-base pt-2.5 pb-2.5">
+     <div class="card-base pt-2.5 pb-2.5 option-section-card">
           <div class="options">
-               <app-toggle-slider [checked]="txUiService.wantsOptions()" (checkedChange)="txUiService.toggleOptions($event)"> Include optional fields in transaction </app-toggle-slider>
+               <app-toggle-slider [checked]="txUiService.wantsOptions()" [iconName]="'sliders-horizontal'" (checkedChange)="txUiService.toggleOptions($event)"> Include optional fields in transaction </app-toggle-slider>
 
                <button type="button" (click)="toggleOptionalFieldsHelper()" class="text-gray-400 hover:text-gray-600" title="Include optional fields in transaction ">
                     <ng-icon name="heroQuestionMarkCircle" size="14"></ng-icon>
@@ -345,5 +347,3 @@
      <app-transaction-options-section [activeTab]="'createVault'" [permissionedDomainItems]="permissionedDomainItems()" (optionsValidationChange)="onOptionsValidationChange($event)"> </app-transaction-options-section>
      }
 </div>
-
-<app-validation-errors [errors]="validationErrorMessages()" title="Vault create validation issues:" />

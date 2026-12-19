@@ -103,7 +103,7 @@ describe('MptTransactionBuilderService', () => {
                     metaData: 'test metadata',
                };
 
-               expect(() => service.buildCreateMptTx(mockWallet, mockEnv, mpt)).toThrowError('Tick size must be between 3 and 15.');
+               expect(() => service.buildCreateMptTx(mockWallet, mockEnv, mpt)).toThrowError('Asset Scale must be between 0 and 15.');
           });
 
           it('should throw error when assetScale is greater than 15', () => {
@@ -113,7 +113,7 @@ describe('MptTransactionBuilderService', () => {
                     metaData: 'test metadata',
                };
 
-               expect(() => service.buildCreateMptTx(mockWallet, mockEnv, mpt)).toThrowError('Tick size must be between 3 and 15.');
+               expect(() => service.buildCreateMptTx(mockWallet, mockEnv, mpt)).toThrowError('Asset Scale must be between 0 and 15.');
           });
 
           it('should include TransferFee when canTransfer flag is true', () => {
@@ -268,7 +268,7 @@ describe('MptTransactionBuilderService', () => {
                };
                const txMin = service.buildCreateMptTx(mockWallet, mockEnv, mptMin);
                // assetScale of 0 is falsy, so it won't be added to the transaction
-               expect(txMin.AssetScale).toBeUndefined(); // Change this expectation
+               expect(txMin.AssetScale).toBe(0);
 
                const mptMax = {
                     tokenCount: 1000,

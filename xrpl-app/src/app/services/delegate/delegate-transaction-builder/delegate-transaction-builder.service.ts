@@ -17,8 +17,9 @@ export class DelegateTransactionBuilderService {
           const selectedPermissions =
                type === 'delegateCreate'
                     ? [...selectedKeys].map(key => ({ Permission: { PermissionValue: key } }))
-                    : // DelegateSet replaces the whole list: keep what was not selected, an empty list deletes the delegation
-                      (delegate.existingDelegations.find(delegation => delegation.Authorize === delegate.destination)?.Permissions ?? []).filter(permission => !selectedKeys.has(permission.Permission.PermissionValue));
+                    : selectedKeys.size === 0
+                      ? []
+                      : (delegate.existingDelegations.find(delegation => delegation.Authorize === delegate.destination)?.Permissions ?? []).filter(permission => !selectedKeys.has(permission.Permission.PermissionValue));
 
           const tx: xrpl.DelegateSet = {
                TransactionType: 'DelegateSet',

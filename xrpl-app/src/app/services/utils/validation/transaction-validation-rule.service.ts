@@ -369,7 +369,7 @@ export class ValidationService {
 
                if (!cred) return null; // existence checked separately
 
-               if (cred.Flags === AppConstants.LSF_ACCEPTED) {
+               if ((cred.Flags & AppConstants.LSF_ACCEPTED) !== 0) {
                     return 'This credential has already been accepted';
                }
 
@@ -814,6 +814,56 @@ export class ValidationService {
           };
      }
 
+     private mptTransactionValidation(): ValidatorFn {
+          return ctx => {
+               const tx = ctx.inputs?.['tx'] ?? ctx['tx'];
+               if (!tx) return null;
+
+               const transactionType = String(tx.TransactionType ?? ctx.inputs?.['transactionType'] ?? '');
+               if (!transactionType) return null;
+
+               const isValidMptIssuanceId = (id: unknown): boolean => typeof id === 'string' && /^[A-Fa-f0-9]{48}$/.test(id);
+               const isPositiveInteger = (value: unknown): boolean => typeof value === 'string' && /^\d+$/.test(value) && BigInt(value) > 0n;
+
+               switch (transactionType) {
+                    case 'MPTokenIssuanceCreate': {
+                         if (!isPositiveInteger(tx.MaximumAmount)) return 'Maximum Amount must be a positive integer';
+                         if (tx.AssetScale !== undefined && (!Number.isInteger(tx.AssetScale) || tx.AssetScale < 0 || tx.AssetScale > 15)) return 'Asset Scale must be an integer between 0 and 15';
+                         if (tx.TransferFee !== undefined && (!Number.isInteger(tx.TransferFee) || tx.TransferFee < 0 || tx.TransferFee > 50000)) return 'Transfer Fee must be an integer between 0 and 50000';
+                         if (tx.MPTokenMetadata !== undefined) {
+                              if (!/^[A-Fa-f0-9]*$/.test(tx.MPTokenMetadata) || tx.MPTokenMetadata.length % 2 !== 0) return 'MPT Metadata must be an even-length hexadecimal string';
+                              if (tx.MPTokenMetadata.length / 2 > 1024) return 'MPT Metadata cannot exceed 1024 bytes';
+                         }
+                         break;
+                    }
+                    case 'MPTokenAuthorize':
+                         if (!isValidMptIssuanceId(tx.MPTokenIssuanceID)) return 'MPT Issuance ID must be a 48-character hexadecimal string';
+                         if (tx.Holder && !xrpl.isValidClassicAddress(tx.Holder)) return 'MPT Holder must be a valid XRPL address';
+                         break;
+                    case 'Payment':
+                         if (tx.Amount && typeof tx.Amount === 'object') {
+                              if (!isValidMptIssuanceId(tx.Amount.mpt_issuance_id)) return 'MPT Issuance ID must be a 48-character hexadecimal string';
+                              if (!isPositiveInteger(tx.Amount.value)) return 'MPT Amount must be a positive integer';
+                         }
+                         if (!xrpl.isValidClassicAddress(tx.Destination)) return 'Destination must be a valid XRPL address';
+                         break;
+                    case 'MPTokenIssuanceSet':
+                         if (!isValidMptIssuanceId(tx.MPTokenIssuanceID)) return 'MPT Issuance ID must be a 48-character hexadecimal string';
+                         if (tx.Holder && !xrpl.isValidClassicAddress(tx.Holder)) return 'MPT Holder must be a valid XRPL address';
+                         break;
+                    case 'Clawback':
+                         if (!isValidMptIssuanceId(tx.Amount?.mpt_issuance_id)) return 'MPT Issuance ID must be a 48-character hexadecimal string';
+                         if (!isPositiveInteger(tx.Amount?.value)) return 'MPT Amount must be a positive integer';
+                         if (!xrpl.isValidClassicAddress(tx.Holder)) return 'MPT Holder must be a valid XRPL address';
+                         break;
+                    case 'MPTokenIssuanceDestroy':
+                         if (!isValidMptIssuanceId(tx.MPTokenIssuanceID)) return 'MPT Issuance ID must be a 48-character hexadecimal string';
+                         break;
+               }
+               return null;
+          };
+      }
+
      private registerBuiltInRules() {
           // AccountInfo
           this.registerRule({
@@ -878,14 +928,61 @@ export class ValidationService {
                requiredFields: ['destination'],
                validators: [
                     this.walletCredentialRequired(),
+                    this.isValidAddress('destination'),
                     ctx => {
-                         console.log('ctx: ', ctx['inputs']['destination']);
-                         this.xrplWrapperService.isValidAddress(ctx['inputs']['destination']);
+                         const destination = ctx.inputs['destination'];
+                         const walletAddress = ctx.wallet?.classicAddress ?? ctx.inputs['wallet']?.classicAddress;
+                         return destination && walletAddress && destination === walletAddress ? 'Destination cannot be the account being deleted' : null;
+                    },
+                    ctx => {
+                         const destinationAccountInfo = ctx.inputs['env']?.destinationAccountInfo;
+                         if (!destinationAccountInfo?.result?.account_data) {
+                              return 'Destination account is not funded or does not exist on the ledger';
+                         }
                          return null;
                     },
-
-                    this.requireDestinationTagIfNeeded('destination'),
-
+                    ctx => {
+                         const blockingObjects = ctx.inputs['env']?.blockingObjects?.result?.account_objects
+                              ?? ctx.inputs['network']?.blockingObjects?.result?.account_objects
+                              ?? [];
+                         return blockingObjects.length > 0 ? 'Resolve all account objects that block deletion before proceeding' : null;
+                    },
+                    ctx => {
+                         const destinationAccountInfo = ctx.inputs['env']?.destinationAccountInfo;
+                         const destinationTag = ctx.inputs['txOptions']?.destinationTag ?? ctx.inputs['destinationTag'];
+                         const accountFlags = destinationAccountInfo?.result?.account_data?.account_flags;
+                         return accountFlags?.requireDestinationTag && !destinationTag ? 'Destination account requires a destination tag' : null;
+                    },
+                    ctx => {
+                         const accountInfo = ctx.inputs['network']?.accountInfo?.result?.account_data ?? ctx.accountInfo?.result?.account_data;
+                         const destination = ctx.inputs['destination'];
+                         if (accountInfo?.Sponsor && destination !== accountInfo.Sponsor) {
+                              return `Use the account sponsor (${accountInfo.Sponsor}) as the deletion destination`;
+                         }
+                         if (Number(accountInfo?.OwnerCount ?? 0) > 1000) {
+                              return 'Reduce owned objects to 1,000 or fewer before deletion';
+                         }
+                         if (Number(accountInfo?.SponsoringOwnerCount ?? 0) > 0 || Number(accountInfo?.SponsoringAccountCount ?? 0) > 0) {
+                              return 'Resolve active reserve sponsorships before deletion';
+                         }
+                         const serverInfo = ctx.inputs['network']?.serverInfo?.result?.info;
+                         const currentLedger = Number(serverInfo?.validated_ledger?.seq ?? 0);
+                         const sequence = Number(accountInfo?.Sequence ?? 0);
+                         if (sequence > 0 && currentLedger > 0 && sequence + 255 > currentLedger) {
+                              return 'Wait for the account sequence deletion waiting period before deletion';
+                         }
+                         const mintedNFTokens = Number(accountInfo?.MintedNFTokens ?? 0);
+                         const firstNFTokenSequence = Number(accountInfo?.FirstNFTokenSequence ?? 0);
+                         if (mintedNFTokens > 0 && firstNFTokenSequence > 0 && currentLedger > 0 && firstNFTokenSequence + mintedNFTokens + 255 > currentLedger) {
+                              return 'Wait for the NFT remint window to expire before deletion';
+                         }
+                         const balanceDrops = Number(accountInfo?.Balance ?? 0);
+                         const reserveIncXrp = Number(serverInfo?.reserve_inc_xrp ?? serverInfo?.validated_ledger?.reserve_inc_xrp ?? 0.2);
+                         if (Number.isFinite(balanceDrops) && balanceDrops < reserveIncXrp * 1_000_000) {
+                              return 'Balance is too low to cover the account deletion fee';
+                         }
+                         return null;
+                    },
                     // Master key disabled → must use Regular Key or Multi-Sign
                     this.masterKeyDisabledRequiresAltSigning(),
 
@@ -1153,7 +1250,7 @@ export class ValidationService {
                     this.multiSign(),
 
                     // Destination address valid
-                    this.isValidAddress('credentials.subject'),
+                    this.isValidAddress('createCredential.subject'),
                     this.validExpirationDateForCreate(),
                ],
           });
@@ -2083,51 +2180,6 @@ export class ValidationService {
                ],
           });
 
-          // BuyNftOffer Actions
-          this.registerRule({
-               transactionType: 'BuyNftOffer',
-               // requiredFields: ['buyNftOffer.nftId', 'buyNftOffer.nftOfferId'],
-               requiredFields: [],
-               validators: [
-                    this.walletCredentialRequired(),
-                    ctx => (ctx.accountInfo ? null : 'Account info not loaded'),
-
-                    // Master key disabled → must use Regular Key or Multi-Sign
-                    this.masterKeyDisabledRequiresAltSigning(),
-
-                    // Ticket validation
-                    this.ticketValidation(),
-
-                    // Regular Key signing requirements (only if selected and not multi-signing)
-                    ...this.regularKeySigningValidation(),
-
-                    // Multi-Sign validation (addresses + seeds match, valid, etc.)
-                    this.multiSign(),
-               ],
-          });
-
-          // SellNftOffer Actions
-          this.registerRule({
-               transactionType: 'SellNftOffer',
-               // requiredFields: ['sellNftOffer.nftId', 'sellNftOffer.nftOfferId'],
-               requiredFields: [],
-               validators: [
-                    this.walletCredentialRequired(),
-                    ctx => (ctx.accountInfo ? null : 'Account info not loaded'),
-
-                    // Master key disabled → must use Regular Key or Multi-Sign
-                    this.masterKeyDisabledRequiresAltSigning(),
-
-                    // Ticket validation
-                    this.ticketValidation(),
-
-                    // Regular Key signing requirements (only if selected and not multi-signing)
-                    ...this.regularKeySigningValidation(),
-
-                    // Multi-Sign validation (addresses + seeds match, valid, etc.)
-                    this.multiSign(),
-               ],
-          });
 
           // CancelNftOffer Actions
           this.registerRule({
@@ -2719,6 +2771,42 @@ export class ValidationService {
                     this.multiSign(),
                ],
           });
+
+          const mptTransactionTypes = [
+               ['createMpt', 'CreateMpt'],
+               ['authorizeMpt', 'AuthorizeMpt'],
+               ['unauthorizeMpt', 'UnauthorizeMpt'],
+               ['sendMpt', 'SendMpt'],
+               ['lockMpt', 'LockMpt'],
+               ['unlockMpt', 'UnlockMpt'],
+               ['updateMpt', 'UpdateMpt'],
+               ['clawbackMpt', 'ClawbackMpt'],
+               ['destroyMpt', 'DestroyMpt'],
+          ] as const;
+
+          for (const [transactionType, validationAlias] of mptTransactionTypes) {
+               const validators = [
+                    this.walletCredentialRequired(),
+                    (ctx: ValidationContext) => (ctx.accountInfo ? null : 'Account info not loaded'),
+                    this.masterKeyDisabledRequiresAltSigning(),
+                    this.ticketValidation(),
+                    ...this.regularKeySigningValidation(),
+                    this.multiSign(),
+                    this.mptTransactionValidation(),
+               ];
+
+               this.registerRule({
+                    transactionType,
+                    requiredFields: [],
+                    validators,
+               });
+
+               this.registerRule({
+                    transactionType: validationAlias,
+                    requiredFields: [],
+                    validators,
+               });
+          }
 
           // // CreateMpt
           // this.registerRule({

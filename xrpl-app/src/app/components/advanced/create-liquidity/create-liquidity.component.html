@@ -6,13 +6,13 @@
      <p class="fund-wallets-subtitle">Run create liquidity script to generate DEX Offers with the arguments below.</p>
 </header>
 
-<section class="create-liquidity-page">
+<section class="create-liquidity-page card-section card-section--divided stack">
      <fieldset class="create-liquidity-fieldset" [disabled]="running()">
           <!-- ── Section 1: Connection & Wallets ─────────────────────────── -->
           <div class="create-liquidity-section">
                <h3 class="create-liquidity-section-title">Connection &amp; Wallets</h3>
                <div class="create-liquidity-grid">
-                    <div class="create-liquidity-field">
+                    <div class="create-liquidity-field create-liquidity-field--full field-stack">
                          <label for="liquidity-net">Network (--net)</label>
                          <select id="liquidity-net" [ngModel]="netPreset" (ngModelChange)="onNetworkPresetChange($event)">
                               <option value="devnet">Devnet - wss://s.devnet.rippletest.net:51233</option>
@@ -25,7 +25,7 @@
                     </div>
 
                     @if (netPreset === 'custom') {
-                    <div class="create-liquidity-field">
+                    <div class="create-liquidity-field field-stack">
                          <label for="liquidity-custom-network">Custom network URL</label>
                          <div class="create-liquidity-inline-action">
                               <input id="liquidity-custom-network" [(ngModel)]="customNetwork" placeholder="wss://example-rpc.example:51233" />
@@ -35,7 +35,7 @@
                     }
 
                     <!-- Replace the Hot/Warm/Cold seed inputs with this block: -->
-                    <div class="create-liquidity-field create-liquidity-field--full create-liquidity-recipients">
+                    <div class="create-liquidity-field create-liquidity-field--full create-liquidity-recipients card-section card-section--divided stack">
                          <div class="create-liquidity-recipients-header">
                               <label for="liquidity-wallet-search">Hot, Warm, &amp; Cold Seeds</label>
                               <span class="create-liquidity-count">{{ recipients.length }} selected</span>
@@ -86,42 +86,42 @@
           <div class="create-liquidity-section">
                <h3 class="create-liquidity-section-title">Market Parameters</h3>
                <div class="create-liquidity-grid">
-                    <div class="create-liquidity-field">
+                    <div class="create-liquidity-field field-stack">
                          <label for="liquidity-currency">Currency (--currency)</label>
                          <input id="liquidity-currency" [(ngModel)]="currency" />
                     </div>
 
-                    <div class="create-liquidity-field">
+                    <div class="create-liquidity-field field-stack">
                          <label for="liquidity-steps">Steps (--steps)</label>
                          <input id="liquidity-steps" type="number" min="1" [(ngModel)]="steps" />
                     </div>
 
-                    <div class="create-liquidity-field">
+                    <div class="create-liquidity-field field-stack">
                          <label for="liquidity-base">Base amount (--base)</label>
                          <input id="liquidity-base" type="number" min="0.000001" step="0.000001" [(ngModel)]="base" />
                     </div>
 
-                    <div class="create-liquidity-field">
+                    <div class="create-liquidity-field field-stack">
                          <label for="liquidity-mid">Mid price (--midPrice)</label>
                          <input id="liquidity-mid" type="number" min="0" step="0.000001" [(ngModel)]="midPrice" />
                     </div>
 
-                    <div class="create-liquidity-field">
+                    <div class="create-liquidity-field field-stack">
                          <label for="liquidity-spread">Spread percent (--spread)</label>
                          <input id="liquidity-spread" type="number" min="0" max="199" step="0.1" [(ngModel)]="spread" />
                     </div>
 
-                    <div class="create-liquidity-field">
+                    <div class="create-liquidity-field field-stack">
                          <label for="liquidity-min">Minimum price (--minPrice)</label>
                          <input id="liquidity-min" type="number" min="0" step="0.000001" [(ngModel)]="minPrice" />
                     </div>
 
-                    <div class="create-liquidity-field">
+                    <div class="create-liquidity-field field-stack">
                          <label for="liquidity-max">Maximum price (--maxPrice)</label>
                          <input id="liquidity-max" type="number" min="0" step="0.000001" [(ngModel)]="maxPrice" />
                     </div>
 
-                    <div class="create-liquidity-field">
+                    <div class="create-liquidity-field field-stack">
                          <label for="liquidity-fund">Funding target (--fund)</label>
                          <input id="liquidity-fund" [(ngModel)]="fund" placeholder="all, hot, warm, cold, or rAddress" />
                     </div>
@@ -132,7 +132,7 @@
           <div class="create-liquidity-section">
                <h3 class="create-liquidity-section-title">Reporting</h3>
                <div class="create-liquidity-grid">
-                    <div class="create-liquidity-field">
+                    <div class="create-liquidity-field field-stack">
                          <label for="liquidity-report-format">Report format (--reportFormat)</label>
                          <select id="liquidity-report-format" [(ngModel)]="reportFormat">
                               <option value="table">table</option>
@@ -140,7 +140,7 @@
                          </select>
                     </div>
 
-                    <div class="create-liquidity-field">
+                    <div class="create-liquidity-field field-stack">
                          <label for="liquidity-report-depth">Report depth XRP (--reportDepth)</label>
                          <input id="liquidity-report-depth" type="number" min="0" step="0.01" [(ngModel)]="reportDepth" />
                     </div>

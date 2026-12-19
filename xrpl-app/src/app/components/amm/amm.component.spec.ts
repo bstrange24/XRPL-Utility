@@ -147,6 +147,7 @@ class MockOfferCurrencyService {
           currency: signal('XRP'),
           issuer: signal(''),
           issuers: signal([]),
+          balance: signal('0'),
      };
 
      weSpend = {
@@ -221,6 +222,11 @@ describe('CreateAmmComponent', () => {
           expect(component).toBeTruthy();
      });
 
+     it('should show the Clear All Fields action label', () => {
+          const clearButton = fixture.nativeElement.querySelector('.btn-secondary');
+          expect(clearButton?.textContent?.trim()).toBe('Clear All Fields');
+     });
+
      it('should update destination search query', () => {
           component.handleSearchQueryChange('abc');
           expect(component.destinationSearchQuery()).toBe('abc');
@@ -241,5 +247,23 @@ describe('CreateAmmComponent', () => {
           await component.onPool2CurrencySelected({ id: 'USD', display: 'USD' } satisfies SelectItem);
 
           expect(selectSpendCurrencySpy).not.toHaveBeenCalled();
+     });
+
+     it('should clear pool 1 currency data when typing starts after a selection', async () => {
+          await component.onPool1CurrencySelected(null);
+
+          expect(component.ammStoreService.setField).toHaveBeenCalledWith('weWantCurrency', '');
+          expect(component.ammStoreService.setField).toHaveBeenCalledWith('weWantIssuer', '');
+          expect(component.offerCurrency.weWant.currency()).toBe('');
+          expect(component.offerCurrency.weWant.issuer()).toBe('');
+          expect(component.offerCurrency.weWant.balance()).toBe('0');
+     });
+
+     it('should clear pool 1 issuer data when typing starts after an issuer selection', async () => {
+          await component.onPool1IssuerSelected(null);
+
+          expect(component.ammStoreService.setField).toHaveBeenCalledWith('weWantIssuer', '');
+          expect(component.offerCurrency.weWant.issuer()).toBe('');
+          expect(component.offerCurrency.weWant.balance()).toBe('0');
      });
 });

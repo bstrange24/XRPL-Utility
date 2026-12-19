@@ -108,7 +108,7 @@ export class AmmTransactionOrchestratorService {
 
                // Resolve the selected pool for operations that require an existing AMM.
                let lpToken: { currency: string; issuer: string; balance: string } | undefined;
-               if (type === 'withdrawalFromAMM' || type === 'clawbackFromAMM' || type === 'deleteAMM' || type === 'swapViaAMM' || type === 'bidAMM') {
+               if (type === 'withdrawalFromAMM' || type === 'clawbackFromAMM' || type === 'deleteAMM' || type === 'swapViaAMM' || type === 'bidAMM' || type === 'voteAMM') {
                     const pool1Asset = this.ammTransactionBuilderService.toXRPLCurrency(amm.weWantCurrency, amm.weWantIssuer);
                     const pool2Asset = this.ammTransactionBuilderService.toXRPLCurrency(amm.weSpendCurrency, amm.weSpendIssuer);
                     try {

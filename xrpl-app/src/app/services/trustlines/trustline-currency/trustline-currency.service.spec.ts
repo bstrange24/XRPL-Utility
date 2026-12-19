@@ -424,6 +424,23 @@ describe('TrustlineCurrencyService', () => {
      });
 
      describe('refreshCurrentBalance', () => {
+          it('coalesces repeated refreshes for the same wallet, currency, and issuer', async () => {
+               currencyStore.currency.and.returnValue('USD');
+               currencyStore.issuer.and.returnValue('rIssuer');
+               let resolveEnv!: (env: any) => void;
+               txEnvironmentService.refreshEnvironment.and.returnValue(new Promise<any>(resolve => {
+                    resolveEnv = resolve;
+               }));
+
+               const firstRefresh = service.refreshCurrentBalance();
+               const repeatedRefresh = service.refreshCurrentBalance();
+
+               expect(txEnvironmentService.refreshEnvironment).toHaveBeenCalledTimes(1);
+
+               resolveEnv({ trustlines: { result: { lines: [] } } });
+               await Promise.all([firstRefresh, repeatedRefresh]);
+          });
+
           it('requests trustlines and uses the selected issued-token balance', async () => {
                currencyStore.currency.and.returnValue('APEX');
                currencyStore.issuer.and.returnValue('rIssuer');
@@ -434,7 +451,7 @@ describe('TrustlineCurrencyService', () => {
 
                await service.refreshCurrentBalance();
 
-               expect(txEnvironmentService.refreshEnvironment).toHaveBeenCalledWith(jasmine.objectContaining({ includeGatewayBalance: false, includeTrustlines: true }), true);
+               expect(txEnvironmentService.refreshEnvironment).toHaveBeenCalledWith(jasmine.objectContaining({ includeGatewayBalance: false, includeTrustlines: true }), false);
                expect(currencyStore.setField).toHaveBeenCalledWith('balance', '250');
           });
 
@@ -447,8 +464,8 @@ describe('TrustlineCurrencyService', () => {
                const newerEnv = new Promise<any>(resolve => (resolveNewer = resolve));
                txEnvironmentService.refreshEnvironment.and.returnValues(olderEnv, newerEnv);
 
-               const olderRefresh = service.refreshCurrentBalance();
-               const newerRefresh = service.refreshCurrentBalance();
+               const olderRefresh = service.refreshCurrentBalance(true);
+               const newerRefresh = service.refreshCurrentBalance(true);
 
                resolveNewer({ trustlines: { result: { lines: [{ account: 'rIssuer', currency: 'USD', balance: '5463330.351173' }] } } });
                await newerRefresh;

@@ -1,7 +1,7 @@
 @let opts = ammUtilsService;
 
-<div class="space-y-6">
-     <div class="side-by-side-fields mt-5">
+<div class="stack">
+     <div class="side-by-side-fields">
           <div class="space-y-2">
                <div>
                     <div class="field-label">
@@ -19,13 +19,13 @@
                <app-field-helper title="LP Token Balance" [items]="showLpTokenBalanceHelperItems" [show]="showLpTokenBalanceHelper" />
           </div>
      </div>
-     <div class="space-y-3 mt-3">
+     <div class="stack">
           <div>
-               <label for="depositStrategy" class="mb-1 block text-sm font-semibold text-gray-900">Deposit Strategy</label>
-               <p class="text-secondary mb-3">Choose which side(s) of the pool to deposit into.</p>
+               <label for="depositStrategy" class="block text-sm font-semibold text-gray-900">Deposit Strategy</label>
+               <p class="text-secondary" style="margin-bottom: 0px">Choose which side(s) of the pool to deposit into.</p>
           </div>
 
-          <div class="grid grid-cols-1 gap-3 md:grid-cols-3">
+          <div class="grid grid-cols-1 gap-2 md:grid-cols-3">
                <!-- Both Pools (Proportional) -->
                <label class="amm-deposit-option" [class.amm-deposit-selected]="opts.depositOptions().bothPools">
                     <div class="flex-1">

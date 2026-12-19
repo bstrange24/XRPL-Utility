@@ -23,7 +23,7 @@ export class CredentialViewModelService {
      readonly acceptedByMe = computed(() => this.issuedToMe().filter((c: CredentialItem) => this.credentialUtilService.isCredentialAccepted(c)));
 
      /** Fully reactive credential VM */
-     readonly credentialVm = computed<{ list: CredentialItemVm[]; dropdown: { id: string; display: string; secondary: string }[]; stats: any; hasCredentials: boolean }>(() => {
+     readonly credentialVm = computed<{ list: CredentialItemVm[]; dropdown: { id: string; display: string; secondary: string; issuer: string; subject: string; expiration: string; pending: boolean; status: 'Accepted' | 'Pending' | 'Expired' }[]; stats: any; hasCredentials: boolean }>(() => {
           const wallet = this.walletManager.getSelectedWallet();
           const tab = this.activeTab();
 
@@ -57,18 +57,34 @@ export class CredentialViewModelService {
                     list = [...pendingIssued, ...acceptedIssued];
                     break;
                case 'acceptCredential':
-                    list = pendingReceived.length ? pendingReceived : acceptedReceived;
+                    list = pendingReceived;
                     break;
                case 'verifyCredential':
                     list = [...pendingIssued, ...acceptedIssued, ...pendingReceived, ...acceptedReceived];
                     break;
           }
 
-          const dropdown = list.map(c => ({
-               id: c.index,
-               display: c.CredentialType || 'Unknown',
-               secondary: `${c.index.slice(0, 12)}...`,
-          }));
+          const dropdown = list.map(c => {
+               const status: 'Accepted' | 'Pending' | 'Expired' = c.expired ? 'Expired' : c.accepted ? 'Accepted' : 'Pending';
+               const subject = c.Subject ? `${c.Subject.slice(0, 8)}...${c.Subject.slice(-6)}` : 'Unknown';
+               const issuer = c.Issuer ? `${c.Issuer.slice(0, 8)}...${c.Issuer.slice(-6)}` : 'Unknown';
+
+               return {
+                    id: c.index,
+                    display: c.CredentialType || 'Unknown',
+                    secondary: `Status: ${status} | Issuer: ${issuer} | Subject: ${subject} | Expires: ${c.Expiration || 'N/A'} | ID: ${c.index.slice(0, 12)}...`,
+                    issuer,
+                    subject,
+                    expiration: c.Expiration || 'N/A',
+                    pending: status === 'Pending',
+                    status,
+                    detailFields: [
+                         { label: 'Credential ID', value: c.index },
+                         { label: 'Credential Issuer', value: c.Issuer || 'Unknown' },
+                         { label: 'Credential Subject', value: c.Subject || 'Unknown' },
+                    ],
+               };
+          });
 
           return {
                list,

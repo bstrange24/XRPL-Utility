@@ -54,6 +54,22 @@ export const SignTransationStoreService = signalStore(
                patchState(store, { [field]: value });
           },
 
+          /** Update transaction JSON and invalidate anything signed from the previous JSON */
+          setTxJson(value: string) {
+               patchState(store, {
+                    txJson: value,
+                    outputField: '',
+                    isAppSigned: false,
+               });
+          },
+
+          setSignedOutput(value: string) {
+               patchState(store, {
+                    outputField: value,
+                    isAppSigned: true,
+               });
+          },
+
           /** Generic updater */
           updateField<K extends keyof SignTransactionState>(field: K, updater: (current: SignTransactionState[K]) => SignTransactionState[K]) {
                patchState(store, state => ({

@@ -1,4 +1,4 @@
-import { Component, inject, OnInit, ChangeDetectionStrategy, effect, computed, OnDestroy } from '@angular/core';
+import { Component, inject, OnInit, ChangeDetectionStrategy, effect, computed, signal, OnDestroy } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { FormsModule } from '@angular/forms';
 import { LucideAngularModule } from 'lucide-angular';
@@ -41,12 +41,13 @@ import { ConnectionGuardService } from '../../services/shared/connection-guard/c
 import { OfferCurrencyService } from '../../services/offer/offer-currency/offer-currency.service';
 import { RightPanelService } from '../../services/utils/right-panel/right-panel.service';
 import { ButtonTooltipComponent } from '../shared/button-tooltip/button-tooltip.component';
+import { ValidationErrorsComponent } from '../shared/validation-errors/validation-errors.component';
 import * as xrpl from 'xrpl';
 
 @Component({
      selector: 'app-amm',
      standalone: true,
-     imports: [CommonModule, FormsModule, LucideAngularModule, OverlayModule, TransactionOptionsComponent, ExecutionTimeDisplayComponent, TabMenuWithInfoComponent, WarningMessageComponent, TransactionPreviewComponent, AmmFieldsComponent, ButtonTooltipComponent],
+     imports: [CommonModule, FormsModule, LucideAngularModule, OverlayModule, TransactionOptionsComponent, ExecutionTimeDisplayComponent, TabMenuWithInfoComponent, WarningMessageComponent, TransactionPreviewComponent, AmmFieldsComponent, ButtonTooltipComponent, ValidationErrorsComponent],
      templateUrl: './amm.component.html',
      styleUrl: './amm.component.css',
      changeDetection: ChangeDetectionStrategy.OnPush,
@@ -69,6 +70,9 @@ export class CreateAmmComponent extends WalletDestinationBase implements OnInit,
      public readonly tabs = AMM_TABS;
      public readonly tabMeta = AMM_TAB_META;
      private refreshDebouncer: any;
+     private ammRefreshRequest = 0;
+     readonly ammFieldsResetTrigger = signal(0);
+     readonly ammValidationErrors = signal<string[]>([]);
 
      constructor(walletManager: WalletManagerService, transactionUiService: TransactionUiService, transactionDropdownService: TransactionDropdownService, walletDataService: WalletDataService, txEnvironmentService: TxEnvironmentService, copyUtilService: CopyUtilService, toastService: ToastService, acccountDataService: AcccountDataService, route: ActivatedRoute, storageService: StorageService) {
           super(walletManager, transactionUiService, transactionDropdownService, walletDataService, txEnvironmentService, copyUtilService, toastService, acccountDataService, route, storageService);
@@ -150,6 +154,8 @@ export class CreateAmmComponent extends WalletDestinationBase implements OnInit,
      }
 
      ngOnDestroy(): void {
+          clearTimeout(this.refreshDebouncer);
+          ++this.ammRefreshRequest;
           this.rightPanelService.clearPanel();
      }
 
@@ -222,7 +228,8 @@ export class CreateAmmComponent extends WalletDestinationBase implements OnInit,
                }
                this.ammTransactionViewModelService.activeTab.set(tab as AmmActionTypes);
           }
-          this.clearInputFields();
+          this.clearInputFields(true);
+          this.ammFieldsResetTrigger.update(value => value + 1);
           this.txUiService.clearAllOptionsAndMessages();
           if (this.hasWallets()) await this.onAccountChange(false);
           // Account refreshes and delayed dropdown blur events can otherwise
@@ -432,28 +439,49 @@ export class CreateAmmComponent extends WalletDestinationBase implements OnInit,
      }
 
      async onPool1CurrencySelected(item: SelectItem | null): Promise<void> {
-          const currency = item?.id;
-          if (!currency || currency === 'XRP') return;
+          if (!item) {
+               this.ammStoreService.setField('weWantCurrency', '');
+               this.ammStoreService.setField('weWantIssuer', '');
+               this.ammStoreService.setField('assetPool1Balance', '0');
+               this.ammTransactionViewModelService.pool1Currency.set('');
+               this.ammTransactionViewModelService.pool1Issuer.set('');
+               this.ammTransactionViewModelService.pool1IssuersTrigger.update(value => value + 1);
+               this.offerCurrency.weWant.currency.set('');
+               this.offerCurrency.weWant.issuer.set('');
+               this.offerCurrency.weWant.issuers.set([]);
+               this.offerCurrency.weWant.balance.set('0');
+               return;
+          }
+
+          const currency = item.id;
+          if (currency === 'XRP') return;
           const wallet = this.currentWallet();
 
           if (!wallet) return;
 
           await this.offerCurrency.selectWeWantCurrency(currency, wallet);
-
-          // Refresh AMM data with new asset pair
-          await this.refreshAmmData();
+          this.ammStoreService.setField('weWantCurrency', currency);
+          this.ammStoreService.setField('weWantIssuer', this.offerCurrency.weWant.issuer());
+          this.ammTransactionViewModelService.pool1Currency.set(currency);
      }
 
      async onPool1IssuerSelected(item: SelectItem | null): Promise<void> {
-          const issuer = item?.id || '';
+          if (!item) {
+               this.ammStoreService.setField('weWantIssuer', '');
+               this.ammTransactionViewModelService.pool1Issuer.set('');
+               this.offerCurrency.weWant.issuer.set('');
+               this.offerCurrency.weWant.balance.set('0');
+               return;
+          }
+
+          const issuer = item.id;
           const wallet = this.currentWallet();
 
           if (!wallet) return;
 
           await this.offerCurrency.selectWeWantIssuer(issuer, wallet);
-
-          // Refresh AMM data with new asset pair
-          await this.refreshAmmData();
+          this.ammStoreService.setField('weWantIssuer', issuer);
+          this.ammTransactionViewModelService.pool1Issuer.set(issuer);
      }
 
      async onPool2CurrencySelected(item: SelectItem | null): Promise<void> {
@@ -464,9 +492,6 @@ export class CreateAmmComponent extends WalletDestinationBase implements OnInit,
           if (!wallet) return;
 
           await this.offerCurrency.selectWeSpendCurrency(currency, wallet);
-
-          // Refresh AMM data with new asset pair
-          await this.refreshAmmData();
      }
 
      async onPool2IssuerSelected(item: SelectItem | null): Promise<void> {
@@ -476,22 +501,26 @@ export class CreateAmmComponent extends WalletDestinationBase implements OnInit,
           if (!wallet) return;
 
           await this.offerCurrency.selectWeSpendIssuer(issuer, wallet);
-
-          // Refresh AMM data with new asset pair
-          await this.refreshAmmData();
      }
 
      async refreshAmmData(): Promise<void> {
           clearTimeout(this.refreshDebouncer);
+          const requestId = ++this.ammRefreshRequest;
           this.refreshDebouncer = setTimeout(async () => {
                const wallet = this.walletManagerService.getSelectedWallet();
                if (!wallet?.classicAddress) return;
+               const expectedWallet = wallet.classicAddress;
+               const expectedAsset = this.ammStoreService.weWantCurrency();
+               const expectedIssuer = this.ammStoreService.weWantIssuer();
+               const expectedAsset2 = this.ammStoreService.weSpendCurrency();
+               const expectedIssuer2 = this.ammStoreService.weSpendIssuer();
 
                try {
                     await this.offerCurrency.refreshBothBalances(wallet);
+                    if (requestId !== this.ammRefreshRequest) return;
 
-                    const asset = this.ammTransactionBuilderService.toXRPLCurrency(this.utilsService.encodeIfNeeded(this.ammStoreService.weWantCurrency()), this.ammStoreService.weWantIssuer());
-                    const asset2 = this.ammTransactionBuilderService.toXRPLCurrency(this.utilsService.encodeIfNeeded(this.ammStoreService.weSpendCurrency()), this.ammStoreService.weSpendIssuer());
+                    const asset = this.ammTransactionBuilderService.toXRPLCurrency(this.utilsService.encodeIfNeeded(expectedAsset), expectedIssuer);
+                    const asset2 = this.ammTransactionBuilderService.toXRPLCurrency(this.utilsService.encodeIfNeeded(expectedAsset2), expectedIssuer2);
 
                     const env = await this.txEnvironmentService.prepareTxEnvironmentWithWallet(wallet, {
                          includeAccountInfo: true,
@@ -502,6 +531,8 @@ export class CreateAmmComponent extends WalletDestinationBase implements OnInit,
                          asset,
                          asset2,
                     });
+                    if (requestId !== this.ammRefreshRequest) return;
+                    if (this.walletManagerService.getSelectedWallet()?.classicAddress !== expectedWallet) return;
 
                     if (env) {
                          this.updateSharedObjectsStore(env);
@@ -529,10 +560,24 @@ export class CreateAmmComponent extends WalletDestinationBase implements OnInit,
           this.ammStoreService.setField('destination', addr);
      }
 
-     protected clearInputFields(): void {
+     protected clearInputFields(preservePool: boolean = false): void {
           this.ammUtilsService.clearInputFields();
           this.selectedDestinationAddress.set('');
           this.destinationSearchQuery.set('');
+          if (!preservePool) {
+               this.ammStoreService.setField('weWantCurrency', '');
+               this.ammStoreService.setField('weWantIssuer', '');
+               this.ammStoreService.setField('assetPool1Balance', '0');
+               this.ammStoreService.setField('assetPool2Balance', '0');
+               this.ammTransactionViewModelService.pool1Currency.set('');
+               this.ammTransactionViewModelService.pool1Issuer.set('');
+               this.offerCurrency.weWant.currency.set('');
+               this.offerCurrency.weWant.issuer.set('');
+               this.offerCurrency.weWant.issuers.set([]);
+               this.offerCurrency.weWant.balance.set('0');
+               this.offerCurrency.weSpend.balance.set('0');
+               this.ammFieldsResetTrigger.update(value => value + 1);
+          }
           this.txUiService.disableAdditionalFields();
      }
 }

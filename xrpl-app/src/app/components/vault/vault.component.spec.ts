@@ -46,6 +46,7 @@ describe('VaultComponent', () => {
     await component.setTab('withdrawlVault');
     expect(component.vaultViewModelService.activeTab()).toBe('depositVault');
     expect(component.vaultStoreService.vaultAction()).toBe('withdraw');
+    expect(component.getVaults).not.toHaveBeenCalled();
   });
 
   it('updates currency and issuer selections', async () => {

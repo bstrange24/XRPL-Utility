@@ -7,7 +7,6 @@ import { FocusBorderDirective } from '../../../../services/shared/focus-border/f
 import { FieldHelperComponent } from '../../../shared/field-helper/field-helper.component';
 import { InputIconsComponent } from '../../../shared/input-icons/input-icons.component';
 import { SelectItem, SelectSearchDropdownComponent } from '../../../shared/ui-components/select-search-dropdown/select-search-dropdown.component';
-import { ValidationErrorsComponent } from '../../../shared/validation-errors/validation-errors.component';
 import { AppConstants } from '../../../../core/app.constants';
 import { LoanBrokerStoreService } from '../../../../services/loan-broker/loan-broker-store/loan-broker-store.service';
 import { LoanBrokerUtilService } from '../../../../services/loan-broker/loan-broker-util/loan-broker-util.service';
@@ -19,7 +18,7 @@ import { VaultStoreService } from '../../../../services/vault/vault-store/vault-
 @Component({
      selector: 'app-lending-broker-cover-clawback',
      standalone: true,
-     imports: [CommonModule, FormsModule, FocusBorderDirective, FieldHelperComponent, LucideAngularModule, NgIcon, SelectSearchDropdownComponent, ValidationErrorsComponent, InputIconsComponent],
+     imports: [CommonModule, FormsModule, FocusBorderDirective, FieldHelperComponent, LucideAngularModule, NgIcon, SelectSearchDropdownComponent, InputIconsComponent],
      templateUrl: './lending-broker-cover-clawback.component.html',
      styleUrl: './lending-broker-cover-clawback.component.css',
      changeDetection: ChangeDetectionStrategy.OnPush,
@@ -45,6 +44,7 @@ export class LendingBrokerCoverClawbackComponent {
 
      // Outputs
      readonly canCoverClawbackChange = output<boolean>();
+     readonly validationErrorsChange = output<string[]>();
 
      // UI Signals
      showBrokerSelectorHelper = signal(false);
@@ -53,6 +53,7 @@ export class LendingBrokerCoverClawbackComponent {
      constructor() {
           effect(() => {
                this.canCoverClawbackChange.emit(this.canCoverClawback());
+               this.validationErrorsChange.emit(this.validationErrorMessages());
           });
      }
 

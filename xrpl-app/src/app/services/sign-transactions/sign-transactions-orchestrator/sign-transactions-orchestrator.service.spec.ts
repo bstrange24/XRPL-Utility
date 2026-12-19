@@ -217,20 +217,20 @@ describe('SignTransactionsOrchestratorService', () => {
                }
           });
 
-          // it('should add LastLedgerSequence to transaction', async () => {
-          //      const options: SignTxOptions = {
-          //           txJson: mockTxJson,
-          //           env: mockEnv,
-          //           isRegularKeyAddress: false,
-          //           regularKeyAddress: '',
-          //           regularKeySeed: '',
-          //      };
+          it('should add the standard last-ledger window to transaction JSON', async () => {
+               const options: SignTxOptions = {
+                    txJson: mockTxJson,
+                    env: mockEnv,
+                    isRegularKeyAddress: false,
+                    regularKeyAddress: '',
+                    regularKeySeed: '',
+               };
 
-          //      await service.signTransaction(options);
+               await service.signTransaction(options);
 
-          //      const signedTx = mockEnv.wallet.sign.calls.mostRecent().args[0];
-          //      expect(signedTx.LastLedgerSequence).toBe(mockEnv.currentLedger + AppConstants.SIGN_TX_LAST_LEDGER_ADD_TIME);
-          // });
+               const signedTx = mockEnv.wallet.sign.calls.mostRecent().args[0];
+               expect(signedTx.LastLedgerSequence).toBe(mockEnv.currentLedger + AppConstants.LAST_LEDGER_ADD_TIME);
+          });
      });
 
      describe('signForMultiSign', () => {
@@ -279,7 +279,7 @@ describe('SignTransactionsOrchestratorService', () => {
 
           //      const callArgs = mockUtilsService.handleMultiSignTransaction.calls.mostRecent().args[0];
           //      expect(callArgs.tx).toBeDefined();
-          //      expect(callArgs.tx.LastLedgerSequence).toBe(mockEnv.currentLedger + AppConstants.SIGN_TX_LAST_LEDGER_ADD_TIME);
+          //      expect(callArgs.tx.LastLedgerSequence).toBe(mockEnv.currentLedger + AppConstants.LAST_LEDGER_ADD_TIME);
           // });
      });
 
@@ -371,6 +371,7 @@ describe('SignTransactionsOrchestratorService', () => {
 
                expect(result.success).toBeFalse();
                expect(result.error).toContain('Network error occurred');
+               expect((result as any).response?.result?.engine_result).toBe('XRPL_ERROR');
           });
      });
 

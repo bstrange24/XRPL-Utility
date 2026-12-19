@@ -1,130 +1,153 @@
-<div class="space-y-6">
+<div class="card-stack card-stack--flush card-stack--divided">
      <!-- Payment Channel Details Card -->
-     <div class="card-base">
-          <h4 class="section-heading">
-               <lucide-icon name="signal" class="section-heading-icon-green"></lucide-icon>
-               Payment Channel Details
-          </h4>
+     <div class="card-section card-section--divided">
+          <div class="stack">
+               <h4 class="section-heading">
+                    <lucide-icon name="signal" class="section-heading-icon-green"></lucide-icon>
+                    Payment Channel Details
+               </h4>
 
-          <div class="side-by-side-fields">
-               <!-- XRP Amount -->
-               <div>
-                    <div class="field-label">
-                         <label for="xrpAmount" class="label-primary">XRP Amount <span class="text-red-500">*</span></label>
-                    </div>
+               <div class="side-by-side-fields">
+                    <!-- XRP Amount -->
+                    <div class="space-y-2">
+                         <div>
+                              <div class="field-label">
+                                   <label for="xrpAmount" class="label-primary">XRP Amount <span class="text-red-500">*</span></label>
+                              </div>
 
-                    <div class="flex items-center gap-2">
-                         <p class="text-secondary">Amount of XRP to deduct from the sender's balance and set aside in this channel.</p>
-                         <button type="button" (click)="toggleAmountHelper()" class="text-gray-400 hover:text-gray-600 pb-2">
-                              <ng-icon name="heroQuestionMarkCircle" size="14" />
-                         </button>
-                    </div>
+                              <div class="flex items-center gap-2">
+                                   <p class="text-secondary">Amount of XRP to deduct from the sender's balance and set aside in this channel.</p>
+                                   <button type="button" (click)="toggleAmountHelper()" class="text-gray-400 hover:text-gray-600 pb-2">
+                                        <ng-icon name="heroQuestionMarkCircle" size="14" />
+                                   </button>
+                              </div>
 
-                    <div class="relative">
-                         <input
-                              type="text"
-                              inputmode="decimal"
-                              class="input-base-with-validation"
-                              app-focus-border
-                              [isValid]="amountValidatorService.isPaymentChannelAmountValid() && amount !== null && amount !== undefined && amount.trim().length > 0"
-                              [isInvalid]="(amountValidatorService.isPaymentChannelAmountInvalid() || amountValidatorService.isAmountOverSpendable(amount)) && amount !== null && amount !== undefined && amount.trim().length > 0"
-                              (keydown)="utilsService.preventNegative($event)"
-                              (focus)="isFocused.set(true)"
-                              (input)="amountValidatorService.onAmountInput($event,'paymentChannel')"
-                              (blur)="amountValidatorService.onAmountBlur($event,'paymentChannel')"
-                              (keypress)="amountValidatorService.onAmountKeyPress($event)"
-                              (input)="amountValidatorService.onAmountInput($event,'paymentChannel')"
-                              [ngModel]="paymentChannelStoreService.amount()"
-                              (ngModelChange)="paymentChannelStoreService.setField('amount', $event)"
-                              placeholder="e.g. 10.5"
-                         />
-
-                         <!-- Icons Container -->
-                         <app-input-icons [isValid]="amountValidatorService.isPaymentChannelAmountValid() && !amountValidatorService.isAmountOverSpendable(amount) && !!amount && amount.length > 0" [isInvalid]="(amountValidatorService.isPaymentChannelAmountInvalid() || amountValidatorService.isAmountOverSpendable(amount)) && !!amount && amount.length > 0" [showClear]="!!amount" (clear)="this.paymentChannelStoreService.setField('amount', '')" />
-                    </div>
-
-                    @if (amountValidatorService.isAmountOverSpendable(amount)) {
-                    <p class="form-error mt-1.5">Amount exceeds your spendable balance of {{ amountValidatorService.spendableXrp() }} XRP.</p>
-                    }
-
-                    <app-field-helper title="XRP Amount" [items]="paymentChannelAmountHelperItems" [show]="showPaymentChannelAmountHelper" />
-               </div>
-
-               <!-- Settle Delay -->
-               <div>
-                    <div class="field-label">
-                         <label for="settleDelay" class="label-primary">Settle Delay <span class="text-red-500">*</span></label>
-                    </div>
-
-                    <div class="flex items-center gap-2">
-                         <p class="text-secondary">Seconds the source must wait before closing the channel with unclaimed XRP.</p>
-                         <button type="button" (click)="toggleSettleDelayHelper()" class="text-gray-400 hover:text-gray-600 pb-2">
-                              <ng-icon name="heroQuestionMarkCircle" size="14" />
-                         </button>
-                    </div>
-
-                    <!-- Quick Presets + Input in one row -->
-                    <div class="flex gap-2 items-end">
-                         <!-- Number Input -->
-                         <div class="flex-1">
                               <div class="relative">
-                                   <input type="text" inputmode="numeric" class="input-base-with-validation" app-focus-border [isValid]="paymentChannelValidatorService.isSettleDelayValid()" [isInvalid]="paymentChannelValidatorService.isSettleDelayInvalid()" [(ngModel)]="paymentChannelStoreService.settleDelay" min="0" max="4294967295" step="1" placeholder="e.g. 86400" />
+                                   <input
+                                        type="text"
+                                        inputmode="decimal"
+                                        class="input-base-with-validation"
+                                        app-focus-border
+                                        [isValid]="amountValidatorService.isPaymentChannelAmountValid() && amount !== null && amount !== undefined && amount.trim().length > 0"
+                                        [isInvalid]="(amountValidatorService.isPaymentChannelAmountInvalid() || amountValidatorService.isAmountOverSpendable(amount)) && amount !== null && amount !== undefined && amount.trim().length > 0"
+                                        (keydown)="utilsService.preventNegative($event)"
+                                        (focus)="isFocused.set(true)"
+                                        (blur)="amountValidatorService.onAmountBlur($event,'paymentChannel')"
+                                        (keypress)="amountValidatorService.onAmountKeyPress($event)"
+                                        (input)="amountValidatorService.onAmountInput($event,'paymentChannel')"
+                                        [ngModel]="paymentChannelStoreService.amount()"
+                                        (ngModelChange)="paymentChannelStoreService.setField('amount', $event)"
+                                        placeholder="e.g. 10.5"
+                                   />
 
                                    <!-- Icons Container -->
-                                   <app-input-icons [isValid]="paymentChannelValidatorService.isSettleDelayValid()" [isInvalid]="paymentChannelValidatorService.isSettleDelayInvalid()" [showClear]="!!this.paymentChannelStoreService.settleDelay()" (clear)="this.paymentChannelStoreService.setField('settleDelay', '')" />
+                                   <app-input-icons [isValid]="amountValidatorService.isPaymentChannelAmountValid() && !amountValidatorService.isAmountOverSpendable(amount) && !!amount && amount.length > 0" [isInvalid]="(amountValidatorService.isPaymentChannelAmountInvalid() || amountValidatorService.isAmountOverSpendable(amount)) && !!amount && amount.length > 0" [showClear]="!!amount" (clear)="this.paymentChannelStoreService.setField('amount', '')" />
+                              </div>
+
+                              @if (amountValidatorService.isAmountOverSpendable(amount)) {
+                              <p class="form-error mt-1.5">Amount exceeds your spendable balance of {{ amountValidatorService.spendableXrp() }} XRP.</p>
+                              }
+                         </div>
+                         <app-field-helper title="XRP Amount" [items]="paymentChannelAmountHelperItems" [show]="showPaymentChannelAmountHelper" />
+                    </div>
+
+                    <!-- Settle Delay -->
+                    <div class="space-y-2">
+                         <div>
+                              <div>
+                                   <div class="field-label">
+                                        <label for="settleDelay" class="label-primary">Settle Delay <span class="text-red-500">*</span></label>
+                                   </div>
+                              </div>
+
+                              <div class="flex items-center gap-2">
+                                   <p class="text-secondary">Seconds the source must wait before closing the channel with unclaimed XRP.</p>
+                                   <button type="button" (click)="toggleSettleDelayHelper()" class="text-gray-400 hover:text-gray-600 pb-2">
+                                        <ng-icon name="heroQuestionMarkCircle" size="14" />
+                                   </button>
+                              </div>
+
+                              <!-- Quick Presets + Input in one row -->
+                              <div class="flex gap-2 items-end settle-delay-row">
+                                   <!-- Number Input -->
+                                   <div class="flex-1">
+                                        <div class="relative">
+                                             <input type="text" inputmode="numeric" class="input-base-with-validation" app-focus-border [isValid]="paymentChannelValidatorService.isSettleDelayValid()" [isInvalid]="paymentChannelValidatorService.isSettleDelayInvalid()" [(ngModel)]="paymentChannelStoreService.settleDelay" min="0" max="4294967295" step="1" placeholder="e.g. 86400" />
+
+                                             <!-- Icons Container -->
+                                             <app-input-icons [isValid]="paymentChannelValidatorService.isSettleDelayValid()" [isInvalid]="paymentChannelValidatorService.isSettleDelayInvalid()" [showClear]="!!this.paymentChannelStoreService.settleDelay()" (clear)="this.paymentChannelStoreService.setField('settleDelay', '')" />
+                                        </div>
+                                   </div>
+
+                                   <!-- Preset Buttons -->
+                                   <div class="flex flex-wrap gap-2 mb-2 settle-delay-presets">
+                                        <button type="button" (click)="setSettleDelay(60)" class="add-time">1m</button>
+                                        <button type="button" (click)="setSettleDelay(3600)" class="add-time">1h</button>
+                                        <button type="button" (click)="setSettleDelay(86400)" class="add-time">1d</button>
+                                        <button type="button" (click)="setSettleDelay(604800)" class="add-time">7d</button>
+                                        <button type="button" (click)="setSettleDelay(2592000)" class="add-time">30d</button>
+                                   </div>
+                              </div>
+                              <p class="text-xs text-gray-500 mt-2">Common values: 3600 (1h), 86400 (1d), 604800 (7d)</p>
+
+                              @if (paymentChannelValidatorService.isSettleDelayInvalid()) {
+                              <p class="form-error mt-1.5">@if (paymentChannelValidatorService.isSettleDelayTooLarge()) { Settle Delay cannot exceed 4,294,967,295 seconds } @else { Settle Delay must be a valid whole number (0 – 4,294,967,295) }</p>
+                              }
+                         </div>
+                         <app-field-helper title="Settle Delay" [items]="settleDelayHelperItems" [show]="showSettleDelayHelper" />
+                    </div>
+               </div>
+
+               <!-- Destination -->
+               <div class="space-y-2">
+                    <div>
+                         <div>
+                              <div class="field-label">
+                                   <label for="destination" class="mb-2 mt-4 block text-sm font-semibold text-gray-900">Destination <span class="text-red-500">*</span></label>
                               </div>
                          </div>
 
-                         <!-- Preset Buttons -->
-                         <div class="flex flex-wrap gap-2 mb-2">
-                              <button type="button" (click)="setSettleDelay(60)" class="add-time">1m</button>
-                              <button type="button" (click)="setSettleDelay(3600)" class="add-time">1h</button>
-                              <button type="button" (click)="setSettleDelay(86400)" class="add-time">1d</button>
-                              <button type="button" (click)="setSettleDelay(604800)" class="add-time">7d</button>
-                              <button type="button" (click)="setSettleDelay(2592000)" class="add-time">30d</button>
+                         <div class="flex items-center gap-2">
+                              <p class="text-secondary">The unique address to receive XRP claims against this channel. Select destination from the dropdown or manually enter a new destination.</p>
+                              <button type="button" (click)="toggleDestinationHelper()" class="text-gray-400 hover:text-gray-600 pb-2">
+                                   <ng-icon name="heroQuestionMarkCircle" size="14" />
+                              </button>
                          </div>
+
+                         <app-select-search-dropdown
+                              app-focus-border
+                              [validateXrpAddress]="true"
+                              [showClearButton]="true"
+                              [clearOnEscape]="true"
+                              [validateOn]="'blur'"
+                              [closeWhenInvalid]="true"
+                              [items]="destinationItems()"
+                              [value]="selectedDestinationItem()"
+                              [searchQueryInput]="destinationSearchQuery()"
+                              [resetTrigger]="resetTrigger()"
+                              (searchQueryChange)="searchQueryChange.emit($event)"
+                              (valueChange)="destinationChange.emit($event)"
+                              (isValid)="onDestinationValidationChange($event)"
+                              placeholder="Enter or select destination address"
+                         >
+                         </app-select-search-dropdown>
+
+                         @if (lastIntendedDestination() && lastIntendedDestination() === currentAddress()) {
+                         <p class="same-addrress-as-selected-account">
+                              <ng-icon name="heroExclamationTriangle" size="14" />
+                              This is your currently active wallet. You cannot send XRP to yourself.
+                         </p>
+                         }
                     </div>
-                    <p class="text-xs text-gray-500 mt-2">Common values: 3600 (1h), 86400 (1d), 604800 (7d)</p>
-
-                    @if (paymentChannelValidatorService.isSettleDelayInvalid()) {
-                    <p class="form-error mt-1.5">@if (paymentChannelValidatorService.isSettleDelayTooLarge()) { Settle Delay cannot exceed 4,294,967,295 seconds } @else { Settle Delay must be a valid whole number (0 – 4,294,967,295) }</p>
-                    }
-
-                    <app-field-helper title="Settle Delay" [items]="settleDelayHelperItems" [show]="showSettleDelayHelper" />
+                    <app-field-helper title="Destination" [items]="paymentChannelDestinationHelperItems" [show]="showPaymentChannelDestinationHelper" />
                </div>
-          </div>
-
-          <!-- Destination -->
-          <div>
-               <div class="field-label">
-                    <label for="destination" class="mb-2 mt-4 block text-sm font-semibold text-gray-900">Destination <span class="text-red-500">*</span></label>
-               </div>
-
-               <div class="flex items-center gap-2">
-                    <p class="text-secondary">The unique address to receive XRP claims against this channel. Select destination from the dropdown or manually enter a new destination.</p>
-                    <button type="button" (click)="toggleDestinationHelper()" class="text-gray-400 hover:text-gray-600 pb-2">
-                         <ng-icon name="heroQuestionMarkCircle" size="14" />
-                    </button>
-               </div>
-
-               <app-select-search-dropdown app-focus-border [validateXrpAddress]="true" [showClearButton]="true" [clearOnEscape]="true" [validateOn]="'blur'" [closeWhenInvalid]="true" [items]="destinationItems()" [value]="selectedDestinationItem()" [searchQueryInput]="destinationSearchQuery()" (searchQueryChange)="searchQueryChange.emit($event)" (valueChange)="destinationChange.emit($event)" (isValid)="onDestinationValidationChange($event)" placeholder="Enter or select destination address">
-               </app-select-search-dropdown>
-
-               @if (lastIntendedDestination() && lastIntendedDestination() === currentAddress()) {
-               <p class="same-addrress-as-selected-account">
-                    <ng-icon name="heroExclamationTriangle" size="14" />
-                    This is your currently active wallet. You cannot send XRP to yourself.
-               </p>
-               }
-
-               <app-field-helper title="Destination" [items]="paymentChannelDestinationHelperItems" [show]="showPaymentChannelDestinationHelper" />
           </div>
      </div>
 
      <!-- Toggle optional fields Card -->
-     <div class="card-base pt-2.5 pb-2.5">
+     <div class="card-section card-section--divided stack pt-2.5 pb-2.5 option-section-card">
           <div class="options">
-               <app-toggle-slider [checked]="txUiService.wantsOptions()" (checkedChange)="txUiService.toggleOptions($event)"> Include optional fields in transaction </app-toggle-slider>
+               <app-toggle-slider [checked]="txUiService.wantsOptions()" [iconName]="'sliders-horizontal'" (checkedChange)="txUiService.toggleOptions($event)"> Include optional fields in transaction </app-toggle-slider>
 
                <button type="button" class="text-gray-400 hover:text-gray-600" (click)="toggleOptionalFieldsHelper()" title="Include optional fields in transaction ">
                     <ng-icon name="heroQuestionMarkCircle" size="14"></ng-icon>
@@ -139,6 +162,3 @@
           }
      </div>
 </div>
-
-<!-- Summary of validation errors -->
-<app-validation-errors [errors]="validationErrorMessages()" title="Payment channel create validation issues:" />

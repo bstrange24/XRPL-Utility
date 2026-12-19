@@ -319,42 +319,6 @@ describe('NftTransactionBuilderService', () => {
           });
      });
 
-     describe('buildBuyNftOfferDataTx', () => {
-          it('should build a valid NFTokenAcceptOffer transaction for buying NFT offer', () => {
-               const nft = {
-                    nftOfferId: 'offer456',
-               };
-               const currency = {};
-
-               const tx = service.buildBuyNftOfferDataTx(mockWallet, mockEnv, nft, currency);
-
-               expect(tx.TransactionType).toBe('NFTokenAcceptOffer');
-               expect(tx.Account).toBe(mockWallet.classicAddress);
-               expect(tx['NFTokenSellOffer']).toBe('offer456');
-               expect(tx.Flags).toBe(0);
-               expect(tx.Fee).toBe('12');
-               expect(tx.LastLedgerSequence).toBe(1000 + AppConstants.LAST_LEDGER_ADD_TIME);
-          });
-     });
-
-     describe('buildSellNftOfferDataTx', () => {
-          it('should build a valid NFTokenAcceptOffer transaction for selling NFT offer', () => {
-               const nft = {
-                    nftOfferId: 'offer789',
-               };
-               const currency = {};
-
-               const tx = service.buildSellNftOfferDataTx(mockWallet, mockEnv, nft, currency);
-
-               expect(tx.TransactionType).toBe('NFTokenAcceptOffer');
-               expect(tx.Account).toBe(mockWallet.classicAddress);
-               expect(tx['NFTokenBuyOffer']).toBe('offer789');
-               expect(tx.Flags).toBe(1);
-               expect(tx.Fee).toBe('12');
-               expect(tx.LastLedgerSequence).toBe(1000 + AppConstants.LAST_LEDGER_ADD_TIME);
-          });
-     });
-
      describe('buildCancelNftOfferDataTx', () => {
           it('should build a valid NFTokenCancelOffer transaction', () => {
                const nft = {

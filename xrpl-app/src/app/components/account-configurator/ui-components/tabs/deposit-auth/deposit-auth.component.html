@@ -1,5 +1,5 @@
 <div class="deposit-auth-workflow">
-     <section class="workflow-section">
+     <section class="workflow-section card-section card-section--divided stack">
           <h4 class="section-heading">
                <ng-icon name="heroUserGroup" class="section-heading-icon-green"></ng-icon>
                Deposit Authorization Addresses
@@ -63,11 +63,9 @@
      <app-transaction-options [showWhenTab]="['modifyMultiSigners','modifyRegularKey','modifyMetaData','modifyDepositAuth','modifyAccountFlags']" [activeTab]="accountConfiguratorViewModelService.activeTab" [multiSigningEnabled]="accountConfiguratorStoreService.multiSigningEnabled()" [regularKeySigningEnabled]="accountConfiguratorStoreService.regularKeySigningEnabled()"> </app-transaction-options>
      </div>
 
-     <!-- Summary of validation errors -->
-     <app-validation-errors [errors]="validationErrorMessages()" title="Deposit authorization validation issues:" />
-
      <!-- Action Buttons -->
      <div class="workflow-actions">
+          <app-validation-errors [errors]="validationErrorMessages()" title="Deposit authorization validation issues:" />
           <!-- Primary Actions -->
           <div class="flex flex-col gap-3 sm:flex-row">
                <app-button-tooltip [tooltipText]="(!canSetDepositAuth() || !connectionGuard.isConnectionReady()) ? 'Cannot set deposit auth at this time. Check for missing or invalid fields.' : !connectionGuard.isConnectionReady() ? 'Connection not ready. Please wait.' : ''">
@@ -81,7 +79,7 @@
 
           <!-- Secondary Actions -->
           <div class="flex items-center justify-end">
-               <button type="button" class="btn-secondary" (click)="clearFields()">Clear Fields</button>
+               <button type="button" class="btn-secondary" (click)="clearFields()">Clear All Fields</button>
           </div>
      </div>
 </div>

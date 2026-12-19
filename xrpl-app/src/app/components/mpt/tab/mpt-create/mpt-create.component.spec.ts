@@ -26,6 +26,7 @@ describe('MptCreateComponent', () => {
                tokenCount: signal(0),
                transferFee: signal(0),
                metaData: signal('{}'),
+               XLS89_TEMPLATE: signal(`{"t":"TBILL","n":"T-Bill Yield Token"}`),
                setField: jasmine.createSpy('setField'),
           };
 
@@ -164,6 +165,23 @@ describe('MptCreateComponent', () => {
                component.onMetadataChanged(newMetadata);
 
                expect(mptStoreService.setField).toHaveBeenCalledWith('metaData', '{"test": "value"}');
+          });
+
+          describe('loadExampleMetadata', () => {
+               it('should populate the metadata editor with the XLS-89 example', () => {
+                    const example = mptStoreService.XLS89_TEMPLATE();
+
+                    component.loadExampleMetadata();
+
+                    expect(mptStoreService.setField).toHaveBeenCalledWith('metaData', example);
+               });
+
+               it('should contain a JSON metadata example', () => {
+                    const example = mptStoreService.XLS89_TEMPLATE();
+
+                    expect(() => JSON.parse(example)).not.toThrow();
+                    expect(JSON.parse(example).t).toBe('TBILL');
+               });
           });
 
           it('should handle empty string', () => {

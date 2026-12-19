@@ -23,7 +23,6 @@ import { UriValidatorService } from '../../../../services/shared/validators/uri-
 import { NftCreateValidatorService } from '../../../../services/shared/validators/nft/nft-create-validator/nft-create-validator.service';
 import { NftValidatorService } from '../../../../services/shared/validators/nft/nft-validator/nft-validator.service';
 import { NftModifyValidatorService } from '../../../../services/shared/validators/nft/nft-modify-validator/nft-modify-validator.service';
-import { ValidationErrorsComponent } from '../../../shared/validation-errors/validation-errors.component';
 import { InputIconsComponent } from '../../../shared/input-icons/input-icons.component';
 import { ThemeService } from '../../../../services/utils/theme/theme.service';
 import { toSignal } from '@angular/core/rxjs-interop';
@@ -31,7 +30,7 @@ import { toSignal } from '@angular/core/rxjs-interop';
 @Component({
      selector: 'app-nft-modify',
      standalone: true,
-     imports: [CommonModule, FormsModule, FocusBorderDirective, FieldHelperComponent, SelectSearchDropdownComponent, LucideAngularModule, MatSlideToggleModule, NgIcon, ValidationErrorsComponent, InputIconsComponent],
+     imports: [CommonModule, FormsModule, FocusBorderDirective, FieldHelperComponent, SelectSearchDropdownComponent, LucideAngularModule, MatSlideToggleModule, NgIcon, InputIconsComponent],
      templateUrl: './nft-modify.component.html',
      styleUrl: './nft-modify.component.css',
      changeDetection: ChangeDetectionStrategy.OnPush,
@@ -59,7 +58,7 @@ export class NftModifyComponent {
           // Emit validation status changes
           effect(() => {
                this.canModifyNftChange.emit(this.nftModifyValidatorService.canModifyNft());
-               this.validationErrorsChange.emit(this.nftValidatorService.getAllValidationErrors());
+               this.validationErrorsChange.emit(this.nftDropdownValidationErrors().concat(this.nftValidatorService.getAllValidationErrors()));
           });
      }
 

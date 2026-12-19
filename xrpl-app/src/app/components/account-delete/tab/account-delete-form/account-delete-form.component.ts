@@ -66,13 +66,14 @@ export class AccountDeleteFormComponent {
      showOptionalFieldsHelper = signal(false);
 
      canDeleteWallet = computed(() => {
-          // Must have valid destination (from dropdown validation)
-          if (!this.isDestinationValid()) return false;
-
-          // Check options validation if enabled
-          if (this.wantsOptions() && this.optionsHasError()) return false;
-
-          return true;
+          const eligibility = this.view().eligibility?.() ?? null;
+          return (
+               this.canSubmit()
+               && this.isDestinationValid()
+               && (!this.wantsOptions() || !this.optionsHasError())
+               && (!eligibility || eligibility.canDelete)
+               && this.connectionGuard.isConnectionReady()
+          );
      });
 
      onDestinationValidationChange(isValid: boolean) {

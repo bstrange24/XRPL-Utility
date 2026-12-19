@@ -190,7 +190,6 @@ describe('CreateNftComponent', () => {
                nftFlags: computed(() => ({
                     burnableNft: false,
                     onlyXrpNft: false,
-                    trustLine: false,
                     transferableNft: false,
                     mutableNft: false,
                })),

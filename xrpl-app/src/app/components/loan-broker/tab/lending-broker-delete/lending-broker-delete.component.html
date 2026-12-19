@@ -1,6 +1,6 @@
-<div class="card-base">
+<div class="card-section card-section--divided">
      <!-- Loan Broker Deletion Form -->
-     <div class="space-y-6">
+     <div class="stack">
           <h4 class="section-heading">
                <lucide-icon name="Building2" class="section-heading-icon-red"></lucide-icon>
                Loan Broker Details
@@ -20,7 +20,7 @@
                </div>
 
                <div class="relative">
-                    <app-select-search-dropdown [items]="brokerItems()" [value]="selectedBrokerItem()" [showShortAddress]="false" (searchQueryChange)="handleBrokerSearchQueryChange($event)" (valueChange)="onBrokerSelected($event)" (isValid)="onBrokerSearchValidationChange($event)" placeholder="Search by Broker ID, Vault ID, or owner..." emptyMessage="No loan brokers available to delete" />
+                    <app-select-search-dropdown [items]="brokerItems()" [value]="selectedBrokerItem()" [optionCardMode]="true" [showShortAddress]="false" (searchQueryChange)="handleBrokerSearchQueryChange($event)" (valueChange)="onBrokerSelected($event)" (isValid)="onBrokerSearchValidationChange($event)" placeholder="Search by Broker ID, Vault ID, or owner..." emptyMessage="No loan brokers available to delete" />
                </div>
                <app-field-helper title="Select Broker" [items]="brokerSelectorHelperItems" [show]="showBrokerSelectorHelper" />
           </div>
@@ -117,4 +117,3 @@
 </div>
 
 <!-- Summary of validation errors -->
-<app-validation-errors [errors]="validationErrorMessages()" title="Loan Broker delete validation issues:" />

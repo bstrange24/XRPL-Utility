@@ -11,12 +11,11 @@ import { LucideAngularModule } from 'lucide-angular';
 import { AppConstants } from '../../../../core/app.constants';
 import { FieldHelperComponent } from '../../../shared/field-helper/field-helper.component';
 import { ErrorMessageComponent } from '../../../shared/ui-components/error-message/error-message.component';
-import { ValidationErrorsComponent } from '../../../shared/validation-errors/validation-errors.component';
 
 @Component({
      selector: 'app-credential-verify',
      standalone: true,
-     imports: [CommonModule, FormsModule, FieldHelperComponent, SelectSearchDropdownComponent, NgIcon, LucideAngularModule, ErrorMessageComponent, ValidationErrorsComponent],
+     imports: [CommonModule, FormsModule, FieldHelperComponent, SelectSearchDropdownComponent, NgIcon, LucideAngularModule, ErrorMessageComponent],
      templateUrl: './credential-verify.component.html',
      styleUrl: './credential-verify.component.css',
      changeDetection: ChangeDetectionStrategy.OnPush,
@@ -42,6 +41,7 @@ export class CredentialVerifyComponent {
      searchQueryChange = output<string>();
      destinationChange = output<any>();
      selectCredential = output<{ item: any; source: 'dropdown' | 'list' }>(); // ← we'll emit this
+     validationChange = output<string[]>();
 
      // UI Signals
      showCredentialVerifySelectorHelper = signal(false);
@@ -54,6 +54,9 @@ export class CredentialVerifyComponent {
           effect(() => {
                this.resetValidation();
                this.hasUserInteracted.set(false);
+          });
+          effect(() => {
+               this.validationChange.emit(this.validationErrorMessages());
           });
      }
 

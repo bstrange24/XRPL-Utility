@@ -1,5 +1,5 @@
 import { CommonModule } from '@angular/common';
-import { ChangeDetectionStrategy, Component, computed, effect, inject, OnDestroy, OnInit, untracked } from '@angular/core';
+import { ChangeDetectionStrategy, Component, computed, effect, inject, OnDestroy, OnInit, signal, untracked } from '@angular/core';
 import { ActivatedRoute } from '@angular/router';
 import * as xrpl from 'xrpl';
 import { Subscription } from 'rxjs';
@@ -30,6 +30,7 @@ import { WarningMessageComponent } from '../shared/ui-components/warning-message
 import { WorkflowStepperComponent } from '../shared/ui-components/workflow-stepper/workflow-stepper.component';
 import { SPONSORSHIP_ROLE, SPONSORSHIP_TAB, SponsorshipTab } from './constants/sponsorship.constants';
 import { SPONSORSHIP_TAB_META, SPONSORSHIP_TABS } from './constants/sponsorship.ui';
+import { SponsorshipFormState } from './constants/sponsorship.types';
 import { SponsorshipCosignComponent } from './tab/sponsorship-cosign/sponsorship-cosign.component';
 import { SponsorshipDeleteComponent } from './tab/sponsorship-delete/sponsorship-delete.component';
 import { SponsorshipLedgerComponent } from './tab/sponsorship-ledger/sponsorship-ledger.component';
@@ -38,11 +39,12 @@ import { SponsorshipTransferComponent } from './tab/sponsorship-transfer/sponsor
 import { SponsorshipRequirementInfoComponent } from './ui-components/sponsorship-requirement-info/sponsorship-requirement-info.component';
 import { SponsorshipSummaryComponent } from './ui-components/sponsorship-summary/sponsorship-summary.component';
 import { FormsModule } from '@angular/forms';
+import { ValidationErrorsComponent } from '../shared/validation-errors/validation-errors.component';
 
 @Component({
      selector: 'app-account-sponsorship',
      standalone: true,
-     imports: [CommonModule, TabMenuWithInfoComponent, FormsModule, WarningMessageComponent, ButtonTooltipComponent, TransactionOptionsComponent, TransactionPreviewComponent, ExecutionTimeDisplayComponent, WorkflowStepperComponent, SponsorshipManageComponent, SponsorshipTransferComponent, SponsorshipCosignComponent, SponsorshipDeleteComponent, SponsorshipLedgerComponent],
+     imports: [CommonModule, TabMenuWithInfoComponent, FormsModule, WarningMessageComponent, ButtonTooltipComponent, ValidationErrorsComponent, TransactionOptionsComponent, TransactionPreviewComponent, ExecutionTimeDisplayComponent, WorkflowStepperComponent, SponsorshipManageComponent, SponsorshipTransferComponent, SponsorshipCosignComponent, SponsorshipDeleteComponent, SponsorshipLedgerComponent],
      templateUrl: './account-sponsorship.component.html',
      styleUrl: './account-sponsorship.component.css',
      changeDetection: ChangeDetectionStrategy.OnPush,
@@ -57,10 +59,13 @@ export class AccountSponsorshipComponent extends WalletDestinationBase implement
      private readonly rightPanelService = inject(RightPanelService);
      private readonly reserveService = inject(XrpReserveService);
      private accountDetailsRequestId = 0;
+     private accountDetailsInFlightKey = '';
+     private accountDetailsLoadingRequestId: number | null = null;
      private routeQueryParamsSubscription?: Subscription;
 
      readonly menuTabs = SPONSORSHIP_TABS;
      readonly tabMeta = SPONSORSHIP_TAB_META;
+     readonly validationErrors = signal<string[]>([]);
      readonly canPerformAction = computed(() => {
           if (!this.connectionGuard.isConnectionReady() || !this.canSubmit()) return false;
           const tab = this.sponsorshipViewModel.activeTab();
@@ -68,7 +73,7 @@ export class AccountSponsorshipComponent extends WalletDestinationBase implement
 
           switch (tab) {
                case 'manage':
-                    return xrpl.isValidAddress(form.counterpartyAddress) && form.feeBudgetDeltaXrp.trim() !== '' && form.ownerCountDelta.trim() !== '';
+                   return xrpl.isValidAddress(form.counterpartyAddress) && this.hasValidManageModification(form);
                case 'delete':
                     return xrpl.isValidAddress(form.counterpartyAddress);
                case 'transfer':
@@ -89,7 +94,7 @@ export class AccountSponsorshipComponent extends WalletDestinationBase implement
                     if (form.newSponsorAddress === this.currentWallet()?.classicAddress) return false;
                     return true;
                case 'cosign':
-                    return form.signedTransactionInput.trim() !== '';
+                    return form.signedTransactionInput.trim() !== '' && !this.sponsorshipStore.cosignValidationError();
                case 'ledger':
                     return !this.sponsorshipStore.isLedgerLoading() && this.hasWallets();
                default:
@@ -106,8 +111,7 @@ export class AccountSponsorshipComponent extends WalletDestinationBase implement
           const form = this.sponsorshipStore.getFormState();
           if (tab === 'manage') {
                if (!xrpl.isValidAddress(form.counterpartyAddress)) return 'Please enter or select a valid sponsee account.';
-               if (!form.feeBudgetDeltaXrp.trim()) return 'Please enter a fee budget change.';
-               if (!form.ownerCountDelta.trim()) return 'Please enter a reserve allowance change.';
+               if (!this.hasValidManageModification(form)) return this.getManageModificationTooltip(form);
           }
           if (tab === 'delete' && !xrpl.isValidAddress(form.counterpartyAddress)) return 'Please enter or select a valid counterparty account.';
           if (tab === 'transfer') {
@@ -127,9 +131,50 @@ export class AccountSponsorshipComponent extends WalletDestinationBase implement
                     if (form.newSponsorAddress === this.currentWallet()?.classicAddress) return 'The new sponsor account must differ from the selected wallet.';
                }
           }
-          if (tab === 'cosign' && !form.signedTransactionInput.trim()) return 'Paste a signed transaction JSON or transaction blob.';
+          if (tab === 'cosign') {
+               if (!form.signedTransactionInput.trim()) return 'Paste a signed transaction JSON or transaction blob.';
+               if (this.sponsorshipStore.cosignValidationError()) return this.sponsorshipStore.cosignValidationError();
+          }
           if (tab === 'ledger' && this.sponsorshipStore.isLedgerLoading()) return 'Ledger data is loading. Please wait.';
           return 'Please complete all required sponsorship fields.';
+     }
+
+     private hasValidManageModification(form: SponsorshipFormState): boolean {
+          const feeValid = this.isOptionalXrpDeltaValid(form.feeBudgetDeltaXrp);
+          const maxFeeValid = this.isOptionalMaxFeeValid(form.maxFeeXrp);
+          const ownerCountValid = this.isOptionalOwnerCountValid(form.ownerCountDelta);
+          if (!feeValid || !maxFeeValid || !ownerCountValid) return false;
+
+          return form.feeBudgetDeltaXrp.trim() !== '' ||
+               form.maxFeeXrp.trim() !== '' ||
+               form.ownerCountDelta.trim() !== '' ||
+               form.feeSignatureRequirement !== 'unchanged' ||
+               form.reserveSignatureRequirement !== 'unchanged';
+     }
+
+     private getManageModificationTooltip(form: SponsorshipFormState): string {
+          if (!this.isOptionalXrpDeltaValid(form.feeBudgetDeltaXrp)) return 'Fee budget change must be a non-zero XRP amount with no more than six decimal places.';
+          if (!this.isOptionalMaxFeeValid(form.maxFeeXrp)) return 'Maximum sponsored fee must be zero or a positive XRP amount with no more than six decimal places.';
+          if (!this.isOptionalOwnerCountValid(form.ownerCountDelta)) return 'Reserve allowance change must be a non-zero whole number.';
+          return 'Please enter at least one fee, reserve, or signature setting to update.';
+     }
+
+     private isOptionalXrpDeltaValid(value: string): boolean {
+          const trimmed = value.trim();
+          if (!trimmed) return true;
+          return /^-?(?:0|[1-9]\d*)(?:\.\d{1,6})?$/.test(trimmed) && !/^[-]?0+(?:\.0+)?$/.test(trimmed);
+     }
+
+     private isOptionalMaxFeeValid(value: string): boolean {
+          const trimmed = value.trim();
+          if (!trimmed) return true;
+          return /^(?:0|[1-9]\d*)(?:\.\d{1,6})?$/.test(trimmed);
+     }
+
+     private isOptionalOwnerCountValid(value: string): boolean {
+          const trimmed = value.trim();
+          if (!trimmed) return true;
+          return /^-?\d+$/.test(trimmed) && Number(trimmed) !== 0 && Number.isSafeInteger(Number(trimmed));
      }
 
      constructor() {
@@ -158,6 +203,10 @@ export class AccountSponsorshipComponent extends WalletDestinationBase implement
      ngOnDestroy(): void {
           this.routeQueryParamsSubscription?.unsubscribe();
           this.accountDetailsRequestId++;
+          this.accountDetailsLoadingRequestId = null;
+          this.accountDetailsInFlightKey = '';
+          this.isSummaryLoading.set(false);
+          this.sponsorshipStore.setField('isLedgerLoading', false);
           this.sponsorshipStore.clearCosignTransaction();
           this.rightPanelService.clearPanel();
      }
@@ -233,6 +282,9 @@ export class AccountSponsorshipComponent extends WalletDestinationBase implement
                if (this.sponsorshipViewModel.activeTab() !== nextTab) {
                     this.clearTransactionPreview();
                     this.clearExecutionTime();
+                    this.validationErrors.set([]);
+                    this.sponsorshipStore.resetForm();
+                    this.sponsorshipStore.clearCosignTransaction();
                }
                if (nextTab === 'cosign') {
                     this.sponsorshipStore.clearCosignTransaction();
@@ -275,18 +327,22 @@ export class AccountSponsorshipComponent extends WalletDestinationBase implement
                const wallet = this.walletManagerService.getSelectedWallet();
                if (!wallet) throw new Error('Select the sponsor wallet first.');
                this.sponsorshipStore.clearSignedTransaction();
-               const signed = this.sponsorshipOrchestrator.signAsSponsor(this.sponsorshipStore.signedTransactionInput(), wallet);
+               const signed = this.sponsorshipOrchestrator.signAsSponsor(this.sponsorshipStore.signedTransactionInput(), wallet, this.sponsorshipStore.cosignReferenceFee());
                this.sponsorshipStore.setField('signedTransactionJson', JSON.stringify(signed.tx, null, 2));
                this.sponsorshipStore.setField('signedTransactionBlob', signed.txBlob);
                this.sponsorshipStore.setField('signingHash', signed.hash);
+               this.sponsorshipStore.setField('cosignValidationError', '');
                this.toastService.success('Sponsor signature added. Share the signed transaction blob with the submitting account.', AppConstants.TOAST.SUCCESS);
           } catch (error) {
                console.error('Sponsor co-signing failed:', error);
-               this.toastService.error(error instanceof Error ? error.message : 'Unable to sign as sponsor.', AppConstants.TOAST.ERROR);
+               const message = error instanceof Error ? error.message : 'Unable to sign as sponsor.';
+               this.sponsorshipStore.setField('cosignValidationError', message);
+               this.toastService.error(message, AppConstants.TOAST.ERROR);
           }
      }
 
      clearFields(): void {
+          this.validationErrors.set([]);
           this.sponsorshipStore.resetForm();
           this.sponsorshipStore.clearSignedTransaction();
           this.txUiService.clearAllOptionsAndMessages();
@@ -312,14 +368,23 @@ export class AccountSponsorshipComponent extends WalletDestinationBase implement
           const wallet = this.walletManagerService.getSelectedWallet();
           const selectedAddress = wallet?.classicAddress;
           if (!wallet || !selectedAddress) {
+               this.accountDetailsRequestId++;
+               this.accountDetailsLoadingRequestId = null;
+               this.accountDetailsInFlightKey = '';
+               this.isSummaryLoading.set(false);
+               this.sponsorshipStore.setField('isLedgerLoading', false);
                this.sponsorshipStore.setField('ledgerObjects', []);
                this.sponsorshipStore.setField('accountObjects', []);
                this.sponsorshipStore.setField('accountSponsor', null);
                return;
           }
 
-          const requestId = ++this.accountDetailsRequestId;
           const network = this.reserveService.network();
+          const inFlightKey = `${selectedAddress}:${network}:${forceRefresh ? 'force' : 'cache'}`;
+          if (!forceRefresh && this.accountDetailsInFlightKey === inFlightKey) return;
+          const requestId = ++this.accountDetailsRequestId;
+          this.accountDetailsLoadingRequestId = requestId;
+          this.accountDetailsInFlightKey = inFlightKey;
           this.reserveService.clearReserves(selectedAddress, network);
           this.isSummaryLoading.set(true);
           this.sponsorshipStore.setField('isLedgerLoading', true);
@@ -342,9 +407,11 @@ export class AccountSponsorshipComponent extends WalletDestinationBase implement
                     this.toastService.error(error instanceof Error ? error.message : 'Failed to load sponsorship ledger or reserve data.', AppConstants.TOAST.ERROR);
                }
           } finally {
-               if (requestId === this.accountDetailsRequestId) {
+               if (this.accountDetailsLoadingRequestId === requestId) {
                     this.isSummaryLoading.set(false);
                     this.sponsorshipStore.setField('isLedgerLoading', false);
+                    this.accountDetailsInFlightKey = '';
+                    this.accountDetailsLoadingRequestId = null;
                }
           }
      }
@@ -362,6 +429,23 @@ export class AccountSponsorshipComponent extends WalletDestinationBase implement
                const result = await this.sponsorshipOrchestrator.executeTransaction(tx, sponsorAddress);
                if (!result.success) {
                     this.toastService.error(result.error || `${tx.TransactionType} failed.`, AppConstants.TOAST.ERROR);
+                    return;
+               }
+               if (result.needsSponsorSignature && result.partialSignedTxBlob) {
+                    this.sponsorshipStore.clearSignedTransaction();
+                    this.sponsorshipStore.setField('signedTransactionInput', result.partialSignedTxBlob);
+                    this.sponsorshipStore.setField('signedTransactionBlob', '');
+                    this.sponsorshipStore.setField('signingHash', result.partialSignedTxHash || '');
+                    try {
+                         const decoded = xrpl.decode(result.partialSignedTxBlob) as Record<string, unknown>;
+                         this.sponsorshipStore.setField('signedTransactionJson', JSON.stringify(decoded, null, 2));
+                         this.sponsorshipStore.setField('cosignReferenceFee', typeof decoded['Fee'] === 'string' ? decoded['Fee'] : '');
+                    } catch {
+                         this.sponsorshipStore.setField('signedTransactionJson', '');
+                    }
+                    this.sponsorshipViewModel.activeTab.set('cosign');
+                    this.setRightPanel();
+                    this.toastService.success('The submitting account signed the transaction. Continue in Co-sign Transaction to add the sponsor signature.', AppConstants.TOAST.SUCCESS);
                     return;
                }
                if (result.simulated) {

@@ -37,16 +37,37 @@
 
 :host app-transaction-options-section {
      display: block;
-     margin-top: 1rem;
+     margin-top: 0;
+}
+
+:host app-transaction-options {
+     display: block;
+     margin: 0 !important;
+}
+
+:host ::ng-deep app-transaction-options > .stack {
+     margin-top: 0 !important;
+}
+
+:host ::ng-deep app-transaction-options .transaction-options-panel {
+     margin-bottom: 20px !important;
 }
 
 :host ::ng-deep app-transaction-options-section .transaction-options-section-panel {
      border-top: 0 !important;
 }
 
+:host ::ng-deep app-transaction-options .transaction-options-panel > .flex.flex-wrap.gap-4 {
+     margin-bottom: 1px;
+}
+
 :host .main-button-section {
-     margin: 2.25rem 0 0;
-     padding: 1rem 0.25rem 0.25rem;
+     display: grid;
+     grid-template-columns: minmax(0, 1fr) auto;
+     align-items: center;
+     gap: 12px 16px;
+     margin: -5px 0 0;
+     padding: 21px 0.25rem 0.25rem;
      position: static;
      bottom: auto;
      border: 0;
@@ -56,12 +77,48 @@
      box-shadow: none;
 }
 
+:host .main-button-section > .alert-error,
+:host .main-button-section > app-error-message {
+     grid-column: 1 / -1;
+}
+
+:host .main-button-section > .alert-error {
+     margin: 0 0 12px;
+}
+
+ :host app-error-message .alert-error {
+     margin: 12px 0 0;
+}
+
+:host .main-button-section app-button-tooltip {
+     grid-column: 1;
+}
+
+:host .main-button-section > .btn-secondary {
+     grid-column: 2;
+}
+
+@media (max-width: 639px) {
+     :host .main-button-section {
+          grid-template-columns: 1fr;
+     }
+
+     :host .main-button-section app-button-tooltip,
+     :host .main-button-section > .btn-secondary {
+          grid-column: 1;
+     }
+}
+
 :host app-error-message {
      display: block;
 }
 
-:host app-error-message .alert-error {
-     margin-bottom: 2.25rem;
+html.dark body app-account-delete-form app-error-message .alert-content {
+     color: #fecaca !important;
+}
+
+html:not(.dark) body app-account-delete-form app-error-message .alert-content {
+     color: #b91c1c !important;
 }
 
 :host .space-y-6 {

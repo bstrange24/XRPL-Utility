@@ -65,6 +65,8 @@ describe('PermissionedDomainsSummaryComponent', () => {
 
           permissionedDomainStoreServiceSpy = {
                selectedDomainId: signal(''),
+               domainMode: signal('create'),
+               domainId: signal(''),
                setField: jasmine.createSpy('setField'),
           };
 
@@ -182,12 +184,14 @@ describe('PermissionedDomainsSummaryComponent', () => {
      });
 
      describe('isSelected', () => {
-          it('should return false for setPermissionedDomain tab', () => {
+          it('should select update domain for setPermissionedDomain tab', () => {
                fixture.componentRef.setInput('tab', 'setPermissionedDomain');
                fixture.detectChanges();
+               permissionedDomainStoreServiceSpy.domainMode.set('update');
+               permissionedDomainStoreServiceSpy.domainId.set('domain123');
 
                const result = component.isSelected('domain123');
-               expect(result).toBeFalse();
+               expect(result).toBeTrue();
           });
 
           it('should return true when domain matches selectedDomainId on delete tab', () => {
@@ -212,8 +216,7 @@ describe('PermissionedDomainsSummaryComponent', () => {
      });
 
      describe('selectDomain', () => {
-          it('should not select domain on setPermissionedDomain tab', () => {
-               // Set up spy on toggleInfoPanel.emit before calling the method
+          it('should select a domain for update on setPermissionedDomain tab', () => {
                spyOn(component.toggleInfoPanel, 'emit');
                fixture.componentRef.setInput('tab', 'setPermissionedDomain');
                fixture.detectChanges();
@@ -221,8 +224,9 @@ describe('PermissionedDomainsSummaryComponent', () => {
                const domain = mockDomains[0];
                component.selectDomain(domain);
 
-               expect(permissionedDomainStoreServiceSpy.setField).not.toHaveBeenCalled();
-               expect(component.toggleInfoPanel.emit).not.toHaveBeenCalled();
+               expect(component.toggleInfoPanel.emit).toHaveBeenCalled();
+               expect(permissionedDomainStoreServiceSpy.setField).toHaveBeenCalledWith('domainMode', 'update');
+               expect(permissionedDomainStoreServiceSpy.setField).toHaveBeenCalledWith('domainId', 'domain123');
           });
 
           it('should select domain on deletePermissionedDomain tab', () => {

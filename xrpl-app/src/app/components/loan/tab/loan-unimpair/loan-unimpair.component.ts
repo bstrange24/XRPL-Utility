@@ -4,7 +4,6 @@ import { FormsModule } from '@angular/forms';
 import { NgIcon } from '@ng-icons/core';
 import { LucideAngularModule } from 'lucide-angular';
 import { FieldHelperComponent } from '../../../shared/field-helper/field-helper.component';
-import { ValidationErrorsComponent } from '../../../shared/validation-errors/validation-errors.component';
 import { SelectItem, SelectSearchDropdownComponent } from '../../../shared/ui-components/select-search-dropdown/select-search-dropdown.component';
 import { AppConstants } from '../../../../core/app.constants';
 import { LoanStoreService } from '../../../../services/loan/loan-store/loan-store.service';
@@ -14,7 +13,7 @@ import { LoanViewModelService } from '../../../../services/loan/loan-view-model/
 @Component({
      selector: 'app-loan-unimpair',
      standalone: true,
-     imports: [CommonModule, FormsModule, FieldHelperComponent, LucideAngularModule, NgIcon, SelectSearchDropdownComponent, ValidationErrorsComponent],
+     imports: [CommonModule, FormsModule, FieldHelperComponent, LucideAngularModule, NgIcon, SelectSearchDropdownComponent],
      templateUrl: './loan-unimpair.component.html',
      styleUrl: './loan-unimpair.component.css',
      changeDetection: ChangeDetectionStrategy.OnPush,
@@ -41,12 +40,14 @@ export class LoanUnimpairComponent {
      private isFormDirty = signal(false);
 
      readonly canUnimpairLoanChange = output<boolean>();
+     readonly validationErrorsChange = output<string[]>();
 
      showLoanSelectorHelper = signal(false);
 
      constructor() {
           effect(() => {
                this.canUnimpairLoanChange.emit(this.canUnimpairLoan());
+               this.validationErrorsChange.emit(this.validationErrorMessages());
           });
      }
 
@@ -71,10 +72,10 @@ export class LoanUnimpairComponent {
 
      public onLoanSelected(item: SelectItem | null) {
           this.isLoanSelectorTouched.set(true);
-           if (!item) {
-                this.loanSearchQuery.set('');
-                this.loanSearchInteracted.set(false);
-           }
+          if (!item) {
+               this.loanSearchQuery.set('');
+               this.loanSearchInteracted.set(false);
+          }
           this.isFormDirty.set(true);
 
           if (!item?.id) {

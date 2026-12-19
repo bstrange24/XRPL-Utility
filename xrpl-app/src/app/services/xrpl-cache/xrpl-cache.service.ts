@@ -23,6 +23,7 @@ export class XrplCacheService {
      // Optional: per-network TTL or custom TTLs
      private readonly ttlMap = new Map<string, number>();
      private readonly txCache = new Map<string, { data: any; timestamp: number }>();
+     private readonly txInflight = new Map<string, Promise<any>>();
 
      constructor(private readonly xrplService: XrplService) {}
 
@@ -372,10 +373,20 @@ export class XrplCacheService {
                return cached.data;
           }
 
-          const client = await this.getClient(() => this.xrplService.getClient());
-          const result = await this.xrplService.getTxData(client, txid);
-          this.txCache.set(txid, { data: result, timestamp: Date.now() });
-          return result;
+          const pending = this.txInflight.get(txid);
+          if (pending) return pending;
+          const request = (async () => {
+               try {
+                    const client = await this.getClient(() => this.xrplService.getClient());
+                    const result = await this.xrplService.getTxData(client, txid);
+                    this.txCache.set(txid, { data: result, timestamp: Date.now() });
+                    return result;
+               } finally {
+                    this.txInflight.delete(txid);
+               }
+          })();
+          this.txInflight.set(txid, request);
+          return request;
      }
 
      /** Pretty-print the entire cache – call it anywhere! */

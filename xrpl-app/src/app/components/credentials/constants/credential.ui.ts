@@ -1,18 +1,21 @@
 import { AppConstants } from '../../../core/app.constants';
 import { CredentialConfigTxDisplayType } from './credential.constants';
+import { CREDENTIAL_TAB } from './credential.constants';
 
 type IconType = 'ng-icon' | 'lucide-icon';
 
 // Tab configuration constants
-export const CREDENTIAL_TABS: {
+interface CredentialTabConfig {
      key: CredentialConfigTxDisplayType;
      label: string;
      icon: string;
      iconType: IconType;
      color: string;
      iconSize: string;
-}[] = [
-     {
+}
+
+const CREDENTIAL_TAB_CONFIG: Record<CredentialConfigTxDisplayType, CredentialTabConfig> = {
+     createCredential: {
           key: 'createCredential',
           label: 'Create Credentials',
           icon: 'heroPlusCircle',
@@ -20,7 +23,7 @@ export const CREDENTIAL_TABS: {
           color: '#10b981',
           iconSize: AppConstants.TAB_ICON_SIZE,
      },
-     {
+     acceptCredential: {
           key: 'acceptCredential',
           label: 'Accept Credentials',
           icon: 'copy-plus',
@@ -28,7 +31,7 @@ export const CREDENTIAL_TABS: {
           color: '#c084fc',
           iconSize: AppConstants.TAB_ICON_SIZE,
      },
-     {
+     verifyCredential: {
           key: 'verifyCredential',
           label: 'Verify Credentials',
           icon: 'shield-check',
@@ -36,7 +39,7 @@ export const CREDENTIAL_TABS: {
           color: '#fbbf24',
           iconSize: AppConstants.TAB_ICON_SIZE,
      },
-     {
+     deleteCredential: {
           key: 'deleteCredential',
           label: 'Delete Credentials',
           icon: 'heroTrash',
@@ -44,7 +47,16 @@ export const CREDENTIAL_TABS: {
           color: '#ef4444',
           iconSize: AppConstants.TAB_ICON_SIZE,
      },
-] as const;
+};
+
+export const CREDENTIAL_TABS: {
+     key: CredentialConfigTxDisplayType;
+     label: string;
+     icon: string;
+     iconType: IconType;
+     color: string;
+     iconSize: string;
+}[] = CREDENTIAL_TAB.map(key => CREDENTIAL_TAB_CONFIG[key]);
 
 // Tab meta information constants
 export const CREDENTIAL_TAB_META: Record<

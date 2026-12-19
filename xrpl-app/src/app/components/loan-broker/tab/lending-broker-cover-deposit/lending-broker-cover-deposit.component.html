@@ -1,7 +1,7 @@
-<div class="space-y-6">
-     <div class="card-base">
+<div class="card-stack card-stack--flush card-stack--divided">
+     <div class="card-section card-section--divided">
           <!-- Cover Deposit Form -->
-          <div class="space-y-6">
+          <div class="stack">
                <h4 class="section-heading">
                     <lucide-icon name="Building2" class="section-heading-icon-green"></lucide-icon>
                     Loan Broker Details
@@ -22,7 +22,7 @@
                          </div>
 
                          <div class="relative">
-                              <app-select-search-dropdown [items]="brokerItems()" [value]="selectedBrokerItem()" [showShortAddress]="false" (searchQueryChange)="handleBrokerSearchQueryChange($event)" (valueChange)="onBrokerSelected($event)" (isValid)="onBrokerSearchValidationChange($event)" placeholder="Search by Broker ID, Vault ID, or owner..." emptyMessage="No loan brokers available" />
+                              <app-select-search-dropdown [items]="brokerItems()" [value]="selectedBrokerItem()" [optionCardMode]="true" [showShortAddress]="false" (searchQueryChange)="handleBrokerSearchQueryChange($event)" (valueChange)="onBrokerSelected($event)" (isValid)="onBrokerSearchValidationChange($event)" placeholder="Search by Broker ID, Vault ID, or owner..." emptyMessage="No loan brokers available" />
                          </div>
                          <app-field-helper title="Select Broker" [items]="brokerSelectorHelperItems" [show]="showBrokerSelectorHelper" />
                     </div>
@@ -53,7 +53,7 @@
 
                <!-- Current Broker Details -->
                @if (selectedBrokerItem() && loanBrokerStoreService.selectedBrokerId()) {
-               <div class="rounded-2xl bg-gray-50 p-4 border border-gray-200">
+               <div class="selected-option-card rounded-2xl bg-gray-50 p-4 border border-gray-200">
                     <h5 class="text-sm font-semibold text-gray-700 mb-3">Broker Details</h5>
                     <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
                          <div>
@@ -89,7 +89,7 @@
 
                <!-- Deposit Fields -->
                @if (loanBrokerStoreService.selectedBrokerId()) {
-               <div class="space-y-6">
+               <div class="stack">
                     <!-- Amount -->
                     <div>
                          <div class="field-label">
@@ -188,4 +188,3 @@
 </div>
 
 <!-- Summary of validation errors -->
-<app-validation-errors [errors]="validationErrorMessages()" title="First-Loss Capital deposit validation issues:" />

@@ -1,4 +1,4 @@
-import { ChangeDetectionStrategy, Component, inject, signal, WritableSignal } from '@angular/core';
+import { ChangeDetectionStrategy, Component, effect, inject, output, signal, WritableSignal } from '@angular/core';
 import { FormsModule } from '@angular/forms';
 import { NgIcon } from '@ng-icons/core';
 
@@ -10,6 +10,8 @@ import { LucideAngularModule } from 'lucide-angular';
 import { RouterLink } from '@angular/router';
 import { SignTransationStoreService } from '../../../../services/sign-transactions/sign-transaction-store/sign-transation-store.service';
 import { SignTransactionValidatorService } from '../../../../services/shared/validators/sign-transaction-validator/sign-transaction-validator.service';
+import { SponsorshipTransactionOrchestratorService } from '../../../../services/sponsorship/sponsorship-transaction-orchestrator/sponsorship-transaction-orchestrator.service';
+import { WalletManagerService } from '../../../../services/wallets/manager/wallet-manager.service';
 
 @Component({
      selector: 'app-sponsorship-cosign',
@@ -20,6 +22,7 @@ import { SignTransactionValidatorService } from '../../../../services/shared/val
 })
 export class SponsorshipCosignComponent {
      readonly store = inject(SponsorshipStoreService);
+     readonly validationChange = output<string[]>();
      readonly fieldHelpers = SPONSORSHIP_FIELD_HELPERS;
      readonly showTransactionHelper = signal(false);
      readonly showSignedBlobHelper = signal(false);
@@ -27,10 +30,27 @@ export class SponsorshipCosignComponent {
      private readonly copyUtilService = inject(CopyUtilService);
      private readonly signTransactionStore = inject(SignTransationStoreService);
      private readonly signTransactionValidator = inject(SignTransactionValidatorService);
+     private readonly sponsorshipOrchestrator = inject(SponsorshipTransactionOrchestratorService);
+     private readonly walletManagerService = inject(WalletManagerService);
 
      updateInput(value: string): void {
           this.store.setField('signedTransactionInput', value);
           this.store.clearSignedTransaction();
+          if (!value.trim()) {
+               this.store.setField('cosignValidationError', '');
+               return;
+          }
+          const wallet = this.walletManagerService.getSelectedWallet();
+          if (!wallet) {
+               this.store.setField('cosignValidationError', 'Select the sponsor wallet first.');
+               return;
+          }
+          try {
+               this.sponsorshipOrchestrator.validateSponsorTransactionInput(value, wallet, this.store.cosignReferenceFee());
+               this.store.setField('cosignValidationError', '');
+          } catch (error) {
+               this.store.setField('cosignValidationError', error instanceof Error ? error.message : 'The transaction is invalid.');
+          }
      }
 
      toggleHelper(helper: WritableSignal<boolean>): void {
@@ -72,5 +92,12 @@ export class SponsorshipCosignComponent {
           if (!this.signTransactionValidator.isValidBlob(blob)) return;
 
           this.signTransactionStore.setPendingSignedBlob(blob);
+     }
+
+     constructor() {
+          effect(() => {
+               const error = this.store.cosignValidationError();
+               this.validationChange.emit(error ? [error] : []);
+          });
      }
 }

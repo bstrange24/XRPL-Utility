@@ -1,89 +1,129 @@
-<div class="tickets-workflow">
-     <section class="ticket-workflow-section">
-          <h4 class="section-heading">
-               <ng-icon name="heroTicket" class="section-heading-icon-green"></ng-icon>
-               Ticket Details
-          </h4>
+<div class="card-stack card-stack--flush card-stack--divided">
+     <!-- Ticket Delete Selector Card -->
+     <div class="card-section card-section--divided">
+          <div class="stack">
+               <h4 class="section-heading">
+                    <ng-icon name="heroTicket" class="section-heading-icon-green"></ng-icon>
+                    Ticket Details
+               </h4>
 
-          <!-- Ticket Selection Input -->
-          <div>
-               <div>
-                    <div class="field-label">
-                         <label for="ticketsToDelete" class="label-primary">Select Tickets to Delete <span class="text-red-500">*</span></label>
+               <!-- Ticket Selection Input -->
+               <div class="space-y-2">
+                    <div>
+                         <div>
+                              <div class="field-label">
+                                   <label for="ticketsToDelete" class="label-primary">Select Tickets to Delete <span class="text-red-500">*</span></label>
+                              </div>
+                         </div>
+
+                         <div class="flex items-center gap-2">
+                              <p class="text-secondary">Select available tickets to delete for the selected account.</p>
+                              <button type="button" (click)="toggleDeleteTicketHelper()" class="text-gray-400 hover:text-gray-600 pb-2">
+                                   <ng-icon name="heroQuestionMarkCircle" size="14" />
+                              </button>
+                         </div>
+
+                         <div class="relative" (clickOutside)="closeTicketDropdown()">
+                              <div class="relative">
+                                   <input
+                                        #ticketDropdownInput
+                                        type="text"
+                                        [value]="xrplTxOptionsStore.selectedTicketSequences().length > 0 ? '' : ticketStore.ticketSearchQuery()"
+                                        (input)="onTicketSearchInput($event)"
+                                        (focus)="openTicketDropdown()"
+                                        (keydown)="onTicketKeyDown($event)"
+                                        [placeholder]="xrplTxOptionsStore.selectedTicketSequences().length > 0 ? xrplTxOptionsStore.selectedTicketSequences().length + ' ticket(s) selected' : 'Search tickets by sequence...'"
+                                        class="w-full rounded-2xl border border-gray-200 px-4 py-3 pr-10 text-sm focus:border-green-500 focus:outline-none"
+                                        autocomplete="off"
+                                   />
+                                   <button class="absolute inset-y-0 right-0 flex items-center px-3 text-gray-400 hover:text-gray-600" (click)="toggleTicketDropdown()" type="button">
+                                        <lucide-icon name="chevron-down" size="18"></lucide-icon>
+                                   </button>
+                                   @if (xrplTxOptionsStore.selectedTicketSequences().length > 0) {
+                                   <span class="absolute right-10 top-1/2 -translate-y-1/2 rounded-full bg-blue-100 px-2 py-0.5 text-xs font-semibold text-blue-700 pointer-events-none">
+                                        {{ xrplTxOptionsStore.selectedTicketSequences().length }} selected
+                                   </span>
+                                   }
+                              </div>
+                         </div>
+
+                         <app-field-helper title="Select Tickets to Delete" [items]="deleteTicketHelperItems" [show]="showDeleteTicketHelper" />
                     </div>
 
-                    <div class="flex items-center gap-2">
-                         <p class="text-secondary">Select available tickets to delete for the selected account.</p>
-                         <button type="button" (click)="toggleDeleteTicketHelper()" class="text-gray-400 hover:text-gray-600 pb-2">
-                              <ng-icon name="heroQuestionMarkCircle" size="14" />
-                         </button>
-                    </div>
-               </div>
+                    <!-- Selected Tickets Chips -->
+                    @if (xrplTxOptionsStore.selectedTicketSequences().length > 0) {
+                    <section class="selected-tickets-section overflow-hidden rounded-2xl border border-gray-200 bg-white shadow-sm" aria-label="Selected tickets to delete">
+                         <div class="flex items-center justify-between border-b border-gray-100 bg-gray-50 px-4 py-3">
+                              <div class="flex items-center gap-2">
+                                   <span class="flex h-7 w-7 items-center justify-center rounded-lg bg-red-50 text-red-600">
+                                        <ng-icon name="heroTicket" size="16"></ng-icon>
+                                   </span>
+                                   <div>
+                                        <p class="text-sm font-semibold text-gray-900">Selected Tickets</p>
+                                        <p class="text-xs text-gray-500">{{ xrplTxOptionsStore.selectedTicketSequences().length }} ready to delete</p>
+                                   </div>
+                              </div>
+                              <button type="button" class="ticket-clear-all rounded-lg px-2 py-1 text-xs font-semibold text-red-600 transition-colors hover:bg-red-50 hover:text-red-700" (click)="clearAllSelections()">Clear all</button>
+                         </div>
 
-               <div class="relative mt-2" (clickOutside)="closeTicketDropdown()">
-                    <div class="relative">
-                         <input
-                              #ticketDropdownInput
-                              type="text"
-                              [value]="ticketStore.ticketSearchQuery()"
-                              (input)="onTicketSearchInput($event)"
-                              (focus)="openTicketDropdown()"
-                              (keydown)="onTicketKeyDown($event)"
-                              [placeholder]="xrplTxOptionsStore.selectedTicketSequences().length > 0 ? xrplTxOptionsStore.selectedTicketSequences().length + ' ticket(s) selected' : 'Search tickets by sequence...'"
-                              class="w-full rounded-2xl border border-gray-200 px-4 py-3 pr-10 text-sm focus:border-green-500 focus:outline-none"
-                              autocomplete="off"
-                         />
-                         <button class="absolute inset-y-0 right-0 flex items-center px-3 text-gray-400 hover:text-gray-600" (click)="toggleTicketDropdown()" type="button">
-                              <lucide-icon name="chevron-down" size="18"></lucide-icon>
-                         </button>
-                    </div>
-               </div>
-               <app-field-helper title="Select Tickets to Delete" [items]="deleteTicketHelperItems" [show]="showDeleteTicketHelper" />
-          </div>
-
-          <!-- Selected Tickets Chips -->
-          @if (xrplTxOptionsStore.selectedTicketSequences().length > 0) {
-          <div class="selected-tickets-section">
-               <!-- List of selected tickets -->
-               <div class="mb-2 flex flex-wrap gap-2">
-                    @for (ticketSeq of xrplTxOptionsStore.selectedTicketSequences(); track ticketSeq) {
-                    <div class="inline-flex items-center gap-1.5 rounded-md border border-gray-200 bg-white px-2 py-1 shadow-sm">
-                         <span class="font-mono text-sm text-gray-700">{{ ticketSeq }}</span>
-                         <button type="button" class="transition-opacity hover:opacity-75" (click)="toggleTicketSelection(ticketSeq)" aria-label="Remove ticket">
-                              <ng-icon name="heroXCircle" size="16" class="text-red-500"></ng-icon>
-                         </button>
-                    </div>
+                         <div class="divide-y divide-gray-100">
+                              @for (ticketSeq of xrplTxOptionsStore.selectedTicketSequences(); track ticketSeq) {
+                              <div class="group flex items-center gap-3 px-4 py-3 transition-colors hover:bg-gray-50">
+                                   <div class="ticket-sequence-badge flex h-9 shrink-0 items-center justify-center rounded-lg border border-gray-200 bg-white font-mono text-xs font-semibold text-gray-700 shadow-sm">{{ ticketSeq }}</div>
+                                   <div class="min-w-0 flex-1">
+                                        <div class="flex items-center gap-2">
+                                             <span class="text-xs font-semibold uppercase tracking-wide text-gray-500">Ticket {{ ticketSeq }}</span>
+                                             <span class="rounded-full px-2 py-0.5 text-xs font-semibold bg-blue-50 text-blue-700">TICKET</span>
+                                        </div>
+                                   </div>
+                                   <button type="button" class="ticket-remove-button flex h-8 w-8 shrink-0 items-center justify-center rounded-lg text-red-400 transition-colors hover:text-red-600" (click)="toggleTicketSelection(ticketSeq)" aria-label="Remove ticket">
+                                        <lucide-icon name="trash-2" size="16"></lucide-icon>
+                                   </button>
+                              </div>
+                              }
+                         </div>
+                    </section>
                     }
                </div>
-
-               <!-- Footer row -->
-               <div class="border-t border-gray-200 pt-2">
-                    <button type="button" class="text-sm font-medium text-red-600 transition-colors hover:text-red-700" (click)="clearAllSelections()">Clear all</button>
-               </div>
           </div>
-          }
-     </section>
+     </div>
 </div>
 
 <!-- Dropdown Template -->
 <ng-template #ticketDropdownTemplate>
-     <div class="absolute z-50 mt-1 w-full rounded-xl border border-gray-200 bg-white shadow-lg" (mousedown)="$event.stopPropagation()" (mouseleave)="ticketStore.setField('highlightedTicketIndex', -1)">
-          <div class="max-h-[340px] overflow-y-auto rounded-xl">
+     <div class="absolute z-50 mt-1 w-full overflow-hidden rounded-2xl border border-gray-200 bg-white shadow-2xl" (mousedown)="$event.stopPropagation()" (mouseleave)="ticketStore.setField('highlightedTicketIndex', -1)">
+          <div class="max-h-[340px] overflow-y-auto rounded-2xl">
                <!-- Header: Select All + Clear -->
-               <div class="sticky top-0 flex items-center justify-between border-b border-gray-200 bg-gray-50 px-4 py-2" (mouseenter)="ticketStore.setField('highlightedTicketIndex', -1)">
-                    <label class="flex cursor-pointer items-center gap-2 select-none text-sm font-semibold text-gray-700">
-                         <input type="checkbox" [checked]="ticketsViewModelService.allTicketsSelected()" (change)="toggleSelectAllTickets()" class="h-4 w-4 rounded border-gray-300 text-blue-600 focus:ring-blue-500" />
-                         <span>Select All</span>
-                    </label>
-                    <button class="text-sm font-medium text-red-600 transition-colors hover:text-red-700 disabled:opacity-50 disabled:cursor-not-allowed" (click)="clearAllSelections()" [disabled]="xrplTxOptionsStore.selectedTicketSequences().length === 0">Clear</button>
+               <div class="sticky top-0 z-10 flex items-center justify-between border-b border-gray-200 bg-white px-4 py-3" (mouseenter)="ticketStore.setField('highlightedTicketIndex', -1)">
+                    <div class="flex items-center gap-3">
+                         <label class="flex cursor-pointer items-center gap-2 select-none">
+                              <input type="checkbox" [checked]="ticketsViewModelService.allTicketsSelected()" (change)="toggleSelectAllTickets()" class="h-4 w-4 rounded border-gray-300 text-red-600 focus:ring-red-500" />
+                              <span class="text-sm font-semibold text-gray-800">Select all</span>
+                         </label>
+                         <span class="rounded-full bg-gray-100 px-2 py-0.5 text-xs font-medium text-gray-600">{{ filteredTickets().length }} ticket{{ filteredTickets().length === 1 ? '' : 's' }}</span>
+                    </div>
+                    <button class="ticket-dropdown-clear rounded-lg px-2 py-1 text-xs font-semibold text-red-600 transition-colors hover:bg-red-50 hover:text-red-700 disabled:cursor-not-allowed disabled:opacity-40" (click)="clearAllSelections()" [disabled]="xrplTxOptionsStore.selectedTicketSequences().length === 0">Clear</button>
                </div>
 
                <!-- Ticket Items -->
-               <div class="py-1">
+               <div class="space-y-1 p-2">
                     @for (ticket of filteredTickets(); track ticket) {
-                    <label class="flex cursor-pointer items-center gap-2.5 px-4 py-2.5 transition-colors hover:bg-gray-50" [class.bg-blue-50]="ticketStore.highlightedTicketIndex() === $index" (mouseenter)="ticketStore.setField('highlightedTicketIndex' ,$index)">
-                         <input type="checkbox" [checked]="xrplTxOptionsStore.selectedTicketSequences().includes(ticketsUtilService.convertToString(ticket))" (change)="toggleTicketSelection(ticket)" class="h-4 w-4 rounded border-gray-300 text-blue-600 focus:ring-blue-500" />
-                         <span class="font-mono text-sm text-gray-900">{{ ticket }}</span>
+                    <label
+                         class="ticket-dropdown-row group grid cursor-pointer grid-cols-[18px_44px_minmax(0,1fr)_auto] items-center gap-3 rounded-xl border border-transparent px-3 py-2.5 transition-colors hover:border-gray-200 hover:bg-gray-50"
+                         [class.border-red-100]="xrplTxOptionsStore.selectedTicketSequences().includes(ticketsUtilService.convertToString(ticket))"
+                         [class.bg-red-50]="xrplTxOptionsStore.selectedTicketSequences().includes(ticketsUtilService.convertToString(ticket))"
+                         [class.border-gray-200]="ticketStore.highlightedTicketIndex() === $index"
+                         [class.bg-gray-50]="ticketStore.highlightedTicketIndex() === $index"
+                         (mouseenter)="ticketStore.setField('highlightedTicketIndex' ,$index)"
+                    >
+                         <input type="checkbox" [checked]="xrplTxOptionsStore.selectedTicketSequences().includes(ticketsUtilService.convertToString(ticket))" (change)="toggleTicketSelection(ticket)" class="h-4 w-4 rounded border-gray-300 text-red-600 focus:ring-red-500" />
+                         <span class="flex h-8 w-11 items-center justify-center rounded-lg border border-gray-200 bg-white font-mono text-xs font-semibold text-gray-700 shadow-sm">{{ ticket }}</span>
+                         <span class="min-w-0">
+                              <span class="flex items-center gap-2">
+                                   <span class="text-xs font-semibold text-gray-500">Ticket {{ ticket }}</span>
+                                   <span class="rounded-full px-1.5 py-0.5 text-[10px] font-semibold bg-blue-50 text-blue-700">TICKET</span>
+                              </span>
+                         </span>
                     </label>
                     } @empty {
                     <div class="px-4 py-4 text-center text-sm text-gray-500">No tickets match your search</div>

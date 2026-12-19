@@ -3,7 +3,7 @@ import { TrustlineCurrencyService } from '../trustline-currency/trustline-curren
 import { TrustlineStoreService } from '../trustline-store/trustline-store.service';
 import { TransactionUiService } from '../../transaction-ui/transaction-ui.service';
 import { TrustlineActionTypes } from '../../../components/trustlines/constants/trustline.types';
-import { formatTrustlineAmount } from '../../../components/trustlines/constants/trustline.ui';
+import { evaluateTrustlineRemoval } from '../trustline-utils/trustline-util.service';
 import { WalletManagerService } from '../../wallets/manager/wallet-manager.service';
 import { CurrencyStoreService } from '../../currency/currency-store/currency-store.service';
 import Decimal from 'decimal.js';
@@ -60,6 +60,7 @@ export class TrustlineViewModelService {
 
      // Make sure this also respects self
      readonly isIssuerForSelected = computed(() => {
+          if (this.activeTab() === 'sendCurrency') return false;
           return this.isSelfTrustline(); // reuse the reliable one
      });
 
@@ -76,6 +77,8 @@ export class TrustlineViewModelService {
                     return allTrustlines;
                case 'removeTrustline':
                     return this.removableTrustlines(); // Already optimized
+               case 'sendCurrency':
+                    return allTrustlines.filter((tl: { balance: any }) => Number(tl.balance) > 0);
                case 'issueCurrency':
                     return isIssuer ? allTrustlines.filter((tl: { balance: any }) => Number(tl.balance) < 0) : allTrustlines.filter((tl: { balance: any }) => Number(tl.balance) > 0);
                case 'clawbackTokens':
@@ -170,6 +173,7 @@ export class TrustlineViewModelService {
 
                case 'removeTrustline':
                case 'issueCurrency':
+               case 'sendCurrency':
                case 'clawbackTokens':
                default:
                     countText = 'trustlines';
@@ -200,27 +204,30 @@ export class TrustlineViewModelService {
      });
 
      readonly actionButtonLabel = computed(() => {
+          if (this.activeTab() === 'sendCurrency') return 'Send Currency';
           if (this.isIssuerForSelected()) return 'Issue Tokens';
           else return 'Send Tokens';
      });
 
      readonly formTitle = computed(() => {
+          if (this.activeTab() === 'sendCurrency') return 'Send held tokens to destination';
           return this.isIssuerForSelected() ? 'Issue new tokens to destination' : 'Send held tokens to destination';
      });
 
      readonly hintText = computed(() => {
+          if (this.activeTab() === 'sendCurrency') return 'Send issued currency that this account already holds.';
           if (this.isIssuerForSelected()) return 'You are the issuer — this will increase the total supply of this currency.';
           else return 'You are sending tokens you already hold — not creating them.';
      });
 
      readonly isSplitLayout = computed(() => this.activeTab() === 'setTrustline' || this.activeTab() === 'removeTrustline');
 
-     readonly isPairedLayout = computed(() => this.activeTab() === 'issueCurrency' || this.activeTab() === 'clawbackTokens');
+     readonly isPairedLayout = computed(() => this.activeTab() === 'sendCurrency' || this.activeTab() === 'issueCurrency' || this.activeTab() === 'clawbackTokens');
 
      readonly currencyLayout = computed<'split' | 'paired'>(() => {
           const tab = this.activeTab();
           if (tab === 'setTrustline' || tab === 'removeTrustline') return 'split';
-          if (tab === 'issueCurrency' || tab === 'clawbackTokens') return 'paired';
+          if (tab === 'sendCurrency' || tab === 'issueCurrency' || tab === 'clawbackTokens') return 'paired';
           return 'paired';
      });
 
@@ -264,36 +271,17 @@ export class TrustlineViewModelService {
           const currency = this.currencyStoreService.currency();
           const issuer = this.currencyStoreService.issuer();
           const existingIOUs = this.trustlineStoreService.existingIOUs();
-
-          if (!currency || !issuer) {
-               return { canRemove: false, reasons: ['No currency or issuer selected'] };
-          }
-
-          if (this.isSelfTrustline()) {
-               return { canRemove: false, reasons: ['The selected wallet is the issuer of the selected currency. You cannot remove your own trustline.'] };
-          }
-
           const trustline = existingIOUs.find((tl: any) => tl.currency === currency && tl.issuer === issuer);
-
-          if (!trustline) {
-               return { canRemove: false, reasons: ['No trustline exists for this currency/issuer pair'] };
-          }
-
-          const balance = typeof trustline.balance === 'string' ? Number.parseFloat(trustline.balance) : Number(trustline.balance);
-          const limit = typeof trustline.limit === 'string' ? Number.parseFloat(trustline.limit) : Number(trustline.limit);
-          const reasons: string[] = [];
           const clearFlags = this.trustlineCurrencyService.flags();
+          const walletAddress = this.walletManager.getSelectedWallet()?.classicAddress;
 
-          if (balance !== 0) reasons.push(`Balance is ${formatTrustlineAmount(trustline.balance)} (must be 0 to remove)`);
-          // if (limit !== 0) reasons.push(`Limit is ${trustline.limit} (must be 0 to remove)`);
-          if (trustline.flags?.includes('Freeze') && !clearFlags.tfClearFreeze) reasons.push(`Trustline is frozen`);
-          if (trustline.flags?.includes('DeepFreeze') && !clearFlags.tfClearDeepFreeze) reasons.push(`Trustline is deep-frozen`);
-          if (trustline.flags?.includes('NoRipple') && !clearFlags.tfClearNoRipple) reasons.push(`NoRipple flag must be cleared first`);
-
-          return {
-               canRemove: reasons.length === 0,
-               reasons,
-          };
+          return evaluateTrustlineRemoval({
+               currency,
+               issuer,
+               walletAddress,
+               trustline,
+               clearFlags,
+          });
      });
 
      async forceRefreshBalance(): Promise<void> {

@@ -63,7 +63,6 @@ export const AppConstants = {
      TAB_META_INFO_ICON_SIZE: '25',
      XRP_CURRENCY: 'XRP',
      LAST_LEDGER_ADD_TIME: 20,
-     SIGN_TX_LAST_LEDGER_ADD_TIME: 1000,
      MAX_TOKEN_COUNT: 10_000_000_000_000_000n, // An arbitray large number - 10 quadrillion
      MAX_FEE: '12',
      MIN_FEE: '10',

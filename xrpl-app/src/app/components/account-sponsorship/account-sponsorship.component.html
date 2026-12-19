@@ -25,13 +25,13 @@
           <!-- Main Form Area -->
           <form #theForm="ngForm">
                @if (tab === 'manage') {
-               <app-sponsorship-manage [destinationItems]="destinationItems()" />
+               <app-sponsorship-manage [destinationItems]="destinationItems()" (validationChange)="validationErrors.set($event)" />
                } @else if (tab === 'transfer') {
-               <app-sponsorship-transfer [destinationItems]="destinationItems()" />
+               <app-sponsorship-transfer [destinationItems]="destinationItems()" (validationChange)="validationErrors.set($event)" />
                } @else if (tab === 'delete') {
-               <app-sponsorship-delete [destinationItems]="destinationItems()" />
+               <app-sponsorship-delete [destinationItems]="destinationItems()" (validationChange)="validationErrors.set($event)" />
                } @else if (tab === 'cosign') {
-               <app-sponsorship-cosign />
+               <app-sponsorship-cosign (validationChange)="validationErrors.set($event)" />
                } @else if (tab === 'ledger') {
                <app-sponsorship-ledger />
                }
@@ -41,6 +41,9 @@
 
                <!-- Action Buttons -->
                <div class="main-button-section" [class.sponsorship-action-bordered]="tab === 'cosign' || tab === 'ledger'">
+                    @if (validationErrors().length) {
+                    <app-validation-errors [errors]="validationErrors()" [title]="tab === 'cosign' ? 'Sponsorship co-sign validation issues:' : 'Sponsorship validation issues:'" />
+                    }
                     <app-button-tooltip [tooltipText]="getButtonTooltip()">
                          @if (tab === 'manage') {
                          <button type="button" class="btn-primary" [class.opacity-50]="!canPerformAction()" [disabled]="false" [attr.aria-disabled]="!canPerformAction()" [attr.tabindex]="!canPerformAction() ? 0 : null" (click)="canPerformAction() ? submitSponsorshipSet() : null">{{ sponsorshipViewModel.manageButtonLabel() }}</button>
@@ -58,7 +61,7 @@
                     <!-- Clear Fields -->
                     <div class="right-buttons">
                          <app-button-tooltip [tooltipText]="!isIdle() ? 'Wait for the current transaction to finish.' : ''">
-                              <button type="button" class="btn-secondary" [disabled]="!isIdle() || !hasWallets()" (click)="clearFields()">Clear Fields</button>
+                              <button type="button" class="btn-secondary" [disabled]="!isIdle() || !hasWallets()" (click)="clearFields()">Clear All Fields</button>
                          </app-button-tooltip>
                     </div>
                </div>

@@ -120,6 +120,11 @@ export class SendXrpTransactionOrchestratorService extends PerformanceBaseCompon
                const message = meta.successMessage({ orchestrator: this, account });
                this.xrplTransactionService.processTxFinalResult(finalResult, message, { success: true, hash: txHash });
 
+               const finalTransactionResult = finalResult?.meta?.TransactionResult;
+               if (finalTransactionResult !== 'tesSUCCESS') {
+                    return { success: false, hash: txHash, error: finalTransactionResult || 'Transaction failed on the XRP Ledger' };
+               }
+
                return { success: true, hash: txHash };
           } catch (err: any) {
                console.error(`[${type}] executeXrpPayment failed:`, err);

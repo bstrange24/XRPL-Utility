@@ -1,225 +1,237 @@
-<div class="space-y-6">
-     <div class="space-y-6">
-          <div class="mpt-mutable-fields-card card-base space-y-6">
+<div class="card-stack card-stack--flush card-stack--divided">
+     <div class="card-section card-section--divided">
+          <div class="stack">
                <h4 class="section-heading">
                     <lucide-icon name="gem" class="section-heading-icon-green"></lucide-icon>
                     MPT Issuance
                </h4>
 
-               <div>
-                    <div class="field-label">
-                         <label class="label-primary">Select MPT to Update <span class="text-red-500">*</span></label>
+               <div class="space-y-2">
+                    <div>
+                         <div class="field-label">
+                              <label class="label-primary">Select MPT to Update <span class="text-red-500">*</span></label>
+                         </div>
+                         <p class="text-secondary mb-2">Only MPT issuances owned by the selected wallet can be updated.</p>
+                         <app-select-search-dropdown [items]="viewModel.updateMptItems()" [value]="viewModel.selectedIssuerMptItem()" [optionCardMode]="true" (searchQueryChange)="onMptSearchQueryChange($event)" (valueChange)="onMptSelection($event)" placeholder="Search by issuance ID..." emptyMessage="No MPTs issued by this wallet" />
                     </div>
-                    <p class="text-secondary mb-2">Only MPT issuances owned by the selected wallet can be updated.</p>
-                    <app-select-search-dropdown [items]="viewModel.updateMptItems()" [value]="viewModel.selectedIssuerMptItem()" (valueChange)="onMptSelection($event)" placeholder="Search by issuance ID..." emptyMessage="No MPTs issued by this wallet" />
                </div>
 
                <div class="space-y-2">
-                    <div class="field-label">
-                         <label for="domainId" class="label-primary">Domain ID</label>
+                    <div>
+                         <div class="field-label">
+                              <label for="domainId" class="label-primary">Domain ID</label>
+                         </div>
+
+                         <div class="flex items-center gap-2">
+                              <p class="text-secondary">Select a Permissioned Domain owned by the selected account. This will scope the MPT transaction to that XRPL Permissioned Domain.</p>
+                              <button type="button" (click)="toggleDomainIdHelper()" class="text-gray-400 hover:text-gray-600 pb-2">
+                                   <ng-icon name="heroQuestionMarkCircle" size="14" />
+                              </button>
+                         </div>
+
+                         <div class="relative">
+                              <app-select-search-dropdown [items]="permissionedDomainItems()" [value]="selectedPermissionedDomainItem()" (searchQueryChange)="onDomainSearchQueryChange($event)" (valueChange)="onPermissionedDomainSelected($event)" placeholder="Select a Permissioned Domain ID..." emptyMessage="No Permissioned Domains found for this account" />
+                         </div>
+
+                         @if (permissionedDomainStoreService.domainId()) {
+                         <div class="mt-4 rounded-2xl border border-gray-100 bg-gray-50 p-4">
+                              <div class="flex items-start justify-between gap-4">
+                                   <div class="flex-1">
+                                        <p class="mb-1 text-xs font-semibold uppercase tracking-wider text-gray-500">Domain Validation</p>
+                                        <code class="block break-all font-mono text-sm text-gray-700">{{ permissionedDomainStoreService.domainId() }}</code>
+
+                                        @if (domainIdValidatorService.hasInvalidDomainId()) {
+                                        <p class="form-error">Must be a valid Permissioned Domain ID (hex string)</p>
+                                        }
+                                   </div>
+
+                                   <div class="text-right">
+                                        <p class="text-secondary">Length</p>
+                                        <p class="font-mono text-sm font-semibold" [class.text-red-600]="domainIdValidatorService.hasInvalidDomainId()" [class.text-green-600]="!domainIdValidatorService.hasInvalidDomainId()">{{ permissionedDomainStoreService.domainId().length || 0 }} / 64 chars</p>
+                                   </div>
+                              </div>
+                         </div>
+                         }
+
+                         <app-field-helper title="Domain ID" [items]="domainIdHelperItems" [show]="showDomainIdHelper" />
                     </div>
+               </div>
+
+               <div class="space-y-2">
+                    <h4 class="section-heading">
+                         <lucide-icon name="key-round" class="section-heading-icon-green"></lucide-icon>
+                         Confidential MPT Keys
+                    </h4>
 
                     <div class="flex items-center gap-2">
-                         <p class="text-secondary">Select a Permissioned Domain owned by the selected account. This will scope the MPT transaction to that XRPL Permissioned Domain.</p>
-                         <button type="button" (click)="toggleDomainIdHelper()" class="text-gray-400 hover:text-gray-600 pb-2">
-                              <ng-icon name="heroQuestionMarkCircle" size="14" />
-                         </button>
+                         <p class="text-secondary">Confidential MPT keys are used to encrypt balances and optionally allow auditing.</p>
                     </div>
 
-                    <div class="relative">
-                         <app-select-search-dropdown [items]="permissionedDomainItems()" [value]="selectedPermissionedDomainItem()" (valueChange)="onPermissionedDomainSelected($event)" placeholder="Select a Permissioned Domain ID..." emptyMessage="No Permissioned Domains found for this account" />
-                    </div>
-
-                    @if (permissionedDomainStoreService.domainId()) {
-                    <div class="mt-4 rounded-2xl border border-gray-100 bg-gray-50 p-4">
-                         <div class="flex items-start justify-between gap-4">
-                              <div class="flex-1">
-                                   <p class="mb-1 text-xs font-semibold uppercase tracking-wider text-gray-500">Domain Validation</p>
-                                   <code class="block break-all font-mono text-sm text-gray-700">{{ permissionedDomainStoreService.domainId() }}</code>
-
-                                   @if (domainIdValidatorService.hasInvalidDomainId()) {
-                                   <p class="form-error">Must be a valid Permissioned Domain ID (hex string)</p>
-                                   }
+                    <!-- <p class="text-sm text-gray-600">Confidential balances require an issuer encryption key. You can optionally register an auditor key in the same transaction. Keys cannot be changed after registration. Generated keys are available in this session; importing a saved key requires its private key, which cannot be recovered from the public key.</p> -->
+                    <div class="grid grid-cols-1 lg:grid-cols-2 gap-4">
+                         <div class="space-y-2">
+                              <label for="issuerEncryptionKey" class="label-primary">IssuerEncryptionKey (public)</label>
+                              <input id="issuerEncryptionKey" class="input-base" [class.border-red-500]="!!issuerEncryptionKeyError()" [(ngModel)]="issuerEncryptionKey" [ngModelOptions]="{ standalone: true }" placeholder="Compressed 33-byte public key (hex)" />
+                              @if (issuerEncryptionKeyError()) { <p class="form-error">{{ issuerEncryptionKeyError() }}</p> }
+                              <button type="button" class="btn-secondary" [disabled]="!mptStoreService.mptIssuanceId()" (click)="generateEncryptionKey('issuer')">Generate issuer keypair</button>
+                              <input type="password" class="input-base" [class.border-red-500]="!!issuerPrivateKeyError()" [ngModel]="issuerPrivateKeyInput()" (ngModelChange)="issuerPrivateKeyInput.set($event)" [ngModelOptions]="{ standalone: true }" placeholder="Import existing issuer private key (hex)" autocomplete="off" />
+                              @if (issuerPrivateKeyError()) { <p class="form-error">{{ issuerPrivateKeyError() }}</p> }
+                              <button type="button" class="btn-secondary" [disabled]="!mptStoreService.mptIssuanceId()" (click)="importEncryptionKeypair('issuer')">Import saved issuer private key</button>
+                              @if (generatedIssuerPrivateKey()) {
+                              <div class="rounded-xl border border-amber-200 bg-amber-50 p-3 text-xs text-amber-900">
+                                   <p class="font-semibold">Save this private key now. It cannot be recovered after leaving this session.</p>
+                                   <div class="mt-2 break-all font-mono">{{ generatedIssuerPrivateKey() }}</div>
+                                   <button type="button" class="btn-utility-small mt-2" (click)="copyGeneratedPrivateKey('issuer')">Copy private key</button>
                               </div>
-
-                              <div class="text-right">
-                                   <p class="text-secondary">Length</p>
-                                   <p class="font-mono text-sm font-semibold" [class.text-red-600]="domainIdValidatorService.hasInvalidDomainId()" [class.text-green-600]="!domainIdValidatorService.hasInvalidDomainId()">{{ permissionedDomainStoreService.domainId().length || 0 }} / 64 chars</p>
+                              }
+                         </div>
+                         <div class="space-y-2">
+                              <label for="auditorEncryptionKey" class="label-primary">AuditorEncryptionKey (optional public key)</label>
+                              <input id="auditorEncryptionKey" class="input-base" [class.border-red-500]="!!auditorEncryptionKeyError()" [(ngModel)]="auditorEncryptionKey" [ngModelOptions]="{ standalone: true }" placeholder="Compressed 33-byte public key (hex)" />
+                              @if (auditorEncryptionKeyError()) { <p class="form-error">{{ auditorEncryptionKeyError() }}</p> }
+                              <button type="button" class="btn-secondary" [disabled]="!mptStoreService.mptIssuanceId()" (click)="generateEncryptionKey('auditor')">Generate auditor keypair</button>
+                              <input type="password" class="input-base" [class.border-red-500]="!!auditorPrivateKeyError()" [ngModel]="auditorPrivateKeyInput()" (ngModelChange)="auditorPrivateKeyInput.set($event)" [ngModelOptions]="{ standalone: true }" placeholder="Import existing auditor private key (hex)" autocomplete="off" />
+                              @if (auditorPrivateKeyError()) { <p class="form-error">{{ auditorPrivateKeyError() }}</p> }
+                              <button type="button" class="btn-secondary" [disabled]="!mptStoreService.mptIssuanceId()" (click)="importEncryptionKeypair('auditor')">Import saved auditor private key</button>
+                              @if (generatedAuditorPrivateKey()) {
+                              <div class="rounded-xl border border-amber-200 bg-amber-50 p-3 text-xs text-amber-900">
+                                   <p class="font-semibold">Save this private key now. It cannot be recovered after leaving this session.</p>
+                                   <div class="mt-2 break-all font-mono">{{ generatedAuditorPrivateKey() }}</div>
+                                   <button type="button" class="btn-utility-small mt-2" (click)="copyGeneratedPrivateKey('auditor')">Copy private key</button>
                               </div>
+                              }
                          </div>
-                    </div>
-                    }
-
-                    <app-field-helper title="Domain ID" [items]="domainIdHelperItems" [show]="showDomainIdHelper" />
-               </div>
-          </div>
-
-          <div class="card-base space-y-4">
-               <h4 class="section-heading">
-                    <lucide-icon name="key-round" class="section-heading-icon-green"></lucide-icon>
-                    Confidential MPT Keys
-               </h4>
-               <p class="text-sm text-gray-600">Confidential balances require an issuer encryption key. You can optionally register an auditor key in the same transaction. Keys cannot be changed after registration. Generated keys are available in this session; importing a saved key requires its private key, which cannot be recovered from the public key.</p>
-               <div class="grid grid-cols-1 lg:grid-cols-2 gap-4">
-                    <div class="space-y-2">
-                         <label for="issuerEncryptionKey" class="label-primary">IssuerEncryptionKey (public)</label>
-                         <input id="issuerEncryptionKey" class="input-base" [(ngModel)]="issuerEncryptionKey" [ngModelOptions]="{ standalone: true }" placeholder="Compressed 33-byte public key (hex)" />
-                         <button type="button" class="btn-secondary" [disabled]="!mptStoreService.mptIssuanceId()" (click)="generateEncryptionKey('issuer')">Generate issuer keypair</button>
-                         <input type="password" class="input-base" [ngModel]="issuerPrivateKeyInput()" (ngModelChange)="issuerPrivateKeyInput.set($event)" [ngModelOptions]="{ standalone: true }" placeholder="Import existing issuer private key (hex)" autocomplete="off" />
-                         <button type="button" class="btn-secondary" [disabled]="!mptStoreService.mptIssuanceId()" (click)="importEncryptionKeypair('issuer')">Import saved issuer private key</button>
-                         @if (generatedIssuerPrivateKey()) {
-                         <div class="rounded-xl border border-amber-200 bg-amber-50 p-3 text-xs text-amber-900">
-                              <p class="font-semibold">Save this private key now. It cannot be recovered after leaving this session.</p>
-                              <div class="mt-2 break-all font-mono">{{ generatedIssuerPrivateKey() }}</div>
-                              <button type="button" class="btn-utility-small mt-2" (click)="copyGeneratedPrivateKey('issuer')">Copy private key</button>
-                         </div>
+                         @if (keyImportError()) {
+                         <p class="form-error">{{ keyImportError() }}</p>
                          }
                     </div>
-                    <div class="space-y-2">
-                         <label for="auditorEncryptionKey" class="label-primary">AuditorEncryptionKey (optional public key)</label>
-                         <input id="auditorEncryptionKey" class="input-base" [(ngModel)]="auditorEncryptionKey" [ngModelOptions]="{ standalone: true }" placeholder="Compressed 33-byte public key (hex)" />
-                         <button type="button" class="btn-secondary" [disabled]="!mptStoreService.mptIssuanceId()" (click)="generateEncryptionKey('auditor')">Generate auditor keypair</button>
-                         <input type="password" class="input-base" [ngModel]="auditorPrivateKeyInput()" (ngModelChange)="auditorPrivateKeyInput.set($event)" [ngModelOptions]="{ standalone: true }" placeholder="Import existing auditor private key (hex)" autocomplete="off" />
-                         <button type="button" class="btn-secondary" [disabled]="!mptStoreService.mptIssuanceId()" (click)="importEncryptionKeypair('auditor')">Import saved auditor private key</button>
-                         @if (generatedAuditorPrivateKey()) {
-                         <div class="rounded-xl border border-amber-200 bg-amber-50 p-3 text-xs text-amber-900">
-                              <p class="font-semibold">Save this private key now. It cannot be recovered after leaving this session.</p>
-                              <div class="mt-2 break-all font-mono">{{ generatedAuditorPrivateKey() }}</div>
-                              <button type="button" class="btn-utility-small mt-2" (click)="copyGeneratedPrivateKey('auditor')">Copy private key</button>
-                         </div>
-                         }
-                    </div>
-                    @if (keyImportError()) {
-                    <p class="form-error">{{ keyImportError() }}</p>
-                    }
                </div>
-          </div>
 
-          <div class="card-base space-y-6">
-               <h4 class="section-heading">
-                    <lucide-icon name="pencil" class="section-heading-icon-green"></lucide-icon>
-                    Mutable Fields
-               </h4>
+               <div class="space-y-2">
+                    <h4 class="section-heading">
+                         <lucide-icon name="pencil" class="section-heading-icon-green"></lucide-icon>
+                         Mutable Fields
+                    </h4>
 
-               <label class="mpt-mutable-option-row" [class.mpt-mutable-option-enabled]="updateMetadataEnabled">
+                    <label class="mpt-mutable-option-row" [class.mpt-mutable-option-enabled]="updateMetadataEnabled">
+                         <div>
+                              <div class="text-sm font-medium text-gray-900">Update MPTokenMetadata</div>
+                              <div class="text-xs text-gray-600">Replace metadata, or clear it by using an empty value.</div>
+                         </div>
+                         <input type="checkbox" [(ngModel)]="updateMetadataEnabled" />
+                    </label>
+
+                    @if (updateMetadataEnabled) {
                     <div>
-                         <div class="text-sm font-medium text-gray-900">Update MPTokenMetadata</div>
-                         <div class="text-xs text-gray-600">Replace metadata, or clear it by using an empty value.</div>
-                    </div>
-                    <input type="checkbox" [(ngModel)]="updateMetadataEnabled" />
-               </label>
-
-               @if (updateMetadataEnabled) {
-               <div>
-                    <div class="flex items-center justify-between mb-3">
-                         <label class="label-primary flex items-center gap-2">
-                              Token Metadata
-                              <a href="https://github.com/XRPLF/XRPL-Standards/tree/master/XLS-0089-multi-purpose-token-metadata-schema" target="_blank" rel="noopener noreferrer" class="text-blue-600 underline text-sm"> (XLS-89) </a>
-                         </label>
-                         <button type="button" (click)="formatJson()" class="btn-utility-small">
-                              <ng-icon name="heroClipboardDocumentList" size="16" class="text-gray-500 mr-1"></ng-icon>
-                              Format JSON
-                         </button>
-                    </div>
-                    <app-json-editor [value]="metaData" (valueChange)="onMetadataChanged($event)" #jsonEditor />
-                    <div class="mt-2 flex items-center justify-between rounded-xl bg-gray-50 px-3 py-2 text-xs">
-                         <span class="text-gray-600">Metadata size: <strong>{{ viewModel.metadataByteLength() }} / 1024 bytes</strong></span>
-                         @if (viewModel.metadataByteLength() > 1024) {
-                         <span class="font-medium text-red-600">Exceeded limit</span>
-                         }
-                    </div>
-               </div>
-               }
-
-               <label class="mpt-mutable-option-row" [class.mpt-mutable-option-enabled]="updateTransferFeeEnabled">
-                    <div>
-                         <div class="text-sm font-medium text-gray-900">Update TransferFee</div>
-                         <div class="text-xs text-gray-600">Set 0 to remove the transfer fee. Maximum is 50,000 (50%).</div>
-                    </div>
-                    <input type="checkbox" [(ngModel)]="updateTransferFeeEnabled" />
-               </label>
-
-               @if (updateTransferFeeEnabled) {
-               <div>
-                    <div class="field-label">
-                         <label for="mptTransferFee" class="label-primary">Transfer Fee</label>
-                         <div class="flex gap-2">
-                              @for (preset of transferFeePresets; track preset) {
-                              <button type="button" (click)="setPresetTransferFee(preset)" class="preset-amount-btn">{{ preset }}</button>
+                         <div class="flex items-center justify-between mb-3">
+                              <label class="label-primary flex items-center gap-2">
+                                   Token Metadata
+                                   <a href="https://github.com/XRPLF/XRPL-Standards/tree/master/XLS-0089-multi-purpose-token-metadata-schema" target="_blank" rel="noopener noreferrer" class="text-blue-600 underline text-sm"> (XLS-89) </a>
+                              </label>
+                              <button type="button" (click)="formatJson()" class="btn-utility-small">
+                                   <ng-icon name="heroClipboardDocumentList" size="16" class="text-gray-500 mr-1"></ng-icon>
+                                   Format JSON
+                              </button>
+                         </div>
+                         <app-json-editor [value]="metaData" (valueChange)="onMetadataChanged($event)" #jsonEditor />
+                         <div class="mt-2 flex items-center justify-between rounded-xl bg-gray-50 px-3 py-2 text-xs">
+                              <span class="text-gray-600">Metadata size: <strong>{{ viewModel.metadataByteLength() }} / 1024 bytes</strong></span>
+                              @if (viewModel.metadataByteLength() > 1024) {
+                              <span class="font-medium text-red-600">Exceeded limit</span>
                               }
                          </div>
                     </div>
-                    <div class="relative">
-                         <input id="mptTransferFee" type="text" inputmode="decimal" class="input-base-with-validation" app-focus-border [isValid]="mptValidator.isTransferFeeValid()" [isInvalid]="mptValidator.isTransferFeeInvalid()" (keydown)="utilsService.preventNegative($event)" (input)="amountValidatorService.onAmountInput($event,'mptTransferFee')" (keypress)="amountValidatorService.onAmountKeyPress($event)" [ngModel]="transferFee" (ngModelChange)="transferFee = $event" placeholder="0" />
-                         <app-input-icons [isValid]="mptValidator.isTransferFeeValid()" [isInvalid]="mptValidator.isTransferFeeInvalid()" [showClear]="transferFee !== null" (clear)="clearField('transferFee')" />
-                    </div>
-                    @if (mptValidator.isTransferFeeInvalid()) {
-                    <p class="form-error mt-2">{{ mptValidator.getTransferFeeErrorMessage() }}</p>
                     }
-               </div>
-               }
-          </div>
-     </div>
 
-     <div class="grid grid-cols-1 lg:grid-cols-2 gap-6 items-start">
-          <div class="card-base immutable-flags-card">
-               <div class="mb-4 flex items-center gap-2">
-                    <lucide-icon name="flag" size="18" class="section-heading-icon-green"></lucide-icon>
-                    <span class="text-sm font-semibold text-gray-900">Set Capabilities</span>
-               </div>
-               <p class="text-xs text-gray-600 mb-3">Set capabilites for the selected MPT</p>
-               <div class="mpt-update-flag-list">
-                    @for (option of capabilityOptions; track option.value) {
-                    <label class="mpt-update-flag-row" [attr.style]="isDark() ? 'border:0 !important;border-top:0 !important;border-right:0 !important;border-left:0 !important;border-bottom:1px solid #334155 !important;border-radius:0 !important;box-shadow:none !important;' : null" [class.mpt-update-flag-enabled]="hasCapability(option.value)" [class.opacity-70]="isExistingCapability(option.value)">
+                    <label class="mpt-mutable-option-row" [class.mpt-mutable-option-enabled]="updateTransferFeeEnabled">
                          <div>
-                              <div class="text-sm font-medium text-gray-900">{{ option.label }}</div>
-                              <div class="mt-0.5 font-mono text-xs text-gray-500">{{ option.hex }}</div>
-                              <div class="mt-0.5 text-xs text-gray-600">{{ option.description }}</div>
+                              <div class="text-sm font-medium text-gray-900">Update TransferFee</div>
+                              <div class="text-xs text-gray-600">Set 0 to remove the transfer fee. Maximum is 50,000 (50%).</div>
                          </div>
-                         <input type="checkbox" [checked]="hasCapability(option.value)" [disabled]="isExistingCapability(option.value)" (change)="toggleCapability(option.value)" />
+                         <input type="checkbox" [(ngModel)]="updateTransferFeeEnabled" />
                     </label>
-                    }
-               </div>
-               <div class="pt-4">
-                    <div class="flex items-center justify-between rounded-xl bg-gray-50 px-3 py-2">
-                         <span class="text-xs font-medium text-gray-600">Total Flags Value</span>
-                         <span class="font-mono text-sm font-semibold text-gray-800">
-                              {{ capabilityFlagsValue }}
-                              <span class="text-xs text-gray-400">({{ capabilityFlagsHex }})</span>
-                         </span>
-                    </div>
-               </div>
-          </div>
 
-          <div class="card-base">
-               <div class="mb-4 flex items-center gap-2">
-                    <lucide-icon name="lock" size="18" class="section-heading-icon-green"></lucide-icon>
-                    <span class="text-sm font-semibold text-gray-900">ImmutableFlags</span>
-               </div>
-               <p class="text-xs text-gray-600 mb-3">Once set, a capability or field can never be modified again.</p>
-               <div class="mpt-update-flag-list">
-                    @for (option of immutableOptions; track option.value) {
-                    <label class="mpt-update-flag-row" [attr.style]="isDark() ? 'border:0 !important;border-top:0 !important;border-right:0 !important;border-left:0 !important;border-bottom:1px solid #334155 !important;border-radius:0 !important;box-shadow:none !important;' : null" [class.mpt-update-immutable-enabled]="hasImmutable(option.value)" [class.opacity-70]="isExistingImmutable(option.value)">
-                         <div>
-                              <div class="text-sm font-medium text-gray-900">{{ option.label }}</div>
-                              <div class="mt-0.5 font-mono text-xs text-gray-500">{{ option.hex }}</div>
-                              <div class="mt-0.5 text-xs text-gray-600">{{ option.description }}</div>
+                    @if (updateTransferFeeEnabled) {
+                    <div>
+                         <div class="field-label">
+                              <label for="mptTransferFee" class="label-primary">Transfer Fee</label>
+                              <div class="flex gap-2">
+                                   @for (preset of transferFeePresets; track preset) {
+                                   <button type="button" (click)="setPresetTransferFee(preset)" class="preset-amount-btn">{{ preset }}</button>
+                                   }
+                              </div>
                          </div>
-                         <input type="checkbox" [checked]="hasImmutable(option.value)" [disabled]="isExistingImmutable(option.value)" (change)="toggleImmutable(option.value)" />
-                    </label>
+                         <div class="relative">
+                              <input id="mptTransferFee" type="text" inputmode="decimal" class="input-base-with-validation" app-focus-border [isValid]="mptValidator.isTransferFeeValid()" [isInvalid]="mptValidator.isTransferFeeInvalid()" (keydown)="utilsService.preventNegative($event)" (input)="amountValidatorService.onAmountInput($event,'mptTransferFee')" (keypress)="amountValidatorService.onAmountKeyPress($event)" [ngModel]="transferFee" (ngModelChange)="transferFee = $event" placeholder="0" />
+                              <app-input-icons [isValid]="mptValidator.isTransferFeeValid()" [isInvalid]="mptValidator.isTransferFeeInvalid()" [showClear]="transferFee !== null" (clear)="clearField('transferFee')" />
+                         </div>
+                         @if (mptValidator.isTransferFeeInvalid()) {
+                         <p class="form-error mt-2">{{ mptValidator.getTransferFeeErrorMessage() }}</p>
+                         }
+                    </div>
                     }
                </div>
-               <div class="pt-4">
-                    <div class="flex items-center justify-between rounded-xl bg-gray-50 px-3 py-2">
-                         <span class="text-xs font-medium text-gray-600">Total Flags Value</span>
-                         <span class="font-mono text-sm font-semibold text-gray-800">
-                              {{ immutableFlagsValue }}
-                              <span class="text-xs text-gray-400">({{ immutableFlagsHex }})</span>
-                         </span>
+
+               <div class="grid grid-cols-1 lg:grid-cols-2 gap-6 items-start">
+                    <div class="card-base immutable-flags-card">
+                         <div class="mb-4 flex items-center gap-2">
+                              <lucide-icon name="flag" size="18" class="section-heading-icon-green"></lucide-icon>
+                              <span class="text-sm font-semibold text-gray-900">Set Capabilities</span>
+                         </div>
+                         <p class="text-xs text-gray-600 mb-3">Set capabilites for the selected MPT</p>
+                         <div class="mpt-update-flag-list">
+                              @for (option of capabilityOptions; track option.value) {
+                              <label class="mpt-update-flag-row" [attr.style]="isDark() ? 'border:0 !important;border-top:0 !important;border-right:0 !important;border-left:0 !important;border-bottom:1px solid #334155 !important;border-radius:0 !important;box-shadow:none !important;' : null" [class.mpt-update-flag-enabled]="hasCapability(option.value)" [class.opacity-70]="isExistingCapability(option.value)">
+                                   <div>
+                                        <div class="text-sm font-medium text-gray-900">{{ option.label }}</div>
+                                        <div class="mt-0.5 font-mono text-xs text-gray-500">{{ option.hex }}</div>
+                                        <div class="mt-0.5 text-xs text-gray-600">{{ option.description }}</div>
+                                   </div>
+                                   <input type="checkbox" [checked]="hasCapability(option.value)" [disabled]="isExistingCapability(option.value)" (change)="toggleCapability(option.value)" />
+                              </label>
+                              }
+                         </div>
+                         <div class="pt-4">
+                              <div class="flex items-center justify-between rounded-xl bg-gray-50 px-3 py-2">
+                                   <span class="text-xs font-medium text-gray-600">Total Flags Value</span>
+                                   <span class="font-mono text-sm font-semibold text-gray-800">
+                                        {{ capabilityFlagsValue }}
+                                        <span class="text-xs text-gray-400">({{ capabilityFlagsHex }})</span>
+                                   </span>
+                              </div>
+                         </div>
+                    </div>
+
+                    <div class="card-base">
+                         <div class="mb-4 flex items-center gap-2">
+                              <lucide-icon name="lock" size="18" class="section-heading-icon-green"></lucide-icon>
+                              <span class="text-sm font-semibold text-gray-900">ImmutableFlags</span>
+                         </div>
+                         <p class="text-xs text-gray-600 mb-3">Once set, a capability or field can never be modified again.</p>
+                         <div class="mpt-update-flag-list">
+                              @for (option of immutableOptions; track option.value) {
+                              <label class="mpt-update-flag-row" [attr.style]="isDark() ? 'border:0 !important;border-top:0 !important;border-right:0 !important;border-left:0 !important;border-bottom:1px solid #334155 !important;border-radius:0 !important;box-shadow:none !important;' : null" [class.mpt-update-immutable-enabled]="hasImmutable(option.value)" [class.opacity-70]="isExistingImmutable(option.value)">
+                                   <div>
+                                        <div class="text-sm font-medium text-gray-900">{{ option.label }}</div>
+                                        <div class="mt-0.5 font-mono text-xs text-gray-500">{{ option.hex }}</div>
+                                        <div class="mt-0.5 text-xs text-gray-600">{{ option.description }}</div>
+                                   </div>
+                                   <input type="checkbox" [checked]="hasImmutable(option.value)" [disabled]="isExistingImmutable(option.value)" (change)="toggleImmutable(option.value)" />
+                              </label>
+                              }
+                         </div>
+                         <div class="pt-4">
+                              <div class="flex items-center justify-between rounded-xl bg-gray-50 px-3 py-2">
+                                   <span class="text-xs font-medium text-gray-600">Total Flags Value</span>
+                                   <span class="font-mono text-sm font-semibold text-gray-800">
+                                        {{ immutableFlagsValue }}
+                                        <span class="text-xs text-gray-400">({{ immutableFlagsHex }})</span>
+                                   </span>
+                              </div>
+                         </div>
                     </div>
                </div>
           </div>
      </div>
 </div>
 
-<app-validation-errors [errors]="updateValidationErrors()" title="MPT update validation issues:" />

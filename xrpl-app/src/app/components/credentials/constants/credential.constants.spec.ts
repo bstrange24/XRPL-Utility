@@ -25,12 +25,12 @@ describe('Credentials Constants', () => {
           it('should have values in correct order', () => {
                expect(CREDENTIAL_TAB[0]).toBe('createCredential');
                expect(CREDENTIAL_TAB[1]).toBe('acceptCredential');
-               expect(CREDENTIAL_TAB[2]).toBe('deleteCredential');
-               expect(CREDENTIAL_TAB[3]).toBe('verifyCredential');
+               expect(CREDENTIAL_TAB[2]).toBe('verifyCredential');
+               expect(CREDENTIAL_TAB[3]).toBe('deleteCredential');
           });
 
           it('should be readonly (as const)', () => {
-               expect(CREDENTIAL_TAB).toEqual(['createCredential', 'acceptCredential', 'deleteCredential', 'verifyCredential']);
+               expect(CREDENTIAL_TAB).toEqual(['createCredential', 'acceptCredential', 'verifyCredential', 'deleteCredential']);
           });
      });
 

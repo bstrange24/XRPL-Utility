@@ -7,6 +7,7 @@ export interface DidState {
      createdDids: boolean;
      existingDid: any[];
      regularKeySigningEnabled: boolean;
+     didFieldsDirty: boolean;
 }
 
 const initialState: DidState = {
@@ -16,6 +17,7 @@ const initialState: DidState = {
      createdDids: false,
      existingDid: [],
      regularKeySigningEnabled: false,
+     didFieldsDirty: false,
 };
 
 export const DidStoreService = signalStore(
@@ -43,6 +45,7 @@ export const DidStoreService = signalStore(
                     didData: '',
                     uriData: '',
                     didDocumentData: '',
+                    didFieldsDirty: true,
                });
           },
 

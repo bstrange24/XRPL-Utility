@@ -21,120 +21,107 @@
 
           <!-- Form -->
           <form #theForm="ngForm">
+               @if (!hasWallets()) {
+               <div class="mt-3 rounded-xl border border-amber-200 bg-amber-50 p-3" role="status">
+                    <p class="text-sm text-amber-800">No wallets exist. Create a wallet before continuing.</p>
+               </div>
+               }
                <div class="flex flex-col gap-6 lg:flex-row">
                     <!-- Main Form Area (Left) -->
                     <div class="min-w-0 flex-1">
                          <!-- Currency Flow Section -->
-                         @if (isCurrencyFlow() && !isDelegating()) {
-                         <div class="card-base currency-form-card">
-                              <app-currency-form-section
-                                   #currencyFormRef
-                                   [layout]="view.currencyLayout()"
-                                   [currencyItems]="view.currencyItems()"
-                                   [issuerItems]="view.issuerItems()"
-                                   [selectedCurrency]="view.selectedCurrencyItem()"
-                                   [selectedIssuer]="view.selectedIssuerItem()"
-                                   [amount]="currencyStore.amount()"
-                                   [currencyBalance]="view.displayedBalance()"
-                                   [activeTab]="tab"
-                                   [isReadOnly]="view.isAmountReadOnly()"
-                                   [trustlineAlreadyExist]="trustlineStore.trustlineAlreadyExist()"
-                                   (currencyChange)="onCurrencyChange($event)"
-                                   (issuerChange)="onIssuerChange($event)"
-                                   (amountChange)="currencyStore.setAmount($event)"
-                              >
-                              </app-currency-form-section>
-                         </div>
+                         <div class="card-section card-section--divided currency-form-card">
+                              <div class="stack">
+                                   @if (isCurrencyFlow() && !isDelegating()) {
+                                   <!-- <div class="stack"> -->
+                                   <app-currency-form-section
+                                        #currencyFormRef
+                                        [layout]="view.currencyLayout()"
+                                        [currencyItems]="view.currencyItems()"
+                                        [issuerItems]="view.issuerItems()"
+                                        [selectedCurrency]="view.selectedCurrencyItem()"
+                                        [selectedIssuer]="view.selectedIssuerItem()"
+                                        [amount]="currencyStore.amount()"
+                                        [currencyBalance]="view.displayedBalance()"
+                                        [activeTab]="tab"
+                                        [isReadOnly]="view.isAmountReadOnly()"
+                                        [trustlineAlreadyExist]="trustlineStore.trustlineAlreadyExist()"
+                                        (currencyChange)="onCurrencyChange($event)"
+                                        (issuerChange)="onIssuerChange($event)"
+                                        (amountChange)="currencyStore.setAmount($event)"
+                                        (validationChange)="onCurrencyValidationErrors($event)"
+                                   >
+                                   </app-currency-form-section>
+                                   <!-- </div> -->
 
-                         @if (tab === 'setTrustline' && trustlineViewModelService.isSelfTrustline()) {
-                         <div class="mt-3 rounded-xl border border-red-200 bg-red-50 p-3">
-                              <div class="flex items-center gap-2">
-                                   <ng-icon name="heroExclamationTriangle" size="20" class="text-red-600" />
-                                   <p class="text-sm text-red-800">You cannot set a trustline to yourself. Please select a different issuer.</p>
-                              </div>
-                         </div>
-                         }
-
-                         <!-- Trustline Exists Warning -->
-                         @if (tab === 'setTrustline' && trustlineViewModelService.doesTrustlineExist() && !trustlineViewModelService.isSelfTrustline()) {
-                         <div class="mt-3 rounded-xl border border-amber-200 bg-amber-50 p-3 trustline-exists-warning">
-                              <div class="flex items-center gap-2">
-                                   <ng-icon name="heroExclamationTriangle" size="20" class="text-amber-600" />
-                                   <p class="text-sm text-amber-800">Trustline already exists for this currency/issuer pair.</p>
-                              </div>
-                         </div>
-                         }
-
-                         <!-- Get the computed removal status -->
-                         @if (tab === 'removeTrustline') { @let removalStatus = trustlineViewModelService.canRemoveTrustline(); @if (this.hasWallets() && !removalStatus.canRemove) {
-                         <div class="mt-3 rounded-xl border border-red-200 bg-red-50 p-3 removal-validation-warning">
-                              <p class="mb-2 text-sm font-semibold text-red-800">Unable to remove trustline:</p>
-                              <ul class="ml-5 list-disc space-y-1 text-sm text-red-700">
-                                   @for (reason of removalStatus.reasons; track reason) {
-                                   <li>{{ reason }}</li>
-                                   }
-                              </ul>
-                         </div>
-                         } } }
-
-                         <!-- Special Tabs -->
-                         @if (tab === 'issueCurrency') {
-                         <div class="trustline-special-section" [style.padding-bottom]="'0.25rem'">
-                              <app-trustline-issue [activeTab]="tab" [view]="view" [destinationItems]="destinationItems()" [permissionedDomainItems]="permissionedDomainItems()" [selectedDestinationItem]="selectedDestinationItem()" [destinationSearchQuery]="destinationSearchQuery()" [canSubmit]="canSubmit()" (performAction)="performAction()" (clearFields)="clearInputFields()" (searchQueryChange)="handleSearchQueryChange($event)" (destinationChange)="handleDestinationChange($event)">
-                              </app-trustline-issue>
-                         </div>
-                         <!-- <div class="card-base pt-2.5 pb-2.5 trustline-issue-options">
-                              <div class="options">
-                                   <app-toggle-slider [checked]="txUiService.wantsOptions()" (checkedChange)="onOptionalFieldsToggled($event)"> Include optional fields in transaction </app-toggle-slider>
-                                   <button type="button" (click)="toggleOptionalFieldsHelper()" class="text-gray-400 hover:text-gray-600" title="Include optional fields in transaction">
-                                        <ng-icon name="heroQuestionMarkCircle" size="14"></ng-icon>
-                                   </button>
-                              </div>
-
-                              <app-field-helper title="Optional Fields" [items]="optionalFieldsHelperItems" [show]="showOptionalFieldsHelper" />
-
-                              @if (txUiService.wantsOptions()) {
-                              <div class="flex justify-between items-start">
-                                   <h3 class="section-heading">
-                                        <lucide-icon name="settings" class="section-heading-icon-green"></lucide-icon>
-                                        Optional Fields
-                                   </h3>
-                                   <button type="button" (click)="toggleOptionalFieldsHelper()" class="text-gray-400 hover:text-gray-600">
-                                        <ng-icon name="heroQuestionMarkCircle" size="14" />
-                                   </button>
-                              </div>
-
-                              <div class="side-by-side-fields">
-                                   <div>
-                                        <div class="field-label">
-                                             <label for="destinationTag" class="label-primary">Destination Tag</label>
-                                        </div>
+                                   @if (tab === 'setTrustline' && trustlineViewModelService.isSelfTrustline()) {
+                                   <div class="mt-3 rounded-xl border border-amber-200 bg-amber-50 p-3 trustline-exists-warning">
                                         <div class="flex items-center gap-2">
-                                             <p class="text-secondary">Destination Tag identifies the recipient within a shared address. Required if the receiving address belongs to an exchange or custodian.</p>
-                                             <button type="button" (click)="toggleDestinationTagHelper()" class="text-gray-400 hover:text-gray-600 pb-2">
-                                                  <ng-icon name="heroQuestionMarkCircle" size="14" />
-                                             </button>
+                                             <ng-icon name="heroExclamationTriangle" size="20" class="text-amber-600" />
+                                             <p class="text-sm text-amber-800">You cannot set a trustline to yourself. Please select a different issuer.</p>
                                         </div>
-                                        <input type="number" name="trustlineDestinationTag" class="input-base-with-validation" app-focus-border [isValid]="!isDestinationTagInvalid()" [isInvalid]="isDestinationTagInvalid()" [ngModel]="xrplTxOptionsStore.destinationTag()" (ngModelChange)="xrplTxOptionsStore.setField('destinationTag', $event)" placeholder="e.g. 1123456" step="1" min="0" max="4294967295" />
-                                        <app-field-helper title="Destination Tag" [items]="iouDestinationTagHelperItems" [show]="showIouDestinationTagHelper" />
                                    </div>
-                                   <div>
-                                        <div class="field-label">
-                                             <label for="trustlineDomainId" class="label-primary">Permissioned Domain</label>
+                                   }
+
+                                   <!-- Trustline Exists Warning -->
+                                   @if (tab === 'setTrustline' && trustlineViewModelService.doesTrustlineExist() && !trustlineViewModelService.isSelfTrustline()) {
+                                   <div class="mt-3 rounded-xl border border-amber-200 bg-amber-50 p-3 trustline-exists-warning">
+                                        <div class="flex items-center gap-2">
+                                             <ng-icon name="heroExclamationTriangle" size="20" class="text-amber-600" />
+                                             <p class="text-sm text-amber-800">Trustline already exists for this currency/issuer pair.</p>
                                         </div>
-                                        <p class="text-secondary">Select a Permissioned Domain owned by the selected account.</p>
-                                        <app-select-search-dropdown [items]="permissionedDomainItems()" [value]="selectedPermissionedDomainItem()" (valueChange)="onPermissionedDomainSelected($event)" placeholder="Select a Permissioned Domain ID..." emptyMessage="No Permissioned Domains found for this account" />
                                    </div>
+                                   }
+
+                                   <!-- Get the computed removal status -->
+                                   @if (tab === 'removeTrustline') { @let removalStatus = trustlineViewModelService.canRemoveTrustline(); @if (this.hasWallets() && !removalStatus.canRemove) {
+                                   <div class="mt-3 rounded-xl border border-red-200 bg-red-50 p-3 removal-validation-warning">
+                                        <p class="mb-2 text-sm font-semibold text-red-800">Unable to remove trustline:</p>
+                                        <ul class="ml-5 list-disc space-y-1 text-sm text-red-700">
+                                             @for (reason of removalStatus.reasons; track reason) {
+                                             <li>{{ reason }}</li>
+                                             }
+                                        </ul>
+                                   </div>
+                                   } } }
+
+                                   <!-- Special Tabs -->
+                                   @if (tab === 'sendCurrency' || tab === 'issueCurrency') {
+                                   <app-trustline-issue
+                                        [activeTab]="tab"
+                                        [view]="view"
+                                        [destinationItems]="destinationItems()"
+                                        [permissionedDomainItems]="permissionedDomainItems()"
+                                        [selectedDestinationItem]="selectedDestinationItem()"
+                                        [destinationSearchQuery]="destinationSearchQuery()"
+                                        [canSubmit]="canSubmit()"
+                                        (performAction)="performAction()"
+                                        (clearFields)="clearInputFields()"
+                                        (searchQueryChange)="handleSearchQueryChange($event)"
+                                        (destinationChange)="handleDestinationChange($event)"
+                                        (validationErrorsChange)="onSpecialValidationErrors($event)"
+                                   >
+                                   </app-trustline-issue>
+                                   } @if (tab === 'clawbackTokens') {
+                                   <app-trustline-clawback
+                                        [activeTab]="tab"
+                                        [view]="view"
+                                        [destinationItems]="destinationItems()"
+                                        [selectedDestinationItem]="selectedDestinationItem()"
+                                        [destinationSearchQuery]="destinationSearchQuery()"
+                                        [canSubmit]="canSubmit()"
+                                        (performAction)="performAction()"
+                                        (clearFields)="clearInputFields()"
+                                        (searchQueryChange)="handleSearchQueryChange($event)"
+                                        (destinationChange)="handleDestinationChange($event)"
+                                        (validationErrorsChange)="onSpecialValidationErrors($event)"
+                                   >
+                                   </app-trustline-clawback>
+                                   } @if (tab === 'addNewIssuers') {
+                                   <app-trustline-issuers (currencySelected)="onCurrencySelected($event)" (issuerSelected)="onIssuerSelected($event)" [isIdle]="isIdle()" />
+                                   }
                               </div>
-                              }
-                         </div> -->
-                         } @if (tab === 'clawbackTokens') {
-                         <div class="trustline-special-section">
-                              <app-trustline-clawback [activeTab]="tab" [view]="view" [destinationItems]="destinationItems()" [selectedDestinationItem]="selectedDestinationItem()" [destinationSearchQuery]="destinationSearchQuery()" [canSubmit]="canSubmit()" (performAction)="performAction()" (clearFields)="clearInputFields()" (searchQueryChange)="handleSearchQueryChange($event)" (destinationChange)="handleDestinationChange($event)"> </app-trustline-clawback>
                          </div>
-                         } @if (tab === 'addNewIssuers') {
-                         <app-trustline-issuers (currencySelected)="onCurrencySelected($event)" (issuerSelected)="onIssuerSelected($event)" [isIdle]="isIdle()" />
-                         }
                     </div>
 
                     <!-- Right Sidebar: Flags -->
@@ -148,7 +135,7 @@
                <!-- Transaction Options -->
                @if (tab !== 'addNewIssuers') {
                <div class="trustline-transaction-options">
-                    <app-transaction-options [showWhenTab]="['setTrustline', 'removeTrustline', 'issueCurrency', 'clawbackTokens']" [activeTab]="view.activeTab" [multiSigningEnabled]="accountConfiguratorStoreService.multiSigningEnabled()" [regularKeySigningEnabled]="accountConfiguratorStoreService.regularKeySigningEnabled()">
+                    <app-transaction-options [showWhenTab]="['setTrustline', 'removeTrustline', 'sendCurrency', 'issueCurrency', 'clawbackTokens']" [activeTab]="view.activeTab" [multiSigningEnabled]="accountConfiguratorStoreService.multiSigningEnabled()" [regularKeySigningEnabled]="accountConfiguratorStoreService.regularKeySigningEnabled()">
                          @if (tab === 'setTrustline') {
                          <app-toggle-slider delegateOption [checked]="isDelegateOptionEnabled()" (checkedChange)="onDelegateOptionToggled($event)"> Delegate </app-toggle-slider>
                          } @if (tab === 'setTrustline') {
@@ -159,23 +146,26 @@
                }
 
                <!-- Action Buttons -->
-               <div class="main-button-section mt-6">
+               @if (tab !== 'addNewIssuers') {
+               <div class="main-button-section">
+                    @if (combinedValidationErrors().length > 0) {
+                    <app-validation-errors [errors]="combinedValidationErrors()" [title]="tab === 'setTrustline' ? 'Trustline validation issues:' : tab === 'sendCurrency' || tab === 'issueCurrency' ? 'Trustline issue validation issues:' : tab === 'clawbackTokens' ? 'Trustline clawback validation issues:' : 'Trustline removal validation issues:'" />
+                    }
                     <app-button-tooltip [tooltipText]="getButtonTooltip()">
                          @if (tab === 'setTrustline') {
                          <button type="button" class="btn-green" [class.opacity-50]="!canPerformAction()" [attr.aria-disabled]="!canPerformAction()" [attr.tabindex]="!canPerformAction() ? 0 : null" (click)="canPerformAction() ? performAction() : null" [disabled]="false">{{ view.trustlineSetButtonLabel() }}</button>
                          } @else if (tab === 'removeTrustline') {
                          <button type="button" class="btn-red" [class.opacity-50]="!canPerformAction()" [attr.aria-disabled]="!canPerformAction()" [attr.tabindex]="!canPerformAction() ? 0 : null" (click)="canPerformAction() ? performAction() : null" [disabled]="false">{{ view.trustlineRemoveButtonLabel() }}</button>
-                         } @else if (tab === 'issueCurrency') {
+                         } @else if (tab === 'sendCurrency' || tab === 'issueCurrency') {
                          <button type="button" class="btn-primary" [class.opacity-50]="!canPerformAction()" [attr.aria-disabled]="!canPerformAction()" [attr.tabindex]="!canPerformAction() ? 0 : null" (click)="canPerformAction() ? performAction() : null" [disabled]="false">{{ view.actionButtonLabel() }}</button>
                          } @else if (tab === 'clawbackTokens') {
                          <button type="button" class="btn-blue" [class.opacity-50]="!canPerformAction()" [attr.aria-disabled]="!canPerformAction()" [attr.tabindex]="!canPerformAction() ? 0 : null" (click)="canPerformAction() ? performAction() : null" [disabled]="false">{{ view.clawbackButtonLabel() }}</button>
                          }
                     </app-button-tooltip>
 
-                    @if (tab !== 'addNewIssuers') {
-                    <button type="button" class="btn-secondary" (click)="clearInputFields()" [disabled]="!canSubmit()">Clear Fields</button>
-                    }
+                    <button type="button" class="btn-secondary" (click)="clearInputFields()" [disabled]="!canSubmit()">Clear All Fields</button>
                </div>
+               }
 
                <!-- Execution Time -->
                @if (executionTime()) {

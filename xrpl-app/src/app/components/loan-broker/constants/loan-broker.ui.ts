@@ -30,7 +30,7 @@ export const LOAN_BROKER_TABS: {
      },
      {
           key: 'coverDeposit',
-          label: 'Deposit / Withdrawl Cover',
+          label: 'Deposit / Withdraw Cover',
           icon: 'heroArrowDownCircle',
           iconType: 'ng-icon',
           color: '#10b981',
@@ -50,30 +50,6 @@ export const LOAN_BROKER_TABS: {
           icon: 'heroArrowDownCircle',
           iconType: 'ng-icon',
           color: '#ef4444',
-          iconSize: AppConstants.TAB_ICON_SIZE,
-     },
-     // {
-     //      key: 'modifyLoan',
-     //      label: 'Modify Loan',
-     //      icon: 'heroPencilSquare',
-     //      iconType: 'ng-icon',
-     //      color: '#10b981',
-     //      iconSize: AppConstants.TAB_ICON_SIZE,
-     // },
-     {
-          key: 'defaultLoan',
-          label: 'Default Loan',
-          icon: 'heroExclamationTriangle',
-          iconType: 'ng-icon',
-          color: '#ef4444',
-          iconSize: AppConstants.TAB_ICON_SIZE,
-     },
-     {
-          key: 'impairLoan',
-          label: 'Impair / Unimpair Loan',
-          icon: 'heroCheckCircle',
-          iconType: 'ng-icon',
-          color: '#10b981',
           iconSize: AppConstants.TAB_ICON_SIZE,
      },
 ] as const;
@@ -121,7 +97,7 @@ export const LOAN_BROKER_TAB_META: Record<
      coverDeposit: {
           icon: 'heroArrowDownCircle',
           colorClass: 'green-button-submenu',
-          title: 'Deposit / Withdrawl First-Loss Capital',
+          title: 'Deposit / Withdraw First-Loss Capital',
           desc: `Deposit First-Loss Capital into or withdraw it from the Loan Broker. Choose the action inside the form.`,
           color: '#10b981',
           iconType: 'ng-icon',

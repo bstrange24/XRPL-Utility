@@ -24,11 +24,12 @@ import { ButtonTooltipComponent } from '../../../shared/button-tooltip/button-to
 import { FocusBorderDirective } from '../../../../services/shared/focus-border/focus-border.directive';
 import { ThemeService } from '../../../../services/utils/theme/theme.service';
 import { toSignal } from '@angular/core/rxjs-interop';
+import { NgIcon } from '@ng-icons/core';
 
 @Component({
      selector: 'app-wallet-remove-custom-wallet',
      standalone: true,
-     imports: [CommonModule, FormsModule, SelectSearchDropdownComponent, LucideAngularModule, OverlayModule, ButtonTooltipComponent, FocusBorderDirective],
+     imports: [CommonModule, FormsModule, SelectSearchDropdownComponent, LucideAngularModule, OverlayModule, ButtonTooltipComponent, FocusBorderDirective, NgIcon],
      templateUrl: './wallet-remove-custom-wallet.component.html',
      styleUrl: './wallet-remove-custom-wallet.component.css',
      changeDetection: ChangeDetectionStrategy.OnPush,

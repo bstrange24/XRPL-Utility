@@ -11,6 +11,7 @@ import { NftUtilService } from '../nft-util/nft-util.service';
 import { NftOfferActionTypes } from '../../../components/nft-offers/constants/nft-offers.types';
 import * as xrpl from 'xrpl';
 import { XrplCacheService } from '../../xrpl-cache/xrpl-cache.service';
+import { normalizeNftOffer } from '../../../models/nft-offer.model';
 
 @Injectable({
      providedIn: 'root',
@@ -45,11 +46,9 @@ export class NftOffersTransactionViewModelService {
           let offers: any[] = [];
           switch (this.activeTab()) {
                case 'buyNft':
-               case 'buyNftOffer':
                     offers = this.nftCreateStoreService.existingBuyOffers();
                     break;
                case 'sellNft':
-               case 'sellNftOffer':
                case 'cancelNftOffer':
                     offers = this.nftCreateStoreService.existingSellOffers();
                     break;
@@ -61,14 +60,15 @@ export class NftOffersTransactionViewModelService {
 
           const offersToShow = true
                ? offers.map(o => {
+                      const normalized = normalizeNftOffer(o);
                       return {
-                           index: o.OfferIndex || o.nft_offer_index,
-                           nftId: o.NFTokenID || o.nftId,
-                           amount: typeof o.Amount === 'string' ? xrpl.dropsToXrp(o.Amount) + ' XRP' : o.Amount,
-                           counterparty: o.Owner || o.owner || o.Destination || o.buyer,
-                           isSell: !!(o.Flags & 1),
-                           expiration: o.Expiration,
-                           isExpired: o.isExpired, // Add this field
+                           index: normalized.offerIndex,
+                           nftId: normalized.nftId,
+                           amount: typeof normalized.amount === 'string' && normalized.amount !== '' ? xrpl.dropsToXrp(normalized.amount) + ' XRP' : normalized.amount,
+                           counterparty: normalized.counterparty,
+                           isSell: normalized.isSell,
+                           expiration: normalized.expiration,
+                           isExpired: normalized.isExpired,
                       };
                  })
                : [];
@@ -86,20 +86,32 @@ export class NftOffersTransactionViewModelService {
      offerItems = computed(() => {
           return this.nftCreateStoreService.existingSellOffers().map(o => {
                let display = '';
+               let badge = '';
 
                // Check if Amount is an object (IOU token) or string (XRP)
                if (typeof o.Amount === 'object' && o.Amount !== null) {
                     // Handle IOU token
                     display = `${o.Amount.value} ${o.Amount.currency} offer (issuer: ${o.Amount.issuer.slice(0, 6)}...${o.Amount.issuer.slice(-4)})`;
+                    badge = `${o.Amount.value} ${o.Amount.currency}`;
                } else {
                     // Handle XRP
                     display = `${xrpl.dropsToXrp(o.Amount)} XRP offer`;
+                    badge = `${xrpl.dropsToXrp(o.Amount)} XRP`;
                }
+               const badgeTone: 'blue' = 'blue';
 
                return {
                     id: o.OfferIndex,
                     display: display,
                     secondary: o.NFTokenID.slice(0, 12) + '...' + o.NFTokenID.slice(-10),
+                    title: 'NFT Offer',
+                    icon: 'layers',
+                    badge,
+                    badgeTone,
+                    detailFields: [
+                         { label: 'NFT Offer ID', value: o.OfferIndex },
+                         { label: 'NFT ID', value: o.NFTokenID },
+                    ],
                     isCurrentAccount: false,
                     isCurrentCode: false,
                     isCurrentToken: false,

@@ -177,6 +177,11 @@ export type EscrowDropdownItem = {
      id: string;
      display: string;
      secondary: string;
+     title?: string;
+     icon?: string;
+     badge?: string;
+     badgeTone?: 'green' | 'blue' | 'orange' | 'red' | 'gray';
+     detailFields?: Array<{ label: string; value: string }>;
      // optional: rawEscrow?: any;  // if you need to look up later
 };
 

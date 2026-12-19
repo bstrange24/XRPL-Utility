@@ -431,6 +431,17 @@ describe('XrplService', () => {
      // });
 
      describe('getAccountObjects', () => {
+          it('collects all pages from the same validated ledger', async () => {
+               const request = jasmine.createSpy().and.returnValues(
+                    Promise.resolve({ result: { account_objects: [{ index: 'first' }], ledger_index: 42, marker: 'next' } }),
+                    Promise.resolve({ result: { account_objects: [{ index: 'second' }], ledger_index: 42 } })
+               );
+
+               const result = await service.getAccountObjects({ request } as any, 'rAddress', 'validated', 'escrow');
+
+               expect(result.result.account_objects.length).toBe(2);
+               expect(request.calls.mostRecent().args[0]).toEqual(jasmine.objectContaining({ ledger_index: 42, marker: 'next' }));
+          });
           it('should fetch account objects without type', async () => {
                const mockClient = { request: jasmine.createSpy().and.resolveTo({ result: { account_objects: [] } }) } as any;
                await service.getAccountObjects(mockClient, 'rAddress', 'validated', '');
@@ -598,6 +609,16 @@ describe('XrplService', () => {
      });
 
      describe('getEscrowBySequence', () => {
+          it('returns the ticket sequence for ticket-created escrows', async () => {
+               spyOn(service, 'getAccountObjects').and.resolveTo({
+                    result: { account_objects: [{ PreviousTxnID: 'txHash' }] },
+               } as any);
+               spyOn(service, 'getTxData').and.resolveTo({ result: { tx_json: { Sequence: 0, TicketSequence: 12345 } } } as any);
+
+               const result = await service.getEscrowBySequence({} as any, 'rAddress', 12345);
+
+               expect(result.Sequence).toBe(12345);
+          });
           it('should fetch escrow by sequence', async () => {
                const mockClient = {} as any;
                const escrowObj = { PreviousTxnID: 'tx123', Amount: '1000000' };

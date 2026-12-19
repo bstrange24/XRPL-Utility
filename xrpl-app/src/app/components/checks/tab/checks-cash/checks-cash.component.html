@@ -1,38 +1,39 @@
-<div class="space-y-6">
-     <div class="card-base">
-          <h4 class="section-heading">
-               <lucide-icon name="file-check" class="section-heading-icon-green"></lucide-icon>
-               Check Details
-          </h4>
+<div class="card-stack card-stack--flush card-stack--divided">
+     <!-- Selection Card -->
+     <div class="card-section card-section--divided">
+          <div class="stack">
+               <h4 class="section-heading">
+                    <lucide-icon name="file-check" class="section-heading-icon-green"></lucide-icon>
+                    Check Details
+               </h4>
 
-          <!-- Selection Dropdown -->
-          <div>
-               <div class="field-label">
-                    <label for="selectCheckToCash" class="label-primary">Select Check to Cash <span class="text-red-500">*</span></label>
+               <!-- Selection Dropdown -->
+               <div class="space-y-2">
+                    <div>
+                         <div class="field-label">
+                              <label for="selectCheckToCash" class="label-primary">Select Check to Cash <span class="text-red-500">*</span></label>
+                         </div>
+
+                         <div class="flex items-center gap-2">
+                              <p class="text-secondary">Check ID generated when the check was created.</p>
+                              <button type="button" (click)="toggleCheckSelectorHelper()" class="text-gray-400 hover:text-gray-600 pb-2">
+                                   <ng-icon name="heroQuestionMarkCircle" size="14" />
+                              </button>
+                         </div>
+
+                         <div class="relative">
+                              <app-select-search-dropdown [resetTrigger]="resetTrigger()" [items]="checksTransactionViewModelService.checkItems()" [value]="checksTransactionViewModelService.selectedCheckItem()" [optionCardMode]="true" (searchQueryChange)="handleCheckSearchQueryChange($event)" (valueChange)="onCheckSelected($event)" (isValid)="onCheckValidationChange($event)" placeholder="Search by amount, address, or Check ID..." emptyMessage="No checks available" />
+                         </div>
+
+                         <app-field-helper title="Select Check to Cash" [items]="checkCashSelectorHelperItems" [show]="showCheckCashSelectorHelper" />
+                    </div>
                </div>
 
-               <div class="flex items-center gap-2">
-                    <p class="text-secondary">Check ID generated when the check was created.</p>
-                    <button type="button" (click)="toggleCheckSelectorHelper()" class="text-gray-400 hover:text-gray-600 pb-2">
-                         <ng-icon name="heroQuestionMarkCircle" size="14" />
-                    </button>
-               </div>
-
-               <div class="relative">
-                    <app-select-search-dropdown [items]="checksTransactionViewModelService.checkItems()" [value]="checksTransactionViewModelService.selectedCheckItem()" (searchQueryChange)="handleCheckSearchQueryChange($event)" (valueChange)="onCheckSelected($event)" (isValid)="onCheckValidationChange($event)" placeholder="Search by amount, address, or Check ID..." emptyMessage="No checks available" />
-               </div>
-
-               <app-field-helper title="Select Check to Cash" [items]="checkCashSelectorHelperItems" [show]="showCheckCashSelectorHelper" />
-          </div>
-     </div>
-
-     <!-- Check Details Card -->
-     @if (checksTransactionViewModelService.selectedFullCheckForCash()) {
-     <div class="card-base">
+               <!-- Check Details Card -->
+               <!-- @if (checksTransactionViewModelService.selectedFullCheckForCash()) {
+     <div class="card-section card-section--divided stack">
           <div class="space-y-6">
-               <!-- Creator + Issuer -->
                <div class="side-by-side-fields">
-                    <!-- Check Index -->
                     <div>
                          <div class="field-label">
                               <label for="checkindexID" class="label-primary">Check Index (ID)</label>
@@ -51,7 +52,6 @@
                          <app-field-helper title="Check Index" [items]="checkIndexHelperItems" [show]="showCheckIndexHelper" />
                     </div>
 
-                    <!-- Amount (Read-only display) -->
                     <div>
                          <div class="field-label">
                               <label for="checkAmount" class="label-primary">Check Amount</label>
@@ -70,7 +70,6 @@
                          <app-field-helper title="Original Amount" [items]="checkOriginalAmountHelperItems" [show]="showCheckOriginalAmountHelper" />
                     </div>
 
-                    <!-- Check Creator (Sender) -->
                     <div>
                          <div class="field-label">
                               <label for="checkCreator" class="label-primary">Check Creator</label>
@@ -89,7 +88,6 @@
                          <app-field-helper title="Check Creator" [items]="checkCreatorHelperItems" [show]="showCheckCreatorHelper" />
                     </div>
 
-                    <!-- Issuer (only for IOU) -->
                     @if (checksTransactionViewModelService.isIOUCheck()) {
                     <div>
                          <div class="field-label">
@@ -112,63 +110,63 @@
                </div>
           </div>
      </div>
-     }
+     } -->
 
-     <!-- Amount Input (Keep your existing editable field) -->
-     @if (checksTransactionViewModelService.selectedFullCheckForCash()) {
-     <div class="card-base">
-          <div>
-               <div class="field-label">
-                    <label for="amountToCash" class="label-primary">Amount to Cash <span class="text-red-500">*</span></label>
+               <!-- Amount Input (Keep your existing editable field) -->
+               @if (checksTransactionViewModelService.selectedFullCheckForCash()) {
+               <!-- <div class="card-base" style="margin-top: 10px; margin-bottom: 10px"> -->
+               <div>
+                    <div class="field-label">
+                         <label for="amountToCash" class="label-primary">Amount to Cash <span class="text-red-500">*</span></label>
+                    </div>
+
+                    <div class="flex items-center gap-2">
+                         <p class="text-secondary">Amount, in XRP or token, to cash.</p>
+                         <button type="button" (click)="toggleDeliverMinHelper()" class="text-gray-400 hover:text-gray-600 pb-2">
+                              <ng-icon name="heroQuestionMarkCircle" size="14" />
+                         </button>
+                    </div>
+
+                    <div class="relative">
+                         <input
+                              type="text"
+                              inputmode="decimal"
+                              class="input-base-with-validation"
+                              app-focus-border
+                              [isValid]="amountValidatorService.isCheckAmountValid() && amount !== null && amount !== undefined && amount.trim().length > 0"
+                              [isInvalid]="amountValidatorService.isCheckAmountInvalid() && amount !== null && amount !== undefined && amount.trim().length > 0"
+                              (keydown)="utilsService.preventNegative($event)"
+                              (focus)="isFocused.set(true)"
+                              (input)="amountValidatorService.onAmountInput($event, 'checks')"
+                              (blur)="amountValidatorService.onAmountBlur($event, 'checks'); isFocused.set(false)"
+                              (keypress)="amountValidatorService.onAmountKeyPress($event)"
+                              [ngModel]="amount"
+                              (ngModelChange)="amount = $event"
+                              placeholder="e.g. 10.5"
+                         />
+
+                         <!-- Icons Container -->
+                         <app-input-icons [isValid]="amountValidatorService.isCheckAmountValid() && !!amount && amount.length > 0" [isInvalid]="amountValidatorService.isCheckAmountInvalid() && !!amount && amount.length > 0" [showClear]="!!amount" (clear)="this.checksStoreService.setField('amount', '')" />
+                    </div>
+
+                    <!-- Error Message -->
+                    @if (checkValidatorService.getAmountErrorMessage()) {
+                    <p class="form-error mt-2">{{ checkValidatorService.getAmountErrorMessage() }}</p>
+                    }
+
+                    <app-field-helper title="DeliverMin" [items]="deliverMinHelperItems" [show]="showDeliverMinHelper" />
                </div>
+               <!-- </div> -->
 
-               <div class="flex items-center gap-2">
-                    <p class="text-secondary">Amount, in XRP or token, to cash.</p>
-                    <button type="button" (click)="toggleDeliverMinHelper()" class="text-gray-400 hover:text-gray-600 pb-2">
-                         <ng-icon name="heroQuestionMarkCircle" size="14" />
-                    </button>
-               </div>
-
-               <div class="relative">
-                    <input
-                         type="text"
-                         inputmode="decimal"
-                         class="input-base-with-validation"
-                         app-focus-border
-                         [isValid]="amountValidatorService.isCheckAmountValid() && amount !== null && amount !== undefined && amount.trim().length > 0"
-                         [isInvalid]="amountValidatorService.isCheckAmountInvalid() && amount !== null && amount !== undefined && amount.trim().length > 0"
-                         (keydown)="utilsService.preventNegative($event)"
-                         (focus)="isFocused.set(true)"
-                         (input)="amountValidatorService.onAmountInput($event, 'checks')"
-                         (blur)="amountValidatorService.onAmountBlur($event, 'checks'); isFocused.set(false)"
-                         (keypress)="amountValidatorService.onAmountKeyPress($event)"
-                         (input)="amountValidatorService.onAmountInput($event, 'checks')"
-                         [ngModel]="amount"
-                         (ngModelChange)="amount = $event"
-                         placeholder="e.g. 10.5"
-                    />
-
-                    <!-- Icons Container -->
-                    <app-input-icons [isValid]="amountValidatorService.isCheckAmountValid() && !!amount && amount.length > 0" [isInvalid]="amountValidatorService.isCheckAmountInvalid() && !!amount && amount.length > 0" [showClear]="!!amount" (clear)="this.checksStoreService.setField('amount', '')" />
-               </div>
-
-               <!-- Error Message -->
-               @if (checkValidatorService.getAmountErrorMessage()) {
-               <p class="form-error mt-2">{{ checkValidatorService.getAmountErrorMessage() }}</p>
+               @if (checksTransactionViewModelService.selectedCheckIsExpired()) {
+               <app-error-message [errorMessage]="'This check has expired and can only be canceled.'"></app-error-message>
                }
 
-               <app-field-helper title="DeliverMin" [items]="deliverMinHelperItems" [show]="showDeliverMinHelper" />
+               <!-- Use DeliverMin Toggle -->
+               <!-- <div class="card-section card-section--divided stack"> -->
+               <app-toggle-slider [checked]="checkStoreService.useDeliverMin()" (checkedChange)="checkStoreService.setField('useDeliverMin', $event)"> Use DeliverMin (partial payments) </app-toggle-slider>
+               <!-- </div> -->
+               }
           </div>
      </div>
-
-     <!-- Use DeliverMin Toggle -->
-     <div class="card-base pt-2.5 pb-2.5">
-          <app-toggle-slider [checked]="checkStoreService.useDeliverMin()" (checkedChange)="checkStoreService.setField('useDeliverMin', $event)"> Use DeliverMin (partial payments) </app-toggle-slider>
-     </div>
-     } @if (checksTransactionViewModelService.selectedCheckIsExpired()) {
-     <app-error-message [errorMessage]="'This check has expired and can only be canceled.'"></app-error-message>
-     }
 </div>
-
-<!-- Summary of validation errors -->
-<app-validation-errors [errors]="validationErrorMessagesForCash()" title="Check cash validation issues:" />

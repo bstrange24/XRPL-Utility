@@ -734,7 +734,7 @@ export class UtilsService {
           let signerQuorum;
           const signerAccounts: string[] = [];
 
-          const accountObjectsArray = accountObjects.result?.account_objects;
+          const accountObjectsArray = accountObjects?.result?.account_objects;
           if (!Array.isArray(accountObjectsArray)) return [];
 
           for (const obj of accountObjectsArray) {
@@ -757,7 +757,7 @@ export class UtilsService {
      }
 
      getAccountTickets(accountObjects: xrpl.AccountObjectsResponse): string[] {
-          const objects = accountObjects.result?.account_objects;
+          const objects = accountObjects?.result?.account_objects;
           if (!Array.isArray(objects)) return [];
 
           const tickets = objects.reduce((acc: number[], obj) => {

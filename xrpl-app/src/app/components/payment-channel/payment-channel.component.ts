@@ -1,6 +1,6 @@
-import { Component, OnInit, inject, ChangeDetectionStrategy, OnDestroy, effect, signal, computed, input } from '@angular/core';
+import { Component, OnInit, inject, ChangeDetectionStrategy, OnDestroy, effect, signal, computed, input, ViewChild } from '@angular/core';
 import { CommonModule } from '@angular/common';
-import { FormsModule } from '@angular/forms';
+import { FormsModule, NgForm } from '@angular/forms';
 import { LucideAngularModule } from 'lucide-angular';
 import { OverlayModule } from '@angular/cdk/overlay';
 import * as xrpl from 'xrpl';
@@ -46,16 +46,19 @@ import { PaymentChannelSignatureContextService } from '../../services/payment-ch
 import { ConnectionGuardService } from '../../services/shared/connection-guard/connection-guard.service';
 import { RightPanelService } from '../../services/utils/right-panel/right-panel.service';
 import { ButtonTooltipComponent } from '../shared/button-tooltip/button-tooltip.component';
+import { DialogService } from '../../services/shared/dialog/dialog.service';
+import { ValidationErrorsComponent } from '../shared/validation-errors/validation-errors.component';
 
 @Component({
      selector: 'app-account',
      standalone: true,
-     imports: [CommonModule, FormsModule, LucideAngularModule, ButtonTooltipComponent, OverlayModule, TransactionPreviewComponent, TransactionOptionsComponent, ExecutionTimeDisplayComponent, TabMenuWithInfoComponent, PaymentChannelCreateComponent, PaymentChannelFundComponent, PaymentChannelRenewComponent, PaymentChannelClaimComponent, PaymentChannelCloseComponent, PaymentChannelFlagsComponent, WarningMessageComponent],
+     imports: [CommonModule, FormsModule, LucideAngularModule, ButtonTooltipComponent, OverlayModule, TransactionPreviewComponent, TransactionOptionsComponent, ExecutionTimeDisplayComponent, TabMenuWithInfoComponent, PaymentChannelCreateComponent, PaymentChannelFundComponent, PaymentChannelRenewComponent, PaymentChannelClaimComponent, PaymentChannelCloseComponent, PaymentChannelFlagsComponent, WarningMessageComponent, ValidationErrorsComponent],
      templateUrl: './payment-channel.component.html',
      styleUrl: './payment-channel.component.css',
      changeDetection: ChangeDetectionStrategy.OnPush,
 })
 export class CreatePaymentChannelComponent extends WalletDestinationBase implements OnInit, OnDestroy {
+     @ViewChild('theForm') private theForm?: NgForm;
      public readonly connectionGuard = inject(ConnectionGuardService);
      public readonly walletManagerService = inject(WalletManagerService);
      public readonly downloadUtilService = inject(DownloadUtilService);
@@ -69,11 +72,18 @@ export class CreatePaymentChannelComponent extends WalletDestinationBase impleme
      private readonly signatureSubscription: Subscription = new Subscription();
      private readonly signatureEffect: any;
      private readonly rightPanelService = inject(RightPanelService);
+     private readonly dialogService = inject(DialogService);
      public readonly tabs = PAYMENT_CHANNEL_TABS;
      public readonly tabMeta = PAYMENT_CHANNEL_TAB_META;
      public canCreatePaymentChannelForm = signal<boolean>(false);
      public canFundPaymentChannelForm = signal<boolean>(false);
      public canClaimPaymentChannelForm = signal<boolean>(false);
+     public readonly paymentChannelResetTrigger = signal(0);
+     public createValidationErrors = signal<string[]>([]);
+     public fundValidationErrors = signal<string[]>([]);
+     public claimValidationErrors = signal<string[]>([]);
+     public renewValidationErrors = signal<string[]>([]);
+     public closeValidationErrors = signal<string[]>([]);
      public lastIntendedDestination = signal<string>('');
      public resetTrigger = input<number>(0);
 
@@ -112,7 +122,7 @@ export class CreatePaymentChannelComponent extends WalletDestinationBase impleme
 
      activeTabForRequirements = computed(() => this.paymentChannelViewModelService.activeTab());
 
-     ngOnInit(): void {
+     async ngOnInit(): Promise<void> {
           this.applyTabFromQueryParam(this.route, PAYMENT_CHANNEL_TAB, tab => this.setTab(tab));
           this.transactionDropdownService.loadCustomDestinations();
 
@@ -138,6 +148,9 @@ export class CreatePaymentChannelComponent extends WalletDestinationBase impleme
 
           // Initial setup
           this.setRightPanel();
+          if (this.hasWallets()) {
+               await this.getPaymentChannels(false);
+          }
      }
 
      ngOnDestroy() {
@@ -178,9 +191,14 @@ export class CreatePaymentChannelComponent extends WalletDestinationBase impleme
                case 'claimPaymentChannel':
                     return this.canClaimPaymentChannelForm() && !this.paymentChannelViewModelService.selectedIsExpired();
 
-               case 'renewPaymentChannel':
-               case 'closePaymentChannel':
-                    return hasChannelSelected;
+               case 'renewPaymentChannel': {
+                    const channel = this.paymentChannelViewModelService.selectedChannel();
+                    return hasChannelSelected && !!channel?.isOwner && !channel?.isExpired;
+               }
+               case 'closePaymentChannel': {
+                    const channel = this.paymentChannelViewModelService.selectedChannel();
+                    return hasChannelSelected && !!channel?.isOwner && !!channel?.canClose;
+               }
 
                default:
                     return false;
@@ -206,14 +224,7 @@ export class CreatePaymentChannelComponent extends WalletDestinationBase impleme
      async setTab(tab: string): Promise<void> {
           if (!PAYMENT_CHANNEL_TAB.includes(tab as any)) return;
           this.paymentChannelViewModelService.activeTab.set(tab as PaymentChannelActionTypes);
-          this.clearInputFields();
-          this.paymentChannelStoreService.setField('isCreatorMode', false);
-          this.paymentChannelUtilService.clearFlagsValue();
-
-          if (this.hasWallets()) {
-               await this.getPaymentChannels(false);
-               this.populateDefaultDateTime();
-          }
+          this.resetPaymentChannelTransactionState(true);
      }
 
      async getPaymentChannels(forceRefresh = false): Promise<void> {
@@ -273,6 +284,30 @@ export class CreatePaymentChannelComponent extends WalletDestinationBase impleme
                return;
           }
 
+          if (currentTab === 'closePaymentChannel') {
+               const channel = this.paymentChannelViewModelService.selectedChannel();
+               if (!channel?.isOwner) {
+                    this.toastService.error('Only the channel creator can close this payment channel.', AppConstants.TOAST.ERROR);
+                    return;
+               }
+               if (!channel.canClose) {
+                    this.toastService.error('This channel is not eligible to close yet.', AppConstants.TOAST.ERROR);
+                    return;
+               }
+
+               const remainingDrops = BigInt(channel.remainingDrops?.toString() ?? '0');
+               if (remainingDrops > 0n) {
+                    const confirmed = await this.dialogService.confirm(
+                         `This channel still has ${channel.remaining} available. Closing it forfeits unclaimed XRP to the channel creator after settlement conditions are met.`, 
+                         'Confirm Payment Channel Close'
+                    );
+                    if (!confirmed) {
+                         this.toastService.info('Payment channel close cancelled', AppConstants.TOAST.INFO);
+                         return;
+                    }
+               }
+          }
+
           if (currentTab === 'renewPaymentChannel') {
                if (!this.paymentChannelViewModelService.isValidRenewTab()) {
                     this.toastService.error('Invalid renew setup. Ensure you are the source/creator and a channel is selected.');
@@ -317,7 +352,18 @@ export class CreatePaymentChannelComponent extends WalletDestinationBase impleme
           }
 
           if (currentTab === 'claimPaymentChannel') {
-               const signatureVerified = await this.xrplService.getChannelVerifiy(env.client, this.paymentChannelStoreService.channelIDField(), this.paymentChannelStoreService.amount(), this.paymentChannelStoreService.publicKeyField(), this.paymentChannelStoreService.channelClaimSignatureField());
+               const channelId = this.paymentChannelStoreService.channelIDField();
+               const amount = this.paymentChannelStoreService.amount();
+               const selectedChannel = this.paymentChannelViewModelService.selectedChannel();
+               const signature = this.paymentChannelStoreService.channelClaimSignatureField();
+               const signatureContext = this.paymentChannelSignatureContextService.getSignatureContext(signature);
+               const publicKey = signatureContext?.publicKey || this.paymentChannelStoreService.publicKeyField() || selectedChannel?.publicKey || '';
+
+               if (publicKey !== this.paymentChannelStoreService.publicKeyField()) {
+                    this.paymentChannelStoreService.setField('publicKeyField', publicKey);
+               }
+
+               const signatureVerified = await this.xrplService.getChannelVerifiy(env.client, channelId, amount, publicKey, signature);
                if (!signatureVerified.result.signature_verified) {
                     this.toastService.error('Invalid signature');
                     return;
@@ -337,31 +383,25 @@ export class CreatePaymentChannelComponent extends WalletDestinationBase impleme
                extra: {},
           };
 
-          let txResult: { success: boolean; hash?: string; error?: string } | null = null;
-
-          await this.withPerf('performAction', async () => {
+          const txResult = await this.withPerf('performAction', async (): Promise<{ success: boolean; hash?: string; error?: string } | null> => {
                try {
                     switch (currentTab) {
                          case 'createPaymentChannel':
-                              txResult = await this.paymentChannelOrchestratorService.executePaymentChannelTx('createPaymentChannel', config);
-                              break;
+                              return await this.paymentChannelOrchestratorService.executePaymentChannelTx('createPaymentChannel', config);
                          case 'fundPaymentChannel':
-                              txResult = await this.paymentChannelOrchestratorService.executePaymentChannelTx('fundPaymentChannel', config);
-                              break;
+                              return await this.paymentChannelOrchestratorService.executePaymentChannelTx('fundPaymentChannel', config);
                          case 'claimPaymentChannel':
-                              txResult = await this.paymentChannelOrchestratorService.executePaymentChannelTx('claimPaymentChannel', config);
-                              break;
+                              return await this.paymentChannelOrchestratorService.executePaymentChannelTx('claimPaymentChannel', config);
                          case 'renewPaymentChannel':
-                              txResult = await this.paymentChannelOrchestratorService.executePaymentChannelTx('renewPaymentChannel', config);
-                              break;
+                              return await this.paymentChannelOrchestratorService.executePaymentChannelTx('renewPaymentChannel', config);
                          case 'closePaymentChannel':
-                              txResult = await this.paymentChannelOrchestratorService.executePaymentChannelTx('closePaymentChannel', config);
-                              break;
+                              return await this.paymentChannelOrchestratorService.executePaymentChannelTx('closePaymentChannel', config);
                     }
+                    return null;
                } catch (error: any) {
                     console.error(`[${currentTab}] execution failed:`, error);
                     this.toastService.error(error.message || 'Transaction failed', AppConstants.TOAST.ERROR);
-                    return;
+                    return null;
                }
           });
 
@@ -371,6 +411,9 @@ export class CreatePaymentChannelComponent extends WalletDestinationBase impleme
           }
 
           await this.handleTxResult(txResult, env.client, env.wallet, destinationAddress, this.paymentChannelStoreService.destination(), '', { includePaymentChannelObjects: true });
+          if (txResult?.success === true) {
+               this.resetPaymentChannelTransactionState(false);
+          }
           this.txUiService.resetCurrentStepToIdle();
      }
 
@@ -483,4 +526,25 @@ export class CreatePaymentChannelComponent extends WalletDestinationBase impleme
           this.destinationSearchQuery.set('');
           this.paymentChannelStoreService.resetChannelData();
      }
+
+      public resetPaymentChannelTransactionState(clearPreview: boolean): void {
+           this.paymentChannelResetTrigger.update(value => value + 1);
+           this.clearInputFields();
+           this.populateDefaultDateTime();
+           this.paymentChannelStoreService.setField('isCreatorMode', false);
+           this.paymentChannelStoreService.setEnableExpirationDate(false);
+           this.paymentChannelStoreService.clearOptionalExpirationDate();
+           this.paymentChannelStoreService.resetChannelIdSelection();
+           this.paymentChannelUtilService.clearFlagsValue();
+           this.xrplTxOptionsStore.reset();
+           this.txUiService.disableAdditionalFields();
+
+           if (clearPreview) {
+                this.txUiService.clearAllOptionsAndMessages();
+           }
+
+           queueMicrotask(() => {
+                this.theForm?.resetForm();
+           });
+      }
 }

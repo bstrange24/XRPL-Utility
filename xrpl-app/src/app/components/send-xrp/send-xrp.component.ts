@@ -8,7 +8,7 @@ import { TransactionUiService } from '../../services/transaction-ui/transaction-
 import { TxEnvironmentService } from '../../services/transaction-environment/tx-environment.service';
 import { DownloadUtilService } from '../../services/utils/download-util/download-util.service';
 import { CopyUtilService } from '../../services/utils/copy-util/copy-util.service';
-import { WalletManagerService } from '../../services/wallets/manager/wallet-manager.service';
+import { Wallet, WalletManagerService } from '../../services/wallets/manager/wallet-manager.service';
 import { ToastService } from '../../services/utils/toast/toast.service';
 import * as xrpl from 'xrpl';
 import { TransactionOptionsComponent } from '../shared/transaction-options/transaction-options.component';
@@ -40,11 +40,12 @@ import { RightPanelService } from '../../services/utils/right-panel/right-panel.
 import { MatSlideToggleModule } from '@angular/material/slide-toggle';
 import { ButtonTooltipComponent } from '../shared/button-tooltip/button-tooltip.component';
 import { XrpReserveService } from '../../services/shared/xrp-reserve/xrp-reserve.service';
+import { ValidationErrorsComponent } from '../shared/validation-errors/validation-errors.component';
 
 @Component({
      selector: 'app-send-xrp',
      standalone: true,
-     imports: [CommonModule, FormsModule, LucideAngularModule, OverlayModule, TransactionPreviewComponent, ButtonTooltipComponent, TransactionOptionsComponent, SendXrpFormComponent, TabMenuWithInfoComponent, WarningMessageComponent, ExecutionTimeDisplayComponent, MatSlideToggleModule],
+     imports: [CommonModule, FormsModule, LucideAngularModule, OverlayModule, TransactionPreviewComponent, ButtonTooltipComponent, TransactionOptionsComponent, SendXrpFormComponent, TabMenuWithInfoComponent, WarningMessageComponent, ExecutionTimeDisplayComponent, MatSlideToggleModule, ValidationErrorsComponent],
      templateUrl: './send-xrp.component.html',
      styleUrl: './send-xrp.component.css',
      changeDetection: ChangeDetectionStrategy.OnPush,
@@ -62,6 +63,7 @@ export class SendXrpComponent extends WalletDestinationBase implements OnInit, O
      private readonly reserveService = inject(XrpReserveService);
      private readonly rightPanelService = inject(RightPanelService);
      private accountChangeRequest = 0;
+     public readonly submissionInProgress = signal(false);
      readonly permissionedDomainItems = computed<SelectItem[]>(() => {
           const walletAddress = this.currentWallet()?.classicAddress;
           if (!walletAddress || this.sharedObjectsStore.address() !== walletAddress) return [];
@@ -190,6 +192,8 @@ export class SendXrpComponent extends WalletDestinationBase implements OnInit, O
      }
 
      async performAction(): Promise<void> {
+          if (this.submissionInProgress() || !this.isIdle() || !this.connectionGuard.isConnectionReady()) return;
+
           const currentTab = this.sendXrpViewModelService.activeTab();
           const wallet = this.currentWallet();
 
@@ -200,6 +204,7 @@ export class SendXrpComponent extends WalletDestinationBase implements OnInit, O
           }
           this.accountConfiguratorStoreService.setField('destination', destination);
 
+          this.submissionInProgress.set(true);
           let env: any = null;
           try {
                env = await this.txEnvironmentService.prepareTxEnvironmentWithWallet(wallet, {
@@ -209,13 +214,15 @@ export class SendXrpComponent extends WalletDestinationBase implements OnInit, O
                     includeLedgerInfo: true,
                     includeServerInfo: true,
                     destinationAddress: destination,
+                    forceRefresh: true,
                });
                if (!env) throw new Error('Unable to get environment.');
-               [env.accountInfo, env.serverInfo] = await Promise.all([this.xrplService.getAccountInfo(env.client, env.wallet.classicAddress, 'current', ''), this.xrplService.getXrplServerInfo(env.client, 'current', '')]);
                this.updateSharedObjectsStore(env);
           } catch (err: any) {
                console.error('prepareTxEnvironment failed:', err);
                this.toastService.error('Failed to prepare transaction environment', AppConstants.TOAST.ERROR);
+               this.submissionInProgress.set(false);
+               this.txUiService.resetCurrentStepToIdle();
                return;
           }
 
@@ -240,28 +247,83 @@ export class SendXrpComponent extends WalletDestinationBase implements OnInit, O
                } catch (error: any) {
                     console.error(`[${currentTab}] execution failed:`, error);
                     this.toastService.error(error.message || 'Transaction failed', AppConstants.TOAST.ERROR);
+                    this.submissionInProgress.set(false);
+                    this.txUiService.resetCurrentStepToIdle();
                     return;
                }
           });
 
           if (!txResult) {
                this.toastService.error('Unexpected error when submitting transaction.', AppConstants.TOAST.ERROR);
+               this.submissionInProgress.set(false);
+               this.txUiService.resetCurrentStepToIdle();
                return;
           }
 
           const result: { success: boolean; error?: string } = txResult;
           if (!result.success) {
                try {
-                    env.accountInfo = await this.xrplService.getAccountInfo(env.client, env.wallet.classicAddress, 'current', '');
-                    this.updateSharedObjectsStore(env);
+                    await this.refreshSourceWalletBalance(wallet);
                } catch (error) {
                     console.error('Failed to refresh XRP balance after transaction failure:', error);
                     this.toastService.error('Failed to refresh XRP balance after transaction failure.', AppConstants.TOAST.ERROR);
                }
+          } else if (!this.xrplTxOptionsStore.isSimulateEnabled()) {
+               // Do not wait for post-transaction refreshes before acknowledging the send.
+               this.clearInputFields();
           }
           await this.handleTxResult(txResult, env.client, env.wallet, destination, this.credentialStore.credentialIssuer(), '');
 
+          this.submissionInProgress.set(false);
           this.txUiService.resetCurrentStepToIdle();
+     }
+
+     protected override async refreshAfterTx(client: xrpl.Client, wallet: xrpl.Wallet, destination: string | null = null, issuer: string | null = null, extraEnvOptions: any = {}): Promise<void> {
+          if (this.xrplTxOptionsStore.isSimulateEnabled()) return;
+
+          try {
+               const sourceWallet = this.walletManagerService.wallets().find(item => (item.classicAddress || item.address) === wallet.classicAddress);
+               if (!sourceWallet) throw new Error('Unable to find the sending wallet.');
+               await this.refreshSourceWalletBalance(sourceWallet);
+               this.addCustomDestination(destination ?? issuer);
+          } catch (error: any) {
+               console.error('Failed to refresh XRP balance after successful send:', error);
+               this.toastService.error(error.message || 'Failed to refresh XRP balance after transaction.', AppConstants.TOAST.ERROR);
+          }
+     }
+
+     private async refreshSourceWalletBalance(wallet: Wallet): Promise<void> {
+          const address = wallet.classicAddress;
+          const network = this.reserveService.network();
+          const env = await this.txEnvironmentService.prepareTxEnvironmentWithWallet(wallet, {
+               includeAccountInfo: true,
+               includeAccountObject: true,
+               includeXrpReserve: true,
+               forceRefresh: true,
+          });
+
+          this.updateSharedObjectsStore(env);
+          this.reserveService.refreshReserves(address, network, env.xrpReserve);
+
+          if (this.walletManagerService.getSelectedWallet()?.classicAddress === address) {
+               this.acccountDataService.refreshUiState(env.wallet, env.accountInfo, env.accountObjects);
+          }
+
+          const accountInfo = env.accountInfo?.result?.account_data;
+          if (typeof accountInfo?.Balance === 'string') {
+               const balance = BigInt(accountInfo.Balance);
+               const amounts = this.reserveService.amounts();
+               const reserve = amounts?.reserve ?? 0n;
+               const spendable = amounts?.spendable ?? (balance > reserve ? balance - reserve : 0n);
+
+               this.walletManagerService.updateWalletByAddress(address, {
+                    balance: xrpl.dropsToXrp(spendable.toString()).toString(),
+                    spendableXrp: xrpl.dropsToXrp(spendable.toString()).toString(),
+                    xrpReserves: xrpl.dropsToXrp(reserve.toString()).toString(),
+                    ownerCount: typeof accountInfo.OwnerCount === 'number' ? accountInfo.OwnerCount.toString() : undefined,
+                    lastUpdated: Date.now(),
+               });
+          }
      }
 
      protected async refreshAccountObject(_env: any): Promise<void> {
@@ -284,7 +346,30 @@ export class SendXrpComponent extends WalletDestinationBase implements OnInit, O
      }
 
      handleCanSendXrpChange(canSend: boolean) {
-          this.canSendXrpFrom.set(canSend);
+          const destination = this.transactionDropdownService.getFinalDestinationAddress(this.selectedDestinationAddress, this.destinationSearchQuery);
+          const currentAddress = this.currentWallet()?.classicAddress || '';
+          const destinationIsValid = !!destination && xrpl.isValidAddress(destination) && destination !== currentAddress;
+
+          const amountValue = this.accountConfiguratorStoreService.amount();
+          const amountText = amountValue == null ? '' : String(amountValue);
+          const amountNumber = Number(amountText);
+          const spendable = this.reserveService.amounts()?.spendable;
+          const amountWithinBalance = (() => {
+               if (!amountText || !Number.isFinite(amountNumber) || amountNumber <= 0) return false;
+               if (/^\d+(?:\.\d{1,6})?$/.test(amountText) && spendable !== undefined) {
+                    const [whole, fraction = ''] = amountText.split('.');
+                    const amountDrops = BigInt(whole) * 1000000n + BigInt(fraction.padEnd(6, '0'));
+                    return amountDrops <= spendable;
+               }
+               return false;
+          })();
+
+          if (!this.txUiService.wantsOptions()) {
+               this.canSendXrpFrom.set(destinationIsValid && amountWithinBalance && this.isIdle() && this.hasWallets() && this.connectionGuard.isConnectionReady());
+               return;
+          }
+
+          this.canSendXrpFrom.set(canSend && destinationIsValid && amountWithinBalance && this.isIdle() && this.hasWallets() && this.connectionGuard.isConnectionReady());
      }
 
      handleSearchQueryChange(query: string) {

@@ -313,11 +313,19 @@ export class MptUtilService extends PerformanceBaseComponent {
                }
 
                const formatted = this.formatMptAmount(rawAmount, assetScale);
+               const badgeTone: 'green' | 'blue' = displayType === 'held' ? 'green' : 'blue';
 
                return {
                     id: m.mpt_issuance_id || m.id,
                     display: `MPT • ${formatted} ${displayType}`,
                     secondary: (m.mpt_issuance_id || m.id || '').slice(0, 15) + '...' + (m.mpt_issuance_id || m.id || '').slice(-10),
+                    title: 'MPT',
+                    icon: 'coins',
+                    badge: `${formatted} ${displayType}`,
+                    badgeTone,
+                    detailFields: [
+                         { label: 'MPT Issuance ID', value: m.mpt_issuance_id || m.id },
+                    ],
                };
           });
      }
@@ -370,11 +378,7 @@ export class MptUtilService extends PerformanceBaseComponent {
      selectMptFromList(mpt: any) {
           const id = mpt.mpt_issuance_id || mpt.id || '';
           if (!id) return;
-
           this.mptStoreService.setField('mptIssuanceId', id);
-
-          // You can pre-fill amount or other fields here in the future if needed
-          console.log('✅ MPT selected from summary:', id);
      }
 
      getMetadataByteLength(metaDataField: any) {

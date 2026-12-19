@@ -55,11 +55,12 @@ import { VaultCacheService } from '../../services/vault/vault-cache/vault-cache.
 import { MptTransactionViewModelService } from '../../services/mpt/mpt-transaction-view-model/mpt-transaction-view-model.service';
 import { PermissionedDomainStoreService } from '../../services/permissioned-domain/permissioned-domain-store/permissioned-domain-store.service';
 import { VaultRequirementsInfoComponent } from './ui-components/vault-requirements-info/vault-requirements-info.component';
+import { ValidationErrorsComponent } from '../shared/validation-errors/validation-errors.component';
 
 @Component({
      selector: 'app-vault',
      standalone: true,
-     imports: [WorkflowStepperComponent, CommonModule, FormsModule, LucideAngularModule, ButtonTooltipComponent, OverlayModule, TransactionPreviewComponent, ExecutionTimeDisplayComponent, TabMenuWithInfoComponent, WarningMessageComponent, TransactionOptionsComponent, VaultCreateComponent, VaultDeleteComponent, VaultSetComponent, VaultClawbackComponent, VaultDepositWithdrawComponent],
+     imports: [WorkflowStepperComponent, CommonModule, FormsModule, LucideAngularModule, ButtonTooltipComponent, OverlayModule, TransactionPreviewComponent, ExecutionTimeDisplayComponent, TabMenuWithInfoComponent, WarningMessageComponent, TransactionOptionsComponent, VaultCreateComponent, VaultDeleteComponent, VaultSetComponent, VaultClawbackComponent, VaultDepositWithdrawComponent, ValidationErrorsComponent],
      templateUrl: './vault.component.html',
      styleUrl: './vault.component.css',
      changeDetection: ChangeDetectionStrategy.OnPush,
@@ -219,6 +220,7 @@ export class VaultComponent extends WalletDestinationBase implements OnInit, OnD
      }
 
      protected async onSelectedWalletIndexChange(): Promise<void> {
+          this.vaultCacheService.setWalletAddress(this.walletManagerService.getSelectedWallet()?.classicAddress ?? null);
           this.trustlineCurrencyService.selectCurrency('XRP');
           this.rightPanelService.resetFilters();
           this.clearInputFields();
@@ -258,6 +260,7 @@ export class VaultComponent extends WalletDestinationBase implements OnInit, OnD
      selectWallet(wallet: Wallet): void {
           if (wallet?.address === this.currentWallet()?.address) return;
           this.currentWallet.set(wallet);
+          this.vaultCacheService.setWalletAddress(wallet.classicAddress || wallet.address);
           if (this.selectedDestinationAddress() === wallet.address) this.selectedDestinationAddress.set('');
           this.trustlineCurrencyService.refreshCurrentBalance();
           this.clearInputFields();
@@ -279,7 +282,6 @@ export class VaultComponent extends WalletDestinationBase implements OnInit, OnD
                this.vaultStoreService.setField('vaultAction', 'withdraw');
           }
           this.clearInputFields();
-          if (this.hasWallets()) await this.getVaults(false);
      }
 
      async getVaults(forceRefresh = false): Promise<void> {

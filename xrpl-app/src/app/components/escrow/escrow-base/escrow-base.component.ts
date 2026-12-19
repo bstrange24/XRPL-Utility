@@ -37,6 +37,7 @@ import { RightPanelService } from '../../../services/utils/right-panel/right-pan
 import { EscrowRequirementsInfoComponent } from '../ui-components/escrow-requirements-info/escrow-requirements-info.component';
 import { EscrowSummaryComponent } from '../ui-components/escrow-summary/escrow-summary.component';
 import { TagValidatorService } from '../../../services/shared/validators/tag-validator/tag-validator.service';
+import { escrowReadinessError } from '../constants/escrow-readiness';
 
 @Component({
      standalone: true,
@@ -77,6 +78,7 @@ export abstract class EscrowBaseComponent extends WalletDestinationBase implemen
      public readonly showOptionalFieldsHelper = signal(false);
      public readonly showEscrowDestTagHelper = signal(false);
      private readonly _lastIntendedDestination = signal<string>('');
+     private refreshVersion = 0;
      public readonly lastIntendedDestination = computed(() => this._lastIntendedDestination());
 
      constructor(walletManager: WalletManagerService, transactionUiService: TransactionUiService, transactionDropdownService: TransactionDropdownService, walletDataService: WalletDataService, txEnvironmentService: TxEnvironmentService, copyUtilService: CopyUtilService, toastService: ToastService, acccountDataService: AcccountDataService, route: ActivatedRoute, storageService: StorageService) {
@@ -146,6 +148,7 @@ export abstract class EscrowBaseComponent extends WalletDestinationBase implemen
      }
 
      ngOnDestroy(): void {
+          this.refreshVersion++;
           this.rightPanelService.clearPanel();
      }
 
@@ -181,25 +184,24 @@ export abstract class EscrowBaseComponent extends WalletDestinationBase implemen
      }
 
      public selectedEscrowItem() {
-          return this.escrowUtilService.selectedEscrowItem(this.escrowItems(), this.escrowStoreService.escrowSequenceNumber());
+          return this.escrowTransactionViewModelService.selectedEscrowItem();
      }
 
      public onEscrowSelected(item: SelectItem | null) {
           if (!item?.id) {
                this.escrowStoreService.setField('escrowSequenceNumber', '');
                this.escrowStoreService.setField('escrowOwner', '');
+               this.escrowStoreService.setField('lookupOwner', '');
+               this.escrowStoreService.setField('lookupSequence', '');
                return;
           }
 
-          if (this.escrowTransactionViewModelService.activeTab() === 'cancelEscrow') {
-               this.escrowStoreService.setField('escrowSequenceNumber', item.id);
-          } else {
-               const escrow = this.escrowStoreService.expiredOrFulfilledEscrows().find((e: any) => e.EscrowSequence?.toString() === item.id);
-
-               if (escrow) {
-                    this.escrowStoreService.setField('escrowSequenceNumber', escrow.EscrowSequence);
-                    this.escrowStoreService.setField('escrowOwner', escrow.Sender);
-               }
+          const escrow = this.escrowStoreService.allEscrowsRaw().find((e: any) => `${e.Sender}:${e.EscrowSequence}` === item.id);
+          if (escrow) {
+               this.escrowStoreService.setField('escrowSequenceNumber', String(escrow.EscrowSequence));
+               this.escrowStoreService.setField('escrowOwner', escrow.Sender);
+               this.escrowStoreService.setField('lookupOwner', '');
+               this.escrowStoreService.setField('lookupSequence', '');
           }
      }
 
@@ -336,7 +338,8 @@ export abstract class EscrowBaseComponent extends WalletDestinationBase implemen
           this.escrowStoreService.setEnableFinishAfter(false);
           this.escrowStoreService.setEnableCancelAfter(false);
           this.onEscrowSelected(null);
-          if (this.hasWallets()) await this.getEscrows(false);
+          const address = this.walletManager.getSelectedWallet()?.classicAddress;
+          if (address) this.updateEscrowLists(this.escrowStoreService.allEscrowsRaw(), address);
      }
 
      async getEscrows(forceRefresh = false): Promise<void> {
@@ -363,7 +366,6 @@ export abstract class EscrowBaseComponent extends WalletDestinationBase implemen
                          this.trustlineCurrencyService.selectCurrency(currencyValue);
                     }
 
-                    this.updateSharedObjectsStore(env);
                     this.acccountDataService.refreshUiState(env.wallet, env.accountInfo, env.accountObjects);
                } catch (error: any) {
                     console.error('Failed to get escrows:', error);
@@ -408,7 +410,8 @@ export abstract class EscrowBaseComponent extends WalletDestinationBase implemen
                     includeServerInfo: true,
                     includeDestinationAccountInfo: true,
                     includeTrustlines: true,
-                    includeEscrows: true,
+                    includeEscrows: false,
+                    forceRefresh: true,
                     destinationAddress,
                });
                if (!env) throw new Error('Unable to get environment.');
@@ -420,21 +423,23 @@ export abstract class EscrowBaseComponent extends WalletDestinationBase implemen
 
           // Finish-specific safety checks
           if (currentTab === 'finishEscrow' || currentTab === 'cancelEscrow') {
-               const escrowObject = await this.xrplService.getEscrowBySequence(env.client, wallet.address, Number(this.escrowStoreService.escrowSequenceNumber()));
-
-               if (!escrowObject) {
-                    return this.toastService.error(`No escrow found with Sequence Number ${this.escrowStoreService.escrowSequenceNumber()}`, AppConstants.TOAST.ERROR);
+               let escrowObject: { Account: string; Amount: xrpl.EscrowCreate['Amount']; Condition?: string; CancelAfter?: number; FinishAfter?: number };
+               try {
+                    const response = await env.client.request({
+                         command: 'ledger_entry',
+                         escrow: { owner: this.escrowStoreService.escrowOwner(), seq: Number(this.escrowStoreService.escrowSequenceNumber()) },
+                         ledger_index: 'validated',
+                    });
+                    if (response.result.node?.LedgerEntryType !== 'Escrow') throw new Error('Ledger entry is not an escrow.');
+                    escrowObject = response.result.node;
+                    const ledgerTime = await this.xrplService.getCurrentRippleTime(env.client);
+                    const reason = escrowReadinessError(escrowObject, currentTab, ledgerTime, this.escrowStoreService.condition(), this.escrowStoreService.fulfillment());
+                    if (reason) return this.toastService.error(reason, AppConstants.TOAST.ERROR);
+               } catch (error: any) {
+                    return this.toastService.error(`Unable to verify escrow: ${error.message || 'Unknown error'}`, AppConstants.TOAST.ERROR);
                }
-               this.escrowStoreService.setField('escrowOwner', escrowObject.Account);
 
                if (currentTab === 'finishEscrow') {
-                    if (escrowObject.Expiration) {
-                         const currentRippleTime = await this.xrplService.getCurrentRippleTime(env.client);
-                         if (currentRippleTime >= escrowObject.Expiration) {
-                              return this.toastService.error('This escrow has expired.', AppConstants.TOAST.ERROR);
-                         }
-                    }
-
                     const amount = escrowObject.Amount;
                     let currencyCode: string;
                     let currencyIssuer = '';
@@ -442,11 +447,11 @@ export abstract class EscrowBaseComponent extends WalletDestinationBase implemen
                     if (typeof amount === 'string') {
                          currencyCode = AppConstants.XRP_CURRENCY;
                          escrowAmount = String(xrpl.dropsToXrp(amount));
-                    } else if (amount?.mpt_issuance_id) {
+                    } else if ('mpt_issuance_id' in amount) {
                          currencyCode = 'MPT';
                          escrowAmount = String(amount.value);
                          this.mptStoreService.setField('mptIssuanceId', amount.mpt_issuance_id);
-                    } else if (amount?.currency && amount?.value !== undefined) {
+                    } else if ('currency' in amount && amount.value !== undefined) {
                          currencyCode = this.utilsService.decodeIfNeeded(amount.currency);
                          currencyIssuer = amount.issuer || '';
                          escrowAmount = String(amount.value);
@@ -483,25 +488,13 @@ export abstract class EscrowBaseComponent extends WalletDestinationBase implemen
                extra: {},
           };
 
-          let txResult: { success: boolean; hash?: string; error?: string } | null = null;
-
-          await this.withPerf('performAction', async () => {
+          const txResult = await this.withPerf('performAction', async () => {
                try {
-                    switch (currentTab) {
-                         case 'createEscrow':
-                              txResult = await this.escrowOrchestratorService.executeEscrowTx('createEscrow', config);
-                              break;
-                         case 'finishEscrow':
-                              txResult = await this.escrowOrchestratorService.executeEscrowTx('finishEscrow', config);
-                              break;
-                         case 'cancelEscrow':
-                              txResult = await this.escrowOrchestratorService.executeEscrowTx('cancelEscrow', config);
-                              break;
-                    }
+                    return await this.escrowOrchestratorService.executeEscrowTx(currentTab, config);
                } catch (error: any) {
                     console.error(`[${currentTab}] execution failed:`, error);
                     this.toastService.error(error.message || 'Transaction failed', AppConstants.TOAST.ERROR);
-                    return;
+                    return null;
                }
           });
 
@@ -510,8 +503,10 @@ export abstract class EscrowBaseComponent extends WalletDestinationBase implemen
                return;
           }
 
-          const transactionSucceeded = await this.handleTxResult(txResult, env.client, env.wallet, this.escrowStoreService.escrowOwner(), this.escrowStoreService.destination(), '', { includeCheckObjects: true });
-          if (currentTab === 'createEscrow' && transactionSucceeded) {
+          const transactionSucceeded = txResult.success && txResult.mode === 'simulate'
+               ? true
+               : await this.handleTxResult(txResult, env.client, env.wallet, this.escrowStoreService.escrowOwner(), this.escrowStoreService.destination());
+          if (currentTab === 'createEscrow' && transactionSucceeded && txResult.mode === 'submit') {
                this.escrowStoreService.setEscrowFinishAfterExpirationDate('');
                this.escrowStoreService.setEscrowCancelAfterExpirationDate('');
                this.escrowStoreService.setEnableFinishAfter(false);
@@ -521,20 +516,28 @@ export abstract class EscrowBaseComponent extends WalletDestinationBase implemen
      }
 
      protected async refreshAccountObject(env: any): Promise<void> {
+          const refreshVersion = ++this.refreshVersion;
           const address = env.wallet.classicAddress;
-          const existingEscrows = await this.escrowUtilService.getExistingEscrows(env.accountObjects, address, this.escrowTransactionViewModelService.activeTab(), this.isConditional);
-          const expiredOrFulfilledEscrows = await this.escrowUtilService.getExpiredOrFulfilledEscrows(env.accountObjects, address, this.escrowTransactionViewModelService.activeTab());
           const existingMpts = await this.mptUtilService.getMpts(env.accountObjects, address);
           const allEscrows = await this.escrowUtilService.loadAllEscrows(env.accountObjects);
-          if (this.walletManagerService.getSelectedWallet()?.classicAddress !== address) return;
+          if (refreshVersion !== this.refreshVersion || this.walletManagerService.getSelectedWallet()?.classicAddress !== address) return;
 
-          this.escrowStoreService.setField('existingEscrow', existingEscrows);
-          this.escrowStoreService.setField('expiredOrFulfilledEscrows', expiredOrFulfilledEscrows);
+          this.updateEscrowLists(allEscrows, address);
           this.mptStoreService.setField('existingMpts', existingMpts);
           this.escrowStoreService.setField('existingIOUs', this.trustlineCurrencyService.getExistingIOUs(env.accountObjects, address));
           this.escrowStoreService.setField('allEscrowsRaw', allEscrows);
      }
 
+     private updateEscrowLists(escrows: any[], address: string): void {
+          const outgoing = escrows.filter(e => e.Sender === address && (!!e.Condition === this.isConditional));
+          this.escrowStoreService.setField('existingEscrow', outgoing.map(e => ({
+               Account: e.Sender, Destination: e.Destination, Amount: e.Amount, Sequence: e.EscrowSequence,
+               FinishAfter: e.FinishAfter, CancelAfter: e.CancelAfter, Condition: e.Condition, DestinationTag: e.DestinationTag, TxHash: e.TxHash,
+          })));
+          this.escrowStoreService.setField('expiredOrFulfilledEscrows', escrows.filter(e =>
+               this.activeTab === 'cancelEscrow' ? e.Sender === address : e.Destination === address
+          ));
+     }
      protected override handleCachedAccountObjects(accountObjects: xrpl.AccountObjectsResponse, address: string): void {
           void this.refreshAccountObject({ accountObjects, wallet: { classicAddress: address } }).catch(error => {
                console.error('Unable to populate cached escrow account objects:', error);
@@ -570,7 +573,7 @@ export abstract class EscrowBaseComponent extends WalletDestinationBase implemen
                mainComponent: EscrowRequirementsInfoComponent,
                mainInputs: {
                     activeTab: this.activeTabForRequirements,
-                    page: this.activeTabForRequirements,
+                    page: this.isConditional,
                },
                summaryLabel: () => {
                     const count = this.escrowTransactionViewModelService.infoData()?.escrowCount ?? 0;
@@ -623,9 +626,8 @@ export abstract class EscrowBaseComponent extends WalletDestinationBase implemen
                case 'createEscrow':
                     return this.canCreateEscrowForm();
                case 'finishEscrow':
-                    return !!selectedSequence && !isExpired;
                case 'cancelEscrow':
-                    return !!selectedSequence;
+                    return !!selectedSequence && !this.escrowTransactionViewModelService.readinessError();
                default:
                     return false;
           }
@@ -648,6 +650,8 @@ export abstract class EscrowBaseComponent extends WalletDestinationBase implemen
                     return 'Please fill all required fields';
                }
                if (tab === 'finishEscrow' || tab === 'cancelEscrow') {
+                    const readinessError = this.escrowTransactionViewModelService.readinessError();
+                    if (readinessError) return readinessError;
                     if (!hasSelection) {
                          return 'Please select an escrow from the dropdown';
                     }
@@ -663,10 +667,19 @@ export abstract class EscrowBaseComponent extends WalletDestinationBase implemen
 
      resetInputFields() {
           this.destinationSearchQuery.set('');
+          this.selectedDestinationAddress.set('');
           this.escrowTransactionViewModelService.selectedDestinationAddress.set('');
+          this.escrowTransactionViewModelService.destinationSearchQuery.set('');
           this.trustlineCurrencyService.selectCurrency('XRP');
           this.trustlineCurrencyService.selectIssuer('XRP');
           this.mptStoreService.resetMptFields();
           this.escrowStoreService.resetEscrowFields();
+     }
+
+     protected clearEscrowFields(): void {
+          this.resetInputFields();
+          this.xrplTxOptionsStore.reset();
+          this.txUiService.wantsOptions.set(false);
+          this.txUiService.disableAdditionalFields();
      }
 }

@@ -20,12 +20,11 @@ import { AppConstants } from '../../../../core/app.constants';
 import { FieldHelperComponent } from '../../../shared/field-helper/field-helper.component';
 import * as xrpl from 'xrpl';
 import { LucideAngularModule } from 'lucide-angular';
-import { ValidationErrorsComponent } from '../../../shared/validation-errors/validation-errors.component';
 
 @Component({
      selector: 'app-amm-fields',
      standalone: true,
-     imports: [CommonModule, FormsModule, FieldHelperComponent, SelectSearchDropdownComponent, NgIcon, LucideAngularModule, AmmAssetIssuerFieldsComponent, AmmBalanceFieldsComponent, AmmAmountFieldsComponent, DepositAmmComponent, WithdrawlAmmComponent, ValidationErrorsComponent],
+     imports: [CommonModule, FormsModule, FieldHelperComponent, SelectSearchDropdownComponent, NgIcon, LucideAngularModule, AmmAssetIssuerFieldsComponent, AmmBalanceFieldsComponent, AmmAmountFieldsComponent, DepositAmmComponent, WithdrawlAmmComponent],
      templateUrl: './amm-fields.component.html',
      styleUrl: './amm-fields.component.css',
      changeDetection: ChangeDetectionStrategy.OnPush,
@@ -51,6 +50,7 @@ export class AmmFieldsComponent {
 
      // Inputs from parent (destination dropdown)
      tab = input.required<string>();
+     resetTrigger = input<number>(0);
      destinationItems = input.required<any[]>();
      selectedDestinationItem = input.required<any>();
      destinationSearchQuery = input.required<string>();
@@ -67,6 +67,7 @@ export class AmmFieldsComponent {
      bidMinimumChange = output<string>();
      bidMaximumChange = output<string>();
      authorizedAccountsChange = output<string[]>();
+     validationErrorsChange = output<string[]>();
 
      // Helper Items
      readonly showTradingFeeHelperItems = AppConstants.AMM_TRADING_FEE_HELPER_ITEMS;
@@ -97,6 +98,10 @@ export class AmmFieldsComponent {
      showCurrentAuctionSlotHelper = signal(false);
      showCurrentTimeIntervalHelper = signal(false);
      isDestinationValid = signal(false);
+     poolInteracted = signal(false);
+     isPool1CurrencyValid = signal(true);
+     isPool1IssuerValid = signal(true);
+     isPool2CurrencyValid = signal(true);
      bidMinimum = signal('');
      bidMaximum = signal('');
      authorizedAccounts = signal<string[]>([]);
@@ -122,6 +127,14 @@ export class AmmFieldsComponent {
           const tab = this.tab();
           const store = this.ammStoreService;
           const errors: string[] = [];
+
+          if (this.poolInteracted()) {
+               if (!this.isPool1CurrencyValid()) errors.push('No matching currency code found.');
+               if (!this.isPool1IssuerValid()) {
+                    errors.push('Issuer address is invalid.');
+               }
+               if (!this.isPool2CurrencyValid()) errors.push('Asset 2 must be XRP.');
+          }
 
           if (tab === 'createAMM' || tab === 'depositToAMM' || tab === 'withdrawalFromAMM' || tab === 'swapViaAMM') {
                if (this.isInvalidPositiveAmount(store.weWantAmount())) errors.push('Asset 1 / target amount must be a positive number.');
@@ -157,6 +170,26 @@ export class AmmFieldsComponent {
      };
 
      constructor() {
+          effect(() => {
+               this.validationErrorsChange.emit(this.ammValidationErrors());
+          });
+          effect(() => {
+               const trigger = this.resetTrigger();
+               if (trigger === 0) return;
+               this.poolInteracted.set(false);
+               this.isPool1CurrencyValid.set(true);
+               this.isPool1IssuerValid.set(true);
+               this.isPool2CurrencyValid.set(true);
+          });
+
+          effect(() => {
+               this.tab();
+               this.poolInteracted.set(false);
+               this.isPool1CurrencyValid.set(true);
+               this.isPool1IssuerValid.set(true);
+               this.isPool2CurrencyValid.set(true);
+          });
+
           effect(() => {
                const accounts = this.ammStoreService.authorizedAccounts?.() ?? [];
                if (accounts.length === 0) {
@@ -253,5 +286,41 @@ export class AmmFieldsComponent {
 
      onDestinationValidationChange(isValid: boolean) {
           this.isDestinationValid.set(isValid);
+     }
+
+     onPool1CurrencySelected(item: SelectItem | null): void {
+          this.poolInteracted.set(true);
+          this.isPool1CurrencyValid.set(!!item);
+          this.pool1CurrencySelected.emit(item);
+     }
+
+     onPool1CurrencyValidationChange(isValid: boolean): void {
+          this.isPool1CurrencyValid.set(isValid);
+     }
+
+     onPool1IssuerSelected(item: SelectItem | null): void {
+          this.poolInteracted.set(true);
+          this.isPool1IssuerValid.set(!!item);
+          this.pool1IssuerSelected.emit(item);
+     }
+
+     onPool1IssuerValidationChange(isValid: boolean): void {
+          this.isPool1IssuerValid.set(isValid);
+     }
+
+     onPool2CurrencySelected(item: SelectItem | null): void {
+          this.poolInteracted.set(true);
+          this.isPool2CurrencyValid.set(!!item && item.id === 'XRP');
+          this.pool2CurrencySelected.emit(item);
+     }
+
+     onPool2CurrencyValidationChange(isValid: boolean): void {
+          if (isValid || this.poolInteracted()) {
+               this.isPool2CurrencyValid.set(isValid);
+          }
+     }
+
+     onPool2IssuerSelected(item: SelectItem | null): void {
+          this.pool2IssuerSelected.emit(item);
      }
 }

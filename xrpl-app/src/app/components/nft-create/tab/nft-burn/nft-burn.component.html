@@ -1,36 +1,38 @@
-<div class="space-y-6">
+<div class="card-stack card-stack--flush card-stack--divided">
      <!-- NFT Details -->
-     <div class="card-base">
-          <div class="space-y-6">
+     <div class="card-section card-section--divided">
+          <div class="stack">
                <h4 class="section-heading">
                     <lucide-icon name="lucideBadgeInfo" class="section-heading-icon-green"></lucide-icon>
                     NFT Details
                </h4>
 
                <!-- Select NFT -->
-               <div>
-                    <div class="field-label">
-                         <label for="selectNft" class="label-primary">Select NFT to Burn <span class="text-red-500">*</span></label>
-                    </div>
+               <div class="space-y-6">
+                    <div>
+                         <div class="field-label">
+                              <label for="selectNft" class="label-primary">Select NFT to Burn <span class="text-red-500">*</span></label>
+                         </div>
 
-                    <div class="flex items-center gap-2">
-                         <p class="text-secondary">Select an existing NFT to burn.</p>
-                         <button type="button" (click)="toggleSelectNftHelper()" class="text-gray-400 hover:text-gray-600 pb-2">
-                              <ng-icon name="heroQuestionMarkCircle" size="14" />
-                         </button>
-                    </div>
+                         <div class="flex items-center gap-2">
+                              <p class="text-secondary">Select an existing NFT to burn.</p>
+                              <button type="button" (click)="toggleSelectNftHelper()" class="text-gray-400 hover:text-gray-600 pb-2">
+                                   <ng-icon name="heroQuestionMarkCircle" size="14" />
+                              </button>
+                         </div>
 
-                    <div class="relative">
-                         <app-select-search-dropdown [items]="nftUtilService.nftItems()" [value]="nftUtilService.selectedNftItem()" (searchQueryChange)="handleNftSearchQueryChange($event)" (valueChange)="onNftSelected($event)" (isValid)="onNftSearchValidationChange($event)" placeholder="Search by ID or URI..." emptyMessage="No NFTs found" />
-                    </div>
+                         <div class="relative">
+                              <app-select-search-dropdown [items]="nftUtilService.nftItems()" [value]="nftUtilService.selectedNftItem()" [optionCardMode]="true" (searchQueryChange)="handleNftSearchQueryChange($event)" (valueChange)="onNftSelected($event)" (isValid)="onNftSearchValidationChange($event)" placeholder="Search by ID or URI..." emptyMessage="No NFTs found" />
+                         </div>
 
-                    <app-field-helper title="Selecting an NFT" [items]="selectNftHelperItems" [show]="showSelectNftHelper" />
+                         <app-field-helper title="Selecting an NFT" [items]="selectNftHelperItems" [show]="showSelectNftHelper" />
+                    </div>
                </div>
           </div>
      </div>
 
      <!-- NFT Token ID -->
-     @if (nftUtilService.selectedNftItem()) {
+     <!-- @if (nftUtilService.selectedNftItem()) {
      <div class="card-base">
           <div class="field-label">
                <label for="nftTokenID" class="label-primary">NFT Token ID <span class="text-red-500">*</span></label>
@@ -48,25 +50,18 @@
           <div class="relative">
                <input type="text" class="input-disabled" readonly app-focus-border [isValid]="!!(nftValidatorService.isNftTokenIdValid() && nftId !== null && nftId !== undefined)" [isInvalid]="!!(nftValidatorService.isNftTokenIdInvalid() && nftId !== null && nftId !== undefined)" [ngModel]="nftCreateStoreService.nftId()" (ngModelChange)="nftCreateStoreService.setField('nftId', $event)" placeholder="Enter 64-character hex NFT Token ID" />
 
-               <!-- Icons Container -->
                <app-input-icons [isValid]="nftValidatorService.isNftTokenIdValid() && nftId !== null && nftId !== undefined" [isInvalid]="nftValidatorService.isNftTokenIdInvalid() && nftId !== nftId && nftId !== undefined" [showClear]="false" (clear)="nftCreateStoreService.setField('nftId','')" />
           </div>
 
-          <!-- Character Counter -->
           @if (nftCreateStoreService.nftId() && nftCreateStoreService.nftId().length > 0) {
           <div class="mt-2 text-xs" [class.text-green-600]="nftCreateStoreService.nftId().length === 64" [class.text-red-600]="nftCreateStoreService.nftId().length !== 64 && nftCreateStoreService.nftId().length> 0">Character count: {{ nftCreateStoreService.nftId().length }} / 64</div>
           }
 
-          <!-- Error Message -->
           @if (nftValidatorService.getNftTokenIdErrorMessage()) {
           <p class="form-error mt-2">{{ nftValidatorService.getNftTokenIdErrorMessage() }}</p>
           }
 
-          <!-- Helper Text -->
           <app-field-helper title="NFT ID Guidelines" [items]="nftIdHelperItems" [show]="showNftHelper" />
      </div>
-     }
+     } -->
 </div>
-
-<!-- Summary of validation errors -->
-<app-validation-errors [errors]="nftDropdownValidationErrors().concat(nftValidatorService.getAllValidationErrors())" title="NFT validation issues:" />

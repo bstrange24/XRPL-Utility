@@ -17,6 +17,7 @@ import { SortChangeEvent, SortControlComponent, SortOption } from '../../../shar
 import { ExpirationFilterInputComponent } from '../../../shared/expiration-filter-input/expiration-filter-input.component';
 import { NgIcon } from '@ng-icons/core';
 import { WalletManagerService } from '../../../../services/wallets/manager/wallet-manager.service';
+import { AppConstants } from '../../../../core/app.constants';
 
 const CHECKS_SUMMARY_CONFIG: SummaryTextConfig = {
      itemName: 'check',
@@ -128,8 +129,7 @@ export class ChecksSummaryComponent {
      // Helper function to get expiration timestamp
      private getExpirationTimestamp(check: CheckListItem): number {
           if (!check.expiration) return 0;
-          // Check expiration is in seconds since epoch
-          const timestamp = check.expiration * 1000;
+          const timestamp = (check.expiration + AppConstants.RIPPLE_EPOCH_OFFSET) * 1000;
           return Number.isNaN(timestamp) ? 0 : timestamp;
      }
 

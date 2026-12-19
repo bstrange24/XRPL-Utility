@@ -110,6 +110,35 @@
      box-shadow: none !important;
 }
 
+@media (max-width: 639px) {
+     :host ::ng-deep app-wallet-derive-seed .main-button-section {
+          grid-template-columns: 1fr;
+     }
+
+     :host ::ng-deep app-wallet-derive-mnemonic .main-button-section {
+          grid-template-columns: 1fr;
+     }
+
+     :host ::ng-deep app-wallet-derive-secret-numbers .main-button-section {
+          grid-template-columns: 1fr;
+     }
+
+     :host ::ng-deep app-wallet-derive-seed .main-button-section app-button-tooltip,
+     :host ::ng-deep app-wallet-derive-seed .main-button-section>.right-buttons {
+          grid-column: 1;
+     }
+
+     :host ::ng-deep app-wallet-derive-mnemonic .main-button-section app-button-tooltip,
+     :host ::ng-deep app-wallet-derive-mnemonic .main-button-section>.right-buttons {
+          grid-column: 1;
+     }
+
+     :host ::ng-deep app-wallet-derive-secret-numbers .main-button-section app-button-tooltip,
+     :host ::ng-deep app-wallet-derive-secret-numbers .main-button-section>.right-buttons {
+          grid-column: 1;
+     }
+}
+
 :host-context(.dark) ::ng-deep app-wallet-generate>.card-base {
      border: 0 !important;
      border-top: 1px solid var(--dark-border) !important;
@@ -124,23 +153,106 @@
 }
 
 :host ::ng-deep app-wallet-generate>.card-base .grid.grid-cols-1.gap-3,
+:host ::ng-deep app-wallet-derive-seed>.card-base .main-button-section,
 :host ::ng-deep app-wallet-derive-mnemonic>.card-base .main-button-section,
 :host ::ng-deep app-wallet-derive-secret-numbers>.card-base .main-button-section,
 :host ::ng-deep app-wallet-remove-custom-wallet>.card-base .main-button-section {
      border: 0;
      border-top: 1px solid var(--border-color);
      border-radius: 0;
-     padding-top: 1.5rem;
+     padding: 21px 0.25rem 0.25rem;
+}
+
+:host ::ng-deep app-wallet-derive-seed .main-button-section {
+     display: grid !important;
+     grid-template-columns: minmax(0, 1fr) auto;
+     align-items: center;
+     column-gap: 16px;
+     row-gap: 12px;
+     margin-top: 24px;
+     padding: 21px 0.25rem 0.25rem;
+}
+
+:host ::ng-deep app-wallet-derive-seed .main-button-section app-error-message {
+     grid-column: 1 / -1;
+     width: 100%;
+}
+
+:host ::ng-deep app-wallet-derive-seed .main-button-section app-error-message .alert-error {
+     margin: 0 0 12px !important;
+}
+
+:host ::ng-deep app-wallet-derive-seed .main-button-section app-button-tooltip {
+     grid-column: 1;
+}
+
+:host ::ng-deep app-wallet-derive-seed .main-button-section>.right-buttons {
+     grid-column: 2;
+}
+
+:host ::ng-deep app-wallet-derive-mnemonic .main-button-section {
+     display: grid !important;
+     grid-template-columns: minmax(0, 1fr) auto;
+     align-items: center;
+     column-gap: 16px;
+     row-gap: 12px;
+     margin-top: 24px;
+     padding: 21px 0.25rem 0.25rem;
+}
+
+:host ::ng-deep app-wallet-derive-mnemonic .main-button-section app-error-message {
+     grid-column: 1 / -1;
+     width: 100%;
+}
+
+:host ::ng-deep app-wallet-derive-mnemonic .main-button-section app-error-message .alert-error {
+     margin: 0 0 12px !important;
+}
+
+:host ::ng-deep app-wallet-derive-mnemonic .main-button-section app-button-tooltip {
+     grid-column: 1;
+}
+
+:host ::ng-deep app-wallet-derive-mnemonic .main-button-section>.right-buttons {
+     grid-column: 2;
+}
+
+:host ::ng-deep app-wallet-derive-secret-numbers .main-button-section {
+     display: grid !important;
+     grid-template-columns: minmax(0, 1fr) auto;
+     align-items: center;
+     column-gap: 16px;
+     row-gap: 12px;
+     margin-top: 24px;
+     padding: 21px 0.25rem 0.25rem;
+}
+
+:host ::ng-deep app-wallet-derive-secret-numbers .main-button-section app-error-message {
+     grid-column: 1 / -1;
+     width: 100%;
+}
+
+:host ::ng-deep app-wallet-derive-secret-numbers .main-button-section app-error-message .alert-error {
+     margin: 0 0 12px !important;
+}
+
+:host ::ng-deep app-wallet-derive-secret-numbers .main-button-section app-button-tooltip {
+     grid-column: 1;
+}
+
+:host ::ng-deep app-wallet-derive-secret-numbers .main-button-section>.right-buttons {
+     grid-column: 2;
 }
 
 :host-context(.dark) ::ng-deep app-wallet-generate>.card-base .grid.grid-cols-1.gap-3,
+:host-context(.dark) ::ng-deep app-wallet-derive-seed>.card-base .main-button-section,
 :host-context(.dark) ::ng-deep app-wallet-derive-mnemonic>.card-base .main-button-section,
 :host-context(.dark) ::ng-deep app-wallet-derive-secret-numbers>.card-base .main-button-section,
 :host-context(.dark) ::ng-deep app-wallet-remove-custom-wallet>.card-base .main-button-section {
      border: 0;
-     border-top: 1px solid var(--dark-border);
+     /* border-top: 1px solid var(--dark-border); */
      border-radius: 0;
-     padding-top: 1.5rem;
+     padding: 21px 0.25rem 0.25rem;
 }
 
 :host-context(.dark) ::ng-deep .encryption-option {

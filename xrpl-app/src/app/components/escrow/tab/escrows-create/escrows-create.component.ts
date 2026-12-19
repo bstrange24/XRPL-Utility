@@ -26,14 +26,13 @@ import { AppConstants } from '../../../../core/app.constants';
 import { FieldHelperComponent } from '../../../shared/field-helper/field-helper.component';
 import { CopyUtilService } from '../../../../services/utils/copy-util/copy-util.service';
 import { InputIconsComponent } from '../../../shared/input-icons/input-icons.component';
-import { ValidationErrorsComponent } from '../../../shared/validation-errors/validation-errors.component';
-import { WarningMessageComponent } from '../../../shared/ui-components/warning-message/warning-message.component';
 import * as xrpl from 'xrpl';
+import { escrowCreateErrors } from '../../constants/escrow-create-validation';
 
 @Component({
      selector: 'app-escrows-create',
      standalone: true,
-     imports: [CommonModule, FormsModule, FieldHelperComponent, FocusBorderDirective, LucideAngularModule, NgIcon, MatSlideToggleModule, XrplExpirationInputComponent, SelectSearchDropdownComponent, ValidationErrorsComponent, InputIconsComponent, WarningMessageComponent],
+     imports: [CommonModule, FormsModule, FieldHelperComponent, FocusBorderDirective, LucideAngularModule, NgIcon, MatSlideToggleModule, XrplExpirationInputComponent, SelectSearchDropdownComponent, InputIconsComponent],
      templateUrl: './escrows-create.component.html',
      styleUrl: './escrows-create.component.css',
      changeDetection: ChangeDetectionStrategy.OnPush,
@@ -57,6 +56,9 @@ export class EscrowsCreateComponent implements OnDestroy {
      public readonly copyUtilService = inject(CopyUtilService);
 
      constructor() {
+          effect(() => {
+               this.validationErrorsChange.emit(this.validationErrorMessages());
+          });
           // Emit overall validation status whenever relevant signals change
           effect(() => {
                this.canCreateEscrowChange.emit(this.canCreateEscrow());
@@ -65,8 +67,6 @@ export class EscrowsCreateComponent implements OnDestroy {
           effect(() => {
                const wantsOptions = this.txUiService.wantsOptions();
                if (!wantsOptions) {
-                    this.escrowStoreService.setEscrowCancelAfterExpirationDate('');
-                    this.escrowStoreService.setEscrowFinishAfterExpirationDate('');
                     this.xrplTxOptionsStore.setIsExpirationEnabled(false);
                     this.xrplTxOptionsStore.setField('destinationTag', '');
                }
@@ -87,6 +87,11 @@ export class EscrowsCreateComponent implements OnDestroy {
      private readonly optionsHasError = signal(false);
      private readonly optionsErrorMsg = signal('');
      private readonly optionsErrors = signal<string[]>([]);
+     readonly createInteracted = signal(false);
+
+     private markCreateInteracted(): void {
+          this.createInteracted.set(true);
+     }
 
      @Input() isConditional = false;
 
@@ -106,11 +111,16 @@ export class EscrowsCreateComponent implements OnDestroy {
      optionsToggled = output<boolean>();
      toggleOptions = output<boolean>();
      canCreateEscrowChange = output<boolean>();
+     validationErrorsChange = output<string[]>();
      canFinishEscrowChange = output<boolean>();
      canCancelEscrowChange = output<boolean>();
 
      // Signals
      isDestinationValid = signal(true);
+     isCurrencyValid = signal(true);
+     isIssuerValid = signal(true);
+     isMptValid = signal(true);
+     mptInteracted = signal(false);
      destinationInteracted = signal(false);
      destinationSearchValue = signal('');
      showEscrowCurrencyCodeHelper = signal(false);
@@ -122,6 +132,8 @@ export class EscrowsCreateComponent implements OnDestroy {
      showOptionalFieldsHelper = signal(false);
      showEscrowConditionHelper = signal(false);
      showEscrowFulfillmentHelper = signal(false);
+     showMptIssuanceIdHelper = signal(false);
+     showCurrencyBalanceHelper = signal(false);
      isFocused = signal(false);
 
      ngOnDestroy(): void {
@@ -131,9 +143,23 @@ export class EscrowsCreateComponent implements OnDestroy {
      }
 
      public async onCurrencySelected(item: SelectItem | null) {
-          const currency = item?.id ?? 'XRP';
+          this.markCreateInteracted();
+          this.isCurrencyValid.set(!!item);
+          if (!item) {
+               this.currencyStoreService.setField('currency', '');
+               this.currencyStoreService.setField('currencyCode', '');
+               this.currencyStoreService.setField('issuer', '');
+               this.currencyStoreService.setField('currencyIssuer', '');
+               this.isIssuerValid.set(true);
+               this.isMptValid.set(true);
+               this.mptInteracted.set(false);
+               return;
+          }
+          const currency = item.id;
           this.trustlineCurrencyService.selectCurrency(currency, false);
           if (currency === 'MPT') {
+               this.isMptValid.set(true);
+               this.mptInteracted.set(false);
                await this.viewModel.refreshMpts();
           } else {
                await this.trustlineUtilService.loadTrustlines(false);
@@ -141,6 +167,8 @@ export class EscrowsCreateComponent implements OnDestroy {
      }
 
      public async onIssuerSelected(item: SelectItem | null) {
+          this.markCreateInteracted();
+          this.isIssuerValid.set(!!item);
           const address = item?.id || '';
           this.trustlineCurrencyService.selectIssuer(address, false);
           if (this.currencyStoreService.currency() && address) {
@@ -191,6 +219,7 @@ export class EscrowsCreateComponent implements OnDestroy {
      }
 
      public handleSearchQueryChange(query: string) {
+           this.markCreateInteracted();
            const trimmedQuery = query?.trim() ?? '';
            this.destinationSearchValue.set(trimmedQuery);
            this.destinationInteracted.set(trimmedQuery.length > 0);
@@ -199,6 +228,7 @@ export class EscrowsCreateComponent implements OnDestroy {
      }
 
      public handleDestinationChange(item: SelectItem | null) {
+          this.markCreateInteracted();
           const addr = item?.id || '';
            this.destinationSearchValue.set(addr);
            this.destinationInteracted.set(!!addr);
@@ -208,11 +238,15 @@ export class EscrowsCreateComponent implements OnDestroy {
      }
 
      public selectedMPT(item: any) {
+          this.markCreateInteracted();
           if (!item) {
+               this.isMptValid.set(false);
+               this.mptInteracted.set(true);
                this.mptStoreService.setField('mptIssuanceId', '');
                return;
           }
-
+          this.isMptValid.set(true);
+          this.mptInteracted.set(true);
           this.mptStoreService.setField('mptIssuanceId', item.id || '');
      }
 
@@ -232,6 +266,7 @@ export class EscrowsCreateComponent implements OnDestroy {
      }
 
      set amount(value: string) {
+          this.markCreateInteracted();
           this.escrowStoreService.setField('amount', value);
      }
 
@@ -240,11 +275,28 @@ export class EscrowsCreateComponent implements OnDestroy {
      }
 
      public toggleEscrowFinishAfterExpiration(enabled: boolean) {
+          this.markCreateInteracted();
           this.escrowStoreService.setField('enableEscrowFinishAfterExpirationDate', enabled);
      }
 
      public toggleEscrowCancelAfterExpiration(enabled: boolean) {
+          this.markCreateInteracted();
           this.escrowStoreService.setField('enableEscrowCancelAfterExpirationDate', enabled);
+     }
+
+     setCreateField(field: 'amount' | 'condition' | 'fulfillment', value: string): void {
+          this.markCreateInteracted();
+          this.escrowStoreService.setField(field, value);
+     }
+
+     setFinishAfterExpiration(value: string): void {
+          this.markCreateInteracted();
+          this.escrowStoreService.setEscrowFinishAfterExpirationDate(value);
+     }
+
+     setCancelAfterExpiration(value: string): void {
+          this.markCreateInteracted();
+          this.escrowStoreService.setEscrowCancelAfterExpirationDate(value);
      }
 
      showClearFulfillmentButton(): boolean {
@@ -252,6 +304,7 @@ export class EscrowsCreateComponent implements OnDestroy {
      }
 
      onOptionsToggled(enabled: boolean) {
+          this.markCreateInteracted();
           this.txUiService.toggleOptions(enabled);
           this.optionsToggled.emit(enabled);
      }
@@ -279,12 +332,18 @@ export class EscrowsCreateComponent implements OnDestroy {
           if (!destAddr || !isDestinationValid) {
                return false;
           }
+          if (!this.isCurrencyValid()) return false;
+          if (this.currencyStoreService.currency() !== 'XRP' && this.currencyStoreService.currency() !== 'MPT' && !this.isIssuerValid()) return false;
+          if (this.currencyStoreService.currency() === 'MPT' && !this.isMptValid()) return false;
           if (!amountStr || !amountValid) {
                return false;
           }
           if (this.currencyStoreService.currency() === 'XRP' && this.amountValidatorService.isAmountOverSpendable(amountStr)) {
                return false;
           }
+
+          if (this.createRuleErrors().length || this.escrowValidatorService.hasMissingFinishAfter() || this.escrowValidatorService.hasMissingCancelAfter()) return false;
+          if (this.escrowValidatorService.hasInvalidEscrowFinishAfterExpiration() || this.escrowValidatorService.hasInvalidEscrowCancelAfterExpiration()) return false;
 
           if (this.isConditional) {
                // Condition validation - only check format if condition is provided
@@ -308,29 +367,13 @@ export class EscrowsCreateComponent implements OnDestroy {
                     return false;
                }
 
-               // Conditional escrows MUST have CancelAfter enabled AND a date set
-               const enableCancel = this.escrowStoreService.enableEscrowCancelAfterExpirationDate();
-               const cancelDate = this.escrowStoreService.escrowCancelAfterExpirationDate();
-
-               if (!enableCancel || !cancelDate?.trim()) {
-                    return false;
-               }
-
-               // Validate CancelAfter date is in the future
-               if (this.escrowValidatorService.hasInvalidEscrowCancelAfterExpiration()) {
-                    return false;
-               }
           } else {
                // Read all relevant signals
                const enableFinish = this.escrowStoreService.enableEscrowFinishAfterExpirationDate();
                const enableCancel = this.escrowStoreService.enableEscrowCancelAfterExpirationDate();
-               const hasMissingTimeBased = this.escrowValidatorService.hasMissingTimeBasedExpiration();
                const hasMissingFinish = this.escrowValidatorService.hasMissingFinishAfter();
                const hasMissingCancel = this.escrowValidatorService.hasMissingCancelAfter();
 
-               if (hasMissingTimeBased) {
-                    return false;
-               }
                if (hasMissingFinish) {
                     return false;
                }
@@ -360,14 +403,31 @@ export class EscrowsCreateComponent implements OnDestroy {
           return true;
      });
 
+     readonly createRuleErrors = computed(() => {
+          const finish = this.escrowStoreService.enableEscrowFinishAfterExpirationDate() ? this.escrowStoreService.escrowFinishAfterExpirationDate() : '';
+          const cancel = this.escrowStoreService.enableEscrowCancelAfterExpirationDate() ? this.escrowStoreService.escrowCancelAfterExpirationDate() : '';
+          return escrowCreateErrors({
+               isConditional: this.isConditional,
+               isToken: this.currencyStoreService.currency() !== 'XRP',
+               condition: this.escrowStoreService.condition(),
+               finishAfter: finish ? Date.parse(finish) : null,
+               cancelAfter: cancel ? Date.parse(cancel) : null,
+          });
+     });
+
      validationErrorMessages = computed(() => {
-          const errors: string[] = [];
+          if (!this.createInteracted()) return [];
+          const errors: string[] = [...this.createRuleErrors()];
           const destAddr = this.destinationSearchValue() || this.viewModel.destinationSearchQuery()?.trim() || this.viewModel.selectedDestinationAddress?.() || '';
           const amountStr = this.escrowStoreService.amount()?.trim() ?? '';
 
           if (this.isSelectedMptIssuer()) {
                errors.push('An MPT issuer cannot create an escrow for its own MPT.');
           }
+
+          if (!this.isCurrencyValid()) errors.push('Currency code is invalid.');
+          if (this.currencyStoreService.currency() !== 'XRP' && this.currencyStoreService.currency() !== 'MPT' && !this.isIssuerValid()) errors.push('Issuer address is invalid.');
+          if (this.currencyStoreService.currency() === 'MPT' && this.mptInteracted() && !this.isMptValid()) errors.push('Select a valid MPT.');
 
           if (this.destinationInteracted() && destAddr && !xrpl.isValidAddress(destAddr)) errors.push('Destination address is invalid.');
 
@@ -422,6 +482,27 @@ export class EscrowsCreateComponent implements OnDestroy {
           this.isDestinationValid.set(isValid);
      }
 
+     onCurrencyValidationChange(isValid: boolean) {
+          this.isCurrencyValid.set(isValid);
+     }
+
+     onIssuerValidationChange(isValid: boolean) {
+          this.isIssuerValid.set(isValid);
+     }
+
+     onMptValidationChange(isValid: boolean) {
+          if (this.mptStoreService.mptIssuanceId()) {
+               this.isMptValid.set(true);
+          } else {
+               this.isMptValid.set(isValid);
+          }
+     }
+
+     onMptSearchChange(query: string) {
+          this.markCreateInteracted();
+          this.mptInteracted.set(query.trim().length > 0);
+     }
+
      toggleCurrencyCodeHelper() {
           this.showEscrowCurrencyCodeHelper.set(!this.showEscrowCurrencyCodeHelper());
      }
@@ -452,5 +533,13 @@ export class EscrowsCreateComponent implements OnDestroy {
 
      toggleFulfillmentHelper() {
           this.showEscrowFulfillmentHelper.set(!this.showEscrowFulfillmentHelper());
+     }
+
+     toggleMptIssuanceIdHelper() {
+          this.showMptIssuanceIdHelper.set(!this.showMptIssuanceIdHelper());
+     }
+
+     toggleCurrencyBalanceHelper() {
+          this.showCurrencyBalanceHelper.set(!this.showCurrencyBalanceHelper());
      }
 }

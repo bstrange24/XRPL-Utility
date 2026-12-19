@@ -1,9 +1,10 @@
 import { CommonModule } from '@angular/common';
 import { ChangeDetectionStrategy, Component, computed, effect, ElementRef, EventEmitter, HostListener, inject, Output, signal } from '@angular/core';
-import { toSignal } from '@angular/core/rxjs-interop';
-import { Router, RouterModule } from '@angular/router';
+import { takeUntilDestroyed, toSignal } from '@angular/core/rxjs-interop';
+import { NavigationEnd, Router, RouterModule } from '@angular/router';
 import { NgIcon } from '@ng-icons/core';
 import { LucideAngularModule } from 'lucide-angular';
+import { filter } from 'rxjs';
 
 import { NavbarStore } from '../../../../services/shared/navbar/navbar-store.service';
 import { ThemeService } from '../../../../services/utils/theme/theme.service';
@@ -28,7 +29,7 @@ export class NavbarComponent {
 
      isMobileMenuOpen = signal(false);
      isSidebarCollapsed = signal(false);
-     expandedSection = signal<string | null>('accounts');
+     expandedSection = signal<string | null>(null);
      flyoutSection = signal<string | null>(null);
      flyoutTop = signal(0);
      isDark = toSignal(this.themeService.darkMode$, { initialValue: false });
@@ -37,6 +38,17 @@ export class NavbarComponent {
      private readonly forceUpdate = signal(0);
 
      constructor() {
+          this.expandedSection.set(this.getActiveSection(this.router.url));
+
+          this.router.events
+               .pipe(
+                    filter((event): event is NavigationEnd => event instanceof NavigationEnd),
+                    takeUntilDestroyed(),
+               )
+               .subscribe(event => {
+                    this.expandedSection.set(this.getActiveSection(event.urlAfterRedirects));
+               });
+
           // Listen for network changes from XRPL service
           effect(() => {
                // This will run whenever the XRPL service's network changes
@@ -111,9 +123,51 @@ export class NavbarComponent {
           return this.expandedSection() === section;
      }
 
+     private getActiveSection(url: string): string | null {
+          if (this.isAccountsUrlActive(url)) return 'accounts';
+          if (this.isTransactionsUrlActive(url)) return 'transactions';
+          if (this.isPaymentsUrlActive(url)) return 'payments';
+          if (this.isAssetsUrlActive(url)) return 'assets';
+          if (this.isDeFiUrlActive(url)) return 'defi';
+          if (this.isNftsUrlActive(url)) return 'nfts';
+          if (this.isAdvancedUrlActive(url)) return 'advanced';
+          return null;
+     }
+
+     private isUrlActive(url: string, routes: string[]): boolean {
+          return routes.some(route => url === route || url.startsWith(route + '?'));
+     }
+
+     private isAccountsUrlActive(url: string): boolean {
+          return this.isUrlActive(url, ['/account-balance-changes', '/account-configurator', '/account-sponsorship', '/account-delegate', '/delete-account', '/create-credentials', '/permissioned-domain', '/create-did']);
+     }
+
+     private isTransactionsUrlActive(url: string): boolean {
+          return this.isUrlActive(url, ['/sign-transactions', '/tickets']);
+     }
+
+     private isPaymentsUrlActive(url: string): boolean {
+          return this.isUrlActive(url, ['/send-xrp', '/payment-channel', '/checks', '/time-escrow', '/conditional-escrow']);
+     }
+
+     private isAssetsUrlActive(url: string): boolean {
+          return this.isUrlActive(url, ['/trustlines', '/mpt']);
+     }
+
+     private isDeFiUrlActive(url: string): boolean {
+          return this.isUrlActive(url, ['/vault', '/loan', '/loan-broker']);
+     }
+
+     private isNftsUrlActive(url: string): boolean {
+          return this.isUrlActive(url, ['/create-nft', '/nft-offers']);
+     }
+
+     private isAdvancedUrlActive(url: string): boolean {
+          return this.isUrlActive(url, ['/fund-wallets', '/create-liquidity', '/xrpl-hex-visualizer', '/xrpl-binary-visualizer']);
+     }
+
      isAccountsActive(): boolean {
-          const accountsRoutes = ['/account-balance-changes', '/account-configurator', '/account-sponsorship', '/account-delegate', '/delete-account', '/create-credentials', '/permissioned-domain', '/create-did'];
-          return accountsRoutes.some(route => this.router.url === route || this.router.url.startsWith(route + '?'));
+          return this.isAccountsUrlActive(this.router.url);
      }
 
      isTransactionsActive(): boolean {

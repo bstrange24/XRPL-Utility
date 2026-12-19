@@ -5,7 +5,6 @@ import { NgIcon } from '@ng-icons/core';
 import { LucideAngularModule } from 'lucide-angular';
 import { FieldHelperComponent } from '../../../shared/field-helper/field-helper.component';
 import { SelectItem, SelectSearchDropdownComponent } from '../../../shared/ui-components/select-search-dropdown/select-search-dropdown.component';
-import { ValidationErrorsComponent } from '../../../shared/validation-errors/validation-errors.component';
 import { AppConstants } from '../../../../core/app.constants';
 import { LoanUtilService } from '../../../../services/loan/loan-util/loan-util.service';
 import { LoanViewModelService } from '../../../../services/loan/loan-view-model/loan-view-model.service';
@@ -17,7 +16,7 @@ import { MptUtilService } from '../../../../services/mpt/mpt-util/mpt-util.servi
 @Component({
      selector: 'app-loan-delete',
      standalone: true,
-     imports: [CommonModule, FormsModule, FieldHelperComponent, LucideAngularModule, NgIcon, SelectSearchDropdownComponent, ValidationErrorsComponent],
+     imports: [CommonModule, FormsModule, FieldHelperComponent, LucideAngularModule, NgIcon, SelectSearchDropdownComponent],
      templateUrl: './loan-delete.component.html',
      styleUrl: './loan-delete.component.css',
      changeDetection: ChangeDetectionStrategy.OnPush,
@@ -55,6 +54,7 @@ export class LoanDeleteComponent {
 
      // Outputs
      readonly canDeleteLoanChange = output<boolean>();
+     readonly validationErrorsChange = output<string[]>();
      readonly loanBrokerIdSelected = output<string>();
 
      // UI Signals
@@ -63,6 +63,7 @@ export class LoanDeleteComponent {
      constructor() {
           effect(() => {
                this.canDeleteLoanChange.emit(this.canDeleteLoan());
+               this.validationErrorsChange.emit(this.validationErrorMessages());
           });
 
           // Reset confirmation when loan selection changes
@@ -106,10 +107,10 @@ export class LoanDeleteComponent {
      public onLoanSelected(item: SelectItem | null) {
           this.isLoanSelectorTouched.set(true);
           this.isFormDirty.set(true);
-           if (!item) {
-                this.loanSearchQuery.set('');
-                this.loanSearchInteracted.set(false);
-           }
+          if (!item) {
+               this.loanSearchQuery.set('');
+               this.loanSearchInteracted.set(false);
+          }
 
           if (!item?.id) {
                this.loanStoreService.setField('selectedLoanId', null);

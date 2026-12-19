@@ -6,7 +6,6 @@ import { LucideAngularModule } from 'lucide-angular';
 import { FocusBorderDirective } from '../../../../services/shared/focus-border/focus-border.directive';
 import { FieldHelperComponent } from '../../../shared/field-helper/field-helper.component';
 import { InputIconsComponent } from '../../../shared/input-icons/input-icons.component';
-import { ValidationErrorsComponent } from '../../../shared/validation-errors/validation-errors.component';
 import { ToggleSliderComponent } from '../../../shared/toggle-slider/toggle-slider.component';
 import { SelectItem, SelectSearchDropdownComponent } from '../../../shared/ui-components/select-search-dropdown/select-search-dropdown.component';
 import { CurrencyStoreService } from '../../../../services/currency/currency-store/currency-store.service';
@@ -32,11 +31,12 @@ import { PermissionedDomainStoreService } from '../../../../services/permissione
 import { DomainIdValidatorService } from '../../../../services/shared/validators/domain-id-validator/domain-id-validator.service';
 import { VaultUtilService } from '../../../../services/vault/vault-util/vault-util.service';
 import { WalletManagerService } from '../../../../services/wallets/manager/wallet-manager.service';
+import { TransactionOptionsSectionComponent } from '../../../shared/transaction-options-section/transaction-options-section.component';
 
 @Component({
      selector: 'app-vault-set',
      standalone: true,
-     imports: [CommonModule, FormsModule, FocusBorderDirective, FieldHelperComponent, LucideAngularModule, NgIcon, SelectSearchDropdownComponent, ValidationErrorsComponent, InputIconsComponent, ToggleSliderComponent],
+     imports: [CommonModule, FormsModule, FocusBorderDirective, FieldHelperComponent, LucideAngularModule, NgIcon, SelectSearchDropdownComponent, InputIconsComponent, ToggleSliderComponent, TransactionOptionsSectionComponent],
      templateUrl: './vault-set.component.html',
      styleUrl: './vault-set.component.css',
      changeDetection: ChangeDetectionStrategy.OnPush,
@@ -85,6 +85,10 @@ export class VaultSetComponent {
      readonly optionalFieldsHelperItems = AppConstants.OPTIONAL_FIELDS_HELPER_ITEMS;
      readonly domainIdHelperItems = AppConstants.DOMAIN_ID_HELPER_ITEMS;
 
+     private readonly optionsHasError = signal(false);
+     private readonly optionsErrorMsg = signal('');
+     private readonly optionsErrors = signal<string[]>([]);
+
      // UI Signals
      showVaultSelectorHelper = signal(false);
      showVaultSequenceHelper = signal(false);
@@ -131,6 +135,7 @@ export class VaultSetComponent {
 
      // Outputs
      canModifyVaultChange = output<boolean>();
+     validationErrorsChange = output<string[]>();
      performAction = output<void>();
      clearFields = output<void>();
 
@@ -138,6 +143,7 @@ export class VaultSetComponent {
           // Emit overall validation status whenever relevant signals change
           effect(() => {
                this.canModifyVaultChange.emit(this.canModifyVault());
+               this.validationErrorsChange.emit(this.validationErrorMessages());
           });
      }
 
@@ -148,7 +154,7 @@ export class VaultSetComponent {
      // Vault Selection
      public vaultItems() {
           const address = this.walletManagerService.getSelectedWallet()?.address || '';
-          return this.vaultUtilService.vaultItems(this.vaultStoreService.existingVaults(), address);
+          return this.vaultUtilService.vaultItems(this.vaultStoreService.existingVaults(), address, 'modify');
      }
 
      public selectedVaultItem() {
@@ -172,8 +178,8 @@ export class VaultSetComponent {
           this.isFormDirty.set(true);
 
           if (!item?.id) {
-                this.vaultSearchQuery.set('');
-                this.vaultSearchInteracted.set(false);
+               this.vaultSearchQuery.set('');
+               this.vaultSearchInteracted.set(false);
                this.vaultStoreService.setField('selectedVaultId', null);
                this.vaultStoreService.setField('selectedVaultSequence', null);
                return;
@@ -354,9 +360,9 @@ export class VaultSetComponent {
      validationErrorMessages = computed(() => {
           const errors: string[] = [];
 
-         if (this.vaultMetadataError()) {
-              errors.push(this.vaultMetadataError());
-         }
+          if (this.vaultMetadataError()) {
+               errors.push(this.vaultMetadataError());
+          }
 
           if (this.vaultSearchInteracted() && this.vaultSearchQuery() && !this.isVaultSearchValid()) {
                errors.push('No matching vault found.');
@@ -377,7 +383,6 @@ export class VaultSetComponent {
                if (!hasMetaData && !hasAssetsMaximum && !hasDomainId) {
                     errors.push('At least one field must be modified.');
                }
-
 
                if (hasAssetsMaximum) {
                     const amount = this.vaultStoreService.assetsMaximum();
@@ -454,6 +459,12 @@ export class VaultSetComponent {
      resetValidationState() {
           this.isVaultSelectorTouched.set(false);
           this.isFormDirty.set(false);
+     }
+
+     onOptionsValidationChange(validation: { hasError: boolean; message: string; errors: string[] }) {
+          this.optionsHasError.set(validation.hasError);
+          this.optionsErrorMsg.set(validation.message || '');
+          this.optionsErrors.set(validation.errors || []);
      }
 
      clearField(field: 'vaultMetaData' | 'assetsMaximum' | 'domainId') {

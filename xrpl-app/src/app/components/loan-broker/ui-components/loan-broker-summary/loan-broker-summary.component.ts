@@ -31,10 +31,6 @@ const LOAN_BROKER_SUMMARY_CONFIG: SummaryTextConfig = {
           coverWithdraw: 'available for withdrawal.',
           coverDeposit: 'available for deposit.',
           coverClawback: 'available for clawback.',
-          modifyLoan: 'that can be modified.',
-          defaultLoan: 'that can be defaulted.',
-          impairLoan: 'that can be impaired.',
-          unimpairLoan: 'that can be un-impaired.',
      },
 };
 
@@ -93,11 +89,8 @@ export class LoanBrokerSummaryComponent {
           });
 
           effect(() => {
-               const info = this.infoData();
-               const walletAddr = this.wallet()?.address;
-               console.log('Summary - infoData changed:', info?.brokerCount, 'brokersToShow:', info?.brokersToShow?.length);
-               console.log('Summary - wallet address:', walletAddr);
-               console.log('Summary - filteredBrokers:', this.filteredBrokers().length);
+               this.infoData();
+               this.filteredBrokers();
           });
      }
 
@@ -269,14 +262,6 @@ export class LoanBrokerSummaryComponent {
                          return 'No Loan Brokers available for deposit.';
                     case 'coverClawback':
                          return 'No Loan Brokers available for clawback.';
-                    case 'modifyLoan':
-                         return 'No Loans available to modify.';
-                    case 'defaultLoan':
-                         return 'No Loans available to default.';
-                    case 'impairLoan':
-                         return 'No Loans available to impair.';
-                    case 'unimpairLoan':
-                         return 'No impaired Loans available to un-impair.';
                     default:
                          return 'No loan brokers found.';
                }
@@ -291,11 +276,7 @@ export class LoanBrokerSummaryComponent {
           if (query && this.filteredBrokers().length === 0) return 'Try a different search term';
           if (tab === 'createBroker' && this.totalCount() === 0) return 'Use the Create Broker tab to generate one.';
           if (tab === 'modifyBroker' && this.totalCount() === 0) return 'Create a Loan Broker first to modify it.';
-          if (tab === 'modifyLoan' && this.totalCount() === 0) return 'Create a Loan first to modify it.';
           if (tab === 'deleteBroker' && this.totalCount() === 0) return 'Create a Loan Broker first to delete it.';
-          if (tab === 'defaultLoan' && this.totalCount() === 0) return 'Create a Loan first to default it.';
-          if (tab === 'impairLoan' && this.totalCount() === 0) return 'Create a Loan first to impair it.';
-          if (tab === 'unimpairLoan' && this.totalCount() === 0) return 'Create a Loan and impair it first.';
           if ((tab === 'coverWithdraw' || tab === 'coverDeposit' || tab === 'coverClawback') && this.totalCount() === 0) {
                return 'Create a Loan Broker first to manage its cover capital.';
           }

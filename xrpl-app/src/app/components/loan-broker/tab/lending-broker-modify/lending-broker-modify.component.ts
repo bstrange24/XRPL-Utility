@@ -7,7 +7,6 @@ import { FocusBorderDirective } from '../../../../services/shared/focus-border/f
 import { FieldHelperComponent } from '../../../shared/field-helper/field-helper.component';
 import { InputIconsComponent } from '../../../shared/input-icons/input-icons.component';
 import { SelectItem, SelectSearchDropdownComponent } from '../../../shared/ui-components/select-search-dropdown/select-search-dropdown.component';
-import { ValidationErrorsComponent } from '../../../shared/validation-errors/validation-errors.component';
 import { AppConstants } from '../../../../core/app.constants';
 import { LoanBrokerStoreService } from '../../../../services/loan-broker/loan-broker-store/loan-broker-store.service';
 import { LoanBrokerUtilService } from '../../../../services/loan-broker/loan-broker-util/loan-broker-util.service';
@@ -18,7 +17,7 @@ import { DomainIdValidatorService } from '../../../../services/shared/validators
 @Component({
      selector: 'app-lending-broker-modify',
      standalone: true,
-     imports: [CommonModule, FormsModule, FocusBorderDirective, FieldHelperComponent, LucideAngularModule, NgIcon, SelectSearchDropdownComponent, ValidationErrorsComponent, InputIconsComponent],
+     imports: [CommonModule, FormsModule, FocusBorderDirective, FieldHelperComponent, LucideAngularModule, NgIcon, SelectSearchDropdownComponent, InputIconsComponent],
      templateUrl: './lending-broker-modify.component.html',
      styleUrl: './lending-broker-modify.component.css',
      changeDetection: ChangeDetectionStrategy.OnPush,
@@ -44,11 +43,18 @@ export class LendingBrokerModifyComponent {
      private brokerSearchQuery = signal('');
      private brokerSearchInteracted = signal(false);
      private isBrokerSearchValid = signal(true);
-     handleBrokerSearchQueryChange(query: string) { const t=query?.trim()??''; this.brokerSearchQuery.set(t); this.brokerSearchInteracted.set(t.length>0); }
-     onBrokerSearchValidationChange(isValid:boolean){this.isBrokerSearchValid.set(isValid);}
+     handleBrokerSearchQueryChange(query: string) {
+          const t = query?.trim() ?? '';
+          this.brokerSearchQuery.set(t);
+          this.brokerSearchInteracted.set(t.length > 0);
+     }
+     onBrokerSearchValidationChange(isValid: boolean) {
+          this.isBrokerSearchValid.set(isValid);
+     }
 
      // Outputs
      readonly canModifyBrokerChange = output<boolean>();
+     readonly validationErrorsChange = output<string[]>();
 
      // UI Signals
      showBrokerSelectorHelper = signal(false);
@@ -65,6 +71,7 @@ export class LendingBrokerModifyComponent {
      constructor() {
           effect(() => {
                this.canModifyBrokerChange.emit(this.canModifyBroker());
+               this.validationErrorsChange.emit(this.validationErrorMessages());
           });
      }
 
@@ -154,7 +161,10 @@ export class LendingBrokerModifyComponent {
 
      public onBrokerSelected(item: SelectItem | null) {
           this.isBrokerSelectorTouched.set(true);
-           if(!item){this.brokerSearchQuery.set('');this.brokerSearchInteracted.set(false);}
+          if (!item) {
+               this.brokerSearchQuery.set('');
+               this.brokerSearchInteracted.set(false);
+          }
           this.isFormDirty.set(true);
 
           if (!item?.id) {
@@ -242,6 +252,14 @@ export class LendingBrokerModifyComponent {
           const value = this.data;
           if (!value) return false;
           return !this.isDataValid();
+     }
+
+     getDataByteLength(): number {
+          try {
+               return new TextEncoder().encode(this.data || '').length;
+          } catch {
+               return (this.data || '').length;
+          }
      }
 
      isManagementFeeValid(): boolean {
@@ -336,7 +354,7 @@ export class LendingBrokerModifyComponent {
 
      validationErrorMessages = computed(() => {
           const errors: string[] = [];
-          if(this.brokerSearchInteracted() && this.brokerSearchQuery() && !this.isBrokerSearchValid()) errors.push('No matching Loan Broker found.');
+          if (this.brokerSearchInteracted() && this.brokerSearchQuery() && !this.isBrokerSearchValid()) errors.push('No matching Loan Broker found.');
 
           // Broker selection
           if (this.isBrokerSelectorTouched() && !this.loanBrokerStoreService.selectedBrokerId()) {

@@ -238,9 +238,12 @@ describe('CreateTicketsComponent', () => {
                ticketCountField: signal(''),
                walletTicketCount: signal(0),
                selectedTicketSequences: signal([]),
+               ticketArray: signal([]),
+               allTicketsForWallet: signal([]),
                getAll: jasmine.createSpy('getAll').and.returnValue({}),
                reset: jasmine.createSpy('reset'),
                setField: jasmine.createSpy('setField'),
+               updateField: jasmine.createSpy('updateField'),
           };
 
           // Manually call initialization that would have been in ngOnInit
@@ -480,6 +483,15 @@ describe('CreateTicketsComponent', () => {
           it('should update wallet ticket count', async () => {
                await (component as any).refreshAccountObject(mockEnv);
                expect(TestBed.inject(AcccountDataService).refreshUiState).toHaveBeenCalled();
+          });
+
+          it('should populate cached ticket arrays consistently', () => {
+               (component as any).handleCachedAccountObjects(mockEnv.accountObjects, mockWallet.classicAddress);
+
+               expect((component as any).xrplTxOptionsStore.setField).toHaveBeenCalledWith('walletTicketCount', 2);
+               expect((component as any).xrplTxOptionsStore.setField).toHaveBeenCalledWith('allTicketsForWallet', ['1', '2']);
+               expect((component as any).xrplTxOptionsStore.setField).toHaveBeenCalledWith('ticketArray', ['1', '2']);
+               expect((component as any).xrplTxOptionsStore.updateField).toHaveBeenCalledWith('selectedTicketSequences', jasmine.any(Function));
           });
      });
 

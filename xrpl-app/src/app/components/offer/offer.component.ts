@@ -29,7 +29,7 @@ import { OfferTransactionViewModelService } from '../../services/offer/offer-tra
 import { OfferTransactionOrchestratorService } from '../../services/offer/offer-transaction-orchestrator/offer-transaction-orchestrator.service';
 import { OfferUtilsService } from '../../services/offer/offer-utils/offer-utils.service';
 import { OFFER_TABS, OFFER_TAB_META } from './constants/offer.ui';
-import { OFFER_TX_TYPES } from './constants/offer.constants';
+import { OFFER_TAB, OFFER_TX_TYPES } from './constants/offer.constants';
 import { OfferActionTypes, OfferTxConfig } from './constants/offer.types';
 import { OfferFieldsComponent } from './tab/offer-fields/offer-fields.component';
 import { OfferSummaryComponent } from './ui-components/offer-summary/offer-summary.component';
@@ -44,11 +44,12 @@ import { FieldHelperComponent } from '../shared/field-helper/field-helper.compon
 import { DomainIdValidatorService } from '../../services/shared/validators/domain-id-validator/domain-id-validator.service';
 import { NgIcon } from '@ng-icons/core';
 import { FocusBorderDirective } from '../../services/shared/focus-border/focus-border.directive';
+import { ValidationErrorsComponent } from '../shared/validation-errors/validation-errors.component';
 
 @Component({
      selector: 'app-offer',
      standalone: true,
-     imports: [CommonModule, FormsModule, LucideAngularModule, ButtonTooltipComponent, OverlayModule, TransactionOptionsComponent, ExecutionTimeDisplayComponent, TabMenuWithInfoComponent, WarningMessageComponent, TransactionPreviewComponent, OfferFieldsComponent, ToggleSliderComponent, FieldHelperComponent, SelectSearchDropdownComponent, NgIcon, FocusBorderDirective],
+     imports: [CommonModule, FormsModule, LucideAngularModule, ButtonTooltipComponent, OverlayModule, TransactionOptionsComponent, ExecutionTimeDisplayComponent, TabMenuWithInfoComponent, WarningMessageComponent, TransactionPreviewComponent, OfferFieldsComponent, ToggleSliderComponent, FieldHelperComponent, SelectSearchDropdownComponent, NgIcon, FocusBorderDirective, ValidationErrorsComponent],
      templateUrl: './offer.component.html',
      styleUrl: './offer.component.css',
      changeDetection: ChangeDetectionStrategy.OnPush,
@@ -73,6 +74,7 @@ export class CreateOfferComponent extends WalletDestinationBase implements OnIni
      readonly domainIdHelperItems = AppConstants.DOMAIN_ID_HELPER_ITEMS;
      readonly showOptionalFieldsHelper = signal(false);
      readonly showDomainIdHelper = signal(false);
+     readonly offerValidationErrors = signal<string[]>([]);
 
      readonly permissionedDomainItems = computed<SelectItem[]>(() => {
           const walletAddress = this.currentWallet()?.classicAddress;
@@ -107,9 +109,12 @@ export class CreateOfferComponent extends WalletDestinationBase implements OnIni
      });
 
      private isInitialized = false;
-     private currencySyncInProgress = false;
      readonly activeTabForRequirements = computed(() => this.offerTransactionViewModelService.activeTab());
      readonly summaryExpanded = signal<boolean>(false);
+     readonly actionInProgress = signal(false);
+     readonly offerFieldsResetTrigger = signal(0);
+     readonly offerAmountResetTrigger = signal(0);
+     private clearOnlyAmountsAfterTx = false;
 
      constructor(walletManager: WalletManagerService, transactionUiService: TransactionUiService, transactionDropdownService: TransactionDropdownService, walletDataService: WalletDataService, txEnvironmentService: TxEnvironmentService, copyUtilService: CopyUtilService, toastService: ToastService, acccountDataService: AcccountDataService, route: ActivatedRoute, storageService: StorageService) {
           super(walletManager, transactionUiService, transactionDropdownService, walletDataService, txEnvironmentService, copyUtilService, toastService, acccountDataService, route, storageService);
@@ -123,41 +128,14 @@ export class CreateOfferComponent extends WalletDestinationBase implements OnIni
                }
           });
 
-          // FIXED: Use runInInjectionContext and prevent race conditions
-          effect(() => {
-               if (this.currencySyncInProgress) return;
-               this.currencySyncInProgress = true;
-
-               try {
-                    const curr = this.offerCurrency.weWant.currency();
-                    if (curr !== this.offerTransactionViewModelService.weWantCurrency()) {
-                         this.offerTransactionViewModelService.weWantCurrency.set(curr);
-                         this.offerStoreService.setField('weWantCurrency', curr);
-                    }
-               } finally {
-                    this.currencySyncInProgress = false;
-               }
-          });
-
-          effect(() => {
-               if (this.currencySyncInProgress) return;
-               this.currencySyncInProgress = true;
-
-               try {
-                    const curr = this.offerCurrency.weSpend.currency();
-                    if (curr !== this.offerTransactionViewModelService.weSpendCurrency()) {
-                         this.offerTransactionViewModelService.weSpendCurrency.set(curr);
-                         this.offerStoreService.setField('weSpendCurrency', curr);
-                    }
-               } finally {
-                    this.currencySyncInProgress = false;
-               }
-          });
-
      }
 
      ngOnInit(): void {
-          this.applyTabFromQueryParam(this.route, OFFER_TX_TYPES as any, tab => this.setTab(tab));
+          this.applyTabFromQueryParam(this.route, OFFER_TAB, tab => this.setTab(tab));
+          const routedTab = this.route.snapshot.data['tab'] as string | undefined;
+          if (routedTab && Object.values(OFFER_TX_TYPES).includes(routedTab as any)) {
+               this.setTab(routedTab).catch(console.error);
+          }
           this.transactionDropdownService.loadCustomDestinations();
           this.offerCurrency.refreshKnownIssuers();
           this.setRightPanel();
@@ -219,7 +197,6 @@ export class CreateOfferComponent extends WalletDestinationBase implements OnIni
           if (!allowed.includes(tab)) return;
 
           this.offerTransactionViewModelService.activeTab.set(tab as OfferActionTypes);
-          this.offerUtilsService.clearInputFields();
           this.txUiService.clearAllOptionsAndMessages();
 
           if (this.hasWallets() && this.isInitialized) {
@@ -246,15 +223,21 @@ export class CreateOfferComponent extends WalletDestinationBase implements OnIni
                this.xrplTxOptionsStore.reset();
                this.txUiService.resetCurrentStepToIdle();
 
+               const tab = this.offerTransactionViewModelService.activeTab();
                const env = await this.txEnvironmentService.prepareTxEnvironmentWithWallet(wallet, {
-                    includeAccountInfo: true,
-                    includeAccountObject: true,
+                    includeAccountInfo: tab !== 'getOrderBook',
+                    includeAccountObject: tab !== 'getOrderBook',
+                    includeFee: tab !== 'getOrderBook',
+                    includeLedgerInfo: tab !== 'getOrderBook',
+                    includeServerInfo: tab !== 'getOrderBook',
                     forceRefresh,
                });
 
                if (!env) throw new Error('Unable to get environment.');
 
-               this.acccountDataService.refreshUiState(env.wallet, env.accountInfo, env.accountObjects);
+               if (env.accountInfo || env.accountObjects) {
+                    this.acccountDataService.refreshUiState(env.wallet, env.accountInfo, env.accountObjects);
+               }
 
                if (env.accountObjects) {
                     this.offerUtilsService.getExistingOffers(env.accountObjects, wallet.classicAddress);
@@ -266,13 +249,14 @@ export class CreateOfferComponent extends WalletDestinationBase implements OnIni
                     await this.offerUtilsService.fetchOrderBook(env.client, env.wallet);
                }
 
-               // FIXED: Only update currency if needed
-               this.offerCurrency.setWalletAddress(wallet.classicAddress);
-               await this.offerCurrency.refreshBothBalances(wallet);
+               if (tab === 'createOffer') {
+                    this.offerCurrency.setWalletAddress(wallet.classicAddress);
+                    await this.offerCurrency.refreshBothBalances(wallet);
 
-               const currentSpendCurrency = this.offerCurrency.weSpend.currency();
-               if (!currentSpendCurrency || currentSpendCurrency === '') {
-                    await this.offerCurrency.selectWeSpendCurrency('XRP', wallet);
+                    const currentSpendCurrency = this.offerCurrency.weSpend.currency();
+                    if (!currentSpendCurrency || currentSpendCurrency === '') {
+                         await this.offerCurrency.selectWeSpendCurrency('XRP', wallet);
+                    }
                }
           } catch (error: any) {
                console.error('Failed to load account:', error);
@@ -284,6 +268,9 @@ export class CreateOfferComponent extends WalletDestinationBase implements OnIni
      }
 
      async performAction(): Promise<void> {
+          if (this.actionInProgress()) return;
+          this.actionInProgress.set(true);
+          try {
           const currentTab = this.offerTransactionViewModelService.activeTab();
           const wallet = this.currentWallet();
 
@@ -354,14 +341,34 @@ export class CreateOfferComponent extends WalletDestinationBase implements OnIni
           }
 
           if (txResult.success) {
-               await this.handleTxResult(txResult, env.client, env.wallet, null, null, '');
+               this.clearOnlyAmountsAfterTx = true;
+               try {
+                    await this.handleTxResult(txResult, env.client, env.wallet, null, null, '');
+               } finally {
+                    this.clearOnlyAmountsAfterTx = false;
+               }
                this.trustlineCurrencyService.refreshCurrentBalance();
                await this.offerCurrency.refreshBothBalances(wallet);
+               if (currentTab === 'cancelOffer') {
+                    const refreshedObjects = await this.txEnvironmentService.prepareTxEnvironmentWithWallet(wallet, {
+                         includeAccountInfo: false,
+                         includeAccountObject: true,
+                         forceRefresh: true,
+                    });
+                    if (refreshedObjects?.accountObjects) {
+                         this.offerUtilsService.getExistingOffers(refreshedObjects.accountObjects, wallet.classicAddress);
+                         this.offerStoreService.setField('selectedOffersToCancel', []);
+                         this.offerStoreService.setField('offerSequenceField', '');
+                    }
+               }
           } else {
                this.toastService.error(txResult.error || 'Offer action failed.', AppConstants.TOAST.ERROR);
           }
 
           this.txUiService.resetCurrentStepToIdle();
+          } finally {
+               this.actionInProgress.set(false);
+          }
      }
 
      protected override handleCachedAccountObjects(accountObjects: any, address: string): void {
@@ -396,20 +403,46 @@ export class CreateOfferComponent extends WalletDestinationBase implements OnIni
      }
 
      async onWeWantCurrencySelected(item: SelectItem | null): Promise<void> {
-          const currency = item?.id || 'XRP';
+          if (!item) {
+               this.offerStoreService.setField('weWantCurrency', '');
+               this.offerStoreService.setField('weWantIssuer', '');
+               this.offerTransactionViewModelService.weWantCurrency.set('');
+               this.offerTransactionViewModelService.weWantIssuer.set('');
+               this.offerCurrency.weWant.currency.set('');
+               this.offerCurrency.weWant.issuer.set('');
+               this.offerCurrency.weWant.issuers.set([]);
+               this.offerCurrency.weWant.balance.set('0');
+               this.offerStoreService.setField('orderBookStats', null);
+               this.offerStoreService.setField('orderBookPair', '');
+               return;
+          }
+          const currency = item.id;
           const wallet = this.currentWallet();
 
           if (!wallet) return;
 
           await this.offerCurrency.selectWeWantCurrency(currency, wallet);
           this.offerStoreService.setField('weWantCurrency', currency);
-          this.offerStoreService.setField('weWantIssuer', this.offerCurrency.weWant.issuer());
+          if (currency === 'XRP') {
+               this.offerStoreService.setField('weWantIssuer', '');
+               this.offerTransactionViewModelService.weWantIssuer.set('');
+          } else {
+               this.offerStoreService.setField('weWantIssuer', this.offerCurrency.weWant.issuer());
+          }
           await this.recalculateCreateOfferQuote('want');
           await this.refreshOrderBookAfterPairChange();
      }
 
      async onWeWantIssuerSelected(item: SelectItem | null): Promise<void> {
-          const issuer = item?.id || '';
+          if (!item) {
+               this.offerStoreService.setField('weWantIssuer', '');
+               this.offerTransactionViewModelService.weWantIssuer.set('');
+               this.offerCurrency.weWant.issuer.set('');
+               this.offerCurrency.weWant.balance.set('0');
+               await this.refreshOrderBookAfterPairChange();
+               return;
+          }
+          const issuer = item.id;
           const wallet = this.currentWallet();
 
           if (!wallet) return;
@@ -421,20 +454,46 @@ export class CreateOfferComponent extends WalletDestinationBase implements OnIni
      }
 
      async onWeSpendCurrencySelected(item: SelectItem | null): Promise<void> {
-          const currency = item?.id || 'XRP';
+          if (!item) {
+               this.offerStoreService.setField('weSpendCurrency', '');
+               this.offerStoreService.setField('weSpendIssuer', '');
+               this.offerTransactionViewModelService.weSpendCurrency.set('');
+               this.offerTransactionViewModelService.weSpendIssuer.set('');
+               this.offerCurrency.weSpend.currency.set('');
+               this.offerCurrency.weSpend.issuer.set('');
+               this.offerCurrency.weSpend.issuers.set([]);
+               this.offerCurrency.weSpend.balance.set('0');
+               this.offerStoreService.setField('orderBookStats', null);
+               this.offerStoreService.setField('orderBookPair', '');
+               return;
+          }
+          const currency = item.id;
           const wallet = this.currentWallet();
 
           if (!wallet) return;
 
           await this.offerCurrency.selectWeSpendCurrency(currency, wallet);
           this.offerStoreService.setField('weSpendCurrency', currency);
-          this.offerStoreService.setField('weSpendIssuer', this.offerCurrency.weSpend.issuer());
+          if (currency === 'XRP') {
+               this.offerStoreService.setField('weSpendIssuer', '');
+               this.offerTransactionViewModelService.weSpendIssuer.set('');
+          } else {
+               this.offerStoreService.setField('weSpendIssuer', this.offerCurrency.weSpend.issuer());
+          }
           await this.recalculateCreateOfferQuote('spend');
           await this.refreshOrderBookAfterPairChange();
      }
 
      async onWeSpendIssuerSelected(item: SelectItem | null): Promise<void> {
-          const issuer = item?.id || '';
+          if (!item) {
+               this.offerStoreService.setField('weSpendIssuer', '');
+               this.offerTransactionViewModelService.weSpendIssuer.set('');
+               this.offerCurrency.weSpend.issuer.set('');
+               this.offerCurrency.weSpend.balance.set('0');
+               await this.refreshOrderBookAfterPairChange();
+               return;
+          }
+          const issuer = item.id;
           const wallet = this.currentWallet();
 
           if (!wallet) return;
@@ -480,11 +539,17 @@ export class CreateOfferComponent extends WalletDestinationBase implements OnIni
 
      private async recalculateCreateOfferQuote(changedSide: 'want' | 'spend'): Promise<void> {
           if (this.offerTransactionViewModelService.activeTab() !== 'createOffer') return;
-
-          if (changedSide === 'want' && Number.parseFloat(this.offerStoreService.weSpendAmount()) > 0) {
-               await this.offerUtilsService.updateTokenBalanceAndExchange();
-          } else if (changedSide === 'spend' && Number.parseFloat(this.offerStoreService.weWantAmount()) > 0) {
-               await this.offerUtilsService.updateTokenBalanceAndExchangeReverse();
+          this.offerStoreService.setField('isQuoteStale', true);
+          this.offerStoreService.setField('isQuoteLoading', true);
+          try {
+               if (changedSide === 'want' && Number.parseFloat(this.offerStoreService.weSpendAmount()) > 0) {
+                    await this.offerUtilsService.updateTokenBalanceAndExchange();
+               } else if (changedSide === 'spend' && Number.parseFloat(this.offerStoreService.weWantAmount()) > 0) {
+                    await this.offerUtilsService.updateTokenBalanceAndExchangeReverse();
+               }
+          } finally {
+               this.offerStoreService.setField('isQuoteLoading', false);
+               this.offerStoreService.setField('isQuoteStale', false);
           }
      }
 
@@ -497,11 +562,8 @@ export class CreateOfferComponent extends WalletDestinationBase implements OnIni
      }
 
      async invertOrder(): Promise<void> {
-          // First, prevent any automatic recalculations during invert
           this.offerUtilsService.setIsUpdatingExchange(true);
-
-          // Call invert order to swap store values
-          this.offerUtilsService.invertOrder();
+          await this.offerUtilsService.invertOrder();
           const wallet = this.currentWallet();
 
           if (!wallet) {
@@ -510,34 +572,23 @@ export class CreateOfferComponent extends WalletDestinationBase implements OnIni
                return;
           }
 
-          // Wait for the store to update
-          await new Promise(resolve => setTimeout(resolve, 50));
-
-          // Get the updated values from the store after inversion
-          const newWeWantCurrency = this.offerStoreService.weWantCurrency();
-          const newWeSpendCurrency = this.offerStoreService.weSpendCurrency();
-          const newWeWantIssuer = this.offerStoreService.weWantIssuer();
-          const newWeSpendIssuer = this.offerStoreService.weSpendIssuer();
-
-          console.log('Invert - New currencies:', { newWeWantCurrency, newWeSpendCurrency });
-
-          // Update ViewModel signals WITHOUT triggering issuer reloads yet
-          this.offerTransactionViewModelService.weWantCurrency.set(newWeWantCurrency);
-          this.offerTransactionViewModelService.weSpendCurrency.set(newWeSpendCurrency);
-          this.offerTransactionViewModelService.weWantIssuer.set(newWeWantIssuer);
-          this.offerTransactionViewModelService.weSpendIssuer.set(newWeSpendIssuer);
-
-          // Wait a bit for signals to settle
-          await new Promise(resolve => setTimeout(resolve, 100));
-
-          // Now trigger issuer list refresh
+          this.offerTransactionViewModelService.weWantCurrency.set(this.offerStoreService.weWantCurrency());
+          this.offerTransactionViewModelService.weSpendCurrency.set(this.offerStoreService.weSpendCurrency());
+          this.offerTransactionViewModelService.weWantIssuer.set(this.offerStoreService.weWantIssuer());
+          this.offerTransactionViewModelService.weSpendIssuer.set(this.offerStoreService.weSpendIssuer());
+          if (this.offerStoreService.weWantCurrency() === 'XRP') {
+               this.offerStoreService.setField('weWantIssuer', '');
+               this.offerTransactionViewModelService.weWantIssuer.set('');
+               this.offerCurrency.weWant.issuer.set('');
+          }
+          if (this.offerStoreService.weSpendCurrency() === 'XRP') {
+               this.offerStoreService.setField('weSpendIssuer', '');
+               this.offerTransactionViewModelService.weSpendIssuer.set('');
+               this.offerCurrency.weSpend.issuer.set('');
+          }
           this.offerTransactionViewModelService.weWantIssuersTrigger.update(n => n + 1);
           this.offerTransactionViewModelService.weSpendIssuersTrigger.update(n => n + 1);
-
-          // Refresh balances AFTER everything is set
           await this.offerCurrency.refreshBothBalances(wallet);
-
-          // Allow recalculations again
           this.offerUtilsService.setIsUpdatingExchange(false);
 
           // Refresh order book if needed
@@ -559,6 +610,7 @@ export class CreateOfferComponent extends WalletDestinationBase implements OnIni
      }
 
      public canPerformAction = computed(() => {
+           if (this.actionInProgress()) return false;
           const idle = this.isIdle();
           if (!idle || !this.hasWallets()) return false;
 
@@ -619,10 +671,21 @@ export class CreateOfferComponent extends WalletDestinationBase implements OnIni
      }
 
      protected clearInputFields(): void {
+          if (this.clearOnlyAmountsAfterTx) {
+               this.offerUtilsService.resetAmountsAfterSuccess();
+               this.offerAmountResetTrigger.update(value => value + 1);
+               return;
+          }
           this.offerUtilsService.clearInputFields();
+          this.offerCurrency.reset();
+          this.offerTransactionViewModelService.weWantCurrency.set('');
+          this.offerTransactionViewModelService.weWantIssuer.set('');
+          this.offerTransactionViewModelService.weSpendCurrency.set('XRP');
+          this.offerTransactionViewModelService.weSpendIssuer.set('');
           this.permissionedDomainStoreService.resetDomainFields();
           this.selectedDestinationAddress.set('');
           this.destinationSearchQuery.set('');
           this.txUiService.disableAdditionalFields();
+          this.offerFieldsResetTrigger.update(value => value + 1);
      }
 }

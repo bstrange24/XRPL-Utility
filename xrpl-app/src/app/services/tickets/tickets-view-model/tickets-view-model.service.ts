@@ -43,7 +43,7 @@ export class TicketsViewModelService {
 
      readonly hasWalletsSignal = this.walletManagerService.hasWallets;
 
-     readonly allTicketsSelected = this.ticketsUtilService.getAllTicketsSelected(this.xrplTxOptionsStore.ticketArray(), this.xrplTxOptionsStore.selectedTicketSequences());
+     readonly allTicketsSelected = this.ticketsUtilService.getAllTicketsSelected(this.xrplTxOptionsStore.ticketArray, this.xrplTxOptionsStore.selectedTicketSequences);
 
      readonly hasSelectedTickets = computed(() => this.xrplTxOptionsStore.selectedTicketSequences().length > 0);
 }

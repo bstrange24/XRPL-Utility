@@ -184,11 +184,19 @@ export class MptTransactionViewModelService {
                }
 
                const formatted = this.mptUtilService.formatMptAmount(rawAmount, assetScale);
+               const badgeTone: 'green' | 'blue' = displayType === 'held' ? 'green' : 'blue';
 
                return {
                     id: m.mpt_issuance_id || m.id,
                     display: `MPT • ${formatted} ${displayType}`,
                     secondary: (m.mpt_issuance_id || m.id || '').slice(0, 15) + '...' + (m.mpt_issuance_id || m.id || '').slice(-10),
+                    title: 'MPT',
+                    icon: 'coins',
+                    badge: `${formatted} ${displayType}`,
+                    badgeTone,
+                    detailFields: [
+                         { label: 'MPT Issuance ID', value: m.mpt_issuance_id || m.id },
+                    ],
                };
           });
      });

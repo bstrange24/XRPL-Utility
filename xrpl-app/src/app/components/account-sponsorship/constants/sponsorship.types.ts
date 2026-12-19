@@ -28,6 +28,9 @@ export interface SponsorshipExecutionResult {
      error?: string;
      hash?: string;
      simulated?: boolean;
+     partialSignedTxBlob?: string;
+     partialSignedTxHash?: string;
+     needsSponsorSignature?: boolean;
      client?: xrpl.Client;
      wallet?: xrpl.Wallet;
      relatedAccount?: string;

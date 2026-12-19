@@ -64,8 +64,8 @@ export class PermissionedDomainUtilService extends PerformanceBaseComponent {
      }
 
      clearInputFields() {
-          if (this.xrplTxOptionsStore.isSimulateEnabled()) return;
           this.txUiService.disableAdditionalFields();
           this.permissionedDomainStoreService.resetDomainFields();
+          this.permissionedDomainStoreService.setField('domainMode', 'create');
      }
 }

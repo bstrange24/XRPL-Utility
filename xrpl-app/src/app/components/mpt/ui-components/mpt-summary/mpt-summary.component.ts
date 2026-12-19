@@ -21,10 +21,8 @@ const MPT_SUMMARY_CONFIG: SummaryTextConfig = {
      actionMap: {
           createMpt: 'created.',
           authorizeMpt: 'awaiting authorization.',
-          unauthorizeMpt: 'that can be unauthorized.',
           sendMpt: 'available to send.',
           lockMpt: 'that can be locked.',
-          unlockMpt: 'that can be unlocked.',
           clawbackMpt: 'that can be clawed back.',
           destroyMpt: 'that can be destroyed.',
      },
@@ -225,14 +223,10 @@ export class MptSummaryComponent {
                          return 'This wallet has not created any MPTs yet.';
                     case 'authorizeMpt':
                          return 'This wallet has no MPTs to authorize.';
-                    case 'unauthorizeMpt':
-                         return 'This wallet has no MPTs to unauthorize.';
                     case 'sendMpt':
                          return 'This wallet has no MPTs available to send.';
                     case 'lockMpt':
                          return 'This wallet has no MPTs to lock.';
-                    case 'unlockMpt':
-                         return 'This wallet has no MPTs to unlock.';
                     case 'clawbackMpt':
                          return 'This wallet has no MPTs to clawback.';
                     case 'destroyMpt':
@@ -250,8 +244,8 @@ export class MptSummaryComponent {
 
           const activeTab = this.viewModel.activeTab();
           if ((activeTab === 'createMpt' || activeTab === 'clawbackMpt' || activeTab === 'destroyMpt' || activeTab === 'sendMpt') && this.totalCount() === 0) return 'Use the Create tab to generate one.';
-          if ((activeTab === 'authorizeMpt' || activeTab === 'unauthorizeMpt') && this.totalCount() === 0) return 'Enter an MPT to authorize/unauthorize.';
-          if ((activeTab === 'lockMpt' || activeTab === 'unlockMpt') && this.totalCount() === 0) return 'Enter an MPT to lock/unlock.';
+          if (activeTab === 'authorizeMpt' && this.totalCount() === 0) return 'Enter an MPT to authorize/unauthorize.';
+          if (activeTab === 'lockMpt' && this.totalCount() === 0) return 'Enter an MPT to lock/unlock.';
 
           return '';
      });
@@ -327,7 +321,7 @@ export class MptSummaryComponent {
           if (!mpt) return;
           const currentTab = this.viewModel.activeTab();
           if (currentTab === 'createMpt') return;
-          const issuerOnlyTab = currentTab === 'clawbackMpt' || currentTab === 'lockMpt' || currentTab === 'unlockMpt';
+          const issuerOnlyTab = currentTab === 'clawbackMpt' || currentTab === 'lockMpt';
           if (issuerOnlyTab && !this.viewModel.isMptIssuedBySelectedWallet(mpt)) {
                this.viewModel.nonIssuerMptSelection.set(mpt);
                this.viewModel.mptStoreService.setField('mptIssuanceId', '');

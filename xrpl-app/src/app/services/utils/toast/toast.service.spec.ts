@@ -56,6 +56,20 @@ describe('ToastService', () => {
                service.successMultipleHashesWithTickets('Tickets created', results);
                expect(sanitizerMock.bypassSecurityTrustHtml).toHaveBeenCalled();
           });
+
+          it('should compact large ticket transaction lists', () => {
+               const results = Array.from({ length: 20 }, (_, index) => ({
+                    ticketSeq: String(index + 1),
+                    hash: `0123456789abcdef${index}`,
+               }));
+
+               service.successMultipleHashesWithTickets('20 tickets deleted successfully!', results);
+
+               const html = sanitizerMock.bypassSecurityTrustHtml.calls.mostRecent().args[0] as string;
+               expect((html.match(/Ticket <code>/g) || []).length).toBe(5);
+               expect(html).toContain('and 15 more transactions');
+               expect(html).not.toContain('Ticket <code>6</code>');
+          });
      });
 
      describe('successMultipleHashesWithDepositAuth', () => {

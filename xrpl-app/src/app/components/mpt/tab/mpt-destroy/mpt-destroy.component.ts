@@ -8,7 +8,6 @@ import { LucideAngularModule } from 'lucide-angular';
 import { MptUtilService } from '../../../../services/mpt/mpt-util/mpt-util.service';
 import { NgIcon } from '@ng-icons/core';
 import { MptAuthorizeValidatorService } from '../../../../services/shared/validators/mpt/mpt-authorize-validator/mpt-authorize-validator.service';
-import { FocusBorderDirective } from '../../../../services/shared/focus-border/focus-border.directive';
 import { AppConstants } from '../../../../core/app.constants';
 import { FieldHelperComponent } from '../../../shared/field-helper/field-helper.component';
 import { ErrorMessageComponent } from '../../../shared/ui-components/error-message/error-message.component';
@@ -16,7 +15,7 @@ import { ErrorMessageComponent } from '../../../shared/ui-components/error-messa
 @Component({
      selector: 'app-mpt-destroy',
      standalone: true,
-     imports: [CommonModule, FormsModule, FieldHelperComponent, NgIcon, LucideAngularModule, SelectSearchDropdownComponent, FocusBorderDirective, ErrorMessageComponent],
+     imports: [CommonModule, FormsModule, FieldHelperComponent, NgIcon, LucideAngularModule, SelectSearchDropdownComponent, ErrorMessageComponent],
      templateUrl: './mpt-destroy.component.html',
      styleUrl: './mpt-destroy.component.css',
      changeDetection: ChangeDetectionStrategy.OnPush,
@@ -60,6 +59,7 @@ export class MptDestroyComponent {
      showMptIssuanceIdHelper = signal(false);
      isMptIssuanceIdFocused = signal(false);
      isDestinationValid = signal(false);
+     readonly mptSearchQuery = signal('');
 
      // Preset examples for MPT Issuance ID
      readonly mptIdExamples = AppConstants.MPT_ID_EXAMPLES;
@@ -67,7 +67,18 @@ export class MptDestroyComponent {
      constructor() {
           // Emit validation status changes
           effect(() => {
-               this.validationErrorsChange.emit(this.mptAuthorizeValidator.getAllValidationErrors());
+               const errors = [...this.mptAuthorizeValidator.getAllValidationErrors()];
+               const query = this.mptSearchQuery().trim();
+               if (query) {
+                    const matches = this.mptTransactionViewModelService.destroyMptItems().some(item =>
+                         item.id === query || item.display.toLowerCase().includes(query.toLowerCase()) || item.secondary.toLowerCase().includes(query.toLowerCase())
+                    );
+                    if (!matches) errors.push('Selected MPT not found among MPTs issued by this wallet.');
+               }
+               if (!this.mptUtilService.hasNoOutstandingMpts()) {
+                    errors.push('Cannot destroy MPT with outstanding tokens. All tokens must be clawed back or destroyed first.');
+               }
+               this.validationErrorsChange.emit(errors);
           });
      }
 
@@ -123,12 +134,17 @@ export class MptDestroyComponent {
      }
 
      onMptSelection(item: SelectItem | null) {
+          this.mptSearchQuery.set('');
           if (!item?.id) {
                this.mptStoreService.setField('mptIssuanceId', '');
                this.selectedMPT.emit(null);
                return;
           }
           this.selectedMPT.emit(item);
+     }
+
+     onMptSearchQueryChange(query: string) {
+          this.mptSearchQuery.set(query);
      }
 
      onMptIssuanceIdBlur() {

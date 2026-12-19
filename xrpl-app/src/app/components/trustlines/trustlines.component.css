@@ -17,9 +17,9 @@
 }
 
 :host ::ng-deep .currency-form-card {
-     padding-bottom: 0.5rem;
+     /* padding-bottom: 0.5rem; */
      margin-top: 0 !important;
-     margin-bottom: 1rem;
+     /* margin-bottom: 1rem; */
 }
 
 :host ::ng-deep .trustline-issue-options.card-base.pt-2\.5.pb-2\.5 {
@@ -41,11 +41,11 @@
      margin-top: 1rem;
 }
 
-:host ::ng-deep app-trustline-issue > .card-base {
+:host ::ng-deep app-trustline-issue>.card-base {
      padding-bottom: 0.5rem;
 }
 
-:host ::ng-deep app-trustline-issue > .card-base > .options {
+:host ::ng-deep app-trustline-issue>.card-base>.options {
      border-bottom: 0;
 }
 
@@ -125,11 +125,19 @@
      margin-bottom: 1rem;
 }
 
-:host ::ng-deep app-trustline-issue app-select-search-dropdown input[placeholder="Enter or select destination address"] + div.absolute.right-3 {
+:host ::ng-deep app-trustline-issue app-select-search-dropdown:has(p.form-error) input[placeholder="Enter or select destination address"] {
+     margin-bottom: 0;
+}
+
+:host ::ng-deep app-trustline-issue app-select-search-dropdown:has(p.form-error) p.form-error {
+     margin-bottom: 18px;
+}
+
+:host ::ng-deep app-trustline-issue app-select-search-dropdown input[placeholder="Enter or select destination address"]+div.absolute.right-3 {
      top: 20.25px;
 }
 
-:host ::ng-deep form > .flex.flex-col.gap-6.lg\:flex-row > .min-w-0.flex-1 {
+:host ::ng-deep form>.flex.flex-col.gap-6.lg\:flex-row>.min-w-0.flex-1 {
      border-bottom-width: 0;
      border-bottom-style: none;
 }
@@ -142,4 +150,42 @@
 :host-context(.dark) ::ng-deep .trustline-special-section:hover {
      box-shadow: none !important;
      transition: none;
+}
+
+:host ::ng-deep .main-button-section {
+     display: grid !important;
+     grid-template-columns: minmax(0, 1fr) auto;
+     align-items: center;
+     gap: 12px 16px;
+     margin-top: 24px;
+     padding: 21px 0.25rem 0.25rem;
+}
+
+:host ::ng-deep .main-button-section app-validation-errors {
+     grid-column: 1 / -1;
+}
+
+:host ::ng-deep .main-button-section app-validation-errors .alert-error.mb-0 {
+     margin: 0 0 12px !important;
+}
+
+:host ::ng-deep .main-button-section app-button-tooltip {
+     grid-column: 1;
+}
+
+:host ::ng-deep .main-button-section>.btn-secondary,
+:host ::ng-deep .main-button-section>button.btn-secondary {
+     grid-column: 2;
+}
+
+@media (max-width: 639px) {
+     :host ::ng-deep .main-button-section {
+          grid-template-columns: 1fr;
+     }
+
+     :host ::ng-deep .main-button-section app-button-tooltip,
+     :host ::ng-deep .main-button-section>.btn-secondary,
+     :host ::ng-deep .main-button-section>button.btn-secondary {
+          grid-column: 1;
+     }
 }

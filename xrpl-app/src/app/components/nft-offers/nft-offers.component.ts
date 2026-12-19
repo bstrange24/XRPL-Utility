@@ -37,20 +37,19 @@ import { CreateNftStoreService } from '../../services/nft/nft-store/nft-store.se
 import { NftOfferActionTypes, NftOfferTxConfig } from './constants/nft-offers.types';
 import { NftOffersRequirementsInfoComponent } from './ui-components/nft-offers-requirements-info/nft-offers-requirements-info.component';
 import { NftOffersSummaryComponent } from './ui-components/nft-offers-summary/nft-offers-summary.component';
-import { NftSellOffersComponent } from './tab/nft-sell-offers/nft-sell-offers.component';
 import { NftBuyComponent } from './tab/nft-buy/nft-buy.component';
-import { NftBuyOffersComponent } from './tab/nft-buy-offers/nft-buy-offers.component';
 import { NftCancelOffersComponent } from './tab/nft-cancel-offers/nft-cancel-offers.component';
 import { NftSellComponent } from './tab/nft-sell/nft-sell.component';
 import { NftOffersOrchestratorService } from '../../services/nft/nft-offers-orchestrator/nft-offers-orchestrator.service';
 import { ConnectionGuardService } from '../../services/shared/connection-guard/connection-guard.service';
 import { RightPanelService } from '../../services/utils/right-panel/right-panel.service';
 import { ButtonTooltipComponent } from '../shared/button-tooltip/button-tooltip.component';
+import { ValidationErrorsComponent } from '../shared/validation-errors/validation-errors.component';
 
 @Component({
      selector: 'app-nft-offers',
      standalone: true,
-     imports: [CommonModule, FormsModule, ButtonTooltipComponent, LucideAngularModule, OverlayModule, TransactionOptionsComponent, ExecutionTimeDisplayComponent, TabMenuWithInfoComponent, WarningMessageComponent, TabMenuWithInfoComponent, TransactionPreviewComponent, WarningMessageComponent, NftSellComponent, NftSellOffersComponent, NftBuyComponent, NftBuyOffersComponent, NftCancelOffersComponent],
+     imports: [CommonModule, FormsModule, ButtonTooltipComponent, LucideAngularModule, OverlayModule, TransactionOptionsComponent, ExecutionTimeDisplayComponent, TabMenuWithInfoComponent, WarningMessageComponent, TransactionPreviewComponent, NftSellComponent, NftBuyComponent, NftCancelOffersComponent, ValidationErrorsComponent],
      templateUrl: './nft-offers.component.html',
      styleUrl: './nft-offers.component.css',
      changeDetection: ChangeDetectionStrategy.OnPush,
@@ -75,9 +74,8 @@ export class NftOffersComponent extends WalletDestinationBase implements OnInit 
      public readonly tabMeta = NFT_OFFERS_TAB_META;
      public canBuyNft = signal(false);
      public canSellNft = signal(false);
-     public canSellNftOffer = signal(false);
-     public canBuyNftOffer = signal(false);
      public canCancelNftOffer = signal(false);
+     public nftOfferValidationErrors = signal<string[]>([]);
      public resetTrigger = input<number>(0);
      nftSelected = output<any>();
 
@@ -279,8 +277,8 @@ export class NftOffersComponent extends WalletDestinationBase implements OnInit 
                     includeFee: true,
                     includeLedgerInfo: true,
                     includeServerInfo: true,
-                    includeNftSellOffers: currentTab === 'buyNft' || currentTab === 'buyNftOffer',
-                    includeNftBuyOffers: currentTab === 'sellNft' || currentTab === 'sellNftOffer',
+                    includeNftSellOffers: currentTab === 'buyNft',
+                    includeNftBuyOffers: false,
                });
                if (!env) throw new Error('Unable to get environment.');
           } catch (err: any) {
@@ -302,11 +300,31 @@ export class NftOffersComponent extends WalletDestinationBase implements OnInit 
                     return;
                }
 
-               const matchingOffers = sellOffer.filter(o => o.amount && o.flags === 1); // 1 = tfSellNFToken
-               console.log('Matching Offers:', matchingOffers);
-
                const selectedOffer = validOffers[0];
-               console.log('First sell offer:', validOffers[0]);
+               const selectedOfferId = this.nftCreateStoreService.nftOfferId()?.trim();
+               if (selectedOfferId) {
+                    const matchingOffer = sellOffer.find((offer: any) => (offer.nft_offer_index || offer.offer_index || offer.OfferIndex) === selectedOfferId);
+                    if (!matchingOffer) {
+                         this.toastService.error('The selected NFT offer is no longer available.', AppConstants.TOAST.ERROR);
+                         return;
+                    }
+                    if (matchingOffer.NFTokenID && matchingOffer.NFTokenID !== this.nftCreateStoreService.nftId()) {
+                         this.toastService.error('The selected offer does not belong to the entered NFT.', AppConstants.TOAST.ERROR);
+                         return;
+                    }
+                    if (matchingOffer.Destination && matchingOffer.Destination !== wallet.classicAddress) {
+                         this.toastService.error(`This NFT is only purchasable by: ${matchingOffer.Destination}`, AppConstants.TOAST.ERROR);
+                         return;
+                    }
+                    if (matchingOffer.owner === wallet.classicAddress || matchingOffer.Owner === wallet.classicAddress) {
+                         this.toastService.error('You already own this NFT.', AppConstants.TOAST.ERROR);
+                         return;
+                    }
+                    if (matchingOffer.isExpired) {
+                         this.toastService.error('The selected NFT offer has expired.', AppConstants.TOAST.ERROR);
+                         return;
+                    }
+               }
 
                if (selectedOffer?.Destination) {
                     this.toastService.error(`This NFT is only purchasable by: ${selectedOffer.Destination}`, AppConstants.TOAST.ERROR);
@@ -317,14 +335,6 @@ export class NftOffersComponent extends WalletDestinationBase implements OnInit 
                     this.toastService.error(`You already own this NFT.`, AppConstants.TOAST.ERROR);
                     return;
                }
-          }
-
-          if (currentTab === 'buyNftOffer') {
-               if (!env.nftBuyOffersObject || env.nftBuyOffersObject.result?.offers?.length <= 0) {
-                    this.toastService.error(`No NFT offers for ${this.nftCreateStoreService.nftId()} were found for this account.`, AppConstants.TOAST.ERROR);
-                    return;
-               }
-               this.nftCreateStoreService.setField('nftOwnerAddress', env.nftBuyOffersObject.result.offers[0].owner);
           }
 
           const nftState = this.nftCreateStoreService.getAll();
@@ -352,12 +362,6 @@ export class NftOffersComponent extends WalletDestinationBase implements OnInit 
                               break;
                          case 'sellNft':
                               txResult = await this.nftOffersOrchestratorService.executeNftOfferTx('sellNft', config);
-                              break;
-                         case 'buyNftOffer':
-                              txResult = await this.nftOffersOrchestratorService.executeNftOfferTx('buyNftOffer', config);
-                              break;
-                         case 'sellNftOffer':
-                              txResult = await this.nftOffersOrchestratorService.executeNftOfferTx('sellNftOffer', config);
                               break;
                          case 'cancelNftOffer':
                               txResult = await this.nftOffersOrchestratorService.executeNftOfferTx('cancelNftOffer', config);
@@ -422,14 +426,6 @@ export class NftOffersComponent extends WalletDestinationBase implements OnInit 
 
      onCanSellNftChange(canSellNft: boolean) {
           this.canSellNft.set(canSellNft);
-     }
-
-     onCanSellNftOfferChange(canSellNftOffer: boolean) {
-          this.canSellNftOffer.set(canSellNftOffer);
-     }
-
-     onCanBuyNftOfferChange(canBuyNftOffer: boolean) {
-          this.canBuyNftOffer.set(canBuyNftOffer);
      }
 
      onCanCancelNftOfferChange(canCancelNftOffer: boolean) {
@@ -506,12 +502,6 @@ export class NftOffersComponent extends WalletDestinationBase implements OnInit 
                case 'sellNft':
                     return this.canSellNft();
 
-               case 'buyNftOffer':
-                    return this.canBuyNftOffer();
-
-               case 'sellNftOffer':
-                    return this.canSellNftOffer();
-
                case 'cancelNftOffer':
                     return this.canCancelNftOffer() && !!nftOfferId;
 
@@ -539,11 +529,6 @@ export class NftOffersComponent extends WalletDestinationBase implements OnInit 
                     case 'buyNft':
                     case 'sellNft':
                          return 'Please fill all required fields (NFT ID, Amount, etc.)';
-                    case 'buyNftOffer':
-                    case 'sellNftOffer':
-                         if (!nftId) return 'Please select an NFT';
-                         if (!amount.trim()) return 'Please enter an Amount';
-                         return 'Please fill NFT and Amount';
                     case 'cancelNftOffer':
                          return !nftOfferId ? 'Please select an offer to cancel' : 'Cannot cancel offer';
                     default:

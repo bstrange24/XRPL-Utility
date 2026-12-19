@@ -61,7 +61,6 @@ export class TransactionPreviewComponent extends PerformanceBaseComponent implem
      }
 
      private parsePreview() {
-          console.log('Parsing transaction data for preview:', this.accountInfo);
           if (this.transactionData) {
                this.parsedPreview = this.parser.parse(this.transactionData, this.accountInfo);
           } else {

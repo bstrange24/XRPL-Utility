@@ -156,6 +156,36 @@ describe('OfferUtilsService', () => {
           });
      });
 
+     describe('canCreateOffer', () => {
+          it('should accept valid amounts and an XRP-issued pair', () => {
+               expect(service.canCreateOffer()).toBeTrue();
+          });
+
+          it('should reject matching currencies and issuers', () => {
+               offerStoreService.weWantCurrency.and.returnValue('USD');
+               offerStoreService.weSpendCurrency.and.returnValue('USD');
+               offerStoreService.weWantIssuer.and.returnValue('rIssuerAddress');
+               offerStoreService.weSpendIssuer.and.returnValue('rIssuerAddress');
+               expect(service.canCreateOffer()).toBeFalse();
+          });
+
+          it('should reject an issued currency without an issuer', () => {
+               offerStoreService.weSpendCurrency.and.returnValue('EUR');
+               offerStoreService.weSpendIssuer.and.returnValue('');
+               expect(service.canCreateOffer()).toBeFalse();
+          });
+     });
+
+     describe('resetAmountsAfterSuccess', () => {
+          it('should clear both amounts and quote state without resetting currencies', () => {
+               service.resetAmountsAfterSuccess();
+               expect(offerStoreService.setField).toHaveBeenCalledWith('weWantAmount', '');
+               expect(offerStoreService.setField).toHaveBeenCalledWith('weSpendAmount', '');
+               expect(offerStoreService.setField).toHaveBeenCalledWith('isQuoteLoading', false);
+               expect(offerStoreService.setField).toHaveBeenCalledWith('isQuoteStale', false);
+          });
+     });
+
      describe('clearInputFields', () => {
           it('should call resetOfferFields on offerStoreService', () => {
                service.clearInputFields();

@@ -1,5 +1,5 @@
-<div class="card-base">
-     <div class="space-y-6">
+<div class="card-section card-section--divided">
+     <div class="stack">
           <h4 class="section-heading">
                <lucide-icon name="Building2" class="section-heading-icon-green"></lucide-icon>
                Loan Details
@@ -19,7 +19,7 @@
                </div>
 
                <div class="relative">
-                    <app-select-search-dropdown [items]="loanItems()" [value]="selectedLoanItem()" [showShortAddress]="false" (searchQueryChange)="handleLoanSearchQueryChange($event)" (valueChange)="onLoanSelected($event)" (isValid)="onLoanSearchValidationChange($event)" placeholder="Search by Broker ID, amount, or owner..." emptyMessage="No loans available to impair" />
+                    <app-select-search-dropdown [items]="loanItems()" [value]="selectedLoanItem()" [optionCardMode]="true" [showShortAddress]="false" (searchQueryChange)="handleLoanSearchQueryChange($event)" (valueChange)="onLoanSelected($event)" (isValid)="onLoanSearchValidationChange($event)" placeholder="Search by Broker ID, amount, or owner..." emptyMessage="No loans available to impair" />
                </div>
                <app-field-helper title="Select Loan" [items]="loanSelectorHelperItems" [show]="showLoanSelectorHelper" />
           </div>
@@ -131,4 +131,3 @@
 </div>
 
 <!-- Summary of validation errors -->
-<app-validation-errors [errors]="validationErrorMessages()" title="Loan impair validation issues:" />

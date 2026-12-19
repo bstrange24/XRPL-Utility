@@ -246,13 +246,14 @@ describe('PermissionedDomainUtilService', () => {
                expect(mockPermissionedDomainStoreService.resetDomainFields).toHaveBeenCalled();
           });
 
-          it('should not clear fields when simulation is enabled', () => {
+          it('should clear fields even when simulation is enabled', () => {
                isSimulateEnabledSignal.set(true);
 
                service.clearInputFields();
 
-               expect(mockTxUiService.disableAdditionalFields).not.toHaveBeenCalled();
-               expect(mockPermissionedDomainStoreService.resetDomainFields).not.toHaveBeenCalled();
+               expect(mockTxUiService.disableAdditionalFields).toHaveBeenCalled();
+               expect(mockPermissionedDomainStoreService.resetDomainFields).toHaveBeenCalled();
+               expect(mockPermissionedDomainStoreService.setField).toHaveBeenCalledWith('domainMode', 'create');
           });
      });
 });

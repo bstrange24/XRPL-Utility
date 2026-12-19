@@ -4,17 +4,7 @@
      padding: 0.25rem;
 }
 
-.workflow-section {
-     padding: 1.25rem 0.25rem 1.5rem;
-     border-top: 1px solid var(--workflow-border);
-}
-
-.workflow-section+.workflow-section,
-.transaction-section {
-     border-top: 1px solid var(--workflow-border);
-}
-
-.flags-workflow > .transaction-section {
+.flags-workflow>.transaction-section {
      border-top: 0;
 }
 
@@ -22,7 +12,7 @@
      display: grid;
      grid-template-columns: repeat(3, minmax(0, 1fr));
      gap: 0.75rem;
-     margin-top: 1rem;
+     margin-top: 0.50rem;
 }
 
 .template-option {
@@ -334,7 +324,7 @@
           flex: 1;
      }
 
-     .change-summary-actions > .btn-secondary {
+     .change-summary-actions>.btn-secondary {
           margin-left: auto;
      }
 }

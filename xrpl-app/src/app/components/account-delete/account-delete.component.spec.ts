@@ -24,6 +24,7 @@ import { provideNoopAnimations } from '@angular/platform-browser/animations';
 import { LUCIDE_ICONS, LucideIconProvider, icons } from 'lucide-angular';
 import { provideIcons } from '@ng-icons/core';
 import { XrplService } from '../../services/xrpl-services/xrpl.service';
+import { DialogService } from '../../services/shared/dialog/dialog.service';
 
 // Create a test wrapper component that overrides problematic methods
 @Component({
@@ -60,6 +61,7 @@ describe('AccountDeleteComponent', () => {
      let storageService: any;
      let activatedRouteSpy: any;
      let xrplService: any;
+     let dialogService: any;
 
      // Mock data
      const mockWallets: Wallet[] = [
@@ -73,6 +75,7 @@ describe('AccountDeleteComponent', () => {
           wallet: mockWallets[0],
           accountInfo: { Balance: '1000000' },
           accountObjects: [],
+          destinationAccountInfo: { result: { account_data: { Account: mockDestination } } },
           serverInfo: {},
           blockingObjects: [],
           fee: '12',
@@ -181,6 +184,8 @@ describe('AccountDeleteComponent', () => {
           storageService = jasmine.createSpyObj('StorageService', ['getItem', 'setItem', 'getNet']);
           xrplService = jasmine.createSpyObj('XrplService', ['getNet']);
           xrplService.getNet.and.returnValue({ environment: 'devnet' });
+          dialogService = jasmine.createSpyObj('DialogService', ['confirm']);
+          dialogService.confirm.and.resolveTo(true);
 
           activatedRouteSpy = {
                queryParams: of({}),
@@ -212,6 +217,7 @@ describe('AccountDeleteComponent', () => {
                     { provide: AcccountDataService, useValue: accountDataService },
                     { provide: StorageService, useValue: storageService },
                     { provide: XrplService, useValue: xrplService },
+                    { provide: DialogService, useValue: dialogService },
                     { provide: ActivatedRoute, useValue: activatedRouteSpy },
                ],
           }).compileComponents();
@@ -410,6 +416,10 @@ describe('AccountDeleteComponent', () => {
                await component.deleteAccount();
 
                expect(deleteAccountStoreService.setField).toHaveBeenCalledWith('destination', mockDestination);
+               expect(txEnvironmentService.prepareTxEnvironmentWithWallet).toHaveBeenCalledWith(
+                    jasmine.anything(),
+                    jasmine.objectContaining({ includeDestinationAccountInfo: true, forceRefresh: true })
+               );
                expect(deleteAccountOrchestratorService.executeDeleteAccountTx).toHaveBeenCalled();
                expect(component.isAccountDelete()).toBeFalse();
           });
@@ -422,6 +432,48 @@ describe('AccountDeleteComponent', () => {
                expect(toastService.error).toHaveBeenCalledWith('Please enter a valid destination address.', jasmine.anything());
                expect(deleteAccountOrchestratorService.executeDeleteAccountTx).not.toHaveBeenCalled();
           });
+
+          it('should reject an unfunded destination', async () => {
+               txEnvironmentService.prepareTxEnvironmentWithWallet.and.resolveTo({
+                    ...mockEnv,
+                    destinationAccountInfo: null,
+               });
+
+               await component.deleteAccount();
+
+               expect(toastService.error).toHaveBeenCalledWith('Destination account is not funded or does not exist on the ledger.', jasmine.anything());
+               expect(deleteAccountOrchestratorService.executeDeleteAccountTx).not.toHaveBeenCalled();
+          });
+
+          it('should reject the source wallet as destination', async () => {
+               transactionDropdownService.getFinalDestinationAddress.and.returnValue(mockWallets[0].classicAddress);
+
+               await component.deleteAccount();
+
+               expect(toastService.error).toHaveBeenCalledWith('Destination cannot be the account being deleted.', jasmine.anything());
+               expect(deleteAccountOrchestratorService.executeDeleteAccountTx).not.toHaveBeenCalled();
+          });
+
+          it('should require confirmation before submission', async () => {
+               dialogService.confirm.and.resolveTo(false);
+
+               await component.deleteAccount();
+
+               expect(dialogService.confirm).toHaveBeenCalled();
+               expect(toastService.info).toHaveBeenCalledWith('Account deletion cancelled.', jasmine.anything());
+               expect(deleteAccountOrchestratorService.executeDeleteAccountTx).not.toHaveBeenCalled();
+          });
+
+          it('should complete simulation without deleting and return to submit mode', async () => {
+               component.xrplTxOptionsStore.setField('isSimulateEnabled', true);
+
+               await component.deleteAccount();
+
+               expect(dialogService.confirm).not.toHaveBeenCalled();
+               expect(component.xrplTxOptionsStore.isSimulateEnabled()).toBeFalse();
+               expect(deleteAccountOrchestratorService.executeDeleteAccountTx).toHaveBeenCalled();
+               expect(component.deleteWalletAfterDeleteTx).not.toHaveBeenCalled();
+           });
 
           it('should handle transaction environment preparation error', async () => {
                txEnvironmentService.prepareTxEnvironmentWithWallet.and.returnValue(Promise.reject(new Error('Env failed')));

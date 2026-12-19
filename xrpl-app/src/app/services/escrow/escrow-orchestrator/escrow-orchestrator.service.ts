@@ -67,7 +67,7 @@ export class EscrowOrchestratorService extends PerformanceBaseComponent {
      public readonly transactionOptionalFieldsService = inject(TransactionOptionalFieldsService);
      public readonly sufficentAccountBalanceService = inject(SufficentAccountBalanceService);
 
-     async executeEscrowTx(type: EscrowTxType, config: EscrowConfig): Promise<{ success: boolean; hash?: string; error?: string; validationError?: boolean; tx?: xrpl.Transaction; finalResult?: any }> {
+     async executeEscrowTx(type: EscrowTxType, config: EscrowConfig): Promise<{ success: boolean; mode?: 'simulate' | 'submit'; hash?: string; error?: string; validationError?: boolean; tx?: xrpl.Transaction; finalResult?: any }> {
           const { escrow, account, txOptions, trustline, currency, preFetchedEnv, wallet } = config;
           let env: any;
           let client: xrpl.Client;
@@ -106,7 +106,19 @@ export class EscrowOrchestratorService extends PerformanceBaseComponent {
                if (type !== 'createEscrow') {
                     // Finish/cancel transactions only need XRP for their fee; the escrowed asset is not sent by the signer.
                     isInsufficientBalance = await this.sufficentAccountBalanceService.checkXrpBalance(env, tx, '0');
-               } else if (currency?.currency !== 'XRP' && currency?.currency !== 'MPT') {
+               } else if (currency?.currency === 'MPT') {
+                    isInsufficientBalance = await this.sufficentAccountBalanceService.checkXrpBalance(env, tx, '0');
+                    if (isInsufficientBalance.success) {
+                         const amount = (tx as xrpl.EscrowCreate).Amount;
+                         if (typeof amount !== 'object' || !('mpt_issuance_id' in amount)) throw new Error('Invalid MPT escrow amount.');
+                         const holding = env.accountObjects?.result?.account_objects?.find(
+                              (object: any) => object.LedgerEntryType === 'MPToken' && object.MPTokenIssuanceID === amount.mpt_issuance_id
+                         );
+                         if (!holding || BigInt(holding.MPTAmount ?? '0') < BigInt(amount.value)) {
+                              return { success: false, error: 'Insufficient MPT balance for this escrow.' };
+                         }
+                    }
+               } else if (currency?.currency !== 'XRP') {
                     isInsufficientBalance = await this.sufficentAccountBalanceService.checkTokenBalance(env, tx);
                } else {
                     isInsufficientBalance = await this.sufficentAccountBalanceService.checkXrpBalance(env, tx, config?.escrow!.amount ? config.escrow.amount : '0');
@@ -123,7 +135,7 @@ export class EscrowOrchestratorService extends PerformanceBaseComponent {
                     skipBalanceCheck: true,
 
                     ui: {
-                         suppressIndividualFeedback: false,
+                         suppressIndividualFeedback: true,
                     },
 
                     signing: {
@@ -138,23 +150,33 @@ export class EscrowOrchestratorService extends PerformanceBaseComponent {
                     buildTx: () => tx as any,
                });
 
-               if (!submitOrSimResult.success) return { success: false, error: submitOrSimResult.error };
+               if (!submitOrSimResult.success) return { success: false, mode: submitOrSimResult.mode, tx, finalResult: submitOrSimResult.response?.result, error: submitOrSimResult.error };
 
                txHash = submitOrSimResult.hash;
 
                // Simulated toast
                if (submitOrSimResult.mode === 'simulate') {
-                    return this.handleSimulationSuccess(type, escrow, currency, txHash);
+                    return { ...this.handleSimulationSuccess(type, escrow, currency, txHash), tx, finalResult: submitOrSimResult.response?.result };
                }
+               if (!txHash) throw new Error('Submitted transaction did not return a hash.');
+               this.txUiService.addTxHashSignal(txHash);
 
                // Final validated outcome (preserved)
                const finalResult = await this.xrplTransactionService.waitForFinalOutcome(client, txHash!, (tx as any).LastLedgerSequence);
                this.txUiService.setTxResultSignal(finalResult);
 
+               if (!this.utilsService.isTxSuccessful({ result: finalResult })) {
+                    const code = finalResult?.meta?.TransactionResult ?? 'UNKNOWN';
+                    const error = `Transaction failed: ${code}`;
+                    this.txUiService.setError(error, txHash);
+                    return { success: false, mode: 'submit', hash: txHash, finalResult, error };
+               }
+
                const message = meta.successMessage({ orchestrator: this, escrow, currency });
                this.xrplTransactionService.processTxFinalResult(finalResult, message, { success: true, hash: txHash });
+               this.txUiService.setSuccess(message, txHash);
 
-               return { success: true, hash: txHash };
+               return { success: true, mode: 'submit', hash: txHash, finalResult };
           } catch (err: any) {
                console.error(`[${type}] executeEscrowTx failed:`, err);
                this.xrplTransactionService.processTxError(err);
@@ -168,8 +190,9 @@ export class EscrowOrchestratorService extends PerformanceBaseComponent {
           const msg = ESCROW_META[type].simulationToastMessage({ orchestrator: this, escrow, currency });
 
           this.txUiService.resetCurrentStepToIdle();
+          this.txUiService.setSuccess(msg);
           this.toastService.success(msg, AppConstants.TOAST.SUCCESS, false, hash, this.txUiService.explorerUrl() + 'tx/');
 
-          return { success: true, hash };
+          return { success: true, mode: 'simulate' as const, hash };
      }
 }

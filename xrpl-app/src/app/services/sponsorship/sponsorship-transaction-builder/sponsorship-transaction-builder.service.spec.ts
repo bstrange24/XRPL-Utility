@@ -47,6 +47,17 @@ describe('SponsorshipTransactionBuilderService', () => {
           expect(set.Flags).toBe(xrpl.SponsorshipSetFlags.tfSponsorshipSetRequireSignForFee);
      });
 
+     it('allows any one valid sponsorship modification', () => {
+          const maxFeeOnly = service.buildSponsorshipSet(account, { ...baseForm(), maxFeeXrp: '0' });
+          expect(maxFeeOnly.MaxFee).toBe('0');
+
+          const ownerCountOnly = service.buildSponsorshipSet(account, { ...baseForm(), ownerCountDelta: '-1' });
+          expect(ownerCountOnly.RemainingOwnerCountDelta).toBe(-1);
+
+          const feeSignatureOnly = service.buildSponsorshipSet(account, { ...baseForm(), feeSignatureRequirement: SIGNATURE_REQUIREMENT.REQUIRED });
+          expect(feeSignatureOnly.Flags).toBe(xrpl.SponsorshipSetFlags.tfSponsorshipSetRequireSignForFee);
+     });
+
      it('supports sponsee counterparty, owner changes, and signature clearing', () => {
           const deleteSet = service.buildSponsorshipSet(account, {
                ...baseForm(),

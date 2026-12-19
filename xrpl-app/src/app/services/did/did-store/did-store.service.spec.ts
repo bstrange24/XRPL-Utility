@@ -22,6 +22,7 @@ describe('DidStoreService (signalStore)', () => {
           expect(state.createdDids).toBeFalse();
           expect(state.existingDid).toEqual([]);
           expect(state.regularKeySigningEnabled).toBeFalse();
+          expect(state.didFieldsDirty).toBeFalse();
      });
 
      it('should set a field using setField', () => {
@@ -64,6 +65,7 @@ describe('DidStoreService (signalStore)', () => {
           expect(state.didData).toBe('');
           expect(state.uriData).toBe('');
           expect(state.didDocumentData).toBe('');
+          expect(state.didFieldsDirty).toBeTrue();
 
           // untouched fields should remain
           expect(state.createdDids).toBeTrue();

@@ -130,11 +130,8 @@ export class VaultSummaryComponent {
           });
 
           effect(() => {
-               const info = this.infoData();
-               const walletAddr = this.wallet()?.address;
-               console.log('Summary - infoData changed:', info?.vaultCount, 'vaultsToShow:', info?.vaultsToShow?.length);
-               console.log('Summary - wallet address:', walletAddr);
-               console.log('Summary - filteredVaults:', this.filteredVaults().length);
+               this.infoData();
+               this.filteredVaults();
           });
      }
 

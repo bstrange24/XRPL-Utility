@@ -1,38 +1,43 @@
-<div class="space-y-6">
+<div class="card-stack card-stack--flush card-stack--divided">
      <!-- Selection Card -->
-     <div class="card-base">
-          <h4 class="section-heading">
-               <lucide-icon name="file-check" class="section-heading-icon-green"></lucide-icon>
-               Check Details
-          </h4>
+     <div class="card-section card-section--divided">
+          <div class="stack">
+               <h4 class="section-heading">
+                    <lucide-icon name="file-check" class="section-heading-icon-green"></lucide-icon>
+                    Check Details
+               </h4>
 
-          <!-- Select Check -->
-          <div>
-               <div class="field-label">
-                    <label for="selectCheckToCancel" class="label-primary">Select Check to Cancel <span class="text-red-500">*</span></label>
+               <!-- Select Check -->
+               <div class="space-y-2">
+                    <div>
+                         <div>
+                              <div class="field-label">
+                                   <label for="selectCheckToCancel" class="label-primary">Select Check to Cancel <span class="text-red-500">*</span></label>
+                              </div>
+                         </div>
+
+                         <div class="flex items-center gap-2">
+                              <p class="text-secondary">Check ID generated when the check was created.</p>
+                              <button type="button" (click)="toggleCheckSelectorHelper()" class="text-gray-400 hover:text-gray-600 pb-2">
+                                   <ng-icon name="heroQuestionMarkCircle" size="14" />
+                              </button>
+                         </div>
+
+                         <div class="relative">
+                              <app-select-search-dropdown [resetTrigger]="resetTrigger()" [items]="viewModel.checkItems()" [value]="viewModel.selectedCheckItem()" [optionCardMode]="true" (searchQueryChange)="handleCheckSearchQueryChange($event)" (valueChange)="onCheckSelected($event)" (isValid)="onCheckValidationChange($event)" placeholder="Search by amount, address, or Check ID..." emptyMessage="No checks available" />
+                         </div>
+
+                         <app-field-helper title="Select Check" [items]="checkCancelSelectorHelperItems" [show]="showCheckCancelSelectorHelper" />
+                    </div>
                </div>
-
-               <div class="flex items-center gap-2">
-                    <p class="text-secondary">Check ID generated when the check was created.</p>
-                    <button type="button" (click)="toggleCheckSelectorHelper()" class="text-gray-400 hover:text-gray-600 pb-2">
-                         <ng-icon name="heroQuestionMarkCircle" size="14" />
-                    </button>
-               </div>
-
-               <div class="relative">
-                    <app-select-search-dropdown [items]="viewModel.checkItems()" [value]="viewModel.selectedCheckItem()" (searchQueryChange)="handleCheckSearchQueryChange($event)" (valueChange)="onCheckSelected($event)" (isValid)="onCheckValidationChange($event)" placeholder="Search by amount, address, or Check ID..." emptyMessage="No checks available" />
-               </div>
-
-               <app-field-helper title="Select Check" [items]="checkCancelSelectorHelperItems" [show]="showCheckCancelSelectorHelper" />
           </div>
      </div>
 
      <!-- Check Details -->
-     @if (viewModel.selectedFullCheck()) {
-     <div class="card-base">
+     <!-- @if (viewModel.selectedFullCheck()) {
+     <div class="card-base" style="margin-bottom: 10px; margin-top: 10px">
           <div class="space-y-6">
                <div class="side-by-side-fields">
-                    <!-- Check Index -->
                     <div>
                          <div class="field-label">
                               <label for="checkID" class="label-primary">Check Index (ID)</label>
@@ -51,7 +56,6 @@
                          <app-field-helper title="Check ID" [items]="checkIdHelperItems" [show]="showCheckIdHelper" />
                     </div>
 
-                    <!-- Amount -->
                     <div>
                          <div class="field-label">
                               <label for="checkAmount" class="label-primary">Amount</label>
@@ -71,9 +75,7 @@
                     </div>
                </div>
 
-               <!-- Issuer + Destination -->
                <div class="side-by-side-fields">
-                    <!-- Destination -->
                     <div>
                          <div class="field-label">
                               <label for="checkDestination" class="label-primary">Destination</label>
@@ -92,7 +94,6 @@
                          <app-field-helper title="Destination" [items]="checkDestinationHelperItems" [show]="showCheckDestinationHelper" />
                     </div>
 
-                    <!-- Issuer (only for IOU) -->
                     @if (viewModel.isIOUCheck()) {
                     <div>
                          <div class="field-label">
@@ -115,10 +116,8 @@
                </div>
           </div>
      </div>
-     }
+     } -->
 </div>
-
-<app-validation-errors [errors]="validationErrorMessages()" title="Check cancel validation issues:" />
 
 <!-- Show warning for expired checks -->
 @if (viewModel.selectedCheckIsExpired()) {

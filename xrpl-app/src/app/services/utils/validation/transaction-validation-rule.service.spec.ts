@@ -58,8 +58,6 @@ function createFullContext(overrides: Partial<ValidationContext> = {}): Validati
                burnNft: { nftId: '0000000000000000000000000000000000000000000000000000000000000000' },
                buyNft: { nftId: '0000000000000000000000000000000000000000000000000000000000000000', nftOfferId: '123456' },
                sellNft: { nftId: '0000000000000000000000000000000000000000000000000000000000000000', currency: {} },
-               buyNftOffer: { nftId: '0000000000000000000000000000000000000000000000000000000000000000', nftOfferId: '123456', currency: {} },
-               sellNftOffer: { nftId: '0000000000000000000000000000000000000000000000000000000000000000', nftOfferId: '123456', currency: {} },
                cancelNftOffer: { nftOfferId: '123456' },
 
                setTrustline: { amount: '100', currencyCode: 'USD', currencyIssuer: VALID_ISSUER },
@@ -79,7 +77,7 @@ function createFullContext(overrides: Partial<ValidationContext> = {}): Validati
           client: {} as any,
           accountInfo: {
                result: {
-                    account_data: { Account: VALID_ADDRESS },
+                    account_data: { Account: VALID_ADDRESS, Balance: '100000000', Sequence: 1, OwnerCount: 0 },
                     account_flags: { clawbackEnabled: true },
                },
           },
@@ -95,6 +93,12 @@ function createFullContext(overrides: Partial<ValidationContext> = {}): Validati
      if (!context.inputs['env'].ledgerInfo) context.inputs['env'].ledgerInfo = { currentRippleTime: 700000000 };
      if (!context.inputs['env'].accountObjects) {
           context.inputs['env'].accountObjects = { result: { account_objects: context.accountObjects } };
+     }
+     if (!context.inputs['env'].destinationAccountInfo) {
+          context.inputs['env'].destinationAccountInfo = { result: { account_data: { Account: VALID_DESTINATION } } };
+     }
+     if (!context.inputs['env'].blockingObjects) {
+          context.inputs['env'].blockingObjects = { result: { account_objects: [] } };
      }
      if (!context.env) context.env = context.inputs['env'];
 
@@ -192,6 +196,29 @@ describe('ValidationService', () => {
      });
      describe('AccountDelete', () => {
           it('validates successfully', async () => await expectValid('AccountDelete'));
+          it('rejects an invalid destination address', async () => {
+               xrplWrapperSpy.isValidAddress.and.returnValue(false);
+               const errors = await service.validate('AccountDelete', createFullContext());
+               expect(errors.some(error => error.includes('not a valid XRP address'))).toBeTrue();
+          });
+          it('rejects the source account as destination', async () => {
+               const errors = await service.validate('AccountDelete', createFullContext({
+                    inputs: { destination: VALID_ADDRESS, wallet: { classicAddress: VALID_ADDRESS, address: VALID_ADDRESS } },
+               }));
+               expect(errors).toContain('Destination cannot be the account being deleted');
+          });
+          it('rejects an unfunded destination', async () => {
+               const context = createFullContext();
+               context.inputs['env'].destinationAccountInfo = null;
+               const errors = await service.validate('AccountDelete', context);
+               expect(errors).toContain('Destination account is not funded or does not exist on the ledger');
+          });
+          it('rejects accounts with fresh deletion blockers', async () => {
+               const context = createFullContext();
+               context.inputs['env'].blockingObjects = { result: { account_objects: [{ LedgerEntryType: 'Check' }] } };
+               const errors = await service.validate('AccountDelete', context);
+               expect(errors).toContain('Resolve all account objects that block deletion before proceeding');
+          });
      });
      describe('PaymentXrp', () => {
           it('validates successfully', async () => await expectValid('PaymentXrp'));
@@ -286,10 +313,6 @@ describe('ValidationService', () => {
      describe('SellNft', () => {
           it('validates successfully', async () => await expectValid('CreateNft'));
      });
-     describe('BuyNftOffer', () => {
-          it('validates successfully', async () => await expectValid('CreateNft'));
-     });
-     describe('SuyNftOffer', () => {
           it('validates successfully', async () => await expectValid('CreateNft'));
      });
      describe('CancelNftOffer', () => {
@@ -310,6 +333,21 @@ describe('ValidationService', () => {
      });
      describe('CreateMpt', () => {
           it('validates successfully', async () => await expectValid('CreateMpt'));
+          it('validates the lower-camel transaction type', async () => await expectValid('createMpt'));
+          it('rejects an invalid asset scale', async () => {
+               const context = createFullContext({
+                    inputs: {
+                         tx: {
+                              TransactionType: 'MPTokenIssuanceCreate',
+                              MaximumAmount: '100',
+                              AssetScale: 16,
+                              TransferFee: 0,
+                         },
+                    } as any,
+               });
+               const errors = await service.validate('createMpt', context);
+               expect(errors).toContain('Asset Scale must be an integer between 0 and 15');
+          });
      });
      describe('SendMpt', () => {
           it('validates successfully', async () => await expectValid('SendMpt'));

@@ -20,7 +20,7 @@
                </div>
 
                <div class="relative">
-                    <app-select-search-dropdown [items]="loanItems()" [value]="selectedLoanItem()" [showShortAddress]="false" (valueChange)="onLoanSelected($event)" placeholder="Search by Broker ID, amount, or owner..." emptyMessage="No loans available to modify" />
+                    <app-select-search-dropdown [items]="loanItems()" [value]="selectedLoanItem()" [optionCardMode]="true" [showShortAddress]="false" (valueChange)="onLoanSelected($event)" placeholder="Search by Broker ID, amount, or owner..." emptyMessage="No loans available to modify" />
                </div>
                <app-field-helper title="Select Loan" [items]="loanSelectorHelperItems" [show]="showLoanSelectorHelper" />
           </div>
@@ -107,7 +107,7 @@
                     </div>
 
                     <div class="relative">
-                         <textarea class="input-base-with-validation min-h-[80px]" app-focus-border [isValid]="isDataValid() && data.length > 0" [isInvalid]="isDataInvalid() && data.length > 0" [ngModel]="data" (ngModelChange)="data = $event" placeholder="New metadata (optional)"></textarea>
+                         <textarea class="input-base-with-validation min-h-[90px] resize-y pr-20 break-words whitespace-pre-wrap" app-focus-border [isValid]="isDataValid() && data.length > 0" [isInvalid]="isDataInvalid() && data.length > 0" [ngModel]="data" (ngModelChange)="data = $event" placeholder="New metadata (optional)"></textarea>
 
                          <app-input-icons [isValid]="isDataValid() && data.length > 0" [isInvalid]="isDataInvalid() && data.length > 0" [showClear]="!!data" (clear)="data = ''" />
                     </div>

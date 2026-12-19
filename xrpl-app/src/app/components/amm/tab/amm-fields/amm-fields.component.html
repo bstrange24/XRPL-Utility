@@ -1,163 +1,177 @@
 <!-- Get view model and store for easier template access -->
 @let store = ammStoreService;
 
-<div class="space-y-6">
-     @if (tab() === 'depositToAMM') {
-     <div class="card-base amm-create-card">
-          <div class="field-label">
-               <label class="label-primary">Action <span class="text-red-500">*</span></label>
-          </div>
-          <p class="text-secondary mb-3">Select whether to deposit or withdraw assets from the AMM.</p>
-          <div class="flex flex-wrap gap-6">
-               <label class="relative flex cursor-pointer items-center gap-2 group">
-                    <input type="radio" name="ammAction" value="deposit" [checked]="store.ammAction() === 'deposit'" (change)="store.setField('ammAction', 'deposit')" class="hidden" />
-                    <div class="flex h-5 w-5 items-center justify-center rounded-full border-2 transition-all duration-200" [class.border-green-500]="store.ammAction() === 'deposit'" [class.border-gray-300]="store.ammAction() !== 'deposit'">
-                         <div class="h-2.5 w-2.5 rounded-full transition-transform duration-200 bg-green-500" [class.scale-100]="store.ammAction() === 'deposit'" [class.scale-0]="store.ammAction() !== 'deposit'"></div>
-                    </div>
-                    <ng-icon name="heroArrowDownCircle" size="18" class="text-green-500"></ng-icon>
-                    <span class="text-sm font-medium text-gray-900">Deposit</span>
-               </label>
-               <label class="relative flex cursor-pointer items-center gap-2 group">
-                    <input type="radio" name="ammAction" value="withdraw" [checked]="store.ammAction() === 'withdraw'" (change)="store.setField('ammAction', 'withdraw')" class="hidden" />
-                    <div class="flex h-5 w-5 items-center justify-center rounded-full border-2 transition-all duration-200" [class.border-blue-500]="store.ammAction() === 'withdraw'" [class.border-gray-300]="store.ammAction() !== 'withdraw'">
-                         <div class="h-2.5 w-2.5 rounded-full transition-transform duration-200 bg-blue-500" [class.scale-100]="store.ammAction() === 'withdraw'" [class.scale-0]="store.ammAction() !== 'withdraw'"></div>
-                    </div>
-                    <ng-icon name="heroArrowUpCircle" size="18" class="text-blue-500"></ng-icon>
-                    <span class="text-sm font-medium text-gray-900">Withdraw</span>
-               </label>
-          </div>
+<!-- Show action -->
+@if (tab() === 'depositToAMM') {
+<div class="card-base" style="padding-top: 12px; padding-bottom: 12px">
+     <div class="field-label">
+          <label class="label-primary">Action <span class="text-red-500">*</span></label>
      </div>
-     }
-
-     <div class="card-base">
-          <!-- ── Pool Assets Section ── -->
-          @if (tab() === 'createAMM' || tab() === 'depositToAMM' || tab() === 'withdrawalFromAMM' || tab() === 'clawbackFromAMM' || tab() === 'swapViaAMM' || tab() === 'deleteAMM' || tab() === 'voteAMM' || tab() === 'bidAMM') {
-          <amm-asset-issuer-fields class="amm-pool-assets" (pool1CurrencySelected)="pool1CurrencySelected.emit($event)" (pool1IssuerSelected)="pool1IssuerSelected.emit($event)" (pool2CurrencySelected)="pool2CurrencySelected.emit($event)" (pool2IssuerSelected)="pool2IssuerSelected.emit($event)"> </amm-asset-issuer-fields>
-
-          @if (tab() !== 'voteAMM' && tab() !== 'bidAMM') {
-          <token-balance-fields class="amm-token-balances"> </token-balance-fields>
-          }
-
-          <!-- Amount Fields (except Delete) -->
-          @if (tab() !== 'deleteAMM' && tab() !== 'clawbackFromAMM' && tab() !== 'voteAMM' && tab() !== 'bidAMM') {
-          <amm-amount-fields class="amm-token-amounts"> </amm-amount-fields>
-          }
-
-          <!-- Pool Totals -->
-          <!-- @if (tab() !== 'clawbackFromAMM') {
-          <amm-pool-total-fields></amm-pool-total-fields>
-          }  -->
-          }
-
-          <!-- Create AMM Specific Fields -->
-          @if (tab() === 'createAMM' || tab() === 'voteAMM') {
-          <div class="side-by-side-fields mt-5">
-               @if (tab() === 'createAMM' || tab() === 'voteAMM') {
-               <div class="space-y-2">
-                    <div>
-                         <div class="field-label">
-                              <label for="ammTradingFee" class="label-primary">Trading Fee (%)</label>
-                         </div>
-
-                         <div class="flex items-center gap-2">
-                              <p class="text-secondary">Fee charged on every swap (0% – 1%).</p>
-                              <button type="button" (click)="toggleTradingFeeHelper()" class="text-gray-400 hover:text-gray-600 pb-2">
-                                   <ng-icon name="heroQuestionMarkCircle" size="14" />
-                              </button>
-                         </div>
-
-                         <input type="text" inputmode="decimal" [ngModel]="store.tradingFeeField()" (ngModelChange)="store.setField('tradingFeeField', $event)" placeholder="e.g. 0.3" class="input-base" [class.border-red-500]="isInvalidTradingFee(store.tradingFeeField())" />
-                         @if (isInvalidTradingFee(store.tradingFeeField())) {
-                         <p class="mt-2 text-xs text-red-600">Trading Fee must be a number between 0 and 1.</p>
-                         }
-                    </div>
-                    <app-field-helper title="Trading Fee (%)" [items]="showTradingFeeHelperItems" [show]="showTradingFeeHelper" />
+     <p class="text-secondary mb-3">Select whether to deposit or withdraw assets from the AMM.</p>
+     <div class="flex flex-wrap gap-6">
+          <label class="relative flex cursor-pointer items-center gap-2 group">
+               <input type="radio" name="ammAction" value="deposit" [checked]="store.ammAction() === 'deposit'" (change)="store.setField('ammAction', 'deposit')" class="hidden" />
+               <div class="flex h-5 w-5 items-center justify-center rounded-full border-2 transition-all duration-200" [class.border-green-500]="store.ammAction() === 'deposit'" [class.border-gray-300]="store.ammAction() !== 'deposit'">
+                    <div class="h-2.5 w-2.5 rounded-full transition-transform duration-200 bg-green-500" [class.scale-100]="store.ammAction() === 'deposit'" [class.scale-0]="store.ammAction() !== 'deposit'"></div>
                </div>
-               } @if (tab() === 'createAMM') {
-               <div class="space-y-2">
-                    <div>
-                         <div class="field-label">
-                              <label for="lpTokenBalance" class="label-primary">LP Token Balance</label>
-                         </div>
+               <ng-icon name="heroArrowDownCircle" size="18" class="text-green-500"></ng-icon>
+               <span class="text-sm font-medium text-gray-900">Deposit</span>
+          </label>
+          <label class="relative flex cursor-pointer items-center gap-2 group">
+               <input type="radio" name="ammAction" value="withdraw" [checked]="store.ammAction() === 'withdraw'" (change)="store.setField('ammAction', 'withdraw')" class="hidden" />
+               <div class="flex h-5 w-5 items-center justify-center rounded-full border-2 transition-all duration-200" [class.border-blue-500]="store.ammAction() === 'withdraw'" [class.border-gray-300]="store.ammAction() !== 'withdraw'">
+                    <div class="h-2.5 w-2.5 rounded-full transition-transform duration-200 bg-blue-500" [class.scale-100]="store.ammAction() === 'withdraw'" [class.scale-0]="store.ammAction() !== 'withdraw'"></div>
+               </div>
+               <ng-icon name="heroArrowUpCircle" size="18" class="text-blue-500"></ng-icon>
+               <span class="text-sm font-medium text-gray-900">Withdraw</span>
+          </label>
+     </div>
+</div>
+}
 
-                         <div class="flex items-center gap-2">
-                              <p class="text-secondary">LP Token Balance</p>
-                              <button type="button" (click)="toggleLpTokenBalanceHelper()" class="text-gray-400 hover:text-gray-600 pb-2">
-                                   <ng-icon name="heroQuestionMarkCircle" size="14" />
-                              </button>
-                         </div>
+<div class="card-stack card-stack--flush card-stack--divided">
+     <div class="card-section card-section--divided">
+          <div class="stack">
+               <!-- ── Pool Assets Section ── -->
+               @if (tab() === 'createAMM' || tab() === 'depositToAMM' || tab() === 'withdrawalFromAMM' || tab() === 'clawbackFromAMM' || tab() === 'swapViaAMM' || tab() === 'deleteAMM' || tab() === 'voteAMM' || tab() === 'bidAMM') {
+               <amm-asset-issuer-fields
+                    class="amm-pool-assets"
+                    [resetTrigger]="resetTrigger()"
+                    (pool1CurrencySelected)="onPool1CurrencySelected($event)"
+                    (pool1IssuerSelected)="onPool1IssuerSelected($event)"
+                    (pool2CurrencySelected)="onPool2CurrencySelected($event)"
+                    (pool2IssuerSelected)="onPool2IssuerSelected($event)"
+                    (pool1CurrencyValid)="onPool1CurrencyValidationChange($event)"
+                    (pool1IssuerValid)="onPool1IssuerValidationChange($event)"
+                    (pool2CurrencyValid)="onPool2CurrencyValidationChange($event)"
+                    (poolInteractedChange)="poolInteracted.set($event)"
+               >
+               </amm-asset-issuer-fields>
 
-                         <input type="text" readonly class="input-disabled" [value]="store.lpTokenBalance() || '0'" />
+               @if (tab() !== 'voteAMM' && tab() !== 'bidAMM') {
+               <token-balance-fields class="amm-token-balances"> </token-balance-fields>
+               }
+
+               <!-- Amount Fields (except Delete) -->
+               @if (tab() !== 'deleteAMM' && tab() !== 'clawbackFromAMM' && tab() !== 'voteAMM' && tab() !== 'bidAMM') {
+               <amm-amount-fields class="amm-token-amounts"> </amm-amount-fields>
+               }
+
+               <!-- Pool Totals -->
+               <!-- @if (tab() !== 'clawbackFromAMM') {
+                    <amm-pool-total-fields></amm-pool-total-fields>
+               }  -->
+               }
+
+               <!-- Create AMM Specific Fields -->
+               @if (tab() === 'createAMM' || tab() === 'voteAMM') {
+               <div class="side-by-side-fields">
+                    @if (tab() === 'createAMM' || tab() === 'voteAMM') {
+                    <div class="space-y-2">
+                         <div>
+                              <div class="field-label">
+                                   <label for="ammTradingFee" class="label-primary">Trading Fee (%)</label>
+                              </div>
+
+                              <div class="flex items-center gap-2">
+                                   <p class="text-secondary">Fee charged on every swap (0% – 1%).</p>
+                                   <button type="button" (click)="toggleTradingFeeHelper()" class="text-gray-400 hover:text-gray-600 pb-2">
+                                        <ng-icon name="heroQuestionMarkCircle" size="14" />
+                                   </button>
+                              </div>
+
+                              <input type="text" inputmode="decimal" [ngModel]="store.tradingFeeField()" (ngModelChange)="store.setField('tradingFeeField', $event)" placeholder="e.g. 0.3" class="input-base" [class.border-red-500]="isInvalidTradingFee(store.tradingFeeField())" />
+                              @if (isInvalidTradingFee(store.tradingFeeField())) {
+                              <p class="mt-2 text-xs text-red-600">Trading Fee must be a number between 0 and 1.</p>
+                              }
+                         </div>
+                         <app-field-helper title="Trading Fee (%)" [items]="showTradingFeeHelperItems" [show]="showTradingFeeHelper" />
                     </div>
-                    <app-field-helper title="LP Token Balance" [items]="showLpTokenBalanceHelperItems" [show]="showLpTokenBalanceHelper" />
+                    } @if (tab() === 'createAMM') {
+                    <div class="space-y-2">
+                         <div>
+                              <div class="field-label">
+                                   <label for="lpTokenBalance" class="label-primary">LP Token Balance</label>
+                              </div>
+
+                              <div class="flex items-center gap-2">
+                                   <p class="text-secondary">LP Token Balance</p>
+                                   <button type="button" (click)="toggleLpTokenBalanceHelper()" class="text-gray-400 hover:text-gray-600 pb-2">
+                                        <ng-icon name="heroQuestionMarkCircle" size="14" />
+                                   </button>
+                              </div>
+
+                              <input type="text" readonly class="input-disabled" [value]="store.lpTokenBalance() || '0'" />
+                         </div>
+                         <app-field-helper title="LP Token Balance" [items]="showLpTokenBalanceHelperItems" [show]="showLpTokenBalanceHelper" />
+                    </div>
+                    }
                </div>
                }
-          </div>
-          }
 
-          <!-- Create AMM Specific Fields -->
-          @if (tab() === 'bidAMM') {
-          <div class="side-by-side-fields mt-5">
-               <div class="space-y-2">
-                    <div>
-                         <div class="field-label">
-                              <label for="bidMinimum" class="label-primary">Bid Minimum</label>
+               <!-- Create AMM Specific Fields -->
+               @if (tab() === 'bidAMM') {
+               <div class="side-by-side-fields">
+                    <div class="space-y-2">
+                         <div>
+                              <div class="field-label">
+                                   <label for="bidMinimum" class="label-primary">Bid Minimum</label>
+                              </div>
+
+                              <div class="flex items-center gap-2">
+                                   <p class="text-secondary">Minimum bid required for this AMM.</p>
+                                   <button type="button" (click)="toggleBidMinimumHelper()" class="text-gray-400 hover:text-gray-600 pb-2">
+                                        <ng-icon name="heroQuestionMarkCircle" size="14" />
+                                   </button>
+                              </div>
+
+                              <input type="text" inputmode="decimal" [ngModel]="store.bidMinimum()" (ngModelChange)="store.setField('bidMinimum', $event)" placeholder="e.g. 0.3" class="input-base" [class.border-red-500]="isInvalidPositiveAmount(store.bidMinimum())" />
+                              @if (isInvalidPositiveAmount(store.bidMinimum())) {
+                              <p class="mt-2 text-xs text-red-600">Bid Minimum must be a positive number.</p>
+                              }
                          </div>
-
-                         <div class="flex items-center gap-2">
-                              <p class="text-secondary">Minimum bid required for this AMM.</p>
-                              <button type="button" (click)="toggleBidMinimumHelper()" class="text-gray-400 hover:text-gray-600 pb-2">
-                                   <ng-icon name="heroQuestionMarkCircle" size="14" />
-                              </button>
-                         </div>
-
-                         <input type="text" inputmode="decimal" [ngModel]="store.bidMinimum()" (ngModelChange)="store.setField('bidMinimum', $event)" placeholder="e.g. 0.3" class="input-base" [class.border-red-500]="isInvalidPositiveAmount(store.bidMinimum())" />
-                         @if (isInvalidPositiveAmount(store.bidMinimum())) {
-                         <p class="mt-2 text-xs text-red-600">Bid Minimum must be a positive number.</p>
-                         }
+                         <app-field-helper title="Bid Minimum" [items]="showBidMinimumHelperItems" [show]="bidMinimumHelper" />
                     </div>
-                    <app-field-helper title="Bid Minimum" [items]="showBidMinimumHelperItems" [show]="bidMinimumHelper" />
-               </div>
 
-               <div class="space-y-2">
-                    <div>
-                         <div class="field-label">
-                              <label for="bidMaximum" class="label-primary">Bid Maximum</label>
+                    <div class="space-y-2">
+                         <div>
+                              <div class="field-label">
+                                   <label for="bidMaximum" class="label-primary">Bid Maximum</label>
+                              </div>
+
+                              <div class="flex items-center gap-2">
+                                   <p class="text-secondary">Maximum bid allowed for this AMM.</p>
+                                   <button type="button" (click)="toggleBidMaximumHelper()" class="text-gray-400 hover:text-gray-600 pb-2">
+                                        <ng-icon name="heroQuestionMarkCircle" size="14" />
+                                   </button>
+                              </div>
+
+                              <input type="text" inputmode="decimal" [ngModel]="store.bidMaximum()" (ngModelChange)="store.setField('bidMaximum', $event)" placeholder="e.g. 1.0" class="input-base" [class.border-red-500]="isInvalidPositiveAmount(store.bidMaximum())" />
+                              @if (isInvalidPositiveAmount(store.bidMaximum())) {
+                              <p class="mt-2 text-xs text-red-600">Bid Maximum must be a positive number.</p>
+                              }
                          </div>
-
-                         <div class="flex items-center gap-2">
-                              <p class="text-secondary">Maximum bid allowed for this AMM.</p>
-                              <button type="button" (click)="toggleBidMaximumHelper()" class="text-gray-400 hover:text-gray-600 pb-2">
-                                   <ng-icon name="heroQuestionMarkCircle" size="14" />
-                              </button>
-                         </div>
-
-                         <input type="text" inputmode="decimal" [ngModel]="store.bidMaximum()" (ngModelChange)="store.setField('bidMaximum', $event)" placeholder="e.g. 1.0" class="input-base" [class.border-red-500]="isInvalidPositiveAmount(store.bidMaximum())" />
-                         @if (isInvalidPositiveAmount(store.bidMaximum())) {
-                         <p class="mt-2 text-xs text-red-600">Bid Maximum must be a positive number.</p>
-                         }
+                         <app-field-helper title="Bid Maximum" [items]="showBidMaximumHelperItems" [show]="bidMaximumHelper" />
                     </div>
-                    <app-field-helper title="Bid Maximum" [items]="showBidMaximumHelperItems" [show]="bidMaximumHelper" />
-               </div>
-               <div class="space-y-2">
-                    <div>
-                         <div class="field-label">
-                              <label for="lpTokenBalance" class="label-primary">Maximum Lowest Bid</label>
-                         </div>
+                    <div class="space-y-2">
+                         <div>
+                              <div class="field-label">
+                                   <label for="lpTokenBalance" class="label-primary">Maximum Lowest Bid</label>
+                              </div>
 
-                         <div class="flex items-center gap-2">
-                              <p class="text-secondary">Maximum lowest bid required for this AMM.</p>
-                              <button type="button" (click)="toggleMaximumLowestBidHelper()" class="text-gray-400 hover:text-gray-600 pb-2">
-                                   <ng-icon name="heroQuestionMarkCircle" size="14" />
-                              </button>
-                         </div>
+                              <div class="flex items-center gap-2">
+                                   <p class="text-secondary">Maximum lowest bid required for this AMM.</p>
+                                   <button type="button" (click)="toggleMaximumLowestBidHelper()" class="text-gray-400 hover:text-gray-600 pb-2">
+                                        <ng-icon name="heroQuestionMarkCircle" size="14" />
+                                   </button>
+                              </div>
 
-                         <input type="text" readonly class="input-disabled" [value]="store.setMaximumLowestBid() || '0'" />
+                              <input type="text" readonly class="input-disabled" [value]="store.setMaximumLowestBid() || '0'" />
+                         </div>
+                         <app-field-helper title="Maximum Lowest Bid" [items]="showMaximumLowestBidHelperItems" [show]="maximumLowestBidHelper" />
                     </div>
-                    <app-field-helper title="Maximum Lowest Bid" [items]="showMaximumLowestBidHelperItems" [show]="maximumLowestBidHelper" />
-               </div>
 
-               <!-- <div class="space-y-2">
+                    <!-- <div class="space-y-2">
                     <div>
                          <div class="field-label">
                               <label for="currentAuctionSlot" class="label-primary">Current Auction Slot</label>
@@ -174,199 +188,188 @@
                     </div>
                </div> -->
 
-               <div class="space-y-2">
-                    <div>
-                         <div class="field-label">
-                              <label for="currentTimeInterval" class="label-primary">Current Time Interval</label>
-                         </div>
+                    <div class="space-y-2">
+                         <div>
+                              <div class="field-label">
+                                   <label for="currentTimeInterval" class="label-primary">Current Time Interval</label>
+                              </div>
 
-                         <div class="flex items-center gap-2">
-                              <p class="text-secondary">Current time interval for this AMM.</p>
-                              <button type="button" (click)="toggleCurrentTimeIntervalHelper()" class="text-gray-400 hover:text-gray-600 pb-2">
-                                   <ng-icon name="heroQuestionMarkCircle" size="14" />
-                              </button>
-                         </div>
-
-                         <input type="text" readonly class="input-disabled" [value]="store.currentTimeInterval() || '0'" />
-                    </div>
-                    <app-field-helper title="Current Time Interval" [items]="showCurrentTimeIntervalHelperItems" [show]="showCurrentTimeIntervalHelper" />
-               </div>
-
-               <div class="space-y-2">
-                    <div>
-                         <div class="field-label">
-                              <label for="auctionSlotPrice" class="label-primary">Auction Slot Price</label>
-                         </div>
-
-                         <div class="flex items-center gap-2">
-                              <p class="text-secondary">Auction slot price for this AMM.</p>
-                              <button type="button" (click)="toggleAuctionSlotPriceHelper()" class="text-gray-400 hover:text-gray-600 pb-2">
-                                   <ng-icon name="heroQuestionMarkCircle" size="14" />
-                              </button>
-                         </div>
-
-                         <input type="text" readonly class="input-disabled" [value]="store.auctionSlotPrice() || '0'" />
-                    </div>
-                    <app-field-helper title="Auction Slot Price" [items]="showAuctionSlotPriceHelperItems" [show]="showAuctionSlotPriceHelper" />
-               </div>
-
-               <div class="space-y-2">
-                    <div>
-                         <div class="field-label">
-                              <label for="lpTokenBalance" class="label-primary">LP Token Balance</label>
-                         </div>
-
-                         <div class="flex items-center gap-2">
-                              <p class="text-secondary">LP Token Balance</p>
-                              <button type="button" (click)="toggleLpTokenBalanceHelper()" class="text-gray-400 hover:text-gray-600 pb-2">
-                                   <ng-icon name="heroQuestionMarkCircle" size="14" />
-                              </button>
-                         </div>
-
-                         <input type="text" readonly class="input-disabled" [value]="store.lpTokenBalance() || '0'" />
-                    </div>
-                    <app-field-helper title="LP Token Balance" [items]="showLpTokenBalanceHelperItems" [show]="showLpTokenBalanceHelper" />
-               </div>
-               <div class="space-y-2">
-                    <div>
-                         <div class="field-label">
-                              <label for="ammAuthAccounts" class="label-primary">Authorized Accounts</label>
-                         </div>
-
-                         <div class="flex items-center gap-2">
-                              <p class="text-secondary">Authorized accounts for this AMM.</p>
-                              <button type="button" (click)="toggleAuthorizedAccountsHelper()" class="text-gray-400 hover:text-gray-600 pb-2">
-                                   <ng-icon name="heroQuestionMarkCircle" size="14" />
-                              </button>
-                         </div>
-
-                         <div class="authorized-accounts-list">
-                              @for (account of authorizedAccounts(); track $index) {
-                              <div class="authorized-account-row">
-                                   <div class="min-w-0">
-                                        <input
-                                             type="text"
-                                             [ngModel]="account"
-                                             (ngModelChange)="onAuthorizedAccountChange($index, $event)"
-                                             [attr.aria-label]="'Authorized account ' + ($index + 1)"
-                                             placeholder="rAuthorizedAddress..."
-                                             class="input-base"
-                                             [class.border-red-500]="account.trim() && !isAuthorizedAccountValid(account)"
-                                        />
-                                        @if (account.trim() && !isAuthorizedAccountValid(account)) {
-                                        <p class="mt-2 text-xs text-red-600">Authorized Account {{ $index + 1 }} must be a valid XRP address.</p>
-                                        }
-                                   </div>
-                                   <button type="button" class="authorized-account-remove" (click)="removeAuthorizedAccount($index)" [attr.aria-label]="'Remove authorized account ' + ($index + 1)" title="Remove address">
-                                        <lucide-icon name="trash-2" size="16" aria-hidden="true" />
+                              <div class="flex items-center gap-2">
+                                   <p class="text-secondary">Current time interval for this AMM.</p>
+                                   <button type="button" (click)="toggleCurrentTimeIntervalHelper()" class="text-gray-400 hover:text-gray-600 pb-2">
+                                        <ng-icon name="heroQuestionMarkCircle" size="14" />
                                    </button>
                               </div>
-                              } @empty {
-                              <input type="text" [ngModel]="''" (ngModelChange)="onAuthorizedAccountChange(0, $event)" aria-label="Authorized account 1" placeholder="rAuthorizedAddress..." class="input-base" />
-                              }
-                              @if (authorizedAccounts().length < maxAuthorizedAccounts) {
-                              <button type="button" class="authorized-account-add" (click)="addAuthorizedAccount()">
-                                   <lucide-icon name="plus" size="16" />
-                                   Add account
-                              </button>
+
+                              <input type="text" readonly class="input-disabled" [value]="store.currentTimeInterval() || '0'" />
+                         </div>
+                         <app-field-helper title="Current Time Interval" [items]="showCurrentTimeIntervalHelperItems" [show]="showCurrentTimeIntervalHelper" />
+                    </div>
+
+                    <div class="space-y-2">
+                         <div>
+                              <div class="field-label">
+                                   <label for="auctionSlotPrice" class="label-primary">Auction Slot Price</label>
+                              </div>
+
+                              <div class="flex items-center gap-2">
+                                   <p class="text-secondary">Auction slot price for this AMM.</p>
+                                   <button type="button" (click)="toggleAuctionSlotPriceHelper()" class="text-gray-400 hover:text-gray-600 pb-2">
+                                        <ng-icon name="heroQuestionMarkCircle" size="14" />
+                                   </button>
+                              </div>
+
+                              <input type="text" readonly class="input-disabled" [value]="store.auctionSlotPrice() || '0'" />
+                         </div>
+                         <app-field-helper title="Auction Slot Price" [items]="showAuctionSlotPriceHelperItems" [show]="showAuctionSlotPriceHelper" />
+                    </div>
+
+                    <div class="space-y-2">
+                         <div>
+                              <div class="field-label">
+                                   <label for="lpTokenBalance" class="label-primary">LP Token Balance</label>
+                              </div>
+
+                              <div class="flex items-center gap-2">
+                                   <p class="text-secondary">LP Token Balance</p>
+                                   <button type="button" (click)="toggleLpTokenBalanceHelper()" class="text-gray-400 hover:text-gray-600 pb-2">
+                                        <ng-icon name="heroQuestionMarkCircle" size="14" />
+                                   </button>
+                              </div>
+
+                              <input type="text" readonly class="input-disabled" [value]="store.lpTokenBalance() || '0'" />
+                         </div>
+                         <app-field-helper title="LP Token Balance" [items]="showLpTokenBalanceHelperItems" [show]="showLpTokenBalanceHelper" />
+                    </div>
+                    <div class="space-y-2">
+                         <div>
+                              <div class="field-label">
+                                   <label for="ammAuthAccounts" class="label-primary">Authorized Accounts</label>
+                              </div>
+
+                              <div class="flex items-center gap-2">
+                                   <p class="text-secondary">Authorized accounts for this AMM.</p>
+                                   <button type="button" (click)="toggleAuthorizedAccountsHelper()" class="text-gray-400 hover:text-gray-600 pb-2">
+                                        <ng-icon name="heroQuestionMarkCircle" size="14" />
+                                   </button>
+                              </div>
+
+                              <div class="authorized-accounts-list">
+                                   @for (account of authorizedAccounts(); track $index) {
+                                   <div class="authorized-account-row">
+                                        <div class="min-w-0">
+                                             <input type="text" [ngModel]="account" (ngModelChange)="onAuthorizedAccountChange($index, $event)" [attr.aria-label]="'Authorized account ' + ($index + 1)" placeholder="rAuthorizedAddress..." class="input-base" [class.border-red-500]="account.trim() && !isAuthorizedAccountValid(account)" />
+                                             @if (account.trim() && !isAuthorizedAccountValid(account)) {
+                                             <p class="mt-2 text-xs text-red-600">Authorized Account {{ $index + 1 }} must be a valid XRP address.</p>
+                                             }
+                                        </div>
+                                        <button type="button" class="authorized-account-remove" (click)="removeAuthorizedAccount($index)" [attr.aria-label]="'Remove authorized account ' + ($index + 1)" title="Remove address">
+                                             <lucide-icon name="trash-2" size="16" aria-hidden="true" />
+                                        </button>
+                                   </div>
+                                   } @empty {
+                                   <input type="text" [ngModel]="''" (ngModelChange)="onAuthorizedAccountChange(0, $event)" aria-label="Authorized account 1" placeholder="rAuthorizedAddress..." class="input-base" />
+                                   } @if (authorizedAccounts().length < maxAuthorizedAccounts) {
+                                   <button type="button" class="authorized-account-add" (click)="addAuthorizedAccount()">
+                                        <lucide-icon name="plus" size="16" />
+                                        Add account
+                                   </button>
+                                   }
+                              </div>
+                         </div>
+                         <app-field-helper title="Authorized Accounts" [items]="showAuthorizedAccountsHelperItems" [show]="authorizedAccountsHelper" />
+                    </div>
+               </div>
+               }
+
+               <!-- Deposit / Withdraw Options -->
+               @if (tab() === 'depositToAMM') { @if (store.ammAction() === 'deposit') {
+               <deposit-amm></deposit-amm>
+               } @else {
+               <withdrawl-amm></withdrawl-amm>
+               } }
+
+               <!-- Clawback -->
+               @if (tab() === 'clawbackFromAMM') {
+               <div class="side-by-side-fields">
+                    <div class="space-y-2">
+                         <div>
+                              <div class="field-label">
+                                   <label for="clawbackAmount" class="label-primary">Maximum Token Amount (optional)</label>
+                              </div>
+
+                              <div class="flex items-center gap-2">
+                                   <p class="text-secondary">Maximum amount of your issued token to claw back from this holder’s AMM position.</p>
+                                   <button type="button" (click)="toggleClawbackAmountHelper()" class="text-gray-400 hover:text-gray-600 pb-2">
+                                        <ng-icon name="heroQuestionMarkCircle" size="14" />
+                                   </button>
+                              </div>
+
+                              <input id="clawbackAmount" type="text" inputmode="decimal" [ngModel]="ammStoreService.withdrawlLpTokenFromPoolField()" (ngModelChange)="ammStoreService.setField('withdrawlLpTokenFromPoolField', $event)" class="input-base" [class.border-red-500]="isInvalidPositiveAmount(ammStoreService.withdrawlLpTokenFromPoolField())" placeholder="Enter maximum token amount" />
+                              @if (isInvalidPositiveAmount(ammStoreService.withdrawlLpTokenFromPoolField())) {
+                              <p class="mt-2 text-xs text-red-600">Maximum Token Amount must be a positive number.</p>
                               }
                          </div>
-
+                         <app-field-helper title="Maximum Clawback Amount" [items]="showClawbackAmountHelperItems" [show]="showClawbackAmountHelper" />
                     </div>
-                    <app-field-helper title="Authorized Accounts" [items]="showAuthorizedAccountsHelperItems" [show]="authorizedAccountsHelper" />
+                    <div class="space-y-2">
+                         <div>
+                              <div class="field-label">
+                                   <label for="lpTokenClawbackHolder" class="label-primary">Holder Address <span class="text-red-500">*</span></label>
+                              </div>
+
+                              <div class="flex items-center gap-2">
+                                   <p class="text-secondary">Account whose issued tokens you want to claw back from this pool.</p>
+                                   <button type="button" (click)="toggleClawbackHolderHelper()" class="text-gray-400 hover:text-gray-600 pb-2">
+                                        <ng-icon name="heroQuestionMarkCircle" size="14" />
+                                   </button>
+                              </div>
+
+                              <app-select-search-dropdown
+                                   app-focus-border
+                                   [validateXrpAddress]="true"
+                                   [showClearButton]="true"
+                                   [clearOnEscape]="true"
+                                   [validateOn]="'blur'"
+                                   [closeWhenInvalid]="true"
+                                   [items]="destinationItems()"
+                                   [value]="selectedDestinationItem()"
+                                   [searchQueryInput]="destinationSearchQuery()"
+                                   (searchQueryChange)="destinationSearchQueryChange.emit($event)"
+                                   (valueChange)="destinationValueChange.emit($event)"
+                                   (isValid)="onDestinationValidationChange($event)"
+                                   placeholder="Enter or select holder address"
+                              >
+                              </app-select-search-dropdown>
+                              <!-- <input type="text" [ngModel]="store.holderField()" (ngModelChange)="store.setField('holderField', $event)" class="input-base" placeholder="Enter holder address (optional)" /> -->
+                         </div>
+                         <app-field-helper title="Holder Address" [items]="showClawbackHolderHelperItems" [show]="showClawbackHolderHelper" />
+                    </div>
                </div>
-          </div>
-          }
+               }
 
-          <!-- Deposit / Withdraw Options -->
-          @if (tab() === 'depositToAMM') { @if (store.ammAction() === 'deposit') {
-          <deposit-amm></deposit-amm>
-          } @else {
-          <withdrawl-amm></withdrawl-amm>
-          } }
-
-          <!-- Clawback -->
-          @if (tab() === 'clawbackFromAMM') {
-          <div class="side-by-side-fields mt-5">
+               <!-- Swap Destination -->
+               @if (tab() === 'swapViaAMM') {
                <div class="space-y-2">
                     <div>
                          <div class="field-label">
-                              <label for="clawbackAmount" class="label-primary">Maximum Token Amount (optional)</label>
+                              <label for="swapDestinationAccount" class="label-primary">Destination Account (optional)</label>
                          </div>
 
                          <div class="flex items-center gap-2">
-                              <p class="text-secondary">Maximum amount of your issued token to claw back from this holder’s AMM position.</p>
-                              <button type="button" (click)="toggleClawbackAmountHelper()" class="text-gray-400 hover:text-gray-600 pb-2">
+                              <p class="text-secondary">Choose another account to receive the tokens, or leave blank to receive them in the selected wallet.</p>
+                              <button type="button" (click)="toggleSwapDestinationHelper()" class="text-gray-400 hover:text-gray-600 pb-2">
                                    <ng-icon name="heroQuestionMarkCircle" size="14" />
                               </button>
                          </div>
 
-                         <input id="clawbackAmount" type="text" inputmode="decimal" [ngModel]="ammStoreService.withdrawlLpTokenFromPoolField()" (ngModelChange)="ammStoreService.setField('withdrawlLpTokenFromPoolField', $event)" class="input-base" [class.border-red-500]="isInvalidPositiveAmount(ammStoreService.withdrawlLpTokenFromPoolField())" placeholder="Enter maximum token amount" />
-                         @if (isInvalidPositiveAmount(ammStoreService.withdrawlLpTokenFromPoolField())) {
-                         <p class="mt-2 text-xs text-red-600">Maximum Token Amount must be a positive number.</p>
-                         }
-                    </div>
-                    <app-field-helper title="Maximum Clawback Amount" [items]="showClawbackAmountHelperItems" [show]="showClawbackAmountHelper" />
-               </div>
-               <div class="space-y-2">
-                    <div>
-                         <div class="field-label">
-                              <label for="lpTokenClawbackHolder" class="label-primary">Holder Address <span class="text-red-500">*</span></label>
+                         <div class="relative">
+                              <app-select-search-dropdown [items]="destinationItems()" [value]="selectedDestinationItem()" [searchQueryInput]="destinationSearchQuery()" [validateXrpAddress]="true" [validateOn]="'blur'" [closeWhenInvalid]="true" (searchQueryChange)="destinationSearchQueryChange.emit($event)" (valueChange)="destinationValueChange.emit($event)" (isValid)="onDestinationValidationChange($event)" placeholder="Enter or select destination address" />
                          </div>
-
-                         <div class="flex items-center gap-2">
-                              <p class="text-secondary">Account whose issued tokens you want to claw back from this pool.</p>
-                              <button type="button" (click)="toggleClawbackHolderHelper()" class="text-gray-400 hover:text-gray-600 pb-2">
-                                   <ng-icon name="heroQuestionMarkCircle" size="14" />
-                              </button>
-                         </div>
-
-                         <app-select-search-dropdown
-                              app-focus-border
-                              [validateXrpAddress]="true"
-                              [showClearButton]="true"
-                              [clearOnEscape]="true"
-                              [validateOn]="'blur'"
-                              [closeWhenInvalid]="true"
-                              [items]="destinationItems()"
-                              [value]="selectedDestinationItem()"
-                              [searchQueryInput]="destinationSearchQuery()"
-                              (searchQueryChange)="destinationSearchQueryChange.emit($event)"
-                              (valueChange)="destinationValueChange.emit($event)"
-                              (isValid)="onDestinationValidationChange($event)"
-                              placeholder="Enter or select holder address"
-                         >
-                         </app-select-search-dropdown>
-                         <!-- <input type="text" [ngModel]="store.holderField()" (ngModelChange)="store.setField('holderField', $event)" class="input-base" placeholder="Enter holder address (optional)" /> -->
                     </div>
-                    <app-field-helper title="Holder Address" [items]="showClawbackHolderHelperItems" [show]="showClawbackHolderHelper" />
+                    <app-field-helper title="Destination Account (optional)" [items]="showSwapDestinationHelperItems" [show]="showSwapDestinationHelper" />
                </div>
+               }
           </div>
-          }
-
-          <!-- Swap Destination -->
-          @if (tab() === 'swapViaAMM') {
-          <div class="space-y-2 mt-5">
-               <div>
-                    <div class="field-label">
-                         <label for="swapDestinationAccount" class="label-primary">Destination Account (optional)</label>
-                    </div>
-
-                    <div class="flex items-center gap-2">
-                         <p class="text-secondary">Choose another account to receive the tokens, or leave blank to receive them in the selected wallet.</p>
-                         <button type="button" (click)="toggleSwapDestinationHelper()" class="text-gray-400 hover:text-gray-600 pb-2">
-                              <ng-icon name="heroQuestionMarkCircle" size="14" />
-                         </button>
-                    </div>
-
-                    <div class="relative">
-                         <app-select-search-dropdown [items]="destinationItems()" [value]="selectedDestinationItem()" [searchQueryInput]="destinationSearchQuery()" [validateXrpAddress]="true" [validateOn]="'blur'" [closeWhenInvalid]="true" (searchQueryChange)="destinationSearchQueryChange.emit($event)" (valueChange)="destinationValueChange.emit($event)" (isValid)="onDestinationValidationChange($event)" placeholder="Enter or select destination address" />
-                    </div>
-               </div>
-               <app-field-helper title="Destination Account (optional)" [items]="showSwapDestinationHelperItems" [show]="showSwapDestinationHelper" />
-          </div>
-          }
      </div>
-
-     <app-validation-errors [errors]="ammValidationErrors()" title="AMM validation issues:" />
 </div>

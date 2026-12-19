@@ -33,11 +33,13 @@
                     (destinationChange)="handleDestinationChange($event)"
                     (toggleOptions)="txUiService.toggleOptions($event)"
                     (canCreateCheckChange)="onCanCreateCheckChange($event)"
+                    (validationErrorsChange)="onValidationErrorsChange($event)"
+                    (destinationValidationChange)="onDestinationValidationChange($event)"
                />
                } @else if (tab === 'cashCheck') {
-               <app-checks-cash (checkSelected)="onCheckSelected($event)" (canCashCheckChange)="onCanCashCheckChange($event)"></app-checks-cash>
+               <app-checks-cash [resetTrigger]="fieldsResetTrigger()" (checkSelected)="onCheckSelected($event)" (canCashCheckChange)="onCanCashCheckChange($event)" (validationErrorsChange)="onValidationErrorsChange($event)"></app-checks-cash>
                } @else if (tab === 'cancelCheck') {
-               <app-checks-cancel (checkSelected)="onCheckSelected($event)" />
+               <app-checks-cancel [resetTrigger]="fieldsResetTrigger()" (checkSelected)="onCheckSelected($event)" (validationErrorsChange)="onValidationErrorsChange($event)" />
                }
 
                <!-- Transaction Options -->
@@ -45,6 +47,9 @@
 
                <!-- Action Buttons -->
                <div class="main-button-section">
+                    @if (combinedValidationErrors().length > 0) {
+                    <app-validation-errors [errors]="combinedValidationErrors()" [title]="tab === 'createCheck' ? 'Check validation issues:' : tab === 'cashCheck' ? 'Check cash validation issues:' : 'Check cancel validation issues:'" />
+                    }
                     <app-button-tooltip [tooltipText]="getButtonTooltip()">
                          @if (tab === 'createCheck') {
                          <button type="button" class="btn-primary" [class.opacity-50]="!canPerformAction() || !connectionGuard.isConnectionReady()" [attr.aria-disabled]="!canPerformAction() || !connectionGuard.isConnectionReady()" [attr.tabindex]="(!canPerformAction() || !connectionGuard.isConnectionReady()) ? 0 : null" (click)="(canPerformAction() && connectionGuard.isConnectionReady() ) ? performAction() : null" [disabled]="false">{{ viewModel.createCheckButtonLabel() }}</button>
@@ -57,7 +62,7 @@
 
                     <!-- Clear Fields -->
                     <div class="right-buttons">
-                         <button type="button" (click)="clearInputFields()" [disabled]="!isIdle() || !hasWallets()" class="btn-secondary">Clear Fields</button>
+                         <button type="button" (click)="clearInputFields()" [disabled]="!isIdle() || !hasWallets()" class="btn-secondary">Clear All Fields</button>
                     </div>
                </div>
 

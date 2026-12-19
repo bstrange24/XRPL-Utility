@@ -221,6 +221,20 @@ describe('DidViewModelService', () => {
      });
 
      describe('allFieldsValid', () => {
+          it('should require at least one DID field', () => {
+               didStoreMock.didData.set('');
+               didStoreMock.uriData.set('');
+               didStoreMock.didDocumentData.set('');
+               expect(service.allFieldsValid()).toBeFalse();
+          });
+
+          it('should allow updating a DID with only one field', () => {
+               didStoreMock.didData.set('');
+               didStoreMock.uriData.set('{"ipfs":"example"}');
+               didStoreMock.didDocumentData.set('');
+               expect(service.allFieldsValid()).toBeTrue();
+          });
+
           it('should return true when all fields are valid', () => {
                didStoreMock.didData.set('test');
                didStoreMock.uriData.set('test');

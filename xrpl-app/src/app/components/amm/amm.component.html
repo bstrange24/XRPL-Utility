@@ -18,6 +18,7 @@
                <!-- Dynamic Form Fields -->
                <app-amm-fields
                     [tab]="tab"
+                    [resetTrigger]="ammFieldsResetTrigger()"
                     [destinationItems]="destinationItems()"
                     [selectedDestinationItem]="selectedDestinationItem()"
                     [destinationSearchQuery]="destinationSearchQuery()"
@@ -29,6 +30,7 @@
                     (withdrawOptionChange)="ammUtilsService.selectWithdrawOption($event)"
                     (destinationSearchQueryChange)="handleSearchQueryChange($event)"
                     (destinationValueChange)="handleDestinationChange($event)"
+                    (validationErrorsChange)="ammValidationErrors.set($event)"
                >
                </app-amm-fields>
 
@@ -37,6 +39,9 @@
 
                <!-- Action Buttons -->
                <div class="main-button-section">
+                    @if (ammValidationErrors().length > 0) {
+                    <app-validation-errors [errors]="ammValidationErrors()" title="AMM validation issues:" />
+                    }
                     <!-- Primary Action -->
                     <div class="flex flex-col gap-3 sm:flex-row">
                          <app-button-tooltip [tooltipText]="getButtonTooltip()">
@@ -46,7 +51,7 @@
 
                     <!-- Secondary Actions -->
                     <div class="flex items-center justify-end">
-                         <button type="button" class="btn-secondary" (click)="clearInputFields()" [disabled]="!isIdle() || !hasWallets()">Clear Fields</button>
+                         <button type="button" class="btn-secondary" (click)="clearInputFields(false)" [disabled]="!isIdle() || !hasWallets()">Clear All Fields</button>
                     </div>
                </div>
 

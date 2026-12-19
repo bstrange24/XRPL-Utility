@@ -9,12 +9,11 @@ import { LucideAngularModule } from 'lucide-angular';
 import { FieldHelperComponent } from '../../../shared/field-helper/field-helper.component';
 import { AppConstants } from '../../../../core/app.constants';
 import { InputIconsComponent } from '../../../shared/input-icons/input-icons.component';
-import { ValidationErrorsComponent } from '../../../shared/validation-errors/validation-errors.component';
 
 @Component({
      selector: 'app-tickets-create',
      standalone: true,
-     imports: [FormsModule, FieldHelperComponent, NgIcon, LucideAngularModule, FocusBorderDirective, ValidationErrorsComponent, InputIconsComponent],
+     imports: [FormsModule, FieldHelperComponent, NgIcon, LucideAngularModule, FocusBorderDirective, InputIconsComponent],
      templateUrl: './tickets-create.component.html',
      styleUrl: './tickets-create.component.css',
      changeDetection: ChangeDetectionStrategy.OnPush,
@@ -33,12 +32,14 @@ export class TicketsCreateComponent {
 
      // UI State
      canCreateTicketChange = output<boolean>();
+     validationChange = output<string[]>();
      showTicketCountHelper = signal(false);
 
      constructor() {
           // Emit overall validation status whenever relevant signals change
           effect(() => {
                this.canCreateTicketChange.emit(this.canCreateTicket());
+               this.validationChange.emit(this.validationErrorMessages());
           });
      }
 
@@ -80,5 +81,11 @@ export class TicketsCreateComponent {
      // Toggle Method
      toggleTicketCountHelper() {
           this.showTicketCountHelper.set(!this.showTicketCountHelper());
+     }
+
+     onTicketCountKeyPress(event: KeyboardEvent): void {
+          if (!/^\d$/.test(event.key)) {
+               event.preventDefault();
+          }
      }
 }

@@ -27,8 +27,6 @@ const NFT_OFFERS_SUMMARY_CONFIG: SummaryTextConfig = {
      actionMap: {
           buyNft: 'created for buying NFTs.',
           sellNft: 'created for selling NFTs.',
-          buyNftOffer: 'created for buying NFTs.',
-          sellNftOffer: 'created for selling NFTs.',
           cancelNftOffer: 'available to cancel.',
      },
      defaultAction: 'available.',
@@ -142,7 +140,7 @@ export class NftOffersSummaryComponent {
      // Helper function to get offer type
      private getOfferType(offer: any): 'buy' | 'sell' {
           const tab = offer.tab || this.nftOffersTransactionViewModelService.activeTab();
-          return tab === 'buyNft' || tab === 'buyNftOffer' ? 'buy' : 'sell';
+          return tab === 'buyNft' ? 'buy' : 'sell';
      }
 
      // Computed values
@@ -270,10 +268,7 @@ export class NftOffersSummaryComponent {
                const activeTab = this.nftOffersTransactionViewModelService.activeTab();
                switch (activeTab) {
                     case 'buyNft':
-                    case 'buyNftOffer':
-                         return 'This wallet has not created any NFT buy offers.';
                     case 'sellNft':
-                    case 'sellNftOffer':
                          return 'This wallet has not created any NFT sell offers.';
                     case 'cancelNftOffer':
                          return 'This wallet has no NFT offers to cancel.';
@@ -387,7 +382,7 @@ export class NftOffersSummaryComponent {
 
      isHighlightEnabled = computed(() => {
           const t = this.nftOffersTransactionViewModelService.activeTab();
-          return t === 'cancelNftOffer' || t === 'buyNftOffer' || t === 'sellNftOffer';
+          return t === 'cancelNftOffer';
      });
 
      selectedOfferIndex = computed(() => this.nftCreateStoreService.nftOfferId() || '');

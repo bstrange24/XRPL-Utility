@@ -40,11 +40,12 @@ import { ConnectionGuardService } from '../../services/shared/connection-guard/c
 import { RightPanelService } from '../../services/utils/right-panel/right-panel.service';
 import { CredentialRequirementsInfoComponent } from './ui-components/credential-requirements-info/credential-requirements-info.component';
 import { ButtonTooltipComponent } from '../shared/button-tooltip/button-tooltip.component';
+import { ValidationErrorsComponent } from '../shared/validation-errors/validation-errors.component';
 
 @Component({
      selector: 'app-credentials',
      standalone: true,
-     imports: [CommonModule, FormsModule, LucideAngularModule, OverlayModule, ButtonTooltipComponent, TransactionPreviewComponent, TransactionOptionsComponent, ExecutionTimeDisplayComponent, TabMenuWithInfoComponent, WarningMessageComponent, CredentialDeleteComponent, CredentialVerifyComponent, CredentialCreateComponent, CredentialAcceptComponent],
+     imports: [CommonModule, FormsModule, LucideAngularModule, OverlayModule, ButtonTooltipComponent, ValidationErrorsComponent, TransactionPreviewComponent, TransactionOptionsComponent, ExecutionTimeDisplayComponent, TabMenuWithInfoComponent, WarningMessageComponent, CredentialDeleteComponent, CredentialVerifyComponent, CredentialCreateComponent, CredentialAcceptComponent],
      templateUrl: './credentials.component.html',
      styleUrl: './credentials.component.css',
      changeDetection: ChangeDetectionStrategy.OnPush,
@@ -64,6 +65,15 @@ export class CreateCredentialsComponent extends WalletDestinationBase implements
      public readonly tabMeta = CREDENTIAL_TAB_META;
      public canCreateCredential = signal(false);
      public resetCredentialValidation = signal(0);
+     public credentialValidationErrors = signal<string[]>([]);
+     public credentialValidationTitle = computed(() => {
+          switch (this.credentialViewModelService.activeTab()) {
+               case 'acceptCredential': return 'Credential accept validation issues:';
+               case 'verifyCredential': return 'Credential verify validation issues:';
+               case 'deleteCredential': return 'Credential delete validation issues:';
+               default: return 'Credential create validation issues:';
+          }
+     });
      public activeTabForRequirements = computed(() => this.credentialViewModelService.activeTab());
      public lastIntendedDestination = signal<string>('');
 
@@ -128,6 +138,7 @@ export class CreateCredentialsComponent extends WalletDestinationBase implements
 
      async setTab(tab: string): Promise<void> {
           if (!CREDENTIAL_TAB.includes(tab as any)) return;
+          this.credentialValidationErrors.set([]);
           this.credentialViewModelService.activeTab.set(tab as CredentialActionTypes);
           this.resetCredentialValidation.update(value => value + 1);
           this.clearInputFields();
@@ -346,7 +357,7 @@ export class CreateCredentialsComponent extends WalletDestinationBase implements
           // Accepted check
           if (!(credential.Flags & AppConstants.LSF_ACCEPTED)) {
                console.info('Credential is not accepted.');
-               // this.toastService.error('Credential is not accepted.', AppConstants.TOAST.ERROR);
+               this.toastService.error('Credential has not been accepted.', AppConstants.TOAST.ERROR);
                return false;
           }
 
@@ -362,8 +373,7 @@ export class CreateCredentialsComponent extends WalletDestinationBase implements
           }
 
           console.info('Credential is verified.');
-
-          // this.toastService.success(`Credential is verified.`, AppConstants.TOAST.SUCCESS, false);
+          this.toastService.success('Credential is verified.', AppConstants.TOAST.SUCCESS, false);
 
           return true;
      }
@@ -467,6 +477,7 @@ export class CreateCredentialsComponent extends WalletDestinationBase implements
 
      protected clearInputFields(): void {
           this.resetCredentialValidation.update(value => value + 1);
+          this.credentialValidationErrors.set([]);
           this.credentialUtilService.clearInputFields();
           this.selectedDestinationAddress.set('');
           this.destinationSearchQuery.set('');

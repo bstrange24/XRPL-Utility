@@ -24,6 +24,9 @@ export class PaymentChannelViewModelService {
      readonly activeTab = signal<PaymentChannelActionTypes>('createPaymentChannel');
 
      private readonly selectedChannelId = computed(() => this.paymentChannelStoreService.channelIDField()?.toString() ?? '');
+     readonly existingChannelMap = computed(() => this.paymentChannelUtilService.existingChannelMap());
+     readonly receivableChannelMap = computed(() => this.paymentChannelUtilService.receivableChannelMap());
+     readonly closableChannelMap = computed(() => this.paymentChannelUtilService.closableChannelMap());
 
      infoData = computed(() => {
           const wallet = this.walletManagerService.getSelectedWallet();
@@ -108,10 +111,10 @@ export class PaymentChannelViewModelService {
      selectedChannelForClaim = computed(() => {
           const id = this.paymentChannelStoreService.channelIDField();
           if (!id) return null;
-          return this.paymentChannelStoreService.receivablePaymentChannels().find(ch => ch.id === id) ?? null;
+          return this.receivableChannelMap().get(String(id)) ?? null;
      });
 
-     selectedChannelForRenewOrClose = computed(() => this.paymentChannelUtilService.existingChannelMap().get(this.selectedChannelId()) ?? null);
+     selectedChannelForRenewOrClose = computed(() => this.existingChannelMap().get(this.selectedChannelId()) ?? null);
 
      isCurrentWalletDestination = computed(() => {
           const c = this.selectedChannelForClaim();
@@ -139,13 +142,14 @@ export class PaymentChannelViewModelService {
           if (!id) return null;
 
           const tab = this.activeTab();
-
-          let list: UnifiedPaymentChannel[] = [];
-          if (tab === 'claimPaymentChannel') list = this.paymentChannelStoreService.receivablePaymentChannels();
-          else if (tab === 'fundPaymentChannel' || tab === 'renewPaymentChannel') list = this.paymentChannelStoreService.existingPaymentChannels();
-          else if (tab === 'closePaymentChannel') list = this.paymentChannelStoreService.closablePaymentChannels();
-
-          return list.find(ch => ch.id === id) ?? null;
+         if (tab === 'claimPaymentChannel') {
+              return this.paymentChannelStoreService.isCreatorMode()
+                   ? this.existingChannelMap().get(String(id)) ?? null
+                   : this.receivableChannelMap().get(String(id)) ?? null;
+         }
+         if (tab === 'fundPaymentChannel' || tab === 'renewPaymentChannel') return this.existingChannelMap().get(String(id)) ?? null;
+         if (tab === 'closePaymentChannel') return this.closableChannelMap().get(String(id)) ?? null;
+         return null;
      });
 
      // Unified dropdown items
@@ -165,10 +169,14 @@ export class PaymentChannelViewModelService {
 
           // Other tabs (fundPaymentChannel, renewPaymentChannel, closePaymentChannel) - no mode switch needed
           if (tab === 'fundPaymentChannel' || tab === 'renewPaymentChannel') {
-               return this.paymentChannelStoreService.existingPaymentChannels().map(e => this.paymentChannelUtilService.formatChannelItem(e, '→', 'You created'));
+               return this.paymentChannelStoreService.existingPaymentChannels().map(e =>
+                    this.paymentChannelUtilService.formatChannelItem(e, '→', 'You created', tab === 'renewPaymentChannel' ? 'renew' : undefined)
+               );
           }
           if (tab === 'closePaymentChannel') {
-               return this.paymentChannelStoreService.closablePaymentChannels().map(e => this.paymentChannelUtilService.formatChannelItem(e, '→', 'You created'));
+               return this.paymentChannelStoreService.closablePaymentChannels().map(e =>
+                    this.paymentChannelUtilService.formatChannelItem(e, '→', 'You created', 'close')
+               );
           }
 
           // Fallback for create or unknown

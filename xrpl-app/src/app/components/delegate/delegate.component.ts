@@ -34,11 +34,12 @@ import { DelegateClearComponent } from './tab/delegate-clear/delegate-clear.comp
 import { DelegateCreateComponent } from './tab/delegate-create/delegate-create.component';
 import { DelegateRequirementInfoComponent } from './ui-components/delegate-requirement-info/delegate-requirement-info.component';
 import { DelegateSummaryComponent } from './ui-components/delegate-summary/delegate-summary.component';
+import { ValidationErrorsComponent } from '../shared/validation-errors/validation-errors.component';
 
 @Component({
      selector: 'app-delegate',
      standalone: true,
-     imports: [CommonModule, FormsModule, TabMenuWithInfoComponent, WarningMessageComponent, ExecutionTimeDisplayComponent, TransactionOptionsComponent, TransactionPreviewComponent, DelegateCreateComponent, DelegateClearComponent, ButtonTooltipComponent],
+     imports: [CommonModule, FormsModule, TabMenuWithInfoComponent, WarningMessageComponent, ExecutionTimeDisplayComponent, TransactionOptionsComponent, TransactionPreviewComponent, DelegateCreateComponent, DelegateClearComponent, ButtonTooltipComponent, ValidationErrorsComponent],
      templateUrl: './delegate.component.html',
      styleUrl: './delegate.component.css',
      changeDetection: ChangeDetectionStrategy.OnPush,
@@ -56,6 +57,7 @@ export class AccountDelegateComponent extends WalletDestinationBase implements O
      readonly tabMeta: Record<string, TabMetaInfo> = DELEGATE_TAB_META;
      private accountDetailsRequestId = 0;
      readonly showExecutionTime = signal(false);
+     readonly delegateValidationErrors = signal<string[]>([]);
 
      readonly canPerformAction = computed(() => {
           if (!this.connectionGuard.isConnectionReady() || !this.isIdle() || !this.hasWallets()) return false;
@@ -79,7 +81,11 @@ export class AccountDelegateComponent extends WalletDestinationBase implements O
           effect(() => {
                const destination = this.selectedDestinationAddress();
                if (this.delegateTransactionViewModelService.activeTab() === 'delegateCreate') {
-                    untracked(() => this.delegateStore.setField('destination', destination));
+                    untracked(() => {
+                         this.delegateStore.setField('destination', destination);
+                         const accountAddress = this.currentWallet()?.address || this.currentWallet()?.classicAddress || '';
+                         this.delegateStore.setField('selected', this.delegateUtilService.getSelectedActionIds(accountAddress, destination));
+                    });
                }
           });
 
@@ -135,6 +141,7 @@ export class AccountDelegateComponent extends WalletDestinationBase implements O
 
      async setTab(tab: string): Promise<void> {
           if (!DELEGATE_TAB.includes(tab as DelegateActionTypes)) return;
+          this.delegateValidationErrors.set([]);
           this.showExecutionTime.set(false);
           this.delegateTransactionViewModelService.activeTab.set(tab as DelegateActionTypes);
           this.clearInputFields();

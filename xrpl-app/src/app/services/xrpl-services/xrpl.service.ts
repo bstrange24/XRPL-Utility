@@ -908,22 +908,18 @@ export class XrplService {
 
      async getAccountObjects(client: Client, address: string, ledgerIndex: xrpl.LedgerIndex, type: string) {
           try {
-               if (type) {
-                    const response = await client.request({
-                         command: 'account_objects',
-                         account: address,
-                         ledger_index: ledgerIndex,
-                         type: type as xrpl.AccountObjectType,
-                    });
-                    return response;
-               } else {
-                    const response = await client.request({
-                         command: 'account_objects',
-                         account: address,
-                         ledger_index: ledgerIndex,
-                    });
-                    return response;
+               const request: xrpl.AccountObjectsRequest = { command: 'account_objects', account: address, ledger_index: ledgerIndex };
+               if (type) request.type = type as xrpl.AccountObjectType;
+               const response = await client.request(request);
+               const objects = [...response.result.account_objects];
+               let marker = response.result.marker;
+               if (marker && response.result.ledger_index !== undefined) request.ledger_index = response.result.ledger_index;
+               while (marker) {
+                    const page = await client.request({ ...request, marker });
+                    objects.push(...page.result.account_objects);
+                    marker = page.result.marker;
                }
+               return { ...response, result: { ...response.result, account_objects: objects, marker: undefined } };
           } catch (error: any) {
                console.error('Error fetching account objects:', error);
                throw new Error(`Failed to fetch account objects: ${error.message || 'Unknown error'}`);
@@ -1219,8 +1215,9 @@ export class XrplService {
                for (const [, obj] of escrowObjects.result.account_objects.entries()) {
                     if (obj.PreviousTxnID) {
                          const sequenceTx = await this.getTxData(client, obj.PreviousTxnID);
-                         if (sequenceTx.result.tx_json.Sequence === sequence || sequenceTx.result.tx_json.TicketSequence === sequence) {
-                              return { ...obj, Sequence: sequenceTx.result.tx_json.Sequence };
+                         const escrowSequence = sequenceTx.result.tx_json.Sequence || sequenceTx.result.tx_json.TicketSequence;
+                         if (escrowSequence === sequence) {
+                              return { ...obj, Sequence: escrowSequence };
                          }
                     }
                }

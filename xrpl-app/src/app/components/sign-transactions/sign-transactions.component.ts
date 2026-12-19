@@ -50,7 +50,7 @@ import { ToggleSliderComponent } from '../shared/toggle-slider/toggle-slider.com
 })
 export class SignTransactionsComponent extends WalletDestinationBase implements OnInit {
      @ViewChild('jsonEditor') jsonEditor!: JsonEditorComponent;
-     @ViewChild('signedEditable') signedEditable!: ElementRef<HTMLDivElement>;
+     @ViewChild('signedEditable') signedEditable!: ElementRef<HTMLTextAreaElement>;
 
      public readonly connectionGuard = inject(ConnectionGuardService);
      public readonly walletManagerService = inject(WalletManagerService);
@@ -79,6 +79,15 @@ export class SignTransactionsComponent extends WalletDestinationBase implements 
      public readonly signTxTabs = SIGN_TRANSACTION_TABS;
      public readonly tabMeta = SIGN_TRANSACTION_TAB_META;
      readonly isBatchMode = signal(false);
+     readonly signingConfirmed = signal(false);
+     readonly signedBlobMatchesJson = computed(() => {
+          const blob = this.signTransationStoreService.outputField().trim();
+          const txJson = this.signTransationStoreService.txJson();
+          if (!blob) return false;
+          if (this.isExternallySignedTx()) return this.signTransactionValidatorService.blobDecodes(blob);
+          if (!txJson.trim()) return this.signTransactionValidatorService.blobDecodes(blob);
+          return this.signTransactionValidatorService.signedBlobMatchesJson(blob, txJson);
+     });
      readonly isSponsorshipTransactionType = computed(() => {
           const selected = this.signTransationStoreService.selectedTransaction();
           return ['sponsorshipSet', 'sponsorshipTransfer', 'sponsorshipDelete'].includes(selected);
@@ -114,7 +123,8 @@ export class SignTransactionsComponent extends WalletDestinationBase implements 
                     updated = this.signTransactionsOrchestratorService.removeTicketFromJson(txJson, originalSeq);
                }
 
-               this.signTransationStoreService.setField('txJson', updated);
+                    this.signingConfirmed.set(false);
+                    this.signTransationStoreService.setTxJson(updated);
                this.cdr.markForCheck();
           });
 
@@ -138,7 +148,8 @@ export class SignTransactionsComponent extends WalletDestinationBase implements 
                     updated = this.signTransactionsOrchestratorService.removeMemoFromJson(txJson);
                }
 
-               this.signTransationStoreService.setField('txJson', updated);
+               this.signingConfirmed.set(false);
+               this.signTransationStoreService.setTxJson(updated);
                this.cdr.markForCheck();
           });
 
@@ -161,11 +172,6 @@ export class SignTransactionsComponent extends WalletDestinationBase implements 
           //      this.signTransationStoreService.setField('txJson', updated);
           //      this.cdr.markForCheck();
           // });
-
-          // Sync signed field display when outputField changes externally
-          effect(() => {
-               untracked(() => this.updateSignedDisplay());
-          });
 
           this.rightPanelService.clearPanel();
      }
@@ -202,8 +208,10 @@ export class SignTransactionsComponent extends WalletDestinationBase implements 
 
           const pendingBlob = this.signTransationStoreService.takePendingSignedBlob?.() ?? '';
           if (pendingBlob && this.signTransactionValidatorService.isValidBlob(pendingBlob)) {
+               this.tryImportSignedBlobAsJson(pendingBlob);
                this.signTransationStoreService.setField('outputField', pendingBlob);
-               this.signTransationStoreService.setAppSigned(true);
+               this.signTransationStoreService.setAppSigned(false);
+               this.updateSignedEditorContent(pendingBlob);
                this.cdr.markForCheck();
           } else {
                this.clearSignedJsonField();
@@ -228,8 +236,8 @@ export class SignTransactionsComponent extends WalletDestinationBase implements 
      }
 
      async onTransactionChange(): Promise<void> {
-          this.signTransationStoreService.setField('txJson', '');
-          this.signTransationStoreService.setField('outputField', '');
+          this.signingConfirmed.set(false);
+          this.signTransationStoreService.setTxJson('');
           this.xrplTxOptionsStore.reset();
           this.txUiService.clearTxResultsHash();
           this.txUiService.clearAllOptionsAndMessages();
@@ -313,7 +321,8 @@ export class SignTransactionsComponent extends WalletDestinationBase implements 
                     });
 
                     const updatedJson = this.xrplTxOptionsStore.isSponsorshipEnabled() ? this.signTransactionsOrchestratorService.applySponsorshipToJson(jsonStr) : this.signTransactionsOrchestratorService.removeSponsorshipFromJson(jsonStr);
-                    this.signTransationStoreService.setField('txJson', updatedJson);
+                    this.signingConfirmed.set(false);
+                    this.signTransationStoreService.setTxJson(updatedJson);
                     this.cdr.detectChanges();
                } catch (err: any) {
                     if (err.message === 'No wallets exist. Create a new wallet before continuing.') {
@@ -362,9 +371,9 @@ export class SignTransactionsComponent extends WalletDestinationBase implements 
 
                     if (!txBlob) throw new Error('Signing failed.');
 
-                    this.signTransationStoreService.setField('outputField', txBlob);
-                    this.signTransactionUtilService.setSigned(txBlob);
-                    this.signTransationStoreService.setAppSigned(true); // Mark as signed by this app
+                    this.signTransationStoreService.setSignedOutput(txBlob);
+                    this.updateSignedEditorContent(txBlob);
+                    this.signingConfirmed.set(false);
                } catch (error: any) {
                     console.error('Error in signedTransaction:', error);
                     this.toastService.error(error.message || 'Transaction failed', AppConstants.TOAST.ERROR);
@@ -399,8 +408,10 @@ export class SignTransactionsComponent extends WalletDestinationBase implements 
                          signers: this.accountConfiguratorStoreService.signers(),
                     });
 
-                    this.signTransationStoreService.setField('outputField', txBlob ?? 'Error');
-                    this.signTransationStoreService.setAppSigned(true);
+                    if (!txBlob) throw new Error('Signing failed.');
+                    this.signTransationStoreService.setSignedOutput(txBlob);
+                    this.updateSignedEditorContent(txBlob);
+                    this.signingConfirmed.set(false);
                } catch (error: any) {
                     console.error('Error in signForMultiSign:', error);
                     this.toastService.error(error.message || 'Error in signForMultiSign', AppConstants.TOAST.ERROR);
@@ -435,9 +446,9 @@ export class SignTransactionsComponent extends WalletDestinationBase implements 
 
                     if (!txBlob) throw new Error('Signing failed.');
 
-                    this.signTransationStoreService.setField('outputField', txBlob);
-                    this.signTransactionUtilService.setSigned(txBlob);
-                    this.signTransationStoreService.setAppSigned(true);
+                    this.signTransationStoreService.setSignedOutput(txBlob);
+                    this.updateSignedEditorContent(txBlob);
+                    this.signingConfirmed.set(false);
                } catch (error: any) {
                     console.error('Error in signWithRegularKey:', error);
                     this.toastService.error(error.message || 'Transaction failed', AppConstants.TOAST.ERROR);
@@ -459,6 +470,15 @@ export class SignTransactionsComponent extends WalletDestinationBase implements 
 
                     if (!this.signTransationStoreService.outputField().trim()) {
                          return this.toastService.error('Signed tx blob can not be empty', AppConstants.TOAST.ERROR);
+                    }
+                    if (!this.signTransactionValidatorService.blobDecodes(this.signTransationStoreService.outputField())) {
+                         return this.toastService.error('The signed transaction blob is not a valid XRPL transaction.', AppConstants.TOAST.ERROR);
+                    }
+                    if (this.isBatchTransaction() && !this.isBatchAccountMatch()) {
+                         return this.toastService.error('The Batch Account must match the selected signing wallet.', AppConstants.TOAST.ERROR);
+                    }
+                    if (!this.signedBlobMatchesJson()) {
+                         return this.toastService.error('The signed blob does not match the current transaction JSON. Re-sign after your latest edits.', AppConstants.TOAST.ERROR);
                     }
 
                     const wallet = this.currentWallet();
@@ -490,15 +510,43 @@ export class SignTransactionsComponent extends WalletDestinationBase implements 
 
                     if (!result.success) {
                          const response = (result as any).response;
-                         if (response?.result) {
-                              this.txUiService.setTxResultSignal(response.result);
+                         const rawResult = response?.result ?? response ?? {
+                             engine_result: 'XRPL_ERROR',
+                             engine_result_message: result.error ?? 'Transaction failed',
+                         };
+                         let txJson: any = null;
+                         try {
+                             txJson = this.signTransationStoreService.txJson().trim()
+                                  ? JSON.parse(this.signTransationStoreService.txJson())
+                                  : null;
+                         } catch {
+                             txJson = null;
                          }
+                         this.txUiService.setTxResultSignal({
+                             ...rawResult,
+                             tx_json: rawResult.tx_json || txJson,
+                         });
+                         this.txUiService.currentStep.set('failed');
                          this.txUiService.setError(result.error ?? 'Transaction failed');
                          return this.toastService.error(result.error ?? 'Transaction failed', AppConstants.TOAST.ERROR);
                     }
 
                     const response = (result as any).response;
-                    if (response?.result) this.txUiService.setTxResultSignal(response.result);
+                    const rawResult = response?.result ?? response;
+                    if (rawResult) {
+                         let txJson: any = null;
+                         try {
+                              txJson = this.signTransationStoreService.txJson().trim()
+                                   ? JSON.parse(this.signTransationStoreService.txJson())
+                                   : null;
+                         } catch {
+                              txJson = null;
+                         }
+                         this.txUiService.setTxResultSignal({
+                              ...rawResult,
+                              tx_json: rawResult.tx_json || txJson,
+                         });
+                    }
                     if (result.hash) this.txUiService.addTxHashSignal(result.hash);
 
                     if (!this.xrplTxOptionsStore.isSimulateEnabled()) {
@@ -527,7 +575,8 @@ export class SignTransactionsComponent extends WalletDestinationBase implements 
           const updated = enabled ? this.signTransactionsOrchestratorService.applySponsorshipToJson(txJson) : this.signTransactionsOrchestratorService.removeSponsorshipFromJson(txJson);
 
           if (updated !== txJson) {
-               this.signTransationStoreService.setField('txJson', updated);
+               this.signingConfirmed.set(false);
+               this.signTransationStoreService.setTxJson(updated);
                this.cdr.markForCheck();
           }
      }
@@ -536,14 +585,15 @@ export class SignTransactionsComponent extends WalletDestinationBase implements 
           const tx = item?.id || '';
            if (['sponsorshipSet', 'sponsorshipTransfer', 'sponsorshipDelete'].includes(tx)) {
                 this.xrplTxOptionsStore.setField('isSponsorshipEnabled', false);
-                this.signTransationStoreService.setField('txJson', '');
+                this.signingConfirmed.set(false);
+                this.signTransationStoreService.setTxJson('');
            }
           if (tx === 'batch') {
                this.isBatchMode.set(true);
                this.xrplTxOptionsStore.reset();
                this.signTransationStoreService.setField('selectedTransaction', 'batch');
-               this.signTransationStoreService.setField('outputField', '');
-               this.signTransationStoreService.setAppSigned(false);
+               this.signingConfirmed.set(false);
+               this.signTransationStoreService.setTxJson('');
                this.signTransactionUtilService.onTxJsonChange('');
                this.txUiService.isSignedTx.set(false);
                this.cdr.markForCheck();
@@ -557,6 +607,7 @@ export class SignTransactionsComponent extends WalletDestinationBase implements 
      onBatchPrepared(batch: xrpl.Batch | null): void {
           this.signTransationStoreService.setField('outputField', '');
           this.signTransationStoreService.setAppSigned(false);
+          this.updateSignedEditorContent('');
           this.txUiService.isSignedTx.set(false);
           this.signTransactionUtilService.onTxJsonChange(batch ? JSON.stringify(batch, null, 2) : '');
           this.cdr.markForCheck();
@@ -581,7 +632,6 @@ export class SignTransactionsComponent extends WalletDestinationBase implements 
 
                const formattedJson = JSON.stringify(cleanTx, null, 3);
 
-               this.signTransationStoreService.setField('txJson', formattedJson);
                this.signTransactionUtilService.onTxJsonChange(formattedJson);
 
                this.cdr.markForCheck();
@@ -589,6 +639,25 @@ export class SignTransactionsComponent extends WalletDestinationBase implements 
           } catch (e) {
                console.error(e);
                this.toastService.error('Failed to decode signed transaction. Invalid blob.', AppConstants.TOAST.ERROR);
+          }
+     }
+
+     private tryImportSignedBlobAsJson(blob: string): boolean {
+          if (!this.signTransactionValidatorService.blobDecodes(blob)) return false;
+          try {
+               const decoded = xrpl.decode(blob.trim()) as Record<string, unknown>;
+               delete decoded['TxnSignature'];
+               delete decoded['Signers'];
+               delete decoded['SigningPubKey'];
+               delete decoded['hash'];
+               delete decoded['date'];
+               const formatted = JSON.stringify(decoded, null, 2);
+               this.signTransationStoreService.setTxJson(formatted);
+               this.signTransationStoreService.setField('jsonEditorError', '');
+               this.signingConfirmed.set(false);
+               return true;
+          } catch {
+               return false;
           }
      }
 
@@ -621,11 +690,15 @@ export class SignTransactionsComponent extends WalletDestinationBase implements 
                // Validate it's a proper blob (hex string)
                const trimmed = pastedText.trim();
                if (this.signTransactionValidatorService.isValidBlob(trimmed)) {
-                    // Update the store
+                    if (!this.signTransactionValidatorService.blobDecodes(trimmed)) {
+                         this.toastService.error('Invalid transaction blob. The hex value cannot be decoded.', AppConstants.TOAST.ERROR);
+                         return;
+                    }
+                    this.tryImportSignedBlobAsJson(trimmed);
                     this.signTransationStoreService.setField('outputField', trimmed);
-                    // Update the editor content
+                    this.signTransationStoreService.setAppSigned(false);
                     this.updateSignedEditorContent(trimmed);
-                    // Optional: Show success message
+                    this.cdr.markForCheck();
                     this.toastService.success('Valid transaction blob pasted', AppConstants.TOAST.SUCCESS);
                } else {
                     // Show error for invalid blob
@@ -634,17 +707,19 @@ export class SignTransactionsComponent extends WalletDestinationBase implements 
           }
      }
 
-     private updateSignedEditorContent(content: string) {
-          if (this.signedEditable) {
-               this.signedEditable.nativeElement.innerText = content;
-          }
-     }
-
      clearSignedJsonField(): void {
-          this.signTransationStoreService.setField('outputField', '');
-          this.signTransationStoreService.setAppSigned(false);
+         this.signingConfirmed.set(false);
+         this.signTransationStoreService.setField('outputField', '');
+         this.signTransationStoreService.setAppSigned(false);
+          this.updateSignedEditorContent('');
           this.txUiService.isSignedTx.set(false);
           this.cdr.markForCheck();
+     }
+
+     private updateSignedEditorContent(content: string): void {
+          if (this.signedEditable?.nativeElement) {
+               this.signedEditable.nativeElement.value = content || '';
+          }
      }
 
      handleSearchQueryChange(query: string) {
@@ -657,13 +732,13 @@ export class SignTransactionsComponent extends WalletDestinationBase implements 
      }
 
      protected clearInputFields(): void {
-          this.selectedDestinationAddress.set('');
-          this.destinationSearchQuery.set('');
-          this.xrplTxOptionsStore.setField('isSponsorshipEnabled', false);
-          this.signTransationStoreService.setField('outputField', '');
-          this.signTransationStoreService.setAppSigned(false);
+         this.signingConfirmed.set(false);
+         this.signTransationStoreService.setField('outputField', '');
+         this.signTransationStoreService.setAppSigned(false);
+          this.updateSignedEditorContent('');
           this.txUiService.isSignedTx.set(false);
           this.txUiService.clearAllOptionsAndMessages();
+         this.txUiService.resetCurrentStepToIdle();
           this.cdr.markForCheck();
      }
 
@@ -688,27 +763,35 @@ export class SignTransactionsComponent extends WalletDestinationBase implements 
           return;
      }
 
-     // Update the display when the store value changes (from signing, etc.)
-     private updateSignedDisplay() {
-          if (!this.signedEditable) return;
-          const value = this.signTransationStoreService.outputField();
-          this.signedEditable.nativeElement.textContent = value || '';
-     }
-
      // Called when user types/pastes
      onSignedTxInput(event: Event) {
-          const target = event.target as HTMLDivElement;
-          const value = target.textContent?.trim() || '';
+          const target = event.target as HTMLTextAreaElement;
+          const value = target.value.trim();
 
           this.signTransationStoreService.setField('outputField', value);
           this.signTransationStoreService.setAppSigned(false);
+          this.signingConfirmed.set(false);
      }
 
      // Final sync on blur (recommended for performance)
      onSignedTxBlur() {
+          if (!this.signedEditable) return;
           const target = this.signedEditable.nativeElement;
-          const value = target.textContent?.trim() || '';
+          const value = target.value.trim();
+          if (!value) {
+               this.clearSignedJsonField();
+               return;
+          }
+          if (!this.signTransactionValidatorService.blobDecodes(value)) {
+               this.signTransationStoreService.setField('outputField', value);
+               this.toastService.error('Signed transaction blob is not valid hexadecimal XRPL binary.', AppConstants.TOAST.ERROR);
+               return;
+          }
           this.signTransationStoreService.setField('outputField', value);
+          this.signTransationStoreService.setAppSigned(false);
+          this.tryImportSignedBlobAsJson(value);
+          this.signTransationStoreService.setField('outputField', value);
+          this.signTransationStoreService.setAppSigned(false);
      }
 
      // Toggle Method
@@ -723,11 +806,13 @@ export class SignTransactionsComponent extends WalletDestinationBase implements 
      });
 
      canSign = computed(() => {
-          return this.isIdle() && this.hasWallets() && this.signTransactionValidatorService.jsonIsValid() && !this.isExternallySignedTx() && this.isBatchAccountMatch() && !(this.isBatchTransaction() && this.xrplTxOptionsStore.useMultiSign());
+          return this.isIdle() && this.hasWallets() && this.signTransactionValidatorService.jsonIsValid() && this.signingConfirmed() && !this.signTransationStoreService.outputField().trim() && !this.isExternallySignedTx() && this.isBatchAccountMatch() && !(this.isBatchTransaction() && this.xrplTxOptionsStore.useMultiSign());
      });
 
      canSubmitTx = computed(() => {
-          return this.isIdle() && this.hasWallets() && this.signTransactionValidatorService.jsonIsValid();
+          const blob = this.signTransationStoreService.outputField().trim();
+          if (!blob || !this.signTransactionValidatorService.blobDecodes(blob)) return false;
+          return this.isIdle() && this.hasWallets() && this.isBatchAccountMatch() && this.signedBlobMatchesJson();
      });
 
      // ====================== TOOLTIPS ======================
@@ -742,6 +827,8 @@ export class SignTransactionsComponent extends WalletDestinationBase implements 
           if (!this.hasWallets()) return 'No wallet selected';
           if (!this.isIdle()) return 'Please wait...';
           if (!this.signTransactionValidatorService.jsonIsValid()) return 'Invalid Transaction JSON';
+          if (!this.signingConfirmed()) return 'Review the transaction and confirm before signing';
+          if (this.signTransationStoreService.outputField().trim()) return 'Transaction already signed. Clear the signed blob or edit the JSON to re-sign';
           if (this.isBatchTransaction() && !this.isBatchAccountMatch()) return 'The Batch Account must match the selected signing wallet';
           if (this.isBatchTransaction() && this.xrplTxOptionsStore.useMultiSign()) return 'Batch transactions require a single signing key or pre-supplied BatchSigners';
           if (this.isExternallySignedTx()) return 'This transaction is already signed externally';
@@ -759,7 +846,11 @@ export class SignTransactionsComponent extends WalletDestinationBase implements 
      submitTooltip(): string {
           if (!this.hasWallets()) return 'No wallet selected';
           if (!this.isIdle()) return 'Please wait...';
-          if (!this.signTransactionValidatorService.jsonIsValid()) return 'Invalid Transaction JSON';
+          const blob = this.signTransationStoreService.outputField().trim();
+          if (!blob) return 'Sign or paste a signed transaction blob first';
+          if (!this.signTransactionValidatorService.blobDecodes(blob)) return 'Invalid signed transaction blob';
+          if (this.isBatchTransaction() && !this.isBatchAccountMatch()) return 'The Batch Account must match the selected signing wallet';
+          if (!this.signedBlobMatchesJson()) return 'Signed blob does not match the current transaction JSON';
           return '';
      }
 }

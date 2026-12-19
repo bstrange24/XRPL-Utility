@@ -9,6 +9,9 @@
                     </div>
                </div>
                <div class="wallet-management-header-actions">
+                    <button type="button" class="account-selector-wallet-drawer" (click)="accountMenuRequested.emit()" aria-label="Return to account selector" title="Return to account selector">
+                         <lucide-icon name="corner-up-left" size="16" />
+                    </button>
                     <button type="button" class="pin-wallet-drawer" [class.active]="pinned" (click)="pinRequested.emit()" [attr.aria-pressed]="pinned" [attr.aria-label]="pinned ? 'Unpin wallet management' : 'Keep wallet management open'" [title]="pinned ? 'Unpin wallet management' : 'Keep wallet management open'">
                          <lucide-icon [name]="pinned ? 'pin-off' : 'pin'" size="16" />
                     </button>
@@ -22,10 +25,18 @@
                <!-- Action Buttons Row -->
                <div class="p-4 flex flex-col gap-3">
                     <div class="wallet-actions-stack flex items-center gap-3">
-                         <button (click)="generateNewAccount()" [disabled]="walletsStoreService.buttonLoading().generateNewWalletFromSeed" [attr.aria-busy]="walletsStoreService.buttonLoading().generateNewWalletFromSeed" class="btn-green-small flex items-center gap-1">
+                         <!-- <button (click)="generateNewAccount()" [disabled]="walletsStoreService.buttonLoading().generateNewWalletFromSeed" [attr.aria-busy]="walletsStoreService.buttonLoading().generateNewWalletFromSeed" class="btn-green-small flex items-center gap-1">
                               <lucide-icon name="plus" size="16" />
                               Generate New Wallet
-                         </button>
+                         </button> -->
+
+                         <div class="wallet-batch-actions flex items-center gap-2">
+                              <button type="button" (click)="generateNewAccounts()" [disabled]="walletsStoreService.buttonLoading().generateNewWalletFromSeed" [attr.aria-busy]="walletsStoreService.buttonLoading().generateNewWalletFromSeed" aria-label="Generate multiple wallets" class="btn-green-small flex items-center gap-1">
+                                   <lucide-icon name="plus" size="16" />
+                                   Generate Wallets
+                              </button>
+                              <input type="number" min="1" max="5" step="1" [(ngModel)]="walletGenerationCount" aria-label="Number of wallets to generate" title="Number of wallets to generate (maximum 5)" class="wallet-generation-count rounded-xl border px-2 py-2 text-sm text-center focus:outline-none focus:ring-2 focus:ring-green-500" [class.border-gray-300]="!isDark()" [class.border-gray-600]="isDark()" [class.bg-gray-900]="isDark()" [class.text-gray-100]="isDark()" />
+                         </div>
 
                          <button (click)="toggleAllWallets()" class="btn-ghost-small flex items-center gap-2" title="{{ areAllCollapsed() ? 'Expand All wallets and groups' : 'Collapse All wallets and groups' }}" [disabled]="wallets.length === 0">
                               <lucide-icon [name]="areAllCollapsed() ? 'chevron-down' : 'chevron-up'" size="16" />
@@ -39,8 +50,15 @@
                     </p>
 
                     <div class="flex items-center gap-2">
-                         <input type="text" [(ngModel)]="newGroupName" (keyup.enter)="createWalletGroup()" aria-label="New wallet group name" placeholder="New group name" class="min-w-0 flex-1 rounded-xl border px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-green-500" [class.border-gray-300]="!isDark()" [class.border-gray-600]="isDark()" [class.bg-gray-900]="isDark()" [class.text-gray-100]="isDark()" />
-                         <button type="button" (click)="createWalletGroup()" [disabled]="!newGroupName.trim()" class="btn-green-small flex items-center gap-1">
+                         <div class="wallet-group-name-input-wrapper min-w-0 flex-1">
+                              <input type="text" [(ngModel)]="newGroupName" (keyup.enter)="createWalletGroup()" aria-label="New wallet group name" placeholder="New group name" class="wallet-group-name-input w-full h-full rounded-xl border px-3 py-2 pr-9 text-sm focus:outline-none focus:ring-2 focus:ring-green-500" [class.border-gray-300]="!isDark()" [class.border-gray-600]="isDark()" [class.bg-gray-900]="isDark()" [class.text-gray-100]="isDark()" />
+                              @if (newGroupName) {
+                              <button type="button" class="wallet-group-name-clear" (click)="newGroupName = ''" aria-label="Clear new wallet group name" title="Clear">
+                                   ×
+                              </button>
+                              }
+                         </div>
+                         <button type="button" (click)="createWalletGroup()" [disabled]="!newGroupName.trim()" class="add-wallet-group-button btn-green-small flex items-center gap-1">
                               <lucide-icon name="plus" size="14" />
                               Add Group
                          </button>

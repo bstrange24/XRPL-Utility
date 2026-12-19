@@ -111,6 +111,18 @@ export const ChecksStoreService = signalStore(
                });
           },
 
+          clearSelectedCheck() {
+               patchState(store, {
+                    checkIdField: '',
+                    checkCreator: '',
+                    amount: '',
+                    totalCheckAmount: '',
+                    checkIdSearchQuery: '',
+                    useDeliverMin: false,
+                    deliverMinAmount: '',
+               });
+          },
+
           /** Snapshot */
           getAll(): CheckState {
                const snapshot: any = {};

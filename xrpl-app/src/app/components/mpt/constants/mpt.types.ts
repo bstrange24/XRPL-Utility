@@ -2,13 +2,37 @@ import { Wallet } from '../../../services/wallets/manager/wallet-manager.service
 import { AccountConfiguratorState } from '../../account-configurator/constants/account-configurator.types';
 import { XrplTxOptionsState } from '../../shared/stores/xrpl-tx-options.store';
 import * as xrpl from 'xrpl';
-import { MptState } from '../../../services/mpt/mpt-store/mpt-store.service';
 
-export type MptActionTypes = 'createMpt' | 'authorizeMpt' | 'unauthorizeMpt' | 'sendMpt' | 'lockMpt' | 'unlockMpt' | 'updateMpt' | 'clawbackMpt' | 'destroyMpt' | 'confidentialMpt';
+export type MptActionTypes = 'createMpt' | 'authorizeMpt' | 'sendMpt' | 'lockMpt' | 'updateMpt' | 'clawbackMpt' | 'destroyMpt' | 'confidentialMpt';
 export type MptConfigTxDisplayType = 'createMpt' | 'authorizeMpt' | 'sendMpt' | 'lockMpt' | 'updateMpt' | 'clawbackMpt' | 'destroyMpt' | 'confidentialMpt';
 
 export type MptTxType = 'createMpt' | 'authorizeMpt' | 'unauthorizeMpt' | 'sendMpt' | 'lockMpt' | 'unlockMpt' | 'updateMpt' | 'clawbackMpt' | 'destroyMpt';
 export type MptFlagKey = 'canLock' | 'isRequireAuth' | 'canEscrow' | 'canTrade' | 'canTransfer' | 'canClawback' | 'canHoldConfidentialBalance';
+
+export interface MptTxState {
+     mptIssuanceId: string;
+     metaData: string;
+     updateMetadataEnabled: boolean;
+     updateTransferFeeEnabled: boolean;
+     updateCapabilityFlags: number;
+     immutableFlags: number;
+     issuerEncryptionKey: string;
+     auditorEncryptionKey: string;
+     authAction: string;
+     lockAction: string;
+     holderAccount: string;
+     destination: string;
+     delegatorAddress: string;
+     amount: string;
+     deliverMinAmount: string;
+     useDeliverMin: boolean;
+     outstandingMpts: string;
+     tokenCount: number;
+     assetScale: number;
+     transferFee: number;
+     assetScaleCache: Map<string, number>;
+     domainId?: string;
+}
 
 export interface MptFlags {
      canLock: boolean;
@@ -30,7 +54,7 @@ export interface MPTokenObject {
 }
 
 export interface MptTxConfig {
-     mpt: MptState;
+     mpt: MptTxState;
      account?: AccountConfiguratorState;
      txOptions?: XrplTxOptionsState;
      wallet: Wallet;

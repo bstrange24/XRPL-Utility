@@ -13,6 +13,8 @@ import addFormats from 'ajv-formats';
 import { DidValidationResult } from '../../../components/did/constants/did.types';
 import { LogServiceService } from '../../shared/log-service/log-service.service';
 
+const didValidatorCache = new WeakMap<object, (data: unknown) => boolean>();
+
 @Injectable({
      providedIn: 'root',
 })
@@ -43,40 +45,74 @@ export class DidUtilService extends PerformanceBaseComponent {
                })
                .sort((a, b) => a.index.localeCompare(b.index));
           this.didStoreService.setField('existingDid', mapped);
+
+          if (!(this.didStoreService as any).didFieldsDirty?.()) {
+               if (mapped.length === 0) {
+                    this.didStoreService.setField('didDocumentData', '');
+                    this.didStoreService.setField('uriData', '');
+                    this.didStoreService.setField('didData', '');
+               }
+               if (mapped.length === 1) {
+               this.didStoreService.setField('didDocumentData', mapped[0].DIDDocument === 'N/A' ? '' : mapped[0].DIDDocument);
+               this.didStoreService.setField('uriData', mapped[0].URI === 'N/A' ? '' : mapped[0].URI);
+               this.didStoreService.setField('didData', mapped[0].Data === 'N/A' ? '' : mapped[0].Data);
+               }
+          }
           this.logService.logObjects('existingDid', mapped);
      }
 
      onDidDataChange(newValue: string) {
           this.didStoreService.setField('didData', newValue);
+          this.didStoreService.setField('didFieldsDirty', true);
      }
 
      onUriDataChange(newValue: string) {
           this.didStoreService.setField('uriData', newValue);
+          this.didStoreService.setField('didFieldsDirty', true);
      }
 
      onDidDocumentDataChange(newValue: string) {
           this.didStoreService.setField('didDocumentData', newValue);
+          this.didStoreService.setField('didFieldsDirty', true);
      }
 
      clearJsonField(field: 'document' | 'uri' | 'data') {
           if (field === 'document') this.didStoreService.setField('didDocumentData', '');
           if (field === 'uri') this.didStoreService.setField('uriData', '');
           if (field === 'data') this.didStoreService.setField('didData', '');
+          this.didStoreService.setField('didFieldsDirty', true);
      }
 
-     populateDidDefaultData() {
+     loadExampleData() {
+          const address = this.walletManagerService.getSelectedWallet?.()?.classicAddress
+               || this.walletManagerService.walletVm?.()?.address
+               || 'rExampleAccount';
+          const didId = `did:xrpl:${address}`;
+
+          this.didStoreService.setField(
+               'didDocumentData',
+               JSON.stringify(
+                    {
+                         '@context': 'https://www.w3.org/ns/did/v1',
+                         id: didId,
+                         authentication: [`${didId}#key-1`],
+                    },
+                    undefined,
+                    0
+               )
+          );
+          this.didStoreService.setField('uriData', JSON.stringify({ ipfs: '//bafybeiexamplehash' }));
           this.didStoreService.setField(
                'didData',
-               `{
-  "@context": "https://www.w3.org/ns/did/v1",
-  "id": "did:xrpl:test:rJNo2iPnuDmXqqw31cobafG37k1GaMZ3Vc",
-  "authentication": [
-    "did:xrpl:test:rJNo2iPnuDmXqqw31cobafG37k1GaMZ3Vc#keys-1"
-  ]
-}`
+               JSON.stringify(
+                    {
+                         '@context': 'https://www.w3.org/ns/did/v1',
+                         id: didId,
+                         authentication: [`${didId}#key-1`],
+                    }
+               )
           );
-          this.didStoreService.setField('uriData', `{"ipfs":"//bafybeiexamplehash"}`);
-          this.didStoreService.setField('didDocumentData', `{"did:example":"123#public-key-0"}`);
+          this.didStoreService.setField('didFieldsDirty', true);
      }
 
      private buildTxLabel(defaultText: string) {
@@ -93,7 +129,11 @@ export class DidUtilService extends PerformanceBaseComponent {
      validateAndConvertDidJson(didJsonString: string, didSchema: object): DidValidationResult {
           const ajv = new Ajv({ allErrors: true });
           addFormats(ajv);
-          const validate = ajv.compile(didSchema);
+          let validate = didValidatorCache.get(didSchema) as any;
+          if (!validate) {
+               validate = ajv.compile(didSchema);
+               didValidatorCache.set(didSchema, validate);
+          }
 
           try {
                const parsed = JSON.parse(didJsonString);
@@ -128,6 +168,39 @@ export class DidUtilService extends PerformanceBaseComponent {
      jsonToHex(obj: string | object): string {
           const str = typeof obj === 'string' ? obj : JSON.stringify(obj);
           return Buffer.from(str, 'utf8').toString('hex');
+     }
+
+     validateDidSetFields(did: { didDocumentData?: string; uriData?: string; didData?: string }, didSchema: object): DidValidationResult {
+          const fields = [did.didDocumentData, did.uriData, did.didData];
+          const present = fields.some(value => !!value?.trim());
+          if (!present) return { success: false, errors: 'Enter at least one DID field.' };
+
+          for (const [value, name] of [
+               [did.didDocumentData, 'DID Document'],
+               [did.uriData, 'URI Data'],
+          ] as const) {
+               if (!value?.trim()) continue;
+               if (new TextEncoder().encode(value).length > 256) {
+                    return { success: false, errors: `${name} exceeds the 256-byte limit.` };
+               }
+               try {
+                    const parsed = JSON.parse(value);
+                    if (typeof parsed !== 'object' || parsed === null || Array.isArray(parsed)) {
+                         return { success: false, errors: `${name} must be a JSON object.` };
+                    }
+               } catch (error: any) {
+                    return { success: false, errors: `Invalid JSON in ${name}: ${error.message}` };
+               }
+          }
+
+          if (did.didData?.trim()) {
+               if (new TextEncoder().encode(did.didData).length > 256) {
+                    return { success: false, errors: 'DID Data exceeds the 256-byte limit.' };
+               }
+               return this.validateAndConvertDidJson(did.didData, didSchema);
+          }
+
+          return { success: true };
      }
 
      hexTojson(obj: string | object): string {

@@ -52,6 +52,22 @@ describe('SignTransationStoreService (100% coverage)', () => {
           expect(store.getAll().isAppSigned).toBeTrue();
      });
 
+      it('should invalidate a signed blob when transaction JSON changes', () => {
+           store.setSignedOutput('signed_blob');
+           store.setTxJson('{"TransactionType":"Payment"}');
+
+           expect(store.getAll().txJson).toBe('{"TransactionType":"Payment"}');
+           expect(store.getAll().outputField).toBe('');
+           expect(store.getAll().isAppSigned).toBeFalse();
+      });
+
+      it('should mark app-signed output correctly', () => {
+           store.setSignedOutput('signed_blob');
+
+           expect(store.getAll().outputField).toBe('signed_blob');
+           expect(store.getAll().isAppSigned).toBeTrue();
+      });
+
      it('should set array field', () => {
           store.setField('availableSigners', ['a']);
 

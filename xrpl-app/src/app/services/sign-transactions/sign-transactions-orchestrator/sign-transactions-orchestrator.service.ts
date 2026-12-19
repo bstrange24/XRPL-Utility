@@ -80,7 +80,7 @@ export class SignTransactionsOrchestratorService {
           const { txJson, env, isRegularKeyAddress, regularKeyAddress, regularKeySeed } = options;
 
           let txToSign: any = this.cleanTx(JSON.parse(txJson.trim()));
-          txToSign.LastLedgerSequence = env.currentLedger! + AppConstants.SIGN_TX_LAST_LEDGER_ADD_TIME;
+          txToSign.LastLedgerSequence = env.currentLedger! + AppConstants.LAST_LEDGER_ADD_TIME;
 
           let signed: { tx_blob: string; hash: string };
 
@@ -106,7 +106,7 @@ export class SignTransactionsOrchestratorService {
           }
 
           let txToSign: any = this.cleanTx(JSON.parse(txJson.trim()));
-          txToSign.LastLedgerSequence = env.currentLedger! + AppConstants.SIGN_TX_LAST_LEDGER_ADD_TIME;
+          txToSign.LastLedgerSequence = env.currentLedger! + AppConstants.LAST_LEDGER_ADD_TIME;
 
           const addresses = signers.map((acc: { Account: any }) => acc.Account).join(',');
           const seeds = signers.map((acc: { seed: any }) => acc.seed).join(',');
@@ -126,7 +126,16 @@ export class SignTransactionsOrchestratorService {
                let response: any;
 
                if (isSimulateEnabled) {
-                    const txToSign = this.cleanTx(JSON.parse(txJson.trim()));
+                    let txToSign: any;
+                    try {
+                         txToSign = xrpl.decode(outputField.trim());
+                    } catch {
+                         txToSign = this.cleanTx(JSON.parse(txJson.trim()));
+                    }
+                    delete txToSign.TxnSignature;
+                    delete txToSign.Signers;
+                    delete txToSign.SigningPubKey;
+                    txToSign = this.cleanTx(txToSign);
                     txToSign.LastLedgerSequence = env.ledgerInfo.lastIndex! + 5;
                     response = await this.xrplTransactionService.simulateTransaction(env.client, txToSign);
                } else {
@@ -139,7 +148,17 @@ export class SignTransactionsOrchestratorService {
                if (!isSuccess) {
                     const resultMsg = this.utilsService.getTransactionResultMessage(response);
                     const userMessage = '\n' + this.utilsService.processErrorMessageFromLedger(resultMsg);
-                    if (response.result) response.result.errorMessage = userMessage;
+                    if (response.result) {
+                         response.result.errorMessage = userMessage;
+                         if (!response.result.engine_result_message) {
+                              response.result.engine_result_message = resultMsg;
+                         }
+                    } else if (response.engine_result) {
+                         response.errorMessage = userMessage;
+                         if (!response.engine_result_message) {
+                              response.engine_result_message = resultMsg;
+                         }
+                    }
                     return { success: false, error: userMessage, response };
                }
 
@@ -147,7 +166,16 @@ export class SignTransactionsOrchestratorService {
                return { success: true, hash, response };
           } catch (error: any) {
                const userMessage = '\n' + this.utilsService.processErrorMessageFromLedger(error.message);
-               return { success: false, error: userMessage };
+               return {
+                    success: false,
+                    error: userMessage,
+                    response: {
+                         result: {
+                              engine_result: 'XRPL_ERROR',
+                              engine_result_message: error.message || 'Transaction submission failed',
+                         },
+                    },
+               };
           }
      }
 

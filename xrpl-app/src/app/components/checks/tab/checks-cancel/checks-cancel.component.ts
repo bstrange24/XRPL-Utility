@@ -1,5 +1,5 @@
 import { CommonModule } from '@angular/common';
-import { ChangeDetectionStrategy, Component, computed, inject, output, signal } from '@angular/core';
+import { ChangeDetectionStrategy, Component, computed, effect, inject, input, output, signal } from '@angular/core';
 import { FormsModule } from '@angular/forms';
 import { ErrorMessageComponent } from '../../../shared/ui-components/error-message/error-message.component';
 import { ChecksTransactionViewModelService } from '../../../../services/checks/checks-transaction-view-model/checks-transaction-view-model.service';
@@ -12,12 +12,12 @@ import { ChecksStoreService } from '../../../../services/checks/checks-store/che
 import { CurrencyStoreService } from '../../../../services/currency/currency-store/currency-store.service';
 import { XrplTxOptionsStore } from '../../../shared/stores/xrpl-tx-options.store';
 import { UtilsService } from '../../../../services/utils/util-service/utils.service';
-import { ValidationErrorsComponent } from '../../../shared/validation-errors/validation-errors.component';
+import { CheckUtilService } from '../../../../services/checks/checks-util/check-util.service';
 
 @Component({
      selector: 'app-checks-cancel',
      standalone: true,
-     imports: [CommonModule, FormsModule, FieldHelperComponent, LucideAngularModule, SelectSearchDropdownComponent, NgIcon, ErrorMessageComponent, ValidationErrorsComponent],
+     imports: [CommonModule, FormsModule, FieldHelperComponent, LucideAngularModule, SelectSearchDropdownComponent, NgIcon, ErrorMessageComponent],
      templateUrl: './checks-cancel.component.html',
      styleUrl: './checks-cancel.component.css',
      changeDetection: ChangeDetectionStrategy.OnPush,
@@ -28,11 +28,14 @@ export class ChecksCancelComponent {
      private readonly currencyStoreService = inject(CurrencyStoreService);
      private readonly utilsService = inject(UtilsService);
      private readonly xrplTxOptionsStore = inject(XrplTxOptionsStore);
+     private readonly checkUtilService = inject(CheckUtilService);
 
      // Outputs
      checkItems = output<SelectItem | null>();
      checkSelected = output<SelectItem | null>();
      selectedCheckItem = output<SelectItem | null>();
+     validationErrorsChange = output<string[]>();
+     resetTrigger = input<number>(0);
 
      // Helper Items
      readonly checkCancelSelectorHelperItems = AppConstants.CHECK_CANCEL_SELECTOR_HELPER_ITEMS;
@@ -50,6 +53,19 @@ export class ChecksCancelComponent {
      private readonly checkSearchQuery = signal('');
      private readonly checkInteracted = signal(false);
      private readonly isCheckValid = signal(true);
+
+     constructor() {
+          effect(() => {
+               this.validationErrorsChange.emit(this.validationErrorMessages());
+          });
+
+          effect(() => {
+               this.resetTrigger();
+               this.checkSearchQuery.set('');
+               this.checkInteracted.set(false);
+               this.isCheckValid.set(true);
+          });
+     }
 
      handleCheckSearchQueryChange(query: string) {
           const trimmedQuery = query?.trim() ?? '';
@@ -74,23 +90,28 @@ export class ChecksCancelComponent {
           if (!item?.id) {
                this.checkSearchQuery.set('');
                this.checkInteracted.set(false);
-               // Clear the check details
-               this.checksStoreService.setField('checkIdField', '');
-               this.checksStoreService.setField('checkCreator', '');
-               this.currencyStoreService.setField('currencyCode', '');
-               this.currencyStoreService.setField('currencyIssuer', '');
+               this.checkUtilService.clearSelectedCheck();
                return;
           }
 
           const id = item?.id || '';
           this.checksStoreService.setField('checkIdField', id);
 
-          const parts = item.display?.split(' ') || [];
-          this.checksStoreService.setField('checkCreator', parts[3] || '');
-          this.currencyStoreService.setField('currencyCode', this.utilsService.encodeIfNeeded(parts[1]) || '');
-          this.currencyStoreService.setField('currencyIssuer', item.issuer || '');
+          const selectedCheck = this.checksStoreService.cancellableChecks().find(check => check.id === id);
+          if (!selectedCheck) {
+               this.checkUtilService.clearSelectedCheck();
+               return;
+          }
 
-          if (parts[1] === AppConstants.XRP_CURRENCY) {
+          const sendMax = selectedCheck.sendMax;
+          const currencyCode = typeof sendMax === 'string' ? AppConstants.XRP_CURRENCY : this.utilsService.decodeIfNeeded(sendMax?.currency);
+          const issuer = typeof sendMax === 'string' ? '' : sendMax?.issuer || '';
+
+          this.checksStoreService.setField('checkCreator', selectedCheck.sender || '');
+          this.currencyStoreService.setField('currencyCode', this.utilsService.encodeIfNeeded(currencyCode) || '');
+          this.currencyStoreService.setField('currencyIssuer', issuer);
+
+          if (currencyCode === AppConstants.XRP_CURRENCY) {
                this.xrplTxOptionsStore.setField('showEnableTrustline', false);
           } else {
                this.xrplTxOptionsStore.setField('showEnableTrustline', true);

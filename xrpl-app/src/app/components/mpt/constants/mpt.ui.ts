@@ -47,7 +47,7 @@ export const MPT_TABS: {
      {
           key: 'confidentialMpt',
           label: 'Confidential MPT',
-          icon: 'heroLockClosed',
+          icon: 'heroShieldCheck',
           iconType: 'ng-icon',
           color: '#8b5cf6',
           iconSize: AppConstants.TAB_ICON_SIZE,
@@ -119,11 +119,11 @@ export const MPT_TAB_META: Record<
           iconSize: AppConstants.TAB_META_INFO_ICON_SIZE,
      },
      lockMpt: {
-           icon: 'heroLockOpen',
+          icon: 'heroLockOpen',
           colorClass: 'green-button-submenu',
-           title: 'Lock/Unlock MPT',
-           desc: `Lock/Unlock MPT so another XRPL address can't send it.`,
-           color: '#c084fc',
+          title: 'Lock/Unlock MPT',
+          desc: `Lock/Unlock MPT so another XRPL address can't send it.`,
+          color: '#c084fc',
           iconType: 'ng-icon',
           iconSize: AppConstants.TAB_META_INFO_ICON_SIZE,
      },
@@ -137,7 +137,7 @@ export const MPT_TAB_META: Record<
           iconSize: AppConstants.TAB_META_INFO_ICON_SIZE,
      },
      confidentialMpt: {
-          icon: 'heroLockClosed',
+          icon: 'heroShieldCheck',
           colorClass: 'green-button-submenu',
           title: 'Confidential MPT',
           desc: 'Convert, send, merge, or claw back confidential MPT balances using XLS-0096.',

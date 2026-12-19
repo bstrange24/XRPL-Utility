@@ -116,6 +116,16 @@ describe('TicketsSummaryComponent', () => {
 
      describe('Computed Values', () => {
           describe('emptyStateMessage', () => {
+               it('should use ticket-list search results for the empty state', () => {
+                    xrplTxOptionsStore.walletTicketCount.set(2);
+                    xrplTxOptionsStore.allTicketsForWallet.set(['123', '456']);
+                    fixture.componentRef.setInput('tab', 'deleteTicket');
+                    component.onSearchChange('999');
+                    fixture.detectChanges();
+
+                    expect(component.emptyStateMessage()).toBe('No tickets matching "999"');
+               });
+
                it('should return create ticket message when tab is createTicket', () => {
                     fixture.componentRef.setInput('tab', 'createTicket');
                     fixture.detectChanges();

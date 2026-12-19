@@ -129,7 +129,7 @@ describe('NFT Offers UI Configuration', () => {
 
      describe('Type safety & readonly', () => {
           it('should enforce NftOffersConfigTxDisplayType keys', () => {
-               const validKeys = ['buyNft', 'sellNft', 'buyNftOffer', 'sellNftOffer', 'cancelNftOffer'];
+               const validKeys = ['buyNft', 'sellNft', 'cancelNftOffer'];
                NFT_OFFERS_TABS.forEach(tab => {
                     expect(validKeys).toContain(tab.key);
                });

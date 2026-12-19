@@ -41,11 +41,12 @@ import { StorageService } from '../../services/shared/local-storage/storage.serv
 import { RightPanelService } from '../../services/utils/right-panel/right-panel.service';
 import { PermissionedDomainRequirementsInfoComponent } from './ui-components/permissioned-domain-requirements-info/permissioned-domain-requirements-info.component';
 import { ButtonTooltipComponent } from '../shared/button-tooltip/button-tooltip.component';
+import { ValidationErrorsComponent } from '../shared/validation-errors/validation-errors.component';
 
 @Component({
      selector: 'app-permissioned-domain',
      standalone: true,
-     imports: [CommonModule, FormsModule, LucideAngularModule, ButtonTooltipComponent, OverlayModule, TransactionPreviewComponent, TransactionOptionsComponent, ExecutionTimeDisplayComponent, TabMenuWithInfoComponent, WarningMessageComponent, PermissionDomainDeleteFormComponent, PermissionDomainSetFormComponent],
+     imports: [CommonModule, FormsModule, LucideAngularModule, ButtonTooltipComponent, ValidationErrorsComponent, OverlayModule, TransactionPreviewComponent, TransactionOptionsComponent, ExecutionTimeDisplayComponent, TabMenuWithInfoComponent, WarningMessageComponent, PermissionDomainDeleteFormComponent, PermissionDomainSetFormComponent],
      templateUrl: './permissioned-domain.component.html',
      styleUrl: './permissioned-domain.component.css',
      changeDetection: ChangeDetectionStrategy.OnPush,
@@ -66,6 +67,7 @@ export class PermissionedDomainComponent extends WalletDestinationBase implement
      private readonly rightPanelService = inject(RightPanelService);
      public readonly permisisonDoaminTabs = PERMISSION_DOMAIN_TABS;
      public readonly tabMeta = PERMISSION_DOMAIN_TAB_META;
+     readonly validationErrors = signal<string[]>([]);
 
      canSetPermissionDomainForm = signal(false);
      activeTabForRequirements = computed(() => this.permissionedDomainViewModelService.activeTab());
@@ -118,6 +120,7 @@ export class PermissionedDomainComponent extends WalletDestinationBase implement
 
      async setTab(tab: string): Promise<void> {
           if (!PERMISSION_DOMAIN_TAB.includes(tab as any)) return;
+          this.validationErrors.set([]);
           this.permissionedDomainUtilService.clearFields();
           this.permissionedDomainViewModelService.activeTab.set(tab as PermissionDomainActionTypes);
           this.clearInputFields();

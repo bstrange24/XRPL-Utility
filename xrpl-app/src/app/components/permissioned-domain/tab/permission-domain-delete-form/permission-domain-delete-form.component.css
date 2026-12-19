@@ -2,11 +2,7 @@
      --workflow-border: var(--border-color);
 }
 
-.workflow-section {
-     padding: 1.25rem 0.25rem 1.5rem;
-     border-top: 1px solid var(--workflow-border);
+:host ::ng-deep .permission-domain-delete-workflow>.workflow-section {
+     border-bottom: 0 !important;
 }
 
-.workflow-section + .workflow-section {
-     border-top: 1px solid var(--workflow-border);
-}

@@ -172,6 +172,13 @@ describe('AcccountDataService', () => {
                service.refreshUiState(mockWallet, mockAccountInfo, mockAccountObjects);
                expect(utilsServiceMock.setRegularKeyProperties).toHaveBeenCalled();
           });
+
+          it('should safely handle missing account objects', () => {
+               service.refreshUiState(mockWallet, mockAccountInfo, undefined);
+               expect(xrplTxOptionsStoreMock.setField).toHaveBeenCalledWith('ticketArray', []);
+               expect(accountConfiguratorStoreServiceMock.setField).toHaveBeenCalledWith('signerQuorum', 1);
+               expect(accountConfiguratorStoreServiceMock.setField).toHaveBeenCalledWith('multiSigningEnabled', false);
+          });
      });
 
      describe('refreshUiStateAccountConfigure', () => {

@@ -1,162 +1,199 @@
-<div class="space-y-6">
+<div class="card-stack card-stack--flush card-stack--divided">
      <!-- Escrow Details Card -->
-     <div class="card-base">
-          <h4 class="section-heading">
-               <lucide-icon name="lock" class="section-heading-icon-green"></lucide-icon>
-               Escrow Details
-          </h4>
+     <div class="card-section card-section--divided">
+          <div class="stack">
+               <h4 class="section-heading">
+                    <lucide-icon name="lock" class="section-heading-icon-green"></lucide-icon>
+                    Escrow Details
+               </h4>
 
-          <!-- Currency + Amount -->
-          <div class="side-by-side-fields">
-               <!-- Currency Code -->
-               <div class="space-y-2">
-                    <div>
-                         <div class="field-label">
-                              <label for="escrowCurrencyCode" class="label-primary">Currency Code <span class="text-red-500">*</span></label>
+               <!-- Currency + Amount -->
+               <div class="side-by-side-fields">
+                    <!-- Currency Code -->
+                    <div class="space-y-2">
+                         <div>
+                              <div class="field-label">
+                                   <label for="escrowCurrencyCode" class="label-primary">Currency Code <span class="text-red-500">*</span></label>
+                              </div>
+
+                              <div class="flex items-center gap-2">
+                                   <p class="text-secondary">Issued asset combined with the issuer to uniquely define a token.</p>
+                                   <button type="button" (click)="toggleCurrencyCodeHelper()" class="text-gray-400 hover:text-gray-600 pb-2">
+                                        <ng-icon name="heroQuestionMarkCircle" size="14" />
+                                   </button>
+                              </div>
+
+                              <app-select-search-dropdown [required]="true" [showInlineErrorMessage]="false" [items]="currencyItems()" [value]="selectedCurrencyItem()" [showShortAddress]="false" [validateOn]="'realtime'" (valueChange)="onCurrencySelected($event)" (isValid)="onCurrencyValidationChange($event)" placeholder="Search currency code..." emptyMessage="No currencies available">
+                                   <ng-template #itemTemplate let-item>
+                                        <div class="flex items-center gap-2">
+                                             @if (item.id === 'XRP') {
+                                             <span class="font-bold text-yellow-500">XRP</span>
+                                             } @else {
+                                             <span>{{ item.display }}</span>
+                                             }
+                                             <span class="text-xs text-gray-500">({{ item.secondary }})</span>
+                                        </div>
+                                   </ng-template>
+                              </app-select-search-dropdown>
+                              @if (!isCurrencyValid()) {
+                              <p class="form-error mt-2">No matching currency code found.</p>
+                              }
                          </div>
-
-                         <div class="flex items-center gap-2">
-                              <p class="text-secondary">Issued asset combined with the issuer to uniquely define a token.</p>
-                              <button type="button" (click)="toggleCurrencyCodeHelper()" class="text-gray-400 hover:text-gray-600 pb-2">
-                                   <ng-icon name="heroQuestionMarkCircle" size="14" />
-                              </button>
-                         </div>
-
-                         <app-select-search-dropdown [items]="currencyItems()" [value]="selectedCurrencyItem()" [showShortAddress]="false" (valueChange)="onCurrencySelected($event)" placeholder="Search currency code..." emptyMessage="No currencies available">
-                              <ng-template #itemTemplate let-item>
-                                   <div class="flex items-center gap-2">
-                                        @if (item.id === 'XRP') {
-                                        <span class="font-bold text-yellow-500">XRP</span>
-                                        } @else {
-                                        <span>{{ item.display }}</span>
-                                        }
-                                        <span class="text-xs text-gray-500">({{ item.secondary }})</span>
-                                   </div>
-                              </ng-template>
-                         </app-select-search-dropdown>
+                         <app-field-helper title="Currency Code" [items]="escrowCurrencyCodeHelperItems" [show]="showEscrowCurrencyCodeHelper" />
                     </div>
-                    <app-field-helper title="Currency Code" [items]="escrowCurrencyCodeHelperItems" [show]="showEscrowCurrencyCodeHelper" />
-               </div>
 
-               <!-- Amount -->
-               <div class="space-y-2">
-                    <div>
-                         <div class="field-label">
-                              <label for="xrpAmount" class="label-primary">Amount <span class="text-red-500">*</span></label>
+                    <!-- Amount -->
+                    <div class="space-y-2">
+                         <div>
+                              <div>
+                                   <div class="field-label">
+                                        <label for="xrpAmount" class="label-primary">{{ currencyStoreService.currency() === 'XRP' ? 'XRP Amount' : 'Currency Amount' }} <span class="text-red-500">*</span></label>
+                                   </div>
+                              </div>
+
+                              <div class="flex items-center gap-2">
+                                   <p class="text-secondary">{{ currencyStoreService.currency() === 'XRP' ? 'Amount of XRP to deduct from the sender balance.' : currencyStoreService.currency() ? 'Amount of ' + currencyStoreService.currency() + ' to deduct from the sender balance.' : 'Amount of the selected issued currency to deduct from the sender balance.' }}</p>
+                                   <button type="button" (click)="toggleAmountHelper()" class="text-gray-400 hover:text-gray-600 pb-2">
+                                        <ng-icon name="heroQuestionMarkCircle" size="14" />
+                                   </button>
+                              </div>
+
+                              <div class="relative">
+                                   <input
+                                        type="text"
+                                        inputmode="decimal"
+                                        class="input-base-with-validation"
+                                        app-focus-border
+                                        [isValid]="amountValidatorService.isEscrowAmountValid() && amount !== null && amount !== undefined && amount.trim().length > 0"
+                                        [isInvalid]="(amountValidatorService.isEscrowAmountInvalid() || (currencyStoreService.currency() === 'XRP' && amountValidatorService.isAmountOverSpendable(amount))) && amount !== null && amount !== undefined && amount.trim().length > 0"
+                                        (keydown)="utilsService.preventNegative($event)"
+                                        (focus)="isFocused.set(true)"
+                                        (input)="amountValidatorService.onAmountInput($event,'escrow')"
+                                        (blur)="amountValidatorService.onAmountBlur($event,'escrow')"
+                                        (keypress)="amountValidatorService.onAmountKeyPress($event)"
+                                        (input)="amountValidatorService.onAmountInput($event,'escrow')"
+                                        [ngModel]="escrowStoreService.amount()"
+                                        (ngModelChange)="setCreateField('amount', $event)"
+                                        placeholder="e.g. 10.5"
+                                   />
+
+                                   <!-- Icons Container -->
+                                   <app-input-icons
+                                        [isValid]="amountValidatorService.isEscrowAmountValid() && !(currencyStoreService.currency() === 'XRP' && amountValidatorService.isAmountOverSpendable(amount)) && !!amount && amount.length > 0"
+                                        [isInvalid]="(amountValidatorService.isEscrowAmountInvalid() || (currencyStoreService.currency() === 'XRP' && amountValidatorService.isAmountOverSpendable(amount))) && !!amount && amount.length > 0"
+                                        [showClear]="!!amount"
+                                        (clear)="setCreateField('amount', '')"
+                                   />
+                              </div>
+
+                              <!-- Error Message -->
+                              @if (escrowValidatorService.getAmountErrorMessage()) {
+                              <p class="form-error mt-2">{{ escrowValidatorService.getAmountErrorMessage() }}</p>
+                              } @if (currencyStoreService.currency() === 'XRP' && amountValidatorService.isAmountOverSpendable(amount)) {
+                              <p class="form-error mt-2">Amount exceeds your spendable balance of {{ amountValidatorService.spendableXrp() }} XRP.</p>
+                              }
                          </div>
-
-                         <div class="flex items-center gap-2">
-                              <p class="text-secondary">The amount the destination is allowed to claim.</p>
-                              <button type="button" (click)="toggleAmountHelper()" class="text-gray-400 hover:text-gray-600 pb-2">
-                                   <ng-icon name="heroQuestionMarkCircle" size="14" />
-                              </button>
-                         </div>
-
-                         <div class="relative">
-                              <input
-                                   type="text"
-                                   inputmode="decimal"
-                                   class="input-base-with-validation"
-                                   app-focus-border
-                                   [isValid]="amountValidatorService.isEscrowAmountValid() && amount !== null && amount !== undefined && amount.trim().length > 0"
-                                   [isInvalid]="(amountValidatorService.isEscrowAmountInvalid() || (currencyStoreService.currency() === 'XRP' && amountValidatorService.isAmountOverSpendable(amount))) && amount !== null && amount !== undefined && amount.trim().length > 0"
-                                   (keydown)="utilsService.preventNegative($event)"
-                                   (focus)="isFocused.set(true)"
-                                   (input)="amountValidatorService.onAmountInput($event,'escrow')"
-                                   (blur)="amountValidatorService.onAmountBlur($event,'escrow')"
-                                   (keypress)="amountValidatorService.onAmountKeyPress($event)"
-                                   (input)="amountValidatorService.onAmountInput($event,'escrow')"
-                                   [ngModel]="escrowStoreService.amount()"
-                                   (ngModelChange)="escrowStoreService.setField('amount', $event)"
-                                   placeholder="e.g. 10.5"
-                              />
-
-                              <!-- Icons Container -->
-                              <app-input-icons [isValid]="amountValidatorService.isEscrowAmountValid() && !(currencyStoreService.currency() === 'XRP' && amountValidatorService.isAmountOverSpendable(amount)) && !!amount && amount.length > 0" [isInvalid]="(amountValidatorService.isEscrowAmountInvalid() || (currencyStoreService.currency() === 'XRP' && amountValidatorService.isAmountOverSpendable(amount))) && !!amount && amount.length > 0" [showClear]="!!amount" (clear)="this.escrowStoreService.setField('amount', '')" />
-                         </div>
-
-                         <!-- Error Message -->
-                         @if (escrowValidatorService.getAmountErrorMessage()) {
-                         <p class="form-error mt-2">{{ escrowValidatorService.getAmountErrorMessage() }}</p>
-                         }
-                         @if (currencyStoreService.currency() === 'XRP' && amountValidatorService.isAmountOverSpendable(amount)) {
-                         <p class="form-error mt-2">Amount exceeds your spendable balance of {{ amountValidatorService.spendableXrp() }} XRP.</p>
-                         }
-
                          <app-field-helper title="Escrow Amount" [items]="escrowAmountHelperItems" [show]="showEscrowAmountHelper" />
                     </div>
                </div>
-          </div>
 
-          <!-- Issuer + Balance (non-XRP, non-MPT) -->
-          @if (currencyStoreService.currency() !== 'XRP' && currencyStoreService.currency() !== 'MPT') {
-          <div class="side-by-side-fields mt-3">
-               <div>
-                    <!-- Issuer -->
-                    <div class="field-label">
-                         <label for="escrowCurrencyIssuer" class="label-primary">Issuer <span class="text-red-500">*</span></label>
-                    </div>
+               <!-- Issuer + Balance (non-XRP, non-MPT) -->
+               @if (currencyStoreService.currency() !== 'XRP' && currencyStoreService.currency() !== 'MPT') {
+               <div class="side-by-side-fields">
+                    <div class="space-y-2">
+                         <div>
+                              <!-- Issuer -->
+                              <div class="field-label">
+                                   <label for="escrowCurrencyIssuer" class="label-primary">Issuer <span class="text-red-500">*</span></label>
+                              </div>
 
-                    <div class="flex items-center gap-2">
-                         <p class="text-secondary">The XRPL account that issues and controls this currency.</p>
-                         <button type="button" (click)="toggleIssuerHelper()" class="text-gray-400 hover:text-gray-600 pb-2">
-                              <ng-icon name="heroQuestionMarkCircle" size="14" />
-                         </button>
-                    </div>
+                              <div class="flex items-center gap-2">
+                                   <p class="text-secondary">The XRPL account that issues and controls this currency.</p>
+                                   <button type="button" (click)="toggleIssuerHelper()" class="text-gray-400 hover:text-gray-600 pb-2">
+                                        <ng-icon name="heroQuestionMarkCircle" size="14" />
+                                   </button>
+                              </div>
 
-                    <div class="relative">
-                         <app-select-search-dropdown [items]="issuerItems()" [value]="selectedIssuerItem()" (valueChange)="onIssuerSelected($event)" placeholder="Search or select issuer..." emptyMessage="No issuers found" />
-                    </div>
+                              <div class="relative">
+                                   <app-select-search-dropdown [required]="true" [showInlineErrorMessage]="false" [items]="issuerItems()" [value]="selectedIssuerItem()" [validateXrpAddress]="true" [validateOn]="'blur'" (valueChange)="onIssuerSelected($event)" (isValid)="onIssuerValidationChange($event)" placeholder="Search or select issuer..." emptyMessage="No issuers found" />
+                                   @if (!isIssuerValid()) {
+                                   <p class="form-error mt-2">Issuer address is invalid.</p>
+                                   }
+                              </div>
 
-                    <app-field-helper title="Issuer" [items]="escrowIssuerHelperItems" [show]="showEscrowIssuerHelper" />
-               </div>
-
-               <!-- Currency Balance -->
-               <div class="space-y-2">
-                    <div>
-                         <label for="escrowCurrencyBalance" class="label-primary">Currency Balance</label>
-                         <p class="text-secondary">Total currency balance held by this account.</p>
-                         <input type="text" readonly class="input-disabled" [value]="currencyStoreService.balance()" />
-                    </div>
-               </div>
-          </div>
-          }
-
-          <!-- MPT Section -->
-          @if (currencyStoreService.currency() === 'MPT') {
-          <div class="side-by-side-fields mt-3">
-               <!-- Select MPT -->
-               <div class="space-y-2">
-                    <div>
-                         <div class="field-label">
-                              <label for="selectMpt" class="label-primary">Select MPT <span class="text-red-500">*</span></label>
-                         </div>
-
-                         <div class="flex items-center gap-2">
-                              <p class="text-secondary">MPT this account holds that can be sent to another account.</p>
-                              <button type="button" (click)="toggleMptHelper()" class="text-gray-400 hover:text-gray-600 pb-2">
-                                   <ng-icon name="heroQuestionMarkCircle" size="14" />
-                              </button>
-                         </div>
-
-                         <div class="relative">
-                              <app-select-search-dropdown [items]="mptItems()" [value]="selectedMptItem()" (valueChange)="selectedMPT($event)" placeholder="Search by ID or amount..." emptyMessage="No MPTs available" />
+                              <app-field-helper title="Issuer" [items]="escrowIssuerHelperItems" [show]="showEscrowIssuerHelper" />
                          </div>
                     </div>
-                    <app-field-helper title="MPT" [items]="escrowMptHelperItems" [show]="showEscrowMptHelper" />
-               </div>
 
-               <!-- MPT Issuance ID -->
-               <div class="space-y-2">
-                    <label for="mptIssuanceID" class="label-primary">MPT Issuance ID</label>
-                    <p class="text-secondary">Identifies the MPTokenIssuance.</p>
-                    <input type="text" [ngModel]="mptStoreService.mptIssuanceId()" readonly class="input-disabled" />
-               </div>
-          </div>
-          }
+                    <!-- Currency Balance -->
+                    <div class="space-y-2">
+                         <div>
+                              <div class="field-label">
+                                   <label for="escrowCurrencyBalance" class="label-primary">Currency Balance</label>
+                              </div>
 
-          <!-- Destination + Destination Tag -->
-          <div class="side-by-side-fields mt-3">
+                              <div class="flex items-center gap-2">
+                                   <p class="text-secondary">Total currency balance held by this account.</p>
+                                   <button type="button" (click)="toggleCurrencyBalanceHelper()" class="text-gray-400 hover:text-gray-600 pb-2">
+                                        <ng-icon name="heroQuestionMarkCircle" size="14" />
+                                   </button>
+                              </div>
+
+                              <input type="text" readonly class="input-disabled" [value]="currencyStoreService.balance()" />
+                         </div>
+                         <app-field-helper title="Currency Balance" [items]="['Shows the available balance of the selected currency held by this account.', 'This does not include XRP or balances for other currencies.']" [show]="showCurrencyBalanceHelper" />
+                    </div>
+               </div>
+               }
+
+               <!-- MPT Section -->
+               @if (currencyStoreService.currency() === 'MPT') {
+               <div class="side-by-side-fields">
+                    <!-- Select MPT -->
+                    <div class="space-y-2">
+                         <div>
+                              <div class="field-label">
+                                   <label for="selectMpt" class="label-primary">Select MPT <span class="text-red-500">*</span></label>
+                              </div>
+
+                              <div class="flex items-center gap-2">
+                                   <p class="text-secondary">MPT this account holds that can be sent to another account.</p>
+                                   <button type="button" (click)="toggleMptHelper()" class="text-gray-400 hover:text-gray-600 pb-2">
+                                        <ng-icon name="heroQuestionMarkCircle" size="14" />
+                                   </button>
+                              </div>
+
+                              <div class="relative">
+                                   <app-select-search-dropdown [required]="true" [showInlineErrorMessage]="false" [items]="mptItems()" [value]="selectedMptItem()" [validateOn]="'realtime'" (searchQueryChange)="onMptSearchChange($event)" (valueChange)="selectedMPT($event)" (isValid)="onMptValidationChange($event)" placeholder="Search by ID or amount..." emptyMessage="No MPTs available" />
+                                   @if (mptInteracted() && !isMptValid() && !mptStoreService.mptIssuanceId()) {
+                                   <p class="form-error mt-2">No matching MPT found.</p>
+                                   }
+                              </div>
+                         </div>
+                         <app-field-helper title="MPT" [items]="escrowMptHelperItems" [show]="showEscrowMptHelper" />
+                    </div>
+
+                    <!-- MPT Issuance ID -->
+                    <div class="space-y-2">
+                         <div>
+                              <div class="field-label">
+                                   <label for="mptIssuanceID" class="label-primary">MPT Issuance ID</label>
+                              </div>
+
+                              <div class="flex items-center gap-2">
+                                   <p class="text-secondary">Identifies the MPTokenIssuance.</p>
+                                   <button type="button" (click)="toggleMptIssuanceIdHelper()" class="text-gray-400 hover:text-gray-600 pb-2">
+                                        <ng-icon name="heroQuestionMarkCircle" size="14" />
+                                   </button>
+                              </div>
+
+                              <input type="text" [ngModel]="mptStoreService.mptIssuanceId()" readonly class="input-disabled" />
+                         </div>
+                         <app-field-helper title="MPT Issuance ID" [items]="escrowMptHelperItems" [show]="showMptIssuanceIdHelper" />
+                    </div>
+               </div>
+               }
+
                <!-- Destination -->
                <div class="space-y-2">
                     <div>
@@ -175,6 +212,8 @@
                               <app-select-search-dropdown
                                    app-focus-border
                                    [validateXrpAddress]="true"
+                                   [required]="true"
+                                   [showInlineErrorMessage]="false"
                                    [disableCurrentAccount]="true"
                                    [showClearButton]="true"
                                    [clearOnEscape]="true"
@@ -189,6 +228,9 @@
                                    placeholder="Enter or select destination address"
                               >
                               </app-select-search-dropdown>
+                              @if (destinationInteracted() && !isDestinationValid()) {
+                              <p class="form-error mt-2">Destination address is invalid.</p>
+                              }
                          </div>
 
                          @if (lastIntendedDestination() && lastIntendedDestination() === currentAddress()) {
@@ -201,126 +243,145 @@
                     <app-field-helper title="Destination" [items]="escrowDestinationHelperItems" [show]="showEscrowDestinationHelper" />
                </div>
 
-          </div>
+               <!-- Condition & Fulfillment (Conditional Escrow Only) -->
+               @if (isConditional) {
+               <!-- <div class="side-by-side-fields"> -->
+               <div class="space-y-2">
+                    <div>
+                         <div class="field-label">
+                              <label for="escrowCondition" class="label-primary">Condition *</label>
+                         </div>
 
-          <!-- Condition & Fulfillment (Conditional Escrow Only) -->
-          @if (isConditional) {
-          <div>
-               <div class="mt-4">
-                    <div class="field-label">
-                         <label for="escrowCondition" class="label-primary">Condition (Optional)</label>
-                    </div>
+                         <div class="flex items-center justify-between mb-1">
+                              <!-- Left side: centered text + info button -->
+                              <div class="flex items-center gap-2">
+                                   <p class="text-secondary">PREIMAGE-SHA-256 crypto-condition of the created escrow.</p>
+                                   <button type="button" (click)="toggleConditionHelper()" class="text-gray-400 hover:text-gray-600 pb-2">
+                                        <ng-icon name="heroQuestionMarkCircle" size="14"></ng-icon>
+                                   </button>
+                              </div>
 
-                    <div class="flex items-center justify-between mb-1">
-                         <!-- Left side: centered text + info button -->
-                         <div class="flex items-center gap-2">
-                              <p class="text-secondary">PREIMAGE-SHA-256 crypto-condition of the created escrow.</p>
-                              <button type="button" (click)="toggleConditionHelper()" class="text-gray-400 hover:text-gray-600 pb-2">
-                                   <ng-icon name="heroQuestionMarkCircle" size="14"></ng-icon>
+                              <!-- Right side: copy button -->
+                              <button type="button" (click)="copyUtilService.copyAndToast(escrowStoreService.condition(), 'Condition')" title="Copy Condition" class="btn-utility-small -mt-1">
+                                   <ng-icon name="heroClipboardDocumentList" size="16" class="text-gray-500 mr-1"></ng-icon>
+                                   Copy Condition
                               </button>
                          </div>
 
-                         <!-- Right side: copy button -->
-                         <button type="button" (click)="copyUtilService.copyAndToast(escrowStoreService.condition(), 'Condition')" title="Copy Condition" class="btn-utility-small -mt-1">
-                              <ng-icon name="heroClipboardDocumentList" size="16" class="text-gray-500 mr-1"></ng-icon>
-                              Copy Condition
-                         </button>
+                         <div class="relative">
+                              <input
+                                   type="text"
+                                   class="input-base-with-validation pr-24 font-mono text-sm"
+                                   app-focus-border
+                                   [isValid]="!!escrowStoreService.condition() && !escrowValidatorService.hasInvalidCondition()"
+                                   [isInvalid]="!!escrowStoreService.condition() && escrowValidatorService.hasInvalidCondition()"
+                                   [ngModel]="escrowStoreService.condition()"
+                                   (ngModelChange)="setCreateField('condition', $event)"
+                                   [ngModelOptions]="{standalone: true}"
+                                   placeholder="Enter a valid PREIMAGE-SHA-256 crypto-condition"
+                              />
+                              <app-input-icons [isValid]="!!escrowStoreService.condition() && !escrowValidatorService.hasInvalidCondition()" [isInvalid]="!!escrowStoreService.condition() && escrowValidatorService.hasInvalidCondition()" [showClear]="!!escrowStoreService.condition()" (clear)="setCreateField('condition', '')" />
+                         </div>
+
+                         @if (escrowStoreService.condition() && escrowValidatorService.hasInvalidCondition()) {
+                         <p class="form-error">{{ escrowValidatorService.getConditionErrorMessage() }}</p>
+                         }
+
+                         <app-field-helper title="Condition" [items]="escrowConditionHelperItems" [show]="showEscrowConditionHelper" />
                     </div>
-
-                    <div class="relative">
-                         <input type="text" class="input-base-with-validation pr-24 font-mono text-sm" app-focus-border [isValid]="!!escrowStoreService.condition() && !escrowValidatorService.hasInvalidCondition()" [isInvalid]="!!escrowStoreService.condition() && escrowValidatorService.hasInvalidCondition()" [ngModel]="escrowStoreService.condition()" (ngModelChange)="escrowStoreService.setField('condition', $event)" placeholder="Enter a valid PREIMAGE-SHA-256 crypto-condition (72+ hex chars)" />
-                         <app-input-icons [isValid]="!!escrowStoreService.condition() && !escrowValidatorService.hasInvalidCondition()" [isInvalid]="!!escrowStoreService.condition() && escrowValidatorService.hasInvalidCondition()" [showClear]="!!escrowStoreService.condition()" (clear)="escrowStoreService.setField('condition', '')" />
-                    </div>
-
-                    @if (escrowStoreService.condition() && escrowValidatorService.hasInvalidCondition()) {
-                    <p class="form-error">{{ escrowValidatorService.getConditionErrorMessage() }}</p>
-                    }
-
-                    <app-field-helper title="Condition" [items]="escrowConditionHelperItems" [show]="showEscrowConditionHelper" />
                </div>
 
-               <div class="mt-4">
-                    <div class="field-label">
-                         <label for="escrowFulfillment" class="label-primary">Fulfillment (Optional for creation)</label>
-                    </div>
+               <div class="space-y-2">
+                    <div>
+                         <div class="field-label">
+                              <label for="escrowFulfillment" class="label-primary">Fulfillment (Optional for creation)</label>
+                         </div>
 
-                    <div class="flex items-center justify-between mb-1">
-                         <!-- Left side: centered text + info button -->
-                         <div class="flex items-center gap-2">
-                              <p class="text-secondary">PREIMAGE-SHA-256 crypto-condition fulfillment.</p>
-                              <button type="button" (click)="toggleFulfillmentHelper()" class="text-gray-400 hover:text-gray-600 pb-2">
-                                   <ng-icon name="heroQuestionMarkCircle" size="14"></ng-icon>
+                         <div class="flex items-center justify-between mb-1">
+                              <!-- Left side: centered text + info button -->
+                              <div class="flex items-center gap-2">
+                                   <p class="text-secondary">PREIMAGE-SHA-256 crypto-condition fulfillment.</p>
+                                   <button type="button" (click)="toggleFulfillmentHelper()" class="text-gray-400 hover:text-gray-600 pb-2">
+                                        <ng-icon name="heroQuestionMarkCircle" size="14"></ng-icon>
+                                   </button>
+                              </div>
+
+                              <!-- Right side: copy button -->
+                              <button type="button" (click)="copyUtilService.copyAndToast(escrowStoreService.fulfillment(), 'Fulfillment')" title="Copy Fulfillment" class="btn-utility-small -mt-1">
+                                   <ng-icon name="heroClipboardDocumentList" size="16" class="text-gray-500 mr-1"></ng-icon>
+                                   Copy Fulfillment
                               </button>
                          </div>
 
-                         <!-- Right side: copy button -->
-                         <button type="button" (click)="copyUtilService.copyAndToast(escrowStoreService.fulfillment(), 'Fulfillment')" title="Copy Fulfillment" class="btn-utility-small -mt-1">
-                              <ng-icon name="heroClipboardDocumentList" size="16" class="text-gray-500 mr-1"></ng-icon>
-                              Copy Fulfillment
-                         </button>
+                         <div class="relative">
+                              <input
+                                   type="text"
+                                   class="input-base-with-validation pr-24 font-mono text-sm"
+                                   app-focus-border
+                                   [isValid]="!!escrowStoreService.fulfillment() && !escrowValidatorService.hasInvalidFulfillment()"
+                                   [isInvalid]="!!escrowStoreService.fulfillment() && escrowValidatorService.hasInvalidFulfillment()"
+                                   [ngModel]="escrowStoreService.fulfillment()"
+                                   (ngModelChange)="setCreateField('fulfillment', $event)"
+                                   [ngModelOptions]="{standalone: true}"
+                                   placeholder="Enter a valid PREIMAGE-SHA-256 fulfillment"
+                              />
+                              <app-input-icons [isValid]="!!escrowStoreService.fulfillment() && !escrowValidatorService.hasInvalidFulfillment()" [isInvalid]="!!escrowStoreService.fulfillment() && escrowValidatorService.hasInvalidFulfillment()" [showClear]="!!escrowStoreService.fulfillment()" (clear)="setCreateField('fulfillment', '')" />
+                         </div>
+
+                         @if (escrowStoreService.fulfillment() && escrowValidatorService.hasInvalidFulfillment()) {
+                         <p class="form-error">{{ escrowValidatorService.getFulfillmentErrorMessage() }}</p>
+                         } @if (escrowValidatorService.hasInvalidConditionFulfillmentPair()) {
+                         <p class="form-error">{{ escrowValidatorService.getConditionFulfillmentPairErrorMessage() }}</p>
+                         }
+
+                         <app-field-helper title="Fulfillment" [items]="escrowFulfillmentHelperItems" [show]="showEscrowFulfillmentHelper" />
                     </div>
-
-                    <div class="relative">
-                         <input type="text" class="input-base-with-validation pr-24 font-mono text-sm" app-focus-border [isValid]="!!escrowStoreService.fulfillment() && !escrowValidatorService.hasInvalidFulfillment()" [isInvalid]="!!escrowStoreService.fulfillment() && escrowValidatorService.hasInvalidFulfillment()" [ngModel]="escrowStoreService.fulfillment()" (ngModelChange)="escrowStoreService.setField('fulfillment', $event)" placeholder="Enter a valid PREIMAGE-SHA-256 fulfillment" />
-                         <app-input-icons [isValid]="!!escrowStoreService.fulfillment() && !escrowValidatorService.hasInvalidFulfillment()" [isInvalid]="!!escrowStoreService.fulfillment() && escrowValidatorService.hasInvalidFulfillment()" [showClear]="!!escrowStoreService.fulfillment()" (clear)="escrowStoreService.setField('fulfillment', '')" />
-                    </div>
-
-                    @if (escrowStoreService.fulfillment() && escrowValidatorService.hasInvalidFulfillment()) {
-                    <p class="form-error">{{ escrowValidatorService.getFulfillmentErrorMessage() }}</p>
-                    } @if (escrowValidatorService.hasInvalidConditionFulfillmentPair()) {
-                    <p class="form-error">{{ escrowValidatorService.getConditionFulfillmentPairErrorMessage() }}</p>
-                    }
-
-                    <app-field-helper title="Fulfillment" [items]="escrowFulfillmentHelperItems" [show]="showEscrowFulfillmentHelper" />
                </div>
-          </div>
-          }
-
-          <!-- Time Settings -->
-          <div class="side-by-side-fields mt-4">
-               <!-- Finish After -->
-               <div class="expiration-field">
-                    <app-xrpl-expiration-input
-                         [expirationSignal]="escrowStoreService.escrowFinishAfterExpirationDate"
-                         [setExpiration]="escrowStoreService.setEscrowFinishAfterExpirationDate.bind(escrowStoreService)"
-                         [enableSignal]="escrowStoreService.enableEscrowFinishAfterExpirationDate"
-                         [setEnable]="escrowStoreService.setEnableFinishAfter.bind(escrowStoreService)"
-                         [optionsEnabledSignal]="txUiService.wantsOptions"
-                         [resetWhenOptionsDisabled]="false"
-                         [showError]="escrowValidatorService.hasInvalidEscrowFinishAfterExpiration()"
-                         [errorMessage]="escrowValidatorService.getFinishAfterErrorMessage()"
-                         [expirationType]="'finish'"
-                         label="Set Escrow Finish After Time"
-                         hint="The time when the escrowed value can be released to the recipient."
-                    >
-                    </app-xrpl-expiration-input>
-               </div>
-
-               <!-- Cancel After -->
-               <div class="expiration-field">
-                    <app-xrpl-expiration-input
-                         [expirationSignal]="escrowStoreService.escrowCancelAfterExpirationDate"
-                         [setExpiration]="escrowStoreService.setEscrowCancelAfterExpirationDate.bind(escrowStoreService)"
-                         [enableSignal]="escrowStoreService.enableEscrowCancelAfterExpirationDate"
-                         [setEnable]="escrowStoreService.setEnableCancelAfter.bind(escrowStoreService)"
-                         [optionsEnabledSignal]="txUiService.wantsOptions"
-                         [resetWhenOptionsDisabled]="false"
-                         [showError]="escrowValidatorService.hasInvalidEscrowCancelAfterExpiration()"
-                         [errorMessage]="escrowValidatorService.getCancelAfterErrorMessage()"
-                         [expirationType]="'cancel'"
-                         label="Set Escrow Cancel After Time"
-                         hint="The time before the escrow can be cancelled by the sender."
-                    >
-                    </app-xrpl-expiration-input>
-               </div>
-               @if (!isConditional && escrowValidatorService.hasMissingTimeBasedExpiration()) {
-               <app-warning-message [warningMessage]="escrowValidatorService.getMissingTimeBasedErrorMessage()"></app-warning-message>
-               } @else if (escrowValidatorService.hasMissingConditionalExpiration()) {
-               <app-warning-message [warningMessage]="escrowValidatorService.getMissingConditionalExpirationErrorMessage()"></app-warning-message>
+               <!-- </div> -->
                }
+
+               <!-- Time Settings -->
+               <div class="side-by-side-fields" style="padding-bottom: 2rem">
+                    <!-- Finish After -->
+                    <div class="space-y-2">
+                         <div>
+                              <app-xrpl-expiration-input
+                                   [expirationSignal]="escrowStoreService.escrowFinishAfterExpirationDate"
+                                   [setExpiration]="setFinishAfterExpiration.bind(this)"
+                                   [enableSignal]="escrowStoreService.enableEscrowFinishAfterExpirationDate"
+                                   [setEnable]="toggleEscrowFinishAfterExpiration.bind(this)"
+                                   [optionsEnabledSignal]="txUiService.wantsOptions"
+                                   [resetWhenOptionsDisabled]="false"
+                                   [showError]="escrowValidatorService.hasInvalidEscrowFinishAfterExpiration()"
+                                   [errorMessage]="escrowValidatorService.getFinishAfterErrorMessage()"
+                                   [expirationType]="'finish'"
+                                   label="Set Escrow Finish After Time"
+                                   hint="The time when the escrowed value can be released to the recipient."
+                              >
+                              </app-xrpl-expiration-input>
+                         </div>
+                    </div>
+
+                    <!-- Cancel After -->
+                    <div class="space-y-2">
+                         <div>
+                              <app-xrpl-expiration-input
+                                   [expirationSignal]="escrowStoreService.escrowCancelAfterExpirationDate"
+                                   [setExpiration]="setCancelAfterExpiration.bind(this)"
+                                   [enableSignal]="escrowStoreService.enableEscrowCancelAfterExpirationDate"
+                                   [setEnable]="toggleEscrowCancelAfterExpiration.bind(this)"
+                                   [optionsEnabledSignal]="txUiService.wantsOptions"
+                                   [resetWhenOptionsDisabled]="false"
+                                   [showError]="escrowValidatorService.hasInvalidEscrowCancelAfterExpiration()"
+                                   [errorMessage]="escrowValidatorService.getCancelAfterErrorMessage()"
+                                   [expirationType]="'cancel'"
+                                   label="Set Escrow Cancel After Time"
+                                   hint="The time after which the escrow can be cancelled."
+                              >
+                              </app-xrpl-expiration-input>
+                         </div>
+                    </div>
+               </div>
           </div>
      </div>
 </div>
-
-<!-- Summary of validation errors -->
-<app-validation-errors [errors]="validationErrorMessages()" title="Escrow create validation issues:" />

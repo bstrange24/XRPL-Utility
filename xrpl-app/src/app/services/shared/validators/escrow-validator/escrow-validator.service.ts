@@ -5,6 +5,7 @@ import { MptStoreService } from '../../../mpt/mpt-store/mpt-store.service';
 import { CurrencyStoreService } from '../../../currency/currency-store/currency-store.service';
 import { RealTimeExpirationService } from '../../real-time-date-expiration-check/real-time-expiration.service';
 import { AppConstants } from '../../../../core/app.constants';
+import * as cc from 'five-bells-condition';
 
 @Injectable({
      providedIn: 'root',
@@ -56,14 +57,12 @@ export class EscrowValidatorService {
           const condition = this.escrowStoreService.condition();
           if (!condition || condition.trim().length === 0) return false;
 
-          // Condition should be a valid hex string (usually 72+ characters for PREIMAGE-SHA-256)
-          const hexRegex = /^[0-9A-Fa-f]+$/;
-          if (!hexRegex.test(condition.trim())) return true;
-
-          // PREIMAGE-SHA-256 conditions typically have specific length
-          // Common lengths: 72, 76, 80 characters
-          const length = condition.trim().length;
-          return length < 64 || length > 128;
+          if (!/^(?:[0-9a-f]{2})+$/i.test(condition.trim())) return true;
+          try {
+               return cc.fromConditionBinary(Buffer.from(condition.trim(), 'hex')).getTypeId() !== 0;
+          } catch {
+               return true;
+          }
      });
 
      getConditionErrorMessage = computed(() => {
@@ -78,13 +77,12 @@ export class EscrowValidatorService {
           const fulfillment = this.escrowStoreService.fulfillment();
           if (!fulfillment || fulfillment.trim().length === 0) return false;
 
-          // Fulfillment should be a valid hex string
-          const hexRegex = /^[0-9A-Fa-f]+$/;
-          if (!hexRegex.test(fulfillment.trim())) return true;
-
-          // Fulfillment length should be reasonable (typically 64-256 chars)
-          const length = fulfillment.trim().length;
-          return length < 64 || length > 512;
+          if (!/^(?:[0-9a-f]{2})+$/i.test(fulfillment.trim())) return true;
+          try {
+               return cc.fromFulfillmentBinary(Buffer.from(fulfillment.trim(), 'hex')).getTypeId() !== 0;
+          } catch {
+               return true;
+          }
      });
 
      getFulfillmentErrorMessage = computed(() => {
@@ -115,9 +113,9 @@ export class EscrowValidatorService {
                return true;
           }
 
-          // If both are provided, they should form a valid pair (but we can't validate the cryptographic pairing here)
-          // The XRPL will validate the pair when finishing the escrow
-          return false;
+          if (this.hasInvalidCondition() || this.hasInvalidFulfillment()) return false;
+          const parsed = cc.fromFulfillmentBinary(Buffer.from(fulfillment.trim(), 'hex'));
+          return parsed.getConditionBinary().toString('hex').toUpperCase() !== condition.trim().toUpperCase();
      });
 
      hasInvalidConditionFulfillmentPair345345345 = computed(() => {
@@ -195,7 +193,7 @@ export class EscrowValidatorService {
           if (!hasCondition && hasFulfillment) {
                return 'Fulfillment requires a condition to be set.';
           }
-          return 'Invalid condition and fulfillment combination.';
+          return 'Fulfillment does not match the condition.';
      });
 
      getConditionFulfillmentPairErrorMessage34534534 = computed(() => {

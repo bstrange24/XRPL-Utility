@@ -107,7 +107,9 @@ describe('DidTransactionOrchestratorService', () => {
                buildDidDeleteTransaction: jasmine.createSpy('buildDidDeleteTransaction').and.returnValue(mockTx),
           };
 
-          didUtilServiceMock = {};
+          didUtilServiceMock = {
+               validateDidSetFields: jasmine.createSpy('validateDidSetFields').and.returnValue({ success: true }),
+          };
 
           didStoreServiceMock = {};
 
@@ -162,6 +164,15 @@ describe('DidTransactionOrchestratorService', () => {
                     expect(result.success).toBeTrue();
                     expect(result.hash).toBe(mockTxHash);
                     expect(didTransactionBuilderServiceMock.buildDidSetTransaction).toHaveBeenCalled();
+               });
+
+               it('should reject invalid DID fields before transaction preparation', async () => {
+                    didUtilServiceMock.validateDidSetFields.and.returnValue({ success: false, errors: 'Invalid DID field' });
+                    const result = await service.executeDidTx('setDid', baseConfig as any);
+
+                    expect(result.success).toBeFalse();
+                    expect(result.validationError).toBeTrue();
+                    expect(didTransactionBuilderServiceMock.buildDidSetTransaction).not.toHaveBeenCalled();
                });
           });
 

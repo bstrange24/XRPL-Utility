@@ -192,12 +192,21 @@ export class CredentialUtilService extends PerformanceBaseComponent {
           if (this.decodeCache.has(hex)) return this.decodeCache.get(hex)!;
 
           try {
+               if (!/^[0-9A-Fa-f]+$/.test(hex) || hex.length % 2 !== 0) {
+                    this.decodeCache.set(hex, 'Malformed ledger data');
+                    return 'Malformed ledger data';
+               }
+
                const result = Buffer.from(hex, 'hex').toString('utf8') || 'N/A';
+               if (result.includes('\uFFFD')) {
+                    this.decodeCache.set(hex, 'Malformed ledger data');
+                    return 'Malformed ledger data';
+               }
                this.decodeCache.set(hex, result);
                return result;
           } catch {
-               this.decodeCache.set(hex, 'Invalid Hex');
-               return 'Invalid Hex';
+               this.decodeCache.set(hex, 'Malformed ledger data');
+               return 'Malformed ledger data';
           }
      }
 

@@ -1,19 +1,14 @@
-<div class="side-by-side-fields mt-5">
-     <div class="amm-asset1-amount space-y-2">
+<div class="side-by-side-fields">
+     <div class="space-y-2">
           <h4 class="amm-mobile-side-heading section-heading">Asset 1</h4>
+
           <div>
                <div class="field-label">
                     <label for="amountAsset1" class="label-primary">{{ ammTransactionViewModelService.activeTab() === 'swapViaAMM' ? 'Target Token Amount' : 'Asset 1 Amount' }}</label>
                </div>
 
                <div class="flex items-center gap-2">
-                    <p class="text-secondary">
-                         @if (ammTransactionViewModelService.activeTab() === 'swapViaAMM') {
-                         Desired token amount to receive; the transaction allows up to 5% slippage.
-                         } @else {
-                         Amount of Asset 1 to use in the pool.
-                         }
-                    </p>
+                    <p class="text-secondary">@if (ammTransactionViewModelService.activeTab() === 'swapViaAMM') { Desired token amount to receive; the transaction allows up to 5% slippage. } @else { Amount of Asset 1 to use in the pool. }</p>
                     <button type="button" (click)="toggleAsset1AmountHelper()" class="text-gray-400 hover:text-gray-600 pb-2">
                          <ng-icon name="heroQuestionMarkCircle" size="14" />
                     </button>
@@ -26,21 +21,17 @@
           </div>
           <app-field-helper title="Amount" [items]="showAmount1HelperItems" [show]="showAmount1Helper" />
      </div>
-     <div class="amm-asset2-amount space-y-2">
+
+     <div class="space-y-2">
           <h4 class="amm-mobile-side-heading section-heading">Asset 2</h4>
+
           <div>
                <div class="field-label">
                     <label for="amountAsset2" class="label-primary">{{ ammTransactionViewModelService.activeTab() === 'swapViaAMM' ? 'Maximum XRP to Spend' : 'Asset 2 Amount' }}</label>
                </div>
 
                <div class="flex items-center gap-2">
-                    <p class="text-secondary">
-                         @if (ammTransactionViewModelService.activeTab() === 'swapViaAMM') {
-                         Maximum XRP the payment may spend to reach the target token amount.
-                         } @else {
-                         Amount of Asset 2 to use in the pool.
-                         }
-                    </p>
+                    <p class="text-secondary">@if (ammTransactionViewModelService.activeTab() === 'swapViaAMM') { Maximum XRP the payment may spend to reach the target token amount. } @else { Amount of Asset 2 to use in the pool. }</p>
                     <button type="button" (click)="toggleAsset2AmountHelper()" class="text-gray-400 hover:text-gray-600 pb-2">
                          <ng-icon name="heroQuestionMarkCircle" size="14" />
                     </button>

@@ -5,7 +5,6 @@ import { NgIcon } from '@ng-icons/core';
 import { LucideAngularModule } from 'lucide-angular';
 import { FieldHelperComponent } from '../../../shared/field-helper/field-helper.component';
 import { SelectItem, SelectSearchDropdownComponent } from '../../../shared/ui-components/select-search-dropdown/select-search-dropdown.component';
-import { ValidationErrorsComponent } from '../../../shared/validation-errors/validation-errors.component';
 import { AppConstants } from '../../../../core/app.constants';
 import { LoanBrokerStoreService } from '../../../../services/loan-broker/loan-broker-store/loan-broker-store.service';
 import { LoanBrokerUtilService } from '../../../../services/loan-broker/loan-broker-util/loan-broker-util.service';
@@ -16,7 +15,7 @@ import { XrplCacheService } from '../../../../services/xrpl-cache/xrpl-cache.ser
 @Component({
      selector: 'app-lending-broker-delete',
      standalone: true,
-     imports: [CommonModule, FormsModule, FieldHelperComponent, LucideAngularModule, NgIcon, SelectSearchDropdownComponent, ValidationErrorsComponent],
+     imports: [CommonModule, FormsModule, FieldHelperComponent, LucideAngularModule, NgIcon, SelectSearchDropdownComponent],
      templateUrl: './lending-broker-delete.component.html',
      styleUrl: './lending-broker-delete.component.css',
      changeDetection: ChangeDetectionStrategy.OnPush,
@@ -39,8 +38,17 @@ export class LendingBrokerDeleteComponent {
      // === TOUCHED/DIRTY STATE TRACKING ===
      private isBrokerSelectorTouched = signal(false);
      private isFormDirty = signal(false);
-     private brokerSearchQuery=signal(''); private brokerSearchInteracted=signal(false); private isBrokerSearchValid=signal(true);
-     handleBrokerSearchQueryChange(query:string){const t=query?.trim()??'';this.brokerSearchQuery.set(t);this.brokerSearchInteracted.set(t.length>0);} onBrokerSearchValidationChange(v:boolean){this.isBrokerSearchValid.set(v);}
+     private brokerSearchQuery = signal('');
+     private brokerSearchInteracted = signal(false);
+     private isBrokerSearchValid = signal(true);
+     handleBrokerSearchQueryChange(query: string) {
+          const t = query?.trim() ?? '';
+          this.brokerSearchQuery.set(t);
+          this.brokerSearchInteracted.set(t.length > 0);
+     }
+     onBrokerSearchValidationChange(v: boolean) {
+          this.isBrokerSearchValid.set(v);
+     }
 
      // Confirmation state
      readonly confirmationChecked = signal(false);
@@ -48,6 +56,7 @@ export class LendingBrokerDeleteComponent {
 
      // Outputs
      readonly canDeleteBrokerChange = output<boolean>();
+     readonly validationErrorsChange = output<string[]>();
 
      // UI Signals
      showBrokerSelectorHelper = signal(false);
@@ -62,6 +71,7 @@ export class LendingBrokerDeleteComponent {
      constructor() {
           effect(() => {
                this.canDeleteBrokerChange.emit(this.canDeleteBroker());
+               this.validationErrorsChange.emit(this.validationErrorMessages());
           });
 
           effect(() => {
@@ -115,7 +125,10 @@ export class LendingBrokerDeleteComponent {
 
      public onBrokerSelected(item: SelectItem | null) {
           this.isBrokerSelectorTouched.set(true);
-           if(!item){this.brokerSearchQuery.set('');this.brokerSearchInteracted.set(false);}
+          if (!item) {
+               this.brokerSearchQuery.set('');
+               this.brokerSearchInteracted.set(false);
+          }
           this.isFormDirty.set(true);
 
           if (!item?.id) {
@@ -206,7 +219,7 @@ export class LendingBrokerDeleteComponent {
 
                     try {
                          const pseudoObjects = await this.xrplCacheService.getAccountObjects(env.client, String(pseudoAccount), true);
-                         for (const object of (((pseudoObjects as any).result?.account_objects ?? []) as any[])) {
+                         for (const object of ((pseudoObjects as any).result?.account_objects ?? []) as any[]) {
                               if (object.LedgerEntryType === 'RippleState') {
                                    const balance = String(object.Balance?.value ?? object.Balance ?? '0');
                                    if (!/^[-+]?0(?:\.0+)?$/.test(balance.trim())) {
@@ -288,7 +301,7 @@ export class LendingBrokerDeleteComponent {
 
      validationErrorMessages = computed(() => {
           const errors: string[] = [];
-          if(this.brokerSearchInteracted() && this.brokerSearchQuery() && !this.isBrokerSearchValid()) errors.push('No matching Loan Broker found.');
+          if (this.brokerSearchInteracted() && this.brokerSearchQuery() && !this.isBrokerSearchValid()) errors.push('No matching Loan Broker found.');
 
           // Broker selection
           if (this.isBrokerSelectorTouched() && !this.loanBrokerStoreService.selectedBrokerId()) {
@@ -304,12 +317,7 @@ export class LendingBrokerDeleteComponent {
           }
 
           // Confirmation fields are rendered only after obligations pass.
-          const confirmationSectionVisible =
-               this.loanBrokerStoreService.selectedBrokerId()
-               && this.brokerDeletionCheckedId() === this.loanBrokerStoreService.selectedBrokerId()
-               && !this.brokerDeletionCheckLoading()
-               && !this.brokerDeletionCheckError()
-               && this.brokerDeletionObligations().length === 0;
+          const confirmationSectionVisible = this.loanBrokerStoreService.selectedBrokerId() && this.brokerDeletionCheckedId() === this.loanBrokerStoreService.selectedBrokerId() && !this.brokerDeletionCheckLoading() && !this.brokerDeletionCheckError() && this.brokerDeletionObligations().length === 0;
 
           if (confirmationSectionVisible) {
                if (!this.confirmationChecked()) {

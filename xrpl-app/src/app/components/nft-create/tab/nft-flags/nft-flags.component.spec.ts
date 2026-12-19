@@ -12,7 +12,6 @@ describe('NftFlagsComponent', () => {
      let nftFlagsSignal: WritableSignal<{
           burnableNft: boolean;
           onlyXrpNft: boolean;
-          trustLine: boolean;
           transferableNft: boolean;
           mutableNft: boolean;
      }>;
@@ -25,7 +24,6 @@ describe('NftFlagsComponent', () => {
           nftFlagsSignal = signal({
                burnableNft: false,
                onlyXrpNft: false,
-               trustLine: false,
                transferableNft: false,
                mutableNft: false,
           });
@@ -38,7 +36,6 @@ describe('NftFlagsComponent', () => {
                nftFlagValues: {
                     burnableNft: 0x00000001,
                     onlyXrpNft: 0x00000002,
-                    trustLine: 0x00000004,
                     transferableNft: 0x00000008,
                     mutableNft: 0x00000010,
                },
@@ -64,7 +61,6 @@ describe('NftFlagsComponent', () => {
           nftFlagsSignal.set({
                burnableNft: false,
                onlyXrpNft: false,
-               trustLine: false,
                transferableNft: false,
                mutableNft: false,
           });
@@ -115,15 +111,6 @@ describe('NftFlagsComponent', () => {
                expect(nftFlagsSignal().mutableNft).toBeFalse();
           });
 
-          it('should toggle trustLine flag', () => {
-               component.toggleFlag('trustLine');
-
-               expect(nftFlagsSignal().trustLine).toBeTrue();
-
-               component.toggleFlag('trustLine');
-
-               expect(nftFlagsSignal().trustLine).toBeFalse();
-          });
 
           it('should update total flag value after toggling', () => {
                component.toggleFlag('burnableNft');
@@ -190,11 +177,10 @@ describe('NftFlagsComponent', () => {
           it('should handle all flags toggled on', () => {
                component.toggleFlag('burnableNft');
                component.toggleFlag('onlyXrpNft');
-               component.toggleFlag('trustLine');
                component.toggleFlag('transferableNft');
                component.toggleFlag('mutableNft');
 
-               const expectedSum = 0x00000001 | 0x00000002 | 0x00000004 | 0x00000008 | 0x00000010;
+               const expectedSum = 0x00000001 | 0x00000002 | 0x00000008 | 0x00000010;
                expect(totalFlagsValueSignal()).toBe(expectedSum);
           });
 
@@ -202,14 +188,12 @@ describe('NftFlagsComponent', () => {
                // Turn all on
                component.toggleFlag('burnableNft');
                component.toggleFlag('onlyXrpNft');
-               component.toggleFlag('trustLine');
                component.toggleFlag('transferableNft');
                component.toggleFlag('mutableNft');
 
                // Turn all off
                component.toggleFlag('burnableNft');
                component.toggleFlag('onlyXrpNft');
-               component.toggleFlag('trustLine');
                component.toggleFlag('transferableNft');
                component.toggleFlag('mutableNft');
 

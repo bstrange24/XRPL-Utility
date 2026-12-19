@@ -22,4 +22,24 @@ describe('TicketsCreateComponent', () => {
   it('should create', () => {
     expect(component).toBeTruthy();
   });
+
+  it('should prevent non-digit Ticket count key presses', () => {
+    const event = new KeyboardEvent('keypress', { key: '.', cancelable: true });
+    component.onTicketCountKeyPress(event);
+    expect(event.defaultPrevented).toBeTrue();
+  });
+
+  it('should allow digit Ticket count key presses', () => {
+    const event = new KeyboardEvent('keypress', { key: '7', cancelable: true });
+    component.onTicketCountKeyPress(event);
+    expect(event.defaultPrevented).toBeFalse();
+  });
+
+  it('should only consider whole-number Ticket counts valid', () => {
+    component.xrplTxOptionsStore.setField('ticketCountField', '5');
+    expect(component.canCreateTicket()).toBeTrue();
+
+    component.xrplTxOptionsStore.setField('ticketCountField', '5.5');
+    expect(component.canCreateTicket()).toBeFalse();
+  });
 });

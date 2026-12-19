@@ -45,14 +45,11 @@ import { Wallet, WalletManagerService } from '../../services/wallets/manager/wal
 import { WalletDataService } from '../../services/wallets/refresh-wallet/refresh-wallets.service';
 import { WalletDestinationBase } from '../../services/wallets/walletDestinationBase';
 import { XrplTransactionService } from '../../services/xrpl-transactions/xrpl-transaction.service';
-import { LoanDefaultComponent } from '../loan/tab/loan-default/loan-default.component';
-import { LoanImpairComponent } from '../loan/tab/loan-impair/loan-impair.component';
-import { LoanUnimpairComponent } from '../loan/tab/loan-unimpair/loan-unimpair.component';
 import { ButtonTooltipComponent } from '../shared/button-tooltip/button-tooltip.component';
 import { TransactionOptionsComponent } from '../shared/transaction-options/transaction-options.component';
 import { TransactionPreviewComponent } from '../shared/transaction-preview/transaction-preview.component';
 import { ExecutionTimeDisplayComponent } from '../shared/ui-components/execution-time/execution-time.component';
-import { SelectItem } from '../shared/ui-components/select-search-dropdown/select-search-dropdown.component';
+import { SelectItem, SelectSearchDropdownComponent } from '../shared/ui-components/select-search-dropdown/select-search-dropdown.component';
 import { TabMenuWithInfoComponent } from '../shared/ui-components/tab-with-menu/tab-with-info.component';
 import { WarningMessageComponent } from '../shared/ui-components/warning-message/warning-message.component';
 import { LOAN_BROKER_TAB, LoanBrokerConfig } from './constants/loan-broker.types';
@@ -65,6 +62,10 @@ import { LendingBrokerModifyComponent } from './tab/lending-broker-modify/lendin
 import { LendingBrokerSetComponent } from './tab/lending-broker-set/lending-broker-set.component';
 import { LoanBrokerSummaryComponent } from './ui-components/loan-broker-summary/loan-broker-summary.component';
 import { LoanBrokerRequirementsInfoComponent } from './ui-components/loan-broker-requirements-info/loan-broker-requirements-info.component';
+import { ValidationErrorsComponent } from '../shared/validation-errors/validation-errors.component';
+import { ToggleSliderComponent } from '../shared/toggle-slider/toggle-slider.component';
+import { InputIconsComponent } from '../shared/input-icons/input-icons.component';
+import { DomainIdValidatorService } from '../../services/shared/validators/domain-id-validator/domain-id-validator.service';
 
 @Component({
      selector: 'app-loan-broker',
@@ -88,9 +89,10 @@ import { LoanBrokerRequirementsInfoComponent } from './ui-components/loan-broker
           LendingBrokerCoverWithdrawComponent,
           LendingBrokerCoverDepositComponent,
           LendingBrokerCoverClawbackComponent,
-          LoanDefaultComponent,
-          LoanImpairComponent,
-          LoanUnimpairComponent,
+          ValidationErrorsComponent,
+          ToggleSliderComponent,
+          InputIconsComponent,
+          SelectSearchDropdownComponent,
      ],
      templateUrl: './loan-broker.component.html',
      styleUrl: './loan-broker.component.css',
@@ -103,9 +105,6 @@ export class LoanBrokerComponent extends WalletDestinationBase implements OnInit
      @ViewChild(LendingBrokerSetComponent) private brokerSetComponent?: LendingBrokerSetComponent;
      @ViewChild(LendingBrokerModifyComponent) private brokerModifyComponent?: LendingBrokerModifyComponent;
      @ViewChild(LendingBrokerDeleteComponent) private brokerDeleteComponent?: LendingBrokerDeleteComponent;
-     @ViewChild(LoanDefaultComponent) private loanDefaultComponent?: LoanDefaultComponent;
-     @ViewChild(LoanImpairComponent) private loanImpairComponent?: LoanImpairComponent;
-     @ViewChild(LoanUnimpairComponent) private loanUnimpairComponent?: LoanUnimpairComponent;
 
      public readonly connectionGuard = inject(ConnectionGuardService);
      public readonly walletManagerService = inject(WalletManagerService);
@@ -132,7 +131,8 @@ export class LoanBrokerComponent extends WalletDestinationBase implements OnInit
      public readonly loanBrokerTransactionOrchestratorService = inject(LoanBrokerTransactionOrchestratorService);
      public readonly loanBrokerStoreService = inject(LoanBrokerStoreService);
      public readonly loanStoreService = inject(LoanStoreService);
-     private readonly permissionedDomainStoreService = inject(PermissionedDomainStoreService);
+     public readonly permissionedDomainStoreService = inject(PermissionedDomainStoreService);
+     private readonly domainIdValidatorService = inject(DomainIdValidatorService);
 
      readonly permissionedDomainItems = computed<SelectItem[]>(() => {
           const walletAddress = this.currentWallet()?.classicAddress;
@@ -142,17 +142,7 @@ export class LoanBrokerComponent extends WalletDestinationBase implements OnInit
           if (!Array.isArray(accountObjects)) return [];
 
           return accountObjects
-               .filter(
-                    (object: unknown): object is { LedgerEntryType: string; Owner: string; index: string } =>
-                         typeof object === 'object' &&
-                         object !== null &&
-                         'LedgerEntryType' in object &&
-                         object.LedgerEntryType === 'PermissionedDomain' &&
-                         'Owner' in object &&
-                         object.Owner === walletAddress &&
-                         'index' in object &&
-                         typeof object.index === 'string'
-               )
+               .filter((object: unknown): object is { LedgerEntryType: string; Owner: string; index: string } => typeof object === 'object' && object !== null && 'LedgerEntryType' in object && object.LedgerEntryType === 'PermissionedDomain' && 'Owner' in object && object.Owner === walletAddress && 'index' in object && typeof object.index === 'string')
                .map(domain => ({
                     id: domain.index,
                     display: `${domain.index.slice(0, 8)}...${domain.index.slice(-8)}`,
@@ -161,10 +151,47 @@ export class LoanBrokerComponent extends WalletDestinationBase implements OnInit
                .sort((a, b) => a.id.localeCompare(b.id));
      });
 
+     readonly selectedPermissionedDomainItem = computed(() => {
+          const domainId = this.permissionedDomainStoreService.domainId();
+          return this.permissionedDomainItems().find(item => item.id === domainId) ?? null;
+     });
+
+     getCreateBrokerDataValid(): boolean {
+          const data = this.loanBrokerStoreService.data();
+          if (!data) return true;
+          try {
+               return new TextEncoder().encode(data).length <= 256;
+          } catch {
+               return false;
+          }
+     }
+
+     getCreateBrokerDataByteLength(): number {
+          try {
+               return new TextEncoder().encode(this.loanBrokerStoreService.data() || '').length;
+          } catch {
+               return (this.loanBrokerStoreService.data() || '').length;
+          }
+     }
+
+     getCreateBrokerValidationErrors(): string[] {
+          const errors = [...this.loanBrokerValidationErrors()];
+          if (this.loanBrokerViewModelService.activeTab() === 'createBroker' && this.loanBrokerStoreService.data() && !this.getCreateBrokerDataValid()) {
+               errors.push('Data exceeds 256 bytes limit.');
+          }
+          return [...new Set(errors)];
+     }
+
+     onCreateBrokerPermissionedDomainSelected(item: SelectItem | null): void {
+          this.permissionedDomainStoreService.setField('domainId', item?.id ?? '');
+     }
+
      public readonly tabs = LOAN_BROKER_TABS;
      public readonly tabMeta = LOAN_BROKER_TAB_META;
      public canCreateVault = signal(false);
      public vaultValidationErrors = signal<string[]>([]);
+     public loanBrokerValidationErrors = signal<string[]>([]);
+     readonly showCreateBrokerOptionalFields = signal(false);
      public resetTrigger = input<number>(0);
      private readonly _lastIntendedDestination = signal<string>('');
      public readonly lastIntendedDestination = computed(() => this._lastIntendedDestination());
@@ -174,9 +201,6 @@ export class LoanBrokerComponent extends WalletDestinationBase implements OnInit
      public canCreateBroker = signal(false);
      public canCoverDeposit = signal(false);
      public canCoverClawback = signal(false);
-     public canDefaultLoan = signal(false);
-     public canImpairLoan = signal(false);
-     public canUnimpairLoan = signal(false);
 
      constructor(walletManager: WalletManagerService, transactionUiService: TransactionUiService, transactionDropdownService: TransactionDropdownService, walletDataService: WalletDataService, txEnvironmentService: TxEnvironmentService, copyUtilService: CopyUtilService, toastService: ToastService, acccountDataService: AcccountDataService, route: ActivatedRoute, storageService: StorageService) {
           super(walletManager, transactionUiService, transactionDropdownService, walletDataService, txEnvironmentService, copyUtilService, toastService, acccountDataService, route, storageService);
@@ -217,6 +241,7 @@ export class LoanBrokerComponent extends WalletDestinationBase implements OnInit
      }
 
      protected async onSelectedWalletIndexChange(): Promise<void> {
+          this.vaultCacheService.setWalletAddress(this.walletManagerService.getSelectedWallet()?.classicAddress ?? null);
           this.trustlineCurrencyService.selectCurrency('XRP');
           this.rightPanelService.resetFilters();
           this.clearInputFields();
@@ -226,6 +251,7 @@ export class LoanBrokerComponent extends WalletDestinationBase implements OnInit
      selectWallet(wallet: Wallet): void {
           if (wallet?.address === this.currentWallet()?.address) return;
           this.currentWallet.set(wallet);
+          this.vaultCacheService.setWalletAddress(wallet.classicAddress || wallet.address);
           if (this.selectedDestinationAddress() === wallet.address) this.selectedDestinationAddress.set('');
           this.trustlineCurrencyService.refreshCurrentBalance();
           this.clearInputFields();
@@ -248,18 +274,9 @@ export class LoanBrokerComponent extends WalletDestinationBase implements OnInit
                if (tab === 'coverDeposit') {
                     this.loanBrokerStoreService.setField('coverAction', 'deposit');
                }
-               if (tab === 'unimpairLoan') {
-                    this.loanBrokerStoreService.setField('impairmentAction', 'unimpair');
-                    this.loanBrokerViewModelService.activeTab.set('impairLoan');
-               } else {
-                    if (tab === 'impairLoan') {
-                         this.loanBrokerStoreService.setField('impairmentAction', 'impair');
-                    }
                this.loanBrokerViewModelService.activeTab.set(tab as any);
-               }
           }
           this.clearInputFields();
-          if (this.hasWallets()) await this.getLoanBroker(false);
      }
 
      async getLoanBroker(forceRefresh = false): Promise<void> {
@@ -294,11 +311,7 @@ export class LoanBrokerComponent extends WalletDestinationBase implements OnInit
 
      public async performAction(): Promise<void> {
           const selectedTab = this.loanBrokerViewModelService.activeTab();
-          const currentTab = selectedTab === 'coverDeposit'
-               ? (this.loanBrokerStoreService.coverAction() === 'withdraw' ? 'coverWithdraw' : 'coverDeposit')
-               : selectedTab === 'impairLoan'
-               ? (this.loanBrokerStoreService.impairmentAction() === 'unimpair' ? 'unimpairLoan' : 'impairLoan')
-               : selectedTab;
+          const currentTab = selectedTab === 'coverDeposit' ? (this.loanBrokerStoreService.coverAction() === 'withdraw' ? 'coverWithdraw' : 'coverDeposit') : selectedTab;
           const wallet = this.currentWallet();
 
           if (!this.canPerformAction()) {
@@ -384,15 +397,6 @@ export class LoanBrokerComponent extends WalletDestinationBase implements OnInit
                               break;
                          case 'coverClawback':
                               txResult = await this.loanBrokerTransactionOrchestratorService.executeLoanBrokerTx('coverClawback', config);
-                              break;
-                         case 'impairLoan':
-                              txResult = await this.loanBrokerTransactionOrchestratorService.executeLoanBrokerTx('impairLoan', config);
-                              break;
-                         case 'unimpairLoan':
-                              txResult = await this.loanBrokerTransactionOrchestratorService.executeLoanBrokerTx('unimpairLoan', config);
-                              break;
-                         case 'defaultLoan':
-                              txResult = await this.loanBrokerTransactionOrchestratorService.executeLoanBrokerTx('defaultLoan', config);
                               break;
                          default:
                               throw new Error(`Unknown tab: ${currentTab}`);
@@ -525,24 +529,12 @@ export class LoanBrokerComponent extends WalletDestinationBase implements OnInit
           this.canCoverClawback.set(isValid);
      }
 
-     onCanDefaultLoanChange(isValid: boolean) {
-          this.canDefaultLoan.set(isValid);
-     }
-
-     onCanImpairLoanChange(isValid: boolean) {
-          this.canImpairLoan.set(isValid);
-     }
-
-     onCanUnimpairLoanChange(isValid: boolean) {
-          this.canUnimpairLoan.set(isValid);
-     }
-
      canPerformAction = computed(() => {
           const tab = this.loanBrokerViewModelService.activeTab();
 
           switch (tab) {
                case 'createBroker':
-                    return this.canCreateBroker();
+                    return this.canCreateBroker() && this.getCreateBrokerDataValid();
                case 'modifyBroker':
                     return this.canModifyBroker();
                case 'deleteBroker':
@@ -550,19 +542,9 @@ export class LoanBrokerComponent extends WalletDestinationBase implements OnInit
                case 'coverWithdraw':
                     return this.canCoverWithdraw();
                case 'coverDeposit':
-                    return this.loanBrokerStoreService.coverAction() === 'withdraw'
-                         ? this.canCoverWithdraw()
-                         : this.canCoverDeposit();
+                    return this.loanBrokerStoreService.coverAction() === 'withdraw' ? this.canCoverWithdraw() : this.canCoverDeposit();
                case 'coverClawback':
                     return this.canCoverClawback();
-               case 'defaultLoan':
-                    return this.canDefaultLoan();
-               case 'impairLoan':
-                    return this.loanBrokerStoreService.impairmentAction() === 'unimpair'
-                         ? this.canUnimpairLoan()
-                         : this.canImpairLoan();
-               case 'unimpairLoan':
-                    return this.canUnimpairLoan();
                default:
                     return false;
           }
@@ -597,9 +579,6 @@ export class LoanBrokerComponent extends WalletDestinationBase implements OnInit
           this.brokerSetComponent?.resetValidationState();
           this.brokerModifyComponent?.resetValidationState();
           this.brokerDeleteComponent?.resetValidationState();
-          this.loanDefaultComponent?.resetValidationState();
-          this.loanImpairComponent?.resetValidationState();
-          this.loanUnimpairComponent?.resetValidationState();
           this.loanBrokerViewModelService.selectedDestinationTag.set(null);
 
           this.vaultStoreService.setField('amount', '');

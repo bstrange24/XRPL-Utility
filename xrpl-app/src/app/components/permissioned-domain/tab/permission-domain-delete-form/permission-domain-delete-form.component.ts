@@ -8,12 +8,11 @@ import { LucideAngularModule } from 'lucide-angular';
 import { NgIcon } from '@ng-icons/core';
 import { AppConstants } from '../../../../core/app.constants';
 import { FieldHelperComponent } from '../../../shared/field-helper/field-helper.component';
-import { ValidationErrorsComponent } from '../../../shared/validation-errors/validation-errors.component';
 
 @Component({
      selector: 'app-permission-domain-delete-form',
      standalone: true,
-     imports: [CommonModule, NgIcon, FormsModule, FieldHelperComponent, SelectSearchDropdownComponent, LucideAngularModule, ValidationErrorsComponent],
+     imports: [CommonModule, NgIcon, FormsModule, FieldHelperComponent, SelectSearchDropdownComponent, LucideAngularModule],
      templateUrl: './permission-domain-delete-form.component.html',
      styleUrl: './permission-domain-delete-form.component.css',
      changeDetection: ChangeDetectionStrategy.OnPush,
@@ -34,6 +33,7 @@ export class PermissionDomainDeleteFormComponent {
      clearFields = output<void>();
      onDomainSelected = output<any>(); // pass the selected item up
      searchQueryChange = output<string>(); // pass the selected item up
+     validationChange = output<string[]>();
 
      // UI Signals
      showPDomainDeleteSelectorHelper = signal(false);
@@ -43,6 +43,9 @@ export class PermissionDomainDeleteFormComponent {
      isDomainValid = signal(true);
 
      constructor() {
+          effect(() => {
+               this.validationChange.emit(this.validationErrorMessages());
+          });
           effect(() => {
                if (!this.permissionedDomainStoreService.selectedDomainId()) {
                     if (!this.domainSearchQuery()) {

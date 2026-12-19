@@ -43,7 +43,7 @@
                               </div>
                               <div class="flex justify-between items-center">
                                    <span class="text-gray-700">CancelAfter</span>
-                                   <span class="text-gray-500">Optional</span>
+                                   <span class="text-gray-500">Optional for XRP</span>
                               </div>
                          </div>
                     </div>
@@ -60,7 +60,7 @@
                               </div>
                               <div class="flex justify-between items-center">
                                    <span class="text-gray-700">CancelAfter</span>
-                                   <span class="text-gray-500">Optional</span>
+                                   <span class="text-gray-500">Optional for XRP</span>
                               </div>
                          </div>
                     </div>
@@ -76,7 +76,7 @@
                     @if (page()) {
                     <li><strong>Condition is required</strong> for conditional escrows.</li>
                     <li>A valid <strong>cryptographic fulfillment</strong> is needed to finish the escrow.</li>
-                    <li>You must include at least one of <strong>FinishAfter</strong> or <strong>CancelAfter</strong>.</li>
+                    <li>Include <strong>FinishAfter</strong> or <strong>CancelAfter</strong>. Token escrows require CancelAfter.</li>
                     } @else {
                     <li><strong>FinishAfter is required</strong> for time-based escrows.</li>
                     <li>If <strong>CancelAfter</strong> is set, it must be later than <strong>FinishAfter</strong>.</li>

@@ -80,10 +80,34 @@ export class PermissionedDomainViewModelService {
      });
 
      domainItems = computed(() => {
+          const credentialDetailsMode =
+               this.activeTab() === 'deletePermissionedDomain' ||
+               this.activeTab() === 'setPermissionedDomain';
           return this.permissionedDomainStoreService.createdPermissionedDomains().map((domain: { index: string; AcceptedCredentials: string | any[] }) => ({
                id: domain.index,
                display: domain.index.slice(0, 10) + '...' + domain.index.slice(-8),
                secondary: domain.AcceptedCredentials ? `Credentials: ${domain.AcceptedCredentials.length}` : 'No credentials',
+               badge: domain.AcceptedCredentials
+                    ? `${domain.AcceptedCredentials.length} credential${domain.AcceptedCredentials.length === 1 ? '' : 's'}`
+                    : 'No credentials',
+               badgeTone: 'blue' as const,
+               title: 'Permissioned Domain',
+               icon: 'shield-check',
+               detailFields: credentialDetailsMode
+                    ? [
+                         { label: 'Permission Domain ID', value: domain.index },
+                         {
+                              label: 'Credential Type',
+                              value: (domain.AcceptedCredentials as any[]).map((credential: any) => credential.CredentialType || credential.credentialType).filter(Boolean).join(', ') || 'None',
+                         },
+                         {
+                              label: 'Issuer',
+                              value: (domain.AcceptedCredentials as any[]).map((credential: any) => credential.Issuer || credential.issuer).filter(Boolean).join(', ') || 'None',
+                         },
+                      ]
+                    : [
+                         { label: 'Permission Domain ID', value: domain.index },
+                      ],
                isCurrentAccount: false,
                isCurrentCode: false,
                isCurrentToken: false,

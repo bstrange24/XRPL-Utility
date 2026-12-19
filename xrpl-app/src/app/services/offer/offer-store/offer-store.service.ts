@@ -18,6 +18,9 @@ export interface OfferState {
      insufficientLiquidityWarning: boolean;
      orderBookPair: string;
      orderBookStats: any | null;
+     isQuoteLoading: boolean;
+     isQuoteStale: boolean;
+     isOrderBookLoading: boolean;
 }
 
 const initialState: OfferState = {
@@ -38,6 +41,9 @@ const initialState: OfferState = {
      insufficientLiquidityWarning: false,
      orderBookPair: '',
      orderBookStats: null,
+     isQuoteLoading: false,
+     isQuoteStale: false,
+     isOrderBookLoading: false,
 };
 
 export const OfferStoreService = signalStore(
@@ -56,6 +62,10 @@ export const OfferStoreService = signalStore(
           resetOfferFields() {
                patchState(store, {
                     domainId: '',
+                    weWantCurrency: '',
+                    weWantIssuer: '',
+                    weSpendCurrency: 'XRP',
+                    weSpendIssuer: '',
                     weWantAmount: '',
                     weSpendAmount: '',
                     offerSequenceField: '',
@@ -63,6 +73,9 @@ export const OfferStoreService = signalStore(
                     isPassive: true,
                     isFillOrKill: false,
                     insufficientLiquidityWarning: false,
+                    selectedOffersToCancel: [],
+                    isQuoteLoading: false,
+                    isQuoteStale: false,
                });
           },
           resetAll() {
@@ -87,6 +100,9 @@ export const OfferStoreService = signalStore(
                     insufficientLiquidityWarning: store.insufficientLiquidityWarning(),
                     orderBookPair: store.orderBookPair(),
                     orderBookStats: store.orderBookStats(),
+                    isQuoteLoading: store.isQuoteLoading(),
+                    isQuoteStale: store.isQuoteStale(),
+                    isOrderBookLoading: store.isOrderBookLoading(),
                };
           },
      }))

@@ -2,30 +2,31 @@ import { TRUSTLINE_TAB, TrustlineTab, TRUSTLINE_TX_TYPE_MAP, TRUSTLINE_TX_TYPES,
 
 describe('Trustline Constants', () => {
      describe('TRUSTLINE_TAB', () => {
-          it('should have exactly 5 tab values', () => {
-               expect(TRUSTLINE_TAB.length).toBe(5);
+          it('should have exactly 6 tab values', () => {
+               expect(TRUSTLINE_TAB.length).toBe(6);
           });
 
           it('should contain all expected tabs', () => {
                expect(TRUSTLINE_TAB).toContain('setTrustline');
                expect(TRUSTLINE_TAB).toContain('removeTrustline');
+               expect(TRUSTLINE_TAB).toContain('sendCurrency');
                expect(TRUSTLINE_TAB).toContain('issueCurrency');
                expect(TRUSTLINE_TAB).toContain('clawbackTokens');
                expect(TRUSTLINE_TAB).toContain('addNewIssuers');
           });
 
           it('should have values in correct order', () => {
-               expect(TRUSTLINE_TAB).toEqual(['setTrustline', 'removeTrustline', 'issueCurrency', 'clawbackTokens', 'addNewIssuers']);
+               expect(TRUSTLINE_TAB).toEqual(['setTrustline', 'removeTrustline', 'sendCurrency', 'issueCurrency', 'clawbackTokens', 'addNewIssuers']);
           });
 
           it('should be readonly (as const)', () => {
-               expect(TRUSTLINE_TAB).toEqual(['setTrustline', 'removeTrustline', 'issueCurrency', 'clawbackTokens', 'addNewIssuers']);
+               expect(TRUSTLINE_TAB).toEqual(['setTrustline', 'removeTrustline', 'sendCurrency', 'issueCurrency', 'clawbackTokens', 'addNewIssuers']);
           });
      });
 
      describe('TrustlineTab & TrustlineTxType', () => {
           it('should allow valid tab values', () => {
-               const validTabs: TrustlineTab[] = ['setTrustline', 'removeTrustline', 'issueCurrency', 'clawbackTokens', 'addNewIssuers'];
+               const validTabs: TrustlineTab[] = ['setTrustline', 'removeTrustline', 'sendCurrency', 'issueCurrency', 'clawbackTokens', 'addNewIssuers'];
                validTabs.forEach(tab => expect(TRUSTLINE_TAB).toContain(tab));
           });
      });
@@ -53,8 +54,9 @@ describe('Trustline Constants', () => {
                expect(TRUSTLINE_TX_TYPES.ADD).toBe('addNewIssuers');
           });
 
-          it('should match each other', () => {
-               expect(TRUSTLINE_CONFIG_TX_DISPLAY_TYPES).toEqual(TRUSTLINE_TX_TYPES);
+          it('should include send and issue display configurations', () => {
+               expect(TRUSTLINE_CONFIG_TX_DISPLAY_TYPES.SEND).toBe('sendCurrency');
+               expect(TRUSTLINE_CONFIG_TX_DISPLAY_TYPES.ISSUE).toBe('issueCurrency');
           });
      });
 
@@ -104,11 +106,11 @@ describe('Trustline Constants', () => {
      });
 
      describe('Cross-reference consistency', () => {
-          const expectedValues = ['setTrustline', 'removeTrustline', 'issueCurrency', 'clawbackTokens', 'addNewIssuers'] as const;
+          const expectedValues = ['setTrustline', 'removeTrustline', 'sendCurrency', 'issueCurrency', 'clawbackTokens', 'addNewIssuers'] as const;
 
           it('should have consistent values across constants', () => {
                expect([...TRUSTLINE_TAB]).toEqual(expectedValues);
-               expect(Object.values(TRUSTLINE_TX_TYPES)).toEqual(expectedValues);
+               expect(Object.values(TRUSTLINE_TX_TYPES)).toEqual(['setTrustline', 'removeTrustline', 'issueCurrency', 'clawbackTokens', 'addNewIssuers']);
                expect(Object.values(TRUSTLINE_CONFIG_TX_DISPLAY_TYPES)).toEqual(expectedValues);
           });
      });

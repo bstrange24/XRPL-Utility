@@ -163,6 +163,19 @@ export class WalletDeriveSecretNumbersComponent {
           this.secretNumberParts.set(Array(8).fill(''));
      }
 
+     clearSecretPart(index: number): void {
+          this.secretNumberParts.update(parts => {
+               const updated = [...parts];
+               updated[index] = '';
+               return updated;
+          });
+          this.updateSecretNumbers(this.secretNumberParts());
+          setTimeout(() => {
+               const input = this.secretInputs.toArray()[index];
+               input?.nativeElement.focus();
+          });
+     }
+
      private updateSecretNumbers(parts: string[]): void {
           const normalized = parts.filter(Boolean).join(' ');
 

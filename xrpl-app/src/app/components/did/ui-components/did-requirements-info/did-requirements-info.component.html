@@ -30,8 +30,12 @@
                          <span class="text-green-600 font-medium">Optional (external link)</span>
                     </div>
                     <div class="flex justify-between items-center">
-                         <span class="text-gray-700">Flags</span>
+                         <span class="text-gray-700">DID Data</span>
                          <span class="text-gray-500">Optional</span>
+                    </div>
+                    <div class="flex justify-between items-center">
+                         <span class="text-gray-700">At least one field</span>
+                         <span class="text-green-600 font-medium">Required</span>
                     </div>
                </div>
           </div>
@@ -58,7 +62,7 @@
                <ul class="text-sm text-amber-700 space-y-3 list-disc pl-5">
                     <li>Requires the <strong>DID amendment</strong> to be enabled on the network.</li>
                     <li>Your DID is permanently tied to your XRPL account address.</li>
-                    <li><strong>Data</strong> and <strong>URI</strong> fields are limited (~256 bytes each compressed).</li>
+                    <li><strong>Data</strong>, <strong>URI</strong>, and <strong>DID Document</strong> fields are limited to 256 UTF-8 bytes each.</li>
                     <li>Use <strong>URI</strong> for larger documents stored off-chain (IPFS, Arweave, etc.).</li>
                     <li>Each DID object consumes <strong>owner reserve</strong> (~0.2 XRP) until deleted.</li>
                     <li>DID documents are publicly readable on the ledger.</li>

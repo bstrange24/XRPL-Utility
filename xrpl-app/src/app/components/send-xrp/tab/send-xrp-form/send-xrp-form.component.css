@@ -25,7 +25,7 @@
 
 :host app-transaction-options-section {
      display: block;
-     margin-top: 1rem;
+     margin-top: 0;
 }
 
 :host ::ng-deep app-transaction-options-section .transaction-options-section-panel {

@@ -17,12 +17,11 @@ import { CredentialValidatorService } from '../../../../services/shared/validato
 import { AppConstants } from '../../../../core/app.constants';
 import { FieldHelperComponent } from '../../../shared/field-helper/field-helper.component';
 import { InputIconsComponent } from '../../../shared/input-icons/input-icons.component';
-import { ValidationErrorsComponent } from '../../../shared/validation-errors/validation-errors.component';
 
 @Component({
      selector: 'app-credential-create',
      standalone: true,
-     imports: [CommonModule, FormsModule, SelectSearchDropdownComponent, FieldHelperComponent, TransactionOptionsSectionComponent, MatSlideToggleModule, NgIcon, ToggleSliderComponent, LucideAngularModule, FocusBorderDirective, InputIconsComponent, ValidationErrorsComponent],
+     imports: [CommonModule, FormsModule, SelectSearchDropdownComponent, FieldHelperComponent, TransactionOptionsSectionComponent, MatSlideToggleModule, NgIcon, ToggleSliderComponent, LucideAngularModule, FocusBorderDirective, InputIconsComponent],
      templateUrl: './credential-create.component.html',
      styleUrl: './credential-create.component.css',
      changeDetection: ChangeDetectionStrategy.OnPush,
@@ -63,6 +62,7 @@ export class CredentialCreateComponent {
      optionsToggled = output<boolean>();
      toggleOptions = output<boolean>();
      canCreateCredentialChange = output<boolean>();
+     validationChange = output<string[]>();
 
      // UI State
      private readonly isSubjectValid = signal(false);
@@ -88,6 +88,10 @@ export class CredentialCreateComponent {
           // Emit overall validation status whenever relevant signals change
           effect(() => {
                this.canCreateCredentialChange.emit(this.canCreateCredential());
+          });
+
+          effect(() => {
+               this.validationChange.emit(this.validationErrorMessages());
           });
      }
 

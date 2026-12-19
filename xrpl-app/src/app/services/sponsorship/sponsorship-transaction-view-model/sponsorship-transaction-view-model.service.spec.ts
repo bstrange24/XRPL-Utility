@@ -120,4 +120,11 @@ describe('SponsorshipTransactionViewModelService', () => {
                ]));
 
      });
+     it('provides relationship labels and readable ledger field labels', () => {
+          expect(service.getLedgerRelationshipType({ LedgerEntryType: 'Sponsorship' } as any)).toBe('Prefunded sponsorship relationship');
+          expect(service.getLedgerRelationshipType({ LedgerEntryType: 'Ticket', Sponsor: 'rSponsor' } as any)).toBe('Sponsored ledger object');
+          expect(service.getLedgerRelationshipType({ LedgerEntryType: 'Ticket' } as any)).toBe('Ledger entry');
+          expect(service.getLedgerFieldLabel('RemainingOwnerCount')).toBe('Remaining Owner Count');
+          expect(service.getLedgerFieldLabel('FeeAmount')).toBe('Fee budget');
+     });
 });

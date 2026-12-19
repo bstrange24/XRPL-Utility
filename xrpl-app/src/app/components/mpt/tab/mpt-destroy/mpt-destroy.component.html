@@ -1,92 +1,67 @@
-<div class="space-y-6">
+<div class="card-stack card-stack--flush card-stack--divided">
      <!-- MPT Details -->
-     <div class="card-base">
-          <div class="space-y-6">
+     <div class="card-section card-section--divided">
+          <div class="stack">
                <h4 class="section-heading">
                     <lucide-icon name="gem" class="section-heading-icon-green"></lucide-icon>
                     MPT Details
                </h4>
 
                <!-- Select MPT to Destroy -->
-               <div>
-                    <div class="field-label">
-                         <label for="selectMptToDestroy" class="label-primary">Select MPT to Destroy <span class="text-red-500">*</span> </label>
+               <div class="space-y-2">
+                    <div>
+                         <div class="field-label">
+                              <label for="selectMptToDestroy" class="label-primary">Select MPT to Destroy <span class="text-red-500">*</span> </label>
+                         </div>
+
+                         <div class="flex items-center gap-2">
+                              <p class="text-secondary">MPT to destroy (must have zero holders).</p>
+                              <button type="button" (click)="toggleMptSelectHelper()" class="text-gray-400 hover:text-gray-600 pb-2">
+                                   <ng-icon name="heroQuestionMarkCircle" size="14" />
+                              </button>
+                         </div>
+
+                         <div class="relative">
+                              <app-select-search-dropdown [items]="viewModel.destroyMptItems()" [value]="viewModel.selectedDestroyMptItem()" [optionCardMode]="true" (searchQueryChange)="onMptSearchQueryChange($event)" (valueChange)="onMptSelection($event)" placeholder="Search by ID or amount..." emptyMessage="No MPTs issued by this wallet"> </app-select-search-dropdown>
+                         </div>
+
+                         <app-field-helper title="Select MPT" [items]="mptDestroySelectHelperItems" [show]="showMptDestroySelectHelper" />
                     </div>
-
-                    <div class="flex items-center gap-2">
-                         <p class="text-secondary">MPT to destroy (must have zero holders).</p>
-                         <button type="button" (click)="toggleMptSelectHelper()" class="text-gray-400 hover:text-gray-600 pb-2">
-                              <ng-icon name="heroQuestionMarkCircle" size="14" />
-                         </button>
-                    </div>
-
-                    <div class="relative">
-                         <app-select-search-dropdown [items]="viewModel.destroyMptItems()" [value]="viewModel.selectedDestroyMptItem()" (valueChange)="onMptSelection($event)" placeholder="Search by ID or amount..." emptyMessage="No MPTs issued by this wallet"> </app-select-search-dropdown>
-                    </div>
-
-                    <app-field-helper title="Select MPT" [items]="mptDestroySelectHelperItems" [show]="showMptDestroySelectHelper" />
-               </div>
-          </div>
-     </div>
-
-     <!-- MPT Issuance ID -->
-     @if (viewModel.selectedDestroyMptItem()) {
-     <div class="card-base">
-          <div class="field-label">
-               <label for="mptIssuanceID" class="label-primary">MPT Issuance ID <span class="text-red-500">*</span></label>
-          </div>
-
-          <div class="flex items-center gap-2">
-               <p class="text-secondary">Unique identifier of the MPTokenIssuance to be destroyed.</p>
-               <div class="flex gap-2">
-                    <button type="button" (click)="toggleMptIssuanceHelper()" class="text-gray-400 hover:text-gray-600 pb-2">
-                         <ng-icon name="heroQuestionMarkCircle" size="14" />
-                    </button>
                </div>
           </div>
 
-          <div class="relative mt-2">
-               <input type="text" [ngModel]="mptIssuanceId" (ngModelChange)="setMptIssuanceId($event)" (blur)="onMptIssuanceIdBlur()" (focus)="onMptIssuanceIdFocus()" placeholder="Enter 48-character hex MPT Issuance ID" readonly class="input-disabled" app-focus-border [isValid]="!!(mptAuthorizeValidator.isMptIssuanceIdValid() && mptIssuanceId && mptIssuanceId.length > 0)" [isInvalid]="!!(mptAuthorizeValidator.isMptIssuanceIdInvalid() && mptIssuanceId && mptIssuanceId.length > 0)" />
-          </div>
+          <!-- Authorized Holder Warning -->
+          @if (destroyWarningMessage()) {
+          <div class="space-y-2">
+               <div class="alert-warning mb-0">
+                    <ng-icon name="heroExclamationTriangle" size="18" class="alert-icon"> </ng-icon>
 
-          <!-- Character Counter -->
-          @if (mptIssuanceId && mptIssuanceId.length > 0) {
-          <div class="mt-2 text-xs" [class.text-green-600]="mptIssuanceId.length === 48" [class.text-red-600]="mptIssuanceId.length !== 48 && mptIssuanceId.length > 0">Character count: {{ mptIssuanceId.length }} / 48</div>
+                    <div class="alert-content">
+                         <div [innerHTML]="destroyWarningMessage()"></div>
+                         <div class="mt-2 text-sm">
+                              <strong>Consequences:</strong>
+                              <ul class="list-disc list-inside mt-1">
+                                   <li>Authorized holders will still see this MPT in their wallet</li>
+                                   <li>They won't be able to send or receive this MPT (it no longer exists)</li>
+                                   <li>Their authorization entries will become orphaned/stale data</li>
+                                   <li>Each stale entry still consumes ~2-5 XRP in reserve</li>
+                              </ul>
+
+                              <strong class="mt-2 block"> Tracked authorized holders (from localStorage): </strong>
+                              <ul class="list-disc list-inside mt-1">
+                                   @for (holder of trackedHolders(); track holder) {
+                                   <li>{{ holder }}</li>
+                                   }
+                              </ul>
+                         </div>
+                    </div>
+               </div>
+          </div>
           }
 
-          <app-field-helper title="MPT Issuance ID" [items]="mptIssuanceIdHelperItems" [show]="showMptIssuanceIdHelper" />
-     </div>
-     }
-</div>
-
-<!-- Authorized Holder Warning -->
-@if (destroyWarningMessage()) {
-<div class="alert-warning mb-0">
-     <ng-icon name="heroExclamationTriangle" size="18" class="alert-icon"> </ng-icon>
-
-     <div class="alert-content">
-          <div [innerHTML]="destroyWarningMessage()"></div>
-          <div class="mt-2 text-sm">
-               <strong>Consequences:</strong>
-               <ul class="list-disc list-inside mt-1">
-                    <li>Authorized holders will still see this MPT in their wallet</li>
-                    <li>They won't be able to send or receive this MPT (it no longer exists)</li>
-                    <li>Their authorization entries will become orphaned/stale data</li>
-                    <li>Each stale entry still consumes ~2-5 XRP in reserve</li>
-               </ul>
-
-               <strong class="mt-2 block"> Tracked authorized holders (from localStorage): </strong>
-               <ul class="list-disc list-inside mt-1">
-                    @for (holder of trackedHolders(); track holder) {
-                    <li>{{ holder }}</li>
-                    }
-               </ul>
-          </div>
+          <!-- Show error for outstanding mpts -->
+          @if(!mptUtilService.hasNoOutstandingMpts()) {
+          <app-error-message [errorMessage]="'Cannot destroy MPT with outstanding tokens. All tokens must be clawed back or destroyed first.'"></app-error-message>
+          }
      </div>
 </div>
-}
-
-<!-- Show error for outstanding mpts -->
-@if(!mptUtilService.hasNoOutstandingMpts()) {
-<app-error-message [errorMessage]="'Cannot destroy MPT with outstanding tokens. All tokens must be clawed back or destroyed first.'"></app-error-message>
-}

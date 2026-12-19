@@ -1,0 +1,50 @@
+<!-- Escrow Lookup Card -->
+<h4 class="section-heading">
+     <lucide-icon name="search" class="section-heading-icon-green"></lucide-icon>
+     Look up another escrow
+</h4>
+<div class="flex items-center gap-2" style="margin-top: 12px">
+     <p class="text-secondary">Any account can submit a finish or cancel transaction. Enter the escrow owner's address and creation sequence or ticket number.</p>
+     <button type="button" (click)="toggleLookupHelper()" class="text-gray-400 hover:text-gray-600 pb-2">
+          <ng-icon name="heroQuestionMarkCircle" size="14" />
+     </button>
+</div>
+<app-field-helper title="Escrow Lookup" [items]="lookupHelperItems" [show]="showLookupHelper" />
+
+<div class="side-by-side-fields">
+     <div class="space-y-2">
+          <div>
+               <div class="field-label">
+                    <label class="label-primary" for="lookupEscrowOwner">Escrow owner</label>
+               </div>
+
+               <div class="flex items-center gap-2">
+                    <p class="text-secondary">Enter the escrow owner's address.</p>
+               </div>
+
+               <div class="relative">
+                    <input id="lookupEscrowOwner" type="text" class="input-base-with-validation pr-24" app-focus-border [isValid]="ownerTouched() && isOwnerValid()" [isInvalid]="ownerTouched() && isOwnerInvalid()" [attr.aria-invalid]="ownerTouched() && isOwnerInvalid()" placeholder="r..." autocomplete="off" spellcheck="false" [ngModel]="store.lookupOwner()" (ngModelChange)="onOwnerChange($event)" [ngModelOptions]="{ standalone: true }" />
+                    <app-input-icons [isValid]="ownerTouched() && isOwnerValid()" [isInvalid]="ownerTouched() && isOwnerInvalid()" [showClear]="!!store.lookupOwner()" (clear)="clearOwner()" />
+               </div>
+          </div>
+     </div>
+
+     <div class="space-y-2">
+          <div>
+               <div class="field-label">
+                    <label class="label-primary" for="lookupEscrowSequence">Creation sequence or ticket</label>
+               </div>
+
+               <div class="flex items-center gap-2">
+                    <p class="text-secondary">Enter the creation sequence or ticket number for the escrow.</p>
+               </div>
+
+               <div class="relative">
+                    <input id="lookupEscrowSequence" type="text" inputmode="numeric" class="input-base-with-validation pr-24" app-focus-border [isValid]="sequenceTouched() && isSequenceValid()" [isInvalid]="sequenceTouched() && isSequenceInvalid()" [attr.aria-invalid]="sequenceTouched() && isSequenceInvalid()" placeholder="e.g. 12345" autocomplete="off" [ngModel]="store.lookupSequence()" (ngModelChange)="onSequenceChange($event)" [ngModelOptions]="{ standalone: true }" />
+                    <app-input-icons [isValid]="sequenceTouched() && isSequenceValid()" [isInvalid]="sequenceTouched() && isSequenceInvalid()" [showClear]="!!store.lookupSequence()" (clear)="clearSequence()" />
+               </div>
+          </div>
+     </div>
+
+     <button type="button" class="btn-blue" [disabled]="loading()" [class.opacity-50]="loading()" [attr.aria-disabled]="loading()" (click)="!loading() && lookup()">Look up escrow</button>
+</div>

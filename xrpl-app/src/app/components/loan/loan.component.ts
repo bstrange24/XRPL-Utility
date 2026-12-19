@@ -60,11 +60,15 @@ import { FieldHelperComponent } from '../shared/field-helper/field-helper.compon
 import { NgIcon } from '@ng-icons/core';
 import { InputIconsComponent } from '../shared/input-icons/input-icons.component';
 import { FocusBorderDirective } from '../../services/shared/focus-border/focus-border.directive';
+import { LoanDefaultComponent } from './tab/loan-default/loan-default.component';
+import { LoanImpairComponent } from './tab/loan-impair/loan-impair.component';
+import { LoanUnimpairComponent } from './tab/loan-unimpair/loan-unimpair.component';
+import { ValidationErrorsComponent } from '../shared/validation-errors/validation-errors.component';
 
 @Component({
      selector: 'app-loan',
      standalone: true,
-     imports: [WorkflowStepperComponent, CommonModule, FormsModule, LucideAngularModule, ButtonTooltipComponent, OverlayModule, TransactionPreviewComponent, ExecutionTimeDisplayComponent, TabMenuWithInfoComponent, WarningMessageComponent, TransactionOptionsComponent, LoanSetComponent, LoanPayComponent, LoanDeleteComponent, ToggleSliderComponent, FieldHelperComponent, NgIcon, InputIconsComponent, FocusBorderDirective],
+     imports: [WorkflowStepperComponent, CommonModule, FormsModule, LucideAngularModule, ButtonTooltipComponent, OverlayModule, TransactionPreviewComponent, ExecutionTimeDisplayComponent, TabMenuWithInfoComponent, WarningMessageComponent, TransactionOptionsComponent, LoanSetComponent, LoanPayComponent, LoanDeleteComponent, LoanDefaultComponent, LoanImpairComponent, LoanUnimpairComponent, ToggleSliderComponent, FieldHelperComponent, NgIcon, InputIconsComponent, FocusBorderDirective, ValidationErrorsComponent],
      templateUrl: './loan.component.html',
      styleUrl: './loan.component.css',
      changeDetection: ChangeDetectionStrategy.OnPush,
@@ -73,6 +77,9 @@ export class LoanComponent extends WalletDestinationBase implements OnInit, OnDe
      @ViewChild(LoanPayComponent) private loanPayComponent?: LoanPayComponent;
      @ViewChild(LoanDeleteComponent) private loanDeleteComponent?: LoanDeleteComponent;
      @ViewChild(LoanSetComponent) private loanSetComponent?: LoanSetComponent;
+     @ViewChild(LoanDefaultComponent) private loanDefaultComponent?: LoanDefaultComponent;
+     @ViewChild(LoanImpairComponent) private loanImpairComponent?: LoanImpairComponent;
+     @ViewChild(LoanUnimpairComponent) private loanUnimpairComponent?: LoanUnimpairComponent;
 
      private loanRefreshVersion = 0;
      public readonly connectionGuard = inject(ConnectionGuardService);
@@ -104,6 +111,9 @@ export class LoanComponent extends WalletDestinationBase implements OnInit, OnDe
      public canCreateLoan = signal(false);
      public canPayLoan = signal(false);
      public canDeleteLoan = signal(false);
+     public canDefaultLoan = signal(false);
+     public canImpairLoan = signal(false);
+     public canUnimpairLoan = signal(false);
      readonly optionalFieldsHelperItems = AppConstants.OPTIONAL_FIELDS_HELPER_ITEMS;
      readonly dataHelperItems = AppConstants.LOAN_DATA_HELPER_ITEMS || [];
      readonly showOptionalFieldsHelper = signal(false);
@@ -133,6 +143,7 @@ export class LoanComponent extends WalletDestinationBase implements OnInit, OnDe
 
      activeTabForRequirements = computed(() => this.loanViewModelService.activeTab());
      readonly summaryExpanded = signal<boolean>(false);
+     readonly loanValidationErrors = signal<string[]>([]);
 
      ngOnInit(): void {
           this.applyTabFromQueryParam(this.route, LOAN_TAB, tab => this.setTab(tab));
@@ -154,18 +165,15 @@ export class LoanComponent extends WalletDestinationBase implements OnInit, OnDe
      });
 
      tabs = computed(() => {
-          return LOAN_TABS.map(tab => {
-               console.log('tab:', tab);
-               return tab;
-          });
+          return LOAN_TABS;
      });
 
      public get activeTab() {
-          console.log('activeTab:', this.loanViewModelService.activeTab());
           return this.loanViewModelService.activeTab();
      }
 
      protected async onSelectedWalletIndexChange(): Promise<void> {
+          this.vaultCacheService.setWalletAddress(this.walletManagerService.getSelectedWallet()?.classicAddress ?? null);
           this.rightPanelService.resetFilters();
           this.clearInputFields();
           await this.getLoans(false);
@@ -174,6 +182,7 @@ export class LoanComponent extends WalletDestinationBase implements OnInit, OnDe
      selectWallet(wallet: Wallet): void {
           if (wallet?.address === this.currentWallet()?.address) return;
           this.currentWallet.set(wallet);
+          this.vaultCacheService.setWalletAddress(wallet.classicAddress || wallet.address);
           if (this.selectedDestinationAddress() === wallet.address) this.selectedDestinationAddress.set('');
           this.clearInputFields();
      }
@@ -190,7 +199,6 @@ export class LoanComponent extends WalletDestinationBase implements OnInit, OnDe
           if (!LOAN_TAB.includes(tab as any)) return;
           this.loanViewModelService.activeTab.set(tab as LoanActionTypes);
           this.clearInputFields();
-          if (this.hasWallets()) await this.getLoans(false);
      }
 
      async getLoans(forceRefresh = false): Promise<void> {
@@ -377,6 +385,15 @@ export class LoanComponent extends WalletDestinationBase implements OnInit, OnDe
                          case 'deleteLoan':
                               txResult = await this.loanTransactionOrchestratorService.executeLoanTx('deleteLoan', config);
                               break;
+                         case 'defaultLoan':
+                              txResult = await this.loanTransactionOrchestratorService.executeLoanTx('defaultLoan', config);
+                              break;
+                         case 'impairLoan':
+                              txResult = await this.loanTransactionOrchestratorService.executeLoanTx('impairLoan', config);
+                              break;
+                         case 'unimpairLoan':
+                              txResult = await this.loanTransactionOrchestratorService.executeLoanTx('unimpairLoan', config);
+                              break;
                     }
                } catch (error: any) {
                     console.error(`[${currentTab}] execution failed:`, error);
@@ -460,9 +477,6 @@ export class LoanComponent extends WalletDestinationBase implements OnInit, OnDe
           const [existingMpts, loans, existingBrokers, vaults] = await Promise.all([this.mptUtilService.getMpts(env.accountObjects, address), this.loanUtilService.getExistingLoans(env.accountObjects, address), this.loanBrokerUtilService.getExistingBrokers(env.accountObjects, address), this.vaultUtilService.getExistingVaults(env.accountObjects, address, 'createVault')]);
           if (refreshVersion !== this.loanRefreshVersion || this.walletManagerService.getSelectedWallet()?.classicAddress !== address) return;
 
-          console.log('loans:', loans);
-          console.log('existingBrokers:', existingBrokers);
-          console.log('vaults:', vaults);
           this.mptStoreService.setField('existingMpts', existingMpts);
           this.loanBrokerStoreService.setField('existingBrokers', existingBrokers);
           this.vaultStoreService.setField('existingVaults', vaults);
@@ -610,6 +624,14 @@ export class LoanComponent extends WalletDestinationBase implements OnInit, OnDe
           this.loanStoreService.setField('data', value);
      }
 
+     getDataByteLength(): number {
+          try {
+               return new TextEncoder().encode(this.data || '').length;
+          } catch {
+               return (this.data || '').length;
+          }
+     }
+
      isDataValid(): boolean {
           const value = this.data;
           return !value || this.loanUtilService.validateData(value);
@@ -658,6 +680,18 @@ export class LoanComponent extends WalletDestinationBase implements OnInit, OnDe
           this.canDeleteLoan.set(isValid);
      }
 
+     onCanDefaultLoanChange(isValid: boolean) {
+          this.canDefaultLoan.set(isValid);
+     }
+
+     onCanImpairLoanChange(isValid: boolean) {
+          this.canImpairLoan.set(isValid);
+     }
+
+     onCanUnimpairLoanChange(isValid: boolean) {
+          this.canUnimpairLoan.set(isValid);
+     }
+
      canPerformAction = computed(() => {
           const tab = this.loanViewModelService.activeTab();
 
@@ -668,6 +702,12 @@ export class LoanComponent extends WalletDestinationBase implements OnInit, OnDe
                     return this.canPayLoan();
                case 'deleteLoan':
                     return this.canDeleteLoan();
+               case 'defaultLoan':
+                    return this.canDefaultLoan();
+               case 'impairLoan':
+                    return this.canImpairLoan();
+               case 'unimpairLoan':
+                    return this.canUnimpairLoan();
                default:
                     return false;
           }
@@ -731,6 +771,9 @@ export class LoanComponent extends WalletDestinationBase implements OnInit, OnDe
           this.loanPayComponent?.resetValidationState();
           this.loanDeleteComponent?.resetValidationState();
           this.loanSetComponent?.resetValidationState();
+          this.loanDefaultComponent?.resetValidationState();
+          this.loanImpairComponent?.resetValidationState();
+          this.loanUnimpairComponent?.resetValidationState();
 
           this.vaultStoreService.setField('amount', '');
           this.vaultStoreService.setField('vaultMetaData', '');

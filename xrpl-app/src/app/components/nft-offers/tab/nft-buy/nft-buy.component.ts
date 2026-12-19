@@ -10,13 +10,12 @@ import { FieldHelperComponent } from '../../../shared/field-helper/field-helper.
 import { FocusBorderDirective } from '../../../../services/shared/focus-border/focus-border.directive';
 import { NgIcon } from '@ng-icons/core';
 import { NftBuyService } from '../../../../services/shared/validators/nft-offer/nft-buy/nft-buy.service';
-import { ValidationErrorsComponent } from '../../../shared/validation-errors/validation-errors.component';
 import { InputIconsComponent } from '../../../shared/input-icons/input-icons.component';
 
 @Component({
      selector: 'app-nft-buy',
      standalone: true,
-     imports: [CommonModule, FormsModule, FocusBorderDirective, FieldHelperComponent, LucideAngularModule, NgIcon, ValidationErrorsComponent, InputIconsComponent],
+     imports: [CommonModule, FormsModule, FocusBorderDirective, FieldHelperComponent, LucideAngularModule, NgIcon, InputIconsComponent],
      templateUrl: './nft-buy.component.html',
      styleUrl: './nft-buy.component.css',
      changeDetection: ChangeDetectionStrategy.OnPush,

@@ -160,6 +160,18 @@ describe('MptComponent', () => {
                destination: signal(''),
                amount: signal(''),
                delegatorAddress: signal(''),
+               holderAccount: signal(''),
+               updateMetadataEnabled: signal(false),
+               updateTransferFeeEnabled: signal(false),
+               updateCapabilityFlags: signal(0),
+               immutableFlags: signal(0),
+               issuerEncryptionKey: signal(''),
+               auditorEncryptionKey: signal(''),
+               deliverMinAmount: signal(''),
+               useDeliverMin: signal(false),
+               outstandingMpts: signal(''),
+               tokenCount: signal(1000),
+               assetScaleCache: signal(new Map<string, number>()),
                XLS89_TEMPLATE: jasmine.createSpy('XLS89_TEMPLATE').and.returnValue(XLS89_TEMPLATE_MOCK),
           });
           mptStoreService.getAll.and.returnValue({} as any);
@@ -265,6 +277,11 @@ describe('MptComponent', () => {
                expect(transactionDropdownService.loadCustomDestinations).toHaveBeenCalled();
                expect(rightPanelService.setPanel).toHaveBeenCalled();
           });
+
+           it('should label the clear button as Clear All Fields', () => {
+                const clearButton = fixture.nativeElement.querySelector('button.btn-secondary');
+                expect(clearButton?.textContent?.trim()).toContain('Clear All Fields');
+           });
      });
 
      describe('performAction', () => {
@@ -365,6 +382,34 @@ describe('MptComponent', () => {
                expect(toastService.error.calls.mostRecent().args[0]).toContain('was not issued by');
           });
 
+          it('should prepare all network data required by destroy transactions', async () => {
+               mptViewModelService.activeTab.set('destroyMpt');
+               mptStoreService.mptIssuanceId.set('selected-issuance');
+               Object.defineProperty(mptViewModelService, 'destroyMptItems', {
+                    value: computed(() => [{ id: 'selected-issuance', display: 'MPT • 0 issued' }]),
+                    configurable: true,
+               });
+               mptUtilService.getMPTokenIssuance.and.returnValue(true);
+               txEnvironmentService.prepareTxEnvironmentWithWallet.and.resolveTo({
+                    client: {},
+                    wallet: mockWallet,
+                    accountInfo: { result: { account_data: {} } },
+                    accountObjects: { result: { account_objects: [] } },
+                    ledgerInfo: { lastIndex: 1 },
+                    fee: '10',
+                    serverInfo: {},
+               } as any);
+
+               await component.performAction();
+
+               const options = txEnvironmentService.prepareTxEnvironmentWithWallet.calls.mostRecent().args[1];
+               expect(options.includeAccountInfo).toBeTrue();
+               expect(options.includeAccountObject).toBeTrue();
+               expect(options.includeFee).toBeTrue();
+               expect(options.includeLedgerInfo).toBeTrue();
+               expect(options.includeServerInfo).toBeTrue();
+          });
+
           it('should require the holder entry before issuer authorization', async () => {
                const issuanceId = 'A'.repeat(48);
                mptViewModelService.activeTab.set('authorizeMpt');
@@ -458,6 +503,54 @@ describe('MptComponent', () => {
                expect(mptViewModelService.activeTab()).toBe('sendMpt');
                expect(mptStoreService.resetMptFields).toHaveBeenCalled();
           });
+
+          it('should clear the transaction preview when switching tabs', async () => {
+               transactionUiService.clearAllOptionsAndMessages.calls.reset();
+
+               await component.setTab('sendMpt');
+
+               expect(transactionUiService.clearAllOptionsAndMessages).toHaveBeenCalled();
+          });
+
+          it('should preserve the transaction preview after a successful transaction field reset', () => {
+               transactionUiService.clearAllOptionsAndMessages.calls.reset();
+
+               (component as any).clearInputFields(false);
+
+               expect(transactionUiService.clearAllOptionsAndMessages).not.toHaveBeenCalled();
+               expect(mptStoreService.resetMptFields).toHaveBeenCalled();
+          });
+
+           it('should normalize unauthorizeMpt to authorizeMpt and set the action', async () => {
+                await component.setTab('unauthorizeMpt');
+                expect(mptViewModelService.activeTab()).toBe('authorizeMpt');
+                expect(mptStoreService.setField).toHaveBeenCalledWith('authAction', 'unauthorize');
+           });
+
+           it('should normalize unlockMpt to lockMpt and set the action', async () => {
+                await component.setTab('unlockMpt');
+                expect(mptViewModelService.activeTab()).toBe('lockMpt');
+                expect(mptStoreService.setField).toHaveBeenCalledWith('lockAction', 'unlock');
+           });
+
+           it('should reset shared destination and search fields when changing tabs', async () => {
+                component.selectedDestinationAddress.set('rDestination123');
+                component.destinationSearchQuery.set('rDestination');
+
+                await component.setTab('sendMpt');
+
+                expect(component.selectedDestinationAddress()).toBe('');
+                expect(component.destinationSearchQuery()).toBe('');
+           });
+
+           it('should not repeat a MPT ledger refresh for repeated tabs in the same wallet', async () => {
+                txEnvironmentService.getValidatedEnvironment.calls.reset();
+
+                await component.getMptDetails(false);
+                await component.getMptDetails(false);
+
+                expect(txEnvironmentService.getValidatedEnvironment).toHaveBeenCalledTimes(1);
+           });
      });
 
      describe('selectedMPT', () => {

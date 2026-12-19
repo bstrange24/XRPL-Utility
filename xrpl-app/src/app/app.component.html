@@ -7,12 +7,11 @@
           <app-navbar class="app-sidebar" (openNetworkModalEvent)="openNetworkModal()" (sidebarCollapsedChange)="onSidebarCollapsedChange($event)"></app-navbar>
 
           <main class="app-main-grid" [class.wallet-drawer-open]="isMobileViewport() ? mobileWalletDrawerOpen() : false" [class.wallet-drawer-closed]="isMobileViewport() ? !mobileWalletDrawerOpen() : true" [class.inspector-open]="(isMobileViewport() ? mobileInspectorOpen() : inspectorOpen())" [class.inspector-closed]="!(isMobileViewport() ? mobileInspectorOpen() : inspectorOpen())" [class.full-workspace]="isBalanceChangesPage() || isSignTransactionsPage()">
-               @if (isMobileViewport() ? mobileWalletDrawerOpen() : walletDrawerOpen()) {
-               @if (!walletDrawerPinned()) {
+               @if (isMobileViewport() ? mobileWalletDrawerOpen() : walletDrawerOpen()) { @if (!walletDrawerPinned()) {
                <button type="button" class="wallet-management-backdrop" (click)="closeWalletDrawerFromBackdrop()" aria-label="Close wallet management"></button>
                }
                <aside aria-label="Select Wallet" class="wallet-drawer min-h-0 overflow-hidden" [class.pinned]="walletDrawerPinned()" [style.left.px]="walletDrawerPinned() ? floatingWalletLeft() : (isMobileViewport() ? null : desktopOverlayLeft())" [style.top.px]="walletDrawerPinned() ? floatingWalletTop() : (isMobileViewport() ? null : desktopWalletOverlayTop())">
-                    <app-wallet-panel [pinned]="walletDrawerPinned()" (walletSelected)="selectWallet($event)" (walletGenerated)="onWalletGenerated($event)" (closeRequested)="closeWalletDrawer()" (pinRequested)="toggleWalletDrawerPin()" (dragRequested)="startWalletDrawerDrag($event)"></app-wallet-panel>
+                    <app-wallet-panel [pinned]="walletDrawerPinned()" (walletSelected)="selectWallet($event)" (walletGenerated)="onWalletGenerated($event)" (accountMenuRequested)="returnToAccountSelector()" (closeRequested)="closeWalletDrawer()" (pinRequested)="toggleWalletDrawerPin()" (dragRequested)="startWalletDrawerDrag($event)"></app-wallet-panel>
                </aside>
                } @else { @if (isMobileViewport()) {
                <button type="button" class="open-wallet-drawer" (click)="toggleWalletDrawer()" aria-label="Open wallet drawer" title="Open wallets">
@@ -98,15 +97,20 @@
                               </div>
                          </div>
                          @if (allWalletBalancesRefreshStatus()) {
-                         <div class="account-selector-refresh-status" [class.refreshing]="refreshingAllWalletBalancesState()" role="status" aria-live="polite">
-                              {{ allWalletBalancesRefreshStatus() }}
-                         </div>
+                         <div class="account-selector-refresh-status" [class.refreshing]="refreshingAllWalletBalancesState()" role="status" aria-live="polite">{{ allWalletBalancesRefreshStatus() }}</div>
                          }
                          <input type="search" class="account-selector-search" [value]="walletSearch()" (input)="setWalletSearch($event)" placeholder="Search wallets" aria-label="Search wallets" />
-                         <button type="button" class="account-selector-generate-button btn-green-small" (click)="generateFirstWallet()" aria-label="Generate Wallet">
+                         <div class="account-selector-batch-actions">
+                              <button type="button" class="btn-green-small flex items-center gap-1" (click)="generateMultipleWalletsFromSelector()" aria-label="Generate multiple wallets">
+                                   <lucide-icon name="plus" size="16"></lucide-icon>
+                                   <span>Generate Wallets</span>
+                              </button>
+                              <input type="number" min="1" max="5" step="1" [value]="walletGenerationCount" (input)="setWalletGenerationCount($event)" aria-label="Number of wallets to generate" title="Number of wallets to generate (maximum 5)" class="wallet-generation-count rounded-xl border px-2 py-2 text-sm text-center focus:outline-none focus:ring-2 focus:ring-green-500" />
+                         </div>
+                         <!-- <button type="button" class="account-selector-generate-button btn-green-small" (click)="generateFirstWallet()" aria-label="Generate Wallet">
                               <lucide-icon name="plus" size="16"></lucide-icon>
                               <span>Generate Wallet</span>
-                         </button>
+                         </button> -->
                          <div class="account-selector-list">
                               @for (section of groupedAccountMenuWallets(); track section.groupId) {
                               <div class="account-selector-group">
@@ -180,8 +184,7 @@
                          </div>
                          } @else {
                          <div class="context-inspector-empty">No details available</div>
-                         } } @else {
-                         @if (rightPanelService.executionSteps().length > 0) {
+                         } } @else { @if (rightPanelService.executionSteps().length > 0) {
                          <div class="context-inspector-panel execution-steps-panel">
                               @for (step of rightPanelService.executionSteps(); track step.title) {
                               <section class="execution-step">
@@ -204,8 +207,7 @@
                               <strong>Execution steps not yet configured</strong>
                               <span>Instructions for this page and tab will appear here.</span>
                          </div>
-                         }
-                         }
+                         } }
                     </div>
                </aside>
                } }
@@ -215,13 +217,24 @@
      <!-- Toast Container -->
      <div class="fixed bottom-6 left-1/2 -translate-x-1/2 z-[100] flex flex-col gap-3 pointer-events-none" aria-label="Notifications">
           @for (toast of toastService.toasts(); track toast.id) {
-          <div [@toastAnimation] [attr.role]="toast.type === 'error' ? 'alert' : 'status'" [attr.aria-live]="toast.type === 'error' ? 'assertive' : 'polite'" class="app-toast-card group pointer-events-auto rounded-2xl overflow-hidden w-fit min-w-[320px] max-w-[600px] hover:scale-[1.02] transition-transform" [class.border-green-500]="toast.type === 'success'" [class.border-red-500]="toast.type === 'error'" [class.border-blue-500]="toast.type === 'info'" [class.border-amber-500]="toast.type === 'warn'" (mouseenter)="toastService.pauseTimer(toast.id)" (mouseleave)="toastService.resumeTimer(toast.id)">
+          <div
+               [@toastAnimation]
+               [attr.role]="toast.type === 'error' ? 'alert' : 'status'"
+               [attr.aria-live]="toast.type === 'error' ? 'assertive' : 'polite'"
+               class="app-toast-card group pointer-events-auto rounded-2xl overflow-hidden w-fit min-w-[320px] max-w-[600px] hover:scale-[1.02] transition-transform"
+               [class.border-green-500]="toast.type === 'success'"
+               [class.border-red-500]="toast.type === 'error'"
+               [class.border-blue-500]="toast.type === 'info'"
+               [class.border-amber-500]="toast.type === 'warn'"
+               (mouseenter)="toastService.pauseTimer(toast.id)"
+               (mouseleave)="toastService.resumeTimer(toast.id)"
+          >
                <!-- Progress Bar -->
                <div class="app-toast-progress-track h-0.5 relative overflow-hidden">
                     <div class="absolute left-0 top-0 h-full transition-all duration-100" [class.bg-green-500]="toast.type === 'success'" [class.bg-red-500]="toast.type === 'error'" [class.bg-blue-500]="toast.type === 'info'" [class.bg-amber-500]="toast.type === 'warn'" [style.width.%]="toast.progress"></div>
                </div>
 
-               <div class="flex items-start gap-4 pl-5 pr-4 py-4">
+               <div class="flex items-start gap-4 pl-5 pr-4 py-3">
                     <!-- Icon -->
                     <div class="mt-0.5 flex-shrink-0">
                          <ng-icon

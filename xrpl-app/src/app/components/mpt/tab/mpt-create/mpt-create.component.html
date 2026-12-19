@@ -1,226 +1,249 @@
-<div class="card-base">
+<div class="card-stack card-stack--flush card-stack--divided">
      <!-- MPT Creation Form -->
-     <div class="space-y-6">
-          <h4 class="section-heading">
-               <lucide-icon name="gem" class="section-heading-icon-green"></lucide-icon>
-               MPT Details
-          </h4>
+     <div class="card-section card-section--divided">
+          <div class="stack">
+               <h4 class="section-heading">
+                    <lucide-icon name="gem" class="section-heading-icon-green"></lucide-icon>
+                    MPT Details
+               </h4>
 
-          <!-- Maximum Tokens -->
-          <div>
-               <div class="field-label">
-                    <label for="mptMaxTokens" class="label-primary">Maximum Tokens <span class="text-red-500">*</span> </label>
-                    <div class="flex flex-wrap gap-2">
-                         @for (preset of tokenCountPresets; track preset) {
-                         <button type="button" (click)="setPresetTokenCount(preset)" class="preset-amount-btn">{{ preset | number }}</button>
+               <!-- Maximum Tokens -->
+               <div class="space-y-2">
+                    <div>
+                         <div class="field-label">
+                              <label for="mptMaxTokens" class="label-primary">Maximum Tokens <span class="text-red-500">*</span> </label>
+                              <div class="flex flex-wrap gap-2">
+                                   @for (preset of tokenCountPresets; track preset) {
+                                   <button type="button" (click)="setPresetTokenCount(preset)" class="preset-amount-btn">{{ preset | number }}</button>
+                                   }
+                              </div>
+                         </div>
+
+                         <div class="flex items-center gap-2">
+                              <p class="text-secondary">Maximum tokens that can ever be issued (supply cap).</p>
+                              <button type="button" (click)="toggleMaxTokensHelper()" class="text-gray-400 hover:text-gray-600 pb-2">
+                                   <ng-icon name="heroQuestionMarkCircle" size="14" />
+                              </button>
+                         </div>
+
+                         <div class="relative">
+                              <input
+                                   type="text"
+                                   inputmode="decimal"
+                                   class="input-base-with-validation"
+                                   app-focus-border
+                                   [isValid]="mptValidator.isTokenCountValid() && tokenCount !== null && tokenCount !== undefined"
+                                   [isInvalid]="mptValidator.isTokenCountInvalid() && tokenCount !== null && tokenCount !== undefined"
+                                   (keydown)="utilsService.preventNegative($event)"
+                                   (input)="amountValidatorService.onAmountInput($event,'mptCreate')"
+                                   (blur)="amountValidatorService.onAmountBlur($event,'mptCreate')"
+                                   (keypress)="amountValidatorService.onAmountKeyPress($event)"
+                                   [ngModel]="tokenCount"
+                                   (ngModelChange)="tokenCount = $event"
+                                   placeholder="e.g. 10"
+                              />
+
+                              <!-- Icons Container -->
+                              <app-input-icons [isValid]="mptValidator.isTokenCountValid() && tokenCount !== null && tokenCount !== undefined" [isInvalid]="mptValidator.isTokenCountInvalid() && tokenCount !== null && tokenCount !== undefined" [showClear]="!!tokenCount" (clear)="clearField('tokenCount')" />
+                         </div>
+
+                         @if (tokenCount !== null && tokenCount !== undefined && mptValidator.isTokenCountInvalid()) {
+                         <p class="form-error mt-2">{{ mptValidator.getTokenCountErrorMessage() }}</p>
                          }
                     </div>
+                    <app-field-helper title="Maximum Tokens (Supply Cap)" [items]="mptMaxTokenHelperItems" [show]="showMaxTokensHelper" />
                </div>
 
-               <div class="flex items-center gap-2">
-                    <p class="text-secondary">Maximum tokens that can ever be issued (supply cap).</p>
-                    <button type="button" (click)="toggleMaxTokensHelper()" class="text-gray-400 hover:text-gray-600 pb-2">
-                         <ng-icon name="heroQuestionMarkCircle" size="14" />
-                    </button>
-               </div>
+               <!-- Asset Scale -->
+               <div class="space-y-2">
+                    <div>
+                         <div class="field-label">
+                              <label for="mptAssetScale" class="label-primary">Asset Scale</label>
+                              <div class="flex flex-wrap gap-2">
+                                   @for (preset of assetScalePresets; track preset) {
+                                   <button type="button" (click)="setPresetAssetScale(preset)" class="preset-amount-btn">{{ preset }}</button>
+                                   }
+                              </div>
+                         </div>
 
-               <div class="relative">
-                    <input
-                         type="text"
-                         inputmode="decimal"
-                         class="input-base-with-validation"
-                         app-focus-border
-                         [isValid]="mptValidator.isTokenCountValid() && tokenCount !== null && tokenCount !== undefined"
-                         [isInvalid]="mptValidator.isTokenCountInvalid() && tokenCount !== null && tokenCount !== undefined"
-                         (keydown)="utilsService.preventNegative($event)"
-                         (input)="amountValidatorService.onAmountInput($event,'mptCreate')"
-                         (blur)="amountValidatorService.onAmountBlur($event,'mptCreate')"
-                         (keypress)="amountValidatorService.onAmountKeyPress($event)"
-                         [ngModel]="tokenCount"
-                         (ngModelChange)="tokenCount = $event"
-                         placeholder="e.g. 10"
-                    />
+                         <div class="flex items-center gap-2">
+                              <p class="text-secondary">Decimal places for the token (0-15). Example: 2 = 0.01 precision.</p>
+                              <button type="button" (click)="toggleAssetScaleHelper()" class="text-gray-400 hover:text-gray-600 pb-2">
+                                   <ng-icon name="heroQuestionMarkCircle" size="14" />
+                              </button>
+                         </div>
 
-                    <!-- Icons Container -->
-                    <app-input-icons [isValid]="mptValidator.isTokenCountValid() && tokenCount !== null && tokenCount !== undefined" [isInvalid]="mptValidator.isTokenCountInvalid() && tokenCount !== null && tokenCount !== undefined" [showClear]="!!tokenCount" (clear)="clearField('tokenCount')" />
-               </div>
+                         <div class="relative">
+                              <input
+                                   type="text"
+                                   inputmode="decimal"
+                                   class="input-base-with-validation"
+                                   app-focus-border
+                                   [isValid]="mptValidator.isAssetScaleValid() && assetScale !== null && assetScale !== undefined"
+                                   [isInvalid]="mptValidator.isAssetScaleInvalid() && assetScale !== null && assetScale !== undefined"
+                                   (keydown)="utilsService.preventNegative($event)"
+                                   (input)="amountValidatorService.onAmountInput($event,'mptAssetScale')"
+                                   (blur)="amountValidatorService.onAmountBlur($event,'mptAssetScale'); isFocusedAssetScale.set(false)"
+                                   (focus)="isFocusedAssetScale.set(true)"
+                                   (keypress)="amountValidatorService.onAmountKeyPress($event)"
+                                   (input)="amountValidatorService.onAmountInput($event,'mptAssetScale')"
+                                   [ngModel]="assetScale"
+                                   (ngModelChange)="assetScale = $event"
+                                   placeholder="e.g. 10"
+                              />
 
-               @if (tokenCount !== null && tokenCount !== undefined && mptValidator.isTokenCountInvalid()) {
-               <p class="form-error mt-2">{{ mptValidator.getTokenCountErrorMessage() }}</p>
-               }
+                              <!-- Icons Container -->
+                              <app-input-icons [isValid]="mptValidator.isAssetScaleValid() && assetScale !== null && assetScale !== undefined" [isInvalid]="mptValidator.isAssetScaleInvalid() && assetScale !== null && assetScale !== undefined" [showClear]="!!assetScale" (clear)="clearField('assetScale')" />
+                         </div>
 
-               <app-field-helper title="Maximum Tokens (Supply Cap)" [items]="mptMaxTokenHelperItems" [show]="showMaxTokensHelper" />
-          </div>
-
-          <!-- Asset Scale -->
-          <div>
-               <div class="field-label">
-                    <label for="mptAssetScale" class="label-primary">Asset Scale</label>
-                    <div class="flex flex-wrap gap-2">
-                         @for (preset of assetScalePresets; track preset) {
-                         <button type="button" (click)="setPresetAssetScale(preset)" class="preset-amount-btn">{{ preset }}</button>
+                         @if (assetScale !== null && assetScale !== undefined && mptValidator.isAssetScaleInvalid()) {
+                         <p class="form-error mt-2">{{ mptValidator.getAssetScaleErrorMessage() }}</p>
                          }
                     </div>
+                    <app-field-helper title="Asset Scale Guidelines" [items]="assetScaleHelperItems" [show]="showAssetScaleHelper" />
                </div>
 
-               <div class="flex items-center gap-2">
-                    <p class="text-secondary">Decimal places for the token (0-15). Example: 2 = 0.01 precision.</p>
-                    <button type="button" (click)="toggleAssetScaleHelper()" class="text-gray-400 hover:text-gray-600 pb-2">
-                         <ng-icon name="heroQuestionMarkCircle" size="14" />
-                    </button>
-               </div>
+               <!-- Transfer Fee -->
+               <div class="space-y-2">
+                    <div>
+                         <div class="field-label">
+                              <label for="mptTransferFee" class="label-primary">Transfer Fee</label>
+                              <div class="flex flex-wrap gap-2">
+                                   @for (preset of transferFeePresets; track preset) {
+                                   <button type="button" (click)="setPresetTransferFee(preset)" class="preset-amount-btn">{{ preset }}</button>
+                                   }
+                              </div>
+                         </div>
 
-               <div class="relative">
-                    <input
-                         type="text"
-                         inputmode="decimal"
-                         class="input-base-with-validation"
-                         app-focus-border
-                         [isValid]="mptValidator.isAssetScaleValid() && assetScale !== null && assetScale !== undefined"
-                         [isInvalid]="mptValidator.isAssetScaleInvalid() && assetScale !== null && assetScale !== undefined"
-                         (keydown)="utilsService.preventNegative($event)"
-                         (input)="amountValidatorService.onAmountInput($event,'mptAssetScale')"
-                         (blur)="amountValidatorService.onAmountBlur($event,'mptAssetScale'); isFocusedAssetScale.set(false)"
-                         (focus)="isFocusedAssetScale.set(true)"
-                         (keypress)="amountValidatorService.onAmountKeyPress($event)"
-                         (input)="amountValidatorService.onAmountInput($event,'mptAssetScale')"
-                         [ngModel]="assetScale"
-                         (ngModelChange)="assetScale = $event"
-                         placeholder="e.g. 10"
-                    />
+                         <div class="flex items-center gap-2">
+                              <p class="text-secondary">Fee for secondary sales. Only available if Can Transfer is enabled. (0-50,000 = 0%-50%)</p>
+                              <button type="button" (click)="toggleTransferFeeHelper()" class="text-gray-400 hover:text-gray-600 pb-2">
+                                   <ng-icon name="heroQuestionMarkCircle" size="14" />
+                              </button>
+                         </div>
 
-                    <!-- Icons Container -->
-                    <app-input-icons [isValid]="mptValidator.isAssetScaleValid() && assetScale !== null && assetScale !== undefined" [isInvalid]="mptValidator.isAssetScaleInvalid() && assetScale !== null && assetScale !== undefined" [showClear]="!!assetScale" (clear)="clearField('assetScale')" />
-               </div>
+                         <div class="relative">
+                              <input
+                                   type="text"
+                                   inputmode="decimal"
+                                   class="input-base-with-validation"
+                                   app-focus-border
+                                   [isValid]="mptValidator.isTransferFeeValid() && transferFee !== null && transferFee !== undefined"
+                                   [isInvalid]="mptValidator.isTransferFeeInvalid() && transferFee !== null && transferFee !== undefined"
+                                   (keydown)="utilsService.preventNegative($event)"
+                                   (input)="amountValidatorService.onAmountInput($event,'mptTransferFee')"
+                                   (focus)="isFocused.set(true)"
+                                   (blur)="amountValidatorService.onAmountBlur($event,'mptTransferFee'); isFocused.set(false)"
+                                   (keypress)="amountValidatorService.onAmountKeyPress($event)"
+                                   (input)="amountValidatorService.onAmountInput($event,'mptTransferFee')"
+                                   [ngModel]="transferFee"
+                                   (ngModelChange)="transferFee = $event"
+                                   placeholder="e.g. 10"
+                              />
 
-               @if (assetScale !== null && assetScale !== undefined && mptValidator.isAssetScaleInvalid()) {
-               <p class="form-error mt-2">{{ mptValidator.getAssetScaleErrorMessage() }}</p>
-               }
+                              <!-- Icons Container -->
+                              <app-input-icons [isValid]="mptValidator.isTransferFeeValid() && transferFee !== null && transferFee !== undefined" [isInvalid]="mptValidator.isTransferFeeInvalid() && transferFee !== null && transferFee !== undefined" [showClear]="!!transferFee" (clear)="clearField('transferFee')" />
+                         </div>
 
-               <app-field-helper title="Asset Scale Guidelines" [items]="assetScaleHelperItems" [show]="showAssetScaleHelper" />
-          </div>
-
-          <!-- Transfer Fee -->
-          <div>
-               <div class="field-label">
-                    <label for="mptTransferFee" class="label-primary">Transfer Fee</label>
-                    <div class="flex flex-wrap gap-2">
-                         @for (preset of transferFeePresets; track preset) {
-                         <button type="button" (click)="setPresetTransferFee(preset)" class="preset-amount-btn">{{ preset }}</button>
+                         @if (transferFee !== null && transferFee !== undefined && mptValidator.isTransferFeeInvalid()) {
+                         <p class="form-error mt-2">{{ mptValidator.getTransferFeeErrorMessage() }}</p>
+                         } @if (transferFee && transferFee > 0 && !mptUtil.flags().canTransfer) {
+                         <p class="form-warning mt-2 flex items-center gap-1">
+                              <ng-icon name="heroExclamationTriangle" size="14" />
+                              Transfer Fee requires "MPTCanTransfer" flag to be enabled in the flags section.
+                         </p>
+                         } @else if (!transferFee && transferFee <= 0 && mptUtil.flags().canTransfer) {
+                         <p class="form-warning mt-2 flex items-center gap-1">
+                              <ng-icon name="heroExclamationTriangle" size="14" />
+                              "MPTCanTransfer" flag requires Transfer Fee to be valid.
+                         </p>
                          }
                     </div>
+                    <app-field-helper title="Transfer Fee Guidelines" [items]="transferFeeHelperItems" [show]="showTransferFeeHelper" />
                </div>
 
-               <div class="flex items-center gap-2">
-                    <p class="text-secondary">Fee for secondary sales. Only available if Can Transfer is enabled. (0-50,000 = 0%-50%)</p>
-                    <button type="button" (click)="toggleTransferFeeHelper()" class="text-gray-400 hover:text-gray-600 pb-2">
-                         <ng-icon name="heroQuestionMarkCircle" size="14" />
-                    </button>
-               </div>
+               <!-- Token Metadata -->
+               <div class="space-y-2">
+                    <div>
+                         <div class="flex flex-wrap items-start justify-between gap-3 mb-3">
+                              <label for="mptMetaData" class="label-primary flex items-center gap-2">
+                                   Token Metadata
+                                   <a href="https://github.com/XRPLF/XRPL-Standards/tree/master/XLS-0089-multi-purpose-token-metadata-schema" target="_blank" rel="noopener noreferrer" class="text-blue-600 hover:text-blue-700 underline text-sm font-medium"> (XLS-89) </a>
+                              </label>
 
-               <div class="relative">
-                    <input
-                         type="text"
-                         inputmode="decimal"
-                         class="input-base-with-validation"
-                         app-focus-border
-                         [isValid]="mptValidator.isTransferFeeValid() && transferFee !== null && transferFee !== undefined"
-                         [isInvalid]="mptValidator.isTransferFeeInvalid() && transferFee !== null && transferFee !== undefined"
-                         (keydown)="utilsService.preventNegative($event)"
-                         (input)="amountValidatorService.onAmountInput($event,'mptTransferFee')"
-                         (focus)="isFocused.set(true)"
-                         (blur)="amountValidatorService.onAmountBlur($event,'mptTransferFee'); isFocused.set(false)"
-                         (keypress)="amountValidatorService.onAmountKeyPress($event)"
-                         (input)="amountValidatorService.onAmountInput($event,'mptTransferFee')"
-                         [ngModel]="transferFee"
-                         (ngModelChange)="transferFee = $event"
-                         placeholder="e.g. 10"
-                    />
+                              <div class="flex flex-wrap items-center gap-2">
+                                   <button type="button" (click)="loadExampleMetadata()" title="Load example MPT metadata" class="btn-utility-small">
+                                        <ng-icon name="heroSparkles" size="16" class="text-gray-500 mr-1"></ng-icon>
+                                        Load Example
+                                   </button>
+                                   <button type="button" (click)="jsonEditor.format()" title="Format JSON" class="btn-utility-small">
+                                        <ng-icon name="heroClipboardDocumentList" size="16" class="text-gray-500 mr-1"></ng-icon>
+                                        Format JSON
+                                   </button>
+                                   <button type="button" (click)="this.mptStoreService.setField('metaData', '');" title="Clear DID Document" class="btn-utility-small">
+                                        <ng-icon name="heroTrash" size="16" class="text-gray-500 mr-1"></ng-icon>
+                                        Clear Metadata
+                                   </button>
+                              </div>
+                         </div>
 
-                    <!-- Icons Container -->
-                    <app-input-icons [isValid]="mptValidator.isTransferFeeValid() && transferFee !== null && transferFee !== undefined" [isInvalid]="mptValidator.isTransferFeeInvalid() && transferFee !== null && transferFee !== undefined" [showClear]="!!transferFee" (clear)="clearField('transferFee')" />
-               </div>
+                         <div class="flex items-center gap-2">
+                              <p class="text-secondary pb-0 mb-0">JSON metadata for this MPT issuance (immutable after creation).</p>
+                              <button type="button" (click)="toggleMptMetadataHelper()" class="text-gray-400 hover:text-gray-600 pb-0 pt-1 mb-0">
+                                   <ng-icon name="heroQuestionMarkCircle" size="14" />
+                              </button>
+                         </div>
 
-               @if (transferFee !== null && transferFee !== undefined && mptValidator.isTransferFeeInvalid()) {
-               <p class="form-error mt-2">{{ mptValidator.getTransferFeeErrorMessage() }}</p>
-               } @if (transferFee && transferFee > 0 && !mptUtil.flags().canTransfer) {
-               <p class="form-warning mt-2 flex items-center gap-1">
-                    <ng-icon name="heroExclamationTriangle" size="14" />
-                    Transfer Fee requires "MPTCanTransfer" flag to be enabled in the flags section.
-               </p>
-               } @else if (!transferFee && transferFee <= 0 && mptUtil.flags().canTransfer) {
-               <p class="form-warning mt-2 flex items-center gap-1">
-                    <ng-icon name="heroExclamationTriangle" size="14" />
-                    "MPTCanTransfer" flag requires Transfer Fee to be valid.
-               </p>
-               }
+                         <!-- MPT JSON Helper -->
+                         <app-field-helper title="MPT Metadata (XLS-89)" [items]="mptMetadataHelperItems" [show]="showMptMetadataHelper" />
 
-               <app-field-helper title="Transfer Fee Guidelines" [items]="transferFeeHelperItems" [show]="showTransferFeeHelper" />
-          </div>
+                         <div class="mt-2">
+                              <app-json-editor [value]="metaData" (valueChange)="onMetadataChanged($event)" #jsonEditor> </app-json-editor>
+                         </div>
 
-          <!-- Token Metadata -->
-          <div>
-               <div class="flex flex-wrap items-start justify-between gap-3 mb-3">
-                    <label for="mptMetaData" class="label-primary flex items-center gap-2">
-                         Token Metadata
-                         <a href="https://github.com/XRPLF/XRPL-Standards/tree/master/XLS-0089-multi-purpose-token-metadata-schema" target="_blank" rel="noopener noreferrer" class="text-blue-600 hover:text-blue-700 underline text-sm font-medium"> (XLS-89) </a>
-                    </label>
+                         <!-- Metadata validation -->
+                         @if (metaData && metaData.trim().length > 0) { @if (mptValidator.isMetadataInvalid()) {
+                         <p class="form-error mt-2">{{ mptValidator.getMetadataErrorMessage() }}</p>
+                         } @else {
+                         <p class="text-xs text-green-600 mt-2 flex items-center gap-1.5">
+                              <ng-icon name="heroCheck" class="w-4 h-4"></ng-icon>
+                              Valid JSON format
+                         </p>
+                         } }
 
-                    <div class="flex flex-wrap items-center gap-2">
-                         <button type="button" (click)="jsonEditor.format()" title="Format JSON" class="btn-utility-small">
-                              <ng-icon name="heroClipboardDocumentList" size="16" class="text-gray-500 mr-1"></ng-icon>
-                              Format JSON
-                         </button>
-                         <button type="button" (click)="this.mptStoreService.setField('metaData', '');" title="Clear DID Document" class="btn-utility-small">
-                              <ng-icon name="heroTrash" size="16" class="text-gray-500 mr-1"></ng-icon>
-                              Clear Metadata
-                         </button>
+                         <!-- Metadata Info -->
+                         <div class="mt-2 flex flex-wrap items-center justify-between gap-2 rounded-xl bg-gray-50 px-3 py-2 text-xs">
+                              <span class="text-gray-600"> Metadata size: <strong class="font-semibold text-gray-900">{{ viewModel.metadataByteLength() }} / 1024 bytes</strong> </span>
+
+                              @if (viewModel.metadataByteLength() > 1024) {
+                              <span class="flex items-center gap-1 font-medium text-red-600">
+                                   <ng-icon name="heroExclamationTriangle" size="14" />
+                                   Exceeded limit – transaction will fail
+                              </span>
+                              } @else if (viewModel.metadataByteLength() > 900) {
+                              <span class="flex items-center gap-1 font-medium text-amber-600">
+                                   <ng-icon name="heroExclamationTriangle" size="14" />
+                                   Approaching limit ({{ viewModel.metadataByteLength() }} bytes)
+                              </span>
+                              }
+                         </div>
                     </div>
-               </div>
-
-               <div class="flex items-center gap-2">
-                    <p class="text-secondary pb-0 mb-0">JSON metadata for this MPT issuance (immutable after creation).</p>
-                    <button type="button" (click)="toggleMptMetadataHelper()" class="text-gray-400 hover:text-gray-600 pb-0 pt-1 mb-0">
-                         <ng-icon name="heroQuestionMarkCircle" size="14" />
-                    </button>
-               </div>
-
-               <!-- MPT JSON Helper -->
-               <app-field-helper title="MPT Metadata (XLS-89)" [items]="mptMetadataHelperItems" [show]="showMptMetadataHelper" />
-
-               <div class="mt-2">
-                    <app-json-editor [value]="metaData" (valueChange)="onMetadataChanged($event)" #jsonEditor> </app-json-editor>
-               </div>
-
-               <!-- Metadata validation -->
-               @if (metaData && metaData.trim().length > 0) { @if (mptValidator.isMetadataInvalid()) {
-               <p class="form-error mt-2">{{ mptValidator.getMetadataErrorMessage() }}</p>
-               } @else {
-               <p class="text-xs text-green-600 mt-2 flex items-center gap-1.5">
-                    <ng-icon name="heroCheck" class="w-4 h-4"></ng-icon>
-                    Valid JSON format
-               </p>
-               } }
-
-               <!-- Metadata Info -->
-               <div class="mt-2 flex flex-wrap items-center justify-between gap-2 rounded-xl bg-gray-50 px-3 py-2 text-xs">
-                    <span class="text-gray-600"> Metadata size: <strong class="font-semibold text-gray-900">{{ viewModel.metadataByteLength() }} / 1024 bytes</strong> </span>
-
-                    @if (viewModel.metadataByteLength() > 1024) {
-                    <span class="flex items-center gap-1 font-medium text-red-600">
-                         <ng-icon name="heroExclamationTriangle" size="14" />
-                         Exceeded limit – transaction will fail
-                    </span>
-                    } @else if (viewModel.metadataByteLength() > 900) {
-                    <span class="flex items-center gap-1 font-medium text-amber-600">
-                         <ng-icon name="heroExclamationTriangle" size="14" />
-                         Approaching limit ({{ viewModel.metadataByteLength() }} bytes)
-                    </span>
-                    }
                </div>
           </div>
      </div>
+
+     <div class="card-section card-section--divided stack option-section-card">
+          <div class="options">
+               <app-toggle-slider [checked]="txUiService.wantsOptions()" [iconName]="'sliders-horizontal'" (checkedChange)="toggleOptions($event)"> Include optional fields in transaction </app-toggle-slider>
+               <button type="button" (click)="toggleOptionalFieldsHelper()" class="text-gray-400 hover:text-gray-600" title="Include optional fields in transaction">
+                    <ng-icon name="heroQuestionMarkCircle" size="14"></ng-icon>
+               </button>
+          </div>
+          <app-field-helper title="Optional Fields" [items]="optionalFieldsHelperItems" [show]="showOptionalFieldsHelper" />
+
+          @if (txUiService.wantsOptions()) {
+          <app-transaction-options-section [activeTab]="'createMpt'" [permissionedDomainItems]="permissionedDomainItems()" (optionsValidationChange)="onOptionsValidationChange($event)"></app-transaction-options-section>
+          }
+     </div>
 </div>
 
-<!-- Summary of validation errors -->
-<app-validation-errors [errors]="mptValidator.getAllValidationErrors()" title="MPT create validation issues:" />

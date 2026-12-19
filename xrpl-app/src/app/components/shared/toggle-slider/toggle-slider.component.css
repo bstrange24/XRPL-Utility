@@ -1,0 +1,8 @@
+:host {
+     display: inline-flex;
+}
+
+.toggle-slider-icon {
+     color: var(--icon-green);
+     flex-shrink: 0;
+}

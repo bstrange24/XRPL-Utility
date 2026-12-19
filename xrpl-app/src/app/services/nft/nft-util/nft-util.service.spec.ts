@@ -54,8 +54,6 @@ describe('NftUtilService', () => {
                expect(service.updateNftMetadataButtonLabel()).toBe('Update NFT Metadata');
                expect(service.createNftBuyButtonLabel()).toBe('Buy NFT');
                expect(service.createNftSellButtonLabel()).toBe('Sell NFT');
-               expect(service.createNftBuyOfferButtonLabel()).toBe('Buy NFT Offer');
-               expect(service.createNftSellOfferButtonLabel()).toBe('Sell NFT Offer');
                expect(service.createNftCancelOfferButtonLabel()).toBe('Cancel NFT Offer');
           });
 
@@ -68,8 +66,6 @@ describe('NftUtilService', () => {
                expect(service.updateNftMetadataButtonLabel()).toBe('Signing transaction...');
                expect(service.createNftBuyButtonLabel()).toBe('Signing transaction...');
                expect(service.createNftSellButtonLabel()).toBe('Signing transaction...');
-               expect(service.createNftBuyOfferButtonLabel()).toBe('Signing transaction...');
-               expect(service.createNftSellOfferButtonLabel()).toBe('Signing transaction...');
                expect(service.createNftCancelOfferButtonLabel()).toBe('Signing transaction...');
           });
      });
@@ -81,7 +77,7 @@ describe('NftUtilService', () => {
           });
 
           it('should get flags value', () => {
-               service.nftFlags.set({ burnableNft: true, transferableNft: true, onlyXrpNft: false, trustLine: false, mutableNft: false });
+               service.nftFlags.set({ burnableNft: true, transferableNft: true, onlyXrpNft: false, mutableNft: false });
                expect(service.getFlagsValue()).toBeGreaterThan(0);
           });
 

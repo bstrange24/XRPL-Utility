@@ -69,24 +69,6 @@ describe('NftOffersOrchestratorService', () => {
           LastLedgerSequence: 1000,
      };
 
-     const mockBuyNftOfferTx: any = {
-          TransactionType: 'NFTokenAcceptOffer',
-          Account: 'rTestAddress1234567890',
-          NFTokenBuyOffer: 'offer456',
-          Fee: '12',
-          LastLedgerSequence: 1000,
-     };
-
-     const mockSellNftOfferTx: any = {
-          TransactionType: 'NFTokenCreateOffer',
-          Account: 'rTestAddress1234567890',
-          NFTokenID: 'nft123',
-          Amount: '2000000',
-          Fee: '12',
-          LastLedgerSequence: 1000,
-          Flags: 1,
-     };
-
      const mockCancelNftOfferTx: any = {
           TransactionType: 'NFTokenCancelOffer',
           Account: 'rTestAddress1234567890',
@@ -115,7 +97,7 @@ describe('NftOffersOrchestratorService', () => {
           mockTransactionOptionalFieldsService = jasmine.createSpyObj('TransactionOptionalFieldsService', ['setTxOptionalFields']);
           mockSufficentAccountBalanceService = jasmine.createSpyObj('SufficentAccountBalanceService', ['checkXrpBalance']);
           mockXrplTransactionOrchestratorService = jasmine.createSpyObj('XrplTransactionOrchestratorService', ['executeTx']);
-          mockNftTransactionBuilderService = jasmine.createSpyObj('NftTransactionBuilderService', ['buildBuyNftDataTx', 'buildSellNftDataTx', 'buildBuyNftOfferDataTx', 'buildSellNftOfferDataTx', 'buildCancelNftOfferDataTx']);
+          mockNftTransactionBuilderService = jasmine.createSpyObj('NftTransactionBuilderService', ['buildBuyNftDataTx', 'buildSellNftDataTx', 'buildCancelNftOfferDataTx']);
 
           mockTxEnvironmentService.prepareTxEnvironment.and.resolveTo(mockEnv);
           mockValidator.validate.and.resolveTo([]);
@@ -134,8 +116,6 @@ describe('NftOffersOrchestratorService', () => {
           // Setup mock returns for NFT transaction builders
           mockNftTransactionBuilderService.buildBuyNftDataTx.and.returnValue(mockBuyNftTx);
           mockNftTransactionBuilderService.buildSellNftDataTx.and.returnValue(mockSellNftTx);
-          mockNftTransactionBuilderService.buildBuyNftOfferDataTx.and.returnValue(mockBuyNftOfferTx);
-          mockNftTransactionBuilderService.buildSellNftOfferDataTx.and.returnValue(mockSellNftOfferTx);
           mockNftTransactionBuilderService.buildCancelNftOfferDataTx.and.returnValue(mockCancelNftOfferTx);
 
           TestBed.configureTestingModule({
@@ -236,24 +216,6 @@ describe('NftOffersOrchestratorService', () => {
                          includeNftSellOffers: false,
                          includeNftBuyOffers: true,
                     });
-               });
-          });
-
-          describe('buyNftOffer', () => {
-               it('should successfully buy an NFT offer', async () => {
-                    const result = await service.executeNftOfferTx('buyNftOffer', baseConfig);
-
-                    expect(result.success).toBeTrue();
-                    expect(mockNftTransactionBuilderService.buildBuyNftOfferDataTx).toHaveBeenCalled();
-               });
-          });
-
-          describe('sellNftOffer', () => {
-               it('should successfully sell an NFT offer', async () => {
-                    const result = await service.executeNftOfferTx('sellNftOffer', baseConfig);
-
-                    expect(result.success).toBeTrue();
-                    expect(mockNftTransactionBuilderService.buildSellNftOfferDataTx).toHaveBeenCalled();
                });
           });
 

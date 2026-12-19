@@ -12,14 +12,13 @@ import { FieldHelperComponent } from '../field-helper/field-helper.component';
 import { FormsModule } from '@angular/forms';
 import { AmountValidatorService } from '../../../services/shared/validators/amount-validator/amount-validator.service';
 import { InputIconsComponent } from '../input-icons/input-icons.component';
-import { ValidationErrorsComponent } from '../validation-errors/validation-errors.component';
 import { formatTrustlineAmount } from '../../trustlines/constants/trustline.ui';
 import Decimal from 'decimal.js';
 
 @Component({
      selector: 'app-currency-form-section',
      standalone: true,
-     imports: [CommonModule, FormsModule, LucideAngularModule, FocusBorderDirective, NgIcon, FieldHelperComponent, SelectSearchDropdownComponent, ValidationErrorsComponent, InputIconsComponent],
+     imports: [CommonModule, FormsModule, LucideAngularModule, FocusBorderDirective, NgIcon, FieldHelperComponent, SelectSearchDropdownComponent, InputIconsComponent],
      templateUrl: './currency-form-section.component.html',
      styleUrl: './currency-form-section.component.css',
      changeDetection: ChangeDetectionStrategy.OnPush,
@@ -37,7 +36,7 @@ export class CurrencyFormSectionComponent implements OnChanges {
      @Input() selectedIssuer: any;
      @Input() amount!: number | string | null;
      @Input() currencyBalance!: string;
-     @Input() activeTab: 'setTrustline' | 'removeTrustline' | 'issueCurrency' | 'clawbackTokens' | 'addNewIssuers' | 'create' | 'cash' | 'cancel' = 'setTrustline';
+     @Input() activeTab: 'setTrustline' | 'removeTrustline' | 'sendCurrency' | 'issueCurrency' | 'clawbackTokens' | 'addNewIssuers' | 'create' | 'cash' | 'cancel' = 'setTrustline';
      @Input() trustlineAlreadyExist: boolean = false;
      @Input() isReadOnly: boolean = false;
 

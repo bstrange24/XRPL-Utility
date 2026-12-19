@@ -51,11 +51,12 @@ import { ButtonTooltipComponent } from '../shared/button-tooltip/button-tooltip.
 import { ToggleSliderComponent } from '../shared/toggle-slider/toggle-slider.component';
 import { toSignal } from '@angular/core/rxjs-interop';
 import { ThemeService } from '../../services/utils/theme/theme.service';
+import { ValidationErrorsComponent } from '../shared/validation-errors/validation-errors.component';
 
 @Component({
      selector: 'app-trustlines',
      standalone: true,
-     imports: [CommonModule, FormsModule, NgIcon, LucideAngularModule, ButtonTooltipComponent, OverlayModule, TransactionPreviewComponent, CurrencyFormSectionComponent, ExecutionTimeDisplayComponent, TabMenuWithInfoComponent, WarningMessageComponent, TransactionOptionsComponent, TrustlineFlagsComponent, TrustlineIssuersComponent, TrustlineIssueComponent, TrustlineClawbackComponent, TrustlineDelegateComponent, ToggleSliderComponent],
+     imports: [CommonModule, FormsModule, NgIcon, LucideAngularModule, ButtonTooltipComponent, ValidationErrorsComponent, OverlayModule, TransactionPreviewComponent, CurrencyFormSectionComponent, ExecutionTimeDisplayComponent, TabMenuWithInfoComponent, WarningMessageComponent, TransactionOptionsComponent, TrustlineFlagsComponent, TrustlineIssuersComponent, TrustlineIssueComponent, TrustlineClawbackComponent, TrustlineDelegateComponent, ToggleSliderComponent],
      templateUrl: './trustlines.component.html',
      styleUrl: './trustlines.component.css',
      changeDetection: ChangeDetectionStrategy.OnPush,
@@ -99,6 +100,12 @@ export class TrustlinesComponent extends WalletDestinationBase implements OnInit
      readonly clearFlags: Record<string, any> = CLEAR_FLAGS;
      private isSwitchingWallet = false;
      readonly summaryExpanded = signal<boolean>(false);
+     readonly currencyValidationErrors = signal<string[]>([]);
+     readonly specialValidationErrors = signal<string[]>([]);
+     readonly combinedValidationErrors = computed(() => {
+          if (this.trustlineViewModelService.activeTab() === 'addNewIssuers') return [];
+          return Array.from(new Set([...this.currencyValidationErrors(), ...this.specialValidationErrors()]));
+     });
      readonly delegateOptionEnabled = signal(false);
      readonly showOptionalFieldsHelper = signal(false);
      readonly optionalFieldsHelperItems = AppConstants.OPTIONAL_FIELDS_HELPER_ITEMS;
@@ -302,6 +309,7 @@ export class TrustlinesComponent extends WalletDestinationBase implements OnInit
           const ready = this.connectionGuard.isConnectionReady();
 
           if (!idle || !ready) return false;
+          if (!this.hasWallets()) return false;
 
           const tab = this.trustlineViewModelService.activeTab();
 
@@ -315,8 +323,20 @@ export class TrustlinesComponent extends WalletDestinationBase implements OnInit
                     return xrpl.isValidAddress(setIssuer) && !this.trustlineViewModelService.shouldShowSelfWarning() && !this.trustlineViewModelService.shouldShowExistsWarning();
 
                case 'removeTrustline':
-                    return this.trustlineStoreService.removeTrustlineAvailable();
+                    const currency = this.currencyStoreService.currency()?.trim();
+                    const issuer = this.currencyStoreService.issuer()?.trim();
+                    if (!currency || !issuer || !xrpl.isValidAddress(issuer) || this.trustlineViewModelService.isSelfTrustline()) return false;
+                    return this.trustlineStoreService.removeTrustlineAvailable() && this.trustlineViewModelService.canRemoveTrustline().canRemove;
 
+               case 'sendCurrency':
+                    const sendCurrency = this.currencyStoreService.currency()?.trim();
+                    const sendIssuer = this.currencyStoreService.issuer()?.trim();
+                    const sendAmount = this.currencyStoreService.amount();
+                    const sendDestination = this.selectedDestinationAddress()?.trim();
+                    const sendTag = this.xrplTxOptionsStore.destinationTag();
+                    const sendTagValid = sendTag === null || sendTag === undefined || sendTag === '' || (Number.isSafeInteger(Number(sendTag)) && Number(sendTag) > 0 && Number(sendTag) <= 4294967295);
+                    if (this.trustlineViewModelService.isIssuerForSelected()) return false;
+                    return !!sendCurrency && !!sendIssuer && sendAmount !== null && sendAmount !== undefined && Number(sendAmount) > 0 && xrpl.isValidAddress(sendDestination) && sendTagValid;
                case 'issueCurrency':
                     const issueCurrency = this.currencyStoreService.currency()?.trim();
                     const issueIssuer = this.currencyStoreService.issuer()?.trim();
@@ -324,13 +344,15 @@ export class TrustlinesComponent extends WalletDestinationBase implements OnInit
                     const issueDestination = this.selectedDestinationAddress()?.trim();
                     const tag = this.xrplTxOptionsStore.destinationTag();
                     const tagValid = tag === null || tag === undefined || tag === '' || (Number.isSafeInteger(Number(tag)) && Number(tag) > 0 && Number(tag) <= 4294967295);
+                    if (!this.trustlineViewModelService.isIssuerForSelected()) return false;
                     return !!issueCurrency && !!issueIssuer && issueAmount !== null && issueAmount !== undefined && Number(issueAmount) > 0 && xrpl.isValidAddress(issueDestination) && tagValid;
 
                case 'clawbackTokens':
                     const clawbackAmount = this.currencyStoreService.amount();
                     if (!this.trustlineViewModelService.isIssuerForSelected()) return false;
                     if (clawbackAmount === null || clawbackAmount === undefined || Number(clawbackAmount) <= 0) return false;
-                    const availableBalance = Math.abs(Number(this.trustlineViewModelService.displayedBalance()));
+                    const balanceText = String(this.trustlineViewModelService.displayedBalance()).replace(/,/g, '');
+                    const availableBalance = Math.abs(Number(balanceText));
                     if (!Number.isFinite(availableBalance) || Number(clawbackAmount) > availableBalance) return false;
                     return xrpl.isValidAddress(this.selectedDestinationAddress()?.trim());
 
@@ -341,7 +363,7 @@ export class TrustlinesComponent extends WalletDestinationBase implements OnInit
 
      readonly isCurrencyFlow = computed(() => {
           const tab = this.trustlineViewModelService.activeTab();
-          return ['setTrustline', 'removeTrustline', 'issueCurrency', 'clawbackTokens'].includes(tab);
+          return ['setTrustline', 'removeTrustline', 'sendCurrency', 'issueCurrency', 'clawbackTokens'].includes(tab);
      });
 
      @ViewChild('currencyFormRef') currencyForm?: CurrencyFormSectionComponent;
@@ -431,8 +453,18 @@ export class TrustlinesComponent extends WalletDestinationBase implements OnInit
           this.selectWallet(wallet);
      }
 
+     onCurrencyValidationErrors(validation: { isValid: boolean; errors: string[] }): void {
+          this.currencyValidationErrors.set(validation.errors ?? []);
+     }
+
+     onSpecialValidationErrors(errors: string[]): void {
+          this.specialValidationErrors.set(errors ?? []);
+     }
+
      async setTab(tab: string): Promise<void> {
           if (!TRUSTLINE_TAB.includes(tab as any)) return;
+          this.currencyValidationErrors.set([]);
+          this.specialValidationErrors.set([]);
           this.trustlineViewModelService.activeTab.set(tab as TrustlineActionTypes);
           this.trustlineUtilService.activeTab.set(tab as TrustlineActionTypes);
           this.clearInputFields();
@@ -553,7 +585,7 @@ export class TrustlinesComponent extends WalletDestinationBase implements OnInit
                }
           }
 
-          if (currentTab === 'issueCurrency' || currentTab === 'clawbackTokens') {
+          if (currentTab === 'sendCurrency' || currentTab === 'issueCurrency' || currentTab === 'clawbackTokens') {
                const destinationTag = this.xrplTxOptionsStore.destinationTag()?.trim();
                if (destinationTag && (!/^\d+$/.test(destinationTag) || Number(destinationTag) <= 0 || Number(destinationTag) > 4294967295)) {
                     this.toastService.error('Destination Tag must be a whole number between 1 and 4294967295.', AppConstants.TOAST.ERROR);
@@ -577,7 +609,7 @@ export class TrustlinesComponent extends WalletDestinationBase implements OnInit
                     includeFee: true,
                     includeLedgerInfo: true,
                     includeServerInfo: true,
-                    ...(currentTab === 'issueCurrency' || currentTab === 'clawbackTokens' ? { destination: destinationAddress } : {}),
+                    ...((currentTab === 'sendCurrency' || currentTab === 'issueCurrency' || currentTab === 'clawbackTokens') ? { destination: destinationAddress } : {}),
                });
                if (!env) throw new Error('Unable to get environment.');
           } catch (err: any) {
@@ -650,6 +682,9 @@ export class TrustlinesComponent extends WalletDestinationBase implements OnInit
                               txResult = await this.trustlineTransactionOrchestratorService.executeTrustlineTx('removeTrustline', config);
                               break;
                          case 'issueCurrency':
+                              txResult = await this.trustlineTransactionOrchestratorService.executeTrustlineTx('issueCurrency', config);
+                              break;
+                         case 'sendCurrency':
                               txResult = await this.trustlineTransactionOrchestratorService.executeTrustlineTx('issueCurrency', config);
                               break;
                          case 'clawbackTokens':
@@ -743,6 +778,13 @@ export class TrustlinesComponent extends WalletDestinationBase implements OnInit
                if (tab === 'removeTrustline') {
                     return 'Cannot remove trustline (balance > 0 or other restrictions)';
                }
+               if (tab === 'sendCurrency') {
+                    if (!this.currencyStoreService.currency()?.trim()) return 'Please select a currency.';
+                    if (!this.currencyStoreService.issuer()?.trim()) return 'Please select an issuer.';
+                    if (this.currencyStoreService.amount() === null || Number(this.currencyStoreService.amount()) <= 0) return 'Please enter a positive amount.';
+                    if (!xrpl.isValidAddress(this.selectedDestinationAddress()?.trim())) return 'Please enter or select a valid destination address.';
+                    return 'Please complete all required send fields.';
+               }
                if (tab === 'issueCurrency') {
                     if (!this.currencyStoreService.currency()?.trim()) return 'Please select a currency.';
                     if (!this.currencyStoreService.issuer()?.trim()) return 'Please select an issuer.';
@@ -751,7 +793,21 @@ export class TrustlinesComponent extends WalletDestinationBase implements OnInit
                     return 'Please complete all required issue fields.';
                }
                if (tab === 'clawbackTokens') {
-                    return 'You must be the issuer to clawback tokens';
+                    if (!this.trustlineViewModelService.isIssuerForSelected()) {
+                         return 'You must be the issuer to clawback tokens';
+                    }
+                    if (this.currencyStoreService.amount() === null || this.currencyStoreService.amount() === undefined || Number(this.currencyStoreService.amount()) <= 0) {
+                         return 'Please enter a positive clawback amount.';
+                    }
+                    const balanceText = String(this.trustlineViewModelService.displayedBalance()).replace(/,/g, '');
+                    const availableBalance = Math.abs(Number(balanceText));
+                    if (!Number.isFinite(availableBalance) || Number(this.currencyStoreService.amount()) > availableBalance) {
+                         return 'Clawback amount exceeds the available issued balance.';
+                    }
+                    if (!xrpl.isValidAddress(this.selectedDestinationAddress()?.trim())) {
+                         return 'Please enter or select a valid token holder address.';
+                    }
+                    return 'Please complete all required clawback fields.';
                }
                return 'Please fill required fields';
           }
@@ -769,7 +825,11 @@ export class TrustlinesComponent extends WalletDestinationBase implements OnInit
      }
 
      protected clearInputFields(): void {
-          if (this.xrplTxOptionsStore.isSimulateEnabled()) return;
+          this.currencyValidationErrors.set([]);
+          this.specialValidationErrors.set([]);
+          this.xrplTxOptionsStore.reset();
+          this.txUiService.toggleOptions(false);
+          this.txUiService.disableAdditionalFields();
           this.trustlineCurrencyService.clearFlagsValue(this.trustlineViewModelService.activeTab());
           this.currencyStoreService.setField('amount', null);
           this.xrplTxOptionsStore.setField('destinationTag', '');

@@ -13,7 +13,7 @@ export interface TrustlineFlagItem {
 }
 
 export type TrustlineFlagKey = 'tfSetfAuth' | 'tfSetNoRipple' | 'tfClearNoRipple' | 'tfSetFreeze' | 'tfClearFreeze' | 'tfSetDeepFreeze' | 'tfClearDeepFreeze';
-export type TrustlineActionTypes = 'setTrustline' | 'removeTrustline' | 'issueCurrency' | 'clawbackTokens' | 'addNewIssuers';
+export type TrustlineActionTypes = 'setTrustline' | 'removeTrustline' | 'sendCurrency' | 'issueCurrency' | 'clawbackTokens' | 'addNewIssuers';
 
 export type TrustlineDelegateAction = 'authorize' | 'freeze' | 'unfreeze';
 

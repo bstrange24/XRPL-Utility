@@ -116,25 +116,13 @@ export abstract class WalletDestinationBase extends PerformanceBaseComponent {
                     this.transactionDropdownService.resetDestinationSignals(this.selectedDestinationAddress, this.destinationSearchQuery);
                }
           });
-
-          effect(() => {
-               const currentAddr = this.currentAddress();
-               const selectedAddr = this.selectedDestinationAddress();
-
-               if (selectedAddr && currentAddr && selectedAddr === currentAddr) {
-                    // The selected destination just became the current wallet → clear it
-                    this.selectedDestinationAddress.set('');
-                    this.destinationSearchQuery.set('');
-                    this.transactionDropdownService.resetDestinationSignals(this.selectedDestinationAddress, this.destinationSearchQuery);
-               }
-          });
      }
 
      /** Subclass must implement to refresh credentials or permissioned domains */
      protected abstract refreshAccountObject(env: any): Promise<void>;
 
      /** Subclass must implement to clear input fields after a transaction */
-     protected abstract clearInputFields(): void;
+     protected abstract clearInputFields(clearTransactionPreview?: boolean): void;
 
      /** Optional override in subclass to handle refresh on selected index change */
      protected abstract onSelectedWalletIndexChange(): Promise<void>;
@@ -193,7 +181,7 @@ export abstract class WalletDestinationBase extends PerformanceBaseComponent {
           // Only refresh account info and balances if we are not in simulate mode, delete account or account config.
           if (!this.xrplTxOptionsStore.isSimulateEnabled() && !this.isAccountDelete() && !this.isAccountConfig()) {
                await this.refreshAfterTx(client, wallet, destination, issuer, extraEnvOptions);
-               this.clearInputFields();
+               this.clearInputFields(false);
           }
 
           return true;

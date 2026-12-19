@@ -412,7 +412,38 @@ describe('CreateCredentialsComponent', () => {
                          ledger_index: 'validated',
                     })
                );
-               // expect(toastService.success).toHaveBeenCalledWith('Credential is verified.', jasmine.any(Number), false);
+               expect(toastService.success).toHaveBeenCalledWith('Credential is verified.', jasmine.any(Number), false);
+          });
+
+          it('should show an error when a credential has not been accepted', async () => {
+               const request = jasmine.createSpy('request').and.resolveTo({
+                    result: {
+                         node: {
+                              LedgerEntryType: 'Credential',
+                              Issuer: 'rWallet1Issuer',
+                              Subject: mockWallet.classicAddress,
+                              Flags: 0,
+                         },
+                    },
+               });
+               txEnvironmentService.prepareTxEnvironment.and.resolveTo({
+                    client: { request } as any,
+                    wallet: mockWallet,
+                    ledgerInfo: { currentRippleTime: 1000 },
+               } as any);
+               selectedCredentialsSignal.set({
+                    index: 'credential-index',
+                    CredentialType: 'KYC',
+                    Issuer: 'rWallet1Issuer',
+                    Subject: mockWallet.classicAddress,
+               });
+               credentialIDSignal.set('credential-index');
+               credentialTypeSignal.set('KYC');
+               credentialViewModelService.activeTab.set('verifyCredential');
+
+               await component.performAction();
+
+               expect(toastService.error).toHaveBeenCalledWith('Credential has not been accepted.', jasmine.any(Number));
           });
      });
 

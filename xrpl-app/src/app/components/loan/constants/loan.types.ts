@@ -3,8 +3,8 @@ import { BaseTransaction, GlobalFlagsInterface, XRPLNumber } from 'xrpl/dist/npm
 // export type LoanActionTypes = 'createLoan' | 'modifyLoan' | 'payLoan' | 'deleteLoan' | 'impairLoan' | 'unimpairLoan' | 'defaultLoan';
 // export const LOAN_TAB = ['createLoan', 'modifyLoan', 'payLoan', 'deleteLoan', 'impairLoan', 'unimpairLoan', 'defaultLoan'] as const;
 
-export type LoanActionTypes = 'createLoan' | 'payLoan' | 'deleteLoan';
-export const LOAN_TAB = ['createLoan', 'payLoan', 'deleteLoan'] as const;
+export type LoanActionTypes = 'createLoan' | 'payLoan' | 'defaultLoan' | 'impairLoan' | 'unimpairLoan' | 'deleteLoan';
+export const LOAN_TAB = ['createLoan', 'payLoan', 'defaultLoan', 'impairLoan', 'unimpairLoan', 'deleteLoan'] as const;
 
 export interface LoanManageFlagsInterface extends GlobalFlagsInterface {
      tfLoanDefault?: boolean;

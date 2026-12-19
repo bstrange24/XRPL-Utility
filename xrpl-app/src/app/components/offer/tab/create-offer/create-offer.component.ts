@@ -1,7 +1,7 @@
-import { Component, inject, output, ChangeDetectionStrategy, signal, input, computed } from '@angular/core';
+import { Component, inject, output, ChangeDetectionStrategy, signal, input, computed, effect, ViewChild } from '@angular/core';
 import { toSignal } from '@angular/core/rxjs-interop';
 import { CommonModule } from '@angular/common';
-import { FormsModule } from '@angular/forms';
+import { FormsModule, NgModel } from '@angular/forms';
 import { LucideAngularModule } from 'lucide-angular';
 import { SelectItem, SelectSearchDropdownComponent } from '../../../shared/ui-components/select-search-dropdown/select-search-dropdown.component';
 import { OfferStoreService } from '../../../../services/offer/offer-store/offer-store.service';
@@ -12,14 +12,16 @@ import { AppConstants } from '../../../../core/app.constants';
 import { FieldHelperComponent } from '../../../shared/field-helper/field-helper.component';
 import { PermissionedDomainStoreService } from '../../../../services/permissioned-domain/permissioned-domain-store/permissioned-domain-store.service';
 import { DomainIdValidatorService } from '../../../../services/shared/validators/domain-id-validator/domain-id-validator.service';
-import { ValidationErrorsComponent } from '../../../shared/validation-errors/validation-errors.component';
 import { ThemeService } from '../../../../services/utils/theme/theme.service';
+import { FocusBorderDirective } from '../../../../services/shared/focus-border/focus-border.directive';
+import { InputIconsComponent } from '../../../shared/input-icons/input-icons.component';
+import * as xrpl from 'xrpl';
 
 @Component({
      selector: 'app-create-offer',
      standalone: true,
      changeDetection: ChangeDetectionStrategy.OnPush,
-     imports: [CommonModule, FormsModule, FieldHelperComponent, LucideAngularModule, SelectSearchDropdownComponent, NgIcon, ValidationErrorsComponent],
+     imports: [CommonModule, FormsModule, FieldHelperComponent, LucideAngularModule, SelectSearchDropdownComponent, NgIcon, FocusBorderDirective, InputIconsComponent],
      templateUrl: './create-offer.component.html',
      styleUrl: './create-offer.component.css',
 })
@@ -45,8 +47,13 @@ export class CreateOfferTabComponent {
      readonly weWantAmountChange = output<void>();
      readonly weSpendAmountChange = output<void>();
      readonly invertOrder = output<void>();
+     readonly validationErrorsChange = output<string[]>();
      readonly orderSwitchDisabled = input(false);
      readonly permissionedDomainItems = input<SelectItem[]>([]);
+     readonly resetTrigger = input<number>(0);
+     readonly amountResetTrigger = input<number>(0);
+     @ViewChild('weWantAmountControl') weWantAmountControl?: NgModel;
+     @ViewChild('weSpendAmountControl') weSpendAmountControl?: NgModel;
      selectedPermissionedDomainItem = computed(() => {
           const domainId = this.permissionedDomainStoreService.domainId();
           return this.permissionedDomainItems().find(item => item.id === domainId) ?? null;
@@ -76,6 +83,63 @@ export class CreateOfferTabComponent {
      showTakerPaysDomainIdHelper = signal(false);
      weWantAmountTouched = signal(false);
      weSpendAmountTouched = signal(false);
+     readonly createInteracted = signal(false);
+     readonly isWeWantCurrencyValid = signal(true);
+     readonly isWeWantIssuerValid = signal(true);
+     readonly isWeSpendCurrencyValid = signal(true);
+     readonly isWeSpendIssuerValid = signal(true);
+     readonly shouldShowWeWantIssuer = computed(() => this.offerStoreService.weWantCurrency() !== 'XRP');
+     readonly shouldShowWeSpendIssuer = computed(() => this.offerStoreService.weSpendCurrency() !== 'XRP');
+     private lastAmountResetTrigger = -1;
+     private lastResetTrigger = -1;
+     private suppressAmountTouched = false;
+
+     constructor() {
+          effect(() => {
+               this.validationErrorsChange.emit(this.validationErrorMessages());
+          });
+          effect(() => {
+               const trigger = this.resetTrigger();
+               if (trigger === this.lastResetTrigger) return;
+               this.lastResetTrigger = trigger;
+               if (trigger === 0) return;
+
+               this.suppressAmountTouched = true;
+               this.weWantAmountTouched.set(false);
+               this.weSpendAmountTouched.set(false);
+               this.createInteracted.set(false);
+               this.isWeWantCurrencyValid.set(true);
+               this.isWeWantIssuerValid.set(true);
+               this.isWeSpendCurrencyValid.set(true);
+               this.isWeSpendIssuerValid.set(true);
+               queueMicrotask(() => {
+                    this.weWantAmountControl?.reset('');
+                    this.weSpendAmountControl?.reset('');
+                    this.suppressAmountTouched = false;
+               });
+          });
+
+          effect(() => {
+               const trigger = this.amountResetTrigger();
+               if (trigger === this.lastAmountResetTrigger) return;
+               this.lastAmountResetTrigger = trigger;
+               if (trigger === 0) return;
+
+               this.suppressAmountTouched = true;
+               this.weWantAmountTouched.set(false);
+               this.weSpendAmountTouched.set(false);
+               this.createInteracted.set(false);
+               this.isWeWantCurrencyValid.set(true);
+               this.isWeWantIssuerValid.set(true);
+               this.isWeSpendCurrencyValid.set(true);
+               this.isWeSpendIssuerValid.set(true);
+               queueMicrotask(() => {
+                    this.weWantAmountControl?.reset('');
+                    this.weSpendAmountControl?.reset('');
+                    this.suppressAmountTouched = false;
+               });
+          });
+     }
 
      private isValidAmount(value: string): boolean {
           const trimmed = value?.trim() ?? '';
@@ -93,14 +157,20 @@ export class CreateOfferTabComponent {
      }
 
      onWeWantAmountChange(value: string): void {
+          this.createInteracted.set(true);
           this.offerStoreService.setField('weWantAmount', value);
-          this.weWantAmountTouched.set(value.trim().length > 0);
+          if (!this.suppressAmountTouched) {
+               this.weWantAmountTouched.set(true);
+          }
           this.weWantAmountChange.emit();
      }
 
      onWeSpendAmountChange(value: string): void {
+          this.createInteracted.set(true);
           this.offerStoreService.setField('weSpendAmount', value);
-          this.weSpendAmountTouched.set(value.trim().length > 0);
+          if (!this.suppressAmountTouched) {
+               this.weSpendAmountTouched.set(true);
+          }
           this.weSpendAmountChange.emit();
      }
 
@@ -112,16 +182,93 @@ export class CreateOfferTabComponent {
           this.onWeSpendAmountChange('');
      }
 
+     onWeWantAmountBlur(): void {
+          if (!this.suppressAmountTouched) {
+               this.weWantAmountTouched.set(true);
+          }
+     }
+
+     onWeSpendAmountBlur(): void {
+          if (!this.suppressAmountTouched) {
+               this.weSpendAmountTouched.set(true);
+          }
+     }
+
      amountValidationErrors = () => {
           const errors: string[] = [];
-          if (this.isWeWantAmountInvalid()) {
+          if (this.weWantAmountTouched() && !this.offerStoreService.weWantAmount().trim()) {
+               errors.push('Amount – Taker Gets is required.');
+          } else if (this.isWeWantAmountInvalid()) {
                errors.push('Amount – Taker Gets must be a positive number.');
           }
-          if (this.isWeSpendAmountInvalid()) {
+          if (this.weSpendAmountTouched() && !this.offerStoreService.weSpendAmount().trim()) {
+               errors.push('Amount – Taker Pays is required.');
+          } else if (this.isWeSpendAmountInvalid()) {
                errors.push('Amount – Taker Pays must be a positive number.');
           }
-          return errors;
+          return [...new Set(errors)];
      };
+
+     validationErrorMessages = computed(() => {
+          if (!this.createInteracted()) return [];
+
+          const errors: string[] = [...this.amountValidationErrors()];
+          if (!this.isWeWantCurrencyValid()) errors.push('No matching currency code found.');
+          if (!this.isWeSpendCurrencyValid()) errors.push('No matching currency code found.');
+          if (this.offerStoreService.weWantCurrency() !== 'XRP' && !this.offerStoreService.weWantIssuer()) {
+               errors.push('Issuer address is invalid.');
+          }
+          if (this.offerStoreService.weSpendCurrency() !== 'XRP' && !this.offerStoreService.weSpendIssuer()) {
+               errors.push('Issuer address is invalid.');
+          }
+
+          const wantCurrency = this.offerStoreService.weWantCurrency();
+          const spendCurrency = this.offerStoreService.weSpendCurrency();
+          const wantIssuer = this.offerStoreService.weWantIssuer();
+          const spendIssuer = this.offerStoreService.weSpendIssuer();
+          if (wantCurrency && spendCurrency && wantCurrency.toUpperCase() === spendCurrency.toUpperCase()) {
+               if (wantCurrency === 'XRP' || wantIssuer.toLowerCase() === spendIssuer.toLowerCase()) {
+                    errors.push('Taker Gets and Taker Pays must be different assets.');
+               }
+          }
+          return [...new Set(errors)];
+     });
+
+     onWeWantCurrencyValidationChange(isValid: boolean): void {
+          this.isWeWantCurrencyValid.set(isValid);
+     }
+
+     onWeWantIssuerValidationChange(isValid: boolean): void {
+          this.isWeWantIssuerValid.set(isValid);
+     }
+
+     onWeSpendCurrencyValidationChange(isValid: boolean): void {
+          this.isWeSpendCurrencyValid.set(isValid);
+     }
+
+     onWeSpendIssuerValidationChange(isValid: boolean): void {
+          this.isWeSpendIssuerValid.set(isValid);
+     }
+
+     onWeWantIssuerSearchChange(query: string): void {
+          this.createInteracted.set(true);
+          const value = query?.trim() ?? '';
+          const valid = !value || xrpl.isValidAddress(value);
+          this.isWeWantIssuerValid.set(valid);
+          if (!value || !valid) {
+               this.offerStoreService.setField('weWantIssuer', '');
+          }
+     }
+
+     onWeSpendIssuerSearchChange(query: string): void {
+          this.createInteracted.set(true);
+          const value = query?.trim() ?? '';
+          const valid = !value || xrpl.isValidAddress(value);
+          this.isWeSpendIssuerValid.set(valid);
+          if (!value || !valid) {
+               this.offerStoreService.setField('weSpendIssuer', '');
+          }
+     }
 
      readonly offerFlagsConfig = [
           { key: 'isPassive' as const, title: 'Passive', desc: 'The offer does not consume offers that exactly match it, and instead becomes an Offer object in the ledger.' },

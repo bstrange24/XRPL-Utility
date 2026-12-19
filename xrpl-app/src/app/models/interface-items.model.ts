@@ -78,6 +78,10 @@ export interface MptDisplayItem {
      id: string;
      display: string;
      secondary: string;
+     title?: string;
+     icon?: string;
+     badge?: string;
+     badgeTone?: 'green' | 'blue' | 'orange' | 'red' | 'gray';
 }
 
 export interface MPTokenIssuance {

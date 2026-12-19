@@ -211,7 +211,7 @@ export class TrustlinesSummaryComponent {
      summaryText = computed(() => {
           const data = this.info();
           if (!data) return '';
-          if (data.isLoading) return ' loading trustlines...';
+          if (data.isLoading) return '';
           if (data.trustlineCount === 0) {
                return data.emptyMessage || 'No trustlines found.';
           }
@@ -223,7 +223,7 @@ export class TrustlinesSummaryComponent {
           const query = this.searchQuery();
           const quickFilter = this.activeQuickFilter();
 
-          if (info?.isLoading) return 'Loading trustlines...';
+          if (info?.isLoading) return '';
           if (!info) return 'No trustline data available.';
           if (query && this.sortedTrustlines().length === 0) {
                return `No trustlines matching "${query}"`;

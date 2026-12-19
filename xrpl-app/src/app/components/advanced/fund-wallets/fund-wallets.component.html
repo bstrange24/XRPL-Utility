@@ -6,11 +6,11 @@
      <p class="fund-wallets-subtitle">Run wallet funding script with the arguments below.</p>
 </header>
 
-<section class="fund-wallets-page">
+<section class="fund-wallets-page card-section card-section--divided stack">
      <fieldset class="fund-wallets-fieldset" [disabled]="running()">
           <div class="fund-wallets-grid">
                <!-- Row 1: Network + custom URL -->
-               <div class="fund-wallets-field fund-wallets-field--full">
+               <div class="fund-wallets-field fund-wallets-field--full field-stack">
                     <label for="fund-network">Network (-network)</label>
                     <select id="fund-network" [ngModel]="networkPreset" (ngModelChange)="onNetworkPresetChange($event)">
                          <option value="devnet">Devnet - wss://s.devnet.rippletest.net:51233</option>
@@ -23,7 +23,7 @@
                </div>
 
                @if (networkPreset === 'custom') {
-               <div class="fund-wallets-field fund-wallets-field--full">
+               <div class="fund-wallets-field fund-wallets-field--full field-stack">
                     <label for="fund-custom-network">Custom network URL</label>
                     <div class="fund-wallets-inline-action">
                          <input id="fund-custom-network" [(ngModel)]="customNetwork" placeholder="wss://example-rpc.example:51233" />
@@ -33,18 +33,18 @@
                }
 
                <!-- Row 2: Numeric params -->
-               <div class="fund-wallets-field">
+               <div class="fund-wallets-field field-stack">
                     <label for="fund-count">Wallets per recipient (-numberOfWallets)</label>
                     <input id="fund-count" type="number" min="1" [(ngModel)]="numberOfWallets" />
                </div>
 
-               <div class="fund-wallets-field">
+               <div class="fund-wallets-field field-stack">
                     <label for="fund-concurrency">Concurrency (-concurrency)</label>
                     <input id="fund-concurrency" type="number" min="1" [(ngModel)]="concurrency" />
                </div>
 
                <!-- Row 3: Recipients card -->
-               <div class="fund-wallets-field fund-wallets-field--full fund-wallets-recipients">
+               <div class="fund-wallets-field fund-wallets-field--full fund-wallets-recipients card-section card-section--divided stack">
                     <div class="fund-wallets-recipients-header">
                          <label for="fund-wallet-search">Recipient addresses (-recWallets)</label>
                          <span class="fund-wallets-count">{{ recipients.length }} selected</span>

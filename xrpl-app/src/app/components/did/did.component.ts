@@ -47,6 +47,8 @@ import { ButtonTooltipComponent } from '../shared/button-tooltip/button-tooltip.
      changeDetection: ChangeDetectionStrategy.OnPush,
 })
 export class DidComponent extends WalletDestinationBase implements OnInit, AfterViewInit, OnDestroy {
+     private didLoadSequence = 0;
+
      @ViewChild('didDocumentEditor') didDocumentEditor!: JsonEditorComponent;
      @ViewChild('uriEditor') uriEditor!: JsonEditorComponent;
      @ViewChild('didDataEditor') didDataEditor!: JsonEditorComponent;
@@ -72,15 +74,7 @@ export class DidComponent extends WalletDestinationBase implements OnInit, After
      ngOnInit(): void {
           this.didViewModelService.activeTab.set('setDid');
           this.applyTabFromQueryParam(this.route, DID_TAB, tab => this.setTab(tab));
-          this.didUtilService.populateDidDefaultData();
-
-          // Initial setup
           this.setRightPanel();
-
-          // Force load credentials
-          // if (this.hasWallets()) {
-          //      this.getDidForAccount(true);
-          // }
      }
 
      ngOnDestroy() {
@@ -93,6 +87,9 @@ export class DidComponent extends WalletDestinationBase implements OnInit, After
 
      private readonly updateRightPanelEffect = effect(() => {
           const wallet = this.currentWallet();
+          this.didViewModelService.activeTab();
+          this.didStoreService.existingDid();
+          this.isSummaryLoading();
           if (wallet?.address) {
                this.setRightPanel();
           }
@@ -117,8 +114,19 @@ export class DidComponent extends WalletDestinationBase implements OnInit, After
 
      hasNoExistingDid = computed(() => this.didStoreService.existingDid().length <= 0);
 
+     actionButtonText = computed(() => {
+          if (this.isSummaryLoading()) return 'Loading DID...';
+          const tab = this.didViewModelService.activeTab();
+          if (tab === 'deleteDid') return 'Delete DID';
+          return this.hasNoExistingDid() ? 'Set DID' : 'Update DID';
+     });
+
      protected async onSelectedWalletIndexChange(): Promise<void> {
           this.rightPanelService.resetFilters();
+          this.didStoreService.setField('didDocumentData', '');
+          this.didStoreService.setField('uriData', '');
+          this.didStoreService.setField('didData', '');
+          this.didStoreService.setField('didFieldsDirty', false);
           await this.getDidForAccount();
      }
 
@@ -129,20 +137,23 @@ export class DidComponent extends WalletDestinationBase implements OnInit, After
      selectWallet(wallet: Wallet): void {
           if (wallet?.address === this.currentWallet()?.address) return;
 
+         this.didStoreService.setField('didDocumentData', '');
+         this.didStoreService.setField('uriData', '');
+         this.didStoreService.setField('didData', '');
+         this.didStoreService.setField('didFieldsDirty', false);
           this.currentWallet.set(wallet);
-          this.didUtilService.populateDidDefaultData();
      }
 
      async setTab(tab: string): Promise<void> {
           if (!DID_TAB.includes(tab as any)) return;
           this.didViewModelService.activeTab.set(tab as DidTxType);
-          this.didUtilService.populateDidDefaultData();
           this.txUiService.clearAllOptionsAndMessages();
-          if (this.hasWallets()) await this.getDidForAccount();
+          this.setRightPanel();
      }
 
      async getDidForAccount(forceRefresh = false): Promise<void> {
           const address = this.walletManager.getSelectedWallet()?.classicAddress ?? '';
+          const sequence = ++this.didLoadSequence;
           this.isSummaryLoading.set(true);
           this.didStoreService.setField('existingDid', []);
           if (!forceRefresh) this.tryPrePopulateFromCache(address);
@@ -156,17 +167,17 @@ export class DidComponent extends WalletDestinationBase implements OnInit, After
                try {
                     const env = await this.txEnvironmentService.getValidatedEnvironment(forceRefresh);
                     if (!env) throw new Error('Unable to get environment.');
-                    if (this.walletManagerService.getSelectedWallet()?.classicAddress !== address) return;
+                    if (sequence !== this.didLoadSequence || this.walletManagerService.getSelectedWallet()?.classicAddress !== address) return;
 
                     this.refreshAccountObject(env);
                     this.updateSharedObjectsStore(env);
                     this.acccountDataService.refreshUiState(env.wallet, env.accountInfo, env.accountObjects);
                } catch (error: any) {
-                    if (this.walletManagerService.getSelectedWallet()?.classicAddress !== address) return;
+                    if (sequence !== this.didLoadSequence || this.walletManagerService.getSelectedWallet()?.classicAddress !== address) return;
                     console.error('Error in getDidForAccount:', error);
                     this.toastService.error(error.message || 'Error getting did detail', AppConstants.TOAST.ERROR);
                } finally {
-                    if (this.walletManagerService.getSelectedWallet()?.classicAddress === address) {
+                    if (sequence === this.didLoadSequence && this.walletManagerService.getSelectedWallet()?.classicAddress === address) {
                          this.isSummaryLoading.set(false);
                          this.txUiService.resetCurrentStepToIdle();
                     }
@@ -177,6 +188,15 @@ export class DidComponent extends WalletDestinationBase implements OnInit, After
      async performAction(): Promise<void> {
           const currentTab = this.didViewModelService.activeTab();
           const wallet = this.currentWallet();
+
+          if (currentTab === 'setDid' && !this.canPerformAction()) {
+               this.toastService.error('Enter at least one valid DID field.', AppConstants.TOAST.ERROR);
+               return;
+          }
+          if (currentTab === 'deleteDid' && this.hasNoExistingDid()) {
+               this.toastService.error('No DID exists to delete.', AppConstants.TOAST.ERROR);
+               return;
+          }
 
           let env: any = null;
           try {
@@ -207,15 +227,13 @@ export class DidComponent extends WalletDestinationBase implements OnInit, After
                extra: {},
           };
 
-          let txResult: { success: boolean; hash?: string; error?: string } | null = null;
-
-          await this.withPerf('performAction', async () => {
+          const txResult = await this.withPerf<{ success: boolean; hash?: string; error?: string } | null>('performAction', async () => {
                try {
-                    txResult = await this.didTransactionOrchestratorService.executeDidTx(currentTab, config);
+                    return await this.didTransactionOrchestratorService.executeDidTx(currentTab, config);
                } catch (error: any) {
                     console.error(`[${currentTab}] execution failed:`, error);
                     this.toastService.error(error.message || 'Transaction failed', AppConstants.TOAST.ERROR);
-                    return;
+                    return null;
                }
           });
 
@@ -224,9 +242,24 @@ export class DidComponent extends WalletDestinationBase implements OnInit, After
                return;
           }
 
-          await this.handleTxResult(txResult, env.client, env.wallet, '');
+          if (!txResult.success) return;
+
+          if (!this.xrplTxOptionsStore.isSimulateEnabled()) {
+               await this.refreshDidAfterTransaction(env.wallet);
+               this.clearInputFields();
+          }
 
           this.txUiService.resetCurrentStepToIdle();
+     }
+
+     private async refreshDidAfterTransaction(wallet: any): Promise<void> {
+          const env = await this.txEnvironmentService.prepareTxEnvironment({
+               includeAccountObject: true,
+               forceRefresh: true,
+          });
+          this.refreshAccountObject(env);
+          this.updateSharedObjectsStore(env);
+          this.acccountDataService.refreshUiState(wallet, env.accountInfo ?? null, env.accountObjects);
      }
 
      protected override handleCachedAccountObjects(accountObjects: any, _address: string): void {
@@ -267,6 +300,7 @@ export class DidComponent extends WalletDestinationBase implements OnInit, After
                     info: this.didViewModelService.infoData(),
                     infoPanelExpanded: signal(true),
                     resetTrigger: this.rightPanelService.resetTrigger(),
+                    loading: this.isSummaryLoading(),
                },
 
                mainComponent: DidRequirementsInfoComponent,

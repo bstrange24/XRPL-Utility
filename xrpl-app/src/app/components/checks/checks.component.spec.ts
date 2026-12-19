@@ -14,6 +14,7 @@ import { TrustlineCurrencyService } from '../../services/trustlines/trustline-cu
 import { CurrencyStoreService } from '../../services/currency/currency-store/currency-store.service';
 import { TrustlineStoreService } from '../../services/trustlines/trustline-store/trustline-store.service';
 import { TrustlineUtilService } from '../../services/trustlines/trustline-utils/trustline-util.service';
+import { PermissionedDomainStoreService } from '../../services/permissioned-domain/permissioned-domain-store/permissioned-domain-store.service';
 import { ValidationService } from '../../services/utils/validation/transaction-validation-rule.service';
 import { XrplTransactionOrchestratorService } from '../../services/xrpl-transaction-orchestrator/xrpl-transaction-orchestrator.service';
 import { XrplTransactionService } from '../../services/xrpl-transactions/xrpl-transaction.service';
@@ -73,6 +74,7 @@ describe('SendChecksComponent', () => {
           infoPanelExpanded: signal(false),
           explorerUrl: signal('https://testnet.xrpl.org/'),
           clearAllOptionsAndMessages: jasmine.createSpy('clearAllOptionsAndMessages'),
+          clearTxResultsHash: jasmine.createSpy('clearTxResultsHash'),
           clearAllFields: jasmine.createSpy('clearAllFields'),
           disableAdditionalFields: jasmine.createSpy('disableAdditionalFields'),
           resetCurrentStepToIdle: jasmine.createSpy('resetCurrentStepToIdle'),
@@ -216,6 +218,7 @@ describe('SendChecksComponent', () => {
                               getExistingChecks: jasmine.createSpy('getExistingChecks').and.returnValue([]),
                               getCashableChecks: jasmine.createSpy('getCashableChecks').and.returnValue([]),
                               getCancelableChecks: jasmine.createSpy('getCancelableChecks').and.returnValue([]),
+                              clearSelectedCheck: jasmine.createSpy('clearSelectedCheck'),
                               onCheckSelected: jasmine.createSpy('onCheckSelected'),
                               onCheckSelectedInUi: jasmine.createSpy('onCheckSelectedInUi'),
                               isCheckExpired: jasmine.createSpy('isCheckExpired').and.returnValue(false),
@@ -246,6 +249,7 @@ describe('SendChecksComponent', () => {
                     { provide: TrustlineCurrencyService, useValue: trustlineCurrencyMock },
                     { provide: TrustlineStoreService, useValue: { outstandingIOUCollapsed: signal(false), setField: jasmine.createSpy('setField'), reset: jasmine.createSpy('reset'), getAll: jasmine.createSpy('getAll').and.returnValue({}) } },
                     { provide: TrustlineUtilService, useValue: { loadTrustlines: jasmine.createSpy().and.resolveTo() } },
+                    { provide: PermissionedDomainStoreService, useValue: { resetDomainFields: jasmine.createSpy('resetDomainFields'), setField: jasmine.createSpy('setField'), domainId: signal('') } },
                     { provide: ValidationService, useValue: { validate: jasmine.createSpy().and.resolveTo([]) } },
                     { provide: XrplTransactionOrchestratorService, useValue: {} },
                     {
@@ -403,7 +407,7 @@ describe('SendChecksComponent', () => {
           });
      });
 
-     it('should call getCheckByCheckId for cashCheck', async () => {
+     it('should read the cash check from the prepared environment', async () => {
           // Get the service from TestBed
           const xrplService = TestBed.inject(XrplTransactionService) as any;
 
@@ -412,18 +416,14 @@ describe('SendChecksComponent', () => {
           // Mock the checkIdField to return a value
           checksStoreMock.checkIdField = jasmine.createSpy('checkIdField').and.returnValue('check123');
 
-          // Mock the getCheckByCheckId method
-          xrplService.getCheckByCheckId = jasmine.createSpy('getCheckByCheckId').and.resolveTo({
-               Account: 'rIssuer',
-               Expiration: 999999999,
-          });
+          xrplService.getCheckByCheckId = jasmine.createSpy('getCheckByCheckId');
 
           // Ensure component has reference to the service
           (component as any).xrplService = xrplService;
 
           await component.performAction();
 
-          expect(xrplService.getCheckByCheckId).toHaveBeenCalled();
+          expect(xrplService.getCheckByCheckId).not.toHaveBeenCalled();
      });
 
      describe('getChecks', () => {
@@ -591,6 +591,14 @@ describe('SendChecksComponent', () => {
                await component.setTab('cashCheck');
                expect(vmMock.activeTab()).toBe('cashCheck');
           });
+
+           it('should not reload checks when switching tabs', async () => {
+                spyOn(component, 'getChecks').and.resolveTo();
+
+                await component.setTab('cashCheck');
+
+                expect(component.getChecks).not.toHaveBeenCalled();
+           });
 
           it('should ignore invalid tab values', async () => {
                vmMock.activeTab.set('createCheck');

@@ -66,8 +66,7 @@ export class VaultViewModelService {
 
      constructor() {
           effect(() => {
-               const info = this.infoData();
-               console.log('Info data changed:', info?.vaultCount, info?.vaultsToShow?.length);
+               this.infoData();
           });
      }
 
@@ -144,8 +143,6 @@ export class VaultViewModelService {
 
           const existingVaults = this.vaultStoreService.existingVaults() || [];
           const activeTab = this.activeTab();
-          console.log('Computing infoData, vaults count:', existingVaults.length);
-          console.log('Computing infoData, activeTab:', activeTab);
 
           const walletAddress = this.currentWalletData()?.address || '';
           const ownedVaults = (this.vaultStoreService.existingVaults() || []).filter(vault => vault.isOwned !== false && vault.isParticipating !== true && (vault.owner === walletAddress || vault.sender === walletAddress));
@@ -180,9 +177,6 @@ export class VaultViewModelService {
           // Resolved participant vaults come from held share MPT issuances.
           const allVaultsToShow = [...enrichedOwned, ...participatingVaultsFromStore];
           const vaultsToShow = this.getVaultsForTab(allVaultsToShow, activeTab);
-
-          console.log('Owned vaults:', enrichedOwned.length);
-          console.log('Total vaultsToShow:', allVaultsToShow.length);
 
           return {
                walletName: wallet.name,
@@ -365,13 +359,6 @@ export class VaultViewModelService {
                          allMpts.push(mpt);
                     }
                });
-
-               // Log what we found
-               console.log('Total MPTs found:', allMpts.length);
-               console.log(
-                    'Share MPTs (with VaultID):',
-                    allMpts.filter(m => m.VaultID || m.vault_id || m.VaultSequence)
-               );
 
                this.mptStoreService.setField('existingMpts', allMpts);
                await this.resolveParticipatingVaults(env);

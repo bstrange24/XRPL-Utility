@@ -1,5 +1,5 @@
 import { CommonModule } from '@angular/common';
-import { ChangeDetectionStrategy, Component, inject, input, signal, WritableSignal } from '@angular/core';
+import { ChangeDetectionStrategy, Component, effect, inject, input, output, signal, WritableSignal } from '@angular/core';
 import { FormsModule } from '@angular/forms';
 import { NgIcon } from '@ng-icons/core';
 
@@ -10,6 +10,7 @@ import { SelectItem, SelectSearchDropdownComponent } from '../../../shared/ui-co
 import { SPONSORSHIP_FIELD_HELPERS, SPONSORSHIP_ROLE } from '../../constants/sponsorship.constants';
 import { SponsorshipFormState } from '../../constants/sponsorship.types';
 import { LucideAngularModule } from 'lucide-angular';
+import * as xrpl from 'xrpl';
 
 @Component({
      selector: 'app-sponsorship-delete',
@@ -20,6 +21,8 @@ import { LucideAngularModule } from 'lucide-angular';
 })
 export class SponsorshipDeleteComponent {
      readonly store = inject(SponsorshipStoreService);
+     readonly validationChange = output<string[]>();
+     private readonly hasInteracted = signal(false);
      readonly destinationItems = input.required<SelectItem[]>();
      readonly sponseeSearchQuery = signal('');
      readonly fieldHelpers = SPONSORSHIP_FIELD_HELPERS;
@@ -46,11 +49,13 @@ export class SponsorshipDeleteComponent {
      }
 
      onSponseeSearchQueryChange(query: string): void {
+          this.hasInteracted.set(true);
           this.sponseeSearchQuery.set(query);
           if (query) this.setField('counterpartyAddress', query);
      }
 
      onSponseeSelected(item: SelectItem | null): void {
+          this.hasInteracted.set(true);
           this.setField('counterpartyAddress', item?.id ?? '');
      }
 
@@ -62,5 +67,16 @@ export class SponsorshipDeleteComponent {
 
      toggleHelper(helper: WritableSignal<boolean>): void {
           helper.update(value => !value);
+     }
+
+     constructor() {
+          effect(() => {
+               if (!this.hasInteracted()) {
+                    this.validationChange.emit([]);
+                    return;
+               }
+               const address = this.store.counterpartyAddress().trim();
+               this.validationChange.emit(address && xrpl.isValidAddress(address) ? [] : ['Counterparty account must be a valid XRPL address.']);
+          });
      }
 }

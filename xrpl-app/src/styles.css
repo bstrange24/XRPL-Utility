@@ -414,7 +414,7 @@ html:not(.dark) .flatpickr-day.endRange:hover {
 @layer components {
 
      .section-heading {
-          @apply mb-5 font-semibold text-gray-900 flex items-center gap-2;
+          @apply mb-0 font-semibold text-gray-900 flex items-center gap-2;
           color: var(--text-primary);
      }
 
@@ -432,6 +432,11 @@ html:not(.dark) .flatpickr-day.endRange:hover {
      .section-heading-icon-green {
           @apply w-5 h-5 icon-green-700;
           color: var(--icon-green);
+     }
+
+     .section-heading-icon-purple {
+          @apply w-5 h-5 icon-purple-700;
+          color: var(--icon-purple);
      }
 
      .section-heading-icon-blue {
@@ -452,6 +457,11 @@ html:not(.dark) .flatpickr-day.endRange:hover {
      .section-heading-icon-green {
           @apply w-5 h-5 icon-green-700;
           color: var(--icon-green);
+     }
+
+     .section-heading-icon-purple {
+          @apply w-5 h-5 icon-purple-700;
+          color: var(--icon-purple);
      }
 }
 
@@ -740,7 +750,7 @@ html.dark body app-select-search-dropdown textarea.border-red-500 {
    ============================================ */
 @layer base {
      html {
-          font-size: 15.0px;
+          font-size: 16px;
           scrollbar-gutter: stable;
      }
 }
@@ -749,13 +759,6 @@ body {
      font-family: 'Inter', system-ui, -apple-system, sans-serif;
      font-size: 1rem;
      line-height: 1.5;
-}
-
-/* Optional: Make it even tighter on larger screens */
-@media (min-width: 1024px) {
-     html {
-          font-size: 14px;
-     }
 }
 
 /* Form inputs */
@@ -768,12 +771,23 @@ body {
    ============================================ */
 :root {
      /* Light theme (default) */
+     --space-1: 4px;
+     --space-2: 8px;
+     --space-3: 12px;
+     --space-4: 16px;
+     --space-5: 20px;
+     --space-6: 24px;
+     --space-8: 32px;
+     --stack-gap: var(--space-6);
+     --field-gap: var(--space-2);
+     --card-padding: var(--space-5);
      --bg-primary: #ffffff;
      --bg-secondary: #f9fafb;
      --text-primary: #111827;
      --text-secondary: #6b7280;
      --icon-tan: #d6b37a;
      --icon-green: #16a34a;
+     --icon-purple: #a855f7;
      --icon-blue: #2563eb;
      --icon-red: #dc2626;
      --icon-cyan: #d6b37a;
@@ -823,6 +837,10 @@ body {
      color: var(--icon-green);
 }
 
+.icon-purple-700 {
+     color: var(--icon-purple);
+}
+
 .icon-blue-700 {
      color: var(--icon-blue);
 }
@@ -836,6 +854,106 @@ body {
 }
 
 /* Shared component primitives */
+.stack,
+.card-stack,
+.field-stack {
+     display: flex;
+     flex-direction: column;
+}
+
+.stack {
+     gap: var(--stack-gap);
+}
+
+.card-stack {
+     gap: var(--stack-gap);
+}
+
+.card-stack--flush {
+     gap: var(--stack-gap);
+}
+
+.field-stack {
+     gap: var(--field-gap);
+}
+
+.card-section {
+     margin: 0;
+     padding: 0;
+     border: 0;
+     border-radius: var(--radius-card);
+     background: transparent;
+}
+
+.card-section--divided>.stack {
+     border-top: 1px solid var(--border-color);
+     padding: var(--space-4);
+     padding-bottom: var(--space-2);
+}
+
+.card-section--divided.stack {
+     border-top: 1px solid var(--border-color);
+     border-top-width: 1px !important;
+     border-top-style: solid !important;
+     border-radius: 0;
+     padding: var(--space-4);
+}
+
+.dark .card-section--divided>.stack {
+     border-top-color: var(--dark-border);
+}
+
+.card-stack--flush>.card-section {
+     border: 0;
+     border-radius: 0;
+     background: transparent;
+}
+
+/* Dedicated primitive for optional-fields strips across all pages. */
+.option-section-card {
+     gap: var(--field-gap) !important;
+     border-left: 0 !important;
+     border-right: 0 !important;
+     border-top: 1px solid var(--border-color) !important;
+     border-bottom: 1px solid var(--border-color) !important;
+     border-radius: 0 !important;
+     padding: 0.75rem var(--space-4) !important;
+}
+
+.option-section-card>.options {
+     min-height: 2rem;
+}
+
+.dark .option-section-card {
+     border-top-color: var(--dark-border) !important;
+     border-bottom-color: var(--dark-border) !important;
+}
+
+/* Final divided-section authority: every page/tab using this primitive has the same shell. */
+html body .card-section.card-section--divided.stack {
+     gap: var(--field-gap) !important;
+     border-left: 0 !important;
+     border-right: 0 !important;
+     border-top: 1px solid var(--border-color) !important;
+     border-bottom: 1px solid var(--border-color) !important;
+     border-radius: 0 !important;
+     padding: 0.75rem var(--space-4) !important;
+}
+
+html.dark body .card-section.card-section--divided.stack {
+     border-top-color: var(--dark-border) !important;
+     border-bottom-color: var(--dark-border) !important;
+}
+
+.card-stack--divided>.stack {
+     border-top: 1px solid var(--border-color);
+     padding: var(--space-4);
+}
+
+.dark .card-stack--divided>.stack {
+     border-top-color: var(--dark-border);
+}
+
 button,
 a,
 input,
@@ -1227,7 +1345,9 @@ app-tooltip-link button:focus-visible {
      position: sticky;
      bottom: 10px;
      z-index: 30;
-     margin-top: 16px;
+     /* margin-top: 16px; */
+     border-top: 1px solid var(--border-color);
+     padding-top: 15px;
      /* padding: 10px; */
      /* border: 1px solid #e2e8f0; */
      /* border-radius: 12px; */
@@ -1657,6 +1777,14 @@ label:hover .toggle-label {
 
 .side-by-side-fields {
      @apply grid grid-cols-1 gap-6 md:grid-cols-2;
+}
+
+.three-column-fields {
+     @apply grid grid-cols-1 gap-6 md:grid-cols-3;
+}
+
+.option-stack {
+     @apply grid grid-cols-1 gap-3;
 }
 
 .amm-mobile-side-heading {
@@ -2353,11 +2481,9 @@ pre code[class*="language-"] {
 }
 
 app-account-sponsorship app-sponsorship-manage h4.section-heading,
-app-account-sponsorship app-sponsorship-cosign h4.section-heading,
 app-account-sponsorship app-sponsorship-transfer h4.section-heading,
-app-account-sponsorship app-sponsorship-ledger h4.section-heading,
 app-account-sponsorship app-sponsorship-delete h4.section-heading {
-     margin-top: 0.5rem !important;
+     margin-top: 0 !important;
 }
 
 html:not(.dark) .app-main-grid {
@@ -2399,7 +2525,7 @@ html:not(.dark) .app-layout {
 .dark .context-inspector-header,
 .dark .transaction-options,
 .dark .wallet-drawer,
-.dark [class*="rounded-2xl"][class*="border"]:not(label):not(button):not(.opacity-60):not([class*="peer-checked"]):not(.transaction-options-panel):not(.raw-request):not(.raw-response):not(.transaction-request-summary):not(.transaction-response-summary):not(.summary-container-header):not(.bg-gray-50\/30):not(.bg-gray-50\/50) {
+.dark [class*="rounded-2xl"][class*="border"]:not(label):not(button):not(.opacity-60):not([class*="peer-checked"]):not(.transaction-options-panel):not(.raw-request):not(.raw-response):not(.transaction-request-summary):not(.transaction-response-summary):not(.summary-container-header):not(.bg-gray-50\/30):not(.bg-gray-50\/50):not(.dark-invoice-preview):not(.send-xrp-summary-card) {
      background: var(--dark-surface) !important;
      border-color: var(--dark-border) !important;
      color: var(--dark-text) !important;
@@ -3193,7 +3319,7 @@ body.scroll-locked .workspace-main .overflow-auto {
 
 .wallet-management-backdrop {
      position: fixed;
-     inset: 36px 0 0 0;
+     inset: 41px 0 0 0;
      z-index: 69;
      border: 0;
      background: rgba(15, 23, 42, 0.28);
@@ -3419,6 +3545,63 @@ body.scroll-locked .workspace-main .overflow-auto {
      margin: 0 14px 8px;
      border-radius: 9px;
      justify-content: center;
+}
+
+.account-selector-batch-actions {
+     width: calc(100% - 28px);
+     height: 38px;
+     margin: 0 14px 8px;
+     display: flex;
+     align-items: center;
+     gap: 8px;
+}
+
+.account-selector-batch-actions>button.btn-green-small {
+     flex: 1 1 auto;
+     height: 38px;
+     min-height: 38px;
+     border-radius: 9px;
+     font-size: 10.5px;
+     line-height: 14px;
+     font-weight: 500;
+}
+
+.account-selector-batch-actions>.wallet-generation-count {
+     width: 58px;
+     height: 38px;
+     flex: 0 0 58px;
+}
+
+html:not(.dark) .account-selector-batch-actions>button.btn-green-small {
+     background: #ffffff;
+     background-color: #ffffff;
+     border: 1px solid #16a34a;
+     color: #15803d;
+     box-shadow: none;
+}
+
+html:not(.dark) .account-selector-batch-actions>button.btn-green-small:hover {
+     background: #f0fdf4;
+     background-color: #f0fdf4;
+     border-color: #15803d;
+     color: #166534;
+}
+
+.dark .account-selector-batch-actions>button.btn-green-small,
+:host-context(.dark) .account-selector-batch-actions>button.btn-green-small {
+     background: rgba(34, 197, 94, 0.12) !important;
+     background-color: rgba(34, 197, 94, 0.12) !important;
+     border: 1px solid #22c55e !important;
+     color: #86efac !important;
+     box-shadow: none !important;
+}
+
+.dark .account-selector-batch-actions>button.btn-green-small:hover,
+:host-context(.dark) .account-selector-batch-actions>button.btn-green-small:hover {
+     background: rgba(34, 197, 94, 0.18) !important;
+     background-color: rgba(34, 197, 94, 0.18) !important;
+     border-color: #34d399 !important;
+     color: #bbf7d0 !important;
 }
 
 .account-selector-list {
@@ -3858,8 +4041,9 @@ html.dark .card-base label.relative.flex.cursor-pointer>div.h-5.w-5.border-gray-
 .dark app-transaction-options>div.transaction-options-panel,
 .dark app-transaction-options .transaction-options-panel,
 .dark app-transaction-options .transaction-options-panel.bg-white {
-     background: #111827 !important;
-     background-color: #111827 !important;
+     background: transparent !important;
+     background-color: transparent !important;
+     border: 0 !important;
      border-color: #334155 !important;
 }
 
@@ -3880,7 +4064,8 @@ html.dark .card-base label.relative.flex.cursor-pointer>div.h-5.w-5.border-gray-
 }
 
 .dark app-transaction-options>div.transaction-options-panel {
-     background: #111827 !important;
+     background: transparent !important;
+     border: 0 !important;
      border-color: #334155 !important;
 }
 
@@ -4069,6 +4254,27 @@ html.dark .card-base label.relative.flex.cursor-pointer>div.h-5.w-5.border-gray-
      background: var(--dark-surface-soft) !important;
 }
 
+html.dark body app-transaction-options-section .dark-invoice-preview {
+     background: #111827 !important;
+     background-color: #111827 !important;
+     border-color: var(--dark-border) !important;
+}
+
+html.dark body app-transaction-options-section .dark-invoice-preview .flex,
+html.dark body app-transaction-options-section .dark-invoice-preview .flex-1,
+html.dark body app-transaction-options-section .dark-invoice-preview .text-right,
+html.dark body app-transaction-options-section .dark-invoice-preview .text-secondary,
+html.dark body app-transaction-options-section .dark-invoice-preview .text-gray-500 {
+     background: #111827 !important;
+     background-color: #111827 !important;
+}
+
+html.dark body app-send-xrp-summary .send-xrp-summary-card {
+     background: #111827 !important;
+     background-color: #111827 !important;
+     border-color: #334155 !important;
+}
+
 .dark .page-heading,
 .dark app-transaction-options>div,
 .dark .main-button-section,
@@ -4240,6 +4446,10 @@ html.dark body .alert-error {
 html.dark body .alert-error .alert-content,
 html.dark body .alert-error .alert-icon {
      color: #fecaca !important;
+}
+
+app-validation-errors .alert-error.mb-0 {
+     margin-bottom: 23px !important;
 }
 
 /* Form errors use the dark heading/page surface in dark mode. */
@@ -4433,6 +4643,7 @@ html:not(.dark) textarea.ng-invalid.ng-touched {
 }
 
 @media (max-width: 767px) {
+
      app-transaction-previewer .raw-request-header,
      app-transaction-results .raw-response-header {
           flex-wrap: wrap;
@@ -4441,8 +4652,8 @@ html:not(.dark) textarea.ng-invalid.ng-touched {
           row-gap: 0.5rem;
      }
 
-     app-transaction-previewer .raw-request-header > .flex.items-center.gap-3,
-     app-transaction-results .raw-response-header > .flex.items-center.gap-3 {
+     app-transaction-previewer .raw-request-header>.flex.items-center.gap-3,
+     app-transaction-results .raw-response-header>.flex.items-center.gap-3 {
           min-width: 0;
           gap: 0.5rem;
           flex: 1 1 100%;
@@ -4453,8 +4664,8 @@ html:not(.dark) textarea.ng-invalid.ng-touched {
           flex-shrink: 0;
      }
 
-     app-transaction-previewer .raw-request-header > .flex.items-center.gap-2,
-     app-transaction-results .raw-response-header > .flex.items-center.gap-2 {
+     app-transaction-previewer .raw-request-header>.flex.items-center.gap-2,
+     app-transaction-results .raw-response-header>.flex.items-center.gap-2 {
           flex-shrink: 0;
           width: 100%;
           margin-left: 0;
@@ -6189,6 +6400,7 @@ html.dark body app-mpt-update .mpt-update-flag-row.mpt-update-immutable-enabled:
      border-radius: 0 !important;
      box-shadow: none !important;
 }
+
 /* Loan set flag card: dark-theme card and radio authority */
 html.dark body app-loan-set label.loan-set-option-card {
      border: 1px solid #334155 !important;
@@ -6284,4 +6496,74 @@ html.dark body app-trustline-flags .trustline-remove-card .trustline-flag-requir
 html.dark body app-trustline-flags .trustline-remove-card .trustline-flag-required div.mt-0\.5.text-xs.text-gray-500,
 html.dark body app-trustline-flags .trustline-remove-card .trustline-flag-required p.text-gray-500 {
      color: var(--dark-text-muted) !important;
+}
+
+html body app-escrow-lookup app-field-helper .helper-text-main-div {
+     margin-bottom: 8px;
+}
+
+/* Ticket delete dropdown: dark-red selected rows only. */
+html.dark body .ticket-dropdown-row:has(input[type="checkbox"]:checked) {
+     background: var(--dark-surface-raised) !important;
+     border-color: var(--dark-border) !important;
+}
+
+html:not(.dark) body .ticket-dropdown-row:has(input[type="checkbox"]:checked) {
+     background: transparent !important;
+     border-color: transparent !important;
+}
+
+html:not(.dark) body .ticket-dropdown-row input[type="checkbox"] {
+     accent-color: #22c55e !important;
+}
+
+/* Cancel Offer dropdown and clear styling mirrors Ticket delete. */
+html.dark body button.offer-clear-all:hover {
+     background: #450a0a !important;
+     background-color: #450a0a !important;
+     color: #fff !important;
+}
+
+html.dark body button.offer-dropdown-clear {
+     background: transparent !important;
+     background-color: transparent !important;
+     border: 0 !important;
+     border-color: transparent !important;
+     color: #f87171 !important;
+     opacity: 1 !important;
+}
+
+html.dark body button.offer-dropdown-clear:hover:not(:disabled) {
+     background: #450a0a !important;
+     background-color: #450a0a !important;
+     color: #fff !important;
+}
+
+html.dark body .offer-dropdown-row:has(input[type="checkbox"]:checked) {
+     background: var(--dark-surface-raised) !important;
+     border-color: var(--dark-border) !important;
+}
+
+html:not(.dark) body .offer-dropdown-row:has(input[type="checkbox"]:checked) {
+     background: transparent !important;
+     border-color: transparent !important;
+}
+
+html:not(.dark) body .offer-dropdown-row input[type="checkbox"] {
+     accent-color: #22c55e !important;
+}
+
+html.dark body button.ticket-dropdown-clear {
+     background: transparent !important;
+     background-color: transparent !important;
+     border: 0 !important;
+     border-color: transparent !important;
+     color: #f87171 !important;
+     opacity: 1 !important;
+}
+
+html.dark body button.ticket-dropdown-clear:hover:not(:disabled) {
+     background: #450a0a !important;
+     background-color: #450a0a !important;
+     color: #fff !important;
 }

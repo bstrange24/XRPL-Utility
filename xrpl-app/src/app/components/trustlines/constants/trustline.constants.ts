@@ -1,7 +1,7 @@
 import { TrustSetFlags } from 'xrpl';
 import { TrustlineFlagItem } from './trustline.types';
 
-export const TRUSTLINE_TAB = ['setTrustline', 'removeTrustline', 'issueCurrency', 'clawbackTokens', 'addNewIssuers'] as const;
+export const TRUSTLINE_TAB = ['setTrustline', 'removeTrustline', 'sendCurrency', 'issueCurrency', 'clawbackTokens', 'addNewIssuers'] as const;
 export type TrustlineTab = (typeof TRUSTLINE_TAB)[number];
 
 export const TRUSTLINE_TX_TYPE_MAP = {
@@ -23,6 +23,7 @@ export const TRUSTLINE_TX_TYPES = {
 export const TRUSTLINE_CONFIG_TX_DISPLAY_TYPES = {
      SET: 'setTrustline',
      REMOVE: 'removeTrustline',
+     SEND: 'sendCurrency',
      ISSUE: 'issueCurrency',
      CLAWBACK: 'clawbackTokens',
      ADD: 'addNewIssuers',

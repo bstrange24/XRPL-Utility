@@ -46,7 +46,7 @@ export class CancelOfferTabComponent implements OnDestroy {
 
      readonly filteredOffers = computed(() => {
           const query = this.offerSearchQuery().trim().toLowerCase();
-          const allOffers = this.offerStoreService.existingOffers();
+          const allOffers = [...this.offerStoreService.existingOffers()].sort((a, b) => Number(b.Sequence) - Number(a.Sequence));
           if (!query) return allOffers;
           return allOffers.filter((offer: any) => offer.Sequence.toString().includes(query) || this.formatOfferDisplay(offer).toLowerCase().includes(query));
      });
@@ -63,6 +63,13 @@ export class CancelOfferTabComponent implements OnDestroy {
      });
 
      constructor() {
+          effect(() => {
+               const storeSelected = this.offerStoreService.selectedOffersToCancel?.();
+               if (Array.isArray(storeSelected) && storeSelected.length === 0 && this.selectedOfferSequences().length > 0) {
+                    this.selectedOfferSequences.set([]);
+               }
+          });
+
           effect(() => {
                const wallet = this.view.walletManagerService.currentWallet();
                const address = wallet?.classicAddress || wallet?.address || '';
@@ -107,6 +114,16 @@ export class CancelOfferTabComponent implements OnDestroy {
           return `${offer.Sequence}`;
      }
 
+     formatOfferGets(offer: any): string {
+          const gets = this.view.formatAmount(offer.TakerGets);
+          return `${gets.value} ${gets.currency}`.trim();
+     }
+
+     formatOfferPays(offer: any): string {
+          const pays = this.view.formatAmount(offer.TakerPays);
+          return `${pays.value} ${pays.currency}`.trim();
+     }
+
      onOfferSearchInput(event: Event): void {
           this.offerSearchQuery.set((event.target as HTMLInputElement).value);
      }
@@ -114,7 +131,13 @@ export class CancelOfferTabComponent implements OnDestroy {
      toggleOfferSelection(offer: any): void {
           const seq = offer.Sequence;
           if (!Number.isInteger(seq) || seq <= 0) return;
-          this.selectedOfferSequences.update(list => (list.includes(seq) ? list.filter(s => s !== seq) : [...list, seq]));
+          this.selectedOfferSequences.update(list => {
+               const next = list.includes(seq) ? list.filter(s => s !== seq) : [...list, seq];
+               const selected = this.offerStoreService.existingOffers().filter((offer: any) => next.includes(offer.Sequence));
+               this.offerStoreService.setField('offerSequenceField', next.join(','));
+               this.offerStoreService.setField('selectedOffersToCancel', selected);
+               return next;
+          });
           if (this.offerSearchQuery().trim() === seq.toString()) {
                this.closeOfferDropdown();
           }
@@ -123,14 +146,21 @@ export class CancelOfferTabComponent implements OnDestroy {
      toggleSelectAllOffers(): void {
           if (this.allOffersSelected()) {
                this.selectedOfferSequences.set([]);
+               this.offerStoreService.setField('offerSequenceField', '');
+               this.offerStoreService.setField('selectedOffersToCancel', []);
           } else {
-               this.selectedOfferSequences.set([...new Set(this.offerStoreService.existingOffers().map((o: any) => o.Sequence).filter((seq: number) => Number.isInteger(seq) && seq > 0))]);
-               this.offerStoreService.setField('selectedOffersToCancel', this.selectedOfferSequences());
+               const sequences = [...new Set(this.offerStoreService.existingOffers().map((o: any) => o.Sequence).filter((seq: number) => Number.isInteger(seq) && seq > 0))];
+               this.selectedOfferSequences.set(sequences);
+               this.offerStoreService.setField('offerSequenceField', sequences.join(','));
+               this.offerStoreService.setField('selectedOffersToCancel', this.offerStoreService.existingOffers().filter((offer: any) => sequences.includes(offer.Sequence)));
+               this.closeOfferDropdown();
           }
      }
 
      clearAllOfferSelections(): void {
           this.selectedOfferSequences.set([]);
+          this.offerStoreService.setField('offerSequenceField', '');
+          this.offerStoreService.setField('selectedOffersToCancel', []);
      }
 
      openOfferDropdown(): void {

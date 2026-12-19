@@ -44,6 +44,7 @@ export class DidSummaryComponent {
      infoPanelExpanded = input.required<boolean>();
      toggleInfoPanel = output<void>();
      resetTrigger = input<number>(0);
+     loading = input<boolean>(false);
 
      explorerUrl = this.txUiService.explorerUrl;
 

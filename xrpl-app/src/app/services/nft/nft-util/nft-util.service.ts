@@ -20,14 +20,12 @@ export class NftUtilService {
      readonly nftFlagValues = {
           burnableNft: 0x00000001,
           onlyXrpNft: 0x00000002,
-          trustLine: 0x00000004,
           transferableNft: 0x00000008,
           mutableNft: 0x00000010,
      };
      readonly nftFlags = signal<NftFlags>({
           burnableNft: false,
           onlyXrpNft: false,
-          trustLine: false,
           transferableNft: false,
           mutableNft: false,
      });
@@ -84,18 +82,6 @@ export class NftUtilService {
           if (step === 'waiting_validation') return 'Sell NFT';
           return this.txUiService.stepMessage();
      });
-     readonly createNftBuyOfferButtonLabel = computed(() => {
-          const step = this.txUiService.currentStep();
-          if (step === 'idle') return 'Buy NFT Offer';
-          if (step === 'waiting_validation') return 'Buy NFT Offer';
-          return this.txUiService.stepMessage();
-     });
-     readonly createNftSellOfferButtonLabel = computed(() => {
-          const step = this.txUiService.currentStep();
-          if (step === 'idle') return 'Sell NFT Offer';
-          if (step === 'waiting_validation') return 'Sell NFT Offer';
-          return this.txUiService.stepMessage();
-     });
      readonly createNftCancelOfferButtonLabel = computed(() => {
           const step = this.txUiService.currentStep();
           if (step === 'idle') return 'Cancel NFT Offer';
@@ -110,7 +96,6 @@ export class NftUtilService {
 
           if (flags & 0x0001) results.push('tfBurnable');
           if (flags & 0x0002) results.push('tfOnlyXRP');
-          if (flags & 0x0004) results.push('tfTrustLine');
           if (flags & 0x0008) results.push('tfTransferable');
           if (flags & 0x0010) results.push('tfMutable');
 
@@ -124,7 +109,6 @@ export class NftUtilService {
           if (flags.onlyXrpNft) v_flags |= xrpl.NFTokenMintFlags.tfOnlyXRP;
           if (flags.transferableNft) v_flags |= xrpl.NFTokenMintFlags.tfTransferable;
           if (flags.mutableNft) v_flags |= xrpl.NFTokenMintFlags.tfMutable;
-          if (flags.trustLine) v_flags |= xrpl.NFTokenMintFlags.tfTrustLine;
           return v_flags;
      }
 
@@ -132,7 +116,6 @@ export class NftUtilService {
           this.nftFlags.set({
                burnableNft: false,
                onlyXrpNft: false,
-               trustLine: false,
                transferableNft: false,
                mutableNft: false,
           });
@@ -153,6 +136,14 @@ export class NftUtilService {
                id: nft.NFTokenID,
                display: nft.URI ? `NFT • ${nft.URI}` : 'NFT • No URI',
                secondary: nft.NFTokenID.slice(0, 12) + '...' + nft.NFTokenID.slice(-10),
+               title: 'NFT',
+               icon: 'layers',
+               badge: 'NFT',
+               badgeTone: 'blue' as const,
+               detailFields: [
+                    { label: 'NFT Token ID', value: nft.NFTokenID },
+                    ...(nft.URI ? [{ label: 'URI', value: String(nft.URI) }] : []),
+               ],
                isCurrentAccount: false,
                isCurrentCode: false,
                isCurrentToken: false,
@@ -164,7 +155,6 @@ export class NftUtilService {
           const flagDefinitions = [
                { value: 1, name: 'burnableNft' },
                { value: 2, name: 'onlyXrpNft' },
-               { value: 4, name: 'trustLine' },
                { value: 8, name: 'transferableNft' },
                { value: 16, name: 'mutableNft' },
           ];
@@ -199,7 +189,6 @@ export class NftUtilService {
 
           if (flags.burnableNft) sum |= this.nftFlagValues.burnableNft;
           if (flags.onlyXrpNft) sum |= this.nftFlagValues.onlyXrpNft;
-          if (flags.trustLine) sum |= this.nftFlagValues.trustLine;
           if (flags.transferableNft) sum |= this.nftFlagValues.transferableNft;
           if (flags.mutableNft) sum |= this.nftFlagValues.mutableNft;
 

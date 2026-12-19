@@ -13,12 +13,12 @@ import { EscrowValidatorService } from '../../../../services/shared/validators/e
 import { AppConstants } from '../../../../core/app.constants';
 import { FieldHelperComponent } from '../../../shared/field-helper/field-helper.component';
 import { ErrorMessageComponent } from '../../../shared/ui-components/error-message/error-message.component';
-import { ValidationErrorsComponent } from '../../../shared/validation-errors/validation-errors.component';
+import { EscrowLookupComponent } from '../../ui-components/escrow-lookup/escrow-lookup.component';
 
 @Component({
      selector: 'app-escrows-finish',
      standalone: true,
-     imports: [CommonModule, FormsModule, FieldHelperComponent, LucideAngularModule, MatSlideToggleModule, SelectSearchDropdownComponent, NgIcon, ErrorMessageComponent, ValidationErrorsComponent],
+     imports: [CommonModule, FormsModule, FieldHelperComponent, LucideAngularModule, MatSlideToggleModule, SelectSearchDropdownComponent, NgIcon, ErrorMessageComponent, EscrowLookupComponent],
      templateUrl: './escrows-finish.component.html',
      styleUrl: './escrows-finish.component.css',
      changeDetection: ChangeDetectionStrategy.OnPush,
@@ -29,6 +29,7 @@ export class EscrowsFinishComponent {
      public readonly viewModel = inject(EscrowTransactionViewModelService);
      private readonly walletManager = inject(WalletManagerService);
      public readonly escrowValidatorService = inject(EscrowValidatorService);
+     readonly validationErrorsChange = output<string[]>();
 
      // Helper Items
      readonly escrowFinishSelectorHelperItems = AppConstants.ESCROW_FINISH_SELECTOR_HELPER_ITEMS;
@@ -49,12 +50,16 @@ export class EscrowsFinishComponent {
      private readonly escrowSearchQuery = signal('');
      private readonly escrowInteracted = signal(false);
      private readonly isEscrowValid = signal(true);
+     readonly lookupValidationErrors = signal<string[]>([]);
 
      @Input() isConditional = false;
 
      constructor() {
           effect(() => {
                this.canFinishEscrowChange.emit(this.canFinishEscrow());
+          });
+          effect(() => {
+               this.validationErrorsChange.emit(this.validationErrorMessages());
           });
      }
 
@@ -69,10 +74,15 @@ export class EscrowsFinishComponent {
      }
 
      validationErrorMessages = computed(() => {
+           const errors: string[] = [];
+           errors.push(...this.lookupValidationErrors());
           if (this.escrowInteracted() && this.escrowSearchQuery() && !this.isEscrowValid()) {
-               return ['No matching escrow found.'];
+               errors.push('No matching escrow found.');
           }
-          return [];
+          if (this.viewModel.selectedFullEscrow() && this.viewModel.readinessError()) {
+               errors.push(this.viewModel.readinessError());
+          }
+          return errors;
      });
 
      public get activeTab() {
@@ -97,7 +107,7 @@ export class EscrowsFinishComponent {
      }
 
      public selectedEscrowItem() {
-          return this.escrowUtilService.selectedEscrowItem(this.escrowItems(), this.escrowStoreService.escrowSequenceNumber());
+          return this.viewModel.selectedEscrowItem();
      }
 
      public selectedEscrowIsExpired(): boolean {
@@ -113,10 +123,12 @@ export class EscrowsFinishComponent {
                return;
           }
           // For finish: find the escrow in allEscrowsRaw, set sequence + owner (Sender)
-          const escrow = this.escrowStoreService.allEscrowsRaw().find((e: any) => e.EscrowSequence?.toString() === item.id);
+          const escrow = this.escrowStoreService.allEscrowsRaw().find((e: any) => `${e.Sender}:${e.EscrowSequence}` === item.id);
           if (escrow) {
-               this.escrowStoreService.setField('escrowSequenceNumber', escrow.EscrowSequence);
+               this.escrowStoreService.setField('escrowSequenceNumber', String(escrow.EscrowSequence));
                this.escrowStoreService.setField('escrowOwner', escrow.Sender);
+               this.escrowStoreService.setField('condition', escrow.Condition || '');
+               this.escrowStoreService.setField('fulfillment', '');
           }
      }
 

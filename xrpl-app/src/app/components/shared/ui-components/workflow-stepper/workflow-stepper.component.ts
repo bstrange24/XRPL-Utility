@@ -99,6 +99,8 @@ const TAB_HINTS: Record<string, string> = {
                                         <a [routerLink]="step.route" [queryParams]="step.queryParams" class="text-sm font-semibold text-gray-900 hover:underline">{{ step.title }}</a>
                                         @if (isActive(step)) {
                                              <span class="text-xs font-medium text-blue-600">You are here</span>
+                                        } @else if (stepStatus(step) === 'ready') {
+                                             <span class="text-xs font-medium text-green-600">Ready</span>
                                         }
                                    </div>
                                    <p class="mt-1 text-sm text-gray-700">{{ step.actions }}</p>
@@ -124,6 +126,9 @@ const TAB_HINTS: Record<string, string> = {
 export class WorkflowStepperComponent {
      readonly page = input.required<WorkflowPage>();
      readonly activeTab = input<string>('');
+     readonly vaultReady = input<boolean>(false);
+     readonly brokerReady = input<boolean>(false);
+     readonly loanReady = input<boolean>(false);
      readonly steps = STEPS;
      readonly open = signal(true);
      readonly tabHint = computed(() => TAB_HINTS[this.activeTab()] ?? '');
@@ -140,5 +145,12 @@ export class WorkflowStepperComponent {
 
      isActive(step: WorkflowStep): boolean {
           return step.page === this.page() && (!step.tab || step.tab === this.activeTab());
+     }
+
+     stepStatus(step: WorkflowStep): 'ready' | 'pending' {
+          if (step.page === 'vault') return this.vaultReady() ? 'ready' : 'pending';
+          if (step.page === 'broker') return this.brokerReady() ? 'ready' : 'pending';
+          if (step.page === 'loan') return this.loanReady() ? 'ready' : 'pending';
+          return 'pending';
      }
 }

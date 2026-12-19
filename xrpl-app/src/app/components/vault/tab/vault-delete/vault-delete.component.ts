@@ -15,12 +15,11 @@ import { FieldHelperComponent } from '../../../shared/field-helper/field-helper.
 import { UtilsService } from '../../../../services/utils/util-service/utils.service';
 import { TxEnvironmentService } from '../../../../services/transaction-environment/tx-environment.service';
 import { XrplCacheService } from '../../../../services/xrpl-cache/xrpl-cache.service';
-import { ValidationErrorsComponent } from '../../../shared/validation-errors/validation-errors.component';
 
 @Component({
      selector: 'app-vault-delete',
      standalone: true,
-     imports: [CommonModule, FormsModule, FieldHelperComponent, LucideAngularModule, MatSlideToggleModule, SelectSearchDropdownComponent, NgIcon, ValidationErrorsComponent],
+     imports: [CommonModule, FormsModule, FieldHelperComponent, LucideAngularModule, MatSlideToggleModule, SelectSearchDropdownComponent, NgIcon],
      templateUrl: './vault-delete.component.html',
      styleUrl: './vault-delete.component.css',
      changeDetection: ChangeDetectionStrategy.OnPush,
@@ -60,6 +59,7 @@ export class VaultDeleteComponent {
      showVaultShareMPTIDHelper = signal(false);
      showVaultDataHelper = signal(false);
      canDeleteVaultChange = output<boolean>();
+     validationErrorsChange = output<string[]>();
      private vaultSearchQuery = signal('');
      private vaultSearchInteracted = signal(false);
      private isVaultSearchValid = signal(true);
@@ -84,6 +84,7 @@ export class VaultDeleteComponent {
      constructor() {
           effect(() => {
                this.canDeleteVaultChange.emit(this.canDeleteVault());
+                this.validationErrorsChange.emit(this.validationErrorMessages());
           });
 
           effect(() => {
@@ -137,15 +138,12 @@ export class VaultDeleteComponent {
 
      public selectedVaultAmount(): string {
           const vault = this.getSelectedVault();
-          console.log('Selected vault for amount:', vault);
 
           if (!vault) return 'N/A';
 
           const asset = vault.Asset || vault.SendMax;
           const assetsMaximum = vault.AssetsMaximum;
 
-          console.log('Asset:', asset);
-          console.log('AssetsMaximum:', assetsMaximum);
 
           return this.vaultUtilService.formatVaultAmount(asset, assetsMaximum);
      }
@@ -221,7 +219,6 @@ export class VaultDeleteComponent {
 
      public selectedVaultFlags(): number {
           const vault = this.getSelectedVault();
-          console.log('vault?.flags: ', vault?.flags);
           return vault?.flags ?? 0;
      }
 
@@ -271,8 +268,6 @@ export class VaultDeleteComponent {
           if (vault) {
                // Store the vault ID (index) - this is the primary identifier
                const vaultId = vault.index || vault.id;
-               console.log('Selected vault:', vault);
-               console.log('Storing vault ID:', vaultId);
 
                this.vaultStoreService.setField('selectedVaultId', vaultId);
                this.vaultStoreService.setField('selectedVaultSequence', vault.VaultSequence || vault.Sequence);

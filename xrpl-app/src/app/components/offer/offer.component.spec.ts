@@ -141,8 +141,8 @@ describe('CreateOfferComponent', () => {
           trustlineCurrencyService = { refreshCurrentBalance: jasmine.createSpy('refreshCurrentBalance') };
 
           offerCurrencyService = {
-               weWant: { currency: signal(''), issuer: signal('') },
-               weSpend: { currency: signal(''), issuer: signal('') },
+               weWant: { currency: signal(''), issuer: signal(''), issuers: signal([]), balance: signal('0') },
+               weSpend: { currency: signal(''), issuer: signal(''), issuers: signal([]), balance: signal('0') },
                setWalletAddress: jasmine.createSpy('setWalletAddress'),
                refreshBothBalances: jasmine.createSpy('refreshBothBalances').and.returnValue(Promise.resolve()),
                selectWeWantCurrency: jasmine.createSpy('selectWeWantCurrency'),
@@ -150,6 +150,7 @@ describe('CreateOfferComponent', () => {
                selectWeSpendCurrency: jasmine.createSpy('selectWeSpendCurrency'),
                selectWeSpendIssuer: jasmine.createSpy('selectWeSpendIssuer').and.returnValue(Promise.resolve()),
                refreshKnownIssuers: jasmine.createSpy('refreshKnownIssuers'),
+               reset: jasmine.createSpy('reset'),
           };
 
           offerStoreService = {
@@ -186,6 +187,7 @@ describe('CreateOfferComponent', () => {
 
           offerUtilsService = {
                clearInputFields: jasmine.createSpy('clearInputFields'),
+               resetAmountsAfterSuccess: jasmine.createSpy('resetAmountsAfterSuccess'),
                getExistingOffers: jasmine.createSpy('getExistingOffers'),
                fetchOrderBook: jasmine.createSpy('fetchOrderBook').and.returnValue(Promise.resolve()),
                onWeWantAmountChange: jasmine.createSpy('onWeWantAmountChange'),
@@ -337,6 +339,15 @@ describe('CreateOfferComponent', () => {
                expect(offerTransactionViewModelService.activeTab()).toBe('cancelOffer');
           });
 
+          it('should preserve offer fields when switching tabs', async () => {
+               offerStoreService.weWantAmount.set('125');
+               offerStoreService.weSpendAmount.set('10');
+               await component.setTab('cancelOffer');
+               expect(offerStoreService.weWantAmount()).toBe('125');
+               expect(offerStoreService.weSpendAmount()).toBe('10');
+               expect(offerUtilsService.clearInputFields).not.toHaveBeenCalled();
+          });
+
           it('should ignore invalid tab', async () => {
                await component.setTab('invalidTab');
                expect(offerTransactionViewModelService.activeTab()).toBe('createOffer');
@@ -417,7 +428,8 @@ describe('CreateOfferComponent', () => {
 
           it('should handle null selection', () => {
                component.onWeWantCurrencySelected(null);
-               expect(offerCurrencyService.selectWeWantCurrency).toHaveBeenCalledWith('XRP', component.currentWallet());
+              expect(offerStoreService.setField).toHaveBeenCalledWith('weWantCurrency', '');
+              expect(offerStoreService.setField).toHaveBeenCalledWith('weWantIssuer', '');
           });
 
           it('should refresh the order book when a currency changes on the order book tab', async () => {
@@ -462,6 +474,11 @@ describe('CreateOfferComponent', () => {
      });
 
      describe('clearInputFields', () => {
+          it('should label the button as Clear All Fields', () => {
+               const clearButton = Array.from(fixture.nativeElement.querySelectorAll('button')).find((button: any) => button.textContent?.includes('Clear All Fields'));
+               expect(clearButton).toBeTruthy();
+          });
+
           it('should clear all fields', () => {
                component.selectedDestinationAddress.set('rTest');
                component.destinationSearchQuery.set('test');
@@ -469,6 +486,15 @@ describe('CreateOfferComponent', () => {
                expect(offerUtilsService.clearInputFields).toHaveBeenCalled();
                expect(component.selectedDestinationAddress()).toBe('');
                expect(component.destinationSearchQuery()).toBe('');
+          });
+
+          it('should clear only offer amounts during post-success transaction refresh', () => {
+               offerUtilsService.clearInputFields.calls.reset();
+               (component as any).clearOnlyAmountsAfterTx = true;
+               (component as any).clearInputFields();
+               expect(offerUtilsService.clearInputFields).not.toHaveBeenCalled();
+               expect(offerUtilsService.resetAmountsAfterSuccess).toHaveBeenCalled();
+               (component as any).clearOnlyAmountsAfterTx = false;
           });
      });
 

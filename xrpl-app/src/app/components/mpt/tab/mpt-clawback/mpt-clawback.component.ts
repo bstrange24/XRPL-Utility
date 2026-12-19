@@ -15,13 +15,12 @@ import { MptAuthorizeValidatorService } from '../../../../services/shared/valida
 import { AppConstants } from '../../../../core/app.constants';
 import { FieldHelperComponent } from '../../../shared/field-helper/field-helper.component';
 import { InputIconsComponent } from '../../../shared/input-icons/input-icons.component';
-import { ValidationErrorsComponent } from '../../../shared/validation-errors/validation-errors.component';
 import { WarningMessageComponent } from '../../../shared/ui-components/warning-message/warning-message.component';
 
 @Component({
      selector: 'app-mpt-clawback',
      standalone: true,
-     imports: [CommonModule, FormsModule, FieldHelperComponent, LucideAngularModule, NgIcon, FocusBorderDirective, SelectSearchDropdownComponent, ValidationErrorsComponent, InputIconsComponent, WarningMessageComponent],
+     imports: [CommonModule, FormsModule, FieldHelperComponent, LucideAngularModule, NgIcon, FocusBorderDirective, SelectSearchDropdownComponent, InputIconsComponent, WarningMessageComponent],
      templateUrl: './mpt-clawback.component.html',
      styleUrl: './mpt-clawback.component.css',
      changeDetection: ChangeDetectionStrategy.OnPush,
@@ -70,6 +69,7 @@ export class MptClawbackComponent {
      isMptIssuanceIdFocused = signal(false);
      isDestinationValid = signal(false);
      isFocused = signal(false);
+     readonly mptSearchQuery = signal('');
 
      // Preset amounts
      readonly amountPresets = [10, 100, 1000, 10000, 100000];
@@ -84,7 +84,15 @@ export class MptClawbackComponent {
           // Emit validation status changes
           effect(() => {
                this.canSendMptChange.emit(this.mptSendValidator.canSendMpt());
-               this.validationErrorsChange.emit(this.mptSendValidator.getAllValidationErrors());
+               const errors = [...this.mptSendValidator.getAllValidationErrors()];
+               const query = this.mptSearchQuery().trim();
+               if (query) {
+                    const matches = this.viewModel.issuerMptItems().some(item =>
+                         item.id === query || item.display.toLowerCase().includes(query.toLowerCase()) || item.secondary.toLowerCase().includes(query.toLowerCase())
+                    );
+                    if (!matches) errors.push('Selected MPT not found among MPTs issued by this wallet.');
+               }
+               this.validationErrorsChange.emit(errors);
           });
      }
 
@@ -152,6 +160,7 @@ export class MptClawbackComponent {
      }
 
      onMptSelection(item: SelectItem | null) {
+          this.mptSearchQuery.set('');
           this.viewModel.nonIssuerMptSelection.set(null);
           if (!item?.id) {
                this.mptStoreService.setField('mptIssuanceId', '');
@@ -162,6 +171,10 @@ export class MptClawbackComponent {
 
           this.mptIssuanceId = item.id;
           this.selectedMPT.emit(item);
+     }
+
+     onMptSearchQueryChange(query: string) {
+          this.mptSearchQuery.set(query);
      }
 
      clearField(field: 'mptIssuanceId' | 'amount' | 'destination') {

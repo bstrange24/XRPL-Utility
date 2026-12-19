@@ -9,11 +9,12 @@ import { WalletManagerService } from '../../../../services/wallets/manager/walle
 import { CopyUtilService } from '../../../../services/utils/copy-util/copy-util.service';
 import { TxEnvironmentService } from '../../../../services/transaction-environment/tx-environment.service';
 import { SelectItem, SelectSearchDropdownComponent } from '../../../shared/ui-components/select-search-dropdown/select-search-dropdown.component';
-import { ValidationErrorsComponent } from '../../../shared/validation-errors/validation-errors.component';
 import { FocusBorderDirective } from '../../../../services/shared/focus-border/focus-border.directive';
 import { FieldHelperComponent } from '../../../shared/field-helper/field-helper.component';
 import { NgIcon } from '@ng-icons/core';
 import { AppConstants } from '../../../../core/app.constants';
+import { LucideAngularModule } from 'lucide-angular';
+import { InputIconsComponent } from '../../../shared/input-icons/input-icons.component';
 
 export type ConfidentialMptOperation = 'convert' | 'send' | 'mergeInbox' | 'convertBack' | 'clawback';
 
@@ -27,7 +28,7 @@ export interface ConfidentialMptRequest {
 @Component({
      selector: 'app-mpt-confidential',
      standalone: true,
-     imports: [CommonModule, FormsModule, SelectSearchDropdownComponent, ValidationErrorsComponent, FocusBorderDirective, FieldHelperComponent, NgIcon],
+     imports: [CommonModule, FormsModule, SelectSearchDropdownComponent, FocusBorderDirective, FieldHelperComponent, NgIcon, LucideAngularModule, InputIconsComponent],
      styleUrls: ['./mpt-confidential.component.css'],
      templateUrl: './mpt-confidential.component.html',
 })
@@ -61,8 +62,71 @@ export class MptConfidentialComponent {
      readonly balance = signal('');
      readonly inboxBalance = signal('');
      readonly balanceError = signal('');
+     readonly mptSearchQuery = signal('');
+     readonly holderPublicKeyError = computed(() => {
+          const key = this.holderPublicKeyInput().trim();
+          return key && !/^0[23][A-Fa-f0-9]{64}$/.test(key) ? 'Holder public key must be a valid 33-byte compressed public key (66 hex characters).' : '';
+     });
+     readonly holderPrivateKeyError = computed(() => {
+          const key = this.holderPrivateKeyInput().trim();
+          return key && !/^[A-Fa-f0-9]{64}$/.test(key) ? 'Holder private key must be 32 bytes (64 hex characters).' : '';
+     });
+     readonly issuerPublicKeyError = computed(() => {
+          const key = this.issuerPublicKeyInput().trim();
+          return key && !/^0[23][A-Fa-f0-9]{64}$/.test(key) ? 'Issuer public key must be a valid 33-byte compressed public key (66 hex characters).' : '';
+     });
+     readonly issuerPrivateKeyError = computed(() => {
+          const key = this.issuerPrivateKeyInput().trim();
+          return key && !/^[A-Fa-f0-9]{64}$/.test(key) ? 'Issuer private key must be 32 bytes (64 hex characters).' : '';
+     });
+     readonly amountError = computed(() => {
+          const op = this.operation();
+          if (op !== 'convert' && op !== 'send' && op !== 'convertBack') return '';
+
+          const raw = this.amount().trim();
+          if (!raw) return '';
+
+          const match = /^(0|[1-9]\d*)(?:\.(\d+))?$/.exec(raw);
+          if (!match) return 'Enter a positive amount using the MPT decimal scale.';
+
+          const issuance = this.selectedIssuance();
+          const scale = Number(issuance?.AssetScale ?? 0);
+          if (!Number.isInteger(scale) || scale < 0 || scale > 15) {
+               return 'The selected MPT has an invalid asset scale.';
+          }
+
+          const fraction = match[2] || '';
+          if (fraction.length > scale) return `Amount supports at most ${scale} decimal places.`;
+
+          const baseUnits = BigInt(match[1] + fraction.slice(0, scale).padEnd(scale, '0'));
+          if (baseUnits <= 0n) return 'Amount must be greater than zero.';
+          if (baseUnits > (1n << 64n) - 1n) return 'Amount exceeds the confidential MPT uint64 limit.';
+
+          if ((op === 'send' || op === 'convertBack') && this.balance().trim()) {
+               const available = this.parseFormattedBalance(this.balance(), scale);
+               if (baseUnits > available) return `Amount exceeds available balance (${available.toString()} base units).`;
+          }
+
+          if (op === 'convert' && issuance) {
+               const rawPublic = issuance.MPTAmount || issuance.OutstandingAmount || issuance.amount || '0';
+               if (/^\d+$/.test(rawPublic.trim())) {
+                    const availablePublic = BigInt(rawPublic.trim());
+                    if (baseUnits > availablePublic) return `Amount exceeds available balance (${availablePublic.toString()} base units).`;
+               }
+          }
+
+          return '';
+     });
+
+     private parseFormattedBalance(value: string, scale: number): bigint {
+          const match = /^(0|[1-9]\d*)(?:\.(\d+))?$/.exec(value.trim());
+          if (!match) return 0n;
+          const fraction = (match[2] || '').slice(0, scale).padEnd(scale, '0');
+          return BigInt(match[1] + fraction);
+     }
      readonly request = output<ConfidentialMptRequest>();
      readonly canSubmitChange = output<boolean>();
+     readonly validationErrorsChange = output<string[]>();
      readonly destinationItems = input<SelectItem[]>([]);
      readonly selectedDestinationItem = input<SelectItem | null>(null);
      readonly destinationSearchQuery = input<string>();
@@ -75,6 +139,9 @@ export class MptConfidentialComponent {
      readonly mptDestinationHelperItems = AppConstants.MPT_DESTINATION_SEND_HELPER_ITEMS;
 
      constructor() {
+          effect(() => {
+               this.validationErrorsChange.emit(this.validationErrors());
+          });
           effect(() => this.canSubmitChange.emit(this.canSubmit()));
           effect(() => {
                const item = this.selectedDestinationItem();
@@ -92,12 +159,18 @@ export class MptConfidentialComponent {
      readonly validationErrors = computed(() => {
           const errors: string[] = [];
           const issuance = this.selectedIssuance();
+          const searchQuery = this.mptSearchQuery().trim();
+          if (searchQuery) {
+               const matches = this.viewModel.mptItems().some(item =>
+                    item.id === searchQuery || item.display.toLowerCase().includes(searchQuery.toLowerCase()) || item.secondary.toLowerCase().includes(searchQuery.toLowerCase())
+               );
+               if (!matches) errors.push('Selected MPT not found among available MPT issuances or holdings.');
+          }
           const id = this.mptStoreService.mptIssuanceId();
           const wallet = this.walletManager.getSelectedWallet();
           const address = wallet?.classicAddress || '';
           const op = this.operation();
 
-          if (!id) errors.push('Select an MPT issuance.');
           if (issuance && (Number(issuance.Flags) & 0x80) === 0) {
                errors.push('Confidential-balance capability is not enabled. Enable it on the Update tab before using confidential operations.');
           }
@@ -108,21 +181,8 @@ export class MptConfidentialComponent {
                errors.push('Confidential MPT operations require TransferFee to be 0.');
           }
           if (op === 'convert' || op === 'send' || op === 'convertBack') {
-               const amountMatch = /^(0|[1-9]\d*)(?:\.(\d+))?$/.exec(this.amount().trim());
-               if (!amountMatch) {
-                    errors.push('Enter a positive amount using the MPT decimal scale.');
-               } else {
-                    const scale = Number(issuance?.AssetScale ?? 0);
-                    if (!Number.isInteger(scale) || scale < 0 || scale > 15) {
-                         errors.push('The selected MPT has an invalid asset scale.');
-                    } else {
-                         const fraction = amountMatch[2] || '';
-                         if (fraction.length > scale) errors.push(`Amount supports at most ${scale} decimal places.`);
-                         const baseUnits = BigInt(amountMatch[1] + fraction.slice(0, scale).padEnd(scale, '0'));
-                         if (baseUnits <= 0n) errors.push('Amount must be greater than zero.');
-                         if (baseUnits > (1n << 64n) - 1n) errors.push('Amount exceeds the confidential MPT uint64 limit.');
-                    }
-               }
+               const amountError = this.amountError();
+               if (amountError) errors.push(amountError);
           }
           if ((op === 'send' || op === 'clawback') && !xrpl.isValidAddress(this.destination().trim())) {
                errors.push(op === 'send' ? 'Enter a valid recipient address.' : 'Enter a valid holder address.');
@@ -130,6 +190,10 @@ export class MptConfidentialComponent {
           if (op === 'send' && this.destination().trim() === address) {
                errors.push('You cannot send confidential MPT to yourself.');
           }
+          if (this.holderPublicKeyError()) errors.push(this.holderPublicKeyError());
+          if (this.holderPrivateKeyError()) errors.push(this.holderPrivateKeyError());
+          if (this.issuerPublicKeyError()) errors.push(this.issuerPublicKeyError());
+          if (this.issuerPrivateKeyError()) errors.push(this.issuerPrivateKeyError());
           if (issuance?.Issuer === address && op !== 'clawback') {
                errors.push('The issuer cannot hold confidential balances for its own issuance.');
           }
@@ -157,15 +221,14 @@ export class MptConfidentialComponent {
      });
 
      readonly canSubmit = computed(() => this.validationErrors().length === 0);
-     readonly destinationError = computed(() => this.validationErrors().find(error =>
-          this.destination().trim().length > 0 && (
-               error === 'Enter a valid recipient address.' ||
-               error === 'Enter a valid holder address.' ||
-               error === 'You cannot send confidential MPT to yourself.'
-          )
-     ) ?? '');
+     readonly destinationError = computed(() => this.validationErrors().find(error => this.destination().trim().length > 0 && (error === 'Enter a valid recipient address.' || error === 'Enter a valid holder address.' || error === 'You cannot send confidential MPT to yourself.')) ?? '');
+
+     onMptSearchQueryChange(query: string): void {
+          this.mptSearchQuery.set(query);
+     }
 
      onMptSelection(item: SelectItem | null): void {
+          this.mptSearchQuery.set('');
           this.mptStoreService.setField('mptIssuanceId', item?.id || '');
           this.destination.set('');
           this.destinationChange.emit(null);
@@ -305,14 +368,7 @@ export class MptConfidentialComponent {
                const issuance = await xrpl.fetchMPTokenIssuance(env.client, issuanceId);
                const crypto = await xrpl.loadMptCrypto();
                const balanceBound = BigInt(issuance.ConfidentialOutstandingAmount ?? 0);
-               const [spendingAmount, inboxAmount] = await Promise.all([
-                    token.ConfidentialBalanceSpending == null
-                         ? Promise.resolve(0n)
-                         : crypto.decryptAmount(token.ConfidentialBalanceSpending, keypair.privateKey, balanceBound),
-                    token.ConfidentialBalanceInbox == null
-                         ? Promise.resolve(0n)
-                         : crypto.decryptAmount(token.ConfidentialBalanceInbox, keypair.privateKey, balanceBound),
-               ]);
+               const [spendingAmount, inboxAmount] = await Promise.all([token.ConfidentialBalanceSpending == null ? Promise.resolve(0n) : crypto.decryptAmount(token.ConfidentialBalanceSpending, keypair.privateKey, balanceBound), token.ConfidentialBalanceInbox == null ? Promise.resolve(0n) : crypto.decryptAmount(token.ConfidentialBalanceInbox, keypair.privateKey, balanceBound)]);
                const assetScale = Number(this.selectedIssuance()?.AssetScale ?? 0);
                this.balance.set(this.formatAmount(spendingAmount, assetScale));
                this.inboxBalance.set(this.formatAmount(inboxAmount, assetScale));

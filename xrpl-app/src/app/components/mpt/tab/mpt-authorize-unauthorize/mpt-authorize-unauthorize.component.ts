@@ -11,13 +11,12 @@ import { FocusBorderDirective } from '../../../../services/shared/focus-border/f
 import { MptAuthorizeValidatorService } from '../../../../services/shared/validators/mpt/mpt-authorize-validator/mpt-authorize-validator.service';
 import { AppConstants } from '../../../../core/app.constants';
 import { FieldHelperComponent } from '../../../shared/field-helper/field-helper.component';
-import { ValidationErrorsComponent } from '../../../shared/validation-errors/validation-errors.component';
 import { InputIconsComponent } from '../../../shared/input-icons/input-icons.component';
 
 @Component({
      selector: 'app-mpt-authorize-unauthorize',
      standalone: true,
-     imports: [CommonModule, FormsModule, FieldHelperComponent, NgIcon, LucideAngularModule, SelectSearchDropdownComponent, FocusBorderDirective, ValidationErrorsComponent, InputIconsComponent],
+     imports: [CommonModule, FormsModule, FieldHelperComponent, NgIcon, LucideAngularModule, SelectSearchDropdownComponent, FocusBorderDirective, InputIconsComponent],
      templateUrl: './mpt-authorize-unauthorize.component.html',
      styleUrl: './mpt-authorize-unauthorize.component.css',
      changeDetection: ChangeDetectionStrategy.OnPush,
@@ -92,7 +91,6 @@ export class MptAuthorizeUnauthorizeComponent {
                if (fetched) mpt = fetched.node || fetched;
           }
 
-          console.log('Final selectedMpt resolved:', mpt ? 'FOUND' : 'NULL', issuanceId);
           return mpt || null;
      });
 
@@ -102,7 +100,6 @@ export class MptAuthorizeUnauthorizeComponent {
 
           // Get the full MPT object from the summary data
           const mpts = this.mptTransactionViewModelService?.infoData()?.mptsToShow || this.availableMpts();
-          console.log('Finding MPT for issuance ID:', issuanceId, 'in MPTs:', mpts);
           return mpts.find(m => m.mpt_issuance_id === issuanceId || m.id === issuanceId) || null;
      });
 

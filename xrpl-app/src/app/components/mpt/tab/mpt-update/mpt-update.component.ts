@@ -12,7 +12,6 @@ import { FocusBorderDirective } from '../../../../services/shared/focus-border/f
 import { AmountValidatorService } from '../../../../services/shared/validators/amount-validator/amount-validator.service';
 import { UtilsService } from '../../../../services/utils/util-service/utils.service';
 import { AppConstants } from '../../../../core/app.constants';
-import { ValidationErrorsComponent } from '../../../shared/validation-errors/validation-errors.component';
 import { InputIconsComponent } from '../../../shared/input-icons/input-icons.component';
 import { SelectItem, SelectSearchDropdownComponent } from '../../../shared/ui-components/select-search-dropdown/select-search-dropdown.component';
 import { MptConfidentialKeyStoreService } from '../../../../services/mpt/mpt-confidential-key-store/mpt-confidential-key-store.service';
@@ -22,10 +21,11 @@ import { DomainIdValidatorService } from '../../../../services/shared/validators
 import { FieldHelperComponent } from '../../../shared/field-helper/field-helper.component';
 import { ThemeService } from '../../../../services/utils/theme/theme.service';
 import { toSignal } from '@angular/core/rxjs-interop';
+import * as xrpl from 'xrpl';
 
 @Component({
      selector: 'app-mpt-update',
-     imports: [CommonModule, FormsModule, FocusBorderDirective, LucideAngularModule, JsonEditorComponent, NgIcon, ValidationErrorsComponent, InputIconsComponent, SelectSearchDropdownComponent, FieldHelperComponent],
+     imports: [CommonModule, FormsModule, FocusBorderDirective, LucideAngularModule, JsonEditorComponent, NgIcon, InputIconsComponent, SelectSearchDropdownComponent, FieldHelperComponent],
      templateUrl: './mpt-update.component.html',
      styleUrl: './mpt-update.component.css',
 })
@@ -50,6 +50,22 @@ export class MptUpdateComponent {
      readonly issuerPrivateKeyInput = signal('');
      readonly auditorPrivateKeyInput = signal('');
      readonly keyImportError = signal('');
+     readonly issuerEncryptionKeyError = computed(() => {
+          const key = this.issuerEncryptionKey.trim();
+          return key && !/^0[23][A-Fa-f0-9]{64}$/.test(key) ? 'IssuerEncryptionKey must be a valid 33-byte compressed public key (66 hex characters).' : '';
+     });
+     readonly auditorEncryptionKeyError = computed(() => {
+          const key = this.auditorEncryptionKey.trim();
+          return key && !/^0[23][A-Fa-f0-9]{64}$/.test(key) ? 'AuditorEncryptionKey must be a valid 33-byte compressed public key (66 hex characters).' : '';
+     });
+     readonly issuerPrivateKeyError = computed(() => {
+          const key = this.issuerPrivateKeyInput().trim();
+          return key && !/^[A-Fa-f0-9]{64}$/.test(key) ? 'Issuer private key must be 32 bytes (64 hex characters).' : '';
+     });
+     readonly auditorPrivateKeyError = computed(() => {
+          const key = this.auditorPrivateKeyInput().trim();
+          return key && !/^[A-Fa-f0-9]{64}$/.test(key) ? 'Auditor private key must be 32 bytes (64 hex characters).' : '';
+     });
 
      // Pass these from parent if needed
      readonly metadataByteLength = input.required<number>();
@@ -84,6 +100,8 @@ export class MptUpdateComponent {
      isFocusedTokenCount = signal(false);
      isFocusedAssetScale = signal(false);
      isFocusedTransferFee = signal(false);
+     readonly mptSearchQuery = signal('');
+     readonly domainSearchQuery = signal('');
 
      readonly capabilityOptions = [
           { value: 0x00000004, key: 'canLock', label: 'Set MPTCanLock', hex: '0x00000004', description: 'Enable locking balances individually and globally.' },
@@ -143,6 +161,23 @@ export class MptUpdateComponent {
      public updateValidationErrors(): string[] {
           const errors: string[] = [];
 
+          const mptQuery = this.mptSearchQuery().trim();
+          if (mptQuery) {
+               const matches = this.viewModel.updateMptItems().some(item =>
+                    item.id === mptQuery || item.display.toLowerCase().includes(mptQuery.toLowerCase()) || (item.secondary?.toLowerCase().includes(mptQuery.toLowerCase()) ?? false)
+               );
+               if (!matches) errors.push('Selected MPT not found among MPTs issued by this wallet.');
+          }
+
+          const domainQuery = this.domainSearchQuery().trim();
+          if (domainQuery) {
+               const matches = this.permissionedDomainItems().some(item =>
+                    item.id === domainQuery || item.display.toLowerCase().includes(domainQuery.toLowerCase()) || (item.secondary?.toLowerCase().includes(domainQuery.toLowerCase()) ?? false)
+               );
+               if (!matches) errors.push('Selected Permissioned Domain was not found for this wallet.');
+          }
+
+
           if (this.permissionedDomainStoreService.domainId() && this.domainIdValidatorService.hasInvalidDomainId()) {
                errors.push('Domain ID must be a valid hex string with an even number of characters.');
           }
@@ -184,9 +219,11 @@ export class MptUpdateComponent {
           if (issuerKey && !/^0[23][A-Fa-f0-9]{64}$/.test(issuerKey)) {
                errors.push('IssuerEncryptionKey must be a 33-byte compressed public key (66 hex characters).');
           }
+          if (this.issuerPrivateKeyError()) errors.push(this.issuerPrivateKeyError());
           if (auditorKey && !/^0[23][A-Fa-f0-9]{64}$/.test(auditorKey)) {
                errors.push('AuditorEncryptionKey must be a 33-byte compressed public key (66 hex characters).');
           }
+          if (this.auditorPrivateKeyError()) errors.push(this.auditorPrivateKeyError());
           if (auditorKey && !issuerKey) {
                errors.push('AuditorEncryptionKey must be registered with IssuerEncryptionKey in the same transaction.');
           }
@@ -369,11 +406,16 @@ export class MptUpdateComponent {
      }
 
      onMptSelection(item: SelectItem | null) {
+          this.mptSearchQuery.set('');
           this.mptStoreService.setField('mptIssuanceId', item?.id || '');
           this.mptStoreService.setField('updateCapabilityFlags', 0);
           this.mptStoreService.setField('immutableFlags', 0);
+          this.mptStoreService.setField('updateMetadataEnabled', false);
+          this.mptStoreService.setField('updateTransferFeeEnabled', false);
+          this.loadExistingTransferFee(item?.id || '');
           this.mptStoreService.setField('issuerEncryptionKey', '');
           this.mptStoreService.setField('auditorEncryptionKey', '');
+          this.loadExistingMetadata(item?.id || '');
           this.generatedIssuerPrivateKey.set('');
           this.generatedAuditorPrivateKey.set('');
           this.issuerPrivateKeyInput.set('');
@@ -381,8 +423,88 @@ export class MptUpdateComponent {
           this.keyImportError.set('');
      }
 
+     private loadExistingTransferFee(issuanceId: string): void {
+          if (!issuanceId) {
+               this.mptStoreService.setField('transferFee', 0);
+               return;
+          }
+
+          const issuance = this.mptStoreService.existingMpts().find((item: any) =>
+               (item.mpt_issuance_id || item.MPTokenIssuanceID || item.id) === issuanceId
+          );
+          const transferFee = Number(issuance?.TransferFee ?? 0);
+          this.mptStoreService.setField('transferFee', Number.isFinite(transferFee) && transferFee >= 0 ? transferFee : 0);
+     }
+
+     private loadExistingMetadata(issuanceId: string): void {
+          if (!issuanceId) {
+               this.mptStoreService.setField('metaData', '');
+               return;
+          }
+
+          const issuance = this.mptStoreService.existingMpts().find((item: any) =>
+               (item.mpt_issuance_id || item.MPTokenIssuanceID || item.id) === issuanceId
+          );
+          const rawMetadata = issuance?.MPTokenMetadata;
+          if (!rawMetadata || rawMetadata === 'N/A') {
+               this.mptStoreService.setField('metaData', '');
+               return;
+          }
+
+          if (typeof rawMetadata === 'object') {
+               this.mptStoreService.setField('metaData', JSON.stringify(rawMetadata, null, 2));
+               return;
+          }
+          if (typeof rawMetadata !== 'string') {
+               this.mptStoreService.setField('metaData', '');
+               return;
+          }
+
+          const trimmed = rawMetadata.trim();
+          if (trimmed.startsWith('{') || trimmed.startsWith('[')) {
+               try {
+                    this.mptStoreService.setField('metaData', JSON.stringify(JSON.parse(trimmed), null, 2));
+               } catch {
+                    this.mptStoreService.setField('metaData', trimmed);
+               }
+               return;
+          }
+
+          if (/^[0-9A-Fa-f]+$/.test(trimmed) && trimmed.length % 2 === 0) {
+               try {
+                    const decoded = xrpl.decodeMPTokenMetadata(trimmed);
+                    this.mptStoreService.setField('metaData', JSON.stringify(decoded, null, 2));
+                    return;
+               } catch {
+                    try {
+                         const decodedText = xrpl.convertHexToString(trimmed);
+                         try {
+                              this.mptStoreService.setField('metaData', JSON.stringify(JSON.parse(decodedText), null, 2));
+                         } catch {
+                              this.mptStoreService.setField('metaData', decodedText);
+                         }
+                         return;
+                    } catch {
+                         this.mptStoreService.setField('metaData', '');
+                         return;
+                    }
+               }
+          }
+
+          this.mptStoreService.setField('metaData', trimmed);
+     }
+
      onPermissionedDomainSelected(item: SelectItem | null): void {
+          this.domainSearchQuery.set('');
           this.permissionedDomainStoreService.setField('domainId', item?.id ?? '');
+     }
+
+     onMptSearchQueryChange(query: string): void {
+          this.mptSearchQuery.set(query);
+     }
+
+     onDomainSearchQueryChange(query: string): void {
+          this.domainSearchQuery.set(query);
      }
 
      toggleCapability(value: number) {

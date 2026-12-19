@@ -39,7 +39,6 @@ export class LoanViewModelService {
      }
 
      readonly currentWalletData = computed(() => {
-          console.log('tab: ', this.activeTab());
           const currentAddr = this.walletManagerService.getSelectedWallet()?.address;
           if (!currentAddr) return null;
 

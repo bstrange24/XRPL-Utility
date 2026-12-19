@@ -40,6 +40,7 @@
                                         (destinationSearchQueryChange)="handleSearchQueryChange($event)"
                                         (destinationValueChange)="handleDestinationChange($event)"
                                         (canCreateNftChange)="onCanCreateNftChange($event)"
+                                         (validationErrorsChange)="nftValidationErrors.set($event)"
                                    >
                                    </app-nft-create-fields>
                               </div>
@@ -50,9 +51,9 @@
                               </div>
                          </div>
                          } @if (tab === 'updateNFTMetadata') {
-                         <app-nft-modify (canModifyNftChange)="onCanModifyNftChange($event)" (nftSelected)="onNftSelectedFromSummary($event)"></app-nft-modify>
+                         <app-nft-modify (canModifyNftChange)="onCanModifyNftChange($event)" (validationErrorsChange)="nftValidationErrors.set($event)" (nftSelected)="onNftSelectedFromSummary($event)"></app-nft-modify>
                          } @if (tab === 'burnNft') {
-                         <app-nft-burn (canBurnNftChange)="onCanBurnNftChange($event)" (nftSelected)="onNftSelectedFromSummary($event)"></app-nft-burn>
+                         <app-nft-burn (canBurnNftChange)="onCanBurnNftChange($event)" (validationErrorsChange)="nftValidationErrors.set($event)" (nftSelected)="onNftSelectedFromSummary($event)"></app-nft-burn>
                          }
                     </div>
                </div>
@@ -63,7 +64,10 @@
                </div>
 
                <!-- Action Buttons -->
-               <div class="main-button-section mt-6">
+               <div class="main-button-section">
+                    @if (nftValidationErrors().length > 0) {
+                    <app-validation-errors [errors]="nftValidationErrors()" [title]="tab === 'createNft' ? 'NFT validation issues:' : tab === 'updateNFTMetadata' ? 'NFT metadata validation issues:' : 'NFT burn validation issues:'" />
+                    }
                     <app-button-tooltip [tooltipText]="getButtonTooltip()">
                          @if (tab === 'createNft') {
                          <button type="button" class="btn-primary" [class.opacity-50]="!canPerformAction()" [attr.aria-disabled]="!canPerformAction()" [attr.tabindex]="!canPerformAction() ? 0 : null" (click)="canPerformAction() ? performAction() : null" [disabled]="false">{{ nftUtilService.createNftButtonLabel() }}</button>
@@ -74,9 +78,9 @@
                          }
                     </app-button-tooltip>
 
-                    <!-- Clear Fields -->
+                    <!-- Clear All Fields -->
                     <div class="right-buttons">
-                         <button type="button" class="btn-secondary" (click)="clearFields()" [disabled]="!isIdle() || !hasWallets()">Clear Fields</button>
+                         <button type="button" class="btn-secondary" (click)="clearFields()" [disabled]="!isIdle() || !hasWallets()">Clear All Fields</button>
                     </div>
                </div>
 

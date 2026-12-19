@@ -10,7 +10,7 @@
 
      <form #theForm="ngForm">
           @if (tab === 'delegateCreate') {
-          <app-delegate-create [destinationItems]="destinationItems()" [selectedDestinationItem]="selectedDestinationItem()" [destinationSearchQuery]="destinationSearchQuery()" (searchQueryChange)="destinationSearchQuery.set($event)" [actions]="delegateStore.actions()" [selectedActions]="delegateStore.selected()" (destinationChange)="setDelegateDestination($event)" (actionToggle)="toggleSelection($event)" />
+          <app-delegate-create [destinationItems]="destinationItems()" [selectedDestinationItem]="selectedDestinationItem()" [destinationSearchQuery]="destinationSearchQuery()" (searchQueryChange)="destinationSearchQuery.set($event)" [actions]="delegateStore.actions()" [selectedActions]="delegateStore.selected()" (destinationChange)="setDelegateDestination($event)" (actionToggle)="toggleSelection($event)" (validationChange)="delegateValidationErrors.set($event)" />
           } @else if (tab === 'delegateClear') {
           <app-delegate-clear [delegations]="delegateStore.existingDelegations()" [selectedDestination]="delegateStore.destination()" [actions]="delegateStore.actions()" [selectedActions]="delegateStore.selected()" (actionToggle)="toggleSelection($event)" (destinationChange)="setDelegateDestination($event)" />
           }
@@ -18,6 +18,9 @@
           <app-transaction-options [showWhenTab]="['delegateCreate', 'delegateClear']" [activeTab]="delegateTransactionViewModelService.activeTab" [multiSigningEnabled]="accountConfiguratorStoreService.multiSigningEnabled()" [regularKeySigningEnabled]="accountConfiguratorStoreService.regularKeySigningEnabled()" />
 
           <div class="main-button-section">
+               @if (tab === 'delegateCreate' && delegateValidationErrors().length) {
+               <app-validation-errors [errors]="delegateValidationErrors()" title="Delegate validation issues:" />
+               }
                <app-button-tooltip [tooltipText]="getButtonTooltip()">
                     @if (tab === 'delegateCreate') {
                     <button type="button" class="btn-primary" [class.opacity-50]="!canPerformAction()" [attr.aria-disabled]="!canPerformAction()" [attr.tabindex]="!canPerformAction() ? 0 : null" (click)="canPerformAction() ? performAction() : null" [disabled]="false">Grant Permissions</button>
@@ -27,7 +30,7 @@
                </app-button-tooltip>
 
                <div class="right-buttons">
-                    <button type="button" class="btn-secondary" (click)="clearFields()" [disabled]="!isIdle() || !hasWallets()">Clear Fields</button>
+                    <button type="button" class="btn-secondary" (click)="clearFields()" [disabled]="!isIdle() || !hasWallets()">Clear All Fields</button>
                </div>
           </div>
 

@@ -10,7 +10,7 @@
      <!-- Asset 1 + Asset 2 -->
      <div class="side-by-side-fields">
           <!-- Asset 1 -->
-          <div class="amm-asset1 space-y-2">
+          <div class="space-y-2">
                <h4 class="amm-mobile-side-heading section-heading">Asset 1</h4>
                <div>
                     <div class="field-label">
@@ -25,7 +25,7 @@
                     </div>
 
                     <div class="relative">
-                         <app-select-search-dropdown [items]="view.pool1CurrencyItems()" [value]="view.selectedPool1CurrencyItem()" [showShortAddress]="false" (valueChange)="pool1CurrencySelected.emit($event)" placeholder="Search currency…" emptyMessage="No currencies available">
+                         <app-select-search-dropdown [resetTrigger]="resetTrigger()" [required]="true" [showInlineErrorMessage]="false" [items]="view.pool1CurrencyItems()" [value]="view.selectedPool1CurrencyItem()" [showShortAddress]="false" [validateOn]="'realtime'" (searchQueryChange)="onPool1CurrencySearchChange($event)" (valueChange)="onPool1CurrencySelected($event)" (isValid)="onPool1CurrencyValidationChange($event)" placeholder="Search currency…" emptyMessage="No currencies available">
                               <ng-template #itemTemplate let-item>
                                    <div class="flex items-center gap-2">
                                         <span>{{ item.display }}</span>
@@ -33,6 +33,9 @@
                                    </div>
                               </ng-template>
                          </app-select-search-dropdown>
+                         @if (poolInteracted() && !isPool1CurrencyValid()) {
+                         <p class="form-error mt-2">No matching currency code found.</p>
+                         }
                     </div>
                </div>
                <app-field-helper title="Asset 1" [items]="showAsset1HelperItems" [show]="showAsset1Helper" />
@@ -51,7 +54,24 @@
                          </div>
 
                          <div class="relative">
-                              <app-select-search-dropdown [items]="view.pool1IssuerItems()" [value]="view.selectedPool1IssuerItem()" [showShortAddress]="true" (valueChange)="pool1IssuerSelected.emit($event)" placeholder="Search issuer..." emptyMessage="No issuers available" />
+                              <app-select-search-dropdown
+                                   [resetTrigger]="resetTrigger()"
+                                   [required]="ammStoreService.weWantCurrency() !== 'XRP'"
+                                   [showInlineErrorMessage]="false"
+                                   [items]="view.pool1IssuerItems()"
+                                   [value]="view.selectedPool1IssuerItem()"
+                                   [showShortAddress]="true"
+                                   [validateXrpAddress]="ammStoreService.weWantCurrency() !== 'XRP'"
+                                   [validateOn]="'blur'"
+                                   (searchQueryChange)="onPool1IssuerSearchChange($event)"
+                                   (valueChange)="onPool1IssuerSelected($event)"
+                                   (isValid)="onPool1IssuerValidationChange($event)"
+                                   placeholder="Search issuer address or name..."
+                                   emptyMessage="No issuers available"
+                              />
+                              @if (poolInteracted() && !isPool1IssuerValid()) {
+                              <p class="form-error mt-2">Issuer address is invalid.</p>
+                              }
                          </div>
                     </div>
                     <app-field-helper title="Issuer (Asset 1)" [items]="showIssuerAsset1HelperItems" [show]="showIssuerAsset1Helper" />
@@ -94,7 +114,10 @@
                     </div>
 
                     <div class="relative">
-                         <app-select-search-dropdown [items]="view.pool2CurrencyItems()" [value]="view.selectedPool2CurrencyItem()" [showShortAddress]="false" placeholder="XRP" emptyMessage="XRP is required" />
+                         <app-select-search-dropdown [required]="true" [showInlineErrorMessage]="false" [validateOn]="'realtime'" [items]="view.pool2CurrencyItems()" [value]="view.selectedPool2CurrencyItem()" [showShortAddress]="false" (valueChange)="onPool2CurrencySelected($event)" (isValid)="onPool2CurrencyValidationChange($event)" placeholder="XRP" emptyMessage="XRP is required" />
+                         @if (poolInteracted() && !isPool2CurrencyValid()) {
+                         <p class="form-error mt-2">Asset 2 must be XRP.</p>
+                         }
                     </div>
                </div>
                <app-field-helper title="Asset 2" [items]="showAsset2HelperItems" [show]="showAsset2Helper" />

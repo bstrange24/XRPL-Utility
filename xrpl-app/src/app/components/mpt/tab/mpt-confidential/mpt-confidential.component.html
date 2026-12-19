@@ -1,127 +1,278 @@
-<div class="space-y-6">
-     <div class="card-base space-y-4">
-          <h4 class="section-heading">Confidential MPT</h4>
-          <p class="text-sm text-gray-600">Confidential MPT transactions use XLS-0096 encrypted balances and pay 10x the standard base fee. Cryptographic preparation happens locally in your browser. Confidential private keys are held only in memory and are lost when this app session ends; save your backup securely.</p>
-          <div>
-               <label class="label-primary">Select MPT issuance<span class="text-red-500">*</span></label>
-               <app-select-search-dropdown [items]="viewModel.mptItems()" [value]="viewModel.selectedMptItem()" (valueChange)="onMptSelection($event)" placeholder="Search by issuance ID..." emptyMessage="No MPT issuances or holdings found" />
-          </div>
-          <div>
-               <label class="label-primary">Operation<span class="text-red-500">*</span></label>
-               <app-select-search-dropdown [items]="operationOptions" [value]="selectedOperationItem()" (valueChange)="onOperationSelection($event)" placeholder="Search operations..." emptyMessage="No operations found" />
-          </div>
+<div class="card-stack card-stack--flush card-stack--divided">
+     <div class="card-section card-section--divided">
+          <div class="stack">
+               <!-- <h4 class="section-heading">Confidential MPT</h4> -->
+               <h4 class="section-heading">
+                    <ng-icon name="heroShieldCheck" class="section-heading-icon-purple"></ng-icon>
+                    Confidential MPT
+               </h4>
 
-          @if (operation() === 'convert' || operation() === 'send' || operation() === 'convertBack') {
-          <div>
-               <label for="confidentialAmount" class="label-primary">Amount (MPT units)<span class="text-red-500">*</span></label>
-               <input id="confidentialAmount" type="text" inputmode="decimal" class="input-base" [ngModel]="amount()" (ngModelChange)="amount.set($event)" [ngModelOptions]="{ standalone: true }" placeholder="Amount to convert or send" />
-          </div>
-          } @if (operation() === 'send' || operation() === 'clawback') {
-          <div>
+               <p class="text-sm text-gray-600">Confidential MPT transactions use XLS-0096 encrypted balances and pay 10x the standard base fee. Cryptographic preparation happens locally in your browser. Confidential private keys are held only in memory and are lost when this app session ends; save your backup securely.</p>
+
+               <div class="space-y-2">
+                    <div>
+                         <div class="field-label">
+                              <label for="mptIssuance" class="label-primary">Select MPT issuance<span class="text-red-500">*</span> </label>
+                         </div>
+
+                         <div class="flex items-center gap-2">
+                              <p class="text-secondary">Select the MPT issuance you want to work with.</p>
+                         </div>
+
+                         <app-select-search-dropdown [items]="viewModel.mptItems()" [value]="viewModel.selectedMptItem()" [optionCardMode]="true" (searchQueryChange)="onMptSearchQueryChange($event)" (valueChange)="onMptSelection($event)" placeholder="Search by issuance ID..." emptyMessage="No MPT issuances or holdings found" />
+                    </div>
+               </div>
+
+               <div class="space-y-2">
+                    <div>
+                         <div class="field-label">
+                              <label for="operation" class="label-primary">Operation<span class="text-red-500">*</span> </label>
+                         </div>
+
+                         <div class="flex items-center gap-2">
+                              <p class="text-secondary">Select the operation you want to perform on the MPT issuance.</p>
+                         </div>
+
+                         <app-select-search-dropdown [items]="operationOptions" [value]="selectedOperationItem()" (valueChange)="onOperationSelection($event)" placeholder="Search operations..." emptyMessage="No operations found" />
+                    </div>
+               </div>
+
+               @if (operation() === 'convert' || operation() === 'send' || operation() === 'convertBack') {
+               <div class="space-y-2">
+                    <div>
+                         <div class="field-label">
+                              <label for="confidentialAmount" class="label-primary">Amount (MPT units)<span class="text-red-500">*</span> </label>
+                         </div>
+
+                         <div class="flex items-center gap-2">
+                              <p class="text-secondary">Enter the amount of MPT units for the selected operation.</p>
+                         </div>
+
+                         <div class="relative">
+                              <input id="confidentialAmount" type="text" inputmode="decimal" class="input-base-with-validation" app-focus-border [isValid]="!!amount() && !amountError()" [isInvalid]="!!amount() && !!amountError()" [ngModel]="amount()" (ngModelChange)="amount.set($event)" [ngModelOptions]="{ standalone: true }" placeholder="Amount to convert or send" />
+                              <app-input-icons [isValid]="!!amount() && !amountError()" [isInvalid]="!!amount() && !!amountError()" [showClear]="!!amount()" (clear)="amount.set('')" />
+                         </div>
+                         @if (amountError()) {
+                         <p class="form-error mt-2">{{ amountError() }}</p>
+                         }
+                    </div>
+               </div>
+               }
+
+               <!-- Send - Clawback -->
+               @if (operation() === 'send' || operation() === 'clawback') {
+               <div class="space-y-2">
+                    <div>
+                         <div class="field-label">
+                              <label for="confidentialDestination" class="label-primary">{{ operation() === 'send' ? 'Recipient' : 'Holder' }} <span class="text-red-500">*</span></label>
+                         </div>
+
+                         <div class="mb-2 flex items-center gap-2">
+                              <p class="text-secondary">{{ operation() === 'send' ? 'The unique address receiving the confidential MPT.' : 'The unique address holding the confidential MPT to claw back.' }}</p>
+                              <button type="button" (click)="toggleDestinationHelper()" class="text-gray-400 hover:text-gray-600 pb-2">
+                                   <ng-icon name="heroQuestionMarkCircle" size="14" />
+                              </button>
+                         </div>
+
+                         <app-select-search-dropdown app-focus-border [validateXrpAddress]="true" [showClearButton]="true" [clearOnEscape]="true" [validateOn]="'blur'" [closeWhenInvalid]="true" [showInlineErrorMessage]="false" [allowCurrentAccountSelection]="true" [items]="destinationItems()" [value]="selectedDestinationItem()" (searchQueryChange)="onDestinationSearchQueryChange($event)" (valueChange)="onDestinationChange($event)" placeholder="Enter or select XRPL address">
+                         </app-select-search-dropdown>
+
+                         @if (lastIntendedDestination() && lastIntendedDestination() === currentAddress()) {
+                         <p class="same-addrress-as-selected-account">
+                              <ng-icon name="heroExclamationTriangle" size="14" />
+                              This is your currently active wallet. You cannot send confidential MPT to yourself.
+                         </p>
+                         } @if (destinationError()) {
+                         <p class="form-error mt-2">{{ destinationError() }}</p>
+                         }
+                    </div>
+                    <app-field-helper title="Destination" [items]="mptDestinationHelperItems" [show]="showMptDestinationHelper" />
+               </div>
+               }
+
+               <!-- Convert - Send - Convert Back -->
+               @if (operation() === 'convert' || operation() === 'send' || operation() === 'convertBack') {
+               <!-- <h4 class="section-heading">Holder Keypair</h4> -->
+               <h4 class="section-heading">
+                    <lucide-icon name="keyRound" class="section-heading-icon-green"></lucide-icon>
+                    Holder Keypair
+               </h4>
+
                <div class="field-label">
-                    <label for="confidentialDestination" class="label-primary">{{ operation() === 'send' ? 'Recipient' : 'Holder' }} <span class="text-red-500">*</span></label>
-               </div>
-               <div class="mb-2 flex items-center gap-2">
-                    <p class="text-secondary">{{ operation() === 'send' ? 'The unique address receiving the confidential MPT.' : 'The unique address holding the confidential MPT to claw back.' }}</p>
-                    <button type="button" (click)="toggleDestinationHelper()" class="text-gray-400 hover:text-gray-600 pb-2">
-                         <ng-icon name="heroQuestionMarkCircle" size="14" />
-                    </button>
+                    <label for="mptIssuance" class="text-secondary">A generated keypair is already available in this session. To restore a saved keypair after the session ends, enter its private key below; the public key on the ledger cannot recover it.</label>
                </div>
 
-               <app-select-search-dropdown app-focus-border [validateXrpAddress]="true" [showClearButton]="true" [clearOnEscape]="true" [validateOn]="'blur'" [closeWhenInvalid]="true" [showInlineErrorMessage]="false" [allowCurrentAccountSelection]="true" [items]="destinationItems()" [value]="selectedDestinationItem()" (searchQueryChange)="onDestinationSearchQueryChange($event)" (valueChange)="onDestinationChange($event)" placeholder="Enter or select XRPL address"> </app-select-search-dropdown>
+               <div class="side-by-side-fields">
+                    <!-- <div class="grid grid-cols-1 lg:grid-cols-2 gap-4"> -->
+                    <div class="space-y-2">
+                         <div>
+                              <div class="field-label">
+                                   <label for="credentialSubject" class="label-primary"> Holder public key (hex) </label>
+                              </div>
 
-               @if (lastIntendedDestination() && lastIntendedDestination() === currentAddress()) {
-               <p class="same-addrress-as-selected-account">
-                    <ng-icon name="heroExclamationTriangle" size="14" />
-                    This is your currently active wallet. You cannot send confidential MPT to yourself.
-               </p>
-               } @if (destinationError()) {
-               <p class="form-error mt-2">{{ destinationError() }}</p>
+                              <div class="flex items-center gap-2">
+                                   <p class="text-secondary">Enter the holder's public key in hexadecimal format.</p>
+                              </div>
+
+                              <div class="relative">
+                                   <input class="input-base-with-validation" [class.border-red-500]="!!holderPublicKeyError()" [ngModel]="holderPublicKeyInput()" (ngModelChange)="holderPublicKeyInput.set($event)" [ngModelOptions]="{ standalone: true }" placeholder="Compressed 33-byte public key" />
+                                   <app-input-icons [isValid]="!!holderPublicKeyInput() && !holderPublicKeyError()" [isInvalid]="!!holderPublicKeyError()" [showClear]="!!holderPublicKeyInput()" (clear)="holderPublicKeyInput.set('')" />
+                              </div>
+                              @if (holderPublicKeyError()) { <p class="form-error mt-2">{{ holderPublicKeyError() }}</p> }
+                         </div>
+                    </div>
+
+                    <div class="space-y-2">
+                         <div>
+                              <div class="field-label">
+                                   <label for="credentialSubject" class="label-primary">Import holder private key (hex)</label>
+                              </div>
+
+                              <div class="flex items-center gap-2">
+                                   <p class="text-secondary">Enter the holder's private key in hexadecimal format.</p>
+                              </div>
+
+                              <div class="relative">
+                                   <input type="password" class="input-base-with-validation" [class.border-red-500]="!!holderPrivateKeyError()" [ngModel]="holderPrivateKeyInput()" (ngModelChange)="holderPrivateKeyInput.set($event)" [ngModelOptions]="{ standalone: true }" placeholder="32-byte private key" autocomplete="off" />
+                                   <app-input-icons [isValid]="!!holderPrivateKeyInput() && !holderPrivateKeyError()" [isInvalid]="!!holderPrivateKeyError()" [showClear]="!!holderPrivateKeyInput()" (clear)="holderPrivateKeyInput.set('')" />
+                              </div>
+                              @if (holderPrivateKeyError()) { <p class="form-error mt-2">{{ holderPrivateKeyError() }}</p> }
+                         </div>
+                    </div>
+                    <!-- </div> -->
+               </div>
+
+               <div class="side-by-side-fields">
+                    <div class="space-y-2">
+                         <button type="button" class="btn-secondary" [disabled]="!mptStoreService.mptIssuanceId() || !!selectedIssuance()?.HolderEncryptionKey" (click)="generateHolderKeypair()">Generate holder keypair</button>
+                    </div>
+                    <div class="space-y-2">
+                         <button type="button" class="btn-secondary" [disabled]="!mptStoreService.mptIssuanceId()" (click)="importHolderKeypair()">Import saved private key and verify</button>
+                    </div>
+               </div>
+
+               <div class="side-by-side-fields">
+                    <div class="space-y-2">
+                         <!-- Display generated keys -->
+                         @if (generatedPublicKey()) {
+                         <div class="rounded-xl border border-green-200 bg-green-50 p-3 text-xs text-green-900">
+                              <p class="font-semibold">Holder public key</p>
+                              <div class="mt-2 break-all font-mono">{{ generatedPublicKey() }}</div>
+                         </div>
+                         }
+                    </div>
+
+                    <div class="space-y-2">
+                         <!-- Display generated private key -->
+                         @if (generatedPrivateKey()) {
+                         <div class="rounded-xl border border-amber-200 bg-amber-50 p-3 text-xs text-amber-900">
+                              <p class="font-semibold">Save this private key now. It cannot be recovered after leaving this session.</p>
+                              <div class="mt-2 break-all font-mono">{{ generatedPrivateKey() }}</div>
+                         </div>
+                         }
+                    </div>
+               </div>
+
+               <div class="side-by-side-fields">
+                    <div class="space-y-2">
+                         @if (generatedPrivateKey()) {
+                         <button type="button" class="btn-secondary" (click)="copyHolderPrivateKey()">Copy private key</button>
+                         }
+                    </div>
+                    <div class="space-y-2">
+                         @if (generatedPublicKey()) {
+                         <button type="button" class="btn-secondary" (click)="copyHolderPublicKey()">Copy public key</button>
+                         }
+                    </div>
+               </div>
+
+               <!-- Display key import error -->
+               @if (keyImportError()) {
+               <p class="form-error">{{ keyImportError() }}</p>
+               } }
+
+               <!-- Clawback operation -->
+               @if (operation() === 'clawback') {
+               <div class="space-y-2">
+                    <div>
+                         <!-- <h4 class="section-heading">Issuer Key Required</h4> -->
+                         <h4 class="section-heading">
+                              <lucide-icon name="keyRound" class="section-heading-icon-green"></lucide-icon>
+                              Issuer Key Required
+                         </h4>
+
+                         <div class="mb-2 flex items-center gap-2">
+                              <p class="text-secondary">Import the issuer private key matching the key registered on the ledger. Confidential clawback removes the holder's full confidential balance.</p>
+                         </div>
+
+                         <div class="field-label">
+                              <label for="confidentialDestination" class="label-primary">IssuerEncryptionKey (public)<span class="text-red-500">*</span></label>
+                         </div>
+
+                         <div class="relative">
+                              <input class="input-base-with-validation" [class.border-red-500]="!!issuerPublicKeyError()" [ngModel]="issuerPublicKeyInput()" (ngModelChange)="issuerPublicKeyInput.set($event)" [ngModelOptions]="{ standalone: true }" placeholder="Registered issuer public key" />
+                              <app-input-icons [isValid]="!!issuerPublicKeyInput() && !issuerPublicKeyError()" [isInvalid]="!!issuerPublicKeyError()" [showClear]="!!issuerPublicKeyInput()" (clear)="issuerPublicKeyInput.set('')" />
+                         </div>
+                         @if (issuerPublicKeyError()) { <p class="form-error mt-2">{{ issuerPublicKeyError() }}</p> }
+                    </div>
+               </div>
+
+               <div class="space-y-2">
+                    <div>
+                         <div class="field-label">
+                              <label for="confidentialDestination" class="label-primary">Issuer private key<span class="text-red-500">*</span></label>
+                         </div>
+
+                         <div class="relative">
+                              <input type="password" class="input-base-with-validation" [class.border-red-500]="!!issuerPrivateKeyError()" [ngModel]="issuerPrivateKeyInput()" (ngModelChange)="issuerPrivateKeyInput.set($event)" [ngModelOptions]="{ standalone: true }" placeholder="32-byte private key" autocomplete="off" />
+                              <app-input-icons [isValid]="!!issuerPrivateKeyInput() && !issuerPrivateKeyError()" [isInvalid]="!!issuerPrivateKeyError()" [showClear]="!!issuerPrivateKeyInput()" (clear)="issuerPrivateKeyInput.set('')" />
+                         </div>
+                         @if (issuerPrivateKeyError()) { <p class="form-error mt-2">{{ issuerPrivateKeyError() }}</p> }
+                    </div>
+               </div>
+
+               <div class="space-y-2">
+                    <div>
+                         <button type="button" class="btn-secondary" [disabled]="!mptStoreService.mptIssuanceId()" (click)="importIssuerKeypair()">Import and verify issuer keypair</button>
+                         @if (generatedIssuerPrivateKey()) {
+                         <div class="rounded-xl border border-amber-200 bg-amber-50 p-3 text-xs text-amber-900">
+                              <p class="font-semibold">Issuer keypair verified. Keep the private key backed up securely.</p>
+                              <div class="mt-2 break-all font-mono">{{ generatedIssuerPrivateKey() }}</div>
+                              <button type="button" class="btn-utility-small mt-2" (click)="copyIssuerPrivateKey()">Copy private key</button>
+                         </div>
+                         }
+                    </div>
+               </div>
                }
 
-               <app-field-helper title="Destination" [items]="mptDestinationHelperItems" [show]="showMptDestinationHelper" />
-          </div>
-          }
-     </div>
+               <!-- Confidential balances section -->
+               @if (operation() !== 'clawback') {
+               <div class="card-section card-section--divided stack">
+                    <div class="flex items-center justify-between gap-3">
+                         <!-- <h4 class="section-heading">Confidential Balances</h4> -->
+                         <h4 class="section-heading">
+                              <lucide-icon name="eyeOff" class="section-heading-icon-green"></lucide-icon>
+                              Confidential Balances
+                         </h4>
 
-     @if (operation() === 'convert' || operation() === 'send' || operation() === 'convertBack') {
-     <div class="card-base space-y-4">
-          <h4 class="section-heading">Holder Keypair</h4>
-          <p class="text-sm text-gray-600">A generated keypair is already available in this session. To restore a saved keypair after the session ends, enter its private key below; the public key on the ledger cannot recover it.</p>
-          <div class="flex flex-wrap gap-3">
-               <button type="button" class="btn-secondary" [disabled]="!mptStoreService.mptIssuanceId() || !!selectedIssuance()?.HolderEncryptionKey" (click)="generateHolderKeypair()">Generate holder keypair</button>
-               @if (generatedPrivateKey()) {
-               <button type="button" class="btn-secondary" (click)="copyHolderPrivateKey()">Copy private key</button>
-               } @if (generatedPublicKey()) {
-               <button type="button" class="btn-secondary" (click)="copyHolderPublicKey()">Copy public key</button>
-               }
-          </div>
-          @if (generatedPublicKey()) {
-          <div class="rounded-xl border border-green-200 bg-green-50 p-3 text-xs text-green-900">
-               <p class="font-semibold">Holder public key</p>
-               <div class="mt-2 break-all font-mono">{{ generatedPublicKey() }}</div>
-          </div>
-          } @if (generatedPrivateKey()) {
-          <div class="rounded-xl border border-amber-200 bg-amber-50 p-3 text-xs text-amber-900">
-               <p class="font-semibold">Save this private key now. It cannot be recovered after leaving this session.</p>
-               <div class="mt-2 break-all font-mono">{{ generatedPrivateKey() }}</div>
-          </div>
-          }
-          <div class="grid grid-cols-1 lg:grid-cols-2 gap-4">
-               <div>
-                    <label class="label-primary">Holder public key (hex)</label>
-                    <input class="input-base" [ngModel]="holderPublicKeyInput()" (ngModelChange)="holderPublicKeyInput.set($event)" [ngModelOptions]="{ standalone: true }" placeholder="Compressed 33-byte public key" />
-               </div>
-               <div>
-                    <label class="label-primary">Import holder private key (hex)</label>
-                    <input type="password" class="input-base" [ngModel]="holderPrivateKeyInput()" (ngModelChange)="holderPrivateKeyInput.set($event)" [ngModelOptions]="{ standalone: true }" placeholder="32-byte private key" autocomplete="off" />
-               </div>
-          </div>
-          <button type="button" class="btn-secondary" [disabled]="!mptStoreService.mptIssuanceId()" (click)="importHolderKeypair()">Import saved private key and verify</button>
-          @if (keyImportError()) {
-          <p class="form-error">{{ keyImportError() }}</p>
-          }
-     </div>
-     } @if (operation() === 'clawback') {
-     <div class="card-base">
-          <h4 class="section-heading">Issuer key required</h4>
-          <p class="text-sm text-gray-600">Import the issuer private key matching the key registered on the ledger. Confidential clawback removes the holder's full confidential balance.</p>
-          <div class="mt-4 space-y-3">
-               <label class="label-primary">IssuerEncryptionKey (public)</label>
-               <input class="input-base" [ngModel]="issuerPublicKeyInput()" (ngModelChange)="issuerPublicKeyInput.set($event)" [ngModelOptions]="{ standalone: true }" placeholder="Registered issuer public key" />
-               <label class="label-primary">Issuer private key</label>
-               <input type="password" class="input-base" [ngModel]="issuerPrivateKeyInput()" (ngModelChange)="issuerPrivateKeyInput.set($event)" [ngModelOptions]="{ standalone: true }" placeholder="32-byte private key" autocomplete="off" />
-               <button type="button" class="btn-secondary" [disabled]="!mptStoreService.mptIssuanceId()" (click)="importIssuerKeypair()">Import and verify issuer keypair</button>
-               @if (generatedIssuerPrivateKey()) {
-               <div class="rounded-xl border border-amber-200 bg-amber-50 p-3 text-xs text-amber-900">
-                    <p class="font-semibold">Issuer keypair verified. Keep the private key backed up securely.</p>
-                    <div class="mt-2 break-all font-mono">{{ generatedIssuerPrivateKey() }}</div>
-                    <button type="button" class="btn-utility-small mt-2" (click)="copyIssuerPrivateKey()">Copy private key</button>
+                         <button type="button" class="btn-secondary" [disabled]="!mptStoreService.mptIssuanceId()" (click)="refreshBalance()">Refresh balance</button>
+                    </div>
+                    <div class="grid grid-cols-1 gap-3 sm:grid-cols-2">
+                         <div>
+                              <p class="text-sm text-gray-600">Spendable balance</p>
+                              <p class="font-mono text-lg">{{ balance() || '—' }}</p>
+                         </div>
+                         <div>
+                              <p class="text-sm text-gray-600">Inbox (merge before spending)</p>
+                              <p class="font-mono text-lg">{{ inboxBalance() || '—' }}</p>
+                         </div>
+                    </div>
+                    <p class="text-sm text-gray-600">Refresh reads both balances. Inbox funds become spendable after you submit “Merge confidential inbox.”</p>
+                    @if (balanceError()) {
+                    <p class="form-error">{{ balanceError() }}</p>
+                    }
                </div>
                }
           </div>
      </div>
-     } @if (operation() !== 'clawback') {
-     <div class="card-base space-y-3">
-          <div class="flex items-center justify-between gap-3">
-               <h4 class="section-heading">Confidential Balances</h4>
-               <button type="button" class="btn-secondary" [disabled]="!mptStoreService.mptIssuanceId()" (click)="refreshBalance()">Refresh balance</button>
-          </div>
-          <div class="grid grid-cols-1 gap-3 sm:grid-cols-2">
-               <div>
-                    <p class="text-sm text-gray-600">Spendable balance</p>
-                    <p class="font-mono text-lg">{{ balance() || '—' }}</p>
-               </div>
-               <div>
-                    <p class="text-sm text-gray-600">Inbox (merge before spending)</p>
-                    <p class="font-mono text-lg">{{ inboxBalance() || '—' }}</p>
-               </div>
-          </div>
-          <p class="text-sm text-gray-600">Refresh reads both balances. Inbox funds become spendable after you submit “Merge confidential inbox.”</p>
-          @if (balanceError()) {
-          <p class="form-error">{{ balanceError() }}</p>
-          }
-     </div>
-     }
-     <app-validation-errors [errors]="validationErrors()" title="Confidential MPT validation issues:" />
 </div>

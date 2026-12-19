@@ -7,7 +7,6 @@ import { LucideAngularModule } from 'lucide-angular';
 import { FocusBorderDirective } from '../../../../services/shared/focus-border/focus-border.directive';
 import { FieldHelperComponent } from '../../../shared/field-helper/field-helper.component';
 import { InputIconsComponent } from '../../../shared/input-icons/input-icons.component';
-import { ValidationErrorsComponent } from '../../../shared/validation-errors/validation-errors.component';
 import { SelectItem, SelectSearchDropdownComponent } from '../../../shared/ui-components/select-search-dropdown/select-search-dropdown.component';
 import { CurrencyStoreService } from '../../../../services/currency/currency-store/currency-store.service';
 import { MptStoreService } from '../../../../services/mpt/mpt-store/mpt-store.service';
@@ -33,7 +32,7 @@ import { MPTokenObject } from '../../../mpt/constants/mpt.types';
 @Component({
      selector: 'app-vault-clawback',
      standalone: true,
-     imports: [CommonModule, FormsModule, FocusBorderDirective, FieldHelperComponent, LucideAngularModule, NgIcon, SelectSearchDropdownComponent, ValidationErrorsComponent, InputIconsComponent],
+     imports: [CommonModule, FormsModule, FocusBorderDirective, FieldHelperComponent, LucideAngularModule, NgIcon, SelectSearchDropdownComponent, InputIconsComponent],
      templateUrl: './vault-clawback.component.html',
      styleUrl: './vault-clawback.component.css',
      changeDetection: ChangeDetectionStrategy.OnPush,
@@ -110,6 +109,7 @@ export class VaultClawbackComponent {
      readonly currentAddress = input<string>('');
      // Outputs
      canClawbackVaultChange = output<boolean>();
+     validationErrorsChange = output<string[]>();
      performAction = output<void>();
      clearFields = output<void>();
 
@@ -122,6 +122,7 @@ export class VaultClawbackComponent {
           // Emit overall validation status whenever relevant signals change
           effect(() => {
                this.canClawbackVaultChange.emit(this.canClawbackVault());
+               this.validationErrorsChange.emit(this.validationErrorMessages());
           });
 
           effect(() => {
@@ -167,7 +168,7 @@ export class VaultClawbackComponent {
      public vaultItems() {
           const address = this.walletManagerService.getSelectedWallet()?.address || '';
           const vaults = (this.vaultStoreService.existingVaults() || []).filter((vault: any) => !this.isVaultAssetType(vault, 'XRP'));
-          return this.vaultUtilService.vaultItems(vaults, address);
+          return this.vaultUtilService.vaultItems(vaults, address, 'clawback');
      }
 
      public isXrpVault(): boolean {

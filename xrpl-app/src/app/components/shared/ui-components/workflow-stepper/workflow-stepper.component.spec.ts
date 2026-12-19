@@ -50,6 +50,18 @@ describe('WorkflowStepperComponent', () => {
           expect(component.isActive(component.steps.find(step => step.page === 'loan')!)).toBeFalse();
      });
 
+     it('reports ready state for completed lending stages', () => {
+          fixture.componentRef.setInput('page', 'broker');
+          fixture.componentRef.setInput('vaultReady', true);
+          fixture.componentRef.setInput('brokerReady', true);
+          fixture.componentRef.setInput('loanReady', false);
+          fixture.detectChanges();
+
+          expect(component.stepStatus(component.steps.find(step => step.page === 'vault')!)).toBe('ready');
+          expect(component.stepStatus(component.steps.find(step => step.page === 'broker')!)).toBe('ready');
+          expect(component.stepStatus(component.steps.find(step => step.page === 'loan')!)).toBe('pending');
+     });
+
      it('should toggle open state and render tab hint', () => {
           fixture.componentRef.setInput('page', 'sponsorship');
           fixture.componentRef.setInput('activeTab', 'manage');

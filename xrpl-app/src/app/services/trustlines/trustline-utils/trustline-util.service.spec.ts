@@ -323,7 +323,7 @@ describe('TrustlineUtilService', () => {
 
                const result = service.canRemoveTrustline(line);
 
-               expect(result).toEqual({ canRemove: false, reasons: ['Trustline is frozen - must be unfrozen first'] });
+               expect(result).toEqual({ canRemove: false, reasons: ['Trustline is frozen'] });
           });
      });
 });

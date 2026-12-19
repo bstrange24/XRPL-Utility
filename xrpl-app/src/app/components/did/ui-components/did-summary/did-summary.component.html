@@ -2,7 +2,9 @@
 <app-summary-container [walletName]="data.walletName" [summaryText]="getSummaryText()" [itemCount]="data.didCount" [links]="null" [buttonLabel]="'DID'" [emptyStateMessage]="data.didCount === 0 ? 'This wallet has no DID yet.' : ''" [emptyStateSubMessage]="data.didCount === 0 ? 'Use the Set DID tab to create one.' : ''">
      <!-- Items List -->
      <div items-list class="flex flex-col h-full">
-          @if (hasDid() && did(); as d) {
+          @if (loading()) {
+          <div class="flex-1 flex items-center justify-center p-8 text-sm text-gray-500">Loading DID...</div>
+          } @else if (hasDid() && did(); as d) {
           <div class="card-base p-6 space-y-8">
                <!-- Header -->
                <div class="section-heading">

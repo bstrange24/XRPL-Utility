@@ -24,8 +24,11 @@ export class OfferUtilsService {
      private amountTimeout: ReturnType<typeof setTimeout> | null = null;
      private isUpdatingExchange = false;
      private isInternalUpdate = false;
+     private quoteRequestId = 0;
+     private orderBookRequestId = 0;
+     private readonly orderBookCache = new Map<string, { timestamp: number; stats: any; pair: string }>();
 
-     invertOrder(): void {
+     async invertOrder(): Promise<void> {
           // Prevent any recalculation during invert
           if (this.amountTimeout) {
                clearTimeout(this.amountTimeout);
@@ -41,52 +44,29 @@ export class OfferUtilsService {
           const spendIss = this.offerStoreService.weSpendIssuer();
           const spendAmt = this.offerStoreService.weSpendAmount();
 
-          console.log('Invert - Before swap:', {
-               weWant: { curr: tempCurr, iss: tempIss, amt: tempAmt },
-               weSpend: { curr: spendCurr, iss: spendIss, amt: spendAmt },
-          });
-
           // Swap values in store - do this synchronously
           this.offerStoreService.setField('weWantCurrency', spendCurr);
           this.offerStoreService.setField('weSpendCurrency', tempCurr);
-          this.offerStoreService.setField('weWantIssuer', spendIss);
-          this.offerStoreService.setField('weSpendIssuer', tempIss);
+          this.offerStoreService.setField('weWantIssuer', spendCurr === 'XRP' ? '' : spendIss);
+          this.offerStoreService.setField('weSpendIssuer', tempCurr === 'XRP' ? '' : tempIss);
           this.offerStoreService.setField('weWantAmount', spendAmt);
           this.offerStoreService.setField('weSpendAmount', tempAmt || '');
-
-          console.log('Invert - After swap:', {
-               weWant: { curr: this.offerStoreService.weWantCurrency(), iss: this.offerStoreService.weWantIssuer(), amt: this.offerStoreService.weWantAmount() },
-               weSpend: { curr: this.offerStoreService.weSpendCurrency(), iss: this.offerStoreService.weSpendIssuer(), amt: this.offerStoreService.weSpendAmount() },
-          });
 
           const currentWallet = this.offerTransactionViewModelService.walletManagerService.getSelectedWallet();
 
           if (currentWallet) {
-               // Update the OfferCurrency service without triggering additional refreshes
-               // Use setTimeout to avoid blocking
-               setTimeout(async () => {
-                    try {
-                         // Reset both sides first
-                         await this.offerCurrency.selectWeWantCurrency('', currentWallet);
-                         await this.offerCurrency.selectWeSpendCurrency('', currentWallet);
-
-                         // Set new currencies
-                         await this.offerCurrency.selectWeWantCurrency(spendCurr, currentWallet);
-                         await this.offerCurrency.selectWeSpendCurrency(tempCurr, currentWallet);
-
-                         // Handle issuers - only set if currency is not XRP
-                         if (spendCurr !== 'XRP' && spendIss) {
-                              await this.offerCurrency.selectWeWantIssuer(spendIss, currentWallet);
-                         }
-                         if (tempCurr !== 'XRP' && tempIss) {
-                              await this.offerCurrency.selectWeSpendIssuer(tempIss, currentWallet);
-                         }
-
-                         console.log('Invert completed successfully');
-                    } catch (error) {
-                         console.error('Error during invert currency update:', error);
+               try {
+                    await this.offerCurrency.selectWeWantCurrency(spendCurr, currentWallet);
+                    await this.offerCurrency.selectWeSpendCurrency(tempCurr, currentWallet);
+                    if (spendCurr !== 'XRP' && spendIss) {
+                         await this.offerCurrency.selectWeWantIssuer(spendIss, currentWallet);
                     }
-               }, 0);
+                    if (tempCurr !== 'XRP' && tempIss) {
+                         await this.offerCurrency.selectWeSpendIssuer(tempIss, currentWallet);
+                    }
+               } catch (error) {
+                    console.error('Error during invert currency update:', error);
+               }
           }
      }
 
@@ -131,13 +111,15 @@ export class OfferUtilsService {
           return mapped;
      }
 
-     async fetchOrderBook(client: xrpl.Client, wallet: xrpl.Wallet): Promise<void> {
+     async fetchOrderBook(client: xrpl.Client, wallet: xrpl.Wallet, forceRefresh = false): Promise<void> {
           if (!client || !wallet) {
                console.warn('Cannot fetch order book: missing client or wallet');
                return;
           }
 
           this.txUiService.clearAllOptionsAndMessages();
+          const requestId = ++this.orderBookRequestId;
+          this.offerStoreService.setField('isOrderBookLoading', true);
 
           try {
                const weWantCurr = this.offerStoreService.weWantCurrency();
@@ -150,6 +132,7 @@ export class OfferUtilsService {
                if (!weWantCurr || !weSpendCurr) {
                     this.offerStoreService.setField('orderBookStats', this.getEmptyStats());
                     this.offerStoreService.setField('orderBookPair', '');
+                    this.offerStoreService.setField('isOrderBookLoading', false);
                     return;
                }
 
@@ -159,6 +142,7 @@ export class OfferUtilsService {
                     this.offerStoreService.setField('orderBookStats', this.getEmptyStats());
                     this.offerStoreService.setField('orderBookPair', '');
                     this.toastService.error('Select an issuer for each issued currency.', AppConstants.TOAST.ERROR);
+                    this.offerStoreService.setField('isOrderBookLoading', false);
                     return;
                }
 
@@ -170,7 +154,20 @@ export class OfferUtilsService {
                     this.offerStoreService.setField('orderBookStats', this.getEmptyStats());
                     this.offerStoreService.setField('orderBookPair', '');
                     this.toastService.error('Choose two different assets to fetch an order book.', AppConstants.TOAST.ERROR);
+                     this.offerStoreService.setField('isOrderBookLoading', false);
                     return;
+               }
+
+               const displayPair = `${this.utilsService.decodeIfNeeded(weWantCurr)}/${this.utilsService.decodeIfNeeded(weSpendCurr)}`;
+               const cacheKey = `${displayPair}:${weWantIssuer}:${weSpendIssuer}`;
+               const cached = this.orderBookCache.get(cacheKey);
+               if (!forceRefresh && cached && Date.now() - cached.timestamp < 4000) {
+                     if (requestId === this.orderBookRequestId) {
+                          this.offerStoreService.setField('orderBookPair', cached.pair);
+                          this.offerStoreService.setField('orderBookStats', cached.stats);
+                          this.offerStoreService.setField('isOrderBookLoading', false);
+                     }
+                     return;
                }
 
                const we_want: any =
@@ -223,10 +220,13 @@ export class OfferUtilsService {
 
                const forwardOffers = forwardBook.result.offers || [];
                const reverseOffers = reverseBook.result.offers || [];
+               if (requestId !== this.orderBookRequestId) return;
                const pair = `${displayWeWant}/${displayWeSpend}`;
-
+               const stats = this.computeOrderBookStats(forwardOffers, reverseOffers, displayWeWant, displayWeSpend);
+               this.orderBookCache.set(`${displayPair}:${weWantIssuer}:${weSpendIssuer}`, { timestamp: Date.now(), stats, pair });
                this.offerStoreService.setField('orderBookPair', pair);
-               this.offerStoreService.setField('orderBookStats', this.computeOrderBookStats(forwardOffers, reverseOffers, displayWeWant, displayWeSpend));
+               this.offerStoreService.setField('orderBookStats', stats);
+               this.offerStoreService.setField('isOrderBookLoading', false);
           } catch (error: any) {
                console.error('Error in fetchOrderBook:', error);
                // Don't show error toast for "No such market" - it's expected for some pairs
@@ -235,6 +235,7 @@ export class OfferUtilsService {
                }
                this.offerStoreService.setField('orderBookStats', this.getEmptyStats());
                this.offerStoreService.setField('orderBookPair', '');
+                this.offerStoreService.setField('isOrderBookLoading', false);
           }
      }
 
@@ -325,24 +326,32 @@ export class OfferUtilsService {
 
      onWeSpendAmountChange(): void {
           if (this.isInternalUpdate) return;
+          this.offerStoreService.setField('isQuoteStale', true);
+          const requestId = ++this.quoteRequestId;
           if (this.amountTimeout) clearTimeout(this.amountTimeout);
-          this.amountTimeout = setTimeout(() => this.calculateFromSpend(), 500);
+          this.amountTimeout = setTimeout(() => this.calculateFromSpend(requestId), 500);
      }
 
      onWeWantAmountChange(): void {
           if (this.isInternalUpdate) return;
+          this.offerStoreService.setField('isQuoteStale', true);
+          const requestId = ++this.quoteRequestId;
           if (this.amountTimeout) clearTimeout(this.amountTimeout);
-          this.amountTimeout = setTimeout(() => this.calculateFromWant(), 500);
+          this.amountTimeout = setTimeout(() => this.calculateFromWant(requestId), 500);
      }
 
-     private async calculateFromSpend(): Promise<void> {
+     private async calculateFromSpend(requestId?: number): Promise<void> {
           if (this.isUpdatingExchange) return;
+          if (requestId !== undefined && requestId !== this.quoteRequestId) return;
+          this.offerStoreService.setField('isQuoteLoading', true);
 
           const weSpendAmt = this.offerStoreService.weSpendAmount();
           if (!weSpendAmt || Number.parseFloat(weSpendAmt) <= 0) {
                this.isInternalUpdate = true;
                this.offerStoreService.setField('weWantAmount', '0');
                this.isInternalUpdate = false;
+               this.offerStoreService.setField('isQuoteLoading', false);
+               this.offerStoreService.setField('isQuoteStale', false);
                return;
           }
 
@@ -358,14 +367,18 @@ export class OfferUtilsService {
           }
      }
 
-     private async calculateFromWant(): Promise<void> {
+     private async calculateFromWant(requestId?: number): Promise<void> {
           if (this.isUpdatingExchange) return;
+          if (requestId !== undefined && requestId !== this.quoteRequestId) return;
+          this.offerStoreService.setField('isQuoteLoading', true);
 
           const weWantAmt = this.offerStoreService.weWantAmount();
           if (!weWantAmt || Number.parseFloat(weWantAmt) <= 0) {
                this.isInternalUpdate = true;
                this.offerStoreService.setField('weSpendAmount', '0');
                this.isInternalUpdate = false;
+               this.offerStoreService.setField('isQuoteLoading', false);
+               this.offerStoreService.setField('isQuoteStale', false);
                return;
           }
 
@@ -481,6 +494,8 @@ export class OfferUtilsService {
                this.isInternalUpdate = false;
           } finally {
                this.isUpdatingExchange = false;
+               this.offerStoreService.setField('isQuoteLoading', false);
+               this.offerStoreService.setField('isQuoteStale', false);
           }
      }
 
@@ -585,6 +600,8 @@ export class OfferUtilsService {
                this.isInternalUpdate = false;
           } finally {
                this.isUpdatingExchange = false;
+               this.offerStoreService.setField('isQuoteLoading', false);
+               this.offerStoreService.setField('isQuoteStale', false);
           }
      }
 
@@ -688,6 +705,8 @@ export class OfferUtilsService {
                this.isInternalUpdate = false;
           } finally {
                this.isUpdatingExchange = false;
+               this.offerStoreService.setField('isQuoteLoading', false);
+               this.offerStoreService.setField('isQuoteStale', false);
           }
      }
 
@@ -792,6 +811,8 @@ export class OfferUtilsService {
                this.isInternalUpdate = false;
           } finally {
                this.isUpdatingExchange = false;
+               this.offerStoreService.setField('isQuoteLoading', false);
+               this.offerStoreService.setField('isQuoteStale', false);
           }
      }
 
@@ -1034,11 +1055,23 @@ export class OfferUtilsService {
      canCreateOffer = computed(() => {
           const weWantAmount = this.offerStoreService.weWantAmount() ?? '';
           const weSpendAmount = this.offerStoreService.weSpendAmount() ?? '';
+          const weWantCurrency = this.offerStoreService.weWantCurrency();
+          const weSpendCurrency = this.offerStoreService.weSpendCurrency();
+          const weWantIssuer = this.offerStoreService.weWantIssuer();
+          const weSpendIssuer = this.offerStoreService.weSpendIssuer();
           const isValidAmount = (value: string): boolean => {
                const trimmed = value.trim();
                return /^(?:\d+(?:\.\d*)?|\.\d+)$/.test(trimmed) && Number(trimmed) > 0;
           };
-          return isValidAmount(weWantAmount) && isValidAmount(weSpendAmount);
+          if (!isValidAmount(weWantAmount) || !isValidAmount(weSpendAmount)) return false;
+          if (!weWantCurrency || !weSpendCurrency) return false;
+          if (weWantCurrency !== 'XRP' && !weWantIssuer) return false;
+          if (weSpendCurrency !== 'XRP' && !weSpendIssuer) return false;
+          if (weWantCurrency.toUpperCase() === weSpendCurrency.toUpperCase()) {
+               if (weWantCurrency === 'XRP') return false;
+               if (weWantIssuer.toLowerCase() === weSpendIssuer.toLowerCase()) return false;
+          }
+          return true;
      });
 
      canCancelOffer = computed(() => {
@@ -1084,5 +1117,21 @@ export class OfferUtilsService {
                clearTimeout(this.amountTimeout);
                this.amountTimeout = null;
           }
+     }
+
+     resetAmountsAfterSuccess(): void {
+          ++this.quoteRequestId;
+          if (this.amountTimeout) {
+               clearTimeout(this.amountTimeout);
+               this.amountTimeout = null;
+          }
+          this.isUpdatingExchange = false;
+          this.isInternalUpdate = true;
+          this.offerStoreService.setField('weWantAmount', '');
+          this.offerStoreService.setField('weSpendAmount', '');
+          this.offerStoreService.setField('insufficientLiquidityWarning', false);
+          this.offerStoreService.setField('isQuoteLoading', false);
+          this.offerStoreService.setField('isQuoteStale', false);
+          this.isInternalUpdate = false;
      }
 }

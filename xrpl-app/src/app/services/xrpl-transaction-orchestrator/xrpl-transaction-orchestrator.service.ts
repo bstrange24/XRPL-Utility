@@ -147,9 +147,9 @@ export class XrplTransactionOrchestratorService {
                // if (response?.result) this.txUiService.addTxResultSignal(response.result);
 
                const isSuccess = this.utilsService.isTxSuccessful(response);
-               if (!isSuccess && mode !== 'simulate') {
+               if (!isSuccess) {
                     const resultMsg = this.utilsService.getTransactionResultMessage(response);
-                    const userMessage = 'Transaction failed.\n' + this.utilsService.processErrorMessageFromLedger(resultMsg);
+                    const userMessage = `${mode === 'simulate' ? 'Simulation' : 'Transaction'} failed.\n` + this.utilsService.processErrorMessageFromLedger(resultMsg);
 
                     console.error(`Transaction ${mode} failed: ${resultMsg}`, response);
 

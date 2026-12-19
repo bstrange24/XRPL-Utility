@@ -24,7 +24,7 @@
                     </div>
                </div>
                <!-- Transaction Options (conditional) -->
-               @if ((tab === 'setDid' && didStoreService.existingDid().length <= 0) || tab === 'deleteDid') {
+               @if (tab === 'setDid' || tab === 'deleteDid') {
                <app-transaction-options [showWhenTab]="['setDid','deleteDid']" [activeTab]="didViewModelService.activeTab" [multiSigningEnabled]="accountConfiguratorStoreService.multiSigningEnabled()" [regularKeySigningEnabled]="accountConfiguratorStoreService.regularKeySigningEnabled()"> </app-transaction-options>
                }
 
@@ -32,8 +32,8 @@
                <div class="main-button-section">
                     <div class="flex flex-col gap-3 sm:flex-row">
                          <app-button-tooltip [tooltipText]="getButtonTooltip()">
-                              @if (tab === 'setDid' && hasNoExistingDid()) {
-                              <button type="button" class="btn-primary" [class.opacity-50]="!canPerformAction() || !canSubmit()" [attr.aria-disabled]="!canPerformAction() || !canSubmit()" [attr.tabindex]="!canPerformAction() ? 0 : null" (click)="canPerformAction() ? performAction() : null" [disabled]="false">Set DID</button>
+                              @if (tab === 'setDid') {
+                              <button type="button" class="btn-primary" [class.opacity-50]="!canPerformAction() || !canSubmit()" [attr.aria-disabled]="!canPerformAction() || !canSubmit()" [attr.tabindex]="!canPerformAction() ? 0 : null" (click)="canPerformAction() ? performAction() : null" [disabled]="false">{{ actionButtonText() }}</button>
                               } @else if (tab === 'deleteDid' && !hasNoExistingDid()) {
                               <button type="button" class="btn-red" [class.opacity-50]="!canPerformAction()" [attr.aria-disabled]="!canPerformAction()" [attr.tabindex]="!canPerformAction() ? 0 : null" (click)="canPerformAction() ? performAction() : null" [disabled]="false">Delete DID</button>
                               }
@@ -42,8 +42,8 @@
 
                     <!-- Secondary Button -->
                     <div class="right-buttons">
-                         @if (tab === 'setDid' && hasNoExistingDid()) {
-                         <button type="button" class="btn-secondary" (click)="clearInputFields()" [disabled]="!canSubmit()">Clear Fields</button>
+                         @if (tab === 'setDid') {
+                         <button type="button" class="btn-secondary" (click)="clearInputFields()" [disabled]="!canSubmit()">Clear All Fields</button>
                          }
                     </div>
                </div>

@@ -6,6 +6,8 @@ export interface EscrowState {
      destination: string;
      amount: string;
      escrowOwner: string;
+     lookupOwner: string;
+     lookupSequence: string;
      escrowIdSearchQuery: string;
      outstandingEscrow: string;
      condition: string;
@@ -33,6 +35,8 @@ const initialState: EscrowState = {
      destination: '',
      amount: '',
      escrowOwner: '',
+     lookupOwner: '',
+     lookupSequence: '',
      escrowIdSearchQuery: '',
      outstandingEscrow: '',
      condition: '',
@@ -121,6 +125,8 @@ export const EscrowStoreService = signalStore(
                     enableEscrowCancelAfterExpirationDate: false,
                     destination: '',
                     escrowOwner: '',
+                    lookupOwner: '',
+                    lookupSequence: '',
                     condition: '',
                     fulfillment: '',
                     escrowIdSearchQuery: '',

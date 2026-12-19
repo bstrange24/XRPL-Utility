@@ -1,20 +1,24 @@
-export const LOAN_TAB = ['createLoan', 'payLoan', 'deleteLoan'] as const;
+export const LOAN_TAB = ['createLoan', 'payLoan', 'defaultLoan', 'impairLoan', 'unimpairLoan', 'deleteLoan'] as const;
 export type LoanTab = (typeof LOAN_TAB)[number];
 
 export const LOAN_TX_TYPE_MAP = {
      createLoan: 'createLoan',
-
      payLoan: 'payLoan',
+     defaultLoan: 'defaultLoan',
+     impairLoan: 'impairLoan',
+     unimpairLoan: 'unimpairLoan',
      deleteLoan: 'deleteLoan',
 } as const;
 
-export const LOAN_TX_TYPES = ['createLoan', 'payLoan', 'deleteLoan'] as const;
+export const LOAN_TX_TYPES = ['createLoan', 'payLoan', 'defaultLoan', 'impairLoan', 'unimpairLoan', 'deleteLoan'] as const;
 export type LoanTxTypes = (typeof LOAN_TX_TYPES)[number];
 
 export const LOAN_CONFIG_TX_DISPLAY_TYPES = {
      CREATE: 'createLoan',
-
      PAY: 'payLoan',
+     DEFAULT: 'defaultLoan',
+     IMPAIR: 'impairLoan',
+     UNIMPAIR: 'unimpairLoan',
      DELETE: 'deleteLoan',
 } as const;
 

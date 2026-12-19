@@ -54,6 +54,7 @@
 :host .space-y-6 > .card-base {
      margin: 0;
      padding: 1.25rem 0.25rem 1.5rem;
+     padding-bottom: 0 !important;
      border: 0;
      border-top: 1px solid var(--sign-workflow-border);
      border-radius: 0;
@@ -79,6 +80,10 @@
 :host-context(.dark) .space-y-6 > .card-base > .card-base {
      background: transparent !important;
      border-color: var(--dark-border);
+}
+
+:host .space-y-6 > .card-base > .main-button-section {
+     border-top: 0 !important;
 }
 
 :host .signed-transaction-editor {

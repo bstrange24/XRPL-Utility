@@ -18,13 +18,12 @@ import { CopyUtilService } from '../../../../services/utils/copy-util/copy-util.
 import { CREDENTIAL_TYPE_VALADATION } from '../../../credentials/constants/credential.constants';
 import { FieldHelperComponent } from '../../../shared/field-helper/field-helper.component';
 import { InputIconsComponent } from '../../../shared/input-icons/input-icons.component';
-import { ValidationErrorsComponent } from '../../../shared/validation-errors/validation-errors.component';
 import { CredentialValidatorService } from '../../../../services/shared/validators/credential-validator/credential-validator.service';
 
 @Component({
      selector: 'app-permission-domain-set-form',
      standalone: true,
-     imports: [CommonModule, FormsModule, FieldHelperComponent, ReactiveFormsModule, NgIcon, LucideAngularModule, SelectSearchDropdownComponent, FocusBorderDirective, InputIconsComponent, ValidationErrorsComponent],
+     imports: [CommonModule, FormsModule, FieldHelperComponent, ReactiveFormsModule, NgIcon, LucideAngularModule, SelectSearchDropdownComponent, FocusBorderDirective, InputIconsComponent],
      templateUrl: './permission-domain-set-form.component.html',
      styleUrl: './permission-domain-set-form.component.css',
      changeDetection: ChangeDetectionStrategy.OnPush,
@@ -43,6 +42,7 @@ export class PermissionDomainSetFormComponent {
 
      readonly issuerHelperItems = AppConstants.CREDENTIAL_ISSUER_HELPER_ITEMS;
      readonly credentialTypeHelperItems = AppConstants.CREDENTIAL_TYPE_HELPER_ITEMS;
+     readonly maxCredentials = CREDENTIAL_TYPE_VALADATION.MAX_CREDENTIALS;
 
      view = input.required<any>();
      issuerInput = signal('');
@@ -55,6 +55,7 @@ export class PermissionDomainSetFormComponent {
      clearFields = output<void>();
      canSetPermissionDomainChange = output<boolean>();
      toggleOptions = output<boolean>();
+     validationChange = output<string[]>();
 
      form: FormGroup = this.fb.group({
           credentials: this.fb.array([]),
@@ -72,6 +73,7 @@ export class PermissionDomainSetFormComponent {
 
      private readonly optionsHasError = signal(false);
      private readonly optionsErrors = signal<string[]>([]);
+     private lastPopulatedDomainId = '';
 
      warningMessage = 'Updating will completely replace the existing AcceptedCredentials list for this domain.';
      readonly safeWarningMessage = computed(() => (this.warningMessage ?? '').replaceAll('<', '&lt;').replaceAll('>', '&gt;'));
@@ -83,17 +85,37 @@ export class PermissionDomainSetFormComponent {
           effect(() => {
                const creds = this.permissionedDomainStoreService.getAll().setAcceptedCredentials ?? [];
 
-               if (creds.length === 0) {
+               if (creds.length === 0 && this.credentialsArray.length > 0) {
                     this.clearVisualForm();
                }
           });
 
           /**
-           * Emit submit validity.
+           * Pre-populate credentials when a domain is selected for update.
            */
           effect(() => {
-               this.canSetPermissionDomainChange.emit(this.canSetDomain());
+               const mode = this.permissionedDomainStoreService.domainMode();
+               const domainId = this.permissionedDomainStoreService.domainId();
+               const domains = this.permissionedDomainStoreService.createdPermissionedDomains();
+
+               if (mode !== 'update' || !domainId) {
+                    this.lastPopulatedDomainId = '';
+                    return;
+               }
+
+               if (this.lastPopulatedDomainId === domainId) return;
+
+               const domain = domains.find((item: any) => item.index === domainId);
+               if (!domain) return;
+
+               this.lastPopulatedDomainId = domainId;
+               this.populateCredentials(domain.AcceptedCredentials ?? []);
           });
+
+          this.emitValidity();
+           effect(() => {
+                this.validationChange.emit(this.validationErrorMessages());
+           });
      }
 
      isCredentialTypeValid = computed(() => {
@@ -168,8 +190,8 @@ export class PermissionDomainSetFormComponent {
           return true;
      });
 
-     canSetDomain = computed(() => {
-          const hasAtLeastOneCredential = this.credentialsArray.length > 0 || !!this.pendingCredential();
+     canSetDomain(): boolean {
+          const hasAtLeastOneCredential = this.credentialsArray.length > 0;
 
           if (!hasAtLeastOneCredential) {
                return false;
@@ -190,16 +212,15 @@ export class PermissionDomainSetFormComponent {
           }
 
           return true;
-     });
+     }
 
-     hasRealValidationErrors = computed(() => {
+     hasRealValidationErrors(): boolean {
           const errors = this.validationErrorMessages();
 
-          // Filter out "empty required field" style messages if you have any
           return errors.length > 0;
-     });
+     }
 
-     validationErrorMessages = computed(() => {
+     validationErrorMessages(): string[] {
           const errors: string[] = [];
 
           const issuerRaw = this.issuerInput().trim();
@@ -244,11 +265,11 @@ export class PermissionDomainSetFormComponent {
           }
 
           return errors;
-     });
+     }
 
-     hasValidationErrors = computed(() => {
+     hasValidationErrors(): boolean {
           return this.validationErrorMessages().length > 0;
-     });
+     }
 
      isCredentialTypeLengthValid() {
           const trimmed = this.credentialType().trim();
@@ -289,7 +310,7 @@ export class PermissionDomainSetFormComponent {
      }
 
      addCredential() {
-           if (this.credentialsArray.length >= 10) return;
+           if (this.credentialsArray.length >= CREDENTIAL_TYPE_VALADATION.MAX_CREDENTIALS) return;
 
           const pending = this.pendingCredential();
 
@@ -311,12 +332,14 @@ export class PermissionDomainSetFormComponent {
           this.syncToStore();
 
           this.resetInputFields();
+          this.emitValidity();
      }
 
      removeCredential(index: number) {
           this.credentialsArray.removeAt(index);
 
           this.syncToStore();
+          this.emitValidity();
      }
 
      private syncToStore() {
@@ -348,6 +371,8 @@ export class PermissionDomainSetFormComponent {
           this.resetInputFields();
 
           this.form.reset();
+          this.permissionedDomainStoreService.setField('setAcceptedCredentials', []);
+          this.emitValidity();
      }
 
      selectedUpdateDomain = computed(() => {
@@ -359,17 +384,59 @@ export class PermissionDomainSetFormComponent {
      });
 
      onUpdateDomainSelected(item: SelectItem | null) {
-          this.permissionedDomainStoreService.setField('domainId', item?.id ?? '');
+          const domainId = item?.id ?? '';
+          this.permissionedDomainStoreService.setField('domainId', domainId);
+
+          if (!domainId) {
+               this.lastPopulatedDomainId = '';
+               this.clearVisualForm();
+               return;
+          }
+
+          const domain = this.permissionedDomainStoreService.createdPermissionedDomains().find((item: any) => item.index === domainId);
+          if (domain) {
+               this.lastPopulatedDomainId = domainId;
+               this.populateCredentials(domain.AcceptedCredentials ?? []);
+          }
+          this.emitValidity();
      }
 
      clearSelectedDomain() {
+          this.lastPopulatedDomainId = '';
           this.permissionedDomainStoreService.setField('domainId', '');
+          this.clearVisualForm();
      }
 
      onModeChange() {
           if (this.permissionedDomainStoreService.domainMode() === 'create') {
+               this.lastPopulatedDomainId = '';
                this.clearSelectedDomain();
+               this.clearVisualForm();
+          } else {
+               this.resetInputFields();
           }
+          this.emitValidity();
+     }
+
+     private populateCredentials(credentials: Array<{ Issuer: string; CredentialType: string }>) {
+          while (this.credentialsArray.length > 0) {
+               this.credentialsArray.removeAt(0);
+          }
+
+          for (const credential of credentials.slice(0, CREDENTIAL_TYPE_VALADATION.MAX_CREDENTIALS)) {
+               if (!credential?.Issuer || !credential?.CredentialType) continue;
+
+               this.credentialsArray.push(
+                    this.fb.group({
+                         issuer: [credential.Issuer, [Validators.required]],
+                         credentialType: [credential.CredentialType, [Validators.required]],
+                    })
+               );
+          }
+
+          this.resetInputFields();
+          this.syncToStore();
+          this.emitValidity();
      }
 
      hasAnyOptionEnabled = computed(() => {
@@ -380,6 +447,11 @@ export class PermissionDomainSetFormComponent {
           this.optionsHasError.set(validation.hasError);
 
           this.optionsErrors.set(validation.errors || []);
+          this.emitValidity();
+     }
+
+     private emitValidity() {
+          this.canSetPermissionDomainChange.emit(this.canSetDomain());
      }
 
      toggleIssuerHelper() {
@@ -413,23 +485,9 @@ export class PermissionDomainSetFormComponent {
      }
 
      getAllCredentialsForSubmit(): Array<{ issuer: string; credentialType: string }> {
-          const credentials = this.credentialsArray.controls.map(control => ({
+          return this.credentialsArray.controls.map(control => ({
                issuer: control.get('issuer')?.value,
                credentialType: control.get('credentialType')?.value,
           }));
-
-          const pendingCredential = this.getPendingCredential();
-
-          if (!pendingCredential) {
-               return credentials;
-          }
-
-          const alreadyExists = credentials.some(credential => credential.issuer === pendingCredential.issuer && credential.credentialType === pendingCredential.credentialType);
-
-          if (!alreadyExists) {
-               credentials.push(pendingCredential);
-          }
-
-          return credentials;
      }
 }

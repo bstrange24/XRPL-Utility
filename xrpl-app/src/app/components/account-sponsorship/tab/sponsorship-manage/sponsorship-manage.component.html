@@ -1,120 +1,143 @@
-<div class="space-y-6">
+<div class="card-stack card-stack--flush card-stack--divided">
      <!-- Sponsorship Details Card -->
-     <div class="card-base">
-          <h4 class="section-heading">
-               <lucide-icon name="handshake" class="section-heading-icon-green"></lucide-icon>
-               Prefunded sponsorship relationship
-          </h4>
-          <!-- <p class="text-secondary">Create or update the on-ledger budget used to cover a sponsee's fees and reserves.</p> -->
+     <div class="card-section card-section--divided">
+          <div class="stack">
+               <h4 class="section-heading">
+                    <lucide-icon name="handshake" class="section-heading-icon-green"></lucide-icon>
+                    Prefunded sponsorship relationship
+               </h4>
+               <!-- <p class="text-secondary">Create or update the on-ledger budget used to cover a sponsee's fees and reserves.</p> -->
 
-          <div class="side-by-side-fields">
-               <!-- Sponsee account -->
-               <div class="space-y-2">
-                    <div>
-                         <div class="field-label">
-                              <label for="sponseeAccount" class="label-primary">Sponsee account <span class="text-red-500">*</span></label>
-                         </div>
+               <div class="side-by-side-fields">
+                    <!-- Sponsee account -->
+                    <div class="space-y-2">
+                         <div>
+                              <div>
+                                   <div class="field-label">
+                                        <label for="sponseeAccount" class="label-primary">Sponsee account <span class="text-red-500">*</span></label>
+                                   </div>
+                              </div>
 
-                         <div class="flex items-center gap-2">
-                              <p class="text-secondary">Select or enter the sponsee account for this sponsorship relationship.</p>
-                              <button type="button" (click)="toggleHelper(showCounterpartyHelper)" class="text-gray-400 hover:text-gray-600 pb-2">
-                                   <ng-icon name="heroQuestionMarkCircle" size="14" />
-                              </button>
+                              <div class="flex items-center gap-2">
+                                   <p class="text-secondary">Select or enter the sponsee account for this sponsorship relationship.</p>
+                                   <button type="button" (click)="toggleHelper(showCounterpartyHelper)" class="text-gray-400 hover:text-gray-600 pb-2">
+                                        <ng-icon name="heroQuestionMarkCircle" size="14" />
+                                   </button>
+                              </div>
+                              <app-select-search-dropdown app-focus-border [validateXrpAddress]="true" [showClearButton]="true" [clearOnEscape]="true" [validateOn]="'blur'" [closeWhenInvalid]="true" [items]="destinationItems()" [value]="selectedSponseeItem()" [searchQueryInput]="sponseeSearchQuery()" (searchQueryChange)="onSponseeSearchQueryChange($event)" (valueChange)="onSponseeSelected($event)" placeholder="Enter or select sponsee account address" />
                          </div>
-                         <app-select-search-dropdown app-focus-border [validateXrpAddress]="true" [showClearButton]="true" [clearOnEscape]="true" [validateOn]="'blur'" [closeWhenInvalid]="true" [items]="destinationItems()" [value]="selectedSponseeItem()" [searchQueryInput]="sponseeSearchQuery()" (searchQueryChange)="onSponseeSearchQueryChange($event)" (valueChange)="onSponseeSelected($event)" placeholder="Enter or select sponsee account address" />
+                         <app-field-helper title="Counterparty account" [items]="fieldHelpers.counterparty" [show]="showCounterpartyHelper" />
                     </div>
-                    <app-field-helper title="Counterparty account" [items]="fieldHelpers.counterparty" [show]="showCounterpartyHelper" />
+
+                    <!-- Reserve allowance change -->
+                    <div class="space-y-2">
+                         <div>
+                              <div>
+                                   <div class="field-label">
+                                        <label for="reserveAllowance" class="label-primary">Reserve allowance change <span class="text-red-500">*</span></label>
+                                   </div>
+                              </div>
+                              <div class="flex items-center gap-2">
+                                   <p class="text-secondary">Adjust how many future owner reserves the sponsor covers.</p>
+                                   <button type="button" (click)="toggleHelper(showReserveAllowanceHelper)" class="text-gray-400 hover:text-gray-600 pb-2">
+                                        <ng-icon name="heroQuestionMarkCircle" size="14" />
+                                   </button>
+                              </div>
+                              <input class="input-base-with-validation" type="number" step="1" app-focus-border [isValid]="!!store.ownerCountDelta() && !ownerCountDeltaError()" [isInvalid]="!!store.ownerCountDelta() && !!ownerCountDeltaError()" [ngModel]="store.ownerCountDelta()" (ngModelChange)="setNumericField('ownerCountDelta', $event)" placeholder="e.g. 3 or -1" />
+                              @if (ownerCountDeltaError()) {
+                              <p class="text-xs text-red-600">{{ ownerCountDeltaError() }}</p>
+                              }
+                         </div>
+                         <app-field-helper title="Reserve allowance change" [items]="fieldHelpers.reserveAllowance" [show]="showReserveAllowanceHelper" />
+                    </div>
                </div>
 
-               <!-- Reserve allowance change -->
-               <div class="space-y-2">
-                    <div>
-                         <div class="field-label">
-                              <label for="escrowCurrencyCode" class="label-primary">Reserve allowance change <span class="text-red-500">*</span></label>
+               <div class="side-by-side-fields">
+                    <!-- Fee budget change -->
+                    <div class="space-y-2">
+                         <div>
+                              <div>
+                                   <div class="field-label">
+                                        <label for="feeBudgetDeltaXrp" class="label-primary">Fee budget change (XRP) <span class="text-red-500">*</span></label>
+                                   </div>
+                              </div>
+
+                              <div class="flex items-center gap-2">
+                                   <p class="text-secondary">Add XRP to or remove available XRP from the fee budget.</p>
+                                   <button type="button" (click)="toggleHelper(showFeeBudgetHelper)" class="text-gray-400 hover:text-gray-600 pb-2">
+                                        <ng-icon name="heroQuestionMarkCircle" size="14" />
+                                   </button>
+                              </div>
+                              <input class="input-base-with-validation" type="number" step="0.000001" app-focus-border [isValid]="!!store.feeBudgetDeltaXrp() && !feeBudgetDeltaError()" [isInvalid]="!!store.feeBudgetDeltaXrp() && !!feeBudgetDeltaError()" [ngModel]="store.feeBudgetDeltaXrp()" (ngModelChange)="setNumericField('feeBudgetDeltaXrp', $event)" placeholder="e.g. 5 or -1" />
+                              @if (feeBudgetDeltaError()) {
+                              <p class="text-xs text-red-600">{{ feeBudgetDeltaError() }}</p>
+                              }
                          </div>
-                         <div class="flex items-center gap-2">
-                              <p class="text-secondary">Adjust how many future owner reserves the sponsor covers.</p>
-                              <button type="button" (click)="toggleHelper(showReserveAllowanceHelper)" class="text-gray-400 hover:text-gray-600 pb-2">
-                                   <ng-icon name="heroQuestionMarkCircle" size="14" />
-                              </button>
-                         </div>
-                         <input class="input-base" type="number" step="1" [ngModel]="store.ownerCountDelta()" (ngModelChange)="setNumericField('ownerCountDelta', $event)" placeholder="e.g. 3 or -1" />
+                         <app-field-helper title="Fee budget change" [items]="fieldHelpers.feeBudget" [show]="showFeeBudgetHelper" />
                     </div>
-                    <app-field-helper title="Reserve allowance change" [items]="fieldHelpers.reserveAllowance" [show]="showReserveAllowanceHelper" />
-               </div>
-          </div>
 
-          <div class="side-by-side-fields mt-3">
-               <!-- Fee budget change -->
-               <div class="space-y-2">
-                    <div>
-                         <div class="field-label">
-                              <label for="escrowCurrencyCode" class="label-primary">Fee budget change (XRP) <span class="text-red-500">*</span></label>
-                         </div>
+                    <!-- Maximum sponsored fee -->
+                    <div class="space-y-2">
+                         <div>
+                              <div>
+                                   <div class="field-label">
+                                        <label for="maxSponsoredFeeXrp" class="label-primary">Maximum sponsored fee (XRP)</label>
+                                   </div>
+                              </div>
 
-                         <div class="flex items-center gap-2">
-                              <p class="text-secondary">Add XRP to or remove available XRP from the fee budget.</p>
-                              <button type="button" (click)="toggleHelper(showFeeBudgetHelper)" class="text-gray-400 hover:text-gray-600 pb-2">
-                                   <ng-icon name="heroQuestionMarkCircle" size="14" />
-                              </button>
+                              <div class="flex items-center gap-2">
+                                   <p class="text-secondary">Set a per-transaction fee limit for the sponsor.</p>
+                                   <button type="button" (click)="toggleHelper(showMaxFeeHelper)" class="text-gray-400 hover:text-gray-600 pb-2">
+                                        <ng-icon name="heroQuestionMarkCircle" size="14" />
+                                   </button>
+                              </div>
+                              <input class="input-base-with-validation" type="number" min="0" step="0.000001" app-focus-border [isValid]="!!store.maxFeeXrp() && !maxFeeError()" [isInvalid]="!!store.maxFeeXrp() && !!maxFeeError()" [ngModel]="store.maxFeeXrp()" (ngModelChange)="setNumericField('maxFeeXrp', $event)" placeholder="Optional; 0 clears the limit" />
+                              @if (maxFeeError()) {
+                              <p class="text-xs text-red-600">{{ maxFeeError() }}</p>
+                              }
                          </div>
-                         <input class="input-base" type="number" step="0.000001" [ngModel]="store.feeBudgetDeltaXrp()" (ngModelChange)="setNumericField('feeBudgetDeltaXrp', $event)" placeholder="e.g. 5 or -1" />
+                         <app-field-helper title="Maximum sponsored fee" [items]="fieldHelpers.maxFee" [show]="showMaxFeeHelper" />
                     </div>
-                    <app-field-helper title="Fee budget change" [items]="fieldHelpers.feeBudget" [show]="showFeeBudgetHelper" />
-               </div>
-
-               <!-- Maximum sponsored fee -->
-               <div class="space-y-2">
-                    <div>
-                         <div class="field-label">
-                              <label for="escrowCurrencyCode" class="label-primary">Maximum sponsored fee (XRP)</label>
-                         </div>
-
-                         <div class="flex items-center gap-2">
-                              <p class="text-secondary">Set a per-transaction fee limit for the sponsor.</p>
-                              <button type="button" (click)="toggleHelper(showMaxFeeHelper)" class="text-gray-400 hover:text-gray-600 pb-2">
-                                   <ng-icon name="heroQuestionMarkCircle" size="14" />
-                              </button>
-                         </div>
-                         <input class="input-base" type="number" min="0" step="0.000001" [ngModel]="store.maxFeeXrp()" (ngModelChange)="setNumericField('maxFeeXrp', $event)" placeholder="Optional; 0 clears the limit" />
-                    </div>
-                    <app-field-helper title="Maximum sponsored fee" [items]="fieldHelpers.maxFee" [show]="showMaxFeeHelper" />
-               </div>
-          </div>
-
-          <div class="side-by-side-fields mt-3">
-               <!-- Signature -->
-               <div class="space-y-2">
-                    <div>
-                         <div class="field-label">
-                              <label for="escrowCurrencyCode" class="label-primary">Fee sponsorship co-signing <span class="text-red-500">*</span></label>
-                         </div>
-                         <div class="flex items-center gap-2">
-                              <p class="text-secondary">Require the sponsor to co-sign transactions that use sponsored fees.</p>
-                              <button type="button" (click)="toggleHelper(showFeeSignatureHelper)" class="text-gray-400 hover:text-gray-600 pb-2">
-                                   <ng-icon name="heroQuestionMarkCircle" size="14" />
-                              </button>
-                         </div>
-                         <app-select-search-dropdown [items]="signatureRequirementItems" [value]="selectedSignatureRequirementItem(store.feeSignatureRequirement())" [showShortAddress]="false" (valueChange)="updateSignatureRequirement('feeSignatureRequirement', $event)" placeholder="Create or update fee sponsorship..." emptyMessage="No fee co-signing options available" />
-                    </div>
-                    <app-field-helper title="Fee signature requirement" [items]="fieldHelpers.feeSignature" [show]="showFeeSignatureHelper" />
                </div>
 
-               <!-- Reserve signature -->
-               <div class="space-y-2">
-                    <div>
-                         <div class="field-label">
-                              <label for="escrowCurrencyCode" class="label-primary">Reserve sponsorship co-signing <span class="text-red-500">*</span></label>
+               <div class="side-by-side-fields">
+                    <!-- Signature -->
+                    <div class="space-y-2">
+                         <div>
+                              <div>
+                                   <div class="field-label">
+                                        <label for="feeSignatureRequirement" class="label-primary">Fee sponsorship co-signing <span class="text-red-500">*</span></label>
+                                   </div>
+                              </div>
+                              <div class="flex items-center gap-2">
+                                   <p class="text-secondary">Require the sponsor to co-sign transactions that use sponsored fees.</p>
+                                   <button type="button" (click)="toggleHelper(showFeeSignatureHelper)" class="text-gray-400 hover:text-gray-600 pb-2">
+                                        <ng-icon name="heroQuestionMarkCircle" size="14" />
+                                   </button>
+                              </div>
+                              <app-select-search-dropdown [items]="signatureRequirementItems" [value]="selectedSignatureRequirementItem(store.feeSignatureRequirement())" [showShortAddress]="false" (valueChange)="updateSignatureRequirement('feeSignatureRequirement', $event)" placeholder="Create or update fee sponsorship..." emptyMessage="No fee co-signing options available" />
                          </div>
-                         <div class="flex items-center gap-2">
-                              <p class="text-secondary">Require the sponsor to co-sign transactions that use sponsored account or ledger-object reserves.</p>
-                              <button type="button" (click)="toggleHelper(showReserveSignatureHelper)" class="text-gray-400 hover:text-gray-600 pb-2">
-                                   <ng-icon name="heroQuestionMarkCircle" size="14" />
-                              </button>
-                         </div>
-                         <app-select-search-dropdown [items]="signatureRequirementItems" [value]="selectedSignatureRequirementItem(store.reserveSignatureRequirement())" [showShortAddress]="false" (valueChange)="updateSignatureRequirement('reserveSignatureRequirement', $event)" placeholder="Create or update reserve sponsorship..." emptyMessage="No reserve co-signing options available" />
+                         <app-field-helper title="Fee signature requirement" [items]="fieldHelpers.feeSignature" [show]="showFeeSignatureHelper" />
                     </div>
-                    <app-field-helper title="Reserve signature requirement" [items]="fieldHelpers.reserveSignature" [show]="showReserveSignatureHelper" />
+
+                    <!-- Reserve signature -->
+                    <div class="space-y-2">
+                         <div>
+                              <div>
+                                   <div class="field-label">
+                                        <label for="reserveSignatureRequirement" class="label-primary">Reserve sponsorship co-signing <span class="text-red-500">*</span></label>
+                                   </div>
+                              </div>
+                              <div class="flex items-center gap-2">
+                                   <p class="text-secondary">Require the sponsor to co-sign transactions that use sponsored account or ledger-object reserves.</p>
+                                   <button type="button" (click)="toggleHelper(showReserveSignatureHelper)" class="text-gray-400 hover:text-gray-600 pb-2">
+                                        <ng-icon name="heroQuestionMarkCircle" size="14" />
+                                   </button>
+                              </div>
+                              <app-select-search-dropdown [items]="signatureRequirementItems" [value]="selectedSignatureRequirementItem(store.reserveSignatureRequirement())" [showShortAddress]="false" (valueChange)="updateSignatureRequirement('reserveSignatureRequirement', $event)" placeholder="Create or update reserve sponsorship..." emptyMessage="No reserve co-signing options available" />
+                         </div>
+                         <app-field-helper title="Reserve signature requirement" [items]="fieldHelpers.reserveSignature" [show]="showReserveSignatureHelper" />
+                    </div>
                </div>
           </div>
      </div>

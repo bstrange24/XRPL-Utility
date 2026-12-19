@@ -272,7 +272,7 @@
                          </div>
 
                          @if (xrplTxOptionsStore.invoiceId()) {
-                         <div class="mt-4 rounded-2xl border border-gray-100 bg-gray-50 p-4">
+                         <div class="dark-invoice-preview mt-4 rounded-2xl border border-gray-100 bg-gray-50 p-4">
                               <div class="flex items-start justify-between gap-4">
                                    <div class="flex-1">
                                         <p class="mb-1 text-xs font-semibold uppercase tracking-wider text-gray-500">Invoice ID (Hex)</p>
@@ -291,9 +291,31 @@
                          }
                     </div>
 
-                    <!-- Domain ID -->
+                    <!-- Check Expiration (for createCheck only) -->
+                    @if (tab === 'createCheck') {
                     <div class="space-y-2">
-                         <label for="domId" class="label-primary">Domain ID</label>
+                         <div class="expiration-field">
+                              <app-xrpl-expiration-input
+                                   [expirationSignal]="checksStoreService.checkExpirationDate"
+                                   [setExpiration]="checksStoreService.setCheckExpirationDate.bind(checksStoreService)"
+                                   [enableSignal]="checksStoreService.enableExpirationDate"
+                                   [setEnable]="checksStoreService.setEnableCheckExpirationDate.bind(checksStoreService)"
+                                   [optionsEnabledSignal]="txUiService.wantsOptions"
+                                   [resetWhenOptionsDisabled]="false"
+                                   [showError]="checkValidatorService.hasInvalidCheckExpiration()"
+                                   [errorMessage]="checkValidatorService.getCheckExpirationErrorMessage()"
+                                   [expirationType]="'check'"
+                                   label="Check Expiration Date"
+                                   hint="Check expiration when the check will expire. Leave default/empty for no expiration (check never expires automatically)."
+                              >
+                              </app-xrpl-expiration-input>
+                         </div>
+                    </div>
+                    }
+
+                    <!-- Domain ID -->
+                    <!-- <div class="space-y-2"> -->
+                    <!-- <label for="domId" class="label-primary">Domain ID</label>
                          <p class="text-secondary">@if (tab === 'sendXrp') { Select a Permissioned Domain owned by the selected account. This will be used to scope this payment to a XRPL Permissioned Domain. } @else { Permissioned Domain ID used to scope this payment to a XRPL Permissioned Domain. Must be a valid hex identifier. }</p>
 
                          <div class="relative">
@@ -312,12 +334,11 @@
                                    placeholder="Permissioned Domain ID (hex)"
                               />
 
-                              <!-- Icons Container -->
                               <app-input-icons [isValid]="!domainIdValidatorService.hasInvalidDomainId() && domainid !== null && domainid !== undefined && domainid.length > 0" [isInvalid]="domainIdValidatorService.hasInvalidDomainId() && domainid !== null && domainid !== undefined && domainid.length > 0" [showClear]="!!domainid" (clear)="permissionedDomainStoreService.setField('domainId', '')" />
                               }
-                         </div>
+                         </div> -->
 
-                         @if (permissionedDomainStoreService.domainId()) {
+                    <!-- @if (permissionedDomainStoreService.domainId()) {
                          <div class="mt-4 rounded-2xl border border-gray-100 bg-gray-50 p-4">
                               <div class="flex items-start justify-between gap-4">
                                    <div class="flex-1">
@@ -337,32 +358,12 @@
                                    </div>
                               </div>
                          </div>
-                         }
-                    </div>
+                         } -->
+                    <!-- </div> -->
                </div>
-
-               <!-- Check Expiration (for createCheck only) -->
-               @if (tab === 'createCheck') {
-               <div class="expiration-field">
-                    <app-xrpl-expiration-input
-                         [expirationSignal]="checksStoreService.checkExpirationDate"
-                         [setExpiration]="checksStoreService.setCheckExpirationDate.bind(checksStoreService)"
-                         [enableSignal]="checksStoreService.enableExpirationDate"
-                         [setEnable]="checksStoreService.setEnableCheckExpirationDate.bind(checksStoreService)"
-                         [optionsEnabledSignal]="txUiService.wantsOptions"
-                         [resetWhenOptionsDisabled]="false"
-                         [showError]="checkValidatorService.hasInvalidCheckExpiration()"
-                         [errorMessage]="checkValidatorService.getCheckExpirationErrorMessage()"
-                         [expirationType]="'check'"
-                         label="Check Expiration Date"
-                         hint="Check expiration when the check will expire. Leave default/empty for no expiration (check never expires automatically)."
-                    >
-                    </app-xrpl-expiration-input>
-               </div>
-               }
 
                <!-- Domain + Credential (for sendXrp only) -->
-               @if (tab === 'sendXrp') {
+               <!-- @if (tab === 'sendXrp') {
                <div class="space-y-2">
                     <label for="credIds" class="label-primary">Credential IDs</label>
                     <p class="text-secondary">Credentials associated with the sender of this transaction. The credentials included must not be expired.</p>
@@ -398,7 +399,7 @@
 
                     <div class="text-xs text-gray-500">{{ credentialStore.credentialIDs().length }} credential ID(s) added</div>
                </div>
-               }
+               } -->
           </div>
           <app-field-helper title="Payment Options" [items]="paymentOptionsHelperItems" [show]="showPaymentOptionsHelper" />
      </div>
@@ -505,128 +506,129 @@
      </div>
      }
 
-          <!-- Create MPT -->
-          @else if (tab === 'createMpt') {
-          <div class="create-mpt-options-panel rounded-2xl border-gray-200 bg-white p-1" [style.background]="isDark() ? '#111827 !important' : null" [style.border-color]="isDark() ? '#334155 !important' : null">
-               <div class="flex justify-between items-start">
-                    <h3 class="section-heading">
-                         <lucide-icon name="settings" class="section-heading-icon-green"></lucide-icon>
-                         MPT Options
-                    </h3>
-                    <button type="button" (click)="toggleDomainIdHelper()" class="text-gray-400 hover:text-gray-600">
-                         <ng-icon name="heroQuestionMarkCircle" size="14" />
-                    </button>
+     <!-- Create MPT -->
+     @else if (tab === 'createMpt') {
+     <div class="create-mpt-options-panel rounded-2xl border-gray-200 bg-white p-1" [style.background]="isDark() ? '#111827 !important' : null" [style.border-color]="isDark() ? '#334155 !important' : null">
+          <div class="flex justify-between items-start">
+               <h3 class="section-heading">
+                    <lucide-icon name="settings" class="section-heading-icon-green"></lucide-icon>
+                    MPT Options
+               </h3>
+               <button type="button" (click)="toggleDomainIdHelper()" class="text-gray-400 hover:text-gray-600">
+                    <ng-icon name="heroQuestionMarkCircle" size="14" />
+               </button>
+          </div>
+
+          <div class="mt-4 space-y-2">
+               <div class="field-label">
+                    <label for="domainId" class="label-primary">Domain ID</label>
+               </div>
+               <div class="flex items-center gap-2">
+                    <p class="text-secondary">Select a Permissioned Domain owned by the selected account. This will scope the MPT transaction to that XRPL Permissioned Domain.</p>
+               </div>
+               <div class="relative">
+                    <app-select-search-dropdown [items]="permissionedDomainItems()" [value]="selectedPermissionedDomainItem()" (valueChange)="onPermissionedDomainSelected($event)" placeholder="Select a Permissioned Domain ID..." emptyMessage="No Permissioned Domains found for this account" />
                </div>
 
-               <div class="mt-4 space-y-2">
-                    <div class="field-label">
-                         <label for="domainId" class="label-primary">Domain ID</label>
+               @if (permissionedDomainStoreService.domainId()) {
+               <div class="mt-4">
+                    <div class="flex items-start justify-between gap-4">
+                         <div class="flex-1">
+                              <p class="mb-1 text-xs font-semibold uppercase tracking-wider text-gray-500">Domain Validation</p>
+                              <code class="block break-all font-mono text-sm text-gray-700">{{ permissionedDomainStoreService.domainId() }}</code>
+                              @if (domainIdValidatorService.hasInvalidDomainId()) {
+                              <p class="form-error">Must be a valid Permissioned Domain ID (hex string)</p>
+                              }
+                         </div>
+                         <div class="text-right">
+                              <p class="text-secondary">Length</p>
+                              <p class="font-mono text-sm font-semibold" [class.text-red-600]="domainIdValidatorService.hasInvalidDomainId()" [class.text-green-600]="!domainIdValidatorService.hasInvalidDomainId()">{{ permissionedDomainStoreService.domainId().length || 0 }} / 64 chars</p>
+                         </div>
                     </div>
-                    <div class="flex items-center gap-2">
-                         <p class="text-secondary">Select a Permissioned Domain owned by the selected account. This will scope the MPT transaction to that XRPL Permissioned Domain.</p>
-                    </div>
+               </div>
+               }
+               <app-field-helper title="Domain ID" [items]="domainIdHelperItems" [show]="showDomainIdHelper" />
+          </div>
+     </div>
+     }
+
+     <!-- Create Vault -->
+     @else if (tab === 'createVault') {
+     <div class="create-vault-options-panel rounded-2xl border-gray-200 bg-white p-1" [style.background]="isDark() ? '#111827 !important' : null" [style.border-color]="isDark() ? '#334155 !important' : null">
+          <!-- <div class="flex justify-between items-start">
+               <h3 class="section-heading">
+                    <lucide-icon name="settings" class="section-heading-icon-green"></lucide-icon>
+                    Vault Options
+               </h3>
+               <button type="button" (click)="toggleDomainIdHelper()" class="text-gray-400 hover:text-gray-600">
+                    <ng-icon name="heroQuestionMarkCircle" size="14" />
+               </button>
+          </div> -->
+
+          <div class="space-y-6">
+               <div class="space-y-2">
+                    <label for="domId" class="label-primary">Domain ID</label>
+                    <p class="text-secondary">Select a Permissioned Domain owned by the selected account. This will be used to scope this payment to a XRPL Permissioned Domain.</p>
                     <div class="relative">
                          <app-select-search-dropdown [items]="permissionedDomainItems()" [value]="selectedPermissionedDomainItem()" (valueChange)="onPermissionedDomainSelected($event)" placeholder="Select a Permissioned Domain ID..." emptyMessage="No Permissioned Domains found for this account" />
                     </div>
 
-                    @if (permissionedDomainStoreService.domainId()) {
+                    @if (vaultStoreService.domainId()) {
                     <div class="mt-4">
                          <div class="flex items-start justify-between gap-4">
                               <div class="flex-1">
                                    <p class="mb-1 text-xs font-semibold uppercase tracking-wider text-gray-500">Domain Validation</p>
-                                   <code class="block break-all font-mono text-sm text-gray-700">{{ permissionedDomainStoreService.domainId() }}</code>
+                                   <code class="block break-all font-mono text-sm text-gray-700">{{ vaultStoreService.domainId() }}</code>
                                    @if (domainIdValidatorService.hasInvalidDomainId()) {
                                    <p class="form-error">Must be a valid Permissioned Domain ID (hex string)</p>
                                    }
                               </div>
                               <div class="text-right">
                                    <p class="text-secondary">Length</p>
-                                   <p class="font-mono text-sm font-semibold" [class.text-red-600]="domainIdValidatorService.hasInvalidDomainId()" [class.text-green-600]="!domainIdValidatorService.hasInvalidDomainId()">{{ permissionedDomainStoreService.domainId().length || 0 }} / 64 chars</p>
+                                   <p class="font-mono text-sm font-semibold" [class.text-red-600]="domainIdValidatorService.hasInvalidDomainId()" [class.text-green-600]="!domainIdValidatorService.hasInvalidDomainId()">{{ vaultStoreService.domainId().length || 0 }} / 64 chars</p>
                               </div>
                          </div>
                     </div>
                     }
                     <app-field-helper title="Domain ID" [items]="domainIdHelperItems" [show]="showDomainIdHelper" />
                </div>
-          </div>
-          }
 
-          <!-- Create Vault -->
-          @else if (tab === 'createVault') {
-          <div class="create-vault-options-panel rounded-2xl border-gray-200 bg-white p-1" [style.background]="isDark() ? '#111827 !important' : null" [style.border-color]="isDark() ? '#334155 !important' : null">
-               <div class="flex justify-between items-start">
-                    <h3 class="section-heading">
-                         <lucide-icon name="settings" class="section-heading-icon-green"></lucide-icon>
-                         Vault Options
-                    </h3>
-                    <button type="button" (click)="toggleDomainIdHelper()" class="text-gray-400 hover:text-gray-600">
-                         <ng-icon name="heroQuestionMarkCircle" size="14" />
-                    </button>
-               </div>
-
-               <div class="mt-4 space-y-6">
-                    <div class="space-y-2">
-                         <label for="domId" class="label-primary">Domain ID</label>
-                         <p class="text-secondary">Select a Permissioned Domain owned by the selected account. This will be used to scope this payment to a XRPL Permissioned Domain.</p>
-                         <div class="relative">
-                              <app-select-search-dropdown [items]="permissionedDomainItems()" [value]="selectedPermissionedDomainItem()" (valueChange)="onPermissionedDomainSelected($event)" placeholder="Select a Permissioned Domain ID..." emptyMessage="No Permissioned Domains found for this account" />
-                         </div>
-
-                         @if (vaultStoreService.domainId()) {
-                         <div class="mt-4">
-                              <div class="flex items-start justify-between gap-4">
-                                   <div class="flex-1">
-                                        <p class="mb-1 text-xs font-semibold uppercase tracking-wider text-gray-500">Domain Validation</p>
-                                        <code class="block break-all font-mono text-sm text-gray-700">{{ vaultStoreService.domainId() }}</code>
-                                        @if (domainIdValidatorService.hasInvalidDomainId()) {
-                                        <p class="form-error">Must be a valid Permissioned Domain ID (hex string)</p>
-                                        }
-                                   </div>
-                                   <div class="text-right">
-                                        <p class="text-secondary">Length</p>
-                                        <p class="font-mono text-sm font-semibold" [class.text-red-600]="domainIdValidatorService.hasInvalidDomainId()" [class.text-green-600]="!domainIdValidatorService.hasInvalidDomainId()">{{ vaultStoreService.domainId().length || 0 }} / 64 chars</p>
-                                   </div>
-                              </div>
-                         </div>
-                         }
-                         <app-field-helper title="Domain ID" [items]="domainIdHelperItems" [show]="showDomainIdHelper" />
+               <div class="space-y-2">
+                    <div class="field-label">
+                         <label for="vaultMetaData" class="label-primary">Vault Meta Data</label>
                     </div>
-
-                    <div class="space-y-2">
-                         <div class="field-label">
-                              <label for="vaultMetaData" class="label-primary">Vault Meta Data</label>
-                         </div>
-                         <div class="flex items-center gap-2">
-                              <p class="text-secondary">Arbitrary Vault metadata, limited to 256 bytes.</p>
-                              <button type="button" (click)="toggleVaultMetaDataHelper()" class="text-gray-400 hover:text-gray-600 pb-2">
-                                   <ng-icon name="heroQuestionMarkCircle" size="14" />
-                              </button>
-                         </div>
-                         <div class="relative">
-                              <input type="text" class="input-base-with-validation pr-24" app-focus-border [isValid]="!!vaultMetaData && !vaultMetadataError()" [isInvalid]="!!vaultMetadataError()" [value]="vaultMetaData" (input)="vaultMetaData = $event.target.value" name="vaultMetaData" placeholder="Optional metadata" />
-                              <app-input-icons [isValid]="!!vaultMetaData && !vaultMetadataError()" [isInvalid]="!!vaultMetadataError()" [showClear]="!!vaultMetaData" (clear)="vaultMetaData = ''" />
+                    <div class="flex items-center gap-2">
+                         <p class="text-secondary">Arbitrary Vault metadata, limited to 256 bytes.</p>
+                         <button type="button" (click)="toggleVaultMetaDataHelper()" class="text-gray-400 hover:text-gray-600 pb-2">
+                              <ng-icon name="heroQuestionMarkCircle" size="14" />
+                         </button>
+                    </div>
+                    <div class="relative">
+                         <textarea id="vaultMetaData" name="vaultMetaData" class="input-base-with-validation min-h-[100px] resize-y pr-20 break-words whitespace-pre-wrap" app-focus-border [isValid]="!!vaultMetaData && !vaultMetadataError()" [isInvalid]="!!vaultMetadataError()" [ngModel]="vaultMetaData" (ngModelChange)="vaultMetaData = $event" placeholder="Optional metadata"></textarea>
+                         <app-input-icons [isValid]="!!vaultMetaData && !vaultMetadataError()" [isInvalid]="!!vaultMetadataError()" [showClear]="!!vaultMetaData" (clear)="vaultMetaData = ''" />
+                    </div>
+                    @if (vaultMetaData) {
+                    <div class="mt-4 rounded-2xl border border-gray-100 bg-gray-50 p-4">
+                         <div class="flex items-start justify-between gap-4">
+                              <div class="flex-1">
+                                   <p class="mb-1 text-xs font-semibold uppercase tracking-wider text-gray-500">Metadata Value</p>
+                                   <code class="block break-all font-mono text-sm text-gray-700">{{ vaultMetaData }}</code>
+                              </div>
+                              <div class="text-right">
+                                   <p class="text-secondary">Length</p>
+                                   <p class="font-mono text-sm font-semibold" [class.text-red-600]="!!vaultMetadataError()" [class.text-green-600]="!vaultMetadataError()">{{ vaultMetadataByteLength() }} / 256 bytes</p>
+                              </div>
                          </div>
                          @if (vaultMetadataError()) {
-                         <p class="form-error mt-2">{{ vaultMetadataError() }}</p>
-                         } @if (vaultMetaData) {
-                         <div class="mt-4">
-                              <div class="flex items-start justify-between gap-4">
-                                   <div class="flex-1">
-                                        <p class="mb-1 text-xs font-semibold uppercase tracking-wider text-gray-500">Metadata Value</p>
-                                        <code class="block break-all font-mono text-sm text-gray-700">{{ vaultMetaData }}</code>
-                                   </div>
-                                   <div class="text-right">
-                                        <p class="text-secondary">Length</p>
-                                        <p class="font-mono text-sm font-semibold" [class.text-red-600]="!!vaultMetadataError()" [class.text-green-600]="!vaultMetadataError()">{{ vaultMetadataByteLength() }} / 256 bytes</p>
-                                   </div>
-                              </div>
-                         </div>
+                         <p class="mt-3 rounded-xl border border-red-200 bg-red-50 p-3 text-sm text-red-700">{{ vaultMetadataError() }}</p>
                          }
-                         <app-field-helper title="Metadata Guidelines" [items]="vaultMetaDataHelperItems" [show]="showVaultMetaDataHelper" />
                     </div>
+                    }
+                    <app-field-helper title="Metadata Guidelines" [items]="vaultMetaDataHelperItems" [show]="showVaultMetaDataHelper" />
                </div>
           </div>
-          }
+     </div>
+     }
 
      <!-- Delete Account -->
      @else if (tab === 'deleteAccount') {

@@ -28,41 +28,12 @@
                     (destinationSearchQueryChange)="handleSearchQueryChange($event)"
                     (destinationValueChange)="handleDestinationChange($event)"
                     (canSellNftChange)="onCanSellNftChange($event)"
+                    (validationErrorsChange)="nftOfferValidationErrors.set($event)"
                     (nftSelected)="onNftOfferSelectedFromSummary($event)"
                >
                </app-nft-sell>
                } @if (tab === 'buyNft') {
-               <app-nft-buy (canBuyNftChange)="onCanBuyNftChange($event)" (nftSelected)="onNftOfferSelectedFromSummary($event)"></app-nft-buy>
-               } @if (tab === 'buyNftOffer') {
-               <app-nft-buy-offers
-                    [destinationItems]="destinationItems()"
-                    [selectedDestinationItem]="selectedDestinationItem()"
-                    [destinationSearchQuery]="destinationSearchQuery()"
-                    (currencySelected)="onCurrencySelected($event)"
-                    (issuerSelected)="onIssuerSelected($event)"
-                    (optionsToggled)="toggleOptions($event)"
-                    (expirationToggled)="toggleExpiration($event)"
-                    (destinationSearchQueryChange)="handleSearchQueryChange($event)"
-                    (destinationValueChange)="handleDestinationChange($event)"
-                    (canBuyNftOfferChange)="onCanBuyNftOfferChange($event)"
-                    (nftSelected)="onNftOfferSelectedFromSummary($event)"
-               >
-               </app-nft-buy-offers>
-               } @if (tab === 'sellNftOffer') {
-               <app-nft-sell-offers
-                    [destinationItems]="destinationItems()"
-                    [selectedDestinationItem]="selectedDestinationItem()"
-                    [destinationSearchQuery]="destinationSearchQuery()"
-                    (currencySelected)="onCurrencySelected($event)"
-                    (issuerSelected)="onIssuerSelected($event)"
-                    (optionsToggled)="toggleOptions($event)"
-                    (expirationToggled)="toggleExpiration($event)"
-                    (destinationSearchQueryChange)="handleSearchQueryChange($event)"
-                    (destinationValueChange)="handleDestinationChange($event)"
-                    (canSellNftOfferChange)="onCanSellNftOfferChange($event)"
-                    (nftSelected)="onNftOfferSelectedFromSummary($event)"
-               >
-               </app-nft-sell-offers>
+               <app-nft-buy (canBuyNftChange)="onCanBuyNftChange($event)" (validationErrorsChange)="nftOfferValidationErrors.set($event)" (nftSelected)="onNftOfferSelectedFromSummary($event)"></app-nft-buy>
                } @if (tab === 'cancelNftOffer') {
                <app-nft-cancel-offers
                     [destinationItems]="destinationItems()"
@@ -75,35 +46,35 @@
                     (destinationSearchQueryChange)="handleSearchQueryChange($event)"
                     (destinationValueChange)="handleDestinationChange($event)"
                     (canCancelNftOfferChange)="onCanCancelNftOfferChange($event)"
+                    (validationErrorsChange)="nftOfferValidationErrors.set($event)"
                     (nftSelected)="onNftOfferSelectedFromSummary($event)"
                >
                </app-nft-cancel-offers>
                }
 
                <!-- Transaction Options -->
-               <div class="mt-6">
-                    <app-transaction-options [showWhenTab]="['buyNft', 'sellNft', 'buyNftOffer', 'sellNftOffer', 'cancelNftOffer']" [activeTab]="viewModel.activeTab" [multiSigningEnabled]="accountConfiguratorStoreService.multiSigningEnabled()" [regularKeySigningEnabled]="accountConfiguratorStoreService.regularKeySigningEnabled()"> </app-transaction-options>
-               </div>
+               <!-- <div class="mt-6"> -->
+               <app-transaction-options [showWhenTab]="['buyNft', 'sellNft', 'cancelNftOffer']" [activeTab]="viewModel.activeTab" [multiSigningEnabled]="accountConfiguratorStoreService.multiSigningEnabled()" [regularKeySigningEnabled]="accountConfiguratorStoreService.regularKeySigningEnabled()"> </app-transaction-options>
+               <!-- </div> -->
 
                <!-- Action Buttons -->
-               <div class="main-button-section mt-6">
+               <div class="main-button-section">
+                    @if (nftOfferValidationErrors().length > 0) {
+                    <app-validation-errors [errors]="nftOfferValidationErrors()" [title]="tab === 'sellNft' ? 'NFT sell validation issues:' : tab === 'buyNft' ? 'NFT buy validation issues:' : 'NFT offer cancellation validation issues:'" />
+                    }
                     <app-button-tooltip [tooltipText]="getButtonTooltip()">
                          @if (tab === 'buyNft') {
                          <button type="button" class="btn-primary" [class.opacity-50]="!canPerformAction()" [attr.aria-disabled]="!canPerformAction()" [attr.tabindex]="!canPerformAction() ? 0 : null" (click)="canPerformAction() ? performAction() : null" [disabled]="false">{{ nftUtilService.createNftBuyButtonLabel() }}</button>
                          } @else if (tab === 'sellNft') {
                          <button type="button" class="btn-primary" [class.opacity-50]="!canPerformAction()" [attr.aria-disabled]="!canPerformAction()" [attr.tabindex]="!canPerformAction() ? 0 : null" (click)="canPerformAction() ? performAction() : null" [disabled]="false">{{ nftUtilService.createNftSellButtonLabel() }}</button>
-                         } @else if (tab === 'buyNftOffer') {
-                         <button type="button" class="btn-primary" [class.opacity-50]="!canPerformAction()" [attr.aria-disabled]="!canPerformAction()" [attr.tabindex]="!canPerformAction() ? 0 : null" (click)="canPerformAction() ? performAction() : null" [disabled]="false">{{ nftUtilService.createNftBuyOfferButtonLabel() }}</button>
-                         } @else if (tab === 'sellNftOffer') {
-                         <button type="button" class="btn-primary" [class.opacity-50]="!canPerformAction()" [attr.aria-disabled]="!canPerformAction()" [attr.tabindex]="!canPerformAction() ? 0 : null" (click)="canPerformAction() ? performAction() : null" [disabled]="false">{{ nftUtilService.createNftSellOfferButtonLabel() }}</button>
                          } @else if (tab === 'cancelNftOffer') {
                          <button type="button" class="btn-red" [class.opacity-50]="!canPerformAction()" [attr.aria-disabled]="!canPerformAction()" [attr.tabindex]="!canPerformAction() ? 0 : null" (click)="canPerformAction() ? performAction() : null" [disabled]="false">{{ nftUtilService.createNftCancelOfferButtonLabel() }}</button>
                          }
                     </app-button-tooltip>
 
-                    <!-- Clear Fields -->
+                    <!-- Clear All Fields -->
                     <div class="right-buttons">
-                         <button type="button" class="btn-secondary" (click)="clearInputFields()" [disabled]="!isIdle() || !hasWallets()">Clear Fields</button>
+                         <button type="button" class="btn-secondary" (click)="clearInputFields()" [disabled]="!isIdle() || !hasWallets()">Clear All Fields</button>
                     </div>
                </div>
 

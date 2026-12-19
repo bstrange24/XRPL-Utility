@@ -1,4 +1,3 @@
-@if (hasNoExistingDid()) {
 <div class="did-set-workflow">
      <!-- DID Document Card -->
      <section class="workflow-section">
@@ -6,10 +5,14 @@
                <div class="flex items-center justify-between mb-2">
                     <div class="flex justify-between items-baseline flex-1">
                          <div class="field-label">
-                              <label for="didDocument" class="label-primary">DID Document <span class="text-red-500">*</span></label>
+                              <label for="didDocument" class="label-primary">DID Document <span class="text-gray-500">(Optional)</span></label>
                          </div>
                     </div>
                     <div class="flex items-center gap-2">
+                         <button type="button" (click)="didUtilService.loadExampleData()" title="Load example DID fields" class="btn-utility-small">
+                              <ng-icon name="heroSparkles" size="16" class="text-gray-500 mr-1"></ng-icon>
+                              Load Example
+                         </button>
                          <button type="button" (click)="didDocumentEditor.format()" title="Format JSON" class="btn-utility-small">
                               <ng-icon name="heroClipboardDocumentList" size="16" class="text-gray-500 mr-1"></ng-icon>
                               Format JSON
@@ -68,7 +71,7 @@
           <div class="mb-2">
                <div class="flex items-center justify-between mb-2">
                     <div class="field-label">
-                         <label for="uriData" class="label-primary">URI Data <span class="text-red-500">*</span></label>
+                         <label for="uriData" class="label-primary">URI Data <span class="text-gray-500">(Optional)</span></label>
                     </div>
                     <div class="flex items-center gap-2">
                          <button type="button" (click)="uriEditor.format()" title="Format JSON" class="btn-utility-small">
@@ -106,7 +109,7 @@
                     <ng-icon name="heroExclamationTriangle" size="16" class="flex-shrink-0 text-amber-600 ml-2" />
                     <p class="text-sm text-amber-800 pr-2">Approaching limit...</p>
                </div>
-               } @let uriError = uriDataError(); @if (uriError) { {{'HEYYYYYYYYYYYYYYYYYYYYYYYYYYYYYY'}}
+               } @let uriError = uriDataError(); @if (uriError) {
                <p class="form-error mt-2">{{ uriError }}</p>
                } @else {
                <!-- Checking if JSON is empty to avoid showing "Valid JSON" message when there's no content -->
@@ -125,11 +128,11 @@
      </section>
 
      <!-- DID Data Card -->
-     <section class="workflow-section">
-          <div class="mb-4">
+     <section class="workflow-section" style="padding-bottom: 0px">
+          <div>
                <div class="flex items-center justify-between mb-2">
                     <div class="field-label">
-                         <label for="didData" class="label-primary">DID Data <span class="text-red-500">*</span></label>
+                         <label for="didData" class="label-primary">DID Data <span class="text-gray-500">(Optional)</span></label>
                     </div>
                     <div class="flex items-center gap-2">
                          <button type="button" (click)="didDataEditor.format()" title="Format JSON" class="btn-utility-small">
@@ -168,7 +171,7 @@
                     <ng-icon name="heroExclamationTriangle" size="16" class="flex-shrink-0 text-amber-600 ml-2" />
                     <p class="text-sm text-amber-800 pr-2">Approaching limit...</p>
                </div>
-               } @let didError = didDataError(); @if (didError) { {{'HEYYYYYYYYYYYYYYYYYYYYYYYYYYYYYY'}}
+               } @let didError = didDataError(); @if (didError) {
                <p class="form-error mt-2">{{ didError }}</p>
                } @else {
                <!-- Checking if JSON is empty to avoid showing "Valid JSON" message when there's no content -->
@@ -186,11 +189,3 @@
           </div>
      </section>
 </div>
-} @else {
-<div class="alert-info mt-2 mb-1">
-     <ng-icon name="heroCheckCircle" size="20" class="alert-icon flex-shrink-0" />
-     <div class="alert-content">
-          <p>DID existing for the selected account.</p>
-     </div>
-</div>
-}

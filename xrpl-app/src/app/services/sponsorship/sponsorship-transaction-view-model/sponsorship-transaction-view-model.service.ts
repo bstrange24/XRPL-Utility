@@ -48,6 +48,24 @@ export class SponsorshipTransactionViewModelService {
           return 'LedgerEntryType' in entry ? entry.LedgerEntryType : 'Sponsored ledger entry';
      }
 
+     getLedgerRelationshipType(entry: xrpl.AccountObject): string {
+          if (entry.LedgerEntryType === 'Sponsorship') return 'Prefunded sponsorship relationship';
+          if (this.getLedgerEntrySponsor(entry)) return 'Sponsored ledger object';
+          return 'Ledger entry';
+     }
+
+     getLedgerFieldLabel(key: string): string {
+          const labels: Record<string, string> = {
+               FeeAmount: 'Fee budget',
+               MaxFee: 'Maximum sponsored fee',
+               RemainingOwnerCount: 'Remaining reserve allowance',
+               Owner: 'Owner',
+               Sponsee: 'Sponsee',
+               ObjectID: 'Object ID',
+          };
+          return labels[key] || key.replace(/([A-Z])/g, ' $1').trim();
+     }
+
      getDisplayAddress(address: string | null | undefined): string {
           if (!address) return '';
           const normalizedAddress = address.toLowerCase();

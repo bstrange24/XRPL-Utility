@@ -91,9 +91,10 @@ export class TxEnvironmentService {
      private readonly lastRefreshTime = signal(0);
      private readonly CACHE_MS = 5000; // 5 seconds -- wide enough to cover sequential async ops on slow connections
 
-     private currentEnv = signal<{ env: PrepareTxEnvironmentResult | null; walletAddress: string; timestamp: number }>({
+     private currentEnv = signal<{ env: PrepareTxEnvironmentResult | null; walletAddress: string; optionsKey: string; timestamp: number }>({
           env: null,
           walletAddress: '',
+          optionsKey: '',
           timestamp: 0,
      });
 
@@ -101,9 +102,15 @@ export class TxEnvironmentService {
           const now = Date.now();
           const selectedWallet = this.getSelectedWallet();
           const currentWalletAddress = selectedWallet.classicAddress;
+          const optionsKey = JSON.stringify(options);
 
           const cached = this.currentEnv();
-          const isCacheValid = !force && cached.env && cached.walletAddress === currentWalletAddress && now - cached.timestamp < this.CACHE_MS;
+          const isCacheValid =
+               !force &&
+               cached.env &&
+               cached.walletAddress === currentWalletAddress &&
+               cached.optionsKey === optionsKey &&
+               now - cached.timestamp < this.CACHE_MS;
 
           if (isCacheValid) {
                console.log(`Using cached environment for wallet ${currentWalletAddress.slice(0, 8)}...`);
@@ -132,6 +139,7 @@ export class TxEnvironmentService {
           this.currentEnv.set({
                env,
                walletAddress,
+               optionsKey: JSON.stringify(options),
                timestamp: Date.now(),
           });
           return env;
@@ -281,7 +289,7 @@ export class TxEnvironmentService {
           }
 
           if (includeDestinationAccountInfo && destinationAddress) {
-               tasks.destinationAccountInfo = this.xrplCache.getAccountInfo(destinationAddress, forceRefresh);
+               tasks.destinationAccountInfo = this.xrplCache.getAccountInfo(destinationAddress, forceRefresh).catch(() => null);
           }
 
           if (includeDestinationAccountObject && destinationAddress) {

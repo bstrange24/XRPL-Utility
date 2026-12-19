@@ -82,7 +82,7 @@ describe('SendXrpComponent', () => {
           xrplService.getXrplServerInfo.and.resolveTo({ result: { info: { validated_ledger: { reserve_base_xrp: 1, reserve_inc_xrp: 0.2 } } } } as any);
 
           // Mock WalletManagerService
-          walletManagerService = jasmine.createSpyObj('WalletManagerService', ['ensureWalletSelected', 'getSelectedWallet', 'getSelectedIndex'], {
+          walletManagerService = jasmine.createSpyObj('WalletManagerService', ['ensureWalletSelected', 'getSelectedWallet', 'getSelectedIndex', 'updateWallet', 'updateWalletByAddress'], {
                wallets: signal([mockWallet]),
                selectedIndex: signal(0),
                hasWallets: computed(() => true),
@@ -231,7 +231,7 @@ describe('SendXrpComponent', () => {
                     } },
                     { provide: SendXrpUtilService, useValue: sendXrpUtilService },
                     { provide: RightPanelService, useValue: rightPanelService },
-                    { provide: ConnectionGuardService, useValue: { isConnected: signal(true) } },
+                    { provide: ConnectionGuardService, useValue: { isConnected: signal(true), isConnectionReady: () => true } },
                     { provide: XrplService, useValue: xrplService },
                     { provide: AccountConfiguratorStoreService, useValue: accountConfiguratorStoreService },
                     { provide: XrplTxOptionsStore, useValue: xrplTxOptionsStore },
@@ -396,11 +396,43 @@ describe('SendXrpComponent', () => {
      });
 
      it('updates can-send state and clears protected fields', () => {
-          component.handleCanSendXrpChange(true);
+          component.selectedDestinationAddress.set('rUqUMgjCB4hq4rbCnNFx7WGMK2zhyvKcxe');
+          accountConfiguratorStoreService.amount.and.returnValue(signal('1'));
+          component.canSendXrpFrom.set(true);
           expect(component.canSendXrpFrom()).toBeTrue();
           (component as any).clearInputFields();
           expect(component.selectedDestinationAddress()).toBe('');
           expect(component.destinationSearchQuery()).toBe('');
+     });
+
+     it('native-disables Send XRP until validation, wallet, idle, and submission state allow it', async () => {
+          fixture.detectChanges();
+          (walletManagerService.wallets as any).set([]);
+          component.selectedDestinationAddress.set('rUqUMgjCB4hq4rbCnNFx7WGMK2zhyvKcxe');
+          accountConfiguratorStoreService.amount.and.returnValue(signal('1'));
+          let buttons = Array.from(fixture.nativeElement.querySelectorAll('button')) as unknown as HTMLButtonElement[];
+          let button = buttons.find(element => element.textContent?.trim() === 'Send XRP') as HTMLButtonElement;
+          expect(button.disabled).toBeTrue();
+
+          component.canSendXrpFrom.set(true);
+          transactionUiService.currentStep.set('idle');
+          fixture.detectChanges();
+          buttons = Array.from(fixture.nativeElement.querySelectorAll('button')) as unknown as HTMLButtonElement[];
+          button = buttons.find(element => element.textContent?.trim() === 'Send XRP') as HTMLButtonElement;
+          expect(button.disabled).toBeTrue();
+
+          (walletManagerService.wallets as any).set([mockWallet]);
+          fixture.detectChanges();
+          expect(button.disabled).toBeFalse();
+
+          component.submissionInProgress.set(true);
+          fixture.detectChanges();
+          expect(button.disabled).toBeTrue();
+
+          component.submissionInProgress.set(false);
+          transactionUiService.currentStep.set('signing');
+          fixture.detectChanges();
+          expect(button.disabled).toBeTrue();
      });
 
      it('loads permissioned domains for the selected wallet', () => {
@@ -470,18 +502,15 @@ describe('SendXrpComponent', () => {
                accountInfo: { result: { account_data: {} } },
                accountObjects: { result: { account_objects: [] } },
           } as any;
-          txEnvironmentService.prepareTxEnvironmentWithWallet.and.resolveTo(env);
-          xrplService.getAccountInfo.and.resolveTo(env.accountInfo);
+          let prepareCalls = 0;
+          txEnvironmentService.prepareTxEnvironmentWithWallet.and.callFake(async () => {
+               prepareCalls++;
+               if (prepareCalls === 1) return env;
+               throw new Error('refresh failed');
+          });
           xrplService.getXrplServerInfo.and.resolveTo({ result: {} } as any);
           sendXrpTransactionOrchestratorService.executeXrpPayment.and.resolveTo({ success: false, error: 'Failed' });
 
-          await component.performAction();
-          expect(xrplService.getAccountInfo).toHaveBeenCalled();
-
-          xrplService.getAccountInfo.and.returnValues(
-               Promise.resolve(env.accountInfo),
-               Promise.reject(new Error('refresh failed')),
-          );
           await component.performAction();
           expect(toastService.error).toHaveBeenCalledWith('Failed to refresh XRP balance after transaction failure.', AppConstants.TOAST.ERROR);
      });

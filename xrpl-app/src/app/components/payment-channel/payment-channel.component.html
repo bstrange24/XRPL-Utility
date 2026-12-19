@@ -30,20 +30,22 @@
                               [wantsOptions]="txUiService.wantsOptions()"
                               [canSubmit]="canSubmit()"
                               [tab]="tab"
+                              [resetTrigger]="paymentChannelResetTrigger()"
                               (clearFields)="clearInputFields()"
                               (searchQueryChange)="handleSearchQueryChange($event)"
                               (destinationChange)="handleDestinationChange($event)"
                               (toggleOptions)="txUiService.toggleOptions($event)"
                               (canCreatePaymentChannelChange)="handleCanCreatePaymentChannelChange($event)"
+                              (validationErrorsChange)="createValidationErrors.set($event)"
                          />
                          } @if (tab === 'fundPaymentChannel') {
-                         <app-payment-channel-fund [wantsOptions]="txUiService.wantsOptions()" [tab]="tab" (toggleOptions)="txUiService.toggleOptions($event)" (canFundPaymentChannelChange)="handleCanFundPaymentChannelChange($event)" />
+                         <app-payment-channel-fund [wantsOptions]="txUiService.wantsOptions()" [tab]="tab" [resetTrigger]="paymentChannelResetTrigger()" (toggleOptions)="txUiService.toggleOptions($event)" (canFundPaymentChannelChange)="handleCanFundPaymentChannelChange($event)" (validationErrorsChange)="fundValidationErrors.set($event)" />
                          } @if (tab === 'claimPaymentChannel') {
-                         <app-payment-channel-claim [wantsOptions]="txUiService.wantsOptions()" [tab]="tab" (toggleOptions)="txUiService.toggleOptions($event)" (canClaimPaymentChannelChange)="handleCanClaimPaymentChannelChange($event)" />
+                         <app-payment-channel-claim [wantsOptions]="txUiService.wantsOptions()" [tab]="tab" [resetTrigger]="paymentChannelResetTrigger()" (toggleOptions)="txUiService.toggleOptions($event)" (canClaimPaymentChannelChange)="handleCanClaimPaymentChannelChange($event)" (validationErrorsChange)="claimValidationErrors.set($event)" />
                          } @if (tab === 'renewPaymentChannel') {
-                         <app-payment-channel-renew />
+                         <app-payment-channel-renew [resetTrigger]="paymentChannelResetTrigger()" (validationErrorsChange)="renewValidationErrors.set($event)" />
                          } @if (tab === 'closePaymentChannel') {
-                         <app-payment-channel-close />
+                         <app-payment-channel-close [resetTrigger]="paymentChannelResetTrigger()" (validationErrorsChange)="closeValidationErrors.set($event)" />
                          }
                     </div>
 
@@ -59,7 +61,20 @@
                <app-transaction-options [showWhenTab]="['createPaymentChannel', 'fundPaymentChannel', 'claimPaymentChannel', 'renewPaymentChannel', 'closePaymentChannel']" [activeTab]="viewModel.activeTab" [multiSigningEnabled]="accountConfiguratorStoreService.multiSigningEnabled()" [regularKeySigningEnabled]="accountConfiguratorStoreService.regularKeySigningEnabled()"> </app-transaction-options>
 
                <!-- Action Buttons -->
-               <div class="main-button-section mt-6">
+               <div class="main-button-section">
+                    <!-- Validation Summary -->
+                    @switch (tab) { @case ('createPaymentChannel') {
+                    <app-validation-errors [errors]="createValidationErrors()" title="Payment channel create validation issues:" />
+                    } @case ('fundPaymentChannel') {
+                    <app-validation-errors [errors]="fundValidationErrors()" title="Payment channel fund validation issues:" />
+                    } @case ('claimPaymentChannel') {
+                    <app-validation-errors [errors]="claimValidationErrors()" title="Payment channel claim validation issues:" />
+                    } @case ('renewPaymentChannel') {
+                    <app-validation-errors [errors]="renewValidationErrors()" title="Payment channel renew validation issues:" />
+                    } @case ('closePaymentChannel') {
+                    <app-validation-errors [errors]="closeValidationErrors()" title="Payment channel close validation issues:" />
+                    } }
+
                     <app-button-tooltip [tooltipText]="getButtonTooltip()">
                          @switch (tab) { @case ('createPaymentChannel') {
                          <button type="button" class="btn-green" [class.opacity-50]="!canPerformAction()" [attr.aria-disabled]="!canPerformAction()" [attr.tabindex]="!canPerformAction() ? 0 : null" (click)="canPerformAction() ? handlePaymentChannelAction() : null" [disabled]="false">{{ paymentChannelUtilService.createChannelButtonLabel() }}</button>
@@ -76,7 +91,7 @@
                          }}
                     </app-button-tooltip>
 
-                    <button type="button" class="btn-secondary" (click)="clearInputFields()" [disabled]="!isIdle()">Clear Fields</button>
+                    <button type="button" class="btn-secondary" (click)="resetPaymentChannelTransactionState(true)" [disabled]="!isIdle()">Clear All Fields</button>
                </div>
 
                <!-- Execution Time -->

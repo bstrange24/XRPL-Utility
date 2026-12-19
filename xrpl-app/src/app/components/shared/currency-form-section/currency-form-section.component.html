@@ -59,7 +59,7 @@
                </div>
 
                <div class="flex items-center gap-2">
-                    <p class="text-secondary">@if (activeTab === 'issueCurrency') { Amount to issue / send (in selected currency) to the destination account. } @else if (activeTab === 'clawbackTokens') { Amount the issuer wants to clawback from the destination. } @else if (activeTab === 'setTrustline') { Maximum amount you're willing to hold. } @else if (activeTab === 'removeTrustline') { Balance must be 0 to remove trustline. }</p>
+                    <p class="text-secondary">@if (activeTab === 'issueCurrency') { Amount to issue / send (in selected currency) to the destination account. } @else if (activeTab === 'sendCurrency') { Amount to send (in selected currency) to the destination account. } @else if (activeTab === 'clawbackTokens') { Amount the issuer wants to clawback from the destination. } @else if (activeTab === 'setTrustline') { Maximum amount you're willing to hold. } @else if (activeTab === 'removeTrustline') { Balance must be 0 to remove trustline. }</p>
                     <button type="button" (click)="toggleAmountHelper()" class="text-gray-400 hover:text-gray-600 pb-2">
                          <ng-icon name="heroQuestionMarkCircle" size="14" />
                     </button>
@@ -71,7 +71,9 @@
                     <!-- Icons Container -->
                     <app-input-icons [isValid]="!isReadOnly && !isAmountInvalid() && getAmount !== null" [isInvalid]="!isReadOnly && isAmountInvalid() && getAmount !== null" [showClear]="!isReadOnly && getAmount !== null" (clear)="clearAmount()" />
                </div>
-
+               @if (isAmountInvalid()) {
+               <p class="form-error mt-2">{{ amountErrorMessage() }}</p>
+               }
                @if (activeTab === 'clawbackTokens' && isClawbackAmountOverBalance()) {
                <p class="form-error mt-1.5">Amount exceeds available token balance of {{ formatAmount(currencyBalance) }}.</p>
                }
@@ -155,7 +157,7 @@
                </div>
 
                <div class="flex items-center gap-2">
-                    <p class="text-secondary">@if (activeTab === 'issueCurrency') { Amount to issue / send (in selected currency) to the destination account. } @else if (activeTab === 'clawbackTokens') { Amount the issuer wants to clawback from the destination. } @else if (activeTab === 'setTrustline') { Maximum amount you're willing to hold. } @else if (activeTab === 'removeTrustline') { Balance must be 0 to remove trustline. }</p>
+                    <p class="text-secondary">@if (activeTab === 'issueCurrency') { Amount to issue / send (in selected currency) to the destination account. } @else if (activeTab === 'sendCurrency') { Amount to send (in selected currency) to the destination account. } @else if (activeTab === 'clawbackTokens') { Amount the issuer wants to clawback from the destination. } @else if (activeTab === 'setTrustline') { Maximum amount you're willing to hold. } @else if (activeTab === 'removeTrustline') { Balance must be 0 to remove trustline. }</p>
                     <button type="button" (click)="toggleAmountHelper()" class="text-gray-400 hover:text-gray-600 pb-2">
                          <ng-icon name="heroQuestionMarkCircle" size="14" />
                     </button>
@@ -168,6 +170,9 @@
                     <app-input-icons [isValid]="!isReadOnly && !isAmountInvalid() && getAmount !== null" [isInvalid]="!isReadOnly && isAmountInvalid() && getAmount !== null" [showClear]="!isReadOnly && getAmount !== null" (clear)="clearAmount()" />
                </div>
 
+               @if (isAmountInvalid()) {
+               <p class="form-error mt-2">{{ amountErrorMessage() }}</p>
+               }
                @if (activeTab === 'clawbackTokens' && isClawbackAmountOverBalance()) {
                <p class="form-error mt-1.5">Amount exceeds available token balance of {{ formatAmount(currencyBalance) }}.</p>
                }
@@ -198,5 +203,3 @@
      }
 </div>
 
-<!-- Summary of validation errors -->
-<app-validation-errors [errors]="getValidationErrors()" title="Trustline validation issues:" />

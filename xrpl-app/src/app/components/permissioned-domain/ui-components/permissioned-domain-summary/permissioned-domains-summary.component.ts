@@ -264,13 +264,22 @@ export class PermissionedDomainsSummaryComponent {
      // }
 
      isSelected(domainIndex: string): boolean {
-          if (this.tab() === 'setPermissionedDomain') return false;
+          if (this.tab() === 'setPermissionedDomain') {
+               return this.permissionedDomainStoreService.domainMode() === 'update' &&
+                    this.permissionedDomainStoreService.domainId() === domainIndex;
+          }
           return domainIndex === this.permissionedDomainStoreService.selectedDomainId();
      }
 
      selectDomain(domain: PermissionedDomainItem) {
-          if (this.tab() === 'setPermissionedDomain') return;
           this.toggleInfoPanel.emit();
+
+          if (this.tab() === 'setPermissionedDomain') {
+               this.permissionedDomainStoreService.setField('domainMode', 'update');
+               this.permissionedDomainStoreService.setField('domainId', domain.index);
+               return;
+          }
+
           this.permissionedDomainStoreService.setField('selectedDomainId', domain.index);
      }
 

@@ -28,9 +28,12 @@ export class TicketsUtilService {
 
      getAllTicketsSelected(ticketArray: any, selectedTicketSequences: any) {
           return computed(() => {
-               const all = ticketArray;
-               const sel = selectedTicketSequences;
-               return all.length > 0 && sel.length === all.length;
+               const all = typeof ticketArray === 'function' ? ticketArray() : ticketArray;
+               const sel = typeof selectedTicketSequences === 'function' ? selectedTicketSequences() : selectedTicketSequences;
+               if (!Array.isArray(all) || !Array.isArray(sel)) return false;
+               if (all.length === 0 || sel.length !== all.length) return false;
+               const selected = new Set(sel);
+               return all.every(ticket => selected.has(ticket));
           });
      }
 

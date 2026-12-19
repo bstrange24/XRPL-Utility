@@ -10,12 +10,11 @@ import { LucideAngularModule } from 'lucide-angular';
 import { AppConstants } from '../../../../core/app.constants';
 import { FieldHelperComponent } from '../../../shared/field-helper/field-helper.component';
 import { ErrorMessageComponent } from '../../../shared/ui-components/error-message/error-message.component';
-import { ValidationErrorsComponent } from '../../../shared/validation-errors/validation-errors.component';
 
 @Component({
      selector: 'app-credential-accept',
      standalone: true,
-     imports: [CommonModule, FormsModule, FieldHelperComponent, SelectSearchDropdownComponent, NgIcon, LucideAngularModule, ErrorMessageComponent, ValidationErrorsComponent],
+     imports: [CommonModule, FormsModule, FieldHelperComponent, SelectSearchDropdownComponent, NgIcon, LucideAngularModule, ErrorMessageComponent],
      templateUrl: './credential-accept.component.html',
      styleUrl: './credential-accept.component.css',
      changeDetection: ChangeDetectionStrategy.OnPush,
@@ -47,6 +46,9 @@ export class CredentialAcceptComponent {
                this.resetValidation();
                this.hasUserInteracted.set(false);
           });
+          effect(() => {
+               this.validationChange.emit(this.validationErrorMessages());
+          });
      }
 
      // Outputs to parent
@@ -55,6 +57,7 @@ export class CredentialAcceptComponent {
      searchQueryChange = output<string>();
      destinationChange = output<any>();
      selectCredential = output<{ item: any; source: 'dropdown' | 'list' }>();
+     validationChange = output<string[]>();
 
      // Forward events to parent if needed
      handleSearchQueryChange(query: string) {

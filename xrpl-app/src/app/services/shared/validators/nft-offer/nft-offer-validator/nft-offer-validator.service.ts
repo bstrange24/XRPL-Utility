@@ -4,6 +4,7 @@ import { NftUtilService } from '../../../../nft/nft-util/nft-util.service';
 import { CurrencyStoreService } from '../../../../currency/currency-store/currency-store.service';
 import { RealTimeExpirationService } from '../../../real-time-date-expiration-check/real-time-expiration.service';
 import { ExpirationValidatorService } from '../../expiration-validator/expiration-validator.service';
+import { WalletManagerService } from '../../../../wallets/manager/wallet-manager.service';
 
 @Injectable({
      providedIn: 'root',
@@ -14,6 +15,24 @@ export class NftOfferValidatorService {
      public readonly currencyStoreService = inject(CurrencyStoreService);
      private readonly realTimeService = inject(RealTimeExpirationService);
      private readonly expirationValidator = inject(ExpirationValidatorService);
+     private readonly walletManagerService = inject(WalletManagerService);
+
+     private getAvailableXrpBalance(): number {
+          const storeBalance = Number(this.currencyStoreService.balance());
+          if (Number.isFinite(storeBalance) && storeBalance > 0) return storeBalance;
+
+          const wallet = this.walletManagerService.getSelectedWallet();
+          const spendable = Number(wallet?.spendableXrp);
+          if (Number.isFinite(spendable) && spendable > 0) return spendable;
+
+          const walletBalance = Number(wallet?.balance);
+          return Number.isFinite(walletBalance) && walletBalance > 0 ? walletBalance : 0;
+     }
+
+     private isXrpCurrency(): boolean {
+          const currency = (this.currencyStoreService.currency() || '').trim().toUpperCase();
+          return currency === '' || currency === 'XRP';
+     }
 
      // NFT Offer Index Validation
      isNftOfferIndexValid = computed(() => {
@@ -109,16 +128,7 @@ export class NftOfferValidatorService {
           }
 
           // Check balance for XRP or token
-          const currency = this.currencyStoreService.currency();
-          const balance = this.currencyStoreService.balance();
-
-          if (currency === 'XRP') {
-               // Check if user has enough XRP (including fees)
-               const fee = 0.000012; // Approximate fee for NFT offer
-               if (numAmount + fee > Number(balance)) {
-                    return false;
-               }
-          }
+          if (this.isXrpCurrency() && numAmount > this.getAvailableXrpBalance()) return false;
 
           return true;
      });
@@ -135,8 +145,7 @@ export class NftOfferValidatorService {
 
      getAmountErrorMessage = computed(() => {
           const amount = this.nftCreateStoreService.amount();
-          const currency = this.currencyStoreService.currency();
-          const balance = this.currencyStoreService.balance();
+          const balance = this.getAvailableXrpBalance();
 
           if (!amount || amount.trim().length === 0) {
                return '';
@@ -151,11 +160,8 @@ export class NftOfferValidatorService {
                return 'Amount must be greater than 0';
           }
 
-          if (currency === 'XRP') {
-               const fee = 0.000012;
-               if (numAmount + fee > Number(balance)) {
-                    return `Insufficient balance. You have ${Number(balance).toFixed(6)} XRP available. Need ${(numAmount + fee).toFixed(6)} XRP (including fees).`;
-               }
+          if (this.isXrpCurrency() && numAmount > balance) {
+               return `Insufficient balance. You have ${balance.toFixed(6)} XRP available.`;
           }
 
           return '';

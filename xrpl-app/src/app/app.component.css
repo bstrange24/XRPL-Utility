@@ -48,7 +48,7 @@
      display: grid;
      grid-template-columns: 252px minmax(0, 1fr);
      align-items: start;
-     min-height: calc(100vh - 36px);
+     min-height: calc(100vh - 41px);
      transition: grid-template-columns 180ms ease;
      --desktop-overlay-left: calc(252px + 51px);
 }
@@ -295,7 +295,7 @@
 
      .context-inspector-backdrop {
           position: fixed;
-          inset: 36px 0 0 0;
+          inset: 41px 0 0 0;
           z-index: 89;
           border: 0;
           background: rgba(15, 23, 42, 0.28);
@@ -1002,11 +1002,15 @@
      background: #ffffff !important;
      border-width: 2px;
      border-style: solid;
+     max-height: 360px;
      box-shadow: 0 18px 40px rgba(15, 23, 42, 0.22), 0 4px 12px rgba(15, 23, 42, 0.12);
 }
 
 .app-toast-message {
      color: #111827;
+     max-height: 240px;
+     overflow-y: auto;
+     padding-right: 0.25rem;
 }
 
 .app-toast-close {
@@ -1023,7 +1027,7 @@
 
 .dark .app-toast-card,
 :host-context(.dark) .app-toast-card {
-     background: #0f172a !important;
+     background: #1e293b !important;
      box-shadow: 0 18px 40px rgba(0, 0, 0, 0.48), 0 0 0 1px rgba(148, 163, 184, 0.16);
 }
 

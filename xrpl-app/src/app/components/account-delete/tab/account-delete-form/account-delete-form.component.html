@@ -1,34 +1,50 @@
-<div class="space-y-6">
+<div class="card-stack card-stack--flush card-stack--divided">
      <!-- Destination Card (Mandatory) -->
-     <div class="card-base">
-          <div class="field-label">
-               <label for="credentialSubject" class="label-primary">Destination <span class="text-red-500">*</span> </label>
+     <div class="card-section card-section--divided">
+          <div class="stack">
+               <h4 class="section-heading">
+                    <ng-icon name="heroMapPin" class="section-heading-icon-green"></ng-icon>
+                    Destination Details
+               </h4>
+
+               <!-- <div class="side-by-side-fields"> -->
+               <div>
+                    <div class="field-label">
+                         <label for="credentialSubject" class="label-primary">Destination <span class="text-red-500">*</span> </label>
+                    </div>
+
+                    <div class="flex items-center gap-2">
+                         <p class="text-secondary">The address that will receive the remaining XRP after deletion.</p>
+                         <button type="button" (click)="toggleDestinationHelper()" class="text-gray-400 hover:text-gray-600 pb-2">
+                              <ng-icon name="heroQuestionMarkCircle" size="14" />
+                         </button>
+                    </div>
+
+                    <app-select-search-dropdown app-focus-border [validateXrpAddress]="true" [showClearButton]="true" [clearOnEscape]="true" [validateOn]="'blur'" [closeWhenInvalid]="true" [items]="destinationItems()" [value]="selectedDestinationItem()" [searchQueryInput]="destinationSearchQuery()" (searchQueryChange)="searchQueryChange.emit($event)" (valueChange)="destinationChange.emit($event)" (isValid)="onDestinationValidationChange($event)" placeholder="Enter or select destination address">
+                    </app-select-search-dropdown>
+
+                    @if (lastIntendedDestination() && lastIntendedDestination() === currentAddress()) {
+                    <p class="same-addrress-as-selected-account">
+                         <ng-icon name="heroExclamationTriangle" size="14" />
+                         This is your currently active wallet. You cannot send the remaining XRP to yourself.
+                    </p>
+                    }
+
+                    <app-field-helper title="Destination" [items]="deleteDestinationHelperItems" [show]="showDeleteDestinationHelper" />
+                    @if (hasWallets()) {
+                    <app-error-message
+                         [errorMessage]="'Deleting this account will permanently remove it from the active XRP Ledger state. Make sure you have a secure backup of your secret key/seed. Transfer or burn all assets first, and specify a destination address to receive any remaining XRP (minus the deletion fee of ' + (view().deleteInfo()?.deleteFee ?? '~0.2') + ' XRP). The account can later be re-created by sending at least the base reserve (' + (view().deleteInfo()?.reserveBase ?? '~1') + ' XRP), but it will be treated as a brand-new account.'"
+                    ></app-error-message>
+                    }
+               </div>
+               <!-- </div> -->
           </div>
-
-          <div class="flex items-center gap-2">
-               <p class="text-secondary">The address that will receive the remaining XRP after deletion.</p>
-               <button type="button" (click)="toggleDestinationHelper()" class="text-gray-400 hover:text-gray-600 pb-2">
-                    <ng-icon name="heroQuestionMarkCircle" size="14" />
-               </button>
-          </div>
-
-          <app-select-search-dropdown app-focus-border [validateXrpAddress]="true" [showClearButton]="true" [clearOnEscape]="true" [validateOn]="'blur'" [closeWhenInvalid]="true" [items]="destinationItems()" [value]="selectedDestinationItem()" [searchQueryInput]="destinationSearchQuery()" (searchQueryChange)="searchQueryChange.emit($event)" (valueChange)="destinationChange.emit($event)" (isValid)="onDestinationValidationChange($event)" placeholder="Enter or select destination address">
-          </app-select-search-dropdown>
-
-          @if (lastIntendedDestination() && lastIntendedDestination() === currentAddress()) {
-          <p class="same-addrress-as-selected-account">
-               <ng-icon name="heroExclamationTriangle" size="14" />
-               This is your currently active wallet. You cannot send the remaining XRP to yourself.
-          </p>
-          }
-
-          <app-field-helper title="Destination" [items]="deleteDestinationHelperItems" [show]="showDeleteDestinationHelper" />
      </div>
 
      <!-- Toggle optional fields Card -->
-     <div class="card-base pt-2.5 pb-2.5">
+     <div class="card-section stack pt-2.5 pb-2.5 option-section-card">
           <div class="options">
-               <app-toggle-slider [checked]="txUiService.wantsOptions()" (checkedChange)="txUiService.toggleOptions($event)"> Include optional fields in transaction </app-toggle-slider>
+               <app-toggle-slider [checked]="txUiService.wantsOptions()" [iconName]="'sliders-horizontal'" (checkedChange)="txUiService.toggleOptions($event)"> Include optional fields in transaction </app-toggle-slider>
 
                <button type="button" (click)="toggleOptionalFieldsHelper()" class="text-gray-400 hover:text-gray-600" title="Include optional fields in transaction ">
                     <ng-icon name="heroQuestionMarkCircle" size="14"></ng-icon>
@@ -45,34 +61,26 @@
 
      <app-transaction-options [activeTab]="view().activeTab" [multiSigningEnabled]="accountConfiguratorStoreService.multiSigningEnabled()" [regularKeySigningEnabled]="accountConfiguratorStoreService.regularKeySigningEnabled()"> </app-transaction-options>
 
-     @if (hasValidationErrors()) {
-     <div class="alert-error">
-          <ng-icon name="heroXCircle" size="18" class="alert-icon" />
-          <div class="alert-content">
-               <p class="helper-text-paragraph">Please fix the following issues:</p>
-               <ul class="alert-content-list">
-                    @for (error of validationErrorMessages(); track $index) {
-                    <li class="text-sm">{{ error }}</li>
-                    }
-               </ul>
-          </div>
-     </div>
-     }
-
-     <!-- Destructive Action Warning (IMPORTANT for Delete Account) -->
-     @if (hasWallets()) {
-     <app-error-message
-          [errorMessage]="'Deleting this account will permanently remove it from the active XRP Ledger state. Make sure you have a secure backup of your secret key/seed. Transfer or burn all assets first, and specify a destination address to receive any remaining XRP (minus the deletion fee of ' + (view().deleteInfo()?.deleteFee ?? '~0.2') + ' XRP). The account can later be re-created by sending at least the base reserve (' + (view().deleteInfo()?.reserveBase ?? '~1') + ' XRP), but it will be treated as a brand-new account.'"
-     ></app-error-message>
-     }
-
      <!-- Action Buttons -->
-     <div class="main-button-section">
+     <div class="main-button-section" style="padding-top: 0px">
+          @if (hasValidationErrors()) {
+          <div class="alert-error">
+               <ng-icon name="heroXCircle" size="18" class="alert-icon" />
+               <div class="alert-content">
+                    <p class="helper-text-paragraph">Please fix the following issues:</p>
+                    <ul class="alert-content-list">
+                         @for (error of validationErrorMessages(); track $index) {
+                         <li class="text-sm">{{ error }}</li>
+                         }
+                    </ul>
+               </div>
+          </div>
+          }
+
           <app-button-tooltip [tooltipText]="!canSubmit() ? 'Cannot delete wallet. Form is invalid.' : view().deleteBlockers().length > 0 ? 'Cannot delete wallet. Resolve blockers first.' : !connectionGuard.isConnectionReady() ? 'Connection not ready. Please wait.' : ''">
-               <button type="button" class="btn-red" (click)="(canSubmit() && view().deleteBlockers().length === 0 && connectionGuard.isConnectionReady()) ? performAction.emit() : null" [disabled]="false" [class.opacity-50]="!canSubmit() || view().deleteBlockers().length > 0 || !connectionGuard.isConnectionReady()" [attr.aria-disabled]="!canSubmit() || view().deleteBlockers().length > 0 || !connectionGuard.isConnectionReady()">{{ view().deleteWalletButtonLabel() }}</button>
+               <button type="button" class="btn-red" (click)="canDeleteWallet() ? performAction.emit() : null" [disabled]="!canDeleteWallet()" [attr.aria-disabled]="!canDeleteWallet()">{{ view().deleteWalletButtonLabel() }}</button>
           </app-button-tooltip>
 
-          <!-- Clear Fields Button (Secondary) -->
-          <button type="button" (click)="clearFields.emit()" [disabled]="!canSubmit() || !connectionGuard.isConnectionReady()" class="btn-secondary">Clear Fields</button>
+          <button type="button" (click)="clearFields.emit()" [disabled]="!canSubmit() || !connectionGuard.isConnectionReady()" class="btn-secondary">Clear All Fields</button>
      </div>
 </div>

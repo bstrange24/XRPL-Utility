@@ -127,7 +127,8 @@ export class ButtonTooltipComponent implements OnDestroy {
 
           this.tooltipEl.innerText = this.tooltipText;
 
-          const hostRect = this.host.nativeElement.getBoundingClientRect();
+          const triggerButton = this.host.nativeElement.querySelector('button');
+          const hostRect = triggerButton?.getBoundingClientRect() ?? this.host.nativeElement.getBoundingClientRect();
           const tooltipRect = this.tooltipEl.getBoundingClientRect();
 
           const offset = 8;
@@ -151,6 +152,12 @@ export class ButtonTooltipComponent implements OnDestroy {
 
           this.renderer.setStyle(this.tooltipEl, 'top', `${top}px`);
           this.renderer.setStyle(this.tooltipEl, 'left', `${left}px`);
+          const positionedRect = this.tooltipEl.getBoundingClientRect();
+          const positionedCenter = positionedRect.left + positionedRect.width / 2;
+          const correction = hostRect.left + hostRect.width / 2 - positionedCenter;
+          if (Math.abs(correction) > 0.5) {
+               this.renderer.setStyle(this.tooltipEl, 'left', `${left + correction}px`);
+          }
           this.renderer.setStyle(this.tooltipEl, 'opacity', '1');
           this.renderer.setStyle(this.tooltipEl, 'transform', 'translateY(0) scale(1)');
 

@@ -45,11 +45,12 @@ import { RightPanelService } from '../../services/utils/right-panel/right-panel.
 import { FlagSelectorComponent } from '../shared/flag-selector/flag-selector.component';
 import { ButtonTooltipComponent } from '../shared/button-tooltip/button-tooltip.component';
 import { XrplService } from '../../services/xrpl-services/xrpl.service';
+import { ValidationErrorsComponent } from '../shared/validation-errors/validation-errors.component';
 
 @Component({
      selector: 'app-nft-create',
      standalone: true,
-     imports: [CommonModule, FormsModule, ButtonTooltipComponent, LucideAngularModule, OverlayModule, TransactionOptionsComponent, ExecutionTimeDisplayComponent, TabMenuWithInfoComponent, TransactionPreviewComponent, NftCreateFieldsComponent, NftModifyComponent, NftBurnComponent, WarningMessageComponent, FlagSelectorComponent],
+     imports: [CommonModule, FormsModule, ButtonTooltipComponent, LucideAngularModule, OverlayModule, TransactionOptionsComponent, ExecutionTimeDisplayComponent, TabMenuWithInfoComponent, TransactionPreviewComponent, NftCreateFieldsComponent, NftModifyComponent, NftBurnComponent, WarningMessageComponent, FlagSelectorComponent, ValidationErrorsComponent],
      templateUrl: './nft-create.component.html',
      styleUrl: './nft-create.component.css',
      changeDetection: ChangeDetectionStrategy.OnPush,
@@ -73,6 +74,7 @@ export class CreateNftComponent extends WalletDestinationBase implements OnInit,
      public canCreatNft = signal(false);
      public canModifyNft = signal(false);
      public canBurnNft = signal(false);
+     public nftValidationErrors = signal<string[]>([]);
      public lastIntendedDestination = signal<string>('');
      public resetTrigger = input<number>(0);
      nftSelected = output<any>();

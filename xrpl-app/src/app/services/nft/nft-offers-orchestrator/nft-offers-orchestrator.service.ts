@@ -75,52 +75,6 @@ const NFT_META: Record<NftOfferTxType, NftOfferMeta> = {
           },
      },
 
-     buyNftOffer: {
-          validationRule: NFT_OFFERS_VALIDATION_RULES[NFT_OFFERS_TX_TYPES.BUY_NFT_OFFER],
-          buildValidationInputs: ({ wallet, env, nft, account, txOptions, currency }) => ({
-               wallet,
-               network: {
-                    accountInfo: env.accountInfo,
-                    accountObjects: env.accountObjects,
-                    fee: env.fee,
-                    currentLedger: env.ledgerInfo.lastIndex,
-               },
-               regularKey: {
-                    isRegularKey: txOptions.isRegularKeyAddress,
-                    address: account.regularKeyAddress,
-                    seed: account.regularKeySeed,
-               },
-               env,
-               buyNftOffer: { nftId: nft.nftId, nftOfferId: nft.nftOfferId, currency },
-          }),
-          buildTx: ({ orchestrator, env, wallet, nft, currency }) => orchestrator.nftTransactionBuilderService.buildBuyNftOfferDataTx(env.wallet || wallet, env, nft, currency),
-          simulationToastMessage: ({ nft }) => `Simulated Buying NFT Offer for ${nft.nftId}`,
-          successMessage: ({ nft }) => `Successfully Bought NFT Offer for ${nft.nftId}`,
-     },
-
-     sellNftOffer: {
-          validationRule: NFT_OFFERS_VALIDATION_RULES[NFT_OFFERS_TX_TYPES.SELL_NFT_OFFER],
-          buildValidationInputs: ({ wallet, env, nft, account, txOptions, currency }) => ({
-               wallet,
-               network: {
-                    accountInfo: env.accountInfo,
-                    accountObjects: env.accountObjects,
-                    fee: env.fee,
-                    currentLedger: env.ledgerInfo.lastIndex,
-               },
-               regularKey: {
-                    isRegularKey: txOptions.isRegularKeyAddress,
-                    address: account.regularKeyAddress,
-                    seed: account.regularKeySeed,
-               },
-               env,
-               sellNftOffer: { nftId: nft.nftId, nftOfferId: nft.nftOfferId, currency },
-          }),
-          buildTx: ({ orchestrator, env, wallet, nft, currency }) => orchestrator.nftTransactionBuilderService.buildSellNftOfferDataTx(env.wallet || wallet, env, nft, currency),
-          simulationToastMessage: ({ nft }) => `Simulated Selling NFT Offer for ${nft.nftId}`,
-          successMessage: ({ nft }) => `Successfully Sold NFT Offer for ${nft.nftId}`,
-     },
-
      cancelNftOffer: {
           validationRule: NFT_OFFERS_VALIDATION_RULES[NFT_OFFERS_TX_TYPES.CANCEL_NFT_OFFER],
           buildValidationInputs: ({ wallet, env, nft, account, txOptions }) => ({
@@ -180,8 +134,8 @@ export class NftOffersOrchestratorService {
                          includeFee: true,
                          includeLedgerInfo: true,
                          includeServerInfo: true,
-                         includeNftSellOffers: type === 'buyNft' || type === 'buyNftOffer',
-                         includeNftBuyOffers: type === 'sellNft' || type === 'sellNftOffer',
+                         includeNftSellOffers: type === 'buyNft',
+                         includeNftBuyOffers: type === 'sellNft',
                     }));
 
                client = env.client;

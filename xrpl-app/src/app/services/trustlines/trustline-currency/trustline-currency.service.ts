@@ -23,6 +23,9 @@ export class TrustlineCurrencyService extends PerformanceBaseComponent {
      private readonly knownIssuers = signal<Record<string, string[]>>({ XRP: [] });
      private readonly knownTrustLinesIssuers = signal<Record<string, string[]>>({ XRP: [] });
      private balanceRefreshRequest = 0;
+     private balanceRefreshInFlight: { key: string; promise: Promise<void> } | null = null;
+     private lastBalanceRefresh: { key: string; timestamp: number } | null = null;
+     private readonly BALANCE_REFRESH_THROTTLE_MS = 3000;
      public readonly knownTrustLinesIssuers$ = this.knownTrustLinesIssuers.asReadonly();
      public readonly preferXrpAsDefault = signal<boolean>(false);
      public readonly addMptInCurrencyDropdown = signal<boolean>(false);
@@ -292,7 +295,39 @@ export class TrustlineCurrencyService extends PerformanceBaseComponent {
           this.knownIssuers.set(normalized);
      }
 
-     async refreshCurrentBalance(): Promise<void> {
+     async refreshCurrentBalance(force = false): Promise<void> {
+          const walletAddress = this.walletManager.getSelectedWallet()?.classicAddress ?? '';
+          const currency = this.currencyStore.currency();
+          const issuer = this.currencyStore.issuer();
+          const refreshKey = `${walletAddress}|${currency}|${issuer}`;
+
+          if (!force) {
+               if (this.balanceRefreshInFlight?.key === refreshKey) {
+                    await this.balanceRefreshInFlight.promise;
+                    return;
+               }
+
+               if (
+                    this.lastBalanceRefresh?.key === refreshKey &&
+                    Date.now() - this.lastBalanceRefresh.timestamp < this.BALANCE_REFRESH_THROTTLE_MS
+               ) {
+                    return;
+               }
+          }
+
+          const refreshPromise = this.performBalanceRefresh(force, refreshKey);
+          this.balanceRefreshInFlight = { key: refreshKey, promise: refreshPromise };
+
+          try {
+               await refreshPromise;
+          } finally {
+               if (this.balanceRefreshInFlight?.promise === refreshPromise) {
+                    this.balanceRefreshInFlight = null;
+               }
+          }
+     }
+
+     private async performBalanceRefresh(force: boolean, refreshKey: string): Promise<void> {
           const requestId = ++this.balanceRefreshRequest;
 
           await this.withPerf('refreshCurrentBalance', async () => {
@@ -312,7 +347,7 @@ export class TrustlineCurrencyService extends PerformanceBaseComponent {
                     includeGatewayBalance: currency !== 'XRP' && walletIsIssuer,
                     includeTrustlines: currency !== 'XRP' && !!issuer && !walletIsIssuer,
                     forceRefresh: true,
-               }, true);
+               }, force);
 
                if (!this.isCurrentBalanceRefresh(requestId, walletAddress, currency, issuer)) return;
 
@@ -341,6 +376,8 @@ export class TrustlineCurrencyService extends PerformanceBaseComponent {
                     this.currencyStore.setField('balance', '0');
                }
           });
+
+          this.lastBalanceRefresh = { key: refreshKey, timestamp: Date.now() };
      }
 
      private isCurrentBalanceRefresh(requestId: number, walletAddress: string, currency: string, issuer: string): boolean {

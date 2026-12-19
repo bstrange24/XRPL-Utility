@@ -18,15 +18,12 @@ import { AppConstants } from '../../../../core/app.constants';
 import { NftOfferValidatorService } from '../../../../services/shared/validators/nft-offer/nft-offer-validator/nft-offer-validator.service';
 import { NftCancelOfferService } from '../../../../services/shared/validators/nft-offer/nft-cancel-offer/nft-cancel-offer.service';
 import { NgIcon } from '@ng-icons/core';
-import { FocusBorderDirective } from '../../../../services/shared/focus-border/focus-border.directive';
 import { FieldHelperComponent } from '../../../shared/field-helper/field-helper.component';
-import { ValidationErrorsComponent } from '../../../shared/validation-errors/validation-errors.component';
-import { InputIconsComponent } from '../../../shared/input-icons/input-icons.component';
 
 @Component({
      selector: 'app-nft-cancel-offers',
      standalone: true,
-     imports: [CommonModule, FormsModule, LucideAngularModule, SelectSearchDropdownComponent, MatSlideToggleModule, NgIcon, FocusBorderDirective, FieldHelperComponent, ValidationErrorsComponent, InputIconsComponent],
+     imports: [CommonModule, FormsModule, LucideAngularModule, SelectSearchDropdownComponent, MatSlideToggleModule, NgIcon, FieldHelperComponent],
      templateUrl: './nft-cancel-offers.component.html',
      styleUrl: './nft-cancel-offers.component.css',
      changeDetection: ChangeDetectionStrategy.OnPush,
@@ -49,7 +46,7 @@ export class NftCancelOffersComponent {
           // Emit validation status changes
           effect(() => {
                this.canCancelNftOfferChange.emit(this.nftCancelService.canCancelOffer());
-               this.validationErrorsChange.emit(this.nftOfferValidatorService.getAllValidationErrors());
+               this.validationErrorsChange.emit(this.nftDropdownValidationErrors().concat(this.nftOfferValidatorService.getAllValidationErrors()));
           });
      }
 
@@ -97,7 +94,7 @@ export class NftCancelOffersComponent {
                return ['No matching NFT offer found.'];
           }
           return [];
-     }
+     };
 
      onFocus(event: FocusEvent): void {
           const input = event.target as HTMLInputElement;
@@ -136,6 +133,8 @@ export class NftCancelOffersComponent {
           if (!item) {
                this.offerSearchQuery.set('');
                this.offerSearchInteracted.set(false);
+               this.nftCreateStoreService.setField('nftOfferId', '');
+               this.nftCreateStoreService.setField('nftId', '');
                return;
           }
           const id = item?.id || '';

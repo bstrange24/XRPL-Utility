@@ -27,7 +27,6 @@ import { FieldHelperComponent } from '../../../shared/field-helper/field-helper.
 import { AppConstants } from '../../../../core/app.constants';
 import { NftValidatorService } from '../../../../services/shared/validators/nft/nft-validator/nft-validator.service';
 import { ToggleSliderComponent } from '../../../shared/toggle-slider/toggle-slider.component';
-import { ValidationErrorsComponent } from '../../../shared/validation-errors/validation-errors.component';
 import { InputIconsComponent } from '../../../shared/input-icons/input-icons.component';
 import { ThemeService } from '../../../../services/utils/theme/theme.service';
 import { toSignal } from '@angular/core/rxjs-interop';
@@ -35,7 +34,7 @@ import { toSignal } from '@angular/core/rxjs-interop';
 @Component({
      selector: 'app-nft-create-fields',
      standalone: true,
-     imports: [CommonModule, FormsModule, NgIcon, FocusBorderDirective, FieldHelperComponent, ToggleSliderComponent, LucideAngularModule, SelectSearchDropdownComponent, XrplExpirationInputComponent, MatSlideToggleModule, CurrencyAmountFormComponent, ValidationErrorsComponent, InputIconsComponent],
+     imports: [CommonModule, FormsModule, NgIcon, FocusBorderDirective, FieldHelperComponent, ToggleSliderComponent, LucideAngularModule, SelectSearchDropdownComponent, XrplExpirationInputComponent, MatSlideToggleModule, CurrencyAmountFormComponent, InputIconsComponent],
      templateUrl: './nft-create-fields.component.html',
      styleUrl: './nft-create-fields.component.css',
      changeDetection: ChangeDetectionStrategy.OnPush,

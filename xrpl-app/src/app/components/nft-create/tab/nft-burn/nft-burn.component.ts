@@ -16,19 +16,16 @@ import { WalletManagerService } from '../../../../services/wallets/manager/walle
 import { SelectSearchDropdownComponent, SelectItem } from '../../../shared/ui-components/select-search-dropdown/select-search-dropdown.component';
 import { LucideAngularModule } from 'lucide-angular';
 import { NgIcon } from '@ng-icons/core';
-import { FocusBorderDirective } from '../../../../services/shared/focus-border/focus-border.directive';
 import { FieldHelperComponent } from '../../../shared/field-helper/field-helper.component';
 import { AppConstants } from '../../../../core/app.constants';
 import { NftCreateValidatorService } from '../../../../services/shared/validators/nft/nft-create-validator/nft-create-validator.service';
 import { NftValidatorService } from '../../../../services/shared/validators/nft/nft-validator/nft-validator.service';
 import { NftBurnValidatorService } from '../../../../services/shared/validators/nft/nft-burn-validator/nft-burn-validator.service';
-import { ValidationErrorsComponent } from '../../../shared/validation-errors/validation-errors.component';
-import { InputIconsComponent } from '../../../shared/input-icons/input-icons.component';
 
 @Component({
      selector: 'app-nft-burn',
      standalone: true,
-     imports: [CommonModule, FormsModule, FocusBorderDirective, FieldHelperComponent, SelectSearchDropdownComponent, LucideAngularModule, MatSlideToggleModule, NgIcon, ValidationErrorsComponent, InputIconsComponent],
+     imports: [CommonModule, FormsModule, FieldHelperComponent, SelectSearchDropdownComponent, LucideAngularModule, MatSlideToggleModule, NgIcon],
      templateUrl: './nft-burn.component.html',
      styleUrl: './nft-burn.component.css',
      changeDetection: ChangeDetectionStrategy.OnPush,
@@ -53,7 +50,7 @@ export class NftBurnComponent {
           // Emit validation status changes
           effect(() => {
                this.canBurnNftChange.emit(this.nftBurnValidatorService.canBurnNft());
-               this.validationErrorsChange.emit(this.nftValidatorService.getAllValidationErrors());
+               this.validationErrorsChange.emit(this.nftDropdownValidationErrors().concat(this.nftValidatorService.getAllValidationErrors()));
           });
      }
 
@@ -96,7 +93,7 @@ export class NftBurnComponent {
                return ['No matching NFT found.'];
           }
           return [];
-     }
+     };
 
      get nftId() {
           return this.nftCreateStoreService.nftId();

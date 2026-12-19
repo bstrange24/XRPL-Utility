@@ -51,6 +51,21 @@ const LOAN_META: Record<LoanTxTypes, LoanTxMeta> = {
                return `Successfully closed Loan ${shortId}`;
           },
      },
+     defaultLoan: {
+          buildTx: ({ orchestrator, env, wallet, loan }) => orchestrator.loanTransactionBuilderService.buildLoanManageTx(env.wallet || wallet, env, { ...loan, tfLoanDefault: true }),
+          simulationToastMessage: ({ loan }) => `Simulated defaulting Loan ${loan.selectedLoanId || 'N/A'}`,
+          successMessage: ({ loan }) => `Successfully defaulted Loan ${loan.selectedLoanId || 'N/A'}`,
+     },
+     impairLoan: {
+          buildTx: ({ orchestrator, env, wallet, loan }) => orchestrator.loanTransactionBuilderService.buildLoanManageTx(env.wallet || wallet, env, { ...loan, tfLoanImpair: true }),
+          simulationToastMessage: ({ loan }) => `Simulated impairing Loan ${loan.selectedLoanId || 'N/A'}`,
+          successMessage: ({ loan }) => `Successfully impaired Loan ${loan.selectedLoanId || 'N/A'}`,
+     },
+     unimpairLoan: {
+          buildTx: ({ orchestrator, env, wallet, loan }) => orchestrator.loanTransactionBuilderService.buildLoanManageTx(env.wallet || wallet, env, { ...loan, tfLoanUnimpair: true }),
+          simulationToastMessage: ({ loan }) => `Simulated un-impairing Loan ${loan.selectedLoanId || 'N/A'}`,
+          successMessage: ({ loan }) => `Successfully un-impaired Loan ${loan.selectedLoanId || 'N/A'}`,
+     },
 };
 
 @Injectable({
@@ -99,7 +114,6 @@ export class LoanTransactionOrchestratorService {
                // Step 3: Counterparty signs using signLoanSetByCounterparty
                const fullySigned = xrpl.signLoanSetByCounterparty(counterpartyWallet, firstSigned.tx_blob);
 
-               console.log('fullySigned: ', fullySigned);
 
                // Step 4: Submit the cosigned transaction using the orchestrator
                // IMPORTANT: Use 'submit' mode (not 'simulate' if already signed)
@@ -175,12 +189,10 @@ export class LoanTransactionOrchestratorService {
                     // Build the transaction
                     const baseTx = await this.loanTransactionBuilderService.buildLoanSetTx(wallet, env, loan, true);
 
-                    console.log('Base transaction before autofill:', JSON.stringify(baseTx, null, 2));
 
                     // Autofill with type assertion
                     const autofilledTx = await client.autofill(baseTx as any);
 
-                    console.log('Autofilled transaction:', JSON.stringify(autofilledTx, null, 2));
 
                     // Adjust fee
                     const baseFee = parseInt(env.fee || '12');
@@ -188,10 +200,8 @@ export class LoanTransactionOrchestratorService {
 
                     if (parseInt(autofilledTx.Fee as string) < minFee) {
                          autofilledTx.Fee = minFee.toString();
-                         console.log(`Fee adjusted from ${baseTx.Fee} to ${autofilledTx.Fee}`);
                     }
 
-                    console.log('Final transaction before cosigning:', JSON.stringify(autofilledTx, null, 2));
 
                     // Handle cosigned loan - this does the signing
                     const cosignResult = await this.handleCosignedLoan(client, wallet, loan.counterpartySeed, autofilledTx, env, txOptions, account);

@@ -25,7 +25,8 @@ export class MptSendValidatorService {
           }
 
           // Check if the MPT exists in the available items
-          const mptItems = this.viewModel.mptItems();
+          const tab = this.viewModel.activeTab();
+          const mptItems = tab === 'clawbackMpt' ? this.viewModel.issuerMptItems() : this.viewModel.mptItems();
           return mptItems.some(item => item.id === issuanceId);
      });
 
@@ -141,28 +142,23 @@ export class MptSendValidatorService {
      // Amount Validation
      isAmountValid = computed(() => {
           const amount = this.mptStoreService.amount();
-          // const tab = this.viewModel.activeTab();
-
           if (!amount || amount.trim().length === 0) {
                return false;
           }
-
-          const numAmount = Number(amount);
-
-          if (Number.isNaN(numAmount) || numAmount <= 0) {
+          if (!/^\d+$/.test(amount.trim())) {
                return false;
           }
-
-          // const availableBalance = this.getAvailableBalance();
-
-          // if (tab === 'clawbackMpt' && numAmount > availableBalance) {
-          //      return false;
-          // }
-
-          if (numAmount > AppConstants.MAX_TOKEN_COUNT) {
+          const numAmount = BigInt(amount.trim());
+          if (numAmount <= 0n) {
                return false;
           }
-
+          if (numAmount > BigInt(AppConstants.MAX_TOKEN_COUNT)) {
+               return false;
+          }
+          const tab = this.viewModel.activeTab();
+          if ((tab === 'sendMpt' || tab === 'clawbackMpt') && numAmount > this.getAvailableBalance()) {
+               return false;
+          }
           return true;
      });
 
@@ -185,21 +181,18 @@ export class MptSendValidatorService {
                return '';
           }
 
-          const numAmount = Number(amount);
-          if (Number.isNaN(numAmount)) {
+          if (!/^\d+$/.test(amount.trim())) {
                return 'Amount must be a valid number.';
           }
-
-          if (numAmount <= 0) {
+          const numAmount = BigInt(amount.trim());
+          if (numAmount <= 0n) {
                return 'Amount must be greater than 0';
           }
-
-          if (tab === 'clawbackMpt' && numAmount > availableBalance) {
-               const suffix = availableBalance <= 0 ? ' Have any tokens been issued yet?' : '';
-               return `Amount exceeds available balance (${availableBalance} tokens).${suffix}`;
+          if ((tab === 'sendMpt' || tab === 'clawbackMpt') && numAmount > availableBalance) {
+               const suffix = availableBalance <= 0n ? ' Have any tokens been issued yet?' : '';
+               return `Amount exceeds available balance (${availableBalance.toString()} tokens).${suffix}`;
           }
-
-          if (numAmount > AppConstants.MAX_TOKEN_COUNT) {
+          if (numAmount > BigInt(AppConstants.MAX_TOKEN_COUNT)) {
                return 'Amount cannot exceed 10,000,000,000,000,000 tokens';
           }
 
@@ -232,18 +225,19 @@ export class MptSendValidatorService {
      });
 
      // Helper methods
-     private getAvailableBalance(): number {
+     private getAvailableBalance(): bigint {
           const issuanceId = this.mptStoreService.mptIssuanceId();
-          if (!issuanceId) return 0;
-
-          const mptItems = this.viewModel.mptItems();
-          const selectedMpt = mptItems.find(item => item.id === issuanceId);
-
-          if (!selectedMpt) return 0;
-
-          // Extract amount from display string (e.g., "MPT • 1000 held" -> "1000")
-          const match = new RegExp(/MPT • ([\d.]+)/).exec(selectedMpt.display);
-          return match ? Number(match[1]) : 0;
+          if (!issuanceId) return 0n;
+          const tab = this.viewModel.activeTab();
+          const selectedMpt = this.mptStoreService.existingMpts().find(m =>
+               (m.mpt_issuance_id || m.id) === issuanceId
+          );
+          if (!selectedMpt) return 0n;
+          const rawBalance = tab === 'sendMpt'
+               ? selectedMpt.MPTAmount
+               : selectedMpt.OutstandingAmount || selectedMpt.MPTAmount;
+          if (!rawBalance || !/^\d+$/.test(rawBalance.trim())) return 0n;
+          return BigInt(rawBalance.trim());
      }
 
      private getCurrentAddress(): string {

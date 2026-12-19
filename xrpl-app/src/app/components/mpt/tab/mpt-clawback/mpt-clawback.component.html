@@ -2,169 +2,193 @@
 <app-warning-message [warningMessage]="'Only the MPT creator (issuer) can claw back tokens. Select an MPT issued by the currently selected wallet.'"></app-warning-message>
 }
 
-<div class="card-base">
-     <!-- Clawback Card -->
-     <div class="space-y-6">
-          <h4 class="section-heading">
-               <lucide-icon name="gem" class="section-heading-icon-green"></lucide-icon>
-               MPT Details
-          </h4>
+<div class="card-stack card-stack--flush card-stack--divided">
+     <div class="card-section card-section--divided">
+          <!-- Clawback Card -->
+          <div class="stack">
+               <h4 class="section-heading">
+                    <lucide-icon name="gem" class="section-heading-icon-green"></lucide-icon>
+                    MPT Details
+               </h4>
 
-          <!-- Select MPT -->
-          <div>
-               <div class="field-label">
-                    <label for="selectMptToClawback" class="label-primary">Select MPT to Clawback <span class="text-red-500">*</span></label>
-               </div>
-
-               <div class="flex items-center gap-2">
-                    <p class="text-secondary">MPT to clawback from a holder.</p>
-                    <button type="button" (click)="toggleMptHelper()" class="text-gray-400 hover:text-gray-600 pb-2">
-                         <ng-icon name="heroQuestionMarkCircle" size="14" />
-                    </button>
-               </div>
-
-               <div class="relative">
-                    <app-select-search-dropdown [items]="viewModel.issuerMptItems()" [value]="viewModel.selectedIssuerMptItem()" (valueChange)="onMptSelection($event)" placeholder="Search by ID or amount..." emptyMessage="No MPTs issued by this wallet" />
-               </div>
-
-               @if (mptSendValidator.getMptSelectedErrorMessage()) {
-               <p class="form-error mt-2">{{ mptSendValidator.getMptSelectedErrorMessage() }}</p>
-               }
-
-               <app-field-helper title="Select MPT" [items]="mptClawbackSelectHelperItems" [show]="showMptClawbackSelectHelper" />
-          </div>
-
-          <!-- MPT Issuance ID -->
-          <div>
-               <div class="field-label">
-                    <label for="mptIssuanceID" class="label-primary">MPT Issuance ID <span class="text-red-500">*</span></label>
-               </div>
-
-               <div class="flex items-center gap-2">
-                    <p class="text-secondary">Unique identifier of the MPTokenIssuance.</p>
-                    <div class="flex gap-2">
-                         <button type="button" (click)="toggleMptIssuanceHelper()" class="text-gray-400 hover:text-gray-600 pb-2">
-                              <ng-icon name="heroQuestionMarkCircle" size="14" />
-                         </button>
-                    </div>
-               </div>
-
-               <div class="relative">
-                    <input
-                         type="text"
-                         [ngModel]="mptIssuanceId"
-                         (ngModelChange)="setMptIssuanceId($event)"
-                         (blur)="onMptIssuanceIdBlur()"
-                         (focus)="onMptIssuanceIdFocus()"
-                         placeholder="Enter 48-character hex MPT Issuance ID"
-                         class="input-base-with-validation pr-24 font-mono text-sm"
-                         app-focus-border
-                         [isValid]="!!(mptAuthorizeValidator.isMptIssuanceIdValid() && mptIssuanceId && mptIssuanceId.length > 0)"
-                         [isInvalid]="!!(mptAuthorizeValidator.isMptIssuanceIdInvalid() && mptIssuanceId && mptIssuanceId.length > 0)"
-                    />
-
-                    <!-- Icons Container -->
-                    <app-input-icons [isValid]="mptAuthorizeValidator.isMptIssuanceIdValid() && mptIssuanceId !== null && mptIssuanceId !== undefined" [isInvalid]="mptAuthorizeValidator.isMptIssuanceIdInvalid() && mptIssuanceId !== null && mptIssuanceId !== undefined" [showClear]="!!mptIssuanceId" (clear)="clearMptIssuanceId()" />
-               </div>
-
-               <!-- MPT ID length indicator -->
-               @if (mptIssuanceId && mptIssuanceId.length > 0) {
-               <div class="mt-1 text-xs" [class.text-green-600]="mptIssuanceId.length === 48" [class.text-red-600]="mptIssuanceId.length !== 48 && mptIssuanceId.length > 0">Character count: {{ mptIssuanceId.length }} / 48</div>
-               }
-
-               <app-field-helper title="MPT Issuance ID" [items]="mptIssuanceIdHelperItems" [show]="showMptIssuanceIdHelper" />
-          </div>
-
-          <!-- MPT Holder + Amount -->
-          <div class="side-by-side-fields">
-               <!-- MPT Holder (Destination) -->
-               <div>
-                    <div class="field-label">
-                         <label for="mptHolder" class="label-primary">MPT Holder <span class="text-red-500">*</span></label>
-                    </div>
-                    <div class="flex items-center gap-2">
-                         <p class="text-secondary">MPT holder address to clawback tokens from.</p>
-                         <button type="button" (click)="toggleDestinationHelper()" class="text-gray-400 hover:text-gray-600 pb-2">
-                              <ng-icon name="heroQuestionMarkCircle" size="14" />
-                         </button>
-                    </div>
-
+               <!-- Select MPT -->
+               <div class="space-y-2">
                     <div>
-                         <app-select-search-dropdown app-focus-border [validateXrpAddress]="true" [showClearButton]="true" [clearOnEscape]="true" [validateOn]="'blur'" [closeWhenInvalid]="true" [showInlineErrorMessage]="false" [items]="destinationItems()" [value]="selectedDestinationItem()" (searchQueryChange)="searchQueryChange.emit($event)" (valueChange)="destinationChange.emit($event)" (isValid)="onDestinationValidationChange($event)" placeholder="Enter or select destination address">
-                         </app-select-search-dropdown>
+                         <div class="field-label">
+                              <label for="selectMptToClawback" class="label-primary">Select MPT to Clawback <span class="text-red-500">*</span></label>
+                         </div>
+
+                         <div class="flex items-center gap-2">
+                              <p class="text-secondary">MPT to clawback from a holder.</p>
+                              <button type="button" (click)="toggleMptHelper()" class="text-gray-400 hover:text-gray-600 pb-2">
+                                   <ng-icon name="heroQuestionMarkCircle" size="14" />
+                              </button>
+                         </div>
+
+                         <div class="relative">
+                              <app-select-search-dropdown [items]="viewModel.issuerMptItems()" [value]="viewModel.selectedIssuerMptItem()" [optionCardMode]="true" (searchQueryChange)="onMptSearchQueryChange($event)" (valueChange)="onMptSelection($event)" placeholder="Search by ID or amount..." emptyMessage="No MPTs issued by this wallet" />
+                         </div>
+
+                         @if (mptSendValidator.getMptSelectedErrorMessage()) {
+                         <p class="form-error mt-2">{{ mptSendValidator.getMptSelectedErrorMessage() }}</p>
+                         }
+
+                         <app-field-helper title="Select MPT" [items]="mptClawbackSelectHelperItems" [show]="showMptClawbackSelectHelper" />
                     </div>
-
-                    @if (lastIntendedDestination() && lastIntendedDestination() === currentAddress()) {
-                    <p class="same-addrress-as-selected-account">
-                         <ng-icon name="heroExclamationTriangle" size="14" />
-                         This is your currently active wallet. You cannot send XRP to yourself.
-                    </p>
-                    } @if (mptSendValidator.getDestinationErrorMessage()) {
-                    <p class="form-error mt-2">{{ mptSendValidator.getDestinationErrorMessage() }}</p>
-                    }
-
-                    <app-field-helper title="MPT Holder" [items]="mptHolderHelperItems" [show]="showMptHolderHelper" />
                </div>
 
-               <!-- Amount to Clawback -->
-               <div>
-                    <div class="field-label">
-                         <label for="amountToClawback" class="label-primary">Amount to Clawback <span class="text-red-500">*</span></label>
+               <!-- MPT Issuance ID -->
+               <div class="space-y-2">
+                    <div>
+                         <div class="field-label">
+                              <label for="mptIssuanceID" class="label-primary">MPT Issuance ID <span class="text-red-500">*</span></label>
+                         </div>
+
+                         <div class="flex items-center gap-2">
+                              <p class="text-secondary">Unique identifier of the MPTokenIssuance.</p>
+                              <div class="flex gap-2">
+                                   <button type="button" (click)="toggleMptIssuanceHelper()" class="text-gray-400 hover:text-gray-600 pb-2">
+                                        <ng-icon name="heroQuestionMarkCircle" size="14" />
+                                   </button>
+                              </div>
+                         </div>
+
+                         <div class="relative">
+                              <input
+                                   type="text"
+                                   [ngModel]="mptIssuanceId"
+                                   (ngModelChange)="setMptIssuanceId($event)"
+                                   (blur)="onMptIssuanceIdBlur()"
+                                   (focus)="onMptIssuanceIdFocus()"
+                                   placeholder="Enter 48-character hex MPT Issuance ID"
+                                   class="input-base-with-validation pr-24 font-mono text-sm"
+                                   app-focus-border
+                                   [isValid]="!!(mptAuthorizeValidator.isMptIssuanceIdValid() && mptIssuanceId && mptIssuanceId.length > 0)"
+                                   [isInvalid]="!!(mptAuthorizeValidator.isMptIssuanceIdInvalid() && mptIssuanceId && mptIssuanceId.length > 0)"
+                              />
+
+                              <!-- Icons Container -->
+                              <app-input-icons [isValid]="mptAuthorizeValidator.isMptIssuanceIdValid() && mptIssuanceId !== null && mptIssuanceId !== undefined" [isInvalid]="mptAuthorizeValidator.isMptIssuanceIdInvalid() && mptIssuanceId !== null && mptIssuanceId !== undefined" [showClear]="!!mptIssuanceId" (clear)="clearMptIssuanceId()" />
+                         </div>
+
+                         <!-- MPT ID length indicator -->
+                         @if (mptIssuanceId && mptIssuanceId.length > 0) {
+                         <div class="mt-1 text-xs" [class.text-green-600]="mptIssuanceId.length === 48" [class.text-red-600]="mptIssuanceId.length !== 48 && mptIssuanceId.length > 0">Character count: {{ mptIssuanceId.length }} / 48</div>
+                         }
+
+                         <app-field-helper title="MPT Issuance ID" [items]="mptIssuanceIdHelperItems" [show]="showMptIssuanceIdHelper" />
                     </div>
-
-                    <div class="flex items-center gap-2">
-                         <p class="text-secondary">MPT amount to clawback from an existing holder.</p>
-                         <button type="button" (click)="toggleAmountHelper()" class="text-gray-400 hover:text-gray-600 pb-2">
-                              <ng-icon name="heroQuestionMarkCircle" size="14" />
-                         </button>
-                    </div>
-
-                    <div class="relative">
-                         <input
-                              type="text"
-                              inputmode="decimal"
-                              class="input-base-with-validation"
-                              app-focus-border
-                              [isValid]="mptSendValidator.isAmountValid() && !mptSendValidator.getAmountErrorMessage() && amount !== null && amount !== undefined && amount.trim().length > 0"
-                              [isInvalid]="!!mptSendValidator.getAmountErrorMessage()"
-                              (keydown)="utilsService.preventNegative($event)"
-                              (focus)="isFocused.set(true)"
-                              (input)="amountValidatorService.onAmountInput($event,'mptTransferFee')"
-                              (blur)="amountValidatorService.onAmountBlur($event,'mptTransferFee'); isFocused.set(false)"
-                              (keypress)="amountValidatorService.onAmountKeyPress($event)"
-                              (input)="amountValidatorService.onAmountInput($event,'mptTransferFee')"
-                              [ngModel]="amount"
-                              (ngModelChange)="amount = $event"
-                              placeholder="e.g. 10"
-                         />
-
-                         <!-- Icons Container -->
-                         <app-input-icons [isValid]="mptSendValidator.isAmountValid() && !mptSendValidator.getAmountErrorMessage() && !!amount && amount.length > 0" [isInvalid]="!!mptSendValidator.getAmountErrorMessage()" [showClear]="!!amount" (clear)="clearField('amount')" />
-                    </div>
-
-                    @if (mptSendValidator.getAmountErrorMessage()) {
-                    <p class="form-error mt-2">{{ mptSendValidator.getAmountErrorMessage() }}</p>
-                    }
-
-                    <!-- Show formatted amount with asset scale -->
-                    @if (amount && mptSendValidator.isAmountValid() && mptIssuanceId && !mptSendValidator.getAmountErrorMessage()) {
-                    <p class="text-xs text-green-600 mt-2">Will clawabck {{ formatAmountWithScale(amount) }} tokens ({{ amount }} base units)</p>
-                    }
-                    <app-field-helper title="Amount to Clawback" [items]="mptClawbackAmountHelperItems" [show]="showMptClawbackAmountHelper" />
                </div>
+
+               <!-- MPT Holder + Amount -->
+               <div class="side-by-side-fields">
+                    <!-- MPT Holder (Destination) -->
+                    <div class="space-y-2">
+                         <div>
+                              <div class="field-label">
+                                   <label for="mptHolder" class="label-primary">MPT Holder <span class="text-red-500">*</span></label>
+                              </div>
+                              <div class="flex items-center gap-2">
+                                   <p class="text-secondary">MPT holder address to clawback tokens from.</p>
+                                   <button type="button" (click)="toggleDestinationHelper()" class="text-gray-400 hover:text-gray-600 pb-2">
+                                        <ng-icon name="heroQuestionMarkCircle" size="14" />
+                                   </button>
+                              </div>
+
+                              <div>
+                                   <app-select-search-dropdown
+                                        app-focus-border
+                                        [validateXrpAddress]="true"
+                                        [showClearButton]="true"
+                                        [clearOnEscape]="true"
+                                        [validateOn]="'blur'"
+                                        [closeWhenInvalid]="true"
+                                        [showInlineErrorMessage]="false"
+                                        [items]="destinationItems()"
+                                        [value]="selectedDestinationItem()"
+                                        (searchQueryChange)="searchQueryChange.emit($event)"
+                                        (valueChange)="destinationChange.emit($event)"
+                                        (isValid)="onDestinationValidationChange($event)"
+                                        placeholder="Enter or select destination address"
+                                   >
+                                   </app-select-search-dropdown>
+                              </div>
+
+                              @if (lastIntendedDestination() && lastIntendedDestination() === currentAddress()) {
+                              <p class="same-addrress-as-selected-account">
+                                   <ng-icon name="heroExclamationTriangle" size="14" />
+                                   This is your currently active wallet. You cannot send XRP to yourself.
+                              </p>
+                              } @if (mptSendValidator.getDestinationErrorMessage()) {
+                              <p class="form-error mt-2">{{ mptSendValidator.getDestinationErrorMessage() }}</p>
+                              }
+
+                              <app-field-helper title="MPT Holder" [items]="mptHolderHelperItems" [show]="showMptHolderHelper" />
+                         </div>
+                    </div>
+
+                    <!-- Amount to Clawback -->
+                    <div class="space-y-2">
+                         <div>
+                              <div class="field-label">
+                                   <label for="amountToClawback" class="label-primary">Amount to Clawback <span class="text-red-500">*</span></label>
+                              </div>
+
+                              <div class="flex items-center gap-2">
+                                   <p class="text-secondary">MPT amount to clawback from an existing holder.</p>
+                                   <button type="button" (click)="toggleAmountHelper()" class="text-gray-400 hover:text-gray-600 pb-2">
+                                        <ng-icon name="heroQuestionMarkCircle" size="14" />
+                                   </button>
+                              </div>
+
+                              <div class="relative">
+                                   <input
+                                        type="text"
+                                        inputmode="decimal"
+                                        class="input-base-with-validation"
+                                        app-focus-border
+                                        [isValid]="mptSendValidator.isAmountValid() && !mptSendValidator.getAmountErrorMessage() && amount !== null && amount !== undefined && amount.trim().length > 0"
+                                        [isInvalid]="!!mptSendValidator.getAmountErrorMessage()"
+                                        (keydown)="utilsService.preventNegative($event)"
+                                        (focus)="isFocused.set(true)"
+                                        (input)="amountValidatorService.onAmountInput($event,'mptTransferFee')"
+                                        (blur)="amountValidatorService.onAmountBlur($event,'mptTransferFee'); isFocused.set(false)"
+                                        (keypress)="amountValidatorService.onAmountKeyPress($event)"
+                                        (input)="amountValidatorService.onAmountInput($event,'mptTransferFee')"
+                                        [ngModel]="amount"
+                                        (ngModelChange)="amount = $event"
+                                        placeholder="e.g. 10"
+                                   />
+
+                                   <!-- Icons Container -->
+                                   <app-input-icons [isValid]="mptSendValidator.isAmountValid() && !mptSendValidator.getAmountErrorMessage() && !!amount && amount.length > 0" [isInvalid]="!!mptSendValidator.getAmountErrorMessage()" [showClear]="!!amount" (clear)="clearField('amount')" />
+                              </div>
+
+                              @if (mptSendValidator.getAmountErrorMessage()) {
+                              <p class="form-error mt-2">{{ mptSendValidator.getAmountErrorMessage() }}</p>
+                              }
+
+                              <!-- Show formatted amount with asset scale -->
+                              @if (amount && mptSendValidator.isAmountValid() && mptIssuanceId && !mptSendValidator.getAmountErrorMessage()) {
+                              <p class="text-xs text-green-600 mt-2">Will clawabck {{ formatAmountWithScale(amount) }} tokens ({{ amount }} base units)</p>
+                              }
+
+                              <app-field-helper title="Amount to Clawback" [items]="mptClawbackAmountHelperItems" [show]="showMptClawbackAmountHelper" />
+                         </div>
+                    </div>
+               </div>
+
+               <!-- Authorization Warning -->
+               @if (mptSendValidator.getAuthorizationWarning()) {
+               <div class="rounded-xl border border-amber-200 bg-amber-50 p-3">
+                    <div class="flex items-start gap-2">
+                         <ng-icon name="heroExclamationTriangle" size="18" class="text-amber-600 flex-shrink-0" />
+                         <p class="text-sm text-amber-800">{{ mptSendValidator.getAuthorizationWarning() }}</p>
+                    </div>
+               </div>
+               }
           </div>
-
-          <!-- Authorization Warning -->
-          @if (mptSendValidator.getAuthorizationWarning()) {
-          <div class="rounded-xl border border-amber-200 bg-amber-50 p-3">
-               <div class="flex items-start gap-2">
-                    <ng-icon name="heroExclamationTriangle" size="18" class="text-amber-600 flex-shrink-0" />
-                    <p class="text-sm text-amber-800">{{ mptSendValidator.getAuthorizationWarning() }}</p>
-               </div>
-          </div>
-          }
      </div>
 </div>
 
 <!-- Summary of validation errors -->
-<app-validation-errors [errors]="mptSendValidator.getAllValidationErrors()" title="MPT clawback validation issues:" />

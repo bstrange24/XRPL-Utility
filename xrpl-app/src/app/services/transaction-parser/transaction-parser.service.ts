@@ -2,6 +2,7 @@ import { inject, Injectable } from '@angular/core';
 import { AppConstants } from '../../core/app.constants';
 import { TransactionUiService } from '../transaction-ui/transaction-ui.service';
 import { XrplTxOptionsStore } from '../../components/shared/stores/xrpl-tx-options.store';
+import { WalletManagerService } from '../wallets/manager/wallet-manager.service';
 
 export interface KeyDetail {
      label: string;
@@ -62,6 +63,19 @@ export interface ParsedTransactionResult {
 @Injectable({ providedIn: 'root' })
 export class TransactionParserService {
      public readonly xrplTxOptionsStore = inject(XrplTxOptionsStore);
+     private readonly walletManagerService = inject(WalletManagerService);
+
+     getDisplayAddress(address: any): string {
+          const resolvedAddress = typeof address === 'string' ? address : typeof address?.issuer === 'string' ? address.issuer : typeof address?.address === 'string' ? address.address : '';
+          if (!resolvedAddress) return '';
+
+          const normalizedAddress = resolvedAddress.toLowerCase();
+          const selectedWallet = this.walletManagerService.getSelectedWallet();
+          const wallets = this.walletManagerService.wallets();
+          const matchingWallet = wallets.find(wallet => (wallet.classicAddress || wallet.address)?.toLowerCase() === normalizedAddress) ?? (selectedWallet && (selectedWallet.classicAddress || selectedWallet.address)?.toLowerCase() === normalizedAddress ? selectedWallet : null);
+
+          return matchingWallet?.name?.trim() || shortenAddress(resolvedAddress);
+     }
 
      parse(result: any, explorerUrl: string): ParsedTransactionResult {
           if (result.node?.LedgerEntryType === 'Credential') {
@@ -71,7 +85,8 @@ export class TransactionParserService {
           const txJson = result.tx_json || result;
           const meta = result.meta;
           const isValidated = result.validated;
-          const isSuccess = result.meta?.TransactionResult === 'tesSUCCESS';
+          const engineResult = result.engine_result || result.TransactionResult || meta?.TransactionResult;
+          const isSuccess = engineResult === 'tesSUCCESS';
 
           const transactionType = txJson.TransactionType;
           const formatter = this.getFormatter(transactionType);
@@ -86,12 +101,22 @@ export class TransactionParserService {
           keyDetails = this.addSigningInfoToKeyDetails(keyDetails, txJson, meta);
           keyDetails = keyDetails.map(detail => (detail.label.toLowerCase() === 'fee' && txJson.Fee != null ? { ...detail, value: formatDrops(txJson.Fee) } : detail));
 
+          let parsedSummary = summary;
+          if (!isSuccess) {
+               const engineMessage = result.engine_result_message || result.TransactionResult || engineResult;
+               parsedSummary = {
+                    ...summary,
+                    title: 'Transaction Failed',
+                    description: engineMessage ? `${engineResult || 'XRPL error'}: ${engineMessage}` : `${engineResult || 'XRPL error'}`,
+               };
+          }
+
           console.debug('Parsed transaction result:', keyDetails, affectedAccounts);
 
           return {
                status: isSuccess ? 'success' : 'failed',
                transactionType,
-               summary,
+               summary: parsedSummary,
                keyDetails,
                affectedAccounts,
                hash: result.hash || txJson.hash,
@@ -196,8 +221,10 @@ export class TransactionParserService {
           const errors: string[] = [];
 
           const txResult = result;
-          if (txResult.engine_result != undefined && txResult.engine_result_message !== undefined && txResult.engine_result !== 'tesSUCCESS') {
-               errors.push(`${txResult.engine_result} (${txResult.engine_result_message})`);
+          const engineResult = txResult.engine_result || txResult.TransactionResult || txResult.meta?.TransactionResult;
+          const engineMessage = txResult.engine_result_message || txResult.meta?.TransactionResult;
+          if (engineResult && engineResult !== 'tesSUCCESS') {
+               errors.push(engineMessage ? `${engineResult} (${engineMessage})` : engineResult);
           }
 
           return errors;
@@ -207,40 +234,43 @@ export class TransactionParserService {
           const errors: string[] = [];
 
           const txResult = result;
-          if (txResult.engine_result != undefined && txResult.engine_result_message !== undefined && txResult.engine_result === 'tesSUCCESS') {
-               errors.push(`${txResult.engine_result} (${txResult.engine_result_message})`);
+          const engineResult = txResult.engine_result || txResult.TransactionResult || txResult.meta?.TransactionResult;
+          const engineMessage = txResult.engine_result_message;
+          if (engineResult === 'tesSUCCESS') {
+               errors.push(engineMessage ? `${engineResult} (${engineMessage})` : engineResult);
           }
 
           return errors;
      }
 
      private getFormatter(transactionType: string): TransactionFormatter {
+          const displayAddress = (address: any) => this.getDisplayAddress(address);
           const formatters: Record<string, TransactionFormatter> = {
-               Payment: new PaymentFormatter(),
-               OfferCreate: new OfferCreateFormatter(),
-               OfferCancel: new OfferCancelFormatter(),
-               AccountSet: new AccountSetFormatter(),
-               TrustSet: new TrustSetFormatter(),
-               EscrowCreate: new EscrowCreateFormatter(),
-               EscrowFinish: new EscrowFinishFormatter(),
-               EscrowCancel: new EscrowCancelFormatter(),
-               PaymentChannelCreate: new PaymentChannelCreateFormatter(),
-               PaymentChannelClaim: new PaymentChannelClaimFormatter(),
-               PaymentChannelFund: new PaymentChannelFundFormatter(),
-               SignerListSet: new SignerListSetFormatter(),
-               NFTokenMint: new NFTokenMintFormatter(),
-               NFTokenBurn: new NFTokenBurnFormatter(),
-               NFTokenCreateOffer: new NFTokenCreateOfferFormatter(),
-               NFTokenAcceptOffer: new NFTokenAcceptOfferFormatter(),
-               NFTokenCancelOffer: new NFTokenCancelOfferFormatter(),
-               PermissionedDomainCreate: new PermissionedDomainCreateFormatter(),
-               PermissionedDomainSet: new PermissionedDomainSetFormatter(),
-               PermissionedDomainDelete: new PermissionedDomainDeleteFormatter(),
-               DIDSet: new DidSetPreviewFormatter(),
-               DIDDelete: new DidDeletePreviewFormatter(),
+               Payment: new PaymentFormatter(displayAddress),
+               OfferCreate: new OfferCreateFormatter(displayAddress),
+               OfferCancel: new OfferCancelFormatter(displayAddress),
+               AccountSet: new AccountSetFormatter(displayAddress),
+               TrustSet: new TrustSetFormatter(displayAddress),
+               EscrowCreate: new EscrowCreateFormatter(displayAddress),
+               EscrowFinish: new EscrowFinishFormatter(displayAddress),
+               EscrowCancel: new EscrowCancelFormatter(displayAddress),
+               PaymentChannelCreate: new PaymentChannelCreateFormatter(displayAddress),
+               PaymentChannelClaim: new PaymentChannelClaimFormatter(displayAddress),
+               PaymentChannelFund: new PaymentChannelFundFormatter(displayAddress),
+               SignerListSet: new SignerListSetFormatter(displayAddress),
+               NFTokenMint: new NFTokenMintFormatter(displayAddress),
+               NFTokenBurn: new NFTokenBurnFormatter(displayAddress),
+               NFTokenCreateOffer: new NFTokenCreateOfferFormatter(displayAddress),
+               NFTokenAcceptOffer: new NFTokenAcceptOfferFormatter(displayAddress),
+               NFTokenCancelOffer: new NFTokenCancelOfferFormatter(displayAddress),
+               PermissionedDomainCreate: new PermissionedDomainCreateFormatter(displayAddress),
+               PermissionedDomainSet: new PermissionedDomainSetFormatter(displayAddress),
+               PermissionedDomainDelete: new PermissionedDomainDeleteFormatter(displayAddress),
+               DIDSet: new DidSetPreviewFormatter(displayAddress),
+               DIDDelete: new DidDeletePreviewFormatter(displayAddress),
           };
 
-          return formatters[transactionType] || new GenericFormatter(transactionType);
+          return formatters[transactionType] || new GenericFormatter(transactionType, displayAddress);
      }
 
      private addMemosToKeyDetails(keyDetails: KeyDetail[], tx: any): KeyDetail[] {
@@ -385,7 +415,7 @@ export class TransactionParserService {
                     break;
                case 'regular':
                     signingLabel = 'Signed With';
-                    signingValue = `Regular Key${signingInfo.regularKeyAddress ? ` (${shortenAddress(signingInfo.regularKeyAddress)})` : ''}`;
+                    signingValue = `Regular Key${signingInfo.regularKeyAddress ? ` (${this.getDisplayAddress(signingInfo.regularKeyAddress)})` : ''}`;
                     signingIcon = '🔑';
                     break;
                case 'multi-sig':
@@ -422,14 +452,27 @@ interface TransactionFormatter {
      getKeyDetails(tx: any, meta: any): KeyDetail[];
 }
 
+type DisplayAddressResolver = (address: any) => string;
+
+abstract class BaseTransactionFormatter implements TransactionFormatter {
+     constructor(protected readonly resolveDisplayAddress: DisplayAddressResolver = address => (typeof address === 'string' ? address : '')) {}
+
+     protected getDisplayAddress(address: any): string {
+          return this.resolveDisplayAddress(address);
+     }
+
+     abstract getSummary(tx: any, meta: any): ParsedTransactionResult['summary'];
+     abstract getKeyDetails(tx: any, meta: any): KeyDetail[];
+}
+
 // Payment formatter
-class PaymentFormatter implements TransactionFormatter {
+class PaymentFormatter extends BaseTransactionFormatter {
      getSummary(tx: any, meta: any) {
           const amount = this.formatAmount(tx.Amount ? tx.Amount : tx.DeliverMax);
           const isSuccess = meta?.TransactionResult === 'tesSUCCESS';
-          let description = `Successfully Sent ${amount} from ${this.shortenAddress(tx.Account)} to ${this.shortenAddress(tx.Destination)}`;
+          let description = `Successfully Sent ${amount} from ${this.getDisplayAddress(tx.Account)} to ${this.getDisplayAddress(tx.Destination)}`;
           if (!isSuccess) {
-               description = `Failed to Send ${amount} from ${this.shortenAddress(tx.Account)} to ${this.shortenAddress(tx.Destination)}`;
+               description = `Failed to Send ${amount} from ${this.getDisplayAddress(tx.Account)} to ${this.getDisplayAddress(tx.Destination)}`;
           }
           return {
                title: 'Payment Sent',
@@ -444,8 +487,8 @@ class PaymentFormatter implements TransactionFormatter {
      getKeyDetails(tx: any, meta: any) {
           return [
                { label: 'Amount', value: this.formatAmount(tx.Amount ? tx.Amount : tx.DeliverMax), icon: '💰' },
-               { label: 'Sender', value: this.shortenAddress(tx.Account), icon: '📤' },
-               { label: 'Receiver', value: this.shortenAddress(tx.Destination), icon: '📥' },
+               { label: 'Sender', value: this.getDisplayAddress(tx.Account), icon: '📤' },
+               { label: 'Receiver', value: this.getDisplayAddress(tx.Destination), icon: '📥' },
                { label: 'Fee', value: this.formatAmount(tx.Fee), icon: '⛽' },
                ...(tx.DestinationTag
                     ? [
@@ -533,7 +576,7 @@ class PaymentFormatter implements TransactionFormatter {
 }
 
 // 1. OfferCreate Formatter
-export class OfferCreateFormatter implements TransactionFormatter {
+export class OfferCreateFormatter extends BaseTransactionFormatter {
      getSummary(tx: any, meta: any): ParsedTransactionResult['summary'] {
           const isBuy = tx.Flags === 0; // Simplified - actual flags determine buy/sell
           const takerGets = formatCurrencyAmount(tx.TakerGets);
@@ -552,7 +595,7 @@ export class OfferCreateFormatter implements TransactionFormatter {
                { label: 'Type', value: tx.Flags === 0 ? 'Passive Offer' : 'Immediate or Cancel', icon: '🏷️' },
                { label: 'Taker Gets', value: formatCurrencyAmount(tx.TakerGets), icon: '💰' },
                { label: 'Taker Pays', value: formatCurrencyAmount(tx.TakerPays), icon: '💳' },
-               { label: 'Owner', value: shortenAddress(tx.Account), icon: '👤' },
+               { label: 'Owner', value: this.getDisplayAddress(tx.Account), icon: '👤' },
                { label: 'AccountSequence', value: tx.Sequence, icon: '🔢' },
                { label: 'Expiration', value: tx.Expiration ? formatDate(tx.Expiration) : 'Never', icon: '⏰' },
                { label: 'Offer ID', value: shortenAddress(tx.OfferID || 'New'), icon: '🆔' },
@@ -567,7 +610,7 @@ export class OfferCreateFormatter implements TransactionFormatter {
 }
 
 // 2. OfferCancel Formatter
-export class OfferCancelFormatter implements TransactionFormatter {
+export class OfferCancelFormatter extends BaseTransactionFormatter {
      getSummary(tx: any, meta: any): ParsedTransactionResult['summary'] {
           return {
                title: 'Offer Cancelled',
@@ -579,7 +622,7 @@ export class OfferCancelFormatter implements TransactionFormatter {
      getKeyDetails(tx: any, meta: any) {
           return [
                { label: 'Cancelled Offer Sequence', value: tx.OfferSequence, icon: '🔢' },
-               { label: 'Owner', value: shortenAddress(tx.Account), icon: '👤' },
+               { label: 'Owner', value: this.getDisplayAddress(tx.Account), icon: '👤' },
                { label: 'AccountSequence', value: tx.Sequence, icon: '🔢' },
                { label: 'Fee', value: formatXRPAmount(tx.Fee), icon: '⛽' },
           ];
@@ -587,7 +630,7 @@ export class OfferCancelFormatter implements TransactionFormatter {
 }
 
 // 3. AccountSet Formatter
-export class AccountSetFormatter implements TransactionFormatter {
+export class AccountSetFormatter extends BaseTransactionFormatter {
      getSummary(tx: any, meta: any): ParsedTransactionResult['summary'] {
           const changes = this.getAccountSetChanges(tx);
           return {
@@ -607,7 +650,7 @@ export class AccountSetFormatter implements TransactionFormatter {
                details.push({ label: 'Email Hash', value: tx.EmailHash, icon: '📧' });
           }
           if (tx.MessageKey) {
-               details.push({ label: 'Message Key', value: shortenAddress(tx.MessageKey), icon: '🔑' });
+               details.push({ label: 'Message Key', value: this.getDisplayAddress(tx.MessageKey), icon: '🔑' });
           }
           if (tx.TransferRate !== undefined) {
                const rate = tx.TransferRate === 0 ? '0%' : `${(tx.TransferRate / 1000000000 - 1) * 100}%`;
@@ -623,7 +666,7 @@ export class AccountSetFormatter implements TransactionFormatter {
                details.push({ label: 'Flags Set', value: flags.join(', '), icon: '🚩' });
           }
 
-          details.push({ label: 'Owner', value: shortenAddress(tx.Account), icon: '👤' }, { label: 'Account Sequence', value: tx.Sequence, icon: '🔢' }, { label: 'Fee', value: formatXRPAmount(tx.Fee), icon: '⛽' });
+          details.push({ label: 'Owner', value: this.getDisplayAddress(tx.Account), icon: '👤' }, { label: 'Account Sequence', value: tx.Sequence, icon: '🔢' }, { label: 'Fee', value: formatXRPAmount(tx.Fee), icon: '⛽' });
 
           return details;
      }
@@ -667,14 +710,14 @@ export class AccountSetFormatter implements TransactionFormatter {
 }
 
 // 4. TrustSet Formatter
-export class TrustSetFormatter implements TransactionFormatter {
+export class TrustSetFormatter extends BaseTransactionFormatter {
      getSummary(tx: any, meta: any): ParsedTransactionResult['summary'] {
           const limit = tx.LimitAmount;
           const isRemove = limit.value === '0';
 
           return {
                title: isRemove ? 'Trust Line Removed' : 'Trust Line Created',
-               description: isRemove ? `Removed trust line for ${hexCurrencyToTicker(limit.currency)} issued by ${shortenAddress(limit.issuer)}` : `Set trust limit of ${limit.value} ${hexCurrencyToTicker(limit.currency)} from ${shortenAddress(limit.issuer)}`,
+               description: isRemove ? `Removed trust line for ${hexCurrencyToTicker(limit.currency)} issued by ${this.getDisplayAddress(limit.issuer)}` : `Set trust limit of ${limit.value} ${hexCurrencyToTicker(limit.currency)} from ${this.getDisplayAddress(limit.issuer)}`,
                amount: isRemove ? undefined : `${limit.value} ${limit.currency}`,
                from: tx.Account,
                to: limit.issuer,
@@ -685,11 +728,11 @@ export class TrustSetFormatter implements TransactionFormatter {
           const limit = tx.LimitAmount;
           const details = [
                { label: 'Currency', value: limit.currency, icon: '💱' },
-               { label: 'Issuer', value: shortenAddress(limit.issuer), icon: '🏦' },
+               { label: 'Issuer', value: this.getDisplayAddress(limit.issuer), icon: '🏦' },
                { label: 'Limit', value: limit.value === '0' ? 'Removed' : limit.value, icon: '📊' },
                { label: 'Quality In', value: tx.QualityIn || 'None', icon: '📈' },
                { label: 'Quality Out', value: tx.QualityOut || 'None', icon: '📉' },
-               { label: 'Owner', value: shortenAddress(tx.Account), icon: '👤' },
+               { label: 'Owner', value: this.getDisplayAddress(tx.Account), icon: '👤' },
                { label: 'Account Sequence', value: tx.Sequence, icon: '🔢' },
                { label: 'Fee', value: formatXRPAmount(tx.Fee), icon: '⛽' },
           ];
@@ -699,7 +742,7 @@ export class TrustSetFormatter implements TransactionFormatter {
 }
 
 // 5. EscrowCreate Formatter
-export class EscrowCreateFormatter implements TransactionFormatter {
+export class EscrowCreateFormatter extends BaseTransactionFormatter {
      getSummary(tx: any, meta: any): ParsedTransactionResult['summary'] {
           const amount = formatCurrencyAmount(tx.Amount);
 
@@ -715,13 +758,13 @@ export class EscrowCreateFormatter implements TransactionFormatter {
      getKeyDetails(tx: any, meta: any) {
           const details = [
                { label: 'Amount', value: formatCurrencyAmount(tx.Amount), icon: '💰' },
-               { label: 'Destination', value: shortenAddress(tx.Destination), icon: '🎯' },
+               { label: 'Destination', value: this.getDisplayAddress(tx.Destination), icon: '🎯' },
                { label: 'Destination Tag', value: tx.DestinationTag || 'None', icon: '🏷️' },
                { label: 'Cancel After', value: tx.CancelAfter ? formatDate(tx.CancelAfter) : 'Never', icon: '❌' },
                { label: 'Finish After', value: tx.FinishAfter ? formatDate(tx.FinishAfter) : 'Immediate', icon: '✅' },
                { label: 'Condition', value: formatCondition(tx.Condition), icon: '🔒' },
-               { label: 'Owner', value: shortenAddress(tx.Account), icon: '👤' },
-               { label: 'AccountSequence', value: tx.Sequence, icon: '🔢' },
+               { label: 'Owner', value: this.getDisplayAddress(tx.Account), icon: '👤' },
+               { label: 'Account Sequence', value: tx.Sequence, icon: '🔢' },
                { label: 'Fee', value: formatXRPAmount(tx.Fee), icon: '⛽' },
           ];
 
@@ -730,7 +773,7 @@ export class EscrowCreateFormatter implements TransactionFormatter {
 }
 
 // 6. EscrowFinish Formatter
-export class EscrowFinishFormatter implements TransactionFormatter {
+export class EscrowFinishFormatter extends BaseTransactionFormatter {
      getSummary(tx: any, meta: any): ParsedTransactionResult['summary'] {
           return {
                title: 'Escrow Finished',
@@ -742,7 +785,7 @@ export class EscrowFinishFormatter implements TransactionFormatter {
 
      getKeyDetails(tx: any, meta: any) {
           const details = [
-               { label: 'Owner', value: shortenAddress(tx.Owner), icon: '👤' },
+               { label: 'Owner', value: this.getDisplayAddress(tx.Owner), icon: '👤' },
                { label: 'Offer Sequence', value: tx.OfferSequence, icon: '🔢' },
                { label: 'Condition', value: formatCondition(tx.Condition), icon: '🔓' },
                { label: 'Fulfillment', value: formatCondition(tx.Fulfillment), icon: '✅' },
@@ -770,20 +813,20 @@ export class EscrowFinishFormatter implements TransactionFormatter {
 }
 
 // 7. EscrowCancel Formatter
-export class EscrowCancelFormatter implements TransactionFormatter {
+export class EscrowCancelFormatter extends BaseTransactionFormatter {
      getSummary(tx: any, meta: any): ParsedTransactionResult['summary'] {
           return {
                title: 'Escrow Cancelled',
-               description: `Cancelled escrow from owner ${shortenAddress(tx.Owner)} (sequence ${tx.OfferSequence})`,
+               description: `Cancelled escrow from owner ${this.getDisplayAddress(tx.Owner)} (sequence ${tx.OfferSequence})`,
                from: tx.Account,
           };
      }
 
      getKeyDetails(tx: any, meta: any) {
           return [
-               { label: 'Owner', value: shortenAddress(tx.Owner), icon: '👤' },
+               { label: 'Owner', value: this.getDisplayAddress(tx.Owner), icon: '👤' },
                { label: 'Offer Sequence', value: tx.OfferSequence, icon: '🔢' },
-               { label: 'Cancelled By', value: shortenAddress(tx.Account), icon: '❌' },
+               { label: 'Cancelled By', value: this.getDisplayAddress(tx.Account), icon: '❌' },
                { label: 'Account Sequence', value: tx.Sequence, icon: '🔢' },
                { label: 'Fee', value: formatXRPAmount(tx.Fee), icon: '⛽' },
           ];
@@ -791,11 +834,11 @@ export class EscrowCancelFormatter implements TransactionFormatter {
 }
 
 // 8. PaymentChannelCreate Formatter
-export class PaymentChannelCreateFormatter implements TransactionFormatter {
+export class PaymentChannelCreateFormatter extends BaseTransactionFormatter {
      getSummary(tx: any, meta: any): ParsedTransactionResult['summary'] {
           return {
                title: 'Payment Channel Created',
-               description: `Created payment channel to ${shortenAddress(tx.Destination)} with ${formatXRPAmount(tx.Amount)}`,
+               description: `Created payment channel to ${this.getDisplayAddress(tx.Destination)} with ${formatXRPAmount(tx.Amount)}`,
                amount: formatXRPAmount(tx.Amount),
                from: tx.Account,
                to: tx.Destination,
@@ -808,12 +851,12 @@ export class PaymentChannelCreateFormatter implements TransactionFormatter {
 
           return [
                { label: 'Amount', value: formatXRPAmount(tx.Amount), icon: '💰' },
-               { label: 'Destination', value: shortenAddress(tx.Destination), icon: '🎯' },
+               { label: 'Destination', value: this.getDisplayAddress(tx.Destination), icon: '🎯' },
                { label: 'Destination Tag', value: tx.DestinationTag || 'None', icon: '🏷️' },
                { label: 'Settle Delay', value: `${settleDelayDays} days (${settleDelaySeconds} seconds)`, icon: '⏱️' },
                { label: 'Public Key', value: shortenAddress(tx.PublicKey), icon: '🔑' },
                { label: 'Cancel After', value: tx.CancelAfter ? formatDate(tx.CancelAfter) : 'Never', icon: '❌' },
-               { label: 'Owner', value: shortenAddress(tx.Account), icon: '👤' },
+               { label: 'Owner', value: this.getDisplayAddress(tx.Account), icon: '👤' },
                { label: 'Account Sequence', value: tx.Sequence, icon: '🔢' },
                { label: 'Fee', value: formatXRPAmount(tx.Fee), icon: '⛽' },
           ];
@@ -821,7 +864,7 @@ export class PaymentChannelCreateFormatter implements TransactionFormatter {
 }
 
 // 9. PaymentChannelClaim Formatter
-export class PaymentChannelClaimFormatter implements TransactionFormatter {
+export class PaymentChannelClaimFormatter extends BaseTransactionFormatter {
      getSummary(tx: any, meta: any): ParsedTransactionResult['summary'] {
           const amount = tx.Balance ? formatXRPAmount(tx.Balance) : 'some';
           const isClose = tx.Flags === 1; // tfClose
@@ -856,7 +899,7 @@ export class PaymentChannelClaimFormatter implements TransactionFormatter {
 }
 
 // 10. PaymentChannelFund Formatter
-export class PaymentChannelFundFormatter implements TransactionFormatter {
+export class PaymentChannelFundFormatter extends BaseTransactionFormatter {
      getSummary(tx: any, meta: any): ParsedTransactionResult['summary'] {
           return {
                title: 'Payment Channel Funded',
@@ -878,7 +921,7 @@ export class PaymentChannelFundFormatter implements TransactionFormatter {
 }
 
 // 11. SignerListSet Formatter
-export class SignerListSetFormatter implements TransactionFormatter {
+export class SignerListSetFormatter extends BaseTransactionFormatter {
      getSummary(tx: any, meta: any): ParsedTransactionResult['summary'] {
           const signerCount = tx.SignerEntries?.length || 0;
           const isRemoval = signerCount === 0;
@@ -898,21 +941,21 @@ export class SignerListSetFormatter implements TransactionFormatter {
                     label: 'Signers',
                     value: tx.SignerEntries.map((s: any) => {
                          const weight = s.SignerEntry.WalletLocator?.Weight || s.SignerEntry.SignerWeight;
-                         const address = shortenAddress(s.SignerEntry.Account);
+                         const address = this.getDisplayAddress(s.SignerEntry.Account);
                          return `${address} (weight: ${weight})`;
                     }).join(', '),
                     icon: '✍️',
                });
           }
 
-          details.push({ label: 'Owner', value: shortenAddress(tx.Account), icon: '👤' }, { label: 'Account Sequence', value: tx.Sequence, icon: '🔢' }, { label: 'Fee', value: formatXRPAmount(tx.Fee), icon: '⛽' });
+          details.push({ label: 'Owner', value: this.getDisplayAddress(tx.Account), icon: '👤' }, { label: 'Account Sequence', value: tx.Sequence, icon: '🔢' }, { label: 'Fee', value: formatXRPAmount(tx.Fee), icon: '⛽' });
 
           return details;
      }
 }
 
 // 12. NFTokenMint Formatter
-export class NFTokenMintFormatter implements TransactionFormatter {
+export class NFTokenMintFormatter extends BaseTransactionFormatter {
      getSummary(tx: any, meta: any): ParsedTransactionResult['summary'] {
           const isBurnable = tx.Flags & 1;
           const isTransferable = tx.Flags & 8;
@@ -931,7 +974,7 @@ export class NFTokenMintFormatter implements TransactionFormatter {
                { label: 'Taxon', value: tx.NFTokenTaxon, icon: '🔢' },
                { label: 'URI', value: tx.URI ? decodeHexValue(tx.URI) : 'None', icon: '🔗' },
                { label: 'Transfer Fee', value: tx.TransferFee ? `${tx.TransferFee / 1000}%` : '0%', icon: '💸' },
-               { label: 'Issuer', value: shortenAddress(tx.Issuer || tx.Account), icon: '👤' },
+               { label: 'Issuer', value: this.getDisplayAddress(tx.Issuer || tx.Account), icon: '👤' },
           ];
 
           // Parse flags
@@ -952,7 +995,7 @@ export class NFTokenMintFormatter implements TransactionFormatter {
 }
 
 // 13. NFTokenBurn Formatter
-export class NFTokenBurnFormatter implements TransactionFormatter {
+export class NFTokenBurnFormatter extends BaseTransactionFormatter {
      getSummary(tx: any, meta: any): ParsedTransactionResult['summary'] {
           return {
                title: 'NFT Burned',
@@ -964,7 +1007,7 @@ export class NFTokenBurnFormatter implements TransactionFormatter {
      getKeyDetails(tx: any, meta: any) {
           return [
                { label: 'NFT ID', value: formatNFTokenID(tx.NFTokenID), icon: '🖼️' },
-               { label: 'Owner', value: shortenAddress(tx.Account), icon: '👤' },
+               { label: 'Owner', value: this.getDisplayAddress(tx.Account), icon: '👤' },
                { label: 'Account Sequence', value: tx.Sequence, icon: '🔢' },
                { label: 'Fee', value: formatXRPAmount(tx.Fee), icon: '⛽' },
           ];
@@ -972,11 +1015,11 @@ export class NFTokenBurnFormatter implements TransactionFormatter {
 }
 
 // 14. NFTokenCreateOffer Formatter
-export class NFTokenCreateOfferFormatter implements TransactionFormatter {
+export class NFTokenCreateOfferFormatter extends BaseTransactionFormatter {
      getSummary(tx: any, meta: any): ParsedTransactionResult['summary'] {
           const isSellOffer = tx.Flags === 1; // tfSellNFToken
           const amount = formatCurrencyAmount(tx.Amount);
-          const owner = shortenAddress(tx.Owner);
+          const owner = this.getDisplayAddress(tx.Owner);
 
           return {
                title: isSellOffer ? 'NFT Sell Offer Created' : 'NFT Buy Offer Created',
@@ -991,8 +1034,8 @@ export class NFTokenCreateOfferFormatter implements TransactionFormatter {
           const details = [
                { label: 'NFT ID', value: formatNFTokenID(tx.NFTokenID), icon: '🖼️' },
                { label: 'Amount', value: formatCurrencyAmount(tx.Amount), icon: '💰' },
-               { label: 'Owner', value: shortenAddress(tx.Owner), icon: '👤' },
-               { label: 'Destination', value: tx.Destination ? shortenAddress(tx.Destination) : 'Anyone', icon: '🎯' },
+               { label: 'Owner', value: this.getDisplayAddress(tx.Owner), icon: '👤' },
+               { label: 'Destination', value: tx.Destination ? this.getDisplayAddress(tx.Destination) : 'Anyone', icon: '🎯' },
                { label: 'Expiration', value: tx.Expiration ? formatDate(tx.Expiration) : 'Never', icon: '⏰' },
                { label: 'Offer Type', value: tx.Flags === 1 ? 'Sell Offer' : 'Buy Offer', icon: '🏷️' },
           ];
@@ -1008,7 +1051,7 @@ export class NFTokenCreateOfferFormatter implements TransactionFormatter {
 }
 
 // 15. NFTokenAcceptOffer Formatter
-export class NFTokenAcceptOfferFormatter implements TransactionFormatter {
+export class NFTokenAcceptOfferFormatter extends BaseTransactionFormatter {
      getSummary(tx: any, meta: any): ParsedTransactionResult['summary'] {
           const hasSellOffer = !!tx.SellOffer;
           const hasBuyOffer = !!tx.BuyOffer;
@@ -1042,14 +1085,14 @@ export class NFTokenAcceptOfferFormatter implements TransactionFormatter {
                details.push({ label: 'NFT ID', value: formatNFTokenID(tx.NFTokenID), icon: '🖼️' });
           }
 
-          details.push({ label: 'Buyer', value: shortenAddress(tx.Account), icon: '👤' }, { label: 'Account Sequence', value: tx.Sequence, icon: '🔢' }, { label: 'Fee', value: formatXRPAmount(tx.Fee), icon: '⛽' });
+          details.push({ label: 'Buyer', value: this.getDisplayAddress(tx.Account), icon: '👤' }, { label: 'Account Sequence', value: tx.Sequence, icon: '🔢' }, { label: 'Fee', value: formatXRPAmount(tx.Fee), icon: '⛽' });
 
           return details;
      }
 }
 
 // 16. NFTokenCancelOffer Formatter
-export class NFTokenCancelOfferFormatter implements TransactionFormatter {
+export class NFTokenCancelOfferFormatter extends BaseTransactionFormatter {
      getSummary(tx: any, meta: any): ParsedTransactionResult['summary'] {
           const offerCount = tx.NFTokenOffers?.length || 0;
           return {
@@ -1070,14 +1113,14 @@ export class NFTokenCancelOfferFormatter implements TransactionFormatter {
                });
           }
 
-          details.push({ label: 'Owner', value: shortenAddress(tx.Account), icon: '👤' }, { label: 'Account Sequence', value: tx.Sequence, icon: '🔢' }, { label: 'Fee', value: formatXRPAmount(tx.Fee), icon: '⛽' });
+          details.push({ label: 'Owner', value: this.getDisplayAddress(tx.Account), icon: '👤' }, { label: 'Account Sequence', value: tx.Sequence, icon: '🔢' }, { label: 'Fee', value: formatXRPAmount(tx.Fee), icon: '⛽' });
 
           return details;
      }
 }
 
 // PermissionedDomainDelete formatter (based on your example)
-class PermissionedDomainDeleteFormatter implements TransactionFormatter {
+class PermissionedDomainDeleteFormatter extends BaseTransactionFormatter {
      getSummary(tx: any, meta: any) {
           return {
                title: 'Permissioned Domain Deleted',
@@ -1093,7 +1136,7 @@ class PermissionedDomainDeleteFormatter implements TransactionFormatter {
                meta.AffectedNodes.forEach((node: any) => {
                     if (node.DeletedNode?.FinalFields?.AcceptedCredentials) {
                          node.DeletedNode.FinalFields.AcceptedCredentials.forEach((cred: any) => {
-                              removedCredentials.push(`${cred.Credential.CredentialType} (${this.shortenAddress(cred.Credential.Issuer)})`);
+                              removedCredentials.push(`${cred.Credential.CredentialType} (${this.getDisplayAddress(cred.Credential.Issuer)})`);
                          });
                     }
                });
@@ -1142,7 +1185,7 @@ class PermissionedDomainDeleteFormatter implements TransactionFormatter {
 }
 
 // 17. PermissionedDomainCreate Formatter
-export class PermissionedDomainCreateFormatter implements TransactionFormatter {
+export class PermissionedDomainCreateFormatter extends BaseTransactionFormatter {
      getSummary(tx: any, meta: any): ParsedTransactionResult['summary'] {
           const credentialCount = tx.InitialAcceptedCredentials?.length || 0;
           return {
@@ -1164,7 +1207,7 @@ export class PermissionedDomainCreateFormatter implements TransactionFormatter {
                     type: 'credential-list',
                     credentials: tx.InitialAcceptedCredentials.map((cred: any) => ({
                          type: Buffer.from(cred.Credential.CredentialType, 'hex').toString('utf8') || 'N/A',
-                         issuer: shortenAddress(cred.Credential.Issuer),
+                         issuer: this.getDisplayAddress(cred.Credential.Issuer),
                     })),
                     icon: '🔐',
                });
@@ -1177,7 +1220,7 @@ export class PermissionedDomainCreateFormatter implements TransactionFormatter {
 }
 
 // 18. PermissionedDomainSet Formatter
-export class PermissionedDomainSetFormatter implements TransactionFormatter {
+export class PermissionedDomainSetFormatter extends BaseTransactionFormatter {
      getSummary(tx: any, meta: any): ParsedTransactionResult['summary'] {
           const hasAdditions = tx.AcceptedCredentials?.length > 0;
           const hasRemovals = tx.AcceptedCredentialsToRemove?.length > 0;
@@ -1213,7 +1256,7 @@ export class PermissionedDomainSetFormatter implements TransactionFormatter {
 
           details.push({
                label: 'Owner',
-               value: shortenAddress(tx.Account),
+               value: this.getDisplayAddress(tx.Account),
                icon: '👤',
           });
 
@@ -1223,7 +1266,7 @@ export class PermissionedDomainSetFormatter implements TransactionFormatter {
                     type: 'credential-list',
                     credentials: tx.AcceptedCredentials.map((cred: any) => ({
                          type: Buffer.from(cred.Credential.CredentialType, 'hex').toString('utf8') || 'N/A',
-                         issuer: shortenAddress(cred.Credential.Issuer),
+                         issuer: this.getDisplayAddress(cred.Credential.Issuer),
                     })),
                     icon: '➕',
                });
@@ -1235,7 +1278,7 @@ export class PermissionedDomainSetFormatter implements TransactionFormatter {
                     type: 'credential-list',
                     credentials: tx.AcceptedCredentialsToRemove.map((cred: any) => ({
                          type: Buffer.from(cred.Credential.CredentialType, 'hex').toString('utf8') || 'N/A',
-                         issuer: shortenAddress(cred.Credential.Issuer),
+                         issuer: this.getDisplayAddress(cred.Credential.Issuer),
                     })),
                     icon: '➖',
                });
@@ -1248,7 +1291,7 @@ export class PermissionedDomainSetFormatter implements TransactionFormatter {
 }
 
 // 11. DidSetPreviewFormatter Preview Formatter
-class DidSetPreviewFormatter implements TransactionFormatter {
+class DidSetPreviewFormatter extends BaseTransactionFormatter {
      getSummary(tx: any, accountInfo?: any) {
           return {
                title: 'Set DID',
@@ -1274,7 +1317,7 @@ class DidSetPreviewFormatter implements TransactionFormatter {
 }
 
 // 12. DidDeletePreviewFormatter Preview Formatter
-class DidDeletePreviewFormatter implements TransactionFormatter {
+class DidDeletePreviewFormatter extends BaseTransactionFormatter {
      getSummary(tx: any, accountInfo?: any) {
           return {
                title: 'Delete DID',
@@ -1297,8 +1340,13 @@ class DidDeletePreviewFormatter implements TransactionFormatter {
 }
 
 // Generic formatter for other transaction types
-class GenericFormatter implements TransactionFormatter {
-     constructor(private readonly txType: string) {}
+class GenericFormatter extends BaseTransactionFormatter {
+     constructor(
+          private readonly txType: string,
+          resolveDisplayAddress: DisplayAddressResolver
+     ) {
+          super(resolveDisplayAddress);
+     }
 
      getSummary(tx: any, meta: any) {
           const result = meta?.TransactionResult;

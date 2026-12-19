@@ -34,10 +34,12 @@ export class AcccountDataService extends PerformanceBaseComponent {
      hasSignerList = signal<boolean>(false);
 
      refreshUiState(wallet: xrpl.Wallet, accountInfo: any, accountObjects: any): void {
-          this.xrplTxOptionsStore.setField('ticketArray', this.utilsService.getAccountTickets(accountObjects));
+          this.xrplTxOptionsStore.setField('ticketArray', accountObjects ? this.utilsService.getAccountTickets(accountObjects) : []);
           const store = this.accountConfiguratorStoreService;
 
-          const { signerAccounts, signerQuorum } = this.utilsService.checkForSignerAccounts(accountObjects);
+          const { signerAccounts, signerQuorum } = accountObjects
+               ? this.utilsService.checkForSignerAccounts(accountObjects)
+               : { signerAccounts: [], signerQuorum: 1 };
           const hasSignerList = signerAccounts?.length > 0;
           store.setField('signerQuorum', signerQuorum);
 
@@ -70,10 +72,17 @@ export class AcccountDataService extends PerformanceBaseComponent {
      }
 
      setRegularKeyProperties(accountInfo: any) {
-          const hasRegularKey = !!accountInfo.result.account_data.RegularKey;
+          const accountData = accountInfo?.result?.account_data;
+          if (!accountData) {
+               this.accountConfiguratorStoreService.setField('regularKeySigningEnabled', false);
+               this.accountConfiguratorStoreService.setField('regularKeyAddress', '');
+               this.accountConfiguratorStoreService.setField('regularKeySeed', '');
+               return;
+          }
+          const hasRegularKey = !!accountData.RegularKey;
           const store = this.accountConfiguratorStoreService;
           store.setField('regularKeySigningEnabled', hasRegularKey);
-          const rkProps = this.utilsService.setRegularKeyProperties(accountInfo.result.account_data.RegularKey, accountInfo.result.account_data.Account) || { regularKeyAddress: '', regularKeySeed: '' };
+          const rkProps = this.utilsService.setRegularKeyProperties(accountData.RegularKey, accountData.Account) || { regularKeyAddress: '', regularKeySeed: '' };
           store.setField('regularKeyAddress', rkProps.regularKeyAddress);
           store.setField('regularKeySeed', rkProps.regularKeySeed);
      }

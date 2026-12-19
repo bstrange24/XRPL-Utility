@@ -77,6 +77,20 @@ describe('TicketsUtilService', () => {
      });
 
      describe('getAllTicketsSelected', () => {
+          it('should reactively update when ticket signals change', () => {
+               const ticketArray = signal(['1', '2', '3']);
+               const selectedTicketSequences = signal<string[]>([]);
+
+               const result = service.getAllTicketsSelected(ticketArray, selectedTicketSequences);
+               expect(result()).toBe(false);
+
+               selectedTicketSequences.set(['1', '2', '3']);
+               expect(result()).toBe(true);
+
+               ticketArray.set([]);
+               expect(result()).toBe(false);
+          });
+
           it('should return computed signal that returns true when all tickets selected', () => {
                const ticketArray = ['1', '2', '3'];
                const selectedTicketSequences = ['1', '2', '3'];
@@ -92,6 +106,14 @@ describe('TicketsUtilService', () => {
                const result = service.getAllTicketsSelected(ticketArray, selectedTicketSequences);
                expect(result()).toBe(false);
           });
+
+           it('should require the same ticket values, not only the same selection count', () => {
+                const ticketArray = ['1', '2', '3'];
+                const selectedTicketSequences = ['1', '2', '4'];
+
+                const result = service.getAllTicketsSelected(ticketArray, selectedTicketSequences);
+                expect(result()).toBe(false);
+           });
 
           it('should return computed signal that returns false when ticket array is empty', () => {
                const ticketArray: string[] = [];

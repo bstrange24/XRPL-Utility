@@ -18,6 +18,7 @@
                <!-- Dynamic Content -->
                @if (tab === 'createEscrow') {
                <app-escrows-create
+                    #createEscrowForm
                     [currentAddress]="currentAddress()"
                     [lastIntendedDestination]="lastIntendedDestination()"
                     [selectedDestinationAddress]="selectedDestinationAddress()"
@@ -30,17 +31,18 @@
                     (destinationChange)="handleDestinationChange($event)"
                     (toggleOptions)="txUiService.toggleOptions($event)"
                     (canCreateEscrowChange)="handleCanCreateEscrowChange($event)"
+                    (validationErrorsChange)="handleValidationErrors($event, 'Escrow create validation issues:')"
                ></app-escrows-create>
                } @else if (tab === 'finishEscrow') {
-               <app-escrows-finish></app-escrows-finish>
+               <app-escrows-finish (validationErrorsChange)="handleValidationErrors($event, 'Escrow finish validation issues:')"></app-escrows-finish>
                } @else if (tab === 'cancelEscrow') {
-               <app-escrows-cancel></app-escrows-cancel>
+               <app-escrows-cancel (validationErrorsChange)="handleValidationErrors($event, 'Escrow cancel validation issues:')"></app-escrows-cancel>
                }
 
                @if (tab === 'createEscrow') {
-               <div class="card-base pt-2.5 pb-2.5 mt-3">
+               <div class="card-section stack pt-2.5 pb-2.5 option-section-card">
                     <div class="options">
-                         <app-toggle-slider [checked]="txUiService.wantsOptions()" (checkedChange)="toggleOptions($event)"> Include optional fields in transaction </app-toggle-slider>
+                         <app-toggle-slider [checked]="txUiService.wantsOptions()" [iconName]="'sliders-horizontal'" (checkedChange)="toggleOptions($event)"> Include optional fields in transaction </app-toggle-slider>
                          <button type="button" (click)="toggleOptionalFieldsHelper()" class="text-gray-400 hover:text-gray-600" title="Include optional fields in transaction">
                               <ng-icon name="heroQuestionMarkCircle" size="14"></ng-icon>
                          </button>
@@ -92,6 +94,7 @@
 
                <!-- Action Buttons -->
                <div class="main-button-section">
+                    <app-validation-errors [errors]="validationErrors()" [title]="validationTitle()" />
                     <app-button-tooltip [tooltipText]="getButtonTooltip()">
                          @if (tab === 'createEscrow') {
                          <button type="button" class="btn-primary" [class.opacity-50]="!canPerformAction()" [attr.aria-disabled]="!canPerformAction()" [attr.tabindex]="!canPerformAction() ? 0 : null" (click)="canPerformAction() ? performAction() : null" [disabled]="false">{{ escrowUtilService.createEscrowButtonLabel() }}</button>
@@ -104,7 +107,7 @@
 
                     <!-- Clear Fields -->
                     <div class="right-buttons">
-                         <button type="button" class="btn-secondary" (click)="clearInputFields()" [disabled]="!isIdle() || !hasWallets()">Clear Fields</button>
+                         <button type="button" class="btn-secondary" (click)="clearInputFields()" [disabled]="!isIdle() || !hasWallets()">Clear All Fields</button>
                     </div>
                </div>
 

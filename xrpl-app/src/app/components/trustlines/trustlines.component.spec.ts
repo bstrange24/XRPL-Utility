@@ -224,6 +224,10 @@ describe('TrustlinesComponent', () => {
                actionButtonLabel: signal('Submit'),
                clawbackButtonLabel: signal('Clawback'),
                isIssuerForSelected: signal(false),
+               isSelfTrustline: signal(false),
+               canRemoveTrustline: signal({ canRemove: true, reasons: [] }),
+               shouldShowSelfWarning: signal(false),
+               shouldShowExistsWarning: signal(false),
                infoData: signal(null),
           };
 
@@ -405,6 +409,11 @@ describe('TrustlinesComponent', () => {
                expect(component.isCurrencyFlow()).toBeTrue();
           });
 
+          it('should return true for sendCurrency', () => {
+               trustlineViewModelService.activeTab.set('sendCurrency');
+               expect(component.isCurrencyFlow()).toBeTrue();
+          });
+
           it('should return true for clawbackTokens', () => {
                trustlineViewModelService.activeTab.set('clawbackTokens');
                expect(component.isCurrencyFlow()).toBeTrue();
@@ -544,6 +553,64 @@ describe('TrustlinesComponent', () => {
           });
      });
 
+     describe('canPerformAction', () => {
+         it('should allow removal only with a valid currency and issuer', () => {
+              trustlineViewModelService.activeTab.set('removeTrustline');
+              currencyStoreService.currency.set('USD');
+              currencyStoreService.issuer.set('rIssuerAddress');
+              trustlineStoreService.removeTrustlineAvailable.set(true);
+              trustlineViewModelService.canRemoveTrustline.set({ canRemove: true, reasons: [] });
+
+              expect(component.canPerformAction()).toBeTrue();
+         });
+
+         it('should block removal when the currency is missing', () => {
+              trustlineViewModelService.activeTab.set('removeTrustline');
+              currencyStoreService.currency.set('');
+              currencyStoreService.issuer.set('rIssuerAddress');
+
+              expect(component.canPerformAction()).toBeFalse();
+         });
+
+         it('should block removal when the issuer address is invalid', () => {
+              trustlineViewModelService.activeTab.set('removeTrustline');
+              currencyStoreService.currency.set('USD');
+              currencyStoreService.issuer.set('not-an-address');
+
+              expect(component.canPerformAction()).toBeFalse();
+         });
+
+         it('should block send and issue actions without a valid destination', () => {
+              trustlineViewModelService.activeTab.set('sendCurrency');
+              currencyStoreService.currency.set('USD');
+              currencyStoreService.issuer.set('rIssuerAddress');
+              currencyStoreService.amount.set(10);
+              component.selectedDestinationAddress.set('');
+
+              expect(component.canPerformAction()).toBeFalse();
+         });
+
+         it('should allow clawback when the formatted issued balance includes commas', () => {
+              trustlineViewModelService.activeTab.set('clawbackTokens');
+              trustlineViewModelService.isIssuerForSelected.set(true);
+              trustlineViewModelService.displayedBalance.set('-2,040,033,459');
+              currencyStoreService.amount.set(20);
+              component.selectedDestinationAddress.set('rHb9CJAWyB4rj91VRWn96DkukG4bwdtyTh');
+
+              expect(component.canPerformAction()).toBeTrue();
+         });
+
+         it('should block clawback when the amount exceeds the available issued balance', () => {
+              trustlineViewModelService.activeTab.set('clawbackTokens');
+              trustlineViewModelService.isIssuerForSelected.set(true);
+              trustlineViewModelService.displayedBalance.set('-100');
+              currencyStoreService.amount.set(101);
+              component.selectedDestinationAddress.set('rHb9CJAWyB4rj91VRWn96DkukG4bwdtyTh');
+
+              expect(component.canPerformAction()).toBeFalse();
+         });
+     });
+
      describe('clearInputFields', () => {
           it('should clear fields when not simulating', () => {
                (component as any).xrplTxOptionsStore.isSimulateEnabled.and.returnValue(false);
@@ -553,6 +620,15 @@ describe('TrustlinesComponent', () => {
                expect(trustlineCurrencyService.clearFlagsValue).toHaveBeenCalled();
                expect(component.selectedDestinationAddress()).toBe('');
                expect(component.destinationSearchQuery()).toBe('');
+          });
+
+          it('should clear all fields even when simulation is enabled', () => {
+               (component as any).xrplTxOptionsStore.isSimulateEnabled.and.returnValue(true);
+               component.selectedDestinationAddress.set('rTest');
+               (component as any).clearInputFields();
+               expect((component as any).xrplTxOptionsStore.reset).toHaveBeenCalled();
+               expect(transactionUiService.toggleOptions).toHaveBeenCalledWith(false);
+               expect(component.selectedDestinationAddress()).toBe('');
           });
      });
 

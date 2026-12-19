@@ -5,6 +5,7 @@ import { TransactionUiService } from '../../transaction-ui/transaction-ui.servic
 import { AccountDeleteStoreService } from '../account-delete-store/account-delete-store.service';
 import { BLOCKER_MAP } from '../../../components/account-delete/constants/account-delete.ui';
 import { AccountDeleteTxType, Blocker } from '../../../components/account-delete/constants/account-delete.types';
+import { XrplTxOptionsStore } from '../../../components/shared/stores/xrpl-tx-options.store';
 
 @Injectable({
      providedIn: 'root',
@@ -13,6 +14,7 @@ export class AccountDeleteViewModelService {
      private readonly walletManager = inject(WalletManagerService);
      private readonly deleteAccountStoreService = inject(AccountDeleteStoreService);
      public readonly txUiService = inject(TransactionUiService);
+     private readonly xrplTxOptionsStore = inject(XrplTxOptionsStore);
      readonly activeTab = signal<AccountDeleteTxType>('deleteAccount');
 
      readonly accountObjectCounts = computed(() => {
@@ -142,6 +144,18 @@ export class AccountDeleteViewModelService {
 
      readonly canDelete = computed(() => this.deleteBlockers().length === 0);
 
+     readonly eligibility = computed(() => {
+          const blockers = this.deleteBlockers();
+          const hasWallet = this.walletManager.wallets?.()?.length > 0;
+          const status = !hasWallet ? 'No wallet selected' : blockers.length > 0 ? 'Blocked' : 'Ready to delete';
+          return {
+               status,
+               hasWallet,
+               canDelete: hasWallet && blockers.length === 0,
+               blockers,
+          };
+     });
+
      readonly infoData = computed(() => ({
           walletName: this.walletManager.getSelectedWallet()?.name || 'Selected wallet',
           canDelete: this.canDelete(),
@@ -151,7 +165,7 @@ export class AccountDeleteViewModelService {
           deleteInfo: this.deleteInfo(),
      }));
 
-     readonly deleteWalletButtonLabel = computed(() => 'Delete Account');
+     readonly deleteWalletButtonLabel = computed(() => this.xrplTxOptionsStore.isSimulateEnabled() ? 'Simulate Account Deletion' : 'Delete Account');
 
      readonly summaryMessage = computed(() => {
           const info = this.infoData();

@@ -13,6 +13,7 @@ import { DidUtilService } from '../did-util/did-util.service';
 import { DidStoreService } from '../did-store/did-store.service';
 import { DidTxConfig, DidTxType } from '../../../components/did/constants/did.types';
 import { AppConstants } from '../../../core/app.constants';
+import didSchema from '../../../components/did/did-schema.json';
 
 type DidTxMeta = {
      buildTx: (args: { orchestrator: DidTransactionOrchestratorService; env: any; wallet: any; did: any }) => xrpl.Transaction;
@@ -54,6 +55,13 @@ export class DidTransactionOrchestratorService extends PerformanceBaseComponent 
           let txHash: string | undefined;
 
           try {
+               if (type === 'setDid') {
+                    const validation = this.didUtilService.validateDidSetFields(did, didSchema);
+                    if (!validation.success) {
+                         return { success: false, error: validation.errors, validationError: true };
+                    }
+               }
+
                this.txUiService.resetCurrentStepToIdle();
                this.txUiService.clearAllOptionsAndMessages();
 

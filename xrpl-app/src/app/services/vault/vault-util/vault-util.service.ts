@@ -295,7 +295,6 @@ export class VaultUtilService {
 
           const mapped = await Promise.all(
                filtered.map(async (obj: any): Promise<AnyVaultDisplayItem> => {
-                    console.log('vault: ', obj);
                     // Parse the Asset (currency type)
                     const asset = obj.Asset;
                     const { currency, issuer, amountDisplay: assetDisplay } = this.parseVaultAsset(asset);
@@ -468,16 +467,45 @@ export class VaultUtilService {
           return [...uniqueVaults.values()].map(vault => {
                const vaultId = vault.index || vault.id || '';
                const asset = vault.Asset || vault.SendMax;
-               const amount = this.formatVaultAmount(asset, vault.AssetsTotal ?? vault.AssetsAvailable ?? '0');
+               const totalAssets = this.formatVaultAmount(asset, vault.AssetsTotal ?? '0');
+               const availableBalance = this.formatVaultAmount(asset, vault.AssetsAvailable ?? '0');
+               const maximumAmount = this.formatVaultAmount(asset, vault.AssetsMaximum);
                const owner = vault.owner || vault.Account || vault.Owner || '';
                const shortOwner = owner.length > 12 ? `${owner.slice(0, 6)}...${owner.slice(-6)}` : owner;
                const shortId = vaultId.length > 16 ? `${vaultId.slice(0, 8)}...${vaultId.slice(-8)}` : vaultId;
+               let assetType = 'Unknown';
+               let assetDetails = 'Unknown';
+
+               if (asset?.mpt_issuance_id || asset?.mptIssuanceId) {
+                    assetType = 'MPT';
+                    assetDetails = `MPT ID: ${asset.mpt_issuance_id || asset.mptIssuanceId}`;
+               } else if (asset?.currency && asset?.issuer) {
+                    assetType = 'IOU';
+                    assetDetails = `Currency: ${this.utilsService.normalizeCurrencyCode(asset.currency)} | Issuer: ${asset.issuer}`;
+               } else if (asset?.currency === 'XRP') {
+                    assetType = 'XRP';
+                    assetDetails = 'Currency: XRP';
+               }
 
                return {
                     id: vaultId,
-                    label: `Vault ${shortId} - ${amount}`,
+                    label: `Vault ${shortId} - ${totalAssets}`,
                     secondaryLabel: `Owner: ${shortOwner}`,
-                    display: `${amount} (${shortOwner})`,
+                    display: `${totalAssets} (${shortOwner})`,
+                    secondary: `Vault ID: ${vaultId} • Owner: ${shortOwner}`,
+                    title: 'Vault',
+                    icon: 'layers',
+                    badge: maximumAmount,
+                    badgeTone: 'blue',
+                    detailFields: [
+                         { label: 'Vault ID', value: vaultId },
+                         { label: 'Vault Owner', value: owner },
+                         { label: 'Asset Type', value: assetType },
+                         { label: 'Total Assets', value: totalAssets },
+                         { label: 'Available Balance', value: availableBalance },
+                         { label: 'Maximum Capacity', value: maximumAmount },
+                         { label: 'Asset Details', value: assetDetails },
+                    ],
                };
           });
      }
@@ -491,7 +519,7 @@ export class VaultUtilService {
           }
      }
 
-     vaultItems(vaults: any[], currentAddress: string | null): SelectItem[] {
+     vaultItems(vaults: any[], currentAddress: string | null, detailMode: 'default' | 'clawback' | 'modify' = 'default'): SelectItem[] {
           if (!vaults || vaults.length === 0) return [];
 
           // If currentAddress is null, show all vaults (for deposits)
@@ -514,9 +542,29 @@ export class VaultUtilService {
                const vaultId = vault.index || vault.id || '';
                const asset = vault.Asset || vault.SendMax;
                const amount = this.formatVaultAmount(asset, vault.AssetsTotal ?? vault.AssetsAvailable ?? '0');
+               const maximumAmount = this.formatVaultAmount(asset, vault.AssetsMaximum);
                const owner = vault.owner || vault.Account || vault.Owner || '';
                const shortOwner = owner.length > 12 ? `${owner.slice(0, 6)}...${owner.slice(-6)}` : owner;
                const shortId = vaultId.length > 16 ? `${vaultId.slice(0, 8)}...${vaultId.slice(-8)}` : vaultId;
+               const withdrawalPolicy = vault.WithdrawalPolicy ?? vault.withdrawalPolicy ?? 0;
+               const withdrawalPolicyName = Number(withdrawalPolicy) === 1 ? 'First-Come-First-Serve' : 'Default';
+               const flags = String(this.formatFlag(vault.Flags ?? vault.flags ?? 0));
+               const totalAssets = this.formatVaultAmount(asset, vault.AssetsTotal ?? vault.AssetsAvailable ?? '0');
+               const currentAmount = this.formatVaultAmount(asset, vault.AssetsTotal ?? vault.AssetsAvailable ?? '0');
+               const availableBalance = this.formatVaultAmount(asset, vault.AssetsAvailable ?? '0');
+               let assetType = 'Unknown';
+               let assetDetails = 'Unknown';
+
+               if (asset?.mpt_issuance_id || asset?.mptIssuanceId) {
+                    assetType = 'MPT';
+                    assetDetails = `MPT ID: ${asset.mpt_issuance_id || asset.mptIssuanceId}`;
+               } else if (asset?.currency && asset?.issuer) {
+                    assetType = 'IOU';
+                    assetDetails = `Currency: ${this.utilsService.normalizeCurrencyCode(asset.currency)} | Issuer: ${asset.issuer}`;
+               } else if (asset?.currency === 'XRP') {
+                    assetType = 'XRP';
+                    assetDetails = 'Currency: XRP';
+               }
 
                // For deposits, show the owner to help identify the vault
                return {
@@ -524,6 +572,35 @@ export class VaultUtilService {
                     label: `Vault ${shortId} - ${amount}`,
                     secondaryLabel: `Owner: ${shortOwner}`,
                     display: `${amount}${vault.vaultKind === 1 ? ' · Closed-ended' : ''} (${shortOwner})`,
+                    secondary: `Vault ID: ${vaultId} • Owner: ${shortOwner}`,
+                    title: 'Vault',
+                    icon: 'layers',
+                    badge: maximumAmount,
+                    badgeTone: 'blue',
+                    detailFields: detailMode === 'clawback'
+                         ? [
+                              { label: 'Vault ID', value: vaultId },
+                              { label: 'Vault Owner', value: owner },
+                              { label: 'Total Assets', value: totalAssets },
+                              { label: 'Asset Details', value: assetDetails },
+                         ]
+                         : detailMode === 'modify'
+                         ? [
+                              { label: 'Vault ID', value: vaultId },
+                              { label: 'Owner', value: owner },
+                              { label: 'Current Amount', value: currentAmount },
+                              { label: 'Asset Type', value: assetType },
+                              { label: 'Total Assets', value: totalAssets },
+                              { label: 'Available Balance', value: availableBalance },
+                              { label: 'Maximum Capacity', value: maximumAmount },
+                         ]
+                         : [
+                              { label: 'Vault ID', value: vaultId },
+                              { label: 'Vault Owner', value: owner },
+                              { label: 'Maximum Asset Amount', value: maximumAmount },
+                              { label: 'Withdrawal Policy', value: withdrawalPolicyName },
+                              { label: 'Flags', value: flags },
+                         ],
                };
           });
      }

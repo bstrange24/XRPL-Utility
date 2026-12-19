@@ -1,125 +1,136 @@
-<div class="space-y-6">
-     <!-- Add New Currency + Issuer Card -->
-     <div class="card-base">
-          <h4 class="mb-4 text-sm font-semibold text-gray-900">Add New Currency / Issuer</h4>
+<!-- Add New Currency + Issuer Card -->
+<div class="space-y-2">
+     <div>
+          <h4 class="section-heading">
+               <lucide-icon name="link" class="section-heading-icon-blue"></lucide-icon>
+               Add New Currency / Issuer
+          </h4>
 
-          <div class="side-by-side-fields">
+          <div class="side-by-side-fields" style="margin-top: 2rem">
                <!-- Currency Code -->
                <div class="space-y-2">
-                    <div class="field-label">
-                         <label for="currencyCode" class="label-primary">Currency Code</label>
+                    <div>
+                         <div class="field-label">
+                              <label for="currencyCode" class="label-primary">Currency Code</label>
+                         </div>
+
+                         <div class="flex items-center gap-2">
+                              <p class="text-secondary">Add a unique currency code to this application.</p>
+                              <button type="button" (click)="toggleNewCurrencyCodeHelper()" class="text-gray-400 hover:text-gray-600 pb-2">
+                                   <ng-icon name="heroQuestionMarkCircle" size="14" />
+                              </button>
+                         </div>
+
+                         <div class="relative">
+                              <input type="text" class="input-base-with-validation pr-10" app-focus-border [isValid]="isCurrencyCodeTouched() && hasValidCurrencyCode()" [isInvalid]="isCurrencyCodeTouched() && hasInvalidCurrencyCode()" [ngModel]="currencyStoreService.newCurrency()" (ngModelChange)="onNewCurrencyChange($event)" placeholder="e.g. USDC, EUR, BTC" />
+
+                              <button type="button" class="clearInputXmark" aria-label="Clear currency code" (click)="clearNewCurrency()">
+                                   <lucide-icon name="x" size="16"></lucide-icon>
+                              </button>
+                         </div>
+
+                         @if (isCurrencyCodeTouched() && hasInvalidCurrencyCode()) {
+                         <p class="form-error">{{ currencyCodeErrorMessage() || 'Invalid Currency Code.' }}</p>
+                         }
                     </div>
-
-                    <div class="flex items-center gap-2">
-                         <p class="text-secondary">Add a unique currency code to this application.</p>
-                         <button type="button" (click)="toggleNewCurrencyCodeHelper()" class="text-gray-400 hover:text-gray-600 pb-2">
-                              <ng-icon name="heroQuestionMarkCircle" size="14" />
-                         </button>
-                    </div>
-
-                    <div class="relative">
-                         <input type="text" class="input-base-with-validation pr-10" app-focus-border [isValid]="isCurrencyCodeTouched() && hasValidCurrencyCode()" [isInvalid]="isCurrencyCodeTouched() && hasInvalidCurrencyCode()" [ngModel]="currencyStoreService.newCurrency()" (ngModelChange)="onNewCurrencyChange($event)" placeholder="e.g. USDC, EUR, BTC" />
-
-                         <button type="button" class="clearInputXmark" aria-label="Clear currency code" (click)="clearNewCurrency()">
-                              <lucide-icon name="x" size="16"></lucide-icon>
-                         </button>
-                    </div>
-
-                    @if (isCurrencyCodeTouched() && hasInvalidCurrencyCode()) {
-                    <p class="form-error">{{ currencyCodeErrorMessage() || 'Invalid Currency Code.' }}</p>
-                    }
-
                     <app-field-helper title="Currency Code" [items]="newCurrencyCodeHelperItems" [show]="showNewCurrencyCodeHelper" />
                </div>
 
                <!-- Issuer Address -->
                <div class="space-y-2">
-                    <div class="field-label">
-                         <label for="issuerAddress" class="label-primary">Issuer Address</label>
+                    <div>
+                         <div class="field-label">
+                              <label for="issuerAddress" class="label-primary">Issuer Address</label>
+                         </div>
+
+                         <div class="flex items-center gap-2">
+                              <p class="text-secondary">Add a unique issuer address to this application.</p>
+                              <button type="button" (click)="toggleNewIssuerHelper()" class="text-gray-400 hover:text-gray-600 pb-2">
+                                   <ng-icon name="heroQuestionMarkCircle" size="14" />
+                              </button>
+                         </div>
+
+                         <div class="relative">
+                              <input type="text" class="input-base-with-validation pr-10" app-focus-border [isValid]="hasValidAddress()" [isInvalid]="isInvalidAddress()" [ngModel]="currencyStoreService.newIssuer()" (ngModelChange)="currencyStoreService.setField('newIssuer', $event)" placeholder="r..." />
+
+                              <button type="button" class="clearInputXmark" aria-label="Clear issuer address" (click)="currencyStoreService.setField('newIssuer', '')">
+                                   <lucide-icon name="x" size="16"></lucide-icon>
+                              </button>
+                         </div>
+
+                         @if (isInvalidAddress()) {
+                         <p class="form-error">Please enter a valid XRP address.</p>
+                         }
                     </div>
-
-                    <div class="flex items-center gap-2">
-                         <p class="text-secondary">Add a unique issuer address to this application.</p>
-                         <button type="button" (click)="toggleNewIssuerHelper()" class="text-gray-400 hover:text-gray-600 pb-2">
-                              <ng-icon name="heroQuestionMarkCircle" size="14" />
-                         </button>
-                    </div>
-
-                    <div class="relative">
-                         <input type="text" class="input-base-with-validation pr-10" app-focus-border [isValid]="hasValidAddress()" [isInvalid]="isInvalidAddress()" [ngModel]="currencyStoreService.newIssuer()" (ngModelChange)="currencyStoreService.setField('newIssuer', $event)" placeholder="r..." />
-
-                         <button type="button" class="clearInputXmark" aria-label="Clear issuer address" (click)="currencyStoreService.setField('newIssuer', '')">
-                              <lucide-icon name="x" size="16"></lucide-icon>
-                         </button>
-                    </div>
-
-                    @if (isInvalidAddress()) {
-                    <p class="form-error">Please enter a valid XRP address.</p>
-                    }
-
                     <app-field-helper title="Issuer Address" [items]="newIssuerHelperItems" [show]="showNewIssuerHelper" />
                </div>
           </div>
-
-          <app-validation-errors [errors]="addValidationErrorMessages()" title="Add currency / issuer validation issues:" />
-          <button type="button" class="btn-primary mt-5" (click)="trustlineUtilService.addNewCurrencyIssuer()" [disabled]="!isIdle || !trustlineUtilService.isAddValid()">{{ trustlineViewModelService.addCurrencyIssuerButtonLabel() }}</button>
      </div>
 
-     <!-- Remove Existing Card -->
-     <div class="card-base">
-          <h4 class="mb-4 text-sm font-semibold text-gray-900">Remove Currency / Issuer</h4>
+     <app-validation-errors [errors]="addValidationErrorMessages()" title="Add currency / issuer validation issues:" />
+     <button type="button" style="margin-top: 1rem; margin-bottom: 2rem" class="btn-primary" (click)="trustlineUtilService.addNewCurrencyIssuer()" [disabled]="!isIdle || !trustlineUtilService.isAddValid()">{{ trustlineViewModelService.addCurrencyIssuerButtonLabel() }}</button>
+</div>
 
-          <div class="side-by-side-fields">
+<div class="space-y-2">
+     <div>
+          <!-- Remove Existing Card -->
+          <h4 class="section-heading">
+               <lucide-icon name="link" class="section-heading-icon-red"></lucide-icon>
+               Remove Currency / Issuer
+          </h4>
+
+          <div class="side-by-side-fields" style="margin-top: 2rem">
                <!-- Select Currency -->
                <div class="space-y-2">
-                    <div class="field-label">
-                         <label for="selectCurrency" class="label-primary">Select Currency</label>
+                    <div>
+                         <div class="field-label">
+                              <label for="selectCurrency" class="label-primary">Select Currency</label>
+                         </div>
+
+                         <div class="flex items-center gap-2">
+                              <p class="text-secondary">Remove a unique currency code from this application.</p>
+                              <button type="button" (click)="toggleRemoveCurrencyHelper()" class="text-gray-400 hover:text-gray-600 pb-2">
+                                   <ng-icon name="heroQuestionMarkCircle" size="14" />
+                              </button>
+                         </div>
+
+                         <app-select-search-dropdown [items]="trustlineViewModelService.currencyItems()" [value]="trustlineViewModelService.selectedCurrencyItem()" [showShortAddress]="false" (searchQueryChange)="handleRemoveCurrencySearchQueryChange($event)" (valueChange)="handleRemoveCurrencyChange($event)" (isValid)="onRemoveCurrencyValidationChange($event)" placeholder="Search currency code..." emptyMessage="No saved currencies">
+                              <ng-template #itemTemplate let-item>
+                                   <div class="flex items-center gap-2">
+                                        @if (item.id === 'XRP') {
+                                        <span class="font-bold text-yellow-500">XRP</span>
+                                        } @else {
+                                        <span>{{ item.display }}</span>
+                                        }
+                                        <span class="text-xs text-gray-500">({{ item.secondary }})</span>
+                                   </div>
+                              </ng-template>
+                         </app-select-search-dropdown>
                     </div>
-
-                    <div class="flex items-center gap-2">
-                         <p class="text-secondary">Remove a unique currency code from this application.</p>
-                         <button type="button" (click)="toggleRemoveCurrencyHelper()" class="text-gray-400 hover:text-gray-600 pb-2">
-                              <ng-icon name="heroQuestionMarkCircle" size="14" />
-                         </button>
-                    </div>
-
-                    <app-select-search-dropdown [items]="trustlineViewModelService.currencyItems()" [value]="trustlineViewModelService.selectedCurrencyItem()" [showShortAddress]="false" (searchQueryChange)="handleRemoveCurrencySearchQueryChange($event)" (valueChange)="handleRemoveCurrencyChange($event)" (isValid)="onRemoveCurrencyValidationChange($event)" placeholder="Search currency code..." emptyMessage="No saved currencies">
-                         <ng-template #itemTemplate let-item>
-                              <div class="flex items-center gap-2">
-                                   @if (item.id === 'XRP') {
-                                   <span class="font-bold text-yellow-500">XRP</span>
-                                   } @else {
-                                   <span>{{ item.display }}</span>
-                                   }
-                                   <span class="text-xs text-gray-500">({{ item.secondary }})</span>
-                              </div>
-                         </ng-template>
-                    </app-select-search-dropdown>
-
                     <app-field-helper title="Select Currency" [items]="removeCurrencyHelperItems" [show]="showRemoveCurrencyHelper" />
                </div>
 
                <!-- Select Issuer -->
                <div class="space-y-2">
-                    <div class="field-label">
-                         <label for="selectIssuer" class="label-primary">Select Issuer</label>
+                    <div>
+                         <div class="field-label">
+                              <label for="selectIssuer" class="label-primary">Select Issuer</label>
+                         </div>
+
+                         <div class="flex items-center gap-2">
+                              <p class="text-secondary">Remove a unique issuer address from this application.</p>
+                              <button type="button" (click)="toggleRemoveIssuerHelper()" class="text-gray-400 hover:text-gray-600 pb-2">
+                                   <ng-icon name="heroQuestionMarkCircle" size="14" />
+                              </button>
+                         </div>
+
+                         <app-select-search-dropdown [validateXrpAddress]="true" [items]="trustlineViewModelService.issuerItems()" [value]="trustlineViewModelService.selectedIssuerItem()" (searchQueryChange)="handleRemoveIssuerSearchQueryChange($event)" (valueChange)="handleRemoveIssuerChange($event)" (isValid)="onRemoveIssuerValidationChange($event)" placeholder="Select issuer to remove..." emptyMessage="No issuers for this currency" />
                     </div>
-
-                    <div class="flex items-center gap-2">
-                         <p class="text-secondary">Remove a unique issuer address from this application.</p>
-                         <button type="button" (click)="toggleRemoveIssuerHelper()" class="text-gray-400 hover:text-gray-600 pb-2">
-                              <ng-icon name="heroQuestionMarkCircle" size="14" />
-                         </button>
-                    </div>
-
-                    <app-select-search-dropdown [validateXrpAddress]="true" [items]="trustlineViewModelService.issuerItems()" [value]="trustlineViewModelService.selectedIssuerItem()" (searchQueryChange)="handleRemoveIssuerSearchQueryChange($event)" (valueChange)="handleRemoveIssuerChange($event)" (isValid)="onRemoveIssuerValidationChange($event)" placeholder="Select issuer to remove..." emptyMessage="No issuers for this currency" />
-
                     <app-field-helper title="Select Issuer" [items]="removeIssuerHelperItems" [show]="showRemoveIssuerHelper" />
                </div>
-
-               <app-validation-errors [errors]="removeValidationErrorMessages()" title="Remove currency / issuer validation issues:" />
           </div>
-
-          <button type="button" class="btn-red" (click)="trustlineUtilService.removeCurrentCurrencyIssuer()" [disabled]="!isIdle || !trustlineUtilService.isRemoveValid()">{{ trustlineViewModelService.removeSelectedIssuerButtonLabel() }}</button>
      </div>
+
+     <app-validation-errors [errors]="removeValidationErrorMessages()" title="Remove currency / issuer validation issues:" />
+     <button type="button" class="btn-red" style="margin-top: 1rem; margin-bottom: 2rem" (click)="trustlineUtilService.removeCurrentCurrencyIssuer()" [disabled]="!isIdle || !trustlineUtilService.isRemoveValid()">{{ trustlineViewModelService.removeSelectedIssuerButtonLabel() }}</button>
 </div>

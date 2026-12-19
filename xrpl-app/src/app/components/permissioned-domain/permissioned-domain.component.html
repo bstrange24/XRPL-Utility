@@ -17,10 +17,10 @@
           <form #theForm="ngForm">
                <!-- Dynamic Form Content -->
                @switch (tab) { @case ('setPermissionedDomain') {
-               <app-permission-domain-set-form #setForm [view]="view" [destinationItems]="destinationItems()" [wantsOptions]="txUiService.wantsOptions()" [canSubmit]="canSubmit()" [tab]="tab" (performAction)="performAction()" (clearFields)="clearInputFields()" (toggleOptions)="txUiService.toggleOptions($event)" (canSetPermissionDomainChange)="onCanSetPermissionDomainChange($event)" />
+               <app-permission-domain-set-form #setForm [view]="view" [destinationItems]="destinationItems()" [wantsOptions]="txUiService.wantsOptions()" [canSubmit]="canSubmit()" [tab]="tab" (performAction)="performAction()" (clearFields)="clearInputFields()" (toggleOptions)="txUiService.toggleOptions($event)" (canSetPermissionDomainChange)="onCanSetPermissionDomainChange($event)" (validationChange)="validationErrors.set($event)" />
 
                } @case ('deletePermissionedDomain') {
-               <app-permission-domain-delete-form [view]="view" [canSubmit]="canSubmit()" (performAction)="performAction()" (clearFields)="clearInputFields()" (onDomainSelected)="permissionedDomainUtilService.onDomainSelected($event)" />
+               <app-permission-domain-delete-form [view]="view" [canSubmit]="canSubmit()" (performAction)="performAction()" (clearFields)="clearInputFields()" (onDomainSelected)="permissionedDomainUtilService.onDomainSelected($event)" (validationChange)="validationErrors.set($event)" />
                } }
 
                <!-- Transaction Options -->
@@ -28,6 +28,9 @@
 
                <!-- Action Buttons -->
                <div class="main-button-section">
+                    @if (validationErrors().length) {
+                    <app-validation-errors [errors]="validationErrors()" [title]="tab === 'deletePermissionedDomain' ? 'Permissioned Domain delete validation issues:' : 'Permissioned domain create validation issues:'" />
+                    }
                     <!-- Primary Action -->
                     <app-button-tooltip [tooltipText]="getButtonTooltip()">
                          <button type="button" class="btn-green" [class]="view.infoData()?.actionButtonClass || 'btn-primary'" [class.opacity-50]="!canPerformAction() || !connectionGuard.isConnectionReady()" [attr.aria-disabled]="!canPerformAction() || !connectionGuard.isConnectionReady()" [attr.tabindex]="(!canPerformAction() || !connectionGuard.isConnectionReady()) ? 0 : null" (click)="canPerformAction() && connectionGuard.isConnectionReady() ? performAction() : null" [disabled]="false">
@@ -38,7 +41,7 @@
 
                     <!-- Secondary Button -->
                     <div class="right-buttons">
-                         <button type="button" class="btn-secondary" (click)="clearInputFields()" [disabled]="!canSubmit() || !connectionGuard.isConnectionReady()">Clear Fields</button>
+                         <button type="button" class="btn-secondary" (click)="clearInputFields()" [disabled]="!canSubmit() || !connectionGuard.isConnectionReady()">Clear All Fields</button>
                     </div>
                </div>
 

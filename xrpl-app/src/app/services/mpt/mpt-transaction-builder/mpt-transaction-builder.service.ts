@@ -27,10 +27,10 @@ export class MptTransactionBuilderService {
                LastLedgerSequence: env.ledgerInfo.lastIndex + AppConstants.LAST_LEDGER_ADD_TIME,
           };
 
-          if (mpt.assetScale) {
+          if (mpt.assetScale !== undefined && mpt.assetScale !== null && mpt.assetScale !== '') {
                const assetScale = mpt.assetScale;
                if (assetScale < 0 || assetScale > 15) {
-                    throw new Error('Tick size must be between 3 and 15.');
+                    throw new Error('Asset Scale must be between 0 and 15.');
                }
                tx.AssetScale = assetScale;
           }

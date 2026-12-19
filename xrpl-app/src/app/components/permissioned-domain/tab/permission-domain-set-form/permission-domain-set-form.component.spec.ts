@@ -35,6 +35,7 @@ describe('PermissionDomainSetFormComponent', () => {
                domainMode: signal('create'),
                domainId: signal(''),
                setAcceptedCredentials: signal([]),
+               createdPermissionedDomains: signal([]),
                setField: jasmine.createSpy('setField'),
                getAll: jasmine.createSpy('getAll').and.returnValue({ setAcceptedCredentials: [] }),
                resetDomainFields: jasmine.createSpy('resetDomainFields'),
@@ -152,6 +153,54 @@ describe('PermissionDomainSetFormComponent', () => {
                expect(permissionedDomainStoreService.setField).toHaveBeenCalledWith('domainId', 'domain123');
           });
 
+          it('should pre-populate credentials for the selected update domain', () => {
+               permissionedDomainStoreService.createdPermissionedDomains.set([
+                    {
+                         index: 'domain123',
+                         AcceptedCredentials: [
+                              { Issuer: mockDestinationItems[0].id, CredentialType: 'KYC-Level1' },
+                              { Issuer: mockDestinationItems[1].id, CredentialType: 'KYC-Level2' },
+                         ],
+                    },
+               ]);
+
+               component.onUpdateDomainSelected({ id: 'domain123', display: 'Test Domain' });
+
+               expect(component.credentialsArray.length).toBe(2);
+               expect(component.credentialsArray.at(0).value).toEqual({
+                    issuer: mockDestinationItems[0].id,
+                    credentialType: 'KYC-Level1',
+               });
+               expect(permissionedDomainStoreService.setField).toHaveBeenCalledWith(
+                    'setAcceptedCredentials',
+                    [
+                         { issuer: mockDestinationItems[0].id, credentialType: 'KYC-Level1' },
+                         { issuer: mockDestinationItems[1].id, credentialType: 'KYC-Level2' },
+                    ]
+               );
+          });
+
+          it('should preserve a newly selected issuer while typing a credential type in update mode', () => {
+               permissionedDomainStoreService.createdPermissionedDomains.set([
+                    {
+                         index: 'domain123',
+                         AcceptedCredentials: [
+                              { Issuer: mockDestinationItems[0].id, CredentialType: 'KYC-Level1' },
+                         ],
+                    },
+               ]);
+
+               permissionedDomainStoreService.domainMode.set('update');
+               component.onUpdateDomainSelected({ id: 'domain123', display: 'Test Domain' });
+               component.onNewIssuerSelected(mockDestinationItems[1]);
+               component.onCredentialTypeInput({
+                    target: { value: 'KYC-Level2' },
+               } as unknown as Event);
+
+               expect(component.issuerAddress()).toBe(mockDestinationItems[1].id);
+               expect(component.credentialType()).toBe('KYC-Level2');
+          });
+
           it('should set domainId to null when item is null', () => {
                component.onUpdateDomainSelected(null);
                expect(permissionedDomainStoreService.setField).toHaveBeenCalledWith('domainId', '');
@@ -170,12 +219,14 @@ describe('PermissionDomainSetFormComponent', () => {
 
           describe('addCredential', () => {
                it('should add credential when issuer and type are valid', () => {
+                    spyOn(component.canSetPermissionDomainChange, 'emit');
                     component.onNewIssuerSelected(mockDestinationItems[0]);
                     component.credentialType.set('KYC-Level1');
 
                     component.addCredential();
 
                     expect(component.credentialsArray.length).toBe(1);
+                    expect(component.canSetPermissionDomainChange.emit).toHaveBeenCalledWith(true);
                     expect(component.credentialsArray.at(0).value).toEqual({
                          issuer: mockDestinationItems[0].id,
                          credentialType: 'KYC-Level1',
@@ -229,6 +280,17 @@ describe('PermissionDomainSetFormComponent', () => {
 
                     expect(component.credentialsArray.length).toBe(1);
                     expect(component.credentialsArray.at(0).value.issuer).toBe(mockDestinationItems[1].id);
+               });
+
+               it('should emit invalid submit state after removing the last credential', () => {
+                   spyOn(component.canSetPermissionDomainChange, 'emit');
+                   component.onNewIssuerSelected(mockDestinationItems[0]);
+                   component.credentialType.set('KYC-Level1');
+                   component.addCredential();
+
+                   component.removeCredential(0);
+
+                   expect(component.canSetPermissionDomainChange.emit).toHaveBeenCalledWith(false);
                });
 
                it('should call syncToStore after removing credential', () => {
@@ -286,7 +348,7 @@ describe('PermissionDomainSetFormComponent', () => {
                     });
                });
 
-               it('should include pending credential when it exists', () => {
+               it('should not include a pending credential that has not been added', () => {
                     // Add one from list
                     component.onNewIssuerSelected(mockDestinationItems[0]);
                     component.credentialType.set('KYC-Level1');
@@ -297,11 +359,8 @@ describe('PermissionDomainSetFormComponent', () => {
                     component.credentialType.set('KYC-Level2');
 
                     const result = component.getAllCredentialsForSubmit();
-                    expect(result.length).toBe(2);
-                    expect(result[1]).toEqual({
-                         issuer: mockDestinationItems[1].id,
-                         credentialType: 'KYC-Level2',
-                    });
+                    expect(result.length).toBe(1);
+                    expect(result[0].credentialType).toBe('KYC-Level1');
                });
 
                it('should not duplicate pending credential if it already exists in list', () => {

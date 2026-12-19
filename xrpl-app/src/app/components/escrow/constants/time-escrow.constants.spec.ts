@@ -1,4 +1,37 @@
 import { ESCROW_CONFIG_TX_DISPLAY_TYPES, ESCROW_TAB, ESCROW_TX_TYPE_MAP, ESCROW_TX_TYPES, ESCROW_VALIDATION_RULES, EscrowTab } from './time-escrow.constants';
+import { escrowCreateErrors } from './escrow-create-validation';
+import { escrowReadinessError } from './escrow-readiness';
+import * as cc from 'five-bells-condition';
+
+describe('Escrow transaction rules', () => {
+     it('requires a finish time for time escrow and a condition for conditional escrow', () => {
+          expect(escrowCreateErrors({ isConditional: false, isToken: false, condition: '', finishAfter: null, cancelAfter: 20 })).toContain('Finish After is required for time-based escrow.');
+          expect(escrowCreateErrors({ isConditional: true, isToken: false, condition: '', finishAfter: 10, cancelAfter: 20 })).toContain('A condition is required for conditional escrow.');
+     });
+
+     it('requires a later cancellation time and token expiration', () => {
+          expect(escrowCreateErrors({ isConditional: false, isToken: false, condition: '', finishAfter: 20, cancelAfter: 20 })).toContain('Finish After must be earlier than Cancel After.');
+          expect(escrowCreateErrors({ isConditional: false, isToken: true, condition: '', finishAfter: 10, cancelAfter: null })).toContain('Token escrow requires Cancel After.');
+     });
+
+     it('uses the ledger close time at finish and cancel boundaries', () => {
+          const escrow = { FinishAfter: 10, CancelAfter: 20 };
+          expect(escrowReadinessError(escrow, 'finishEscrow', 10, '', '')).toContain('Finish After');
+          expect(escrowReadinessError(escrow, 'finishEscrow', 20, '', '')).toBe('');
+          expect(escrowReadinessError(escrow, 'finishEscrow', 21, '', '')).toContain('expired');
+          expect(escrowReadinessError(escrow, 'cancelEscrow', 20, '', '')).toContain('Cancel After');
+          expect(escrowReadinessError(escrow, 'cancelEscrow', 21, '', '')).toBe('');
+     });
+
+     it('requires the matching fulfillment for conditional escrow', () => {
+          const fulfillment = new cc.PreimageSha256();
+          fulfillment.setPreimage(Buffer.from('example'));
+          const condition = fulfillment.getConditionBinary().toString('hex').toUpperCase();
+          const serialized = fulfillment.serializeBinary().toString('hex').toUpperCase();
+          expect(escrowReadinessError({ Condition: condition }, 'finishEscrow', 10, condition, '')).toContain('fulfillment');
+          expect(escrowReadinessError({ Condition: condition }, 'finishEscrow', 10, condition, serialized)).toBe('');
+     });
+});
 
 describe('Escrow Constants', () => {
      describe('ESCROW_TAB', () => {

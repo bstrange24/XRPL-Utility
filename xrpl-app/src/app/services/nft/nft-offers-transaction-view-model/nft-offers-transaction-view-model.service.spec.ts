@@ -12,6 +12,7 @@ import { NftUtilService } from '../nft-util/nft-util.service';
 import { XrplCacheService } from '../../xrpl-cache/xrpl-cache.service';
 import { signal, WritableSignal } from '@angular/core';
 import * as xrpl from 'xrpl';
+import { normalizeNftOffer } from '../../../models/nft-offer.model';
 
 // Add this at the top of the test file, after imports
 (window as any).Buffer = {
@@ -190,23 +191,12 @@ describe('NftOffersTransactionViewModelService', () => {
                expect(info?.offersToShow.length).toBe(1);
           });
 
-          it('should return info for buyNftOffer tab', () => {
-               service.activeTab.set('buyNftOffer');
-               const info = service.infoData();
-               expect(info?.offerCount).toBe(1);
-          });
-
           it('should return info for sellNft tab', () => {
                service.activeTab.set('sellNft');
                const info = service.infoData();
                expect(info?.offerCount).toBe(2);
           });
 
-          it('should return info for sellNftOffer tab', () => {
-               service.activeTab.set('sellNftOffer');
-               const info = service.infoData();
-               expect(info?.offerCount).toBe(2);
-          });
 
           it('should return info for cancelNftOffer tab', () => {
                service.activeTab.set('cancelNftOffer');
@@ -260,6 +250,40 @@ describe('NftOffersTransactionViewModelService', () => {
                existingSellOffersSignal.set([]);
                const items = service.offerItems();
                expect(items.length).toBe(0);
+          });
+     });
+
+     describe('normalizeNftOffer', () => {
+          it('should normalize sell offer fields', () => {
+               const normalized = normalizeNftOffer({
+                    OfferIndex: 'offer-1',
+                    NFTokenID: 'nft-1',
+                    Amount: '1000000',
+                    Owner: 'rOwner',
+                    Flags: 1,
+                    Expiration: 700000000,
+               }, 700000001);
+
+               expect(normalized.offerIndex).toBe('offer-1');
+               expect(normalized.nftId).toBe('nft-1');
+               expect(normalized.owner).toBe('rOwner');
+               expect(normalized.isSell).toBeTrue();
+               expect(normalized.isExpired).toBeTrue();
+          });
+
+          it('should support alternate offer field names', () => {
+               const normalized = normalizeNftOffer({
+                    nft_offer_index: 'offer-2',
+                    nftId: 'nft-2',
+                    amount: '0.25',
+                    owner: 'rBuyer',
+                    flags: 0,
+               });
+
+               expect(normalized.offerIndex).toBe('offer-2');
+               expect(normalized.nftId).toBe('nft-2');
+               expect(normalized.counterparty).toBe('rBuyer');
+               expect(normalized.isSell).toBeFalse();
           });
      });
 });

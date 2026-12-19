@@ -20,14 +20,13 @@ import { PaymentChannelValidatorService } from '../../../../services/shared/vali
 import { FocusBorderDirective } from '../../../../services/shared/focus-border/focus-border.directive';
 import { AppConstants } from '../../../../core/app.constants';
 import { FieldHelperComponent } from '../../../shared/field-helper/field-helper.component';
-import { ValidationErrorsComponent } from '../../../shared/validation-errors/validation-errors.component';
 import { InputIconsComponent } from '../../../shared/input-icons/input-icons.component';
 import { ErrorMessageComponent } from '../../../shared/ui-components/error-message/error-message.component';
 
 @Component({
      selector: 'app-payment-channel-claim',
      standalone: true,
-     imports: [CommonModule, FormsModule, FocusBorderDirective, FieldHelperComponent, NgIcon, LucideAngularModule, SelectSearchDropdownComponent, MatSlideToggleModule, ValidationErrorsComponent, InputIconsComponent, ErrorMessageComponent],
+     imports: [CommonModule, FormsModule, FocusBorderDirective, FieldHelperComponent, NgIcon, LucideAngularModule, SelectSearchDropdownComponent, MatSlideToggleModule, InputIconsComponent, ErrorMessageComponent],
      templateUrl: './payment-channel-claim.component.html',
      styleUrl: './payment-channel-claim.component.css',
      changeDetection: ChangeDetectionStrategy.OnPush,
@@ -63,6 +62,7 @@ export class PaymentChannelClaimComponent {
      wantsOptions = input.required<boolean>();
      canSubmit = input<boolean>(false);
      tab = input.required<string>();
+     resetTrigger = input<number>(0);
 
      // Outputs to parent
      performAction = output<void>();
@@ -70,6 +70,7 @@ export class PaymentChannelClaimComponent {
      optionsToggled = output<boolean>();
      toggleOptions = output<boolean>();
      canClaimPaymentChannelChange = output<boolean>();
+     validationErrorsChange = output<string[]>();
 
      // UI State
      showFundPaymentSelectionDetailsHelper = signal(false);
@@ -77,15 +78,25 @@ export class PaymentChannelClaimComponent {
      showPaymentChannelIdHelper = signal(false);
      showFundPaymentChannelAmountHelper = signal(false);
      showOptionalFieldsHelper = signal(false);
+     showGeneratedSignatureHelper = signal(false);
+     showClaimSignatureHelper = signal(false);
      isFocused = signal(false);
      private readonly channelSearchQuery = signal('');
      private readonly channelInteracted = signal(false);
      private readonly isChannelValid = signal(true);
 
      constructor() {
+          effect(() => {
+               this.resetTrigger();
+               this.channelSearchQuery.set('');
+               this.channelInteracted.set(false);
+               this.isChannelValid.set(true);
+          });
+
           // Emit overall validation status whenever relevant signals change
           effect(() => {
                this.canClaimPaymentChannelChange.emit(this.canClaimPaymentChannel());
+               this.validationErrorsChange.emit(this.validationErrorMessages());
           });
      }
      toggleCreatorMode(isChecked: boolean): void {
@@ -138,7 +149,7 @@ export class PaymentChannelClaimComponent {
                this.channelSearchQuery.set('');
                this.channelInteracted.set(false);
           }
-          this.paymentChannelUtilService.setChannelId(item);
+          this.paymentChannelUtilService.selectChannel(item?.id ?? '', this.viewModel.activeTab());
      }
 
      onChannelValidationChange(isValid: boolean) {
@@ -200,5 +211,13 @@ export class PaymentChannelClaimComponent {
 
      toggleOptionalFieldsHelper() {
           this.showOptionalFieldsHelper.set(!this.showOptionalFieldsHelper());
+     }
+
+     toggleGeneratedSignatureHelper() {
+          this.showGeneratedSignatureHelper.set(!this.showGeneratedSignatureHelper());
+     }
+
+     toggleClaimSignatureHelper() {
+          this.showClaimSignatureHelper.set(!this.showClaimSignatureHelper());
      }
 }

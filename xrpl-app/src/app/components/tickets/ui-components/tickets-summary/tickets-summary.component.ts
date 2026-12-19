@@ -118,7 +118,7 @@ export class TicketsSummaryComponent {
 
      emptyStateMessage = computed(() => {
           const query = this.searchQuery();
-          if (query && this.filteredCount() === 0 && this.totalTicketsCount() > 0) {
+          if (query && this.filteredTickets().length === 0 && this.totalTicketsCount() > 0) {
                return `No tickets matching "${query}"`;
           }
           if (this.totalTicketsCount() === 0) {
@@ -129,7 +129,7 @@ export class TicketsSummaryComponent {
 
      emptyStateSubMessage = computed(() => {
           const query = this.searchQuery();
-          if (query && this.filteredCount() === 0 && this.totalTicketsCount() > 0) {
+          if (query && this.filteredTickets().length === 0 && this.totalTicketsCount() > 0) {
                return 'Try a different search term';
           }
           return 'Use the Create tab to issue one.';

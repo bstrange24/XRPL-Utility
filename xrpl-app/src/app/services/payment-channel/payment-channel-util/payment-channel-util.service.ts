@@ -76,73 +76,71 @@ export class PaymentChannelUtilService extends PerformanceBaseComponent {
      checkChannelExpired(channel: any) {
           if (channel.CancelAfter || channel.Expiration) {
                const unixExpiration = channel.CancelAfter ? channel.CancelAfter : channel.Expiration + AppConstants.RIPPLE_EPOCH_OFFSET;
-               console.log('Expiration (UTC):', new Date(unixExpiration * 1000).toISOString());
-               let isExpired = Date.now() / 1000 > unixExpiration;
-               console.log('Expired?', isExpired);
-               if (isExpired) {
-                    return true;
-               }
-               return false;
-          } else {
-               console.log('This channel has no expiration set.');
-               return false;
+               return Date.now() / 1000 > unixExpiration;
           }
+          return false;
      }
 
      setChannelId(item: SelectItem | null): void {
-          const next = item?.id ?? '';
-          if (this.paymentChannelStoreService.channelIDField() !== next) {
-               this.paymentChannelStoreService.setField('channelIDField', next);
-
-               if (this.paymentChannelStoreService.channelIDField() === '') {
-                    this.paymentChannelStoreService.setField('amount', '');
-               } else {
-                    const channel = this.paymentChannelStoreService.existingPaymentChannels().find(e => e.id?.toString() === next);
-                    if (channel) {
-                         this.paymentChannelStoreService.setField('channelIDField', channel.id);
-                         // Optional: pre-fill amount with full remaining if desired
-                         this.paymentChannelStoreService.setField('amount', channel.totalAmount.split(' ')[0] || '0');
-                    }
-               }
-          }
+          this.selectChannel(item?.id ?? '', 'createPaymentChannel');
      }
 
-     selectPaymentChannelFromList(channel: UnifiedPaymentChannel, tab: string): void {
-          console.log('✅ selectPaymentChannelFromList called with:', channel.id, tab);
-          const isCreateTab = tab === 'createPaymentChannel';
-
-          if (isCreateTab) {
+     selectChannel(channelId: string, tab: 'createPaymentChannel' | 'fundPaymentChannel' | 'claimPaymentChannel' | 'renewPaymentChannel' | 'closePaymentChannel'): void {
+          const next = channelId?.trim() ?? '';
+          if (!next) {
                this.paymentChannelStoreService.setField('channelIDField', '');
-               this.paymentChannelStoreService.setField('isPaymentChannelOwner', false);
+               this.paymentChannelStoreService.setField('amount', '');
+               this.paymentChannelStoreService.setField('publicKeyField', '');
                return;
           }
+
+          let channel: UnifiedPaymentChannel | undefined;
+          if (tab === 'claimPaymentChannel' && !this.paymentChannelStoreService.isCreatorMode()) {
+               channel = this.receivableChannelMap().get(next);
+          } else if (tab === 'closePaymentChannel') {
+               channel = this.closableChannelMap().get(next);
+          } else {
+               channel = this.existingChannelMap().get(next);
+          }
+
+          if (!channel) return;
 
           this.paymentChannelStoreService.setField('channelIDField', channel.id);
           this.paymentChannelStoreService.setField('isPaymentChannelOwner', channel.isOwner);
 
-          if (tab === 'claimPaymentChannel' || tab === 'renewPaymentChannel' || tab === 'fundPaymentChannel') {
-               const remainingAmount = channel.remaining?.split(' ')[0] ?? '0';
-               this.paymentChannelStoreService.setField('amount', remainingAmount);
+          if (tab === 'claimPaymentChannel') {
+               if (this.paymentChannelStoreService.isCreatorMode()) {
+                    this.paymentChannelStoreService.setField('amount', channel.remaining?.split(' ')[0] ?? '');
+                    this.paymentChannelStoreService.setField('publicKeyField', channel.publicKey ?? '');
+               } else {
+                    this.paymentChannelStoreService.setField('amount', channel.remaining?.split(' ')[0] ?? '');
+                    this.paymentChannelStoreService.setField('publicKeyField', channel.publicKey ?? '');
+               }
+          } else if (tab === 'renewPaymentChannel') {
+               this.paymentChannelStoreService.setField('amount', '');
+          } else if (tab === 'fundPaymentChannel') {
+               this.paymentChannelStoreService.setField('amount', '');
+          } else if (tab === 'closePaymentChannel') {
+               this.paymentChannelStoreService.setField('amount', '');
           }
+     }
 
+     selectPaymentChannelFromList(channel: UnifiedPaymentChannel, tab: string): void {
+          if (tab === 'createPaymentChannel') {
+               this.paymentChannelStoreService.setField('channelIDField', '');
+               this.paymentChannelStoreService.setField('isPaymentChannelOwner', false);
+               return;
+          }
+          this.selectChannel(channel.id, tab as 'fundPaymentChannel' | 'claimPaymentChannel' | 'renewPaymentChannel' | 'closePaymentChannel');
           this.txUiService.clearAllOptionsAndMessages();
      }
 
      onSignatureChannelSelected(item: SelectItem | null) {
-          if (!item?.id) {
-               this.paymentChannelStoreService.setField('channelIDField', '');
-               return;
-          }
-          const channel = this.paymentChannelStoreService.existingPaymentChannels().find(e => e.id?.toString() === item.id);
-          if (channel) {
-               this.paymentChannelStoreService.setField('channelIDField', channel.id);
-               // Optional: pre-fill amount with full remaining if desired
-               this.paymentChannelStoreService.setField('amount', channel.totalAmount.split(' ')[0] || '0');
-          }
+          this.selectChannel(item?.id ?? '', 'claimPaymentChannel');
      }
 
      loadFlagsFromSignature(signature: string) {
-          if (!signature || signature.length < 140) return;
+          if (!signature) return;
 
           if (this.lastHydratedSignature() === signature) return;
           this.lastHydratedSignature.set(signature);
@@ -158,36 +156,7 @@ export class PaymentChannelUtilService extends PerformanceBaseComponent {
 
           this.updateFlagTotal();
 
-          console.log('Loaded flags from signature context:', context.flags);
      }
-
-     // loadFlagsFromSignature(signature: string) {
-     //      const context = this.paymentChannelSignatureContextService.getSignatureContext(signature);
-     //      if (!signature || signature.length < 140) return;
-
-     //      if (context?.flags) {
-     //           // Update the store with the flags from the signature context
-     //           this.paymentChannelStoreService.updateField('flags', () => ({
-     //                renew: context.flags.renew ?? false,
-     //                close: context.flags.close ?? true,
-     //                claimAndClose: context.flags.claimAndClose ?? false,
-     //           }));
-
-     //           // Update the total flags value
-     //           this.updateFlagTotal();
-
-     //           // Also update other fields if needed
-     //           if (context.channelId && !this.paymentChannelStoreService.channelIDField()) {
-     //                this.paymentChannelStoreService.setField('channelIDField', context.channelId);
-     //           }
-
-     //           if (context.amount && !this.paymentChannelStoreService.amount()) {
-     //                this.paymentChannelStoreService.setField('amount', context.amount);
-     //           }
-
-     //           console.log('Loaded flags from signature context:', context.flags);
-     //      }
-     // }
 
      onSignatureInput(signature: string) {
           this.paymentChannelStoreService.setField('channelClaimSignatureField', signature);
@@ -224,6 +193,8 @@ export class PaymentChannelUtilService extends PerformanceBaseComponent {
                     totalAmount: `${totalXrp} XRP`,
                     balance: `${balanceXrp} XRP`,
                     remaining: `${remainingXrp} XRP`,
+                    remainingDrops,
+                    publicKey: obj.PublicKey,
                     settleDelay: obj.SettleDelay.toString(),
                     expiration: expirationUnix ? new Date(expirationUnix * 1000).toLocaleString() : '—',
                     expirationUnix: expirationUnix ?? undefined,
@@ -285,13 +256,6 @@ export class PaymentChannelUtilService extends PerformanceBaseComponent {
           receivable.sort(sortByRemaining);
           closable.sort(sortByRemaining);
 
-          // Optional debug (keep conditional if you want)
-          console.group('Payment Channels Processed');
-          console.log('Created (source):', existing.length);
-          console.log('Receivable (dest):', receivable.length);
-          console.log('Closable:', closable.length);
-          console.groupEnd();
-
           this.paymentChannelStoreService.setField('existingPaymentChannels', existing);
           this.paymentChannelStoreService.setField('receivablePaymentChannels', receivable);
           this.paymentChannelStoreService.setField('closablePaymentChannels', closable);
@@ -318,7 +282,27 @@ export class PaymentChannelUtilService extends PerformanceBaseComponent {
      async generateCreatorClaimSignature(currentWallet: any) {
           await this.withPerf('generateCreatorClaimSignature', async () => {
                this.txUiService.clearAllOptionsAndMessages();
-               const wallet = await this.utilsService.getWallet(currentWallet.seed);
+               const expectedAddress = currentWallet.classicAddress || currentWallet.address;
+               let wallet: xrpl.Wallet;
+               const declaredAlgorithm = currentWallet.encryptionAlgorithm || currentWallet.algorithm;
+               let walletAlgorithm: 'ed25519' | 'secp256k1';
+
+               if (declaredAlgorithm === 'ed25519' || declaredAlgorithm === 'secp256k1') {
+                    walletAlgorithm = declaredAlgorithm;
+                    wallet = await this.utilsService.getWalletWithEncryptionAlgorithm(currentWallet.seed, declaredAlgorithm);
+               } else {
+                    walletAlgorithm = 'secp256k1';
+                    wallet = await this.utilsService.getWalletWithEncryptionAlgorithm(currentWallet.seed, walletAlgorithm);
+               }
+
+               if (expectedAddress && wallet.classicAddress !== expectedAddress) {
+                    walletAlgorithm = walletAlgorithm === 'secp256k1' ? 'ed25519' : 'secp256k1';
+                    wallet = await this.utilsService.getWalletWithEncryptionAlgorithm(currentWallet.seed, walletAlgorithm);
+               }
+
+               if (expectedAddress && wallet.classicAddress !== expectedAddress) {
+                    throw new Error('The selected wallet seed does not match the creator account.');
+               }
                try {
                     const channelId = this.paymentChannelStoreService.channelIDField();
                     const amount = this.paymentChannelStoreService.amount();
@@ -331,6 +315,7 @@ export class PaymentChannelUtilService extends PerformanceBaseComponent {
                     this.paymentChannelSignatureContextService.saveSignatureContext(signature, {
                          channelId: channelId,
                          amount: amount,
+                         publicKey: wallet.publicKey,
                          flags: {
                               claimAndClose: flags.claimAndClose,
                               renew: flags.renew,
@@ -339,9 +324,6 @@ export class PaymentChannelUtilService extends PerformanceBaseComponent {
                          generatedAt: new Date().toISOString(),
                          generatedBy: 'creator',
                     });
-
-                    // Optional: Show success message
-                    console.log('Signature generated and context saved');
 
                     this.paymentChannelStoreService.setField('channelClaimSignatureField', signature);
                } catch (error: any) {
@@ -398,16 +380,31 @@ export class PaymentChannelUtilService extends PerformanceBaseComponent {
           }
      }
 
-     formatChannelItem(e: any, arrow: '→' | '←', secondarySuffix: string): SelectItem {
+     formatChannelItem(e: any, arrow: '→' | '←', secondarySuffix: string, detailMode?: 'renew' | 'close'): SelectItem {
           const total = (e.totalAmount ?? '0').split(' ')[0];
           const remaining = e.remaining ?? '0';
-
-          console.log('formatChannelItem: ', e);
+          const remainingLabel = String(remaining).includes('XRP') ? remaining : `${remaining} XRP`;
+         const settleDelay = e.settleDelay ?? '—';
+         const expires = e.expiration ?? '—';
 
           return {
                id: String(e.id ?? 'unknown'),
-               display: `${total} XRP ${arrow} ${remaining} Remaining`,
+               display: `${total} XRP ${arrow} ${remainingLabel}`,
                secondary: `Channel ID: ${e.id ?? '?'} • ${secondarySuffix}`,
+               title: 'Payment Channel',
+               icon: 'signal',
+               badge: `${remainingLabel} remaining`,
+               badgeTone: 'green',
+               detailFields: detailMode === 'renew' || detailMode === 'close'
+                    ? [
+                         { label: 'Channel ID', value: String(e.id ?? 'unknown') },
+                         { label: 'Remaining', value: remainingLabel },
+                         { label: 'Settle Delay', value: String(settleDelay) },
+                         { label: 'Expires', value: String(expires) },
+                      ]
+                    : [
+                         { label: 'Channel ID', value: String(e.id ?? 'unknown') },
+                      ],
           };
      }
 
@@ -456,6 +453,22 @@ export class PaymentChannelUtilService extends PerformanceBaseComponent {
      existingChannelMap = computed(() => {
           const map = new Map<string, any>();
           for (const c of this.paymentChannelStoreService.existingPaymentChannels()) {
+               if (c.id) map.set(String(c.id), c);
+          }
+          return map;
+     });
+
+     receivableChannelMap = computed(() => {
+          const map = new Map<string, UnifiedPaymentChannel>();
+          for (const c of this.paymentChannelStoreService.receivablePaymentChannels()) {
+               if (c.id) map.set(String(c.id), c);
+          }
+          return map;
+     });
+
+     closableChannelMap = computed(() => {
+          const map = new Map<string, UnifiedPaymentChannel>();
+          for (const c of this.paymentChannelStoreService.closablePaymentChannels()) {
                if (c.id) map.set(String(c.id), c);
           }
           return map;

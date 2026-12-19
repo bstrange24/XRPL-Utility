@@ -121,7 +121,8 @@ describe('DidTransactionOrchestratorService', () => {
           sufficentAccountBalanceServiceMock = jasmine.createSpyObj('SufficentAccountBalanceService', ['checkXrpBalance']);
           xrplTransactionOrchestratorServiceMock = jasmine.createSpyObj('XrplTransactionOrchestratorService', ['executeTx']);
           didTransactionBuilderServiceMock = jasmine.createSpyObj('DidTransactionBuilderService', ['buildDidSetTransaction', 'buildDidDeleteTransaction']);
-          didUtilServiceMock = jasmine.createSpyObj('DidUtilService', ['validateAndConvertDidJson']);
+          didUtilServiceMock = jasmine.createSpyObj('DidUtilService', ['validateAndConvertDidJson', 'validateDidSetFields']);
+          didUtilServiceMock.validateDidSetFields.and.returnValue({ success: true });
           didStoreServiceMock = jasmine.createSpyObj('DidStoreService', ['setField', 'getField']);
 
           // Default successful returns
@@ -292,6 +293,7 @@ describe('DidUtilService', () => {
           didStoreServiceMock = {
                setField: jasmine.createSpy('setField'),
                existingDid: signal([]),
+               didFieldsDirty: signal(false),
           };
 
           utilsServiceMock = {};
@@ -362,12 +364,34 @@ describe('DidUtilService', () => {
                service.getExistingDid(emptyObjects);
                expect(didStoreServiceMock.setField).toHaveBeenCalledWith('existingDid', []);
           });
+
+          it('should prefill DID fields once for update mode', () => {
+               didStoreServiceMock.didFieldsDirty.set(false);
+               const existingObjects: any = {
+                    result: {
+                         account_objects: [
+                              {
+                                   LedgerEntryType: 'DID',
+                                   index: 'did1',
+                                   DIDDocument: '7b22646f63223a226578616d706c65227d',
+                                   Data: '7b2264617461223a226578616d706c65227d',
+                                   URI: '7b22757269223a226578616d706c65227d',
+                              },
+                         ],
+                    },
+               };
+               service.getExistingDid(existingObjects);
+               expect(didStoreServiceMock.setField).toHaveBeenCalledWith('didDocumentData', jasmine.any(String));
+               expect(didStoreServiceMock.setField).toHaveBeenCalledWith('uriData', jasmine.any(String));
+               expect(didStoreServiceMock.setField).toHaveBeenCalledWith('didData', jasmine.any(String));
+          });
      });
 
      describe('onDidDataChange', () => {
           it('should update didData in store', () => {
                service.onDidDataChange('{"test":"data"}');
                expect(didStoreServiceMock.setField).toHaveBeenCalledWith('didData', '{"test":"data"}');
+               expect(didStoreServiceMock.setField).toHaveBeenCalledWith('didFieldsDirty', true);
           });
      });
 
@@ -402,12 +426,46 @@ describe('DidUtilService', () => {
           });
      });
 
-     describe('populateDidDefaultData', () => {
-          it('should populate default DID data', () => {
-               service.populateDidDefaultData();
-               expect(didStoreServiceMock.setField).toHaveBeenCalledWith('didData', jasmine.any(String));
-               expect(didStoreServiceMock.setField).toHaveBeenCalledWith('uriData', jasmine.any(String));
+     describe('loadExampleData', () => {
+          it('should populate valid example DID fields and mark them dirty', () => {
+               service.loadExampleData();
                expect(didStoreServiceMock.setField).toHaveBeenCalledWith('didDocumentData', jasmine.any(String));
+               expect(didStoreServiceMock.setField).toHaveBeenCalledWith('uriData', jasmine.any(String));
+               expect(didStoreServiceMock.setField).toHaveBeenCalledWith('didData', jasmine.any(String));
+               expect(didStoreServiceMock.setField).toHaveBeenCalledWith('didFieldsDirty', true);
+
+               const values = didStoreServiceMock.setField.calls.allArgs()
+                    .filter(([field]) => ['didDocumentData', 'uriData', 'didData'].includes(field))
+                    .map(([, value]) => value as string);
+               expect(values.every(value => new TextEncoder().encode(value).length <= 256)).toBeTrue();
+          });
+     });
+
+     describe('DID field validation', () => {
+          it('should reject an empty DIDSet', () => {
+               const result = service.validateDidSetFields({}, mockDidSchema);
+               expect(result.success).toBeFalse();
+               expect(result.errors).toContain('at least one');
+          });
+
+          it('should reject an over-limit UTF-8 field', () => {
+               const result = service.validateDidSetFields({ didDocumentData: JSON.stringify({ data: '😀'.repeat(70) }) }, mockDidSchema);
+               expect(result.success).toBeFalse();
+               expect(result.errors).toContain('256-byte');
+          });
+
+          it('should accept at least one valid DID field', () => {
+               const result = service.validateDidSetFields({ uriData: '{"ipfs":"example"}' }, mockDidSchema);
+               expect(result.success).toBeTrue();
+          });
+
+          it('should reject invalid DID JSON data', () => {
+               const result = service.validateDidSetFields({ didData: '{"invalid":true}' }, {
+                    type: 'object',
+                    required: ['@context', 'id'],
+                    properties: {},
+               });
+               expect(result.success).toBeFalse();
           });
      });
 

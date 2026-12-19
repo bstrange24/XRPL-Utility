@@ -7,6 +7,7 @@ import * as xrpl from 'xrpl';
 import { AppConstants } from '../../../core/app.constants';
 import { MptStoreService } from '../../mpt/mpt-store/mpt-store.service';
 import { MptUtilService } from '../../mpt/mpt-util/mpt-util.service';
+import { escrowCreateErrors } from '../../../components/escrow/constants/escrow-create-validation';
 
 @Injectable({
      providedIn: 'root',
@@ -21,6 +22,12 @@ export class EscrowTransactionBuilderService {
      buildCreateEscrowTx(wallet: xrpl.Wallet, env: PrepareTxEnvironmentResult, escrow: any, currency: any) {
           let amountToCash: any;
           const currencyCode = currency.currency || currency.currencyCode || AppConstants.XRP_CURRENCY;
+          if (escrow.enableEscrowFinishAfterExpirationDate && !escrow.escrowFinishAfterExpirationDate) throw new Error('Finish After is enabled but no date is set.');
+          if (escrow.enableEscrowCancelAfterExpirationDate && !escrow.escrowCancelAfterExpirationDate) throw new Error('Cancel After is enabled but no date is set.');
+          const finishAfter = escrow.enableEscrowFinishAfterExpirationDate && escrow.escrowFinishAfterExpirationDate ? this.utilsService.toRippleTime(escrow.escrowFinishAfterExpirationDate) : null;
+          const cancelAfter = escrow.enableEscrowCancelAfterExpirationDate && escrow.escrowCancelAfterExpirationDate ? this.utilsService.toRippleTime(escrow.escrowCancelAfterExpirationDate) : null;
+          const errors = escrowCreateErrors({ isConditional: !!escrow.isConditional, isToken: currencyCode !== 'XRP', condition: escrow.condition ?? '', finishAfter, cancelAfter });
+          if (errors.length) throw new Error(errors.join(' '));
           if (currencyCode === AppConstants.XRP_CURRENCY) {
                amountToCash = this.xrplTransactionService.buildSendMaxAmount('XRP', '', escrow.amount, false).sendMax;
           } else if (currencyCode === 'MPT') {
@@ -72,7 +79,7 @@ export class EscrowTransactionBuilderService {
                TransactionType: 'EscrowFinish',
                Account: wallet.classicAddress,
                Owner: escrow.escrowOwner,
-               OfferSequence: escrow.escrowSequenceNumber,
+               OfferSequence: Number(escrow.escrowSequenceNumber),
                Fee: env.fee,
                LastLedgerSequence: env.ledgerInfo.lastIndex + AppConstants.LAST_LEDGER_ADD_TIME,
           };
@@ -93,7 +100,7 @@ export class EscrowTransactionBuilderService {
                TransactionType: 'EscrowCancel',
                Account: wallet.classicAddress,
                Owner: escrow.escrowOwner,
-               OfferSequence: escrow.escrowSequenceNumber,
+               OfferSequence: Number(escrow.escrowSequenceNumber),
                Fee: env.fee,
                LastLedgerSequence: env.ledgerInfo.lastIndex + AppConstants.LAST_LEDGER_ADD_TIME,
           };

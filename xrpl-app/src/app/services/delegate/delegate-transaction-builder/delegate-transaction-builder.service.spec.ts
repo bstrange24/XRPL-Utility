@@ -45,6 +45,46 @@ describe('DelegateTransactionBuilderService', () => {
           expect(tx.Permissions).toEqual([]);
      });
 
+     it('removes the entire existing delegation when no permissions are selected', () => {
+          const state = delegateState([]);
+          state.existingDelegations = [
+               {
+                    LedgerEntryType: 'Delegate',
+                    Account: 'rOwnerAddress',
+                    index: 'delegate-index',
+                    Authorize: 'rDelegateAddress',
+                    Permissions: [
+                         { Permission: { PermissionValue: 'Payment' } },
+                         { Permission: { PermissionValue: 'TrustSet' } },
+                    ],
+               },
+          ];
+
+          const tx = service.buildDelegateTx({ address: 'rOwnerAddress' }, state, 'delegateClear');
+
+          expect(tx.Permissions).toEqual([]);
+     });
+
+     it('preserves existing permissions that were not selected for removal', () => {
+          const state = delegateState([1]);
+          state.existingDelegations = [
+               {
+                    LedgerEntryType: 'Delegate',
+                    Account: 'rOwnerAddress',
+                    index: 'delegate-index',
+                    Authorize: 'rDelegateAddress',
+                    Permissions: [
+                         { Permission: { PermissionValue: 'Payment' } },
+                         { Permission: { PermissionValue: 'TrustSet' } },
+                    ],
+               },
+          ];
+
+          const tx = service.buildDelegateTx({ address: 'rOwnerAddress' }, state, 'delegateClear');
+
+          expect(tx.Permissions).toEqual([{ Permission: { PermissionValue: 'TrustSet' } }]);
+     });
+
      it('uses the classic address when a wallet has no address field', () => {
           const tx = service.buildDelegateTx({ classicAddress: 'rClassicAddress' }, delegateState([]), 'delegateClear');
 

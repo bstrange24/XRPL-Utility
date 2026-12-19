@@ -1,4 +1,4 @@
-export const CREDENTIAL_TAB = ['createCredential', 'acceptCredential', 'deleteCredential', 'verifyCredential'] as const;
+export const CREDENTIAL_TAB = ['createCredential', 'acceptCredential', 'verifyCredential', 'deleteCredential'] as const;
 export type CredentialTab = (typeof CREDENTIAL_TAB)[number];
 
 export const CREDENTIAL_TYPE_VALADATION = {

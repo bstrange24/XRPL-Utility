@@ -1,6 +1,6 @@
 <div class="metadata-workflow">
      @if (!isDelegateOptionEnabled()) {
-     <section class="workflow-section minter-section">
+     <section class="workflow-section card-section card-section--divided stack minter-section">
           <h4 class="section-heading">
                <lucide-icon name="wand" class="section-heading-icon-green"></lucide-icon>
                NFT Minter Address
@@ -14,7 +14,8 @@
           </div>
 
           <div class="minter-controls">
-               <div class="relative field-control">
+               <div class="field-control">
+                    <div class="relative">
                     <input
                          type="text"
                          class="input-base-with-validation"
@@ -32,6 +33,10 @@
                          [showClear]="!!accountConfiguratorStoreService.nfTokenMinterAddress()"
                          (clear)="accountConfiguratorStoreService.setField('nfTokenMinterAddress', '')"
                     />
+                    </div>
+                    @if (isNftMinterInvalid()) {
+                    <p class="form-error">Please enter a valid XRP address.</p>
+                    }
                </div>
                <div class="minter-actions">
                     <app-button-tooltip [tooltipText]="!canSetNftMinter() ? 'Cannot set NFT minter. Enter a valid NFT minter address.' : ''">
@@ -48,16 +53,12 @@
                </div>
           </div>
 
-          @if (isNftMinterInvalid()) {
-          <p class="form-error">Please enter a valid XRP address.</p>
-          }
-
           <app-field-helper title="NFT Minter Address" [items]="nftMinterHelperItems" [show]="showNftMinterHelper" />
 
      </section>
      }
 
-     <section class="workflow-section">
+     <section class="workflow-section card-section card-section--divided stack">
           <h4 class="section-heading">
                <lucide-icon name="settings-2" class="section-heading-icon-green"></lucide-icon>
                Transfer Settings
@@ -144,7 +145,7 @@
           <app-field-helper title="Transfer Settings" [items]="transferSettingsHelperItems" [show]="showTransferSettingsHelper" />
      </section>
 
-     <section class="workflow-section">
+     <section class="workflow-section card-section card-section--divided stack">
           <div class="field-label">
                <label for="credentialSubject" class="label-primary">Domain</label>
           </div>
@@ -201,7 +202,7 @@
      </section>
 
      @if (!isDelegateOptionEnabled()) {
-     <section class="workflow-section compact-section">
+     <section class="workflow-section card-section card-section--divided stack compact-section">
           <div class="space-y-3">
                <button type="button"
                     class="metadata-option-card cursor-pointer transition-all"
@@ -258,15 +259,13 @@
      </app-transaction-options>
      </div>
 
-     <!-- Summary of validation errors -->
-     <app-validation-errors [errors]="validationErrorMessage()" title="Meta data validation issues:" />
-
      <div class="metadata-actions">
+          <app-validation-errors [errors]="validationErrorMessage()" title="Meta data validation issues:" />
           <div class="metadata-actions-buttons">
           <app-button-tooltip [tooltipText]="!canModifyMetadata() ? 'Cannot modify metadata at this time. Check for missing or invalid fields.' : ''">
                <button type="button" class="btn-primary px-10 py-3 text-base font-semibold" (click)="canModifyMetadata() ? performAction.emit('') : null" [disabled]="false" [class.opacity-50]="!canModifyMetadata()" [attr.aria-disabled]="!canModifyMetadata()">{{ accountConfiguratorUtilService.modifyAccountMetaDataButtonLabel() }}</button>
           </app-button-tooltip>
-          <button type="button" (click)="clearFields()" class="btn-secondary">{{ isMobileViewport() ? 'Clear Fields' : 'Clear Meta Data Fields' }}</button>
+          <button type="button" (click)="clearFields()" class="btn-secondary">{{ isMobileViewport() ? 'Clear All Fields' : 'Clear Meta Data Fields' }}</button>
           </div>
      </div>
 </div>

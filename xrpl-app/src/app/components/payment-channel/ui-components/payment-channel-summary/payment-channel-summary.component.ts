@@ -16,7 +16,7 @@ import { ExpirationFilterInputComponent } from '../../../shared/expiration-filte
 import { WalletManagerService } from '../../../../services/wallets/manager/wallet-manager.service';
 
 type SortKey = 'amount' | 'remaining' | 'expiration' | 'id';
-type QuickFilter = 'all' | 'expired' | 'active' | 'claimable';
+type QuickFilter = 'all' | 'expired' | 'active' | 'claimable' | 'fullyClaimed';
 
 @Component({
      selector: 'app-payment-channel-summary',
@@ -67,12 +67,18 @@ export class PaymentChannelSummaryComponent {
      ];
 
      // Quick Filter Options
-     quickFilters: { key: 'all' | 'active' | 'expired' | 'claimable'; label: string; icon: string; color: string }[] = [
-          { key: 'all', label: 'All', icon: 'heroSquares2x2', color: 'blue' },
-          { key: 'active', label: 'Active', icon: 'heroClock', color: 'green' },
-          { key: 'expired', label: 'Expired', icon: 'heroExclamationCircle', color: 'red' },
-          { key: 'claimable', label: 'Claimable', icon: 'heroCurrencyDollar', color: 'purple' },
-     ];
+     quickFilters = computed(() => {
+          const filters: { key: QuickFilter; label: string; icon: string; color: string }[] = [
+               { key: 'all', label: 'All', icon: 'heroSquares2x2', color: 'blue' },
+               { key: 'active', label: 'Active', icon: 'heroClock', color: 'green' },
+          ];
+          if (this.viewModel.activeTab() === 'closePaymentChannel') {
+               filters.push({ key: 'expired', label: 'Expired', icon: 'heroExclamationCircle', color: 'red' });
+               filters.push({ key: 'fullyClaimed', label: 'Fully Claimed', icon: 'heroCheckCircle', color: 'blue' });
+          }
+          filters.push({ key: 'claimable', label: 'Claimable', icon: 'heroCurrencyDollar', color: 'purple' });
+          return filters;
+     });
 
      explorerUrl = this.txUiService.explorerUrl;
 
@@ -159,6 +165,8 @@ export class PaymentChannelSummaryComponent {
                               return !this.isChannelExpired(ch);
                          case 'claimable':
                               return !this.isChannelExpired(ch) && !ch.isOwner && Number.parseFloat(ch.remaining?.split(' ')[0] || '0') > 0;
+                         case 'fullyClaimed':
+                              return this.viewModel.activeTab() === 'closePaymentChannel' && Number.parseFloat(ch.remaining?.split(' ')[0] || '0') === 0;
                          default:
                               return true;
                     }
@@ -274,6 +282,9 @@ export class PaymentChannelSummaryComponent {
                case 'claimable':
                     colorClass = 'btn-filter-purple';
                     break;
+               case 'fullyClaimed':
+                    colorClass = 'btn-filter-blue';
+                    break;
                default:
                     colorClass = 'btn-filter-blue';
           }
@@ -293,7 +304,7 @@ export class PaymentChannelSummaryComponent {
           this.searchQuery.set('');
      }
 
-     setQuickFilter(filter: 'all' | 'expired' | 'active' | 'claimable') {
+     setQuickFilter(filter: QuickFilter) {
           this.activeQuickFilter.set(filter);
      }
 

@@ -1,6 +1,6 @@
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { signal } from '@angular/core';
-import { ActivatedRoute } from '@angular/router';
+import { ActivatedRoute, convertToParamMap } from '@angular/router';
 import { of } from 'rxjs';
 import { provideNoopAnimations } from '@angular/platform-browser/animations';
 
@@ -156,7 +156,7 @@ describe('AccountDelegateComponent', () => {
                     { provide: ToastService, useValue: toast },
                     { provide: AcccountDataService, useValue: { refreshUiState: jasmine.createSpy('refreshUiState') } },
                     { provide: StorageService, useValue: { getItem: jasmine.createSpy('getItem'), setItem: jasmine.createSpy('setItem'), getNet: jasmine.createSpy('getNet').and.returnValue({ environment: 'devnet' }) } },
-                    { provide: ActivatedRoute, useValue: { queryParams: of({}), snapshot: { queryParams: {} } } },
+                    { provide: ActivatedRoute, useValue: { queryParams: of({}), queryParamMap: of(convertToParamMap({})), snapshot: { queryParams: {}, queryParamMap: convertToParamMap({}) } } },
                     { provide: RightPanelService, useValue: rightPanel },
                     { provide: ConnectionGuardService, useValue: { isConnectionReady: jasmine.createSpy('isConnectionReady').and.returnValue(true) } },
                     { provide: DelegateStoreService, useValue: delegateStore },

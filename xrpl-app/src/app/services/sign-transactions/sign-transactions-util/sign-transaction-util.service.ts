@@ -96,8 +96,6 @@ export class SignTransactionUtilService {
                { id: 'updateNFTMetadata', display: 'Update NFT Metadata', group: 'NFT' },
                { id: 'buyNft', display: 'Accept NFT Sell Offer', group: 'NFT' },
                { id: 'sellNft', display: 'Create NFT Sell Offer', group: 'NFT' },
-               { id: 'buyNftOffer', display: 'Create NFT Buy Offer', group: 'NFT' },
-               { id: 'sellNftOffer', display: 'Create NFT Sell Offer', group: 'NFT' },
                { id: 'cancelNftOffer', display: 'Cancel NFT Offer', group: 'NFT' },
 
                // Credentials
@@ -207,8 +205,10 @@ export class SignTransactionUtilService {
 
      readonly getTransactionJsonButtonLabel = computed(() => {
           const step = this.txUiService.currentStep();
-          if (step === 'idle' || !this.signTransationStoreService.buttonLoading().getJson) return 'Reset Transaction JSON';
-          if (step === 'waiting_validation') return 'Reset Transaction JSON';
+          if (step === 'idle' || !this.signTransationStoreService.buttonLoading().getJson) {
+               return this.signTransationStoreService.txJson()?.trim() ? 'Reset Transaction JSON' : 'Generate Transaction JSON';
+          }
+          if (step === 'waiting_validation') return 'Generate Transaction JSON';
           return this.txUiService.stepMessage();
      });
 
@@ -242,7 +242,7 @@ export class SignTransactionUtilService {
 
      // In SignTransactionUtilService
      onTxJsonChange(value: string) {
-          this.signTransationStoreService.setField('txJson', value);
+          this.signTransationStoreService.setTxJson(value);
 
           if (!value.trim()) {
                this.signTransationStoreService.setField('jsonEditorError', '');
@@ -292,11 +292,11 @@ export class SignTransactionUtilService {
      }
 
      setTxJson(json: string) {
-          this.signTransationStoreService.setField('txJson', json);
+          this.signTransationStoreService.setTxJson(json);
      }
 
      setSigned(blob: string) {
-          this.signTransationStoreService.setField('outputField', blob);
+          this.signTransationStoreService.setSignedOutput(blob);
      }
 
      async buildTransactionText(options: SignTransactionOptions): Promise<string> {
@@ -654,27 +654,6 @@ export class SignTransactionUtilService {
                Sequence: accountInfo.result.account_data.Sequence,
           }),
 
-          buyNftOffer: ({ wallet, accountInfo, currentLedger, fee }) => ({
-               TransactionType: 'NFTokenCreateOffer',
-               Account: wallet.classicAddress,
-               NFTokenID: 'NF_TOKEN_ID',
-               Amount: '1000000',
-               Flags: 0,
-               Fee: fee,
-               LastLedgerSequence: currentLedger,
-               Sequence: accountInfo.result.account_data.Sequence,
-          }),
-
-          sellNftOffer: ({ wallet, accountInfo, currentLedger, fee }) => ({
-               TransactionType: 'NFTokenCreateOffer',
-               Account: wallet.classicAddress,
-               NFTokenID: 'NF_TOKEN_ID',
-               Amount: '1000000',
-               Flags: xrpl.NFTokenCreateOfferFlags.tfSellNFToken,
-               Fee: fee,
-               LastLedgerSequence: currentLedger,
-               Sequence: accountInfo.result.account_data.Sequence,
-          }),
 
           cancelNftOffer: ({ wallet, accountInfo, currentLedger, fee }) => ({
                TransactionType: 'NFTokenCancelOffer',

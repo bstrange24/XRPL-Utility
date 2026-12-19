@@ -201,6 +201,19 @@ export class WalletDeriveMnemonicComponent {
           this.mnemonicWords.set(Array(24).fill(''));
      }
 
+     clearMnemonicWord(index: number): void {
+          this.mnemonicWords.update(words => {
+               const updated = [...words];
+               updated[index] = '';
+               return updated;
+          });
+          this.updateMnemonic(this.mnemonicWords());
+          setTimeout(() => {
+               const input = this.mnemonicInputs.toArray()[index];
+               input?.nativeElement.focus();
+          });
+     }
+
      private updateMnemonic(parts: string[]): void {
           // Only include words up to selectedWordCount
           const relevantWords = parts.slice(0, this.selectedWordCount()).filter(Boolean);

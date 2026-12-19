@@ -11,12 +11,11 @@ import { LucideAngularModule } from 'lucide-angular';
 import { AppConstants } from '../../../../core/app.constants';
 import { FieldHelperComponent } from '../../../shared/field-helper/field-helper.component';
 import { ErrorMessageComponent } from '../../../shared/ui-components/error-message/error-message.component';
-import { ValidationErrorsComponent } from '../../../shared/validation-errors/validation-errors.component';
 
 @Component({
      selector: 'app-credential-delete',
      standalone: true,
-     imports: [CommonModule, FormsModule, FieldHelperComponent, SelectSearchDropdownComponent, NgIcon, LucideAngularModule, ErrorMessageComponent, ValidationErrorsComponent],
+     imports: [CommonModule, FormsModule, FieldHelperComponent, SelectSearchDropdownComponent, NgIcon, LucideAngularModule, ErrorMessageComponent],
      templateUrl: './credential-delete.component.html',
      styleUrl: './credential-delete.component.css',
      changeDetection: ChangeDetectionStrategy.OnPush,
@@ -44,6 +43,7 @@ export class CredentialDeleteComponent {
      searchQueryChange = output<string>();
      destinationChange = output<any>();
      selectCredential = output<{ item: any; source: 'dropdown' | 'list' }>(); // ← we'll emit this
+     validationChange = output<string[]>();
 
      // UI Signals
      showCredentialDeleteSelectorHelper = signal(false);
@@ -57,6 +57,9 @@ export class CredentialDeleteComponent {
           effect(() => {
                this.resetValidation();
                this.hasUserInteracted.set(false);
+          });
+          effect(() => {
+               this.validationChange.emit(this.validationErrorMessages());
           });
      }
 

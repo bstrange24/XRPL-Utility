@@ -347,19 +347,23 @@ describe('OfferTransactionOrchestratorService', () => {
                     expect(result.error).toBe('No offer sequences provided.');
                });
 
-               it('should stop on first failure in sequence', async () => {
+               it('should continue after an individual submission failure', async () => {
                     // Clear any previous calls
                     xrplTransactionOrchestratorService.executeTx.calls.reset();
+                    xrplTransactionService.waitForFinalOutcome.and.returnValue(Promise.resolve({ success: true }));
 
                     // Set up the mock to return success for first call, failure for second
-                    xrplTransactionOrchestratorService.executeTx.and.returnValues(Promise.resolve({ success: true, hash: 'txHash1' }), Promise.resolve({ success: false, error: 'Second offer failed' }));
+                    xrplTransactionOrchestratorService.executeTx.and.returnValues(
+                         Promise.resolve({ success: true, hash: 'txHash1' }),
+                         Promise.resolve({ success: false, error: 'Second offer failed' }),
+                         Promise.resolve({ success: true, hash: 'txHash3' })
+                    );
 
                     const result = await service.executeOfferTx('cancelOffer', cancelConfig);
 
-                    expect(result.success).toBe(false);
-                    expect(result.error).toBe('Second offer failed');
-                    // Should have been called twice (first success, then failure)
-                    expect(xrplTransactionOrchestratorService.executeTx).toHaveBeenCalledTimes(2);
+                    expect(result.success).toBeTrue();
+                    expect(result.deletedHashes?.length).toBe(2);
+                    expect(xrplTransactionOrchestratorService.executeTx).toHaveBeenCalledTimes(3);
                });
 
                it('should handle simulation mode for cancel', async () => {

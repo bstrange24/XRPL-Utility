@@ -61,6 +61,7 @@ export class TicketsDeleteComponent {
                this.xrplTxOptionsStore.setField('selectedTicketSequences', []);
           } else {
                this.xrplTxOptionsStore.setField('selectedTicketSequences', [...this.xrplTxOptionsStore.ticketArray()]);
+               this.closeTicketDropdown();
           }
      }
 

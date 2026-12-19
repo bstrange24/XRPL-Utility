@@ -1,18 +1,17 @@
 import { CommonModule } from '@angular/common';
-import { ChangeDetectionStrategy, Component, EventEmitter, computed, inject, input, Input, output, Output, signal } from '@angular/core';
+import { ChangeDetectionStrategy, Component, EventEmitter, computed, effect, inject, input, Input, output, Output, signal } from '@angular/core';
 import { FormsModule } from '@angular/forms';
 import { TrustlineViewModelService } from '../../../../services/trustlines/trustline-view-model/trustline-view-model.service';
 import { SelectSearchDropdownComponent } from '../../../shared/ui-components/select-search-dropdown/select-search-dropdown.component';
 import { AppConstants } from '../../../../core/app.constants';
 import { FieldHelperComponent } from '../../../shared/field-helper/field-helper.component';
 import { NgIcon } from '@ng-icons/core';
-import { ValidationErrorsComponent } from '../../../shared/validation-errors/validation-errors.component';
 import * as xrpl from 'xrpl';
 
 @Component({
      selector: 'app-trustline-clawback',
      standalone: true,
-     imports: [CommonModule, FormsModule, FieldHelperComponent, SelectSearchDropdownComponent, NgIcon, ValidationErrorsComponent],
+     imports: [CommonModule, FormsModule, FieldHelperComponent, SelectSearchDropdownComponent, NgIcon],
      templateUrl: './trustline-clawback.component.html',
      styleUrl: './trustline-clawback.component.css',
      changeDetection: ChangeDetectionStrategy.OnPush,
@@ -37,12 +36,19 @@ export class TrustlineClawbackComponent {
      clearFields = output<void>();
      searchQueryChange = output<string>();
      destinationChange = output<any>();
+     validationErrorsChange = output<string[]>();
 
      // UI State
      showClawbackDestinationHelper = signal(false);
      isDestinationValid = signal(true);
      destinationInteracted = signal(false);
      destinationSearchValue = signal('');
+
+     constructor() {
+          effect(() => {
+               this.validationErrorsChange.emit(this.validationErrorMessages());
+          });
+     }
 
      handleSearchQueryChange(query: string) {
           const trimmedQuery = query?.trim() ?? '';

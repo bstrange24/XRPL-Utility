@@ -164,7 +164,14 @@ describe('NavbarComponent', () => {
                expect(component.flyoutSection()).toBeNull();
           });
 
-          it('should initialize expanded accounts section', () => {
+          it('should initialize on a non-group route with no expanded section', () => {
+               expect(component.expandedSection()).toBeNull();
+               expect(component.isSectionExpanded('accounts')).toBeFalse();
+          });
+
+          it('should expand accounts on an account route', async () => {
+               await router.navigate(['/account-configurator']);
+               fixture.detectChanges();
                expect(component.expandedSection()).toBe('accounts');
                expect(component.isSectionExpanded('accounts')).toBeTrue();
           });
@@ -328,6 +335,7 @@ describe('NavbarComponent', () => {
                expect(component.isAccountsActive()).toBeFalse();
                expect(component.isEscrowsActive()).toBeFalse();
                expect(component.isNftsActive()).toBeFalse();
+               expect(component.expandedSection()).toBeNull();
           });
      });
 

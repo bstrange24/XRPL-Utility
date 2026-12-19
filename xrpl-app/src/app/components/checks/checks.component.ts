@@ -48,11 +48,13 @@ import { ChecksSummaryComponent } from './ui-components/checks-summary/checks-su
 import { ConnectionGuardService } from '../../services/shared/connection-guard/connection-guard.service';
 import { RightPanelService } from '../../services/utils/right-panel/right-panel.service';
 import { ButtonTooltipComponent } from '../shared/button-tooltip/button-tooltip.component';
+import { PermissionedDomainStoreService } from '../../services/permissioned-domain/permissioned-domain-store/permissioned-domain-store.service';
+import { ValidationErrorsComponent } from '../shared/validation-errors/validation-errors.component';
 
 @Component({
      selector: 'app-checks',
      standalone: true,
-     imports: [CommonModule, FormsModule, LucideAngularModule, ButtonTooltipComponent, OverlayModule, TransactionPreviewComponent, TransactionOptionsComponent, ExecutionTimeDisplayComponent, TabMenuWithInfoComponent, WarningMessageComponent, ChecksCreateComponent, ChecksCashComponent, ChecksCancelComponent, ChecksCreateComponent, ChecksCashComponent],
+     imports: [CommonModule, FormsModule, LucideAngularModule, ButtonTooltipComponent, OverlayModule, TransactionPreviewComponent, TransactionOptionsComponent, ExecutionTimeDisplayComponent, TabMenuWithInfoComponent, WarningMessageComponent, ChecksCreateComponent, ChecksCashComponent, ChecksCancelComponent, ValidationErrorsComponent],
      templateUrl: './checks.component.html',
      styleUrl: './checks.component.css',
      changeDetection: ChangeDetectionStrategy.OnPush,
@@ -74,11 +76,15 @@ export class SendChecksComponent extends WalletDestinationBase implements OnInit
      public readonly validationService = inject(ValidationService);
      public readonly checksTransactionViewModelService = inject(ChecksTransactionViewModelService);
      public readonly checksStoreService = inject(ChecksStoreService);
+     private readonly permissionedDomainStoreService = inject(PermissionedDomainStoreService);
      private readonly rightPanelService = inject(RightPanelService);
      public readonly tabs = CHECK_TABS;
      public readonly tabMeta = CHECK_TAB_META;
      public canCreateCheck = signal(false);
      public canCashCheck = signal(false);
+     public validationErrors = signal<string[]>([]);
+     public destinationValidationInvalid = signal<boolean>(false);
+     public fieldsResetTrigger = signal<number>(0);
      public resetTrigger = input<number>(0);
      public activeTabForRequirements = computed(() => this.checksTransactionViewModelService.activeTab());
      public lastIntendedDestination = signal<string>('');
@@ -113,6 +119,7 @@ export class SendChecksComponent extends WalletDestinationBase implements OnInit
           this.trustlineCurrencyService.selectCurrency('XRP');
           this.trustlineCurrencyService.refreshCurrentBalance();
           this.txUiService.wantsOptions.set(false);
+          if (this.hasWallets()) void this.getChecks();
 
           // Initial setup
           this.setRightPanel();
@@ -169,7 +176,15 @@ export class SendChecksComponent extends WalletDestinationBase implements OnInit
      }
 
      async onCurrencySelected(item: SelectItem | null) {
-          const currency = item?.id ?? 'XRP';
+          if (!item) {
+               this.currencyStoreService.setField('currency', '');
+               this.currencyStoreService.setField('currencyCode', '');
+               this.currencyStoreService.setField('issuer', '');
+               this.currencyStoreService.setField('currencyIssuer', '');
+               return;
+          }
+
+          const currency = item.id;
           this.trustlineCurrencyService.selectCurrency(currency);
           await this.trustlineUtilService.loadTrustlines(false);
           await this.trustlineCurrencyService.refreshCurrentBalance();
@@ -227,9 +242,15 @@ export class SendChecksComponent extends WalletDestinationBase implements OnInit
 
      async setTab(tab: string): Promise<void> {
           if (!CHECK_TAB.includes(tab as any)) return;
+           if (tab !== this.checksTransactionViewModelService.activeTab()) {
+                this.validationErrors.set([]);
+                this.txUiService.clearTxResultsHash();
+                this.txUiService.clearAllOptionsAndMessages();
+                this.txUiService.resetCurrentStepToIdle();
+                this.clearExecutionTime();
+           }
           this.checksTransactionViewModelService.activeTab.set(tab as CheckActionTypes);
           this.clearInputFields();
-          if (this.hasWallets()) await this.getChecks();
      }
 
      async getChecks(forceRefresh = false): Promise<void> {
@@ -313,7 +334,8 @@ export class SendChecksComponent extends WalletDestinationBase implements OnInit
           }
 
           if (currentTab === 'cashCheck') {
-               const checkObject = await this.xrplService.getCheckByCheckId(env.client, this.checksStoreService.checkIdField(), 'validated');
+               const preparedCheckObjects = env.checkObjects?.result.account_objects ?? env.accountObjects?.result.account_objects ?? [];
+               const checkObject = preparedCheckObjects.find((object: any) => object.LedgerEntryType === 'Check' && object.index === this.checksStoreService.checkIdField());
                // Fail fast if not found
                if (!checkObject) {
                     return this.toastService.error(`No check found with Check ID ${this.checksStoreService.checkIdField()}`, AppConstants.TOAST.ERROR);
@@ -339,7 +361,10 @@ export class SendChecksComponent extends WalletDestinationBase implements OnInit
 
                // Expiration check (only if present)
                if (checkObject.Expiration) {
-                    const currentRippleTime = await this.xrplService.getCurrentRippleTime(env.client);
+                    const currentRippleTime = env.ledgerInfo?.currentRippleTime;
+                    if (currentRippleTime === undefined) {
+                         return this.toastService.error('Unable to verify check expiration.', AppConstants.TOAST.ERROR);
+                    }
                     if (currentRippleTime >= checkObject.Expiration) {
                          return this.toastService.error('This check has expired.', AppConstants.TOAST.ERROR);
                     }
@@ -348,10 +373,10 @@ export class SendChecksComponent extends WalletDestinationBase implements OnInit
                let checkIssuer;
 
                const currencyCode = checkCurrencyCode;
-               const accountObjects = env.checkObjects?.result.account_objects;
-               if (accountObjects) {
+               const issuerCheckObjects = env.checkObjects?.result.account_objects;
+               if (issuerCheckObjects) {
                     if (currencyCode !== AppConstants.XRP_CURRENCY) {
-                         checkIssuer = this.checkUtilService.getIssuerForCheck(accountObjects, this.checksStoreService.checkIdField(), 'Token');
+                         checkIssuer = this.checkUtilService.getIssuerForCheck(issuerCheckObjects, this.checksStoreService.checkIdField(), 'Token');
                          if (checkIssuer && this.currencyStoreService.currencyIssuer() !== checkIssuer) {
                               return this.toastService.error(`Invalid issuer ${checkIssuer} for this check`, AppConstants.TOAST.ERROR);
                          }
@@ -468,6 +493,23 @@ export class SendChecksComponent extends WalletDestinationBase implements OnInit
           this.canCashCheck.set(isValid);
      }
 
+     onValidationErrorsChange(errors: string[]) {
+          this.validationErrors.set(errors);
+     }
+
+     onDestinationValidationChange(isValid: boolean) {
+          this.destinationValidationInvalid.set(!isValid && !!this.destinationSearchQuery().trim());
+     }
+
+     combinedValidationErrors = computed(() => {
+          const errors = [...this.validationErrors()];
+          const destination = this.destinationSearchQuery().trim();
+          if (destination && !xrpl.isValidAddress(destination) && !errors.includes('Destination address is invalid.')) {
+               errors.push('Destination address is invalid.');
+          }
+          return errors;
+     });
+
      handleSearchQueryChange(query: string) {
           this.destinationSearchQuery.set(query);
           this.checksStoreService.setField('checkIdSearchQuery', query);
@@ -557,14 +599,19 @@ export class SendChecksComponent extends WalletDestinationBase implements OnInit
      }
 
      protected clearInputFields(): void {
+          this.destinationValidationInvalid.set(false);
+          this.fieldsResetTrigger.update(value => value + 1);
+          this.validationErrors.set([]);
           this.destinationSearchQuery.set('');
           this.selectedDestinationAddress.set('');
-          this.checksStoreService.setField('amount', '');
-          this.checksStoreService.setField('checkIdField', '');
           this.checksStoreService.resetCheckFields();
+          this.checkUtilService.clearSelectedCheck();
           this.currencyStoreService.resetOptions();
           this.trustlineCurrencyService.selectCurrency('XRP');
           this.trustlineCurrencyService.selectIssuer('XRP');
+          this.xrplTxOptionsStore.reset();
+          this.permissionedDomainStoreService.resetDomainFields();
+          this.txUiService.wantsOptions.set(false);
           this.txUiService.disableAdditionalFields();
      }
 }

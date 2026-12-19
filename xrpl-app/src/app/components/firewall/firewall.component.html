@@ -239,7 +239,7 @@
                               } @else if (activeTab() === 'delete') {
                               <button type="button" class="btn-primary-red" (click)="deleteFirewall()" [disabled]="!(walletManagerService.hasWallets())">{{ 'Delete Firewall' }}</button>
                               }
-                              <button type="button" class="btn-secondary-clear-fields" [disabled]="!(walletManagerService.hasWallets())" (click)="clearFields(true)">Clear Fields</button>
+                              <button type="button" class="btn-secondary-clear-fields" [disabled]="!(walletManagerService.hasWallets())" (click)="clearFields(true)">Clear All Fields</button>
                          </div>
 
                          <div class="executionTimeDisplay">

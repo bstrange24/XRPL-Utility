@@ -1,4 +1,5 @@
-import { Injectable } from '@angular/core';
+import { inject, Injectable } from '@angular/core';
+import { WalletManagerService } from '../wallets/manager/wallet-manager.service';
 
 export interface KeyDetail {
      label: string;
@@ -51,6 +52,20 @@ export interface ParsedTransactionPreview {
 
 @Injectable({ providedIn: 'root' })
 export class TransactionPreviewParserService {
+     private readonly walletManagerService = inject(WalletManagerService);
+
+     getDisplayAddress(address: any): string {
+          const resolvedAddress = typeof address === 'string' ? address : typeof address?.issuer === 'string' ? address.issuer : typeof address?.address === 'string' ? address.address : '';
+          if (!resolvedAddress) return '';
+
+          const normalizedAddress = resolvedAddress.toLowerCase();
+          const selectedWallet = this.walletManagerService.getSelectedWallet();
+          const wallets = this.walletManagerService.wallets();
+          const matchingWallet = wallets.find(wallet => (wallet.classicAddress || wallet.address)?.toLowerCase() === normalizedAddress) ?? (selectedWallet && (selectedWallet.classicAddress || selectedWallet.address)?.toLowerCase() === normalizedAddress ? selectedWallet : null);
+
+          return matchingWallet?.name?.trim() || shortenAddress(resolvedAddress);
+     }
+
      parse(tx: any, accountInfo?: any): ParsedTransactionPreview {
           const transactionType = tx.TransactionType;
           const formatter = this.getPreviewFormatter(transactionType);
@@ -92,32 +107,33 @@ export class TransactionPreviewParserService {
      }
 
      private getPreviewFormatter(transactionType: string): TransactionPreviewFormatter {
+          const displayAddress = (address: any) => this.getDisplayAddress(address);
           const formatters: Record<string, TransactionPreviewFormatter> = {
-               Payment: new PaymentPreviewFormatter(),
-               OfferCreate: new OfferCreatePreviewFormatter(),
-               OfferCancel: new OfferCancelPreviewFormatter(),
-               AccountSet: new AccountSetPreviewFormatter(),
-               TrustSet: new TrustSetPreviewFormatter(),
-               EscrowCreate: new EscrowCreatePreviewFormatter(),
-               EscrowFinish: new EscrowFinishPreviewFormatter(),
-               EscrowCancel: new EscrowCancelPreviewFormatter(),
-               PaymentChannelCreate: new PaymentChannelCreatePreviewFormatter(),
-               PaymentChannelClaim: new PaymentChannelClaimPreviewFormatter(),
-               PaymentChannelFund: new PaymentChannelFundPreviewFormatter(),
-               SignerListSet: new SignerListSetPreviewFormatter(),
-               NFTokenMint: new NFTokenMintPreviewFormatter(),
-               NFTokenBurn: new NFTokenBurnPreviewFormatter(),
-               NFTokenCreateOffer: new NFTokenCreateOfferPreviewFormatter(),
-               NFTokenAcceptOffer: new NFTokenAcceptOfferPreviewFormatter(),
-               NFTokenCancelOffer: new NFTokenCancelOfferPreviewFormatter(),
-               PermissionedDomainCreate: new PermissionedDomainCreatePreviewFormatter(),
-               PermissionedDomainSet: new PermissionedDomainSetPreviewFormatter(),
-               PermissionedDomainDelete: new PermissionedDomainDeletePreviewFormatter(),
-               DIDSet: new DidSetPreviewFormatter(),
-               DIDDelete: new DidDeletePreviewFormatter(),
+               Payment: new PaymentPreviewFormatter(displayAddress),
+               OfferCreate: new OfferCreatePreviewFormatter(displayAddress),
+               OfferCancel: new OfferCancelPreviewFormatter(displayAddress),
+               AccountSet: new AccountSetPreviewFormatter(displayAddress),
+               TrustSet: new TrustSetPreviewFormatter(displayAddress),
+               EscrowCreate: new EscrowCreatePreviewFormatter(displayAddress),
+               EscrowFinish: new EscrowFinishPreviewFormatter(displayAddress),
+               EscrowCancel: new EscrowCancelPreviewFormatter(displayAddress),
+               PaymentChannelCreate: new PaymentChannelCreatePreviewFormatter(displayAddress),
+               PaymentChannelClaim: new PaymentChannelClaimPreviewFormatter(displayAddress),
+               PaymentChannelFund: new PaymentChannelFundPreviewFormatter(displayAddress),
+               SignerListSet: new SignerListSetPreviewFormatter(displayAddress),
+               NFTokenMint: new NFTokenMintPreviewFormatter(displayAddress),
+               NFTokenBurn: new NFTokenBurnPreviewFormatter(displayAddress),
+               NFTokenCreateOffer: new NFTokenCreateOfferPreviewFormatter(displayAddress),
+               NFTokenAcceptOffer: new NFTokenAcceptOfferPreviewFormatter(displayAddress),
+               NFTokenCancelOffer: new NFTokenCancelOfferPreviewFormatter(displayAddress),
+               PermissionedDomainCreate: new PermissionedDomainCreatePreviewFormatter(displayAddress),
+               PermissionedDomainSet: new PermissionedDomainSetPreviewFormatter(displayAddress),
+               PermissionedDomainDelete: new PermissionedDomainDeletePreviewFormatter(displayAddress),
+               DIDSet: new DidSetPreviewFormatter(displayAddress),
+               DIDDelete: new DidDeletePreviewFormatter(displayAddress),
           };
 
-          return formatters[transactionType] || new KnownTransactionPreviewFormatter(transactionType);
+          return formatters[transactionType] || new KnownTransactionPreviewFormatter(transactionType, displayAddress);
      }
 
      private addMemosToKeyDetails(keyDetails: KeyDetail[], tx: any): KeyDetail[] {
@@ -148,7 +164,7 @@ export class TransactionPreviewParserService {
                          type: 'signer-list',
                          icon: '✍️',
                          signers: tx.Signers.map((s: any) => ({
-                              account: s.Signer?.Account ? shortenAddress(s.Signer.Account) : 'Unknown',
+                              account: s.Signer?.Account ? this.getDisplayAddress(s.Signer.Account) : 'Unknown',
                               signingPubKey: s.Signer?.SigningPubKey ? shortenAddress(s.Signer.SigningPubKey) : 'Unknown',
                               signature: s.Signer?.TxnSignature ? shortenAddress(s.Signer.TxnSignature) : undefined,
                          })),
@@ -168,15 +184,30 @@ interface TransactionPreviewFormatter {
      getWarnings(tx: any, accountInfo?: any): string[];
 }
 
+type DisplayAddressResolver = (address: any) => string;
+
+abstract class BaseTransactionPreviewFormatter implements TransactionPreviewFormatter {
+     constructor(protected readonly resolveDisplayAddress: DisplayAddressResolver = address => (typeof address === 'string' ? address : '')) {}
+
+     protected getDisplayAddress(address: any): string {
+          return this.resolveDisplayAddress(address);
+     }
+
+     abstract getSummary(tx: any, accountInfo?: any): ParsedTransactionPreview['summary'];
+     abstract getKeyDetails(tx: any, accountInfo?: any): KeyDetail[];
+     abstract getRequiredFields(tx: any): Array<{ label: string; value: string | number; isValid: boolean; message?: string }>;
+     abstract getWarnings(tx: any, accountInfo?: any): string[];
+}
+
 // 1. Payment Preview Formatter
-class PaymentPreviewFormatter implements TransactionPreviewFormatter {
+class PaymentPreviewFormatter extends BaseTransactionPreviewFormatter {
      getSummary(tx: any, accountInfo?: any) {
           const amount = formatCurrencyAmountPreview(tx.Amount ?? tx.DeliverMax);
           const isSelfPayment = tx.Account === tx.Destination;
 
           return {
                title: 'Payment Transaction',
-               description: isSelfPayment ? `You're sending ${amount} to yourself` : `You're sending ${amount} to ${shortenAddress(tx.Destination)}`,
+               description: isSelfPayment ? `You're sending ${amount} to yourself` : `You're sending ${amount} to ${this.getDisplayAddress(tx.Destination)}`,
                estimatedFee: formatXRPAmount(tx.Fee || '12'),
           };
      }
@@ -184,8 +215,8 @@ class PaymentPreviewFormatter implements TransactionPreviewFormatter {
      getKeyDetails(tx: any, accountInfo?: any) {
           return [
                { label: 'Amount', value: formatCurrencyAmountPreview(tx.Amount ?? tx.DeliverMax), icon: '💰', highlight: true },
-               { label: 'Sender', value: shortenAddress(tx.Account), icon: '📤' },
-               { label: 'Receiver', value: shortenAddress(tx.Destination), icon: '📥' },
+               { label: 'Sender', value: this.getDisplayAddress(tx.Account), icon: '📤' },
+               { label: 'Receiver', value: this.getDisplayAddress(tx.Destination), icon: '📥' },
                { label: 'Fee', value: formatXRPAmount(tx.Fee || '12'), icon: '⛽' },
                ...(tx.DestinationTag
                     ? [
@@ -266,7 +297,7 @@ class PaymentPreviewFormatter implements TransactionPreviewFormatter {
 }
 
 // 2. OfferCreate Preview Formatter
-class OfferCreatePreviewFormatter implements TransactionPreviewFormatter {
+class OfferCreatePreviewFormatter extends BaseTransactionPreviewFormatter {
      getSummary(tx: any, accountInfo?: any) {
           const takerGets = formatCurrencyAmountPreview(tx.TakerGets);
           const takerPays = formatCurrencyAmountPreview(tx.TakerPays);
@@ -358,7 +389,7 @@ class OfferCreatePreviewFormatter implements TransactionPreviewFormatter {
 }
 
 // 3. OfferCancel Preview Formatter
-class OfferCancelPreviewFormatter implements TransactionPreviewFormatter {
+class OfferCancelPreviewFormatter extends BaseTransactionPreviewFormatter {
      getSummary(tx: any, accountInfo?: any) {
           return {
                title: 'Cancel Order',
@@ -392,7 +423,7 @@ class OfferCancelPreviewFormatter implements TransactionPreviewFormatter {
 }
 
 // 4. AccountSet Preview Formatter
-class AccountSetPreviewFormatter implements TransactionPreviewFormatter {
+class AccountSetPreviewFormatter extends BaseTransactionPreviewFormatter {
      getSummary(tx: any, accountInfo?: any) {
           const changes = this.getChanges(tx);
           return {
@@ -457,21 +488,29 @@ class AccountSetPreviewFormatter implements TransactionPreviewFormatter {
 }
 
 // 5. TrustSet Preview Formatter
-class TrustSetPreviewFormatter implements TransactionPreviewFormatter {
+class TrustSetPreviewFormatter extends BaseTransactionPreviewFormatter {
      getSummary(tx: any, accountInfo?: any) {
           const limit = tx.LimitAmount;
           const isRemove = limit.value === '0';
 
           return {
                title: isRemove ? 'Remove Trust Line' : 'Add Trust Line',
-               description: isRemove ? `Remove trust line for ${hexCurrencyToTicker(limit.currency)}` : `Trust line ${hexCurrencyToTicker(limit.currency)} issued by ${shortenAddress(limit.issuer)} up to ${limit.value}`,
+               description: isRemove ? `Remove trust line for ${hexCurrencyToTicker(limit.currency)}` : `Trust line ${hexCurrencyToTicker(limit.currency)} issued by ${this.getDisplayAddress(limit.issuer)} up to ${limit.value}`,
                estimatedFee: formatXRPAmount(tx.Fee || '12'),
           };
      }
 
      getKeyDetails(tx: any, accountInfo?: any) {
           const limit = tx.LimitAmount;
-          return [{ label: 'Currency', value: limit.currency, icon: '💱', highlight: true }, { label: 'Issuer', value: shortenAddress(limit.issuer), icon: '🏦' }, { label: 'Limit', value: limit.value === '0' ? 'Removing' : limit.value, icon: '📊' }, { label: 'Quality In', value: tx.QualityIn || 'None', icon: '📈' }, { label: 'Quality Out', value: tx.QualityOut || 'None', icon: '📉' }, ...getTrustSetFlagDetails(tx.Flags), { label: 'Fee', value: formatXRPAmount(tx.Fee || '12'), icon: '⛽' }];
+          return [
+               { label: 'Currency', value: limit.currency, icon: '💱', highlight: true },
+               { label: 'Issuer', value: this.getDisplayAddress(limit.issuer), icon: '🏦' },
+               { label: 'Limit', value: limit.value === '0' ? 'Removing' : limit.value, icon: '📊' },
+               { label: 'Quality In', value: tx.QualityIn || 'None', icon: '📈' },
+               { label: 'Quality Out', value: tx.QualityOut || 'None', icon: '📉' },
+               ...getTrustSetFlagDetails(tx.Flags),
+               { label: 'Fee', value: formatXRPAmount(tx.Fee || '12'), icon: '⛽' },
+          ];
      }
 
      getRequiredFields(tx: any) {
@@ -505,7 +544,7 @@ class TrustSetPreviewFormatter implements TransactionPreviewFormatter {
 }
 
 // 6. NFTokenMint Preview Formatter
-class NFTokenMintPreviewFormatter implements TransactionPreviewFormatter {
+class NFTokenMintPreviewFormatter extends BaseTransactionPreviewFormatter {
      getSummary(tx: any, accountInfo?: any) {
           const properties = getNftFlagLabels(tx.Flags).map(label => (label === 'Only XRP' ? 'XRP-only' : label.toLowerCase()));
 
@@ -526,7 +565,7 @@ class NFTokenMintPreviewFormatter implements TransactionPreviewFormatter {
           if (flagDetails.length) details.push({ label: 'NFT Flags', value: flagDetails.join(', '), icon: '🚩' });
 
           if (tx.Issuer && tx.Issuer !== tx.Account) {
-               details.push({ label: 'Issuer', value: shortenAddress(tx.Issuer), icon: '👤' });
+               details.push({ label: 'Issuer', value: this.getDisplayAddress(tx.Issuer), icon: '👤' });
           }
 
           details.push({ label: 'Fee', value: formatXRPAmount(tx.Fee || '12'), icon: '⛽' });
@@ -574,7 +613,7 @@ class NFTokenMintPreviewFormatter implements TransactionPreviewFormatter {
 }
 
 // 7. NFTokenCreateOffer Preview Formatter
-class NFTokenCreateOfferPreviewFormatter implements TransactionPreviewFormatter {
+class NFTokenCreateOfferPreviewFormatter extends BaseTransactionPreviewFormatter {
      getSummary(tx: any, accountInfo?: any) {
           const isSellOffer = tx.Flags === 1;
           const amount = formatCurrencyAmountPreview(tx.Amount);
@@ -595,7 +634,7 @@ class NFTokenCreateOfferPreviewFormatter implements TransactionPreviewFormatter 
           if (tx.Destination) {
                details.push({
                     label: 'Destination',
-                    value: shortenAddress(tx.Destination),
+                    value: this.getDisplayAddress(tx.Destination),
                     icon: '🎯',
                     highlight: false,
                });
@@ -649,7 +688,7 @@ class NFTokenCreateOfferPreviewFormatter implements TransactionPreviewFormatter 
 }
 
 // 8. PermissionedDomainCreate Preview Formatter
-class PermissionedDomainCreatePreviewFormatter implements TransactionPreviewFormatter {
+class PermissionedDomainCreatePreviewFormatter extends BaseTransactionPreviewFormatter {
      getSummary(tx: any, accountInfo?: any) {
           const credentialCount = tx.InitialAcceptedCredentials?.length || 0;
           return {
@@ -662,7 +701,7 @@ class PermissionedDomainCreatePreviewFormatter implements TransactionPreviewForm
      getKeyDetails(tx: any, meta: any): KeyDetail[] {
           const details: KeyDetail[] = [
                { label: 'Domain ID', value: shortenAddress(tx.DomainID), icon: '🆔' },
-               { label: 'Owner', value: shortenAddress(tx.Account), icon: '👤' },
+               { label: 'Owner', value: this.getDisplayAddress(tx.Account), icon: '👤' },
           ];
 
           if (tx.InitialAcceptedCredentials && tx.InitialAcceptedCredentials.length > 0) {
@@ -671,7 +710,7 @@ class PermissionedDomainCreatePreviewFormatter implements TransactionPreviewForm
                     type: 'credential-list',
                     credentials: tx.InitialAcceptedCredentials.map((cred: any) => ({
                          type: Buffer.from(cred.Credential.CredentialType, 'hex').toString('utf8') || 'N/A',
-                         issuer: shortenAddress(cred.Credential.Issuer),
+                         issuer: this.getDisplayAddress(cred.Credential.Issuer),
                     })),
                     icon: '🔐',
                });
@@ -698,7 +737,7 @@ class PermissionedDomainCreatePreviewFormatter implements TransactionPreviewForm
 }
 
 // 9. PermissionedDomainSet Preview Formatter
-class PermissionedDomainSetPreviewFormatter implements TransactionPreviewFormatter {
+class PermissionedDomainSetPreviewFormatter extends BaseTransactionPreviewFormatter {
      getSummary(tx: any, accountInfo?: any) {
           const additions = tx.AcceptedCredentials?.length || tx.AcceptedCredentialsToAdd?.length || 0;
           const removals = tx.AcceptedCredentialsToRemove?.length || 0;
@@ -729,7 +768,7 @@ class PermissionedDomainSetPreviewFormatter implements TransactionPreviewFormatt
                     type: 'credential-list',
                     credentials: credentialsToAdd.map((cred: any) => ({
                          type: Buffer.from(cred.Credential.CredentialType, 'hex').toString('utf8') || 'N/A',
-                         issuer: shortenAddress(cred.Credential.Issuer),
+                         issuer: this.getDisplayAddress(cred.Credential.Issuer),
                     })),
                     icon: '➕',
                });
@@ -741,7 +780,7 @@ class PermissionedDomainSetPreviewFormatter implements TransactionPreviewFormatt
                     type: 'credential-list',
                     credentials: tx.AcceptedCredentialsToRemove.map((cred: any) => ({
                          type: Buffer.from(cred.Credential.CredentialType, 'hex').toString('utf8') || 'N/A',
-                         issuer: shortenAddress(cred.Credential.Issuer),
+                         issuer: this.getDisplayAddress(cred.Credential.Issuer),
                     })),
                     icon: '➖',
                });
@@ -774,7 +813,7 @@ class PermissionedDomainSetPreviewFormatter implements TransactionPreviewFormatt
 }
 
 // 10. PermissionedDomainDelete Preview Formatter
-class PermissionedDomainDeletePreviewFormatter implements TransactionPreviewFormatter {
+class PermissionedDomainDeletePreviewFormatter extends BaseTransactionPreviewFormatter {
      getSummary(tx: any, accountInfo?: any) {
           return {
                title: 'Delete Permissioned Domain',
@@ -822,7 +861,7 @@ class PermissionedDomainDeletePreviewFormatter implements TransactionPreviewForm
 }
 
 // 11. DidSetPreviewFormatter Preview Formatter
-class DidSetPreviewFormatter implements TransactionPreviewFormatter {
+class DidSetPreviewFormatter extends BaseTransactionPreviewFormatter {
      getSummary(tx: any, accountInfo?: any) {
           return {
                title: 'Set DID',
@@ -850,7 +889,7 @@ class DidSetPreviewFormatter implements TransactionPreviewFormatter {
 }
 
 // 12. DidDeletePreviewFormatter Preview Formatter
-class DidDeletePreviewFormatter implements TransactionPreviewFormatter {
+class DidDeletePreviewFormatter extends BaseTransactionPreviewFormatter {
      getSummary(tx: any, accountInfo?: any) {
           return {
                title: 'Delete DID',
@@ -882,8 +921,13 @@ class DidDeletePreviewFormatter implements TransactionPreviewFormatter {
 
 // Generic Preview Formatter
 // Example fix for any formatter that might return undefined
-class KnownTransactionPreviewFormatter implements TransactionPreviewFormatter {
-     constructor(private readonly txType: string) {}
+class KnownTransactionPreviewFormatter extends BaseTransactionPreviewFormatter {
+     constructor(
+          private readonly txType: string,
+          resolveDisplayAddress: DisplayAddressResolver
+     ) {
+          super(resolveDisplayAddress);
+     }
 
      getSummary(tx: any, accountInfo?: any) {
           const description = this.getTransactionDescription(tx);
@@ -941,23 +985,23 @@ class KnownTransactionPreviewFormatter implements TransactionPreviewFormatter {
      private getTransactionDescription(tx: any): string {
           switch (this.txType) {
                case 'AccountDelete':
-                    return tx.Destination ? `Delete this account and send its remaining XRP to ${shortenAddress(tx.Destination)}` : 'Delete this account';
+                    return tx.Destination ? `Delete this account and send its remaining XRP to ${this.getDisplayAddress(tx.Destination)}` : 'Delete this account';
                case 'CheckCreate':
-                    return `Create a check for ${formatCurrencyAmountPreview(tx.SendMax)} payable to ${shortenAddress(tx.Destination)}`;
+                    return `Create a check for ${formatCurrencyAmountPreview(tx.SendMax)} payable to ${this.getDisplayAddress(tx.Destination)}`;
                case 'CheckCash':
-                    return `Cash check ${shortenAddress(tx.CheckID)}${tx.Amount ? ` for ${formatCurrencyAmountPreview(tx.Amount)}` : ''}`;
+                    return `Cash check ${this.getDisplayAddress(tx.CheckID)}${tx.Amount ? ` for ${formatCurrencyAmountPreview(tx.Amount)}` : ''}`;
                case 'CheckCancel':
-                    return `Cancel check ${shortenAddress(tx.CheckID)}`;
+                    return `Cancel check ${this.getDisplayAddress(tx.CheckID)}`;
                case 'CredentialCreate':
-                    return `Create a credential for ${shortenAddress(tx.Subject)}${tx.CredentialType ? ` (${decodeHexPreview(tx.CredentialType)})` : ''}`;
+                    return `Create a credential for ${this.getDisplayAddress(tx.Subject)}${tx.CredentialType ? ` (${decodeHexPreview(tx.CredentialType)})` : ''}`;
                case 'CredentialAccept':
-                    return `Accept ${decodeHexPreview(tx.CredentialType || 'credential')} credential from ${shortenAddress(tx.Issuer)}`;
+                    return `Accept ${decodeHexPreview(tx.CredentialType || 'credential')} credential from ${this.getDisplayAddress(tx.Issuer)}`;
                case 'CredentialDelete':
-                    return `Delete ${decodeHexPreview(tx.CredentialType || 'credential')} credential${tx.Subject ? ` for ${shortenAddress(tx.Subject)}` : ''}`;
+                    return `Delete ${decodeHexPreview(tx.CredentialType || 'credential')} credential${tx.Subject ? ` for ${this.getDisplayAddress(tx.Subject)}` : ''}`;
                case 'DepositPreauth':
-                    return tx.Authorize ? `Authorize deposits from ${shortenAddress(tx.Authorize)}` : `Remove deposit authorization for ${shortenAddress(tx.Unauthorize)}`;
+                    return tx.Authorize ? `Authorize deposits from ${this.getDisplayAddress(tx.Authorize)}` : `Remove deposit authorization for ${this.getDisplayAddress(tx.Unauthorize)}`;
                case 'SetRegularKey':
-                    return tx.RegularKey ? `Set regular key to ${shortenAddress(tx.RegularKey)}` : 'Remove the regular key';
+                    return tx.RegularKey ? `Set regular key to ${this.getDisplayAddress(tx.RegularKey)}` : 'Remove the regular key';
                case 'TicketCreate':
                     return `Create ${tx.TicketCount || 0} transaction ticket${tx.TicketCount === 1 ? '' : 's'}`;
                case 'AMMCreate':
@@ -975,15 +1019,16 @@ class KnownTransactionPreviewFormatter implements TransactionPreviewFormatter {
                case 'AMMClawback':
                     return `Claw back ${formatCurrencyAmountPreview(tx.Amount)} from the AMM`;
                case 'Clawback':
-                    return `Claw back ${formatCurrencyAmountPreview(tx.Amount)} from ${shortenAddress(tx.Holder)}`;
+                    const holderAddress = tx.Amount?.issuer || tx.Holder;
+                    return `Claw back ${formatCurrencyAmountPreview(tx.Amount)} from ${this.getDisplayAddress({ issuer: holderAddress })}`;
                case 'LoanSet':
-                    return `Create or update a loan${tx.Counterparty ? ` with ${shortenAddress(tx.Counterparty)}` : ''}`;
+                    return `Create or update a loan${tx.Counterparty ? ` with ${this.getDisplayAddress(tx.Counterparty)}` : ''}`;
                case 'LoanManage':
-                    return `Manage loan ${shortenAddress(tx.LoanID)}`;
+                    return `Manage loan ${this.getDisplayAddress(tx.LoanID)}`;
                case 'LoanPay':
-                    return `Make a payment on loan ${shortenAddress(tx.LoanID)}`;
+                    return `Make a payment on loan ${this.getDisplayAddress(tx.LoanID)}`;
                case 'LoanDelete':
-                    return `Delete loan ${shortenAddress(tx.LoanID)}`;
+                    return `Delete loan ${this.getDisplayAddress(tx.LoanID)}`;
                case 'LoanBrokerSet':
                     return 'Create or update a loan broker';
                case 'LoanBrokerDelete':
@@ -1009,13 +1054,13 @@ class KnownTransactionPreviewFormatter implements TransactionPreviewFormatter {
                case 'MPTokenIssuanceCreate':
                     return 'Create an MPT issuance';
                case 'MPTokenAuthorize':
-                    return tx.MPTokenIssuanceID ? `Authorize MPT issuance ${shortenAddress(tx.MPTokenIssuanceID)}` : 'Authorize an MPT issuance';
+                    return tx.MPTokenIssuanceID ? `Authorize MPT issuance ${this.getDisplayAddress(tx.MPTokenIssuanceID)}` : 'Authorize an MPT issuance';
                case 'MPTokenIssuanceSet':
                     return 'Update MPT issuance settings';
                case 'MPTokenIssuanceDestroy':
                     return 'Destroy an MPT issuance';
                case 'NFTokenModify':
-                    return `Update NFT ${shortenAddress(tx.NFTokenID)}${tx.URI ? ` URI to ${truncatePreviewValue(decodeHexPreview(tx.URI), 50)}` : ''}`;
+                    return `Update NFT ${this.getDisplayAddress(tx.NFTokenID)}${tx.URI ? ` URI to ${truncatePreviewValue(decodeHexPreview(tx.URI), 50)}` : ''}`;
                default:
                     return `Prepare to submit ${humanizeTransactionType(this.txType).toLowerCase()}`;
           }
@@ -1056,7 +1101,7 @@ class KnownTransactionPreviewFormatter implements TransactionPreviewFormatter {
 }
 
 // Also add Escrow formatters (simplified versions for preview)
-class EscrowCreatePreviewFormatter implements TransactionPreviewFormatter {
+class EscrowCreatePreviewFormatter extends BaseTransactionPreviewFormatter {
      getSummary(tx: any, accountInfo?: any) {
           return {
                title: 'Create Escrow',
@@ -1068,7 +1113,7 @@ class EscrowCreatePreviewFormatter implements TransactionPreviewFormatter {
      getKeyDetails(tx: any, accountInfo?: any) {
           const details = [
                { label: 'Amount', value: formatCurrencyAmountPreview(tx.Amount), icon: '💰', highlight: true },
-               { label: 'Destination', value: shortenAddress(tx.Destination), icon: '🎯' },
+               { label: 'Destination', value: this.getDisplayAddress(tx.Destination), icon: '🎯' },
           ];
 
           if (tx.CancelAfter) {
@@ -1124,7 +1169,7 @@ class EscrowCreatePreviewFormatter implements TransactionPreviewFormatter {
      }
 }
 
-class EscrowFinishPreviewFormatter implements TransactionPreviewFormatter {
+class EscrowFinishPreviewFormatter extends BaseTransactionPreviewFormatter {
      getSummary(tx: any, accountInfo?: any) {
           return {
                title: 'Finish Escrow',
@@ -1135,7 +1180,7 @@ class EscrowFinishPreviewFormatter implements TransactionPreviewFormatter {
 
      getKeyDetails(tx: any, accountInfo?: any) {
           return [
-               { label: 'Owner', value: shortenAddress(tx.Owner), icon: '👤' },
+               { label: 'Owner', value: this.getDisplayAddress(tx.Owner), icon: '👤' },
                { label: 'Offer Sequence', value: tx.OfferSequence, icon: '🔢', highlight: true },
                { label: 'Condition', value: tx.Condition ? shortenAddress(tx.Condition) : 'None', icon: '🔓' },
                { label: 'Fulfillment', value: tx.Fulfillment ? shortenAddress(tx.Fulfillment) : 'None', icon: '✅' },
@@ -1171,7 +1216,7 @@ class EscrowFinishPreviewFormatter implements TransactionPreviewFormatter {
      }
 }
 
-class EscrowCancelPreviewFormatter implements TransactionPreviewFormatter {
+class EscrowCancelPreviewFormatter extends BaseTransactionPreviewFormatter {
      getSummary(tx: any, accountInfo?: any) {
           return {
                title: 'Cancel Escrow',
@@ -1182,7 +1227,7 @@ class EscrowCancelPreviewFormatter implements TransactionPreviewFormatter {
 
      getKeyDetails(tx: any, accountInfo?: any) {
           return [
-               { label: 'Owner', value: shortenAddress(tx.Owner), icon: '👤' },
+               { label: 'Owner', value: this.getDisplayAddress(tx.Owner), icon: '👤' },
                { label: 'Offer Sequence', value: tx.OfferSequence, icon: '🔢', highlight: true },
                { label: 'Fee', value: formatXRPAmount(tx.Fee || '12'), icon: '⛽' },
           ];
@@ -1211,11 +1256,11 @@ class EscrowCancelPreviewFormatter implements TransactionPreviewFormatter {
 }
 
 // Similar simplified versions for other payment channel formatters...
-class PaymentChannelCreatePreviewFormatter implements TransactionPreviewFormatter {
+class PaymentChannelCreatePreviewFormatter extends BaseTransactionPreviewFormatter {
      getSummary(tx: any, accountInfo?: any) {
           return {
                title: 'Create Payment Channel',
-               description: `Create channel to ${shortenAddress(tx.Destination)} with ${formatXRPAmount(tx.Amount)}`,
+               description: `Create channel to ${this.getDisplayAddress(tx.Destination)} with ${formatXRPAmount(tx.Amount)}`,
                estimatedFee: formatXRPAmount(tx.Fee || '12'),
           };
      }
@@ -1223,7 +1268,7 @@ class PaymentChannelCreatePreviewFormatter implements TransactionPreviewFormatte
      getKeyDetails(tx: any, accountInfo?: any) {
           return [
                { label: 'Amount', value: formatXRPAmount(tx.Amount), icon: '💰', highlight: true },
-               { label: 'Destination', value: shortenAddress(tx.Destination), icon: '🎯' },
+               { label: 'Destination', value: this.getDisplayAddress(tx.Destination), icon: '🎯' },
                { label: 'Settle Delay', value: `${tx.SettleDelay} seconds`, icon: '⏱️' },
                { label: 'Cancel After', value: tx.CancelAfter ? formatDatePreview(tx.CancelAfter) : 'Never', icon: '❌' },
                { label: 'Fee', value: formatXRPAmount(tx.Fee || '12'), icon: '⛽' },
@@ -1252,7 +1297,7 @@ class PaymentChannelCreatePreviewFormatter implements TransactionPreviewFormatte
      }
 }
 
-class PaymentChannelClaimPreviewFormatter implements TransactionPreviewFormatter {
+class PaymentChannelClaimPreviewFormatter extends BaseTransactionPreviewFormatter {
      getSummary(tx: any, accountInfo?: any) {
           const isClose = hasFlag(tx.Flags, 131072, 'tfClose');
           return {
@@ -1308,7 +1353,7 @@ class PaymentChannelClaimPreviewFormatter implements TransactionPreviewFormatter
      }
 }
 
-class PaymentChannelFundPreviewFormatter implements TransactionPreviewFormatter {
+class PaymentChannelFundPreviewFormatter extends BaseTransactionPreviewFormatter {
      getSummary(tx: any, accountInfo?: any) {
           return {
                title: 'Fund Payment Channel',
@@ -1347,7 +1392,7 @@ class PaymentChannelFundPreviewFormatter implements TransactionPreviewFormatter 
      }
 }
 
-class SignerListSetPreviewFormatter implements TransactionPreviewFormatter {
+class SignerListSetPreviewFormatter extends BaseTransactionPreviewFormatter {
      getSummary(tx: any, accountInfo?: any) {
           const signerCount = tx.SignerEntries?.length || 0;
           const isRemoval = signerCount === 0;
@@ -1367,7 +1412,7 @@ class SignerListSetPreviewFormatter implements TransactionPreviewFormatter {
                     label: 'Signers',
                     value: tx.SignerEntries.map((s: any) => {
                          const weight = s.SignerEntry.WalletLocator?.Weight || s.SignerEntry.SignerWeight;
-                         const address = shortenAddress(s.SignerEntry.Account);
+                         const address = this.getDisplayAddress(s.SignerEntry.Account);
                          return `${address} (weight: ${weight})`;
                     }).join('\n'),
                     icon: '✍️',
@@ -1425,7 +1470,7 @@ class SignerListSetPreviewFormatter implements TransactionPreviewFormatter {
      }
 }
 
-class NFTokenBurnPreviewFormatter implements TransactionPreviewFormatter {
+class NFTokenBurnPreviewFormatter extends BaseTransactionPreviewFormatter {
      getSummary(tx: any, accountInfo?: any) {
           return {
                title: 'Burn NFT',
@@ -1437,7 +1482,7 @@ class NFTokenBurnPreviewFormatter implements TransactionPreviewFormatter {
      getKeyDetails(tx: any, accountInfo?: any) {
           const details: KeyDetail[] = [
                { label: 'NFT ID', value: shortenAddress(tx.NFTokenID), icon: '🖼️', highlight: true },
-               { label: tx.Owner ? 'Owner' : 'Submitted By', value: shortenAddress(tx.Owner || tx.Account), icon: '👤' },
+               { label: tx.Owner ? 'Owner' : 'Submitted By', value: this.getDisplayAddress(tx.Owner || tx.Account), icon: '👤' },
                { label: 'Fee', value: formatXRPAmount(tx.Fee || '12'), icon: '⛽' },
           ];
           return details;
@@ -1459,7 +1504,7 @@ class NFTokenBurnPreviewFormatter implements TransactionPreviewFormatter {
      }
 }
 
-class NFTokenAcceptOfferPreviewFormatter implements TransactionPreviewFormatter {
+class NFTokenAcceptOfferPreviewFormatter extends BaseTransactionPreviewFormatter {
      getSummary(tx: any, accountInfo?: any) {
           const hasSellOffer = !!tx.SellOffer;
           const hasBuyOffer = !!tx.BuyOffer;
@@ -1514,7 +1559,7 @@ class NFTokenAcceptOfferPreviewFormatter implements TransactionPreviewFormatter 
      }
 }
 
-class NFTokenCancelOfferPreviewFormatter implements TransactionPreviewFormatter {
+class NFTokenCancelOfferPreviewFormatter extends BaseTransactionPreviewFormatter {
      getSummary(tx: any, accountInfo?: any) {
           const offerCount = tx.NFTokenOffers?.length || 0;
           return {

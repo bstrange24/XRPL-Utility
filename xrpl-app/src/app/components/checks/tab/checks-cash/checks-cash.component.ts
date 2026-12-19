@@ -19,14 +19,14 @@ import { FocusBorderDirective } from '../../../../services/shared/focus-border/f
 import { CurrencyStoreService } from '../../../../services/currency/currency-store/currency-store.service';
 import { XrplTxOptionsStore } from '../../../shared/stores/xrpl-tx-options.store';
 import { InputIconsComponent } from '../../../shared/input-icons/input-icons.component';
-import { ValidationErrorsComponent } from '../../../shared/validation-errors/validation-errors.component';
 import { CheckValidatorService } from '../../../../services/shared/validators/check-validator/check-validator.service';
 import * as xrpl from 'xrpl';
+import { CheckUtilService } from '../../../../services/checks/checks-util/check-util.service';
 
 @Component({
      selector: 'app-checks-cash',
      standalone: true,
-     imports: [CommonModule, FormsModule, FieldHelperComponent, FocusBorderDirective, NgIcon, LucideAngularModule, ToggleSliderComponent, SelectSearchDropdownComponent, MatSlideToggleModule, ValidationErrorsComponent, InputIconsComponent, ErrorMessageComponent],
+     imports: [CommonModule, FormsModule, FieldHelperComponent, FocusBorderDirective, NgIcon, LucideAngularModule, ToggleSliderComponent, SelectSearchDropdownComponent, MatSlideToggleModule, InputIconsComponent, ErrorMessageComponent],
      templateUrl: './checks-cash.component.html',
      styleUrl: './checks-cash.component.css',
      changeDetection: ChangeDetectionStrategy.OnPush,
@@ -42,22 +42,36 @@ export class ChecksCashComponent {
      private readonly currencyStoreService = inject(CurrencyStoreService);
      private readonly xrplTxOptionsStore = inject(XrplTxOptionsStore);
      public readonly checkValidatorService = inject(CheckValidatorService);
+     public readonly checkUtilService = inject(CheckUtilService);
 
      constructor() {
           // Emit overall validation status whenever relevant signals change
           effect(() => {
                this.canCashCheckChange.emit(this.canCashCheck());
           });
+
+          effect(() => {
+               this.validationErrorsChange.emit(this.validationErrorMessagesForCash());
+          });
+
+          effect(() => {
+               this.resetTrigger();
+               this.checkSearchQuery.set('');
+               this.checkInteracted.set(false);
+               this.isCheckValid.set(true);
+          });
      }
 
      // Input
      showEnableTrustline = input<boolean>(false);
+     resetTrigger = input<number>(0);
 
      // Outputs
      checkItems = output<SelectItem | null>();
      checkSelected = output<SelectItem | null>();
      selectedCheckItem = output<SelectItem | null>();
      canCashCheckChange = output<boolean>();
+     validationErrorsChange = output<string[]>();
 
      // Helper Items
      readonly checkCashSelectorHelperItems = AppConstants.CHECK_CASH_SELECTOR_HELPER_ITEMS;
@@ -96,25 +110,13 @@ export class ChecksCashComponent {
           if (!item?.id) {
                this.checkSearchQuery.set('');
                this.checkInteracted.set(false);
-               this.checksStoreService.setField('checkIdField', '');
-               this.checksStoreService.setField('checkCreator', '');
-               this.checksStoreService.setField('amount', '');
-               this.checksStoreService.setField('totalCheckAmount', '');
-               this.currencyStoreService?.setField('currencyCode', '');
-               this.currencyStoreService?.setField('currencyIssuer', '');
-               this.xrplTxOptionsStore?.setField('showEnableTrustline', false);
+               this.checkUtilService.clearSelectedCheck();
                return;
           }
 
           const check = this.checksStoreService.cashableChecks().find(check => check.id === item.id);
           if (!check) {
-               this.checksStoreService.setField('checkIdField', '');
-               this.checksStoreService.setField('checkCreator', '');
-               this.checksStoreService.setField('amount', '');
-               this.checksStoreService.setField('totalCheckAmount', '');
-               this.currencyStoreService?.setField('currencyCode', '');
-               this.currencyStoreService?.setField('currencyIssuer', '');
-               this.xrplTxOptionsStore?.setField('showEnableTrustline', false);
+               this.checkUtilService.clearSelectedCheck();
                return;
           }
 

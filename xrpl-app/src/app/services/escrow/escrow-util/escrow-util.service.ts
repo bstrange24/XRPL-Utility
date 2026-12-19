@@ -71,13 +71,13 @@ export class EscrowUtilService {
 
           const mapped = await Promise.all(
                filtered.map(async (obj: any): Promise<EscrowDataForUI> => {
-                    let EscrowSequence: number | null = null;
+                    let EscrowSequence: number | null = obj.Sequence || null;
 
-                    if (obj.PreviousTxnID) {
+                    if (!EscrowSequence && obj.PreviousTxnID) {
                          try {
                               const sequenceTx = await this.xrplCache.getTxCached(obj.PreviousTxnID, 90);
 
-                              EscrowSequence = sequenceTx?.result?.tx_json?.Sequence ?? sequenceTx?.result?.tx_json?.TicketSequence ?? null;
+                              EscrowSequence = sequenceTx?.result?.tx_json?.Sequence || sequenceTx?.result?.tx_json?.TicketSequence || null;
                          } catch (error: any) {
                               console.warn(`Failed to fetch escrow sequence for ${obj.PreviousTxnID}:`, error.message);
                          }
@@ -141,11 +141,11 @@ export class EscrowUtilService {
 
      async loadAllEscrows(accountObjects: xrpl.AccountObjectsResponse): Promise<any[]> {
           const rawEscrows = (accountObjects.result.account_objects ?? [])
-               .filter(obj => obj.LedgerEntryType === 'Escrow' && (obj.FinishAfter || obj.CancelAfter))
+               .filter(obj => obj.LedgerEntryType === 'Escrow')
                .map(async (obj: any) => {
-                    let EscrowSequence: number | null = null;
+                    let EscrowSequence: number | null = obj.Sequence || null;
 
-                    if (obj.PreviousTxnID) {
+                    if (!EscrowSequence && obj.PreviousTxnID) {
                          try {
                               const tx = await this.xrplCache.getTxCached(obj.PreviousTxnID, 90);
                               EscrowSequence = tx.result.tx_json.Sequence ? tx.result.tx_json.Sequence : tx.result.tx_json.TicketSequence;
@@ -162,6 +162,9 @@ export class EscrowUtilService {
                          EscrowSequence,
                          CancelAfter: obj.CancelAfter,
                          FinishAfter: obj.FinishAfter,
+                         Condition: obj.Condition,
+                         DestinationTag: obj.DestinationTag,
+                         TxHash: obj.PreviousTxnID,
                     };
                });
 
@@ -170,23 +173,40 @@ export class EscrowUtilService {
 
      escrowItems(escrows: any[], address: string, isCancel: boolean): EscrowDropdownItem[] {
           return escrows
-               .filter(e => (isCancel ? e.Sender === address : e.Destination === address))
+               .filter(e => e.manual || (isCancel ? e.Sender === address : e.Destination === address))
+               .filter(e => e.EscrowSequence != null)
                .map(e => {
                     const amt = this.formatEscrowAmount(e.Amount);
 
                     return {
-                         id: e.EscrowSequence?.toString() ?? 'unknown',
+                         id: `${e.Sender}:${e.EscrowSequence}`,
                          display: `${amt} ${isCancel ? '→' : '←'} ${isCancel ? e.Destination : e.Sender}`,
-                         secondary: `Seq: ${e.EscrowSequence ?? '?'} • ${isCancel ? 'You created' : 'Sent to you'}`,
+                         secondary: `Seq: ${e.EscrowSequence ?? '?'} • ${e.manual ? 'Looked up' : isCancel ? 'You created' : 'Sent to you'}`,
+                         title: 'Escrow',
+                         icon: 'signal',
+                         badge: amt,
+                         badgeTone: 'blue',
+                         detailFields: isCancel
+                              ? [
+                                   { label: 'Escrow Sequence ID', value: String(e.EscrowSequence ?? '?') },
+                                   { label: 'Escrow Amount', value: amt },
+                                   { label: 'Escrow Creator', value: e.Sender || 'Unknown' },
+                                   { label: 'Destination', value: e.Destination || 'Unknown' },
+                                ]
+                              : [
+                                   { label: 'Escrow Sequence ID', value: String(e.EscrowSequence ?? '?') },
+                                   { label: 'Escrow Amount', value: amt },
+                                   { label: 'Escrow Owner', value: e.Sender || 'Unknown' },
+                                ],
                     };
                });
      }
 
-     selectedEscrowItem(escrowItems: EscrowDropdownItem[], sequenceNumber: string | number | null | undefined): EscrowDropdownItem | null {
+     selectedEscrowItem(escrowItems: EscrowDropdownItem[], sequenceNumber: string | number | null | undefined, owner = ''): EscrowDropdownItem | null {
           if (!sequenceNumber) return null;
 
           const seqStr = sequenceNumber.toString();
-          return escrowItems.find(i => i.id === seqStr) ?? null;
+          return escrowItems.find(i => i.id === `${owner}:${seqStr}`) ?? null;
      }
 
      async findEscrowAndOwner(escrowObjects: xrpl.AccountObjectsResponse, escrowSequenceNumberField: string) {
@@ -366,8 +386,7 @@ export class EscrowUtilService {
 
      onEscrowSelected(item: SelectItem | null) {
           if (item) {
-               const id = item?.id || '';
-               this.escrowStoreService.setField('escrowSequenceNumber', id);
+               this.escrowStoreService.setField('escrowSequenceNumber', item.id?.split(':').pop() || '');
 
                const parts = item.display?.split(' ') || [];
                this.escrowStoreService.setField('escrowOwner', parts[3] || '');
@@ -378,8 +397,7 @@ export class EscrowUtilService {
 
      onEscrowSelectedInUi(item: any | null) {
           if (item) {
-               const id = item?.id || '';
-               this.escrowStoreService.setField('escrowSequenceNumber', id);
+               this.escrowStoreService.setField('escrowSequenceNumber', item.EscrowSequence?.toString() || '');
                if (item.amount.split(' ').length > 2) {
                     this.escrowStoreService.setField('amount', item?.amount?.split(' ')[0] || '');
                     this.currencyStoreService.setField('currencyCode', this.utilsService.encodeIfNeeded(item?.amount?.split(' ')[1]) || '');
@@ -388,6 +406,9 @@ export class EscrowUtilService {
                     this.escrowStoreService.setField('amount', item?.amount?.split(' ')[0] || '');
                }
                this.escrowStoreService.setField('escrowOwner', item.sender || '');
+               const selected = this.escrowStoreService.allEscrowsRaw().find(e => e.Sender === item.sender && String(e.EscrowSequence) === String(item.EscrowSequence));
+               this.escrowStoreService.setField('condition', selected?.Condition || '');
+               this.escrowStoreService.setField('fulfillment', '');
           }
      }
 

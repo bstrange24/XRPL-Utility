@@ -6,7 +6,7 @@ import { XrplTxOptionsState } from '../../shared/stores/xrpl-tx-options.store';
 
 export type DidTxType = 'setDid' | 'deleteDid';
 export type DidTab = 'setDid' | 'deleteDid';
-export type DidField = 'didData' | 'uriData' | 'createdDids' | 'existingDid' | 'didDocumentData' | 'regularKeySigningEnabled';
+export type DidField = 'didData' | 'uriData' | 'createdDids' | 'existingDid' | 'didDocumentData' | 'regularKeySigningEnabled' | 'didFieldsDirty';
 
 export interface ExistingDid {
      index: string;

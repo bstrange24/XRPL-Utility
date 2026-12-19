@@ -127,4 +127,26 @@ describe('TransactionParserService', () => {
     expect(result.status).toBe('failed');
     expect(result.summary.title).toBe('Credential Not Accepted');
   });
+
+  it('should parse direct XRPL engine errors as failed transaction results', () => {
+    const result = service.parse(
+      {
+        engine_result: 'tecNO_PERMISSION',
+        engine_result_message: 'No permission',
+        tx_json: {
+          TransactionType: 'Payment',
+          Account: 'rSender',
+          Destination: 'rReceiver',
+          Amount: '1000000',
+        },
+      },
+      'https://example.com/',
+    );
+
+    expect(result.status).toBe('failed');
+    expect(result.transactionType).toBe('Payment');
+    expect(result.summary.title).toBe('Transaction Failed');
+    expect(result.summary.description).toContain('tecNO_PERMISSION');
+    expect(result.errors).toContain('tecNO_PERMISSION (No permission)');
+  });
 });

@@ -6,7 +6,6 @@ import { LucideAngularModule } from 'lucide-angular';
 import { FocusBorderDirective } from '../../../../services/shared/focus-border/focus-border.directive';
 import { FieldHelperComponent } from '../../../shared/field-helper/field-helper.component';
 import { InputIconsComponent } from '../../../shared/input-icons/input-icons.component';
-import { ValidationErrorsComponent } from '../../../shared/validation-errors/validation-errors.component';
 import { SelectItem, SelectSearchDropdownComponent } from '../../../shared/ui-components/select-search-dropdown/select-search-dropdown.component';
 import { CurrencyStoreService } from '../../../../services/currency/currency-store/currency-store.service';
 import { AmountValidatorService } from '../../../../services/shared/validators/amount-validator/amount-validator.service';
@@ -36,7 +35,7 @@ import { MptUtilService } from '../../../../services/mpt/mpt-util/mpt-util.servi
 @Component({
      selector: 'app-vault-deposit-withdraw',
      standalone: true,
-     imports: [CommonModule, FormsModule, FocusBorderDirective, FieldHelperComponent, LucideAngularModule, NgIcon, SelectSearchDropdownComponent, ValidationErrorsComponent, InputIconsComponent],
+     imports: [CommonModule, FormsModule, FocusBorderDirective, FieldHelperComponent, LucideAngularModule, NgIcon, SelectSearchDropdownComponent, InputIconsComponent],
      templateUrl: './vault-deposit-withdrawl.component.html',
      styleUrl: './vault-deposit-withdrawl.component.css',
      changeDetection: ChangeDetectionStrategy.OnPush,
@@ -120,6 +119,7 @@ export class VaultDepositWithdrawComponent {
 
      // Outputs to parent
      readonly canDepositWithdrawChange = output<boolean>();
+     readonly validationErrorsChange = output<string[]>();
      readonly searchQueryChange = output<string>();
      readonly destinationChange = output<any>();
      readonly performAction = output<void>();
@@ -129,6 +129,7 @@ export class VaultDepositWithdrawComponent {
           // Emit validation status changes
           effect(() => {
                this.canDepositWithdrawChange.emit(this.canDepositWithdraw());
+               this.validationErrorsChange.emit(this.validationErrorMessages());
           });
 
           effect(() => {

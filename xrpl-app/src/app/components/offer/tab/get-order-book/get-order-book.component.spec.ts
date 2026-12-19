@@ -33,7 +33,16 @@ describe('GetOrderBookTabComponent', () => {
      const mockIssuerItem: SelectItem = { id: 'rIssuer1', display: 'rIssuer1' };
 
      beforeEach(async () => {
-          offerStoreServiceSpy = {};
+          offerStoreServiceSpy = {
+               weWantCurrency: signal(''),
+               weSpendCurrency: signal('XRP'),
+               weWantIssuer: signal(''),
+               weSpendIssuer: signal(''),
+               isOrderBookLoading: signal(false),
+               setField: jasmine.createSpy('setField').and.callFake((field: string, value: any) => {
+                    if (field in offerStoreServiceSpy) offerStoreServiceSpy[field].set(value);
+               }),
+          };
 
           viewSpy = {
                weWantCurrencyItems: signal(mockCurrencyItems),
@@ -67,6 +76,27 @@ describe('GetOrderBookTabComponent', () => {
 
      it('should create', () => {
           expect(component).toBeTruthy();
+     });
+
+     it('should hide XRP issuer fields and show issued-currency issuer fields', () => {
+          offerStoreServiceSpy.setField('weWantCurrency', 'XRP');
+          offerStoreServiceSpy.setField('weSpendCurrency', 'APEX');
+          expect(component.shouldShowWeWantIssuer()).toBeFalse();
+          expect(component.shouldShowWeSpendIssuer()).toBeTrue();
+     });
+
+     it('should keep currency and issuer validation untouched initially', () => {
+          expect(component.orderBookInteracted()).toBeFalse();
+          expect(component.isWeWantCurrencyValid()).toBeTrue();
+          expect(component.isWeWantIssuerValid()).toBeTrue();
+     });
+
+     it('should record invalid currency and issuer validation', () => {
+          component.orderBookInteracted.set(true);
+          component.onWeWantCurrencyValidationChange(false);
+          component.onWeWantIssuerValidationChange(false);
+          expect(component.isWeWantCurrencyValid()).toBeFalse();
+          expect(component.isWeWantIssuerValid()).toBeFalse();
      });
 
      describe('Outputs', () => {

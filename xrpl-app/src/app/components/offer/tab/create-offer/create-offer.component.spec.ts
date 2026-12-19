@@ -37,11 +37,19 @@ describe('CreateOfferTabComponent', () => {
           offerStoreServiceSpy = {
                weWantAmount: signal(''),
                weSpendAmount: signal(''),
+               weWantCurrency: signal(''),
+               weSpendCurrency: signal('XRP'),
+               weWantIssuer: signal(''),
+               weSpendIssuer: signal(''),
                isPassive: signal(false),
                isFillOrKill: signal(false),
                isMarketOrder: signal(false),
                insufficientLiquidityWarning: signal(false),
-               setField: jasmine.createSpy('setField'),
+               setField: jasmine.createSpy('setField').and.callFake((field: string, value: any) => {
+                    if (field in offerStoreServiceSpy) {
+                         offerStoreServiceSpy[field].set(value);
+                    }
+               }),
           };
 
           viewSpy = {
@@ -78,6 +86,74 @@ describe('CreateOfferTabComponent', () => {
 
      it('should create', () => {
           expect(component).toBeTruthy();
+     });
+
+      it('should reset amount interaction state without showing empty-field errors', () => {
+           component.weWantAmountTouched.set(true);
+           component.weSpendAmountTouched.set(true);
+           component.createInteracted.set(true);
+           fixture.componentRef.setInput('amountResetTrigger', 1);
+           fixture.detectChanges();
+           expect(component.weWantAmountTouched()).toBeFalse();
+           expect(component.weSpendAmountTouched()).toBeFalse();
+           expect(component.createInteracted()).toBeFalse();
+           expect(component.validationErrorMessages()).toEqual([]);
+      });
+
+      describe('issuer visibility', () => {
+           it('should hide both issuer fields when both currencies are XRP', () => {
+                component.offerStoreService.setField('weWantCurrency', 'XRP');
+                component.offerStoreService.setField('weSpendCurrency', 'XRP');
+                expect(component.shouldShowWeWantIssuer()).toBeFalse();
+                expect(component.shouldShowWeSpendIssuer()).toBeFalse();
+           });
+
+           it('should show only the issued side after inversion', () => {
+                component.offerStoreService.setField('weWantCurrency', 'XRP');
+                component.offerStoreService.setField('weSpendCurrency', 'APEX');
+                expect(component.shouldShowWeWantIssuer()).toBeFalse();
+                expect(component.shouldShowWeSpendIssuer()).toBeTrue();
+           });
+
+           it('should keep the issuer under the non-XRP side after currency inversion', () => {
+                component.offerStoreService.setField('weWantCurrency', 'APEX');
+                component.offerStoreService.setField('weSpendCurrency', 'XRP');
+                expect(component.shouldShowWeWantIssuer()).toBeTrue();
+                expect(component.shouldShowWeSpendIssuer()).toBeFalse();
+
+                component.offerStoreService.setField('weWantCurrency', 'XRP');
+                component.offerStoreService.setField('weSpendCurrency', 'APEX');
+                expect(component.shouldShowWeWantIssuer()).toBeFalse();
+                expect(component.shouldShowWeSpendIssuer()).toBeTrue();
+           });
+      });
+
+     describe('inline validation', () => {
+          it('should mark empty touched amounts as invalid', () => {
+               component.weWantAmountTouched.set(true);
+               component.weSpendAmountTouched.set(true);
+               expect(component.isWeWantAmountInvalid()).toBeTrue();
+               expect(component.isWeSpendAmountInvalid()).toBeTrue();
+               expect(component.amountValidationErrors()).toContain('Amount – Taker Gets is required.');
+               expect(component.amountValidationErrors()).toContain('Amount – Taker Pays is required.');
+          });
+
+          it('should mark invalid amount text as positive-number errors', () => {
+               component.weWantAmountTouched.set(true);
+               component.offerStoreService.setField('weWantAmount', '-10');
+               expect(component.isWeWantAmountInvalid()).toBeTrue();
+               expect(component.amountValidationErrors()).toContain('Amount – Taker Gets must be a positive number.');
+          });
+
+          it('should add currency and issuer validation errors after interaction', () => {
+               component.createInteracted.set(true);
+               component.onWeWantCurrencyValidationChange(false);
+               component.onWeSpendIssuerValidationChange(false);
+               component.offerStoreService.setField('weWantCurrency', 'USD');
+               component.offerStoreService.setField('weSpendCurrency', 'USD');
+               expect(component.validationErrorMessages()).toContain('No matching currency code found.');
+               expect(component.validationErrorMessages()).toContain('Issuer address is invalid.');
+          });
      });
 
      describe('Outputs', () => {

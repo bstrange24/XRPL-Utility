@@ -1,40 +1,47 @@
-<div class="permission-domain-delete-workflow">
+<div class="card-stack card-stack--flush card-stack--divided">
+     @if (permissionedDomainStoreService.createdPermissionedDomains().length === 0) {
+     <div class="card-section card-section--divided">
+          <div class="stack">
+               <h4 class="section-heading">
+                    <ng-icon name="heroShieldCheck" size="18" class="text-green-700" />
+                    No Permissioned Domains
+               </h4>
+               <div class="rounded-xl border border-amber-200 bg-amber-50 p-4 text-sm text-amber-800">This wallet has no Permissioned Domains to delete. Use the Set Permissioned Domain tab to create one.</div>
+          </div>
+     </div>
+     } @else {
      <!-- Permission Domain Selector Card -->
-     @if (permissionedDomainStoreService.createdPermissionedDomains().length > 0) {
-     <section class="workflow-section">
-          <h4 class="section-heading">
-               <!-- <lucide-icon name="scroll-text" class="section-heading-icon-tan"></lucide-icon> -->
-               <ng-icon name="heroShieldCheck" size="18" class="text-green-700" />
-               Permission Domain Details
-          </h4>
+     <div class="card-section card-section--divided">
+          <div class="stack">
+               <h4 class="section-heading">
+                    <!-- <lucide-icon name="scroll-text" class="section-heading-icon-tan"></lucide-icon> -->
+                    <ng-icon name="heroShieldCheck" size="18" class="text-green-700" />
+                    Permission Domain Details
+               </h4>
 
-          <!-- Permission Domain dropdown -->
-          <div class="field-label">
-               <label for="selectPDomainToDelete" class="label-primary"> Select Permissioned Domain to Delete </label>
+               <div class="space-y-2">
+                    <div>
+                         <!-- Permission Domain dropdown -->
+                         <div class="field-label">
+                              <label for="selectPDomainToDelete" class="label-primary"> Select Permissioned Domain to Delete </label>
+                         </div>
+
+                         <div class="flex items-center gap-2">
+                              <p class="text-secondary">Select an existing permissioned domain attached to the current wallet.</p>
+                              <button type="button" (click)="togglePDomainSelectorHelper()" class="text-gray-400 hover:text-gray-600 pb-2">
+                                   <ng-icon name="heroQuestionMarkCircle" size="14" />
+                              </button>
+                         </div>
+
+                         <app-select-search-dropdown [items]="permissionedDomainViewModelService.domainItems()" [value]="permissionedDomainViewModelService.selectedDomainItem()" [optionCardMode]="true" (searchQueryChange)="handleSearchQueryChange($event)" (valueChange)="handleDomainSelected($event)" (isValid)="onDomainValidationChange($event)" placeholder="Search by Domain ID..." emptyMessage="No domains found"> </app-select-search-dropdown>
+                    </div>
+                    <app-field-helper title="Select Permissioned Domain" [items]="pDomainDeleteSelectorHelperItems" [show]="showPDomainDeleteSelectorHelper" />
+               </div>
           </div>
-
-          <div class="flex items-center gap-2">
-               <p class="text-secondary">Select an existing permissioned domain attached to the current wallet.</p>
-               <button type="button" (click)="togglePDomainSelectorHelper()" class="text-gray-400 hover:text-gray-600 pb-2">
-                    <ng-icon name="heroQuestionMarkCircle" size="14" />
-               </button>
-          </div>
-
-          <app-select-search-dropdown
-               [items]="permissionedDomainViewModelService.domainItems()"
-               [value]="permissionedDomainViewModelService.selectedDomainItem()"
-               (searchQueryChange)="handleSearchQueryChange($event)"
-               (valueChange)="handleDomainSelected($event)"
-               (isValid)="onDomainValidationChange($event)"
-               placeholder="Search by Domain ID..."
-               emptyMessage="No domains found"
-          >
-          </app-select-search-dropdown>
-          <app-field-helper title="Select Permissioned Domain" [items]="pDomainDeleteSelectorHelperItems" [show]="showPDomainDeleteSelectorHelper" />
-     </section>
+     </div>
 
      <!-- Selected Domain ID -->
-     @if (permissionedDomainStoreService.selectedDomainId()) {
+     <!-- @if (permissionedDomainStoreService.selectedDomainId()) {
      <section class="workflow-section">
           <div class="field-label">
                <label for="domainID" class="label-primary"> Domain ID </label>
@@ -52,7 +59,6 @@
           </div>
           <app-field-helper title="Domain ID" [items]="pDomainIdHelperItems" [show]="showPDomainIdHelper" />
      </section>
-     } }
+     }  -->
+     }
 </div>
-
-<app-validation-errors [errors]="validationErrorMessages()" title="Permissioned Domain delete validation issues:" />

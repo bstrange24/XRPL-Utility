@@ -19,17 +19,25 @@ import { ToggleSliderComponent } from '../../shared/toggle-slider/toggle-slider.
 import { FieldHelperComponent } from '../../shared/field-helper/field-helper.component';
 import { FocusBorderDirective } from '../../../services/shared/focus-border/focus-border.directive';
 import { NgIcon } from '@ng-icons/core';
+import { ValidationErrorsComponent } from '../../shared/validation-errors/validation-errors.component';
 
 @Component({
      selector: 'app-conditional-escrow',
      standalone: true,
-     imports: [CommonModule, FormsModule, LucideAngularModule, ButtonTooltipComponent, OverlayModule, TransactionPreviewComponent, ExecutionTimeDisplayComponent, TabMenuWithInfoComponent, WarningMessageComponent, MatSlideToggleModule, TransactionOptionsComponent, EscrowsCreateComponent, EscrowsCancelComponent, EscrowsFinishComponent, ToggleSliderComponent, FieldHelperComponent, FocusBorderDirective, NgIcon],
+     imports: [CommonModule, FormsModule, LucideAngularModule, ButtonTooltipComponent, OverlayModule, TransactionPreviewComponent, ExecutionTimeDisplayComponent, TabMenuWithInfoComponent, WarningMessageComponent, MatSlideToggleModule, TransactionOptionsComponent, EscrowsCreateComponent, EscrowsCancelComponent, EscrowsFinishComponent, ToggleSliderComponent, FieldHelperComponent, FocusBorderDirective, NgIcon, ValidationErrorsComponent],
      templateUrl: './conditional-escrow.component.html',
      styleUrl: './conditional-escrow.component.css',
      changeDetection: ChangeDetectionStrategy.OnPush,
 })
 export class ConditionalEscrowComponent extends EscrowBaseComponent {
      override readonly isConditional = true;
+     readonly validationErrors = signal<string[]>([]);
+     readonly validationTitle = signal('Escrow validation issues:');
+
+     handleValidationErrors(errors: string[], title: string): void {
+          this.validationErrors.set(errors);
+          this.validationTitle.set(title);
+     }
 
      // Signals + setters for two-way binding with Condition / Fulfillment fields
      readonly conditionSignal = signal<string>('');
@@ -78,7 +86,6 @@ export class ConditionalEscrowComponent extends EscrowBaseComponent {
      protected override clearInputFields(): void {
           this.conditionSignal.set('');
           this.fulfillmentSignal.set('');
-          this.escrowStoreService.setField('condition', '');
-          this.escrowStoreService.setField('fulfillment', '');
+          this.clearEscrowFields();
      }
 }

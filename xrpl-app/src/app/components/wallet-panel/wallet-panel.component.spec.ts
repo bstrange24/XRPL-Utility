@@ -17,6 +17,7 @@ import { CdkDragDrop } from '@angular/cdk/drag-drop';
 import { provideNoopAnimations } from '@angular/platform-browser/animations';
 import { LUCIDE_ICONS, LucideAngularModule, LucideIconProvider, icons } from 'lucide-angular';
 import { BehaviorSubject } from 'rxjs';
+import { DialogService } from '../../services/shared/dialog/dialog.service';
 
 // Mock Client
 const mockClient = {
@@ -49,6 +50,7 @@ describe('WalletPanelComponent', () => {
      let xrplService: any;
      let themeService: any;
      let trustlineCurrencyService: any;
+     let dialogService: any;
 
      // Mock data
      const mockWallets: Wallet[] = [
@@ -134,6 +136,7 @@ describe('WalletPanelComponent', () => {
                resetCurrentStepToIdle: jasmine.createSpy('resetCurrentStepToIdle'),
                setTxResultSignal: jasmine.createSpy('setTxResultSignal'),
                setWalletOperationResult: jasmine.createSpy('setWalletOperationResult'),
+               setWalletOperationFailure: jasmine.createSpy('setWalletOperationFailure'),
           };
 
           toastService = {
@@ -179,6 +182,12 @@ describe('WalletPanelComponent', () => {
                darkMode$: new BehaviorSubject(false),
           };
 
+          dialogService = {
+               openLoading: jasmine.createSpy('openLoading').and.returnValue({
+                    close: jasmine.createSpy('close'),
+               }),
+          };
+
           await TestBed.configureTestingModule({
                imports: [WalletPanelComponent],
                providers: [
@@ -196,6 +205,7 @@ describe('WalletPanelComponent', () => {
                     { provide: TrustlineCurrencyService, useValue: trustlineCurrencyService },
                     { provide: XrplService, useValue: xrplService },
                     { provide: ThemeService, useValue: themeService },
+                    { provide: DialogService, useValue: dialogService },
                ],
           })
                .overrideComponent(WalletPanelComponent, {
@@ -621,6 +631,42 @@ describe('WalletPanelComponent', () => {
                await component.generateNewAccount();
 
                expect(toastService.error).toHaveBeenCalled();
+          });
+
+          it('should generate multiple wallets and add each through the existing refresh flow', async () => {
+               component.walletGenerationCount = 3;
+
+               await component.generateNewAccounts();
+
+               expect(walletGeneratorService.generateWallet).toHaveBeenCalledTimes(3);
+               expect(walletDataService.refreshWallets).toHaveBeenCalledTimes(3);
+               expect(txUiService.setWalletOperationResult).toHaveBeenCalledTimes(3);
+               expect(toastService.success).toHaveBeenCalledWith(
+                    'Generated 3 wallets successfully!',
+                    jasmine.any(String),
+                    false
+               );
+          });
+
+          it('should cap batch generation at five wallets', async () => {
+               component.walletGenerationCount = 99;
+
+               await component.generateNewAccounts();
+
+               expect(component.walletGenerationCount).toBe(5);
+               expect(walletGeneratorService.generateWallet).toHaveBeenCalledTimes(5);
+          });
+
+          it('should expose the batch wallet count control', () => {
+               const countInput = fixture.nativeElement.querySelector('input[aria-label="Number of wallets to generate"]');
+               const generateButton = fixture.nativeElement.querySelector('button[aria-label="Generate multiple wallets"]');
+
+               expect(countInput).toBeTruthy();
+               expect(countInput.min).toBe('1');
+               expect(countInput.max).toBe('5');
+               expect(generateButton).toBeTruthy();
+               const buttons = Array.from(fixture.nativeElement.querySelectorAll('button')) as HTMLButtonElement[];
+               expect(buttons.some(button => button.textContent?.includes('Generate New Wallet'))).toBeTrue();
           });
 
           it('should update button loading state', async () => {

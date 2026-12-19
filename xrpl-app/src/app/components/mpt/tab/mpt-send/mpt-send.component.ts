@@ -15,12 +15,11 @@ import { MptAuthorizeValidatorService } from '../../../../services/shared/valida
 import { AppConstants } from '../../../../core/app.constants';
 import { FieldHelperComponent } from '../../../shared/field-helper/field-helper.component';
 import { InputIconsComponent } from '../../../shared/input-icons/input-icons.component';
-import { ValidationErrorsComponent } from '../../../shared/validation-errors/validation-errors.component';
 
 @Component({
      selector: 'app-mpt-send',
      standalone: true,
-     imports: [CommonModule, FormsModule, FieldHelperComponent, LucideAngularModule, SelectSearchDropdownComponent, FocusBorderDirective, NgIcon, ValidationErrorsComponent, InputIconsComponent],
+     imports: [CommonModule, FormsModule, FieldHelperComponent, LucideAngularModule, SelectSearchDropdownComponent, FocusBorderDirective, NgIcon, InputIconsComponent],
      templateUrl: './mpt-send.component.html',
      styleUrl: './mpt-send.component.css',
      changeDetection: ChangeDetectionStrategy.OnPush,
@@ -38,7 +37,15 @@ export class MptSendComponent {
           // Emit validation status changes
           effect(() => {
                this.canSendMptChange.emit(this.mptSendValidator.canSendMpt());
-               this.validationErrorsChange.emit(this.mptSendValidator.getAllValidationErrors());
+               const errors = [...this.mptSendValidator.getAllValidationErrors()];
+               const query = this.mptSearchQuery().trim();
+               if (query && !this.mptStoreService.mptIssuanceId()) {
+                    const queryMatches = this.viewModel.mptItems().some(item =>
+                         item.id === query || item.display.toLowerCase().includes(query.toLowerCase()) || item.secondary.toLowerCase().includes(query.toLowerCase())
+                    );
+                    if (!queryMatches) errors.push('Selected MPT not found in your holdings. Please select a valid MPT from the dropdown or enter a valid MPT Issuance ID.');
+               }
+               this.validationErrorsChange.emit(errors);
           });
      }
 
@@ -77,6 +84,7 @@ export class MptSendComponent {
      showMptDestinationHelper = signal(false);
      showMptAmountHelper = signal(false);
      isFocused = signal(false);
+     readonly mptSearchQuery = signal('');
 
      // Preset amounts
      readonly amountPresets = [10, 100, 1000, 10000, 100000];
@@ -147,6 +155,7 @@ export class MptSendComponent {
      }
 
      onMptSelection(item: SelectItem | null) {
+          this.mptSearchQuery.set('');
           if (!item?.id) {
                this.mptStoreService.setField('mptIssuanceId', '');
                this.mptStoreService.setField('amount', '');
@@ -156,6 +165,10 @@ export class MptSendComponent {
 
           this.mptIssuanceId = item.id;
           this.selectedMPT.emit(item);
+     }
+
+     onMptSearchQueryChange(query: string) {
+          this.mptSearchQuery.set(query);
      }
 
      clearField(field: 'mptIssuanceId' | 'amount' | 'destination') {

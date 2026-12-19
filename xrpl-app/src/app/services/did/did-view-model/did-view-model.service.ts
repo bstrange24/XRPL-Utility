@@ -2,7 +2,6 @@ import { computed, inject, Injectable, signal } from '@angular/core';
 import { WalletManagerService } from '../../wallets/manager/wallet-manager.service';
 import { DidStoreService } from '../did-store/did-store.service';
 import didSchema from '../../../components/did/did-schema.json';
-import * as xrpl from 'xrpl';
 import { UtilsService } from '../../utils/util-service/utils.service';
 import { JsonEditorComponent } from '../../../components/shared/json-editor/json-editor.component';
 import { DidInfoData, DidTab } from '../../../components/did/constants/did.types';
@@ -64,40 +63,19 @@ export class DidViewModelService {
      didDataByteLength = computed(() => {
           const meta = this.didStore.didData().trim();
           if (!meta) return 0;
-
-          try {
-               const hex = xrpl.convertStringToHex(meta);
-               return hex.length / 2;
-          } catch (e) {
-               console.error('Failed to convert DID JSON to hex:', e);
-               return 0;
-          }
+          return new TextEncoder().encode(meta).length;
      });
 
      uriDataByteLength = computed(() => {
           const meta = this.didStore.uriData().trim();
           if (!meta) return 0;
-
-          try {
-               const hex = xrpl.convertStringToHex(meta);
-               return hex.length / 2;
-          } catch (e) {
-               console.error('Failed to convert URI JSON to hex:', e);
-               return 0;
-          }
+          return new TextEncoder().encode(meta).length;
      });
 
      didDocumentDataByteLength = computed(() => {
           const meta = this.didStore.didDocumentData().trim();
           if (!meta) return 0;
-
-          try {
-               const hex = xrpl.convertStringToHex(meta);
-               return hex.length / 2;
-          } catch (e) {
-               console.error('Failed to convert DID Document JSON to hex:', e);
-               return 0;
-          }
+          return new TextEncoder().encode(meta).length;
      });
 
      // Validation flags
@@ -146,6 +124,31 @@ export class DidViewModelService {
           return result.success;
      });
 
+     fieldValidation = computed(() => {
+          const didDocument = this.didStore.didDocumentData();
+          const uri = this.didStore.uriData();
+          const didData = this.didStore.didData();
+
+          const parseObject = (value: string): { valid: boolean; byteLength: number } => {
+               const byteLength = value.trim() ? new TextEncoder().encode(value).length : 0;
+               if (!value.trim()) return { valid: false, byteLength };
+               try {
+                    const parsed = JSON.parse(value);
+                    return { valid: typeof parsed === 'object' && parsed !== null && !Array.isArray(parsed), byteLength };
+               } catch {
+                    return { valid: false, byteLength };
+               }
+          };
+
+          return {
+               didDocument: parseObject(didDocument),
+               uri: parseObject(uri),
+               didData: parseObject(didData),
+               didDataSchemaValid: this.validDidSchema(),
+               syntaxValid: !this.hasJsonSyntaxError(),
+          };
+     });
+
      isDidDataValid = computed(() => {
           return this.didDataIsValid() && !this.hasDidDataJsonError() && this.validDidSchema();
      });
@@ -159,15 +162,21 @@ export class DidViewModelService {
      });
 
      allFieldsValid = computed(() => {
-          const hasDocument = (this.didStoreService.didDocumentData()?.trim() || '').length > 0;
-          const hasUri = (this.didStoreService.uriData()?.trim() || '').length > 0;
-          const hasData = (this.didStoreService.didData()?.trim() || '').length > 0;
+          const validation = this.fieldValidation();
+          const values = [validation.didDocument, validation.uri, validation.didData];
+          if (!values.some(value => value.byteLength > 0)) return false;
+          if (!validation.syntaxValid) return false;
+          if (values.some(value => value.byteLength > 256)) return false;
 
-          // All three must have content
-          if (!hasDocument || !hasUri || !hasData) return false;
+          const didDocumentPresent = validation.didDocument.byteLength > 0;
+          const uriPresent = validation.uri.byteLength > 0;
+          const didDataPresent = validation.didData.byteLength > 0;
 
-          // Plus your existing validation (size, JSON validity, etc.)
-          return !this.hasJsonSyntaxError() && this.didDocumentDataByteLength() <= 256 && this.uriDataByteLength() <= 256 && this.didDataByteLength() <= 256;
+          if (didDocumentPresent && !validation.didDocument.valid) return false;
+          if (uriPresent && !validation.uri.valid) return false;
+          if (didDataPresent && (!validation.didData.valid || !validation.didDataSchemaValid)) return false;
+
+          return true;
      });
 
      setDidDataEditor(editor: JsonEditorComponent) {

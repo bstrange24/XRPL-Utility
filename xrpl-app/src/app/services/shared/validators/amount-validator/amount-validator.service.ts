@@ -115,7 +115,7 @@ export class AmountValidatorService {
 
           const numAmount = Number(amount);
           // Must be a finite number AND between 1 and 250 inclusive
-          return Number.isFinite(numAmount) && numAmount >= 1 && numAmount <= 250;
+          return Number.isInteger(numAmount) && numAmount >= 1 && numAmount <= 250;
      });
 
      isTicketCreateAmountInvalid = computed(() => {
@@ -127,7 +127,7 @@ export class AmountValidatorService {
 
           const numAmount = Number(amount);
           // Invalid if: not a finite number OR less than 1 OR greater than 250
-          return !Number.isFinite(numAmount) || numAmount < 1 || numAmount > 250;
+          return !Number.isInteger(numAmount) || numAmount < 1 || numAmount > 250;
      });
 
      isCheckAmountValid = computed(() => {
@@ -257,6 +257,25 @@ export class AmountValidatorService {
           const input = event.target as HTMLInputElement;
           let value = input.value;
 
+          if (type === 'ticketCreate') {
+               value = value.replace(/\D/g, '').replace(/^0+(?=\d)/, '');
+
+               if (value !== input.value) {
+                    const cursorPosition = input.selectionStart;
+                    input.value = value;
+                    if (cursorPosition !== null) {
+                         input.setSelectionRange(Math.min(cursorPosition, value.length), Math.min(cursorPosition, value.length));
+                    }
+               }
+
+               if (!value) {
+                    this.utilsService.updateAmount('', type);
+               } else {
+                    this.utilsService.updateAmount(value, type);
+               }
+               return;
+          }
+
           // Remove any non-numeric characters except decimal point
           value = value.replace(/[^\d.]/g, '');
 
@@ -315,6 +334,13 @@ export class AmountValidatorService {
      onAmountBlur(event: FocusEvent, type: string): void {
           const input = event.target as HTMLInputElement;
           let value = input.value;
+
+          if (type === 'ticketCreate') {
+               value = value.replace(/\D/g, '').replace(/^0+(?=\d)/, '');
+               input.value = value;
+               this.utilsService.updateAmount(value, type);
+               return;
+          }
 
           if (value && value !== '.' && !Number.isNaN(Number.parseFloat(value))) {
                const num = Number.parseFloat(value);

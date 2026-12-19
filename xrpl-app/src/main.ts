@@ -15,6 +15,7 @@ import {
      Folder,
      LucideAngularModule,
      ScrollText,
+     MapPin,
      Layers,
      ArrowUp,
      ArrowDown,
@@ -103,6 +104,7 @@ import {
      SlidersHorizontal,
 } from 'lucide-angular';
 import {
+     heroSparkles,
      heroArrowDownCircle,
      heroArrowUpCircle,
      heroPencilSquare,
@@ -129,6 +131,8 @@ import {
      heroPlusCircle,
      heroPaperAirplane,
      heroArrowRight,
+     heroArrowUpRight,
+     heroMapPin,
      heroTicket,
      heroClock,
      heroQueueList,
@@ -193,6 +197,7 @@ bootstrapApplication(AppComponent, {
           importProvidersFrom(BrowserAnimationsModule),
           importProvidersFrom(
                LucideAngularModule.pick({
+                    MapPin,
                     Layers,
                     Folder,
                     ArrowUp,
@@ -307,6 +312,7 @@ bootstrapApplication(AppComponent, {
                heroArrowUp,
                heroArrowDown,
                heroArrowsRightLeft,
+               heroSparkles,
                heroArrowDownCircle,
                heroArrowUpCircle,
                heroPencilSquare,
@@ -335,6 +341,8 @@ bootstrapApplication(AppComponent, {
                heroPlusCircle,
                heroPaperAirplane,
                heroArrowRight,
+               heroArrowUpRight,
+               heroMapPin,
                heroTicket,
                heroClock,
                heroQueueList,

@@ -28,13 +28,12 @@ import { PermissionedDomainStoreService } from '../../../../services/permissione
 import { FieldHelperComponent } from '../../../shared/field-helper/field-helper.component';
 import { AppConstants } from '../../../../core/app.constants';
 import { InputIconsComponent } from '../../../shared/input-icons/input-icons.component';
-import { ValidationErrorsComponent } from '../../../shared/validation-errors/validation-errors.component';
 import * as xrpl from 'xrpl';
 
 @Component({
      selector: 'app-checks-create',
      standalone: true,
-     imports: [CommonModule, FormsModule, FocusBorderDirective, FieldHelperComponent, SelectSearchDropdownComponent, NgIcon, ToggleSliderComponent, LucideAngularModule, TransactionOptionsSectionComponent, MatSlideToggleModule, ValidationErrorsComponent, InputIconsComponent],
+     imports: [CommonModule, FormsModule, FocusBorderDirective, FieldHelperComponent, SelectSearchDropdownComponent, NgIcon, ToggleSliderComponent, LucideAngularModule, TransactionOptionsSectionComponent, MatSlideToggleModule, InputIconsComponent],
      templateUrl: './checks-create.component.html',
      styleUrl: './checks-create.component.css',
      changeDetection: ChangeDetectionStrategy.OnPush,
@@ -62,6 +61,10 @@ export class ChecksCreateComponent implements OnDestroy {
           // Emit overall validation status whenever relevant signals change
           effect(() => {
                this.canCreateCheckChange.emit(this.canCreateCheck());
+          });
+
+          effect(() => {
+               this.validationErrorsChange.emit(this.validationErrorMessages());
           });
 
           effect(() => {
@@ -99,6 +102,8 @@ export class ChecksCreateComponent implements OnDestroy {
      issuerSelected = output<SelectItem | null>();
      currencySelected = output<SelectItem | null>();
      canCreateCheckChange = output<boolean>();
+     validationErrorsChange = output<string[]>();
+     destinationValidationChange = output<boolean>();
      performAction = output<void>();
      clearFields = output<void>();
      searchQueryChange = output<string>();
@@ -109,6 +114,8 @@ export class ChecksCreateComponent implements OnDestroy {
 
      // UI Signals
      isDestinationValid = signal(true);
+     isCurrencyValid = signal(true);
+     isIssuerValid = signal(true);
      destinationInteracted = signal(false);
      destinationSearchValue = signal('');
      showCheckCurrencyCodeHelper = signal(false);
@@ -125,13 +132,24 @@ export class ChecksCreateComponent implements OnDestroy {
      }
 
      public async onCurrencySelected(item: SelectItem | null) {
-          const currency = item?.id ?? 'XRP';
+          if (!item) {
+               this.isCurrencyValid.set(false);
+               this.currencyStoreService.setField('currency', '');
+               this.currencyStoreService.setField('currencyCode', '');
+               this.currencyStoreService.setField('issuer', '');
+               this.currencyStoreService.setField('currencyIssuer', '');
+               return;
+          }
+
+          this.isCurrencyValid.set(true);
+          const currency = item.id;
           this.trustlineCurrencyService.selectCurrency(currency, false);
           await this.trustlineUtilService.loadTrustlines(false);
      }
 
      public async onIssuerSelected(item: SelectItem | null) {
           const address = item?.id || '';
+          this.isIssuerValid.set(!item ? false : true);
           this.trustlineCurrencyService.selectIssuer(address, false);
           if (this.currencyStoreService.currency() && address) {
                await this.trustlineUtilService.loadTrustlines(false);
@@ -139,7 +157,18 @@ export class ChecksCreateComponent implements OnDestroy {
      }
 
      onDestinationValidationChange(isValid: boolean) {
-          this.isDestinationValid.set(isValid);
+          if (isValid || this.destinationInteracted()) {
+               this.isDestinationValid.set(isValid);
+          }
+         queueMicrotask(() => this.validationErrorsChange.emit(this.validationErrorMessages()));
+     }
+
+     onCurrencyValidationChange(isValid: boolean) {
+          this.isCurrencyValid.set(isValid);
+     }
+
+     onIssuerValidationChange(isValid: boolean) {
+          this.isIssuerValid.set(isValid);
      }
 
      handleDestinationSearchQueryChange(query: string) {
@@ -151,6 +180,7 @@ export class ChecksCreateComponent implements OnDestroy {
                this.destinationInteracted.set(false);
           }
           this.searchQueryChange.emit(query);
+         queueMicrotask(() => this.validationErrorsChange.emit(this.validationErrorMessages()));
      }
 
      handleDestinationChange(item: any) {
@@ -217,6 +247,8 @@ export class ChecksCreateComponent implements OnDestroy {
 
           if (!destAddr || !this.isDestinationValid()) return false;
           if (!amountStr) return false;
+          if (!this.isCurrencyValid()) return false;
+          if (this.currencyStoreService.currency() !== 'XRP' && !this.isIssuerValid()) return false;
           if (this.amountValidatorService.isCheckAmountInvalid()) return false;
           if (this.currencyStoreService.currency() === 'XRP' && this.amountValidatorService.isAmountOverSpendable(amountStr)) return false;
 
@@ -230,8 +262,17 @@ export class ChecksCreateComponent implements OnDestroy {
           const errors: string[] = [];
           const amountStr = this.checksStoreService.amount()?.trim() ?? '';
 
+           if (!this.isCurrencyValid()) {
+                errors.push('Currency code is invalid.');
+           }
+
+           if (this.currencyStoreService.currency() !== 'XRP' && !this.isIssuerValid()) {
+                errors.push('Issuer address is invalid.');
+           }
+
           // Destination
-          if (!this.isDestinationValid()) {
+          const destinationValue = (this.destinationSearchQuery?.()?.trim() || this.destinationSearchValue().trim());
+          if (destinationValue && !this.isDestinationValid()) {
                errors.push('Destination address is invalid.');
           }
 

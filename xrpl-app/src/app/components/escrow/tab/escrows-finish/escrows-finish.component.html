@@ -1,38 +1,43 @@
-<div class="space-y-6">
+<div class="card-stack card-stack--flush card-stack--divided">
      <!-- Selection Card -->
-     <div class="card-base">
-          <h4 class="section-heading">
-               <lucide-icon name="lock" class="section-heading-icon-green"></lucide-icon>
-               Escrow Details
-          </h4>
+     <div class="card-section card-section--divided">
+          <div class="stack">
+               <h4 class="section-heading">
+                    <lucide-icon name="lock" class="section-heading-icon-green"></lucide-icon>
+                    Escrow Details
+               </h4>
 
-          <!-- Select Escrow -->
-          <div>
-               <div class="field-label">
-                    <label for="selectEscrow" class="label-primary"> Select Escrow to {{ activeTab === 'finishEscrow' ? 'Finish' : 'Cancel' }} <span class="text-red-500">*</span></label>
+               <!-- Select Escrow -->
+               <div class="space-y-2">
+                    <div>
+                         <div class="field-label">
+                              <label for="selectEscrow" class="label-primary"> Select Escrow to {{ activeTab === 'finishEscrow' ? 'Finish' : 'Cancel' }} <span class="text-red-500">*</span></label>
+                         </div>
+
+                         <div class="flex items-center gap-2">
+                              <p class="text-secondary">Select an existing escrow to {{ activeTab === 'finishEscrow' ? 'finish' : 'cancel' }}.</p>
+                              <button type="button" (click)="toggleEscrowSelectorHelper()" class="text-gray-400 hover:text-gray-600 pb-2">
+                                   <ng-icon name="heroQuestionMarkCircle" size="14" />
+                              </button>
+                         </div>
+
+                         <div class="relative">
+                              <app-select-search-dropdown [items]="escrowItems()" [value]="selectedEscrowItem()" [optionCardMode]="true" [showShortAddress]="false" (searchQueryChange)="handleEscrowSearchQueryChange($event)" (valueChange)="onEscrowSelected($event)" (isValid)="onEscrowValidationChange($event)" placeholder="Search by amount, address, or sequence..." emptyMessage="No escrows available" />
+                         </div>
+                    </div>
+                    <app-field-helper title="Select Escrow" [items]="escrowFinishSelectorHelperItems" [show]="showEscrowFinishSelectorHelper" />
                </div>
 
-               <div class="flex items-center gap-2">
-                    <p class="text-secondary">Select an existing escrow to {{ activeTab === 'finishEscrow' ? 'finish' : 'cancel' }}.</p>
-                    <button type="button" (click)="toggleEscrowSelectorHelper()" class="text-gray-400 hover:text-gray-600 pb-2">
-                         <ng-icon name="heroQuestionMarkCircle" size="14" />
-                    </button>
-               </div>
-
-               <div class="relative">
-                    <app-select-search-dropdown [items]="escrowItems()" [value]="selectedEscrowItem()" [showShortAddress]="false" (searchQueryChange)="handleEscrowSearchQueryChange($event)" (valueChange)="onEscrowSelected($event)" (isValid)="onEscrowValidationChange($event)" placeholder="Search by amount, address, or sequence..." emptyMessage="No escrows available" />
-               </div>
-               <app-field-helper title="Select Escrow" [items]="escrowFinishSelectorHelperItems" [show]="showEscrowFinishSelectorHelper" />
+               <app-escrow-lookup (validationErrorsChange)="lookupValidationErrors.set($event)" />
           </div>
      </div>
 
      <!-- Finish Escrow Extra Fields -->
      @if (activeTab === 'finishEscrow' && selectedEscrowItem() && !selectedEscrowIsExpired() && viewModel.selectedEscrowSequence() !== '') {
-     <div class="card-base">
-          <div class="space-y-6">
-               <div class="side-by-side-fields">
-                    <!-- Escrow Sequence ID -->
-                    <div>
+     <div class="card-section card-section--divided">
+          <div class="stack">
+               <!-- <div class="side-by-side-fields">
+                    <div class="field-stack">
                          <div class="field-label">
                               <label for="escrowID" class="label-primary">Escrow Sequence ID</label>
                          </div>
@@ -45,13 +50,12 @@
                          </div>
 
                          <div class="relative">
-                              <input type="text" [ngModel]="escrowStoreService.escrowSequenceNumber()" class="w-full cursor-not-allowed rounded-2xl border border-gray-200 bg-gray-50 px-4 py-3 font-mono text-sm text-gray-700" />
+                              <input type="text" readonly [value]="escrowStoreService.escrowSequenceNumber()" class="w-full cursor-not-allowed rounded-2xl border border-gray-200 bg-gray-50 px-4 py-3 font-mono text-sm text-gray-700" />
                          </div>
                          <app-field-helper title="Escrow Sequence ID" [items]="escrowSequenceHelperItems" [show]="showEscrowSequenceHelper" />
                     </div>
 
-                    <!-- Escrow Owner -->
-                    <div>
+                    <div class="field-stack">
                          <div class="field-label">
                               <label for="escrowOwner" class="label-primary">Escrow Owner</label>
                          </div>
@@ -64,12 +68,11 @@
                          </div>
 
                          <div class="relative">
-                              <input type="text" readonly class="input-disabled" [ngModel]="escrowStoreService.escrowOwner()" />
+                              <input type="text" readonly class="input-disabled" [value]="escrowStoreService.escrowOwner()" />
                          </div>
                          <app-field-helper title="Escrow Owner" [items]="escrowOwnerHelperItems" [show]="showEscrowOwnerHelper" />
                     </div>
 
-                    <!-- Amount -->
                     <div>
                          <div class="field-label">
                               <label for="escrowAmount" class="label-primary">Amount</label>
@@ -87,10 +90,10 @@
                          </div>
                          <app-field-helper title="Escrow Amount" [items]="escrowAmountHelperItems" [show]="showEscrowAmountHelper" />
                     </div>
-               </div>
+               </div> -->
 
                <!-- Condition + Fulfillment (Conditional Escrow Only) -->
-               @if (isConditional) {
+               @if (viewModel.selectedFullEscrow()?.Condition) {
                <div class="side-by-side-fields">
                     <!-- Condition -->
                     <div>
@@ -106,7 +109,7 @@
                          </div>
 
                          <div class="relative">
-                              <input type="text" class="input-base-with-validation" [ngModel]="escrowStoreService.condition()" (ngModelChange)="escrowStoreService.setField('condition', $event)" [class.border-red-500]="escrowValidatorService.hasInvalidCondition() || escrowValidatorService.hasInvalidConditionFulfillmentPair()" />
+                              <input type="text" class="input-base-with-validation" [ngModel]="escrowStoreService.condition()" (ngModelChange)="escrowStoreService.setField('condition', $event)" [ngModelOptions]="{standalone: true}" [class.border-red-500]="escrowValidatorService.hasInvalidCondition() || escrowValidatorService.hasInvalidConditionFulfillmentPair()" />
 
                               @if (escrowValidatorService.hasInvalidCondition()) {
                               <button type="button" (click)="this.escrowStoreService.setField('condition', '')" class="clearInputXmark" aria-label="Clear Condition Field">
@@ -135,7 +138,7 @@
                          </div>
 
                          <div class="relative">
-                              <input type="text" class="input-base-with-validation" [ngModel]="escrowStoreService.fulfillment()" (ngModelChange)="escrowStoreService.setField('fulfillment', $event)" [class.border-red-500]="escrowValidatorService.hasInvalidFulfillment() || escrowValidatorService.hasInvalidConditionFulfillmentPair()" />
+                              <input type="text" class="input-base-with-validation" [ngModel]="escrowStoreService.fulfillment()" (ngModelChange)="escrowStoreService.setField('fulfillment', $event)" [ngModelOptions]="{standalone: true}" [class.border-red-500]="escrowValidatorService.hasInvalidFulfillment() || escrowValidatorService.hasInvalidConditionFulfillmentPair()" />
 
                               @if (showClearFulfillmentButton()) {
                               <button type="button" (click)="escrowStoreService.setField('fulfillment', '')" class="clearInputXmark" aria-label="Clear Fulfillment Field">
@@ -158,8 +161,6 @@
      </div>
      }
 </div>
-
-<app-validation-errors [errors]="validationErrorMessages()" title="Escrow finish validation issues:" />
 
 <!-- Expired Warning -->
 @if ((activeTab === 'cancelEscrow' || activeTab === 'finishEscrow') && selectedEscrowIsExpired()) {

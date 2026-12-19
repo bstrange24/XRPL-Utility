@@ -66,6 +66,7 @@ export class AppComponent extends WalletDestinationBase implements OnInit {
      mobileInspectorOpen = signal(false);
      accountMenuOpen = signal(false);
      walletSearch = signal('');
+     walletGenerationCount = 1;
      inspectorTab = signal<'summary' | 'details' | 'steps'>('summary');
      readonly refreshingAllWalletBalancesState = signal(false);
      readonly allWalletBalancesRefreshStatus = signal('');
@@ -319,6 +320,26 @@ export class AppComponent extends WalletDestinationBase implements OnInit {
           }, 0);
      }
 
+     setWalletGenerationCount(event: Event): void {
+          const value = Number((event.target as HTMLInputElement).value);
+          this.walletGenerationCount = Number.isFinite(value) ? Math.min(5, Math.max(1, Math.trunc(value))) : 1;
+     }
+
+     generateMultipleWalletsFromSelector(): void {
+          this.closeAccountMenu();
+          if (this.isMobileViewport()) {
+               this.mobileWalletDrawerOpen.set(true);
+          } else {
+               this.walletDrawerOpen.set(true);
+          }
+
+          setTimeout(() => {
+               if (!this.walletPanel) return;
+               this.walletPanel.walletGenerationCount = this.walletGenerationCount;
+               void this.walletPanel.generateNewAccounts();
+          }, 0);
+     }
+
      selectMenuWallet(index: number): void {
           const wallet = this.walletManager.wallets()[index];
           if (!wallet) return;
@@ -346,6 +367,14 @@ export class AppComponent extends WalletDestinationBase implements OnInit {
                this.walletDrawerOpen.set(true);
                this.updateDesktopOverlayPosition();
           }
+     }
+
+     returnToAccountSelector(): void {
+          this.closeWalletDrawer();
+          this.mobileInspectorOpen.set(false);
+          this.inspectorOpen.set(false);
+          this.accountMenuOpen.set(true);
+          this.updateDesktopOverlayPosition();
      }
 
      toggleWalletDrawer(): void {
@@ -664,18 +693,6 @@ export class AppComponent extends WalletDestinationBase implements OnInit {
                     review: 'Confirm NFT ID, seller, amount, destination, expiration, and transfer fee.',
                     submit: 'Enable Simulate, then create the sell offer.',
                     notes: 'This creates an NFT sell offer ledger object and reserves ledger owner reserve.',
-               },
-               'nft-offers:sellNftOffer': {
-                    configure: 'Select the NFT and enter the sell amount, destination, expiration, or offer flags.',
-                    review: 'Confirm NFT ID, amount, destination, and expiration.',
-                    submit: 'Enable Simulate, then select Create Sell Offer.',
-                    notes: 'Sell offers create ledger objects and reserve XRP. A destination may restrict who can buy.',
-               },
-               'nft-offers:buyNftOffer': {
-                    configure: 'Select a sell offer and confirm the purchase amount.',
-                    review: 'Confirm NFT ID, owner, sell amount, and destination authorization.',
-                    submit: 'Enable Simulate, then select Buy NFT.',
-                    notes: 'The buyer must hold enough XRP or issued currency and satisfy transfer fees.',
                },
                'nft-offers:cancelNftOffer': {
                     configure: 'Select the NFT offer to cancel.',
@@ -1167,8 +1184,6 @@ export class AppComponent extends WalletDestinationBase implements OnInit {
                burnNft: 'Burn NFT',
                sellNft: 'Sell NFT',
                updateNFTMetadata: 'Update NFT Metadata',
-               buyNftOffer: 'Buy NFT',
-               sellNftOffer: 'Sell NFT',
                cancelNftOffer: 'Cancel NFT Offer',
                createAMM: 'Create AMM',
                depositToAMM: 'Deposit / Withdraw AMM Asset',
@@ -1321,6 +1336,7 @@ export class AppComponent extends WalletDestinationBase implements OnInit {
      @HostListener('document:click', ['$event'])
      onDocumentClick(event: MouseEvent): void {
           const target = event.target as HTMLElement;
+          if (target.closest('.account-selector-wallet-drawer')) return;
           if (!target.closest('.account-selector-wrap') && !target.closest('.account-selector-menu') && !target.closest('.mobile-drawer-actions')) {
                this.closeAccountMenu();
           }

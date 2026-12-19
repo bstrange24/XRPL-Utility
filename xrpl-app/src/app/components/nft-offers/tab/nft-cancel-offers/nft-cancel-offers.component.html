@@ -1,10 +1,11 @@
-<div class="space-y-6">
+<div class="card-stack card-stack--flush card-stack--divided">
      <!-- NFT Offer Details -->
-     <div class="card-base">
-          <h4 class="section-heading">
-               <lucide-icon name="handshake" class="section-heading-icon-green"></lucide-icon>
-               NFT Offer Details
-          </h4>
+     <div class="card-section card-section--divided">
+          <div class="stack">
+               <h4 class="section-heading">
+                    <lucide-icon name="handshake" class="section-heading-icon-green"></lucide-icon>
+                    NFT Offer Details
+               </h4>
 
           <!-- Select Offer to Cancel -->
           <div>
@@ -20,15 +21,16 @@
                </div>
 
                <div class="relative">
-                    <app-select-search-dropdown [items]="nftOffersTransactionViewModelService.offerItems()" [value]="selectedOfferItem()" (searchQueryChange)="handleOfferSearchQueryChange($event)" (valueChange)="onOfferSelected($event)" (isValid)="onOfferSearchValidationChange($event)" placeholder="Search by amount, NFT ID, or offer ID..." emptyMessage="No cancellable offers" />
+                    <app-select-search-dropdown [items]="nftOffersTransactionViewModelService.offerItems()" [value]="selectedOfferItem()" [optionCardMode]="true" (searchQueryChange)="handleOfferSearchQueryChange($event)" (valueChange)="onOfferSelected($event)" (isValid)="onOfferSearchValidationChange($event)" placeholder="Search by amount, NFT ID, or offer ID..." emptyMessage="No cancellable offers" />
                </div>
 
                <app-field-helper title="Selecting an NFT" [items]="selectNftHelperItems" [show]="showSelectNftHelper" />
           </div>
+          </div>
      </div>
 
      <!-- NFT Offer ID -->
-     @if (selectedOfferItem()) {
+     <!-- @if (selectedOfferItem()) {
      <div class="card-base">
           <div class="field-label">
                <label for="nftOfferID" class="label-primary"> NFT Offer ID <span class="text-red-500">*</span> </label>
@@ -54,25 +56,19 @@
                     placeholder="Enter 64-character hex NFT Offer Index"
                />
 
-               <!-- Icons Container -->
                <app-input-icons [isValid]="nftOfferValidatorService.isNftOfferIndexValid() && nftOfferId !== null && nftOfferId !== undefined" [isInvalid]="nftOfferValidatorService.isNftOfferIndexInvalid() && nftOfferId !== nftOfferId && nftOfferId !== undefined" [showClear]="false" (clear)="clearOfferIndex()" />
           </div>
 
-          <!-- Character Counter -->
           @if (nftCreateStoreService.nftOfferId() && nftCreateStoreService.nftOfferId().length > 0) {
           <div class="mt-2 text-xs" [class.text-green-600]="nftCreateStoreService.nftOfferId().length === 64" [class.text-red-600]="nftCreateStoreService.nftOfferId().length !== 64 && nftCreateStoreService.nftOfferId().length> 0">Character count: {{ nftCreateStoreService.nftOfferId().length }} / 64</div>
           }
 
-          <!-- Error Message -->
           @if (nftOfferValidatorService.getNftOfferIndexErrorMessage()) {
           <p class="form-error mt-2">{{ nftOfferValidatorService.getNftOfferIndexErrorMessage() }}</p>
           }
 
-          <!-- Helper Text -->
           <app-field-helper title="NFT Offer Index Guidelines" [items]="offerIndexHelperItems" [show]="showOfferIndexHelper" />
      </div>
-     }
+     } -->
 </div>
 
-<!-- Summary of validation errors -->
-<app-validation-errors [errors]="nftDropdownValidationErrors().concat(nftOfferValidatorService.getAllValidationErrors())" title="NFT offer validation issues:" />

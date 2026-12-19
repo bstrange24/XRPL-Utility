@@ -25,13 +25,12 @@ import { NftSellService } from '../../../../services/shared/validators/nft-offer
 import { FieldHelperComponent } from '../../../shared/field-helper/field-helper.component';
 import { NftOfferValidatorService } from '../../../../services/shared/validators/nft-offer/nft-offer-validator/nft-offer-validator.service';
 import { NftValidatorService } from '../../../../services/shared/validators/nft/nft-validator/nft-validator.service';
-import { ValidationErrorsComponent } from '../../../shared/validation-errors/validation-errors.component';
 import { InputIconsComponent } from '../../../shared/input-icons/input-icons.component';
 
 @Component({
      selector: 'app-nft-sell',
      standalone: true,
-     imports: [CommonModule, FormsModule, LucideAngularModule, SelectSearchDropdownComponent, XrplExpirationInputComponent, MatSlideToggleModule, CurrencyAmountFormComponent, NgIcon, FocusBorderDirective, FieldHelperComponent, ValidationErrorsComponent, InputIconsComponent],
+     imports: [CommonModule, FormsModule, LucideAngularModule, SelectSearchDropdownComponent, XrplExpirationInputComponent, MatSlideToggleModule, CurrencyAmountFormComponent, NgIcon, FocusBorderDirective, FieldHelperComponent, InputIconsComponent],
      templateUrl: './nft-sell.component.html',
      styleUrl: './nft-sell.component.css',
      changeDetection: ChangeDetectionStrategy.OnPush,
@@ -57,9 +56,31 @@ export class NftSellComponent {
      constructor() {
           // Emit validation status changes
           effect(() => {
-               this.canSellNftChange.emit(this.nftSellService.canSellNft());
-               this.validationErrorsChange.emit(this.nftOfferValidatorService.getAllValidationErrors());
+               const balanceError = this.getSellAmountBalanceError();
+               this.canSellNftChange.emit(this.nftSellService.canSellNft() && !balanceError);
+               const errors = this.nftOfferValidatorService.getAllValidationErrors();
+               this.validationErrorsChange.emit(balanceError ? [...errors.filter(error => !error.startsWith('Insufficient balance.')), balanceError] : errors);
           });
+     }
+
+     getSellAmountBalanceError(): string {
+          const amount = Number(this.nftCreateStoreService.amount());
+          if (!Number.isFinite(amount) || amount <= 0) return '';
+
+          const currency = (this.currencyStoreService.currency() || '').trim().toUpperCase();
+          if (currency && currency !== 'XRP') return '';
+
+          const wallet = this.walletManagerService.getSelectedWallet();
+          const spendable = Number(wallet?.spendableXrp);
+          const walletBalance = Number(wallet?.balance);
+          const available = Number.isFinite(spendable) && spendable > 0
+               ? spendable
+               : Number.isFinite(walletBalance) && walletBalance > 0
+                    ? walletBalance
+                    : Number(this.currencyStoreService.balance()) || 0;
+
+          if (amount <= available) return '';
+          return `Insufficient balance. You have ${available.toFixed(6)} XRP available.`;
      }
 
      // Helper info items
@@ -110,7 +131,12 @@ export class NftSellComponent {
      };
 
      onNftSelected(item: SelectItem | null) {
-          if (!item) return;
+          if (!item) {
+               this.nftCreateStoreService.setField('nftId', '');
+               this.nftCreateStoreService.setField('initialURI', '');
+               this.nftSelected.emit(null);
+               return;
+          }
           const id = item?.id || '';
           this.nftCreateStoreService.setField('nftId', id);
           this.nftSelected.emit(item); // ← Forward to parent
