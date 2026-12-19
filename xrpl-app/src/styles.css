@@ -5,6 +5,25 @@
 @tailwind components;
 @tailwind utilities;
 
+.page-content {
+     width: 100%;
+     max-width: 1200px;
+     margin-inline: auto;
+     padding-block: 16px;
+}
+
+.page-content > form,
+.page-content > div {
+     min-width: 0;
+}
+
+@media (max-width: 1023px) {
+     .page-content {
+          padding-inline: 0;
+          padding-block: 12px;
+     }
+}
+
 /* Flatpickr date inputs and calendars: shared across every picker in the app */
 html:not(.dark) .flatpickr-input {
      border-color: #e5e7eb !important;

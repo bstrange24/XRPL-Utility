@@ -5,7 +5,7 @@
 <!-- Get tab meta data -->
 @let meta = accountConfiguratorUtilService.accountConfigTabsMeta;
 
-<div class="p-1">
+<div class="page-content">
      <div>
           <!-- Menu / Tabs -->
           <app-tab-menu-with-info [tabs]="tabs" [active]="tab" [metaMap]="meta" (activeChange)="setTab($event)"> </app-tab-menu-with-info>

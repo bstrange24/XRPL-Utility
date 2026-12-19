@@ -1,7 +1,7 @@
 <!-- Get active tab -->
 @let tab = delegateTransactionViewModelService.activeTab();
 
-<div class="p-1">
+<div class="page-content">
      <app-tab-menu-with-info [tabs]="menuTabs" [active]="tab" [metaMap]="tabMeta" (activeChange)="setTab($event)" />
 
      @if (txUiService.warningMessage) {

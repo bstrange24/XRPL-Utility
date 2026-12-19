@@ -77,7 +77,7 @@
      gap: 20px;
      min-width: 0;
      min-height: 0;
-     padding: 10px clamp(40px, 6vw, 180px);
+     padding: 10px clamp(16px, 2vw, 32px);
      overflow: hidden;
 }
 
@@ -148,7 +148,7 @@
      min-height: 66px;
      flex: none;
      display: grid;
-     grid-template-columns: minmax(92px, 1fr) auto minmax(92px, 1fr);
+     grid-template-columns: minmax(180px, 1fr) auto minmax(180px, 1fr);
      align-items: center;
      padding: 10px 16px 8px;
      border-bottom: 1px solid #e2e8f0;
@@ -260,36 +260,12 @@
      }
 
      .app-main-grid {
-          grid-template-columns: minmax(270px, 300px) minmax(360px, 1fr);
-     }
-
-     .app-main-grid.wallet-drawer-closed,
-     .app-main-grid.full-workspace {
           grid-template-columns: minmax(0, 1fr);
      }
 
-     .app-main-grid.wallet-drawer-closed .workspace-main,
-     .app-main-grid.full-workspace .workspace-main {
-          grid-column: 1;
-     }
-
-     .app-main-grid:not(.wallet-drawer-closed):not(.full-workspace) {
-          grid-template-columns: minmax(270px, 300px) minmax(360px, 1fr);
-     }
-
-     .app-main-grid:not(.wallet-drawer-closed):not(.full-workspace) .workspace-main {
-          grid-column: 2;
-     }
-
-     .app-main-grid.wallet-drawer-closed:not(.full-workspace),
-     .app-main-grid.wallet-drawer-closed.inspector-open:not(.full-workspace),
-     .app-main-grid.wallet-drawer-closed.inspector-closed:not(.full-workspace) {
-          grid-template-columns: minmax(0, 1fr);
-     }
-
-     .app-main-grid.wallet-drawer-closed:not(.full-workspace) .workspace-main,
-     .app-main-grid.wallet-drawer-closed.inspector-open:not(.full-workspace) .workspace-main,
-     .app-main-grid.wallet-drawer-closed.inspector-closed:not(.full-workspace) .workspace-main {
+     .app-main-grid .workspace-main,
+     .app-main-grid.full-workspace .workspace-main,
+     .app-main-grid.wallet-drawer-closed .workspace-main {
           grid-column: 1;
      }
 
@@ -704,7 +680,7 @@
      }
 
      .page-heading {
-          min-height: 96px;
+          min-height: 88px;
           display: flex;
           flex-direction: column;
           align-items: center;
