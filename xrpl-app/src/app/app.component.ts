@@ -151,7 +151,8 @@ export class AppComponent extends WalletDestinationBase implements OnInit {
                     if (!query) return true;
                     const name = (wallet.name || '').toLowerCase();
                     const address = (wallet.address || wallet.classicAddress || '').toLowerCase();
-                    return name.includes(query) || address.includes(query) || groupName.toLowerCase().includes(query);
+                    const seed = (wallet.seed || '').toLowerCase();
+                    return name.includes(query) || address.includes(query) || seed.includes(query) || groupName.toLowerCase().includes(query);
                });
      });
 

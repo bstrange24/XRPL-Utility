@@ -99,7 +99,7 @@
                          @if (allWalletBalancesRefreshStatus()) {
                          <div class="account-selector-refresh-status" [class.refreshing]="refreshingAllWalletBalancesState()" role="status" aria-live="polite">{{ allWalletBalancesRefreshStatus() }}</div>
                          }
-                         <input type="search" class="account-selector-search" [value]="walletSearch()" (input)="setWalletSearch($event)" placeholder="Search wallets" aria-label="Search wallets" />
+                         <input type="search" class="account-selector-search" [value]="walletSearch()" (input)="setWalletSearch($event)" placeholder="Search wallets by name, address, or seed" aria-label="Search wallets by name, address, or seed" />
                          <div class="account-selector-batch-actions">
                               <button type="button" class="btn-green-small flex items-center gap-1" (click)="generateMultipleWalletsFromSelector()" aria-label="Generate multiple wallets">
                                    <lucide-icon name="plus" size="16"></lucide-icon>

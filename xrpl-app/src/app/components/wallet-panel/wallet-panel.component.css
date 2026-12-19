@@ -2,17 +2,17 @@
 :host-context(.dark) .wallet-management-header,
 .dark .wallet-management-header {
      background: #111827;
-     border: 1px solid #334155;
+     border: 0;
 }
 
 .wallet-management-header {
      min-height: 58px;
-     border: 1px solid #e2e8f0;
+     border: 0;
      border-radius: 14px;
      display: flex;
      align-items: center;
      justify-content: space-between;
-     padding: 10px 12px;
+     padding: 0 20px;
      background: #ffffff;
 }
 
@@ -101,6 +101,12 @@
 
 .wallet-actions-stack {
      flex-wrap: wrap;
+}
+
+.wallet-panel-search {
+     width: 100%;
+     flex: 0 0 38px;
+     margin: 0;
 }
 
 .wallet-generation-count {

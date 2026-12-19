@@ -67,6 +67,7 @@ export class WalletPanelComponent extends PerformanceBaseComponent implements On
      readonly walletGroups = this.walletManagerService.groups;
      expandedWallets = signal<Set<number>>(new Set());
      isWalletPanelExpanded = signal(true);
+     readonly walletSearch = signal('');
 
      readonly displayExecutionTime = computed(() => this.executionTime() || this.walletConfiguratorOrchestratorService.executionTimeValue());
 
@@ -117,7 +118,17 @@ export class WalletPanelComponent extends PerformanceBaseComponent implements On
           const groups = this.walletManagerService.groups();
           const selectedIndex = this.walletManagerService.selectedIndex();
           const selectedWallet = wallets[selectedIndex];
-          const items = wallets.map((wallet, index) => ({ wallet, index }));
+           const query = this.walletSearch().trim().toLowerCase();
+           const items = wallets
+                .map((wallet, index) => ({ wallet, index }))
+                .filter(({ wallet }) => {
+                     if (!query) return true;
+                     const name = (wallet.name || '').toLowerCase();
+                     const address = (wallet.address || wallet.classicAddress || '').toLowerCase();
+                     const seed = (wallet.seed || '').toLowerCase();
+                     const groupName = (groups.find(group => group.id === wallet.groupId)?.name || 'Ungrouped').toLowerCase();
+                     return name.includes(query) || address.includes(query) || seed.includes(query) || groupName.includes(query);
+                });
 
           return [
                ...groups.map(group => ({
@@ -140,6 +151,7 @@ export class WalletPanelComponent extends PerformanceBaseComponent implements On
      });
 
      readonly visibleWalletItems = computed(() => this.walletSections().flatMap(section => (section.collapsed ? [] : section.wallets)));
+      readonly hasFilteredWallets = computed(() => this.walletSections().some(section => section.wallets.length > 0));
 
      private readonly _walletsEffect = effect(() => {
           const currentWallets = this.walletManagerService.wallets();
@@ -608,6 +620,10 @@ export class WalletPanelComponent extends PerformanceBaseComponent implements On
           if (this.wallets.length === 0) return true;
           return this.wallets.every((_, i) => !this.isWalletExpanded(i));
      });
+
+     setWalletSearch(event: Event): void {
+          this.walletSearch.set((event.target as HTMLInputElement).value);
+     }
 
      toggleAllWallets(): void {
           const expandAll = this.areAllCollapsed();

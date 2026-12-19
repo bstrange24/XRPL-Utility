@@ -3382,7 +3382,9 @@ body.scroll-locked .workspace-main .overflow-auto {
      top: 56px;
      left: 16px;
      z-index: 90;
-     width: min(420px, calc(100vw - 32px));
+     width: 420px;
+     max-width: calc(100vw - 32px);
+     flex: none;
      height: 675px;
      display: flex;
      flex-direction: column;
@@ -3546,7 +3548,9 @@ body.scroll-locked .workspace-main .overflow-auto {
 }
 
 .account-selector-search {
-     width: calc(100% - 28px);
+     width: auto;
+     flex: 0 0 38px;
+     align-self: stretch;
      height: 38px;
      margin: 0 14px 8px;
      border: 1px solid #e2e8f0;
