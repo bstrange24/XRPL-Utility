@@ -145,12 +145,14 @@
 }
 
 .page-heading {
-     min-height: 66px;
+     width: min(100%, 1200px);
+     min-height: 58px;
+     margin-inline: auto;
      flex: none;
      display: grid;
      grid-template-columns: minmax(180px, 1fr) auto minmax(180px, 1fr);
      align-items: center;
-     padding: 10px 16px 8px;
+     padding: 8px 16px 6px;
      border-bottom: 1px solid #e2e8f0;
      background: #ffffff;
 }

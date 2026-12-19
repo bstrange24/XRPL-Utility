@@ -4316,6 +4316,12 @@ html.dark body app-send-xrp-summary .send-xrp-summary-card {
      border-radius: 16px;
 }
 
+.dark .workspace-main,
+html.dark body .app-root .workspace-main {
+     background: #111827 !important;
+     background-color: #111827 !important;
+}
+
 .dark .page-heading {
      border-bottom: 1px solid var(--dark-border) !important;
 }
