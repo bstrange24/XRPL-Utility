@@ -257,7 +257,7 @@ export class AccountSponsorshipComponent extends WalletDestinationBase implement
                                   },
                                   {
                                        title: 'Step Two: Review and submit',
-                                       body: 'Review the preview and select Submit SponsorshipTransfer. Account-level create and reassign operations require signatures from the submitting account and new sponsor. A local new sponsor is signed automatically when Simulate is off.',
+                                       body: 'Review the preview and select Submit Transfer for direct submission, or Build Blob for start and reassign operations that need external co-signing. Account-level create and reassign operations require signatures from the submitting account and new sponsor.',
                                   },
                                   {
                                        title: 'Step Three: Add the new sponsor signature if required',
@@ -284,6 +284,7 @@ export class AccountSponsorshipComponent extends WalletDestinationBase implement
                     this.clearExecutionTime();
                     this.validationErrors.set([]);
                     this.sponsorshipStore.resetForm();
+                    this.sponsorshipStore.setField('objectId', '');
                     this.sponsorshipStore.clearCosignTransaction();
                }
                if (nextTab === 'cosign') {
@@ -319,6 +320,32 @@ export class AccountSponsorshipComponent extends WalletDestinationBase implement
                await this.executeTransaction(tx, sponsorAddress, relatedAccount);
           } catch (error) {
                this.toastService.error(error instanceof Error ? error.message : 'Unable to prepare sponsorship transfer.', AppConstants.TOAST.ERROR);
+          }
+     }
+
+     async buildSponsorshipTransferBlob(): Promise<void> {
+          try {
+               const account = this.currentWallet()?.classicAddress;
+               if (!account) throw new Error('Select a wallet first.');
+               const form = this.sponsorshipStore.getFormState();
+               if (form.transferAction === 'end') throw new Error('Building a blob is available only for start and reassign reserve sponsorship.');
+
+               const tx = this.sponsorshipBuilder.buildSponsorshipTransfer(account, form);
+               const result = await this.sponsorshipOrchestrator.prepareSponsorshipTransferBlob(tx);
+
+               this.sponsorshipStore.clearCosignTransaction();
+               this.sponsorshipStore.setField('signedTransactionInput', result.txBlob);
+               this.sponsorshipStore.setField('signedTransactionBlob', '');
+               this.sponsorshipStore.setField('signingHash', '');
+               this.sponsorshipStore.setField('signedTransactionJson', JSON.stringify(result.txJson, null, 2));
+               this.sponsorshipStore.setField('cosignReferenceFee', typeof result.txJson.Fee === 'string' ? result.txJson.Fee : '');
+               this.sponsorshipStore.setField('cosignValidationError', '');
+               this.sponsorshipViewModel.activeTab.set('cosign');
+               this.setRightPanel();
+               this.toastService.success('The submitting account signed the transaction. Continue in Co-sign Transaction to add the sponsor signature.', AppConstants.TOAST.SUCCESS);
+          } catch (error) {
+               const message = error instanceof Error ? error.message : 'Unable to build the sponsorship transfer blob.';
+               this.toastService.error(message, AppConstants.TOAST.ERROR);
           }
      }
 

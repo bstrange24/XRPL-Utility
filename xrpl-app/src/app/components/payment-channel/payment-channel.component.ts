@@ -412,6 +412,7 @@ export class CreatePaymentChannelComponent extends WalletDestinationBase impleme
 
           await this.handleTxResult(txResult, env.client, env.wallet, destinationAddress, this.paymentChannelStoreService.destination(), '', { includePaymentChannelObjects: true });
           if (txResult?.success === true) {
+               await this.getPaymentChannels(true);
                this.resetPaymentChannelTransactionState(false);
           }
           this.txUiService.resetCurrentStepToIdle();

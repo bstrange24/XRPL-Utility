@@ -69,6 +69,12 @@ export class SponsorshipTransferComponent {
           return this.sponsorWalletItems().find(item => item.id === address) ?? null;
      });
 
+     readonly isNewSponsorCurrentWallet = computed(() => {
+          const sponsor = this.store.newSponsorAddress().trim();
+          const current = this.walletManagerService.selectedWallet()?.classicAddress?.trim() ?? '';
+          return !!sponsor && !!current && sponsor === current;
+     });
+
      readonly objectIdItems = computed<SelectItem[]>(() =>
           this.store.accountObjects()
                .filter((object: any) => typeof object.index === 'string' && object.index.trim() && object.LedgerEntryType !== 'Sponsorship')
@@ -147,6 +153,7 @@ export class SponsorshipTransferComponent {
      updateTransferAction(item: SelectItem | null): void {
           const action = item?.id;
           this.transferSponseeSearchQuery.set('');
+          this.setField('objectId', '');
           if (action === SPONSORSHIP_TRANSFER_ACTION.CREATE || action === SPONSORSHIP_TRANSFER_ACTION.REASSIGN) {
                this.setField('transferAction', action);
                return;
@@ -189,6 +196,7 @@ export class SponsorshipTransferComponent {
                } else {
                     const sponsor = this.store.newSponsorAddress().trim();
                     if (sponsor && !xrpl.isValidAddress(sponsor)) errors.push('New sponsor account must be a valid XRPL address.');
+                    if (this.isNewSponsorCurrentWallet()) errors.push('The new sponsor account must differ from the selected wallet.');
                }
                this.validationChange.emit(errors);
           });

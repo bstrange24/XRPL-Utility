@@ -248,6 +248,12 @@
      color: #86efac !important;
 }
 
+.wallet-selected-badge {
+     background: #f0fdf4;
+     border-color: #bbf7d0;
+     color: #15803d;
+}
+
 :host-context(.dark) .wallet-selected-badge,
 .dark .wallet-selected-badge {
      background: #14532d !important;

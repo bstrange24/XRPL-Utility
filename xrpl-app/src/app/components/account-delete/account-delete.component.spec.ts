@@ -141,6 +141,11 @@ describe('AccountDeleteComponent', () => {
                activeTab: signal('deleteAccount'),
                infoData: signal(null),
                deleteBlockers: signal([]),
+               eligibility: jasmine.createSpy('eligibility').and.returnValue({
+                    canDelete: true,
+                    status: 'Ready',
+                    blockers: [],
+               }),
           };
 
           rightPanelService = {
@@ -446,11 +451,29 @@ describe('AccountDeleteComponent', () => {
           });
 
           it('should reject the source wallet as destination', async () => {
-               transactionDropdownService.getFinalDestinationAddress.and.returnValue(mockWallets[0].classicAddress);
+               const sourceAddress = mockDestination;
+               walletManagerService.getSelectedWallet.and.returnValue({ ...mockWallets[0], address: sourceAddress, classicAddress: sourceAddress });
+               (component as any).currentWallet.set({ ...mockWallets[0], address: sourceAddress, classicAddress: sourceAddress });
+               transactionDropdownService.getFinalDestinationAddress.and.returnValue(sourceAddress);
 
                await component.deleteAccount();
 
                expect(toastService.error).toHaveBeenCalledWith('Destination cannot be the account being deleted.', jasmine.anything());
+               expect(deleteAccountOrchestratorService.executeDeleteAccountTx).not.toHaveBeenCalled();
+          });
+
+          it('should stop when ledger blockers prevent account deletion', async () => {
+               deleteAccountViewModelService.deleteBlockers.set([
+                    { label: 'Open trust lines' },
+                    { label: 'Open escrow' },
+               ]);
+
+               await component.deleteAccount();
+
+               expect(toastService.error).toHaveBeenCalledWith(
+                    'Account deletion is blocked:\n• Open trust lines\n• Open escrow',
+                    jasmine.anything()
+               );
                expect(deleteAccountOrchestratorService.executeDeleteAccountTx).not.toHaveBeenCalled();
           });
 
@@ -682,10 +705,37 @@ describe('AccountDeleteComponent', () => {
                component.ngOnInit();
                const panel = rightPanelService.setPanel.calls.mostRecent().args[0];
                expect(panel.summaryLabel()).toBe('Ready to delete');
-               deleteAccountViewModelService.deleteBlockers.set([{}]);
+               deleteAccountViewModelService.eligibility.and.returnValue({
+                    canDelete: false,
+                    status: 'Blocked',
+                    blockers: [{}],
+               });
                expect(panel.summaryLabel()).toBe('1 Blocker found');
-               deleteAccountViewModelService.deleteBlockers.set([{}, {}]);
+               deleteAccountViewModelService.eligibility.and.returnValue({
+                    canDelete: false,
+                    status: 'Blocked',
+                    blockers: [{}, {}],
+               });
                expect(panel.summaryLabel()).toBe('2 Blockers found');
+               deleteAccountViewModelService.eligibility.and.returnValue({
+                    canDelete: false,
+                    status: 'Waiting',
+                    blockers: [],
+               });
+               expect(panel.summaryLabel()).toBe('Waiting');
+          });
+
+          it('should expose no-wallet and loading right-panel labels', () => {
+               walletManagerService.wallets.set([]);
+               component.isSummaryLoading.set(false);
+               component.ngOnInit();
+               let panel = rightPanelService.setPanel.calls.mostRecent().args[0];
+               expect(panel.summaryLabel()).toBe('No wallet selected');
+
+               walletManagerService.wallets.set([...mockWallets]);
+               component.isSummaryLoading.set(true);
+               panel = rightPanelService.setPanel.calls.mostRecent().args[0];
+               expect(panel.summaryLabel()).toBe('Loading account');
           });
 
           it('should restore cached account objects and server data', () => {

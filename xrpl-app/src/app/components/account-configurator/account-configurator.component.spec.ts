@@ -26,6 +26,7 @@ import { LUCIDE_ICONS, LucideIconProvider, icons } from 'lucide-angular';
 import { provideIcons } from '@ng-icons/core';
 import { ACCOUNT_CONFIG_ACTIONS } from './constants/account-configurator.types';
 import { XrplService } from '../../services/xrpl-services/xrpl.service';
+import { AppConstants } from '../../core/app.constants';
 
 // Mock Performance API globally
 beforeAll(() => {
@@ -336,6 +337,12 @@ describe('AccountConfiguratorComponent', () => {
                component.setTab('invalidTab');
                expect(accountConfiguratorViewModelService.activeTab()).toBe('modifyAccountFlags');
           });
+
+          it('should apply account flags when switching to flags with account info', async () => {
+               accountConfiguratorViewModelService.accountInfo.set(mockEnv.accountInfo);
+               await component.setTab('modifyAccountFlags');
+               expect(accountConfiguratorUtilService.setAccountFlags).toHaveBeenCalledWith('modifyAccountFlags', mockEnv.accountInfo);
+          });
      });
 
      describe('getAccountDetails', () => {
@@ -364,6 +371,30 @@ describe('AccountConfiguratorComponent', () => {
                expect(toastService.error).toHaveBeenCalled();
                expect(component.isSummaryLoading()).toBeFalse();
           });
+
+          it('should handle an empty environment', async () => {
+               txEnvironmentService.getValidatedEnvironment.and.returnValue(Promise.resolve(null));
+               await component.getAccountDetails();
+               expect(toastService.error).toHaveBeenCalledWith('Unable to get environment.', AppConstants.TOAST.ERROR);
+          });
+
+          it('should handle an environment without account info', async () => {
+               txEnvironmentService.getValidatedEnvironment.and.returnValue(Promise.resolve({ accountObjects: [] }));
+               await component.getAccountDetails();
+               expect(toastService.error).toHaveBeenCalledWith('Unable to get account information.', AppConstants.TOAST.ERROR);
+          });
+
+          it('should not continue when no wallet is selected', async () => {
+               txEnvironmentService.getValidatedEnvironment.calls.reset();
+               walletManagerService.ensureWalletSelected.and.returnValue(false);
+               await component.getAccountDetails();
+               expect(txEnvironmentService.getValidatedEnvironment).not.toHaveBeenCalled();
+          });
+
+          it('should support force refresh', async () => {
+               await component.getAccountDetails(true);
+               expect(txEnvironmentService.getValidatedEnvironment).toHaveBeenCalledWith(true);
+          });
      });
 
      describe('performAction', () => {
@@ -377,6 +408,24 @@ describe('AccountConfiguratorComponent', () => {
 
                expect(txEnvironmentService.prepareTxEnvironmentWithWallet).toHaveBeenCalled();
                expect(accountConfiguratorUtilService.actionHandlers['modifyAccountFlags']).toHaveBeenCalled();
+          });
+
+          it('should reject when transaction environment preparation fails', async () => {
+               txEnvironmentService.prepareTxEnvironmentWithWallet.and.returnValue(Promise.reject(new Error('prepare failed')));
+               await expectAsync(component.performAction('enabled')).toBeRejectedWithError('prepare failed');
+               expect(toastService.error).toHaveBeenCalledWith('Failed to prepare transaction environment', AppConstants.TOAST.ERROR);
+          });
+
+          it('should report an unknown action', async () => {
+               delete accountConfiguratorUtilService.actionHandlers['modifyAccountFlags'];
+               await component.performAction('enabled');
+               expect(toastService.error).toHaveBeenCalledWith('Unknown action', AppConstants.TOAST.ERROR);
+          });
+
+          it('should report handler failures', async () => {
+               accountConfiguratorUtilService.actionHandlers['modifyAccountFlags'] = jasmine.createSpy().and.throwError('handler failed');
+               await component.performAction('enabled');
+               expect(toastService.error).toHaveBeenCalledWith('handler failed', AppConstants.TOAST.ERROR);
           });
      });
 

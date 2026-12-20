@@ -1,5 +1,6 @@
 import { inject, Injectable } from '@angular/core';
 import * as xrpl from 'xrpl';
+import { sign as signWithKeypair } from 'ripple-keypairs';
 
 import { SponsorshipExecutionResult } from '../../../components/account-sponsorship/constants/sponsorship.types';
 import { XrplTxOptionsStore } from '../../../components/shared/stores/xrpl-tx-options.store';
@@ -178,6 +179,65 @@ export class SponsorshipTransactionOrchestratorService {
           } finally {
                this.txUiService.resetCurrentStepToIdle();
           }
+     }
+
+     async prepareSponsorshipTransferBlob(tx: xrpl.SponsorshipTransfer): Promise<{ txBlob: string; hash: string; txJson: xrpl.Transaction }> {
+          const wallet = this.walletManagerService.getSelectedWallet();
+          if (!wallet) throw new Error('Select a wallet before preparing the transaction.');
+
+          const env = await this.txEnvironmentService.prepareTxEnvironmentWithWallet(wallet, {
+               includeAccountInfo: true,
+               includeAccountObject: true,
+               includeFee: true,
+               includeLedgerInfo: true,
+               includeServerInfo: true,
+               includeTickets: true,
+          });
+          if (!env.fee) throw new Error('Unable to retrieve the current transaction fee.');
+
+          const txOptions = this.xrplTxOptionsStore.getAll();
+          const accountOptions = this.accountConfiguratorStoreService.getAll();
+          const preparedTx = await env.client.autofill(tx);
+          this.validateSponsorSignatureRequirement(tx, preparedTx);
+
+          const regularKey = await this.utilsService.getRegularKeyWallet(
+               txOptions.useMultiSign || false,
+               accountOptions.regularKeyAddress || '',
+               txOptions.isRegularKeyAddress || false,
+               accountOptions.regularKeySeed || ''
+          );
+          let signed: { tx_blob: string; hash: string } | null;
+          if (txOptions.useMultiSign) {
+               signed = await this.xrplTransactionService.signTransaction(
+                    env.client,
+                    env.wallet,
+                    preparedTx,
+                    false,
+                    null,
+                    env.fee,
+                    true,
+                    accountOptions.multiSignAddress || '',
+                    accountOptions.multiSignSeeds || ''
+               );
+          } else {
+               const signingWallet = regularKey.useRegularKeyWalletSignTx && regularKey.regularKeyWalletSignTx
+                    ? regularKey.regularKeyWalletSignTx
+                    : env.wallet;
+               const signingTx = { ...preparedTx } as xrpl.Transaction;
+               const signingData = xrpl.encodeForSigning(signingTx);
+               signingTx.TxnSignature = signWithKeypair(signingData, signingWallet.privateKey);
+               const txBlob = xrpl.encode(signingTx);
+               signed = { tx_blob: txBlob, hash: xrpl.hashes.hashSignedTx(txBlob) };
+          }
+          if (!signed) throw new Error('The submitting account could not sign the transaction.');
+
+          let txJson: xrpl.Transaction;
+          try {
+               txJson = xrpl.decode(signed.tx_blob) as xrpl.Transaction;
+          } catch {
+               txJson = preparedTx;
+          }
+          return { txBlob: signed.tx_blob, hash: signed.hash, txJson };
      }
 
      private validateSponsorSignatureRequirement(tx: xrpl.SponsorshipSet | xrpl.SponsorshipTransfer, preparedTx: xrpl.Transaction): void {

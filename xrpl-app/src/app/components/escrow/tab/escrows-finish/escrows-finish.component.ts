@@ -12,13 +12,12 @@ import { LucideAngularModule } from 'lucide-angular';
 import { EscrowValidatorService } from '../../../../services/shared/validators/escrow-validator/escrow-validator.service';
 import { AppConstants } from '../../../../core/app.constants';
 import { FieldHelperComponent } from '../../../shared/field-helper/field-helper.component';
-import { ErrorMessageComponent } from '../../../shared/ui-components/error-message/error-message.component';
 import { EscrowLookupComponent } from '../../ui-components/escrow-lookup/escrow-lookup.component';
 
 @Component({
      selector: 'app-escrows-finish',
      standalone: true,
-     imports: [CommonModule, FormsModule, FieldHelperComponent, LucideAngularModule, MatSlideToggleModule, SelectSearchDropdownComponent, NgIcon, ErrorMessageComponent, EscrowLookupComponent],
+     imports: [CommonModule, FormsModule, FieldHelperComponent, LucideAngularModule, MatSlideToggleModule, SelectSearchDropdownComponent, NgIcon, EscrowLookupComponent],
      templateUrl: './escrows-finish.component.html',
      styleUrl: './escrows-finish.component.css',
      changeDetection: ChangeDetectionStrategy.OnPush,
@@ -74,8 +73,8 @@ export class EscrowsFinishComponent {
      }
 
      validationErrorMessages = computed(() => {
-           const errors: string[] = [];
-           errors.push(...this.lookupValidationErrors());
+          const errors: string[] = [];
+          errors.push(...this.lookupValidationErrors());
           if (this.escrowInteracted() && this.escrowSearchQuery() && !this.isEscrowValid()) {
                errors.push('No matching escrow found.');
           }
@@ -116,8 +115,8 @@ export class EscrowsFinishComponent {
 
      public onEscrowSelected(item: SelectItem | null) {
           if (!item?.id) {
-                this.escrowSearchQuery.set('');
-                this.escrowInteracted.set(false);
+               this.escrowSearchQuery.set('');
+               this.escrowInteracted.set(false);
                this.escrowStoreService.setField('escrowSequenceNumber', '');
                this.escrowStoreService.setField('escrowOwner', '');
                return;

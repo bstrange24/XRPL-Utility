@@ -76,6 +76,64 @@ describe('RegularKeyComponent', () => {
           expect(component).toBeTruthy();
      });
 
+     describe('seed and button validation', () => {
+          it('should validate regular key seed variants', () => {
+               expect(component.regularKeySeedValid()).toBeFalse();
+               accountConfiguratorStoreService.regularKeySeed.set('word word word');
+               expect(component.regularKeySeedValid()).toBeFalse();
+               expect(component.isMnemonic('word word word')).toBeTrue();
+
+               accountConfiguratorStoreService.regularKeySeed.set('1 2 3');
+               expect(component.regularKeySeedValid()).toBeFalse();
+               expect(component.regularKeySeedInvalid()).toBeTrue();
+
+               accountConfiguratorStoreService.regularKeySeed.set('sEdTs6wAVU86D2JCapoupwQdWATZsL6');
+               expect(component.regularKeySeedValid()).toBeTrue();
+               expect(component.regularKeySeedInvalid()).toBeFalse();
+          });
+
+          it('should compute set and remove button state', () => {
+               const address = 'rHb9CJAWyB4rj91VRWn96DkukG4bwdtyTh';
+               accountConfiguratorStoreService.regularKeyAddress.set(address);
+               accountConfiguratorStoreService.regularKeySeed.set('sEdTs6wAVU86D2JCapoupwQdWATZsL6');
+               expect(component.canSetRegularKey()).toBeTrue();
+
+               accountConfiguratorStoreService.regularKeyAddress.set('invalid');
+               expect(component.canSetRegularKey()).toBeFalse();
+               expect(component.canRemoveRegularKey()).toBeFalse();
+
+               accountConfiguratorStoreService.regularKeyAddress.set(address);
+               accountConfiguratorStoreService.regularKeySeed.set('');
+               expect(component.canRemoveRegularKey()).toBeTrue();
+          });
+
+          it('should produce validation messages', () => {
+               accountConfiguratorStoreService.regularKeyAddress.set('invalid');
+               accountConfiguratorStoreService.regularKeySeed.set('invalid');
+               expect(component.validationErrorMessages().join(' ')).toContain('address is invalid');
+               expect(component.validationErrorMessages().join(' ')).toContain('seed is invalid');
+               expect(component.hasValidationErrors()).toBeTrue();
+
+               accountConfiguratorStoreService.regularKeyAddress.set('');
+               accountConfiguratorStoreService.regularKeySeed.set('');
+               expect(component.validationErrorMessages()).toEqual([]);
+               expect(component.hasValidationErrors()).toBeFalse();
+          });
+
+          it('should support address and seed property setters and helper state', () => {
+               component.regularKeyAddress = 'rTestAddress';
+               component.regularKeySeed = 'sTestSeed';
+               expect(accountConfiguratorStoreService.setField).toHaveBeenCalledWith('regularKeyAddress', 'rTestAddress');
+               expect(accountConfiguratorStoreService.setField).toHaveBeenCalledWith('regularKeySeed', 'sTestSeed');
+
+               component.toggleRegularKeyHelper();
+               expect(component.showRegularKeyHelper()).toBeTrue();
+               component.clearFields();
+               expect(accountConfiguratorStoreService.setField).toHaveBeenCalledWith('regularKeyAddress', '');
+               expect(accountConfiguratorStoreService.setField).toHaveBeenCalledWith('regularKeySeed', '');
+          });
+     });
+
      describe('Input properties', () => {
           it('should accept canSubmit input', () => {
                expect(component.canSubmit()).toBeTrue();

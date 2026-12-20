@@ -73,6 +73,7 @@ export class PaymentChannelCreateComponent implements OnDestroy {
 
      // UI State
      isDestinationValid = signal(false);
+     destinationInteracted = signal(false);
      showPaymentChannelDetailsHelper = signal(false);
      showPaymentChannelAmountHelper = signal(false);
      showSettleDelayHelper = signal(false);
@@ -84,6 +85,7 @@ export class PaymentChannelCreateComponent implements OnDestroy {
           effect(() => {
                this.resetTrigger();
                this.isDestinationValid.set(false);
+               this.destinationInteracted.set(false);
           });
 
           // Emit overall validation status whenever relevant signals change
@@ -120,10 +122,12 @@ export class PaymentChannelCreateComponent implements OnDestroy {
 
      // Forward events to parent
      handleSearchQueryChange(query: string) {
+          this.destinationInteracted.set(query.trim().length > 0);
           this.searchQueryChange.emit(query);
      }
 
      handleDestinationChange(item: any) {
+          this.destinationInteracted.set(!!item);
           this.destinationChange.emit(item);
      }
 
@@ -159,7 +163,7 @@ export class PaymentChannelCreateComponent implements OnDestroy {
      validationErrorMessages = computed(() => {
           const errors: string[] = [];
 
-          if (!this.isDestinationValid()) {
+          if (this.destinationInteracted() && !this.isDestinationValid()) {
                errors.push('Destination address is invalid. Please enter a valid XRP address.');
           }
 

@@ -1,4 +1,4 @@
-import { computed, effect, inject, Injectable, signal } from '@angular/core';
+import { computed, DestroyRef, effect, inject, Injectable, signal } from '@angular/core';
 import { XrplTxOptionsStore } from '../../../components/shared/stores/xrpl-tx-options.store';
 import { XrplDateService } from '../../../core/xrpl-date.service';
 import { AcccountDataService } from '../../account-data/acccount-data.service';
@@ -29,6 +29,7 @@ import { escrowReadinessError } from '../../../components/escrow/constants/escro
      providedIn: 'root',
 })
 export class EscrowTransactionViewModelService {
+     readonly countdownNow = signal(Date.now());
      public readonly utilsService = inject(UtilsService);
      public readonly walletManagerService = inject(WalletManagerService);
      public readonly txUiService = inject(TransactionUiService);
@@ -63,6 +64,9 @@ export class EscrowTransactionViewModelService {
      private readonly _selectedDestinationItem = this.transactionDropdownService.selectedDestinationItem(this.selectedDestinationAddress, this._destinationMap, this._destinationItems);
 
      constructor() {
+          const countdownTimer = window.setInterval(() => this.countdownNow.set(Date.now()), 1000);
+          inject(DestroyRef).onDestroy(() => window.clearInterval(countdownTimer));
+
           effect(() => {
                const currentAddr = this.walletManagerService.getSelectedWallet()?.address ?? '';
                const selectedAddr = this.selectedDestinationAddress();
@@ -298,7 +302,8 @@ export class EscrowTransactionViewModelService {
           const escrow = this.selectedFullEscrow();
           if (!escrow) return 'Select an escrow or look one up by owner and sequence.';
           const action = this.activeTab() === 'cancelEscrow' ? 'cancelEscrow' : 'finishEscrow';
-          return escrowReadinessError(escrow, action, this.xrplService.closeTime$(), this.escrowStoreService.condition(), this.escrowStoreService.fulfillment());
+          this.countdownNow();
+          return escrowReadinessError(escrow, action, this.xrplService.closeTime$(), this.escrowStoreService.condition(), this.escrowStoreService.fulfillment(), this.countdownNow());
      });
 
      selectedEscrowSequence = computed(() => this.escrowStoreService.escrowSequenceNumber() ?? '');

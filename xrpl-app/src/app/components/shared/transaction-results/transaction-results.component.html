@@ -127,6 +127,21 @@
                </div>
 
                <div class="flex items-center gap-2">
+                    <div class="raw-search-controls flex items-center gap-1">
+                         <input
+                              type="search"
+                              [ngModel]="rawSearchQuery"
+                              (ngModelChange)="onRawSearchChange($event)"
+                              placeholder="Search response"
+                              aria-label="Search raw transaction response"
+                              class="raw-search-input"
+                         />
+                         @if (rawSearchQuery.trim()) {
+                         <span class="raw-search-count">{{ getRawSearchCount() ? rawSearchIndex + 1 : 0 }}/{{ getRawSearchCount() }}</span>
+                         <button type="button" class="raw-search-button" (click)="previousRawSearchMatch()" [disabled]="getRawSearchCount() === 0" aria-label="Previous response match">←</button>
+                         <button type="button" class="raw-search-button" (click)="nextRawSearchMatch()" [disabled]="getRawSearchCount() === 0" aria-label="Next response match">→</button>
+                         }
+                    </div>
                     <button type="button" (click)="copyRawData()" class="inline-flex items-center gap-1 px-2 py-1 text-xs text-gray-600 hover:text-gray-900 hover:bg-gray-200 rounded transition-colors">
                          <ng-icon name="heroClipboardDocumentList" size="14"> </ng-icon>
                          Copy JSON
@@ -140,7 +155,7 @@
           </div>
 
           <!-- JSON -->
-          <pre class="max-h-[500px] overflow-auto bg-white-900 p-4"><code class="text-xs font-mono text-gray-800 whitespace-pre">{{ parsedResult.rawData | json }}</code></pre>
+          <pre #rawResponsePre class="max-h-[500px] overflow-auto bg-white-900 p-4"><code class="text-xs font-mono text-gray-800 whitespace-pre">@for (segment of getRawSearchSegments(); track $index) { @if (segment.matched) {<mark [class.raw-search-active]="segment.active">{{ segment.text }}</mark>} @else {{{ segment.text }}} }</code></pre>
      </div>
      }
 </div>

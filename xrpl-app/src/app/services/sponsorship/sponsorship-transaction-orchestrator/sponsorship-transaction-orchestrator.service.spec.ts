@@ -22,7 +22,8 @@ describe('SponsorshipTransactionOrchestratorService', () => {
      let xrplTxService: any;
      let xrplOrchestrator: any;
      let builder: any;
-     const wallet = { seed: 'sEdV1...', classicAddress: 'rWallet', address: 'rWallet' };
+     const validAddress = 'rPdYxU9dNkbzC5Y2h4jLbVJ3rMRrk7WVRL';
+     const wallet = { seed: 'sEdV1...', classicAddress: validAddress, address: validAddress };
 
      beforeEach(() => {
           walletManager = {
@@ -163,8 +164,8 @@ describe('SponsorshipTransactionOrchestratorService', () => {
      it('validates the submitting signature, sponsor, SponsorFlags, Fee, and duplicate sponsor signature', () => {
           builder.parseSponsorSignInput.and.returnValue({
                TransactionType: 'Payment',
-               Account: 'rSubmitting',
-               Sponsor: 'rWallet',
+               Account: validAddress,
+               Sponsor: validAddress,
                SponsorFlags: 1,
                Fee: '12',
                TxnSignature: 'SIGNED',
@@ -173,8 +174,8 @@ describe('SponsorshipTransactionOrchestratorService', () => {
 
           builder.parseSponsorSignInput.and.returnValue({
                TransactionType: 'Payment',
-               Account: 'rSubmitting',
-               Sponsor: 'rWallet',
+               Account: validAddress,
+               Sponsor: validAddress,
                SponsorFlags: 1,
                Fee: '12',
           });
@@ -182,8 +183,8 @@ describe('SponsorshipTransactionOrchestratorService', () => {
 
           builder.parseSponsorSignInput.and.returnValue({
                TransactionType: 'Payment',
-               Account: 'rSubmitting',
-               Sponsor: 'rWallet',
+               Account: validAddress,
+               Sponsor: validAddress,
                SponsorFlags: 1,
                Fee: '13',
                TxnSignature: 'SIGNED',
@@ -192,17 +193,18 @@ describe('SponsorshipTransactionOrchestratorService', () => {
 
           builder.parseSponsorSignInput.and.returnValue({
                TransactionType: 'Payment',
-               Account: 'rSubmitting',
-               Sponsor: 'rWallet',
+               Account: validAddress,
+               Sponsor: validAddress,
                SponsorFlags: 1,
                Fee: '12',
                TxnSignature: 'SIGNED',
-               Signers: [{ Signer: { Account: 'rWallet', TxnSignature: 'SPONSOR' } }],
+               Signers: [{ Signer: { Account: validAddress, TxnSignature: 'SPONSOR' } }],
           });
           expect(() => service.validateSponsorTransactionInput('json', wallet as any)).toThrowError(/already been signed/i);
      });
 
      it('returns a submitting-signed partial blob for an external sponsor', async () => {
+          txOptions.getAll.and.returnValue({ isSimulateEnabled: false, useMultiSign: false });
           xrplTxService.signTransaction.and.resolveTo({ tx_blob: 'PARTIAL', hash: 'partial-hash' });
           const tx: any = {
                TransactionType: 'SponsorshipTransfer',
@@ -216,7 +218,7 @@ describe('SponsorshipTransactionOrchestratorService', () => {
           txEnvironment.prepareTxEnvironmentWithWallet.and.resolveTo({ fee: '12', client, wallet });
           xrplOrchestrator.executeTx.and.resolveTo({ success: true, mode: 'submit', hash: 'hash' });
 
-          const result = await service.executeTransaction(tx);
+          const result = await service.executeTransaction(tx, 'rExternal');
           expect(result.success).toBeTrue();
           expect(result.needsSponsorSignature).toBeTrue();
           expect(result.partialSignedTxBlob).toBe('PARTIAL');

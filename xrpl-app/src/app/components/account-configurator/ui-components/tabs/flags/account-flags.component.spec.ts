@@ -225,5 +225,53 @@ describe('AccountFlagsComponent', () => {
                expect(accountConfiguratorUtilService.toggleFlag).toHaveBeenCalledWith('asfRequireDest');
                expect(accountConfiguratorUtilService.toggleFlag).toHaveBeenCalledWith('asfRequireAuth');
           });
+
+          it('should filter flags, count enabled flags, and identify irreversible flags', () => {
+               accountConfiguratorUtilService.flags = {
+                    ...mockFlags,
+                    asfRequireDest: true,
+                    asfDisableMaster: true,
+               };
+               accountConfiguratorUtilService.accountFlagsConfig = [
+                    ...mockAccountFlagsConfig,
+                    { key: 'asfDisableMaster', title: 'Disable Master', desc: 'Disables the master key', flagValue: 0x00040000 },
+               ];
+
+               expect(component.flagsFor(['asfRequireDest']).length).toBe(1);
+               expect(component.enabledFlagCount()).toBe(2);
+               expect(component.isIrreversible('asfDisableMaster')).toBeTrue();
+               expect(component.isIrreversible('asfRequireDest')).toBeFalse();
+          });
+
+          it('should clear, select, sync, and toggle advanced and helper state', () => {
+               accountConfiguratorUtilService.resetFlags = jasmine.createSpy('resetFlags');
+
+               component.clearFlags();
+               expect(accountConfiguratorUtilService.resetFlags).toHaveBeenCalled();
+               expect(accountConfiguratorStoreService.setField).toHaveBeenCalledWith('configurationType', null);
+               expect(component.advancedFlagsOpen()).toBeFalse();
+
+               component.selectConfiguration('exchanger');
+               expect(accountConfiguratorStoreService.setField).toHaveBeenCalledWith('configurationType', 'exchanger');
+               expect(accountConfiguratorUtilService.onConfigurationChange).toHaveBeenCalled();
+               expect(component.advancedFlagsOpen()).toBeTrue();
+
+               component.selectConfiguration('holder');
+               expect(component.advancedFlagsOpen()).toBeFalse();
+
+               component.syncAdvancedFlags(true);
+               expect(component.advancedFlagsOpen()).toBeTrue();
+
+               const event = new MouseEvent('click');
+               spyOn(event, 'preventDefault');
+               component.toggleAdvancedFlags(event);
+               expect(event.preventDefault).toHaveBeenCalled();
+               expect(component.advancedFlagsOpen()).toBeFalse();
+
+               component.toggleConfigTemplatesHelper();
+               expect(component.showConfigTemplatesHelper()).toBeTrue();
+               component.toggleAccountFlagsHelper();
+               expect(component.showAccountFlagsHelper()).toBeTrue();
+          });
      });
 });

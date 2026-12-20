@@ -108,6 +108,7 @@ export class SignTransactionsComponent extends WalletDestinationBase implements 
                const selectedTicket = this.xrplTxOptionsStore.selectedSingleTicket();
 
                if (this.isBatchTransaction()) return;
+               if (untracked(() => this.signTransationStoreService.outputField().trim())) return;
 
                const txJson = untracked(() => this.signTransationStoreService.txJson());
                if (!txJson.trim()) return;

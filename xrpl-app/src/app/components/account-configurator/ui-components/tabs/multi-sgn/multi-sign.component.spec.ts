@@ -1,4 +1,4 @@
-import { ComponentFixture, TestBed } from '@angular/core/testing';
+import { ComponentFixture, TestBed, fakeAsync, tick } from '@angular/core/testing';
 import { signal } from '@angular/core';
 import { MultiSignComponent } from './multi-sign.component';
 import { AccountConfiguratorStoreService } from '../../../../../services/account-configurator/account-configurator-store/account-configurator-store.service';
@@ -91,6 +91,103 @@ describe('MultiSignComponent', () => {
 
      it('should create', () => {
           expect(component).toBeTruthy();
+     });
+
+     describe('validation and actions', () => {
+          it('should validate addresses, seeds, weights, and quorum', () => {
+               expect(component.isAddressValid('')).toBeFalse();
+               expect(component.isAddressValid('rHb9CJAWyB4rj91VRWn96DkukG4bwdtyTh')).toBeTrue();
+               expect(component.isAddressInvalid('invalid')).toBeTrue();
+               expect(component.isWeightValid(1)).toBeTrue();
+               expect(component.isWeightInvalid(0)).toBeTrue();
+               expect(component.isSeedValid('')).toBeFalse();
+               expect(component.isSeedInvalid('invalid')).toBeTrue();
+               expect(component.isMnemonic('word word word')).toBeTrue();
+               expect(component.isMnemonic('')).toBeFalse();
+          });
+
+          it('should detect signer, quorum, and validation states', () => {
+               accountConfiguratorStoreService.signers.set([]);
+               expect(component.isSignerValid()).toBeFalse();
+               expect(component.hasSigners()).toBeFalse();
+               expect(component.hasInvalidSigners()).toBeFalse();
+               expect(component.validationErrorMessage()).toEqual([]);
+
+               accountConfiguratorStoreService.signers.set([{ Account: 'invalid', seed: 'invalid', SignerWeight: 0 }]);
+               expect(component.hasInvalidSigners()).toBeTrue();
+               expect(component.hasValidationErrors()).toBeTrue();
+               expect(component.validationErrorMessage().join(' ')).toContain('invalid signer entries');
+
+               accountConfiguratorStoreService.signerQuorum.set(0);
+               expect(component.isQuorumValid()).toBeFalse();
+               expect(component.validationErrorMessage().join(' ')).toContain('at least 1');
+
+               accountConfiguratorStoreService.signerQuorum.set(100);
+               expect(component.isQuorumValid()).toBeFalse();
+               expect(component.validationErrorMessage().join(' ')).toContain('exceeds');
+          });
+
+          it('should compute set and remove button state', () => {
+               accountConfiguratorStoreService.signers.set([
+                    { Account: 'rHb9CJAWyB4rj91VRWn96DkukG4bwdtyTh', seed: 'sEdTs6wAVU86D2JCapoupwQdWATZsL6', SignerWeight: 1 },
+               ]);
+               accountConfiguratorStoreService.signerQuorum.set(1);
+               accountConfiguratorStoreService.multiSigningEnabled.set(false);
+
+               expect(component.hasSigners()).toBeTrue();
+               expect(component.canRemoveMultiSign()).toBeTrue();
+               expect(component.canSetMultiSign()).toBeTrue();
+
+               accountConfiguratorStoreService.signers.set([]);
+               expect(component.canRemoveMultiSign()).toBeFalse();
+          });
+
+          it('should clear fields and toggle helper', () => {
+               component.clearFields();
+               expect(accountConfiguratorStoreService.setField).toHaveBeenCalledWith('signers', [{ Account: '', seed: '', SignerWeight: 1 }]);
+               component.toggleMultiSignHelper();
+               expect(component.showMultiSignHelper()).toBeTrue();
+          });
+
+          it('should clear account and seed fields and stop event propagation', fakeAsync(() => {
+               const accountEvent = new MouseEvent('click');
+               spyOn(accountEvent, 'stopPropagation');
+               spyOn(document, 'querySelector').and.returnValue(null);
+               component.clearAccount(0, accountEvent);
+               tick();
+               expect(accountEvent.stopPropagation).toHaveBeenCalled();
+               expect(accountConfiguratorStoreService.updateSigner).toHaveBeenCalledWith(0, 'Account', '');
+
+               const seedEvent = new MouseEvent('click');
+               spyOn(seedEvent, 'stopPropagation');
+               component.clearSeed(1, seedEvent);
+               tick();
+               expect(seedEvent.stopPropagation).toHaveBeenCalled();
+               expect(accountConfiguratorStoreService.updateSigner).toHaveBeenCalledWith(1, 'seed', '');
+          }));
+
+          it('should validate invalid, missing, and mnemonic signer data', () => {
+               accountConfiguratorStoreService.signers.set([
+                    { Account: '', seed: '', SignerWeight: 0 },
+               ]);
+               expect(component.hasInvalidSigners()).toBeTrue();
+               expect(component.isSignerValid()).toBeFalse();
+
+               accountConfiguratorStoreService.signers.set([
+                    { Account: 'xInvalid', seed: 'not-a-secret', SignerWeight: 1 },
+               ]);
+               expect(component.isSeedValid('one two three')).toBeFalse();
+               expect(component.isSeedValid('1234 5678')).toBeFalse();
+          });
+
+          it('should support remove state with multi-sign enabled and configured signers', () => {
+               accountConfiguratorStoreService.multiSigningEnabled.set(true);
+               accountConfiguratorStoreService.signers.set([{ Account: '', seed: '', SignerWeight: 1 }]);
+               expect(component.canRemoveMultiSign()).toBeTrue();
+
+               accountConfiguratorStoreService.signers.set([{ Account: 'rConfigured', seed: '', SignerWeight: 1 }]);
+               expect(component.canRemoveMultiSign()).toBeTrue();
+          });
      });
 
      describe('Input properties', () => {

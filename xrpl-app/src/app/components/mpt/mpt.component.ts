@@ -668,7 +668,7 @@ export class MptComponent extends WalletDestinationBase implements OnInit, OnDes
           this.selectedDestinationAddress.set('');
           this.destinationSearchQuery.set('');
           this.mptStoreService.resetMptFields();
-          this.mptStoreService.setField('metaData', '');
+          this.mptStoreService.setField('metaData', this.mptStoreService.XLS89_TEMPLATE());
           this.permissionedDomainStoreService.resetDomainFields();
           this.delegateOptionEnabled.set(false);
           if (clearTransactionPreview) {
@@ -1034,7 +1034,7 @@ export class MptComponent extends WalletDestinationBase implements OnInit, OnDes
           if (clearAllFields) {
                this.mptUtilService.resetFlags();
                this.mptStoreService.resetMptFields();
-               this.mptStoreService.setField('metaData', '');
+               this.mptStoreService.setField('metaData', this.mptStoreService.XLS89_TEMPLATE());
           }
 
           this.selectedDestinationAddress.set('');

@@ -27,11 +27,11 @@ describe('CredentialCreateComponent', () => {
      };
 
      const mockDestinationItems = [
-          { id: 'rDest1', display: 'Destination 1' },
-          { id: 'rDest2', display: 'Destination 2' },
+          { id: 'rPEPPER7kfTD9w2To4CQk6UCfuHM9c6GDY', display: 'Destination 1' },
+          { id: 'rHb9CJAWyB4rj91VRWn96DkukG4bwdtyTh', display: 'Destination 2' },
      ];
 
-     const mockSelectedDestinationItem = { id: 'rDest1', display: 'Destination 1' };
+     const mockSelectedDestinationItem = { id: 'rPEPPER7kfTD9w2To4CQk6UCfuHM9c6GDY', display: 'Destination 1' };
      const mockDestinationSearchQuery = '';
 
      beforeEach(async () => {
@@ -93,6 +93,7 @@ describe('CredentialCreateComponent', () => {
           fixture.componentRef.setInput('view', mockView);
           fixture.componentRef.setInput('destinationItems', mockDestinationItems);
           fixture.componentRef.setInput('selectedDestinationItem', mockSelectedDestinationItem);
+          fixture.componentRef.setInput('selectedDestinationAddress', mockSelectedDestinationItem.id);
           fixture.componentRef.setInput('destinationSearchQuery', mockDestinationSearchQuery);
           fixture.componentRef.setInput('canSubmit', false);
           fixture.componentRef.setInput('wantsOptions', false);

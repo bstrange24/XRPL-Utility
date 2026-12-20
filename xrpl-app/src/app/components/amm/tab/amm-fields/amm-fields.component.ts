@@ -295,6 +295,7 @@ export class AmmFieldsComponent {
      }
 
      onPool1CurrencyValidationChange(isValid: boolean): void {
+          this.poolInteracted.set(true);
           this.isPool1CurrencyValid.set(isValid);
      }
 
@@ -305,6 +306,7 @@ export class AmmFieldsComponent {
      }
 
      onPool1IssuerValidationChange(isValid: boolean): void {
+          this.poolInteracted.set(true);
           this.isPool1IssuerValid.set(isValid);
      }
 

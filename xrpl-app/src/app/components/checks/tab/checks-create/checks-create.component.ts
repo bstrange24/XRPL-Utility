@@ -241,6 +241,16 @@ export class ChecksCreateComponent implements OnDestroy {
           this.checksStoreService.setField('amount', value);
      }
 
+     isCheckAmountOverIouBalance(amount: string | null | undefined): boolean {
+          if (!amount?.trim()) return false;
+          if (this.currencyStoreService.currency() === 'XRP') return false;
+          if (!this.isIssuerValid()) return false;
+
+          const amountValue = Number(amount);
+          const balanceValue = Number(this.currencyStoreService.balance() || '0');
+          return Number.isFinite(amountValue) && Number.isFinite(balanceValue) && amountValue > balanceValue;
+     }
+
      canCreateCheck = computed(() => {
           const destAddr = (this.destinationSearchQuery?.()?.trim() || this.destinationSearchValue() || this.selectedDestinationAddress?.() || '');
           const amountStr = this.checksStoreService.amount()?.trim() ?? '';
@@ -251,6 +261,7 @@ export class ChecksCreateComponent implements OnDestroy {
           if (this.currencyStoreService.currency() !== 'XRP' && !this.isIssuerValid()) return false;
           if (this.amountValidatorService.isCheckAmountInvalid()) return false;
           if (this.currencyStoreService.currency() === 'XRP' && this.amountValidatorService.isAmountOverSpendable(amountStr)) return false;
+          if (this.currencyStoreService.currency() !== 'XRP' && this.isCheckAmountOverIouBalance(amountStr)) return false;
 
           if (this.txUiService.wantsOptions() && this.optionsHasError()) return false;
           if (this.checkValidatorService.hasInvalidCheckExpiration()) return false;
@@ -282,6 +293,9 @@ export class ChecksCreateComponent implements OnDestroy {
                if (amountErr) errors.push(amountErr);
                if (this.currencyStoreService.currency() === 'XRP' && this.amountValidatorService.isAmountOverSpendable(amountStr)) {
                     errors.push(`Amount exceeds your spendable balance of ${this.amountValidatorService.spendableXrp()} XRP.`);
+               }
+               if (this.currencyStoreService.currency() !== 'XRP' && this.isCheckAmountOverIouBalance(amountStr)) {
+                    errors.push(`Amount exceeds your available balance of ${this.currencyStoreService.balance()} ${this.currencyStoreService.currency()}.`);
                }
           }
 

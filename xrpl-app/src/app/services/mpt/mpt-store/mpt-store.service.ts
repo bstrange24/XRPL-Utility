@@ -73,30 +73,7 @@ export interface MptState {
      assetScaleCache: Map<string, number>;
 }
 
-const initialState: MptState = {
-     mptIssuanceId: '',
-     metaData: '',
-     updateMetadataEnabled: false,
-     updateTransferFeeEnabled: false,
-     updateCapabilityFlags: 0,
-     immutableFlags: 0,
-     issuerEncryptionKey: '',
-     auditorEncryptionKey: '',
-     authAction: 'authorize',
-     lockAction: 'unlock',
-     metadataError: '',
-     tokenCount: 0,
-     assetScale: 0,
-     transferFee: 0,
-     isMptFlagModeEnabled: false,
-     isAuthorized: false,
-     isUnauthorized: false,
-     holderAccount: '',
-     destination: '',
-     delegatorAddress: '',
-     amount: '',
-     mptIdSearchQuery: '',
-     XLS89_TEMPLATE: `{
+const XLS89_TEMPLATE = `{
   "t": "TBILL",
   "n": "T-Bill Yield Token",
   "d": "A yield-bearing stablecoin backed by short-term U.S. Treasuries and money market instruments.",
@@ -123,7 +100,32 @@ const initialState: MptState = {
     "maturity_date": "2045-06-30",
     "cusip": "912796RX0"
   }
-}`,
+}`;
+
+const initialState: MptState = {
+     mptIssuanceId: '',
+     metaData: XLS89_TEMPLATE,
+     updateMetadataEnabled: false,
+     updateTransferFeeEnabled: false,
+     updateCapabilityFlags: 0,
+     immutableFlags: 0,
+     issuerEncryptionKey: '',
+     auditorEncryptionKey: '',
+     authAction: 'authorize',
+     lockAction: 'unlock',
+     metadataError: '',
+     tokenCount: 0,
+     assetScale: 0,
+     transferFee: 0,
+     isMptFlagModeEnabled: false,
+     isAuthorized: false,
+     isUnauthorized: false,
+     holderAccount: '',
+     destination: '',
+     delegatorAddress: '',
+     amount: '',
+     mptIdSearchQuery: '',
+     XLS89_TEMPLATE,
      outstandingMpts: '',
      outstandingMptsCollapsed: false,
      deliverMinAmount: '',
@@ -202,6 +204,7 @@ export const MptStoreService = signalStore(
                          isMptEnabled: false,
                          destination: '',
                          delegatorAddress: '',
+                         metaData: XLS89_TEMPLATE,
                          mptIdSearchQuery: '',
                          outstandingMpts: '',
                          outstandingMptsCollapsed: false,

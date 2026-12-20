@@ -51,6 +51,9 @@
                          <button type="button" class="btn-primary" [class.opacity-50]="!canPerformAction()" [disabled]="false" [attr.aria-disabled]="!canPerformAction()" [attr.tabindex]="!canPerformAction() ? 0 : null" (click)="canPerformAction() ? submitSponsorshipSet(true) : null">{{ sponsorshipViewModel.deleteButtonLabel() }}</button>
                          } @else if (tab === 'transfer') {
                          <button type="button" class="btn-primary" [class.opacity-50]="!canPerformAction()" [disabled]="false" [attr.aria-disabled]="!canPerformAction()" [attr.tabindex]="!canPerformAction() ? 0 : null" (click)="canPerformAction() ? submitSponsorshipTransfer() : null">{{ sponsorshipViewModel.transferButtonLabel() }}</button>
+                         @if (sponsorshipStore.transferAction() !== 'end') {
+                         <button type="button" class="btn-secondary" [class.opacity-50]="!canPerformAction() || !isIdle()" [disabled]="false" [attr.aria-disabled]="!canPerformAction() || !isIdle()" [attr.tabindex]="!canPerformAction() || !isIdle() ? 0 : null" (click)="canPerformAction() && isIdle() ? buildSponsorshipTransferBlob() : null">Build Blob</button>
+                         }
                          } @else if (tab === 'cosign') {
                          <button type="button" class="btn-primary" [class.opacity-50]="!canPerformAction()" [disabled]="false" [attr.aria-disabled]="!canPerformAction()" [attr.tabindex]="!canPerformAction() ? 0 : null" (click)="canPerformAction() ? signAsSponsor() : null">Add Sponsor Signature</button>
                          } @else if (tab === 'ledger') {

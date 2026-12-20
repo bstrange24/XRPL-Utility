@@ -159,12 +159,16 @@ export class AppComponent extends WalletDestinationBase implements OnInit {
      readonly groupedAccountMenuWallets = computed(() => {
           const items = this.filteredAccountMenuWallets();
           const groups = this.walletManager.groups();
-          const sections = groups
+          const selectedIndex = this.accountMenuSelectedIndex();
+          const selectedWallet = this.walletManager.wallets()[selectedIndex];
+          const sortedGroups = [...groups].sort((a, b) => a.name.localeCompare(b.name, undefined, { sensitivity: 'base', numeric: true }));
+          const sections = sortedGroups
                .map(group => ({
                     groupId: group.id,
                     groupName: group.name,
                     collapsed: group.collapsed,
                     items: items.filter(item => item.wallet.groupId === group.id),
+                    hasSelectedWallet: selectedWallet?.groupId === group.id,
                }))
                .filter(section => section.items.length > 0);
           const ungroupedItems = items.filter(item => {
@@ -177,6 +181,7 @@ export class AppComponent extends WalletDestinationBase implements OnInit {
                     groupName: 'Ungrouped',
                     collapsed: this.accountMenuUngroupedCollapsed(),
                     items: ungroupedItems,
+                    hasSelectedWallet: !!selectedWallet && (!selectedWallet.groupId || !groups.some(group => group.id === selectedWallet.groupId)),
                });
           }
           return sections;
@@ -327,6 +332,7 @@ export class AppComponent extends WalletDestinationBase implements OnInit {
      }
 
      generateMultipleWalletsFromSelector(): void {
+          const count = this.walletGenerationCount;
           this.closeAccountMenu();
           if (this.isMobileViewport()) {
                this.mobileWalletDrawerOpen.set(true);
@@ -336,8 +342,10 @@ export class AppComponent extends WalletDestinationBase implements OnInit {
 
           setTimeout(() => {
                if (!this.walletPanel) return;
-               this.walletPanel.walletGenerationCount = this.walletGenerationCount;
-               void this.walletPanel.generateNewAccounts();
+               this.walletPanel.walletGenerationCount = count;
+               void this.walletPanel.generateNewAccounts().finally(() => {
+                    this.walletGenerationCount = 1;
+               });
           }, 0);
      }
 

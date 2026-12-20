@@ -1,6 +1,6 @@
 import { ESCROW_CONFIG_TX_DISPLAY_TYPES, ESCROW_TAB, ESCROW_TX_TYPE_MAP, ESCROW_TX_TYPES, ESCROW_VALIDATION_RULES, EscrowTab } from './time-escrow.constants';
 import { escrowCreateErrors } from './escrow-create-validation';
-import { escrowReadinessError } from './escrow-readiness';
+import { escrowReadinessError, formatEscrowRemainingTime } from './escrow-readiness';
 import * as cc from 'five-bells-condition';
 
 describe('Escrow transaction rules', () => {
@@ -21,6 +21,22 @@ describe('Escrow transaction rules', () => {
           expect(escrowReadinessError(escrow, 'finishEscrow', 21, '', '')).toContain('expired');
           expect(escrowReadinessError(escrow, 'cancelEscrow', 20, '', '')).toContain('Cancel After');
           expect(escrowReadinessError(escrow, 'cancelEscrow', 21, '', '')).toBe('');
+     });
+
+     it('includes the cancel date and remaining time while cancellation is locked', () => {
+          const escrow = { CancelAfter: 860259 };
+          const message = escrowReadinessError(escrow, 'cancelEscrow', 859980, '', '');
+          expect(message).toContain('Cancel After time');
+          expect(message).toContain('Time remaining:');
+          expect(formatEscrowRemainingTime(279)).toBe('4m 39s');
+     });
+
+     it('includes the finish date and remaining time while finishing is locked', () => {
+          const escrow = { FinishAfter: 860259 };
+          const message = escrowReadinessError(escrow, 'finishEscrow', 859980, '', '');
+          expect(message).toContain('Finish After time');
+          expect(message).toContain('Time remaining:');
+          expect(formatEscrowRemainingTime(279)).toBe('4m 39s');
      });
 
      it('requires the matching fulfillment for conditional escrow', () => {

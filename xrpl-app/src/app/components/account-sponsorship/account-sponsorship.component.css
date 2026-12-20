@@ -194,6 +194,8 @@
 :host-context(.dark) app-sponsorship-ledger .card-base-sm,
 :host-context(.dark) app-sponsorship-ledger .card-base-sm:hover {
      box-shadow: none !important;
+     transform: none !important;
+     cursor: default;
 }
 
 :host ::ng-deep app-sponsorship-cosign .card-section.card-section--divided.stack,

@@ -88,21 +88,19 @@
                          </div>
 
                          <div class="relative">
-                              <input
-                                   type="text"
-                                   [ngModel]="mptIssuanceId"
-                                   (ngModelChange)="setMptIssuanceId($event)"
-                                   (blur)="onMptIssuanceIdBlur()"
-                                   (focus)="onMptIssuanceIdFocus()"
-                                   placeholder="Enter 48-character hex MPT Issuance ID"
-                                   class="input-base-with-validation pr-24 font-mono text-sm"
+                              <app-select-search-dropdown
                                    app-focus-border
-                                   [isValid]="!!(mptAuthorizeValidator.isMptIssuanceIdValid() && mptIssuanceId && mptIssuanceId.length > 0)"
-                                   [isInvalid]="!!(mptAuthorizeValidator.isMptIssuanceIdInvalid() && mptIssuanceId && mptIssuanceId.length > 0)"
+                                   [required]="true"
+                                   [showClearButton]="true"
+                                   [clearOnEscape]="true"
+                                   [validateOn]="'blur'"
+                                   [showInlineErrorMessage]="false"
+                                   [items]="mptIssuanceItems()"
+                                   [value]="selectedMptIssuanceItem()"
+                                   (valueChange)="onMptIssuanceIdSelected($event)"
+                                   placeholder="Select an MPT Issuance ID"
+                                   emptyMessage="No MPTs available for this wallet"
                               />
-
-                              <!-- Icons Container -->
-                              <app-input-icons [isValid]="mptAuthorizeValidator.isMptIssuanceIdValid() && mptIssuanceId !== null && mptIssuanceId !== undefined" [isInvalid]="mptAuthorizeValidator.isMptIssuanceIdInvalid() && mptIssuanceId !== null && mptIssuanceId !== undefined" [showClear]="!!mptIssuanceId" (clear)="clearMptIssuanceId()" />
                          </div>
 
                          <!-- MPT ID length indicator -->

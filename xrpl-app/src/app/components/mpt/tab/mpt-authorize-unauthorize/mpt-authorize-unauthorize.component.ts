@@ -11,12 +11,11 @@ import { FocusBorderDirective } from '../../../../services/shared/focus-border/f
 import { MptAuthorizeValidatorService } from '../../../../services/shared/validators/mpt/mpt-authorize-validator/mpt-authorize-validator.service';
 import { AppConstants } from '../../../../core/app.constants';
 import { FieldHelperComponent } from '../../../shared/field-helper/field-helper.component';
-import { InputIconsComponent } from '../../../shared/input-icons/input-icons.component';
 
 @Component({
      selector: 'app-mpt-authorize-unauthorize',
      standalone: true,
-     imports: [CommonModule, FormsModule, FieldHelperComponent, NgIcon, LucideAngularModule, SelectSearchDropdownComponent, FocusBorderDirective, InputIconsComponent],
+     imports: [CommonModule, FormsModule, FieldHelperComponent, NgIcon, LucideAngularModule, SelectSearchDropdownComponent, FocusBorderDirective],
      templateUrl: './mpt-authorize-unauthorize.component.html',
      styleUrl: './mpt-authorize-unauthorize.component.css',
      changeDetection: ChangeDetectionStrategy.OnPush,
@@ -63,6 +62,18 @@ export class MptAuthorizeUnauthorizeComponent {
      readonly mptActionHelperItems = AppConstants.MPT_ACTION_HELPER_ITEMS;
      readonly mptDestinationHelperItems = AppConstants.MPT_DESTINATION_HELPER_ITEMS;
      readonly mptIssuanceIdHelperItems = AppConstants.MPT_ISSUANCE_ID_HELPER_ITEMS;
+
+     readonly mptIssuanceItems = computed(() => this.mptTransactionViewModelService.mptItems());
+     readonly selectedMptIssuanceItem = computed(() => {
+          const id = this.mptIssuanceId;
+          if (!id) return null;
+          return this.mptIssuanceItems().find(item => item.id === id) ?? null;
+     });
+
+     onMptIssuanceIdSelected(item: SelectItem | null) {
+          this.setMptIssuanceId(item?.id ?? '');
+          this.mptAuthorizeValidator.validateMptIssuanceId(this.mptIssuanceId);
+     }
 
      constructor() {
           // Emit validation status changes

@@ -116,15 +116,16 @@
 }
 
 @media (max-width: 767px) {
-     :host ::ng-deep app-payment-channel-claim .card-base:first-child > div {
+     :host ::ng-deep app-payment-channel-claim .payment-channel-mode-toggle {
           display: grid !important;
           grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr);
           align-items: center;
           justify-content: center;
           gap: 8px;
+          width: 100%;
      }
 
-     :host ::ng-deep app-payment-channel-claim .card-base:first-child > div > span {
+     :host ::ng-deep app-payment-channel-claim .payment-channel-mode-toggle > span {
           min-width: 0;
           font-size: 12px;
           line-height: 16px;

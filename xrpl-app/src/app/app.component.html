@@ -119,7 +119,12 @@
                                              <lucide-icon [name]="section.collapsed ? 'chevron-right' : 'chevron-down'" size="12"></lucide-icon>
                                              <span>{{ section.groupName }}</span>
                                         </span>
-                                        <span>{{ section.items.length }}</span>
+                                        <span class="account-selector-group-heading-actions">
+                                             @if (section.hasSelectedWallet) {
+                                             <span class="account-selector-selected-badge" aria-label="Contains the selected wallet">Selected</span>
+                                             }
+                                             <span>{{ section.items.length }}</span>
+                                        </span>
                                    </button>
                                    @if (!section.collapsed) { @for (item of section.items; track item.wallet.address) {
                                    <div role="button" tabindex="0" class="account-selector-option" [class.active]="item.index === accountMenuSelectedIndex()" (click)="selectMenuWallet(item.index)" (keydown.enter)="selectMenuWallet(item.index)" (keydown.space)="$event.preventDefault(); selectMenuWallet(item.index)">
@@ -128,6 +133,9 @@
                                              <span>{{ item.wallet.address | slice:0:5 }}...{{ item.wallet.address | slice:-5 }}</span>
                                         </span>
                                         <span class="account-selector-option-actions">
+                                             <button type="button" class="account-selector-copy-button" [disabled]="!item.wallet.seed" (click)="item.wallet.seed && copyUtilService.copySeed(item.wallet.seed); $event.stopPropagation()" [attr.aria-label]="'Copy ' + (item.wallet.name || 'wallet') + ' seed'" title="Copy seed">
+                                                  <lucide-icon name="key-round" size="14"></lucide-icon>
+                                             </button>
                                              <button type="button" class="account-selector-copy-button" (click)="refreshAccountMenuWallet(item.wallet); $event.stopPropagation()" [attr.aria-label]="'Refresh ' + (item.wallet.name || 'wallet') + ' balance'" title="Refresh Wallet">
                                                   <lucide-icon name="refresh-ccw" size="14"></lucide-icon>
                                              </button>

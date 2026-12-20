@@ -218,6 +218,64 @@ describe('DepositAuthComponent', () => {
                expect(component.canSubmit()).toBeFalse();
           });
 
+          it('should validate, focus, blur, update, clear, remove, add, and clear fields', () => {
+               expect(component.isAddressValid('')).toBeFalse();
+               expect(component.isAddressValid('rHb9CJAWyB4rj91VRWn96DkukG4bwdtyTh')).toBeTrue();
+               expect(component.isAddressInvalid('invalid')).toBeTrue();
+
+               component.trackAddressFocus(1);
+               expect(component.focusedAddressIndex()).toBe(1);
+               expect(component.hasUserInteracted()).toBeTrue();
+
+               component.handleAddressBlur(1);
+               expect(component.focusedAddressIndex()).toBeNull();
+               expect(component.touchedFields().has(1)).toBeTrue();
+
+               component.updateAddress(0, 'rNewAddress');
+               expect(accountConfiguratorStoreService.updateDepositAuthAddress).toHaveBeenCalledWith(0, 'account', 'rNewAddress');
+               expect(component.clearAddress(0)).toBe('');
+               component.removeAddress(0);
+               component.addAddress();
+
+               accountConfiguratorStoreService.setField = jasmine.createSpy('setField');
+               component.clearFields();
+               expect(accountConfiguratorStoreService.setField).toHaveBeenCalledWith('depositAuthAddresses', [{ account: '' }]);
+               expect(component.hasUserInteracted()).toBeFalse();
+               expect(component.touchedFields().size).toBe(0);
+          });
+
+          it('should compute address validation and duplicate states', () => {
+               const address = 'rHb9CJAWyB4rj91VRWn96DkukG4bwdtyTh';
+               accountConfiguratorStoreService.depositAuthAddresses.set([{ account: address }, { account: address }]);
+               fixture.detectChanges();
+
+               expect(component.hasDuplicateAddresses()).toBeTrue();
+               expect(component.hasAtLeastOneValidAddress()).toBeTrue();
+               expect(component.canSetDepositAuth()).toBeFalse();
+               expect(component.canRemoveDepositAuth()).toBeFalse();
+               expect(component.validationErrorMessages().join(' ')).toContain('Duplicate address');
+
+               accountConfiguratorStoreService.depositAuthAddresses.set([{ account: 'invalid' }]);
+               expect(component.hasInvalidAddresses()).toBeTrue();
+               expect(component.canSetDepositAuth()).toBeFalse();
+               expect(component.validationErrorMessages().join(' ')).toContain('not a valid XRP address');
+
+               accountConfiguratorStoreService.depositAuthAddresses.set([{ account: '' }]);
+               component.hasUserInteracted.set(true);
+               component.touchedFields.set(new Set([0]));
+               expect(component.hasEmptyAddresses()).toBeTrue();
+               expect(component.validationErrorMessages().join(' ')).toContain('is required');
+          });
+
+          it('should toggle helper and track by index', () => {
+               expect(component.showDepositAuthHelper()).toBeFalse();
+               component.toggleDepositAuthHelper();
+               expect(component.showDepositAuthHelper()).toBeTrue();
+               component.toggleDepositAuthHelper();
+               expect(component.showDepositAuthHelper()).toBeFalse();
+               expect(component.trackByIndex(3, {})).toBe(3);
+          });
+
           it('should handle connection not ready', () => {
                connectionGuard.isConnectionReady.and.returnValue(false);
                expect(component.connectionGuard.isConnectionReady()).toBeFalse();

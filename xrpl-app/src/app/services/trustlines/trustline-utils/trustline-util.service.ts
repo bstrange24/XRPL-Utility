@@ -160,7 +160,7 @@ export class TrustlineUtilService {
           this.trustlineStoreService.setField('removeTrustlineMessage', []);
 
           if (!currency || !issuer) {
-               this.currencyStoreService.setField('amount', tab === 'removeTrustline' ? 0 : null);
+               this.currencyStoreService.setField('amount', tab === 'removeTrustline' ? 0 : tab === 'setTrustline' ? 1000000000 : null);
                this.resetRemoveFlags();
                if (tab === 'removeTrustline') {
                     this.trustlineStoreService.setField('removeTrustlineMessage', ['Select an existing trustline to remove']);
@@ -242,7 +242,7 @@ export class TrustlineUtilService {
                this.trustlineStoreService.setField('trustlineAlreadyExist', false);
                this.trustlineStoreService.setField('removeTrustlineAvailable', true);
                this.trustlineStoreService.setField('removeTrustlineMessage', []);
-               this.currencyStoreService.setField('amount', this.activeTab() === 'removeTrustline' ? 0 : null);
+               this.currencyStoreService.setField('amount', this.activeTab() === 'removeTrustline' ? 0 : this.activeTab() === 'setTrustline' ? 1000000000 : null);
                return false;
           }
 
@@ -281,7 +281,7 @@ export class TrustlineUtilService {
           } else {
                this.trustlineStoreService.setField('trustlineAlreadyExist', false);
                if (this.activeTab() === 'setTrustline' || this.activeTab() === 'removeTrustline') {
-                    this.currencyStoreService.setField('amount', this.activeTab() === 'removeTrustline' ? 0 : null);
+                    this.currencyStoreService.setField('amount', this.activeTab() === 'removeTrustline' ? 0 : 1000000000);
                }
                return false;
           }

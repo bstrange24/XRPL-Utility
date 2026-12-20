@@ -2,6 +2,11 @@
      border-top: 1px solid var(--border-color);
 }
 
+:host .card-section.card-section--divided.stack,
+:host-context(.dark) .card-section.card-section--divided.stack {
+     border-bottom: 0 !important;
+}
+
 .trustline-flag-row.flag-selector-card {
      display: flex;
      align-items: center;

@@ -17,6 +17,7 @@ import { CredentialValidatorService } from '../../../../services/shared/validato
 import { AppConstants } from '../../../../core/app.constants';
 import { FieldHelperComponent } from '../../../shared/field-helper/field-helper.component';
 import { InputIconsComponent } from '../../../shared/input-icons/input-icons.component';
+import * as xrpl from 'xrpl';
 
 @Component({
      selector: 'app-credential-create',
@@ -158,6 +159,13 @@ export class CredentialCreateComponent {
           return this.credentialValidatorService.isCredentialTypeLengthValid();
      }
 
+     subjectAddress = computed(() => (this.selectedDestinationAddress()?.trim() || this.destinationSearchQuery()?.trim() || '').trim());
+
+     subjectAddressValid = computed(() => {
+          const address = this.subjectAddress();
+          return !!address && xrpl.isValidAddress(address);
+     });
+
      onOptionsValidationChange(validation: { hasError: boolean; message: string; errors: string[] }) {
           if (validation.hasError) this.hasUserInteracted.set(true);
           this.optionsHasError.set(validation.hasError);
@@ -166,10 +174,10 @@ export class CredentialCreateComponent {
      }
 
      canCreateCredential = computed(() => {
-          const subjectValid = this.isSubjectValid(); // from dropdown
+          const subjectValid = this.subjectAddressValid();
           const type = this.credentialStore.credentialType()?.trim() ?? '';
 
-          // NEW: Require both fields to be non-empty + valid
+          // Require both fields to be non-empty + valid
           if (!subjectValid) return false;
           if (!type) return false; // ← empty Credential Type disables button
 
@@ -195,11 +203,11 @@ export class CredentialCreateComponent {
           const errors: string[] = [];
           if (!this.hasUserInteracted()) return errors;
 
-          const subjectAddress = (this.selectedDestinationAddress()?.trim() || this.destinationSearchQuery()?.trim() || '');
+          const subjectAddress = this.subjectAddress();
           if (this.subjectInteracted()) {
                if (!subjectAddress) {
                     errors.push('Subject address is required.');
-               } else if (!this.isSubjectValid()) {
+               } else if (!this.subjectAddressValid()) {
                     errors.push('Subject address is invalid.');
                }
           }
@@ -224,7 +232,7 @@ export class CredentialCreateComponent {
 
      // Check if there are any validation errors
      hasValidationErrors = computed(() => {
-          if (!this.isSubjectValid()) return true;
+          if (!this.subjectAddressValid()) return true;
           if (this.credentialValidatorService.isCredentialTypeInvalid()) return true;
           if (this.txUiService.wantsOptions() && this.optionsHasError()) return true;
           return false;

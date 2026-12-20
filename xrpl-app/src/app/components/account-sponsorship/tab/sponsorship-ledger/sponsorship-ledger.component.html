@@ -41,8 +41,14 @@
                               <span class="text-caption">Sponsor · {{ entrySponsor }}</span>
                               }
                               @if (getObjectId(entry)) {
-                              <button type="button" class="btn-utility-small" title="Copy ledger object ID" (click)="copyObjectId(entry)">Copy ID</button>
-                              <button type="button" class="btn-utility-small" title="Download ledger object ID" (click)="downloadObjectId(entry)">Download ID</button>
+                              <button type="button" class="btn-utility-small" title="Copy ledger object ID" (click)="copyObjectId(entry)">
+                                   <ng-icon name="heroClipboardDocumentList" size="16" class="text-gray-500 mr-1" />
+                                   Copy ID
+                              </button>
+                              <button type="button" class="btn-utility-small" title="Download ledger object ID" (click)="downloadObjectId(entry)">
+                                   <ng-icon name="heroArrowDownOnSquareStack" size="16" class="text-gray-500 mr-1" />
+                                   Download ID
+                              </button>
                               }
                          </div>
                     </div>

@@ -409,12 +409,34 @@ export class VaultDepositWithdrawComponent {
                               label: `Vault ${vaultId.slice(0, 8)}... - ${amount}`,
                               secondaryLabel: `Owner: ${shortOwner}`,
                               display: `${amount} (${shortOwner})`,
+                               detailFields: this.vaultStoreService.vaultAction() === 'withdraw'
+                                    ? [
+                                         { label: 'Vault ID', value: vaultId },
+                                         { label: 'Vault Owner', value: owner },
+                                         { label: 'Deposited by You', value: this.formatSelectedVaultBalance(this.selectedVaultDepositedRaw(manuallyFetched), manuallyFetched.Asset || manuallyFetched.SendMax) },
+                                         { label: 'Available to Withdraw', value: this.formatSelectedVaultBalance(this.selectedVaultAvailableBalanceRaw(manuallyFetched), manuallyFetched.Asset || manuallyFetched.SendMax) },
+                                    ]
+                                    : [],
                          };
                     }
                }
           }
 
-          return item || null;
+          if (!item) return null;
+
+          const vault = this.getSelectedVault();
+          if (this.vaultStoreService.vaultAction() !== 'withdraw' || !vault) return item;
+
+          const existingFields = (item as any).detailFields ?? [];
+          const asset = vault.Asset || vault.SendMax;
+          return {
+                ...item,
+                detailFields: [
+                     ...existingFields,
+                     { label: 'Deposited by You', value: this.selectedVaultDepositedBalance() },
+                     { label: 'Available to Withdraw', value: this.selectedVaultAvailableBalanceWithUnit() },
+                ],
+          };
      }
 
      public getSelectedVault() {
@@ -515,6 +537,54 @@ export class VaultDepositWithdrawComponent {
                ? vault.mySharesBalance ?? heldShareMpt?.MPTAmount ?? heldShareMpt?.balance ?? heldShareMpt?.amount ?? '0'
                : vault.AssetsAvailable ?? parseFloat(vault.AssetsTotal || '0') - parseFloat(vault.AssetsWithdrawn || '0');
           return this.toAssetUnits(available, asset);
+     }
+
+     public selectedVaultDepositedBalance(): string {
+          const vault = this.getSelectedVault();
+          if (!vault) return '0';
+          return this.formatSelectedVaultBalance(this.selectedVaultDepositedRaw(vault), vault.Asset || vault.SendMax);
+     }
+
+     public selectedVaultAvailableBalanceWithUnit(): string {
+          const vault = this.getSelectedVault();
+          if (!vault) return '0';
+          return this.formatSelectedVaultBalance(this.selectedVaultAvailableBalanceRaw(vault), vault.Asset || vault.SendMax);
+     }
+
+     private selectedVaultDepositedRaw(vault: any): string {
+          const currentAddress = (this.walletManagerService.getSelectedWallet()?.classicAddress || this.walletManagerService.getSelectedWallet()?.address || '').toLowerCase();
+          if (vault.isParticipating === true) {
+               return String(vault.mySharesBalance ?? vault.myShareMpt?.MPTAmount ?? vault.myShareMpt?.balance ?? vault.myShareMpt?.amount ?? '0');
+          }
+
+          const shares = Array.isArray(vault.Shares) ? vault.Shares : [];
+          const matchingShare = shares.find((share: any) =>
+               String(share.Account || share.Holder || '').toLowerCase() === currentAddress
+          );
+          return String(matchingShare?.MPTAmount ?? matchingShare?.Amount ?? matchingShare?.Assets ?? '0');
+     }
+
+     private selectedVaultAvailableBalanceRaw(vault: any): string {
+          const asset = vault.Asset || vault.SendMax;
+          const shareId = vault.shareMPTID || vault.ShareMPTID || '';
+          const heldShareMpt = shareId
+               ? this.mptStoreService.existingMpts().find((mpt: any) =>
+                    [mpt.mpt_issuance_id, mpt.MPTokenIssuanceID, mpt.id].some(id => id && String(id) === String(shareId))
+               )
+               : null;
+          return String(vault.isParticipating === true
+               ? vault.mySharesBalance ?? heldShareMpt?.MPTAmount ?? heldShareMpt?.balance ?? heldShareMpt?.amount ?? '0'
+               : vault.AssetsAvailable ?? Math.max(0, parseFloat(vault.AssetsTotal || '0') - parseFloat(vault.AssetsWithdrawn || '0')).toString());
+     }
+
+     private formatSelectedVaultBalance(raw: string, asset: any): string {
+          const amount = this.toAssetUnits(raw, asset);
+          if (this.isXrpAsset(asset)) return `${amount} XRP`;
+          if (asset?.mpt_issuance_id) return `${amount} MPT`;
+          if (asset?.currency && asset?.issuer) {
+               return `${amount} ${this.utilsService.normalizeCurrencyCode(asset.currency)}`;
+          }
+          return amount;
      }
 
      public selectedVaultBalanceLabel(): string {

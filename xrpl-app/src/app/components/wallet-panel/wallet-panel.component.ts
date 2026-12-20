@@ -116,6 +116,7 @@ export class WalletPanelComponent extends PerformanceBaseComponent implements On
      readonly walletSections = computed<WalletGroupSection[]>(() => {
           const wallets = this.walletManagerService.wallets();
           const groups = this.walletManagerService.groups();
+          const sortedGroups = [...groups].sort((a, b) => a.name.localeCompare(b.name, undefined, { sensitivity: 'base', numeric: true }));
           const selectedIndex = this.walletManagerService.selectedIndex();
           const selectedWallet = wallets[selectedIndex];
            const query = this.walletSearch().trim().toLowerCase();
@@ -131,7 +132,7 @@ export class WalletPanelComponent extends PerformanceBaseComponent implements On
                 });
 
           return [
-               ...groups.map(group => ({
+               ...sortedGroups.map(group => ({
                     id: group.id,
                     name: group.name,
                     collapsed: group.collapsed,
@@ -493,6 +494,7 @@ export class WalletPanelComponent extends PerformanceBaseComponent implements On
                     ...state,
                     generateNewWalletFromSeed: false,
                }));
+               this.walletGenerationCount = 1;
                loadingDialog.close();
                this.cdr.detectChanges();
           });

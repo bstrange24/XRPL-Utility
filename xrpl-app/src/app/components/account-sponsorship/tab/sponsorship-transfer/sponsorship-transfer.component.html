@@ -80,6 +80,12 @@
                                    </button>
                               </div>
                               <app-select-search-dropdown [items]="sponsorWalletItems()" [value]="selectedSponsorWalletItem()" [searchQueryInput]="newSponsorSearchQuery()" [validateXrpAddress]="true" [showClearButton]="true" [clearOnEscape]="true" (searchQueryChange)="onNewSponsorSearchQueryChange($event)" (valueChange)="updateSponsorWallet($event)" placeholder="Select or enter a sponsor wallet..." emptyMessage="No sponsor wallets available" />
+                              @if (isNewSponsorCurrentWallet()) {
+                              <p class="same-addrress-as-selected-account">
+                                   <ng-icon name="heroExclamationTriangle" size="14" />
+                                   This is your currently active wallet. You cannot use it as the new sponsor.
+                              </p>
+                              }
                               <span class="text-caption">Wallet sponsors add local co-signatures for account-level create/reassign. Custom/external sponsors are saved to the app and can be used for object sponsorship.</span>
                          </div>
                          <app-field-helper title="New sponsor account" [items]="fieldHelpers.newSponsor" [show]="showNewSponsorHelper" />

@@ -6,6 +6,102 @@
                     NFT Offer Details
                </h4>
 
+               <div>
+                    <div class="field-label">
+                         <label for="nftTokenLookup" class="label-primary"> NFT Token ID <span class="text-red-500">*</span> </label>
+                    </div>
+                    <div class="flex items-center gap-2">
+                         <p class="text-secondary">Enter the NFT Token ID to find active sell offers.</p>
+                    </div>
+                    <div class="flex gap-2">
+                         <div class="relative flex-1">
+                              <input
+                                   id="nftTokenLookup"
+                                   type="text"
+                                   class="input-base-with-validation font-mono text-sm"
+                                   app-focus-border
+                                   [ngModel]="nftCreateStoreService.nftId()"
+                                   (ngModelChange)="onNftIdChange($event)"
+                                   placeholder="Enter 64-character hex NFT Token ID"
+                              />
+                              <app-input-icons [isValid]="nftOfferValidatorService.isNftTokenIdValid()" [isInvalid]="nftOfferValidatorService.isNftTokenIdInvalid()" [showClear]="!!nftId" (clear)="clearNftId()" />
+                         </div>
+                         <button type="button" class="btn-secondary whitespace-nowrap" [disabled]="isOfferLookupLoading() || nftCreateStoreService.nftId().length !== 64" (click)="lookupSellOffers()">
+                              {{ isOfferLookupLoading() ? 'Loading...' : 'Find Offers' }}
+                         </button>
+                    </div>
+                    @if (nftCreateStoreService.nftId()) {
+                    <div class="mt-2 text-xs" [class.text-green-600]="nftCreateStoreService.nftId().length === 64" [class.text-red-600]="nftCreateStoreService.nftId().length !== 64">{{ nftCreateStoreService.nftId().length }} / 64 characters</div>
+                    }
+               </div>
+
+               <div>
+                    <div class="field-label">
+                         <label for="nftSellOffer" class="label-primary"> Available NFT Sell Offers <span class="text-red-500">*</span> </label>
+                    </div>
+                    <div class="flex items-center gap-2">
+                         <p class="text-secondary">Select an offer to fill the NFT and offer details automatically.</p>
+                    </div>
+                    <app-select-search-dropdown
+                         [items]="sellOfferItems()"
+                         [value]="selectedSellOfferItem()"
+                         [optionCardMode]="true"
+                         [disabled]="isOfferLookupLoading()"
+                         (valueChange)="onSellOfferSelected($event)"
+                         placeholder="Select an NFT sell offer..."
+                         [emptyMessage]="nftCreateStoreService.nftId().length === 64 ? 'No sell offers found' : 'Enter an NFT Token ID first'"
+                    />
+                    @if (offerLookupError()) {
+                    <p class="form-error mt-2">{{ offerLookupError() }}</p>
+                    }
+               </div>
+
+               @if (selectedSellOffer()) {
+               <div class="selected-option-card">
+                    <div class="field-label">
+                         <span class="label-primary !mb-0">Selected NFT Offer</span>
+                    </div>
+                    <div class="grid gap-3 sm:grid-cols-2">
+                         <div>
+                              <p class="text-xs text-gray-500">Price</p>
+                              <p class="font-semibold">{{ formatOfferAmount(selectedSellOffer()?.amount ?? selectedSellOffer()?.Amount) }}</p>
+                         </div>
+                         <div>
+                              <p class="text-xs text-gray-500">Seller</p>
+                              <p class="font-mono text-sm">{{ selectedSellOffer()?.owner || selectedSellOffer()?.Owner || 'Unknown' }}</p>
+                         </div>
+                         @if (selectedSellOffer()?.destination || selectedSellOffer()?.Destination) {
+                         <div>
+                              <p class="text-xs text-gray-500">Destination</p>
+                              <p class="font-mono text-sm">{{ selectedSellOffer()?.destination || selectedSellOffer()?.Destination }}</p>
+                         </div>
+                         }
+                         <div>
+                              <p class="text-xs text-gray-500">NFT Token ID</p>
+                              <p class="font-mono text-sm">{{ nftCreateStoreService.nftId() }}</p>
+                         </div>
+                         <div>
+                              <p class="text-xs text-gray-500">Offer Index</p>
+                              <p class="font-mono text-sm">{{ nftCreateStoreService.nftOfferId() }}</p>
+                         </div>
+                         @if (getSelectedOfferExpiration()) {
+                         <div class="sm:col-span-2">
+                              <p class="text-xs text-gray-500">Expiration</p>
+                              <p>{{ getSelectedOfferExpiration() }}</p>
+                         </div>
+                         }
+                    </div>
+               </div>
+               }
+
+               <div>
+                    <button type="button" class="text-sm font-medium text-green-700 dark:text-green-400" (click)="toggleManualIds()">
+                         {{ showManualIds() ? 'Hide manual NFT and offer IDs' : 'Enter NFT and offer IDs manually' }}
+                    </button>
+               </div>
+
+               @if (showManualIds()) {
+
                <!-- NFT Offer Index -->
                <div>
                     <div class="field-label">
@@ -82,6 +178,7 @@
                     <!-- Helper Text -->
                     <app-field-helper title="NFT Token ID Guidelines" [items]="nftIdHelperItems" [show]="showNftIdHelper" />
                </div>
+                }
           </div>
      </div>
 </div>

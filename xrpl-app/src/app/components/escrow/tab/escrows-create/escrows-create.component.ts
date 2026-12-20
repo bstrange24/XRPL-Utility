@@ -28,6 +28,7 @@ import { CopyUtilService } from '../../../../services/utils/copy-util/copy-util.
 import { InputIconsComponent } from '../../../shared/input-icons/input-icons.component';
 import * as xrpl from 'xrpl';
 import { escrowCreateErrors } from '../../constants/escrow-create-validation';
+import Decimal from 'decimal.js';
 
 @Component({
      selector: 'app-escrows-create',
@@ -289,6 +290,48 @@ export class EscrowsCreateComponent implements OnDestroy {
           this.escrowStoreService.setField(field, value);
      }
 
+     getAvailableBalance(): string {
+          const currency = this.currencyStoreService.currency();
+          if (currency === 'XRP') return this.amountValidatorService.spendableXrp();
+
+          if (currency === 'MPT') {
+               const issuanceId = this.mptStoreService.mptIssuanceId();
+               const mpt = this.mptStoreService.existingMpts().find((item: any) => item.mpt_issuance_id === issuanceId || item.id === issuanceId);
+               if (!mpt) return '0';
+
+               const rawAmount = mpt.MPTAmount || '0';
+               return this.mptUtilService.formatMptAmount(rawAmount, mpt.AssetScale);
+          }
+
+          const balance = this.currencyStoreService.balance();
+          const balanceValue = new Decimal(balance || '0');
+          return balanceValue.gt(0) ? balanceValue.toFixed() : '0';
+     }
+
+     isEscrowAmountOverAvailableBalance(amount: string | null | undefined): boolean {
+          if (!amount?.trim()) return false;
+
+          const currency = this.currencyStoreService.currency();
+          if (currency === 'XRP') {
+               return this.amountValidatorService.isAmountOverSpendable(amount);
+          }
+
+          let balance: string;
+          if (currency === 'MPT') {
+               if (!this.mptStoreService.mptIssuanceId()) return false;
+               balance = this.getAvailableBalance();
+          } else {
+               if (!this.isIssuerValid()) return false;
+               balance = this.getAvailableBalance();
+          }
+
+          try {
+               return new Decimal(amount).gt(new Decimal(balance || '0'));
+          } catch {
+               return false;
+          }
+     }
+
      setFinishAfterExpiration(value: string): void {
           this.markCreateInteracted();
           this.escrowStoreService.setEscrowFinishAfterExpirationDate(value);
@@ -338,7 +381,7 @@ export class EscrowsCreateComponent implements OnDestroy {
           if (!amountStr || !amountValid) {
                return false;
           }
-          if (this.currencyStoreService.currency() === 'XRP' && this.amountValidatorService.isAmountOverSpendable(amountStr)) {
+          if (this.isEscrowAmountOverAvailableBalance(amountStr)) {
                return false;
           }
 
@@ -434,8 +477,12 @@ export class EscrowsCreateComponent implements OnDestroy {
           if (amountStr) {
                const err = this.escrowValidatorService.getAmountErrorMessage();
                if (err) errors.push(err);
-               if (this.currencyStoreService.currency() === 'XRP' && this.amountValidatorService.isAmountOverSpendable(amountStr)) {
-                    errors.push(`Amount exceeds your spendable balance of ${this.amountValidatorService.spendableXrp()} XRP.`);
+               if (this.isEscrowAmountOverAvailableBalance(amountStr)) {
+                    const currency = this.currencyStoreService.currency();
+                    const balance = this.getAvailableBalance();
+                    errors.push(currency === 'XRP'
+                         ? `Amount exceeds your spendable balance of ${balance} XRP.`
+                         : `Amount exceeds your available balance of ${balance} ${currency}.`);
                }
           }
 

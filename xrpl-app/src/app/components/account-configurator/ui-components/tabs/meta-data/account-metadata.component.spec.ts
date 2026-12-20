@@ -370,5 +370,91 @@ describe('AccountMetadataComponent', () => {
                accountConfiguratorStoreService.setField('domain', newDomain);
                expect(accountConfiguratorStoreService.setField).toHaveBeenCalledWith('domain', newDomain);
           });
+
+          it('should update mobile viewport state', () => {
+               spyOn(window, 'matchMedia').and.returnValue({ matches: true } as MediaQueryList);
+               component.updateMobileViewport();
+               expect(component.isMobileViewport()).toBeTrue();
+          });
+
+          it('should validate transfer rate and tick size edge values', () => {
+               accountConfiguratorStoreService.transferRate.set('-1');
+               expect(component.isTransferRateValid()).toBeFalse();
+               expect(component.isTransferRateInvalid()).toBeTrue();
+               accountConfiguratorStoreService.transferRate.set('101');
+               expect(component.isTransferRateInvalid()).toBeTrue();
+               accountConfiguratorStoreService.transferRate.set('50');
+               expect(component.isTransferRateValid()).toBeTrue();
+
+               accountConfiguratorStoreService.tickSize.set('2');
+               expect(component.isTickSizeValid()).toBeFalse();
+               accountConfiguratorStoreService.tickSize.set('15');
+               expect(component.isTickSizeValid()).toBeTrue();
+               accountConfiguratorStoreService.tickSize.set('4.5');
+               expect(component.isTickSizeInvalid()).toBeTrue();
+          });
+
+          it('should validate delegator and NFT minter addresses', () => {
+               component.onDelegateToggled(true);
+               accountConfiguratorStoreService.delegatorAddress.set('rWallet1');
+               expect(component.isDelegatorInvalid()).toBeTrue();
+
+               accountConfiguratorStoreService.nfTokenMinterAddress.set('invalid');
+               expect(component.isNftMinterValid()).toBeFalse();
+               expect(component.isNftMinterInvalid()).toBeTrue();
+               accountConfiguratorStoreService.nfTokenMinterAddress.set('');
+               expect(component.isNftMinterValid()).toBeTrue();
+          });
+
+          it('should compute changes, button state, and validation messages', () => {
+               expect(component.hasChanges()).toBeFalse();
+               expect(component.canModifyMetadata()).toBeFalse();
+
+               accountConfiguratorStoreService.transferRate.set('50');
+               expect(component.hasChanges()).toBeTrue();
+               expect(component.canModifyMetadata()).toBeTrue();
+
+               accountConfiguratorStoreService.tickSize.set('2');
+               expect(component.hasValidationErrors()).toBeTrue();
+               expect(component.validationErrorMessage().join(' ')).toContain('Tick Size');
+          });
+
+          it('should clear fields and minter, toggle helpers, and handle card events', () => {
+               component.clearFields();
+               expect(accountConfiguratorStoreService.setField).toHaveBeenCalledWith('transferRate', '');
+               expect(accountConfiguratorStoreService.setField).toHaveBeenCalledWith('tickSize', '');
+               expect(accountConfiguratorStoreService.setField).toHaveBeenCalledWith('domain', '');
+               expect(accountConfiguratorStoreService.setField).toHaveBeenCalledWith('isMessageKey', false);
+
+               component.clearMinterAddresField();
+               expect(accountConfiguratorStoreService.setField).toHaveBeenCalledWith('nfTokenMinterAddress', '');
+
+               component.toggleNftMinterHelper();
+               component.toggleTransferSettingsHelper();
+               component.toggleDomainHelper();
+               component.toggleMessageKeyHelper();
+               expect(component.showNftMinterHelper()).toBeTrue();
+               expect(component.showTransferSettingsHelper()).toBeTrue();
+               expect(component.showDomainHelper()).toBeTrue();
+               expect(component.showMessageKeyHelper()).toBeTrue();
+
+               const helperEvent = new Event('click');
+               spyOn(helperEvent, 'preventDefault');
+               spyOn(helperEvent, 'stopPropagation');
+               component.onMessageKeyHelperClick(helperEvent);
+               expect(helperEvent.preventDefault).toHaveBeenCalled();
+
+               const roleButton = document.createElement('button');
+               roleButton.setAttribute('role', 'button');
+               const roleEvent = new MouseEvent('click');
+               Object.defineProperty(roleEvent, 'target', { value: roleButton });
+               component.onMessageKeyCardClick(roleEvent);
+               expect(accountConfiguratorUtilService.toggleMessageKey).not.toHaveBeenCalled();
+
+               const cardEvent = new MouseEvent('click');
+               Object.defineProperty(cardEvent, 'target', { value: document.createElement('div') });
+               component.onMessageKeyCardClick(cardEvent);
+               expect(accountConfiguratorUtilService.toggleMessageKey).toHaveBeenCalled();
+          });
      });
 });

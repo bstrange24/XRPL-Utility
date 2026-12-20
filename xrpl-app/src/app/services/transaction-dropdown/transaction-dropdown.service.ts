@@ -209,10 +209,8 @@ export class TransactionDropdownService {
                const typed = typedRaw.trim();
                if (!xrpl.isValidAddress(typed)) return;
                if (typed === selectedAddress()) return;
-
-               if (!destinationMap().has(typed)) {
-                    selectedAddress.set(typed);
-               }
+               destinationMap();
+               selectedAddress.set(typed);
           });
      }
 

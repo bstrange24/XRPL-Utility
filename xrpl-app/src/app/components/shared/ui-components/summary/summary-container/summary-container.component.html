@@ -39,7 +39,7 @@
 
      <!-- Empty State -->
      @if (itemCount() === 0 && !loading()) {
-     <div class="rounded-2xl border border-gray-200 bg-white p-8 text-center">
+     <div class="summary-empty-state rounded-2xl border border-gray-200 bg-white p-8 text-center" [class.dark-summary-empty-state]="isDark()" [attr.style]="isDark() ? 'background: #111827 !important; background-color: #111827 !important; border-color: #334155 !important;' : null">
           <div class="mx-auto w-12 h-12 bg-gray-100 rounded-full flex items-center justify-center mb-3">
                <ng-icon name="heroMagnifyingGlass" size="22" class="text-gray-400" />
           </div>
