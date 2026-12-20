@@ -355,6 +355,22 @@ describe('DidComponent', () => {
                 expect(component.actionButtonText()).toBe('Set DID');
            });
 
+           it('should hide Transaction Options on Delete DID when no DID exists', () => {
+                existingDidSignal.set([]);
+                didViewModelService.activeTab.set('deleteDid');
+                fixture.detectChanges();
+
+                expect(fixture.nativeElement.querySelector('app-transaction-options')).toBeNull();
+           });
+
+           it('should show Transaction Options on Delete DID when a DID exists', () => {
+                existingDidSignal.set([{ index: 'did-index' }]);
+                didViewModelService.activeTab.set('deleteDid');
+                fixture.detectChanges();
+
+                expect(fixture.nativeElement.querySelector('app-transaction-options')).toBeTruthy();
+           });
+
            it('should keep the action label during ledger validation', () => {
                 existingDidSignal.set([{ index: 'did-index' }]);
                 didViewModelService.activeTab.set('setDid');

@@ -56,9 +56,12 @@
                } } @else if (tab === 'coverClawback') {
                <app-lending-broker-cover-clawback (canCoverClawbackChange)="onCanCoverClawbackChange($event)" (validationErrorsChange)="loanBrokerValidationErrors.set($event)" />
                } @if (tab === 'createBroker') {
-               <div class="card-base pt-2.5 pb-2.5 option-section-card">
+               <div class="option-toggle-row">
                     <div class="options">
-                         <app-toggle-slider [checked]="showCreateBrokerOptionalFields()" [iconName]="'sliders-horizontal'" (checkedChange)="showCreateBrokerOptionalFields.set($event)"> Include optional fields in transaction </app-toggle-slider>
+                         <div class="option-toggle-label">
+                              <lucide-icon name="sliders-horizontal" [size]="18" class="option-toggle-icon" />
+                              <button type="button" class="text-sm font-medium text-emerald-600 hover:text-emerald-700" (click)="showCreateBrokerOptionalFields.set(!showCreateBrokerOptionalFields())">Include option fields in transaction</button>
+                         </div>
                     </div>
 
                     @if (showCreateBrokerOptionalFields()) {

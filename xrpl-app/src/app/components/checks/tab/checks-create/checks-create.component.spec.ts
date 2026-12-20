@@ -1088,8 +1088,8 @@ describe('ChecksCreateComponent', () => {
      // ---------------------------------------------------------------------
 
      describe('Toggle optional fields card', () => {
-          it('should render the option-section-card', () => {
-               expect(fixture.nativeElement.querySelector('.option-section-card')).toBeTruthy();
+          it('should render the option-toggle-row', () => {
+               expect(fixture.nativeElement.querySelector('.option-toggle-row')).toBeTruthy();
           });
 
           it('should render the toggle slider', () => {
@@ -1103,19 +1103,20 @@ describe('ChecksCreateComponent', () => {
                expect(slider.componentInstance.checked).toBeTrue();
           });
 
-          it('should pass iconName sliders-horizontal to the toggle slider', () => {
-               const slider = fixture.debugElement.query(By.directive(StubToggleSliderComponent));
-               expect(slider.componentInstance.iconName).toBe('sliders-horizontal');
+          it('should render the option fields as a green text button', () => {
+               const button = fixture.nativeElement.querySelector('.option-toggle-row button.text-emerald-600');
+               expect(button).toBeTruthy();
+               expect(button.textContent.trim()).toBe('Include option fields in transaction');
           });
 
-          it('should wire (checkedChange) to txUiService.toggleOptions', () => {
-               const slider = fixture.debugElement.query(By.directive(StubToggleSliderComponent));
-               slider.componentInstance.checkedChange.emit(true);
+          it('should toggle options from the option fields button', () => {
+               const button = fixture.nativeElement.querySelector('.option-toggle-row button.text-emerald-600');
+               button.click();
                expect(txUiService.toggleOptions).toHaveBeenCalledWith(true);
           });
 
-          it('should render the "Include optional fields in transaction" text', () => {
-               expect(fixture.nativeElement.textContent).toContain('Include optional fields in transaction');
+          it('should render the "Include option fields in transaction" text', () => {
+               expect(fixture.nativeElement.textContent).toContain('Include option fields in transaction');
           });
 
           it('should render the optional-fields helper toggle button', () => {

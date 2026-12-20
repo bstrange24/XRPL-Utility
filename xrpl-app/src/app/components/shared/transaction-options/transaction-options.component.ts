@@ -1,4 +1,4 @@
-import { ChangeDetectionStrategy, Component, computed, effect, ElementRef, inject, input } from '@angular/core';
+import { ChangeDetectionStrategy, Component, computed, effect, ElementRef, inject, input, signal } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { FormsModule } from '@angular/forms';
 import { MatSlideToggleModule } from '@angular/material/slide-toggle';
@@ -32,6 +32,11 @@ export class TransactionOptionsComponent {
      public readonly accountConfiguratorStoreService = inject(AccountConfiguratorStoreService);
      public readonly walletManagerService = inject(WalletManagerService);
      Array = Array;
+     readonly showTransactionOptions = signal(false);
+
+     toggleTransactionOptions(): void {
+          this.showTransactionOptions.update(value => !value);
+     }
 
      // Signals
      readonly activeTab = input<() => string>();

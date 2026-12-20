@@ -16,11 +16,12 @@ import { ThemeService } from '../../../../services/utils/theme/theme.service';
 import { toSignal } from '@angular/core/rxjs-interop';
 import * as xrpl from 'xrpl';
 import { TransactionOptionsSectionComponent } from '../../../shared/transaction-options-section/transaction-options-section.component';
+import { LucideAngularModule } from 'lucide-angular';
 
 @Component({
      selector: 'app-trustline-issue',
      standalone: true,
-     imports: [CommonModule, FormsModule, FieldHelperComponent, FocusBorderDirective, SelectSearchDropdownComponent, NgIcon, ToggleSliderComponent, TransactionOptionsSectionComponent],
+     imports: [CommonModule, FormsModule, FieldHelperComponent, FocusBorderDirective, SelectSearchDropdownComponent, NgIcon, LucideAngularModule, ToggleSliderComponent, TransactionOptionsSectionComponent],
      templateUrl: './trustline-issue.component.html',
      styleUrl: './trustline-issue.component.css',
      changeDetection: ChangeDetectionStrategy.OnPush,

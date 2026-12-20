@@ -119,31 +119,25 @@ describe('SendXrpFormComponent', () => {
           expect(component).toBeTruthy();
      });
 
-     // it('should NOT render optional section by default', () => {
-     //      const text = fixture.nativeElement.textContent;
-     //      expect(text).not.toContain('Include optional fields');
-     // });
-
      it('should render optional section when enabled', () => {
           fixture.componentRef.setInput('wantsOptions', true);
           fixture.detectChanges();
 
           const text = fixture.nativeElement.textContent;
-          expect(text).toContain('Include optional fields');
+           expect(text).toContain('Include option fields');
+           expect(fixture.nativeElement.querySelector('.option-toggle-row')).toBeTruthy();
      });
 
-     it('should emit toggleOptions when checkbox changes', () => {
+     it('should emit toggleOptions when the option button is clicked', () => {
           fixture.componentRef.setInput('wantsOptions', true);
           fixture.detectChanges();
-          const checkbox = fixture.nativeElement.querySelector('input[type="checkbox"]');
-          if (checkbox) {
-               checkbox.checked = true;
-               checkbox.dispatchEvent(new Event('change'));
-               expect(checkbox.checked).toBeTrue();
-          } else {
-               component.toggleDestinationHelper();
-               expect(component.showSendXrpDestinationHelper()).toBeTrue();
-          }
+          const button = fixture.nativeElement.querySelector('.option-toggle-row button.text-emerald-600');
+          expect(button).toBeTruthy();
+          expect(button.textContent.trim()).toBe('Include option fields in transaction');
+          expect(fixture.nativeElement.querySelector('.option-toggle-row lucide-icon.option-toggle-icon')).toBeTruthy();
+          spyOn(component.toggleOptions, 'emit');
+          button.click();
+          expect(component.toggleOptions.emit).toHaveBeenCalledWith(true);
      });
 
      it('toggles helpers and updates validation state', () => {

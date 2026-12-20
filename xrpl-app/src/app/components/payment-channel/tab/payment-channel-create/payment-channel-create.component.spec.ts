@@ -234,7 +234,7 @@ describe('PaymentChannelCreateComponent', () => {
           it('should show optional fields toggle', () => {
                const toggleLabel = fixture.debugElement.query(By.css('.options'));
                expect(toggleLabel).toBeTruthy();
-               expect(toggleLabel.nativeElement.textContent).toContain('Include optional fields');
+               expect(toggleLabel.nativeElement.textContent).toContain('Include option fields');
           });
      });
 

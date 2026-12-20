@@ -24,7 +24,7 @@
                     </div>
                </div>
                <!-- Transaction Options (conditional) -->
-               @if (tab === 'setDid' || tab === 'deleteDid') {
+               @if (tab === 'setDid' || (tab === 'deleteDid' && !hasNoExistingDid())) {
                <app-transaction-options [showWhenTab]="['setDid','deleteDid']" [activeTab]="didViewModelService.activeTab" [multiSigningEnabled]="accountConfiguratorStoreService.multiSigningEnabled()" [regularKeySigningEnabled]="accountConfiguratorStoreService.regularKeySigningEnabled()"> </app-transaction-options>
                }
 

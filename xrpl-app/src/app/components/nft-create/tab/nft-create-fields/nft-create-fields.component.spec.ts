@@ -233,6 +233,17 @@ describe('NftCreateFieldsComponent', () => {
                expect(component.optionsToggled.emit).toBeDefined();
           });
 
+          it('should render the create sell offer row as an emerald icon button', () => {
+               const row = fixture.nativeElement.querySelector('.option-toggle-row');
+               const icon = fixture.nativeElement.querySelector('.option-toggle-row ng-icon.option-toggle-icon');
+               const button = fixture.nativeElement.querySelector('.option-toggle-row button.text-emerald-600');
+
+               expect(row).toBeTruthy();
+               expect(icon).toBeTruthy();
+               expect(button).toBeTruthy();
+               expect(button.textContent.trim()).toBe('Create Sell Offer on NFT Creation');
+          });
+
           it('should have expirationToggled emitter', () => {
                expect(component.expirationToggled).toBeDefined();
                expect(component.expirationToggled.emit).toBeDefined();

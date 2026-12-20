@@ -759,8 +759,8 @@ describe('ConditionalEscrowComponent', () => {
                fixture.detectChanges();
           });
 
-          it('should render the option-section-card', () => {
-               expect(fixture.nativeElement.querySelector('.option-section-card')).toBeTruthy();
+          it('should render the option-toggle-row', () => {
+               expect(fixture.nativeElement.querySelector('.option-toggle-row')).toBeTruthy();
           });
 
           it('should render the toggle slider', () => {
@@ -774,20 +774,21 @@ describe('ConditionalEscrowComponent', () => {
                expect(slider.componentInstance.checked).toBeTrue();
           });
 
-          it('should pass iconName sliders-horizontal', () => {
-               const slider = fixture.debugElement.query(By.directive(StubToggleSliderComponent));
-               expect(slider.componentInstance.iconName).toBe('sliders-horizontal');
+          it('should render the option fields as a green text button', () => {
+               const button = fixture.nativeElement.querySelector('.option-toggle-row button.text-emerald-600');
+               expect(button).toBeTruthy();
+               expect(button.textContent.trim()).toBe('Include option fields in transaction');
           });
 
-          it('should wire (checkedChange) to toggleOptions', () => {
+          it('should toggle options from the option fields button', () => {
                spyOn(component, 'toggleOptions');
-               const slider = fixture.debugElement.query(By.directive(StubToggleSliderComponent));
-               slider.componentInstance.checkedChange.emit(true);
+               const button = fixture.nativeElement.querySelector('.option-toggle-row button.text-emerald-600');
+               button.click();
                expect(component.toggleOptions).toHaveBeenCalledWith(true);
           });
 
-          it('should render the "Include optional fields in transaction" text', () => {
-               expect(fixture.nativeElement.textContent).toContain('Include optional fields in transaction');
+          it('should render the "Include option fields in transaction" text', () => {
+               expect(fixture.nativeElement.textContent).toContain('Include option fields in transaction');
           });
 
           it('should call toggleOptionalFieldsHelper when the toggle is clicked', () => {
@@ -923,13 +924,13 @@ describe('ConditionalEscrowComponent', () => {
           it('should not render the optional fields card on finishEscrow tab', () => {
                component.escrowTransactionViewModelService.activeTab.set('finishEscrow');
                fixture.detectChanges();
-               expect(fixture.nativeElement.querySelector('.option-section-card')).toBeNull();
+               expect(fixture.nativeElement.querySelector('.option-toggle-row')).toBeNull();
           });
 
           it('should not render the optional fields card on cancelEscrow tab', () => {
                component.escrowTransactionViewModelService.activeTab.set('cancelEscrow');
                fixture.detectChanges();
-               expect(fixture.nativeElement.querySelector('.option-section-card')).toBeNull();
+               expect(fixture.nativeElement.querySelector('.option-toggle-row')).toBeNull();
           });
      });
 

@@ -204,9 +204,12 @@
                </div>
 
                <!-- Create Sell Offer on Mint Toggle -->
-               <div class="card-base pt-2.5 pb-2.5">
+               <div class="option-toggle-row">
                     <div class="options">
-                         <app-toggle-slider [checked]="nftCreateStoreService.enableSellOnNftCreation()" (checkedChange)="optionsToggled.emit($event)"> Create Sell Offer on NFT Creation </app-toggle-slider>
+                         <div class="option-toggle-label">
+                              <ng-icon name="heroCurrencyDollar" size="18" class="option-toggle-icon" />
+                              <button type="button" class="text-sm font-medium text-emerald-600 hover:text-emerald-700" (click)="optionsToggled.emit(!nftCreateStoreService.enableSellOnNftCreation())">Create Sell Offer on NFT Creation</button>
+                         </div>
 
                          <div class="flex items-center gap-2">
                               <button type="button" class="text-gray-400 hover:text-gray-600" (click)="toggleOptionalFieldsHelper()" title="Additional sell offer fields will appear when this option is enabled.">

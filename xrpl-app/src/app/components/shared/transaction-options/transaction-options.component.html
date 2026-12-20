@@ -1,11 +1,12 @@
 <ng-container *ngIf="showPanel()">
      <div class="transaction-options-panel stack">
-          <h4 class="section-heading flex items-center gap-2">
-               <lucide-icon name="sliders-horizontal" size="18" class="section-heading-icon-green" />
-               <span>Transaction Options</span>
-          </h4>
+          <button type="button" class="section-heading transaction-options-heading flex items-center gap-2 text-emerald-600" (click)="toggleTransactionOptions()">
+               <lucide-icon name="sliders-horizontal" size="18" class="option-toggle-icon" />
+               <span class="text-sm font-medium text-emerald-600 hover:text-emerald-700">Transaction Options</span>
+          </button>
 
-          <div class="flex flex-wrap gap-4">
+          @if (showTransactionOptions()) {
+          <div class="flex flex-wrap gap-4" [class.has-active-options]="hasAnyOptionEnabled()">
                <!-- Memo Toggle -->
                @if (showMemo()) {
                <app-toggle-slider [checked]="xrplTxOptionsStore.isMemoEnabled()" (checkedChange)="onMemoToggled($event)"> Memo </app-toggle-slider>
@@ -33,12 +34,15 @@
                <app-toggle-slider [checked]="xrplTxOptionsStore.isSimulateEnabled()" (checkedChange)="toggleSimulate($event)"> Simulate </app-toggle-slider>
                }
           </div>
+          }
 
+          @if (showTransactionOptions()) {
           <ng-content select="[delegateDetails]"></ng-content>
+          }
      </div>
 
      <!-- Active Options Sections -->
-     @if (hasAnyOptionEnabled()) {
+     @if (showTransactionOptions() && hasAnyOptionEnabled()) {
      <div class="stack">
           <!-- Memo Section -->
           @if (xrplTxOptionsStore.isMemoEnabled()) {

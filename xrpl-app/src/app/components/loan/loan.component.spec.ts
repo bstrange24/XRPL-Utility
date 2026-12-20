@@ -215,16 +215,16 @@ describe('LoanComponent', () => {
           });
 
           it('should render the optional fields card', () => {
-               expect(fixture.nativeElement.querySelector('.option-section-card')).toBeTruthy();
+               expect(fixture.nativeElement.querySelector('.option-toggle-row')).toBeTruthy();
           });
 
           it('should render the toggle slider', () => {
                expect(fixture.nativeElement.querySelector('app-toggle-slider')).toBeTruthy();
           });
 
-          it('should render the "Include optional fields in transaction" text', () => {
+          it('should render the "Include option fields in transaction" text', () => {
                expect(fixture.nativeElement.textContent).toContain(
-                    'Include optional fields in transaction'
+                    'Include option fields in transaction'
                );
           });
 
@@ -322,7 +322,7 @@ describe('LoanComponent', () => {
           });
 
           it('should not render the optional fields card', () => {
-               expect(fixture.nativeElement.querySelector('.option-section-card')).toBeNull();
+               expect(fixture.nativeElement.querySelector('.option-toggle-row')).toBeNull();
           });
      });
 
@@ -345,7 +345,7 @@ describe('LoanComponent', () => {
           });
 
           it('should not render the optional fields card', () => {
-               expect(fixture.nativeElement.querySelector('.option-section-card')).toBeNull();
+               expect(fixture.nativeElement.querySelector('.option-toggle-row')).toBeNull();
           });
      });
 
@@ -368,7 +368,7 @@ describe('LoanComponent', () => {
           });
 
           it('should not render the optional fields card', () => {
-               expect(fixture.nativeElement.querySelector('.option-section-card')).toBeNull();
+               expect(fixture.nativeElement.querySelector('.option-toggle-row')).toBeNull();
           });
      });
 
@@ -391,7 +391,7 @@ describe('LoanComponent', () => {
           });
 
           it('should not render the optional fields card', () => {
-               expect(fixture.nativeElement.querySelector('.option-section-card')).toBeNull();
+               expect(fixture.nativeElement.querySelector('.option-toggle-row')).toBeNull();
           });
      });
 
@@ -414,7 +414,7 @@ describe('LoanComponent', () => {
           });
 
           it('should not render the optional fields card', () => {
-               expect(fixture.nativeElement.querySelector('.option-section-card')).toBeNull();
+               expect(fixture.nativeElement.querySelector('.option-toggle-row')).toBeNull();
           });
      });
 

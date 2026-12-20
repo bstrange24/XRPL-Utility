@@ -749,26 +749,27 @@ describe('AccountDeleteFormComponent (template)', () => {
                expect(slider.componentInstance.checked).toBeFalse();
           });
 
-          it('should pass iconName sliders-horizontal to the toggle slider', () => {
-               const slider = fixture.debugElement.query(By.directive(StubToggleSliderComponent));
-               expect(slider.componentInstance.iconName).toBe('sliders-horizontal');
+          it('should render the option fields as a green text button', () => {
+               const button = fixture.nativeElement.querySelector('.option-toggle-row button.text-emerald-600');
+               expect(button).toBeTruthy();
+               expect(button.textContent.trim()).toBe('Include option fields in transaction');
           });
 
-          it('should wire (checkedChange) to txUiService.toggleOptions', () => {
-               const slider = fixture.debugElement.query(By.directive(StubToggleSliderComponent));
-               slider.componentInstance.checkedChange.emit(true);
+          it('should toggle options from the option fields button', () => {
+               const button = fixture.nativeElement.querySelector('.option-toggle-row button.text-emerald-600');
+               button.click();
                expect(txUiService.toggleOptions).toHaveBeenCalledWith(true);
           });
 
           it('should render the optional-fields helper toggle button', () => {
-               const btn: HTMLButtonElement = Array.from(fixture.nativeElement.querySelectorAll('button')).find((b: any) => b.getAttribute('title') === 'Include optional fields in transaction ') as HTMLButtonElement;
+               const btn: HTMLButtonElement = Array.from(fixture.nativeElement.querySelectorAll('button')).find((b: any) => b.getAttribute('title') === 'Include option fields in transaction') as HTMLButtonElement;
                expect(btn).toBeTruthy();
                expect(btn.querySelector('ng-icon[name="heroQuestionMarkCircle"]')).toBeTruthy();
           });
 
           it('should call toggleOptionalFieldsHelper when the helper toggle is clicked', () => {
                spyOn(component, 'toggleOptionalFieldsHelper');
-               const btn: HTMLButtonElement = Array.from(fixture.nativeElement.querySelectorAll('button')).find((b: any) => b.getAttribute('title') === 'Include optional fields in transaction ') as HTMLButtonElement;
+               const btn: HTMLButtonElement = Array.from(fixture.nativeElement.querySelectorAll('button')).find((b: any) => b.getAttribute('title') === 'Include option fields in transaction') as HTMLButtonElement;
                btn.click();
                expect(component.toggleOptionalFieldsHelper).toHaveBeenCalled();
           });
@@ -1056,8 +1057,8 @@ describe('AccountDeleteFormComponent (template)', () => {
                expect(fixture.nativeElement.querySelector('.card-section--divided')).toBeTruthy();
           });
 
-          it('should render the option-section-card', () => {
-               expect(fixture.nativeElement.querySelector('.option-section-card')).toBeTruthy();
+          it('should render the option-toggle-row', () => {
+               expect(fixture.nativeElement.querySelector('.option-toggle-row')).toBeTruthy();
           });
 
           it('should render the main-button-section', () => {

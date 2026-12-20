@@ -107,6 +107,17 @@ describe('TransactionOptionsComponent', () => {
           expect(component).toBeTruthy();
      });
 
+     it('should hide transaction option toggles until the heading is clicked', () => {
+          expect(component.showTransactionOptions()).toBeFalse();
+          expect(fixture.nativeElement.querySelector('app-toggle-slider')).toBeNull();
+
+          component.toggleTransactionOptions();
+          fixture.detectChanges();
+
+          expect(component.showTransactionOptions()).toBeTrue();
+          expect(fixture.nativeElement.querySelector('app-toggle-slider')).toBeTruthy();
+     });
+
      describe('Input signals', () => {
           // it('should accept activeTab input', () => {
           //      expect(component.activeTab()()).toBe('createMpt');

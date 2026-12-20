@@ -42,11 +42,14 @@
      </div>
 
      <!-- Toggle optional fields Card -->
-     <div class="card-section stack pt-2.5 pb-2.5 option-section-card">
+     <div class="option-toggle-row">
           <div class="options">
-               <app-toggle-slider [checked]="txUiService.wantsOptions()" [iconName]="'sliders-horizontal'" (checkedChange)="txUiService.toggleOptions($event)"> Include optional fields in transaction </app-toggle-slider>
+               <div class="option-toggle-label">
+                    <lucide-icon name="sliders-horizontal" [size]="18" class="option-toggle-icon" />
+                    <button type="button" class="text-sm font-medium text-emerald-600 hover:text-emerald-700" (click)="txUiService.toggleOptions(!txUiService.wantsOptions())">Include option fields in transaction</button>
+               </div>
 
-               <button type="button" (click)="toggleOptionalFieldsHelper()" class="text-gray-400 hover:text-gray-600" title="Include optional fields in transaction ">
+               <button type="button" (click)="toggleOptionalFieldsHelper()" class="text-gray-400 hover:text-gray-600" title="Include option fields in transaction">
                     <ng-icon name="heroQuestionMarkCircle" size="14"></ng-icon>
                </button>
           </div>

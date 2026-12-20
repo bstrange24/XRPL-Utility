@@ -252,18 +252,11 @@ describe('PaymentChannelFundComponent', () => {
      });
 
      describe('TxUiService bindings', () => {
-          it('should call toggleOptions when checkbox is toggled to true', () => {
-               const slider = fixture.debugElement.query(By.css('app-toggle-slider'));
-               expect(slider).toBeTruthy();
-               slider.triggerEventHandler('checkedChange', true);
+           it('should call toggleOptions when the option fields button is clicked', () => {
+                const button = fixture.nativeElement.querySelector('.option-toggle-row button.text-emerald-600');
+                expect(button).toBeTruthy();
+                button.click();
                expect(txUiService.toggleOptions).toHaveBeenCalledWith(true);
-          });
-
-          it('should call toggleOptions when checkbox is toggled to false', () => {
-               const slider = fixture.debugElement.query(By.css('app-toggle-slider'));
-               expect(slider).toBeTruthy();
-               slider.triggerEventHandler('checkedChange', false);
-               expect(txUiService.toggleOptions).toHaveBeenCalledWith(false);
           });
 
           it('should reflect wantsOptions state in checkbox checked property', () => {
