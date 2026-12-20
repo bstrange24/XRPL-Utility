@@ -156,7 +156,7 @@ https://media1.giphy.com/media/v1.Y2lkPTc5MGI3NjExZmx1NDVpMmtkaGE5NTBvcTA0ejN3ZG
 
 ## Run Test commands
 
-Stopped at Escrow
+Stopped at Loan Broker
 ng test --code-coverage
 
 cd xrpl-app &&

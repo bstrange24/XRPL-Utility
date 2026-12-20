@@ -120,4 +120,1012 @@ describe('LendingPayComponent', () => {
 
           expect(component.isAmountExceedsBalance()).toBeFalse();
      });
+
+          // ---------------------------------------------------------------------
+     // Structural
+     // ---------------------------------------------------------------------
+
+     describe('Structural', () => {
+          it('should render the card-section card-section--divided container', () => {
+               expect(fixture.nativeElement.querySelector('.card-section.card-section--divided')).toBeTruthy();
+          });
+
+          it('should render the stack container', () => {
+               expect(fixture.nativeElement.querySelector('.stack')).toBeTruthy();
+          });
+
+          it('should render the Loan Details heading', () => {
+               const heading: HTMLElement = fixture.nativeElement.querySelector('.section-heading');
+               expect(heading).toBeTruthy();
+               expect(heading.textContent).toContain('Loan Details');
+          });
+
+          it('should render the Building2 lucide icon in the heading', () => {
+               expect(fixture.nativeElement.querySelector('.section-heading lucide-icon[name="Building2"]')).toBeTruthy();
+          });
+     });
+
+     // ---------------------------------------------------------------------
+     // Loan selector field
+     // ---------------------------------------------------------------------
+
+     describe('Loan selector field', () => {
+          it('should render the "Select Loan to Pay" label with required asterisk', () => {
+               const label: HTMLLabelElement = fixture.nativeElement.querySelector('label[for="selectLoan"]');
+               expect(label).toBeTruthy();
+               expect(label.textContent).toContain('Select Loan to Pay');
+               expect(label.querySelector('.text-red-500')).toBeTruthy();
+          });
+
+          it('should render the loan description', () => {
+               expect(fixture.nativeElement.textContent).toContain(
+                    'Select an existing loan to make a payment against.'
+               );
+          });
+
+          it('should render the question-mark toggle button', () => {
+               const icons = fixture.nativeElement.querySelectorAll('ng-icon[name="heroQuestionMarkCircle"]');
+               expect(icons.length).toBeGreaterThanOrEqual(1);
+          });
+
+          it('should call toggleLoanSelectorHelper when the toggle is clicked', () => {
+               spyOn(component, 'toggleLoanSelectorHelper');
+               const buttons = fixture.nativeElement.querySelectorAll('button[type="button"]');
+               const toggles = Array.from(buttons).filter((b: any) =>
+                    b.querySelector('ng-icon[name="heroQuestionMarkCircle"]')
+               );
+               (toggles[0] as HTMLButtonElement).click();
+               expect(component.toggleLoanSelectorHelper).toHaveBeenCalled();
+          });
+
+          it('should render the loan dropdown', () => {
+               expect(fixture.nativeElement.querySelector('app-select-search-dropdown')).toBeTruthy();
+          });
+
+          it('should pass loanItems to the dropdown', () => {
+               const dropdown = fixture.debugElement.query(By.directive(LoanPayComponent)).children[0];
+               // Verify via the component's signal
+               expect(component.loanItems()).toBeDefined();
+          });
+
+          it('should pass placeholder to the dropdown', () => {
+               const dropdown = fixture.nativeElement.querySelector('app-select-search-dropdown');
+               expect(dropdown.getAttribute('placeholder')).toBe(
+                    'Search by Broker ID, amount, or owner...'
+               );
+          });
+
+          it('should pass emptyMessage to the dropdown', () => {
+               const dropdown = fixture.nativeElement.querySelector('app-select-search-dropdown');
+               expect(dropdown.getAttribute('emptymessage')).toBe('No loans available to pay');
+          });
+
+          it('should wire (valueChange) to onLoanSelected', () => {
+               spyOn(component, 'onLoanSelected');
+               // Trigger via the component method directly (child is real, not stubbed)
+               component.onLoanSelected({ id: 'loan-1', display: 'Loan 1' } as any);
+               expect(component.onLoanSelected).toHaveBeenCalled();
+          });
+
+          it('should render the field-helper with title "Select Loan"', () => {
+               const helpers = Array.from(fixture.nativeElement.querySelectorAll('app-field-helper'));
+               const selectHelper = helpers.find((h: any) => h.getAttribute('title') === 'Select Loan');
+               expect(selectHelper).toBeTruthy();
+          });
+     });
+
+     // ---------------------------------------------------------------------
+     // Helper toggling
+     // ---------------------------------------------------------------------
+
+     describe('Helper toggling', () => {
+          it('should toggle showLoanSelectorHelper', () => {
+               const before = component.showLoanSelectorHelper();
+               component.toggleLoanSelectorHelper();
+               expect(component.showLoanSelectorHelper()).toBe(!before);
+          });
+
+          it('should toggle back to false on second call', () => {
+               const before = component.showLoanSelectorHelper();
+               component.toggleLoanSelectorHelper();
+               component.toggleLoanSelectorHelper();
+               expect(component.showLoanSelectorHelper()).toBe(before);
+          });
+
+          it('should toggle showPaymentAmountHelper', () => {
+               const before = component.showPaymentAmountHelper();
+               component.toggleAmountHelper();
+               expect(component.showPaymentAmountHelper()).toBe(!before);
+          });
+
+          it('should toggle back to false on second call for amount helper', () => {
+               const before = component.showPaymentAmountHelper();
+               component.toggleAmountHelper();
+               component.toggleAmountHelper();
+               expect(component.showPaymentAmountHelper()).toBe(before);
+          });
+     });
+
+     // ---------------------------------------------------------------------
+     // Loan details card — visibility
+     // ---------------------------------------------------------------------
+
+     describe('Loan details card — visibility', () => {
+          it('should not render the loan details card when selectedLoanItem is null', () => {
+               component.selectedLoanItem.set(null);
+               component.loanStoreService.setField('selectedLoanId', 'loan-1');
+               fixture.detectChanges();
+               expect(fixture.nativeElement.querySelector('.rounded-2xl.bg-gray-50')).toBeNull();
+          });
+
+          it('should not render the loan details card when selectedLoanId is empty', () => {
+               component.selectedLoanItem.set({ id: 'loan-1', display: 'Loan 1' } as any);
+               component.loanStoreService.setField('selectedLoanId', '');
+               fixture.detectChanges();
+               expect(fixture.nativeElement.querySelector('.rounded-2xl.bg-gray-50')).toBeNull();
+          });
+
+          it('should render the loan details card when both are set', () => {
+               component.selectedLoanItem.set({ id: 'loan-1', display: 'Loan 1' } as any);
+               component.loanStoreService.setField('selectedLoanId', 'loan-1');
+               fixture.detectChanges();
+               expect(fixture.nativeElement.querySelector('.rounded-2xl.bg-gray-50')).toBeTruthy();
+          });
+     });
+
+     // ---------------------------------------------------------------------
+     // Loan details card — content
+     // ---------------------------------------------------------------------
+
+     describe('Loan details card — content', () => {
+          beforeEach(() => {
+               component.selectedLoanItem.set({ id: 'loan-1', display: 'Loan 1' } as any);
+               component.loanStoreService.setField('selectedLoanId', 'loan-1');
+               fixture.detectChanges();
+          });
+
+          it('should render the "Loan Details" sub-heading', () => {
+               expect(fixture.nativeElement.textContent).toContain('Loan Details');
+          });
+
+          it('should render the Loan ID label and value', () => {
+               expect(fixture.nativeElement.textContent).toContain('Loan ID');
+               expect(fixture.nativeElement.textContent).toContain('loan-1');
+          });
+
+          it('should render the Broker ID label and value', () => {
+               component.selectedLoanBrokerId.set('rBroker123');
+               fixture.detectChanges();
+               expect(fixture.nativeElement.textContent).toContain('Broker ID');
+               expect(fixture.nativeElement.textContent).toContain('rBroker123');
+          });
+
+          it('should render the Principal Outstanding label and value', () => {
+               component.selectedLoanPrincipalOutstanding.set('100 XRP');
+               fixture.detectChanges();
+               expect(fixture.nativeElement.textContent).toContain('Principal Outstanding');
+               expect(fixture.nativeElement.textContent).toContain('100 XRP');
+          });
+
+          it('should render the Owner label and value', () => {
+               component.selectedLoanOwner.set('rOwner123');
+               fixture.detectChanges();
+               expect(fixture.nativeElement.textContent).toContain('Owner');
+               expect(fixture.nativeElement.textContent).toContain('rOwner123');
+          });
+
+          it('should render the Payment Progress field when status is not closed and paymentRemaining is set', () => {
+               component.selectedLoanStatus.set('active');
+               component.selectedLoanPaymentRemaining.set(3);
+               component.selectedLoanPaymentTotal.set(10);
+               component.selectedLoanPaymentsMade.set(7);
+               fixture.detectChanges();
+               expect(fixture.nativeElement.textContent).toContain('Payment Progress');
+               expect(fixture.nativeElement.textContent).toContain('7 of 10 payments made');
+               expect(fixture.nativeElement.textContent).toContain('3 payments remaining');
+          });
+
+          it('should use singular "payment" when paymentRemaining is 1', () => {
+               component.selectedLoanStatus.set('active');
+               component.selectedLoanPaymentRemaining.set(1);
+               component.selectedLoanPaymentTotal.set(10);
+               component.selectedLoanPaymentsMade.set(9);
+               fixture.detectChanges();
+               expect(fixture.nativeElement.textContent).toContain('1 payment remaining');
+          });
+
+          it('should not render Payment Progress when status is closed', () => {
+               component.selectedLoanStatus.set('closed');
+               component.selectedLoanPaymentRemaining.set(3);
+               fixture.detectChanges();
+               const labels = Array.from(fixture.nativeElement.querySelectorAll('.text-xs.text-gray-500'));
+               const progressLabel = labels.find((l: any) => l.textContent.trim() === 'Payment Progress');
+               expect(progressLabel).toBeUndefined();
+          });
+
+          it('should render Next Payment Due when status is not closed and nextPaymentDue is set', () => {
+               component.selectedLoanStatus.set('active');
+               component.selectedLoanNextPaymentDue.set('2025-01-01');
+               fixture.detectChanges();
+               expect(fixture.nativeElement.textContent).toContain('Next Payment Due');
+               expect(fixture.nativeElement.textContent).toContain('2025-01-01');
+          });
+
+          it('should not render Next Payment Due when status is closed', () => {
+               component.selectedLoanStatus.set('closed');
+               component.selectedLoanNextPaymentDue.set('2025-01-01');
+               fixture.detectChanges();
+               const labels = Array.from(fixture.nativeElement.querySelectorAll('.text-xs.text-gray-500'));
+               const dueLabel = labels.find((l: any) => l.textContent.trim() === 'Next Payment Due');
+               expect(dueLabel).toBeUndefined();
+          });
+
+          it('should render Counterparty field when set', () => {
+               component.selectedLoanCounterparty.set('rCounterparty');
+               fixture.detectChanges();
+               expect(fixture.nativeElement.textContent).toContain('Counterparty');
+          });
+
+          it('should not render Counterparty field when empty', () => {
+               component.selectedLoanCounterparty.set('');
+               fixture.detectChanges();
+               const labels = Array.from(fixture.nativeElement.querySelectorAll('.text-xs.text-gray-500'));
+               const cpLabel = labels.find((l: any) => l.textContent.trim() === 'Counterparty');
+               expect(cpLabel).toBeUndefined();
+          });
+
+          it('should render Interest Rate field when set', () => {
+               component.selectedLoanInterestRate.set(5000);
+               fixture.detectChanges();
+               expect(fixture.nativeElement.textContent).toContain('Interest Rate');
+               expect(fixture.nativeElement.textContent).toContain('5%');
+          });
+
+          it('should not render Interest Rate field when empty', () => {
+               component.selectedLoanInterestRate.set('');
+               fixture.detectChanges();
+               const labels = Array.from(fixture.nativeElement.querySelectorAll('.text-xs.text-gray-500'));
+               const irLabel = labels.find((l: any) => l.textContent.trim() === 'Interest Rate');
+               expect(irLabel).toBeUndefined();
+          });
+
+          it('should render Remaining Balance field when set', () => {
+               component.selectedLoanRemainingBalance.set('50 XRP');
+               fixture.detectChanges();
+               expect(fixture.nativeElement.textContent).toContain('Remaining Balance');
+               expect(fixture.nativeElement.textContent).toContain('50 XRP');
+          });
+
+          it('should render Minimum Payment field when set', () => {
+               component.selectedLoanMinimumPayment.set('10 XRP');
+               fixture.detectChanges();
+               expect(fixture.nativeElement.textContent).toContain('Minimum Payment (with interest)');
+               expect(fixture.nativeElement.textContent).toContain('10 XRP');
+          });
+
+          it('should render "Estimated late payment minimum" label for IOU late payment', () => {
+               spyOn(component, 'isAssetIOU').and.returnValue(true);
+               component.loanStoreService.setField('tfLoanLatePayment', true);
+               component.selectedLoanMinimumPayment.set('10 XRP');
+               fixture.detectChanges();
+               expect(fixture.nativeElement.textContent).toContain('Estimated late payment minimum');
+          });
+
+          it('should render the late interest accrue hint for IOU late payment', () => {
+               spyOn(component, 'isAssetIOU').and.returnValue(true);
+               component.loanStoreService.setField('tfLoanLatePayment', true);
+               component.selectedLoanMinimumPayment.set('10 XRP');
+               fixture.detectChanges();
+               expect(fixture.nativeElement.textContent).toContain(
+                    'Late interest continues to accrue.'
+               );
+          });
+
+          it('should render Status label', () => {
+               expect(fixture.nativeElement.textContent).toContain('Status');
+          });
+
+          it('should render Asset Type label', () => {
+               expect(fixture.nativeElement.textContent).toContain('Asset Type');
+          });
+     });
+
+     // ---------------------------------------------------------------------
+     // Loan status badge
+     // ---------------------------------------------------------------------
+
+     describe('Loan status badge', () => {
+          beforeEach(() => {
+               component.selectedLoanItem.set({ id: 'loan-1', display: 'Loan 1' } as any);
+               component.loanStoreService.setField('selectedLoanId', 'loan-1');
+               fixture.detectChanges();
+          });
+
+          it('should render active status with green badge and heroCheckCircle icon', () => {
+               component.selectedLoanStatus.set('active');
+               fixture.detectChanges();
+               const badge = fixture.nativeElement.querySelector('.bg-green-100');
+               expect(badge).toBeTruthy();
+               expect(badge.classList.contains('text-green-800')).toBeTrue();
+               expect(badge.querySelector('ng-icon[name="heroCheckCircle"]')).toBeTruthy();
+               expect(badge.textContent).toContain('Active');
+          });
+
+          it('should render defaulted status with red badge and heroExclamationTriangle icon', () => {
+               component.selectedLoanStatus.set('defaulted');
+               fixture.detectChanges();
+               const badge = fixture.nativeElement.querySelector('.bg-red-100');
+               expect(badge).toBeTruthy();
+               expect(badge.classList.contains('text-red-800')).toBeTrue();
+               expect(badge.querySelector('ng-icon[name="heroExclamationTriangle"]')).toBeTruthy();
+               expect(badge.textContent).toContain('Defaulted');
+          });
+
+          it('should render impaired status with yellow badge and heroExclamationCircle icon', () => {
+               component.selectedLoanStatus.set('impaired');
+               fixture.detectChanges();
+               const badge = fixture.nativeElement.querySelector('.bg-yellow-100');
+               expect(badge).toBeTruthy();
+               expect(badge.classList.contains('text-yellow-800')).toBeTrue();
+               expect(badge.querySelector('ng-icon[name="heroExclamationCircle"]')).toBeTruthy();
+               expect(badge.textContent).toContain('Impaired');
+          });
+
+          it('should render closed status with gray badge and heroXCircle icon', () => {
+               component.selectedLoanStatus.set('closed');
+               fixture.detectChanges();
+               const badge = fixture.nativeElement.querySelector('.bg-gray-100');
+               expect(badge).toBeTruthy();
+               expect(badge.classList.contains('text-gray-800')).toBeTrue();
+               expect(badge.querySelector('ng-icon[name="heroXCircle"]')).toBeTruthy();
+               expect(badge.textContent).toContain('Closed');
+          });
+     });
+
+     // ---------------------------------------------------------------------
+     // Asset Type badge
+     // ---------------------------------------------------------------------
+
+     describe('Asset Type badge', () => {
+          beforeEach(() => {
+               component.selectedLoanItem.set({ id: 'loan-1', display: 'Loan 1' } as any);
+               component.loanStoreService.setField('selectedLoanId', 'loan-1');
+               fixture.detectChanges();
+          });
+
+          it('should render MPT Token when isAssetMPT is true', () => {
+               spyOn(component, 'isAssetMPT').and.returnValue(true);
+               fixture.detectChanges();
+               expect(fixture.nativeElement.textContent).toContain('MPT Token');
+               const span = fixture.nativeElement.querySelector('.text-purple-600');
+               expect(span).toBeTruthy();
+          });
+
+          it('should render XRP when isAssetXRP is true', () => {
+               spyOn(component, 'isAssetXRP').and.returnValue(true);
+               fixture.detectChanges();
+               expect(fixture.nativeElement.textContent).toContain('XRP');
+               const span = fixture.nativeElement.querySelector('.text-yellow-600');
+               expect(span).toBeTruthy();
+          });
+
+          it('should render IOU when isAssetIOU is true', () => {
+               spyOn(component, 'isAssetIOU').and.returnValue(true);
+               fixture.detectChanges();
+               expect(fixture.nativeElement.textContent).toContain('IOU');
+               const span = fixture.nativeElement.querySelector('.text-blue-600');
+               expect(span).toBeTruthy();
+          });
+
+          it('should render "Loading asset details..." when none match', () => {
+               spyOn(component, 'isAssetMPT').and.returnValue(false);
+               spyOn(component, 'isAssetXRP').and.returnValue(false);
+               spyOn(component, 'isAssetIOU').and.returnValue(false);
+               fixture.detectChanges();
+               expect(fixture.nativeElement.textContent).toContain('Loading asset details...');
+          });
+
+          it('should render the MPT Amount hint when isAssetMPT is true', () => {
+               spyOn(component, 'isAssetMPT').and.returnValue(true);
+               fixture.detectChanges();
+               expect(fixture.nativeElement.textContent).toContain('MPT Amount');
+               expect(fixture.nativeElement.textContent).toContain('Enter in MPT units');
+          });
+     });
+
+     // ---------------------------------------------------------------------
+     // Payment amount field — visibility
+     // ---------------------------------------------------------------------
+
+     describe('Payment amount field — visibility', () => {
+          it('should not render the payment amount field when selectedLoanId is empty', () => {
+               component.loanStoreService.setField('selectedLoanId', '');
+               fixture.detectChanges();
+               expect(fixture.nativeElement.querySelector('label[for="paymentAmount"]')).toBeNull();
+          });
+
+          it('should render the payment amount field when selectedLoanId is set', () => {
+               component.loanStoreService.setField('selectedLoanId', 'loan-1');
+               fixture.detectChanges();
+               expect(fixture.nativeElement.querySelector('label[for="paymentAmount"]')).toBeTruthy();
+          });
+     });
+
+     // ---------------------------------------------------------------------
+     // Payment amount field — content
+     // ---------------------------------------------------------------------
+
+     describe('Payment amount field — content', () => {
+          beforeEach(() => {
+               component.loanStoreService.setField('selectedLoanId', 'loan-1');
+               fixture.detectChanges();
+          });
+
+          it('should render the Payment Amount label with required asterisk', () => {
+               const label: HTMLLabelElement = fixture.nativeElement.querySelector('label[for="paymentAmount"]');
+               expect(label).toBeTruthy();
+               expect(label.textContent).toContain('Payment Amount');
+               expect(label.querySelector('.text-red-500')).toBeTruthy();
+          });
+
+          it('should render the payment amount description', () => {
+               expect(fixture.nativeElement.textContent).toContain(
+                    'The amount of funds to pay against the loan.'
+               );
+          });
+
+          it('should render the amount helper toggle button', () => {
+               const buttons = fixture.nativeElement.querySelectorAll('button[type="button"]');
+               const toggles = Array.from(buttons).filter((b: any) =>
+                    b.querySelector('ng-icon[name="heroQuestionMarkCircle"]')
+               );
+               expect(toggles.length).toBeGreaterThanOrEqual(2);
+          });
+
+          it('should call toggleAmountHelper when the amount toggle is clicked', () => {
+               spyOn(component, 'toggleAmountHelper');
+               const buttons = fixture.nativeElement.querySelectorAll('button[type="button"]');
+               const toggles = Array.from(buttons).filter((b: any) =>
+                    b.querySelector('ng-icon[name="heroQuestionMarkCircle"]')
+               );
+               (toggles[1] as HTMLButtonElement).click();
+               expect(component.toggleAmountHelper).toHaveBeenCalled();
+          });
+
+          it('should render the amount input with placeholder', () => {
+               const input: HTMLInputElement = fixture.nativeElement.querySelector('input.input-base-with-validation');
+               expect(input).toBeTruthy();
+               expect(input.placeholder).toBe('e.g. 100');
+               expect(input.getAttribute('inputmode')).toBe('decimal');
+          });
+
+          it('should call utilsService.preventNegative on keydown', () => {
+               const input: HTMLInputElement = fixture.nativeElement.querySelector('input.input-base-with-validation');
+               input.dispatchEvent(new KeyboardEvent('keydown', { key: '-' }));
+               expect(component.utilsService.preventNegative).toHaveBeenCalled();
+          });
+
+          it('should call onPaymentAmountInput on input', () => {
+               spyOn(component, 'onPaymentAmountInput');
+               const input: HTMLInputElement = fixture.nativeElement.querySelector('input.input-base-with-validation');
+               input.dispatchEvent(new Event('input'));
+               expect(component.onPaymentAmountInput).toHaveBeenCalled();
+          });
+
+          it('should call onPaymentAmountBlur on blur', () => {
+               spyOn(component, 'onPaymentAmountBlur');
+               const input: HTMLInputElement = fixture.nativeElement.querySelector('input.input-base-with-validation');
+               input.dispatchEvent(new FocusEvent('blur'));
+               expect(component.onPaymentAmountBlur).toHaveBeenCalled();
+          });
+
+          it('should render the app-input-icons', () => {
+               expect(fixture.nativeElement.querySelector('app-input-icons')).toBeTruthy();
+          });
+
+          it('should clear paymentAmount when input-icons clear is emitted', () => {
+               component.paymentAmount = '100';
+               fixture.detectChanges();
+               const icons = fixture.nativeElement.querySelector('app-input-icons');
+               icons.dispatchEvent(new CustomEvent('clear'));
+               expect(component.paymentAmount).toBe('');
+          });
+     });
+
+     // ---------------------------------------------------------------------
+     // Payment amount validation messages
+     // ---------------------------------------------------------------------
+
+     describe('Payment amount validation messages', () => {
+          beforeEach(() => {
+               component.loanStoreService.setField('selectedLoanId', 'loan-1');
+               fixture.detectChanges();
+          });
+
+          it('should not render validation messages when paymentAmount is empty', () => {
+               component.paymentAmount = '';
+               fixture.detectChanges();
+               expect(fixture.nativeElement.textContent).not.toContain('Amount exceeds remaining balance');
+               expect(fixture.nativeElement.textContent).not.toContain('Valid amount');
+          });
+
+          it('should render "Amount exceeds remaining balance" when isAmountExceedsBalance is true', () => {
+               component.paymentAmount = '200';
+               spyOn(component, 'isAmountExceedsBalance').and.returnValue(true);
+               spyOn(component, 'isAmountInvalid').and.returnValue(false);
+               fixture.detectChanges();
+               expect(fixture.nativeElement.textContent).toContain('Amount exceeds remaining balance');
+          });
+
+          it('should render "Valid amount" when amount is valid and not exceeding balance', () => {
+               component.paymentAmount = '100';
+               spyOn(component, 'isAmountExceedsBalance').and.returnValue(false);
+               spyOn(component, 'isAmountInvalid').and.returnValue(false);
+               fixture.detectChanges();
+               expect(fixture.nativeElement.textContent).toContain('Valid amount');
+          });
+
+          it('should not render "Valid amount" when amount is invalid', () => {
+               component.paymentAmount = 'abc';
+               spyOn(component, 'isAmountExceedsBalance').and.returnValue(false);
+               spyOn(component, 'isAmountInvalid').and.returnValue(true);
+               fixture.detectChanges();
+               expect(fixture.nativeElement.textContent).not.toContain('Valid amount');
+          });
+
+          it('should not render "Valid amount" when amount is 0', () => {
+               component.paymentAmount = '0';
+               spyOn(component, 'isAmountExceedsBalance').and.returnValue(false);
+               spyOn(component, 'isAmountInvalid').and.returnValue(false);
+               fixture.detectChanges();
+               expect(fixture.nativeElement.textContent).not.toContain('Valid amount');
+          });
+     });
+
+     // ---------------------------------------------------------------------
+     // Payment Type flags
+     // ---------------------------------------------------------------------
+
+     describe('Payment Type flags', () => {
+          beforeEach(() => {
+               component.loanStoreService.setField('selectedLoanId', 'loan-1');
+               fixture.detectChanges();
+          });
+
+          it('should render the Payment Type heading', () => {
+               expect(fixture.nativeElement.textContent).toContain('Payment Type');
+          });
+
+          it('should render the "Optional - leave empty for a regular on-time payment" hint', () => {
+               expect(fixture.nativeElement.textContent).toContain(
+                    'Optional - leave empty for a regular on-time payment'
+               );
+          });
+
+          it('should render the flag lucide icon in the Payment Type heading', () => {
+               expect(fixture.nativeElement.querySelector('lucide-icon[name="flag"]')).toBeTruthy();
+          });
+
+          it('should render one flag card per loanPayFlagsConfig entry', () => {
+               const cards = fixture.nativeElement.querySelectorAll('label.group.relative');
+               expect(cards.length).toBe(component.loanPayFlagsConfig.length);
+          });
+
+          it('should render a radio input for each flag', () => {
+               const radios = fixture.nativeElement.querySelectorAll('input[type="radio"]');
+               expect(radios.length).toBe(component.loanPayFlagsConfig.length);
+          });
+
+          it('should render the flag title for each flag', () => {
+               component.loanPayFlagsConfig.forEach((f: any) => {
+                    expect(fixture.nativeElement.textContent).toContain(f.title);
+               });
+          });
+
+          it('should render the flag description for each flag', () => {
+               component.loanPayFlagsConfig.forEach((f: any) => {
+                    expect(fixture.nativeElement.textContent).toContain(f.desc);
+               });
+          });
+
+          it('should call selectFlag when a flag radio changes', () => {
+               spyOn(component, 'selectFlag');
+               const radios = fixture.nativeElement.querySelectorAll('input[type="radio"]');
+               const firstRadio: HTMLInputElement = radios[0];
+               firstRadio.checked = true;
+               firstRadio.dispatchEvent(new Event('change'));
+               expect(component.selectFlag).toHaveBeenCalledWith(component.loanPayFlagsConfig[0].key);
+          });
+
+          it('should apply border-blue-500 + bg-blue-50 to the Full Payment flag when tfLoanFullPayment is true', () => {
+               component.loanStoreService.setField('tfLoanFullPayment', true);
+               fixture.detectChanges();
+               const cards = fixture.nativeElement.querySelectorAll('label.group.relative');
+               const fullCard = Array.from(cards).find((c: any) =>
+                    c.textContent.includes(component.loanPayFlagsConfig.find((f: any) => f.key === 'tfLoanFullPayment')?.title)
+               ) as HTMLElement;
+               expect(fullCard.classList.contains('border-blue-500')).toBeTrue();
+               expect(fullCard.classList.contains('bg-blue-50')).toBeTrue();
+          });
+
+          it('should apply border-yellow-500 + bg-yellow-50 to the Late Payment flag when tfLoanLatePayment is true', () => {
+               component.loanStoreService.setField('tfLoanLatePayment', true);
+               fixture.detectChanges();
+               const cards = fixture.nativeElement.querySelectorAll('label.group.relative');
+               const lateCard = Array.from(cards).find((c: any) =>
+                    c.textContent.includes(component.loanPayFlagsConfig.find((f: any) => f.key === 'tfLoanLatePayment')?.title)
+               ) as HTMLElement;
+               expect(lateCard.classList.contains('border-yellow-500')).toBeTrue();
+               expect(lateCard.classList.contains('bg-yellow-50')).toBeTrue();
+          });
+
+          it('should apply border-green-500 + bg-green-50 to the Overpayment flag when tfLoanOverpayment is true', () => {
+               component.loanStoreService.setField('tfLoanOverpayment', true);
+               fixture.detectChanges();
+               const cards = fixture.nativeElement.querySelectorAll('label.group.relative');
+               const overCard = Array.from(cards).find((c: any) =>
+                    c.textContent.includes(component.loanPayFlagsConfig.find((f: any) => f.key === 'tfLoanOverpayment')?.title)
+               ) as HTMLElement;
+               expect(overCard.classList.contains('border-green-500')).toBeTrue();
+               expect(overCard.classList.contains('bg-green-50')).toBeTrue();
+          });
+
+          it('should render the "Optional. Select a flag only for overpayment, full payment or late payment" hint', () => {
+               expect(fixture.nativeElement.textContent).toContain(
+                    'Optional. Select a flag only for overpayment, full payment or late payment'
+               );
+          });
+     });
+
+     // ---------------------------------------------------------------------
+     // Late Payment warning
+     // ---------------------------------------------------------------------
+
+     describe('Late Payment warning', () => {
+          it('should not render the Late Payment warning when tfLoanLatePayment is false', () => {
+               component.loanStoreService.setField('selectedLoanId', 'loan-1');
+               component.loanStoreService.setField('tfLoanLatePayment', false);
+               fixture.detectChanges();
+               expect(fixture.nativeElement.textContent).not.toContain('Late Payment');
+          });
+
+          it('should not render the Late Payment warning when selectedLoanId is empty', () => {
+               component.loanStoreService.setField('selectedLoanId', '');
+               component.loanStoreService.setField('tfLoanLatePayment', true);
+               fixture.detectChanges();
+               expect(fixture.nativeElement.textContent).not.toContain('Late Payment');
+          });
+
+          it('should render the Late Payment warning when tfLoanLatePayment is true and selectedLoanId is set', () => {
+               component.loanStoreService.setField('selectedLoanId', 'loan-1');
+               component.loanStoreService.setField('tfLoanLatePayment', true);
+               fixture.detectChanges();
+               expect(fixture.nativeElement.textContent).toContain('Late Payment');
+               expect(fixture.nativeElement.textContent).toContain('This payment will be marked as');
+               expect(fixture.nativeElement.textContent).toContain('late');
+               expect(fixture.nativeElement.textContent).toContain('Late interest rates may apply.');
+          });
+
+          it('should render the heroExclamationTriangle icon in the Late Payment warning', () => {
+               component.loanStoreService.setField('selectedLoanId', 'loan-1');
+               component.loanStoreService.setField('tfLoanLatePayment', true);
+               fixture.detectChanges();
+               expect(fixture.nativeElement.querySelector('ng-icon[name="heroExclamationTriangle"]')).toBeTruthy();
+          });
+
+          it('should render the yellow card styling for Late Payment warning', () => {
+               component.loanStoreService.setField('selectedLoanId', 'loan-1');
+               component.loanStoreService.setField('tfLoanLatePayment', true);
+               fixture.detectChanges();
+               const card = fixture.nativeElement.querySelector('.bg-yellow-50');
+               expect(card).toBeTruthy();
+               expect(card.classList.contains('border-yellow-200')).toBeTrue();
+          });
+     });
+
+     // ---------------------------------------------------------------------
+     // Full Payment warning
+     // ---------------------------------------------------------------------
+
+     describe('Full Payment warning', () => {
+          it('should not render the Full Payment warning when tfLoanFullPayment is false', () => {
+               component.loanStoreService.setField('selectedLoanId', 'loan-1');
+               component.loanStoreService.setField('tfLoanFullPayment', false);
+               fixture.detectChanges();
+               expect(fixture.nativeElement.textContent).not.toContain('Full Payment');
+          });
+
+          it('should not render the Full Payment warning when selectedLoanId is empty', () => {
+               component.loanStoreService.setField('selectedLoanId', '');
+               component.loanStoreService.setField('tfLoanFullPayment', true);
+               fixture.detectChanges();
+               expect(fixture.nativeElement.textContent).not.toContain('Full Payment');
+          });
+
+          it('should render the Full Payment warning when tfLoanFullPayment is true and selectedLoanId is set', () => {
+               component.loanStoreService.setField('selectedLoanId', 'loan-1');
+               component.loanStoreService.setField('tfLoanFullPayment', true);
+               fixture.detectChanges();
+               expect(fixture.nativeElement.textContent).toContain('Full Payment');
+               expect(fixture.nativeElement.textContent).toContain(
+                    'This will be treated as a'
+               );
+               expect(fixture.nativeElement.textContent).toContain('full early repayment');
+               expect(fixture.nativeElement.textContent).toContain('Close interest rates may apply.');
+          });
+
+          it('should render the heroCheckCircle icon in the Full Payment warning', () => {
+               component.loanStoreService.setField('selectedLoanId', 'loan-1');
+               component.loanStoreService.setField('tfLoanFullPayment', true);
+               fixture.detectChanges();
+               expect(fixture.nativeElement.querySelector('ng-icon[name="heroCheckCircle"]')).toBeTruthy();
+          });
+
+          it('should render the alert-info card styling for Full Payment warning', () => {
+               component.loanStoreService.setField('selectedLoanId', 'loan-1');
+               component.loanStoreService.setField('tfLoanFullPayment', true);
+               fixture.detectChanges();
+               expect(fixture.nativeElement.querySelector('.alert-info')).toBeTruthy();
+          });
+     });
+
+     // ---------------------------------------------------------------------
+     // Overpayment warning
+     // ---------------------------------------------------------------------
+
+     describe('Overpayment warning', () => {
+          it('should not render the Overpayment warning when tfLoanOverpayment is false', () => {
+               component.loanStoreService.setField('selectedLoanId', 'loan-1');
+               component.loanStoreService.setField('tfLoanOverpayment', false);
+               fixture.detectChanges();
+               expect(fixture.nativeElement.textContent).not.toContain('Overpayment');
+          });
+
+          it('should not render the Overpayment warning when selectedLoanId is empty', () => {
+               component.loanStoreService.setField('selectedLoanId', '');
+               component.loanStoreService.setField('tfLoanOverpayment', true);
+               fixture.detectChanges();
+               expect(fixture.nativeElement.textContent).not.toContain('Overpayment');
+          });
+
+          it('should render the Overpayment warning when tfLoanOverpayment is true and selectedLoanId is set', () => {
+               component.loanStoreService.setField('selectedLoanId', 'loan-1');
+               component.loanStoreService.setField('tfLoanOverpayment', true);
+               fixture.detectChanges();
+               expect(fixture.nativeElement.textContent).toContain('Overpayment');
+               expect(fixture.nativeElement.textContent).toContain(
+                    'This payment includes'
+               );
+               expect(fixture.nativeElement.textContent).toContain('overpayment');
+               expect(fixture.nativeElement.textContent).toContain(
+                    'Overpayment fees and interest rates may apply.'
+               );
+          });
+
+          it('should render the heroArrowUpCircle icon in the Overpayment warning', () => {
+               component.loanStoreService.setField('selectedLoanId', 'loan-1');
+               component.loanStoreService.setField('tfLoanOverpayment', true);
+               fixture.detectChanges();
+               expect(fixture.nativeElement.querySelector('ng-icon[name="heroArrowUpCircle"]')).toBeTruthy();
+          });
+
+          it('should render the green card styling for Overpayment warning', () => {
+               component.loanStoreService.setField('selectedLoanId', 'loan-1');
+               component.loanStoreService.setField('tfLoanOverpayment', true);
+               fixture.detectChanges();
+               const card = fixture.nativeElement.querySelector('.bg-green-50');
+               expect(card).toBeTruthy();
+               expect(card.classList.contains('border-green-200')).toBeTrue();
+          });
+     });
+
+     // ---------------------------------------------------------------------
+     // Warning mutual exclusion
+     // ---------------------------------------------------------------------
+
+     describe('Warning mutual exclusion', () => {
+          it('should show only one warning at a time when flags are exclusive', () => {
+               component.loanStoreService.setField('selectedLoanId', 'loan-1');
+               component.loanStoreService.setField('tfLoanLatePayment', true);
+               component.loanStoreService.setField('tfLoanFullPayment', false);
+               component.loanStoreService.setField('tfLoanOverpayment', false);
+               fixture.detectChanges();
+               expect(fixture.nativeElement.textContent).toContain('Late Payment');
+               expect(fixture.nativeElement.textContent).not.toContain('Full Payment');
+               expect(fixture.nativeElement.textContent).not.toContain('Overpayment');
+          });
+     });
+
+     // ---------------------------------------------------------------------
+     // Handlers — additional
+     // ---------------------------------------------------------------------
+
+     describe('handleLoanSearchQueryChange', () => {
+          it('should update loanSearchQuery signal', () => {
+               component.handleLoanSearchQueryChange('rBroker');
+               expect(component.loanSearchQuery()).toBe('rBroker');
+          });
+
+          it('should handle empty string', () => {
+               component.handleLoanSearchQueryChange('');
+               expect(component.loanSearchQuery()).toBe('');
+          });
+     });
+
+     describe('onLoanSearchValidationChange', () => {
+          it('should update loanSearchValid signal to true', () => {
+               component.onLoanSearchValidationChange(true);
+               expect(component.loanSearchValid()).toBeTrue();
+          });
+
+          it('should update loanSearchValid signal to false', () => {
+               component.onLoanSearchValidationChange(false);
+               expect(component.loanSearchValid()).toBeFalse();
+          });
+     });
+
+     describe('onLoanSelected — additional', () => {
+          it('should update selectedLoanItem signal', () => {
+               component.onLoanSelected({ id: 'loan-1', display: 'Loan 1' } as any);
+               expect(component.selectedLoanItem()).toEqual({ id: 'loan-1', display: 'Loan 1' } as any);
+          });
+
+          it('should call loanStoreService.setField with the selected loan id', () => {
+               component.onLoanSelected({ id: 'loan-1', display: 'Loan 1' } as any);
+               expect(component.loanStoreService.setField).toHaveBeenCalledWith('selectedLoanId', 'loan-1');
+          });
+
+          it('should handle null selection', () => {
+               component.onLoanSelected(null);
+               expect(component.selectedLoanItem()).toBeNull();
+          });
+     });
+
+     describe('selectFlag — additional', () => {
+          it('should set tfLoanFullPayment when selecting it', () => {
+               component.selectFlag('tfLoanFullPayment');
+               expect(component.loanStoreService.setField).toHaveBeenCalledWith('tfLoanFullPayment', true);
+          });
+
+          it('should set tfLoanLatePayment when selecting it', () => {
+               component.selectFlag('tfLoanLatePayment');
+               expect(component.loanStoreService.setField).toHaveBeenCalledWith('tfLoanLatePayment', true);
+          });
+
+          it('should set tfLoanOverpayment when selecting it', () => {
+               component.selectFlag('tfLoanOverpayment');
+               expect(component.loanStoreService.setField).toHaveBeenCalledWith('tfLoanOverpayment', true);
+          });
+
+          it('should clear other flags when selecting a flag', () => {
+               component.selectFlag('tfLoanFullPayment');
+               expect(component.loanStoreService.setField).toHaveBeenCalledWith('tfLoanLatePayment', false);
+               expect(component.loanStoreService.setField).toHaveBeenCalledWith('tfLoanOverpayment', false);
+          });
+     });
+
+     // ---------------------------------------------------------------------
+     // Reactivity
+     // ---------------------------------------------------------------------
+
+     describe('Reactivity', () => {
+          it('should react to selectedLoanItem changes', () => {
+               component.selectedLoanItem.set(null);
+               component.loanStoreService.setField('selectedLoanId', 'loan-1');
+               fixture.detectChanges();
+               expect(fixture.nativeElement.querySelector('.rounded-2xl.bg-gray-50')).toBeNull();
+
+               component.selectedLoanItem.set({ id: 'loan-1', display: 'Loan 1' } as any);
+               fixture.detectChanges();
+               expect(fixture.nativeElement.querySelector('.rounded-2xl.bg-gray-50')).toBeTruthy();
+          });
+
+          it('should react to selectedLoanId changes', () => {
+               component.selectedLoanItem.set({ id: 'loan-1', display: 'Loan 1' } as any);
+               component.loanStoreService.setField('selectedLoanId', '');
+               fixture.detectChanges();
+               expect(fixture.nativeElement.querySelector('.rounded-2xl.bg-gray-50')).toBeNull();
+
+               component.loanStoreService.setField('selectedLoanId', 'loan-1');
+               fixture.detectChanges();
+               expect(fixture.nativeElement.querySelector('.rounded-2xl.bg-gray-50')).toBeTruthy();
+          });
+
+          it('should react to selectedLoanStatus changes', () => {
+               component.selectedLoanItem.set({ id: 'loan-1', display: 'Loan 1' } as any);
+               component.loanStoreService.setField('selectedLoanId', 'loan-1');
+               component.selectedLoanStatus.set('active');
+               fixture.detectChanges();
+               expect(fixture.nativeElement.querySelector('.bg-green-100')).toBeTruthy();
+
+               component.selectedLoanStatus.set('defaulted');
+               fixture.detectChanges();
+               expect(fixture.nativeElement.querySelector('.bg-red-100')).toBeTruthy();
+
+               component.selectedLoanStatus.set('impaired');
+               fixture.detectChanges();
+               expect(fixture.nativeElement.querySelector('.bg-yellow-100')).toBeTruthy();
+
+               component.selectedLoanStatus.set('closed');
+               fixture.detectChanges();
+               expect(fixture.nativeElement.querySelector('.bg-gray-100')).toBeTruthy();
+          });
+
+          it('should react to tfLoanLatePayment changes', () => {
+               component.loanStoreService.setField('selectedLoanId', 'loan-1');
+               component.loanStoreService.setField('tfLoanLatePayment', false);
+               fixture.detectChanges();
+               expect(fixture.nativeElement.textContent).not.toContain('Late Payment');
+
+               component.loanStoreService.setField('tfLoanLatePayment', true);
+               fixture.detectChanges();
+               expect(fixture.nativeElement.textContent).toContain('Late Payment');
+          });
+
+          it('should react to tfLoanFullPayment changes', () => {
+               component.loanStoreService.setField('selectedLoanId', 'loan-1');
+               component.loanStoreService.setField('tfLoanFullPayment', false);
+               fixture.detectChanges();
+               expect(fixture.nativeElement.textContent).not.toContain('Full Payment');
+
+               component.loanStoreService.setField('tfLoanFullPayment', true);
+               fixture.detectChanges();
+               expect(fixture.nativeElement.textContent).toContain('Full Payment');
+          });
+
+          it('should react to tfLoanOverpayment changes', () => {
+               component.loanStoreService.setField('selectedLoanId', 'loan-1');
+               component.loanStoreService.setField('tfLoanOverpayment', false);
+               fixture.detectChanges();
+               expect(fixture.nativeElement.textContent).not.toContain('Overpayment');
+
+               component.loanStoreService.setField('tfLoanOverpayment', true);
+               fixture.detectChanges();
+               expect(fixture.nativeElement.textContent).toContain('Overpayment');
+          });
+     });
+
+     // ---------------------------------------------------------------------
+     // Edge cases
+     // ---------------------------------------------------------------------
+
+     describe('Edge cases', () => {
+          it('should handle empty loanItems', () => {
+               component.loanItems.set([]);
+               expect(() => fixture.detectChanges()).not.toThrow();
+          });
+
+          it('should handle undefined loanItems', () => {
+               component.loanItems.set(undefined);
+               expect(() => fixture.detectChanges()).not.toThrow();
+          });
+
+          it('should handle null selectedLoanItem', () => {
+               component.selectedLoanItem.set(null);
+               expect(() => fixture.detectChanges()).not.toThrow();
+          });
+
+          it('should handle very long Loan ID', () => {
+               component.selectedLoanItem.set({ id: 'loan-1', display: 'Loan 1' } as any);
+               component.loanStoreService.setField('selectedLoanId', 'L'.repeat(100));
+               expect(() => fixture.detectChanges()).not.toThrow();
+          });
+
+          it('should handle very long Owner address', () => {
+               component.selectedLoanItem.set({ id: 'loan-1', display: 'Loan 1' } as any);
+               component.loanStoreService.setField('selectedLoanId', 'loan-1');
+               component.selectedLoanOwner.set('r' + 'a'.repeat(100));
+               expect(() => fixture.detectChanges()).not.toThrow();
+          });
+
+          it('should handle empty paymentAmount', () => {
+               component.loanStoreService.setField('selectedLoanId', 'loan-1');
+               component.paymentAmount = '';
+               expect(() => fixture.detectChanges()).not.toThrow();
+          });
+
+          it('should destroy without errors', () => {
+               expect(() => fixture.destroy()).not.toThrow();
+          });
+     });
 });

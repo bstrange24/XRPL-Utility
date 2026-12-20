@@ -1,25 +1,662 @@
 import { ComponentFixture, TestBed } from '@angular/core/testing';
+import { Component, Input, Output, EventEmitter, signal } from '@angular/core';
+import { By } from '@angular/platform-browser';
 
 import { LoanUnimpairComponent } from './loan-unimpair.component';
+import { LoanStoreService } from '../../../../services/loan/loan-store/loan-store.service';
 import { LUCIDE_ICONS, LucideIconProvider, icons } from 'lucide-angular';
+import { NgIcon } from '@ng-icons/core';
+import { provideIcons } from '@ng-icons/core';
+import {
+     heroQuestionMarkCircle,
+     heroCheckCircle,
+     heroExclamationTriangle,
+     heroExclamationCircle,
+     heroXCircle,
+     heroInformationCircle,
+} from '@ng-icons/heroicons/outline';
+
+/* ==================== STUBS ==================== */
+
+@Component({
+     selector: 'app-select-search-dropdown',
+     standalone: true,
+     template: '<div data-testid="select-dropdown" [attr.data-placeholder]="placeholder" [attr.data-empty]="emptyMessage" [attr.data-mode]="optionCardMode" [attr.data-short]="showShortAddress"></div>',
+})
+class StubSelectSearchDropdownComponent {
+     @Input() items: any;
+     @Input() value: any;
+     @Input() optionCardMode: any;
+     @Input() showShortAddress: any;
+     @Input() placeholder: any;
+     @Input() emptyMessage: any;
+     @Output() searchQueryChange = new EventEmitter<string>();
+     @Output() valueChange = new EventEmitter<any>();
+     @Output() isValid = new EventEmitter<boolean>();
+}
+
+@Component({
+     selector: 'app-field-helper',
+     standalone: true,
+     template: '<div data-testid="field-helper" [attr.data-title]="title" [attr.data-show]="show"></div>',
+})
+class StubFieldHelperComponent {
+     @Input() title: any;
+     @Input() items: any;
+     @Input() show: any;
+}
+
+/* ==================== TEST SUITE ==================== */
 
 describe('LoanUnimpairComponent', () => {
-  let component: LoanUnimpairComponent;
-  let fixture: ComponentFixture<LoanUnimpairComponent>;
+     let component: LoanUnimpairComponent;
+     let fixture: ComponentFixture<LoanUnimpairComponent>;
+     let loanStoreService: any;
 
-  beforeEach(async () => {
-    await TestBed.configureTestingModule({
-      imports: [LoanUnimpairComponent],
-      providers: [{ provide: LUCIDE_ICONS, useValue: new LucideIconProvider(icons), multi: true }]
-    })
-    .compileComponents();
+     const mockLoanItem = {
+          id: 'loan-1',
+          display: 'Loan 1 — 100 XRP',
+          secondary: 'Broker: rBroker1',
+     };
 
-    fixture = TestBed.createComponent(LoanUnimpairComponent);
-    component = fixture.componentInstance;
-    fixture.detectChanges();
-  });
+     beforeEach(async () => {
+          loanStoreService = {
+               selectedLoanId: signal(''),
+               setField: jasmine.createSpy('setField'),
+          };
 
-  it('should create', () => {
-    expect(component).toBeTruthy();
-  });
+          await TestBed.configureTestingModule({
+               imports: [LoanUnimpairComponent, NgIcon],
+               providers: [
+                    { provide: LoanStoreService, useValue: loanStoreService },
+                    { provide: LUCIDE_ICONS, useValue: new LucideIconProvider(icons), multi: true },
+                    provideIcons({
+                         heroQuestionMarkCircle,
+                         heroCheckCircle,
+                         heroExclamationTriangle,
+                         heroExclamationCircle,
+                         heroXCircle,
+                         heroInformationCircle,
+                    }),
+               ],
+          })
+               .overrideComponent(LoanUnimpairComponent, {
+                    set: {
+                         imports: [StubSelectSearchDropdownComponent, StubFieldHelperComponent, NgIcon],
+                    },
+               })
+               .compileComponents();
+
+          fixture = TestBed.createComponent(LoanUnimpairComponent);
+          component = fixture.componentInstance;
+          fixture.detectChanges();
+     });
+
+     // ---------------------------------------------------------------------
+     // Structural
+     // ---------------------------------------------------------------------
+
+     describe('Structural', () => {
+          it('should create', () => {
+               expect(component).toBeTruthy();
+          });
+
+          it('should render the card-section card-section--divided container', () => {
+               expect(fixture.nativeElement.querySelector('.card-section.card-section--divided')).toBeTruthy();
+          });
+
+          it('should render the stack container', () => {
+               expect(fixture.nativeElement.querySelector('.stack')).toBeTruthy();
+          });
+
+          it('should render the Loan Details heading', () => {
+               const heading: HTMLElement = fixture.nativeElement.querySelector('.section-heading');
+               expect(heading).toBeTruthy();
+               expect(heading.textContent).toContain('Loan Details');
+          });
+
+          it('should render the Building2 lucide icon in the heading', () => {
+               expect(fixture.nativeElement.querySelector('.section-heading lucide-icon[name="Building2"]')).toBeTruthy();
+          });
+     });
+
+     // ---------------------------------------------------------------------
+     // Loan selector field
+     // ---------------------------------------------------------------------
+
+     describe('Loan selector field', () => {
+          it('should render the "Select Loan to Unimpair" label with required asterisk', () => {
+               const label: HTMLLabelElement = fixture.nativeElement.querySelector('label[for="selectLoan"]');
+               expect(label).toBeTruthy();
+               expect(label.textContent).toContain('Select Loan to Unimpair');
+               expect(label.querySelector('.text-red-500')).toBeTruthy();
+          });
+
+          it('should render the loan description', () => {
+               expect(fixture.nativeElement.textContent).toContain(
+                    'Select an existing impaired loan to remove the impairment status.'
+               );
+          });
+
+          it('should render the question-mark toggle button', () => {
+               const icons = fixture.nativeElement.querySelectorAll('ng-icon[name="heroQuestionMarkCircle"]');
+               expect(icons.length).toBeGreaterThanOrEqual(1);
+          });
+
+          it('should call toggleLoanSelectorHelper when the toggle is clicked', () => {
+               spyOn(component, 'toggleLoanSelectorHelper');
+               const buttons = fixture.nativeElement.querySelectorAll('button[type="button"]');
+               const toggles = Array.from(buttons).filter((b: any) =>
+                    b.querySelector('ng-icon[name="heroQuestionMarkCircle"]')
+               );
+               (toggles[0] as HTMLButtonElement).click();
+               expect(component.toggleLoanSelectorHelper).toHaveBeenCalled();
+          });
+
+          it('should render the loan dropdown', () => {
+               expect(fixture.nativeElement.querySelector('[data-testid="select-dropdown"]')).toBeTruthy();
+          });
+
+          it('should pass loanItems to the dropdown', () => {
+               component.loanItems.set([mockLoanItem]);
+               fixture.detectChanges();
+               const dropdown = fixture.debugElement.query(By.directive(StubSelectSearchDropdownComponent));
+               expect(dropdown.componentInstance.items).toEqual([mockLoanItem]);
+          });
+
+          it('should pass selectedLoanItem to the dropdown', () => {
+               component.selectedLoanItem.set(mockLoanItem);
+               fixture.detectChanges();
+               const dropdown = fixture.debugElement.query(By.directive(StubSelectSearchDropdownComponent));
+               expect(dropdown.componentInstance.value).toEqual(mockLoanItem);
+          });
+
+          it('should pass optionCardMode=true to the dropdown', () => {
+               const dropdown = fixture.debugElement.query(By.directive(StubSelectSearchDropdownComponent));
+               expect(dropdown.componentInstance.optionCardMode).toBeTrue();
+          });
+
+          it('should pass showShortAddress=false to the dropdown', () => {
+               const dropdown = fixture.debugElement.query(By.directive(StubSelectSearchDropdownComponent));
+               expect(dropdown.componentInstance.showShortAddress).toBeFalse();
+          });
+
+          it('should pass placeholder to the dropdown', () => {
+               const dropdown = fixture.debugElement.query(By.directive(StubSelectSearchDropdownComponent));
+               expect(dropdown.componentInstance.placeholder).toBe(
+                    'Search by Broker ID, amount, or owner...'
+               );
+          });
+
+          it('should pass emptyMessage to the dropdown', () => {
+               const dropdown = fixture.debugElement.query(By.directive(StubSelectSearchDropdownComponent));
+               expect(dropdown.componentInstance.emptyMessage).toBe('No impaired loans available');
+          });
+
+          it('should wire (searchQueryChange) to handleLoanSearchQueryChange', () => {
+               spyOn(component, 'handleLoanSearchQueryChange');
+               const dropdown = fixture.debugElement.query(By.directive(StubSelectSearchDropdownComponent));
+               dropdown.componentInstance.searchQueryChange.emit('rBroker');
+               expect(component.handleLoanSearchQueryChange).toHaveBeenCalledWith('rBroker');
+          });
+
+          it('should wire (valueChange) to onLoanSelected', () => {
+               spyOn(component, 'onLoanSelected');
+               const dropdown = fixture.debugElement.query(By.directive(StubSelectSearchDropdownComponent));
+               dropdown.componentInstance.valueChange.emit(mockLoanItem);
+               expect(component.onLoanSelected).toHaveBeenCalledWith(mockLoanItem);
+          });
+
+          it('should wire (isValid) to onLoanSearchValidationChange', () => {
+               spyOn(component, 'onLoanSearchValidationChange');
+               const dropdown = fixture.debugElement.query(By.directive(StubSelectSearchDropdownComponent));
+               dropdown.componentInstance.isValid.emit(true);
+               expect(component.onLoanSearchValidationChange).toHaveBeenCalledWith(true);
+          });
+
+          it('should render the field-helper with title "Select Loan"', () => {
+               const helper = fixture.debugElement.query(By.directive(StubFieldHelperComponent));
+               expect(helper).toBeTruthy();
+               expect(helper.componentInstance.title).toBe('Select Loan');
+          });
+
+          it('should pass loanSelectorHelperItems to the field-helper items', () => {
+               const helper = fixture.debugElement.query(By.directive(StubFieldHelperComponent));
+               expect(helper.componentInstance.items).toBe(component.loanSelectorHelperItems);
+          });
+
+          it('should pass showLoanSelectorHelper to the field-helper show input', () => {
+               const helper = fixture.debugElement.query(By.directive(StubFieldHelperComponent));
+               expect(helper.componentInstance.show).toBe(component.showLoanSelectorHelper());
+          });
+     });
+
+     // ---------------------------------------------------------------------
+     // Helper toggling
+     // ---------------------------------------------------------------------
+
+     describe('Helper toggling', () => {
+          it('should toggle showLoanSelectorHelper', () => {
+               const before = component.showLoanSelectorHelper();
+               component.toggleLoanSelectorHelper();
+               expect(component.showLoanSelectorHelper()).toBe(!before);
+          });
+
+          it('should toggle back to false on second call', () => {
+               const before = component.showLoanSelectorHelper();
+               component.toggleLoanSelectorHelper();
+               component.toggleLoanSelectorHelper();
+               expect(component.showLoanSelectorHelper()).toBe(before);
+          });
+
+          it('should reflect showLoanSelectorHelper in the field-helper after toggle', () => {
+               component.toggleLoanSelectorHelper();
+               fixture.detectChanges();
+               const helper = fixture.debugElement.query(By.directive(StubFieldHelperComponent));
+               expect(helper.componentInstance.show).toBe(component.showLoanSelectorHelper());
+          });
+     });
+
+     // ---------------------------------------------------------------------
+     // Loan details card — visibility
+     // ---------------------------------------------------------------------
+
+     describe('Loan details card — visibility', () => {
+          it('should not render the loan details card when selectedLoanItem is null', () => {
+               component.selectedLoanItem.set(null);
+               loanStoreService.selectedLoanId.set('loan-1');
+               fixture.detectChanges();
+               expect(fixture.nativeElement.querySelector('.rounded-2xl.bg-gray-50')).toBeNull();
+          });
+
+          it('should not render the loan details card when selectedLoanId is empty', () => {
+               component.selectedLoanItem.set(mockLoanItem);
+               loanStoreService.selectedLoanId.set('');
+               fixture.detectChanges();
+               expect(fixture.nativeElement.querySelector('.rounded-2xl.bg-gray-50')).toBeNull();
+          });
+
+          it('should render the loan details card when both are set', () => {
+               component.selectedLoanItem.set(mockLoanItem);
+               loanStoreService.selectedLoanId.set('loan-1');
+               fixture.detectChanges();
+               expect(fixture.nativeElement.querySelector('.rounded-2xl.bg-gray-50')).toBeTruthy();
+          });
+     });
+
+     // ---------------------------------------------------------------------
+     // Loan details card — content
+     // ---------------------------------------------------------------------
+
+     describe('Loan details card — content', () => {
+          beforeEach(() => {
+               component.selectedLoanItem.set(mockLoanItem);
+               loanStoreService.selectedLoanId.set('loan-1');
+               fixture.detectChanges();
+          });
+
+          it('should render the "Loan Details" sub-heading', () => {
+               expect(fixture.nativeElement.textContent).toContain('Loan Details');
+          });
+
+          it('should render the Loan ID label and value', () => {
+               expect(fixture.nativeElement.textContent).toContain('Loan ID');
+               expect(fixture.nativeElement.textContent).toContain('loan-1');
+          });
+
+          it('should render the Broker ID label and value', () => {
+               component.selectedLoanBrokerId.set('rBroker123');
+               fixture.detectChanges();
+               expect(fixture.nativeElement.textContent).toContain('Broker ID');
+               expect(fixture.nativeElement.textContent).toContain('rBroker123');
+          });
+
+          it('should render the Principal Outstanding label and value', () => {
+               component.selectedLoanPrincipalOutstanding.set('100 XRP');
+               fixture.detectChanges();
+               expect(fixture.nativeElement.textContent).toContain('Principal Outstanding');
+               expect(fixture.nativeElement.textContent).toContain('100 XRP');
+          });
+
+          it('should render the Owner label and value', () => {
+               component.selectedLoanOwner.set('rOwner123');
+               fixture.detectChanges();
+               expect(fixture.nativeElement.textContent).toContain('Owner');
+               expect(fixture.nativeElement.textContent).toContain('rOwner123');
+          });
+
+          it('should render the Counterparty field when selectedLoanCounterparty is set', () => {
+               component.selectedLoanCounterparty.set('rCounterparty');
+               fixture.detectChanges();
+               expect(fixture.nativeElement.textContent).toContain('Counterparty');
+               expect(fixture.nativeElement.textContent).toContain('rCounterparty');
+          });
+
+          it('should not render the Counterparty field when selectedLoanCounterparty is empty', () => {
+               component.selectedLoanCounterparty.set('');
+               fixture.detectChanges();
+               const labels = Array.from(fixture.nativeElement.querySelectorAll('.text-xs.text-gray-500'));
+               const cpLabel = labels.find((l: any) => l.textContent.trim() === 'Counterparty');
+               expect(cpLabel).toBeUndefined();
+          });
+
+          it('should render the Status label', () => {
+               expect(fixture.nativeElement.textContent).toContain('Status');
+          });
+     });
+
+     // ---------------------------------------------------------------------
+     // Loan status badge
+     // ---------------------------------------------------------------------
+
+     describe('Loan status badge', () => {
+          beforeEach(() => {
+               component.selectedLoanItem.set(mockLoanItem);
+               loanStoreService.selectedLoanId.set('loan-1');
+               fixture.detectChanges();
+          });
+
+          it('should render active status with green badge and heroCheckCircle icon', () => {
+               component.selectedLoanStatus.set('active');
+               fixture.detectChanges();
+               const badge = fixture.nativeElement.querySelector('.bg-green-100');
+               expect(badge).toBeTruthy();
+               expect(badge.classList.contains('text-green-800')).toBeTrue();
+               expect(badge.querySelector('ng-icon[name="heroCheckCircle"]')).toBeTruthy();
+               expect(badge.textContent).toContain('Active');
+          });
+
+          it('should render defaulted status with red badge and heroExclamationTriangle icon', () => {
+               component.selectedLoanStatus.set('defaulted');
+               fixture.detectChanges();
+               const badge = fixture.nativeElement.querySelector('.bg-red-100');
+               expect(badge).toBeTruthy();
+               expect(badge.classList.contains('text-red-800')).toBeTrue();
+               expect(badge.querySelector('ng-icon[name="heroExclamationTriangle"]')).toBeTruthy();
+               expect(badge.textContent).toContain('Defaulted');
+          });
+
+          it('should render impaired status with yellow badge and heroExclamationCircle icon', () => {
+               component.selectedLoanStatus.set('impaired');
+               fixture.detectChanges();
+               const badge = fixture.nativeElement.querySelector('.bg-yellow-100');
+               expect(badge).toBeTruthy();
+               expect(badge.classList.contains('text-yellow-800')).toBeTrue();
+               expect(badge.querySelector('ng-icon[name="heroExclamationCircle"]')).toBeTruthy();
+               expect(badge.textContent).toContain('Impaired');
+          });
+
+          it('should render closed status with gray badge and heroXCircle icon', () => {
+               component.selectedLoanStatus.set('closed');
+               fixture.detectChanges();
+               const badge = fixture.nativeElement.querySelector('.bg-gray-100');
+               expect(badge).toBeTruthy();
+               expect(badge.classList.contains('text-gray-800')).toBeTrue();
+               expect(badge.querySelector('ng-icon[name="heroXCircle"]')).toBeTruthy();
+               expect(badge.textContent).toContain('Closed');
+          });
+
+          it('should titlecase the status label', () => {
+               component.selectedLoanStatus.set('active');
+               fixture.detectChanges();
+               const badge = fixture.nativeElement.querySelector('.bg-green-100');
+               expect(badge.textContent?.trim()).toBe('Active');
+          });
+     });
+
+     // ---------------------------------------------------------------------
+     // Warning — Loan Not Impaired
+     // ---------------------------------------------------------------------
+
+     describe('Warning — Loan Not Impaired', () => {
+          beforeEach(() => {
+               component.selectedLoanItem.set(mockLoanItem);
+               loanStoreService.selectedLoanId.set('loan-1');
+          });
+
+          it('should render the "Loan Not Impaired" warning for active status', () => {
+               component.selectedLoanStatus.set('active');
+               fixture.detectChanges();
+               expect(fixture.nativeElement.textContent).toContain('Loan Not Impaired');
+               expect(fixture.nativeElement.textContent).toContain('This loan is');
+               expect(fixture.nativeElement.textContent).toContain('active');
+               expect(fixture.nativeElement.textContent).toContain(
+                    'Only impaired loans can be un-impaired.'
+               );
+          });
+
+          it('should render the "Loan Not Impaired" warning for defaulted status', () => {
+               component.selectedLoanStatus.set('defaulted');
+               fixture.detectChanges();
+               expect(fixture.nativeElement.textContent).toContain('Loan Not Impaired');
+               expect(fixture.nativeElement.textContent).toContain('defaulted');
+          });
+
+          it('should render the "Loan Not Impaired" warning for closed status', () => {
+               component.selectedLoanStatus.set('closed');
+               fixture.detectChanges();
+               expect(fixture.nativeElement.textContent).toContain('Loan Not Impaired');
+               expect(fixture.nativeElement.textContent).toContain('closed');
+          });
+
+          it('should render the heroExclamationTriangle icon in the Loan Not Impaired warning', () => {
+               component.selectedLoanStatus.set('active');
+               fixture.detectChanges();
+               expect(fixture.nativeElement.querySelector('ng-icon[name="heroExclamationTriangle"]')).toBeTruthy();
+          });
+
+          it('should render the yellow card styling for the Loan Not Impaired warning', () => {
+               component.selectedLoanStatus.set('active');
+               fixture.detectChanges();
+               const card = fixture.nativeElement.querySelector('.bg-yellow-50');
+               expect(card).toBeTruthy();
+               expect(card.classList.contains('border-yellow-200')).toBeTrue();
+          });
+
+          it('should not render the Unimpair Action card for non-impaired status', () => {
+               component.selectedLoanStatus.set('active');
+               fixture.detectChanges();
+               expect(fixture.nativeElement.textContent).not.toContain('Unimpair Action');
+          });
+     });
+
+     // ---------------------------------------------------------------------
+     // Warning — Unimpair Action
+     // ---------------------------------------------------------------------
+
+     describe('Warning — Unimpair Action', () => {
+          beforeEach(() => {
+               component.selectedLoanItem.set(mockLoanItem);
+               loanStoreService.selectedLoanId.set('loan-1');
+               component.selectedLoanStatus.set('impaired');
+               fixture.detectChanges();
+          });
+
+          it('should render the "Unimpair Action" heading', () => {
+               expect(fixture.nativeElement.textContent).toContain('Unimpair Action');
+          });
+
+          it('should render the Unimpair Action description', () => {
+               expect(fixture.nativeElement.textContent).toContain(
+                    'This action will remove the impairment status from this loan, returning it to'
+               );
+               expect(fixture.nativeElement.textContent).toContain('active');
+               expect(fixture.nativeElement.textContent).toContain('status.');
+          });
+
+          it('should render the heroInformationCircle icon in the Unimpair Action card', () => {
+               expect(fixture.nativeElement.querySelector('ng-icon[name="heroInformationCircle"]')).toBeTruthy();
+          });
+
+          it('should render the green card styling for the Unimpair Action card', () => {
+               const card = fixture.nativeElement.querySelector('.bg-green-50');
+               expect(card).toBeTruthy();
+               expect(card.classList.contains('border-green-200')).toBeTrue();
+          });
+
+          it('should not render the "Loan Not Impaired" warning', () => {
+               expect(fixture.nativeElement.textContent).not.toContain('Loan Not Impaired');
+          });
+     });
+
+     // ---------------------------------------------------------------------
+     // Warning visibility — no loan selected
+     // ---------------------------------------------------------------------
+
+     describe('Warning visibility — no loan selected', () => {
+          it('should not render any warning when no loan is selected', () => {
+               component.selectedLoanItem.set(null);
+               loanStoreService.selectedLoanId.set('');
+               fixture.detectChanges();
+               expect(fixture.nativeElement.textContent).not.toContain('Loan Not Impaired');
+               expect(fixture.nativeElement.textContent).not.toContain('Unimpair Action');
+          });
+
+          it('should not render any warning when selectedLoanItem is null but id is set', () => {
+               component.selectedLoanItem.set(null);
+               loanStoreService.selectedLoanId.set('loan-1');
+               fixture.detectChanges();
+               expect(fixture.nativeElement.textContent).not.toContain('Loan Not Impaired');
+               expect(fixture.nativeElement.textContent).not.toContain('Unimpair Action');
+          });
+
+          it('should not render any warning when selectedLoanId is empty but item is set', () => {
+               component.selectedLoanItem.set(mockLoanItem);
+               loanStoreService.selectedLoanId.set('');
+               fixture.detectChanges();
+               expect(fixture.nativeElement.textContent).not.toContain('Loan Not Impaired');
+               expect(fixture.nativeElement.textContent).not.toContain('Unimpair Action');
+          });
+     });
+
+     // ---------------------------------------------------------------------
+     // Handlers
+     // ---------------------------------------------------------------------
+
+     describe('handleLoanSearchQueryChange', () => {
+          it('should update loanSearchQuery signal', () => {
+               component.handleLoanSearchQueryChange('rBroker');
+               expect(component.loanSearchQuery()).toBe('rBroker');
+          });
+
+          it('should handle empty string', () => {
+               component.handleLoanSearchQueryChange('');
+               expect(component.loanSearchQuery()).toBe('');
+          });
+     });
+
+     describe('onLoanSearchValidationChange', () => {
+          it('should update loanSearchValid signal to true', () => {
+               component.onLoanSearchValidationChange(true);
+               expect(component.loanSearchValid()).toBeTrue();
+          });
+
+          it('should update loanSearchValid signal to false', () => {
+               component.onLoanSearchValidationChange(false);
+               expect(component.loanSearchValid()).toBeFalse();
+          });
+     });
+
+     describe('onLoanSelected', () => {
+          it('should update selectedLoanItem signal', () => {
+               component.onLoanSelected(mockLoanItem);
+               expect(component.selectedLoanItem()).toEqual(mockLoanItem);
+          });
+
+          it('should call loanStoreService.setField with the selected loan id', () => {
+               component.onLoanSelected(mockLoanItem);
+               expect(loanStoreService.setField).toHaveBeenCalledWith('selectedLoanId', 'loan-1');
+          });
+
+          it('should handle null selection', () => {
+               component.onLoanSelected(null);
+               expect(component.selectedLoanItem()).toBeNull();
+          });
+     });
+
+     // ---------------------------------------------------------------------
+     // Reactivity
+     // ---------------------------------------------------------------------
+
+     describe('Reactivity', () => {
+          it('should react to selectedLoanItem changes', () => {
+               component.selectedLoanItem.set(null);
+               loanStoreService.selectedLoanId.set('loan-1');
+               fixture.detectChanges();
+               expect(fixture.nativeElement.querySelector('.rounded-2xl.bg-gray-50')).toBeNull();
+
+               component.selectedLoanItem.set(mockLoanItem);
+               fixture.detectChanges();
+               expect(fixture.nativeElement.querySelector('.rounded-2xl.bg-gray-50')).toBeTruthy();
+          });
+
+          it('should react to selectedLoanId changes', () => {
+               component.selectedLoanItem.set(mockLoanItem);
+               loanStoreService.selectedLoanId.set('');
+               fixture.detectChanges();
+               expect(fixture.nativeElement.querySelector('.rounded-2xl.bg-gray-50')).toBeNull();
+
+               loanStoreService.selectedLoanId.set('loan-1');
+               fixture.detectChanges();
+               expect(fixture.nativeElement.querySelector('.rounded-2xl.bg-gray-50')).toBeTruthy();
+          });
+
+          it('should react to selectedLoanStatus changes', () => {
+               component.selectedLoanItem.set(mockLoanItem);
+               loanStoreService.selectedLoanId.set('loan-1');
+               component.selectedLoanStatus.set('active');
+               fixture.detectChanges();
+               expect(fixture.nativeElement.textContent).toContain('Loan Not Impaired');
+
+               component.selectedLoanStatus.set('impaired');
+               fixture.detectChanges();
+               expect(fixture.nativeElement.textContent).toContain('Unimpair Action');
+
+               component.selectedLoanStatus.set('defaulted');
+               fixture.detectChanges();
+               expect(fixture.nativeElement.textContent).toContain('Loan Not Impaired');
+
+               component.selectedLoanStatus.set('closed');
+               fixture.detectChanges();
+               expect(fixture.nativeElement.textContent).toContain('Loan Not Impaired');
+          });
+     });
+
+     // ---------------------------------------------------------------------
+     // Edge cases
+     // ---------------------------------------------------------------------
+
+     describe('Edge cases', () => {
+          it('should handle empty loanItems', () => {
+               component.loanItems.set([]);
+               expect(() => fixture.detectChanges()).not.toThrow();
+          });
+
+          it('should handle undefined loanItems', () => {
+               component.loanItems.set(undefined);
+               expect(() => fixture.detectChanges()).not.toThrow();
+          });
+
+          it('should handle null selectedLoanItem', () => {
+               component.selectedLoanItem.set(null);
+               expect(() => fixture.detectChanges()).not.toThrow();
+          });
+
+          it('should handle very long Loan ID', () => {
+               component.selectedLoanItem.set(mockLoanItem);
+               loanStoreService.selectedLoanId.set('L'.repeat(100));
+               expect(() => fixture.detectChanges()).not.toThrow();
+          });
+
+          it('should handle very long Owner address', () => {
+               component.selectedLoanItem.set(mockLoanItem);
+               loanStoreService.selectedLoanId.set('loan-1');
+               component.selectedLoanOwner.set('r' + 'a'.repeat(100));
+               expect(() => fixture.detectChanges()).not.toThrow();
+          });
+
+          it('should destroy without errors', () => {
+               expect(() => fixture.destroy()).not.toThrow();
+          });
+     });
 });
