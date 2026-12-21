@@ -18,7 +18,7 @@
           <textarea id="binary-input" rows="9" [(ngModel)]="input" [placeholder]="mode === 'decode' ? decodePlaceholder : encodePlaceholder" spellcheck="false"></textarea>
           <div class="binary-actions">
                <button type="button" class="btn-primary" (click)="process()">{{ mode === 'decode' ? 'Decode' : 'Encode' }}</button>
-               <button type="button" class="btn-ghost" [disabled]="!input" (click)="clear()">Clear</button>
+               <button type="button" class="btn-ghost" [disabled]="!input" (click)="clear()">Clear Data</button>
                @if (byteCount()) { <span class="binary-count">{{ byteCount() }} bytes</span> }
           </div>
           @if (error()) { <p class="binary-error" role="alert">{{ error() }}</p>; }

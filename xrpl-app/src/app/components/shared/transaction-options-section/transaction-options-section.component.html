@@ -14,7 +14,7 @@
      <!-- Credential Expiration and URI -->
      @if(tab === 'createCredential') {
      <div class="rounded-2xl border-gray-200 bg-white p-1" [style.background]="isDark() ? '#111827 !important' : null" [style.border-color]="isDark() ? '#334155 !important' : null">
-          <div class="flex justify-between items-start">
+          <!-- <div class="flex justify-between items-start">
                <h2 class="section-heading">
                     <lucide-icon name="settings" class="section-heading-icon-green"></lucide-icon>
                     Credential Options
@@ -22,7 +22,7 @@
                <button type="button" (click)="toggleCredentialOptionsHelper()" class="text-gray-400 hover:text-gray-600">
                     <ng-icon name="heroQuestionMarkCircle" size="14" />
                </button>
-          </div>
+          </div> -->
 
           <div class="side-by-side-fields">
                <!-- URI Section - Update to show validation properly -->
@@ -86,7 +86,7 @@
      @else if(tab === 'createPaymentChannel' || tab === 'fundPaymentChannel') {
      <div class="rounded-2xl bg-white p-1" [style.background]="isDark() ? '#111827 !important' : null" [style.border-color]="isDark() ? '#334155 !important' : null">
           @if(tab === 'createPaymentChannel') {
-          <div class="flex justify-between items-start">
+          <!-- <div class="flex justify-between items-start">
                <h3 class="section-heading">
                     <lucide-icon name="settings" class="section-heading-icon-green"></lucide-icon>
                     Payment Channel Options
@@ -94,7 +94,7 @@
                <button type="button" (click)="togglePaymentChannelHelper()" class="text-gray-400 hover:text-gray-600">
                     <ng-icon name="heroQuestionMarkCircle" size="14" />
                </button>
-          </div>
+          </div> -->
 
           <div class="side-by-side-fields">
                <!-- Destination Tag -->
@@ -167,9 +167,9 @@
      }
 
      <!-- Send XRP / Create Check / Cash Check -->
-     @else if (tab === 'sendXrp' || tab === 'createCheck' || tab === 'cashCheck') {
-     <div class="rounded-2xl border-gray-200 bg-white p-1" [style.background]="isDark() ? '#111827 !important' : null" [style.border-color]="isDark() ? '#334155 !important' : null">
-          <div class="flex justify-between items-start">
+     @else if (tab === 'sendXrp' || tab === 'createCheck' || tab === 'cashCheck' || tab === 'createEscrow') {
+     <div class="rounded-2xl border-gray-200 bg-white" [style.background]="isDark() ? '#111827 !important' : null" [style.border-color]="isDark() ? '#334155 !important' : null">
+          <!-- <div class="flex justify-between items-start">
                @if (tab === 'sendXrp') {
                <h3 class="section-heading">
                     <lucide-icon name="settings" class="section-heading-icon-green"></lucide-icon>
@@ -184,7 +184,7 @@
                <button type="button" (click)="togglePaymentOptionsHelper()" class="text-gray-400 hover:text-gray-600">
                     <ng-icon name="heroQuestionMarkCircle" size="14" />
                </button>
-          </div>
+          </div> -->
 
           <div class="space-y-6">
                <!-- Tags Row -->
@@ -408,7 +408,7 @@
      <!-- Trustline Issued Currency -->
      @else if (tab === 'issueCurrency') {
      <div class="issue-currency-options-panel rounded-2xl border-gray-200 bg-white p-1" [style.background]="isDark() ? '#111827 !important' : null" [style.border-color]="isDark() ? '#334155 !important' : null">
-          <div class="flex justify-between items-start">
+          <!-- <div class="flex justify-between items-start">
                @if (tab === 'issueCurrency') {
                <h3 class="section-heading">
                     <lucide-icon name="settings" class="section-heading-icon-green"></lucide-icon>
@@ -418,7 +418,7 @@
                <button type="button" (click)="toggleIssueCurrencyHelper()" class="text-gray-400 hover:text-gray-600">
                     <ng-icon name="heroQuestionMarkCircle" size="14" />
                </button>
-          </div>
+          </div> -->
 
           <div class="space-y-6">
                <!-- Tags Row -->
@@ -509,7 +509,7 @@
      <!-- Create MPT -->
      @else if (tab === 'createMpt') {
      <div class="create-mpt-options-panel rounded-2xl border-gray-200 bg-white p-1" [style.background]="isDark() ? '#111827 !important' : null" [style.border-color]="isDark() ? '#334155 !important' : null">
-          <div class="flex justify-between items-start">
+          <!-- <div class="flex justify-between items-start">
                <h3 class="section-heading">
                     <lucide-icon name="settings" class="section-heading-icon-green"></lucide-icon>
                     MPT Options
@@ -517,9 +517,9 @@
                <button type="button" (click)="toggleDomainIdHelper()" class="text-gray-400 hover:text-gray-600">
                     <ng-icon name="heroQuestionMarkCircle" size="14" />
                </button>
-          </div>
+          </div> -->
 
-          <div class="mt-4 space-y-2">
+          <div class="space-y-2">
                <div class="field-label">
                     <label for="domainId" class="label-primary">Domain ID</label>
                </div>
@@ -531,7 +531,7 @@
                </div>
 
                @if (permissionedDomainStoreService.domainId()) {
-               <div class="mt-4">
+               <div>
                     <div class="flex items-start justify-between gap-4">
                          <div class="flex-1">
                               <p class="mb-1 text-xs font-semibold uppercase tracking-wider text-gray-500">Domain Validation</p>
@@ -565,16 +565,20 @@
                </button>
           </div> -->
 
-          <div class="space-y-6">
+          <!-- <div class="space-y-6"> -->
                <div class="space-y-2">
-                    <label for="domId" class="label-primary">Domain ID</label>
+                    <div class="field-label">
+                    <label for="domainId" class="label-primary">Domain ID</label>
+               </div>
+               <div class="flex items-center gap-2">
                     <p class="text-secondary">Select a Permissioned Domain owned by the selected account. This will be used to scope this payment to a XRPL Permissioned Domain.</p>
-                    <div class="relative">
-                         <app-select-search-dropdown [items]="permissionedDomainItems()" [value]="selectedPermissionedDomainItem()" (valueChange)="onPermissionedDomainSelected($event)" placeholder="Select a Permissioned Domain ID..." emptyMessage="No Permissioned Domains found for this account" />
-                    </div>
+               </div>
+               <div class="relative">
+                    <app-select-search-dropdown [items]="permissionedDomainItems()" [value]="selectedPermissionedDomainItem()" (valueChange)="onPermissionedDomainSelected($event)" placeholder="Select a Permissioned Domain ID..." emptyMessage="No Permissioned Domains found for this account" />
+               </div>
 
                     @if (vaultStoreService.domainId()) {
-                    <div class="mt-4">
+                    <div>
                          <div class="flex items-start justify-between gap-4">
                               <div class="flex-1">
                                    <p class="mb-1 text-xs font-semibold uppercase tracking-wider text-gray-500">Domain Validation</p>
@@ -626,14 +630,14 @@
                     }
                     <app-field-helper title="Metadata Guidelines" [items]="vaultMetaDataHelperItems" [show]="showVaultMetaDataHelper" />
                </div>
-          </div>
+          <!-- </div> -->
      </div>
      }
 
      <!-- Delete Account -->
      @else if (tab === 'deleteAccount') {
      <div class="rounded-2xl bg-white p-1" [style.background]="isDark() ? '#111827 !important' : null" [style.border-color]="isDark() ? '#334155 !important' : null">
-          <div class="flex justify-between items-start">
+          <!-- <div class="flex justify-between items-start">
                <h3 class="section-heading">
                     <lucide-icon name="settings" class="section-heading-icon-green"></lucide-icon>
                     Delete Account Options
@@ -641,7 +645,7 @@
                <button type="button" (click)="toggleDeleteOptionsHelper()" class="text-gray-400 hover:text-gray-600">
                     <ng-icon name="heroQuestionMarkCircle" size="14" />
                </button>
-          </div>
+          </div> -->
           <div class="side-by-side-fields">
                <!-- Destination Tag -->
                <div class="space-y-2">

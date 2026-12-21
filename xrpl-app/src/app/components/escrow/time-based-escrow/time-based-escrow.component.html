@@ -39,8 +39,8 @@
                <app-escrows-cancel (validationErrorsChange)="handleValidationErrors($event, 'Escrow cancel validation issues:')"></app-escrows-cancel>
                }
 
-               @if (tab === 'createEscrow') {
-               <div class="option-toggle-row">
+               <!-- @if (tab === 'createEscrow') { -->
+               <!-- <div class="option-toggle-row">
                     <div class="options">
                          <div class="option-toggle-label">
                               <lucide-icon name="sliders-horizontal" [size]="18" class="option-toggle-icon" />
@@ -89,8 +89,8 @@
                          <app-field-helper title="Destination Tag" [items]="escrowDestTagHelperItems" [show]="showEscrowDestTagHelper" />
                     </div>
                     }
-               </div>
-               }
+               </div> -->
+               <!-- } -->
 
                <!-- Transaction Options -->
                <app-transaction-options [showWhenTab]="['createEscrow', 'finishEscrow', 'cancelEscrow']" [activeTab]="viewModel.activeTab" [multiSigningEnabled]="accountConfiguratorStoreService.multiSigningEnabled()" [regularKeySigningEnabled]="accountConfiguratorStoreService.regularKeySigningEnabled()"> </app-transaction-options>

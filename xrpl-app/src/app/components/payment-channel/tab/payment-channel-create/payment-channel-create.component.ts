@@ -7,7 +7,6 @@ import { SelectSearchDropdownComponent } from '../../../shared/ui-components/sel
 import { XrplTxOptionsStore } from '../../../shared/stores/xrpl-tx-options.store';
 import { MatSlideToggleModule } from '@angular/material/slide-toggle';
 import { TransactionOptionsSectionComponent } from '../../../shared/transaction-options-section/transaction-options-section.component';
-import { ToggleSliderComponent } from '../../../shared/toggle-slider/toggle-slider.component';
 import { NgIcon } from '@ng-icons/core';
 import { LucideAngularModule } from 'lucide-angular';
 import { AccountConfiguratorUtilService } from '../../../../services/account-configurator/account-configurator-util/account-configurator-util.service';
@@ -23,7 +22,7 @@ import { InputIconsComponent } from '../../../shared/input-icons/input-icons.com
 @Component({
      selector: 'app-payment-channel-create',
      standalone: true,
-     imports: [CommonModule, FormsModule, FocusBorderDirective, FieldHelperComponent, NgIcon, LucideAngularModule, SelectSearchDropdownComponent, TransactionOptionsSectionComponent, MatSlideToggleModule, ToggleSliderComponent, InputIconsComponent],
+     imports: [CommonModule, FormsModule, FocusBorderDirective, FieldHelperComponent, NgIcon, LucideAngularModule, SelectSearchDropdownComponent, TransactionOptionsSectionComponent, MatSlideToggleModule, InputIconsComponent],
      templateUrl: './payment-channel-create.component.html',
      styleUrl: './payment-channel-create.component.css',
      changeDetection: ChangeDetectionStrategy.OnPush,

@@ -11,7 +11,6 @@ import { FieldHelperComponent } from '../../../shared/field-helper/field-helper.
 import { AppConstants } from '../../../../core/app.constants';
 import { TransactionUiService } from '../../../../services/transaction-ui/transaction-ui.service';
 import { PermissionedDomainStoreService } from '../../../../services/permissioned-domain/permissioned-domain-store/permissioned-domain-store.service';
-import { ToggleSliderComponent } from '../../../shared/toggle-slider/toggle-slider.component';
 import { ThemeService } from '../../../../services/utils/theme/theme.service';
 import { toSignal } from '@angular/core/rxjs-interop';
 import * as xrpl from 'xrpl';
@@ -21,7 +20,7 @@ import { LucideAngularModule } from 'lucide-angular';
 @Component({
      selector: 'app-trustline-issue',
      standalone: true,
-     imports: [CommonModule, FormsModule, FieldHelperComponent, FocusBorderDirective, SelectSearchDropdownComponent, NgIcon, LucideAngularModule, ToggleSliderComponent, TransactionOptionsSectionComponent],
+     imports: [CommonModule, FormsModule, FieldHelperComponent, FocusBorderDirective, SelectSearchDropdownComponent, NgIcon, LucideAngularModule, TransactionOptionsSectionComponent],
      templateUrl: './trustline-issue.component.html',
      styleUrl: './trustline-issue.component.css',
      changeDetection: ChangeDetectionStrategy.OnPush,

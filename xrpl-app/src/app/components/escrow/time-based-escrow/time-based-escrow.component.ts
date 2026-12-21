@@ -14,16 +14,12 @@ import { EscrowsCreateComponent } from '../tab/escrows-create/escrows-create.com
 import { EscrowsCancelComponent } from '../tab/escrows-cancel/escrows-cancel.component';
 import { EscrowsFinishComponent } from '../tab/escrows-finish/escrows-finish.component';
 import { ButtonTooltipComponent } from '../../shared/button-tooltip/button-tooltip.component';
-import { ToggleSliderComponent } from '../../shared/toggle-slider/toggle-slider.component';
-import { FieldHelperComponent } from '../../shared/field-helper/field-helper.component';
-import { FocusBorderDirective } from '../../../services/shared/focus-border/focus-border.directive';
-import { NgIcon } from '@ng-icons/core';
 import { ValidationErrorsComponent } from '../../shared/validation-errors/validation-errors.component';
 
 @Component({
      selector: 'app-time-based-escrow',
      standalone: true,
-     imports: [CommonModule, FormsModule, ButtonTooltipComponent, LucideAngularModule, OverlayModule, TransactionPreviewComponent, ExecutionTimeDisplayComponent, TabMenuWithInfoComponent, WarningMessageComponent, MatSlideToggleModule, TransactionOptionsComponent, EscrowsCreateComponent, EscrowsCancelComponent, EscrowsFinishComponent, ToggleSliderComponent, FieldHelperComponent, FocusBorderDirective, NgIcon, ValidationErrorsComponent],
+     imports: [CommonModule, FormsModule, ButtonTooltipComponent, LucideAngularModule, OverlayModule, TransactionPreviewComponent, ExecutionTimeDisplayComponent, TabMenuWithInfoComponent, WarningMessageComponent, MatSlideToggleModule, TransactionOptionsComponent, EscrowsCreateComponent, EscrowsCancelComponent, EscrowsFinishComponent, ValidationErrorsComponent],
      templateUrl: './time-based-escrow.component.html',
      styleUrl: './time-based-escrow.component.css',
      changeDetection: ChangeDetectionStrategy.OnPush,

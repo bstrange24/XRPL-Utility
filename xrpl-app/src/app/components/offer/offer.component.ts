@@ -39,7 +39,6 @@ import { OfferCurrencyService } from '../../services/offer/offer-currency/offer-
 import { RightPanelService } from '../../services/utils/right-panel/right-panel.service';
 import { ButtonTooltipComponent } from '../shared/button-tooltip/button-tooltip.component';
 import { PermissionedDomainStoreService } from '../../services/permissioned-domain/permissioned-domain-store/permissioned-domain-store.service';
-import { ToggleSliderComponent } from '../shared/toggle-slider/toggle-slider.component';
 import { FieldHelperComponent } from '../shared/field-helper/field-helper.component';
 import { DomainIdValidatorService } from '../../services/shared/validators/domain-id-validator/domain-id-validator.service';
 import { NgIcon } from '@ng-icons/core';
@@ -49,7 +48,7 @@ import { ValidationErrorsComponent } from '../shared/validation-errors/validatio
 @Component({
      selector: 'app-offer',
      standalone: true,
-     imports: [CommonModule, FormsModule, LucideAngularModule, ButtonTooltipComponent, OverlayModule, TransactionOptionsComponent, ExecutionTimeDisplayComponent, TabMenuWithInfoComponent, WarningMessageComponent, TransactionPreviewComponent, OfferFieldsComponent, ToggleSliderComponent, FieldHelperComponent, SelectSearchDropdownComponent, NgIcon, FocusBorderDirective, ValidationErrorsComponent],
+     imports: [CommonModule, FormsModule, LucideAngularModule, ButtonTooltipComponent, OverlayModule, TransactionOptionsComponent, ExecutionTimeDisplayComponent, TabMenuWithInfoComponent, WarningMessageComponent, TransactionPreviewComponent, OfferFieldsComponent, FieldHelperComponent, SelectSearchDropdownComponent, NgIcon, FocusBorderDirective, ValidationErrorsComponent],
      templateUrl: './offer.component.html',
      styleUrl: './offer.component.css',
      changeDetection: ChangeDetectionStrategy.OnPush,

@@ -15,7 +15,6 @@ import { CheckUtilService } from '../../../../services/checks/checks-util/check-
 import { MatSlideToggleModule } from '@angular/material/slide-toggle';
 import { LucideAngularModule } from 'lucide-angular';
 import { NgIcon } from '@ng-icons/core';
-import { ToggleSliderComponent } from '../../../shared/toggle-slider/toggle-slider.component';
 import { AmountValidatorService } from '../../../../services/shared/validators/amount-validator/amount-validator.service';
 import { FocusBorderDirective } from '../../../../services/shared/focus-border/focus-border.directive';
 import { XrplTxOptionsStore } from '../../../shared/stores/xrpl-tx-options.store';
@@ -28,12 +27,11 @@ import { PermissionedDomainStoreService } from '../../../../services/permissione
 import { FieldHelperComponent } from '../../../shared/field-helper/field-helper.component';
 import { AppConstants } from '../../../../core/app.constants';
 import { InputIconsComponent } from '../../../shared/input-icons/input-icons.component';
-import * as xrpl from 'xrpl';
 
 @Component({
      selector: 'app-checks-create',
      standalone: true,
-     imports: [CommonModule, FormsModule, FocusBorderDirective, FieldHelperComponent, SelectSearchDropdownComponent, NgIcon, ToggleSliderComponent, LucideAngularModule, TransactionOptionsSectionComponent, MatSlideToggleModule, InputIconsComponent],
+     imports: [CommonModule, FormsModule, FocusBorderDirective, FieldHelperComponent, SelectSearchDropdownComponent, NgIcon, LucideAngularModule, TransactionOptionsSectionComponent, MatSlideToggleModule, InputIconsComponent],
      templateUrl: './checks-create.component.html',
      styleUrl: './checks-create.component.css',
      changeDetection: ChangeDetectionStrategy.OnPush,

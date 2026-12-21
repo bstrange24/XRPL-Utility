@@ -36,7 +36,8 @@
 
 :host .transaction-options-section-panel > [class*="rounded-2xl"] {
      margin: 0;
-     padding: 1rem 0.25rem;
+     /* padding: 1rem 0.25rem; */
+     padding-bottom: 1rem;
      border: 0;
      border-radius: 0;
      background: transparent !important;

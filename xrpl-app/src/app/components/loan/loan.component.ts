@@ -55,7 +55,6 @@ import { LoanStoreService } from '../../services/loan/loan-store/loan-store.serv
 import { LoanBrokerStoreService } from '../../services/loan-broker/loan-broker-store/loan-broker-store.service';
 import { LoanBrokerUtilService } from '../../services/loan-broker/loan-broker-util/loan-broker-util.service';
 import { LoanRequirementsInfoComponent } from './ui-components/loan-requirements-info/loan-requirements-info.component';
-import { ToggleSliderComponent } from '../shared/toggle-slider/toggle-slider.component';
 import { FieldHelperComponent } from '../shared/field-helper/field-helper.component';
 import { NgIcon } from '@ng-icons/core';
 import { InputIconsComponent } from '../shared/input-icons/input-icons.component';
@@ -68,7 +67,7 @@ import { ValidationErrorsComponent } from '../shared/validation-errors/validatio
 @Component({
      selector: 'app-loan',
      standalone: true,
-     imports: [WorkflowStepperComponent, CommonModule, FormsModule, LucideAngularModule, ButtonTooltipComponent, OverlayModule, TransactionPreviewComponent, ExecutionTimeDisplayComponent, TabMenuWithInfoComponent, WarningMessageComponent, TransactionOptionsComponent, LoanSetComponent, LoanPayComponent, LoanDeleteComponent, LoanDefaultComponent, LoanImpairComponent, LoanUnimpairComponent, ToggleSliderComponent, FieldHelperComponent, NgIcon, InputIconsComponent, FocusBorderDirective, ValidationErrorsComponent],
+     imports: [WorkflowStepperComponent, CommonModule, FormsModule, LucideAngularModule, ButtonTooltipComponent, OverlayModule, TransactionPreviewComponent, ExecutionTimeDisplayComponent, TabMenuWithInfoComponent, WarningMessageComponent, TransactionOptionsComponent, LoanSetComponent, LoanPayComponent, LoanDeleteComponent, LoanDefaultComponent, LoanImpairComponent, LoanUnimpairComponent, FieldHelperComponent, NgIcon, InputIconsComponent, FocusBorderDirective, ValidationErrorsComponent],
      templateUrl: './loan.component.html',
      styleUrl: './loan.component.css',
      changeDetection: ChangeDetectionStrategy.OnPush,

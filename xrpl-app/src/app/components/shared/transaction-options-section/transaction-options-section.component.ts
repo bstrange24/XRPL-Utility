@@ -74,7 +74,7 @@ export class TransactionOptionsSectionComponent {
      readonly vaultMetaDataHelperItems = AppConstants.URI_HELPER_ITEMS;
      readonly showVaultMetaDataHelper = signal(false);
 
-     activeTab = input.required<'sendXrp' | 'createCredential' | 'createPaymentChannel' | 'fundPaymentChannel' | 'acceptCredential' | 'deleteCredential' | 'verifyCredential' | 'cashCheck' | 'cancelCheck' | 'createCheck' | 'deleteAccount' | 'set' | 'delete' | 'accept' | 'verify' | 'setPermissionedDomain' | 'deletePermissionedDomain' | 'issueCurrency' | 'createMpt' | 'createVault'>();
+     activeTab = input.required<'sendXrp' | 'createCredential' | 'createPaymentChannel' | 'fundPaymentChannel' | 'acceptCredential' | 'deleteCredential' | 'verifyCredential' | 'cashCheck' | 'cancelCheck' | 'createCheck' | 'deleteAccount' | 'set' | 'delete' | 'accept' | 'verify' | 'setPermissionedDomain' | 'deletePermissionedDomain' | 'issueCurrency' | 'createMpt' | 'createVault' | 'createEscrow'>();
      @Input() wantsOptions: boolean = this.txUiService.wantsOptions();
      optionsValidationChange = output<{
           hasError: boolean;

@@ -9,7 +9,6 @@ import { MatSlideToggleModule } from '@angular/material/slide-toggle';
 import { TransactionUiService } from '../../../../services/transaction-ui/transaction-ui.service';
 import { TransactionOptionsSectionComponent } from '../../../shared/transaction-options-section/transaction-options-section.component';
 import { NgIcon } from '@ng-icons/core';
-import { ToggleSliderComponent } from '../../../shared/toggle-slider/toggle-slider.component';
 import { LucideAngularModule } from 'lucide-angular';
 import { FocusBorderDirective } from '../../../../services/shared/focus-border/focus-border.directive';
 import { XrplTxOptionsStore } from '../../../shared/stores/xrpl-tx-options.store';
@@ -22,7 +21,7 @@ import * as xrpl from 'xrpl';
 @Component({
      selector: 'app-credential-create',
      standalone: true,
-     imports: [CommonModule, FormsModule, SelectSearchDropdownComponent, FieldHelperComponent, TransactionOptionsSectionComponent, MatSlideToggleModule, NgIcon, ToggleSliderComponent, LucideAngularModule, FocusBorderDirective, InputIconsComponent],
+     imports: [CommonModule, FormsModule, SelectSearchDropdownComponent, FieldHelperComponent, TransactionOptionsSectionComponent, MatSlideToggleModule, NgIcon, LucideAngularModule, FocusBorderDirective, InputIconsComponent],
      templateUrl: './credential-create.component.html',
      styleUrl: './credential-create.component.css',
      changeDetection: ChangeDetectionStrategy.OnPush,

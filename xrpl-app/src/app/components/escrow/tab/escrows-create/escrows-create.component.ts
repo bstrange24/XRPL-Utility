@@ -29,11 +29,12 @@ import { InputIconsComponent } from '../../../shared/input-icons/input-icons.com
 import * as xrpl from 'xrpl';
 import { escrowCreateErrors } from '../../constants/escrow-create-validation';
 import Decimal from 'decimal.js';
+import { TransactionOptionsSectionComponent } from '../../../shared/transaction-options-section/transaction-options-section.component';
 
 @Component({
      selector: 'app-escrows-create',
      standalone: true,
-     imports: [CommonModule, FormsModule, FieldHelperComponent, FocusBorderDirective, LucideAngularModule, NgIcon, MatSlideToggleModule, XrplExpirationInputComponent, SelectSearchDropdownComponent, InputIconsComponent],
+     imports: [CommonModule, FormsModule, FieldHelperComponent, FocusBorderDirective, LucideAngularModule, NgIcon, MatSlideToggleModule, XrplExpirationInputComponent, SelectSearchDropdownComponent, InputIconsComponent, TransactionOptionsSectionComponent],
      templateUrl: './escrows-create.component.html',
      styleUrl: './escrows-create.component.css',
      changeDetection: ChangeDetectionStrategy.OnPush,

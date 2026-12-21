@@ -8,7 +8,6 @@ import { SelectItem, SelectSearchDropdownComponent } from '../../../shared/ui-co
 import { AccountConfiguratorStoreService } from '../../../../services/account-configurator/account-configurator-store/account-configurator-store.service';
 import { MatSlideToggleModule } from '@angular/material/slide-toggle';
 import { XrplTxOptionsStore } from '../../../shared/stores/xrpl-tx-options.store';
-import { ToggleSliderComponent } from '../../../shared/toggle-slider/toggle-slider.component';
 import { NgIcon } from '@ng-icons/core';
 import { AccountConfiguratorUtilService } from '../../../../services/account-configurator/account-configurator-util/account-configurator-util.service';
 import { FocusBorderDirective } from '../../../../services/shared/focus-border/focus-border.directive';
@@ -25,7 +24,7 @@ import * as xrpl from 'xrpl';
 @Component({
      selector: 'app-send-xrp-form',
      standalone: true,
-     imports: [CommonModule, FormsModule, FocusBorderDirective, SelectSearchDropdownComponent, FieldHelperComponent, FieldHelperComponent, TransactionOptionsSectionComponent, MatSlideToggleModule, ToggleSliderComponent, NgIcon, LucideAngularModule, InputIconsComponent],
+     imports: [CommonModule, FormsModule, FocusBorderDirective, SelectSearchDropdownComponent, FieldHelperComponent, FieldHelperComponent, TransactionOptionsSectionComponent, MatSlideToggleModule, NgIcon, LucideAngularModule, InputIconsComponent],
      templateUrl: './send-xrp-form.component.html',
      styleUrl: './send-xrp-form.component.css',
      changeDetection: ChangeDetectionStrategy.OnPush,

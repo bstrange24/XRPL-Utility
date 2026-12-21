@@ -9,7 +9,6 @@ import { ConnectionGuardService } from '../../../../services/shared/connection-g
 import { TransactionOptionsComponent } from '../../../shared/transaction-options/transaction-options.component';
 import { AccountConfiguratorStoreService } from '../../../../services/account-configurator/account-configurator-store/account-configurator-store.service';
 import { NgIcon } from '@ng-icons/core';
-import { ToggleSliderComponent } from '../../../shared/toggle-slider/toggle-slider.component';
 import { FocusBorderDirective } from '../../../../services/shared/focus-border/focus-border.directive';
 import { XrplTxOptionsStore } from '../../../shared/stores/xrpl-tx-options.store';
 import { LucideAngularModule } from 'lucide-angular';
@@ -22,7 +21,7 @@ import { ErrorMessageComponent } from '../../../shared/ui-components/error-messa
 @Component({
      selector: 'app-account-delete-form',
      standalone: true,
-     imports: [CommonModule, FormsModule, FocusBorderDirective, SelectSearchDropdownComponent, TransactionOptionsSectionComponent, ButtonTooltipComponent, MatSlideToggleModule, TransactionOptionsComponent, NgIcon, LucideAngularModule, ToggleSliderComponent, FieldHelperComponent, ErrorMessageComponent],
+     imports: [CommonModule, FormsModule, FocusBorderDirective, SelectSearchDropdownComponent, TransactionOptionsSectionComponent, ButtonTooltipComponent, MatSlideToggleModule, TransactionOptionsComponent, NgIcon, LucideAngularModule, FieldHelperComponent, ErrorMessageComponent],
      templateUrl: './account-delete-form.component.html',
      styleUrl: './account-delete-form.component.css',
      changeDetection: ChangeDetectionStrategy.OnPush,

@@ -63,7 +63,6 @@ import { LendingBrokerSetComponent } from './tab/lending-broker-set/lending-brok
 import { LoanBrokerSummaryComponent } from './ui-components/loan-broker-summary/loan-broker-summary.component';
 import { LoanBrokerRequirementsInfoComponent } from './ui-components/loan-broker-requirements-info/loan-broker-requirements-info.component';
 import { ValidationErrorsComponent } from '../shared/validation-errors/validation-errors.component';
-import { ToggleSliderComponent } from '../shared/toggle-slider/toggle-slider.component';
 import { InputIconsComponent } from '../shared/input-icons/input-icons.component';
 import { DomainIdValidatorService } from '../../services/shared/validators/domain-id-validator/domain-id-validator.service';
 
@@ -90,7 +89,6 @@ import { DomainIdValidatorService } from '../../services/shared/validators/domai
           LendingBrokerCoverDepositComponent,
           LendingBrokerCoverClawbackComponent,
           ValidationErrorsComponent,
-          ToggleSliderComponent,
           InputIconsComponent,
           SelectSearchDropdownComponent,
      ],
