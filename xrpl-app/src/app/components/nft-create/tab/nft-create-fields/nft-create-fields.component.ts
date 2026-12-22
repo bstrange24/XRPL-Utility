@@ -56,7 +56,7 @@ export class NftCreateFieldsComponent {
      public readonly amountValidatorService = inject(AmountValidatorService);
      public readonly uriValidatorService = inject(UriValidatorService);
      public readonly nftValidatorService = inject(NftValidatorService);
-      private readonly themeService = inject(ThemeService);
+     private readonly themeService = inject(ThemeService);
      readonly isDark = toSignal(this.themeService.darkMode$, { initialValue: false });
 
      constructor() {
@@ -81,7 +81,13 @@ export class NftCreateFieldsComponent {
      // Preset values for quick selection
      readonly assetScalePresets = AppConstants.ASSET_SCALE_PRESETS;
      readonly taxonPresets = AppConstants.TAXON_PRESETS;
-     readonly transferFeePresets = AppConstants.TRANSFER_RATE_PRESETS;
+     readonly transferFeePresets = AppConstants.NFT_TRANSFER_RATE_PRESETS;
+     readonly batchModeItems: SelectItem[] = [
+          { id: 'allOrNothing', display: 'All or Nothing' },
+          { id: 'onlyOne', display: 'Only One' },
+          { id: 'untilFailure', display: 'Until Failure' },
+          { id: 'independent', display: 'Independent' },
+     ];
 
      // Helpler info
      readonly transferFeeHelperItems = AppConstants.TRANSFER_FEE_HELPER_ITEMS;
@@ -188,6 +194,34 @@ export class NftCreateFieldsComponent {
 
      setPresetTaxon(count: number) {
           this.nftCreateStoreService.setField('taxon', count.toString());
+     }
+
+     get nftCount() {
+          return this.nftCreateStoreService.nftCountField() || '1';
+     }
+
+     set nftCount(value: string) {
+          const parsed = Number.parseInt(value, 10);
+          const clamped = Number.isNaN(parsed) ? 1 : Math.min(8, Math.max(1, parsed));
+          this.nftCreateStoreService.setField('nftCountField', clamped.toString());
+     }
+
+     get batchMode() {
+          return this.nftCreateStoreService.batchMode();
+     }
+
+     set batchMode(value: 'allOrNothing' | 'onlyOne' | 'untilFailure' | 'independent') {
+          this.nftCreateStoreService.setField('batchMode', value);
+     }
+
+     get selectedBatchModeItem(): SelectItem {
+          return this.batchModeItems.find(item => item.id === this.batchMode) ?? this.batchModeItems[0];
+     }
+
+     onBatchModeChange(item: SelectItem | null): void {
+          if (item?.id === 'allOrNothing' || item?.id === 'onlyOne' || item?.id === 'untilFailure' || item?.id === 'independent') {
+               this.batchMode = item.id;
+          }
      }
 
      setPresetTransferFee(fee: number) {

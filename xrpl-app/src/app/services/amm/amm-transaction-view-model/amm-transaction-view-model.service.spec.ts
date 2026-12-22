@@ -10,11 +10,6 @@ import { OfferCurrencyService } from '../../offer/offer-currency/offer-currency.
 
 describe('AmmTransactionViewModelService', () => {
      let service: AmmTransactionViewModelService;
-     let xrplCacheServiceMock: any;
-     let utilsServiceMock: any;
-     let walletManagerServiceMock: any;
-     let txUiServiceMock: any;
-     let ammStoreServiceMock: any;
      let offerCurrencyServiceMock: any;
 
      const mockIssuers = [
@@ -25,18 +20,8 @@ describe('AmmTransactionViewModelService', () => {
      const mockAvailableCurrencies = ['USD', 'EUR', 'XRP'];
 
      beforeEach(() => {
-          xrplCacheServiceMock = {};
-
-          utilsServiceMock = {};
-
-          walletManagerServiceMock = {};
-
-          txUiServiceMock = {};
-
-          ammStoreServiceMock = {};
-
           offerCurrencyServiceMock = {
-               getAvailableCurrencies: jasmine.createSpy('getAvailableCurrencies').and.callFake((includeXrp = false) => (includeXrp ? mockAvailableCurrencies : mockAvailableCurrencies.filter(currency => currency !== 'XRP'))),
+               getAvailableCurrencies: jasmine.createSpy('getAvailableCurrencies').and.callFake((includeXrp = false) => (includeXrp ? mockAvailableCurrencies : mockAvailableCurrencies.filter(c => c !== 'XRP'))),
                getIssuersForCurrency: jasmine.createSpy('getIssuersForCurrency').and.returnValue(mockIssuers),
                weWant: {
                     currency: signal(''),
@@ -51,7 +36,7 @@ describe('AmmTransactionViewModelService', () => {
           };
 
           TestBed.configureTestingModule({
-               providers: [AmmTransactionViewModelService, { provide: XrplCacheService, useValue: xrplCacheServiceMock }, { provide: UtilsService, useValue: utilsServiceMock }, { provide: WalletManagerService, useValue: walletManagerServiceMock }, { provide: TransactionUiService, useValue: txUiServiceMock }, { provide: AmmStoreService, useValue: ammStoreServiceMock }, { provide: OfferCurrencyService, useValue: offerCurrencyServiceMock }],
+               providers: [AmmTransactionViewModelService, { provide: XrplCacheService, useValue: {} }, { provide: UtilsService, useValue: {} }, { provide: WalletManagerService, useValue: {} }, { provide: TransactionUiService, useValue: {} }, { provide: AmmStoreService, useValue: {} }, { provide: OfferCurrencyService, useValue: offerCurrencyServiceMock }],
           });
 
           service = TestBed.inject(AmmTransactionViewModelService);
@@ -72,189 +57,163 @@ describe('AmmTransactionViewModelService', () => {
           });
      });
 
-     describe('pool1Currency', () => {
-          it('should default to empty string', () => {
+     describe('pool signals', () => {
+          it('should have correct defaults and be settable', () => {
                expect(service.pool1Currency()).toBe('');
-          });
-
-          it('should be settable', () => {
-               service.pool1Currency.set('USD');
-               expect(service.pool1Currency()).toBe('USD');
-          });
-     });
-
-     describe('pool1Issuer', () => {
-          it('should default to empty string', () => {
                expect(service.pool1Issuer()).toBe('');
-          });
-
-          it('should be settable', () => {
-               service.pool1Issuer.set('rIssuer1');
-               expect(service.pool1Issuer()).toBe('rIssuer1');
-          });
-     });
-
-     describe('pool2Currency', () => {
-          it('should default to XRP', () => {
                expect(service.pool2Currency()).toBe('XRP');
-          });
-
-          it('should be settable', () => {
-               service.pool2Currency.set('EUR');
-               expect(service.pool2Currency()).toBe('EUR');
-          });
-     });
-
-     describe('pool2Issuer', () => {
-          it('should default to empty string', () => {
                expect(service.pool2Issuer()).toBe('');
-          });
 
-          it('should be settable', () => {
+               service.pool1Currency.set('USD');
+               service.pool1Issuer.set('rIssuer1');
+               service.pool2Currency.set('EUR');
                service.pool2Issuer.set('rIssuer2');
+
+               expect(service.pool1Currency()).toBe('USD');
+               expect(service.pool1Issuer()).toBe('rIssuer1');
+               expect(service.pool2Currency()).toBe('EUR');
                expect(service.pool2Issuer()).toBe('rIssuer2');
           });
      });
 
-     describe('asset1UserBalance', () => {
-          it('should return weWant balance', () => {
+     describe('asset balances', () => {
+          it('should reflect weWant and weSpend balances', () => {
                offerCurrencyServiceMock.weWant.balance.set('100');
-               expect(service.asset1UserBalance()).toBe('100');
-          });
-     });
-
-     describe('asset2UserBalance', () => {
-          it('should return weSpend balance', () => {
                offerCurrencyServiceMock.weSpend.balance.set('200');
+
+               expect(service.asset1UserBalance()).toBe('100');
                expect(service.asset2UserBalance()).toBe('200');
           });
      });
 
      describe('pool1CurrencyItems', () => {
-          it('should return currency items', () => {
+          it('should map available currencies (excluding XRP by default)', () => {
                const items = service.pool1CurrencyItems();
                expect(items.length).toBe(2);
-               expect(items[0].id).toBe('USD');
-               expect(items[0].display).toBe('USD');
-               expect(items.some(item => item.id === 'XRP')).toBeFalse();
+               expect(items.map(i => i.id)).toEqual(['USD', 'EUR']);
           });
 
-          it('should show issuer count for non-XRP currencies', () => {
-               offerCurrencyServiceMock.getIssuersForCurrency.and.returnValue(mockIssuers);
-               const items = service.pool1CurrencyItems();
-               const usdItem = items.find(i => i.id === 'USD');
-               expect(usdItem?.secondary).toBe('2 issuers');
-          });
-
-          it('should show "No issuers" when none available', () => {
+          it('should show "No issuers" when count is 0', () => {
                offerCurrencyServiceMock.getIssuersForCurrency.and.returnValue([]);
                const items = service.pool1CurrencyItems();
-               const usdItem = items.find(i => i.id === 'USD');
-               expect(usdItem?.secondary).toBe('No issuers');
+               expect(items[0].secondary).toBe('No issuers');
+          });
+
+          it('should show singular "issuer" when count is 1', () => {
+               offerCurrencyServiceMock.getIssuersForCurrency.and.returnValue([{ address: 'r1', name: 'One' }]);
+               const items = service.pool1CurrencyItems();
+               expect(items[0].secondary).toBe('1 issuer');
+          });
+
+          it('should show plural "issuers" when count > 1', () => {
+               offerCurrencyServiceMock.getIssuersForCurrency.and.returnValue(mockIssuers);
+               const items = service.pool1CurrencyItems();
+               expect(items[0].secondary).toBe('2 issuers');
           });
      });
 
      describe('selectedPool1CurrencyItem', () => {
-          it('should return null when no currency selected', () => {
+          it('should return null when nothing is selected', () => {
                service.pool1Currency.set('');
                expect(service.selectedPool1CurrencyItem()).toBeNull();
           });
 
-          it('should return matching currency item', () => {
+          it('should return the matching item', () => {
                service.pool1Currency.set('USD');
-               const item = service.selectedPool1CurrencyItem();
-               expect(item?.id).toBe('USD');
+               expect(service.selectedPool1CurrencyItem()?.id).toBe('USD');
           });
      });
 
      describe('pool1IssuerItems', () => {
-          it('should return issuer items', () => {
+          it('should map issuers and format secondary address', () => {
                offerCurrencyServiceMock.weWant.issuers.set(mockIssuers);
                const items = service.pool1IssuerItems();
                expect(items.length).toBe(2);
-               expect(items[0].id).toBe('rIssuer1');
                expect(items[0].display).toBe('Issuer One');
                expect(items[0].secondary).toContain('...');
           });
 
-          it('should return empty array when no issuers', () => {
-               offerCurrencyServiceMock.weWant.issuers.set([]);
+          it('should fall back to "Issuer N" when name is missing', () => {
+               offerCurrencyServiceMock.weWant.issuers.set([{ address: 'rNoName', name: '' }]);
                const items = service.pool1IssuerItems();
-               expect(items).toEqual([]);
+               expect(items[0].display).toBe('Issuer 1');
+          });
+
+          it('should return empty array when issuers is null/undefined', () => {
+               offerCurrencyServiceMock.weWant.issuers.set(null as any);
+               expect(service.pool1IssuerItems()).toEqual([]);
+
+               offerCurrencyServiceMock.weWant.issuers.set(undefined as any);
+               expect(service.pool1IssuerItems()).toEqual([]);
           });
      });
 
      describe('selectedPool1IssuerItem', () => {
-          it('should return null when no issuer selected', () => {
+          it('should return null when nothing is selected', () => {
                service.pool1Issuer.set('');
                expect(service.selectedPool1IssuerItem()).toBeNull();
           });
 
-          it('should return matching issuer item', () => {
+          it('should return the matching issuer', () => {
                offerCurrencyServiceMock.weWant.issuers.set(mockIssuers);
                service.pool1Issuer.set('rIssuer1');
-               const item = service.selectedPool1IssuerItem();
-               expect(item?.id).toBe('rIssuer1');
+               expect(service.selectedPool1IssuerItem()?.id).toBe('rIssuer1');
           });
      });
 
-     describe('pool2CurrencyItems', () => {
-          it('should return XRP only', () => {
+     describe('pool2CurrencyItems & selectedPool2CurrencyItem', () => {
+          it('should always return the single XRP item', () => {
                const items = service.pool2CurrencyItems();
                expect(items.length).toBe(1);
                expect(items[0].id).toBe('XRP');
-               expect(items[0].display).toBe('XRP');
                expect(items[0].secondary).toBe('Native currency');
-          });
-     });
 
-     describe('selectedPool2CurrencyItem', () => {
-          it('should return the XRP currency item', () => {
-               const item = service.selectedPool2CurrencyItem();
-               expect(item?.id).toBe('XRP');
+               expect(service.selectedPool2CurrencyItem()?.id).toBe('XRP');
           });
      });
 
      describe('pool2IssuerItems', () => {
-          it('should return issuer items', () => {
+          it('should map issuers', () => {
                offerCurrencyServiceMock.weSpend.issuers.set(mockIssuers);
                const items = service.pool2IssuerItems();
                expect(items.length).toBe(2);
                expect(items[0].id).toBe('rIssuer1');
           });
 
-          it('should return empty array when no issuers', () => {
-               offerCurrencyServiceMock.weSpend.issuers.set([]);
+          it('should fall back to "Issuer N" when name is missing', () => {
+               offerCurrencyServiceMock.weSpend.issuers.set([{ address: 'rNoName', name: null as any }]);
                const items = service.pool2IssuerItems();
-               expect(items).toEqual([]);
+               expect(items[0].display).toBe('Issuer 1');
+          });
+
+          it('should return empty array when issuers is null/undefined', () => {
+               offerCurrencyServiceMock.weSpend.issuers.set(null as any);
+               expect(service.pool2IssuerItems()).toEqual([]);
           });
      });
 
      describe('selectedPool2IssuerItem', () => {
-          it('should return null when no issuer selected', () => {
+          it('should return null when nothing is selected', () => {
                service.pool2Issuer.set('');
                expect(service.selectedPool2IssuerItem()).toBeNull();
           });
 
-          it('should return matching issuer item', () => {
+          it('should return the matching issuer', () => {
                offerCurrencyServiceMock.weSpend.issuers.set(mockIssuers);
                service.pool2Issuer.set('rIssuer1');
-               const item = service.selectedPool2IssuerItem();
-               expect(item?.id).toBe('rIssuer1');
+               expect(service.selectedPool2IssuerItem()?.id).toBe('rIssuer1');
           });
      });
 
-     describe('Signals integration', () => {
-          it('should update pool1IssuersTrigger when changed', () => {
-               const initial = service.pool1IssuersTrigger();
+     describe('issuer trigger signals', () => {
+          it('should be updatable', () => {
+               const initial1 = service.pool1IssuersTrigger();
                service.pool1IssuersTrigger.update(n => n + 1);
-               expect(service.pool1IssuersTrigger()).toBe(initial + 1);
-          });
+               expect(service.pool1IssuersTrigger()).toBe(initial1 + 1);
 
-          it('should update pool2IssuersTrigger when changed', () => {
-               const initial = service.pool2IssuersTrigger();
+               const initial2 = service.pool2IssuersTrigger();
                service.pool2IssuersTrigger.update(n => n + 1);
-               expect(service.pool2IssuersTrigger()).toBe(initial + 1);
+               expect(service.pool2IssuersTrigger()).toBe(initial2 + 1);
           });
      });
 });

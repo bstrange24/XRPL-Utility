@@ -1,6 +1,6 @@
 <div class="delegate-create-workflow">
      <section class="workflow-section">
-          <h3 class="section-heading">
+          <h3 class="section-heading" style="margin-bottom: 12px">
                <lucide-icon name="plus" class="section-heading-icon-green"></lucide-icon>
                Grant permissions
           </h3>
@@ -38,8 +38,10 @@
 
           <div class="permission-sections">
                @for (section of permissionSections(); track section.key) {
-               <section class="permission-section">
-                    <h4 class="permission-section-heading">{{ section.label }}</h4>
+               <details class="permission-section" open>
+                    <summary class="permission-section-heading" [attr.aria-label]="'Toggle ' + section.label + ' permissions'">
+                         <h4>{{ section.label }}</h4>
+                    </summary>
                     <div class="permission-grid">
                          @for (action of section.actions; track action.id) {
                          <label class="permission-card" [class.permission-card-selected]="selectedActions().has(action.id)" [class.permission-card-disabled]="!selectedActions().has(action.id) && selectedActions().size >= 10">
@@ -52,9 +54,8 @@
                          </label>
                          }
                     </div>
-               </section>
+               </details>
                }
           </div>
      </section>
 </div>
-

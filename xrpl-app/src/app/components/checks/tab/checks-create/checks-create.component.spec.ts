@@ -475,7 +475,7 @@ describe('ChecksCreateComponent', () => {
                spyOn(component, 'onCurrencySelected');
                const dropdown = fixture.debugElement.queryAll(By.directive(StubSelectSearchDropdownComponent))[0];
                dropdown.componentInstance.valueChange.emit({ id: 'USD' });
-               expect(component.onCurrencySelected).toHaveBeenCalledWith({ id: 'USD' });
+               expect(component.onCurrencySelected).toHaveBeenCalledWith({ id: 'USD', display: 'USD' });
           });
 
           it('should wire (isValid) to onCurrencyValidationChange', () => {
@@ -610,7 +610,7 @@ describe('ChecksCreateComponent', () => {
           });
 
           it('should render the error message when getAmountErrorMessage returns a message', () => {
-               spyOn(component.checkValidatorService, 'getAmountErrorMessage').and.returnValue('Invalid amount');
+               spyOn(component.checkValidatorService, 'getAmountErrorMessage').and.returnValue('Amount must be greater than 0');
                fixture.detectChanges();
                const err: HTMLElement = fixture.nativeElement.querySelector('.form-error');
                expect(err).toBeTruthy();
@@ -776,8 +776,8 @@ describe('ChecksCreateComponent', () => {
                fixture.detectChanges();
                spyOn(component, 'onIssuerSelected');
                const dropdown = fixture.debugElement.queryAll(By.directive(StubSelectSearchDropdownComponent))[1];
-               dropdown.componentInstance.valueChange.emit({ id: 'rIssuer' });
-               expect(component.onIssuerSelected).toHaveBeenCalledWith({ id: 'rIssuer' });
+               dropdown.componentInstance.valueChange.emit({ id: 'rIssuer', display: 'rIssuer' });
+               expect(component.onIssuerSelected).toHaveBeenCalledWith({ id: 'rIssuer', display: 'rIssuer' });
           });
 
           it('should wire (isValid) to onIssuerValidationChange', () => {
@@ -1175,8 +1175,8 @@ describe('ChecksCreateComponent', () => {
                fixture.detectChanges();
                spyOn(component, 'onOptionsValidationChange');
                const section = fixture.debugElement.query(By.directive(StubTransactionOptionsSectionComponent));
-               section.componentInstance.optionsValidationChange.emit({ hasError: true, errors: ['bad'] });
-               expect(component.onOptionsValidationChange).toHaveBeenCalledWith({ hasError: true, errors: ['bad'] });
+               section.componentInstance.optionsValidationChange.emit({ hasError: true, message: 'bad', errors: ['bad'] });
+               expect(component.onOptionsValidationChange).toHaveBeenCalledWith({ hasError: true, message: 'bad', errors: ['bad'] });
           });
 
           it('should react to wantsOptions signal changes', () => {

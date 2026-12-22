@@ -1,29 +1,31 @@
 import { ComponentFixture, TestBed } from '@angular/core/testing';
+import { signal } from '@angular/core';
 import { provideNoopAnimations } from '@angular/platform-browser/animations';
 import { ActivatedRoute } from '@angular/router';
-import { signal, Component } from '@angular/core';
+import { of } from 'rxjs';
+
 import { WalletRemoveCustomWalletComponent } from './wallet-remove-custom-wallet.component';
 import { WalletConfiguratorComponent } from '../../wallet-configurator.component';
+
 import { WalletsStoreService } from '../../../../services/wallets/wallets-store/wallets-store.service';
 import { WalletsViewModelService } from '../../../../services/wallets/wallets-view-model/wallets-view-model.service';
-import { TransactionDropdownService } from '../../../../services/transaction-dropdown/transaction-dropdown.service';
 import { WalletsUtilService } from '../../../../services/wallets/wallets-util/wallets-util.service';
 import { WalletManagerService } from '../../../../services/wallets/manager/wallet-manager.service';
 import { TransactionUiService } from '../../../../services/transaction-ui/transaction-ui.service';
+import { TransactionDropdownService } from '../../../../services/transaction-dropdown/transaction-dropdown.service';
 import { WalletDataService } from '../../../../services/wallets/refresh-wallet/refresh-wallets.service';
 import { TxEnvironmentService } from '../../../../services/transaction-environment/tx-environment.service';
 import { CopyUtilService } from '../../../../services/utils/copy-util/copy-util.service';
 import { ToastService } from '../../../../services/utils/toast/toast.service';
 import { AcccountDataService } from '../../../../services/account-data/acccount-data.service';
 import { StorageService } from '../../../../services/shared/local-storage/storage.service';
-
-// Mock child components
-@Component({ selector: 'app-select-search-dropdown', template: '<div></div>', standalone: true })
-class MockSelectSearchDropdown {}
+import { DialogService } from '../../../../services/shared/dialog/dialog.service';
+import { ThemeService } from '../../../../services/utils/theme/theme.service';
 
 describe('WalletRemoveCustomWalletComponent', () => {
      let component: WalletRemoveCustomWalletComponent;
      let fixture: ComponentFixture<WalletRemoveCustomWalletComponent>;
+
      let walletsStoreMock: any;
      let walletsViewModelMock: any;
      let transactionDropdownMock: any;
@@ -38,6 +40,8 @@ describe('WalletRemoveCustomWalletComponent', () => {
      let accountDataMock: any;
      let storageMock: any;
      let activatedRouteMock: any;
+     let dialogMock: any;
+     let themeMock: any;
 
      const mockCustomWallets = [
           { address: 'rABC123', name: 'Test Wallet 1' },
@@ -47,13 +51,15 @@ describe('WalletRemoveCustomWalletComponent', () => {
      beforeEach(async () => {
           walletsStoreMock = {
                selectedAddress: signal<string | null>(null),
+
+               buttonLoading: signal({
+                    deriveWalletFromSecretNumbers: false,
+               }),
+
                setField: jasmine.createSpy('setField').and.callFake((key: string, value: any) => {
                     if (key === 'selectedAddress') {
                          walletsStoreMock.selectedAddress.set(value);
                     }
-               }),
-               buttonLoading: jasmine.createSpy('buttonLoading').and.returnValue({
-                    deriveWalletFromSecretNumbers: false,
                }),
           };
 
@@ -62,21 +68,23 @@ describe('WalletRemoveCustomWalletComponent', () => {
           };
 
           transactionDropdownMock = {
-               customDestinations: signal(mockCustomWallets),
+               customDestinations: signal([...mockCustomWallets]),
+
                allDestinations: jasmine.createSpy('allDestinations').and.returnValue(signal([])),
                destinationMap: jasmine.createSpy('destinationMap').and.returnValue(signal(new Map())),
                destinationItems: jasmine.createSpy('destinationItems').and.returnValue(signal([])),
                selectedDestinationItem: jasmine.createSpy('selectedDestinationItem').and.returnValue(signal(null)),
                filteredDestinations: jasmine.createSpy('filteredDestinations').and.returnValue(signal([])),
                destinationDisplay: jasmine.createSpy('destinationDisplay').and.returnValue(signal('')),
+
                setupAutoSelectOnValidTypedAddress: jasmine.createSpy('setupAutoSelectOnValidTypedAddress'),
                loadCustomDestinations: jasmine.createSpy('loadCustomDestinations'),
                getFinalDestinationAddress: jasmine.createSpy('getFinalDestinationAddress').and.returnValue(''),
           };
 
           walletsUtilMock = {
-               truncateAddress: jasmine.createSpy('truncateAddress').and.callFake((addr: string) => {
-                    return addr.slice(0, 6) + '...';
+               truncateAddress: jasmine.createSpy('truncateAddress').and.callFake((address: string) => {
+                    return address.slice(0, 6) + '...';
                }),
           };
 
@@ -88,6 +96,7 @@ describe('WalletRemoveCustomWalletComponent', () => {
                wallets: signal([]),
                selectedIndex: signal(0),
                hasWallets: signal(false),
+
                getSelectedWallet: jasmine.createSpy('getSelectedWallet').and.returnValue(null),
                ensureWalletSelected: jasmine.createSpy('ensureWalletSelected').and.returnValue(true),
           };
@@ -109,24 +118,55 @@ describe('WalletRemoveCustomWalletComponent', () => {
                infoMessage: '',
           };
 
-          walletDataMock = { refreshWallets: jasmine.createSpy('refreshWallets') };
+          walletDataMock = {
+               refreshWallets: jasmine.createSpy('refreshWallets'),
+          };
+
           txEnvironmentMock = jasmine.createSpyObj('TxEnvironmentService', ['prepareTxEnvironmentWithWallet']);
-          copyUtilMock = { copyAddress: jasmine.createSpy('copyAddress') };
-          toastMock = { error: jasmine.createSpy('error'), success: jasmine.createSpy('success') };
+
+          copyUtilMock = {
+               copyAddress: jasmine.createSpy('copyAddress'),
+          };
+
+          toastMock = {
+               error: jasmine.createSpy('error'),
+               success: jasmine.createSpy('success'),
+               info: jasmine.createSpy('info'),
+          };
+
           accountDataMock = jasmine.createSpyObj('AcccountDataService', ['refreshUiState']);
-          storageMock = { getItem: jasmine.createSpy('getItem'), setItem: jasmine.createSpy('setItem'), getNet: jasmine.createSpy('getNet').and.returnValue('devnet') };
-          activatedRouteMock = { snapshot: {} };
+
+          storageMock = {
+               getItem: jasmine.createSpy('getItem'),
+               setItem: jasmine.createSpy('setItem'),
+               getNet: jasmine.createSpy('getNet').and.returnValue('devnet'),
+          };
+
+          activatedRouteMock = {
+               snapshot: {},
+          };
+
+          dialogMock = {
+               confirm: jasmine.createSpy('confirm').and.resolveTo(true),
+          };
+
+          themeMock = {
+               darkMode$: of(false),
+          };
 
           await TestBed.configureTestingModule({
                imports: [WalletRemoveCustomWalletComponent],
                providers: [
                     provideNoopAnimations(),
+
                     { provide: ActivatedRoute, useValue: activatedRouteMock },
                     { provide: WalletConfiguratorComponent, useValue: walletConfiguratorMock },
+
                     { provide: WalletsStoreService, useValue: walletsStoreMock },
                     { provide: WalletsViewModelService, useValue: walletsViewModelMock },
-                    { provide: TransactionDropdownService, useValue: transactionDropdownMock },
                     { provide: WalletsUtilService, useValue: walletsUtilMock },
+
+                    { provide: TransactionDropdownService, useValue: transactionDropdownMock },
                     { provide: WalletManagerService, useValue: walletManagerMock },
                     { provide: TransactionUiService, useValue: transactionUiMock },
                     { provide: WalletDataService, useValue: walletDataMock },
@@ -135,12 +175,14 @@ describe('WalletRemoveCustomWalletComponent', () => {
                     { provide: ToastService, useValue: toastMock },
                     { provide: AcccountDataService, useValue: accountDataMock },
                     { provide: StorageService, useValue: storageMock },
+
+                    { provide: DialogService, useValue: dialogMock },
+                    { provide: ThemeService, useValue: themeMock },
                ],
           })
                .overrideComponent(WalletRemoveCustomWalletComponent, {
                     set: {
-                         template: '<div>Test Component</div>',
-                         imports: [],
+                         template: '<div></div>',
                     },
                })
                .compileComponents();
@@ -151,103 +193,228 @@ describe('WalletRemoveCustomWalletComponent', () => {
      });
 
      afterEach(() => {
-          if (walletConfiguratorMock.removeCustomWallet) {
-               walletConfiguratorMock.removeCustomWallet.calls.reset();
-          }
-          if (walletsStoreMock.setField) {
-               walletsStoreMock.setField.calls.reset();
-          }
+          fixture.destroy();
      });
+
+     // ----------------------------------------------------------------
+     // Initialization
+     // ----------------------------------------------------------------
 
      it('should create', () => {
           expect(component).toBeTruthy();
      });
 
+     it('should initialize typedDestination as an empty string', () => {
+          expect(component.typedDestination()).toBe('');
+     });
+
+     it('should initialize isDark as false', () => {
+          expect(component.isDark()).toBeFalse();
+     });
+
+     it('should expose the injected wallets store service', () => {
+          expect(component.walletsStoreService).toBe(walletsStoreMock);
+     });
+
+     it('should expose the injected wallets view model service', () => {
+          expect(component.walletsViewModelService).toBe(walletsViewModelMock);
+     });
+
+     it('should expose the injected wallet configurator component', () => {
+          expect(component.WalletConfiguratorComponent).toBe(walletConfiguratorMock);
+     });
+
+     it('should expose the active tab', () => {
+          expect(component.walletsViewModelService.activeTab()).toBe('removeCustomWallets');
+     });
+
+     // ----------------------------------------------------------------
+     // Custom wallet selection
+     // ----------------------------------------------------------------
+
      describe('onCustomWalletSelected', () => {
-          beforeEach(() => {
-               spyOn(console, 'log');
-               spyOn(console, 'warn');
-          });
+          it('should select a wallet from a string value', () => {
+               component.onCustomWalletSelected('rABC123');
 
-          it('should extract address from string event', () => {
-               walletsStoreMock.setField.calls.reset();
-               const event = 'rABC123';
-               component.onCustomWalletSelected(event);
                expect(walletsStoreMock.setField).toHaveBeenCalledWith('selectedAddress', 'rABC123');
+
+               expect(walletsStoreMock.selectedAddress()).toBe('rABC123');
           });
 
-          it('should extract address from object event with id property', () => {
-               walletsStoreMock.setField.calls.reset();
-               const event = { id: 'rABC123' };
-               component.onCustomWalletSelected(event);
-               expect(walletsStoreMock.setField).toHaveBeenCalledWith('selectedAddress', 'rABC123');
+          it('should select a wallet using the object id property', () => {
+               component.onCustomWalletSelected({ id: 'rABC123' });
+
+               expect(walletsStoreMock.selectedAddress()).toBe('rABC123');
           });
 
-          it('should extract address from object event with address property', () => {
-               walletsStoreMock.setField.calls.reset();
-               const event = { address: 'rABC123' };
-               component.onCustomWalletSelected(event);
-               expect(walletsStoreMock.setField).toHaveBeenCalledWith('selectedAddress', 'rABC123');
+          it('should select a wallet using the object address property', () => {
+               component.onCustomWalletSelected({ address: 'rXYZ789' });
+
+               expect(walletsStoreMock.selectedAddress()).toBe('rXYZ789');
           });
 
-          it('should extract address from object event with value property', () => {
-               walletsStoreMock.setField.calls.reset();
-               const event = { value: 'rABC123' };
-               component.onCustomWalletSelected(event);
-               expect(walletsStoreMock.setField).toHaveBeenCalledWith('selectedAddress', 'rABC123');
+          it('should select a wallet using the object value property', () => {
+               component.onCustomWalletSelected({ value: 'rABC123' });
+
+               expect(walletsStoreMock.selectedAddress()).toBe('rABC123');
           });
 
-          it('should handle null event', () => {
+          it('should prioritize id over address and value', () => {
+               component.onCustomWalletSelected({
+                    id: 'rABC123',
+                    address: 'rXYZ789',
+                    value: 'rOTHER',
+               });
+
+               expect(walletsStoreMock.selectedAddress()).toBe('rABC123');
+          });
+
+          it('should trim whitespace from a selected address', () => {
+               component.onCustomWalletSelected({ id: '  rABC123  ' });
+
+               expect(walletsStoreMock.selectedAddress()).toBe('rABC123');
+          });
+
+          it('should not update the selected address for an empty string', () => {
                walletsStoreMock.setField.calls.reset();
+
+               component.onCustomWalletSelected('');
+
+               expect(walletsStoreMock.setField).not.toHaveBeenCalled();
+          });
+
+          it('should not update the selected address for whitespace-only input', () => {
+               walletsStoreMock.setField.calls.reset();
+
+               component.onCustomWalletSelected('   ');
+
+               expect(walletsStoreMock.setField).not.toHaveBeenCalled();
+          });
+
+          it('should clear the selected address when the event is null', () => {
+               walletsStoreMock.selectedAddress.set('rABC123');
+               component.typedDestination.set('rABC123');
+
                component.onCustomWalletSelected(null);
-               expect(walletsStoreMock.setField).not.toHaveBeenCalled();
+
+               expect(walletsStoreMock.selectedAddress()).toBe('');
+               expect(component.typedDestination()).toBe('');
           });
 
-          it('should handle undefined event', () => {
-               walletsStoreMock.setField.calls.reset();
+          it('should clear the destination search query when the event is null', () => {
+               component.destinationSearchQuery.set('rABC123');
+
+               component.onCustomWalletSelected(null);
+
+               expect(component.destinationSearchQuery()).toBe('');
+          });
+
+          it('should clear the selected address when the event is undefined', () => {
+               walletsStoreMock.selectedAddress.set('rABC123');
+
                component.onCustomWalletSelected(undefined);
+
+               expect(walletsStoreMock.selectedAddress()).toBe('');
+          });
+
+          it('should clear the destination search query when the event is undefined', () => {
+               component.destinationSearchQuery.set('rABC123');
+
+               component.onCustomWalletSelected(undefined);
+
+               expect(component.destinationSearchQuery()).toBe('');
+          });
+
+          it('should ignore an object without a usable address', () => {
+               walletsStoreMock.setField.calls.reset();
+
+               component.onCustomWalletSelected({});
+
                expect(walletsStoreMock.setField).not.toHaveBeenCalled();
           });
 
-          it('should trim whitespace from address', () => {
+          it('should ignore an object with an empty id', () => {
                walletsStoreMock.setField.calls.reset();
-               const event = { id: '  rABC123  ' };
-               component.onCustomWalletSelected(event);
-               expect(walletsStoreMock.setField).toHaveBeenCalledWith('selectedAddress', 'rABC123');
+
+               component.onCustomWalletSelected({ id: ' ' });
+
+               expect(walletsStoreMock.setField).not.toHaveBeenCalled();
           });
      });
 
-     describe('customOnlyItems computed', () => {
+     // ----------------------------------------------------------------
+     // customOnlyItems computed
+     // ----------------------------------------------------------------
+
+     describe('customOnlyItems', () => {
           it('should map custom destinations to dropdown items', () => {
-               transactionDropdownMock.customDestinations.set(mockCustomWallets);
                const items = component.customOnlyItems();
+
                expect(items.length).toBe(2);
+
                expect(items[0]).toEqual({
                     id: 'rABC123',
                     display: 'Test Wallet 1 (rABC12...)',
                     name: 'Test Wallet 1',
                     address: 'rABC123',
                });
+
+               expect(items[1]).toEqual({
+                    id: 'rXYZ789',
+                    display: 'Test Wallet 2 (rXYZ78...)',
+                    name: 'Test Wallet 2',
+                    address: 'rXYZ789',
+               });
           });
 
-          it('should return empty array when no custom destinations', () => {
+          it('should truncate addresses when creating dropdown items', () => {
+               component.customOnlyItems();
+
+               expect(walletsUtilMock.truncateAddress).toHaveBeenCalledWith('rABC123');
+               expect(walletsUtilMock.truncateAddress).toHaveBeenCalledWith('rXYZ789');
+          });
+
+          it('should return an empty array when there are no custom destinations', () => {
                transactionDropdownMock.customDestinations.set([]);
-               const items = component.customOnlyItems();
-               expect(items).toEqual([]);
+
+               expect(component.customOnlyItems()).toEqual([]);
+          });
+
+          it('should update when custom destinations change', () => {
+               transactionDropdownMock.customDestinations.set([{ address: 'rNEW123', name: 'New Wallet' }]);
+
+               expect(component.customOnlyItems()).toEqual([
+                    {
+                         id: 'rNEW123',
+                         display: 'New Wallet (rNEW12...)',
+                         name: 'New Wallet',
+                         address: 'rNEW123',
+                    },
+               ]);
           });
      });
 
-     describe('selectedCustomItem computed', () => {
-          it('should return null when no address selected', () => {
+     // ----------------------------------------------------------------
+     // selectedCustomItem computed
+     // ----------------------------------------------------------------
+
+     describe('selectedCustomItem', () => {
+          it('should return null when no address is selected', () => {
                walletsStoreMock.selectedAddress.set(null);
-               const item = component.selectedCustomItem();
-               expect(item).toBeNull();
+
+               expect(component.selectedCustomItem()).toBeNull();
           });
 
-          it('should return custom item when address matches custom destination', () => {
+          it('should return null when the selected address is empty', () => {
+               walletsStoreMock.selectedAddress.set('');
+
+               expect(component.selectedCustomItem()).toBeNull();
+          });
+
+          it('should return the matching custom wallet item', () => {
                walletsStoreMock.selectedAddress.set('rABC123');
-               const item = component.selectedCustomItem();
-               expect(item).toEqual({
+
+               expect(component.selectedCustomItem()).toEqual({
                     id: 'rABC123',
                     name: 'Test Wallet 1',
                     display: 'Test Wallet 1',
@@ -255,10 +422,22 @@ describe('WalletRemoveCustomWalletComponent', () => {
                });
           });
 
-          it('should return item with truncated address when address not in custom list', () => {
-               walletsStoreMock.selectedAddress.set('rUNKNOWN123');
-               walletsUtilMock.truncateAddress.and.returnValue('rUNKNO...');
+          it('should use the custom wallet name as its display label', () => {
+               walletsStoreMock.selectedAddress.set('rXYZ789');
+
                const item = component.selectedCustomItem();
+
+               expect(item?.name).toBe('Test Wallet 2');
+               expect(item?.display).toBe('Test Wallet 2');
+          });
+
+          it('should use a truncated address when the selected address is not a custom destination', () => {
+               walletsStoreMock.selectedAddress.set('rUNKNOWN123');
+
+               const item = component.selectedCustomItem();
+
+               expect(walletsUtilMock.truncateAddress).toHaveBeenCalledWith('rUNKNOWN123');
+
                expect(item).toEqual({
                     id: 'rUNKNOWN123',
                     name: 'rUNKNO...',
@@ -266,75 +445,165 @@ describe('WalletRemoveCustomWalletComponent', () => {
                     address: 'rUNKNOWN123',
                });
           });
+
+          it('should update when the selected address changes', () => {
+               walletsStoreMock.selectedAddress.set('rABC123');
+
+               expect(component.selectedCustomItem()?.name).toBe('Test Wallet 1');
+
+               walletsStoreMock.selectedAddress.set('rXYZ789');
+
+               expect(component.selectedCustomItem()?.name).toBe('Test Wallet 2');
+          });
+
+          it('should use the truncated address when a custom destination has no name', () => {
+               transactionDropdownMock.customDestinations.set([{ address: 'rNONAME123', name: '' }]);
+
+               walletsStoreMock.selectedAddress.set('rNONAME123');
+
+               const item = component.selectedCustomItem();
+
+               expect(item?.name).toBe('rNONAM...');
+               expect(item?.display).toBe('rNONAM...');
+          });
      });
 
+     // ----------------------------------------------------------------
+     // Confirm removal
+     // ----------------------------------------------------------------
+
      describe('confirmRemoveWallet', () => {
-          beforeEach(() => {
-               spyOn(window, 'confirm');
+          it('should open the confirmation dialog with the expected message and title', async () => {
+               await component.confirmRemoveWallet();
+
+               expect(dialogMock.confirm).toHaveBeenCalledWith('\n\nRemove this wallet? This cannot be undone and the wallet will need to be imported again.', 'Confirm Removal');
           });
 
-          it('should call removeCustomWallet when confirmed', () => {
-               walletsStoreMock.selectedAddress.set('rABC123');
-               (window.confirm as jasmine.Spy).and.returnValue(true);
-               walletConfiguratorMock.removeCustomWallet.calls.reset();
+          it('should remove the custom wallet when removal is confirmed', async () => {
+               dialogMock.confirm.and.resolveTo(true);
 
-               component.confirmRemoveWallet();
+               await component.confirmRemoveWallet();
 
-               expect(window.confirm).toHaveBeenCalledWith('Are you sure you want to remove wallet rABC123? This action cannot be undone.');
-               expect(walletConfiguratorMock.removeCustomWallet).toHaveBeenCalled();
+               expect(walletConfiguratorMock.removeCustomWallet).toHaveBeenCalledTimes(1);
           });
 
-          it('should not call removeCustomWallet when cancelled', () => {
-               walletsStoreMock.selectedAddress.set('rABC123');
-               (window.confirm as jasmine.Spy).and.returnValue(false);
-               walletConfiguratorMock.removeCustomWallet.calls.reset();
+          it('should not show a cancellation toast when removal is confirmed', async () => {
+               dialogMock.confirm.and.resolveTo(true);
 
-               component.confirmRemoveWallet();
+               await component.confirmRemoveWallet();
 
-               expect(window.confirm).toHaveBeenCalled();
+               expect(toastMock.info).not.toHaveBeenCalled();
+          });
+
+          it('should show an informational toast when removal is cancelled', async () => {
+               dialogMock.confirm.and.resolveTo(false);
+
+               await component.confirmRemoveWallet();
+
+               expect(toastMock.info).toHaveBeenCalledWith('Wallet Removal cancelled', jasmine.anything());
+          });
+
+          it('should not remove the wallet when removal is cancelled', async () => {
+               dialogMock.confirm.and.resolveTo(false);
+
+               await component.confirmRemoveWallet();
+
+               expect(walletConfiguratorMock.removeCustomWallet).not.toHaveBeenCalled();
+          });
+
+          it('should not remove the wallet when the dialog returns false', async () => {
+               dialogMock.confirm.and.returnValue(Promise.resolve(false));
+
+               await component.confirmRemoveWallet();
+
                expect(walletConfiguratorMock.removeCustomWallet).not.toHaveBeenCalled();
           });
      });
 
-     describe('Protected methods (overridden)', () => {
-          it('should have onSelectedWalletIndexChange as no-op', async () => {
-               await (component as any).onSelectedWalletIndexChange();
-               expect(true).toBeTrue();
-          });
+     // ----------------------------------------------------------------
+     // Clear fields
+     // ----------------------------------------------------------------
 
-          it('should have refreshAccountObject as no-op', async () => {
-               await (component as any).refreshAccountObject({});
-               expect(true).toBeTrue();
-          });
+     describe('clearInputFields', () => {
+          it('should clear the selected wallet address', () => {
+               walletsStoreMock.selectedAddress.set('rABC123');
 
-          it('should have clearInputFields as no-op', () => {
                (component as any).clearInputFields();
-               expect(true).toBeTrue();
+
+               expect(walletsStoreMock.selectedAddress()).toBe('');
+               expect(walletsStoreMock.setField).toHaveBeenCalledWith('selectedAddress', '');
+          });
+
+          it('should clear an already empty selected address safely', () => {
+               walletsStoreMock.selectedAddress.set('');
+
+               expect(() => (component as any).clearInputFields()).not.toThrow();
+
+               expect(walletsStoreMock.selectedAddress()).toBe('');
           });
      });
 
-     describe('Service injections', () => {
-          it('should have walletsStoreService injected', () => {
-               expect(component.walletsStoreService).toBe(walletsStoreMock);
+     // ----------------------------------------------------------------
+     // Overridden protected methods
+     // ----------------------------------------------------------------
+
+     describe('overridden methods', () => {
+          it('should resolve onSelectedWalletIndexChange without performing an action', async () => {
+               await expectAsync((component as any).onSelectedWalletIndexChange()).toBeResolved();
           });
 
-          it('should have walletsViewModelService injected', () => {
-               expect(component.walletsViewModelService).toBe(walletsViewModelMock);
-          });
-
-          it('should have WalletConfiguratorComponent injected', () => {
-               expect(component.WalletConfiguratorComponent).toBe(walletConfiguratorMock);
+          it('should resolve refreshAccountObject without performing an action', async () => {
+               await expectAsync((component as any).refreshAccountObject({})).toBeResolved();
           });
      });
 
-     describe('typedDestination signal', () => {
-          it('should initialize with empty string', () => {
+     // ----------------------------------------------------------------
+     // Signals and inherited state
+     // ----------------------------------------------------------------
+
+     describe('typedDestination', () => {
+          it('should update typedDestination', () => {
+               component.typedDestination.set('rABC123');
+
+               expect(component.typedDestination()).toBe('rABC123');
+          });
+
+          it('should clear typedDestination', () => {
+               component.typedDestination.set('rABC123');
+
+               component.onCustomWalletSelected(null);
+
                expect(component.typedDestination()).toBe('');
           });
+     });
 
-          it('should update typedDestination', () => {
-               component.typedDestination.set('test');
-               expect(component.typedDestination()).toBe('test');
+     describe('destinationSearchQuery', () => {
+          it('should update the inherited destination search query', () => {
+               component.destinationSearchQuery.set('Test Wallet');
+
+               expect(component.destinationSearchQuery()).toBe('Test Wallet');
+          });
+
+          it('should clear the inherited destination search query when selection is cleared', () => {
+               component.destinationSearchQuery.set('rABC123');
+
+               component.onCustomWalletSelected(null);
+
+               expect(component.destinationSearchQuery()).toBe('');
+          });
+     });
+
+     describe('active tab', () => {
+          it('should reflect changes to the active tab', () => {
+               walletsViewModelMock.activeTab.set('generate');
+
+               expect(component.walletsViewModelService.activeTab()).toBe('generate');
+          });
+     });
+
+     describe('theme', () => {
+          it('should expose the dark mode value from ThemeService', () => {
+               expect(component.isDark()).toBeFalse();
           });
      });
 });

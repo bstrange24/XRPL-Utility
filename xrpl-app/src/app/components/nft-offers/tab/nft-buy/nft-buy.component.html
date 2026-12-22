@@ -77,12 +77,12 @@
                          </div>
                          }
                          <div>
-                              <p class="text-xs text-gray-500">NFT Token ID</p>
-                              <p class="font-mono text-sm">{{ nftCreateStoreService.nftId() }}</p>
-                         </div>
-                         <div>
                               <p class="text-xs text-gray-500">Offer Index</p>
                               <p class="font-mono text-sm">{{ nftCreateStoreService.nftOfferId() }}</p>
+                         </div>
+                         <div>
+                              <p class="text-xs text-gray-500">NFT Token ID</p>
+                              <p class="font-mono text-sm">{{ nftCreateStoreService.nftId() }}</p>
                          </div>
                          @if (getSelectedOfferExpiration()) {
                          <div class="sm:col-span-2">

@@ -247,14 +247,70 @@ export class AccountConfiguratorUtilService extends PerformanceBaseComponent {
      async handleModifyDepositAuth(config: AccountConfig, enabled: string) {
           const entries = this.createDepsoitAuthEntries();
           const formatted = this.formatDepositAuthEntries(entries);
+          const credentialAction = enabled === 'CY' || enabled === 'CN';
+          const includeCredentialOptions = credentialAction;
+          const draftGetter = (this.accountConfiguratorStoreService as any).authorizeCredentialDrafts;
+          const authorizeCredentials = includeCredentialOptions
+               ? (typeof draftGetter === 'function' ? draftGetter() : [])
+               : [];
+          const unauthorizeCredentials = includeCredentialOptions
+               ? this.accountConfiguratorStoreService.unauthorizeCredentials()
+               : [];
+          let unauthorizeCredentialSets: xrpl.AuthorizeCredential[][] = [];
+          let reauthorizeCredentials: xrpl.AuthorizeCredential[] = [];
 
-          if (!formatted.length) {
+          if (enabled === 'CN') {
+               const groupsGetter = (this.accountConfiguratorStoreService as any).authorizeCredentialGroups;
+               const groups = typeof groupsGetter === 'function'
+                    ? groupsGetter() as xrpl.AuthorizeCredential[][] 
+                    : [];
+               const selectedKeys = new Set(
+                    unauthorizeCredentials.map((credential: xrpl.AuthorizeCredential) =>
+                         `${credential.Credential.Issuer}|${credential.Credential.CredentialType}`.toUpperCase()
+                    )
+               );
+
+               groups.forEach(group => {
+                    const selectedInGroup = group.filter(credential =>
+                         selectedKeys.has(`${credential.Credential.Issuer}|${credential.Credential.CredentialType}`.toUpperCase())
+                    );
+                    if (selectedInGroup.length === 0) return;
+
+                    unauthorizeCredentialSets.push(group);
+                    group.forEach(credential => {
+                         const key = `${credential.Credential.Issuer}|${credential.Credential.CredentialType}`.toUpperCase();
+                         if (!selectedKeys.has(key) && !reauthorizeCredentials.some(item =>
+                              `${item.Credential.Issuer}|${item.Credential.CredentialType}`.toUpperCase() === key
+                         )) {
+                              reauthorizeCredentials.push(credential);
+                         }
+                    });
+               });
+               if (unauthorizeCredentialSets.length === 0) {
+                    unauthorizeCredentialSets = [unauthorizeCredentials];
+               }
+          }
+
+          const credentialAuthorizeFlag = enabled === 'CY' ? 'Y' : enabled === 'CN' ? 'N' : enabled;
+          const hasCredentialSelection = credentialAuthorizeFlag === 'Y'
+              ? authorizeCredentials.length > 0
+              : unauthorizeCredentials.length > 0;
+
+          if (!credentialAction && !formatted.length) {
                throw new Error('Deposit Auth address list is empty.');
+          }
+          if (credentialAction && !hasCredentialSelection) {
+               throw new Error('At least one credential must be provided.');
           }
 
           config.depsositAuthEntries = entries;
           config.formattedDepsositAuthEntries = formatted;
-          config.authorizeFlag = enabled;
+          config.authorizeFlag = credentialAuthorizeFlag;
+          config.authorizeCredentials = authorizeCredentials;
+          config.unauthorizeCredentials = unauthorizeCredentials;
+          config.unauthorizeCredentialSets = unauthorizeCredentialSets;
+          config.reauthorizeCredentials = reauthorizeCredentials;
+          config.includeCredentialOptions = includeCredentialOptions;
 
           try {
                return await this.accountConfiguratorOrchestratorService.executeDepositAuthTx('modifyDepositAuth', config);

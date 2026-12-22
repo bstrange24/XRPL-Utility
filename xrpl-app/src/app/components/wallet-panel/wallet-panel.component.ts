@@ -65,6 +65,11 @@ export class WalletPanelComponent extends PerformanceBaseComponent implements On
 
      readonly editingIndex = this.walletManagerService.isEditing.bind(this.walletManagerService);
      readonly walletGroups = this.walletManagerService.groups;
+     readonly sortedWalletGroups = computed(() =>
+          [...this.walletManagerService.groups()].sort((a, b) =>
+               a.name.localeCompare(b.name, undefined, { sensitivity: 'base', numeric: true })
+          )
+     );
      expandedWallets = signal<Set<number>>(new Set());
      isWalletPanelExpanded = signal(true);
      readonly walletSearch = signal('');

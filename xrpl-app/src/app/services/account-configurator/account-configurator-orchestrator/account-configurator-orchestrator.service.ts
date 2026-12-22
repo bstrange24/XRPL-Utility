@@ -59,11 +59,35 @@ const ACCOUNT_CONFIG_META: Record<AccountConfigAction, AccountConfigTxMeta> = {
                wallet,
                network: { accountInfo: env.accountInfo, accountObjects: env.accountObjects, fee: env.fee, currentLedger: env.ledgerInfo.lastIndex },
                regularKey: { isRegularKey: config.isRegularKeyAddress, address: config.regularKeyAddress, seed: config.regularKeySeed },
-               modifyDepositAuth: { depsositAuthEntries: config.depsositAuthEntries, authorizeFlag: config.authorizeFlag },
+               modifyDepositAuth: {
+                    depsositAuthEntries: config.depsositAuthEntries,
+                    authorizeFlag: config.authorizeFlag,
+                    authorizeCredentials: config.authorizeCredentials || [],
+                    unauthorizeCredentials: config.unauthorizeCredentials || [],
+                    includeCredentialOptions: config.includeCredentialOptions === true,
+               },
           }),
           buildTx: ({ orchestrator, wallet, env, config }) => orchestrator.accountConfiguratorTransactionBuilderService.buildModifyDepositAuthTransaction(wallet, env, config),
-          simulationToastMessage: ({ config }) => (config.authorizeFlag === 'Y' ? `Successfully Simulated Setting Deposit Auth` : `Successfully Simulated Removing Deposit Auth`),
-          successMessage: ({ config }) => (config.authorizeFlag === 'Y' ? `Successfully Set Deposit Authorization(s)` : `Successfully Removed Deposit Authorization(s)`),
+          simulationToastMessage: ({ config }) => {
+               const credentialCount = config.authorizeFlag === 'Y'
+                    ? config.authorizeCredentials?.length ?? 0
+                    : config.unauthorizeCredentials?.length ?? 0;
+               if (credentialCount > 0) {
+                    const action = config.authorizeFlag === 'Y' ? 'Authorized' : 'Unauthorized';
+                    return `Successfully Simulated ${action} ${credentialCount} Credential${credentialCount === 1 ? '' : 's'} for Deposit Authorization`;
+               }
+               return config.authorizeFlag === 'Y' ? `Successfully Simulated Setting Deposit Auth` : `Successfully Simulated Removing Deposit Auth`;
+          },
+          successMessage: ({ config }) => {
+               const credentialCount = config.authorizeFlag === 'Y'
+                    ? config.authorizeCredentials?.length ?? 0
+                    : config.unauthorizeCredentials?.length ?? 0;
+               if (credentialCount > 0) {
+                    const action = config.authorizeFlag === 'Y' ? 'Authorized' : 'Unauthorized';
+                    return `Successfully ${action} ${credentialCount} Credential${credentialCount === 1 ? '' : 's'} for Deposit Authorization`;
+               }
+               return config.authorizeFlag === 'Y' ? `Successfully Set Deposit Authorization(s)` : `Successfully Removed Deposit Authorization(s)`;
+          },
      },
 
      modifyMultiSigners: {
@@ -402,7 +426,80 @@ export class AccountConfiguratorOrchestratorService extends PerformanceBaseCompo
                if (errors.length > 0) return { success: false, error: errors.join('\n• '), validationError: true };
 
                // Parallel submission
-               const submissionResults = await this.runWithConcurrencyLimit<{ account: string }>(account.depositAuthAddresses, 3, async (entry, index) => {
+               const credentialMode = (config.authorizeFlag === 'Y' && config.authorizeCredentials?.length)
+                    || (config.authorizeFlag === 'N' && config.unauthorizeCredentials?.length);
+               if (credentialMode) {
+                    this.txUiService.clearTxResultsHash();
+               }
+               if (config.authorizeFlag === 'N' && config.unauthorizeCredentialSets?.length) {
+                    const operations: Array<{ kind: 'unauthorize' | 'authorize'; credentials: xrpl.AuthorizeCredential[] }> =
+                         config.unauthorizeCredentialSets.map(credentials => ({ kind: 'unauthorize', credentials }));
+                    if (config.reauthorizeCredentials?.length) {
+                         operations.push({ kind: 'authorize', credentials: config.reauthorizeCredentials });
+                    }
+
+                    const credentialResults: Array<{ address: string; hash?: string; success: boolean; error?: string }> = [];
+                    for (const [index, operation] of operations.entries()) {
+                         try {
+                              const operationConfig = {
+                                   ...config,
+                                   authorizeFlag: operation.kind === 'authorize' ? 'Y' : 'N',
+                                   authorizeCredentials: operation.kind === 'authorize' ? operation.credentials : [],
+                                   unauthorizeCredentials: operation.kind === 'unauthorize' ? operation.credentials : [],
+                                   includeCredentialOptions: true,
+                              };
+                              const tx = meta.buildTx({
+                                   orchestrator: this,
+                                   wallet: env.wallet || wallet,
+                                   env,
+                                   config: operationConfig,
+                              });
+                              tx.Sequence = baseSequence + index;
+                              tx.LastLedgerSequence = env.ledgerInfo.lastIndex + AppConstants.LAST_LEDGER_ADD_TIME;
+                              await this.transactionOptionalFieldsService.setTxOptionalFields(client, tx, wallet, config.account, type, txOptions);
+
+                              const submitOrSimResult = await this.xrplTransactionOrchestratorService.executeTx({
+                                   client,
+                                   wallet: env.wallet || wallet,
+                                   env,
+                                   mode: txOptions?.isSimulateEnabled ? 'simulate' : 'submit',
+                                   skipBalanceCheck: true,
+                                   ui: { suppressIndividualFeedback: true },
+                                   signing: buildSigningOpts(config.account, txOptions),
+                                   buildTx: () => tx as any,
+                              });
+                              if (!submitOrSimResult?.success) {
+                                   credentialResults.push({ address: '', success: false, hash: (submitOrSimResult as any)?.hash, error: submitOrSimResult?.error });
+                                   continue;
+                              }
+                              const credentialHash = (submitOrSimResult as any).hash as string | undefined;
+                              if (txOptions?.isSimulateEnabled) {
+                                   this.handleSimulationSuccess(type, operationConfig, credentialHash);
+                                   credentialResults.push({ address: '', success: true, hash: credentialHash });
+                                   continue;
+                              }
+                              if (!credentialHash) throw new Error('Transaction hash missing');
+                              const finalResult = await this.xrplTransactionService.waitForFinalOutcome(client, credentialHash, tx.LastLedgerSequence as number);
+                              this.txUiService.addTxResultSignal(finalResult);
+                              credentialResults.push({ address: '', success: true, hash: credentialHash });
+                         } catch (err: any) {
+                              credentialResults.push({ address: '', success: false, error: err?.message || 'Submission failed' });
+                         }
+                    }
+                    const succeeded = credentialResults.filter(result => result.success);
+                    return {
+                         success: succeeded.length === credentialResults.length && credentialResults.length > 0,
+                         modifyCount: succeeded.length,
+                         results: credentialResults,
+                    };
+               }
+               const depositAuthEntries = account.depositAuthAddresses?.filter((entry: { account?: string }) => entry.account)
+                    || [];
+               const submissionEntries = credentialMode
+                    ? [{ account: '' }]
+                    : depositAuthEntries;
+
+               const submissionResults = await this.runWithConcurrencyLimit<{ account: string }>(submissionEntries, 3, async (entry, index) => {
                     const address = entry.account;
 
                     try {
@@ -453,6 +550,16 @@ export class AccountConfiguratorOrchestratorService extends PerformanceBaseCompo
                     try {
                          const finalResult = await this.xrplTransactionService.waitForFinalOutcome(client, result.hash, result.tx.LastLedgerSequence);
                          this.txUiService.addTxResultSignal(finalResult);
+                         if (credentialMode) {
+                               const credentialCount = config.authorizeFlag === 'Y'
+                                    ? config.authorizeCredentials?.length ?? 0
+                                    : config.unauthorizeCredentials?.length ?? 0;
+                               const action = config.authorizeFlag === 'Y' ? 'authorized' : 'unauthorized';
+                               const message = credentialCount > 0
+                                    ? `Successfully ${action} ${credentialCount} credential${credentialCount === 1 ? '' : 's'} for Deposit Authorization on ${wallet.classicAddress}.`
+                                    : meta.successMessage({ config });
+                               this.xrplTransactionService.processTxFinalResult(finalResult, message, { success: true, hash: result.hash });
+                         }
                          results.push({ address: result.address, success: true, hash: result.hash });
                     } catch (err: any) {
                          results.push({ address: result.address, success: false, hash: result.hash, error: err?.message || 'Confirmation failed' });
@@ -482,7 +589,7 @@ export class AccountConfiguratorOrchestratorService extends PerformanceBaseCompo
                // }
 
                return {
-                    success: succeeded.length > 0 || account.depositAuthAddresses.length === 0,
+                    success: succeeded.length > 0 || submissionEntries.length === 0,
                     modifyCount: succeeded.length,
                     results,
                };

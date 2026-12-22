@@ -401,16 +401,14 @@ describe('ChecksCancelComponent', () => {
      // ---------------------------------------------------------------------
 
      describe('handleCheckSearchQueryChange', () => {
-          it('should emit the search query on checkItems', () => {
-               spyOn(component.checkItems, 'emit');
+          it('should update the search query signal', () => {
                component.handleCheckSearchQueryChange('check123');
-               expect(component.checkItems.emit).toHaveBeenCalledWith('check123');
+               expect((component as any).checkSearchQuery()).toBe('check123');
           });
 
           it('should handle empty string', () => {
-               spyOn(component.checkItems, 'emit');
                component.handleCheckSearchQueryChange('');
-               expect(component.checkItems.emit).toHaveBeenCalledWith('');
+               expect((component as any).checkSearchQuery()).toBe('');
           });
      });
 
@@ -431,12 +429,12 @@ describe('ChecksCancelComponent', () => {
      describe('onCheckValidationChange', () => {
           it('should update checkValid signal to true', () => {
                component.onCheckValidationChange(true);
-               expect(component.checkValid()).toBeTrue();
+               expect((component as any).isCheckValid()).toBeTrue();
           });
 
           it('should update checkValid signal to false', () => {
                component.onCheckValidationChange(false);
-               expect(component.checkValid()).toBeFalse();
+               expect((component as any).isCheckValid()).toBeFalse();
           });
      });
 

@@ -1081,7 +1081,7 @@ describe('EscrowSummaryComponent', () => {
           it('should return inactive styling for a non-active filter', () => {
                const firstKey = component.quickFilters[0]?.key;
                if (firstKey) {
-                    component.setQuickFilter('');
+                    component.setQuickFilter('all');
                     const cls = component.getQuickFilterClass(firstKey);
                     expect(cls).not.toContain('bg-green');
                }
@@ -1091,7 +1091,7 @@ describe('EscrowSummaryComponent', () => {
      describe('hasActiveFilters', () => {
           it('should return false when no filters are active', () => {
                component.searchQuery.set('');
-               component.activeQuickFilter.set(null);
+               component.activeQuickFilter.set('all');
                expect(component.hasActiveFilters()).toBeFalse();
           });
 
@@ -1101,7 +1101,7 @@ describe('EscrowSummaryComponent', () => {
           });
 
           it('should return true when a quick filter is active', () => {
-               component.activeQuickFilter.set('myEscrows');
+               component.activeQuickFilter.set('active');
                expect(component.hasActiveFilters()).toBeTrue();
           });
 
@@ -1124,9 +1124,9 @@ describe('EscrowSummaryComponent', () => {
           });
 
           it('should reset activeQuickFilter', () => {
-               component.activeQuickFilter.set('myEscrows');
+               component.activeQuickFilter.set('active');
                component.clearAllFilters();
-               expect(component.activeQuickFilter()).toBeNull();
+               expect(component.activeQuickFilter()).toBe('all');
           });
 
           it('should reset expiresAfter', () => {

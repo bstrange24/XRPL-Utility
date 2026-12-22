@@ -142,7 +142,8 @@ export class NftValidatorService {
           }
 
           const hexRegex = /^[0-9A-Fa-f]{64}$/;
-          return hexRegex.test(nftId.trim());
+          const ids = nftId.split(',').map(id => id.trim()).filter(Boolean);
+          return ids.length > 0 && ids.every(id => hexRegex.test(id));
      });
 
      isNftTokenIdInvalid = computed(() => {
@@ -162,8 +163,10 @@ export class NftValidatorService {
                return '';
           }
 
-          if (nftId.trim().length !== 64) {
-               return `NFT Token ID must be exactly 64 characters (current: ${nftId.trim().length} characters).`;
+          const ids = nftId.split(',').map(id => id.trim()).filter(Boolean);
+          const invalidId = ids.find(id => id.length !== 64);
+          if (invalidId) {
+               return `NFT Token ID must be exactly 64 characters (current: ${invalidId.length} characters).`;
           }
 
           if (!this.isNftTokenIdValid()) {
@@ -171,6 +174,18 @@ export class NftValidatorService {
           }
 
           return '';
+     });
+
+     isNftSellAmountInvalid = computed(() => {
+          if (!this.nftCreateStoreService.enableSellOnNftCreation()) return false;
+          const amount = String(this.nftCreateStoreService.amount() ?? '').trim();
+          return amount.length === 0 || Number(amount) <= 0 || Number.isNaN(Number(amount));
+     });
+
+     getNftSellAmountErrorMessage = computed(() => {
+          return this.isNftSellAmountInvalid()
+               ? 'Please enter an amount for the NFT sell offer.'
+               : '';
      });
 
      isDestinationValid = computed(() => {
@@ -285,6 +300,9 @@ export class NftValidatorService {
 
           const destError = this.getDestinationErrorMessage();
           if (destError) errors.push(destError);
+
+          const sellAmountError = this.getNftSellAmountErrorMessage();
+          if (sellAmountError) errors.push(sellAmountError);
 
           const sellEnabled = this.nftCreateStoreService.enableSellOnNftCreation();
           const hasInvalidExp = this.hasInvalidNftSellExpiration();

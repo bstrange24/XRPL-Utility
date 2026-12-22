@@ -624,8 +624,8 @@ describe('EscrowsCreateComponent', () => {
           it('should wire (valueChange) to onCurrencySelected', () => {
                spyOn(component, 'onCurrencySelected');
                const dropdown = fixture.debugElement.queryAll(By.directive(StubSelectSearchDropdownComponent))[0];
-               dropdown.componentInstance.valueChange.emit({ id: 'USD' });
-               expect(component.onCurrencySelected).toHaveBeenCalledWith({ id: 'USD' });
+               dropdown.componentInstance.valueChange.emit({ id: 'USD', display: 'USD' });
+               expect(component.onCurrencySelected).toHaveBeenCalledWith({ id: 'USD', display: 'USD' });
           });
 
           it('should wire (isValid) to onCurrencyValidationChange', () => {
@@ -844,8 +844,8 @@ describe('EscrowsCreateComponent', () => {
                fixture.detectChanges();
                spyOn(component, 'onIssuerSelected');
                const dropdown = fixture.debugElement.queryAll(By.directive(StubSelectSearchDropdownComponent))[1];
-               dropdown.componentInstance.valueChange.emit({ id: 'rIssuer1' });
-               expect(component.onIssuerSelected).toHaveBeenCalledWith({ id: 'rIssuer1' });
+               dropdown.componentInstance.valueChange.emit({ id: 'rIssuer1', display: 'rIssuer1' });
+               expect(component.onIssuerSelected).toHaveBeenCalledWith({ id: 'rIssuer1', display: 'rIssuer1' });
           });
 
           it('should wire (isValid) to onIssuerValidationChange', () => {
@@ -1187,8 +1187,8 @@ describe('EscrowsCreateComponent', () => {
                spyOn(component, 'handleDestinationChange');
                const dropdowns = fixture.debugElement.queryAll(By.directive(StubSelectSearchDropdownComponent));
                const destinationDropdown = dropdowns[dropdowns.length - 1];
-               destinationDropdown.componentInstance.valueChange.emit({ id: 'rDest1' });
-               expect(component.handleDestinationChange).toHaveBeenCalledWith({ id: 'rDest1' });
+               destinationDropdown.componentInstance.valueChange.emit({ id: 'rDest1', display: 'rDest1' });
+               expect(component.handleDestinationChange).toHaveBeenCalledWith({ id: 'rDest1', display: 'rDest1' });
           });
 
           it('should wire (isValid) to onDestinationValidationChange', () => {
@@ -1333,7 +1333,7 @@ describe('EscrowsCreateComponent', () => {
                fixture.componentRef.setInput('isConditional', true);
                escrowStoreService.condition.set('invalid');
                spyOn(component.escrowValidatorService, 'hasInvalidCondition').and.returnValue(true);
-               spyOn(component.escrowValidatorService, 'getConditionErrorMessage').and.returnValue('Invalid condition');
+               spyOn(component.escrowValidatorService, 'getConditionErrorMessage').and.returnValue('Invalid condition format. Must be a valid PREIMAGE-SHA-256 crypto-condition hex string.');
                fixture.detectChanges();
                expect(fixture.nativeElement.textContent).toContain('Invalid condition');
           });
@@ -1407,9 +1407,9 @@ describe('EscrowsCreateComponent', () => {
           it('should render the condition/fulfillment pair error when hasInvalidConditionFulfillmentPair', () => {
                fixture.componentRef.setInput('isConditional', true);
                spyOn(component.escrowValidatorService, 'hasInvalidConditionFulfillmentPair').and.returnValue(true);
-               spyOn(component.escrowValidatorService, 'getConditionFulfillmentPairErrorMessage').and.returnValue('Pair error');
+               spyOn(component.escrowValidatorService, 'getConditionFulfillmentPairErrorMessage').and.returnValue('Fulfillment requires a condition to be set.');
                fixture.detectChanges();
-               expect(fixture.nativeElement.textContent).toContain('Pair error');
+               expect(fixture.nativeElement.textContent).toContain('Fulfillment requires a condition to be set.');
           });
 
           it('should render the Fulfillment field-helper', () => {

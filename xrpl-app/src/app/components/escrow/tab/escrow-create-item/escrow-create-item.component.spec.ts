@@ -12,10 +12,8 @@ import { EscrowDisplayItem } from '../../constants/time-escrow.types';
 import { LUCIDE_ICONS, LucideIconProvider, icons } from 'lucide-angular';
 import { NgIcon } from '@ng-icons/core';
 import { provideIcons } from '@ng-icons/core';
-import {
-     heroExclamationTriangle,
-     heroClock,
-} from '@ng-icons/heroicons/outline';
+import { heroExclamationTriangle, heroClock } from '@ng-icons/heroicons/outline';
+import { XrplDateService } from '../../../../core/xrpl-date.service';
 
 /* ==================== STUBS ==================== */
 
@@ -344,9 +342,7 @@ describe('EscrowCreateItemComponent', () => {
 
           it('should pass explorer href to the tooltip link', () => {
                const link = fixture.debugElement.query(By.directive(StubTooltipLinkComponent));
-               expect(link.componentInstance.href).toBe(
-                    'https://testnet.xrpl.org/ledger/' + mockEscrow.EscrowSequence
-               );
+               expect(link.componentInstance.href).toBe('https://testnet.xrpl.org/ledger/' + mockEscrow.EscrowSequence);
           });
 
           it('should pass tooltipText to the tooltip link', () => {
@@ -394,9 +390,7 @@ describe('EscrowCreateItemComponent', () => {
                txUiService.explorerUrl.set('https://mainnet.xrpl.org/');
                fixture.detectChanges();
                const link = fixture.debugElement.query(By.directive(StubTooltipLinkComponent));
-               expect(link.componentInstance.href).toBe(
-                    'https://mainnet.xrpl.org/ledger/' + mockEscrow.EscrowSequence
-               );
+               expect(link.componentInstance.href).toBe('https://mainnet.xrpl.org/ledger/' + mockEscrow.EscrowSequence);
           });
      });
 
@@ -407,13 +401,13 @@ describe('EscrowCreateItemComponent', () => {
      describe('Sequence', () => {
           it('should render the Sequence key-value', () => {
                const keyValues = fixture.debugElement.queryAll(By.directive(StubSummaryKeyValueComponent));
-               const seq = keyValues.find((kv) => kv.componentInstance.label === 'Sequence');
+               const seq = keyValues.find(kv => kv.componentInstance.label === 'Sequence');
                expect(seq).toBeTruthy();
           });
 
           it('should render the EscrowSequence value', () => {
                const keyValues = fixture.debugElement.queryAll(By.directive(StubSummaryKeyValueComponent));
-               const seq = keyValues.find((kv) => kv.componentInstance.label === 'Sequence');
+               const seq = keyValues.find(kv => kv.componentInstance.label === 'Sequence');
                expect(seq!.nativeElement.textContent).toContain('123');
           });
      });
@@ -427,7 +421,7 @@ describe('EscrowCreateItemComponent', () => {
                component.escrow = { ...mockEscrow, mptIssuanceId: undefined };
                fixture.detectChanges();
                const keyValues = fixture.debugElement.queryAll(By.directive(StubSummaryKeyValueComponent));
-               const mpt = keyValues.find((kv) => kv.componentInstance.label === 'MPT ID');
+               const mpt = keyValues.find(kv => kv.componentInstance.label === 'MPT ID');
                expect(mpt).toBeUndefined();
           });
 
@@ -435,7 +429,7 @@ describe('EscrowCreateItemComponent', () => {
                component.escrow = { ...mockEscrow, mptIssuanceId: 'MPT123' };
                fixture.detectChanges();
                const keyValues = fixture.debugElement.queryAll(By.directive(StubSummaryKeyValueComponent));
-               const mpt = keyValues.find((kv) => kv.componentInstance.label === 'MPT ID');
+               const mpt = keyValues.find(kv => kv.componentInstance.label === 'MPT ID');
                expect(mpt).toBeTruthy();
                expect(mpt!.nativeElement.textContent).toContain('MPT123');
           });
@@ -448,16 +442,14 @@ describe('EscrowCreateItemComponent', () => {
      describe('Recipient', () => {
           it('should render the Recipient key-value', () => {
                const keyValues = fixture.debugElement.queryAll(By.directive(StubSummaryKeyValueComponent));
-               const recipient = keyValues.find((kv) => kv.componentInstance.label === 'Recipient');
+               const recipient = keyValues.find(kv => kv.componentInstance.label === 'Recipient');
                expect(recipient).toBeTruthy();
           });
 
           it('should render getDisplayAddress(escrow.destination)', () => {
                const keyValues = fixture.debugElement.queryAll(By.directive(StubSummaryKeyValueComponent));
-               const recipient = keyValues.find((kv) => kv.componentInstance.label === 'Recipient');
-               expect(recipient!.nativeElement.textContent).toContain(
-                    component.getDisplayAddress(mockEscrow.destination)
-               );
+               const recipient = keyValues.find(kv => kv.componentInstance.label === 'Recipient');
+               expect(recipient!.nativeElement.textContent).toContain(component.getDisplayAddress(mockEscrow.destination));
           });
      });
 
@@ -470,7 +462,7 @@ describe('EscrowCreateItemComponent', () => {
                component.escrow = { ...mockEscrow, issuer: undefined };
                fixture.detectChanges();
                const keyValues = fixture.debugElement.queryAll(By.directive(StubSummaryKeyValueComponent));
-               const issuer = keyValues.find((kv) => kv.componentInstance.label === 'Issuer');
+               const issuer = keyValues.find(kv => kv.componentInstance.label === 'Issuer');
                expect(issuer).toBeUndefined();
           });
 
@@ -478,7 +470,7 @@ describe('EscrowCreateItemComponent', () => {
                component.escrow = { ...mockEscrow, issuer: 'rIssuer123' };
                fixture.detectChanges();
                const keyValues = fixture.debugElement.queryAll(By.directive(StubSummaryKeyValueComponent));
-               const issuer = keyValues.find((kv) => kv.componentInstance.label === 'Issuer');
+               const issuer = keyValues.find(kv => kv.componentInstance.label === 'Issuer');
                expect(issuer).toBeTruthy();
           });
 
@@ -486,10 +478,8 @@ describe('EscrowCreateItemComponent', () => {
                component.escrow = { ...mockEscrow, issuer: 'rIssuer123' };
                fixture.detectChanges();
                const keyValues = fixture.debugElement.queryAll(By.directive(StubSummaryKeyValueComponent));
-               const issuer = keyValues.find((kv) => kv.componentInstance.label === 'Issuer');
-               expect(issuer!.nativeElement.textContent).toContain(
-                    component.getDisplayAddress('rIssuer123')
-               );
+               const issuer = keyValues.find(kv => kv.componentInstance.label === 'Issuer');
+               expect(issuer!.nativeElement.textContent).toContain(component.getDisplayAddress('rIssuer123'));
           });
      });
 
@@ -502,7 +492,7 @@ describe('EscrowCreateItemComponent', () => {
                component.escrow = { ...mockEscrow, isExpired: false };
                fixture.detectChanges();
                const keyValues = fixture.debugElement.queryAll(By.directive(StubSummaryKeyValueComponent));
-               const finish = keyValues.find((kv) => kv.componentInstance.label === 'Finishes at or after');
+               const finish = keyValues.find(kv => kv.componentInstance.label === 'Finishes at or after');
                expect(finish).toBeTruthy();
           });
 
@@ -510,7 +500,7 @@ describe('EscrowCreateItemComponent', () => {
                component.escrow = { ...mockEscrow, isExpired: true };
                fixture.detectChanges();
                const keyValues = fixture.debugElement.queryAll(By.directive(StubSummaryKeyValueComponent));
-               const finish = keyValues.find((kv) => kv.componentInstance.label === 'Finished at');
+               const finish = keyValues.find(kv => kv.componentInstance.label === 'Finished at');
                expect(finish).toBeTruthy();
           });
 
@@ -524,10 +514,7 @@ describe('EscrowCreateItemComponent', () => {
                component.escrow = { ...mockEscrow, finishAfter: undefined };
                fixture.detectChanges();
                const keyValues = fixture.debugElement.queryAll(By.directive(StubSummaryKeyValueComponent));
-               const finish = keyValues.find((kv) =>
-                    kv.componentInstance.label === 'Finishes at or after' ||
-                    kv.componentInstance.label === 'Finished at'
-               );
+               const finish = keyValues.find(kv => kv.componentInstance.label === 'Finishes at or after' || kv.componentInstance.label === 'Finished at');
                expect(finish!.nativeElement.textContent).toContain('N/A');
           });
 
@@ -536,10 +523,7 @@ describe('EscrowCreateItemComponent', () => {
                xrplDateService.isExpired.and.returnValue(false);
                fixture.detectChanges();
                const keyValues = fixture.debugElement.queryAll(By.directive(StubSummaryKeyValueComponent));
-               const finish = keyValues.find((kv) =>
-                    kv.componentInstance.label === 'Finishes at or after' ||
-                    kv.componentInstance.label === 'Finished at'
-               );
+               const finish = keyValues.find(kv => kv.componentInstance.label === 'Finishes at or after' || kv.componentInstance.label === 'Finished at');
                const span: HTMLElement = finish!.nativeElement.querySelector('span');
                expect(span.classList.contains('text-green-600')).toBeTrue();
                expect(span.classList.contains('text-red-600')).toBeFalse();
@@ -550,10 +534,7 @@ describe('EscrowCreateItemComponent', () => {
                xrplDateService.isExpired.and.returnValue(true);
                fixture.detectChanges();
                const keyValues = fixture.debugElement.queryAll(By.directive(StubSummaryKeyValueComponent));
-               const finish = keyValues.find((kv) =>
-                    kv.componentInstance.label === 'Finishes at or after' ||
-                    kv.componentInstance.label === 'Finished at'
-               );
+               const finish = keyValues.find(kv => kv.componentInstance.label === 'Finishes at or after' || kv.componentInstance.label === 'Finished at');
                const span: HTMLElement = finish!.nativeElement.querySelector('span');
                expect(span.classList.contains('text-red-600')).toBeTrue();
                expect(span.classList.contains('text-green-600')).toBeFalse();
@@ -567,7 +548,7 @@ describe('EscrowCreateItemComponent', () => {
      describe('Cancel time', () => {
           it('should render the "Cancellable after" key-value', () => {
                const keyValues = fixture.debugElement.queryAll(By.directive(StubSummaryKeyValueComponent));
-               const cancel = keyValues.find((kv) => kv.componentInstance.label === 'Cancellable after');
+               const cancel = keyValues.find(kv => kv.componentInstance.label === 'Cancellable after');
                expect(cancel).toBeTruthy();
           });
 
@@ -581,7 +562,7 @@ describe('EscrowCreateItemComponent', () => {
                component.escrow = { ...mockEscrow, cancelAfter: undefined };
                fixture.detectChanges();
                const keyValues = fixture.debugElement.queryAll(By.directive(StubSummaryKeyValueComponent));
-               const cancel = keyValues.find((kv) => kv.componentInstance.label === 'Cancellable after');
+               const cancel = keyValues.find(kv => kv.componentInstance.label === 'Cancellable after');
                expect(cancel!.nativeElement.textContent).toContain('N/A');
           });
 
@@ -590,7 +571,7 @@ describe('EscrowCreateItemComponent', () => {
                xrplDateService.isExpired.and.returnValue(false);
                fixture.detectChanges();
                const keyValues = fixture.debugElement.queryAll(By.directive(StubSummaryKeyValueComponent));
-               const cancel = keyValues.find((kv) => kv.componentInstance.label === 'Cancellable after');
+               const cancel = keyValues.find(kv => kv.componentInstance.label === 'Cancellable after');
                const span: HTMLElement = cancel!.nativeElement.querySelector('span');
                expect(span.classList.contains('text-green-600')).toBeTrue();
                expect(span.classList.contains('text-red-600')).toBeFalse();
@@ -601,7 +582,7 @@ describe('EscrowCreateItemComponent', () => {
                xrplDateService.isExpired.and.returnValue(true);
                fixture.detectChanges();
                const keyValues = fixture.debugElement.queryAll(By.directive(StubSummaryKeyValueComponent));
-               const cancel = keyValues.find((kv) => kv.componentInstance.label === 'Cancellable after');
+               const cancel = keyValues.find(kv => kv.componentInstance.label === 'Cancellable after');
                const span: HTMLElement = cancel!.nativeElement.querySelector('span');
                expect(span.classList.contains('text-red-600')).toBeTrue();
                expect(span.classList.contains('text-green-600')).toBeFalse();
@@ -654,7 +635,7 @@ describe('EscrowCreateItemComponent', () => {
                component.escrow = { ...mockEscrow, EscrowSequence: '999' };
                fixture.detectChanges();
                const keyValues = fixture.debugElement.queryAll(By.directive(StubSummaryKeyValueComponent));
-               const seq = keyValues.find((kv) => kv.componentInstance.label === 'Sequence');
+               const seq = keyValues.find(kv => kv.componentInstance.label === 'Sequence');
                expect(seq!.nativeElement.textContent).toContain('999');
           });
      });

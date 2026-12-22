@@ -33,6 +33,9 @@ describe('DepositAuthComponent', () => {
 
           accountConfiguratorStoreService = {
                depositAuthAddresses: signal(mockDepositAuthAddresses),
+               authorizeCredentials: signal([]),
+               authorizeCredentialDrafts: signal([]),
+               unauthorizeCredentials: signal([]),
                updateDepositAuthAddress: jasmine.createSpy('updateDepositAuthAddress'),
                multiSigningEnabled: signal(false),
                regularKeySigningEnabled: signal(false),
@@ -48,6 +51,7 @@ describe('DepositAuthComponent', () => {
           txUiService = {
                currentStep: signal('idle'),
                wantsOptions: signal(false),
+               toggleOptions: jasmine.createSpy('toggleOptions').and.callFake((enabled: boolean) => txUiService.wantsOptions.set(enabled)),
           };
 
           await TestBed.configureTestingModule({
@@ -154,6 +158,69 @@ describe('DepositAuthComponent', () => {
      });
 
      describe('Template bindings (indirect tests)', () => {
+          it('should disable address Set, Remove, and Clear buttons when credential options are expanded', () => {
+               txUiService.wantsOptions.set(true);
+               fixture.detectChanges();
+
+               const setButton = fixture.nativeElement.querySelector('.workflow-actions .btn-green') as HTMLButtonElement;
+               const removeButton = fixture.nativeElement.querySelector('.workflow-actions .btn-red') as HTMLButtonElement;
+               const clearButton = fixture.nativeElement.querySelector('.workflow-actions .btn-secondary') as HTMLButtonElement;
+
+               expect(setButton.disabled).toBeTrue();
+               expect(removeButton.disabled).toBeTrue();
+               expect(clearButton.disabled).toBeTrue();
+          });
+
+          it('should expose separate CY and CN credential action modes', () => {
+               spyOn(component.performAction, 'emit');
+               component.performAction.emit('CY');
+               component.performAction.emit('CN');
+
+               expect(component.performAction.emit).toHaveBeenCalledWith('CY');
+               expect(component.performAction.emit).toHaveBeenCalledWith('CN');
+          });
+
+          it('should disable credential transaction inclusion when options are collapsed', () => {
+               accountConfiguratorStoreService.authorizeCredentials.set([
+                    { Credential: { Issuer: 'rIssuer', CredentialType: '4B594300' } },
+               ]);
+               accountConfiguratorStoreService.unauthorizeCredentials.set([
+                    { Credential: { Issuer: 'rIssuer2', CredentialType: '554B4743' } },
+               ]);
+
+               component.toggleCredentialOptions(false);
+
+               expect(txUiService.toggleOptions).toHaveBeenCalledWith(false);
+               expect(accountConfiguratorStoreService.authorizeCredentials().length).toBe(1);
+               expect(accountConfiguratorStoreService.unauthorizeCredentials().length).toBe(1);
+          });
+
+          it('should keep the address row and show credential status for existing authorize credentials', () => {
+               accountConfiguratorStoreService.authorizeCredentials.set([
+                    { Credential: { Issuer: 'rIssuer', CredentialType: '4B594300' } },
+               ]);
+               accountConfiguratorStoreService.depositAuthAddresses.set([{ account: '' }]);
+               fixture.detectChanges();
+
+               expect(fixture.nativeElement.querySelector('.authorization-row')).not.toBeNull();
+               expect(fixture.nativeElement.textContent).toContain('1 authorized credential');
+          });
+
+          it('should render Configure Credential IDs and expose authorize and unauthorize credential controls', () => {
+               txUiService.wantsOptions.set(true);
+               accountConfiguratorStoreService.authorizeCredentials.set([
+                    { Credential: { Issuer: 'rIssuer', CredentialType: '4B594300' } },
+               ]);
+               accountConfiguratorStoreService.unauthorizeCredentials.set([
+                    { Credential: { Issuer: 'rIssuer2', CredentialType: '554B4743' } },
+               ]);
+               fixture.detectChanges();
+
+               expect(fixture.nativeElement.textContent).toContain("Configure Credential ID's");
+               expect(fixture.nativeElement.textContent).toContain('Authorize Credentials');
+               expect(fixture.nativeElement.textContent).toContain('Unauthorize Credentials');
+          });
+
           it('should have depositAuthAddresses available for iteration', () => {
                const addresses = component['accountConfiguratorStoreService'].depositAuthAddresses();
                expect(addresses).toBeDefined();

@@ -1,13 +1,13 @@
 <div class="page-content">
-<header class="fund-wallets-header">
-     <div class="fund-wallets-heading">
+<header class="fund-wallets-header create-liquidity-header">
+     <div class="fund-wallets-heading create-liquidity-heading">
           <ng-icon name="heroPaperAirplane" size="24" class="section-heading-icon-green" aria-hidden="true"></ng-icon>
-          <h2>Create Liquidity</h2>
+          <h2>Create DEX Liquidity</h2>
      </div>
      <p class="fund-wallets-subtitle">Run create liquidity script to generate DEX Offers with the arguments below.</p>
 </header>
 
-<section class="create-liquidity-page card-section card-section--divided stack">
+<section class="create-liquidity-page card-section card-section--divided stack" style="padding-left: 20px !important; padding-right: 20px !important">
      <fieldset class="create-liquidity-fieldset" [disabled]="running()">
           <!-- ── Section 1: Connection & Wallets ─────────────────────────── -->
           <div class="create-liquidity-section">
@@ -36,7 +36,7 @@
                     }
 
                     <!-- Replace the Hot/Warm/Cold seed inputs with this block: -->
-                    <div class="create-liquidity-field create-liquidity-field--full create-liquidity-recipients card-section card-section--divided stack">
+                    <div class="create-liquidity-field create-liquidity-field--full create-liquidity-recipients card-section card-section--divided stack" style="padding-left: 0 !important; padding-right: 0 !important">
                          <div class="create-liquidity-recipients-header">
                               <label for="liquidity-wallet-search">Hot, Warm, &amp; Cold Seeds</label>
                               <span class="create-liquidity-count">{{ recipients.length }} selected</span>
@@ -196,7 +196,7 @@
      </fieldset>
 
      <!-- ── Run ──────────────────────────────────────────────────────── -->
-     <div class="create-liquidity-run">
+     <div class="create-liquidity-run main-button-section">
           <button type="button" class="btn-primary" [disabled]="running()" [attr.aria-busy]="running()" (click)="run()">@if (running()) { <span class="create-liquidity-spinner" aria-hidden="true"></span> } {{ running() ? 'Running liquidity script...' : 'Run Create Liquidity' }}</button>
      </div>
 

@@ -22,11 +22,12 @@ import { AppConstants } from '../../../../core/app.constants';
 import { FieldHelperComponent } from '../../../shared/field-helper/field-helper.component';
 import { InputIconsComponent } from '../../../shared/input-icons/input-icons.component';
 import { ErrorMessageComponent } from '../../../shared/ui-components/error-message/error-message.component';
+import { TransactionOptionsSectionComponent } from '../../../shared/transaction-options-section/transaction-options-section.component';
 
 @Component({
      selector: 'app-payment-channel-claim',
      standalone: true,
-     imports: [CommonModule, FormsModule, FocusBorderDirective, FieldHelperComponent, NgIcon, LucideAngularModule, SelectSearchDropdownComponent, MatSlideToggleModule, InputIconsComponent, ErrorMessageComponent],
+     imports: [CommonModule, FormsModule, FocusBorderDirective, FieldHelperComponent, NgIcon, LucideAngularModule, SelectSearchDropdownComponent, MatSlideToggleModule, InputIconsComponent, ErrorMessageComponent, TransactionOptionsSectionComponent],
      templateUrl: './payment-channel-claim.component.html',
      styleUrl: './payment-channel-claim.component.css',
      changeDetection: ChangeDetectionStrategy.OnPush,
@@ -216,6 +217,12 @@ export class PaymentChannelClaimComponent {
      toggleGeneratedSignatureHelper() {
           this.showGeneratedSignatureHelper.set(!this.showGeneratedSignatureHelper());
      }
+
+      onOptionsValidationChange(validation: { hasError: boolean; message: string; errors: string[] }) {
+           this.optionsHasError.set(validation.hasError);
+           this.optionsErrorMsg.set(validation.message || '');
+           this.optionsErrors.set(validation.errors || []);
+      }
 
      toggleClaimSignatureHelper() {
           this.showClaimSignatureHelper.set(!this.showClaimSignatureHelper());

@@ -272,23 +272,7 @@ describe('ConditionalEscrowComponent', () => {
           })
                .overrideComponent(ConditionalEscrowComponent, {
                     set: {
-                         imports: [
-                              StubTabMenuWithInfoComponent,
-                              StubWarningMessageComponent,
-                              StubEscrowsCreateComponent,
-                              StubEscrowsFinishComponent,
-                              StubEscrowsCancelComponent,
-                              StubToggleSliderComponent,
-                              StubFieldHelperComponent,
-                              StubTransactionOptionsComponent,
-                              StubValidationErrorsComponent,
-                              StubButtonTooltipComponent,
-                              StubExecutionTimeDisplayComponent,
-                              StubTransactionPreviewComponent,
-                              StubFocusBorderDirective,
-                              FormsModule,
-                              NgIcon,
-                         ],
+                         imports: [StubTabMenuWithInfoComponent, StubWarningMessageComponent, StubEscrowsCreateComponent, StubEscrowsFinishComponent, StubEscrowsCancelComponent, StubToggleSliderComponent, StubFieldHelperComponent, StubTransactionOptionsComponent, StubValidationErrorsComponent, StubButtonTooltipComponent, StubExecutionTimeDisplayComponent, StubTransactionPreviewComponent, StubFocusBorderDirective, FormsModule, NgIcon],
                     },
                })
                .compileComponents();
@@ -634,10 +618,10 @@ describe('ConditionalEscrowComponent', () => {
           });
 
           it('should wire (clearFields) to clearInputFields', () => {
-               spyOn(component, 'clearInputFields');
+               spyOn(component as any, 'clearInputFields');
                const child = fixture.debugElement.query(By.directive(StubEscrowsCreateComponent));
                child.componentInstance.clearFields.emit();
-               expect(component.clearInputFields).toHaveBeenCalled();
+               expect((component as any).clearInputFields).toHaveBeenCalled();
           });
 
           it('should wire (searchQueryChange) to handleSearchQueryChange', () => {
@@ -650,8 +634,8 @@ describe('ConditionalEscrowComponent', () => {
           it('should wire (destinationChange) to handleDestinationChange', () => {
                spyOn(component, 'handleDestinationChange');
                const child = fixture.debugElement.query(By.directive(StubEscrowsCreateComponent));
-               child.componentInstance.destinationChange.emit('rDest');
-               expect(component.handleDestinationChange).toHaveBeenCalledWith('rDest');
+               child.componentInstance.destinationChange.emit({ id: 'rDest', display: 'rDest' });
+               expect(component.handleDestinationChange).toHaveBeenCalledWith({ id: 'rDest', display: 'rDest' } as any);
           });
 
           it('should wire (toggleOptions) to txUiService.toggleOptions', () => {
@@ -671,10 +655,7 @@ describe('ConditionalEscrowComponent', () => {
                spyOn(component, 'handleValidationErrors');
                const child = fixture.debugElement.query(By.directive(StubEscrowsCreateComponent));
                child.componentInstance.validationErrorsChange.emit(['error']);
-               expect(component.handleValidationErrors).toHaveBeenCalledWith(
-                    ['error'],
-                    'Escrow create validation issues:'
-               );
+               expect(component.handleValidationErrors).toHaveBeenCalledWith(['error'], 'Escrow create validation issues:');
           });
      });
 
@@ -709,10 +690,7 @@ describe('ConditionalEscrowComponent', () => {
                spyOn(component, 'handleValidationErrors');
                const child = fixture.debugElement.query(By.directive(StubEscrowsFinishComponent));
                child.componentInstance.validationErrorsChange.emit(['error']);
-               expect(component.handleValidationErrors).toHaveBeenCalledWith(
-                    ['error'],
-                    'Escrow finish validation issues:'
-               );
+               expect(component.handleValidationErrors).toHaveBeenCalledWith(['error'], 'Escrow finish validation issues:');
           });
      });
 
@@ -742,10 +720,7 @@ describe('ConditionalEscrowComponent', () => {
                spyOn(component, 'handleValidationErrors');
                const child = fixture.debugElement.query(By.directive(StubEscrowsCancelComponent));
                child.componentInstance.validationErrorsChange.emit(['error']);
-               expect(component.handleValidationErrors).toHaveBeenCalledWith(
-                    ['error'],
-                    'Escrow cancel validation issues:'
-               );
+               expect(component.handleValidationErrors).toHaveBeenCalledWith(['error'], 'Escrow cancel validation issues:');
           });
      });
 
@@ -794,28 +769,26 @@ describe('ConditionalEscrowComponent', () => {
           it('should call toggleOptionalFieldsHelper when the toggle is clicked', () => {
                spyOn(component, 'toggleOptionalFieldsHelper');
                const buttons = fixture.nativeElement.querySelectorAll('button[type="button"]');
-               const toggles = Array.from(buttons).filter((b: any) =>
-                    b.querySelector('ng-icon[name="heroQuestionMarkCircle"]')
-               );
+               const toggles = Array.from(buttons).filter((b: any) => b.querySelector('ng-icon[name="heroQuestionMarkCircle"]'));
                (toggles[0] as HTMLButtonElement).click();
                expect(component.toggleOptionalFieldsHelper).toHaveBeenCalled();
           });
 
           it('should render the Optional Fields field-helper', () => {
                const helpers = fixture.debugElement.queryAll(By.directive(StubFieldHelperComponent));
-               const optionalHelper = helpers.find((h) => h.componentInstance.title === 'Optional Fields');
+               const optionalHelper = helpers.find(h => h.componentInstance.title === 'Optional Fields');
                expect(optionalHelper).toBeTruthy();
           });
 
           it('should pass optionalFieldsHelperItems to the Optional Fields field-helper', () => {
                const helpers = fixture.debugElement.queryAll(By.directive(StubFieldHelperComponent));
-               const optionalHelper = helpers.find((h) => h.componentInstance.title === 'Optional Fields');
+               const optionalHelper = helpers.find(h => h.componentInstance.title === 'Optional Fields');
                expect(optionalHelper!.componentInstance.items).toBe(component.optionalFieldsHelperItems);
           });
 
           it('should pass showOptionalFieldsHelper to the Optional Fields field-helper', () => {
                const helpers = fixture.debugElement.queryAll(By.directive(StubFieldHelperComponent));
-               const optionalHelper = helpers.find((h) => h.componentInstance.title === 'Optional Fields');
+               const optionalHelper = helpers.find(h => h.componentInstance.title === 'Optional Fields');
                expect(optionalHelper!.componentInstance.show).toBe(component.showOptionalFieldsHelper());
           });
 
@@ -840,9 +813,7 @@ describe('ConditionalEscrowComponent', () => {
           it('should render the Destination Tag description', () => {
                transactionUiService.wantsOptions.set(true);
                fixture.detectChanges();
-               expect(fixture.nativeElement.textContent).toContain(
-                    'Destination Tag identifies the recipient within a shared address.'
-               );
+               expect(fixture.nativeElement.textContent).toContain('Destination Tag identifies the recipient within a shared address.');
           });
 
           it('should call toggleDestinationTagHelper when the destination tag toggle is clicked', () => {
@@ -850,9 +821,7 @@ describe('ConditionalEscrowComponent', () => {
                fixture.detectChanges();
                spyOn(component, 'toggleDestinationTagHelper');
                const buttons = fixture.nativeElement.querySelectorAll('button[type="button"]');
-               const toggles = Array.from(buttons).filter((b: any) =>
-                    b.querySelector('ng-icon[name="heroQuestionMarkCircle"]')
-               );
+               const toggles = Array.from(buttons).filter((b: any) => b.querySelector('ng-icon[name="heroQuestionMarkCircle"]'));
                // Last toggle is destination tag helper
                (toggles[toggles.length - 1] as HTMLButtonElement).click();
                expect(component.toggleDestinationTagHelper).toHaveBeenCalled();
@@ -890,7 +859,7 @@ describe('ConditionalEscrowComponent', () => {
 
           it('should render the clear button when destinationTag has value', () => {
                transactionUiService.wantsOptions.set(true);
-               component.xrplTxOptionsStore.destinationTag.set('12345');
+               component.xrplTxOptionsStore.setField('destinationTag', '12345');
                fixture.detectChanges();
                const clearBtn = fixture.nativeElement.querySelector('button.clearInputXmark');
                expect(clearBtn).toBeTruthy();
@@ -898,7 +867,7 @@ describe('ConditionalEscrowComponent', () => {
 
           it('should not render the clear button when destinationTag is empty', () => {
                transactionUiService.wantsOptions.set(true);
-               component.xrplTxOptionsStore.destinationTag.set('');
+               component.xrplTxOptionsStore.setField('destinationTag', '');
                fixture.detectChanges();
                const clearBtn = fixture.nativeElement.querySelector('button.clearInputXmark');
                expect(clearBtn).toBeNull();
@@ -906,7 +875,7 @@ describe('ConditionalEscrowComponent', () => {
 
           it('should call xrplTxOptionsStore.setField on clear button click', () => {
                transactionUiService.wantsOptions.set(true);
-               component.xrplTxOptionsStore.destinationTag.set('12345');
+               component.xrplTxOptionsStore.setField('destinationTag', '12345');
                fixture.detectChanges();
                const clearBtn: HTMLButtonElement = fixture.nativeElement.querySelector('button.clearInputXmark');
                clearBtn.click();
@@ -917,7 +886,7 @@ describe('ConditionalEscrowComponent', () => {
                transactionUiService.wantsOptions.set(true);
                fixture.detectChanges();
                const helpers = fixture.debugElement.queryAll(By.directive(StubFieldHelperComponent));
-               const tagHelper = helpers.find((h) => h.componentInstance.title === 'Destination Tag');
+               const tagHelper = helpers.find(h => h.componentInstance.title === 'Destination Tag');
                expect(tagHelper).toBeTruthy();
           });
 
@@ -955,16 +924,12 @@ describe('ConditionalEscrowComponent', () => {
 
           it('should pass multiSigningEnabled to app-transaction-options', () => {
                const opts = fixture.debugElement.query(By.directive(StubTransactionOptionsComponent));
-               expect(opts.componentInstance.multiSigningEnabled).toBe(
-                    component.accountConfiguratorStoreService.multiSigningEnabled()
-               );
+               expect(opts.componentInstance.multiSigningEnabled).toBe(component.accountConfiguratorStoreService.multiSigningEnabled());
           });
 
           it('should pass regularKeySigningEnabled to app-transaction-options', () => {
                const opts = fixture.debugElement.query(By.directive(StubTransactionOptionsComponent));
-               expect(opts.componentInstance.regularKeySigningEnabled).toBe(
-                    component.accountConfiguratorStoreService.regularKeySigningEnabled()
-               );
+               expect(opts.componentInstance.regularKeySigningEnabled).toBe(component.accountConfiguratorStoreService.regularKeySigningEnabled());
           });
      });
 
@@ -1003,17 +968,13 @@ describe('ConditionalEscrowComponent', () => {
           });
 
           it('should render the "Create Escrow" primary button', () => {
-               const btn: HTMLButtonElement = Array.from(fixture.nativeElement.querySelectorAll('button')).find((b: any) =>
-                    b.classList.contains('btn-primary')
-               ) as HTMLButtonElement;
+               const btn: HTMLButtonElement = Array.from(fixture.nativeElement.querySelectorAll('button')).find((b: any) => b.classList.contains('btn-primary')) as HTMLButtonElement;
                expect(btn).toBeTruthy();
                expect(btn.textContent?.trim()).toBe(component.escrowUtilService.createEscrowButtonLabel());
           });
 
           it('should render the "Generate Condition" blue button', () => {
-               const btn: HTMLButtonElement = Array.from(fixture.nativeElement.querySelectorAll('button')).find((b: any) =>
-                    b.classList.contains('btn-blue')
-               ) as HTMLButtonElement;
+               const btn: HTMLButtonElement = Array.from(fixture.nativeElement.querySelectorAll('button')).find((b: any) => b.classList.contains('btn-blue')) as HTMLButtonElement;
                expect(btn).toBeTruthy();
                expect(btn.textContent?.trim()).toBe(component.escrowUtilService.generateConditionButtonLabel());
           });
@@ -1021,18 +982,14 @@ describe('ConditionalEscrowComponent', () => {
           it('should apply opacity-50 when cannot perform action', () => {
                spyOn(component, 'canPerformAction').and.returnValue(false);
                fixture.detectChanges();
-               const btn: HTMLButtonElement = Array.from(fixture.nativeElement.querySelectorAll('button')).find((b: any) =>
-                    b.classList.contains('btn-primary')
-               ) as HTMLButtonElement;
+               const btn: HTMLButtonElement = Array.from(fixture.nativeElement.querySelectorAll('button')).find((b: any) => b.classList.contains('btn-primary')) as HTMLButtonElement;
                expect(btn.classList.contains('opacity-50')).toBeTrue();
           });
 
           it('should not apply opacity-50 when can perform action', () => {
                spyOn(component, 'canPerformAction').and.returnValue(true);
                fixture.detectChanges();
-               const btn: HTMLButtonElement = Array.from(fixture.nativeElement.querySelectorAll('button')).find((b: any) =>
-                    b.classList.contains('btn-primary')
-               ) as HTMLButtonElement;
+               const btn: HTMLButtonElement = Array.from(fixture.nativeElement.querySelectorAll('button')).find((b: any) => b.classList.contains('btn-primary')) as HTMLButtonElement;
                expect(btn.classList.contains('opacity-50')).toBeFalse();
           });
 
@@ -1040,9 +997,7 @@ describe('ConditionalEscrowComponent', () => {
                spyOn(component, 'canPerformAction').and.returnValue(true);
                spyOn(component, 'performAction');
                fixture.detectChanges();
-               const btn: HTMLButtonElement = Array.from(fixture.nativeElement.querySelectorAll('button')).find((b: any) =>
-                    b.classList.contains('btn-primary')
-               ) as HTMLButtonElement;
+               const btn: HTMLButtonElement = Array.from(fixture.nativeElement.querySelectorAll('button')).find((b: any) => b.classList.contains('btn-primary')) as HTMLButtonElement;
                btn.click();
                expect(component.performAction).toHaveBeenCalled();
           });
@@ -1051,18 +1006,14 @@ describe('ConditionalEscrowComponent', () => {
                spyOn(component, 'canPerformAction').and.returnValue(false);
                spyOn(component, 'performAction');
                fixture.detectChanges();
-               const btn: HTMLButtonElement = Array.from(fixture.nativeElement.querySelectorAll('button')).find((b: any) =>
-                    b.classList.contains('btn-primary')
-               ) as HTMLButtonElement;
+               const btn: HTMLButtonElement = Array.from(fixture.nativeElement.querySelectorAll('button')).find((b: any) => b.classList.contains('btn-primary')) as HTMLButtonElement;
                btn.click();
                expect(component.performAction).not.toHaveBeenCalled();
           });
 
           it('should call getCondition when Generate Condition button is clicked', () => {
                spyOn(component, 'getCondition');
-               const btn: HTMLButtonElement = Array.from(fixture.nativeElement.querySelectorAll('button')).find((b: any) =>
-                    b.classList.contains('btn-blue')
-               ) as HTMLButtonElement;
+               const btn: HTMLButtonElement = Array.from(fixture.nativeElement.querySelectorAll('button')).find((b: any) => b.classList.contains('btn-blue')) as HTMLButtonElement;
                btn.click();
                expect(component.getCondition).toHaveBeenCalled();
           });
@@ -1084,17 +1035,13 @@ describe('ConditionalEscrowComponent', () => {
           });
 
           it('should render the "Finish Escrow" blue button', () => {
-               const btn: HTMLButtonElement = Array.from(fixture.nativeElement.querySelectorAll('button')).find((b: any) =>
-                    b.classList.contains('btn-blue')
-               ) as HTMLButtonElement;
+               const btn: HTMLButtonElement = Array.from(fixture.nativeElement.querySelectorAll('button')).find((b: any) => b.classList.contains('btn-blue')) as HTMLButtonElement;
                expect(btn).toBeTruthy();
                expect(btn.textContent?.trim()).toBe(component.escrowUtilService.finishEscrowButtonLabel());
           });
 
           it('should not render the "Create Escrow" primary button', () => {
-               const btn = Array.from(fixture.nativeElement.querySelectorAll('button')).find((b: any) =>
-                    b.classList.contains('btn-primary')
-               );
+               const btn = Array.from(fixture.nativeElement.querySelectorAll('button')).find((b: any) => b.classList.contains('btn-primary'));
                expect(btn).toBeUndefined();
           });
 
@@ -1102,9 +1049,7 @@ describe('ConditionalEscrowComponent', () => {
                spyOn(component, 'canPerformAction').and.returnValue(true);
                spyOn(component, 'performAction');
                fixture.detectChanges();
-               const btn: HTMLButtonElement = Array.from(fixture.nativeElement.querySelectorAll('button')).find((b: any) =>
-                    b.classList.contains('btn-blue')
-               ) as HTMLButtonElement;
+               const btn: HTMLButtonElement = Array.from(fixture.nativeElement.querySelectorAll('button')).find((b: any) => b.classList.contains('btn-blue')) as HTMLButtonElement;
                btn.click();
                expect(component.performAction).toHaveBeenCalled();
           });
@@ -1112,9 +1057,7 @@ describe('ConditionalEscrowComponent', () => {
           it('should apply opacity-50 when cannot perform action', () => {
                spyOn(component, 'canPerformAction').and.returnValue(false);
                fixture.detectChanges();
-               const btn: HTMLButtonElement = Array.from(fixture.nativeElement.querySelectorAll('button')).find((b: any) =>
-                    b.classList.contains('btn-blue')
-               ) as HTMLButtonElement;
+               const btn: HTMLButtonElement = Array.from(fixture.nativeElement.querySelectorAll('button')).find((b: any) => b.classList.contains('btn-blue')) as HTMLButtonElement;
                expect(btn.classList.contains('opacity-50')).toBeTrue();
           });
      });
@@ -1130,17 +1073,13 @@ describe('ConditionalEscrowComponent', () => {
           });
 
           it('should render the "Cancel Escrow" red button', () => {
-               const btn: HTMLButtonElement = Array.from(fixture.nativeElement.querySelectorAll('button')).find((b: any) =>
-                    b.classList.contains('btn-red')
-               ) as HTMLButtonElement;
+               const btn: HTMLButtonElement = Array.from(fixture.nativeElement.querySelectorAll('button')).find((b: any) => b.classList.contains('btn-red')) as HTMLButtonElement;
                expect(btn).toBeTruthy();
                expect(btn.textContent?.trim()).toBe(component.escrowUtilService.cancelEscrowButtonLabel());
           });
 
           it('should not render the "Create Escrow" primary button', () => {
-               const btn = Array.from(fixture.nativeElement.querySelectorAll('button')).find((b: any) =>
-                    b.classList.contains('btn-primary')
-               );
+               const btn = Array.from(fixture.nativeElement.querySelectorAll('button')).find((b: any) => b.classList.contains('btn-primary'));
                expect(btn).toBeUndefined();
           });
 
@@ -1148,9 +1087,7 @@ describe('ConditionalEscrowComponent', () => {
                spyOn(component, 'canPerformAction').and.returnValue(true);
                spyOn(component, 'performAction');
                fixture.detectChanges();
-               const btn: HTMLButtonElement = Array.from(fixture.nativeElement.querySelectorAll('button')).find((b: any) =>
-                    b.classList.contains('btn-red')
-               ) as HTMLButtonElement;
+               const btn: HTMLButtonElement = Array.from(fixture.nativeElement.querySelectorAll('button')).find((b: any) => b.classList.contains('btn-red')) as HTMLButtonElement;
                btn.click();
                expect(component.performAction).toHaveBeenCalled();
           });
@@ -1158,9 +1095,7 @@ describe('ConditionalEscrowComponent', () => {
           it('should apply opacity-50 when cannot perform action', () => {
                spyOn(component, 'canPerformAction').and.returnValue(false);
                fixture.detectChanges();
-               const btn: HTMLButtonElement = Array.from(fixture.nativeElement.querySelectorAll('button')).find((b: any) =>
-                    b.classList.contains('btn-red')
-               ) as HTMLButtonElement;
+               const btn: HTMLButtonElement = Array.from(fixture.nativeElement.querySelectorAll('button')).find((b: any) => b.classList.contains('btn-red')) as HTMLButtonElement;
                expect(btn.classList.contains('opacity-50')).toBeTrue();
           });
      });
@@ -1171,37 +1106,29 @@ describe('ConditionalEscrowComponent', () => {
 
      describe('Clear All Fields button', () => {
           it('should render the "Clear All Fields" button', () => {
-               const btn: HTMLButtonElement = Array.from(fixture.nativeElement.querySelectorAll('button')).find((b: any) =>
-                    b.textContent?.trim() === 'Clear All Fields'
-               ) as HTMLButtonElement;
+               const btn: HTMLButtonElement = Array.from(fixture.nativeElement.querySelectorAll('button')).find((b: any) => b.textContent?.trim() === 'Clear All Fields') as HTMLButtonElement;
                expect(btn).toBeTruthy();
                expect(btn.classList.contains('btn-secondary')).toBeTrue();
           });
 
           it('should call clearInputFields when clicked', () => {
-               spyOn(component, 'clearInputFields');
-               const btn: HTMLButtonElement = Array.from(fixture.nativeElement.querySelectorAll('button')).find((b: any) =>
-                    b.textContent?.trim() === 'Clear All Fields'
-               ) as HTMLButtonElement;
+               spyOn(component as any, 'clearInputFields');
+               const btn: HTMLButtonElement = Array.from(fixture.nativeElement.querySelectorAll('button')).find((b: any) => b.textContent?.trim() === 'Clear All Fields') as HTMLButtonElement;
                btn.click();
-               expect(component.clearInputFields).toHaveBeenCalled();
+               expect((component as any).clearInputFields).toHaveBeenCalled();
           });
 
           it('should disable the button when not idle', () => {
                spyOn(component, 'isIdle').and.returnValue(false);
                fixture.detectChanges();
-               const btn: HTMLButtonElement = Array.from(fixture.nativeElement.querySelectorAll('button')).find((b: any) =>
-                    b.textContent?.trim() === 'Clear All Fields'
-               ) as HTMLButtonElement;
+               const btn: HTMLButtonElement = Array.from(fixture.nativeElement.querySelectorAll('button')).find((b: any) => b.textContent?.trim() === 'Clear All Fields') as HTMLButtonElement;
                expect(btn.disabled).toBeTrue();
           });
 
           it('should disable the button when no wallets', () => {
                spyOn(component, 'hasWallets').and.returnValue(false);
                fixture.detectChanges();
-               const btn: HTMLButtonElement = Array.from(fixture.nativeElement.querySelectorAll('button')).find((b: any) =>
-                    b.textContent?.trim() === 'Clear All Fields'
-               ) as HTMLButtonElement;
+               const btn: HTMLButtonElement = Array.from(fixture.nativeElement.querySelectorAll('button')).find((b: any) => b.textContent?.trim() === 'Clear All Fields') as HTMLButtonElement;
                expect(btn.disabled).toBeTrue();
           });
 
@@ -1209,9 +1136,7 @@ describe('ConditionalEscrowComponent', () => {
                spyOn(component, 'isIdle').and.returnValue(true);
                spyOn(component, 'hasWallets').and.returnValue(true);
                fixture.detectChanges();
-               const btn: HTMLButtonElement = Array.from(fixture.nativeElement.querySelectorAll('button')).find((b: any) =>
-                    b.textContent?.trim() === 'Clear All Fields'
-               ) as HTMLButtonElement;
+               const btn: HTMLButtonElement = Array.from(fixture.nativeElement.querySelectorAll('button')).find((b: any) => b.textContent?.trim() === 'Clear All Fields') as HTMLButtonElement;
                expect(btn.disabled).toBeFalse();
           });
      });
@@ -1222,19 +1147,19 @@ describe('ConditionalEscrowComponent', () => {
 
      describe('Execution time', () => {
           it('should not render app-execution-time-display when executionTime is empty', () => {
-               component.executionTime.set('');
+               (component as any).executionTime.set('');
                fixture.detectChanges();
                expect(fixture.nativeElement.querySelector('[data-testid="execution-time"]')).toBeNull();
           });
 
           it('should render app-execution-time-display when executionTime is set', () => {
-               component.executionTime.set('Execution time: 50 ms');
+               (component as any).executionTime.set('Execution time: 50 ms');
                fixture.detectChanges();
                expect(fixture.nativeElement.querySelector('[data-testid="execution-time"]')).toBeTruthy();
           });
 
           it('should pass executionTime to app-execution-time-display', () => {
-               component.executionTime.set('Execution time: 50 ms');
+               (component as any).executionTime.set('Execution time: 50 ms');
                fixture.detectChanges();
                const display = fixture.debugElement.query(By.directive(StubExecutionTimeDisplayComponent));
                expect(display.componentInstance.time).toBe('Execution time: 50 ms');
@@ -1263,7 +1188,7 @@ describe('ConditionalEscrowComponent', () => {
 
      describe('Edge cases', () => {
           it('should handle undefined executionTime', () => {
-               component.executionTime.set('');
+               (component as any).executionTime.set('');
                expect(() => fixture.detectChanges()).not.toThrow();
           });
 

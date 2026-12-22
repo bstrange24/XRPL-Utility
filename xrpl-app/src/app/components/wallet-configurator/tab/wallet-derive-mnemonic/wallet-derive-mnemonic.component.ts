@@ -50,9 +50,15 @@ export class WalletDeriveMnemonicComponent {
      }
 
      mnemonicWords = signal<string[]>(Array(24).fill(''));
+     private lastSyncedMnemonic: string | null = null;
 
      private syncMnemonicFromStore(): void {
           const storeValue = this.walletsStoreService.mnemonic();
+          if (storeValue === this.lastSyncedMnemonic) {
+               return;
+          }
+
+          this.lastSyncedMnemonic = storeValue;
           const parsed = this.parseMnemonic(storeValue);
 
           const filled = Array.from({ length: this.maxWords }, (_, i) => parsed[i] ?? '');
@@ -196,6 +202,7 @@ export class WalletDeriveMnemonicComponent {
      }
 
      clearMnemonic(): void {
+          this.lastSyncedMnemonic = '';
           this.walletsStoreService.setField('mnemonic', '');
           this.walletsStoreService.setField('mnemonicValid', false);
           this.mnemonicWords.set(Array(24).fill(''));
@@ -219,6 +226,7 @@ export class WalletDeriveMnemonicComponent {
           const relevantWords = parts.slice(0, this.selectedWordCount()).filter(Boolean);
           const normalized = relevantWords.join(' ').trim();
 
+          this.lastSyncedMnemonic = normalized;
           this.walletsStoreService.setField('mnemonic', normalized);
           const isValid = this.validateMnemonic(normalized);
           this.walletsStoreService.setField('mnemonicValid', isValid);

@@ -7,6 +7,7 @@ import { Wallet } from '../wallets/manager/wallet-manager.service';
 import { percentToTransferRate } from 'xrpl';
 import { PermissionedDomainStoreService } from '../permissioned-domain/permissioned-domain-store/permissioned-domain-store.service';
 import { CredentialStore } from '../credentials/credential-store/credential-store.service';
+import { TransactionUiService } from '../transaction-ui/transaction-ui.service';
 
 @Injectable({
      providedIn: 'root',
@@ -16,6 +17,7 @@ export class TransactionOptionalFieldsService extends PerformanceBaseComponent {
      public readonly xrplTxOptionsStore = inject(XrplTxOptionsStore);
      public readonly permissionedDomainStoreService = inject(PermissionedDomainStoreService);
      public readonly credentialStore = inject(CredentialStore);
+     public readonly txUiService = inject(TransactionUiService);
 
      async setTxOptionalFields(client: xrpl.Client, tx: any, wallet: Wallet, config: any, txType: string, txOptions: any) {
           const invoiceIdField = this.xrplTxOptionsStore.invoiceId();
@@ -75,6 +77,21 @@ export class TransactionOptionalFieldsService extends PerformanceBaseComponent {
                const invoiceIdInput = this.xrplTxOptionsStore.invoiceId();
                if (invoiceIdInput && invoiceIdInput !== '') {
                     tx.InvoiceID = invoiceIdInput;
+               }
+
+               const credentialIdTransactionTypes = new Set([
+                    'deleteAccount',
+                    'finishEscrow',
+                    'claimPaymentChannel',
+                    'withdrawlVault',
+                    'coverWithdraw',
+                    'confidentialMpt',
+               ]);
+               if (this.txUiService.wantsOptions() && credentialIdTransactionTypes.has(txType)) {
+                    const credentialIds = this.credentialStore.credentialIDs();
+                    if (credentialIds.length > 0) {
+                         tx.CredentialIDs = [...credentialIds];
+                    }
                }
 
                const credentials = this.credentialStore.credentialIDs();

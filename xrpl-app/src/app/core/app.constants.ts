@@ -359,6 +359,7 @@ export const AppConstants = {
      ASSET_SCALE_PRESETS: [0, 2, 6, 8, 15],
      TAXON_PRESETS: [0, 5, 10, 15, 20],
      TRANSFER_RATE_PRESETS: [0, 500, 5000, 50000],
+     NFT_TRANSFER_RATE_PRESETS: [500, 5000, 50000],
 
      ENCRYPTION: {
           ED25519: 'ed25519' as ECDSA,

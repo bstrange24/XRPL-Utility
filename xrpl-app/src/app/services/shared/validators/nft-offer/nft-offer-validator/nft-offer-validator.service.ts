@@ -36,14 +36,13 @@ export class NftOfferValidatorService {
 
      // NFT Offer Index Validation
      isNftOfferIndexValid = computed(() => {
-          const offerId = this.nftCreateStoreService.nftOfferId();
-
-          if (!offerId || offerId.trim().length === 0) {
-               return false;
-          }
-
+          const offerIds = (this.nftCreateStoreService.nftOfferId() || '')
+               .split(',')
+               .map(id => id.trim())
+               .filter(Boolean);
+          if (offerIds.length === 0) return false;
           const hexRegex = /^[0-9A-Fa-f]{64}$/;
-          return hexRegex.test(offerId.trim());
+          return offerIds.every(id => hexRegex.test(id));
      });
 
      isNftOfferIndexInvalid = computed(() => {
@@ -57,14 +56,15 @@ export class NftOfferValidatorService {
      });
 
      getNftOfferIndexErrorMessage = computed(() => {
-          const offerId = this.nftCreateStoreService.nftOfferId();
+          const offerIds = (this.nftCreateStoreService.nftOfferId() || '')
+               .split(',')
+               .map(id => id.trim())
+               .filter(Boolean);
+          if (offerIds.length === 0) return '';
 
-          if (!offerId || offerId.trim().length === 0) {
-               return '';
-          }
-
-          if (offerId.trim().length !== 64) {
-               return `NFT Offer Index must be exactly 64 characters (current: ${offerId.trim().length} characters).`;
+          const invalidLength = offerIds.find(id => id.length !== 64);
+          if (invalidLength) {
+               return `NFT Offer Index must be exactly 64 characters (current: ${invalidLength.length} characters).`;
           }
 
           if (!this.isNftOfferIndexValid()) {
@@ -76,14 +76,13 @@ export class NftOfferValidatorService {
 
      // NFT Token ID Validation
      isNftTokenIdValid = computed(() => {
-          const nftId = this.nftCreateStoreService.nftId();
-
-          if (!nftId || nftId.trim().length === 0) {
-               return false;
-          }
-
+          const ids = (this.nftCreateStoreService.nftId() || '')
+               .split(',')
+               .map(id => id.trim())
+               .filter(Boolean);
+          if (ids.length === 0) return false;
           const hexRegex = /^[0-9A-Fa-f]{64}$/;
-          return hexRegex.test(nftId.trim());
+          return ids.every(id => hexRegex.test(id));
      });
 
      isNftTokenIdInvalid = computed(() => {
@@ -97,14 +96,15 @@ export class NftOfferValidatorService {
      });
 
      getNftTokenIdErrorMessage = computed(() => {
-          const nftId = this.nftCreateStoreService.nftId();
+          const ids = (this.nftCreateStoreService.nftId() || '')
+               .split(',')
+               .map(id => id.trim())
+               .filter(Boolean);
+          if (ids.length === 0) return '';
 
-          if (!nftId || nftId.trim().length === 0) {
-               return '';
-          }
-
-          if (nftId.trim().length !== 64) {
-               return `NFT Token ID must be exactly 64 characters (current: ${nftId.trim().length} characters).`;
+          const invalidLength = ids.find(id => id.length !== 64);
+          if (invalidLength) {
+               return `NFT Token ID must be exactly 64 characters (current: ${invalidLength.length} characters).`;
           }
 
           if (!this.isNftTokenIdValid()) {

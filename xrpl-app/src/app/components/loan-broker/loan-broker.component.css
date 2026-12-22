@@ -11,8 +11,9 @@
 
 :host ::ng-deep .card-base {
      margin: 0;
-     padding: 0.5rem 0.25rem 1.5rem;
+     padding: 12px 20px;
      border: 0;
+     border-bottom: 0 !important;
      border-top: 1px solid var(--border-color);
      border-radius: 0;
      background: transparent;
@@ -20,9 +21,10 @@
 }
 
 :host ::ng-deep .card-base.mb-5 {
-     margin-bottom: 0;
-     padding: 12px 0.25rem;
+     margin: 0;
+     padding: 12px 20px;
      border: 0;
+     border-bottom: 0 !important;
      border-top: 1px solid var(--border-color);
      border-radius: 0;
 }
@@ -40,6 +42,8 @@
 :host-context(.dark) ::ng-deep app-workflow-stepper .card-base-sm,
 :host-context(.dark) ::ng-deep .card-base {
      border: 0;
+     border-top: 1px solid var(--dark-border);
+     border-bottom: 0 !important;
      border-radius: 0;
      background: transparent !important;
      background-color: transparent !important;

@@ -7,6 +7,33 @@
                     NFT Details
                </h4>
 
+               <!-- NFT Quantity and Batch Mode -->
+               <div class="grid gap-4 sm:grid-cols-2">
+                    <div class="space-y-2">
+                         <div class="field-label">
+                              <label for="nftCount" class="label-primary">Number of NFTs to Create</label>
+                         </div>
+                         <div class="flex items-center gap-2">
+                              <p class="text-secondary">Any number besides 1 will use Batch to create the NFTs.</p>
+                         </div>
+                         <input id="nftCount" name="nftCount" type="number" min="1" max="8" step="1" class="input-base-with-validation" [ngModel]="nftCount" (ngModelChange)="nftCount = $event" />
+                    </div>
+
+                    @if (nftCount !== '1') {
+                    <div class="space-y-2">
+                         <div class="field-label">
+                              <label for="batch-mode" class="label-primary">Batch Mode</label>
+                         </div>
+                         <div class="flex items-center gap-2">
+                              <p class="text-secondary">Controls how the Batch mint transactions are applied.</p>
+                         </div>
+                         <div class="relative">
+                              <app-select-search-dropdown id="batch-mode" [items]="batchModeItems" [value]="selectedBatchModeItem" [showClearButton]="false" [showInlineErrorMessage]="false" [closeWhenInvalid]="true" placeholder="Select batch mode" emptyMessage="No batch modes available" (valueChange)="onBatchModeChange($event)" />
+                         </div>
+                    </div>
+                    }
+               </div>
+
                <!-- Taxon -->
                <div class="space-y-2">
                     <div>
@@ -101,13 +128,13 @@
                          @if (transferFee !== null && transferFee !== undefined && nftValidatorService.isTransferFeeInvalid()) {
                          <p class="form-error mt-2">{{ nftValidatorService.getTransferFeeErrorMessage() }}</p>
                          } @if (transferFee && transferFee > 0 && !nftUtilService.nftFlags().transferableNft) {
-                         <p class="form-warning mt-2 flex items-center gap-1">
-                              <ng-icon name="heroExclamationTriangle" size="14" />
+                         <p class="form-error mt-2 flex items-center gap-1">
+                              <!-- <ng-icon name="heroExclamationTriangle" size="14" /> -->
                               Transfer Fee requires "Transferable" to be enabled in the flags section.
                          </p>
                          } @else if (!transferFee && transferFee <= 0 && nftUtilService.nftFlags().transferableNft) {
-                         <p class="form-warning mt-2 flex items-center gap-1">
-                              <ng-icon name="heroExclamationTriangle" size="14" />
+                         <p class="form-error mt-2 flex items-center gap-1">
+                              <!-- <ng-icon name="heroExclamationTriangle" size="14" /> -->
                               "Transferable" flag requires Transfer Fee to be valid.
                          </p>
                          }
@@ -211,14 +238,14 @@
                               <button type="button" class="text-sm font-medium text-emerald-600 hover:text-emerald-700" (click)="optionsToggled.emit(!nftCreateStoreService.enableSellOnNftCreation())">Create Sell Offer on NFT Creation</button>
                          </div>
 
-                         <div class="flex items-center gap-2">
+                         <!-- <div class="flex items-center gap-2">
                               <button type="button" class="text-gray-400 hover:text-gray-600" (click)="toggleOptionalFieldsHelper()" title="Additional sell offer fields will appear when this option is enabled.">
                                    <ng-icon name="heroQuestionMarkCircle" size="14"></ng-icon>
                               </button>
-                         </div>
+                         </div> -->
                     </div>
 
-                    <app-field-helper title="Optional Fields" [items]="optionalFieldsHelperItems" [show]="showOptionalFieldsHelper" />
+                    <!-- <app-field-helper title="Optional Fields" [items]="optionalFieldsHelperItems" [show]="showOptionalFieldsHelper" /> -->
                </div>
 
                <!-- Sell Offer Fields -->
@@ -237,6 +264,7 @@
                          (issuerSelected)="issuerSelected.emit($event)"
                          [disableCurrencySelection]="onlyXrpEnabled()"
                          [showXrpOnlyBadge]="onlyXrpEnabled()"
+                         [requiredAmount]="true"
                          [amountLabel]="'Amount'"
                          [amountHint]="'Indicates the amount expected for the Token.'"
                          [amountPlaceholder]="'e.g. 10.5'"
@@ -294,4 +322,3 @@
           </div>
      </div>
 </div>
-

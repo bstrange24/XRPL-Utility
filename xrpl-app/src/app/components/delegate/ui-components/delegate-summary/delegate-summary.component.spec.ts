@@ -122,19 +122,19 @@ describe('DelegateSummaryComponent', () => {
 
      describe('No-info state', () => {
           it('should not render app-summary-container when info is null', () => {
-               component.info.set(null);
+               (component as any).info = signal(null);
                fixture.detectChanges();
                expect(fixture.debugElement.query(By.directive(StubSummaryContainerComponent))).toBeNull();
           });
 
           it('should not render app-summary-container when info is undefined', () => {
-               component.info.set(undefined);
+               (component as any).info = signal(undefined);
                fixture.detectChanges();
                expect(fixture.debugElement.query(By.directive(StubSummaryContainerComponent))).toBeNull();
           });
 
           it('should render nothing when info is null', () => {
-               component.info.set(null);
+               (component as any).info = signal(null);
                fixture.detectChanges();
                expect(fixture.nativeElement.textContent.trim()).toBe('');
           });
@@ -146,7 +146,7 @@ describe('DelegateSummaryComponent', () => {
 
      describe('Structural', () => {
           beforeEach(() => {
-               component.info.set(mockInfoData);
+               (component as any).info = signal(mockInfoData);
                fixture.detectChanges();
           });
 
@@ -173,7 +173,7 @@ describe('DelegateSummaryComponent', () => {
 
      describe('Summary container input bindings', () => {
           beforeEach(() => {
-               component.info.set(mockInfoData);
+               (component as any).info = signal(mockInfoData);
                fixture.detectChanges();
           });
 
@@ -214,7 +214,7 @@ describe('DelegateSummaryComponent', () => {
 
      describe('Search input', () => {
           beforeEach(() => {
-               component.info.set(mockInfoData);
+               (component as any).info = signal(mockInfoData);
                fixture.detectChanges();
           });
 
@@ -251,7 +251,7 @@ describe('DelegateSummaryComponent', () => {
 
      describe('Results counter', () => {
           beforeEach(() => {
-               component.info.set(mockInfoData);
+               (component as any).info = signal(mockInfoData);
                fixture.detectChanges();
           });
 
@@ -272,7 +272,7 @@ describe('DelegateSummaryComponent', () => {
 
           it('should display delegations().length in the results counter', () => {
                component.searchQuery.set('Payment');
-               component.delegations.set([mockDelegation]);
+               (component as any).delegations = signal([mockDelegation]);
                fixture.detectChanges();
                const counter: HTMLElement = fixture.nativeElement.querySelector('.text-xs.bg-gray-50');
                expect(counter.textContent).toContain('1');
@@ -292,7 +292,7 @@ describe('DelegateSummaryComponent', () => {
 
      describe('Sort control', () => {
           beforeEach(() => {
-               component.info.set(mockInfoData);
+               (component as any).info = signal(mockInfoData);
                fixture.detectChanges();
           });
 
@@ -329,65 +329,65 @@ describe('DelegateSummaryComponent', () => {
 
      describe('Delegations list', () => {
           beforeEach(() => {
-               component.info.set(mockInfoData);
+               (component as any).info = signal(mockInfoData);
                fixture.detectChanges();
           });
 
           it('should render one app-summary-item per delegation', () => {
-               component.delegations.set([mockDelegation, mockDelegationSinglePermission]);
+               (component as any).delegations = signal([mockDelegation, mockDelegationSinglePermission]);
                fixture.detectChanges();
                const items = fixture.debugElement.queryAll(By.directive(StubSummaryItemComponent));
                expect(items.length).toBe(2);
           });
 
           it('should render no items when delegations is empty', () => {
-               component.delegations.set([]);
+               (component as any).delegations = signal([]);
                fixture.detectChanges();
                const items = fixture.debugElement.queryAll(By.directive(StubSummaryItemComponent));
                expect(items.length).toBe(0);
           });
 
           it('should render the "Delegate permissions to account" label', () => {
-               component.delegations.set([mockDelegation]);
+               (component as any).delegations = signal([mockDelegation]);
                fixture.detectChanges();
                expect(fixture.nativeElement.textContent).toContain('Delegate permissions to account');
           });
 
           it('should render the formatted delegate address', () => {
-               component.delegations.set([mockDelegation]);
+               (component as any).delegations = signal([mockDelegation]);
                fixture.detectChanges();
                expect(fixture.nativeElement.textContent).toContain(component.getDisplayAddress('rDelegateAddress1'));
           });
 
           it('should render the permission count (plural)', () => {
-               component.delegations.set([mockDelegation]);
+               (component as any).delegations = signal([mockDelegation]);
                fixture.detectChanges();
                expect(fixture.nativeElement.textContent).toContain('2 granted permissions');
           });
 
           it('should render the permission count (singular)', () => {
-               component.delegations.set([mockDelegationSinglePermission]);
+               (component as any).delegations = signal([mockDelegationSinglePermission]);
                fixture.detectChanges();
                expect(fixture.nativeElement.textContent).toContain('1 granted permission');
                expect(fixture.nativeElement.textContent).not.toContain('1 granted permissions');
           });
 
           it('should render a permission chip for each permission', () => {
-               component.delegations.set([mockDelegation]);
+               (component as any).delegations = signal([mockDelegation]);
                fixture.detectChanges();
                const chips = fixture.nativeElement.querySelectorAll('.bg-gray-100.text-gray-700.rounded-full');
                expect(chips.length).toBe(2);
           });
 
           it('should render the permission values in chips', () => {
-               component.delegations.set([mockDelegation]);
+               (component as any).delegations = signal([mockDelegation]);
                fixture.detectChanges();
                expect(fixture.nativeElement.textContent).toContain('Payment');
                expect(fixture.nativeElement.textContent).toContain('TrustSet');
           });
 
           it('should render no chips when a delegation has zero permissions', () => {
-               component.delegations.set([{ ...mockDelegation, Permissions: [] }]);
+               (component as any).delegations = signal([{ ...mockDelegation, Permissions: [] }]);
                fixture.detectChanges();
                const chips = fixture.nativeElement.querySelectorAll('.bg-gray-100.text-gray-700.rounded-full');
                expect(chips.length).toBe(0);
@@ -400,8 +400,8 @@ describe('DelegateSummaryComponent', () => {
 
      describe('Delegation item input bindings', () => {
           beforeEach(() => {
-               component.info.set(mockInfoData);
-               component.delegations.set([mockDelegation]);
+               (component as any).info = signal(mockInfoData);
+               (component as any).delegations = signal([mockDelegation]);
                fixture.detectChanges();
           });
 
@@ -457,7 +457,7 @@ describe('DelegateSummaryComponent', () => {
           });
 
           it('should pass empty string copyValue when delegation.Authorize is missing', () => {
-               component.delegations.set([{ ...mockDelegation, Authorize: undefined }]);
+               (component as any).delegations = signal([{ ...mockDelegation, Authorize: undefined }]);
                fixture.detectChanges();
                const item = fixture.debugElement.query(By.directive(StubSummaryItemComponent));
                expect(item.componentInstance.copyValue).toBe('');
@@ -475,8 +475,8 @@ describe('DelegateSummaryComponent', () => {
 
      describe('Output handlers', () => {
           beforeEach(() => {
-               component.info.set(mockInfoData);
-               component.delegations.set([mockDelegation]);
+               (component as any).info = signal(mockInfoData);
+               (component as any).delegations = signal([mockDelegation]);
                fixture.detectChanges();
           });
 
@@ -484,7 +484,7 @@ describe('DelegateSummaryComponent', () => {
                spyOn(component, 'onDelegationClick');
                const item = fixture.debugElement.query(By.directive(StubSummaryItemComponent));
                item.componentInstance.onClick.emit(mockDelegation);
-               expect(component.onDelegationClick).toHaveBeenCalledWith(mockDelegation);
+               expect(component.onDelegationClick).toHaveBeenCalledWith(mockDelegation as any);
           });
 
           it('should call copyUtilService.copyAndToast when copy is clicked', () => {
@@ -530,7 +530,7 @@ describe('DelegateSummaryComponent', () => {
      describe('onDelegationClick', () => {
           it('should delegate to the check util service', () => {
                spyOn((component as any).checkUtilService, 'onCheckSelected');
-               component.onDelegationClick(mockDelegation);
+               component.onDelegationClick(mockDelegation as any);
                expect((component as any).checkUtilService.onCheckSelected).toHaveBeenCalledWith(mockDelegation);
           });
      });
@@ -562,16 +562,16 @@ describe('DelegateSummaryComponent', () => {
 
      describe('Reactivity', () => {
           beforeEach(() => {
-               component.info.set(mockInfoData);
+               (component as any).info = signal(mockInfoData);
                fixture.detectChanges();
           });
 
           it('should react to delegations signal changes', () => {
-               component.delegations.set([]);
+               (component as any).delegations = signal([]);
                fixture.detectChanges();
                expect(fixture.debugElement.queryAll(By.directive(StubSummaryItemComponent)).length).toBe(0);
 
-               component.delegations.set([mockDelegation]);
+               (component as any).delegations = signal([mockDelegation]);
                fixture.detectChanges();
                expect(fixture.debugElement.queryAll(By.directive(StubSummaryItemComponent)).length).toBe(1);
           });
@@ -587,11 +587,11 @@ describe('DelegateSummaryComponent', () => {
           });
 
           it('should react to info changes', () => {
-               component.info.set(null);
+               (component as any).info = signal(null);
                fixture.detectChanges();
                expect(fixture.debugElement.query(By.directive(StubSummaryContainerComponent))).toBeNull();
 
-               component.info.set(mockInfoData);
+               (component as any).info = signal(mockInfoData);
                fixture.detectChanges();
                expect(fixture.debugElement.query(By.directive(StubSummaryContainerComponent))).toBeTruthy();
           });
@@ -603,17 +603,17 @@ describe('DelegateSummaryComponent', () => {
 
      describe('Edge cases', () => {
           beforeEach(() => {
-               component.info.set(mockInfoData);
+               (component as any).info = signal(mockInfoData);
                fixture.detectChanges();
           });
 
           it('should handle a delegation with zero permissions', () => {
-               component.delegations.set([{ ...mockDelegation, Permissions: [] }]);
+               (component as any).delegations = signal([{ ...mockDelegation, Permissions: [] }]);
                expect(() => fixture.detectChanges()).not.toThrow();
           });
 
           it('should handle a delegation with a single permission', () => {
-               component.delegations.set([mockDelegationSinglePermission]);
+               (component as any).delegations = signal([mockDelegationSinglePermission]);
                expect(() => fixture.detectChanges()).not.toThrow();
                expect(fixture.nativeElement.textContent).toContain('1 granted permission');
           });
@@ -624,13 +624,13 @@ describe('DelegateSummaryComponent', () => {
                     Authorize: `rDelegate${i}`,
                     Permissions: [{ Permission: { PermissionValue: 'Payment' } }],
                }));
-               component.delegations.set(many);
+               (component as any).delegations = signal(many);
                expect(() => fixture.detectChanges()).not.toThrow();
                expect(fixture.debugElement.queryAll(By.directive(StubSummaryItemComponent)).length).toBe(20);
           });
 
           it('should handle undefined Authorize', () => {
-               component.delegations.set([{ ...mockDelegation, Authorize: undefined }]);
+               (component as any).delegations = signal([{ ...mockDelegation, Authorize: undefined }]);
                expect(() => fixture.detectChanges()).not.toThrow();
           });
 

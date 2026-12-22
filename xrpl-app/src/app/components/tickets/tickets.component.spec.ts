@@ -257,6 +257,26 @@ describe('CreateTicketsComponent', () => {
           expect(component).toBeTruthy();
      });
 
+     describe('shouldShowTransactionOptions', () => {
+          it('should show Transaction Options on Create Ticket', () => {
+               vmMock.activeTab.set('createTicket');
+               (component as any).xrplTxOptionsStore.walletTicketCount.set(0);
+               expect(component.shouldShowTransactionOptions()).toBeTrue();
+          });
+
+          it('should hide Transaction Options on Delete Ticket when no tickets exist', () => {
+               vmMock.activeTab.set('deleteTicket');
+               (component as any).xrplTxOptionsStore.walletTicketCount.set(0);
+               expect(component.shouldShowTransactionOptions()).toBeFalse();
+          });
+
+          it('should show Transaction Options on Delete Ticket when tickets exist', () => {
+               vmMock.activeTab.set('deleteTicket');
+               (component as any).xrplTxOptionsStore.walletTicketCount.set(2);
+               expect(component.shouldShowTransactionOptions()).toBeTrue();
+          });
+     });
+
      describe('setTab', () => {
           it('should set activeTab to deleteTicket', async () => {
                await component.setTab('deleteTicket');

@@ -5,17 +5,22 @@ import { provideIcons } from '@ng-icons/core';
 import { heroExclamationTriangle, heroClock, heroChevronDown, heroInformationCircle, heroMagnifyingGlass, heroDocumentText, heroShieldCheck, heroTrash } from '@ng-icons/heroicons/outline';
 import { LUCIDE_ICONS, LucideIconProvider, icons, LucideAngularComponent } from 'lucide-angular';
 import { DidRequirementsInfoComponent } from './did-requirements-info.component';
+import { ThemeService } from '../../../../services/utils/theme/theme.service';
+import { BehaviorSubject } from 'rxjs';
 
 describe('DidRequirementsInfoComponent', () => {
      let component: DidRequirementsInfoComponent;
      let fixture: ComponentFixture<DidRequirementsInfoComponent>;
      let el: HTMLElement;
+     let darkMode$: BehaviorSubject<boolean>;
 
      beforeEach(async () => {
+          darkMode$ = new BehaviorSubject(false);
           await TestBed.configureTestingModule({
                imports: [DidRequirementsInfoComponent],
                providers: [
                     provideNoopAnimations(),
+                    { provide: ThemeService, useValue: { darkMode$ } },
                     { provide: LUCIDE_ICONS, useValue: new LucideIconProvider(icons), multi: true },
                     provideIcons({
                          heroExclamationTriangle,
@@ -46,7 +51,7 @@ describe('DidRequirementsInfoComponent', () => {
      }
 
      // ---------------------------------------------------------------------
-     // Existing behavior (preserved — broken assertion fixed)
+     // Existing behavior (preserved â€” broken assertion fixed)
      // ---------------------------------------------------------------------
 
      describe('Existing behavior', () => {
@@ -256,31 +261,31 @@ describe('DidRequirementsInfoComponent', () => {
 
      describe('isDark styling bindings', () => {
           it('should apply dark background to the toggle button when isDark is true', () => {
-               component.isDark.set(true);
+               darkMode$.next(true);
                fixture.detectChanges();
                expect(getToggleButton().style.background).toContain('rgb(17, 24, 39)');
           });
 
           it('should apply dark border color to the toggle button when isDark is true', () => {
-               component.isDark.set(true);
+               darkMode$.next(true);
                fixture.detectChanges();
                expect(getToggleButton().style.borderColor).toContain('rgb(51, 65, 85)');
           });
 
           it('should not apply dark background when isDark is false', () => {
-               component.isDark.set(false);
+               darkMode$.next(false);
                fixture.detectChanges();
                expect(getToggleButton().style.background).toBe('');
           });
 
           it('should not apply dark border color when isDark is false', () => {
-               component.isDark.set(false);
+               darkMode$.next(false);
                fixture.detectChanges();
                expect(getToggleButton().style.borderColor).toBe('');
           });
 
           it('should apply dark styles to inner cards when isDark is true', () => {
-               component.isDark.set(true);
+               darkMode$.next(true);
                fixture.detectChanges();
                const cards = el.querySelectorAll('.rounded-2xl');
                expect(cards.length).toBeGreaterThan(0);
@@ -289,11 +294,11 @@ describe('DidRequirementsInfoComponent', () => {
           });
 
           it('should react to isDark changes', () => {
-               component.isDark.set(true);
+               darkMode$.next(true);
                fixture.detectChanges();
                expect(getToggleButton().style.background).toContain('rgb(17, 24, 39)');
 
-               component.isDark.set(false);
+               darkMode$.next(false);
                fixture.detectChanges();
                expect(getToggleButton().style.background).toBe('');
           });
@@ -334,7 +339,7 @@ describe('DidRequirementsInfoComponent', () => {
           it('should render the DID Document Optional (JSON) value', () => {
                const rows = Array.from(el.querySelectorAll('.justify-between'));
                const row = rows.find((r: any) => r.textContent.includes('DID Document'));
-               expect(row.textContent).toContain('Optional (JSON)');
+               expect((row as any)?.textContent).toContain('Optional (JSON)');
           });
 
           it('should render the URI row', () => {
@@ -344,7 +349,7 @@ describe('DidRequirementsInfoComponent', () => {
           it('should render the URI Optional (external link) value', () => {
                const rows = Array.from(el.querySelectorAll('.justify-between'));
                const row = rows.find((r: any) => r.textContent.includes('URI'));
-               expect(row.textContent).toContain('Optional (external link)');
+               expect((row as any)?.textContent).toContain('Optional (external link)');
           });
 
           it('should render the DID Data row', () => {
@@ -354,7 +359,7 @@ describe('DidRequirementsInfoComponent', () => {
           it('should render the DID Data Optional value', () => {
                const rows = Array.from(el.querySelectorAll('.justify-between'));
                const row = rows.find((r: any) => r.textContent.includes('DID Data'));
-               expect(row.textContent).toContain('Optional');
+               expect((row as any)?.textContent).toContain('Optional');
           });
 
           it('should render the "At least one field" row', () => {
@@ -364,7 +369,7 @@ describe('DidRequirementsInfoComponent', () => {
           it('should render the "At least one field" Required value', () => {
                const rows = Array.from(el.querySelectorAll('.justify-between'));
                const row = rows.find((r: any) => r.textContent.includes('At least one field'));
-               expect(row.textContent).toContain('Required');
+               expect((row as any)?.textContent).toContain('Required');
           });
 
           it('should render the green text on the Required values', () => {
@@ -413,7 +418,7 @@ describe('DidRequirementsInfoComponent', () => {
           it('should render the Account Authorization Required value', () => {
                const rows = Array.from(el.querySelectorAll('.justify-between'));
                const row = rows.find((r: any) => r.textContent.includes('Account Authorization'));
-               expect(row.textContent).toContain('Required');
+               expect((row as any)?.textContent).toContain('Required');
           });
      });
 
@@ -453,7 +458,7 @@ describe('DidRequirementsInfoComponent', () => {
           it('should render the Important Notes list with 6 list items', () => {
                const list = el.querySelector('.bg-amber-50 ul.list-disc');
                expect(list).toBeTruthy();
-               expect(list.querySelectorAll('li').length).toBe(6);
+               expect((list as any)?.querySelectorAll('li').length).toBe(6);
           });
 
           it('should render the DID amendment bullet', () => {
@@ -517,7 +522,7 @@ describe('DidRequirementsInfoComponent', () => {
           it('should render the Important Considerations list with 2 list items', () => {
                const list = el.querySelector('.bg-red-50 ul.list-disc');
                expect(list).toBeTruthy();
-               expect(list.querySelectorAll('li').length).toBe(2);
+               expect((list as any)?.querySelectorAll('li').length).toBe(2);
           });
 
           it('should render the Losing account keys bullet', () => {
@@ -606,11 +611,11 @@ describe('DidRequirementsInfoComponent', () => {
 
           it('should handle isDark toggling while collapsed', () => {
                component.isExpanded.set(false);
-               component.isDark.set(true);
+               darkMode$.next(true);
                fixture.detectChanges();
                expect(getToggleButton().style.background).toContain('rgb(17, 24, 39)');
 
-               component.isDark.set(false);
+               darkMode$.next(false);
                fixture.detectChanges();
                expect(getToggleButton().style.background).toBe('');
           });

@@ -50,6 +50,15 @@ export class TransactionOptionsComponent {
      readonly showRegularKey = input<boolean>(true);
      readonly showTicket = input<boolean>(true);
      readonly showSimulate = input<boolean>(true);
+     readonly hideTicketForBatch = input<boolean>(false);
+
+     private readonly clearTicketForBatchEffect = effect(() => {
+          if (!this.hideTicketForBatch()) return;
+          this.xrplTxOptionsStore.setField('isTicket', false);
+          this.xrplTxOptionsStore.setField('selectedSingleTicket', '');
+          this.xrplTxOptionsStore.setField('selectedTickets', []);
+          this.xrplTxOptionsStore.setField('isSimulateEnabled', false);
+     });
 
      readonly isDeleteAccount = computed(() => {
           const activeTab: unknown = this.activeTab?.();

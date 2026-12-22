@@ -436,7 +436,7 @@ describe('AccountChangesComponent', () => {
 
                const warning = fixture.nativeElement.querySelector('app-warning-message');
                expect(warning).toBeTruthy();
-               expect(component.txUiService.warningMessage).toBe('Another warning');
+               expect(transactionUiService.warningMessage).toBe('Another warning');
           });
      });
 
@@ -931,7 +931,7 @@ describe('AccountChangesComponent', () => {
           });
 
           it('should have ngOnDestroy defined', () => {
-               expect(typeof component.ngOnDestroy).toBe('function');
+               expect(typeof (component as any).ngOnDestroy).toBe('function');
           });
      });
 
@@ -960,4 +960,4 @@ describe('AccountChangesComponent', () => {
                expect(subtitle.textContent?.trim()).toBe('Generate your first wallet to get started');
           });
      });
-};);
+});

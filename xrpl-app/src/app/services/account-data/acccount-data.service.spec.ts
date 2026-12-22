@@ -1,5 +1,4 @@
 import { TestBed } from '@angular/core/testing';
-import { signal } from '@angular/core';
 import { AcccountDataService } from './acccount-data.service';
 import { XrplTransactionService } from '../xrpl-transactions/xrpl-transaction.service';
 import { UtilsService } from '../utils/util-service/utils.service';
@@ -15,45 +14,27 @@ import { XrplTxOptionsStore } from '../../components/shared/stores/xrpl-tx-optio
 import { CreateNftStoreService } from '../nft/nft-store/nft-store.service';
 import * as xrpl from 'xrpl';
 
-// Mock Performance API
-beforeAll(() => {
-     const mockPerformance = {
-          mark: jasmine.createSpy('mark'),
-          measure: jasmine.createSpy('measure'),
-          clearMarks: jasmine.createSpy('clearMarks'),
-          clearMeasures: jasmine.createSpy('clearMeasures'),
-          getEntriesByName: jasmine.createSpy('getEntriesByName').and.returnValue([{ duration: 123.45 } as PerformanceEntry]),
-     };
-     Object.defineProperty(window, 'performance', {
-          value: mockPerformance,
-          configurable: true,
-          writable: true,
-     });
-});
-
 describe('AcccountDataService', () => {
      let service: AcccountDataService;
-     let utilsServiceMock: any;
-     let storageServiceMock: any;
-     let walletManagerServiceMock: any;
-     let txUiServiceMock: any;
-     let downloadUtilServiceMock: any;
-     let copyUtilServiceMock: any;
-     let toastServiceMock: any;
-     let trustlineCurrencyMock: any;
-     let xrplTransactionsMock: any;
-     let accountConfiguratorStoreServiceMock: any;
-     let createNftStoreServiceMock: any;
-     let xrplTxOptionsStoreMock: any;
 
-     const mockWallet = { classicAddress: 'rTestWallet', address: 'rTestWallet' } as xrpl.Wallet;
+     let utilsServiceMock: jasmine.SpyObj<UtilsService>;
+     let storageServiceMock: jasmine.SpyObj<StorageService>;
+     let accountConfiguratorStoreMock: jasmine.SpyObj<any>;
+     let createNftStoreMock: jasmine.SpyObj<any>;
+     let xrplTxOptionsStoreMock: jasmine.SpyObj<any>;
+
+     const mockWallet = {
+          classicAddress: 'rTestWallet',
+          address: 'rTestWallet',
+     } as xrpl.Wallet;
+
      const mockAccountInfo = {
           result: {
                account_data: {
                     RegularKey: 'rRegularKey',
                     Account: 'rTestWallet',
                     TickSize: 10,
-                    TransferRate: 1000000000,
+                    TransferRate: 1_000_000_000,
                     Domain: '6578616D706C652E636F6D',
                     MessageKey: 'messageKey123',
                     NFTokenMinter: 'rNFTMinter',
@@ -65,9 +46,29 @@ describe('AcccountDataService', () => {
      const mockAccountObjects = {
           result: {
                account_objects: [
-                    { LedgerEntryType: 'DepositPreauth', Authorize: 'rPreauth1', index: 'idx1', LedgerIndex: '1' },
-                    { LedgerEntryType: 'DepositPreauth', Authorize: 'rPreauth2', index: 'idx2', LedgerIndex: '2' },
-                    { LedgerEntryType: 'SignerList', index: 'idx3', LedgerIndex: '3' },
+                    {
+                         LedgerEntryType: 'DepositPreauth',
+                         Authorize: 'rPreauth1',
+                         index: 'idx1',
+                         LedgerIndex: '1',
+                    },
+                    {
+                         LedgerEntryType: 'DepositPreauth',
+                         Authorize: 'rPreauth2',
+                         index: 'idx2',
+                         LedgerIndex: '2',
+                    },
+                    {
+                         LedgerEntryType: 'DepositPreauth',
+                         index: 'idx3',
+                         LedgerIndex: '3',
+                    },
+                    {
+                         LedgerEntryType: 'SignerList',
+                         Authorize: 'rNotPreauth',
+                         index: 'idx4',
+                         LedgerIndex: '4',
+                    },
                ],
           },
           id: 1,
@@ -75,61 +76,51 @@ describe('AcccountDataService', () => {
      } as any;
 
      beforeEach(() => {
-          utilsServiceMock = {
-               getAccountTickets: jasmine.createSpy('getAccountTickets').and.returnValue([1, 2, 3]),
-               checkForSignerAccounts: jasmine.createSpy('checkForSignerAccounts').and.returnValue({ signerAccounts: ['rSigner1', 'rSigner2'], signerQuorum: 2 }),
-               setRegularKeyProperties: jasmine.createSpy('setRegularKeyProperties').and.returnValue({ regularKeyAddress: 'rRegularKey', regularKeySeed: 'seed123' }),
-               decodeHex: jasmine.createSpy('decodeHex').and.returnValue('example.com'),
-          };
+          utilsServiceMock = jasmine.createSpyObj<UtilsService>('UtilsService', ['getAccountTickets', 'checkForSignerAccounts', 'setRegularKeyProperties', 'decodeHex']);
 
-          storageServiceMock = {
-               get: jasmine.createSpy('get').and.returnValue([{ Account: 'rSigner1', seed: 'seed1', SignerWeight: 1 }]),
-               set: jasmine.createSpy('set'),
-               removeValue: jasmine.createSpy('removeValue'),
-          };
+          utilsServiceMock.getAccountTickets.and.returnValue(['1', '2', '3']);
+          utilsServiceMock.checkForSignerAccounts.and.returnValue({
+               signerAccounts: ['rSigner1~1', 'rSigner2~2'],
+               signerQuorum: 2,
+          });
+          utilsServiceMock.setRegularKeyProperties.and.returnValue({
+               regularKeyAddress: 'rRegularKey',
+               regularKeySeed: 'seed123',
+          });
+          utilsServiceMock.decodeHex.and.returnValue('example.com');
 
-          walletManagerServiceMock = {};
+          storageServiceMock = jasmine.createSpyObj<StorageService>('StorageService', ['get', 'set', 'removeValue']);
+          storageServiceMock.get.and.returnValue([
+               {
+                    Account: 'rSigner1',
+                    seed: 'seed1',
+                    SignerWeight: 1,
+               },
+          ]);
 
-          txUiServiceMock = {};
+          accountConfiguratorStoreMock = jasmine.createSpyObj<any>('AccountConfiguratorStoreService', ['setField']);
 
-          downloadUtilServiceMock = {};
+          createNftStoreMock = jasmine.createSpyObj<any>('CreateNftStoreService', ['setField']);
 
-          copyUtilServiceMock = {};
-
-          toastServiceMock = {};
-
-          trustlineCurrencyMock = {};
-
-          xrplTransactionsMock = {};
-
-          accountConfiguratorStoreServiceMock = {
-               setField: jasmine.createSpy('setField'),
-               multiSignAddress: signal(''),
-               multiSignSeeds: signal(''),
-          };
-
-          createNftStoreServiceMock = {
-               setField: jasmine.createSpy('setField'),
-          };
-
-          xrplTxOptionsStoreMock = {
-               setField: jasmine.createSpy('setField'),
-          };
+          xrplTxOptionsStoreMock = jasmine.createSpyObj<any>('XrplTxOptionsStore', ['setField']);
 
           TestBed.configureTestingModule({
                providers: [
                     AcccountDataService,
                     { provide: UtilsService, useValue: utilsServiceMock },
                     { provide: StorageService, useValue: storageServiceMock },
-                    { provide: WalletManagerService, useValue: walletManagerServiceMock },
-                    { provide: TransactionUiService, useValue: txUiServiceMock },
-                    { provide: DownloadUtilService, useValue: downloadUtilServiceMock },
-                    { provide: CopyUtilService, useValue: copyUtilServiceMock },
-                    { provide: ToastService, useValue: toastServiceMock },
-                    { provide: TrustlineCurrencyService, useValue: trustlineCurrencyMock },
-                    { provide: XrplTransactionService, useValue: xrplTransactionsMock },
-                    { provide: AccountConfiguratorStoreService, useValue: accountConfiguratorStoreServiceMock },
-                    { provide: CreateNftStoreService, useValue: createNftStoreServiceMock },
+                    { provide: WalletManagerService, useValue: {} },
+                    { provide: TransactionUiService, useValue: {} },
+                    { provide: DownloadUtilService, useValue: {} },
+                    { provide: CopyUtilService, useValue: {} },
+                    { provide: ToastService, useValue: {} },
+                    { provide: TrustlineCurrencyService, useValue: {} },
+                    { provide: XrplTransactionService, useValue: {} },
+                    {
+                         provide: AccountConfiguratorStoreService,
+                         useValue: accountConfiguratorStoreMock,
+                    },
+                    { provide: CreateNftStoreService, useValue: createNftStoreMock },
                     { provide: XrplTxOptionsStore, useValue: xrplTxOptionsStoreMock },
                ],
           });
@@ -138,181 +129,512 @@ describe('AcccountDataService', () => {
      });
 
      afterEach(() => {
-          if (accountConfiguratorStoreServiceMock.setField) {
-               accountConfiguratorStoreServiceMock.setField.calls.reset();
-          }
+          TestBed.resetTestingModule();
      });
 
      it('should create', () => {
           expect(service).toBeTruthy();
      });
 
+     describe('hasSignerList', () => {
+          it('should default to false', () => {
+               expect(service.hasSignerList()).toBeFalse();
+          });
+
+          it('should be settable', () => {
+               service.hasSignerList.set(true);
+               expect(service.hasSignerList()).toBeTrue();
+          });
+     });
+
      describe('refreshUiState', () => {
-          it('should set ticket array', () => {
+          it('should populate tickets and signer configuration', () => {
                service.refreshUiState(mockWallet, mockAccountInfo, mockAccountObjects);
+
                expect(xrplTxOptionsStoreMock.setField).toHaveBeenCalledWith('ticketArray', [1, 2, 3]);
+               expect(utilsServiceMock.checkForSignerAccounts).toHaveBeenCalledWith(mockAccountObjects);
+               expect(accountConfiguratorStoreMock.setField).toHaveBeenCalledWith('signerQuorum', 2);
+               expect(accountConfiguratorStoreMock.setField).toHaveBeenCalledWith('multiSigningEnabled', true);
+               expect(accountConfiguratorStoreMock.setField).toHaveBeenCalledWith('regularKeySigningEnabled', true);
           });
 
-          it('should set signer quorum', () => {
+          it('should configure signers when signer accounts exist', () => {
                service.refreshUiState(mockWallet, mockAccountInfo, mockAccountObjects);
-               expect(accountConfiguratorStoreServiceMock.setField).toHaveBeenCalledWith('signerQuorum', 2);
+
+               expect(storageServiceMock.get).toHaveBeenCalledWith('rTestWalletsignerEntries');
+               expect(accountConfiguratorStoreMock.setField).toHaveBeenCalledWith('signers', [
+                    {
+                         Account: 'rSigner1',
+                         seed: 'seed1',
+                         SignerWeight: 1,
+                    },
+                    {
+                         Account: 'rSigner2',
+                         seed: '',
+                         SignerWeight: 2,
+                    },
+               ]);
+               expect(accountConfiguratorStoreMock.setField).toHaveBeenCalledWith('multiSignAddress', 'rSigner1,\nrSigner2');
+               expect(accountConfiguratorStoreMock.setField).toHaveBeenCalledWith('multiSignSeeds', 'seed1,\n');
           });
 
-          it('should set multiSigningEnabled when signer accounts exist', () => {
-               service.refreshUiState(mockWallet, mockAccountInfo, mockAccountObjects);
-               expect(accountConfiguratorStoreServiceMock.setField).toHaveBeenCalledWith('multiSigningEnabled', true);
-          });
-
-          it('should set signers from storage when has signer list', () => {
-               service.refreshUiState(mockWallet, mockAccountInfo, mockAccountObjects);
-               expect(accountConfiguratorStoreServiceMock.setField).toHaveBeenCalledWith('signers', [{ Account: 'rSigner1', seed: 'seed1', SignerWeight: 1 }]);
-          });
-
-          it('should set regular key properties', () => {
-               service.refreshUiState(mockWallet, mockAccountInfo, mockAccountObjects);
-               expect(utilsServiceMock.setRegularKeyProperties).toHaveBeenCalled();
-          });
-
-          it('should safely handle missing account objects', () => {
+          it('should use empty tickets and default signer values when account objects are missing', () => {
                service.refreshUiState(mockWallet, mockAccountInfo, undefined);
+
                expect(xrplTxOptionsStoreMock.setField).toHaveBeenCalledWith('ticketArray', []);
-               expect(accountConfiguratorStoreServiceMock.setField).toHaveBeenCalledWith('signerQuorum', 1);
-               expect(accountConfiguratorStoreServiceMock.setField).toHaveBeenCalledWith('multiSigningEnabled', false);
+               expect(utilsServiceMock.checkForSignerAccounts).not.toHaveBeenCalled();
+               expect(accountConfiguratorStoreMock.setField).toHaveBeenCalledWith('signerQuorum', 1);
+               expect(accountConfiguratorStoreMock.setField).toHaveBeenCalledWith('multiSigningEnabled', false);
+          });
+
+          it('should clear signer configuration when no signer accounts are found', () => {
+               utilsServiceMock.checkForSignerAccounts.and.returnValue({
+                    signerAccounts: [],
+                    signerQuorum: 3,
+               });
+
+               service.refreshUiState(mockWallet, mockAccountInfo, mockAccountObjects);
+
+               expect(accountConfiguratorStoreMock.setField).toHaveBeenCalledWith('multiSigningEnabled', false);
+               expect(accountConfiguratorStoreMock.setField).toHaveBeenCalledWith('signerQuorum', 1);
+               expect(accountConfiguratorStoreMock.setField).toHaveBeenCalledWith('signers', [{ Account: '', seed: '', SignerWeight: 1 }]);
+               expect(storageServiceMock.removeValue).toHaveBeenCalledWith('signerEntries');
+          });
+
+          it('should handle an undefined signerAccounts result', () => {
+               utilsServiceMock.checkForSignerAccounts.and.returnValue({
+                    signerAccounts: undefined as any,
+                    signerQuorum: 0,
+               });
+
+               service.refreshUiState(mockWallet, mockAccountInfo, mockAccountObjects);
+
+               expect(accountConfiguratorStoreMock.setField).toHaveBeenCalledWith('multiSigningEnabled', false);
+               expect(accountConfiguratorStoreMock.setField).toHaveBeenCalledWith('signers', [{ Account: '', seed: '', SignerWeight: 1 }]);
           });
      });
 
      describe('refreshUiStateAccountConfigure', () => {
-          const mockEnv = {
-               accountInfo: mockAccountInfo,
-               accountObjects: mockAccountObjects,
-          };
+          it('should refresh regular key, deposit auth, NFT minter, and metadata', () => {
+               service.refreshUiStateAccountConfigure(mockWallet, {
+                    accountInfo: mockAccountInfo,
+                    accountObjects: mockAccountObjects,
+               });
 
-          it('should set regular key properties', () => {
-               service.refreshUiStateAccountConfigure(mockWallet, mockEnv);
-               expect(utilsServiceMock.setRegularKeyProperties).toHaveBeenCalled();
+               expect(utilsServiceMock.setRegularKeyProperties).toHaveBeenCalledWith('rRegularKey', 'rTestWallet');
+               expect(accountConfiguratorStoreMock.setField).toHaveBeenCalledWith('depositAuthEnabled', true);
+               expect(accountConfiguratorStoreMock.setField).toHaveBeenCalledWith('nfTokenMinterAddress', 'rNFTMinter');
+               expect(accountConfiguratorStoreMock.setField).toHaveBeenCalledWith('isUpdateMetaData', true);
           });
 
-          it('should set deposit auth', () => {
-               service.refreshUiStateAccountConfigure(mockWallet, mockEnv);
-               expect(accountConfiguratorStoreServiceMock.setField).toHaveBeenCalledWith('depositAuthEnabled', true);
+          it('should handle missing account data and missing account objects', () => {
+               service.refreshUiStateAccountConfigure(mockWallet, {
+                    accountInfo: null,
+                    accountObjects: undefined,
+               });
+
+               expect(accountConfiguratorStoreMock.setField).toHaveBeenCalledWith('regularKeySigningEnabled', false);
+               expect(accountConfiguratorStoreMock.setField).toHaveBeenCalledWith('depositAuthEnabled', false);
+               expect(accountConfiguratorStoreMock.setField).toHaveBeenCalledWith('isNFTokenMinterEnabled', false);
+               expect(accountConfiguratorStoreMock.setField).toHaveBeenCalledWith('isUpdateMetaData', false);
           });
 
-          it('should set NFT minter', () => {
-               service.refreshUiStateAccountConfigure(mockWallet, mockEnv);
-               expect(createNftStoreServiceMock.setField).toHaveBeenCalledWith('nfTokenMinterAddress', 'rNFTMinter');
+          it('should handle an accountInfo without account_data', () => {
+               service.refreshUiStateAccountConfigure(mockWallet, {
+                    accountInfo: { result: {} },
+                    accountObjects: { result: { account_objects: [] } },
+               });
+
+               expect(accountConfiguratorStoreMock.setField).toHaveBeenCalledWith('regularKeyAddress', '');
+               expect(accountConfiguratorStoreMock.setField).toHaveBeenCalledWith('depositAuthEnabled', false);
+               expect(accountConfiguratorStoreMock.setField).toHaveBeenCalledWith('isUpdateMetaData', false);
           });
      });
 
      describe('setRegularKeyProperties', () => {
-          it('should set regular key properties when regular key exists', () => {
+          it('should populate regular key fields when account data contains a RegularKey', () => {
                service.setRegularKeyProperties(mockAccountInfo);
-               expect(accountConfiguratorStoreServiceMock.setField).toHaveBeenCalledWith('regularKeySigningEnabled', true);
-               expect(accountConfiguratorStoreServiceMock.setField).toHaveBeenCalledWith('regularKeyAddress', 'rRegularKey');
+
+               expect(accountConfiguratorStoreMock.setField).toHaveBeenCalledWith('regularKeySigningEnabled', true);
+               expect(utilsServiceMock.setRegularKeyProperties).toHaveBeenCalledWith('rRegularKey', 'rTestWallet');
+               expect(accountConfiguratorStoreMock.setField).toHaveBeenCalledWith('regularKeyAddress', 'rRegularKey');
+               expect(accountConfiguratorStoreMock.setField).toHaveBeenCalledWith('regularKeySeed', 'seed123');
           });
 
-          it('should set empty regular key when none exists', () => {
-               const accountInfoWithoutKey = {
+          it('should disable regular key signing when RegularKey is absent', () => {
+               service.setRegularKeyProperties({
                     result: {
-                         account_data: {},
+                         account_data: {
+                              Account: 'rTestWallet',
+                         },
                     },
-               };
-               service.setRegularKeyProperties(accountInfoWithoutKey);
-               expect(accountConfiguratorStoreServiceMock.setField).toHaveBeenCalledWith('regularKeySigningEnabled', false);
+               });
+
+               expect(accountConfiguratorStoreMock.setField).toHaveBeenCalledWith('regularKeySigningEnabled', false);
+               expect(utilsServiceMock.setRegularKeyProperties).toHaveBeenCalledWith(undefined, 'rTestWallet');
+          });
+
+          it('should use empty fallback values when utility returns undefined', () => {
+               utilsServiceMock.setRegularKeyProperties.and.returnValue(undefined as any);
+
+               service.setRegularKeyProperties(mockAccountInfo);
+
+               expect(accountConfiguratorStoreMock.setField).toHaveBeenCalledWith('regularKeyAddress', '');
+               expect(accountConfiguratorStoreMock.setField).toHaveBeenCalledWith('regularKeySeed', '');
+          });
+
+          it('should clear regular key fields when account data is missing', () => {
+               service.setRegularKeyProperties(null);
+
+               expect(accountConfiguratorStoreMock.setField).toHaveBeenCalledWith('regularKeySigningEnabled', false);
+               expect(accountConfiguratorStoreMock.setField).toHaveBeenCalledWith('regularKeyAddress', '');
+               expect(accountConfiguratorStoreMock.setField).toHaveBeenCalledWith('regularKeySeed', '');
+               expect(utilsServiceMock.setRegularKeyProperties).not.toHaveBeenCalled();
+          });
+
+          it('should handle an accountInfo object without a result', () => {
+               service.setRegularKeyProperties({});
+
+               expect(accountConfiguratorStoreMock.setField).toHaveBeenCalledWith('regularKeySigningEnabled', false);
           });
      });
 
      describe('setupMultiSignersConfiguration', () => {
-          it('should setup multi-signers configuration from storage', () => {
+          it('should use stored entries when no signer accounts are supplied', () => {
                service.setupMultiSignersConfiguration(mockWallet);
-               expect(accountConfiguratorStoreServiceMock.setField).toHaveBeenCalledWith('signers', [{ Account: 'rSigner1', seed: 'seed1', SignerWeight: 1 }]);
-               expect(accountConfiguratorStoreServiceMock.setField).toHaveBeenCalledWith('multiSignAddress', 'rSigner1');
-               expect(accountConfiguratorStoreServiceMock.setField).toHaveBeenCalledWith('multiSignSeeds', 'seed1');
+
+               expect(storageServiceMock.get).toHaveBeenCalledWith('rTestWalletsignerEntries');
+               expect(accountConfiguratorStoreMock.setField).toHaveBeenCalledWith('signers', [{ Account: 'rSigner1', seed: 'seed1', SignerWeight: 1 }]);
+               expect(accountConfiguratorStoreMock.setField).toHaveBeenCalledWith('multiSignAddress', 'rSigner1');
+               expect(accountConfiguratorStoreMock.setField).toHaveBeenCalledWith('multiSignSeeds', 'seed1');
+          });
+
+          it('should parse signer accounts and retain matching stored seeds', () => {
+               service.setupMultiSignersConfiguration(mockWallet, ['rSigner1~3', 'rSigner2~5']);
+
+               expect(accountConfiguratorStoreMock.setField).toHaveBeenCalledWith('signers', [
+                    {
+                         Account: 'rSigner1',
+                         seed: 'seed1',
+                         SignerWeight: 3,
+                    },
+                    {
+                         Account: 'rSigner2',
+                         seed: '',
+                         SignerWeight: 5,
+                    },
+               ]);
+          });
+
+          it('should fall back to stored signer weight when parsed weight is zero', () => {
+               storageServiceMock.get.and.returnValue([
+                    {
+                         Account: 'rSigner1',
+                         seed: 'seed1',
+                         SignerWeight: 4,
+                    },
+               ]);
+
+               service.setupMultiSignersConfiguration(mockWallet, ['rSigner1~0']);
+
+               expect(accountConfiguratorStoreMock.setField).toHaveBeenCalledWith('signers', [
+                    {
+                         Account: 'rSigner1',
+                         seed: 'seed1',
+                         SignerWeight: 4,
+                    },
+               ]);
+          });
+
+          it('should default signer weight to one when neither parsed nor stored weight exists', () => {
+               storageServiceMock.get.and.returnValue([]);
+
+               service.setupMultiSignersConfiguration(mockWallet, ['rSigner1~invalid']);
+
+               expect(accountConfiguratorStoreMock.setField).toHaveBeenCalledWith('signers', [
+                    {
+                         Account: 'rSigner1',
+                         seed: '',
+                         SignerWeight: 1,
+                    },
+               ]);
+          });
+
+          it('should handle missing stored entries', () => {
+               storageServiceMock.get.and.returnValue(null as any);
+
+               service.setupMultiSignersConfiguration(mockWallet);
+
+               expect(accountConfiguratorStoreMock.setField).toHaveBeenCalledWith('signers', []);
+               expect(accountConfiguratorStoreMock.setField).toHaveBeenCalledWith('multiSignAddress', '');
+               expect(accountConfiguratorStoreMock.setField).toHaveBeenCalledWith('multiSignSeeds', '');
           });
      });
 
      describe('clearMultiSignersConfiguration', () => {
-          it('should clear multi-signers configuration', () => {
+          it('should reset signer state and remove stored entries', () => {
                service.clearMultiSignersConfiguration();
-               expect(accountConfiguratorStoreServiceMock.setField).toHaveBeenCalledWith('signerQuorum', 1);
-               expect(accountConfiguratorStoreServiceMock.setField).toHaveBeenCalledWith('signers', [{ Account: '', seed: '', SignerWeight: 1 }]);
-               expect(accountConfiguratorStoreServiceMock.setField).toHaveBeenCalledWith('multiSignAddress', 'No Multi-Sign address configured for account');
-               expect(accountConfiguratorStoreServiceMock.setField).toHaveBeenCalledWith('multiSignSeeds', '');
+
+               expect(accountConfiguratorStoreMock.setField).toHaveBeenCalledWith('signerQuorum', 1);
+               expect(accountConfiguratorStoreMock.setField).toHaveBeenCalledWith('signers', [{ Account: '', seed: '', SignerWeight: 1 }]);
+               expect(accountConfiguratorStoreMock.setField).toHaveBeenCalledWith('multiSignAddress', 'No Multi-Sign address configured for account');
+               expect(accountConfiguratorStoreMock.setField).toHaveBeenCalledWith('multiSignSeeds', '');
+               expect(storageServiceMock.removeValue).toHaveBeenCalledWith('signerEntries');
           });
      });
 
      describe('findDepositPreauthObjects', () => {
-          it('should find deposit preauth objects', () => {
-               const result = service.findDepositPreauthObjects(mockAccountObjects);
-               expect(result).toEqual(['rPreauth1', 'rPreauth2']);
+          it('should return only DepositPreauth entries with an Authorize account', () => {
+               expect(service.findDepositPreauthObjects(mockAccountObjects)).toEqual(['rPreauth1', 'rPreauth2']);
           });
 
-          it('should return empty array when no account objects', () => {
-               const result = service.findDepositPreauthObjects({ result: { account_objects: null } } as any);
-               expect(result).toEqual([]);
+          it('should return an empty array when account_objects is empty', () => {
+               expect(
+                    service.findDepositPreauthObjects({
+                         result: { account_objects: [] },
+                    } as any)
+               ).toEqual([]);
+          });
+
+          it('should return an empty array when account_objects is null', () => {
+               expect(
+                    service.findDepositPreauthObjects({
+                         result: { account_objects: null },
+                    } as any)
+               ).toEqual([]);
+          });
+
+          it('should return an empty array when account_objects is missing', () => {
+               expect(
+                    service.findDepositPreauthObjects({
+                         result: {},
+                    } as any)
+               ).toEqual([]);
+          });
+
+          it('should return an empty array when result is missing', () => {
+               expect(service.findDepositPreauthObjects({} as any)).toEqual([]);
+          });
+
+          it('should ignore entries with an empty Authorize value', () => {
+               expect(
+                    service.findDepositPreauthObjects({
+                         result: {
+                              account_objects: [
+                                   {
+                                        LedgerEntryType: 'DepositPreauth',
+                                        Authorize: '',
+                                   },
+                                   {
+                                        LedgerEntryType: 'DepositPreauth',
+                                   },
+                              ],
+                         },
+                    } as any)
+               ).toEqual([]);
+          });
+     });
+
+     describe('findDepositPreauthCredentials', () => {
+          it('should return unique credential objects from DepositPreauth ledger entries', () => {
+               const credentials = [
+                    { Credential: { Issuer: 'rIssuer1', CredentialType: '4B594300' } },
+                    { Credential: { Issuer: 'rIssuer1', CredentialType: '4B594300' } },
+               ];
+
+               expect(
+                    service.findDepositPreauthCredentials({
+                         result: {
+                              account_objects: [
+                                   { LedgerEntryType: 'DepositPreauth', AuthorizeCredentials: credentials },
+                              ],
+                         },
+                    } as any)
+               ).toEqual([{ Credential: { Issuer: 'rIssuer1', CredentialType: '4B594300' } }]);
+          });
+
+          it('should ignore non-credential DepositPreauth entries', () => {
+               expect(
+                    service.findDepositPreauthCredentials({
+                         result: {
+                              account_objects: [
+                                   { LedgerEntryType: 'DepositPreauth', Authorize: 'rPreauth1' },
+                              ],
+                         },
+                    } as any)
+               ).toEqual([]);
           });
      });
 
      describe('setDepositAuthProperties', () => {
-          it('should set deposit auth properties when has preauth accounts', () => {
-               service.setDepositAuthProperties(true, ['rPreauth1', 'rPreauth2']);
-               expect(accountConfiguratorStoreServiceMock.setField).toHaveBeenCalledWith('depositAuthAddresses', [{ account: 'rPreauth1' }, { account: 'rPreauth2' }]);
-               expect(accountConfiguratorStoreServiceMock.setField).toHaveBeenCalledWith('isdepositAuthAddress', true);
-               expect(accountConfiguratorStoreServiceMock.setField).toHaveBeenCalledWith('depositAuthEnabled', true);
+          it('should keep one address row visible for credential-only preauthorization', () => {
+               service.setDepositAuthProperties(true, [], true);
+
+               expect(accountConfiguratorStoreMock.setField).toHaveBeenCalledWith('depositAuthAddresses', [{ account: '' }]);
+               expect(accountConfiguratorStoreMock.setField).toHaveBeenCalledWith('depositAuthEnabled', true);
           });
 
-          it('should clear deposit auth properties when no preauth accounts', () => {
+          it('should enable deposit authorization when preauthorized accounts exist', () => {
+               service.setDepositAuthProperties(true, ['rPreauth1', 'rPreauth2']);
+
+               expect(accountConfiguratorStoreMock.setField).toHaveBeenCalledWith('depositAuthAddresses', [{ account: 'rPreauth1' }, { account: 'rPreauth2' }]);
+               expect(accountConfiguratorStoreMock.setField).toHaveBeenCalledWith('isdepositAuthAddress', true);
+               expect(accountConfiguratorStoreMock.setField).toHaveBeenCalledWith('depositAuthEnabled', true);
+               expect(storageServiceMock.removeValue).not.toHaveBeenCalled();
+          });
+
+          it('should reset deposit authorization when no preauthorized accounts exist', () => {
                service.setDepositAuthProperties(false, []);
-               expect(accountConfiguratorStoreServiceMock.setField).toHaveBeenCalledWith('depositAuthAddresses', [{ account: '' }]);
-               expect(accountConfiguratorStoreServiceMock.setField).toHaveBeenCalledWith('isdepositAuthAddress', false);
-               expect(accountConfiguratorStoreServiceMock.setField).toHaveBeenCalledWith('depositAuthEnabled', false);
+
+               expect(accountConfiguratorStoreMock.setField).toHaveBeenCalledWith('depositAuthAddresses', [{ account: '' }]);
+               expect(accountConfiguratorStoreMock.setField).toHaveBeenCalledWith('isdepositAuthAddress', false);
+               expect(accountConfiguratorStoreMock.setField).toHaveBeenCalledWith('depositAuthEnabled', false);
                expect(storageServiceMock.removeValue).toHaveBeenCalledWith('depositAuthEntries');
+          });
+
+          it('should reset deposit authorization when the account list is empty', () => {
+               service.setDepositAuthProperties(false, ['']);
+
+               expect(accountConfiguratorStoreMock.setField).toHaveBeenCalledWith('depositAuthEnabled', false);
           });
      });
 
      describe('setNfTokenMinterProperties', () => {
-          it('should set NFT minter properties when token minter exists', () => {
+          it('should configure the NFT minter in both stores', () => {
                service.setNfTokenMinterProperties('rNFTMinter');
-               expect(accountConfiguratorStoreServiceMock.setField).toHaveBeenCalledWith('isNFTokenMinterEnabled', true);
-               expect(accountConfiguratorStoreServiceMock.setField).toHaveBeenCalledWith('nfTokenMinterAddress', 'rNFTMinter');
-               expect(createNftStoreServiceMock.setField).toHaveBeenCalledWith('nfTokenMinterAddress', 'rNFTMinter');
+
+               expect(accountConfiguratorStoreMock.setField).toHaveBeenCalledWith('isAuthorizedNFTokenMinter', false);
+               expect(accountConfiguratorStoreMock.setField).toHaveBeenCalledWith('isNFTokenMinterEnabled', true);
+               expect(accountConfiguratorStoreMock.setField).toHaveBeenCalledWith('nfTokenMinterAddress', 'rNFTMinter');
+               expect(createNftStoreMock.setField).toHaveBeenCalledWith('nfTokenMinterAddress', 'rNFTMinter');
           });
 
-          it('should clear NFT minter properties when token minter undefined', () => {
+          it('should clear the NFT minter when the address is undefined', () => {
                service.setNfTokenMinterProperties(undefined);
-               expect(accountConfiguratorStoreServiceMock.setField).toHaveBeenCalledWith('isNFTokenMinterEnabled', false);
-               expect(accountConfiguratorStoreServiceMock.setField).toHaveBeenCalledWith('nfTokenMinterAddress', '');
+
+               expect(accountConfiguratorStoreMock.setField).toHaveBeenCalledWith('isAuthorizedNFTokenMinter', false);
+               expect(accountConfiguratorStoreMock.setField).toHaveBeenCalledWith('isNFTokenMinterEnabled', false);
+               expect(accountConfiguratorStoreMock.setField).toHaveBeenCalledWith('nfTokenMinterAddress', '');
+               expect(createNftStoreMock.setField).not.toHaveBeenCalled();
+          });
+
+          it('should clear the NFT minter when the address is empty', () => {
+               service.setNfTokenMinterProperties('');
+
+               expect(accountConfiguratorStoreMock.setField).toHaveBeenCalledWith('isNFTokenMinterEnabled', false);
+               expect(accountConfiguratorStoreMock.setField).toHaveBeenCalledWith('nfTokenMinterAddress', '');
           });
      });
 
      describe('refreshUiAccountMetaData', () => {
-          it('should set isUpdateMetaData true when metadata exists', () => {
+          it('should clear old metadata and populate fields when metadata exists', () => {
                service.refreshUiAccountMetaData(mockAccountInfo.result.account_data);
-               expect(accountConfiguratorStoreServiceMock.setField).toHaveBeenCalledWith('isUpdateMetaData', true);
+
+               expect(accountConfiguratorStoreMock.setField).toHaveBeenCalledWith('tickSize', '');
+               expect(accountConfiguratorStoreMock.setField).toHaveBeenCalledWith('isUpdateMetaData', true);
+               expect(accountConfiguratorStoreMock.setField).toHaveBeenCalledWith('tickSize', 10);
+               expect(accountConfiguratorStoreMock.setField).toHaveBeenCalledWith('domain', 'example.com');
           });
 
-          it('should set isUpdateMetaData false when no metadata', () => {
+          it('should mark metadata as not updated when no metadata exists', () => {
                service.refreshUiAccountMetaData({});
-               expect(accountConfiguratorStoreServiceMock.setField).toHaveBeenCalledWith('isUpdateMetaData', false);
+
+               expect(accountConfiguratorStoreMock.setField).toHaveBeenCalledWith('tickSize', '');
+               expect(accountConfiguratorStoreMock.setField).toHaveBeenCalledWith('transferRate', '');
+               expect(accountConfiguratorStoreMock.setField).toHaveBeenCalledWith('domain', '');
+               expect(accountConfiguratorStoreMock.setField).toHaveBeenCalledWith('isMessageKey', false);
+               expect(accountConfiguratorStoreMock.setField).toHaveBeenCalledWith('isUpdateMetaData', false);
+          });
+
+          it('should recognize TickSize as metadata by itself', () => {
+               service.refreshUiAccountMetaData({ TickSize: 5 });
+
+               expect(accountConfiguratorStoreMock.setField).toHaveBeenCalledWith('isUpdateMetaData', true);
+          });
+
+          it('should recognize TransferRate as metadata by itself', () => {
+               service.refreshUiAccountMetaData({ TransferRate: 1_100_000_000 });
+
+               expect(accountConfiguratorStoreMock.setField).toHaveBeenCalledWith('isUpdateMetaData', true);
+          });
+
+          it('should recognize Domain as metadata by itself', () => {
+               service.refreshUiAccountMetaData({ Domain: '6578616D706C652E636F6D' });
+
+               expect(accountConfiguratorStoreMock.setField).toHaveBeenCalledWith('isUpdateMetaData', true);
+          });
+
+          it('should recognize MessageKey as metadata by itself', () => {
+               service.refreshUiAccountMetaData({ MessageKey: 'messageKey' });
+
+               expect(accountConfiguratorStoreMock.setField).toHaveBeenCalledWith('isUpdateMetaData', true);
           });
      });
 
      describe('refreshUiIAccountMetaData', () => {
-          it('should set metadata fields', async () => {
-               await service.refreshUiIAccountMetaData(mockAccountInfo.result.account_data);
-               expect(accountConfiguratorStoreServiceMock.setField).toHaveBeenCalledWith('tickSize', 10);
-               expect(accountConfiguratorStoreServiceMock.setField).toHaveBeenCalledWith('transferRate', '0.000');
-               expect(accountConfiguratorStoreServiceMock.setField).toHaveBeenCalledWith('domain', 'example.com');
-               expect(accountConfiguratorStoreServiceMock.setField).toHaveBeenCalledWith('isMessageKey', true);
+          it('should convert and populate all metadata fields', async () => {
+               await service.refreshUiIAccountMetaData({
+                    TickSize: 10,
+                    TransferRate: 1_000_000_000,
+                    Domain: '6578616D706C652E636F6D',
+                    MessageKey: 'messageKey123',
+               });
+
+               expect(accountConfiguratorStoreMock.setField).toHaveBeenCalledWith('tickSize', 10);
+               expect(accountConfiguratorStoreMock.setField).toHaveBeenCalledWith('transferRate', '0.000');
+               expect(accountConfiguratorStoreMock.setField).toHaveBeenCalledWith('domain', 'example.com');
+               expect(accountConfiguratorStoreMock.setField).toHaveBeenCalledWith('isMessageKey', true);
+               expect(utilsServiceMock.decodeHex).toHaveBeenCalledWith('6578616D706C652E636F6D');
+          });
+
+          it('should convert a nonzero transfer rate into a percentage', async () => {
+               await service.refreshUiIAccountMetaData({
+                    TransferRate: 1_100_000_000,
+               });
+
+               expect(accountConfiguratorStoreMock.setField).toHaveBeenCalledWith('transferRate', '10.000');
+          });
+
+          it('should use empty strings for absent or zero numeric metadata', async () => {
+               await service.refreshUiIAccountMetaData({
+                    TickSize: 0,
+                    TransferRate: 0,
+               });
+
+               expect(accountConfiguratorStoreMock.setField).toHaveBeenCalledWith('tickSize', '');
+               expect(accountConfiguratorStoreMock.setField).toHaveBeenCalledWith('transferRate', '');
+               expect(accountConfiguratorStoreMock.setField).toHaveBeenCalledWith('domain', '');
+               expect(accountConfiguratorStoreMock.setField).toHaveBeenCalledWith('isMessageKey', false);
+               expect(utilsServiceMock.decodeHex).not.toHaveBeenCalled();
+          });
+
+          it('should use empty values when all metadata properties are undefined', async () => {
+               await service.refreshUiIAccountMetaData({});
+
+               expect(accountConfiguratorStoreMock.setField).toHaveBeenCalledWith('tickSize', '');
+               expect(accountConfiguratorStoreMock.setField).toHaveBeenCalledWith('transferRate', '');
+               expect(accountConfiguratorStoreMock.setField).toHaveBeenCalledWith('domain', '');
+               expect(accountConfiguratorStoreMock.setField).toHaveBeenCalledWith('isMessageKey', false);
+          });
+
+          it('should not decode the domain when it is absent', async () => {
+               await service.refreshUiIAccountMetaData({
+                    TickSize: 5,
+                    MessageKey: '',
+               });
+
+               expect(utilsServiceMock.decodeHex).not.toHaveBeenCalled();
           });
      });
 
      describe('clearUiIAccountMetaData', () => {
-          it('should clear metadata fields', () => {
+          it('should clear all metadata fields', () => {
                service.clearUiIAccountMetaData();
-               expect(accountConfiguratorStoreServiceMock.setField).toHaveBeenCalledWith('tickSize', '');
-               expect(accountConfiguratorStoreServiceMock.setField).toHaveBeenCalledWith('transferRate', '');
-               expect(accountConfiguratorStoreServiceMock.setField).toHaveBeenCalledWith('domain', '');
-               expect(accountConfiguratorStoreServiceMock.setField).toHaveBeenCalledWith('isMessageKey', false);
+
+               expect(accountConfiguratorStoreMock.setField).toHaveBeenCalledWith('tickSize', '');
+               expect(accountConfiguratorStoreMock.setField).toHaveBeenCalledWith('transferRate', '');
+               expect(accountConfiguratorStoreMock.setField).toHaveBeenCalledWith('domain', '');
+               expect(accountConfiguratorStoreMock.setField).toHaveBeenCalledWith('isMessageKey', false);
           });
      });
 });

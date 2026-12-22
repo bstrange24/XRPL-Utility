@@ -25,10 +25,10 @@ export class LoanDefaultComponent {
 
      readonly loanSelectorHelperItems = AppConstants.LOAN_SELECTOR_HELPER_ITEMS || [];
 
-     private isLoanSelectorTouched = signal(false);
-     private loanSearchQuery = signal('');
-     private loanSearchInteracted = signal(false);
-     private isLoanSearchValid = signal(true);
+     isLoanSelectorTouched = signal(false);
+     loanSearchQuery = signal('');
+     loanSearchInteracted = signal(false);
+     isLoanSearchValid = signal(true);
 
      handleLoanSearchQueryChange(query: string) {
           const trimmed = query?.trim() ?? '';

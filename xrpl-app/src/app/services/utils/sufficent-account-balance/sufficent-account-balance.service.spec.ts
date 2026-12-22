@@ -228,6 +228,58 @@ describe('SufficentAccountBalanceService', () => {
           });
      });
 
+     describe('checkIouTrustlineExists', () => {
+          it('should match a 3-character APEX code to its ledger hex representation', async () => {
+               mockEnv.accountLines = {
+                    result: {
+                         lines: [{ account: 'rIssuer', currency: '4150455800000000000000000000000000000000', balance: '0' }],
+                    },
+               };
+               mockTx.Amount = { currency: 'APEX', issuer: 'rIssuer', value: '999999' };
+
+               const result = await service.checkIouTrustlineExists(mockEnv, mockTx, 'APEX', 'rIssuer');
+
+               expect(result.success).toBe(true);
+          });
+
+          it('should match a longer currency code in its raw or hex representation', async () => {
+               mockEnv.accountLines = {
+                    result: {
+                         lines: [{ account: 'rIssuer', currency: '5553445800000000000000000000000000000000', balance: '0' }],
+                    },
+               };
+
+               const usdHex = await service.checkIouTrustlineExists(mockEnv, mockTx, '5553445800000000000000000000000000000000', 'rIssuer');
+               expect(usdHex.success).toBe(true);
+
+               const usdRaw = await service.checkIouTrustlineExists(mockEnv, mockTx, 'USDX', 'rIssuer');
+               expect(usdRaw.success).toBe(true);
+          });
+
+          it('should succeed when the NFT offer IOU trustline exists regardless of held balance', async () => {
+               mockEnv.accountLines = {
+                    result: {
+                         lines: [{ account: 'rIssuer', currency: 'USD', balance: '0' }],
+                    },
+               };
+               mockTx.Amount = { currency: 'USD', issuer: 'rIssuer', value: '999999' };
+
+               const result = await service.checkIouTrustlineExists(mockEnv, mockTx);
+
+               expect(result.success).toBe(true);
+          });
+
+          it('should fail when the NFT offer IOU trustline does not exist', async () => {
+               mockEnv.accountLines = { result: { lines: [] } };
+               mockTx.Amount = { currency: 'USD', issuer: 'rIssuer', value: '1' };
+
+               const result = await service.checkIouTrustlineExists(mockEnv, mockTx);
+
+               expect(result.success).toBe(false);
+               expect(result.error).toBe(AppConstants.INSUFFICIENT_IOU_BALANCE);
+          });
+     });
+
      describe('Edge Cases and Error Handling', () => {
           it('should handle both XRP and token checks in sequence', async () => {
                utilsService.isInsufficientXrpBalance1.and.returnValue(false);

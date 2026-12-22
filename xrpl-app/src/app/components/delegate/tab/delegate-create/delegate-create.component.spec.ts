@@ -107,7 +107,7 @@ describe('DelegateCreateComponent', () => {
           it('should render the required asterisk on the Permissions heading', () => {
                const headings = Array.from(fixture.nativeElement.querySelectorAll('.section-heading'));
                const permissionsHeading = headings.find((h: any) => h.textContent.includes('Permissions'));
-               expect(permissionsHeading.querySelector('.text-red-500')).toBeTruthy();
+               expect((permissionsHeading as any).querySelector('.text-red-500')).toBeTruthy();
           });
      });
 
@@ -143,14 +143,14 @@ describe('DelegateCreateComponent', () => {
           });
 
           it('should pass selectedDestinationItem to the dropdown', () => {
-               component.selectedDestinationItem.set({ id: 'rDelegate1', display: 'Delegate 1' });
+               fixture.componentRef.setInput('selectedDestinationItem', { id: 'rDelegate1', display: 'Delegate 1', secondary: '', isCurrentAccount: false });
                fixture.detectChanges();
                const dropdown = fixture.debugElement.query(By.directive(StubSelectSearchDropdownComponent));
                expect(dropdown.componentInstance.value).toEqual({ id: 'rDelegate1', display: 'Delegate 1' });
           });
 
           it('should pass destinationSearchQuery to the dropdown', () => {
-               component.destinationSearchQuery.set('rDelegate');
+               fixture.componentRef.setInput('destinationSearchQuery', 'rDelegate');
                fixture.detectChanges();
                const dropdown = fixture.debugElement.query(By.directive(StubSelectSearchDropdownComponent));
                expect(dropdown.componentInstance.searchQueryInput).toBe('rDelegate');
@@ -282,7 +282,17 @@ describe('DelegateCreateComponent', () => {
                fixture.detectChanges();
                const headings = Array.from(fixture.nativeElement.querySelectorAll('.permission-section-heading'));
                expect(headings.length).toBeGreaterThanOrEqual(1);
-               expect(headings[0].textContent).toBeTruthy();
+               expect((headings[0] as any)?.textContent).toBeTruthy();
+          });
+
+          it('should render permission sections as expandable details elements', () => {
+               fixture.componentRef.setInput('actions', mockActions);
+               fixture.detectChanges();
+               const sections = fixture.nativeElement.querySelectorAll('details.permission-section');
+               expect(sections.length).toBeGreaterThanOrEqual(1);
+               expect(sections[0].hasAttribute('open')).toBeTrue();
+               const summary = sections[0].querySelector('summary.permission-section-heading');
+               expect(summary).not.toBeNull();
           });
 
           it('should render the permission-grid inside each section', () => {
@@ -509,25 +519,27 @@ describe('DelegateCreateComponent', () => {
 
      describe('handleDestinationChange', () => {
           it('should update selectedDestinationAddress', () => {
+               spyOn(component.destinationChange, 'emit');
                component.handleDestinationChange('rDelegate1');
-               expect(component.selectedDestinationAddress()).toBe('rDelegate1');
+               expect(component.destinationChange.emit).toHaveBeenCalledWith('rDelegate1');
           });
 
           it('should handle empty string', () => {
+               spyOn(component.destinationChange, 'emit');
                component.handleDestinationChange('');
-               expect(component.selectedDestinationAddress()).toBe('');
+               expect(component.destinationChange.emit).toHaveBeenCalledWith('');
           });
      });
 
      describe('onDestinationValidationChange', () => {
           it('should update destinationValid signal to true', () => {
                component.onDestinationValidationChange(true);
-               expect(component.destinationValid()).toBeTrue();
+               expect((component as any).isDestinationValid()).toBeTrue();
           });
 
           it('should update destinationValid signal to false', () => {
                component.onDestinationValidationChange(false);
-               expect(component.destinationValid()).toBeFalse();
+               expect((component as any).isDestinationValid()).toBeFalse();
           });
      });
 
@@ -602,14 +614,14 @@ describe('DelegateCreateComponent', () => {
           });
 
           it('should react to destinationSearchQuery changes', () => {
-               component.destinationSearchQuery.set('rDelegate');
+               fixture.componentRef.setInput('destinationSearchQuery', 'rDelegate');
                fixture.detectChanges();
                const dropdown = fixture.debugElement.query(By.directive(StubSelectSearchDropdownComponent));
                expect(dropdown.componentInstance.searchQueryInput).toBe('rDelegate');
           });
 
           it('should react to selectedDestinationItem changes', () => {
-               component.selectedDestinationItem.set({ id: 'rDelegate1', display: 'Delegate 1' });
+               fixture.componentRef.setInput('selectedDestinationItem', { id: 'rDelegate1', display: 'Delegate 1', secondary: '', isCurrentAccount: false });
                fixture.detectChanges();
                const dropdown = fixture.debugElement.query(By.directive(StubSelectSearchDropdownComponent));
                expect(dropdown.componentInstance.value).toEqual({ id: 'rDelegate1', display: 'Delegate 1' });

@@ -63,7 +63,7 @@ describe('DidComponent', () => {
      let downloadUtilService: jasmine.SpyObj<DownloadUtilService>;
      // let xrplTransactionService: jasmine.SpyObj<XrplTransactionService>;
 
-     const existingDidSignal = signal([]);
+     const existingDidSignal = signal<any[]>([]);
 
      const mockWallet = {
           address: 'rTestWallet1234567890',

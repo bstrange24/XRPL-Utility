@@ -30,6 +30,7 @@ import { OverlayModule } from '@angular/cdk/overlay';
 import { ThemeService } from '../../../services/utils/theme/theme.service';
 import { toSignal } from '@angular/core/rxjs-interop';
 import { VaultStoreService } from '../../../services/vault/vault-store/vault-store.service';
+import * as xrpl from 'xrpl';
 
 @Component({
      selector: 'app-transaction-options-section',
@@ -74,13 +75,41 @@ export class TransactionOptionsSectionComponent {
      readonly vaultMetaDataHelperItems = AppConstants.URI_HELPER_ITEMS;
      readonly showVaultMetaDataHelper = signal(false);
 
-     activeTab = input.required<'sendXrp' | 'createCredential' | 'createPaymentChannel' | 'fundPaymentChannel' | 'acceptCredential' | 'deleteCredential' | 'verifyCredential' | 'cashCheck' | 'cancelCheck' | 'createCheck' | 'deleteAccount' | 'set' | 'delete' | 'accept' | 'verify' | 'setPermissionedDomain' | 'deletePermissionedDomain' | 'issueCurrency' | 'createMpt' | 'createVault' | 'createEscrow'>();
+     activeTab = input.required<'sendXrp' | 'createCredential' | 'createPaymentChannel' | 'fundPaymentChannel' | 'acceptCredential' | 'deleteCredential' | 'verifyCredential' | 'cashCheck' | 'cancelCheck' | 'createCheck' | 'deleteAccount' | 'modifyDepositAuth' | 'finishEscrow' | 'claimPaymentChannel' | 'withdrawlVault' | 'coverWithdraw' | 'confidentialMpt' | 'set' | 'delete' | 'accept' | 'verify' | 'setPermissionedDomain' | 'deletePermissionedDomain' | 'issueCurrency' | 'createMpt' | 'createVault' | 'createEscrow' | 'updateMpt'>();
      @Input() wantsOptions: boolean = this.txUiService.wantsOptions();
      optionsValidationChange = output<{
           hasError: boolean;
           message: string;
           errors: string[];
      }>();
+     credentialAction = output<'CY' | 'CN'>();
+     credentialActionCanSubmit = input<boolean>(false);
+     readonly depositAuthCredentialMode = signal<'authorize' | 'unauthorize'>('authorize');
+
+     setDepositAuthCredentialMode(mode: 'authorize' | 'unauthorize') {
+          this.depositAuthCredentialMode.set(mode);
+          if (mode === 'unauthorize') {
+               this.accountConfiguratorStoreService.setField('unauthorizeCredentials', []);
+          }
+     }
+
+     toggleDepositAuthUnauthorizeCredential(credential: xrpl.AuthorizeCredential, selected: boolean) {
+          const key = `${credential.Credential.Issuer}|${credential.Credential.CredentialType}`.toUpperCase();
+          const current = this.accountConfiguratorStoreService.unauthorizeCredentials() as xrpl.AuthorizeCredential[];
+          const next = selected
+               ? [...current, { Credential: { ...credential.Credential } }]
+               : current.filter(item =>
+                    `${item.Credential.Issuer}|${item.Credential.CredentialType}`.toUpperCase() !== key
+               );
+          this.accountConfiguratorStoreService.setField('unauthorizeCredentials', next);
+     }
+
+     isDepositAuthUnauthorizeCredentialSelected(credential: xrpl.AuthorizeCredential): boolean {
+          const key = `${credential.Credential.Issuer}|${credential.Credential.CredentialType}`.toUpperCase();
+          return (this.accountConfiguratorStoreService.unauthorizeCredentials() as xrpl.AuthorizeCredential[]).some(item =>
+               `${item.Credential.Issuer}|${item.Credential.CredentialType}`.toUpperCase() === key
+          );
+     }
 
      isDestinationTagFocused = signal(false);
      isSourceTagFocused = signal(false);
@@ -98,6 +127,10 @@ export class TransactionOptionsSectionComponent {
      showPaymentOptionsHelper = signal(false);
      showIssueCurrencyHelper = signal(false);
      showDeleteOptionsHelper = signal(false);
+
+     isCredentialIdTab(tab: string): boolean {
+          return ['finishEscrow', 'claimPaymentChannel', 'withdrawlVault', 'coverWithdraw', 'confidentialMpt'].includes(tab);
+     }
 
      constructor() {
           effect(() => {
@@ -167,6 +200,59 @@ export class TransactionOptionsSectionComponent {
           this.credentialStore.setField('credentialIDs', updatedIds);
      }
 
+     addDepositAuthCredential(kind: string) {
+          const field = kind === 'authorize' ? 'authorizeCredentialDrafts' : 'unauthorizeCredentials';
+          const credentials = this.accountConfiguratorStoreService[field]() as xrpl.AuthorizeCredential[];
+          if (credentials.length >= 8) return;
+          this.accountConfiguratorStoreService.setField(field, [
+               ...credentials,
+               { Credential: { Issuer: '', CredentialType: '' } },
+          ]);
+     }
+
+     removeDepositAuthCredential(kind: string, index: number) {
+          const field = kind === 'authorize' ? 'authorizeCredentialDrafts' : 'unauthorizeCredentials';
+          const credentials = this.accountConfiguratorStoreService[field]() as xrpl.AuthorizeCredential[];
+          this.accountConfiguratorStoreService.setField(field, credentials.filter((_, i) => i !== index));
+     }
+
+     updateDepositAuthCredential(kind: string, index: number, part: 'Issuer' | 'CredentialType', value: string) {
+          const field = kind === 'authorize' ? 'authorizeCredentialDrafts' : 'unauthorizeCredentials';
+          const credentials = (this.accountConfiguratorStoreService[field]() as xrpl.AuthorizeCredential[]).map((credential, i) =>
+               i === index
+                    ? { Credential: { ...credential.Credential, [part]: value.trim() } }
+                    : credential
+          );
+          this.accountConfiguratorStoreService.setField(field, credentials);
+     }
+
+     isDepositAuthCredentialIssuerInvalid(credential: xrpl.AuthorizeCredential): boolean {
+          return !!credential.Credential.Issuer && !xrpl.isValidAddress(credential.Credential.Issuer);
+     }
+
+     isDepositAuthCredentialTypeInvalid(credential: xrpl.AuthorizeCredential): boolean {
+          const type = credential.Credential.CredentialType?.trim();
+          return !!type && !/^[A-Fa-f0-9]{1,64}$/.test(type);
+     }
+
+     canSubmitDepositAuthCredentials(kind: string): boolean {
+          const field = kind === 'authorize' ? 'authorizeCredentialDrafts' : 'unauthorizeCredentials';
+          const credentials = this.accountConfiguratorStoreService[field]() as xrpl.AuthorizeCredential[];
+          if (!this.credentialActionCanSubmit() || credentials.length < 1 || credentials.length > 8) return false;
+
+          const seen = new Set<string>();
+          for (const credential of credentials) {
+               const issuer = credential.Credential.Issuer?.trim();
+               const credentialType = credential.Credential.CredentialType?.trim();
+               if (!issuer || !xrpl.isValidAddress(issuer)) return false;
+               if (!credentialType || !/^[A-Fa-f0-9]{1,64}$/.test(credentialType)) return false;
+               const key = `${issuer}|${credentialType.toUpperCase()}`;
+               if (seen.has(key)) return false;
+               seen.add(key);
+          }
+          return true;
+     }
+
      onFocus(event: FocusEvent): void {
           const input = event.target as HTMLInputElement;
           if (input) input.select();
@@ -180,6 +266,53 @@ export class TransactionOptionsSectionComponent {
      optionsErrorMessages = computed(() => {
           const errors: string[] = [];
           const currentTab = this.activeTab();
+
+          if (currentTab === 'deleteAccount' || this.isCredentialIdTab(currentTab)) {
+               if (this.credentialValidatorService.hasInvalidCredentialIDs()) {
+                    errors.push('Credential IDs must be valid 64-character hexadecimal values');
+               }
+               if (this.credentialStore.credentialIDs().length > 8) {
+                    errors.push('A maximum of 8 Credential IDs may be included');
+               }
+               if (this.isEnteredCredentialIdInvalid()) {
+                    errors.push('New Credential ID must be a valid 64-character hexadecimal Credential ID');
+               }
+          }
+
+          if (currentTab === 'modifyDepositAuth') {
+               const credentialGroups = [
+                    ['Authorize Credentials', this.accountConfiguratorStoreService.authorizeCredentialDrafts()],
+                    ['Unauthorize Credentials', this.accountConfiguratorStoreService.unauthorizeCredentials()],
+               ] as const;
+
+               credentialGroups.forEach(([label, credentials]) => {
+                    if (credentials.length > 8) {
+                         errors.push(`${label} must contain no more than 8 credentials.`);
+                    }
+
+                    credentials.forEach((credential: xrpl.AuthorizeCredential, index: number) => {
+                         const issuer = credential.Credential.Issuer?.trim();
+                         const type = credential.Credential.CredentialType?.trim();
+                         if (!issuer) {
+                              errors.push(`${label} Credential ${index + 1}: Issuer is required.`);
+                         } else if (!xrpl.isValidAddress(issuer)) {
+                              errors.push(`${label} Credential ${index + 1}: Issuer must be a valid XRP address.`);
+                         }
+                         if (!type) {
+                              errors.push(`${label} Credential ${index + 1}: Credential Type is required.`);
+                         } else if (!/^[A-Fa-f0-9]{1,64}$/.test(type)) {
+                              errors.push(`${label} Credential ${index + 1}: Credential Type must be 1 to 64 hexadecimal characters.`);
+                         }
+                    });
+
+                    const uniqueCredentials = new Set(credentials.map((credential: xrpl.AuthorizeCredential) =>
+                         `${credential.Credential.Issuer}|${credential.Credential.CredentialType}`
+                    ));
+                    if (uniqueCredentials.size !== credentials.length) {
+                         errors.push(`${label} cannot contain duplicate credentials.`);
+                    }
+               });
+          }
 
           // Create Credential Tab
           if (currentTab === 'createCredential') {

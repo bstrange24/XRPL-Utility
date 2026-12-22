@@ -119,6 +119,21 @@ describe('TransactionOptionsSectionComponent', () => {
           expect(component).toBeTruthy();
      });
 
+     it('should recognize Credential ID tabs for all destination-with-deposit-auth transaction flows', () => {
+           const tabs = ['finishEscrow', 'claimPaymentChannel', 'withdrawlVault', 'coverWithdraw', 'confidentialMpt'];
+           tabs.forEach(tab => expect(component.isCredentialIdTab(tab)).toBeTrue());
+           expect(component.isCredentialIdTab('deleteAccount')).toBeFalse();
+           expect(component.isCredentialIdTab('createEscrow')).toBeFalse();
+      });
+
+      it('should validate 64-character hexadecimal Credential IDs for inline and alert errors', () => {
+            component.newCredentialId.set('not-a-credential-id');
+            expect(component.isEnteredCredentialIdInvalid()).toBeTrue();
+
+            component.newCredentialId.set('9CE0AE487C01021509E3E0A8EAA3486CD0D3C2299C686A8C7C308A3A2041F891');
+            expect(component.isEnteredCredentialIdInvalid()).toBeFalse();
+       });
+
      describe('Input properties', () => {
           it('should accept activeTab input', () => {
                expect(component.activeTab()).toBe('sendXrp');

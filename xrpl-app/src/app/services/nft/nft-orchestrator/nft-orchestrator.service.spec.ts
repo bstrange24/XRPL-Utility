@@ -43,6 +43,7 @@ describe('NftTransactionOrchestrator', () => {
 
      // Complete Mock NFtState
      const baseNft: NFtState = {
+          sellWithBatch: false,
           nftId: 'nft123',
           nftIndex: '',
           nftOfferId: '',
@@ -65,7 +66,10 @@ describe('NftTransactionOrchestrator', () => {
           enableExpirationDate: false,
           enableSellOnNftCreation: false,
           initialURI: 'https://example.com/nft.json',
-          nftCountField: '',
+          nftCountField: '1',
+          batchMode: 'allOrNothing',
+          burnWithBatch: false,
+          cancelOfferWithBatch: false,
           isNftOwner: false,
           isCollapsed: false,
           nftOwnerAddress: '',
@@ -146,7 +150,7 @@ describe('NftTransactionOrchestrator', () => {
           mockToastService = jasmine.createSpyObj('ToastService', ['success', 'error']);
           mockChecksTransactionBuilderService = jasmine.createSpyObj('ChecksTransactionBuilderService', ['someMethod']);
           mockTransactionOptionalFieldsService = jasmine.createSpyObj('TransactionOptionalFieldsService', ['setTxOptionalFields']);
-          mockSufficentAccountBalanceService = jasmine.createSpyObj('SufficentAccountBalanceService', ['checkXrpBalance', 'checkTokenBalance']);
+          mockSufficentAccountBalanceService = jasmine.createSpyObj('SufficentAccountBalanceService', ['checkXrpBalance', 'checkTokenBalance', 'checkIouTrustlineExists']);
           mockXrplTransactionOrchestratorService = jasmine.createSpyObj('XrplTransactionOrchestratorService', ['executeTx']);
           mockNftTransactionBuilderService = jasmine.createSpyObj('NftTransactionBuilderService', ['buildCreateNftTx', 'buildBurnNftTx', 'buildUpdateNftMetaDataTx']);
 
@@ -155,6 +159,8 @@ describe('NftTransactionOrchestrator', () => {
           mockValidator.validate.and.resolveTo([]);
           mockSufficentAccountBalanceService.checkXrpBalance.and.resolveTo({ success: true, error: '' });
           mockSufficentAccountBalanceService.checkTokenBalance.and.resolveTo({ success: true, error: '' });
+          mockSufficentAccountBalanceService.checkIouTrustlineExists.and.resolveTo({ success: true, error: '' });
+          mockSufficentAccountBalanceService.checkIouTrustlineExists.and.resolveTo({ success: true, error: '' });
           mockXrplTransactionOrchestratorService.executeTx.and.resolveTo({
                success: true,
                hash: 'txHash123',
@@ -276,15 +282,17 @@ describe('NftTransactionOrchestrator', () => {
                     expect(mockSufficentAccountBalanceService.checkTokenBalance).not.toHaveBeenCalled();
                });
 
-               it('should check token balance for non-XRP currency', async () => {
+               it('should only check for an IOU trustline when creating an NFT sell offer', async () => {
                     const tokenConfig = {
                          ...baseConfig,
                          currency: tokenCurrency,
+                         nft: { ...baseConfig.nft, enableSellOnNftCreation: true },
                     };
 
                     await service.executeCreateNftTx('createNft', tokenConfig);
 
-                    expect(mockSufficentAccountBalanceService.checkTokenBalance).toHaveBeenCalled();
+                    expect(mockSufficentAccountBalanceService.checkIouTrustlineExists).toHaveBeenCalled();
+                    expect(mockSufficentAccountBalanceService.checkTokenBalance).not.toHaveBeenCalled();
                     expect(mockSufficentAccountBalanceService.checkXrpBalance).not.toHaveBeenCalled();
                });
           });
@@ -356,17 +364,18 @@ describe('NftTransactionOrchestrator', () => {
                     expect(result.error).toBe('Insufficient XRP balance');
                });
 
-               it('should handle insufficient token balance', async () => {
+               it('should handle a missing IOU trustline for an NFT sell offer', async () => {
                     const tokenConfig = {
                          ...baseConfig,
                          currency: tokenCurrency,
+                         nft: { ...baseConfig.nft, enableSellOnNftCreation: true },
                     };
-                    mockSufficentAccountBalanceService.checkTokenBalance.and.resolveTo({ success: false, error: 'Insufficient token balance' });
+                    mockSufficentAccountBalanceService.checkIouTrustlineExists.and.resolveTo({ success: false, error: 'Insufficient IOU balance for this transaction' });
 
                     const result = await service.executeCreateNftTx('createNft', tokenConfig);
 
                     expect(result.success).toBeFalse();
-                    expect(result.error).toBe('Insufficient token balance');
+                    expect(result.error).toBe('Insufficient IOU balance for this transaction');
                });
 
                it('should handle transaction submission failure', async () => {

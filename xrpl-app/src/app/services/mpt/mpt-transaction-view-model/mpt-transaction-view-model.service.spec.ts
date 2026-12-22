@@ -1,4 +1,7 @@
 import { TestBed } from '@angular/core/testing';
+import { signal } from '@angular/core';
+import * as xrpl from 'xrpl';
+
 import { MptTransactionViewModelService } from './mpt-transaction-view-model.service';
 import { ChecksStoreService } from '../../checks/checks-store/checks-store.service';
 import { CheckUtilService } from '../../checks/checks-util/check-util.service';
@@ -10,100 +13,35 @@ import { UtilsService } from '../../utils/util-service/utils.service';
 import { WalletManagerService } from '../../wallets/manager/wallet-manager.service';
 import { MptUtilService } from '../mpt-util/mpt-util.service';
 import { MptStoreService } from '../mpt-store/mpt-store.service';
-import { signal, WritableSignal } from '@angular/core';
-import * as xrpl from 'xrpl';
-
-// Define a mock Wallet type
-interface MockWallet {
-     address: string;
-     name: string | null;
-     classicAddress?: string;
-     seed?: string;
-}
-
-// Create a wrapper for xrpl functions that can be mocked
-class XrplWrapper {
-     decodeMPTokenMetadata(metadata: any): any {
-          return xrpl.decodeMPTokenMetadata(metadata);
-     }
-
-     convertStringToHex(str: string): string {
-          return xrpl.convertStringToHex(str);
-     }
-}
 
 describe('MptTransactionViewModelService', () => {
      let service: MptTransactionViewModelService;
-     let mockChecksStoreService: jasmine.SpyObj<typeof ChecksStoreService>;
-     let mockCheckUtilService: jasmine.SpyObj<typeof CheckUtilService>;
-     let mockCurrencyStoreService: jasmine.SpyObj<typeof CurrencyStoreService>;
-     let mockTxUiService: jasmine.SpyObj<TransactionUiService>;
-     let mockTrustlineCurrencyService: jasmine.SpyObj<typeof TrustlineCurrencyService>;
-     let mockTrustlineStoreService: jasmine.SpyObj<typeof TrustlineStoreService>;
-     let mockUtilsService: jasmine.SpyObj<UtilsService>;
-     let mockWalletManagerService: jasmine.SpyObj<WalletManagerService>;
-     let mockMptUtilService: jasmine.SpyObj<MptUtilService>;
-     let mockMptStoreService: jasmine.SpyObj<typeof MptStoreService>;
-     let mockXrplWrapper: jasmine.SpyObj<XrplWrapper>;
+     let mockWalletManagerService: any;
+     let mockTxUiService: any;
+     let mockMptUtilService: any;
+     let mockMptStoreService: any;
+     let mockChecksStoreService: any;
+     let mockCheckUtilService: any;
+     let mockCurrencyStoreService: any;
+     let mockTrustlineCurrencyService: any;
+     let mockTrustlineStoreService: any;
+     let mockUtilsService: any;
 
-     // Create writable signals for the store
-     let mptIssuanceIdSignal: WritableSignal<string | null>;
-     let existingMptsSignal: WritableSignal<any[]>;
-     let metaDataSignal: WritableSignal<string>;
-     let xls89TemplateSignal: WritableSignal<any>;
+     // Writable signals for the store mock
+     let mptIssuanceIdSignal: any;
+     let existingMptsSignal: any;
+     let metaDataSignal: any;
+     let xls89TemplateSignal: any;
 
-     const mockWallet: MockWallet = {
+     const mockWallet = {
           address: 'rTestAddress1234567890',
           name: 'Test Wallet',
           classicAddress: 'rTestAddress1234567890',
           seed: 'test-seed',
      };
 
-     beforeEach(() => {
-          // Initialize signals
-          mptIssuanceIdSignal = signal<string | null>(null);
-          existingMptsSignal = signal<any[]>([]);
-          metaDataSignal = signal<string>('');
-          xls89TemplateSignal = signal<any>({});
-
-          mockChecksStoreService = jasmine.createSpyObj('ChecksStoreService', ['someMethod']);
-          mockCheckUtilService = jasmine.createSpyObj('CheckUtilService', ['someMethod']);
-          mockCurrencyStoreService = jasmine.createSpyObj('CurrencyStoreService', ['someMethod']);
-          mockTxUiService = jasmine.createSpyObj('TransactionUiService', ['explorerUrl']);
-          mockTrustlineCurrencyService = jasmine.createSpyObj('TrustlineCurrencyService', ['someMethod']);
-          mockTrustlineStoreService = jasmine.createSpyObj('TrustlineStoreService', ['someMethod']);
-          mockUtilsService = jasmine.createSpyObj('UtilsService', ['someMethod']);
-          mockWalletManagerService = jasmine.createSpyObj('WalletManagerService', ['getSelectedWallet']);
-          mockMptUtilService = jasmine.createSpyObj('MptUtilService', ['formatMptAmount', 'decodeMptFlagsForUi']);
-          mockMptStoreService = jasmine.createSpyObj('MptStoreService', ['setField', 'updateField', 'getAll'], {
-               mptIssuanceId: mptIssuanceIdSignal,
-               existingMpts: existingMptsSignal,
-               metaData: metaDataSignal,
-               XLS89_TEMPLATE: xls89TemplateSignal,
-          });
-          mockXrplWrapper = jasmine.createSpyObj('XrplWrapper', ['decodeMPTokenMetadata', 'convertStringToHex']);
-
-          // Setup wallet manager mock
-          mockWalletManagerService.getSelectedWallet.and.returnValue(mockWallet as any);
-          mockTxUiService.explorerUrl.and.returnValue('https://explorer.xrpl.org');
-
-          // Setup MptUtilService mocks
-          mockMptUtilService.formatMptAmount.and.callFake((amount: string, scale: number) => {
-               if (amount === '0') return '0';
-               if (amount === '500') return '5.00';
-               if (amount === '1000') return '10.00';
-               return amount;
-          });
-          mockMptUtilService.decodeMptFlagsForUi.and.returnValue('canLock, canTrade');
-
-          // Setup xrpl wrapper mocks with default behavior
-          mockXrplWrapper.decodeMPTokenMetadata.and.returnValue({ ticker: 'TEST', uris: [] });
-          mockXrplWrapper.convertStringToHex.and.callFake((str: string) => {
-               return Array.from(str)
-                    .map(c => c.charCodeAt(0).toString(16))
-                    .join('');
-          });
-
+     const buildService = () => {
+          TestBed.resetTestingModule();
           TestBed.configureTestingModule({
                providers: [
                     MptTransactionViewModelService,
@@ -117,37 +55,105 @@ describe('MptTransactionViewModelService', () => {
                     { provide: WalletManagerService, useValue: mockWalletManagerService },
                     { provide: MptUtilService, useValue: mockMptUtilService },
                     { provide: MptStoreService, useValue: mockMptStoreService },
-                    { provide: XrplWrapper, useValue: mockXrplWrapper },
                ],
           });
+          return TestBed.inject(MptTransactionViewModelService);
+     };
 
-          service = TestBed.inject(MptTransactionViewModelService);
+     beforeEach(() => {
+          mptIssuanceIdSignal = signal<string | null>(null);
+          existingMptsSignal = signal<any[]>([]);
+          metaDataSignal = signal<string>('');
+          xls89TemplateSignal = signal<any>({});
+
+          mockChecksStoreService = {};
+          mockCheckUtilService = {};
+          mockCurrencyStoreService = {};
+
+          mockTxUiService = {
+               explorerUrl: signal('https://explorer.xrpl.org/'),
+          };
+
+          mockTrustlineCurrencyService = {};
+          mockTrustlineStoreService = {};
+          mockUtilsService = {};
+
+          mockWalletManagerService = {
+               getSelectedWallet: jasmine.createSpy('getSelectedWallet').and.returnValue(mockWallet),
+          };
+
+          mockMptUtilService = {
+               formatMptAmount: jasmine.createSpy('formatMptAmount').and.callFake((amount: string, scale: number) => {
+                    if (amount === '0') return '0';
+                    if (amount === '500' && scale === 2) return '5.00';
+                    if (amount === '1000' && scale === 2) return '10.00';
+                    if (amount === '1000' && scale === 3) return '1.000';
+                    return amount;
+               }),
+               decodeMptFlagsForUi: jasmine.createSpy('decodeMptFlagsForUi').and.returnValue('canLock, canTrade'),
+          };
+
+          mockMptStoreService = {
+               mptIssuanceId: mptIssuanceIdSignal,
+               existingMpts: existingMptsSignal,
+               metaData: metaDataSignal,
+               XLS89_TEMPLATE: xls89TemplateSignal,
+               setField: jasmine.createSpy('setField'),
+          };
+
+          service = buildService();
      });
 
-     describe('Initialization', () => {
-          it('should be created', () => {
-               expect(service).toBeTruthy();
-          });
+     it('should be created', () => {
+          expect(service).toBeTruthy();
+     });
 
+     // -------------------------
+     // Initialization
+     // -------------------------
+
+     describe('Initialization', () => {
           it('should initialize activeTab to createMpt', () => {
                expect(service.activeTab()).toBe('createMpt');
           });
+
+          it('should allow setting activeTab', () => {
+               service.activeTab.set('destroyMpt');
+               expect(service.activeTab()).toBe('destroyMpt');
+          });
+
+          it('should initialize nonIssuerMptSelection to null', () => {
+               expect(service.nonIssuerMptSelection()).toBeNull();
+          });
      });
 
-     // describe('loadXls89Template', () => {
-     //      it('should set metaData with formatted XLS89_TEMPLATE', () => {
-     //           const template = { test: 'template' };
-     //           xls89TemplateSignal.set(template);
+     // -------------------------
+     // loadXls89Template
+     // -------------------------
 
-     //           service.loadXls89Template();
+     describe('loadXls89Template', () => {
+          it('should set metaData with formatted XLS89_TEMPLATE', () => {
+               const template = { test: 'template' };
+               xls89TemplateSignal.set(template);
 
-     //           expect(mockMptStoreService.setField).toHaveBeenCalledWith('metaData', JSON.stringify(template, null, 2));
-     //      });
-     // });
+               service.loadXls89Template();
+
+               expect(mockMptStoreService.setField).toHaveBeenCalledWith('metaData', JSON.stringify(template, null, 2));
+          });
+     });
+
+     // -------------------------
+     // infoData
+     // -------------------------
 
      describe('infoData', () => {
           it('should return null when no wallet is selected', () => {
                mockWalletManagerService.getSelectedWallet.and.returnValue(null);
+               expect(service.infoData()).toBeNull();
+          });
+
+          it('should return null when wallet has no address', () => {
+               mockWalletManagerService.getSelectedWallet.and.returnValue({ name: 'No Address' });
                expect(service.infoData()).toBeNull();
           });
 
@@ -163,23 +169,28 @@ describe('MptTransactionViewModelService', () => {
                expect(result?.links).toBe('');
           });
 
-          it('should handle wallet without name', () => {
-               const walletWithoutName: MockWallet = {
+          it('should handle wallet without name (truncated address fallback)', () => {
+               mockWalletManagerService.getSelectedWallet.and.returnValue({
                     address: 'rTestAddress1234567890',
                     name: null,
-                    classicAddress: 'rTestAddress1234567890',
-                    seed: 'test-seed',
-               };
-               mockWalletManagerService.getSelectedWallet.and.returnValue(walletWithoutName as any);
-               existingMptsSignal.set([]);
+               });
 
                const result = service.infoData();
-
                expect(result?.walletName).toBe('rTestAddre...');
           });
 
-          it('should process MPTs correctly', () => {
-               const mptData = [
+          it('should generate explorer link when MPTs exist', () => {
+               existingMptsSignal.set([{ mpt_issuance_id: 'iss-1', Amount: '0' }]);
+
+               const result = service.infoData();
+
+               expect(result?.links).toContain('View MPTs');
+               expect(result?.links).toContain('account/rTestAddress1234567890/mpts/owned');
+               expect(result?.links).toContain('https://explorer.xrpl.org/');
+          });
+
+          it('should process MPToken (holder) data correctly', () => {
+               existingMptsSignal.set([
                     {
                          LedgerEntryType: 'MPToken',
                          mpt_issuance_id: 'issuance-1',
@@ -195,36 +206,23 @@ describe('MptTransactionViewModelService', () => {
                          TransferFee: '0.5',
                          MPTokenMetadata: 'metadata',
                     },
-               ];
-
-               existingMptsSignal.set(mptData);
-
-               const mockDecodedMetadata = {
-                    ticker: 'TEST',
-                    uris: [{ uri: 'https://test.com', u: 'https://test.com', title: 'Test Link', t: 'Test Link', c: 'Test', category: 'info' }],
-               };
-               mockXrplWrapper.decodeMPTokenMetadata.and.returnValue(mockDecodedMetadata);
+               ]);
 
                const result = service.infoData();
 
-               expect(result).toBeTruthy();
                expect(result?.mptCount).toBe(1);
                expect(result?.mptsToShow[0].mpt_issuance_id).toBe('issuance-1');
-               // expect(result?.mptsToShow[0].ticker).toBe('TEST');
-               expect(result?.mptsToShow[0].flags).toBe('canLock, canTrade');
                expect(result?.mptsToShow[0].holderFlags).toBe(1);
                expect(result?.mptsToShow[0].formattedAmount).toBe('5.00');
-               // expect(result?.mptsToShow[0].usefulLinks.length).toBe(1);
-               expect(result?.links).toContain('View MPTs');
+               expect(result?.mptsToShow[0].flags).toBe('canLock, canTrade');
           });
 
-          it('should handle MPT without metadata', () => {
-               const mptData = [
+          it('should handle MPT without metadata gracefully', () => {
+               existingMptsSignal.set([
                     {
                          LedgerEntryType: 'MPTokenIssuance',
                          mpt_issuance_id: 'issuance-1',
                          id: 'id-1',
-                         amount: '1000',
                          OutstandingAmount: '1000',
                          MaximumAmount: '10000',
                          AssetScale: 0,
@@ -232,10 +230,7 @@ describe('MptTransactionViewModelService', () => {
                          Flags: 0,
                          MPTokenMetadata: undefined,
                     },
-               ];
-
-               existingMptsSignal.set(mptData);
-               mockXrplWrapper.decodeMPTokenMetadata.and.throwError('Decode error');
+               ]);
 
                const result = service.infoData();
 
@@ -244,81 +239,130 @@ describe('MptTransactionViewModelService', () => {
                expect(result?.mptsToShow[0].linkHtml).toBe('No links provided');
           });
 
-          // it('should generate correct link HTML with multiple URIs', () => {
-          //      const mptData = [
-          //           {
-          //                LedgerEntryType: 'MPTokenIssuance',
-          //                mpt_issuance_id: 'issuance-1',
-          //                id: 'id-1',
-          //                amount: '0',
-          //                OutstandingAmount: '0',
-          //                MaximumAmount: '10000',
-          //                AssetScale: 0,
-          //                isHolder: false,
-          //                Flags: 0,
-          //                MPTokenMetadata: 'metadata',
-          //           },
-          //      ];
+          it('should set "No max set" for MaximumAmount when missing', () => {
+               existingMptsSignal.set([{ LedgerEntryType: 'MPTokenIssuance', mpt_issuance_id: 'iss-1', OutstandingAmount: '100' }]);
 
-          //      existingMptsSignal.set(mptData);
-          //      const mockDecodedMetadata = {
-          //           ticker: 'TEST',
-          //           uris: [
-          //                { u: 'https://link1.com', t: 'Link 1' },
-          //                { u: 'https://link2.com', c: 'Link 2' },
-          //           ],
-          //      };
-          //      mockXrplWrapper.decodeMPTokenMetadata.and.returnValue(mockDecodedMetadata);
-
-          //      const result = service.infoData();
-
-          //      expect(result?.mptsToShow[0].linkHtml).toContain('https://link1.com');
-          //      expect(result?.mptsToShow[0].linkHtml).toContain('Link 1');
-          //      expect(result?.mptsToShow[0].linkHtml).toContain('https://link2.com');
-          // });
-     });
-
-     describe('infoData', () => {
-          it('should return null when no wallet is selected', () => {
-               mockWalletManagerService.getSelectedWallet.and.returnValue(null);
-               expect(service.infoData()).toBeNull();
+               const result = service.infoData();
+               expect(result?.mptsToShow[0].maxAmountDisplay).toBe('No max set');
+               expect(result?.mptsToShow[0].maxAmount).toBe('Not set');
           });
 
-          it('should return wallet info with MPTs', () => {
-               const mptData = [
+          it('should normalize MaximumAmount variants to "Not set"', () => {
+               for (const variant of ['not set', 'notset', 'N/A', 'null', '', null, undefined, '   ']) {
+                    existingMptsSignal.set([
+                         {
+                              LedgerEntryType: 'MPTokenIssuance',
+                              mpt_issuance_id: 'iss-1',
+                              OutstandingAmount: '100',
+                              MaximumAmount: variant as any,
+                         },
+                    ]);
+                    const result = service.infoData();
+                    expect(result?.mptsToShow[0].maxAmount).toBe('Not set');
+               }
+          });
+
+          it('should default missing mpt_issuance_id and id', () => {
+               existingMptsSignal.set([{ LedgerEntryType: 'MPTokenIssuance', OutstandingAmount: '0' }]);
+
+               const result = service.infoData();
+               expect(result?.mptsToShow[0].mpt_issuance_id).toBe('Unknown issuance ID');
+               expect(result?.mptsToShow[0].id).toBe('Unknown record ID');
+          });
+
+          it('should pass isVaultMpt through', () => {
+               existingMptsSignal.set([{ mpt_issuance_id: 'iss-1', isVaultMpt: true, OutstandingAmount: '0' }]);
+
+               const result = service.infoData();
+               expect(result?.mptsToShow[0].isVaultMpt).toBeTrue();
+          });
+
+          it('should build usefulLinks from decoded metadata uris', () => {
+               existingMptsSignal.set([{ mpt_issuance_id: 'iss-1', MPTokenMetadata: 'raw', OutstandingAmount: '0' }]);
+
+               // Provide metadata that decodes to uris
+               mockMptUtilService.formatMptAmount.and.returnValue('0');
+               spyOn<any>(service, '_decodeMetadata').and.returnValue({
+                    ticker: 'TEST',
+                    uris: [
+                         { uri: 'https://a.com', title: 'A', category: 'docs' },
+                         { u: 'https://b.com', t: 'B' },
+                    ],
+               });
+
+               const result = service.infoData();
+
+               expect(result?.mptsToShow[0].ticker).toBe('TEST');
+               expect(result?.mptsToShow[0].usefulLinks.length).toBe(2);
+               expect(result?.mptsToShow[0].usefulLinks[0]).toEqual({
+                    uri: 'https://a.com',
+                    title: 'A',
+                    category: 'docs',
+               });
+               expect(result?.mptsToShow[0].usefulLinks[1].uri).toBe('https://b.com');
+               expect(result?.mptsToShow[0].usefulLinks[1].title).toBe('B');
+          });
+
+          it('should build linkHtml from decoded metadata uris', () => {
+               existingMptsSignal.set([{ mpt_issuance_id: 'iss-1', MPTokenMetadata: 'raw', OutstandingAmount: '0' }]);
+
+               spyOn<any>(service, '_decodeMetadata').and.returnValue({
+                    ticker: 'TEST',
+                    uris: [
+                         { u: 'https://a.com', t: 'Link A' },
+                         { u: 'https://b.com', c: 'Link B' },
+                    ],
+               });
+
+               const result = service.infoData();
+
+               expect(result?.mptsToShow[0].linkHtml).toContain('https://a.com');
+               expect(result?.mptsToShow[0].linkHtml).toContain('Link A');
+               expect(result?.mptsToShow[0].linkHtml).toContain('https://b.com');
+               expect(result?.mptsToShow[0].linkHtml).toContain('Link B');
+               expect(result?.mptsToShow[0].linkHtml).toContain(' • ');
+          });
+
+          it('should use default title "Link" when neither t nor c is present', () => {
+               existingMptsSignal.set([{ mpt_issuance_id: 'iss-1', MPTokenMetadata: 'raw', OutstandingAmount: '0' }]);
+
+               spyOn<any>(service, '_decodeMetadata').and.returnValue({
+                    ticker: 'TEST',
+                    uris: [{ u: 'https://a.com' }],
+               });
+
+               const result = service.infoData();
+               expect(result?.mptsToShow[0].linkHtml).toContain('>Link</a>');
+          });
+
+          it('should serialize decoded metadata into MPTokenMetadataFull', () => {
+               existingMptsSignal.set([{ mpt_issuance_id: 'iss-1', MPTokenMetadata: 'raw', OutstandingAmount: '0' }]);
+
+               const decoded = { ticker: 'TEST', uris: [] };
+               spyOn<any>(service, '_decodeMetadata').and.returnValue(decoded);
+
+               const result = service.infoData();
+               expect(result?.mptsToShow[0].MPTokenMetadataFull).toBe(JSON.stringify(decoded, null, '\t'));
+          });
+
+          it('should use OutstandingAmount for issuer MPTs', () => {
+               existingMptsSignal.set([
                     {
-                         LedgerEntryType: 'MPToken',
-                         mpt_issuance_id: 'issuance-1',
-                         id: 'id-1',
-                         amount: '500',
-                         MPTAmount: '500',
-                         OutstandingAmount: '0',
-                         MaximumAmount: '1000',
+                         LedgerEntryType: 'MPTokenIssuance',
+                         mpt_issuance_id: 'iss-1',
+                         OutstandingAmount: '1000',
                          AssetScale: 2,
-                         isHolder: true,
-                         Flags: 2,
                     },
-               ];
-
-               existingMptsSignal.set(mptData);
-               mockXrplWrapper.decodeMPTokenMetadata.and.returnValue({ ticker: 'TEST', uris: [] });
+               ]);
 
                const result = service.infoData();
-
-               expect(result).toBeTruthy();
-               expect(result?.mptCount).toBe(1);
-               expect(result?.mptsToShow[0].formattedAmount).toBe('5.00');
-               expect(result?.links).toContain('View MPTs');
-          });
-
-          it('should handle empty MPTs list', () => {
-               existingMptsSignal.set([]);
-
-               const result = service.infoData();
-
-               expect(result?.mptsToShow).toEqual([]);
+               expect(result?.mptsToShow[0].formattedOutstanding).toBe('10.00');
           });
      });
+
+     // -------------------------
+     // mptItems
+     // -------------------------
 
      describe('mptItems', () => {
           it('should return empty array when no MPTs exist', () => {
@@ -326,174 +370,255 @@ describe('MptTransactionViewModelService', () => {
                expect(service.mptItems()).toEqual([]);
           });
 
-          it('should format MPToken (holder) items correctly', () => {
-               const mptData = [
+          it('should format MPToken (holder) items as "held"', () => {
+               existingMptsSignal.set([
                     {
                          LedgerEntryType: 'MPToken',
                          mpt_issuance_id: 'issuance-1',
                          id: 'id-1',
                          MPTAmount: '500',
                          AssetScale: 2,
-                         OutstandingAmount: '0',
                     },
-               ];
-
-               existingMptsSignal.set(mptData);
-               mockMptUtilService.formatMptAmount.and.returnValue('5.00');
+               ]);
 
                const result = service.mptItems();
 
                expect(result.length).toBe(1);
                expect(result[0].id).toBe('issuance-1');
                expect(result[0].display).toBe('MPT • 5.00 held');
-               expect(result[0].secondary).toBeDefined();
+               expect(result[0].badge).toBe('5.00 held');
+               expect(result[0].badgeTone).toBe('green');
+               expect(result[0].title).toBe('MPT');
+               expect(result[0].icon).toBe('coins');
           });
 
-          it('should format MPTokenIssuance items correctly', () => {
-               const mptData = [
+          it('should format MPTokenIssuance (issuer) items as "issued"', () => {
+               existingMptsSignal.set([
                     {
                          LedgerEntryType: 'MPTokenIssuance',
                          mpt_issuance_id: 'issuance-1',
-                         id: 'id-1',
                          OutstandingAmount: '1000',
                          AssetScale: 3,
                     },
-               ];
-
-               existingMptsSignal.set(mptData);
-               mockMptUtilService.formatMptAmount.and.returnValue('1.000');
+               ]);
 
                const result = service.mptItems();
 
                expect(result[0].display).toBe('MPT • 1.000 issued');
+               expect(result[0].badgeTone).toBe('blue');
           });
 
-          it('should handle missing mpt_issuance_id', () => {
-               const mptData = [
+          it('should fall back to MPTAmount for issuer if OutstandingAmount is missing', () => {
+               existingMptsSignal.set([
                     {
-                         LedgerEntryType: 'MPToken',
-                         id: 'id-1',
+                         LedgerEntryType: 'MPTokenIssuance',
+                         mpt_issuance_id: 'iss-1',
                          MPTAmount: '500',
-                         AssetScale: 0,
+                         AssetScale: 2,
                     },
-               ];
-
-               existingMptsSignal.set(mptData);
+               ]);
 
                const result = service.mptItems();
+               expect(result[0].display).toBe('MPT • 5.00 issued');
+          });
 
+          it('should handle missing mpt_issuance_id by falling back to id', () => {
+               existingMptsSignal.set([{ LedgerEntryType: 'MPToken', id: 'id-1', MPTAmount: '500', AssetScale: 0 }]);
+
+               const result = service.mptItems();
                expect(result[0].id).toBe('id-1');
           });
 
           it('should handle zero amounts', () => {
-               const mptData = [
-                    {
-                         LedgerEntryType: 'MPTokenIssuance',
-                         mpt_issuance_id: 'issuance-1',
-                         OutstandingAmount: '0',
-                         AssetScale: 2,
-                    },
-               ];
-
-               existingMptsSignal.set(mptData);
-               mockMptUtilService.formatMptAmount.and.returnValue('0');
+               existingMptsSignal.set([{ LedgerEntryType: 'MPTokenIssuance', mpt_issuance_id: 'iss-1', OutstandingAmount: '0', AssetScale: 2 }]);
 
                const result = service.mptItems();
-
                expect(result[0].display).toBe('MPT • 0 issued');
+          });
+
+          it('should build secondary from first 15 + last 10 chars of the id', () => {
+               const id = 'issuance-1234567890abcdef1234567890';
+               existingMptsSignal.set([{ LedgerEntryType: 'MPToken', mpt_issuance_id: id, MPTAmount: '0', AssetScale: 0 }]);
+
+               const result = service.mptItems();
+               expect(result[0].secondary).toBe(id.slice(0, 15) + '...' + id.slice(-10));
+          });
+
+          it('should include MPT Issuance ID in detailFields', () => {
+               existingMptsSignal.set([{ LedgerEntryType: 'MPToken', mpt_issuance_id: 'iss-1', MPTAmount: '0', AssetScale: 0 }]);
+
+               const result = service.mptItems();
+               expect(result[0].detailFields).toEqual([{ label: 'MPT Issuance ID', value: 'iss-1' }]);
           });
      });
 
-     describe('destroyMptItems', () => {
-          it('should include only issuances created by the selected wallet', () => {
+     // -------------------------
+     // issuerMptItems
+     // -------------------------
+
+     describe('issuerMptItems', () => {
+          it('should return empty array when no wallet is selected', () => {
+               mockWalletManagerService.getSelectedWallet.and.returnValue(null);
+               existingMptsSignal.set([{ Issuer: 'rTestAddress1234567890', mpt_issuance_id: 'iss-1' }]);
+
+               expect(service.issuerMptItems()).toEqual([]);
+          });
+
+          it('should return only MPTs issued by the selected wallet', () => {
                existingMptsSignal.set([
                     {
-                         LedgerEntryType: 'MPToken',
-                         mpt_issuance_id: 'owned-issuance',
-                         Account: mockWallet.classicAddress,
-                         Issuer: mockWallet.classicAddress,
-                         isHolder: false,
-                         OutstandingAmount: '0',
-                    },
-                    {
                          LedgerEntryType: 'MPTokenIssuance',
-                         mpt_issuance_id: 'held-issuance',
-                         Account: mockWallet.classicAddress,
-                         Issuer: 'rAnotherIssuer',
-                         isHolder: true,
-                         MPTAmount: '0',
+                         mpt_issuance_id: 'owned-issuance',
+                         Issuer: mockWallet.classicAddress,
+                         OutstandingAmount: '1000',
+                         AssetScale: 2,
                     },
                     {
                          LedgerEntryType: 'MPTokenIssuance',
                          mpt_issuance_id: 'other-issuance',
-                         Account: 'rAnotherIssuer',
                          Issuer: 'rAnotherIssuer',
-                         OutstandingAmount: '0',
+                         OutstandingAmount: '500',
+                         AssetScale: 2,
                     },
                ]);
 
-               expect(service.destroyMptItems().map(item => item.id)).toEqual(['owned-issuance']);
+               const result = service.issuerMptItems();
+               expect(result.map(i => i.id)).toEqual(['owned-issuance']);
+          });
+
+          it('should fall back to wallet.address when classicAddress is missing', () => {
+               mockWalletManagerService.getSelectedWallet.and.returnValue({ address: 'rOnlyAddress' });
+               existingMptsSignal.set([{ LedgerEntryType: 'MPTokenIssuance', mpt_issuance_id: 'iss-1', Issuer: 'rOnlyAddress' }]);
+
+               const result = service.issuerMptItems();
+               expect(result.map(i => i.id)).toEqual(['iss-1']);
+          });
+
+          it('should ignore entries without a mpt_issuance_id or id', () => {
+               existingMptsSignal.set([{ LedgerEntryType: 'MPTokenIssuance', Issuer: mockWallet.classicAddress }]);
+
+               expect(service.issuerMptItems()).toEqual([]);
+          });
+     });
+
+     // -------------------------
+     // destroyMptItems / updateMptItems
+     // -------------------------
+
+     describe('destroyMptItems / updateMptItems', () => {
+          it('destroyMptItems equals issuerMptItems', () => {
+               existingMptsSignal.set([{ LedgerEntryType: 'MPTokenIssuance', mpt_issuance_id: 'iss-1', Issuer: mockWallet.classicAddress }]);
+
+               expect(service.destroyMptItems()).toEqual(service.issuerMptItems());
+          });
+
+          it('updateMptItems equals issuerMptItems', () => {
+               existingMptsSignal.set([{ LedgerEntryType: 'MPTokenIssuance', mpt_issuance_id: 'iss-1', Issuer: mockWallet.classicAddress }]);
+
+               expect(service.updateMptItems()).toEqual(service.issuerMptItems());
+          });
+     });
+
+     // -------------------------
+     // selected*Item computed signals
+     // -------------------------
+
+     describe('selectedIssuerMptItem', () => {
+          it('should return null when no issuance ID is selected', () => {
+               mptIssuanceIdSignal.set(null);
+               expect(service.selectedIssuerMptItem()).toBeNull();
+          });
+
+          it('should return matching item', () => {
+               existingMptsSignal.set([{ LedgerEntryType: 'MPTokenIssuance', mpt_issuance_id: 'iss-1', Issuer: mockWallet.classicAddress }]);
+               mptIssuanceIdSignal.set('iss-1');
+
+               expect(service.selectedIssuerMptItem()?.id).toBe('iss-1');
+          });
+
+          it('should return null when id does not match', () => {
+               existingMptsSignal.set([{ LedgerEntryType: 'MPTokenIssuance', mpt_issuance_id: 'iss-1', Issuer: mockWallet.classicAddress }]);
+               mptIssuanceIdSignal.set('other-id');
+
+               expect(service.selectedIssuerMptItem()).toBeNull();
+          });
+     });
+
+     describe('selectedDestroyMptItem', () => {
+          it('should return null when no issuance ID is selected', () => {
+               mptIssuanceIdSignal.set(null);
+               expect(service.selectedDestroyMptItem()).toBeNull();
+          });
+
+          it('should return matching item', () => {
+               existingMptsSignal.set([{ LedgerEntryType: 'MPTokenIssuance', mpt_issuance_id: 'iss-1', Issuer: mockWallet.classicAddress }]);
+               mptIssuanceIdSignal.set('iss-1');
+
+               expect(service.selectedDestroyMptItem()?.id).toBe('iss-1');
           });
      });
 
      describe('selectedMptItem', () => {
           it('should return null when no issuance ID is selected', () => {
                mptIssuanceIdSignal.set(null);
-               existingMptsSignal.set([]);
-
                expect(service.selectedMptItem()).toBeNull();
           });
 
           it('should return matching MPT item when found', () => {
-               const mptData = [
-                    {
-                         LedgerEntryType: 'MPToken',
-                         mpt_issuance_id: 'issuance-1',
-                         id: 'id-1',
-                         MPTAmount: '500',
-                         AssetScale: 2,
-                         OutstandingAmount: '0',
-                    },
-                    {
-                         LedgerEntryType: 'MPToken',
-                         mpt_issuance_id: 'issuance-2',
-                         id: 'id-2',
-                         MPTAmount: '1000',
-                         AssetScale: 2,
-                         OutstandingAmount: '0',
-                    },
-               ];
-
-               existingMptsSignal.set(mptData);
+               existingMptsSignal.set([
+                    { LedgerEntryType: 'MPToken', mpt_issuance_id: 'issuance-1', MPTAmount: '500', AssetScale: 2 },
+                    { LedgerEntryType: 'MPToken', mpt_issuance_id: 'issuance-2', MPTAmount: '1000', AssetScale: 2 },
+               ]);
                mptIssuanceIdSignal.set('issuance-2');
-               mockMptUtilService.formatMptAmount.and.returnValue('10.00');
 
                const result = service.selectedMptItem();
-
-               expect(result).toBeTruthy();
                expect(result?.id).toBe('issuance-2');
           });
 
           it('should return null when matching item not found', () => {
-               const mptData = [
-                    {
-                         LedgerEntryType: 'MPToken',
-                         mpt_issuance_id: 'issuance-1',
-                         id: 'id-1',
-                         MPTAmount: '500',
-                         AssetScale: 2,
-                         OutstandingAmount: '0',
-                    },
-               ];
-
-               existingMptsSignal.set(mptData);
+               existingMptsSignal.set([{ LedgerEntryType: 'MPToken', mpt_issuance_id: 'issuance-1', MPTAmount: '500', AssetScale: 2 }]);
                mptIssuanceIdSignal.set('non-existent-id');
 
-               const result = service.selectedMptItem();
-
-               expect(result).toBeNull();
+               expect(service.selectedMptItem()).toBeNull();
           });
      });
+
+     // -------------------------
+     // isMptIssuedBySelectedWallet
+     // -------------------------
+
+     describe('isMptIssuedBySelectedWallet', () => {
+          it('should return true when Issuer matches selected wallet classicAddress', () => {
+               expect(service.isMptIssuedBySelectedWallet({ Issuer: mockWallet.classicAddress })).toBeTrue();
+          });
+
+          it('should return true when Issuer matches selected wallet address', () => {
+               mockWalletManagerService.getSelectedWallet.and.returnValue({ address: 'rOnlyAddress' });
+               expect(service.isMptIssuedBySelectedWallet({ Issuer: 'rOnlyAddress' })).toBeTrue();
+          });
+
+          it('should return false when Issuer does not match', () => {
+               expect(service.isMptIssuedBySelectedWallet({ Issuer: 'rOtherIssuer' })).toBeFalse();
+          });
+
+          it('should return false when no wallet is selected', () => {
+               mockWalletManagerService.getSelectedWallet.and.returnValue(null);
+               expect(service.isMptIssuedBySelectedWallet({ Issuer: 'rTestAddress1234567890' })).toBeFalse();
+          });
+
+          it('should return false when mpt is null or undefined', () => {
+               expect(service.isMptIssuedBySelectedWallet(null)).toBeFalse();
+               expect(service.isMptIssuedBySelectedWallet(undefined)).toBeFalse();
+          });
+
+          it('should return false when Issuer is null', () => {
+               expect(service.isMptIssuedBySelectedWallet({ Issuer: null })).toBeFalse();
+          });
+     });
+
+     // -------------------------
+     // metadataByteLength / metadataIsValid
+     // -------------------------
 
      describe('metadataByteLength', () => {
           it('should return 0 for empty metadata', () => {
@@ -501,74 +626,152 @@ describe('MptTransactionViewModelService', () => {
                expect(service.metadataByteLength()).toBe(0);
           });
 
-          it('should calculate byte length correctly', () => {
-               metaDataSignal.set('test');
-               mockXrplWrapper.convertStringToHex.and.returnValue('74657374'); // 'test' in hex
-
-               // Manually call the computed function logic
-               const meta = metaDataSignal().trim();
-               const hex = mockXrplWrapper.convertStringToHex(meta);
-               const length = hex.length / 2;
-               expect(length).toBe(4);
+          it('should return 0 for whitespace-only metadata', () => {
+               metaDataSignal.set('   ');
+               expect(service.metadataByteLength()).toBe(0);
           });
 
-          it('should handle whitespace metadata', () => {
-               metaDataSignal.set('  ');
-               mockXrplWrapper.convertStringToHex.and.returnValue('');
-
-               const meta = metaDataSignal().trim();
-               const hex = mockXrplWrapper.convertStringToHex(meta);
-               const length = hex.length / 2;
-               expect(length).toBe(0);
+          it('should compute byte length via xrpl.convertStringToHex for ASCII', () => {
+               metaDataSignal.set('test');
+               // 'test' → 74657374 → 4 bytes
+               expect(service.metadataByteLength()).toBe(4);
           });
 
-          it('should handle errors gracefully', () => {
-               metaDataSignal.set('test');
-               mockXrplWrapper.convertStringToHex.and.throwError('Conversion error');
+          it('should count multi-byte UTF-8 characters correctly', () => {
+               metaDataSignal.set('😀'); // 4 bytes in UTF-8
+               expect(service.metadataByteLength()).toBe(4);
+          });
 
-               let length = 0;
-               try {
-                    const meta = metaDataSignal().trim();
-                    const hex = mockXrplWrapper.convertStringToHex(meta);
-                    length = hex.length / 2;
-               } catch {
-                    length = 0;
-               }
-
-               expect(length).toBe(0);
+          it('should count a JSON metadata blob correctly', () => {
+               const meta = JSON.stringify({ t: 'TBILL' });
+               metaDataSignal.set(meta);
+               expect(service.metadataByteLength()).toBe(new TextEncoder().encode(meta).length);
           });
      });
 
      describe('metadataIsValid', () => {
           it('should return true when byte length is <= 1024', () => {
                metaDataSignal.set('test');
-               mockXrplWrapper.convertStringToHex.and.returnValue('74657374');
+               expect(service.metadataIsValid()).toBeTrue();
+          });
 
-               const meta = metaDataSignal().trim();
-               const hex = mockXrplWrapper.convertStringToHex(meta);
-               const isValid = hex.length / 2 <= 1024;
-
-               expect(isValid).toBeTrue();
+          it('should return true at the exact 1024-byte boundary', () => {
+               // 1024 ASCII chars = 1024 bytes
+               metaDataSignal.set('a'.repeat(1024));
+               expect(service.metadataByteLength()).toBe(1024);
+               expect(service.metadataIsValid()).toBeTrue();
           });
 
           it('should return false when byte length > 1024', () => {
-               const longString = 'a'.repeat(1025);
-               metaDataSignal.set(longString);
-               mockXrplWrapper.convertStringToHex.and.returnValue('a'.repeat(2050));
-
-               const meta = metaDataSignal().trim();
-               const hex = mockXrplWrapper.convertStringToHex(meta);
-               const isValid = hex.length / 2 <= 1024;
-
-               expect(isValid).toBeFalse();
+               metaDataSignal.set('a'.repeat(1025));
+               expect(service.metadataByteLength()).toBe(1025);
+               expect(service.metadataIsValid()).toBeFalse();
           });
 
-          it('should return false when metadata is empty', () => {
+          it('should return true for empty metadata (0 <= 1024)', () => {
                metaDataSignal.set('');
-               const meta = metaDataSignal().trim();
-               const isValid = meta.length > 0 && meta.length <= 1024;
+               expect(service.metadataIsValid()).toBeTrue();
+          });
+     });
 
-               expect(isValid).toBeFalse();
+     // -------------------------
+     // _decodeMetadata cache behavior
+     // -------------------------
+
+     describe('_decodeMetadata cache', () => {
+          it('should cache decoded metadata by issuance id', () => {
+               const mpt = { mpt_issuance_id: 'iss-1', MPTokenMetadata: 'raw' };
+               const spy = spyOn(xrpl, 'decodeMPTokenMetadata').and.returnValue({ ticker: 'T' } as any);
+
+               (service as any)._decodeMetadata(mpt);
+               (service as any)._decodeMetadata(mpt);
+
+               expect(spy).toHaveBeenCalledTimes(1);
+          });
+
+          it('should return undefined for MPTs without metadata', () => {
+               const mpt = { mpt_issuance_id: 'iss-no-meta' };
+               expect((service as any)._decodeMetadata(mpt)).toBeUndefined();
+          });
+
+          it('should swallow decode errors and return undefined', () => {
+               spyOn(xrpl, 'decodeMPTokenMetadata').and.throwError('bad metadata');
+               const mpt = { mpt_issuance_id: 'iss-bad', MPTokenMetadata: 'garbage' };
+
+               expect((service as any)._decodeMetadata(mpt)).toBeUndefined();
+          });
+
+          it('should evict the oldest entry when the cache exceeds MAX_CACHE_SIZE', () => {
+               const spy = spyOn(xrpl, 'decodeMPTokenMetadata').and.returnValue({ ticker: 'T' } as any);
+
+               // Fill cache to max (50)
+               for (let i = 0; i < 50; i++) {
+                    (service as any)._decodeMetadata({ mpt_issuance_id: `iss-${i}`, MPTokenMetadata: 'raw' });
+               }
+               expect(spy).toHaveBeenCalledTimes(50);
+
+               // Add one more → oldest ('iss-0') evicted
+               (service as any)._decodeMetadata({ mpt_issuance_id: 'iss-50', MPTokenMetadata: 'raw' });
+               expect(spy).toHaveBeenCalledTimes(51);
+
+               // Re-request 'iss-0' → should decode again (was evicted)
+               (service as any)._decodeMetadata({ mpt_issuance_id: 'iss-0', MPTokenMetadata: 'raw' });
+               expect(spy).toHaveBeenCalledTimes(52);
+
+               // Re-request 'iss-49' → should be cached
+               (service as any)._decodeMetadata({ mpt_issuance_id: 'iss-49', MPTokenMetadata: 'raw' });
+               expect(spy).toHaveBeenCalledTimes(52);
+          });
+
+          it('clearMetadataCache should empty the cache', () => {
+               const spy = spyOn(xrpl, 'decodeMPTokenMetadata').and.returnValue({ ticker: 'T' } as any);
+               const mpt = { mpt_issuance_id: 'iss-1', MPTokenMetadata: 'raw' };
+
+               (service as any)._decodeMetadata(mpt);
+               service.clearMetadataCache();
+               (service as any)._decodeMetadata(mpt);
+
+               expect(spy).toHaveBeenCalledTimes(2);
+          });
+     });
+
+     // -------------------------
+     // normalizeMaxAmount (private, accessed via bracket notation)
+     // -------------------------
+
+     describe('normalizeMaxAmount', () => {
+          const normalize = (v: unknown) => (service as any).normalizeMaxAmount(v);
+
+          it('should return "Not set" for undefined, null, and empty string', () => {
+               expect(normalize(undefined)).toBe('Not set');
+               expect(normalize(null)).toBe('Not set');
+               expect(normalize('')).toBe('Not set');
+          });
+
+          it('should return "Not set" for whitespace-only strings', () => {
+               expect(normalize('   ')).toBe('Not set');
+          });
+
+          it('should normalize case-insensitive sentinel values to "Not set"', () => {
+               expect(normalize('not set')).toBe('Not set');
+               expect(normalize('NOT SET')).toBe('Not set');
+               expect(normalize('NotSet')).toBe('Not set');
+               expect(normalize('notset')).toBe('Not set');
+               expect(normalize('N/A')).toBe('Not set');
+               expect(normalize('n/a')).toBe('Not set');
+               expect(normalize('null')).toBe('Not set');
+               expect(normalize('NULL')).toBe('Not set');
+          });
+
+          it('should return the trimmed value for real amounts', () => {
+               expect(normalize('1000')).toBe('1000');
+               expect(normalize('  1000  ')).toBe('1000');
+               expect(normalize(1000)).toBe('1000');
+          });
+
+          it('should preserve non-sentinel strings like "10000" and "0"', () => {
+               expect(normalize('10000')).toBe('10000');
+               expect(normalize('0')).toBe('0');
           });
      });
 });

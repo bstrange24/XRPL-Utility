@@ -73,3 +73,198 @@
      background: transparent !important;
      border-color: var(--dark-border);
 }
+
+.deposit-auth-credential-grid {
+     display: grid;
+     grid-template-columns: 1fr;
+     gap: 1rem;
+}
+
+.deposit-auth-credential-column {
+     min-width: 0;
+}
+
+.deposit-auth-mode-toggle {
+     display: grid;
+     grid-template-columns: repeat(2, minmax(0, 1fr));
+     gap: 0.25rem;
+     margin-bottom: 0.75rem;
+     padding: 0.25rem;
+     border: 1px solid var(--option-border);
+     border-radius: 0.75rem;
+}
+
+.deposit-auth-mode-toggle button {
+     min-height: 2.5rem;
+     border-radius: 0.5rem;
+     color: var(--text-secondary);
+     font-size: 0.875rem;
+     font-weight: 600;
+}
+
+.deposit-auth-mode-toggle button.active {
+     background: rgb(34 197 94 / 12%);
+     color: #16a34a;
+}
+
+.deposit-auth-mode-toggle button.authorize-active {
+     background: rgb(34 197 94 / 12%);
+     color: #16a34a;
+}
+
+.deposit-auth-mode-toggle button.unauthorize-active {
+     background: rgb(239 68 68 / 12%);
+     color: #dc2626;
+}
+
+.deposit-auth-credential-select {
+     display: flex;
+     align-items: flex-start;
+     gap: 0.75rem;
+     margin-bottom: 0.75rem;
+     padding: 0.875rem;
+     border: 1px solid var(--option-border);
+     border-radius: 0.75rem;
+     cursor: pointer;
+}
+
+.deposit-auth-credential-select input {
+     width: 1.1rem;
+     height: 1.1rem;
+     margin-top: 0.15rem;
+     accent-color: #dc2626;
+}
+
+.deposit-auth-credential-select span {
+     display: grid;
+     min-width: 0;
+     gap: 0.25rem;
+}
+
+.deposit-auth-credential-select strong,
+.deposit-auth-credential-select small {
+     overflow-wrap: anywhere;
+}
+
+.deposit-auth-empty-state {
+     padding: 1rem;
+     border: 1px dashed var(--option-border);
+     border-radius: 0.75rem;
+     color: var(--text-secondary);
+     text-align: center;
+}
+
+.deposit-auth-credential-list-heading {
+     display: flex;
+     align-items: flex-start;
+     justify-content: space-between;
+     gap: 1rem;
+     margin-bottom: 0.75rem;
+}
+
+.deposit-auth-credential-heading {
+     display: flex;
+     align-items: flex-start;
+     justify-content: space-between;
+     gap: 1rem;
+     margin-bottom: 0.75rem;
+}
+
+.deposit-auth-credential-heading h4 {
+     margin-bottom: 0.25rem;
+}
+
+.deposit-auth-credential-row {
+     display: grid;
+     gap: 0.75rem;
+     padding: 0.75rem 0;
+     margin-bottom: 0.75rem;
+     border: 0;
+     border-top: 1px solid var(--option-border);
+     border-radius: 0;
+}
+
+@media (max-width: 767px) {
+     .deposit-auth-credential-grid {
+          grid-template-columns: 1fr;
+     }
+}
+
+.deposit-auth-credential-column > .btn-green,
+.deposit-auth-credential-column > .btn-red {
+     width: 100%;
+     margin-top: 0.25rem;
+}
+
+.deposit-auth-action-row {
+     display: grid;
+     grid-template-columns: 1fr;
+     gap: 0.75rem;
+     margin-top: 0.25rem;
+}
+
+.deposit-auth-action-row.has-add {
+     grid-template-columns: repeat(2, minmax(0, 1fr));
+}
+
+.deposit-auth-action-row > .btn-blue-small {
+     width: 100%;
+     height: 42px;
+     border-radius: 9px;
+     font-size: 0.875rem;
+     font-weight: 600;
+}
+
+.deposit-auth-action-row > .btn-green,
+.deposit-auth-action-row > .btn-red {
+     width: 100%;
+     height: 42px;
+     margin-top: 0;
+}
+
+@media (max-width: 639px) {
+     .deposit-auth-action-row > .btn-blue-small,
+     .deposit-auth-action-row > .btn-green,
+     .deposit-auth-action-row > .btn-red {
+          width: 100%;
+     }
+}
+
+.deposit-auth-credential-options {
+     border-top: 0 !important;
+}
+
+.credential-id-options {
+     display: grid;
+     gap: 0.75rem;
+}
+
+.credential-id-row,
+.credential-id-add-row {
+     display: grid;
+     grid-template-columns: minmax(0, 1fr) auto;
+     align-items: center;
+     gap: 0.5rem;
+}
+
+.deposit-auth-action-row > .btn-red.opacity-50 {
+     margin-top: 0.75rem;
+}
+
+@media (min-width: 640px) {
+     .deposit-auth-credential-list {
+          display: grid;
+          grid-template-columns: repeat(2, minmax(0, 1fr));
+          gap: 0 1.25rem;
+     }
+
+     .deposit-auth-credential-list .deposit-auth-credential-row {
+          grid-template-columns: repeat(2, minmax(0, 1fr));
+          column-gap: 0.75rem;
+          margin-bottom: 0.75rem;
+     }
+
+     .deposit-auth-credential-list .deposit-auth-credential-row > :first-child {
+          grid-column: 1 / -1;
+     }
+}

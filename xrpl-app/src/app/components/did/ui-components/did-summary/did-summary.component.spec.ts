@@ -296,30 +296,30 @@ describe('DidSummaryComponent', () => {
      describe('Loading state', () => {
           it('should render the loading indicator when loading is true', () => {
                setInfo({ walletName: 'Test', mode: 'setDid', didCount: 1, existingDid: [mockDid] });
-               component.loading.set(true);
+               fixture.componentRef.setInput('loading', true);
                fixture.detectChanges();
                expect(fixture.nativeElement.textContent).toContain('Loading DID...');
           });
 
           it('should not render the DID content while loading', () => {
                setInfo({ walletName: 'Test', mode: 'setDid', didCount: 1, existingDid: [mockDid] });
-               component.loading.set(true);
+               fixture.componentRef.setInput('loading', true);
                fixture.detectChanges();
                expect(fixture.nativeElement.textContent).not.toContain('Decentralized Identifier (DID)');
           });
 
           it('should not render the empty state while loading', () => {
                setInfo({ walletName: 'Test', mode: 'setDid', didCount: 0, existingDid: [] });
-               component.loading.set(true);
+               fixture.componentRef.setInput('loading', true);
                fixture.detectChanges();
                expect(fixture.nativeElement.textContent).not.toContain('No DID Found');
           });
 
           it('should show content once loading becomes false', () => {
                setInfo({ walletName: 'Test', mode: 'setDid', didCount: 1, existingDid: [mockDid] });
-               component.loading.set(true);
+               fixture.componentRef.setInput('loading', true);
                fixture.detectChanges();
-               component.loading.set(false);
+               fixture.componentRef.setInput('loading', false);
                fixture.detectChanges();
                expect(fixture.nativeElement.textContent).toContain('Decentralized Identifier (DID)');
           });
@@ -679,7 +679,7 @@ describe('DidSummaryComponent', () => {
           });
 
           it('should return N/A for null', () => {
-               expect(component.prettyJson(null)).toBe('N/A');
+               expect(component.prettyJson(null as any)).toBe('N/A');
           });
 
           it('should return the original string for non-JSON text', () => {
@@ -742,11 +742,11 @@ describe('DidSummaryComponent', () => {
      describe('Reactivity', () => {
           it('should react to loading signal changes', () => {
                setInfo({ walletName: 'Test', mode: 'setDid', didCount: 1, existingDid: [mockDid] });
-               component.loading.set(true);
+               fixture.componentRef.setInput('loading', true);
                fixture.detectChanges();
                expect(fixture.nativeElement.textContent).toContain('Loading DID...');
 
-               component.loading.set(false);
+               fixture.componentRef.setInput('loading', false);
                fixture.detectChanges();
                expect(fixture.nativeElement.textContent).not.toContain('Loading DID...');
           });

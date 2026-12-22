@@ -466,8 +466,8 @@ describe('AmmSummaryComponent', () => {
           it('should wire (sortChange) to onSortChange', () => {
                spyOn(component, 'onSortChange');
                const sort = fixture.debugElement.query(By.directive(StubSortControlComponent));
-               sort.componentInstance.sortChange.emit({ sortKey: 'fee', direction: 'desc' });
-               expect(component.onSortChange).toHaveBeenCalledWith({ sortKey: 'fee', direction: 'desc' });
+               sort.componentInstance.sortChange.emit({ key: 'tradingFee', direction: 'desc' });
+               expect(component.onSortChange).toHaveBeenCalledWith({ key: 'tradingFee', direction: 'desc' });
           });
      });
 
@@ -917,7 +917,7 @@ describe('AmmSummaryComponent', () => {
           it('should return inactive styling for a non-active filter', () => {
                const firstKey = component.quickFilters[0]?.key;
                if (firstKey) {
-                    component.setQuickFilter('');
+                    component.setQuickFilter('all');
                     const cls = component.getQuickFilterClass(firstKey);
                     expect(cls).not.toContain('bg-green');
                }
@@ -927,7 +927,7 @@ describe('AmmSummaryComponent', () => {
      describe('hasActiveFilters', () => {
           it('should return false when no filters are active', () => {
                component.searchQuery.set('');
-               component.activeQuickFilter.set(null);
+               component.activeQuickFilter.set('all');
                expect(component.hasActiveFilters()).toBeFalse();
           });
 
@@ -962,12 +962,12 @@ describe('AmmSummaryComponent', () => {
 
      describe('onSortChange', () => {
           it('should update sortBy', () => {
-               component.onSortChange({ sortKey: 'fee', direction: 'asc' });
-               expect(component.sortBy()).toBe('fee');
+               component.onSortChange({ key: 'tradingFee', direction: 'asc' });
+               expect(component.sortBy()).toBe('tradingFee');
           });
 
           it('should update sortDirection', () => {
-               component.onSortChange({ sortKey: 'fee', direction: 'desc' });
+               component.onSortChange({ key: 'tradingFee', direction: 'desc' });
                expect(component.sortDirection()).toBe('desc');
           });
      });
@@ -1122,9 +1122,9 @@ describe('AmmSummaryComponent', () => {
           });
 
           it('should handle rapid sort changes', () => {
-               component.onSortChange({ sortKey: 'fee', direction: 'asc' });
-               component.onSortChange({ sortKey: 'lp', direction: 'desc' });
-               expect(component.sortBy()).toBe('lp');
+               component.onSortChange({ key: 'tradingFee', direction: 'asc' });
+               component.onSortChange({ key: 'lpTokens', direction: 'desc' });
+               expect(component.sortBy()).toBe('lpTokens');
                expect(component.sortDirection()).toBe('desc');
           });
 

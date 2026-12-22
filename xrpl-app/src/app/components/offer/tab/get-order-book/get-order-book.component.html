@@ -5,31 +5,44 @@
 
 <div class="card-stack card-stack--flush card-stack--divided">
      <div class="card-section card-section--divided">
-          <div class="stack">
+          <div class="stack" style="padding-top: 0">
                <!-- @if (offerStoreService.isOrderBookLoading()) {
                <p class="mb-3 text-xs text-blue-600">Loading the latest order book...</p>
                } -->
-               <div class="flex flex-col gap-3 border-b border-gray-100 pb-4 sm:flex-row sm:items-center sm:justify-between">
+               <div class="order-direction-header flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
                     <div>
                          <h3 class="text-sm font-semibold text-gray-900">Order direction</h3>
                          <p class="text-xs text-gray-500">Choose whether you are buying or selling.</p>
                     </div>
-                    <div class="flex items-center gap-3 self-start rounded-full bg-gray-100 px-3 py-2 sm:self-auto">
-                         <span class="text-sm font-medium text-gray-700">Sell XRP</span>
+                    <div role="radiogroup" aria-label="Order direction" class="inline-flex self-start rounded-lg border border-gray-200 bg-gray-100 p-1 sm:self-auto">
                          <button
                               type="button"
-                              role="switch"
-                              [attr.aria-checked]="offerStoreService.weWantCurrency() === 'XRP'"
-                              aria-label="Switch between buying and selling"
+                              role="radio"
+                              [attr.aria-checked]="offerStoreService.weWantCurrency() !== 'XRP'"
                               [disabled]="orderSwitchDisabled()"
-                              class="relative inline-flex h-6 w-11 shrink-0 cursor-pointer rounded-full border-2 border-transparent transition-colors focus:outline-none focus:ring-2 focus:ring-blue-500 focus:ring-offset-2 disabled:cursor-not-allowed disabled:opacity-50"
-                              [class.bg-blue-600]="vm.weWantCurrency() === 'XRP'"
-                              [class.bg-gray-300]="vm.weWantCurrency() !== 'XRP'"
-                              (click)="invertOrder.emit()"
+                              (click)="offerStoreService.weWantCurrency() === 'XRP' ? invertOrder.emit() : null"
+                              class="rounded-md px-3 py-1.5 text-sm font-medium transition-colors disabled:cursor-not-allowed disabled:opacity-50"
+                              [class.bg-white]="offerStoreService.weWantCurrency() !== 'XRP'"
+                              [class.text-green-700]="offerStoreService.weWantCurrency() !== 'XRP'"
+                              [class.shadow-sm]="offerStoreService.weWantCurrency() !== 'XRP'"
+                              [class.text-gray-600]="offerStoreService.weWantCurrency() === 'XRP'"
                          >
-                              <span aria-hidden="true" class="pointer-events-none inline-block h-5 w-5 transform rounded-full bg-white shadow ring-0 transition" [class.translate-x-5]="vm.weWantCurrency() === 'XRP'" [class.translate-x-0]="vm.weWantCurrency() !== 'XRP'"></span>
+                              Sell XRP
                          </button>
-                         <span class="text-sm font-medium text-gray-700">Buy XRP</span>
+                         <button
+                              type="button"
+                              role="radio"
+                              [attr.aria-checked]="offerStoreService.weWantCurrency() === 'XRP'"
+                              [disabled]="orderSwitchDisabled()"
+                              (click)="offerStoreService.weWantCurrency() !== 'XRP' ? invertOrder.emit() : null"
+                              class="rounded-md px-3 py-1.5 text-sm font-medium transition-colors disabled:cursor-not-allowed disabled:opacity-50"
+                              [class.bg-white]="offerStoreService.weWantCurrency() === 'XRP'"
+                              [class.text-blue-700]="offerStoreService.weWantCurrency() === 'XRP'"
+                              [class.shadow-sm]="offerStoreService.weWantCurrency() === 'XRP'"
+                              [class.text-gray-600]="offerStoreService.weWantCurrency() !== 'XRP'"
+                         >
+                              Buy XRP
+                         </button>
                     </div>
                </div>
 

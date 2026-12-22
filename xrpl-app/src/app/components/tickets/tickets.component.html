@@ -30,7 +30,9 @@
                }
 
                <!-- Transaction Options -->
+               @if (shouldShowTransactionOptions()) {
                <app-transaction-options [showWhenTab]="['createTicket', 'deleteTicket']" [activeTab]="viewModel.activeTab" [multiSigningEnabled]="accountConfiguratorStoreService.multiSigningEnabled()" [regularKeySigningEnabled]="accountConfiguratorStoreService.regularKeySigningEnabled()"> </app-transaction-options>
+               }
 
                <!-- Action Buttons -->
                <div class="main-button-section">

@@ -363,7 +363,7 @@ describe('AccountChangesFiltersComponent', () => {
           });
 
           it('should mark the active direction with aria-pressed true', () => {
-               store.direction.set('in');
+               store.direction.set('incoming');
                fixture.detectChanges();
 
                const buttons: NodeListOf<HTMLButtonElement> = fixture.nativeElement.querySelectorAll('.direction-option');
@@ -399,7 +399,7 @@ describe('AccountChangesFiltersComponent', () => {
                input.value = '5';
                input.dispatchEvent(new Event('input'));
 
-               expect(component.setChangeRangeBound).toHaveBeenCalledWith('min', '5');
+               expect(component.setChangeRangeBound).toHaveBeenCalledWith('min', 5);
           });
 
           it('should call setChangeRangeBound when max change input changes', () => {
@@ -410,7 +410,7 @@ describe('AccountChangesFiltersComponent', () => {
                input.value = '10';
                input.dispatchEvent(new Event('input'));
 
-               expect(component.setChangeRangeBound).toHaveBeenCalledWith('max', '10');
+               expect(component.setChangeRangeBound).toHaveBeenCalledWith('max', 10);
           });
 
           it('should bind min and max fee inputs to store values', () => {
@@ -430,7 +430,7 @@ describe('AccountChangesFiltersComponent', () => {
                input.value = '0.2';
                input.dispatchEvent(new Event('input'));
 
-               expect(component.setFeeRangeBound).toHaveBeenCalledWith('min', '0.2');
+               expect(component.setFeeRangeBound).toHaveBeenCalledWith('min', 0.2);
           });
 
           it('should call setFeeRangeBound when max fee input changes', () => {
@@ -441,7 +441,7 @@ describe('AccountChangesFiltersComponent', () => {
                input.value = '0.8';
                input.dispatchEvent(new Event('input'));
 
-               expect(component.setFeeRangeBound).toHaveBeenCalledWith('max', '0.8');
+               expect(component.setFeeRangeBound).toHaveBeenCalledWith('max', 0.8);
           });
 
           it('should render the matched and loaded counts', () => {
@@ -471,12 +471,12 @@ describe('AccountChangesFiltersComponent', () => {
           it('should render the load more button only when hasMoreData is true', () => {
                store.hasMoreData.set(true);
                fixture.detectChanges();
-               const buttons = Array.from(fixture.nativeElement.querySelectorAll('button'));
+               const buttons = (Array.from(fixture.nativeElement.querySelectorAll('button')) as HTMLButtonElement[]) as HTMLButtonElement[];
                expect(buttons.some(b => b.textContent?.includes('Load more history'))).toBeTrue();
 
                store.hasMoreData.set(false);
                fixture.detectChanges();
-               const buttonsAfter = Array.from(fixture.nativeElement.querySelectorAll('button'));
+               const buttonsAfter = (Array.from(fixture.nativeElement.querySelectorAll('button')) as HTMLButtonElement[]) as HTMLButtonElement[];
                expect(buttonsAfter.some(b => b.textContent?.includes('Load more history'))).toBeFalse();
           });
 
@@ -485,7 +485,7 @@ describe('AccountChangesFiltersComponent', () => {
                fixture.detectChanges();
                spyOn(component.loadMore, 'emit');
 
-               const btn: HTMLButtonElement = Array.from(fixture.nativeElement.querySelectorAll('button')).find(b => b.textContent?.includes('Load more history')) as HTMLButtonElement;
+               const btn: HTMLButtonElement = ((Array.from(fixture.nativeElement.querySelectorAll('button')) as HTMLButtonElement[]) as HTMLButtonElement[]).find(b => b.textContent?.includes('Load more history')) as HTMLButtonElement;
                btn.click();
 
                expect(component.loadMore.emit).toHaveBeenCalled();
@@ -496,7 +496,7 @@ describe('AccountChangesFiltersComponent', () => {
                store.loadingMore.set(true);
                fixture.detectChanges();
 
-               const btn: HTMLButtonElement = Array.from(fixture.nativeElement.querySelectorAll('button')).find(b => b.textContent?.includes('Loading')) as HTMLButtonElement;
+               const btn: HTMLButtonElement = ((Array.from(fixture.nativeElement.querySelectorAll('button')) as HTMLButtonElement[]) as HTMLButtonElement[]).find(b => b.textContent?.includes('Loading')) as HTMLButtonElement;
                expect(btn.disabled).toBeTrue();
           });
 
@@ -504,7 +504,7 @@ describe('AccountChangesFiltersComponent', () => {
                fixture.detectChanges();
                spyOn(component, 'onRefresh');
 
-               const btn: HTMLButtonElement = Array.from(fixture.nativeElement.querySelectorAll('button')).find(b => b.textContent?.trim() === 'Refresh') as HTMLButtonElement;
+               const btn: HTMLButtonElement = ((Array.from(fixture.nativeElement.querySelectorAll('button')) as HTMLButtonElement[]) as HTMLButtonElement[]).find(b => b.textContent?.trim() === 'Refresh') as HTMLButtonElement;
                btn.click();
 
                expect(component.onRefresh).toHaveBeenCalled();
@@ -514,14 +514,14 @@ describe('AccountChangesFiltersComponent', () => {
                store.loadingInitial.set(true);
                fixture.detectChanges();
 
-               const btn: HTMLButtonElement = Array.from(fixture.nativeElement.querySelectorAll('button')).find(b => b.textContent?.includes('Loading')) as HTMLButtonElement;
+               const btn: HTMLButtonElement = ((Array.from(fixture.nativeElement.querySelectorAll('button')) as HTMLButtonElement[]) as HTMLButtonElement[]).find(b => b.textContent?.includes('Loading')) as HTMLButtonElement;
                expect(btn.disabled).toBeTrue();
           });
 
           it('should disable clear all button when there are no active filters', () => {
                fixture.detectChanges();
 
-               const btn: HTMLButtonElement = Array.from(fixture.nativeElement.querySelectorAll('button')).find(b => b.textContent?.trim() === 'Clear All Fields') as HTMLButtonElement;
+               const btn: HTMLButtonElement = ((Array.from(fixture.nativeElement.querySelectorAll('button')) as HTMLButtonElement[]) as HTMLButtonElement[]).find(b => b.textContent?.trim() === 'Clear All Fields') as HTMLButtonElement;
                expect(btn.disabled).toBeTrue();
           });
 
@@ -529,7 +529,7 @@ describe('AccountChangesFiltersComponent', () => {
                store.filterValue.set('abc');
                fixture.detectChanges();
 
-               const btn: HTMLButtonElement = Array.from(fixture.nativeElement.querySelectorAll('button')).find(b => b.textContent?.trim() === 'Clear All Fields') as HTMLButtonElement;
+               const btn: HTMLButtonElement = ((Array.from(fixture.nativeElement.querySelectorAll('button')) as HTMLButtonElement[]) as HTMLButtonElement[]).find(b => b.textContent?.trim() === 'Clear All Fields') as HTMLButtonElement;
                expect(btn.disabled).toBeFalse();
           });
 
@@ -538,7 +538,7 @@ describe('AccountChangesFiltersComponent', () => {
                fixture.detectChanges();
                spyOn(component, 'clearAll');
 
-               const btn: HTMLButtonElement = Array.from(fixture.nativeElement.querySelectorAll('button')).find(b => b.textContent?.trim() === 'Clear All Fields') as HTMLButtonElement;
+               const btn: HTMLButtonElement = ((Array.from(fixture.nativeElement.querySelectorAll('button')) as HTMLButtonElement[]) as HTMLButtonElement[]).find(b => b.textContent?.trim() === 'Clear All Fields') as HTMLButtonElement;
                btn.click();
 
                expect(component.clearAll).toHaveBeenCalled();
@@ -571,8 +571,8 @@ describe('AccountChangesFiltersComponent', () => {
 
      describe('setDirection', () => {
           it('should set direction field in store', () => {
-               component.setDirection('in');
-               expect(store.setField).toHaveBeenCalledWith('direction', 'in');
+               component.setDirection('incoming');
+               expect(store.setField).toHaveBeenCalledWith('direction', 'incoming');
           });
 
           it('should handle the all option', () => {
@@ -583,7 +583,7 @@ describe('AccountChangesFiltersComponent', () => {
 
      describe('setTransactionType', () => {
           it('should set transactionType from selected item value', () => {
-               component.setTransactionType({ value: 'Payment', label: 'Payment' });
+               component.setTransactionType({ id: 'Payment', display: 'Payment' });
                expect(store.setField).toHaveBeenCalledWith('transactionType', 'Payment');
           });
 
@@ -600,7 +600,7 @@ describe('AccountChangesFiltersComponent', () => {
 
      describe('setCurrency', () => {
           it('should set currency from selected item value', () => {
-               component.setCurrency({ value: 'XRP', label: 'XRP' });
+               component.setCurrency({ id: 'XRP', display: 'XRP' });
                expect(store.setField).toHaveBeenCalledWith('currency', 'XRP');
           });
 
@@ -632,7 +632,7 @@ describe('AccountChangesFiltersComponent', () => {
 
           it('should coerce numeric string input to a number', () => {
                store.changeRange.set({ min: null, max: null });
-               component.setChangeRangeBound('min', '3.5');
+               component.setChangeRangeBound('min', 3.5);
 
                expect(store.setField).toHaveBeenCalledWith('changeRange', { min: 3.5, max: null });
           });
@@ -708,17 +708,17 @@ describe('AccountChangesFiltersComponent', () => {
           it('should include a filter for filterValue', () => {
                store.filterValue.set('abc');
                const filters = component.activeFilters();
-               expect(filters.some(f => f.key === 'filterValue')).toBeTrue();
+               expect(filters.some(f => f.key === 'search')).toBeTrue();
           });
 
           it('should include a filter for dateRange', () => {
                store.dateRange.set({ start: new Date(), end: null });
                const filters = component.activeFilters();
-               expect(filters.some(f => f.key === 'dateRange')).toBeTrue();
+               expect(filters.some(f => f.key === 'date')).toBeTrue();
           });
 
           it('should include a filter for direction when not all', () => {
-               store.direction.set('in');
+               store.direction.set('incoming');
                const filters = component.activeFilters();
                expect(filters.some(f => f.key === 'direction')).toBeTrue();
           });
@@ -732,7 +732,7 @@ describe('AccountChangesFiltersComponent', () => {
           it('should include a filter for transactionType when set', () => {
                store.transactionType.set('Payment');
                const filters = component.activeFilters();
-               expect(filters.some(f => f.key === 'transactionType')).toBeTrue();
+               expect(filters.some(f => f.key === 'type')).toBeTrue();
           });
 
           it('should include a filter for currency when set', () => {
@@ -744,19 +744,19 @@ describe('AccountChangesFiltersComponent', () => {
           it('should include a filter for changeRange when min or max set', () => {
                store.changeRange.set({ min: 1, max: null });
                const filters = component.activeFilters();
-               expect(filters.some(f => f.key === 'changeRange')).toBeTrue();
+               expect(filters.some(f => f.key === 'change')).toBeTrue();
           });
 
           it('should include a filter for feeRange when min or max set', () => {
                store.feeRange.set({ min: 0.1, max: null });
                const filters = component.activeFilters();
-               expect(filters.some(f => f.key === 'feeRange')).toBeTrue();
+               expect(filters.some(f => f.key === 'fee')).toBeTrue();
           });
 
           it('should have non-empty labels for all active filters', () => {
                store.filterValue.set('abc');
                store.dateRange.set({ start: new Date(), end: null });
-               store.direction.set('in');
+               store.direction.set('incoming');
                store.transactionType.set('Payment');
                store.currency.set('XRP');
                store.changeRange.set({ min: 1, max: null });
@@ -770,12 +770,12 @@ describe('AccountChangesFiltersComponent', () => {
 
      describe('clearActiveFilter', () => {
           it('should clear filterValue when key is filterValue', () => {
-               component.clearActiveFilter('filterValue');
+               component.clearActiveFilter('search');
                expect(store.setField).toHaveBeenCalledWith('filterValue', '');
           });
 
           it('should clear dateRange when key is dateRange', () => {
-               component.clearActiveFilter('dateRange');
+               component.clearActiveFilter('date');
                expect(store.setField).toHaveBeenCalledWith('dateRange', { start: null, end: null });
           });
 
@@ -785,7 +785,7 @@ describe('AccountChangesFiltersComponent', () => {
           });
 
           it('should clear transactionType when key is transactionType', () => {
-               component.clearActiveFilter('transactionType');
+               component.clearActiveFilter('type');
                expect(store.setField).toHaveBeenCalledWith('transactionType', '');
           });
 
@@ -795,17 +795,17 @@ describe('AccountChangesFiltersComponent', () => {
           });
 
           it('should reset changeRange when key is changeRange', () => {
-               component.clearActiveFilter('changeRange');
+               component.clearActiveFilter('change');
                expect(store.setField).toHaveBeenCalledWith('changeRange', { min: null, max: null });
           });
 
           it('should reset feeRange when key is feeRange', () => {
-               component.clearActiveFilter('feeRange');
+               component.clearActiveFilter('fee');
                expect(store.setField).toHaveBeenCalledWith('feeRange', { min: null, max: null });
           });
 
           it('should not throw for unknown keys', () => {
-               expect(() => component.clearActiveFilter('unknown')).not.toThrow();
+               expect(() => component.clearActiveFilter('unknown' as any)).not.toThrow();
           });
      });
 
@@ -834,24 +834,28 @@ describe('AccountChangesFiltersComponent', () => {
                viewModel.transactionTypes.set(['Payment', 'OfferCreate']);
                const items = component.transactionTypeItems();
                expect(items.length).toBe(2);
-               expect(items[0].value).toBe('Payment');
-               expect(items[0].label).toBe('Payment');
+               expect(items[0].id).toBe('');
+               expect(items[0].display).toBe('All types');
+               expect(items[1].id).toBe('Payment');
+               expect(items[1].display).toBe('Payment');
           });
 
           it('should map viewModel currencies to dropdown items', () => {
                viewModel.currencies.set(['XRP', 'USD']);
                const items = component.currencyItems();
                expect(items.length).toBe(2);
-               expect(items[0].value).toBe('XRP');
-               expect(items[0].label).toBe('XRP');
+               expect(items[0].id).toBe('');
+               expect(items[0].display).toBe('All currencies');
+               expect(items[1].id).toBe('XRP');
+               expect(items[1].display).toBe('XRP');
           });
 
           it('should return empty array when viewModel lists are empty', () => {
                viewModel.transactionTypes.set([]);
                viewModel.currencies.set([]);
 
-               expect(component.transactionTypeItems()).toEqual([]);
-               expect(component.currencyItems()).toEqual([]);
+               expect(component.transactionTypeItems()).toEqual([{ id: '', display: 'All types' }]);
+               expect(component.currencyItems()).toEqual([{ id: '', display: 'All currencies' }]);
           });
      });
 
@@ -862,7 +866,7 @@ describe('AccountChangesFiltersComponent', () => {
 
                const item = component.selectedTransactionTypeItem();
                expect(item).toBeTruthy();
-               expect(item!.value).toBe('Payment');
+               expect(item!.id).toBe('Payment');
           });
 
           it('should return null when no transactionType is selected', () => {
@@ -885,7 +889,7 @@ describe('AccountChangesFiltersComponent', () => {
 
                const item = component.selectedCurrencyItem();
                expect(item).toBeTruthy();
-               expect(item!.value).toBe('XRP');
+               expect(item!.id).toBe('XRP');
           });
 
           it('should return null when no currency is selected', () => {
@@ -1057,7 +1061,7 @@ describe('AccountChangesFiltersComponent', () => {
                store.loadingMore.set(false);
                fixture.detectChanges();
 
-               const btn: HTMLButtonElement = Array.from(fixture.nativeElement.querySelectorAll('button')).find(b => b.textContent?.includes('Load more history')) as HTMLButtonElement;
+               const btn: HTMLButtonElement = (Array.from(fixture.nativeElement.querySelectorAll('button')) as HTMLButtonElement[]).find(b => b.textContent?.includes('Load more history')) as HTMLButtonElement;
                expect(btn).toBeTruthy();
           });
 
@@ -1065,7 +1069,7 @@ describe('AccountChangesFiltersComponent', () => {
                store.loadingInitial.set(true);
                fixture.detectChanges();
 
-               const btn: HTMLButtonElement = Array.from(fixture.nativeElement.querySelectorAll('button')).find(b => b.textContent?.includes('Loading')) as HTMLButtonElement;
+               const btn: HTMLButtonElement = (Array.from(fixture.nativeElement.querySelectorAll('button')) as HTMLButtonElement[]).find(b => b.textContent?.includes('Loading')) as HTMLButtonElement;
                expect(btn).toBeTruthy();
           });
      });

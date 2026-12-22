@@ -896,13 +896,13 @@ describe('AccountConfiguratorSummaryComponent', () => {
                     hasSpecialConfig: true,
                     hasIrreversible: false,
                     configItems: [
-                         { id: 1, text: 'Require Destination Tag' },
-                         { id: 2, text: 'Global Freeze' },
+                         { id: '1', text: 'Require Destination Tag' },
+                         { id: '2', text: 'Global Freeze' },
                     ],
                });
 
                component.searchQuery.set('FREEZE');
-               expect(component.filteredConfigItems().map(i => i.id)).toEqual([2]);
+               expect(component.filteredConfigItems().map(i => i.id)).toEqual(['2']);
           });
 
           it('should filter by id', () => {
@@ -1211,4 +1211,4 @@ describe('AccountConfiguratorSummaryComponent', () => {
                expect(() => fixture.destroy()).not.toThrow();
           });
      });
-};);
+});

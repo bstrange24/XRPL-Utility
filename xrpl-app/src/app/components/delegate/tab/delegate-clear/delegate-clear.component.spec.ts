@@ -230,28 +230,28 @@ describe('DelegateClearComponent', () => {
           });
 
           it('should apply delegation-card-selected class when selected', () => {
-               component.selectedDestination.set('rDelegateAddress1');
+               fixture.componentRef.setInput('selectedDestination', 'rDelegateAddress1'); fixture.detectChanges();
                fixture.detectChanges();
                const card: HTMLElement = fixture.nativeElement.querySelector('.delegation-card');
                expect(card.classList.contains('delegation-card-selected')).toBeTrue();
           });
 
           it('should set aria-checked to true when selected', () => {
-               component.selectedDestination.set('rDelegateAddress1');
+               fixture.componentRef.setInput('selectedDestination', 'rDelegateAddress1'); fixture.detectChanges();
                fixture.detectChanges();
                const card: HTMLElement = fixture.nativeElement.querySelector('.delegation-card');
                expect(card.getAttribute('aria-checked')).toBe('true');
           });
 
           it('should set radio checked to true when selected', () => {
-               component.selectedDestination.set('rDelegateAddress1');
+               fixture.componentRef.setInput('selectedDestination', 'rDelegateAddress1'); fixture.detectChanges();
                fixture.detectChanges();
                const radio: HTMLInputElement = fixture.nativeElement.querySelector('input[type="radio"]');
                expect(radio.checked).toBeTrue();
           });
 
           it('should not select a delegation with a different address', () => {
-               component.selectedDestination.set('rOtherAddress');
+               fixture.componentRef.setInput('selectedDestination', 'rOtherAddress'); fixture.detectChanges();
                fixture.detectChanges();
                const card: HTMLElement = fixture.nativeElement.querySelector('.delegation-card');
                expect(card.classList.contains('delegation-card-selected')).toBeFalse();
@@ -269,30 +269,30 @@ describe('DelegateClearComponent', () => {
           });
 
           it('should emit delegationSelected with the delegation address when clicked', () => {
-               spyOn(component.delegationSelected, 'emit');
-               component.toggleDelegation(mockDelegation);
-               expect(component.delegationSelected.emit).toHaveBeenCalledWith('rDelegateAddress1');
+               spyOn(component.destinationChange, 'emit');
+               component.toggleDelegation(mockDelegation as any);
+               expect(component.destinationChange.emit).toHaveBeenCalledWith('rDelegateAddress1');
           });
 
           it('should emit delegationSelected when the card is clicked', () => {
-               spyOn(component.delegationSelected, 'emit');
+               spyOn(component.destinationChange, 'emit');
                const card: HTMLElement = fixture.nativeElement.querySelector('.delegation-card');
                card.click();
-               expect(component.delegationSelected.emit).toHaveBeenCalledWith('rDelegateAddress1');
+               expect(component.destinationChange.emit).toHaveBeenCalledWith('rDelegateAddress1');
           });
 
           it('should emit delegationSelected on Enter keydown', () => {
-               spyOn(component.delegationSelected, 'emit');
+               spyOn(component.destinationChange, 'emit');
                const card: HTMLElement = fixture.nativeElement.querySelector('.delegation-card');
                card.dispatchEvent(new KeyboardEvent('keydown', { key: 'Enter', bubbles: true }));
-               expect(component.delegationSelected.emit).toHaveBeenCalledWith('rDelegateAddress1');
+               expect(component.destinationChange.emit).toHaveBeenCalledWith('rDelegateAddress1');
           });
 
           it('should emit delegationSelected on Space keydown', () => {
-               spyOn(component.delegationSelected, 'emit');
+               spyOn(component.destinationChange, 'emit');
                const card: HTMLElement = fixture.nativeElement.querySelector('.delegation-card');
                card.dispatchEvent(new KeyboardEvent('keydown', { key: ' ', bubbles: true }));
-               expect(component.delegationSelected.emit).toHaveBeenCalledWith('rDelegateAddress1');
+               expect(component.destinationChange.emit).toHaveBeenCalledWith('rDelegateAddress1');
           });
      });
 
@@ -327,28 +327,28 @@ describe('DelegateClearComponent', () => {
           });
 
           it('should render a label chip when the delegation is selected', () => {
-               component.selectedDestination.set('rDelegateAddress1');
+               fixture.componentRef.setInput('selectedDestination', 'rDelegateAddress1'); fixture.detectChanges();
                fixture.detectChanges();
                const labels = fixture.nativeElement.querySelectorAll('label.permission-chip');
                expect(labels.length).toBe(2);
           });
 
           it('should not render a plain span chip when the delegation is selected', () => {
-               component.selectedDestination.set('rDelegateAddress1');
+               fixture.componentRef.setInput('selectedDestination', 'rDelegateAddress1'); fixture.detectChanges();
                fixture.detectChanges();
                const spans = fixture.nativeElement.querySelectorAll('span.permission-chip');
                expect(spans.length).toBe(0);
           });
 
           it('should render a checkbox inside each label chip when the delegation is selected', () => {
-               component.selectedDestination.set('rDelegateAddress1');
+               fixture.componentRef.setInput('selectedDestination', 'rDelegateAddress1'); fixture.detectChanges();
                fixture.detectChanges();
                const checkboxes = fixture.nativeElement.querySelectorAll('label.permission-chip input[type="checkbox"]');
                expect(checkboxes.length).toBe(2);
           });
 
           it('should hide the checkbox input', () => {
-               component.selectedDestination.set('rDelegateAddress1');
+               fixture.componentRef.setInput('selectedDestination', 'rDelegateAddress1'); fixture.detectChanges();
                fixture.detectChanges();
                const checkbox: HTMLInputElement = fixture.nativeElement.querySelector('label.permission-chip input[type="checkbox"]');
                expect(checkbox.classList.contains('hidden')).toBeTrue();
@@ -362,7 +362,7 @@ describe('DelegateClearComponent', () => {
      describe('Permission selection state', () => {
           beforeEach(() => {
                fixture.componentRef.setInput('delegations', [mockDelegation]);
-               component.selectedDestination.set('rDelegateAddress1');
+               fixture.componentRef.setInput('selectedDestination', 'rDelegateAddress1'); fixture.detectChanges();
                fixture.detectChanges();
           });
 
@@ -416,16 +416,16 @@ describe('DelegateClearComponent', () => {
      describe('actionToggle', () => {
           beforeEach(() => {
                fixture.componentRef.setInput('delegations', [mockDelegation]);
-               component.selectedDestination.set('rDelegateAddress1');
+               fixture.componentRef.setInput('selectedDestination', 'rDelegateAddress1'); fixture.detectChanges();
                fixture.detectChanges();
           });
 
           it('should emit actionToggle when a checkbox changes', () => {
                spyOn(component.actionToggle, 'emit');
-               spyOn(component, 'actionIdFor').and.returnValue('1');
+               spyOn(component, 'actionIdFor').and.returnValue(1);
                const checkbox: HTMLInputElement = fixture.nativeElement.querySelector('label.permission-chip input[type="checkbox"]');
                checkbox.dispatchEvent(new Event('change'));
-               expect(component.actionToggle.emit).toHaveBeenCalledWith('1');
+               expect(component.actionToggle.emit).toHaveBeenCalledWith(1);
           });
 
           it('should not emit actionToggle when actionIdFor returns null', () => {
@@ -452,18 +452,18 @@ describe('DelegateClearComponent', () => {
 
      describe('isDelegationSelected', () => {
           it('should return true when selectedDestination matches the delegation address', () => {
-               component.selectedDestination.set('rDelegateAddress1');
-               expect(component.isDelegationSelected(mockDelegation)).toBeTrue();
+               fixture.componentRef.setInput('selectedDestination', 'rDelegateAddress1'); fixture.detectChanges();
+               expect(component.isDelegationSelected(mockDelegation as any)).toBeTrue();
           });
 
           it('should return false when selectedDestination does not match', () => {
-               component.selectedDestination.set('rOther');
-               expect(component.isDelegationSelected(mockDelegation)).toBeFalse();
+               fixture.componentRef.setInput('selectedDestination', 'rOther'); fixture.detectChanges();
+               expect(component.isDelegationSelected(mockDelegation as any)).toBeFalse();
           });
 
           it('should return false when selectedDestination is empty', () => {
-               component.selectedDestination.set('');
-               expect(component.isDelegationSelected(mockDelegation)).toBeFalse();
+               fixture.componentRef.setInput('selectedDestination', ''); fixture.detectChanges();
+               expect(component.isDelegationSelected(mockDelegation as any)).toBeFalse();
           });
      });
 
@@ -473,17 +473,17 @@ describe('DelegateClearComponent', () => {
 
      describe('isPermissionSelected', () => {
           it('should return true when the permission value is selected', () => {
-               component.selectedActions.set(['Payment']);
+               fixture.componentRef.setInput('actions', [{ id: 1, key: 'Payment', txType: 'Payment', description: '' }]); fixture.componentRef.setInput('selectedActions', new Set([1])); fixture.detectChanges();
                expect(component.isPermissionSelected('Payment')).toBeTrue();
           });
 
           it('should return false when the permission value is not selected', () => {
-               component.selectedActions.set(['TrustSet']);
+               fixture.componentRef.setInput('actions', [{ id: 2, key: 'TrustSet', txType: 'TrustSet', description: '' }]); fixture.componentRef.setInput('selectedActions', new Set([2])); fixture.detectChanges();
                expect(component.isPermissionSelected('Payment')).toBeFalse();
           });
 
           it('should return false when selectedActions is empty', () => {
-               component.selectedActions.set([]);
+               fixture.componentRef.setInput('selectedActions', new Set<number>()); fixture.detectChanges();
                expect(component.isPermissionSelected('Payment')).toBeFalse();
           });
      });
@@ -524,17 +524,17 @@ describe('DelegateClearComponent', () => {
                fixture.detectChanges();
                expect(fixture.nativeElement.querySelector('label.permission-chip')).toBeNull();
 
-               component.selectedDestination.set('rDelegateAddress1');
+               fixture.componentRef.setInput('selectedDestination', 'rDelegateAddress1'); fixture.detectChanges();
                fixture.detectChanges();
                expect(fixture.nativeElement.querySelector('label.permission-chip')).toBeTruthy();
           });
 
           it('should re-render when selectedActions changes', () => {
                fixture.componentRef.setInput('delegations', [mockDelegation]);
-               component.selectedDestination.set('rDelegateAddress1');
+               fixture.componentRef.setInput('selectedDestination', 'rDelegateAddress1'); fixture.detectChanges();
                fixture.detectChanges();
 
-               component.selectedActions.set(['Payment']);
+               fixture.componentRef.setInput('actions', [{ id: 1, key: 'Payment', txType: 'Payment', description: '' }]); fixture.componentRef.setInput('selectedActions', new Set([1])); fixture.detectChanges();
                fixture.detectChanges();
                // Permission selection affects the check icon rendering
                expect(fixture.nativeElement.querySelector('label.permission-chip')).toBeTruthy();

@@ -95,13 +95,14 @@ describe('NftOffersOrchestratorService', () => {
           mockToastService = jasmine.createSpyObj('ToastService', ['success', 'error']);
           mockChecksTransactionBuilderService = jasmine.createSpyObj('ChecksTransactionBuilderService', ['someMethod']);
           mockTransactionOptionalFieldsService = jasmine.createSpyObj('TransactionOptionalFieldsService', ['setTxOptionalFields']);
-          mockSufficentAccountBalanceService = jasmine.createSpyObj('SufficentAccountBalanceService', ['checkXrpBalance']);
+          mockSufficentAccountBalanceService = jasmine.createSpyObj('SufficentAccountBalanceService', ['checkXrpBalance', 'checkIouTrustlineExists']);
           mockXrplTransactionOrchestratorService = jasmine.createSpyObj('XrplTransactionOrchestratorService', ['executeTx']);
           mockNftTransactionBuilderService = jasmine.createSpyObj('NftTransactionBuilderService', ['buildBuyNftDataTx', 'buildSellNftDataTx', 'buildCancelNftOfferDataTx']);
 
           mockTxEnvironmentService.prepareTxEnvironment.and.resolveTo(mockEnv);
           mockValidator.validate.and.resolveTo([]);
           mockSufficentAccountBalanceService.checkXrpBalance.and.resolveTo({ success: true, error: '' });
+          mockSufficentAccountBalanceService.checkIouTrustlineExists.and.resolveTo({ success: true, error: '' });
           mockXrplTransactionOrchestratorService.executeTx.and.resolveTo({
                success: true,
                hash: 'txHash123',

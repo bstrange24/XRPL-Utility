@@ -17,7 +17,7 @@ const BATCH_MODE_FLAGS: Record<BatchMode, xrpl.BatchFlags> = {
 };
 
 const INNER_BATCH_FLAG = 0x40000000;
-const BUILDER_MANAGED_FIELDS = ['Account', 'Sequence', 'TicketSequence', 'Fee', 'SigningPubKey', 'TxnSignature', 'Signers', 'BatchSigners'];
+const BUILDER_MANAGED_FIELDS = ['Account', 'Fee', 'SigningPubKey', 'TxnSignature', 'Signers', 'BatchSigners'];
 
 function isRecord(value: unknown): value is Record<string, unknown> {
      return typeof value === 'object' && value !== null && !Array.isArray(value);
@@ -59,6 +59,8 @@ export function createBatchTransaction(account: string, mode: BatchMode, innerTr
                ...transaction,
                Account: account,
                Flags: (flags | INNER_BATCH_FLAG) >>> 0,
+               Fee: '0',
+               SigningPubKey: '',
           } as xrpl.Batch['RawTransactions'][number]['RawTransaction'];
 
           return { RawTransaction: rawTransaction };

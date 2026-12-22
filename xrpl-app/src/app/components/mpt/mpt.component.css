@@ -52,6 +52,14 @@
      box-shadow: none !important;
 }
 
+:host ::ng-deep app-mpt-authorize-unauthorize .card-base,
+:host ::ng-deep app-mpt-lock-unlock .card-base {
+     border-bottom: 0 !important;
+     margin-bottom: 0 !important;
+     padding-left: 20px !important;
+     padding-right: 20px !important;
+}
+
 :host ::ng-deep app-mpt-update .card-base,
 :host ::ng-deep app-mpt-confidential .card-base {
      margin-bottom: 1rem;

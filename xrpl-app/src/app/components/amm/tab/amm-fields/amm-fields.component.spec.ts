@@ -307,29 +307,24 @@ describe('AmmFieldsComponent', () => {
                expect(fixture.nativeElement.textContent).toContain('Select whether to deposit or withdraw assets from the AMM.');
           });
 
-          it('should render the deposit radio input', () => {
-               const input: HTMLInputElement = fixture.nativeElement.querySelector('input[name="ammAction"][value="deposit"]');
-               expect(input).toBeTruthy();
-               expect(input.type).toBe('radio');
+          it('should render the AMM segmented radio group', () => {
+               const group = fixture.nativeElement.querySelector('[aria-label="AMM action"]');
+               expect(group).toBeTruthy();
+               expect(group.querySelectorAll('[role="radio"]').length).toBe(2);
           });
 
-          it('should render the withdraw radio input', () => {
-               const input: HTMLInputElement = fixture.nativeElement.querySelector('input[name="ammAction"][value="withdraw"]');
-               expect(input).toBeTruthy();
-          });
-
-          it('should check the deposit radio when ammAction is deposit', () => {
+          it('should mark Deposit selected when ammAction is deposit', () => {
                store.ammAction.set('deposit');
                fixture.detectChanges();
-               const input: HTMLInputElement = fixture.nativeElement.querySelector('input[value="deposit"]');
-               expect(input.checked).toBeTrue();
+               const deposit = Array.from(fixture.nativeElement.querySelectorAll('[role="radio"]')).find((b: any) => b.textContent.includes('Deposit')) as HTMLElement;
+               expect(deposit.getAttribute('aria-checked')).toBe('true');
           });
 
-          it('should check the withdraw radio when ammAction is withdraw', () => {
+          it('should mark Withdraw selected when ammAction is withdraw', () => {
                store.ammAction.set('withdraw');
                fixture.detectChanges();
-               const input: HTMLInputElement = fixture.nativeElement.querySelector('input[value="withdraw"]');
-               expect(input.checked).toBeTrue();
+               const withdraw = Array.from(fixture.nativeElement.querySelectorAll('[role="radio"]')).find((b: any) => b.textContent.includes('Withdraw')) as HTMLElement;
+               expect(withdraw.getAttribute('aria-checked')).toBe('true');
           });
 
           it('should render the heroArrowDownCircle icon for deposit', () => {
@@ -350,61 +345,21 @@ describe('AmmFieldsComponent', () => {
                expect(fixture.nativeElement.textContent).toContain('Withdraw');
           });
 
-          it('should call setField("ammAction", "deposit") when deposit changes', () => {
-               const input: HTMLInputElement = fixture.nativeElement.querySelector('input[value="deposit"]');
-               input.checked = true;
-               input.dispatchEvent(new Event('change'));
+          it('should call setField("ammAction", "deposit") when Deposit is selected', () => {
+               const deposit = Array.from(fixture.nativeElement.querySelectorAll('[role="radio"]')).find((b: any) => b.textContent.includes('Deposit')) as HTMLElement;
+               deposit.click();
                expect(store.setField).toHaveBeenCalledWith('ammAction', 'deposit');
           });
 
-          it('should call setField("ammAction", "withdraw") when withdraw changes', () => {
-               const input: HTMLInputElement = fixture.nativeElement.querySelector('input[value="withdraw"]');
-               input.checked = true;
-               input.dispatchEvent(new Event('change'));
+          it('should call setField("ammAction", "withdraw") when Withdraw is selected', () => {
+               const withdraw = Array.from(fixture.nativeElement.querySelectorAll('[role="radio"]')).find((b: any) => b.textContent.includes('Withdraw')) as HTMLElement;
+               withdraw.click();
                expect(store.setField).toHaveBeenCalledWith('ammAction', 'withdraw');
-          });
-
-          it('should apply border-green-500 to the deposit radio ring when deposit is selected', () => {
-               store.ammAction.set('deposit');
-               fixture.detectChanges();
-               const rings = fixture.nativeElement.querySelectorAll('.border-green-500');
-               expect(rings.length).toBeGreaterThanOrEqual(1);
-          });
-
-          it('should apply border-blue-500 to the withdraw radio ring when withdraw is selected', () => {
-               store.ammAction.set('withdraw');
-               fixture.detectChanges();
-               const rings = fixture.nativeElement.querySelectorAll('.border-blue-500');
-               expect(rings.length).toBeGreaterThanOrEqual(1);
-          });
-
-          it('should apply scale-100 to the deposit dot when deposit is selected', () => {
-               store.ammAction.set('deposit');
-               fixture.detectChanges();
-               expect(fixture.nativeElement.querySelectorAll('.scale-100').length).toBeGreaterThanOrEqual(1);
-          });
-
-          it('should apply scale-0 to the deposit dot when deposit is not selected', () => {
-               store.ammAction.set('withdraw');
-               fixture.detectChanges();
-               expect(fixture.nativeElement.querySelectorAll('.scale-0').length).toBeGreaterThanOrEqual(1);
-          });
-
-          it('should apply scale-100 to the withdraw dot when withdraw is selected', () => {
-               store.ammAction.set('withdraw');
-               fixture.detectChanges();
-               expect(fixture.nativeElement.querySelectorAll('.scale-100').length).toBeGreaterThanOrEqual(1);
-          });
-
-          it('should apply scale-0 to the withdraw dot when withdraw is not selected', () => {
-               store.ammAction.set('deposit');
-               fixture.detectChanges();
-               expect(fixture.nativeElement.querySelectorAll('.scale-0').length).toBeGreaterThanOrEqual(1);
           });
 
           it('should not render the action radio group when tab is not depositToAMM', () => {
                setTab('createAMM');
-               expect(fixture.nativeElement.querySelector('input[name="ammAction"]')).toBeNull();
+               expect(fixture.nativeElement.querySelector('[aria-label="AMM action"]')).toBeNull();
           });
      });
 
@@ -437,29 +392,29 @@ describe('AmmFieldsComponent', () => {
           it('should wire (pool1CurrencySelected) from amm-asset-issuer-fields', () => {
                spyOn(component, 'onPool1CurrencySelected');
                const child = fixture.debugElement.query(By.directive(StubAmmAssetIssuerFieldsComponent));
-               child.componentInstance.pool1CurrencySelected.emit({ id: 'USD' });
-               expect(component.onPool1CurrencySelected).toHaveBeenCalledWith({ id: 'USD' });
+               child.componentInstance.pool1CurrencySelected.emit({ id: 'USD', display: 'USD' });
+               expect(component.onPool1CurrencySelected).toHaveBeenCalledWith({ id: 'USD', display: 'USD' });
           });
 
           it('should wire (pool1IssuerSelected) from amm-asset-issuer-fields', () => {
                spyOn(component, 'onPool1IssuerSelected');
                const child = fixture.debugElement.query(By.directive(StubAmmAssetIssuerFieldsComponent));
-               child.componentInstance.pool1IssuerSelected.emit({ id: 'rIssuer' });
-               expect(component.onPool1IssuerSelected).toHaveBeenCalledWith({ id: 'rIssuer' });
+               child.componentInstance.pool1IssuerSelected.emit({ id: 'rIssuer', display: 'rIssuer' });
+               expect(component.onPool1IssuerSelected).toHaveBeenCalledWith({ id: 'rIssuer', display: 'rIssuer' });
           });
 
           it('should wire (pool2CurrencySelected) from amm-asset-issuer-fields', () => {
                spyOn(component, 'onPool2CurrencySelected');
                const child = fixture.debugElement.query(By.directive(StubAmmAssetIssuerFieldsComponent));
-               child.componentInstance.pool2CurrencySelected.emit({ id: 'XRP' });
-               expect(component.onPool2CurrencySelected).toHaveBeenCalledWith({ id: 'XRP' });
+               child.componentInstance.pool2CurrencySelected.emit({ id: 'XRP', display: 'XRP' });
+               expect(component.onPool2CurrencySelected).toHaveBeenCalledWith({ id: 'XRP', display: 'XRP' });
           });
 
           it('should wire (pool2IssuerSelected) from amm-asset-issuer-fields', () => {
                spyOn(component, 'onPool2IssuerSelected');
                const child = fixture.debugElement.query(By.directive(StubAmmAssetIssuerFieldsComponent));
-               child.componentInstance.pool2IssuerSelected.emit({ id: 'rIssuer' });
-               expect(component.onPool2IssuerSelected).toHaveBeenCalledWith({ id: 'rIssuer' });
+               child.componentInstance.pool2IssuerSelected.emit({ id: 'rIssuer', display: 'rIssuer' });
+               expect(component.onPool2IssuerSelected).toHaveBeenCalledWith({ id: 'rIssuer', display: 'rIssuer' });
           });
 
           it('should wire (pool1CurrencyValid) from amm-asset-issuer-fields', () => {
@@ -1219,8 +1174,8 @@ describe('AmmFieldsComponent', () => {
           it('should wire (valueChange) from the holder dropdown', () => {
                spyOn(component.destinationValueChange, 'emit');
                const dropdown = fixture.debugElement.query(By.directive(StubSelectSearchDropdownComponent));
-               dropdown.componentInstance.valueChange.emit({ id: 'rHolder' });
-               expect(component.destinationValueChange.emit).toHaveBeenCalledWith({ id: 'rHolder' });
+               dropdown.componentInstance.valueChange.emit({ id: 'rHolder', display: 'rHolder' });
+               expect(component.destinationValueChange.emit).toHaveBeenCalledWith({ id: 'rHolder', display: 'rHolder' });
           });
 
           it('should wire (isValid) from the holder dropdown to onDestinationValidationChange', () => {
@@ -1316,8 +1271,8 @@ describe('AmmFieldsComponent', () => {
           it('should wire (valueChange) from the swap dropdown', () => {
                spyOn(component.destinationValueChange, 'emit');
                const dropdown = fixture.debugElement.query(By.directive(StubSelectSearchDropdownComponent));
-               dropdown.componentInstance.valueChange.emit({ id: 'rDest' });
-               expect(component.destinationValueChange.emit).toHaveBeenCalledWith({ id: 'rDest' });
+               dropdown.componentInstance.valueChange.emit({ id: 'rDest', display: 'rDest' });
+               expect(component.destinationValueChange.emit).toHaveBeenCalledWith({ id: 'rDest', display: 'rDest' });
           });
 
           it('should wire (isValid) from the swap dropdown to onDestinationValidationChange', () => {
@@ -1488,10 +1443,10 @@ describe('AmmFieldsComponent', () => {
      describe('onDestinationValidationChange', () => {
           it('should update destinationValid signal', () => {
                component.onDestinationValidationChange(true);
-               expect(component.destinationValid()).toBeTrue();
+               expect((component as any).isDestinationValid()).toBeTrue();
 
                component.onDestinationValidationChange(false);
-               expect(component.destinationValid()).toBeFalse();
+               expect((component as any).isDestinationValid()).toBeFalse();
           });
      });
 

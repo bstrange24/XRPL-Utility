@@ -260,6 +260,44 @@ export class NftOffersComponent extends WalletDestinationBase implements OnInit 
           });
      }
 
+     private getBuyOfferBalanceError(offer: any, wallet: Wallet, env: any): string {
+          const amount = offer?.amount ?? offer?.Amount;
+
+          if (typeof amount === 'string') {
+               if (!/^\d+$/.test(amount)) return '';
+               const required = Number(xrpl.dropsToXrp(amount));
+               const spendable = Number(wallet?.spendableXrp);
+               const walletBalance = Number(wallet?.balance);
+               const available = Number.isFinite(spendable) && spendable > 0
+                    ? spendable
+                    : Number.isFinite(walletBalance) && walletBalance > 0
+                         ? walletBalance
+                         : Number(env?.accountInfo?.result?.account_data?.Balance ?? 0) / 1_000_000;
+
+               if (required <= available) return '';
+               return `Insufficient balance. You have ${available.toFixed(6)} XRP available.`;
+          }
+
+          if (amount && typeof amount === 'object') {
+               const iou = amount as { value?: unknown; currency?: unknown; issuer?: unknown };
+               const required = Number(iou.value);
+               const currency = typeof iou.currency === 'string' ? iou.currency : '';
+               const issuer = typeof iou.issuer === 'string' ? iou.issuer : '';
+               if (!Number.isFinite(required) || required <= 0 || !currency || !issuer) return '';
+
+               let trustlines = this.trustlineStoreService.existingIOUs();
+               if (!trustlines.length && env?.accountObjects) {
+                    trustlines = this.trustlineCurrencyService.getExistingIOUs(env.accountObjects, wallet.classicAddress);
+               }
+               const trustline = trustlines.find((line: any) => line.currency === currency && line.issuer === issuer);
+               const available = trustline ? Number(trustline.balance) : 0;
+               if (trustline && available >= required) return '';
+               return `Insufficient balance. You have ${available.toFixed(6)} ${currency} available.`;
+          }
+
+          return '';
+     }
+
      async performAction(): Promise<void> {
           const currentTab = this.nftOffersTransactionViewModelService.activeTab();
           const wallet = this.currentWallet();
@@ -301,6 +339,7 @@ export class NftOffersComponent extends WalletDestinationBase implements OnInit 
                }
 
                const selectedOffer = validOffers[0];
+               let buyOffer = selectedOffer;
                const selectedOfferId = this.nftCreateStoreService.nftOfferId()?.trim();
                if (selectedOfferId) {
                     const matchingOffer = sellOffer.find((offer: any) => (offer.nft_offer_index || offer.offer_index || offer.OfferIndex) === selectedOfferId);
@@ -308,6 +347,7 @@ export class NftOffersComponent extends WalletDestinationBase implements OnInit 
                          this.toastService.error('The selected NFT offer is no longer available.', AppConstants.TOAST.ERROR);
                          return;
                     }
+                    buyOffer = matchingOffer;
                     if (matchingOffer.NFTokenID && matchingOffer.NFTokenID !== this.nftCreateStoreService.nftId()) {
                          this.toastService.error('The selected offer does not belong to the entered NFT.', AppConstants.TOAST.ERROR);
                          return;
@@ -324,6 +364,12 @@ export class NftOffersComponent extends WalletDestinationBase implements OnInit 
                          this.toastService.error('The selected NFT offer has expired.', AppConstants.TOAST.ERROR);
                          return;
                     }
+               }
+
+               const balanceError = this.getBuyOfferBalanceError(buyOffer, wallet, env);
+               if (balanceError) {
+                    this.toastService.error(balanceError, AppConstants.TOAST.ERROR);
+                    return;
                }
 
                if (selectedOffer?.Destination) {
@@ -482,6 +528,23 @@ export class NftOffersComponent extends WalletDestinationBase implements OnInit 
      populateDefaultDateTime() {
           this.nftCreateStoreService.setField('expiration', '');
      }
+
+     readonly isNftOfferBatchEnabled = computed(() => {
+          const tab = this.nftOffersTransactionViewModelService.activeTab();
+          if (tab === 'sellNft') {
+               const nftIds = (this.nftCreateStoreService.nftId() || '')
+                    .split(',')
+                    .map((id: string) => id.trim())
+                    .filter(Boolean);
+               return nftIds.length > 1 && this.nftCreateStoreService.sellWithBatch();
+          }
+          if (tab !== 'cancelNftOffer') return false;
+          const offerIds = (this.nftCreateStoreService.nftOfferId() || '')
+               .split(',')
+               .map((id: string) => id.trim())
+               .filter(Boolean);
+          return offerIds.length > 1 && this.nftCreateStoreService.cancelOfferWithBatch();
+     });
 
      public canPerformAction = computed(() => {
           const idle = this.isIdle();

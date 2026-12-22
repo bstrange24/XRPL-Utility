@@ -299,8 +299,8 @@ describe('AmmAssetIssuerFieldsComponent', () => {
           it('should wire (valueChange) to onPool1CurrencySelected', () => {
                spyOn(component, 'onPool1CurrencySelected');
                const dropdown = fixture.debugElement.queryAll(By.directive(StubSelectSearchDropdownComponent))[0];
-               dropdown.componentInstance.valueChange.emit({ id: 'USD' });
-               expect(component.onPool1CurrencySelected).toHaveBeenCalledWith({ id: 'USD' });
+               dropdown.componentInstance.valueChange.emit({ id: 'USD', display: 'USD' });
+               expect(component.onPool1CurrencySelected).toHaveBeenCalledWith({ id: 'USD', display: 'USD' });
           });
 
           it('should wire (isValid) to onPool1CurrencyValidationChange', () => {
@@ -442,8 +442,8 @@ describe('AmmAssetIssuerFieldsComponent', () => {
           it('should wire (valueChange) to onPool1IssuerSelected', () => {
                spyOn(component, 'onPool1IssuerSelected');
                const dropdown = fixture.debugElement.queryAll(By.directive(StubSelectSearchDropdownComponent))[1];
-               dropdown.componentInstance.valueChange.emit({ id: 'rIssuer' });
-               expect(component.onPool1IssuerSelected).toHaveBeenCalledWith({ id: 'rIssuer' });
+               dropdown.componentInstance.valueChange.emit({ id: 'rIssuer', display: 'rIssuer' });
+               expect(component.onPool1IssuerSelected).toHaveBeenCalledWith({ id: 'rIssuer', display: 'rIssuer' });
           });
 
           it('should wire (isValid) to onPool1IssuerValidationChange', () => {
@@ -634,8 +634,8 @@ describe('AmmAssetIssuerFieldsComponent', () => {
           it('should wire (valueChange) to onPool2CurrencySelected', () => {
                spyOn(component, 'onPool2CurrencySelected');
                const dropdown = fixture.debugElement.queryAll(By.directive(StubSelectSearchDropdownComponent))[2];
-               dropdown.componentInstance.valueChange.emit({ id: 'XRP' });
-               expect(component.onPool2CurrencySelected).toHaveBeenCalledWith({ id: 'XRP' });
+               dropdown.componentInstance.valueChange.emit({ id: 'XRP', display: 'XRP' });
+               expect(component.onPool2CurrencySelected).toHaveBeenCalledWith({ id: 'XRP', display: 'XRP' });
           });
 
           it('should wire (isValid) to onPool2CurrencyValidationChange', () => {
@@ -867,9 +867,9 @@ describe('AmmAssetIssuerFieldsComponent', () => {
 
           it('should mark pool interacted and emit when pool2 currency is selected', () => {
                spyOn(component.pool2CurrencySelected, 'emit');
-               component.onPool2CurrencySelected({ id: 'XRP' });
+               component.onPool2CurrencySelected({ id: 'XRP', display: 'XRP' });
                expect(component.poolInteracted()).toBeTrue();
-               expect(component.pool2CurrencySelected.emit).toHaveBeenCalledWith({ id: 'XRP' });
+               expect(component.pool2CurrencySelected.emit).toHaveBeenCalledWith({ id: 'XRP', display: 'XRP' });
           });
 
           it('should mark pool interacted and emit false when pool2 currency validation fails', () => {
@@ -888,14 +888,14 @@ describe('AmmAssetIssuerFieldsComponent', () => {
 
           it('should emit pool1CurrencySelected on selection', () => {
                spyOn(component.pool1CurrencySelected, 'emit');
-               component.onPool1CurrencySelected({ id: 'USD' });
-               expect(component.pool1CurrencySelected.emit).toHaveBeenCalledWith({ id: 'USD' });
+               component.onPool1CurrencySelected({ id: 'USD', display: 'USD' });
+               expect(component.pool1CurrencySelected.emit).toHaveBeenCalledWith({ id: 'USD', display: 'USD' });
           });
 
           it('should emit pool1IssuerSelected on selection', () => {
                spyOn(component.pool1IssuerSelected, 'emit');
-               component.onPool1IssuerSelected({ id: 'rIssuer' });
-               expect(component.pool1IssuerSelected.emit).toHaveBeenCalledWith({ id: 'rIssuer' });
+               component.onPool1IssuerSelected({ id: 'rIssuer', display: 'rIssuer' });
+               expect(component.pool1IssuerSelected.emit).toHaveBeenCalledWith({ id: 'rIssuer', display: 'rIssuer' });
           });
      });
 

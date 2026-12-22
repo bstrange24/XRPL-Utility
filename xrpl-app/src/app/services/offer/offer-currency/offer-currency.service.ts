@@ -3,6 +3,7 @@ import { StorageService } from '../../shared/local-storage/storage.service';
 import { XrplService } from '../../xrpl-services/xrpl.service';
 import { UtilsService } from '../../utils/util-service/utils.service';
 import { WalletManagerService } from '../../wallets/manager/wallet-manager.service';
+import { CurrencyStoreService } from '../../currency/currency-store/currency-store.service';
 
 export interface IssuerItem {
      name: string;
@@ -24,6 +25,7 @@ export class OfferCurrencyService {
      public readonly xrplService = inject(XrplService);
      public readonly utils = inject(UtilsService);
      public readonly walletManagerService = inject(WalletManagerService);
+     public readonly currencyStore = inject(CurrencyStoreService);
 
      private readonly knownTrustLinesIssuers = signal<Record<string, string[]>>({ XRP: [] });
      public readonly weWant: CurrencySideState;
@@ -38,6 +40,33 @@ export class OfferCurrencyService {
           // Initialize the side states
           this.weWant = this.createSideState();
           this.weSpend = this.createSideState();
+
+          const savedCurrency = typeof localStorage === 'undefined' ? '' : localStorage.getItem('xrplUtility.selectedCurrency') || '';
+          const savedIssuer = typeof localStorage === 'undefined' ? '' : localStorage.getItem('xrplUtility.selectedIssuer') || '';
+
+          if (savedCurrency) {
+               this.weWant.currency.set(savedCurrency);
+               this.currencyStore.setCurrency(savedCurrency);
+          }
+          if (savedIssuer) {
+               this.weWant.issuer.set(savedIssuer);
+               this.currencyStore.setIssuer(savedIssuer);
+          }
+
+          // Keep AMM's pool asset in sync with the application-wide currency/issuer selection.
+          effect(() => {
+               const currency = this.currencyStore.currency();
+               if (currency && this.weWant.currency() !== currency) {
+                    this.weWant.currency.set(currency);
+               }
+          });
+
+          effect(() => {
+               const issuer = this.currencyStore.issuer();
+               if (issuer && this.weWant.issuer() !== issuer) {
+                    this.weWant.issuer.set(issuer);
+               }
+          });
 
           // Watch for currency changes without infinite loops
           effect(() => {
@@ -115,12 +144,15 @@ export class OfferCurrencyService {
           if (!currency) return;
 
           this.weWant.currency.set(currency);
+          this.currencyStore.setCurrency(currency);
 
           if (currency === 'XRP') {
                this.weWant.issuers.set([]);
                this.weWant.issuer.set(''); // XRP has no issuer
+               this.currencyStore.setIssuer('');
           } else {
                await this.loadIssuersForSide(currency, this.weWant);
+               this.currencyStore.setIssuer(this.weWant.issuer());
           }
 
           await new Promise(resolve => setTimeout(resolve, 50));
@@ -131,6 +163,7 @@ export class OfferCurrencyService {
           if (!issuer) return;
 
           this.weWant.issuer.set(issuer);
+          this.currencyStore.setIssuer(issuer);
           await this.updateBalanceForSide(this.weWant, currentWallet);
      }
 

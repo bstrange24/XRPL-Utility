@@ -103,24 +103,11 @@ describe('EscrowsFinishComponent', () => {
 
           await TestBed.configureTestingModule({
                imports: [EscrowsFinishComponent, FormsModule, NgIcon],
-               providers: [
-                    { provide: EscrowStoreService, useValue: escrowStoreService },
-                    { provide: EscrowUtilService, useValue: escrowUtilService },
-                    { provide: EscrowTransactionViewModelService, useValue: viewModel },
-                    { provide: WalletManagerService, useValue: walletManager },
-                    { provide: LUCIDE_ICONS, useValue: new LucideIconProvider(icons), multi: true },
-                    provideIcons({ heroQuestionMarkCircle }),
-               ],
+               providers: [{ provide: EscrowStoreService, useValue: escrowStoreService }, { provide: EscrowUtilService, useValue: escrowUtilService }, { provide: EscrowTransactionViewModelService, useValue: viewModel }, { provide: WalletManagerService, useValue: walletManager }, { provide: LUCIDE_ICONS, useValue: new LucideIconProvider(icons), multi: true }, provideIcons({ heroQuestionMarkCircle })],
           })
                .overrideComponent(EscrowsFinishComponent, {
                     set: {
-                         imports: [
-                              StubSelectSearchDropdownComponent,
-                              StubFieldHelperComponent,
-                              StubEscrowLookupComponent,
-                              FormsModule,
-                              NgIcon,
-                         ],
+                         imports: [StubSelectSearchDropdownComponent, StubFieldHelperComponent, StubEscrowLookupComponent, FormsModule, NgIcon],
                     },
                })
                .compileComponents();
@@ -346,9 +333,7 @@ describe('EscrowsFinishComponent', () => {
           it('should call toggleEscrowSelectorHelper when the toggle is clicked', () => {
                spyOn(component, 'toggleEscrowSelectorHelper');
                const buttons = fixture.nativeElement.querySelectorAll('button[type="button"]');
-               const toggles = Array.from(buttons).filter((b: any) =>
-                    b.querySelector('ng-icon[name="heroQuestionMarkCircle"]')
-               );
+               const toggles = Array.from(buttons).filter((b: any) => b.querySelector('ng-icon[name="heroQuestionMarkCircle"]'));
                (toggles[0] as HTMLButtonElement).click();
                expect(component.toggleEscrowSelectorHelper).toHaveBeenCalled();
           });
@@ -379,9 +364,7 @@ describe('EscrowsFinishComponent', () => {
 
           it('should pass placeholder to the dropdown', () => {
                const dropdown = fixture.debugElement.query(By.directive(StubSelectSearchDropdownComponent));
-               expect(dropdown.componentInstance.placeholder).toBe(
-                    'Search by amount, address, or sequence...'
-               );
+               expect(dropdown.componentInstance.placeholder).toBe('Search by amount, address, or sequence...');
           });
 
           it('should pass emptyMessage to the dropdown', () => {
@@ -537,9 +520,7 @@ describe('EscrowsFinishComponent', () => {
           });
 
           it('should render the condition description', () => {
-               expect(fixture.nativeElement.textContent).toContain(
-                    'PREIMAGE-SHA-256 crypto-condition of the created escrow.'
-               );
+               expect(fixture.nativeElement.textContent).toContain('PREIMAGE-SHA-256 crypto-condition of the created escrow.');
           });
 
           it('should render the question-mark toggle for Condition', () => {
@@ -550,21 +531,15 @@ describe('EscrowsFinishComponent', () => {
           it('should call toggleConditionHelper when the Condition toggle is clicked', () => {
                spyOn(component, 'toggleConditionHelper');
                const buttons = fixture.nativeElement.querySelectorAll('button[type="button"]');
-               const toggles = Array.from(buttons).filter((b: any) =>
-                    b.querySelector('ng-icon[name="heroQuestionMarkCircle"]')
-               );
+               const toggles = Array.from(buttons).filter((b: any) => b.querySelector('ng-icon[name="heroQuestionMarkCircle"]'));
                // Condition toggle is the second (after selector)
                (toggles[1] as HTMLButtonElement).click();
                expect(component.toggleConditionHelper).toHaveBeenCalled();
           });
 
           it('should render the Condition input', () => {
-               const inputs: NodeListOf<HTMLInputElement> = fixture.nativeElement.querySelectorAll(
-                    'input.input-base-with-validation'
-               );
-               const condInput = Array.from(inputs).find((i) =>
-                    i.getAttribute('id') === 'escrowCondition'
-               );
+               const inputs: NodeListOf<HTMLInputElement> = fixture.nativeElement.querySelectorAll('input.input-base-with-validation');
+               const condInput = Array.from(inputs).find(i => i.getAttribute('id') === 'escrowCondition');
                // Note: input may not have id attribute set; verify at least one input exists
                expect(inputs.length).toBeGreaterThanOrEqual(2);
           });
@@ -572,8 +547,7 @@ describe('EscrowsFinishComponent', () => {
           it('should pass escrowStoreService.condition to the Condition input', () => {
                escrowStoreService.condition.set('COND123');
                fixture.detectChanges();
-               expect(fixture.nativeElement.querySelector('#escrowCondition') as HTMLInputElement)
-                    .toBeTruthy();
+               expect(fixture.nativeElement.querySelector('#escrowCondition') as HTMLInputElement).toBeTruthy();
           });
 
           it('should call escrowStoreService.setField when the Condition input changes', () => {
@@ -585,13 +559,13 @@ describe('EscrowsFinishComponent', () => {
 
           it('should render the Condition field-helper', () => {
                const helpers = fixture.debugElement.queryAll(By.directive(StubFieldHelperComponent));
-               const condHelper = helpers.find((h) => h.componentInstance.title === 'Condition');
+               const condHelper = helpers.find(h => h.componentInstance.title === 'Condition');
                expect(condHelper).toBeTruthy();
           });
 
           it('should render the Condition error when hasInvalidCondition is true', () => {
                spyOn(component.escrowValidatorService, 'hasInvalidCondition').and.returnValue(true);
-               spyOn(component.escrowValidatorService, 'getConditionErrorMessage').and.returnValue('Invalid condition');
+               spyOn(component.escrowValidatorService, 'getConditionErrorMessage').and.returnValue('Invalid condition format. Must be a valid PREIMAGE-SHA-256 crypto-condition hex string.');
                fixture.detectChanges();
                expect(fixture.nativeElement.textContent).toContain('Invalid condition');
           });
@@ -606,9 +580,7 @@ describe('EscrowsFinishComponent', () => {
           it('should call escrowStoreService.setField with empty condition when Clear Condition is clicked', () => {
                spyOn(component.escrowValidatorService, 'hasInvalidCondition').and.returnValue(true);
                fixture.detectChanges();
-               const clearBtn: HTMLButtonElement = fixture.nativeElement.querySelector(
-                    'button.clearInputXmark[aria-label="Clear Condition Field"]'
-               );
+               const clearBtn: HTMLButtonElement = fixture.nativeElement.querySelector('button.clearInputXmark[aria-label="Clear Condition Field"]');
                clearBtn.click();
                expect(escrowStoreService.setField).toHaveBeenCalledWith('condition', '');
           });
@@ -620,32 +592,24 @@ describe('EscrowsFinishComponent', () => {
           });
 
           it('should render the fulfillment description', () => {
-               expect(fixture.nativeElement.textContent).toContain(
-                    'PREIMAGE-SHA-256 crypto-condition fulfillment.'
-               );
+               expect(fixture.nativeElement.textContent).toContain('PREIMAGE-SHA-256 crypto-condition fulfillment.');
           });
 
           it('should call toggleFulfillmentHelper when the Fulfillment toggle is clicked', () => {
                spyOn(component, 'toggleFulfillmentHelper');
                const buttons = fixture.nativeElement.querySelectorAll('button[type="button"]');
-               const toggles = Array.from(buttons).filter((b: any) =>
-                    b.querySelector('ng-icon[name="heroQuestionMarkCircle"]')
-               );
+               const toggles = Array.from(buttons).filter((b: any) => b.querySelector('ng-icon[name="heroQuestionMarkCircle"]'));
                (toggles[toggles.length - 1] as HTMLButtonElement).click();
                expect(component.toggleFulfillmentHelper).toHaveBeenCalled();
           });
 
           it('should render the Fulfillment input', () => {
-               const inputs: NodeListOf<HTMLInputElement> = fixture.nativeElement.querySelectorAll(
-                    'input.input-base-with-validation'
-               );
+               const inputs: NodeListOf<HTMLInputElement> = fixture.nativeElement.querySelectorAll('input.input-base-with-validation');
                expect(inputs.length).toBeGreaterThanOrEqual(2);
           });
 
           it('should call escrowStoreService.setField when the Fulfillment input changes', () => {
-               const inputs: NodeListOf<HTMLInputElement> = fixture.nativeElement.querySelectorAll(
-                    'input.input-base-with-validation'
-               );
+               const inputs: NodeListOf<HTMLInputElement> = fixture.nativeElement.querySelectorAll('input.input-base-with-validation');
                const fulfillmentInput = inputs[1];
                fulfillmentInput.value = 'NEWFULFILL';
                fulfillmentInput.dispatchEvent(new Event('input'));
@@ -654,7 +618,7 @@ describe('EscrowsFinishComponent', () => {
 
           it('should render the Fulfillment error when hasInvalidFulfillment is true', () => {
                spyOn(component.escrowValidatorService, 'hasInvalidFulfillment').and.returnValue(true);
-               spyOn(component.escrowValidatorService, 'getFulfillmentErrorMessage').and.returnValue('Invalid fulfillment');
+               spyOn(component.escrowValidatorService, 'getFulfillmentErrorMessage').and.returnValue('Invalid fulfillment format. Must be a valid PREIMAGE-SHA-256 crypto-condition fulfillment hex string.');
                fixture.detectChanges();
                expect(fixture.nativeElement.textContent).toContain('Invalid fulfillment');
           });
@@ -663,9 +627,9 @@ describe('EscrowsFinishComponent', () => {
                spyOn(component.escrowValidatorService, 'hasInvalidConditionFulfillmentPair').and.returnValue(true);
                spyOn(component.escrowValidatorService, 'hasInvalidCondition').and.returnValue(false);
                spyOn(component.escrowValidatorService, 'hasInvalidFulfillment').and.returnValue(false);
-               spyOn(component.escrowValidatorService, 'getConditionFulfillmentPairErrorMessage').and.returnValue('Pair error');
+               spyOn(component.escrowValidatorService, 'getConditionFulfillmentPairErrorMessage').and.returnValue('Fulfillment requires a condition to be set.');
                fixture.detectChanges();
-               expect(fixture.nativeElement.textContent).toContain('Pair error');
+               expect(fixture.nativeElement.textContent).toContain('Fulfillment requires a condition to be set.');
           });
 
           it('should render the Clear Fulfillment button when showClearFulfillmentButton is true', () => {
@@ -685,28 +649,26 @@ describe('EscrowsFinishComponent', () => {
           it('should call escrowStoreService.setField with empty fulfillment when Clear Fulfillment is clicked', () => {
                spyOn(component, 'showClearFulfillmentButton').and.returnValue(true);
                fixture.detectChanges();
-               const clearBtn: HTMLButtonElement = fixture.nativeElement.querySelector(
-                    'button.clearInputXmark[aria-label="Clear Fulfillment Field"]'
-               );
+               const clearBtn: HTMLButtonElement = fixture.nativeElement.querySelector('button.clearInputXmark[aria-label="Clear Fulfillment Field"]');
                clearBtn.click();
                expect(escrowStoreService.setField).toHaveBeenCalledWith('fulfillment', '');
           });
 
           it('should render the Fulfillment field-helper', () => {
                const helpers = fixture.debugElement.queryAll(By.directive(StubFieldHelperComponent));
-               const fulfillHelper = helpers.find((h) => h.componentInstance.title === 'Fulfillment');
+               const fulfillHelper = helpers.find(h => h.componentInstance.title === 'Fulfillment');
                expect(fulfillHelper).toBeTruthy();
           });
 
           it('should pass escrowFulfillmentHelperItems to the Fulfillment field-helper', () => {
                const helpers = fixture.debugElement.queryAll(By.directive(StubFieldHelperComponent));
-               const fulfillHelper = helpers.find((h) => h.componentInstance.title === 'Fulfillment');
+               const fulfillHelper = helpers.find(h => h.componentInstance.title === 'Fulfillment');
                expect(fulfillHelper!.componentInstance.items).toBe(component.escrowFulfillmentHelperItems);
           });
 
           it('should pass showEscrowFulfillmentHelper to the Fulfillment field-helper', () => {
                const helpers = fixture.debugElement.queryAll(By.directive(StubFieldHelperComponent));
-               const fulfillHelper = helpers.find((h) => h.componentInstance.title === 'Fulfillment');
+               const fulfillHelper = helpers.find(h => h.componentInstance.title === 'Fulfillment');
                expect(fulfillHelper!.componentInstance.show).toBe(component.showEscrowFulfillmentHelper());
           });
      });
@@ -718,24 +680,24 @@ describe('EscrowsFinishComponent', () => {
      describe('handleEscrowSearchQueryChange', () => {
           it('should update escrowSearchQuery signal', () => {
                component.handleEscrowSearchQueryChange('123');
-               expect(component.escrowSearchQuery()).toBe('123');
+               expect((component as any).escrowSearchQuery()).toBe('123');
           });
 
           it('should handle empty string', () => {
                component.handleEscrowSearchQueryChange('');
-               expect(component.escrowSearchQuery()).toBe('');
+               expect((component as any).escrowSearchQuery()).toBe('');
           });
      });
 
      describe('onEscrowValidationChange', () => {
           it('should update escrowValid signal to true', () => {
                component.onEscrowValidationChange(true);
-               expect(component.escrowValid()).toBeTrue();
+               expect((component as any).isEscrowValid()).toBeTrue();
           });
 
           it('should update escrowValid signal to false', () => {
                component.onEscrowValidationChange(false);
-               expect(component.escrowValid()).toBeFalse();
+               expect((component as any).isEscrowValid()).toBeFalse();
           });
      });
 
@@ -750,7 +712,7 @@ describe('EscrowsFinishComponent', () => {
           });
 
           it('should handle undefined escrowItems', () => {
-               escrowUtilService.escrowItems.and.returnValue(undefined);
+               escrowUtilService.escrowItems.and.returnValue(undefined as any);
                expect(() => fixture.detectChanges()).not.toThrow();
           });
 

@@ -49,14 +49,8 @@ export class AccountChangesFiltersComponent implements AfterViewInit, OnDestroy 
           { value: 'incoming', label: 'Incoming' },
           { value: 'outgoing', label: 'Outgoing' },
      ];
-     readonly transactionTypeItems = computed<SelectItem[]>(() => [
-          { id: '', display: 'All types' },
-          ...this.viewModel.transactionTypes().map(type => ({ id: type, display: type })),
-     ]);
-     readonly currencyItems = computed<SelectItem[]>(() => [
-          { id: '', display: 'All currencies' },
-          ...this.viewModel.currencies().map(currency => ({ id: currency, display: currency })),
-     ]);
+     readonly transactionTypeItems = computed<SelectItem[]>(() => [{ id: '', display: 'All types' }, ...this.viewModel.transactionTypes().map(type => ({ id: type, display: type }))]);
+     readonly currencyItems = computed<SelectItem[]>(() => [{ id: '', display: 'All currencies' }, ...this.viewModel.currencies().map(currency => ({ id: currency, display: currency }))]);
      readonly selectedTransactionTypeItem = computed(() => {
           const value = this.store.transactionType();
           return this.transactionTypeItems().find(item => item.id === value) ?? null;
@@ -108,7 +102,10 @@ export class AccountChangesFiltersComponent implements AfterViewInit, OnDestroy 
 
           const range = this.store.dateRange();
           if (range.start || range.end) {
-               this.rangePicker.setDate([range.start, range.end].filter((date): date is Date => date !== null), false);
+               this.rangePicker.setDate(
+                    [range.start, range.end].filter((date): date is Date => date !== null),
+                    false
+               );
           }
      }
 
@@ -191,20 +188,24 @@ export class AccountChangesFiltersComponent implements AfterViewInit, OnDestroy 
           this.store.setField('direction', direction);
      }
 
-     setTransactionType(item: SelectItem | null): void {
+     setTransactionType(item: SelectItem | null | undefined): void {
           this.store.setField('transactionType', item?.id ?? '');
      }
 
-     setCurrency(item: SelectItem | null): void {
+     setCurrency(item: SelectItem | null | undefined): void {
           this.store.setField('currency', item?.id ?? '');
      }
 
-     setChangeRangeBound(bound: 'min' | 'max', value: number | null): void {
-          this.store.setField('changeRange', { ...this.store.changeRange(), [bound]: value });
+     setChangeRangeBound(bound: 'min' | 'max', value: number | string | null): void {
+          const trimmed = typeof value === 'string' ? value.trim() : value;
+          const parsed = trimmed === null || trimmed === '' ? null : typeof trimmed === 'number' ? trimmed : Number(trimmed);
+          this.store.setField('changeRange', { ...this.store.changeRange(), [bound]: Number.isNaN(parsed) ? null : parsed });
      }
 
-     setFeeRangeBound(bound: 'min' | 'max', value: number | null): void {
-          this.store.setField('feeRange', { ...this.store.feeRange(), [bound]: value });
+     setFeeRangeBound(bound: 'min' | 'max', value: number | string | null): void {
+          const trimmed = typeof value === 'string' ? value.trim() : value;
+          const parsed = trimmed === null || trimmed === '' ? null : typeof trimmed === 'number' ? trimmed : Number(trimmed);
+          this.store.setField('feeRange', { ...this.store.feeRange(), [bound]: Number.isNaN(parsed) ? null : parsed });
      }
 
      openDatePicker(): void {

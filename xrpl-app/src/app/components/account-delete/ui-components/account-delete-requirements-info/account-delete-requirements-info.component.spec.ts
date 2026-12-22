@@ -55,7 +55,7 @@ describe('AccountDeleteRequirementsInfoComponent', () => {
 
           fixture.detectChanges();
 
-           expect(component.isExpanded()).toBeFalse();
+          expect(component.isExpanded()).toBeFalse();
      });
 
      it('should expand again after collapsing', () => {
@@ -67,7 +67,7 @@ describe('AccountDeleteRequirementsInfoComponent', () => {
           headerButton.triggerEventHandler('click');
           fixture.detectChanges();
 
-           expect(component.isExpanded()).toBeTrue();
+          expect(component.isExpanded()).toBeTrue();
      });
 
      // -------------------------

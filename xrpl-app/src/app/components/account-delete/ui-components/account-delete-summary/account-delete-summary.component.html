@@ -12,8 +12,7 @@
                               <span class="font-medium text-gray-900">{{ blocker.count }} {{ blocker.label }}</span>
                               @for (detail of blocker.details ?? []; track detail) {
                               <p class="text-xs text-gray-600 mt-0.5">{{ detail }}</p>
-                              }
-                              @if (blocker.route && blocker.route !== '#') {
+                              } @if (blocker.route && blocker.route !== '#') {
                               <p class="text-xs text-gray-500 mt-0.5">Click resolve to fix this issue</p>
                               }
                          </div>
@@ -27,9 +26,7 @@
                </div>
                }
           </div>
-          }
-
-          @if (infoData.eligibilityIssues.length > 0) {
+          } @if (infoData.eligibilityIssues.length > 0) {
           <div class="space-y-2" [class.mt-4]="infoData.blockers.length > 0">
                <h3 class="px-1 text-sm font-semibold text-gray-700">AccountDelete requirements</h3>
                @for (issue of infoData.eligibilityIssues; track issue.label) {
@@ -39,9 +36,7 @@
                </div>
                }
           </div>
-          }
-
-          @if (infoData.balanceWarning) {
+          } @if (infoData.balanceWarning) {
           <div class="rounded-xl border border-amber-200 bg-amber-50 p-4" [class.mt-4]="infoData.blockers.length > 0 || infoData.eligibilityIssues.length > 0">
                <div class="flex gap-3">
                     <ng-icon name="heroExclamationTriangle" size="20" class="text-amber-600 flex-shrink-0 mt-0.5" />

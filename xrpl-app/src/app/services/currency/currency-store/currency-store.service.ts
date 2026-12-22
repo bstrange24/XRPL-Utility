@@ -1,17 +1,35 @@
 import { signalStore, withState, withMethods, patchState } from '@ngrx/signals';
 import { CurrencyState } from '../constants/currency.types';
 
+const SELECTED_CURRENCY_KEY = 'xrplUtility.selectedCurrency';
+const SELECTED_ISSUER_KEY = 'xrplUtility.selectedIssuer';
+
+function persistSelectedCurrency(currency: string): void {
+     if (typeof localStorage === 'undefined') return;
+     if (currency) localStorage.setItem(SELECTED_CURRENCY_KEY, currency);
+     else localStorage.removeItem(SELECTED_CURRENCY_KEY);
+}
+
+function persistSelectedIssuer(issuer: string): void {
+     if (typeof localStorage === 'undefined') return;
+     if (issuer) localStorage.setItem(SELECTED_ISSUER_KEY, issuer);
+     else localStorage.removeItem(SELECTED_ISSUER_KEY);
+}
+
+const savedCurrency = typeof localStorage === 'undefined' ? '' : localStorage.getItem(SELECTED_CURRENCY_KEY) || '';
+const savedIssuer = typeof localStorage === 'undefined' ? '' : localStorage.getItem(SELECTED_ISSUER_KEY) || '';
+
 const initialState: CurrencyState = {
-     currencyCode: '',
-     currencyIssuer: '',
+     currencyCode: savedCurrency,
+     currencyIssuer: savedIssuer,
      lastCurrency: '',
      lastIssuer: '',
      userAddedissuerFields: '',
      newCurrency: '',
      newIssuer: '',
      issuerToRemove: '',
-     currency: '', // Start empty, not XRP
-     issuer: '', // Start empty
+     currency: savedCurrency,
+     issuer: savedIssuer,
      amount: null,
      balance: '0', // Initialize with '0' not empty string
      isIssuer: false,
@@ -26,6 +44,7 @@ export const CurrencyStoreService = signalStore(
      withMethods(store => ({
           setCurrency(item: any) {
                const value = item?.value ?? item;
+               persistSelectedCurrency(value || '');
                patchState(store, {
                     currency: value,
                     currencyCode: value,
@@ -34,6 +53,7 @@ export const CurrencyStoreService = signalStore(
 
           setIssuer(item: any) {
                const value = item?.value ?? item;
+               persistSelectedIssuer(value || '');
                patchState(store, {
                     issuer: value,
                     currencyIssuer: value,

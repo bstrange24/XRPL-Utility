@@ -66,13 +66,7 @@ export class AccountDeleteFormComponent {
 
      canDeleteWallet = computed(() => {
           const eligibility = this.view().eligibility?.() ?? null;
-          return (
-               this.canSubmit()
-               && this.isDestinationValid()
-               && (!this.wantsOptions() || !this.optionsHasError())
-               && (!eligibility || eligibility.canDelete)
-               && this.connectionGuard.isConnectionReady()
-          );
+          return this.canSubmit() && this.isDestinationValid() && (!this.wantsOptions() || !this.optionsHasError()) && (!eligibility || eligibility.canDelete) && this.connectionGuard.isConnectionReady();
      });
 
      onDestinationValidationChange(isValid: boolean) {

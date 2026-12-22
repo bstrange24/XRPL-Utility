@@ -739,11 +739,11 @@ describe('ChecksCashComponent', () => {
 
           it('should render the error message when getAmountErrorMessage returns a message', () => {
                checksTransactionViewModelService.selectedFullCheckForCash.set({ id: 'check123' });
-               spyOn(component.checkValidatorService, 'getAmountErrorMessage').and.returnValue('Invalid amount');
+               spyOn(component.checkValidatorService, 'getAmountErrorMessage').and.returnValue('Amount must be greater than 0');
                fixture.detectChanges();
                const err: HTMLElement = fixture.nativeElement.querySelector('.form-error');
                expect(err).toBeTruthy();
-               expect(err.textContent).toContain('Invalid amount');
+               expect(err.textContent).toContain('Amount must be greater than 0');
           });
 
           it('should not render the error message when getAmountErrorMessage returns empty', () => {

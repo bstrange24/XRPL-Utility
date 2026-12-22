@@ -421,10 +421,7 @@ describe('AccountDeleteComponent', () => {
                await component.deleteAccount();
 
                expect(deleteAccountStoreService.setField).toHaveBeenCalledWith('destination', mockDestination);
-               expect(txEnvironmentService.prepareTxEnvironmentWithWallet).toHaveBeenCalledWith(
-                    jasmine.anything(),
-                    jasmine.objectContaining({ includeDestinationAccountInfo: true, forceRefresh: true })
-               );
+               expect(txEnvironmentService.prepareTxEnvironmentWithWallet).toHaveBeenCalledWith(jasmine.anything(), jasmine.objectContaining({ includeDestinationAccountInfo: true, forceRefresh: true }));
                expect(deleteAccountOrchestratorService.executeDeleteAccountTx).toHaveBeenCalled();
                expect(component.isAccountDelete()).toBeFalse();
           });
@@ -463,17 +460,11 @@ describe('AccountDeleteComponent', () => {
           });
 
           it('should stop when ledger blockers prevent account deletion', async () => {
-               deleteAccountViewModelService.deleteBlockers.set([
-                    { label: 'Open trust lines' },
-                    { label: 'Open escrow' },
-               ]);
+               deleteAccountViewModelService.deleteBlockers.set([{ label: 'Open trust lines' }, { label: 'Open escrow' }]);
 
                await component.deleteAccount();
 
-               expect(toastService.error).toHaveBeenCalledWith(
-                    'Account deletion is blocked:\n• Open trust lines\n• Open escrow',
-                    jasmine.anything()
-               );
+               expect(toastService.error).toHaveBeenCalledWith('Account deletion is blocked:\n• Open trust lines\n• Open escrow', jasmine.anything());
                expect(deleteAccountOrchestratorService.executeDeleteAccountTx).not.toHaveBeenCalled();
           });
 
@@ -496,7 +487,7 @@ describe('AccountDeleteComponent', () => {
                expect(component.xrplTxOptionsStore.isSimulateEnabled()).toBeFalse();
                expect(deleteAccountOrchestratorService.executeDeleteAccountTx).toHaveBeenCalled();
                expect(component.deleteWalletAfterDeleteTx).not.toHaveBeenCalled();
-           });
+          });
 
           it('should handle transaction environment preparation error', async () => {
                txEnvironmentService.prepareTxEnvironmentWithWallet.and.returnValue(Promise.reject(new Error('Env failed')));

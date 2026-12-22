@@ -23,7 +23,7 @@ export class CredentialViewModelService {
      readonly acceptedByMe = computed(() => this.issuedToMe().filter((c: CredentialItem) => this.credentialUtilService.isCredentialAccepted(c)));
 
      /** Fully reactive credential VM */
-     readonly credentialVm = computed<{ list: CredentialItemVm[]; dropdown: { id: string; display: string; secondary: string; issuer: string; subject: string; expiration: string; pending: boolean; status: 'Accepted' | 'Pending' | 'Expired' }[]; stats: any; hasCredentials: boolean }>(() => {
+     readonly credentialVm = computed<{ list: CredentialItemVm[]; dropdown: { id: string; display: string; secondary: string; issuer: string; subject: string; expiration: string; pending: boolean; status: 'Accepted' | 'Pending' | 'Expired'; detailFields: { label: string; value: string }[] }[]; stats: any; hasCredentials: boolean }>(() => {
           const wallet = this.walletManager.getSelectedWallet();
           const tab = this.activeTab();
 

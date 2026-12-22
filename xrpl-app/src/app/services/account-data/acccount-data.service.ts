@@ -67,8 +67,13 @@ export class AcccountDataService extends PerformanceBaseComponent {
 
      private setDepositAuth(env: any) {
           const preAuthAccounts = this.findDepositPreauthObjects(env.accountObjects);
-          const hasPreAuthAccounts = preAuthAccounts?.length > 0;
-          this.setDepositAuthProperties(hasPreAuthAccounts, preAuthAccounts);
+          const authorizedCredentials = this.findDepositPreauthCredentials(env.accountObjects);
+          const authorizedCredentialGroups = this.findDepositPreauthCredentialGroups(env.accountObjects);
+          const hasPreAuthAccounts = preAuthAccounts?.length > 0 || authorizedCredentials.length > 0;
+          this.accountConfiguratorStoreService.setField('authorizeCredentials', authorizedCredentials);
+          this.accountConfiguratorStoreService.setField('authorizeCredentialDrafts', []);
+          this.accountConfiguratorStoreService.setField('authorizeCredentialGroups', authorizedCredentialGroups);
+          this.setDepositAuthProperties(hasPreAuthAccounts, preAuthAccounts, authorizedCredentials.length > 0);
      }
 
      setRegularKeyProperties(accountInfo: any) {
@@ -127,12 +132,64 @@ export class AcccountDataService extends PerformanceBaseComponent {
           return depositPreauthAccounts;
      }
 
-     setDepositAuthProperties(hasPreAuthAccounts: boolean, preAuthAccounts: string[]): void {
+     findDepositPreauthCredentials(accountObjects: xrpl.AccountObjectsResponse): xrpl.AuthorizeCredential[] {
+          const credentials: xrpl.AuthorizeCredential[] = [];
+          const seen = new Set<string>();
+          if (accountObjects.result && Array.isArray(accountObjects.result.account_objects)) {
+               accountObjects.result.account_objects.forEach(obj => {
+                    if (obj.LedgerEntryType !== 'DepositPreauth') return;
+                    const authorized = (obj as any).AuthorizeCredentials as xrpl.AuthorizeCredential[] | undefined;
+                    authorized?.forEach(credential => {
+                         const issuer = credential?.Credential?.Issuer?.trim();
+                         const credentialType = credential?.Credential?.CredentialType?.trim();
+                         if (!issuer || !credentialType) return;
+                         const key = `${issuer}|${credentialType.toUpperCase()}`;
+                         if (seen.has(key)) return;
+                         seen.add(key);
+                         credentials.push({
+                              Credential: {
+                                   Issuer: issuer,
+                                   CredentialType: credentialType,
+                              },
+                         });
+                    });
+               });
+          }
+          return credentials;
+     }
+
+      findDepositPreauthCredentialGroups(accountObjects: xrpl.AccountObjectsResponse): xrpl.AuthorizeCredential[][] {
+           const groups: xrpl.AuthorizeCredential[][] = [];
+           if (!accountObjects.result || !Array.isArray(accountObjects.result.account_objects)) return groups;
+
+           accountObjects.result.account_objects.forEach(obj => {
+                if (obj.LedgerEntryType !== 'DepositPreauth') return;
+                const authorized = (obj as any).AuthorizeCredentials as xrpl.AuthorizeCredential[] | undefined;
+                if (!authorized?.length) return;
+
+                const normalized = authorized
+                     .map(credential => ({
+                          Credential: {
+                               Issuer: credential?.Credential?.Issuer?.trim(),
+                               CredentialType: credential?.Credential?.CredentialType?.trim(),
+                          },
+                     }))
+                     .filter(credential => credential.Credential.Issuer && credential.Credential.CredentialType);
+                if (normalized.length > 0) groups.push(normalized as xrpl.AuthorizeCredential[]);
+           });
+           return groups;
+      }
+
+     setDepositAuthProperties(hasPreAuthAccounts: boolean, preAuthAccounts: string[], hasAuthorizedCredentials = false): void {
           const store = this.accountConfiguratorStoreService;
           if (hasPreAuthAccounts) {
                store.setField(
                     'depositAuthAddresses',
-                    preAuthAccounts.map(a => ({ account: a }))
+                    preAuthAccounts.length > 0
+                         ? preAuthAccounts.map(a => ({ account: a }))
+                         : hasAuthorizedCredentials
+                              ? [{ account: '' }]
+                              : []
                );
                store.setField('isdepositAuthAddress', true);
                store.setField('depositAuthEnabled', true);

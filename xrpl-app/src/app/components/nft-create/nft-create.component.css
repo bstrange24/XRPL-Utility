@@ -58,6 +58,10 @@
      border-top: 0 !important;
 }
 
+:host-context(.dark) ::ng-deep app-nft-create-fields p.form-warning {
+     background: #111827 !important;
+}
+
 :host ::ng-deep app-nft-flags .mt-5.border-t.border-gray-100.pt-4 {
      border-top-width: 0;
 }

@@ -15,6 +15,8 @@ import { SelectItem, SelectSearchDropdownComponent } from '../../../shared/ui-co
 import { TxEnvironmentService } from '../../../../services/transaction-environment/tx-environment.service';
 import { WalletManagerService } from '../../../../services/wallets/manager/wallet-manager.service';
 import { XrplDateService } from '../../../../core/xrpl-date.service';
+import { CurrencyStoreService } from '../../../../services/currency/currency-store/currency-store.service';
+import { TrustlineStoreService } from '../../../../services/trustlines/trustline-store/trustline-store.service';
 import * as xrpl from 'xrpl';
 
 @Component({
@@ -33,12 +35,16 @@ export class NftBuyComponent {
      private readonly txEnvironmentService = inject(TxEnvironmentService);
      private readonly walletManagerService = inject(WalletManagerService);
      private readonly xrplDateService = inject(XrplDateService);
+     private readonly currencyStoreService = inject(CurrencyStoreService);
+     private readonly trustlineStoreService = inject(TrustlineStoreService);
 
      constructor() {
           // Emit validation status changes
           effect(() => {
-               this.canBuyNftChange.emit(this.nftBuyService.canBuyOffer());
-               this.validationErrorsChange.emit(this.nftOfferValidatorService.getAllValidationErrors());
+               const balanceError = this.getBuyAmountBalanceError();
+               this.canBuyNftChange.emit(this.nftBuyService.canBuyOffer() && !balanceError);
+               const errors = this.nftOfferValidatorService.getAllValidationErrors();
+               this.validationErrorsChange.emit(balanceError ? [...errors.filter(error => !error.startsWith('Insufficient balance.')), balanceError] : errors);
           });
      }
 
@@ -199,6 +205,46 @@ export class NftBuyComponent {
           const nftId = offer?.nftId || offer?.NFTokenID || offer?.nFTokenID || this.nftCreateStoreService.nftId();
           this.nftCreateStoreService.setField('nftOfferId', item.id);
           if (nftId) this.nftCreateStoreService.setField('nftId', nftId);
+     }
+
+     getBuyAmountBalanceError(): string {
+          const offer = this.selectedSellOffer();
+          if (!offer) return '';
+
+          const amount = offer.amount ?? offer.Amount;
+
+          if (typeof amount === 'string') {
+               if (!/^\d+$/.test(amount)) return '';
+               const required = Number(xrpl.dropsToXrp(amount));
+               const wallet = this.walletManagerService.getSelectedWallet();
+               const spendable = Number(wallet?.spendableXrp);
+               const walletBalance = Number(wallet?.balance);
+               const available = Number.isFinite(spendable) && spendable > 0
+                    ? spendable
+                    : Number.isFinite(walletBalance) && walletBalance > 0
+                         ? walletBalance
+                         : Number(this.currencyStoreService.balance()) || 0;
+
+               if (required <= available) return '';
+               return `Insufficient balance. You have ${available.toFixed(6)} XRP available.`;
+          }
+
+          if (amount && typeof amount === 'object') {
+               const iou = amount as { value?: unknown; currency?: unknown; issuer?: unknown };
+               const required = Number(iou.value);
+               const currency = typeof iou.currency === 'string' ? iou.currency : '';
+               const issuer = typeof iou.issuer === 'string' ? iou.issuer : '';
+               if (!Number.isFinite(required) || required <= 0 || !currency || !issuer) return '';
+
+               const trustline = this.trustlineStoreService.existingIOUs().find((line: any) =>
+                    line.currency === currency && line.issuer === issuer
+               );
+               const available = trustline ? Number(trustline.balance) : 0;
+               if (trustline && available >= required) return '';
+               return `Insufficient balance. You have ${available.toFixed(6)} ${currency} available.`;
+          }
+
+          return '';
      }
 
      formatOfferAmount(amount: unknown): string {

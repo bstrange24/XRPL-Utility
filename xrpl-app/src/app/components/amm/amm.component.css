@@ -11,12 +11,32 @@
 :host ::ng-deep app-amm-fields .amm-create-card {
      padding-bottom: 0.5rem;
 }
+:host ::ng-deep app-amm-fields > .card-base {
+     margin: 0 !important;
+     margin-bottom: 0 !important;
+     padding: 12px 20px !important;
+     border: 0;
+     border-top: 1px solid var(--border-color);
+     border-bottom: 0 !important;
+     border-radius: 0;
+     background: transparent !important;
+     box-shadow: none !important;
+}
 :host-context(.dark) ::ng-deep .card-base {
      border: 0;
      border-top: 1px solid var(--dark-border);
      border-radius: 0;
      background: transparent !important;
      background-color: transparent !important;
+     box-shadow: none !important;
+}
+
+:host-context(.dark) ::ng-deep app-amm-fields > .card-base {
+     border: 0;
+     border-top: 1px solid var(--dark-border);
+     border-bottom: 0 !important;
+     border-radius: 0;
+     background: transparent !important;
      box-shadow: none !important;
 }
 

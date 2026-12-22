@@ -163,7 +163,7 @@ describe('DidSetComponent', () => {
           });
 
           it('should pass didDocumentData to the DID Document json editor', () => {
-               component.didStoreService.didDocumentData.set('{"id":"did:example:123"}');
+               component.didStoreService.setField('didDocumentData', '{"id":"did:example:123"}');
                fixture.detectChanges();
                const editors = fixture.debugElement.queryAll(By.directive(StubJsonEditorComponent));
                expect(editors[0].componentInstance.value).toBe('{"id":"did:example:123"}');
@@ -248,7 +248,7 @@ describe('DidSetComponent', () => {
           });
 
           it('should pass uriData to the URI Data json editor', () => {
-               component.didStoreService.uriData.set('{"uri":"https://example.com"}');
+               component.didStoreService.setField('uriData', '{"uri":"https://example.com"}');
                fixture.detectChanges();
                const editors = fixture.debugElement.queryAll(By.directive(StubJsonEditorComponent));
                expect(editors[1].componentInstance.value).toBe('{"uri":"https://example.com"}');
@@ -332,7 +332,7 @@ describe('DidSetComponent', () => {
           });
 
           it('should pass didData to the DID Data json editor', () => {
-               component.didStoreService.didData.set('{"data":"value"}');
+               component.didStoreService.setField('didData', '{"data":"value"}');
                fixture.detectChanges();
                const editors = fixture.debugElement.queryAll(By.directive(StubJsonEditorComponent));
                expect(editors[2].componentInstance.value).toBe('{"data":"value"}');
@@ -361,47 +361,47 @@ describe('DidSetComponent', () => {
      });
 
      // ---------------------------------------------------------------------
-     // Size validation — DID Document
+     // Size validation Ã¢â‚¬â€ DID Document
      // ---------------------------------------------------------------------
 
-     describe('Size validation — DID Document', () => {
+     describe('Size validation Ã¢â‚¬â€ DID Document', () => {
           it('should show green "Valid JSON format" when size is within limits and data is valid', () => {
-               component.byteLengthDidDocument.set(50);
-               component.didDocumentError.set('');
-               component.didStoreService.didDocumentData.set('{"id":"did:example:123"}');
+               component.didStoreService.setField('didDocumentData', 'x'.repeat(50));
+               component.didStoreService.setField('didDocumentData', '{}');
+               component.didStoreService.setField('didDocumentData', '{"id":"did:example:123"}');
                fixture.detectChanges();
                expect(fixture.nativeElement.textContent).toContain('Valid JSON format');
           });
 
           it('should show amber "JSON is empty" when size is within limits and data is empty', () => {
-               component.byteLengthDidDocument.set(0);
-               component.didDocumentError.set('');
-               component.didStoreService.didDocumentData.set('');
+               component.didStoreService.setField('didDocumentData', 'x'.repeat(0));
+               component.didStoreService.setField('didDocumentData', '{}');
+               component.didStoreService.setField('didDocumentData', '');
                fixture.detectChanges();
                expect(fixture.nativeElement.textContent).toContain('JSON is empty');
           });
 
           it('should show "Approaching limit..." when size > 200 and <= 256', () => {
-               component.byteLengthDidDocument.set(220);
+               component.didStoreService.setField('didDocumentData', 'x'.repeat(220));
                fixture.detectChanges();
                expect(fixture.nativeElement.textContent).toContain('Approaching limit...');
           });
 
           it('should show "Exceeded limit" when size > 256', () => {
-               component.byteLengthDidDocument.set(300);
+               component.didStoreService.setField('didDocumentData', 'x'.repeat(300));
                fixture.detectChanges();
-               expect(fixture.nativeElement.textContent).toContain('Exceeded limit – transaction would fail');
+               expect(fixture.nativeElement.textContent).toContain('Exceeded limit Ã¢â‚¬â€œ transaction would fail');
           });
 
           it('should show the document error message when didDocumentError is set', () => {
-               component.didDocumentError.set('Invalid JSON syntax');
+               component.didStoreService.setField('didDocumentData', '{invalid');
                fixture.detectChanges();
                expect(fixture.nativeElement.textContent).toContain('Invalid JSON syntax');
           });
 
           it('should prefer error message over valid/empty messages', () => {
-               component.didDocumentError.set('Invalid JSON syntax');
-               component.didStoreService.didDocumentData.set('{"id":"x"}');
+               component.didStoreService.setField('didDocumentData', '{invalid');
+               component.didStoreService.setField('didDocumentData', '{"id":"x"}');
                fixture.detectChanges();
                expect(fixture.nativeElement.textContent).toContain('Invalid JSON syntax');
                expect(fixture.nativeElement.textContent).not.toContain('Valid JSON format');
@@ -409,80 +409,80 @@ describe('DidSetComponent', () => {
      });
 
      // ---------------------------------------------------------------------
-     // Size validation — URI Data
+     // Size validation Ã¢â‚¬â€ URI Data
      // ---------------------------------------------------------------------
 
-     describe('Size validation — URI Data', () => {
+     describe('Size validation Ã¢â‚¬â€ URI Data', () => {
           it('should show green "Valid JSON format" when size is within limits and data is valid', () => {
-               component.byteLengthUriData.set(50);
-               component.uriDataError.set('');
-               component.didStoreService.uriData.set('{"uri":"https://example.com"}');
+               component.didStoreService.setField('uriData', 'x'.repeat(50));
+               component.didStoreService.setField('uriData', '{}');
+               component.didStoreService.setField('uriData', '{"uri":"https://example.com"}');
                fixture.detectChanges();
                expect(fixture.nativeElement.textContent).toContain('Valid JSON format');
           });
 
           it('should show amber "JSON is empty" when size is within limits and data is empty', () => {
-               component.byteLengthUriData.set(0);
-               component.uriDataError.set('');
-               component.didStoreService.uriData.set('');
+               component.didStoreService.setField('uriData', 'x'.repeat(0));
+               component.didStoreService.setField('uriData', '{}');
+               component.didStoreService.setField('uriData', '');
                fixture.detectChanges();
                expect(fixture.nativeElement.textContent).toContain('JSON is empty');
           });
 
           it('should show "Approaching limit..." when size > 200 and <= 256', () => {
-               component.byteLengthUriData.set(220);
+               component.didStoreService.setField('uriData', 'x'.repeat(220));
                fixture.detectChanges();
                expect(fixture.nativeElement.textContent).toContain('Approaching limit...');
           });
 
           it('should show "Exceeded limit" when size > 256', () => {
-               component.byteLengthUriData.set(300);
+               component.didStoreService.setField('uriData', 'x'.repeat(300));
                fixture.detectChanges();
-               expect(fixture.nativeElement.textContent).toContain('Exceeded limit – transaction would fail');
+               expect(fixture.nativeElement.textContent).toContain('Exceeded limit Ã¢â‚¬â€œ transaction would fail');
           });
 
           it('should show the URI data error message when uriDataError is set', () => {
-               component.uriDataError.set('URI error');
+               component.didStoreService.setField('uriData', '{invalid');
                fixture.detectChanges();
                expect(fixture.nativeElement.textContent).toContain('URI error');
           });
      });
 
      // ---------------------------------------------------------------------
-     // Size validation — DID Data
+     // Size validation Ã¢â‚¬â€ DID Data
      // ---------------------------------------------------------------------
 
-     describe('Size validation — DID Data', () => {
+     describe('Size validation Ã¢â‚¬â€ DID Data', () => {
           it('should show green "Valid JSON format" when size is within limits and data is valid', () => {
-               component.byteLengthDidData.set(50);
-               component.didDataError.set('');
-               component.didStoreService.didData.set('{"data":"value"}');
+               component.didStoreService.setField('didData', 'x'.repeat(50));
+               component.didStoreService.setField('didData', '{}');
+               component.didStoreService.setField('didData', '{"data":"value"}');
                fixture.detectChanges();
                expect(fixture.nativeElement.textContent).toContain('Valid JSON format');
           });
 
           it('should show amber "JSON is empty" when size is within limits and data is empty', () => {
-               component.byteLengthDidData.set(0);
-               component.didDataError.set('');
-               component.didStoreService.didData.set('');
+               component.didStoreService.setField('didData', 'x'.repeat(0));
+               component.didStoreService.setField('didData', '{}');
+               component.didStoreService.setField('didData', '');
                fixture.detectChanges();
                expect(fixture.nativeElement.textContent).toContain('JSON is empty');
           });
 
           it('should show "Approaching limit..." when size > 200 and <= 256', () => {
-               component.byteLengthDidData.set(220);
+               component.didStoreService.setField('didData', 'x'.repeat(220));
                fixture.detectChanges();
                expect(fixture.nativeElement.textContent).toContain('Approaching limit...');
           });
 
           it('should show "Exceeded limit" when size > 256', () => {
-               component.byteLengthDidData.set(300);
+               component.didStoreService.setField('didData', 'x'.repeat(300));
                fixture.detectChanges();
-               expect(fixture.nativeElement.textContent).toContain('Exceeded limit – transaction would fail');
+               expect(fixture.nativeElement.textContent).toContain('Exceeded limit Ã¢â‚¬â€œ transaction would fail');
           });
 
           it('should show the DID data error message when didDataError is set', () => {
-               component.didDataError.set('DID data error');
+               component.didStoreService.setField('didData', '{invalid');
                fixture.detectChanges();
                expect(fixture.nativeElement.textContent).toContain('DID data error');
           });
@@ -494,7 +494,7 @@ describe('DidSetComponent', () => {
 
      describe('Warning styling', () => {
           it('should apply amber classes to the approaching-limit warning', () => {
-               component.byteLengthDidDocument.set(220);
+               component.didStoreService.setField('didDocumentData', 'x'.repeat(220));
                fixture.detectChanges();
                const warning: HTMLElement = fixture.nativeElement.querySelector('.bg-amber-50');
                expect(warning).toBeTruthy();
@@ -502,7 +502,7 @@ describe('DidSetComponent', () => {
           });
 
           it('should apply red classes to the exceeded-limit warning', () => {
-               component.byteLengthDidDocument.set(300);
+               component.didStoreService.setField('didDocumentData', 'x'.repeat(300));
                fixture.detectChanges();
                const warning: HTMLElement = fixture.nativeElement.querySelector('.bg-red-50');
                expect(warning).toBeTruthy();
@@ -510,7 +510,7 @@ describe('DidSetComponent', () => {
           });
 
           it('should render the heroExclamationTriangle icon in the warning', () => {
-               component.byteLengthDidDocument.set(300);
+               component.didStoreService.setField('didDocumentData', 'x'.repeat(300));
                fixture.detectChanges();
                const icon = fixture.nativeElement.querySelector('.bg-red-50 ng-icon[name="heroExclamationTriangle"]');
                expect(icon).toBeTruthy();
@@ -574,45 +574,45 @@ describe('DidSetComponent', () => {
 
      describe('Reactivity', () => {
           it('should update byte length display when signal changes', () => {
-               component.byteLengthDidDocument.set(50);
+               component.didStoreService.setField('didDocumentData', 'x'.repeat(50));
                fixture.detectChanges();
                expect(fixture.nativeElement.textContent).toContain('Size: 50 / 256 bytes');
 
-               component.byteLengthDidDocument.set(100);
+               component.didStoreService.setField('didDocumentData', 'x'.repeat(100));
                fixture.detectChanges();
                expect(fixture.nativeElement.textContent).toContain('Size: 100 / 256 bytes');
           });
 
           it('should switch from valid to approaching-limit when size increases', () => {
-               component.byteLengthDidDocument.set(50);
-               component.didDocumentError.set('');
-               component.didStoreService.didDocumentData.set('{"id":"x"}');
+               component.didStoreService.setField('didDocumentData', 'x'.repeat(50));
+               component.didStoreService.setField('didDocumentData', '{}');
+               component.didStoreService.setField('didDocumentData', '{"id":"x"}');
                fixture.detectChanges();
                expect(fixture.nativeElement.textContent).toContain('Valid JSON format');
 
-               component.byteLengthDidDocument.set(220);
+               component.didStoreService.setField('didDocumentData', 'x'.repeat(220));
                fixture.detectChanges();
                expect(fixture.nativeElement.textContent).toContain('Approaching limit...');
           });
 
           it('should switch from approaching-limit to exceeded-limit when size increases', () => {
-               component.byteLengthDidDocument.set(220);
+               component.didStoreService.setField('didDocumentData', 'x'.repeat(220));
                fixture.detectChanges();
                expect(fixture.nativeElement.textContent).toContain('Approaching limit...');
 
-               component.byteLengthDidDocument.set(300);
+               component.didStoreService.setField('didDocumentData', 'x'.repeat(300));
                fixture.detectChanges();
-               expect(fixture.nativeElement.textContent).toContain('Exceeded limit – transaction would fail');
+               expect(fixture.nativeElement.textContent).toContain('Exceeded limit Ã¢â‚¬â€œ transaction would fail');
           });
 
           it('should react to didStoreService.didDocumentData changes', () => {
-               component.didStoreService.didDocumentData.set('');
-               component.didDocumentError.set('');
-               component.byteLengthDidDocument.set(0);
+               component.didStoreService.setField('didDocumentData', '');
+               component.didStoreService.setField('didDocumentData', '{}');
+               component.didStoreService.setField('didDocumentData', 'x'.repeat(0));
                fixture.detectChanges();
                expect(fixture.nativeElement.textContent).toContain('JSON is empty');
 
-               component.didStoreService.didDocumentData.set('{"id":"x"}');
+               component.didStoreService.setField('didDocumentData', '{"id":"x"}');
                fixture.detectChanges();
                expect(fixture.nativeElement.textContent).toContain('Valid JSON format');
           });
@@ -624,54 +624,54 @@ describe('DidSetComponent', () => {
 
      describe('Edge cases', () => {
           it('should handle size of 256 (at limit, not exceeded)', () => {
-               component.byteLengthDidDocument.set(256);
+               component.didStoreService.setField('didDocumentData', 'x'.repeat(256));
                fixture.detectChanges();
                expect(fixture.nativeElement.textContent).not.toContain('Exceeded limit');
                expect(fixture.nativeElement.textContent).toContain('Approaching limit...');
           });
 
           it('should handle size of 200 (not approaching)', () => {
-               component.byteLengthDidDocument.set(200);
-               component.didDocumentError.set('');
-               component.didStoreService.didDocumentData.set('{"id":"x"}');
+               component.didStoreService.setField('didDocumentData', 'x'.repeat(200));
+               component.didStoreService.setField('didDocumentData', '{}');
+               component.didStoreService.setField('didDocumentData', '{"id":"x"}');
                fixture.detectChanges();
                expect(fixture.nativeElement.textContent).not.toContain('Approaching limit...');
                expect(fixture.nativeElement.textContent).toContain('Valid JSON format');
           });
 
           it('should handle size of 201 (approaching)', () => {
-               component.byteLengthDidDocument.set(201);
+               component.didStoreService.setField('didDocumentData', 'x'.repeat(201));
                fixture.detectChanges();
                expect(fixture.nativeElement.textContent).toContain('Approaching limit...');
           });
 
           it('should handle size of 257 (exceeded)', () => {
-               component.byteLengthDidDocument.set(257);
+               component.didStoreService.setField('didDocumentData', 'x'.repeat(257));
                fixture.detectChanges();
                expect(fixture.nativeElement.textContent).toContain('Exceeded limit');
           });
 
           it('should handle size of 0 (empty)', () => {
-               component.byteLengthDidDocument.set(0);
-               component.didDocumentError.set('');
-               component.didStoreService.didDocumentData.set('');
+               component.didStoreService.setField('didDocumentData', 'x'.repeat(0));
+               component.didStoreService.setField('didDocumentData', '{}');
+               component.didStoreService.setField('didDocumentData', '');
                fixture.detectChanges();
                expect(fixture.nativeElement.textContent).toContain('JSON is empty');
           });
 
           it('should handle all three cards showing warnings simultaneously', () => {
-               component.byteLengthDidDocument.set(300);
-               component.byteLengthUriData.set(300);
-               component.byteLengthDidData.set(300);
+               component.didStoreService.setField('didDocumentData', 'x'.repeat(300));
+               component.didStoreService.setField('uriData', 'x'.repeat(300));
+               component.didStoreService.setField('didData', 'x'.repeat(300));
                fixture.detectChanges();
                const exceededWarnings = fixture.nativeElement.querySelectorAll('.bg-red-50');
                expect(exceededWarnings.length).toBeGreaterThanOrEqual(3);
           });
 
           it('should handle all three cards showing errors simultaneously', () => {
-               component.didDocumentError.set('Doc error');
-               component.uriDataError.set('Uri error');
-               component.didDataError.set('Data error');
+               component.didStoreService.setField('didDocumentData', '{invalid');
+               component.didStoreService.setField('uriData', '{invalid');
+               component.didStoreService.setField('didData', '{invalid');
                fixture.detectChanges();
                expect(fixture.nativeElement.textContent).toContain('Doc error');
                expect(fixture.nativeElement.textContent).toContain('Uri error');

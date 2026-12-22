@@ -168,6 +168,24 @@
      border-bottom: 1px solid var(--dark-border);
 }
 
+:host ::ng-deep .order-direction-header {
+     margin: 0;
+     padding: 12px 20px;
+     border: 0;
+     border-bottom: 1px solid var(--border-color);
+     border-radius: 0;
+     background: transparent;
+     box-shadow: none;
+}
+
+:host-context(.dark) ::ng-deep .order-direction-header {
+     border: 0;
+     border-bottom: 1px solid var(--dark-border);
+     border-radius: 0;
+     background: transparent !important;
+     box-shadow: none !important;
+}
+
 :host ::ng-deep .main-button-section {
      display: grid !important;
      grid-template-columns: minmax(0, 1fr) auto;

@@ -15,6 +15,7 @@ import { NftTransactionBuilderService } from '../nft-transaction-builder/nft-tra
 import { NFT_OFFERS_TX_TYPES, NFT_OFFERS_VALIDATION_RULES } from '../../../components/nft-offers/constants/nft-offers.constants';
 import { AppConstants } from '../../../core/app.constants';
 import { Wallet } from '../../wallets/manager/wallet-manager.service';
+import { createBatchTransaction } from '../../../components/batch-transactions/batch-transactions.utils';
 
 type NftOfferMeta = {
      validationRule: string;
@@ -131,6 +132,7 @@ export class NftOffersOrchestratorService {
                     (await this.txEnvironmentService.prepareTxEnvironment({
                          includeAccountInfo: true,
                          includeAccountObject: true,
+                         includeTrustlines: true,
                          includeFee: true,
                          includeLedgerInfo: true,
                          includeServerInfo: true,
@@ -149,14 +151,195 @@ export class NftOffersOrchestratorService {
                if (errors.length > 0) return { success: false, error: errors.join('\n• '), validationError: true };
 
                // Build transaction
-               const tx = meta.buildTx({ orchestrator: this, env, wallet, nft, currency });
+               let tx: xrpl.Transaction | null = null;
+               const offerIds = type === 'cancelNftOffer'
+                    ? (nft.nftOfferId || '').split(',').map((id: string) => id.trim()).filter((id: string) => /^[0-9A-Fa-f]{64}$/.test(id))
+                    : [];
+               const sellNftIds = type === 'sellNft'
+                    ? (nft.nftId || '').split(',').map((id: string) => id.trim()).filter((id: string) => /^[0-9A-Fa-f]{64}$/.test(id))
+                    : [];
+               const accountSequence = Number(env.accountInfo?.result?.account_data?.Sequence ?? 0);
 
-               // Optional fields
-               await this.transactionOptionalFieldsService.setTxOptionalFields(client, tx, wallet, config.nft, type, txOptions);
+               if (type === 'sellNft' && sellNftIds.length > 1 && nft.sellWithBatch) {
+                    if (sellNftIds.length > 8) {
+                         return { success: false, error: 'A Batch can contain no more than 8 NFT sell offers.' };
+                    }
+                    const innerTransactions: xrpl.Transaction[] = [];
+                    for (let index = 0; index < sellNftIds.length; index++) {
+                         const sellTx = meta.buildTx({
+                              orchestrator: this,
+                              env,
+                              wallet,
+                              nft: { ...nft, nftId: sellNftIds[index] },
+                              currency,
+                         });
+                         await this.transactionOptionalFieldsService.setTxOptionalFields(client, sellTx, wallet, { ...config.nft, nftId: sellNftIds[index] }, type, txOptions);
+                         delete (sellTx as any).Account;
+                         delete (sellTx as any).Fee;
+                         delete (sellTx as any).Sequence;
+                         delete (sellTx as any).TicketSequence;
+                         delete (sellTx as any).LastLedgerSequence;
+                         delete (sellTx as any).SigningPubKey;
+                         delete (sellTx as any).TxnSignature;
+                         delete (sellTx as any).Signers;
+                         delete (sellTx as any).BatchSigners;
+                         (sellTx as any).Sequence = accountSequence + index + 1;
+                         innerTransactions.push(sellTx);
+                    }
+                    tx = createBatchTransaction(wallet.classicAddress, 'allOrNothing', JSON.stringify(innerTransactions));
+               } else if (type === 'cancelNftOffer' && offerIds.length > 1 && nft.cancelOfferWithBatch) {
+                    if (offerIds.length > 8) {
+                         return { success: false, error: 'A Batch can contain no more than 8 NFT offer cancellations.' };
+                    }
+                    const innerTransactions: xrpl.Transaction[] = [];
+                    for (let index = 0; index < offerIds.length; index++) {
+                         const cancelTx = meta.buildTx({
+                              orchestrator: this,
+                              env,
+                              wallet,
+                              nft: { ...nft, nftOfferId: offerIds[index] },
+                              currency,
+                         });
+                         await this.transactionOptionalFieldsService.setTxOptionalFields(client, cancelTx, wallet, { ...config.nft, nftOfferId: offerIds[index] }, type, txOptions);
+                         delete (cancelTx as any).Account;
+                         delete (cancelTx as any).Fee;
+                         delete (cancelTx as any).Sequence;
+                         delete (cancelTx as any).TicketSequence;
+                         delete (cancelTx as any).LastLedgerSequence;
+                         delete (cancelTx as any).SigningPubKey;
+                         delete (cancelTx as any).TxnSignature;
+                         delete (cancelTx as any).Signers;
+                         delete (cancelTx as any).BatchSigners;
+                         (cancelTx as any).Sequence = accountSequence + index + 1;
+                         innerTransactions.push(cancelTx);
+                    }
+                    tx = createBatchTransaction(wallet.classicAddress, 'allOrNothing', JSON.stringify(innerTransactions));
+               } else if (
+                    (type === 'sellNft' && sellNftIds.length === 1) ||
+                    (type === 'cancelNftOffer' && offerIds.length === 1) ||
+                    (type !== 'sellNft' && type !== 'cancelNftOffer')
+               ) {
+                    tx = meta.buildTx({ orchestrator: this, env, wallet, nft, currency });
+                    await this.transactionOptionalFieldsService.setTxOptionalFields(client, tx, wallet, config.nft, type, txOptions);
+               }
 
                // Balance checks (token vs xrp)
-               let isInsufficientBalance = await this.sufficentAccountBalanceService.checkXrpBalance(env, tx, '0');
+               let isInsufficientBalance;
+               if (!tx) {
+                    isInsufficientBalance = { success: true, error: '' };
+               } else if (type === 'sellNft' && tx?.Amount && typeof tx.Amount === 'object') {
+                    isInsufficientBalance = await this.sufficentAccountBalanceService.checkIouTrustlineExists(env, tx, currency?.currencyCode || currency?.currency, currency?.currencyIssuer || currency?.issuer);
+               } else {
+                    isInsufficientBalance = await this.sufficentAccountBalanceService.checkXrpBalance(env, tx, '0');
+               }
                if (!isInsufficientBalance.success) return { success: false, error: isInsufficientBalance.error };
+
+               if (type === 'sellNft' && sellNftIds.length > 1 && !nft.sellWithBatch) {
+                    let lastHash: string | undefined;
+                    for (const nftId of sellNftIds) {
+                         const sequentialTx = meta.buildTx({
+                              orchestrator: this,
+                              env,
+                              wallet,
+                              nft: { ...nft, nftId },
+                              currency,
+                         });
+                         await this.transactionOptionalFieldsService.setTxOptionalFields(client, sequentialTx, wallet, { ...config.nft, nftId }, type, txOptions);
+
+                         const sequentialResult = await this.xrplTransactionOrchestratorService.executeTx({
+                              client,
+                              wallet: env.wallet || wallet,
+                              env,
+                              mode: txOptions?.isSimulateEnabled ? 'simulate' : 'submit',
+                              skipBalanceCheck: true,
+                              ui: { suppressIndividualFeedback: false },
+                              signing: {
+                                   useMultiSign: txOptions?.useMultiSign,
+                                   multiSignAddress: account?.multiSignAddress,
+                                   multiSignSeeds: account?.multiSignSeeds,
+                                   isRegularKeyAddress: txOptions?.isRegularKeyAddress,
+                                   regularKeySeed: account?.regularKeySeed,
+                                   regularKeyAddress: account?.regularKeyAddress,
+                              },
+                              buildTx: () => sequentialTx,
+                         });
+
+                         if (!sequentialResult.success) {
+                              return { success: false, error: `NFT ${nftId} could not receive a sell offer: ${sequentialResult.error}` };
+                         }
+                         lastHash = sequentialResult.hash;
+                         if (sequentialResult.mode === 'simulate') continue;
+
+                         const finalResult = await this.xrplTransactionService.waitForFinalOutcome(client, sequentialResult.hash!, (sequentialTx as any).LastLedgerSequence);
+                         this.txUiService.setTxResultSignal(finalResult);
+                         this.xrplTransactionService.processTxFinalResult(
+                              finalResult,
+                              `Successfully Created NFT Sell Offer for ${nftId}`,
+                              { success: true, hash: sequentialResult.hash },
+                         );
+                    }
+
+                    if (txOptions?.isSimulateEnabled) {
+                         return this.handleSimulationSuccess(type, nft, lastHash);
+                    }
+                    return { success: true, hash: lastHash };
+               }
+
+               if (type === 'cancelNftOffer' && offerIds.length > 1 && !nft.cancelOfferWithBatch) {
+                    let lastHash: string | undefined;
+                    for (const nftOfferId of offerIds) {
+                         const sequentialTx = meta.buildTx({
+                              orchestrator: this,
+                              env,
+                              wallet,
+                              nft: { ...nft, nftOfferId },
+                              currency,
+                         });
+                         await this.transactionOptionalFieldsService.setTxOptionalFields(client, sequentialTx, wallet, { ...config.nft, nftOfferId }, type, txOptions);
+
+                         const sequentialResult = await this.xrplTransactionOrchestratorService.executeTx({
+                              client,
+                              wallet: env.wallet || wallet,
+                              env,
+                              mode: txOptions?.isSimulateEnabled ? 'simulate' : 'submit',
+                              skipBalanceCheck: true,
+                              ui: { suppressIndividualFeedback: false },
+                              signing: {
+                                   useMultiSign: txOptions?.useMultiSign,
+                                   multiSignAddress: account?.multiSignAddress,
+                                   multiSignSeeds: account?.multiSignSeeds,
+                                   isRegularKeyAddress: txOptions?.isRegularKeyAddress,
+                                   regularKeySeed: account?.regularKeySeed,
+                                   regularKeyAddress: account?.regularKeyAddress,
+                              },
+                              buildTx: () => sequentialTx,
+                         });
+
+                         if (!sequentialResult.success) {
+                              return { success: false, error: `NFT offer ${nftOfferId} could not be canceled: ${sequentialResult.error}` };
+                         }
+                         lastHash = sequentialResult.hash;
+
+                         if (sequentialResult.mode === 'simulate') continue;
+
+                         const finalResult = await this.xrplTransactionService.waitForFinalOutcome(client, sequentialResult.hash!, (sequentialTx as any).LastLedgerSequence);
+                         this.txUiService.setTxResultSignal(finalResult);
+                         this.xrplTransactionService.processTxFinalResult(
+                              finalResult,
+                              `Successfully Canceled NFT Offer ${nftOfferId}`,
+                              { success: true, hash: sequentialResult.hash },
+                         );
+                    }
+
+                    if (txOptions?.isSimulateEnabled) {
+                         return this.handleSimulationSuccess(type, nft, lastHash);
+                    }
+                    return { success: true, hash: lastHash };
+               }
+
+               if (tx && (tx as any).TransactionType === 'Batch' && txOptions?.isSimulateEnabled) {
+                    return { success: false, error: 'XRPL Batch transactions cannot be simulated. Disable Simulate to submit the Batch.', validationError: true };
+               }
 
                //  Submit / simulate
                const submitOrSimResult = await this.xrplTransactionOrchestratorService.executeTx({

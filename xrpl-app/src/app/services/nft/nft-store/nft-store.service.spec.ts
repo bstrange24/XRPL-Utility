@@ -106,7 +106,7 @@ describe('CreateNftStoreService', () => {
           expect(state.minterAddress).toBe('');
           expect(state.issuerAddress).toBe('');
           expect(state.initialURI).toContain('ipfs');
-          expect(state.nftCountField).toBe('');
+          expect(state.nftCountField).toBe('1');
           expect(state.destination).toBe('');
           expect(state.nftIdSearchQuery).toBe('');
           expect(state.outstandingNfts).toBe('');

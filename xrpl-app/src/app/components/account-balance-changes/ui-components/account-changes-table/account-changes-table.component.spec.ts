@@ -119,7 +119,7 @@ describe('AccountChangesTableComponent', () => {
           it('should emit scrolledToBottom when near bottom', () => {
                spyOn(component.scrolledToBottom, 'emit');
 
-               component.onScroll(mockScrollEvent as Event);
+               component.onScroll(mockScrollEvent as any);
 
                expect(component.scrolledToBottom.emit).toHaveBeenCalled();
           });
@@ -128,7 +128,7 @@ describe('AccountChangesTableComponent', () => {
                store.loadingMore.set(true);
                spyOn(component.scrolledToBottom, 'emit');
 
-               component.onScroll(mockScrollEvent as Event);
+               component.onScroll(mockScrollEvent as any);
 
                expect(component.scrolledToBottom.emit).not.toHaveBeenCalled();
           });
@@ -137,7 +137,7 @@ describe('AccountChangesTableComponent', () => {
                store.hasMoreData.set(false);
                spyOn(component.scrolledToBottom, 'emit');
 
-               component.onScroll(mockScrollEvent as Event);
+               component.onScroll(mockScrollEvent as any);
 
                expect(component.scrolledToBottom.emit).not.toHaveBeenCalled();
           });
@@ -152,7 +152,7 @@ describe('AccountChangesTableComponent', () => {
           //      };
           //      spyOn(component.scrolledToBottom, 'emit');
 
-          //      component.onScroll(farFromBottomEvent as Event);
+          //      component.onScroll(farFromBottomEvent as any);
 
           //      expect(component.scrolledToBottom.emit).not.toHaveBeenCalled();
           // });
@@ -270,7 +270,7 @@ describe('AccountChangesTableComponent', () => {
           //           },
           //      };
 
-          //      component.onScroll(mockEvent as Event);
+          //      component.onScroll(mockEvent as any);
 
           //      expect(component.scrolledToBottom.emit).not.toHaveBeenCalled();
           // });
@@ -313,7 +313,7 @@ describe('AccountChangesTableComponent', () => {
                const mockScrollEvent = {
                     target: { scrollHeight: 1000, scrollTop: 800, clientHeight: 200 },
                };
-               component.onScroll(mockScrollEvent as Event);
+               component.onScroll(mockScrollEvent as any);
 
                expect(component.endReached()).toBeTrue();
           });
@@ -322,7 +322,7 @@ describe('AccountChangesTableComponent', () => {
                const mockScrollEvent = {
                     target: { scrollHeight: 1000, scrollTop: 100, clientHeight: 200 },
                };
-               component.onScroll(mockScrollEvent as Event);
+               component.onScroll(mockScrollEvent as any);
 
                expect(component.endReached()).toBeFalse();
           });
@@ -332,7 +332,7 @@ describe('AccountChangesTableComponent', () => {
                const mockScrollEvent = {
                     target: { scrollHeight: 1000, scrollTop: 800, clientHeight: 200 },
                };
-               component.onScroll(mockScrollEvent as Event);
+               component.onScroll(mockScrollEvent as any);
 
                expect(component.endReached()).toBeFalse();
           });
@@ -342,7 +342,7 @@ describe('AccountChangesTableComponent', () => {
                const mockScrollEvent = {
                     target: { scrollHeight: 1000, scrollTop: 800, clientHeight: 200 },
                };
-               component.onScroll(mockScrollEvent as Event);
+               component.onScroll(mockScrollEvent as any);
 
                expect(component.endReached()).toBeFalse();
           });
@@ -355,7 +355,7 @@ describe('AccountChangesTableComponent', () => {
                };
                spyOn(component.scrolledToBottom, 'emit');
 
-               component.onScroll(farFromBottomEvent as Event);
+               component.onScroll(farFromBottomEvent as any);
 
                expect(component.scrolledToBottom.emit).not.toHaveBeenCalled();
           });
@@ -366,7 +366,7 @@ describe('AccountChangesTableComponent', () => {
                };
                spyOn(component.scrolledToBottom, 'emit');
 
-               component.onScroll(atBottomEvent as Event);
+               component.onScroll(atBottomEvent as any);
 
                expect(component.scrolledToBottom.emit).toHaveBeenCalled();
           });
@@ -377,7 +377,7 @@ describe('AccountChangesTableComponent', () => {
                };
                spyOn(component.scrolledToBottom, 'emit');
 
-               component.onScroll(nearBottomEvent as Event);
+               component.onScroll(nearBottomEvent as any);
 
                expect(component.scrolledToBottom.emit).toHaveBeenCalled();
           });
@@ -400,7 +400,7 @@ describe('AccountChangesTableComponent', () => {
                const mockEvent = {
                     target: { scrollHeight: 1000, scrollTop: 800, clientHeight: 200 },
                };
-               component.onScroll(mockEvent as Event);
+               component.onScroll(mockEvent as any);
 
                expect(component.scrolledToBottom.emit).not.toHaveBeenCalled();
           });
@@ -412,7 +412,7 @@ describe('AccountChangesTableComponent', () => {
                const mockEvent = {
                     target: { scrollHeight: 1000, scrollTop: 800, clientHeight: 200 },
                };
-               component.onScroll(mockEvent as Event);
+               component.onScroll(mockEvent as any);
 
                // Depending on guard implementation, initial loading may suppress emit
                // If the component does not guard on loadingInitial, this asserts emit was called.
@@ -461,7 +461,7 @@ describe('AccountChangesTableComponent', () => {
           });
      });
 
-     describe('template rendering — rows', () => {
+     describe('template rendering â€” rows', () => {
           it('should render one .balance-change-row per filtered balance change', () => {
                fixture.detectChanges();
                // Note: cdk-virtual-scroll only renders visible rows, so assert at least the first row exists
@@ -473,7 +473,7 @@ describe('AccountChangesTableComponent', () => {
                fixture.detectChanges();
                const dateCell: HTMLElement = fixture.nativeElement.querySelector('.balance-change-date');
                expect(dateCell).toBeTruthy();
-               // Date pipe with 'MMM d, y HH:mm' UTC for 2024-01-15T10:30:00Z → "Jan 15, 2024 10:30"
+               // Date pipe with 'MMM d, y HH:mm' UTC for 2024-01-15T10:30:00Z â†’ "Jan 15, 2024 10:30"
                expect(dateCell.textContent).toContain('Jan 15, 2024');
                expect(dateCell.textContent).toContain('10:30');
           });
@@ -485,7 +485,7 @@ describe('AccountChangesTableComponent', () => {
                const link: HTMLAnchorElement = txCell.querySelector('a')!;
                expect(link.textContent).toContain('hash1234');
                expect(link.textContent).toContain('12345678');
-               expect(link.textContent).toContain('…');
+               expect(link.textContent).toContain('â€¦');
           });
 
           it('should build the explorer href from explorerUrl + tx/ + hash', () => {
@@ -581,7 +581,7 @@ describe('AccountChangesTableComponent', () => {
                fixture.detectChanges();
 
                const feeCell: HTMLElement = fixture.nativeElement.querySelector('.balance-change-fee');
-               expect(feeCell.textContent?.trim()).toBe('—');
+               expect(feeCell.textContent?.trim()).toBe('â€”');
           });
 
           it('should render the counterparty cell', () => {
@@ -597,7 +597,7 @@ describe('AccountChangesTableComponent', () => {
           });
      });
 
-     describe('template rendering — loading more', () => {
+     describe('template rendering â€” loading more', () => {
           it('should render the loading-more indicator when loadingMore is true', () => {
                store.loadingMore.set(true);
                fixture.detectChanges();
@@ -622,7 +622,7 @@ describe('AccountChangesTableComponent', () => {
           });
      });
 
-     describe('template rendering — empty state', () => {
+     describe('template rendering â€” empty state', () => {
           it('should render the empty state when no changes and not loading initially', () => {
                store.loadingInitial.set(false);
                viewModel.filteredBalanceChanges.set([]);
@@ -658,7 +658,7 @@ describe('AccountChangesTableComponent', () => {
           });
      });
 
-     describe('template rendering — end of history', () => {
+     describe('template rendering â€” end of history', () => {
           it('should render the end-of-history indicator when all conditions are met', () => {
                // Arrange: endReached true, not loading, no more data, changes exist
                store.loadingInitial.set(false);
@@ -748,7 +748,7 @@ describe('AccountChangesTableComponent', () => {
           });
      });
 
-     describe('template rendering — header', () => {
+     describe('template rendering â€” header', () => {
           it('should render the sticky header with expected column labels', () => {
                fixture.detectChanges();
                const header: HTMLElement = fixture.nativeElement.querySelector('.account-changes-table-heading');
@@ -770,7 +770,7 @@ describe('AccountChangesTableComponent', () => {
           });
      });
 
-     describe('template rendering — virtual scroll viewport', () => {
+     describe('template rendering â€” virtual scroll viewport', () => {
           it('should render a cdk-virtual-scroll-viewport', () => {
                fixture.detectChanges();
                const vp = fixture.nativeElement.querySelector('cdk-virtual-scroll-viewport');
@@ -794,7 +794,7 @@ describe('AccountChangesTableComponent', () => {
 
           it('should pass the row type to getTypeColor', () => {
                fixture.detectChanges();
-               const calls = viewModel.getTypeColor.calls.allArgs().map(a => a[0]);
+               const calls = viewModel.getTypeColor.calls.allArgs().map((a: any[]) => a[0]);
                expect(calls).toContain(mockBalanceChanges[0].type);
           });
      });
@@ -845,7 +845,7 @@ describe('AccountChangesTableComponent', () => {
           });
      });
 
-     describe('Edge cases — additional', () => {
+     describe('Edge cases â€” additional', () => {
           it('should handle a change with zero amount', () => {
                viewModel.filteredBalanceChanges.set([{ ...mockBalanceChanges[0], change: 0 }]);
                fixture.detectChanges();
@@ -904,14 +904,14 @@ describe('AccountChangesTableComponent', () => {
           });
      });
 
-     describe('onScroll — threshold behavior', () => {
+     describe('onScroll â€” threshold behavior', () => {
           it('should emit when scrollTop + clientHeight >= scrollHeight - threshold', () => {
                const event = {
                     target: { scrollHeight: 1000, scrollTop: 780, clientHeight: 200 },
                };
                spyOn(component.scrolledToBottom, 'emit');
 
-               component.onScroll(event as Event);
+               component.onScroll(event as any);
 
                // 780 + 200 = 980, which is within typical 100-200px threshold of 1000
                expect(component.scrolledToBottom.emit).toHaveBeenCalled();
@@ -923,7 +923,7 @@ describe('AccountChangesTableComponent', () => {
                };
                spyOn(component.scrolledToBottom, 'emit');
 
-               component.onScroll(event as Event);
+               component.onScroll(event as any);
 
                expect(component.scrolledToBottom.emit).not.toHaveBeenCalled();
           });
@@ -934,10 +934,10 @@ describe('AccountChangesTableComponent', () => {
                };
                spyOn(component.scrolledToBottom, 'emit');
 
-               component.onScroll(event as Event);
-               component.onScroll(event as Event);
+               component.onScroll(event as any);
+               component.onScroll(event as any);
 
                expect(component.scrolledToBottom.emit).toHaveBeenCalledTimes(2);
           });
      });
-};);
+});

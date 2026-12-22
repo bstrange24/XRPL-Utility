@@ -54,7 +54,7 @@
 
                <!-- Transaction Options -->
                <!-- <div class="mt-6"> -->
-               <app-transaction-options [showWhenTab]="['buyNft', 'sellNft', 'cancelNftOffer']" [activeTab]="viewModel.activeTab" [multiSigningEnabled]="accountConfiguratorStoreService.multiSigningEnabled()" [regularKeySigningEnabled]="accountConfiguratorStoreService.regularKeySigningEnabled()"> </app-transaction-options>
+               <app-transaction-options [showWhenTab]="['buyNft', 'sellNft', 'cancelNftOffer']" [activeTab]="viewModel.activeTab" [hideTicketForBatch]="isNftOfferBatchEnabled()" [multiSigningEnabled]="accountConfiguratorStoreService.multiSigningEnabled()" [regularKeySigningEnabled]="accountConfiguratorStoreService.regularKeySigningEnabled()"> </app-transaction-options>
                <!-- </div> -->
 
                <!-- Action Buttons -->

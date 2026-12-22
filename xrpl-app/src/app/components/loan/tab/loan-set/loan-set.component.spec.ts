@@ -5,14 +5,11 @@ import { FormsModule } from '@angular/forms';
 
 import { LoanSetComponent } from './loan-set.component';
 import { LoanStoreService } from '../../../../services/loan/loan-store/loan-store.service';
-import { LoanBrokerStoreService } from '../../../../services/loan/loan-broker-store/loan-broker-store.service';
 import { LUCIDE_ICONS, LucideIconProvider, icons } from 'lucide-angular';
 import { NgIcon } from '@ng-icons/core';
 import { provideIcons } from '@ng-icons/core';
-import {
-     heroQuestionMarkCircle,
-     heroExclamationTriangle,
-} from '@ng-icons/heroicons/outline';
+import { heroQuestionMarkCircle, heroExclamationTriangle } from '@ng-icons/heroicons/outline';
+import { LoanBrokerStoreService } from '../../../../services/loan-broker/loan-broker-store/loan-broker-store.service';
 
 /* ==================== STUBS ==================== */
 
@@ -79,14 +76,23 @@ describe('LoanSetComponent', () => {
 
      const mockBrokerItem = {
           id: 'broker-1',
+          label: 'Broker broker-...',
+          secondaryLabel: 'Vault: vault-1',
           display: 'Broker 1',
           secondary: 'rBrokerAddress1',
+          title: 'Loan Broker',
+          icon: 'layers',
+          badge: 'Loan Broker',
+          badgeTone: 'blue' as const,
+          vaultId: 'vault-1',
+          detailFields: [],
      };
 
      const mockDestinationItem = {
           id: 'rBorrower1',
           display: 'Borrower 1',
           secondary: 'rBorrowerAddress1',
+          isCurrentAccount: false,
      };
 
      beforeEach(async () => {
@@ -103,23 +109,11 @@ describe('LoanSetComponent', () => {
 
           await TestBed.configureTestingModule({
                imports: [LoanSetComponent, FormsModule, NgIcon],
-               providers: [
-                    { provide: LoanStoreService, useValue: loanStoreService },
-                    { provide: LoanBrokerStoreService, useValue: loanBrokerStoreService },
-                    { provide: LUCIDE_ICONS, useValue: new LucideIconProvider(icons), multi: true },
-                    provideIcons({ heroQuestionMarkCircle, heroExclamationTriangle }),
-               ],
+               providers: [{ provide: LoanStoreService, useValue: loanStoreService }, { provide: LoanBrokerStoreService, useValue: loanBrokerStoreService }, { provide: LUCIDE_ICONS, useValue: new LucideIconProvider(icons), multi: true }, provideIcons({ heroQuestionMarkCircle, heroExclamationTriangle })],
           })
                .overrideComponent(LoanSetComponent, {
                     set: {
-                         imports: [
-                              StubSelectSearchDropdownComponent,
-                              StubFieldHelperComponent,
-                              StubInputIconsComponent,
-                              StubFocusBorderDirective,
-                              FormsModule,
-                              NgIcon,
-                         ],
+                         imports: [StubSelectSearchDropdownComponent, StubFieldHelperComponent, StubInputIconsComponent, StubFocusBorderDirective, FormsModule, NgIcon],
                     },
                })
                .compileComponents();
@@ -204,9 +198,7 @@ describe('LoanSetComponent', () => {
           });
 
           it('should render the Loan Broker description', () => {
-               expect(fixture.nativeElement.textContent).toContain(
-                    'Select a Loan Broker associated with the loan.'
-               );
+               expect(fixture.nativeElement.textContent).toContain('Select a Loan Broker associated with the loan.');
           });
 
           it('should render the question-mark toggle button', () => {
@@ -217,9 +209,7 @@ describe('LoanSetComponent', () => {
           it('should call toggleBrokerIdHelper when the toggle is clicked', () => {
                spyOn(component, 'toggleBrokerIdHelper');
                const buttons = fixture.nativeElement.querySelectorAll('button[type="button"]');
-               const toggles = Array.from(buttons).filter((b: any) =>
-                    b.querySelector('ng-icon[name="heroQuestionMarkCircle"]')
-               );
+               const toggles = Array.from(buttons).filter((b: any) => b.querySelector('ng-icon[name="heroQuestionMarkCircle"]'));
                (toggles[0] as HTMLButtonElement).click();
                expect(component.toggleBrokerIdHelper).toHaveBeenCalled();
           });
@@ -258,9 +248,7 @@ describe('LoanSetComponent', () => {
 
           it('should pass emptyMessage to the broker dropdown', () => {
                const dropdown = fixture.debugElement.queryAll(By.directive(StubSelectSearchDropdownComponent))[0];
-               expect(dropdown.componentInstance.emptyMessage).toBe(
-                    'No Loan Brokers available. Create a Loan Broker first.'
-               );
+               expect(dropdown.componentInstance.emptyMessage).toBe('No Loan Brokers available. Create a Loan Broker first.');
           });
 
           it('should wire (searchQueryChange) to handleBrokerSearchQueryChange', () => {
@@ -298,45 +286,41 @@ describe('LoanSetComponent', () => {
           });
 
           it('should render the Principal Requested description', () => {
-               expect(fixture.nativeElement.textContent).toContain(
-                    'The principal amount requested by the Borrower.'
-               );
+               expect(fixture.nativeElement.textContent).toContain('The principal amount requested by the Borrower.');
           });
 
           it('should call togglePrincipalHelper when the principal toggle is clicked', () => {
                spyOn(component, 'togglePrincipalHelper');
                const buttons = fixture.nativeElement.querySelectorAll('button[type="button"]');
-               const toggles = Array.from(buttons).filter((b: any) =>
-                    b.querySelector('ng-icon[name="heroQuestionMarkCircle"]')
-               );
+               const toggles = Array.from(buttons).filter((b: any) => b.querySelector('ng-icon[name="heroQuestionMarkCircle"]'));
                (toggles[1] as HTMLButtonElement).click();
                expect(component.togglePrincipalHelper).toHaveBeenCalled();
           });
 
           it('should render the principal input with placeholder', () => {
                const inputs: NodeListOf<HTMLInputElement> = fixture.nativeElement.querySelectorAll('input.input-base-with-validation');
-               const principalInput = Array.from(inputs).find((i) => i.placeholder === 'e.g. 1000');
+               const principalInput = Array.from(inputs).find(i => i.placeholder === 'e.g. 1000');
                expect(principalInput).toBeTruthy();
                expect(principalInput!.getAttribute('inputmode')).toBe('decimal');
           });
 
           it('should call utilsService.preventNegative on keydown', () => {
                const inputs: NodeListOf<HTMLInputElement> = fixture.nativeElement.querySelectorAll('input.input-base-with-validation');
-               const principalInput = Array.from(inputs).find((i) => i.placeholder === 'e.g. 1000')!;
+               const principalInput = Array.from(inputs).find(i => i.placeholder === 'e.g. 1000')!;
                principalInput.dispatchEvent(new KeyboardEvent('keydown', { key: '-' }));
                expect(component.utilsService.preventNegative).toHaveBeenCalled();
           });
 
           it('should call amountValidatorService.onAmountInput on input', () => {
                const inputs: NodeListOf<HTMLInputElement> = fixture.nativeElement.querySelectorAll('input.input-base-with-validation');
-               const principalInput = Array.from(inputs).find((i) => i.placeholder === 'e.g. 1000')!;
+               const principalInput = Array.from(inputs).find(i => i.placeholder === 'e.g. 1000')!;
                principalInput.dispatchEvent(new Event('input'));
                expect(component.amountValidatorService.onAmountInput).toHaveBeenCalledWith(jasmine.any(Event), 'loan');
           });
 
           it('should call amountValidatorService.onAmountBlur on blur', () => {
                const inputs: NodeListOf<HTMLInputElement> = fixture.nativeElement.querySelectorAll('input.input-base-with-validation');
-               const principalInput = Array.from(inputs).find((i) => i.placeholder === 'e.g. 1000')!;
+               const principalInput = Array.from(inputs).find(i => i.placeholder === 'e.g. 1000')!;
                principalInput.dispatchEvent(new FocusEvent('blur'));
                expect(component.amountValidatorService.onAmountBlur).toHaveBeenCalledWith(jasmine.any(FocusEvent), 'loan');
           });
@@ -348,7 +332,7 @@ describe('LoanSetComponent', () => {
 
           it('should render the Principal Requested field-helper', () => {
                const helpers = fixture.debugElement.queryAll(By.directive(StubFieldHelperComponent));
-               const principalHelper = helpers.find((h) => h.componentInstance.title === 'Principal Requested');
+               const principalHelper = helpers.find(h => h.componentInstance.title === 'Principal Requested');
                expect(principalHelper).toBeTruthy();
           });
      });
@@ -361,8 +345,7 @@ describe('LoanSetComponent', () => {
           it('should render the Manual Broker ID field when selectedBrokerItem is null', () => {
                loanBrokerStoreService.selectedBrokerItem.set(null);
                fixture.detectChanges();
-               expect(fixture.nativeElement.querySelector('label[for="principalRequestedXrp"] ~ * input[placeholder="64-character hex string"]') ||
-                    fixture.nativeElement.querySelector('input[placeholder="64-character hex string"]')).toBeTruthy();
+               expect(fixture.nativeElement.querySelector('label[for="principalRequestedXrp"] ~ * input[placeholder="64-character hex string"]') || fixture.nativeElement.querySelector('input[placeholder="64-character hex string"]')).toBeTruthy();
           });
 
           it('should render the Manual Broker ID field when manualBrokerEntry is true', () => {
@@ -409,7 +392,7 @@ describe('LoanSetComponent', () => {
 
           it('should render the Loan Broker ID field-helper', () => {
                const helpers = fixture.debugElement.queryAll(By.directive(StubFieldHelperComponent));
-               const brokerHelper = helpers.find((h) => h.componentInstance.title === 'Loan Broker ID');
+               const brokerHelper = helpers.find(h => h.componentInstance.title === 'Loan Broker ID');
                expect(brokerHelper).toBeTruthy();
           });
 
@@ -451,17 +434,13 @@ describe('LoanSetComponent', () => {
           });
 
           it('should render the Counterparty description', () => {
-               expect(fixture.nativeElement.textContent).toContain(
-                    'The borrower who must co-sign the loan alongside the vault owner.'
-               );
+               expect(fixture.nativeElement.textContent).toContain('The borrower who must co-sign the loan alongside the vault owner.');
           });
 
           it('should call toggleCounterpartyHelper when the counterparty toggle is clicked', () => {
                spyOn(component, 'toggleCounterpartyHelper');
                const buttons = fixture.nativeElement.querySelectorAll('button[type="button"]');
-               const toggles = Array.from(buttons).filter((b: any) =>
-                    b.querySelector('ng-icon[name="heroQuestionMarkCircle"]')
-               );
+               const toggles = Array.from(buttons).filter((b: any) => b.querySelector('ng-icon[name="heroQuestionMarkCircle"]'));
                (toggles[2] as HTMLButtonElement).click();
                expect(component.toggleCounterpartyHelper).toHaveBeenCalled();
           });
@@ -472,21 +451,21 @@ describe('LoanSetComponent', () => {
           });
 
           it('should pass destinationItems to the counterparty dropdown', () => {
-               component.destinationItems.set([mockDestinationItem]);
+               spyOn(component, 'destinationItems').and.returnValue([mockDestinationItem]);
                fixture.detectChanges();
                const dropdown = fixture.debugElement.queryAll(By.directive(StubSelectSearchDropdownComponent))[1];
                expect(dropdown.componentInstance.items).toEqual([mockDestinationItem]);
           });
 
           it('should pass selectedDestinationItem to the counterparty dropdown', () => {
-               component.selectedDestinationItem.set(mockDestinationItem);
+               spyOn(component, 'selectedDestinationItem').and.returnValue(mockDestinationItem);
                fixture.detectChanges();
                const dropdown = fixture.debugElement.queryAll(By.directive(StubSelectSearchDropdownComponent))[1];
                expect(dropdown.componentInstance.value).toEqual(mockDestinationItem);
           });
 
           it('should pass destinationSearchQuery to the counterparty dropdown', () => {
-               component.destinationSearchQuery.set('rBorrower');
+               fixture.componentRef.setInput('destinationSearchQuery', 'rBorrower');
                fixture.detectChanges();
                const dropdown = fixture.debugElement.queryAll(By.directive(StubSelectSearchDropdownComponent))[1];
                expect(dropdown.componentInstance.searchQueryInput).toBe('rBorrower');
@@ -519,9 +498,7 @@ describe('LoanSetComponent', () => {
 
           it('should pass placeholder to the counterparty dropdown', () => {
                const dropdown = fixture.debugElement.queryAll(By.directive(StubSelectSearchDropdownComponent))[1];
-               expect(dropdown.componentInstance.placeholder).toBe(
-                    'Enter or select borrower address'
-               );
+               expect(dropdown.componentInstance.placeholder).toBe('Enter or select borrower address');
           });
 
           it('should wire (searchQueryChange) to handleCounterpartySearchQueryChange', () => {
@@ -547,7 +524,7 @@ describe('LoanSetComponent', () => {
 
           it('should render the Counterparty field-helper', () => {
                const helpers = fixture.debugElement.queryAll(By.directive(StubFieldHelperComponent));
-               const cpHelper = helpers.find((h) => h.componentInstance.title === 'Counterparty');
+               const cpHelper = helpers.find(h => h.componentInstance.title === 'Counterparty');
                expect(cpHelper).toBeTruthy();
           });
      });
@@ -564,9 +541,7 @@ describe('LoanSetComponent', () => {
           });
 
           it('should render the Borrower Seed description', () => {
-               expect(fixture.nativeElement.textContent).toContain(
-                    'Required seed for the borrower to co-sign Loan Create.'
-               );
+               expect(fixture.nativeElement.textContent).toContain('Required seed for the borrower to co-sign Loan Create.');
           });
 
           it('should render the seed input with placeholder', () => {
@@ -622,9 +597,7 @@ describe('LoanSetComponent', () => {
                loanStoreService.counterparty.set('rBorrower1');
                fixture.detectChanges();
                expect(fixture.nativeElement.textContent).toContain('Borrower Co-signature Required');
-               expect(fixture.nativeElement.textContent).toContain(
-                    'The selected borrower must co-sign with the vault owner.'
-               );
+               expect(fixture.nativeElement.textContent).toContain('The selected borrower must co-sign with the vault owner.');
           });
 
           it('should render the heroExclamationTriangle icon in the warning', () => {
@@ -652,9 +625,7 @@ describe('LoanSetComponent', () => {
           });
 
           it('should render the Loan Origination Fee description', () => {
-               expect(fixture.nativeElement.textContent).toContain(
-                    'Nominal funds amount paid to the LoanBroker Owner when the Loan is created.'
-               );
+               expect(fixture.nativeElement.textContent).toContain('Nominal funds amount paid to the LoanBroker Owner when the Loan is created.');
           });
 
           it('should render the Loan Service Fee label', () => {
@@ -662,9 +633,7 @@ describe('LoanSetComponent', () => {
           });
 
           it('should render the Loan Service Fee description', () => {
-               expect(fixture.nativeElement.textContent).toContain(
-                    'Nominal amount paid to the LoanBroker Owner with every Loan payment.'
-               );
+               expect(fixture.nativeElement.textContent).toContain('Nominal amount paid to the LoanBroker Owner with every Loan payment.');
           });
 
           it('should render the Late Payment Fee label', () => {
@@ -697,13 +666,13 @@ describe('LoanSetComponent', () => {
 
           it('should render the Loan Origination Fee input with placeholder', () => {
                const inputs: NodeListOf<HTMLInputElement> = fixture.nativeElement.querySelectorAll('input.input-base');
-               const input = Array.from(inputs).find((i) => i.placeholder === 'e.g. 10');
+               const input = Array.from(inputs).find(i => i.placeholder === 'e.g. 10');
                expect(input).toBeTruthy();
           });
 
           it('should update loanOriginationFee when the input changes', () => {
                const inputs: NodeListOf<HTMLInputElement> = fixture.nativeElement.querySelectorAll('input.input-base');
-               const input = Array.from(inputs).find((i) => i.placeholder === 'e.g. 10')!;
+               const input = Array.from(inputs).find(i => i.placeholder === 'e.g. 10')!;
                input.value = '20';
                input.dispatchEvent(new Event('input'));
                expect(component.loanOriginationFee).toBe('20');
@@ -711,25 +680,25 @@ describe('LoanSetComponent', () => {
 
           it('should render the Loan Service Fee input with placeholder', () => {
                const inputs: NodeListOf<HTMLInputElement> = fixture.nativeElement.querySelectorAll('input.input-base');
-               const input = Array.from(inputs).find((i) => i.placeholder === 'e.g. 1');
+               const input = Array.from(inputs).find(i => i.placeholder === 'e.g. 1');
                expect(input).toBeTruthy();
           });
 
           it('should render the Late Payment Fee input with placeholder', () => {
                const inputs: NodeListOf<HTMLInputElement> = fixture.nativeElement.querySelectorAll('input.input-base');
-               const input = Array.from(inputs).find((i) => i.placeholder === 'e.g. 5');
+               const input = Array.from(inputs).find(i => i.placeholder === 'e.g. 5');
                expect(input).toBeTruthy();
           });
 
           it('should render the Close Payment Fee input with placeholder', () => {
                const inputs: NodeListOf<HTMLInputElement> = fixture.nativeElement.querySelectorAll('input.input-base');
-               const input = Array.from(inputs).find((i) => i.placeholder === 'e.g. 2');
+               const input = Array.from(inputs).find(i => i.placeholder === 'e.g. 2');
                expect(input).toBeTruthy();
           });
 
           it('should render the Overpayment Fee input with placeholder', () => {
                const inputs: NodeListOf<HTMLInputElement> = fixture.nativeElement.querySelectorAll('input.input-base');
-               const input = Array.from(inputs).find((i) => i.placeholder === '0 - 100000');
+               const input = Array.from(inputs).find(i => i.placeholder === '0 - 100000');
                expect(input).toBeTruthy();
           });
 
@@ -783,14 +752,12 @@ describe('LoanSetComponent', () => {
           });
 
           it('should render the Payment Total description', () => {
-               expect(fixture.nativeElement.textContent).toContain(
-                    'Total number of payments to be made against the Loan.'
-               );
+               expect(fixture.nativeElement.textContent).toContain('Total number of payments to be made against the Loan.');
           });
 
           it('should render the Payment Total input with placeholder', () => {
                const inputs: NodeListOf<HTMLInputElement> = fixture.nativeElement.querySelectorAll('input.input-base');
-               const input = Array.from(inputs).find((i) => i.placeholder === 'Number of payments');
+               const input = Array.from(inputs).find(i => i.placeholder === 'Number of payments');
                expect(input).toBeTruthy();
           });
 
@@ -800,7 +767,7 @@ describe('LoanSetComponent', () => {
 
           it('should render the Payment Interval input with placeholder', () => {
                const inputs: NodeListOf<HTMLInputElement> = fixture.nativeElement.querySelectorAll('input.input-base');
-               const input = Array.from(inputs).find((i) => i.placeholder === 'e.g. 86400');
+               const input = Array.from(inputs).find(i => i.placeholder === 'e.g. 86400');
                expect(input).toBeTruthy();
           });
 
@@ -808,9 +775,7 @@ describe('LoanSetComponent', () => {
                component.paymentInterval = 30;
                spyOn(component, 'isPaymentIntervalInvalid').and.returnValue(true);
                fixture.detectChanges();
-               expect(fixture.nativeElement.textContent).toContain(
-                    'Payment Interval must be at least 60 seconds.'
-               );
+               expect(fixture.nativeElement.textContent).toContain('Payment Interval must be at least 60 seconds.');
           });
 
           it('should render the computed minutes when paymentInterval > 0', () => {
@@ -825,7 +790,7 @@ describe('LoanSetComponent', () => {
 
           it('should render the Grace Period input with placeholder', () => {
                const inputs: NodeListOf<HTMLInputElement> = fixture.nativeElement.querySelectorAll('input.input-base');
-               const input = Array.from(inputs).find((i) => i.placeholder === 'e.g. 3600');
+               const input = Array.from(inputs).find(i => i.placeholder === 'e.g. 3600');
                expect(input).toBeTruthy();
           });
 
@@ -833,9 +798,7 @@ describe('LoanSetComponent', () => {
                component.gracePeriod = 30;
                spyOn(component, 'isGracePeriodInvalid').and.returnValue(true);
                fixture.detectChanges();
-               expect(fixture.nativeElement.textContent).toContain(
-                    'Grace Period must be at least 60 seconds and cannot exceed the Payment Interval.'
-               );
+               expect(fixture.nativeElement.textContent).toContain('Grace Period must be at least 60 seconds and cannot exceed the Payment Interval.');
           });
 
           it('should render the computed minutes when gracePeriod > 0', () => {
@@ -885,16 +848,12 @@ describe('LoanSetComponent', () => {
                loanStoreService.tfLoanOverpayment.set(true);
                fixture.detectChanges();
                const cards = fixture.nativeElement.querySelectorAll('.loan-set-option-card');
-               const selectedCards = Array.from(cards).filter((c: any) =>
-                    c.classList.contains('loan-set-option-selected')
-               );
+               const selectedCards = Array.from(cards).filter((c: any) => c.classList.contains('loan-set-option-selected'));
                expect(selectedCards.length).toBeGreaterThanOrEqual(1);
           });
 
           it('should render the "Enable this flag to allow overpayments on the loan" hint', () => {
-               expect(fixture.nativeElement.textContent).toContain(
-                    'Enable this flag to allow overpayments on the loan.'
-               );
+               expect(fixture.nativeElement.textContent).toContain('Enable this flag to allow overpayments on the loan.');
           });
      });
 
@@ -905,24 +864,24 @@ describe('LoanSetComponent', () => {
      describe('handleBrokerSearchQueryChange', () => {
           it('should update brokerSearchQuery signal', () => {
                component.handleBrokerSearchQueryChange('rBroker');
-               expect(component.brokerSearchQuery()).toBe('rBroker');
+               expect((component as any).brokerSearchQuery()).toBe('rBroker');
           });
 
           it('should handle empty string', () => {
                component.handleBrokerSearchQueryChange('');
-               expect(component.brokerSearchQuery()).toBe('');
+               expect((component as any).brokerSearchQuery()).toBe('');
           });
      });
 
      describe('onBrokerSearchValidationChange', () => {
           it('should update brokerSearchValid signal to true', () => {
                component.onBrokerSearchValidationChange(true);
-               expect(component.brokerSearchValid()).toBeTrue();
+               expect((component as any).isBrokerSearchValid()).toBeTrue();
           });
 
           it('should update brokerSearchValid signal to false', () => {
                component.onBrokerSearchValidationChange(false);
-               expect(component.brokerSearchValid()).toBeFalse();
+               expect((component as any).isBrokerSearchValid()).toBeFalse();
           });
      });
 
@@ -987,19 +946,19 @@ describe('LoanSetComponent', () => {
      describe('onDestinationValidationChange', () => {
           it('should update destinationValid signal to true', () => {
                component.onDestinationValidationChange(true);
-               expect(component.destinationValid()).toBeTrue();
+               expect((component as any).isCounterpartyValid()).toBeTrue();
           });
 
           it('should update destinationValid signal to false', () => {
                component.onDestinationValidationChange(false);
-               expect(component.destinationValid()).toBeFalse();
+               expect((component as any).isCounterpartyValid()).toBeFalse();
           });
      });
 
      describe('clearCounterpartyPair', () => {
           it('should clear counterpartySeed and selectedDestinationItem', () => {
                component.counterpartySeed = 'sEdSeed';
-               component.selectedDestinationItem.set(mockDestinationItem);
+               spyOn(component, 'selectedDestinationItem').and.returnValue(mockDestinationItem);
                component.clearCounterpartyPair();
                expect(component.counterpartySeed).toBe('');
                expect(component.selectedDestinationItem()).toBeNull();
@@ -1114,16 +1073,12 @@ describe('LoanSetComponent', () => {
           it('should react to tfLoanOverpayment changes', () => {
                loanStoreService.tfLoanOverpayment.set(false);
                fixture.detectChanges();
-               let selectedCards = Array.from(fixture.nativeElement.querySelectorAll('.loan-set-option-card')).filter((c: any) =>
-                    c.classList.contains('loan-set-option-selected')
-               );
+               let selectedCards = Array.from(fixture.nativeElement.querySelectorAll('.loan-set-option-card')).filter((c: any) => c.classList.contains('loan-set-option-selected'));
                expect(selectedCards.length).toBe(0);
 
                loanStoreService.tfLoanOverpayment.set(true);
                fixture.detectChanges();
-               selectedCards = Array.from(fixture.nativeElement.querySelectorAll('.loan-set-option-card')).filter((c: any) =>
-                    c.classList.contains('loan-set-option-selected')
-               );
+               selectedCards = Array.from(fixture.nativeElement.querySelectorAll('.loan-set-option-card')).filter((c: any) => c.classList.contains('loan-set-option-selected'));
                expect(selectedCards.length).toBeGreaterThanOrEqual(1);
           });
      });
@@ -1149,12 +1104,12 @@ describe('LoanSetComponent', () => {
           });
 
           it('should handle empty destinationItems', () => {
-               component.destinationItems.set([]);
+               spyOn(component, 'destinationItems').and.returnValue([]);
                expect(() => fixture.detectChanges()).not.toThrow();
           });
 
           it('should handle null selectedDestinationItem', () => {
-               component.selectedDestinationItem.set(null);
+               spyOn(component, 'selectedDestinationItem').and.returnValue(null);
                expect(() => fixture.detectChanges()).not.toThrow();
           });
 

@@ -77,6 +77,11 @@ export abstract class EscrowBaseComponent extends WalletDestinationBase implemen
      public readonly escrowDestTagHelperItems = AppConstants.ESCROW_DEST_TAG_HELPER_ITEMS;
      public readonly showOptionalFieldsHelper = signal(false);
      public readonly showEscrowDestTagHelper = signal(false);
+     public readonly credentialOptionsErrors = signal<string[]>([]);
+
+     onCredentialOptionsValidationChange(validation: { hasError: boolean; message: string; errors: string[] }): void {
+          this.credentialOptionsErrors.set(validation.errors || []);
+     }
      private readonly _lastIntendedDestination = signal<string>('');
      private refreshVersion = 0;
      public readonly lastIntendedDestination = computed(() => this._lastIntendedDestination());
@@ -627,7 +632,9 @@ export abstract class EscrowBaseComponent extends WalletDestinationBase implemen
                     return this.canCreateEscrowForm();
                case 'finishEscrow':
                case 'cancelEscrow':
-                    return !!selectedSequence && !this.escrowTransactionViewModelService.readinessError();
+                    return tab === 'finishEscrow'
+                         ? !!selectedSequence && !this.escrowTransactionViewModelService.readinessError() && this.credentialOptionsErrors().length === 0
+                         : !!selectedSequence && !this.escrowTransactionViewModelService.readinessError();
                default:
                     return false;
           }

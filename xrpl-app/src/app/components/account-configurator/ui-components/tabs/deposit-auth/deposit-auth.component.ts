@@ -16,11 +16,12 @@ import { ButtonTooltipComponent } from '../../../../shared/button-tooltip/button
 import { InputIconsComponent } from '../../../../shared/input-icons/input-icons.component';
 import { ValidationErrorsComponent } from '../../../../shared/validation-errors/validation-errors.component';
 import { FocusBorderDirective } from '../../../../../services/shared/focus-border/focus-border.directive';
+import { TransactionOptionsSectionComponent } from '../../../../shared/transaction-options-section/transaction-options-section.component';
 
 @Component({
      selector: 'app-deposit-auth',
      standalone: true,
-     imports: [CommonModule, FormsModule, FocusBorderDirective, LucideAngularModule, NgIcon, TransactionOptionsComponent, FieldHelperComponent, ButtonTooltipComponent, InputIconsComponent, ValidationErrorsComponent],
+     imports: [CommonModule, FormsModule, FocusBorderDirective, LucideAngularModule, NgIcon, TransactionOptionsComponent, TransactionOptionsSectionComponent, FieldHelperComponent, ButtonTooltipComponent, InputIconsComponent, ValidationErrorsComponent],
      templateUrl: './deposit-auth.component.html',
      styleUrl: './deposit-auth.component.css',
      changeDetection: ChangeDetectionStrategy.OnPush,
@@ -35,12 +36,14 @@ export class DepositAuthComponent {
      // === Helper Items ===
      readonly depositAuthHelperItems = AppConstants.DEPOSIT_AUTH_HELPER_ITEMS;
 
-     readonly performAction = output<'Y' | 'N' | ''>();
+     readonly performAction = output<'Y' | 'N' | 'CY' | 'CN' | ''>();
      canSubmit = input<boolean>();
 
      // UI State
      showDepositAuthHelper = signal(false);
      focusedAddressIndex = signal<number | null>(null);
+
+     authorizedCredentialCount = computed(() => this.accountConfiguratorStoreService.authorizeCredentials().length);
 
      // Track user interaction
      hasUserInteracted = signal(false);
@@ -81,6 +84,10 @@ export class DepositAuthComponent {
      clearAddress(index: number) {
           this.accountConfiguratorStoreService.updateDepositAuthAddress(index, 'account', '');
           return '';
+     }
+
+     toggleCredentialOptions(enabled: boolean) {
+          this.txUiService.toggleOptions(enabled);
      }
 
      // Remove address
@@ -137,6 +144,24 @@ export class DepositAuthComponent {
                return addr.account && xrpl.isValidAddress(addr.account);
           });
      });
+
+     private hasValidAuthorizeCredentials(): boolean {
+          const credentials = this.accountConfiguratorStoreService.authorizeCredentials();
+          return credentials.length > 0 && credentials.length <= 8 && credentials.every((credential: xrpl.AuthorizeCredential) => {
+               const issuer = credential.Credential.Issuer?.trim();
+               const type = credential.Credential.CredentialType?.trim();
+               return !!issuer && xrpl.isValidAddress(issuer) && !!type && /^[A-Fa-f0-9]{1,64}$/.test(type);
+          });
+     }
+
+     private hasValidUnauthorizeCredentials(): boolean {
+          const credentials = this.accountConfiguratorStoreService.unauthorizeCredentials();
+          return credentials.length > 0 && credentials.length <= 8 && credentials.every((credential: xrpl.AuthorizeCredential) => {
+               const issuer = credential.Credential.Issuer?.trim();
+               const type = credential.Credential.CredentialType?.trim();
+               return !!issuer && xrpl.isValidAddress(issuer) && !!type && /^[A-Fa-f0-9]{1,64}$/.test(type);
+          });
+     }
 
      // Combined validation for Set Deposit Auth button
      canSetDepositAuth = computed(() => {
@@ -223,6 +248,8 @@ export class DepositAuthComponent {
 
      clearFields() {
           this.accountConfiguratorStoreService.setField('depositAuthAddresses', [{ account: '' }]);
+          this.accountConfiguratorStoreService.setField('authorizeCredentialDrafts', []);
+          this.accountConfiguratorStoreService.setField('unauthorizeCredentials', []);
           this.hasUserInteracted.set(false);
           this.touchedFields.set(new Set());
           this.focusedAddressIndex.set(null);

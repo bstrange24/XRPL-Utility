@@ -548,24 +548,24 @@ describe('EscrowsCancelComponent', () => {
      describe('handleEscrowSearchQueryChange', () => {
           it('should update escrowSearchQuery signal', () => {
                component.handleEscrowSearchQueryChange('123');
-               expect(component.escrowSearchQuery()).toBe('123');
+               expect((component as any).escrowSearchQuery()).toBe('123');
           });
 
           it('should handle empty string', () => {
                component.handleEscrowSearchQueryChange('');
-               expect(component.escrowSearchQuery()).toBe('');
+               expect((component as any).escrowSearchQuery()).toBe('');
           });
      });
 
      describe('onEscrowValidationChange', () => {
           it('should update escrowValid signal to true', () => {
                component.onEscrowValidationChange(true);
-               expect(component.escrowValid()).toBeTrue();
+               expect((component as any).isEscrowValid()).toBeTrue();
           });
 
           it('should update escrowValid signal to false', () => {
                component.onEscrowValidationChange(false);
-               expect(component.escrowValid()).toBeFalse();
+               expect((component as any).isEscrowValid()).toBeFalse();
           });
      });
 
@@ -580,7 +580,7 @@ describe('EscrowsCancelComponent', () => {
           });
 
           it('should handle undefined escrowItems', () => {
-               escrowUtilService.escrowItems.and.returnValue(undefined);
+               escrowUtilService.escrowItems.and.returnValue(undefined as unknown as any[]);
                expect(() => fixture.detectChanges()).not.toThrow();
           });
 

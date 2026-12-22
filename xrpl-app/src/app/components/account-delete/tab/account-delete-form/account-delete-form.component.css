@@ -6,7 +6,7 @@
      --workflow-border: var(--border-color);
 }
 
-:host .space-y-6 > .card-base {
+:host .space-y-6>.card-base {
      margin: 0;
      padding: 1.25rem 0.25rem 1.5rem;
      border: 0;
@@ -16,16 +16,16 @@
      box-shadow: none !important;
 }
 
-:host .space-y-6 > .card-base.pt-2\.5.pb-2\.5 {
+:host .space-y-6>.card-base.pt-2\.5.pb-2\.5 {
      padding-top: 0.5rem;
      padding-bottom: 0.5rem;
 }
 
-:host .space-y-6 > .card-base + .card-base {
+:host .space-y-6>.card-base+.card-base {
      border-top: 1px solid var(--workflow-border);
 }
 
-:host .space-y-6 > .card-base:hover {
+:host .space-y-6>.card-base:hover {
      box-shadow: none !important;
 }
 
@@ -45,7 +45,7 @@
      margin: 0 !important;
 }
 
-:host ::ng-deep app-transaction-options > .stack {
+:host ::ng-deep app-transaction-options>.stack {
      margin-top: 0 !important;
 }
 
@@ -57,7 +57,7 @@
      border-top: 0 !important;
 }
 
-:host ::ng-deep app-transaction-options .transaction-options-panel > .flex.flex-wrap.gap-4 {
+:host ::ng-deep app-transaction-options .transaction-options-panel>.flex.flex-wrap.gap-4 {
      margin-bottom: 1px;
 }
 
@@ -77,16 +77,16 @@
      box-shadow: none;
 }
 
-:host .main-button-section > .alert-error,
-:host .main-button-section > app-error-message {
+:host .main-button-section>.alert-error,
+:host .main-button-section>app-error-message {
      grid-column: 1 / -1;
 }
 
-:host .main-button-section > .alert-error {
+:host .main-button-section>.alert-error {
      margin: 0 0 12px;
 }
 
- :host app-error-message .alert-error {
+:host app-error-message .alert-error {
      margin: 12px 0 0;
 }
 
@@ -94,7 +94,7 @@
      grid-column: 1;
 }
 
-:host .main-button-section > .btn-secondary {
+:host .main-button-section>.btn-secondary {
      grid-column: 2;
 }
 
@@ -104,7 +104,7 @@
      }
 
      :host .main-button-section app-button-tooltip,
-     :host .main-button-section > .btn-secondary {
+     :host .main-button-section>.btn-secondary {
           grid-column: 1;
      }
 }
@@ -125,7 +125,7 @@ html:not(.dark) body app-account-delete-form app-error-message .alert-content {
      padding-bottom: 1.5rem;
 }
 
-:host-context(.dark) .space-y-6 > .card-base,
+:host-context(.dark) .space-y-6>.card-base,
 :host-context(.dark) .main-button-section {
      background: transparent !important;
      border-color: var(--dark-border);

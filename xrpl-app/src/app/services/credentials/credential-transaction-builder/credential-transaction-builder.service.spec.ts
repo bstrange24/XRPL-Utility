@@ -74,6 +74,11 @@ describe('CredentialTransactionBuilderService', () => {
                expect(tx.LastLedgerSequence).toBe(mockEnv.ledgerInfo.lastIndex + AppConstants.LAST_LEDGER_ADD_TIME);
           });
 
+          it('should encode CredentialType to hex', () => {
+               const tx = service.buildCreateCredentialTx(mockWallet, mockEnv, mockCredential, {});
+               expect(tx.CredentialType).toBe('4b59432d4c4556454c2d31');
+          });
+
           it('should include Expiration when provided', () => {
                const tx = service.buildCreateCredentialTx(mockWallet, mockEnv, mockCredential, mockPreparedConfig);
                expect(tx.Expiration).toBe(Number(mockPreparedConfig.expirationDate));
@@ -103,6 +108,7 @@ describe('CredentialTransactionBuilderService', () => {
                expect(tx.TransactionType).toBe('CredentialAccept');
                expect(tx.Account).toBe(mockWallet.classicAddress);
                expect(tx.Issuer).toBe(mockPreparedConfig.credentialIssuer);
+               expect(tx.CredentialType).toBe('4b59432d4c4556454c2d31');
                expect(tx.Fee).toBe(mockEnv.fee);
                expect(tx.LastLedgerSequence).toBe(mockEnv.ledgerInfo.lastIndex + AppConstants.LAST_LEDGER_ADD_TIME);
           });
@@ -120,6 +126,7 @@ describe('CredentialTransactionBuilderService', () => {
                expect(tx.TransactionType).toBe('CredentialDelete');
                expect(tx.Account).toBe(mockWallet.classicAddress);
                expect(tx.Subject).toBe(mockCredential.subject);
+               expect(tx.CredentialType).toBe('4b59432d4c4556454c2d31');
                expect(tx.Fee).toBe(mockEnv.fee);
                expect(tx.LastLedgerSequence).toBe(mockEnv.ledgerInfo.lastIndex + AppConstants.LAST_LEDGER_ADD_TIME);
           });

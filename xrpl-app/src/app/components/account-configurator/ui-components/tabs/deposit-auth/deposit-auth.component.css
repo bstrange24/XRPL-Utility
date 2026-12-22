@@ -8,6 +8,26 @@
      border-top: 0;
 }
 
+.option-toggle-row {
+     border-top: 1px solid var(--workflow-border);
+     padding: 1.25rem 0.25rem;
+}
+
+.options,
+.option-toggle-label {
+     display: flex;
+     align-items: center;
+}
+
+.options {
+     justify-content: space-between;
+     gap: 1rem;
+}
+
+.option-toggle-label {
+     gap: 0.5rem;
+}
+
 :host ::ng-deep .transaction-options-panel {
      margin: 0;
      padding: 1.25rem 0.25rem;
@@ -43,6 +63,24 @@
 
 .workflow-add-action {
      margin-top: 0;
+     display: flex;
+     justify-content: flex-start;
+     padding-left: 0.5rem;
+}
+
+.deposit-auth-credential-info {
+     display: flex;
+     align-items: center;
+     gap: 0.25rem;
+     margin: 0 0 0 0.75rem;
+     padding: 0;
+     border: 0;
+     border-radius: 0;
+     background: transparent;
+     color: rgb(5 150 105);
+     font-size: 0.75rem;
+     line-height: 1.25rem;
+     white-space: nowrap;
 }
 
 .workflow-actions {

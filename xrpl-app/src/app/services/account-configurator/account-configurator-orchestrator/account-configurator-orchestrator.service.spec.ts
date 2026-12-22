@@ -12,9 +12,9 @@ import { ToastService } from '../../utils/toast/toast.service';
 import { AccountConfiguratorTransactionBuilderService } from '../account-configurator-transaction-builder/account-configurator-transaction-builder.service';
 import { AccountConfiguratorStoreService } from '../account-configurator-store/account-configurator-store.service';
 import { XrplDateService } from '../../../core/xrpl-date.service';
+import { DelegatePermissionService } from '../../delegate/delegate-permission/delegate-permission.service';
 import { ACCOUNT_CONFIG_TX_TYPES } from '../../../components/account-configurator/constants/account-configurator.constants';
 
-// Mock Performance API
 beforeAll(() => {
      const mockPerformance = {
           mark: jasmine.createSpy('mark'),
@@ -32,6 +32,7 @@ beforeAll(() => {
 
 describe('AccountConfiguratorOrchestratorService', () => {
      let service: AccountConfiguratorOrchestratorService;
+
      let txEnvironmentServiceMock: any;
      let txUiServiceMock: any;
      let validatorMock: any;
@@ -43,6 +44,7 @@ describe('AccountConfiguratorOrchestratorService', () => {
      let accountConfiguratorTransactionBuilderServiceMock: any;
      let accountConfiguratorStoreServiceMock: any;
      let xrplDateServiceMock: any;
+     let delegatePermissionServiceMock: any;
 
      const mockWallet = { address: 'rTestWallet', classicAddress: 'rTestWallet', seed: 'seed123' };
      const mockClient = { disconnect: jasmine.createSpy('disconnect') };
@@ -54,7 +56,6 @@ describe('AccountConfiguratorOrchestratorService', () => {
           ledgerInfo: { lastIndex: 5000 },
      };
      const mockTxHash = 'txHash123';
-     const mockTxResult = { success: true, hash: mockTxHash };
 
      beforeEach(async () => {
           txEnvironmentServiceMock = {
@@ -105,11 +106,15 @@ describe('AccountConfiguratorOrchestratorService', () => {
                buildModifyDepositAuthTransaction: jasmine.createSpy('buildModifyDepositAuthTransaction').and.returnValue({ TransactionType: 'DepositPreauth' }),
                buildModifyMultiSignTransaction: jasmine.createSpy('buildModifyMultiSignTransaction').and.returnValue({ TransactionType: 'SignerListSet' }),
                buildModifySetRegularKeyTransaction: jasmine.createSpy('buildModifySetRegularKeyTransaction').and.returnValue({ TransactionType: 'SetRegularKey' }),
+               buildModifyMetaDataTransaction: jasmine.createSpy('buildModifyMetaDataTransaction').and.returnValue({ TransactionType: 'AccountSet' }),
           };
 
           accountConfiguratorStoreServiceMock = {};
-
           xrplDateServiceMock = {};
+
+          delegatePermissionServiceMock = {
+               validate: jasmine.createSpy('validate').and.resolveTo(null),
+          };
 
           await TestBed.configureTestingModule({
                providers: [
@@ -125,6 +130,7 @@ describe('AccountConfiguratorOrchestratorService', () => {
                     { provide: AccountConfiguratorTransactionBuilderService, useValue: accountConfiguratorTransactionBuilderServiceMock },
                     { provide: AccountConfiguratorStoreService, useValue: accountConfiguratorStoreServiceMock },
                     { provide: XrplDateService, useValue: xrplDateServiceMock },
+                    { provide: DelegatePermissionService, useValue: delegatePermissionServiceMock },
                ],
           });
 
@@ -132,68 +138,153 @@ describe('AccountConfiguratorOrchestratorService', () => {
      });
 
      afterEach(() => {
-          if (txEnvironmentServiceMock.prepareTxEnvironment) {
-               txEnvironmentServiceMock.prepareTxEnvironment.calls.reset();
-          }
-          if (validatorMock.validate) {
-               validatorMock.validate.calls.reset();
-          }
-          if (xrplTransactionOrchestratorServiceMock.executeTx) {
-               xrplTransactionOrchestratorServiceMock.executeTx.calls.reset();
-          }
+          txEnvironmentServiceMock.prepareTxEnvironment.calls.reset();
+          validatorMock.validate.calls.reset();
+          xrplTransactionOrchestratorServiceMock.executeTx.calls.reset();
+          xrplTransactionServiceMock.processTxError.calls.reset();
      });
 
      it('should create', () => {
           expect(service).toBeTruthy();
      });
 
+     // ──────────────────────────────────────────────
+     // executeModifyAccountTx
+     // ──────────────────────────────────────────────
      describe('executeModifyAccountTx', () => {
-          const config = {
-               account: { setFlags: ['1', '2'], clearFlags: [] },
+          const baseConfig = {
+               account: { setFlags: ['1'], clearFlags: [] },
                txOptions: { isSimulateEnabled: false },
                preFetchedEnv: mockEnv,
                wallet: mockWallet,
           };
 
-          it('should execute modify account transaction successfully', async () => {
-               const result = await service.executeModifyAccountTx('modifyAccountFlags', config as any);
+          it('should succeed with pre-fetched env', async () => {
+               const result = await service.executeModifyAccountTx('modifyAccountFlags', baseConfig as any);
                expect(result.success).toBeTrue();
                expect(result.hash).toBe(mockTxHash);
+               expect(txEnvironmentServiceMock.prepareTxEnvironment).not.toHaveBeenCalled();
           });
 
-          it('should return validation error when validation fails', async () => {
-               validatorMock.validate.and.resolveTo(['Error 1', 'Error 2']);
+          it('should fetch environment when preFetchedEnv is missing', async () => {
+               const config = { ...baseConfig, preFetchedEnv: undefined };
+               await service.executeModifyAccountTx('modifyAccountFlags', config as any);
+               expect(txEnvironmentServiceMock.prepareTxEnvironment).toHaveBeenCalled();
+          });
+
+          it('should throw and catch when required network data is missing', async () => {
+               const badEnv = { client: mockClient, wallet: mockWallet };
+               const config = { ...baseConfig, preFetchedEnv: badEnv };
                const result = await service.executeModifyAccountTx('modifyAccountFlags', config as any);
                expect(result.success).toBeFalse();
-               expect(result.validationError).toBeTrue();
+               expect(xrplTransactionServiceMock.processTxError).toHaveBeenCalled();
           });
 
-          it('should handle insufficient balance', async () => {
+          it('should return validation errors', async () => {
+               validatorMock.validate.and.resolveTo(['Error 1', 'Error 2']);
+               const result = await service.executeModifyAccountTx('modifyAccountFlags', baseConfig as any);
+               expect(result.success).toBeFalse();
+               expect(result.validationError).toBeTrue();
+               expect(result.error).toContain('Error 1');
+          });
+
+          it('should return insufficient balance error (non-delegated)', async () => {
                sufficentAccountBalanceServiceMock.checkXrpBalance.and.resolveTo({ success: false, error: 'Insufficient balance' });
-               const result = await service.executeModifyAccountTx('modifyAccountFlags', config as any);
+               const result = await service.executeModifyAccountTx('modifyAccountFlags', baseConfig as any);
                expect(result.success).toBeFalse();
                expect(result.error).toBe('Insufficient balance');
           });
 
-          it('should handle transaction execution error', async () => {
+          it('should skip balance check when Delegate is present', async () => {
+               accountConfiguratorTransactionBuilderServiceMock.buildModifyAccountSetTransaction.and.returnValue({
+                    TransactionType: 'AccountSet',
+                    Delegate: 'rDelegate',
+               });
+               await service.executeModifyAccountTx('modifyAccountFlags', baseConfig as any);
+               expect(sufficentAccountBalanceServiceMock.checkXrpBalance).not.toHaveBeenCalled();
+          });
+
+          it('should handle executeTx failure', async () => {
                xrplTransactionOrchestratorServiceMock.executeTx.and.resolveTo({ success: false, error: 'Tx failed' });
-               const result = await service.executeModifyAccountTx('modifyAccountFlags', config as any);
+               const result = await service.executeModifyAccountTx('modifyAccountFlags', baseConfig as any);
                expect(result.success).toBeFalse();
+               expect(result.error).toBe('Tx failed');
           });
 
           it('should handle simulation mode', async () => {
-               const simulateConfig = {
-                    ...config,
-                    txOptions: { isSimulateEnabled: true },
-               };
-               xrplTransactionOrchestratorServiceMock.executeTx.and.resolveTo({ success: true, mode: 'simulate' });
-               const result = await service.executeModifyAccountTx('modifyAccountFlags', simulateConfig as any);
+               xrplTransactionOrchestratorServiceMock.executeTx.and.resolveTo({ success: true, mode: 'simulate', hash: mockTxHash });
+               const config = { ...baseConfig, txOptions: { isSimulateEnabled: true } };
+               const result = await service.executeModifyAccountTx('modifyAccountFlags', config as any);
+               expect(result.success).toBeTrue();
+               expect(toastServiceMock.success).toHaveBeenCalled();
+          });
+
+          it('should handle waitForFinalOutcome rejection', async () => {
+               xrplTransactionServiceMock.waitForFinalOutcome.and.rejectWith(new Error('Final outcome failed'));
+               const result = await service.executeModifyAccountTx('modifyAccountFlags', baseConfig as any);
+               expect(result.success).toBeFalse();
+               expect(xrplTransactionServiceMock.processTxError).toHaveBeenCalled();
+          });
+     });
+
+     // ──────────────────────────────────────────────
+     // validateDelegation (exercised via executeModifyAccountTx)
+     // ──────────────────────────────────────────────
+     describe('validateDelegation paths', () => {
+          const baseConfig = {
+               account: {},
+               txOptions: { isSimulateEnabled: false },
+               preFetchedEnv: mockEnv,
+               wallet: mockWallet,
+          };
+
+          it('should return "Nothing to submit" when Delegate is set but no relevant fields', async () => {
+               accountConfiguratorTransactionBuilderServiceMock.buildModifyAccountSetTransaction.and.returnValue({
+                    TransactionType: 'AccountSet',
+                    Delegate: 'rDelegate',
+                    Account: 'rAccount',
+               });
+               const result = await service.executeModifyAccountTx('modifyAccountFlags', baseConfig as any);
+               expect(result.success).toBeFalse();
+               expect(result.validationError).toBeTrue();
+               expect(result.error).toContain('Nothing to submit');
+          });
+
+          it('should call delegatePermissionService with collected permissions', async () => {
+               accountConfiguratorTransactionBuilderServiceMock.buildModifyAccountSetTransaction.and.returnValue({
+                    TransactionType: 'AccountSet',
+                    Delegate: 'rDelegate',
+                    Account: 'rAccount',
+                    TickSize: 5,
+                    TransferRate: 1000000000,
+                    Domain: 'example.com',
+                    MessageKey: 'key',
+               });
+               delegatePermissionServiceMock.validate.and.resolveTo('Permission denied');
+               const result = await service.executeModifyAccountTx('modifyAccountFlags', baseConfig as any);
+               expect(delegatePermissionServiceMock.validate).toHaveBeenCalled();
+               expect(result.success).toBeFalse();
+               expect(result.error).toBe('Permission denied');
+          });
+
+          it('should continue when delegation validation returns null', async () => {
+               accountConfiguratorTransactionBuilderServiceMock.buildModifyAccountSetTransaction.and.returnValue({
+                    TransactionType: 'AccountSet',
+                    Delegate: 'rDelegate',
+                    Account: 'rAccount',
+                    TickSize: 5,
+               });
+               delegatePermissionServiceMock.validate.and.resolveTo(null);
+               const result = await service.executeModifyAccountTx('modifyAccountFlags', baseConfig as any);
                expect(result.success).toBeTrue();
           });
      });
 
+     // ──────────────────────────────────────────────
+     // executeAccountSetFlagsTx
+     // ──────────────────────────────────────────────
      describe('executeAccountSetFlagsTx', () => {
-          const config = {
+          const baseConfig = {
                wallet: mockWallet,
                preFetchedEnv: mockEnv,
                operations: [
@@ -204,29 +295,52 @@ describe('AccountConfiguratorOrchestratorService', () => {
                txOptions: { isSimulateEnabled: false },
           };
 
-          it('should execute account set flags transactions successfully', async () => {
-               xrplTransactionOrchestratorServiceMock.executeTx.and.resolveTo({ success: true, hash: mockTxHash });
-               const result = await service.executeAccountSetFlagsTx('modifyAccountFlags', config as any);
+          it('should succeed for multiple operations', async () => {
+               const result = await service.executeAccountSetFlagsTx('modifyAccountFlags', baseConfig as any);
                expect(result.success).toBeTrue();
                expect(result.modifyCount).toBe(2);
           });
 
-          it('should return validation error when validation fails', async () => {
-               validatorMock.validate.and.resolveTo(['Validation error']);
+          it('should succeed with empty operations', async () => {
+               const config = { ...baseConfig, operations: [] };
                const result = await service.executeAccountSetFlagsTx('modifyAccountFlags', config as any);
+               expect(result.success).toBeTrue();
+               expect(result.modifyCount).toBe(0);
+          });
+
+          it('should return validation error', async () => {
+               validatorMock.validate.and.resolveTo(['Validation error']);
+               const result = await service.executeAccountSetFlagsTx('modifyAccountFlags', baseConfig as any);
                expect(result.success).toBeFalse();
                expect(result.validationError).toBeTrue();
           });
 
-          it('should handle partial failures', async () => {
-               xrplTransactionOrchestratorServiceMock.executeTx.and.resolveTo({ success: true, hash: mockTxHash }).and.resolveTo({ success: false, error: 'Failed' });
+          it('should handle simulation early return', async () => {
+               xrplTransactionOrchestratorServiceMock.executeTx.and.resolveTo({ success: true, hash: mockTxHash });
+               const config = { ...baseConfig, txOptions: { isSimulateEnabled: true } };
                const result = await service.executeAccountSetFlagsTx('modifyAccountFlags', config as any);
-               expect(result.results?.length).toBe(2);
+               expect(result.success).toBeTrue();
+               expect(toastServiceMock.success).toHaveBeenCalled();
+          });
+
+          it('should record confirmation failures', async () => {
+               xrplTransactionServiceMock.waitForFinalOutcome.and.rejectWith(new Error('Confirm failed'));
+               const result = await service.executeAccountSetFlagsTx('modifyAccountFlags', baseConfig as any);
+               expect(result.results?.some(r => !r.success)).toBeTrue();
+          });
+
+          it('should handle submission failure for an operation', async () => {
+               xrplTransactionOrchestratorServiceMock.executeTx.and.resolveTo({ success: false, error: 'Submit failed' });
+               const result = await service.executeAccountSetFlagsTx('modifyAccountFlags', baseConfig as any);
+               expect(result.results?.every(r => !r.success)).toBeTrue();
           });
      });
 
+     // ──────────────────────────────────────────────
+     // executeDepositAuthTx
+     // ──────────────────────────────────────────────
      describe('executeDepositAuthTx', () => {
-          const config = {
+          const baseConfig = {
                wallet: mockWallet,
                preFetchedEnv: mockEnv,
                account: {
@@ -235,21 +349,55 @@ describe('AccountConfiguratorOrchestratorService', () => {
                txOptions: { isSimulateEnabled: false },
           };
 
-          it('should execute deposit auth transactions successfully', async () => {
-               xrplTransactionOrchestratorServiceMock.executeTx.and.resolveTo({ success: true, hash: mockTxHash });
-               const result = await service.executeDepositAuthTx('modifyDepositAuth', config as any);
+          it('should succeed for multiple addresses', async () => {
+               const result = await service.executeDepositAuthTx('modifyDepositAuth', baseConfig as any);
                expect(result.success).toBeTrue();
                expect(result.modifyCount).toBe(2);
           });
 
-          it('should return validation error when validation fails', async () => {
-               validatorMock.validate.and.resolveTo(['Validation error']);
+          it('should submit one credential-only transaction regardless of address rows', async () => {
+               const config = {
+                    ...baseConfig,
+                    authorizeFlag: 'N',
+                    includeCredentialOptions: true,
+                    unauthorizeCredentials: [
+                         { Credential: { Issuer: 'rISSUER', CredentialType: '4B594300' } },
+                    ],
+               };
+
                const result = await service.executeDepositAuthTx('modifyDepositAuth', config as any);
+
+               expect(result.success).toBeTrue();
+               expect(result.modifyCount).toBe(1);
+               expect(xrplTransactionOrchestratorServiceMock.executeTx.calls.count()).toBe(1);
+          });
+
+          it('should succeed with empty depositAuthAddresses', async () => {
+               const config = { ...baseConfig, account: { depositAuthAddresses: [] } };
+               const result = await service.executeDepositAuthTx('modifyDepositAuth', config as any);
+               expect(result.success).toBeTrue();
+               expect(result.modifyCount).toBe(0);
+          });
+
+          it('should return validation error', async () => {
+               validatorMock.validate.and.resolveTo(['Validation error']);
+               const result = await service.executeDepositAuthTx('modifyDepositAuth', baseConfig as any);
                expect(result.success).toBeFalse();
                expect(result.validationError).toBeTrue();
           });
+
+          it('should handle simulation early return', async () => {
+               xrplTransactionOrchestratorServiceMock.executeTx.and.resolveTo({ success: true, hash: mockTxHash });
+               const config = { ...baseConfig, txOptions: { isSimulateEnabled: true } };
+               const result = await service.executeDepositAuthTx('modifyDepositAuth', config as any);
+               expect(result.success).toBeTrue();
+               expect(toastServiceMock.success).toHaveBeenCalled();
+          });
      });
 
+     // ──────────────────────────────────────────────
+     // runWithConcurrencyLimit
+     // ──────────────────────────────────────────────
      describe('runWithConcurrencyLimit', () => {
           it('should process items with concurrency limit', async () => {
                const items = [1, 2, 3, 4, 5];
@@ -259,7 +407,12 @@ describe('AccountConfiguratorOrchestratorService', () => {
                expect(handler).toHaveBeenCalledTimes(5);
           });
 
-          it('should handle errors gracefully', async () => {
+          it('should handle empty array', async () => {
+               const results = await service.runWithConcurrencyLimit([], 3, async () => 1);
+               expect(results).toEqual([]);
+          });
+
+          it('should catch errors from handler', async () => {
                const items = [1, 2];
                const handler = jasmine.createSpy('handler').and.callFake(async (item: number) => {
                     if (item === 2) throw new Error('Failed');
@@ -271,13 +424,57 @@ describe('AccountConfiguratorOrchestratorService', () => {
           });
      });
 
-     describe('handleSimulationSuccess', () => {
-          it('should handle simulation success', () => {
-               const config = { account: { test: 'config' } };
-               const result = service.handleSimulationSuccess('modifyAccountFlags', config, mockTxHash);
-               expect(result.success).toBeTrue();
-               expect(result.hash).toBe(mockTxHash);
+     // ──────────────────────────────────────────────
+     // handleSimulationSuccess + all meta message branches
+     // ──────────────────────────────────────────────
+     describe('handleSimulationSuccess and message variants', () => {
+          it('should handle static messages', () => {
+               service.handleSimulationSuccess('modifyAccountFlags', { account: {} }, mockTxHash);
+               service.handleSimulationSuccess('updateMetaData', { account: {} }, mockTxHash);
                expect(toastServiceMock.success).toHaveBeenCalled();
+          });
+
+          it('should cover modifyDepositAuth both flags', () => {
+               service.handleSimulationSuccess('modifyDepositAuth', { account: { authorizeFlag: 'Y' } }, mockTxHash);
+               service.handleSimulationSuccess('modifyDepositAuth', { account: { authorizeFlag: 'N' } }, mockTxHash);
+          });
+
+          it('should cover modifyMultiSigners both flags', () => {
+               service.handleSimulationSuccess('modifyMultiSigners', { account: { enableMultiSignFlag: 'Y' } }, mockTxHash);
+               service.handleSimulationSuccess('modifyMultiSigners', { account: { enableMultiSignFlag: 'N' } }, mockTxHash);
+          });
+
+          it('should cover modifyRegularKey both flags (with and without address)', () => {
+               service.handleSimulationSuccess('modifyRegularKey', { account: { enableRegularKeyFlag: 'Y', regularKeyAddress: 'rAddr' } }, mockTxHash);
+               service.handleSimulationSuccess('modifyRegularKey', { account: { enableRegularKeyFlag: 'N' } }, mockTxHash);
+          });
+
+          it('should cover modifyMetaData both flags', () => {
+               service.handleSimulationSuccess('modifyMetaData', { account: { enableNftMinter: 'Y', nfTokenMinterAddress: 'rMinter' } }, mockTxHash);
+               service.handleSimulationSuccess('modifyMetaData', { account: { enableNftMinter: 'N' } }, mockTxHash);
+          });
+
+          it('should also exercise successMessage via a real success path for each type', async () => {
+               const types: any[] = ['modifyAccountSetFlags', 'modifyAccountFlags', 'modifyDepositAuth', 'modifyMultiSigners', 'modifyRegularKey', 'modifyMetaData', 'updateMetaData'];
+
+               for (const type of types) {
+                    const config: any = {
+                         account: {
+                              authorizeFlag: 'Y',
+                              enableMultiSignFlag: 'Y',
+                              enableRegularKeyFlag: 'Y',
+                              regularKeyAddress: 'rKey',
+                              enableNftMinter: 'Y',
+                              nfTokenMinterAddress: 'rMinter',
+                         },
+                         txOptions: { isSimulateEnabled: false },
+                         preFetchedEnv: mockEnv,
+                         wallet: mockWallet,
+                    };
+                    await service.executeModifyAccountTx(type, config);
+               }
+
+               expect(xrplTransactionServiceMock.processTxFinalResult).toHaveBeenCalled();
           });
      });
 });

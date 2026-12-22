@@ -41,8 +41,7 @@ export class LoanUtilService {
      getDisplayAddress(address: string | null | undefined): string {
           if (!address) return '';
           const normalizedAddress = address.toLowerCase();
-          const wallet = this.walletManagerService.wallets().find(item =>
-               (item.classicAddress || item.address)?.toLowerCase() === normalizedAddress);
+          const wallet = this.walletManagerService.wallets().find(item => (item.classicAddress || item.address)?.toLowerCase() === normalizedAddress);
           return wallet?.name?.trim() || address;
      }
 
@@ -513,7 +512,7 @@ export class LoanUtilService {
 
      validateGracePeriod(value: number | null, paymentInterval: number | null): boolean {
           if (value === null || value === undefined) return true;
-           if (!Number.isInteger(value) || value < 60) return false;
+          if (!Number.isInteger(value) || value < 60) return false;
           if (paymentInterval === null || paymentInterval === undefined) return true;
           return value <= paymentInterval;
      }

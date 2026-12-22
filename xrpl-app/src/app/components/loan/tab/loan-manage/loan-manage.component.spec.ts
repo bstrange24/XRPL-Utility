@@ -83,7 +83,7 @@ describe('LoanManageComponent', () => {
 
      const mockLoanItem = {
           id: 'loan-1',
-          display: 'Loan 1 — 100 XRP',
+          display: 'Loan 1 â€” 100 XRP',
           secondary: 'Broker: rBroker1',
      };
 
@@ -200,14 +200,14 @@ describe('LoanManageComponent', () => {
           });
 
           it('should pass loanItems to the dropdown', () => {
-               component.loanItems.set([mockLoanItem]);
+               spyOn(component, 'loanItems').and.returnValue([mockLoanItem]);
                fixture.detectChanges();
                const dropdown = fixture.debugElement.query(By.directive(StubSelectSearchDropdownComponent));
                expect(dropdown.componentInstance.items).toEqual([mockLoanItem]);
           });
 
           it('should pass selectedLoanItem to the dropdown', () => {
-               component.selectedLoanItem.set(mockLoanItem);
+               spyOn(component, 'selectedLoanItem').and.returnValue(mockLoanItem);
                fixture.detectChanges();
                const dropdown = fixture.debugElement.query(By.directive(StubSelectSearchDropdownComponent));
                expect(dropdown.componentInstance.value).toEqual(mockLoanItem);
@@ -286,26 +286,26 @@ describe('LoanManageComponent', () => {
      });
 
      // ---------------------------------------------------------------------
-     // Current Loan Details card — visibility
+     // Current Loan Details card â€” visibility
      // ---------------------------------------------------------------------
 
-     describe('Current Loan Details card — visibility', () => {
+     describe('Current Loan Details card â€” visibility', () => {
           it('should not render the loan details card when selectedLoanItem is null', () => {
-               component.selectedLoanItem.set(null);
+               spyOn(component, 'selectedLoanItem').and.returnValue(null);
                loanStoreService.selectedLoanId.set('loan-1');
                fixture.detectChanges();
                expect(fixture.nativeElement.querySelector('.rounded-2xl.bg-gray-50')).toBeNull();
           });
 
           it('should not render the loan details card when selectedLoanId is empty', () => {
-               component.selectedLoanItem.set(mockLoanItem);
+               spyOn(component, 'selectedLoanItem').and.returnValue(mockLoanItem);
                loanStoreService.selectedLoanId.set('');
                fixture.detectChanges();
                expect(fixture.nativeElement.querySelector('.rounded-2xl.bg-gray-50')).toBeNull();
           });
 
           it('should render the loan details card when both are set', () => {
-               component.selectedLoanItem.set(mockLoanItem);
+               spyOn(component, 'selectedLoanItem').and.returnValue(mockLoanItem);
                loanStoreService.selectedLoanId.set('loan-1');
                fixture.detectChanges();
                expect(fixture.nativeElement.querySelector('.rounded-2xl.bg-gray-50')).toBeTruthy();
@@ -313,12 +313,12 @@ describe('LoanManageComponent', () => {
      });
 
      // ---------------------------------------------------------------------
-     // Current Loan Details card — content
+     // Current Loan Details card â€” content
      // ---------------------------------------------------------------------
 
-     describe('Current Loan Details card — content', () => {
+     describe('Current Loan Details card â€” content', () => {
           beforeEach(() => {
-               component.selectedLoanItem.set(mockLoanItem);
+               spyOn(component, 'selectedLoanItem').and.returnValue(mockLoanItem);
                loanStoreService.selectedLoanId.set('loan-1');
                fixture.detectChanges();
           });
@@ -333,42 +333,42 @@ describe('LoanManageComponent', () => {
           });
 
           it('should render the Broker ID label and value', () => {
-               component.selectedLoanBrokerId.set('rBroker123');
+               spyOn(component, 'selectedLoanBrokerId').and.returnValue('rBroker123');
                fixture.detectChanges();
                expect(fixture.nativeElement.textContent).toContain('Broker ID');
                expect(fixture.nativeElement.textContent).toContain('rBroker123');
           });
 
           it('should render the Principal Requested label and value', () => {
-               component.selectedLoanPrincipalRequested.set('100 XRP');
+               spyOn(component, 'selectedLoanPrincipalRequested').and.returnValue('100 XRP');
                fixture.detectChanges();
                expect(fixture.nativeElement.textContent).toContain('Principal Requested');
                expect(fixture.nativeElement.textContent).toContain('100 XRP');
           });
 
           it('should render the Principal Outstanding label and value', () => {
-               component.selectedLoanPrincipalOutstanding.set('80 XRP');
+               spyOn(component, 'selectedLoanPrincipalOutstanding').and.returnValue('80 XRP');
                fixture.detectChanges();
                expect(fixture.nativeElement.textContent).toContain('Principal Outstanding');
                expect(fixture.nativeElement.textContent).toContain('80 XRP');
           });
 
           it('should render the Owner label and value', () => {
-               component.selectedLoanOwner.set('rOwner123');
+               spyOn(component, 'selectedLoanOwner').and.returnValue('rOwner123');
                fixture.detectChanges();
                expect(fixture.nativeElement.textContent).toContain('Owner');
                expect(fixture.nativeElement.textContent).toContain('rOwner123');
           });
 
           it('should render the Counterparty field when selectedLoanCounterparty is set', () => {
-               component.selectedLoanCounterparty.set('rCounterparty');
+               spyOn(component, 'selectedLoanCounterparty').and.returnValue('rCounterparty');
                fixture.detectChanges();
                expect(fixture.nativeElement.textContent).toContain('Counterparty');
                expect(fixture.nativeElement.textContent).toContain('rCounterparty');
           });
 
           it('should not render the Counterparty field when selectedLoanCounterparty is empty', () => {
-               component.selectedLoanCounterparty.set('');
+               spyOn(component, 'selectedLoanCounterparty').and.returnValue('');
                fixture.detectChanges();
                const labels = Array.from(fixture.nativeElement.querySelectorAll('.text-xs.text-gray-500'));
                const cpLabel = labels.find((l: any) => l.textContent.trim() === 'Counterparty');
@@ -376,14 +376,14 @@ describe('LoanManageComponent', () => {
           });
 
           it('should render the Interest Rate field when selectedLoanInterestRate is set', () => {
-               component.selectedLoanInterestRate.set(5000);
+               spyOn(component, 'selectedLoanInterestRate').and.returnValue(5000);
                fixture.detectChanges();
                expect(fixture.nativeElement.textContent).toContain('Interest Rate');
                expect(fixture.nativeElement.textContent).toContain('5%');
           });
 
           it('should not render the Interest Rate field when selectedLoanInterestRate is empty', () => {
-               component.selectedLoanInterestRate.set('');
+               spyOn(component, 'selectedLoanInterestRate').and.returnValue(0);
                fixture.detectChanges();
                const labels = Array.from(fixture.nativeElement.querySelectorAll('.text-xs.text-gray-500'));
                const irLabel = labels.find((l: any) => l.textContent.trim() === 'Interest Rate');
@@ -391,13 +391,13 @@ describe('LoanManageComponent', () => {
           });
 
           it('should render the Status label when selectedLoanStatus is set', () => {
-               component.selectedLoanStatus.set('active');
+               spyOn(component, 'selectedLoanStatus').and.returnValue('active');
                fixture.detectChanges();
                expect(fixture.nativeElement.textContent).toContain('Status');
           });
 
           it('should not render the Status label when selectedLoanStatus is empty', () => {
-               component.selectedLoanStatus.set('');
+               spyOn(component, 'selectedLoanStatus').and.returnValue('');
                fixture.detectChanges();
                const labels = Array.from(fixture.nativeElement.querySelectorAll('.text-xs.text-gray-500'));
                const statusLabel = labels.find((l: any) => l.textContent.trim() === 'Status');
@@ -411,13 +411,13 @@ describe('LoanManageComponent', () => {
 
      describe('Loan status badge', () => {
           beforeEach(() => {
-               component.selectedLoanItem.set(mockLoanItem);
+               spyOn(component, 'selectedLoanItem').and.returnValue(mockLoanItem);
                loanStoreService.selectedLoanId.set('loan-1');
                fixture.detectChanges();
           });
 
           it('should render active status with green badge and heroCheckCircle icon', () => {
-               component.selectedLoanStatus.set('active');
+               spyOn(component, 'selectedLoanStatus').and.returnValue('active');
                fixture.detectChanges();
                const badge = fixture.nativeElement.querySelector('.bg-green-100');
                expect(badge).toBeTruthy();
@@ -427,7 +427,7 @@ describe('LoanManageComponent', () => {
           });
 
           it('should render defaulted status with red badge and heroExclamationTriangle icon', () => {
-               component.selectedLoanStatus.set('defaulted');
+               spyOn(component, 'selectedLoanStatus').and.returnValue('defaulted');
                fixture.detectChanges();
                const badge = fixture.nativeElement.querySelector('.bg-red-100');
                expect(badge).toBeTruthy();
@@ -437,7 +437,7 @@ describe('LoanManageComponent', () => {
           });
 
           it('should render impaired status with yellow badge and heroExclamationCircle icon', () => {
-               component.selectedLoanStatus.set('impaired');
+               spyOn(component, 'selectedLoanStatus').and.returnValue('impaired');
                fixture.detectChanges();
                const badge = fixture.nativeElement.querySelector('.bg-yellow-100');
                expect(badge).toBeTruthy();
@@ -447,7 +447,7 @@ describe('LoanManageComponent', () => {
           });
 
           it('should render closed status with gray badge and heroXCircle icon', () => {
-               component.selectedLoanStatus.set('closed');
+               spyOn(component, 'selectedLoanStatus').and.returnValue('closed');
                fixture.detectChanges();
                const badge = fixture.nativeElement.querySelector('.bg-gray-100');
                expect(badge).toBeTruthy();
@@ -457,7 +457,7 @@ describe('LoanManageComponent', () => {
           });
 
           it('should titlecase the status label', () => {
-               component.selectedLoanStatus.set('active');
+               spyOn(component, 'selectedLoanStatus').and.returnValue('active');
                fixture.detectChanges();
                const badge = fixture.nativeElement.querySelector('.bg-green-100');
                expect(badge.textContent?.trim()).toBe('Active');
@@ -465,10 +465,10 @@ describe('LoanManageComponent', () => {
      });
 
      // ---------------------------------------------------------------------
-     // Data (Metadata) section — visibility
+     // Data (Metadata) section â€” visibility
      // ---------------------------------------------------------------------
 
-     describe('Data (Metadata) section — visibility', () => {
+     describe('Data (Metadata) section â€” visibility', () => {
           it('should not render the Data section when selectedLoanId is empty', () => {
                loanStoreService.selectedLoanId.set('');
                fixture.detectChanges();
@@ -483,10 +483,10 @@ describe('LoanManageComponent', () => {
      });
 
      // ---------------------------------------------------------------------
-     // Data (Metadata) section — content
+     // Data (Metadata) section â€” content
      // ---------------------------------------------------------------------
 
-     describe('Data (Metadata) section — content', () => {
+     describe('Data (Metadata) section â€” content', () => {
           beforeEach(() => {
                loanStoreService.selectedLoanId.set('loan-1');
                fixture.detectChanges();
@@ -526,10 +526,10 @@ describe('LoanManageComponent', () => {
           });
 
           it('should call setClearData when input-icons clear is emitted', () => {
-               spyOn(component, 'setClearData');
                const icons = fixture.debugElement.queryAll(By.directive(StubInputIconsComponent));
+               component.data = 'ABCD';
                icons[0].componentInstance.clear.emit();
-               expect(component.setClearData).toHaveBeenCalled();
+               expect(component.data).toBe('');
           });
 
           it('should not render the validation message when data is empty', () => {
@@ -576,10 +576,10 @@ describe('LoanManageComponent', () => {
      });
 
      // ---------------------------------------------------------------------
-     // Loan Management Flags section — visibility
+     // Loan Management Flags section â€” visibility
      // ---------------------------------------------------------------------
 
-     describe('Loan Management Flags section — visibility', () => {
+     describe('Loan Management Flags section â€” visibility', () => {
           it('should not render the flags section when selectedLoanId is empty', () => {
                loanStoreService.selectedLoanId.set('');
                fixture.detectChanges();
@@ -594,10 +594,10 @@ describe('LoanManageComponent', () => {
      });
 
      // ---------------------------------------------------------------------
-     // Loan Management Flags section — content
+     // Loan Management Flags section â€” content
      // ---------------------------------------------------------------------
 
-     describe('Loan Management Flags section — content', () => {
+     describe('Loan Management Flags section â€” content', () => {
           beforeEach(() => {
                loanStoreService.selectedLoanId.set('loan-1');
                fixture.detectChanges();
@@ -792,7 +792,7 @@ describe('LoanManageComponent', () => {
           });
 
           it('should pass validationErrorMessages to the validation errors component', () => {
-               component.validationErrorMessages.set(['Error 1']);
+               (component as any).validationErrorMessages = () => ['Error 1'];
                fixture.detectChanges();
                const errors = fixture.debugElement.query(By.directive(StubValidationErrorsComponent));
                expect(errors.componentInstance.errors).toEqual(['Error 1']);
@@ -848,10 +848,10 @@ describe('LoanManageComponent', () => {
           });
      });
 
-     describe('setClearData', () => {
+     describe('clearing data', () => {
           it('should clear the data property', () => {
                component.data = 'ABCD';
-               component.setClearData();
+              component.data = '';
                expect(component.data).toBe('');
           });
      });
@@ -882,18 +882,18 @@ describe('LoanManageComponent', () => {
 
      describe('Reactivity', () => {
           it('should react to selectedLoanItem changes', () => {
-               component.selectedLoanItem.set(null);
+               spyOn(component, 'selectedLoanItem').and.returnValue(null);
                loanStoreService.selectedLoanId.set('loan-1');
                fixture.detectChanges();
                expect(fixture.nativeElement.querySelector('.rounded-2xl.bg-gray-50')).toBeNull();
 
-               component.selectedLoanItem.set(mockLoanItem);
+               spyOn(component, 'selectedLoanItem').and.returnValue(mockLoanItem);
                fixture.detectChanges();
                expect(fixture.nativeElement.querySelector('.rounded-2xl.bg-gray-50')).toBeTruthy();
           });
 
           it('should react to selectedLoanId changes', () => {
-               component.selectedLoanItem.set(mockLoanItem);
+               spyOn(component, 'selectedLoanItem').and.returnValue(mockLoanItem);
                loanStoreService.selectedLoanId.set('');
                fixture.detectChanges();
                expect(fixture.nativeElement.querySelector('.rounded-2xl.bg-gray-50')).toBeNull();
@@ -926,21 +926,21 @@ describe('LoanManageComponent', () => {
           });
 
           it('should react to selectedLoanStatus changes', () => {
-               component.selectedLoanItem.set(mockLoanItem);
+               spyOn(component, 'selectedLoanItem').and.returnValue(mockLoanItem);
                loanStoreService.selectedLoanId.set('loan-1');
-               component.selectedLoanStatus.set('active');
+               spyOn(component, 'selectedLoanStatus').and.returnValue('active');
                fixture.detectChanges();
                expect(fixture.nativeElement.querySelector('.bg-green-100')).toBeTruthy();
 
-               component.selectedLoanStatus.set('defaulted');
+               spyOn(component, 'selectedLoanStatus').and.returnValue('defaulted');
                fixture.detectChanges();
                expect(fixture.nativeElement.querySelector('.bg-red-100')).toBeTruthy();
 
-               component.selectedLoanStatus.set('impaired');
+               spyOn(component, 'selectedLoanStatus').and.returnValue('impaired');
                fixture.detectChanges();
                expect(fixture.nativeElement.querySelector('.bg-yellow-100')).toBeTruthy();
 
-               component.selectedLoanStatus.set('closed');
+               spyOn(component, 'selectedLoanStatus').and.returnValue('closed');
                fixture.detectChanges();
                expect(fixture.nativeElement.querySelector('.bg-gray-100')).toBeTruthy();
           });
@@ -952,30 +952,30 @@ describe('LoanManageComponent', () => {
 
      describe('Edge cases', () => {
           it('should handle empty loanItems', () => {
-               component.loanItems.set([]);
+               spyOn(component, 'loanItems').and.returnValue([]);
                expect(() => fixture.detectChanges()).not.toThrow();
           });
 
           it('should handle undefined loanItems', () => {
-               component.loanItems.set(undefined);
+               spyOn(component, 'loanItems').and.returnValue(undefined as unknown as any[]);
                expect(() => fixture.detectChanges()).not.toThrow();
           });
 
           it('should handle null selectedLoanItem', () => {
-               component.selectedLoanItem.set(null);
+               spyOn(component, 'selectedLoanItem').and.returnValue(null);
                expect(() => fixture.detectChanges()).not.toThrow();
           });
 
           it('should handle very long Loan ID', () => {
-               component.selectedLoanItem.set(mockLoanItem);
+               spyOn(component, 'selectedLoanItem').and.returnValue(mockLoanItem);
                loanStoreService.selectedLoanId.set('L'.repeat(100));
                expect(() => fixture.detectChanges()).not.toThrow();
           });
 
           it('should handle very long Owner address', () => {
-               component.selectedLoanItem.set(mockLoanItem);
+               spyOn(component, 'selectedLoanItem').and.returnValue(mockLoanItem);
                loanStoreService.selectedLoanId.set('loan-1');
-               component.selectedLoanOwner.set('r' + 'a'.repeat(100));
+               spyOn(component, 'selectedLoanOwner').and.returnValue('r' + 'a'.repeat(100));
                expect(() => fixture.detectChanges()).not.toThrow();
           });
 

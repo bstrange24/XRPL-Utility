@@ -95,6 +95,40 @@ export class AccountConfiguratorTransactionBuilderService {
      }
 
      buildModifyDepositAuthTransaction(wallet: xrpl.Wallet, env: PrepareTxEnvironmentResult, config: any): xrpl.DepositPreauth {
+          if (!config.includeCredentialOptions) {
+               const tx: xrpl.DepositPreauth = {
+                    TransactionType: 'DepositPreauth',
+                    Account: wallet.classicAddress,
+                    [config.authorizeFlag === 'Y' ? 'Authorize' : 'Unauthorize']: config.destinationAddress,
+                    Fee: env.fee,
+                    LastLedgerSequence: env.ledgerInfo.lastIndex + AppConstants.LAST_LEDGER_ADD_TIME,
+               };
+               return tx;
+          }
+
+          const authorizeCredentials = config.authorizeCredentials as xrpl.AuthorizeCredential[] | undefined;
+          const unauthorizeCredentials = config.unauthorizeCredentials as xrpl.AuthorizeCredential[] | undefined;
+
+          if (config.authorizeFlag === 'Y' && authorizeCredentials?.length) {
+               return {
+                    TransactionType: 'DepositPreauth',
+                    Account: wallet.classicAddress,
+                    AuthorizeCredentials: authorizeCredentials,
+                    Fee: env.fee,
+                    LastLedgerSequence: env.ledgerInfo.lastIndex + AppConstants.LAST_LEDGER_ADD_TIME,
+               };
+          }
+
+          if (config.authorizeFlag === 'N' && unauthorizeCredentials?.length) {
+               return {
+                    TransactionType: 'DepositPreauth',
+                    Account: wallet.classicAddress,
+                    UnauthorizeCredentials: unauthorizeCredentials,
+                    Fee: env.fee,
+                    LastLedgerSequence: env.ledgerInfo.lastIndex + AppConstants.LAST_LEDGER_ADD_TIME,
+               };
+          }
+
           const tx: xrpl.DepositPreauth = {
                TransactionType: 'DepositPreauth',
                Account: wallet.classicAddress,

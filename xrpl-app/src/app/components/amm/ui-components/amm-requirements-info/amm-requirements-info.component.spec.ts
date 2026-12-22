@@ -8,17 +8,22 @@ import { provideIcons } from '@ng-icons/core';
 import { heroExclamationTriangle, heroClock, heroChevronDown, heroInformationCircle, heroMagnifyingGlass, heroDocumentText, heroShieldCheck, heroCurrencyDollar, heroArrowUturnLeft, heroTrash } from '@ng-icons/heroicons/outline';
 import { LUCIDE_ICONS, LucideIconProvider, icons, LucideAngularComponent } from 'lucide-angular';
 import { provideRouter, ActivatedRoute } from '@angular/router';
+import { ThemeService } from '../../../../services/utils/theme/theme.service';
+import { BehaviorSubject } from 'rxjs';
 
 describe('AmmRequirementsInfoComponent', () => {
      let component: AmmRequirementsInfoComponent;
      let fixture: ComponentFixture<AmmRequirementsInfoComponent>;
+     let darkMode$: BehaviorSubject<boolean>;
 
      beforeEach(async () => {
+           darkMode$ = new BehaviorSubject(false);
           await TestBed.configureTestingModule({
                imports: [AmmRequirementsInfoComponent],
                providers: [
                     provideNoopAnimations(),
                     provideRouter([]),
+                    { provide: ThemeService, useValue: { darkMode$ } },
                     { provide: ActivatedRoute, useValue: {} },
                     { provide: LUCIDE_ICONS, useValue: new LucideIconProvider(icons), multi: true },
                     provideIcons({
@@ -186,31 +191,31 @@ describe('AmmRequirementsInfoComponent', () => {
 
      describe('isDark styling bindings', () => {
           it('should apply dark background to the toggle button when isDark is true', () => {
-               component.isDark.set(true);
+               darkMode$.next(true);
                fixture.detectChanges();
                expect(getToggleButton().style.background).toContain('rgb(17, 24, 39)');
           });
 
           it('should apply dark border color to the toggle button when isDark is true', () => {
-               component.isDark.set(true);
+               darkMode$.next(true);
                fixture.detectChanges();
                expect(getToggleButton().style.borderColor).toContain('rgb(51, 65, 85)');
           });
 
           it('should not apply dark background when isDark is false', () => {
-               component.isDark.set(false);
+               darkMode$.next(false);
                fixture.detectChanges();
                expect(getToggleButton().style.background).toBe('');
           });
 
           it('should not apply dark border color when isDark is false', () => {
-               component.isDark.set(false);
+               darkMode$.next(false);
                fixture.detectChanges();
                expect(getToggleButton().style.borderColor).toBe('');
           });
 
           it('should apply dark styles to inner cards when isDark is true', () => {
-               component.isDark.set(true);
+               darkMode$.next(true);
                fixture.detectChanges();
                const cards = fixture.nativeElement.querySelectorAll('.rounded-2xl');
                expect(cards.length).toBeGreaterThan(0);
@@ -219,11 +224,11 @@ describe('AmmRequirementsInfoComponent', () => {
           });
 
           it('should react to isDark changes', () => {
-               component.isDark.set(true);
+               darkMode$.next(true);
                fixture.detectChanges();
                expect(getToggleButton().style.background).toContain('rgb(17, 24, 39)');
 
-               component.isDark.set(false);
+               darkMode$.next(false);
                fixture.detectChanges();
                expect(getToggleButton().style.background).toBe('');
           });
@@ -295,8 +300,8 @@ describe('AmmRequirementsInfoComponent', () => {
                expect(fixture.nativeElement.textContent).toContain('Trading Fee');
           });
 
-          it('should render the Trading Fee Optional (0–1%) value', () => {
-               expect(fixture.nativeElement.textContent).toContain('Optional (0–1%)');
+          it('should render the Trading Fee Optional (0â€“1%) value', () => {
+               expect(fixture.nativeElement.textContent).toContain('Optional (0â€“1%)');
           });
 
           it('should render the Pool assets (issued token + XRP) row', () => {
@@ -406,7 +411,7 @@ describe('AmmRequirementsInfoComponent', () => {
           });
 
           it('should render the Allow Trust Line Clawback bullet', () => {
-               expect(fixture.nativeElement.textContent).toContain('Allow Trust Line Clawback must be enabled while the issuer’s owner directory is empty');
+               expect(fixture.nativeElement.textContent).toContain('Allow Trust Line Clawback must be enabled while the issuerâ€™s owner directory is empty');
           });
 
           it('should render the Deleting an AMM bullet', () => {
@@ -454,7 +459,7 @@ describe('AmmRequirementsInfoComponent', () => {
           });
 
           it('should render the TradingFee permanent bullet', () => {
-               expect(fixture.nativeElement.textContent).toContain('TradingFee is permanent — choose carefully.');
+               expect(fixture.nativeElement.textContent).toContain('TradingFee is permanent â€” choose carefully.');
           });
 
           it('should render the owner reserve bullet', () => {
@@ -569,11 +574,11 @@ describe('AmmRequirementsInfoComponent', () => {
 
           it('should handle isDark toggling while collapsed', () => {
                component.isExpanded.set(false);
-               component.isDark.set(true);
+               darkMode$.next(true);
                fixture.detectChanges();
                expect(getToggleButton().style.background).toContain('rgb(17, 24, 39)');
 
-               component.isDark.set(false);
+               darkMode$.next(false);
                fixture.detectChanges();
                expect(getToggleButton().style.background).toBe('');
           });

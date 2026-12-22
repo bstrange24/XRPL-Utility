@@ -2,33 +2,27 @@ import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { By } from '@angular/platform-browser';
 import { provideNoopAnimations } from '@angular/platform-browser/animations';
 import { provideIcons } from '@ng-icons/core';
-import {
-     heroInformationCircle,
-     heroDocumentText,
-     heroExclamationTriangle,
-} from '@ng-icons/heroicons/outline';
+import { heroInformationCircle, heroDocumentText, heroExclamationTriangle } from '@ng-icons/heroicons/outline';
 import { LUCIDE_ICONS, LucideIconProvider, icons, LucideAngularComponent } from 'lucide-angular';
+import { BehaviorSubject } from 'rxjs';
 
 import { LoanRequirementsInfoComponent } from './loan-requirements-info.component';
+import { ThemeService } from '../../../../services/utils/theme/theme.service';
 
 describe('LoanRequirementsInfoComponent', () => {
      let component: LoanRequirementsInfoComponent;
      let fixture: ComponentFixture<LoanRequirementsInfoComponent>;
+     let darkMode$: BehaviorSubject<boolean>;
 
-     const allTabs = [
-          'createLoan',
-          'payLoan',
-          'defaultLoan',
-          'impairLoan',
-          'unimpairLoan',
-          'deleteLoan',
-     ] as const;
+     const allTabs = ['createLoan', 'payLoan', 'defaultLoan', 'impairLoan', 'unimpairLoan', 'deleteLoan'] as const;
 
      beforeEach(async () => {
+          darkMode$ = new BehaviorSubject(false);
           await TestBed.configureTestingModule({
                imports: [LoanRequirementsInfoComponent],
                providers: [
                     provideNoopAnimations(),
+                    { provide: ThemeService, useValue: { darkMode$ } },
                     { provide: LUCIDE_ICONS, useValue: new LucideIconProvider(icons), multi: true },
                     provideIcons({
                          heroInformationCircle,
@@ -202,55 +196,53 @@ describe('LoanRequirementsInfoComponent', () => {
 
      describe('isDark styling bindings', () => {
           it('should apply dark background to the toggle button when isDark is true', () => {
-               component.isDark.set(true);
+               darkMode$.next(true);
                fixture.detectChanges();
                expect(getToggleButton().style.background).toContain('rgb(17, 24, 39)');
           });
 
           it('should apply dark border color to the toggle button when isDark is true', () => {
-               component.isDark.set(true);
+               darkMode$.next(true);
                fixture.detectChanges();
                expect(getToggleButton().style.borderColor).toContain('rgb(51, 65, 85)');
           });
 
           it('should not apply dark background when isDark is false', () => {
-               component.isDark.set(false);
+               darkMode$.next(false);
                fixture.detectChanges();
                expect(getToggleButton().style.background).toBe('');
           });
 
           it('should not apply dark border color when isDark is false', () => {
-               component.isDark.set(false);
+               darkMode$.next(false);
                fixture.detectChanges();
                expect(getToggleButton().style.borderColor).toBe('');
           });
 
           it('should apply dark styles to inner cards when isDark is true', () => {
-               component.isDark.set(true);
+               darkMode$.next(true);
                fixture.detectChanges();
                const cards = fixture.nativeElement.querySelectorAll('.rounded-2xl');
                expect(cards.length).toBeGreaterThan(0);
-               const darkCards = Array.from(cards).filter((c: any) =>
-                    (c as HTMLElement).style.background.includes('rgb(17, 24, 39)')
-               );
+               const darkCards = Array.from(cards).filter((c: any) => (c as HTMLElement).style.background.includes('rgb(17, 24, 39)'));
                expect(darkCards.length).toBeGreaterThan(0);
           });
 
           it('should react to isDark changes', () => {
-               component.isDark.set(true);
+               darkMode$.next(true);
                fixture.detectChanges();
                expect(getToggleButton().style.background).toContain('rgb(17, 24, 39)');
-               component.isDark.set(false);
+               darkMode$.next(false);
                fixture.detectChanges();
                expect(getToggleButton().style.background).toBe('');
           });
      });
 
      // ---------------------------------------------------------------------
-     // Main description heading — per activeTab
+     // Main description heading Ã¢â‚¬â€ per activeTab
      // ---------------------------------------------------------------------
 
-     describe('Main description heading — per activeTab', () => {
+     describe('Main description heading Ã¢â‚¬â€ per activeTab', () => {
           const expectedHeadings: Record<string, string> = {
                createLoan: 'Create Loan',
                payLoan: 'Pay Loan',
@@ -260,7 +252,7 @@ describe('LoanRequirementsInfoComponent', () => {
                deleteLoan: 'Delete Loan',
           };
 
-          allTabs.forEach((tab) => {
+          allTabs.forEach(tab => {
                it(`should show "${expectedHeadings[tab]}" heading when activeTab is ${tab}`, () => {
                     setActiveTab(tab);
                     expect(fixture.nativeElement.textContent).toContain(expectedHeadings[tab]);
@@ -268,17 +260,15 @@ describe('LoanRequirementsInfoComponent', () => {
           });
 
           it('should render the shared Loans description', () => {
-               expect(fixture.nativeElement.textContent).toContain(
-                    'Loans are ledger objects created through a Loan Broker using liquidity supplied by its linked vault.'
-               );
+               expect(fixture.nativeElement.textContent).toContain('Loans are ledger objects created through a Loan Broker using liquidity supplied by its linked vault.');
           });
      });
 
      // ---------------------------------------------------------------------
-     // Requirements — createLoan
+     // Requirements Ã¢â‚¬â€ createLoan
      // ---------------------------------------------------------------------
 
-     describe('Requirements — createLoan', () => {
+     describe('Requirements Ã¢â‚¬â€ createLoan', () => {
           beforeEach(() => {
                setActiveTab('createLoan');
           });
@@ -288,76 +278,76 @@ describe('LoanRequirementsInfoComponent', () => {
           });
 
           it('should render the Loan Broker ID row (Required)', () => {
-               const rows = Array.from(fixture.nativeElement.querySelectorAll('.justify-between'));
+               const rows = Array.from(fixture.nativeElement.querySelectorAll('.justify-between')) as HTMLElement[];
                const row = rows.find((r: any) => r.textContent.includes('Loan Broker ID'));
                expect(row).toBeTruthy();
-               expect(row.textContent).toContain('Required');
+               expect(row?.textContent).toContain('Required');
           });
 
           it('should render the Principal Requested row (Required)', () => {
-               const rows = Array.from(fixture.nativeElement.querySelectorAll('.justify-between'));
+               const rows = Array.from(fixture.nativeElement.querySelectorAll('.justify-between')) as HTMLElement[];
                const row = rows.find((r: any) => r.textContent.includes('Principal Requested'));
                expect(row).toBeTruthy();
-               expect(row.textContent).toContain('Required');
+               expect(row?.textContent).toContain('Required');
           });
 
           it('should render the Counterparty Details row (As applicable)', () => {
-               const rows = Array.from(fixture.nativeElement.querySelectorAll('.justify-between'));
+               const rows = Array.from(fixture.nativeElement.querySelectorAll('.justify-between')) as HTMLElement[];
                const row = rows.find((r: any) => r.textContent.includes('Counterparty Details'));
                expect(row).toBeTruthy();
-               expect(row.textContent).toContain('As applicable');
+               expect(row?.textContent).toContain('As applicable');
           });
 
           it('should render the Fees and Interest Rates row (Optional)', () => {
-               const rows = Array.from(fixture.nativeElement.querySelectorAll('.justify-between'));
+               const rows = Array.from(fixture.nativeElement.querySelectorAll('.justify-between')) as HTMLElement[];
                const row = rows.find((r: any) => r.textContent.includes('Fees and Interest Rates'));
                expect(row).toBeTruthy();
-               expect(row.textContent).toContain('Optional');
+               expect(row?.textContent).toContain('Optional');
           });
 
           it('should render the Payment Terms row (Optional)', () => {
-               const rows = Array.from(fixture.nativeElement.querySelectorAll('.justify-between'));
+               const rows = Array.from(fixture.nativeElement.querySelectorAll('.justify-between')) as HTMLElement[];
                const row = rows.find((r: any) => r.textContent.includes('Payment Terms'));
                expect(row).toBeTruthy();
-               expect(row.textContent).toContain('Optional');
+               expect(row?.textContent).toContain('Optional');
           });
      });
 
      // ---------------------------------------------------------------------
-     // Requirements — payLoan
+     // Requirements Ã¢â‚¬â€ payLoan
      // ---------------------------------------------------------------------
 
-     describe('Requirements — payLoan', () => {
+     describe('Requirements Ã¢â‚¬â€ payLoan', () => {
           beforeEach(() => {
                setActiveTab('payLoan');
           });
 
           it('should render the Loan ID row (Required)', () => {
-               const rows = Array.from(fixture.nativeElement.querySelectorAll('.justify-between'));
+               const rows = Array.from(fixture.nativeElement.querySelectorAll('.justify-between')) as HTMLElement[];
                const row = rows.find((r: any) => r.textContent.includes('Loan ID'));
                expect(row).toBeTruthy();
-               expect(row.textContent).toContain('Required');
+               expect(row?.textContent).toContain('Required');
           });
 
           it('should render the Payment Amount row (Required)', () => {
-               const rows = Array.from(fixture.nativeElement.querySelectorAll('.justify-between'));
+               const rows = Array.from(fixture.nativeElement.querySelectorAll('.justify-between')) as HTMLElement[];
                const row = rows.find((r: any) => r.textContent.includes('Payment Amount'));
                expect(row).toBeTruthy();
-               expect(row.textContent).toContain('Required');
+               expect(row?.textContent).toContain('Required');
           });
 
           it('should render the Full, Late, or Overpayment Flag row (Optional)', () => {
-               const rows = Array.from(fixture.nativeElement.querySelectorAll('.justify-between'));
+               const rows = Array.from(fixture.nativeElement.querySelectorAll('.justify-between')) as HTMLElement[];
                const row = rows.find((r: any) => r.textContent.includes('Full, Late, or Overpayment Flag'));
                expect(row).toBeTruthy();
-               expect(row.textContent).toContain('Optional');
+               expect(row?.textContent).toContain('Optional');
           });
 
           it('should render the Payment Asset Balance row (Sufficient)', () => {
-               const rows = Array.from(fixture.nativeElement.querySelectorAll('.justify-between'));
+               const rows = Array.from(fixture.nativeElement.querySelectorAll('.justify-between')) as HTMLElement[];
                const row = rows.find((r: any) => r.textContent.includes('Payment Asset Balance'));
                expect(row).toBeTruthy();
-               expect(row.textContent).toContain('Sufficient');
+               expect(row?.textContent).toContain('Sufficient');
           });
 
           it('should not render the createLoan rows', () => {
@@ -367,119 +357,119 @@ describe('LoanRequirementsInfoComponent', () => {
      });
 
      // ---------------------------------------------------------------------
-     // Requirements — deleteLoan
+     // Requirements Ã¢â‚¬â€ deleteLoan
      // ---------------------------------------------------------------------
 
-     describe('Requirements — deleteLoan', () => {
+     describe('Requirements Ã¢â‚¬â€ deleteLoan', () => {
           beforeEach(() => {
                setActiveTab('deleteLoan');
           });
 
           it('should render the Loan ID row (Required)', () => {
-               const rows = Array.from(fixture.nativeElement.querySelectorAll('.justify-between'));
+               const rows = Array.from(fixture.nativeElement.querySelectorAll('.justify-between')) as HTMLElement[];
                const row = rows.find((r: any) => r.textContent.includes('Loan ID'));
                expect(row).toBeTruthy();
-               expect(row.textContent).toContain('Required');
+               expect(row?.textContent).toContain('Required');
           });
 
           it('should render the Outstanding Payments row (Must be cleared)', () => {
-               const rows = Array.from(fixture.nativeElement.querySelectorAll('.justify-between'));
+               const rows = Array.from(fixture.nativeElement.querySelectorAll('.justify-between')) as HTMLElement[];
                const row = rows.find((r: any) => r.textContent.includes('Outstanding Payments'));
                expect(row).toBeTruthy();
-               expect(row.textContent).toContain('Must be cleared');
+               expect(row?.textContent).toContain('Must be cleared');
           });
 
           it('should render the Permanent Action Confirmation row (Required)', () => {
-               const rows = Array.from(fixture.nativeElement.querySelectorAll('.justify-between'));
+               const rows = Array.from(fixture.nativeElement.querySelectorAll('.justify-between')) as HTMLElement[];
                const row = rows.find((r: any) => r.textContent.includes('Permanent Action Confirmation'));
                expect(row).toBeTruthy();
-               expect(row.textContent).toContain('Required');
+               expect(row?.textContent).toContain('Required');
           });
      });
 
      // ---------------------------------------------------------------------
-     // Requirements — defaultLoan
+     // Requirements Ã¢â‚¬â€ defaultLoan
      // ---------------------------------------------------------------------
 
-     describe('Requirements — defaultLoan', () => {
+     describe('Requirements Ã¢â‚¬â€ defaultLoan', () => {
           beforeEach(() => {
                setActiveTab('defaultLoan');
           });
 
           it('should render the Loan ID row (Required)', () => {
-               const rows = Array.from(fixture.nativeElement.querySelectorAll('.justify-between'));
+               const rows = Array.from(fixture.nativeElement.querySelectorAll('.justify-between')) as HTMLElement[];
                const row = rows.find((r: any) => r.textContent.includes('Loan ID'));
                expect(row).toBeTruthy();
-               expect(row.textContent).toContain('Required');
+               expect(row?.textContent).toContain('Required');
           });
 
           it('should render the Default Eligibility row (Must be met)', () => {
-               const rows = Array.from(fixture.nativeElement.querySelectorAll('.justify-between'));
+               const rows = Array.from(fixture.nativeElement.querySelectorAll('.justify-between')) as HTMLElement[];
                const row = rows.find((r: any) => r.textContent.includes('Default Eligibility'));
                expect(row).toBeTruthy();
-               expect(row.textContent).toContain('Must be met');
+               expect(row?.textContent).toContain('Must be met');
           });
 
           it('should render the Confirmation row (Required)', () => {
-               const rows = Array.from(fixture.nativeElement.querySelectorAll('.justify-between'));
+               const rows = Array.from(fixture.nativeElement.querySelectorAll('.justify-between')) as HTMLElement[];
                const row = rows.find((r: any) => r.textContent.includes('Confirmation'));
                expect(row).toBeTruthy();
-               expect(row.textContent).toContain('Required');
+               expect(row?.textContent).toContain('Required');
           });
      });
 
      // ---------------------------------------------------------------------
-     // Requirements — impairLoan
+     // Requirements Ã¢â‚¬â€ impairLoan
      // ---------------------------------------------------------------------
 
-     describe('Requirements — impairLoan', () => {
+     describe('Requirements Ã¢â‚¬â€ impairLoan', () => {
           beforeEach(() => {
                setActiveTab('impairLoan');
           });
 
           it('should render the Loan ID row (Required)', () => {
-               const rows = Array.from(fixture.nativeElement.querySelectorAll('.justify-between'));
+               const rows = Array.from(fixture.nativeElement.querySelectorAll('.justify-between')) as HTMLElement[];
                const row = rows.find((r: any) => r.textContent.includes('Loan ID'));
                expect(row).toBeTruthy();
-               expect(row.textContent).toContain('Required');
+               expect(row?.textContent).toContain('Required');
           });
 
           it('should render the Current Status row (Not impaired/defaulted/closed)', () => {
-               const rows = Array.from(fixture.nativeElement.querySelectorAll('.justify-between'));
+               const rows = Array.from(fixture.nativeElement.querySelectorAll('.justify-between')) as HTMLElement[];
                const row = rows.find((r: any) => r.textContent.includes('Current Status'));
                expect(row).toBeTruthy();
-               expect(row.textContent).toContain('Not impaired/defaulted/closed');
+               expect(row?.textContent).toContain('Not impaired/defaulted/closed');
           });
 
           it('should render the Confirmation row (Required)', () => {
-               const rows = Array.from(fixture.nativeElement.querySelectorAll('.justify-between'));
+               const rows = Array.from(fixture.nativeElement.querySelectorAll('.justify-between')) as HTMLElement[];
                const row = rows.find((r: any) => r.textContent.includes('Confirmation'));
                expect(row).toBeTruthy();
-               expect(row.textContent).toContain('Required');
+               expect(row?.textContent).toContain('Required');
           });
      });
 
      // ---------------------------------------------------------------------
-     // Requirements — unimpairLoan
+     // Requirements Ã¢â‚¬â€ unimpairLoan
      // ---------------------------------------------------------------------
 
-     describe('Requirements — unimpairLoan', () => {
+     describe('Requirements Ã¢â‚¬â€ unimpairLoan', () => {
           beforeEach(() => {
                setActiveTab('unimpairLoan');
           });
 
           it('should render the Impaired Loan ID row (Required)', () => {
-               const rows = Array.from(fixture.nativeElement.querySelectorAll('.justify-between'));
+               const rows = Array.from(fixture.nativeElement.querySelectorAll('.justify-between')) as HTMLElement[];
                const row = rows.find((r: any) => r.textContent.includes('Impaired Loan ID'));
                expect(row).toBeTruthy();
-               expect(row.textContent).toContain('Required');
+               expect(row?.textContent).toContain('Required');
           });
 
           it('should render the Current Status row (Must be impaired)', () => {
-               const rows = Array.from(fixture.nativeElement.querySelectorAll('.justify-between'));
+               const rows = Array.from(fixture.nativeElement.querySelectorAll('.justify-between')) as HTMLElement[];
                const row = rows.find((r: any) => r.textContent.includes('Current Status'));
                expect(row).toBeTruthy();
-               expect(row.textContent).toContain('Must be impaired');
+               expect(row?.textContent).toContain('Must be impaired');
           });
      });
 
@@ -508,33 +498,23 @@ describe('LoanRequirementsInfoComponent', () => {
           });
 
           it('should render the broker vault bullet', () => {
-               expect(fixture.nativeElement.textContent).toContain(
-                    "The selected broker's vault determines the loan asset and available liquidity."
-               );
+               expect(fixture.nativeElement.textContent).toContain("The selected broker's vault determines the loan asset and available liquidity.");
           });
 
           it('should render the precision/balance bullet', () => {
-               expect(fixture.nativeElement.textContent).toContain(
-                    "Payment amounts must follow the selected asset's precision and balance rules."
-               );
+               expect(fixture.nativeElement.textContent).toContain("Payment amounts must follow the selected asset's precision and balance rules.");
           });
 
           it('should render the late/full/overpayment bullet', () => {
-               expect(fixture.nativeElement.textContent).toContain(
-                    'Late, full, and overpayments can change the interest or fees applied.'
-               );
+               expect(fixture.nativeElement.textContent).toContain('Late, full, and overpayments can change the interest or fees applied.');
           });
 
           it('should render the fully-resolved bullet', () => {
-               expect(fixture.nativeElement.textContent).toContain(
-                    'A loan must be fully resolved before it can be removed from the ledger.'
-               );
+               expect(fixture.nativeElement.textContent).toContain('A loan must be fully resolved before it can be removed from the ledger.');
           });
 
           it('should render the preflight bullet', () => {
-               expect(fixture.nativeElement.textContent).toContain(
-                    'Preflight: creating a loan requires both vault-owner initiation and borrower co-signing'
-               );
+               expect(fixture.nativeElement.textContent).toContain('Preflight: creating a loan requires both vault-owner initiation and borrower co-signing');
           });
      });
 
@@ -557,9 +537,7 @@ describe('LoanRequirementsInfoComponent', () => {
           });
 
           it('should render the warning text', () => {
-               expect(fixture.nativeElement.textContent).toContain(
-                    'Verify the broker, principal, payment amount, and loan status before submission. A deletion cannot be undone.'
-               );
+               expect(fixture.nativeElement.textContent).toContain('Verify the broker, principal, payment amount, and loan status before submission. A deletion cannot be undone.');
           });
      });
 
@@ -642,7 +620,7 @@ describe('LoanRequirementsInfoComponent', () => {
           });
 
           it('should cycle through all 6 tabs without throwing', () => {
-               allTabs.forEach((tab) => {
+               allTabs.forEach(tab => {
                     expect(() => setActiveTab(tab)).not.toThrow();
                });
           });
@@ -695,10 +673,10 @@ describe('LoanRequirementsInfoComponent', () => {
 
           it('should handle isDark toggling while collapsed', () => {
                component.isExpanded.set(false);
-               component.isDark.set(true);
+               darkMode$.next(true);
                fixture.detectChanges();
                expect(getToggleButton().style.background).toContain('rgb(17, 24, 39)');
-               component.isDark.set(false);
+               darkMode$.next(false);
                fixture.detectChanges();
                expect(getToggleButton().style.background).toBe('');
           });

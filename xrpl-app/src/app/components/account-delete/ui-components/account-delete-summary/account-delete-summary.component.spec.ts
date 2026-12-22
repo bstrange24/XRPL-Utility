@@ -83,10 +83,10 @@ describe('AccountDeleteSummaryComponent', () => {
      it('should render nothing when info is null', () => {
           setInfo(null);
           expect(fixture.nativeElement.textContent.trim()).toBe('');
-           expect(component.hasContent()).toBeFalse();
-           expect(component.issueCount()).toBe(0);
-           expect(component.emptyStateMessage()).toBe('Deletion status is unavailable.');
-           expect(component.summaryMessage()).toBe('');
+          expect(component.hasContent()).toBeFalse();
+          expect(component.issueCount()).toBe(0);
+          expect(component.emptyStateMessage()).toBe('Deletion status is unavailable.');
+          expect(component.summaryMessage()).toBe('');
      });
 
      it('should render blockers', () => {

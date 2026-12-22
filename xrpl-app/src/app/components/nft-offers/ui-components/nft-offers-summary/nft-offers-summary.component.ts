@@ -33,7 +33,7 @@ const NFT_OFFERS_SUMMARY_CONFIG: SummaryTextConfig = {
 };
 
 type SortKey = 'amount' | 'counterparty' | 'offerId' | 'expiration';
-type NftQuickFilterKey = 'all' | 'expired' | 'active' | 'buy' | 'sell';
+type NftQuickFilterKey = 'all' | 'expired' | 'active' | 'buy' | 'sell' | 'nonXrp';
 
 @Component({
      selector: 'app-nft-offers-summary',
@@ -88,12 +88,13 @@ export class NftOffersSummaryComponent {
      ];
 
      // Quick Filter Options
-     quickFilters: { key: 'all' | 'active' | 'expired' | 'buy' | 'sell'; label: string; icon: string; color: string }[] = [
+     quickFilters: { key: 'all' | 'active' | 'expired' | 'buy' | 'sell' | 'nonXrp'; label: string; icon: string; color: string }[] = [
           { key: 'all', label: 'All', icon: 'heroSquares2x2', color: 'blue' },
           { key: 'active', label: 'Active', icon: 'heroClock', color: 'green' },
           { key: 'expired', label: 'Expired', icon: 'heroExclamationCircle', color: 'red' },
           { key: 'buy', label: 'Buy Offers', icon: 'heroArrowDown', color: 'purple' },
           { key: 'sell', label: 'Sell Offers', icon: 'heroArrowUp', color: 'amber' },
+          { key: 'nonXrp', label: 'Non XRP', icon: 'heroCurrencyDollar', color: 'blue' },
      ];
 
      explorerUrl = this.txUiService.explorerUrl;
@@ -141,6 +142,19 @@ export class NftOffersSummaryComponent {
      private getOfferType(offer: any): 'buy' | 'sell' {
           const tab = offer.tab || this.nftOffersTransactionViewModelService.activeTab();
           return tab === 'buyNft' ? 'buy' : 'sell';
+     }
+
+     private isNonXrpOffer(offer: any): boolean {
+          const nftId = String(offer.nftId ?? offer.NFTokenID ?? '');
+          if (!nftId) return false;
+          const nft = this.nftCreateStoreService.existingNfts().find((candidate: any) =>
+               String(candidate.NFTokenID || candidate.nftId || '') === nftId
+          );
+          if (!nft) return true;
+          const rawFlags = nft.Flags ?? nft.flags ?? 0;
+          if (typeof rawFlags === 'string' && rawFlags.toLowerCase().includes('onlyxrpnft')) return false;
+          const flags = Number(rawFlags);
+          return Number.isFinite(flags) && (flags & 2) === 0;
      }
 
      // Computed values
@@ -195,6 +209,8 @@ export class NftOffersSummaryComponent {
                               return this.getOfferType(offer) === 'buy';
                          case 'sell':
                               return this.getOfferType(offer) === 'sell';
+                         case 'nonXrp':
+                              return this.isNonXrpOffer(offer);
                          default:
                               return true;
                     }
@@ -316,6 +332,9 @@ export class NftOffersSummaryComponent {
                case 'sell':
                     baseClass = 'btn-filter-amber';
                     break;
+               case 'nonXrp':
+                    baseClass = 'btn-filter-blue';
+                    break;
                default:
                     baseClass = 'btn-filter-blue';
           }
@@ -331,7 +350,7 @@ export class NftOffersSummaryComponent {
           this.searchQuery.set(value);
      }
 
-     setQuickFilter(filter: 'all' | 'expired' | 'active' | 'buy' | 'sell') {
+     setQuickFilter(filter: 'all' | 'expired' | 'active' | 'buy' | 'sell' | 'nonXrp') {
           this.activeQuickFilter.set(filter);
      }
 

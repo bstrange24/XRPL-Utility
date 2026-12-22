@@ -735,6 +735,18 @@ export class ValidationService {
           };
      }
 
+     private validNftSellAmount(): ValidatorFn {
+          return ctx => {
+               const sellEnabled = ctx.inputs['createNft']?.enableSellOnNftCreation === true;
+               if (!sellEnabled) return null;
+               const amount = String(ctx.inputs['createNft']?.amount ?? '').trim();
+               if (!amount || Number(amount) <= 0 || Number.isNaN(Number(amount))) {
+                    return 'NFT sell offer amount is required and must be greater than zero';
+               }
+               return null;
+          };
+     }
+
      private validNftExpiration(): ValidatorFn {
           return async ctx => {
                const expirationStr = ctx.inputs['createNft']?.expiration; // or nftOffer.expiration, etc.
@@ -1806,17 +1818,56 @@ export class ValidationService {
                     this.walletCredentialRequired(),
                     ctx => (ctx.accountInfo ? null : 'Account info not loaded'),
 
-                    // List cannot be empty if authorizing
+                    // Address or credential authorization is required
                     ctx => {
                          const entries = ctx.inputs['modifyDepositAuth']?.depsositAuthEntries || [];
-                         if (entries.length === 0 && ctx.inputs['modifyDepositAuth']?.authorizeFlag === 'Y') {
-                              return 'At least one address must be provided when authorizing.';
+                         const includeCredentials = ctx.inputs['modifyDepositAuth']?.includeCredentialOptions === true;
+                         if (includeCredentials) return null;
+                         const authorizeFlag = ctx.inputs['modifyDepositAuth']?.authorizeFlag;
+                         const authorizeCredentials = ctx.inputs['modifyDepositAuth']?.authorizeCredentials || [];
+                         const unauthorizeCredentials = ctx.inputs['modifyDepositAuth']?.unauthorizeCredentials || [];
+                         const credentials = authorizeFlag === 'Y' ? authorizeCredentials : unauthorizeCredentials;
+                         if (entries.length === 0 && credentials.length === 0) {
+                              return authorizeFlag === 'Y'
+                                   ? 'At least one address or authorize credential must be provided when authorizing.'
+                                   : 'At least one address or unauthorize credential must be provided when unauthorizing.';
+                         }
+                         return null;
+                    },
+
+                    // Validate authorize/unauthorize credential objects
+                    ctx => {
+                         const depositAuth = ctx.inputs['modifyDepositAuth'] || {};
+                         const authorizeFlag = depositAuth.authorizeFlag;
+                         const credentials = authorizeFlag === 'Y'
+                              ? depositAuth.authorizeCredentials || []
+                              : depositAuth.unauthorizeCredentials || [];
+                         if (credentials.length > 8) {
+                              return 'A maximum of 8 credentials may be provided.';
+                         }
+
+                         const seen = new Set<string>();
+                         for (const [index, credential] of credentials.entries()) {
+                              const issuer = credential?.Credential?.Issuer?.trim();
+                              const credentialType = credential?.Credential?.CredentialType?.trim();
+                              if (!issuer || !xrpl.isValidClassicAddress(issuer)) {
+                                   return `Credential #${index + 1}: issuer must be a valid XRPL classic address.`;
+                              }
+                              if (!credentialType || !/^[A-Fa-f0-9]{1,64}$/.test(credentialType)) {
+                                   return `Credential #${index + 1}: credential type must be 1 to 64 hexadecimal characters.`;
+                              }
+                              const key = `${issuer}|${credentialType.toUpperCase()}`;
+                              if (seen.has(key)) {
+                                   return `Duplicate credential detected: issuer ${issuer}, credential type ${credentialType}.`;
+                              }
+                              seen.add(key);
                          }
                          return null;
                     },
 
                     // Validate each address format + no self-authorization
                     ctx => {
+                         if (ctx.inputs['modifyDepositAuth']?.includeCredentialOptions === true) return null;
                          const entries = ctx.inputs['modifyDepositAuth']?.depsositAuthEntries || [];
                          const selfAddr = ctx.accountInfo?.result?.account_data?.Account;
 
@@ -1839,6 +1890,7 @@ export class ValidationService {
 
                     // Check for duplicates in the submitted list
                     ctx => {
+                         if (ctx.inputs['modifyDepositAuth']?.includeCredentialOptions === true) return null;
                          const entries = ctx.inputs['modifyDepositAuth']?.depsositAuthEntries || [];
                          const seen = new Set<string>();
 
@@ -1854,6 +1906,7 @@ export class ValidationService {
 
                     // Existing preauth checks (already good, but cleaner)
                     ctx => {
+                         if (ctx.inputs['modifyDepositAuth']?.includeCredentialOptions === true) return null;
                          const entries = ctx.inputs['modifyDepositAuth']?.depsositAuthEntries || [];
                          const authorize = ctx.inputs['modifyDepositAuth']?.authorizeFlag === 'Y';
                          const accountObjects = ctx.inputs['network']?.accountObjects?.result?.account_objects || [];
@@ -2218,6 +2271,7 @@ export class ValidationService {
                     this.validNftUri(),
                     this.nftFlagsConsistency(),
                     this.validNftExpiration(),
+                    this.validNftSellAmount(),
 
                     // Master key disabled → must use Regular Key or Multi-Sign
                     this.masterKeyDisabledRequiresAltSigning(),
@@ -2242,10 +2296,13 @@ export class ValidationService {
                     ctx => (ctx.accountInfo ? null : 'Account info not loaded'),
 
                     ctx => {
-                         const nftId = ctx.inputs['burnNft']?.nftId?.trim();
-                         if (!nftId) return null;
-                         if (nftId.length !== 64 || !/^[0-9A-Fa-f]{64}$/.test(nftId)) {
-                              return 'NFT ID must be a valid 64-character hex string';
+                         const nftIds = String(ctx.inputs['burnNft']?.nftId ?? '')
+                              .split(',')
+                              .map((nftId: string) => nftId.trim())
+                              .filter(Boolean);
+                         if (nftIds.length === 0) return null;
+                         if (nftIds.some(nftId => nftId.length !== 64 || !/^[0-9A-Fa-f]{64}$/.test(nftId))) {
+                              return 'Each NFT ID must be a valid 64-character hex string';
                          }
                          return null;
                     },

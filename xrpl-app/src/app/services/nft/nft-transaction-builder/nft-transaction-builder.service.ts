@@ -23,20 +23,19 @@ export class NftTransactionBuilderService {
                LastLedgerSequence: env.ledgerInfo.lastIndex + AppConstants.LAST_LEDGER_ADD_TIME,
           };
 
-          if (nft.amount) {
+          if (nft.enableSellOnNftCreation && nft.amount) {
                const flags = this.nftUtilService.decodeNftFlags(nft.nftFlags);
                tx.Amount = flags.includes('tfOnlyXRP')
                     ? xrpl.xrpToDrops(nft.amount)
-                    : this.xrplTransactionService.buildSendMaxAmount(currency.currencyCode, nft.nfTokenMinterAddress || wallet.classicAddress, nft.amount, false).sendMax;
+                    : this.xrplTransactionService.buildSendMaxAmount(currency.currencyCode, currency.currencyIssuer || nft.nfTokenMinterAddress || wallet.classicAddress, nft.amount, false).sendMax;
           }
 
           if (nft.nftFlags) tx.Flags = nft.nftFlags;
           if (nft.initialURI) tx.URI = xrpl.convertStringToHex(nft.initialURI);
           if (nft.transferFee) this.utilsService.setTransferFee(tx, nft.transferFee);
-          if (nft.destination) tx.Destination = nft.destination;
           if (nft.nfTokenMinterAddress) tx.Issuer = nft.nfTokenMinterAddress;
-
-          if (nft.expiration) {
+          if (nft.enableSellOnNftCreation && nft.destination) tx.Destination = nft.destination;
+          if (nft.enableSellOnNftCreation && nft.expiration) {
                const rippleTime = this.utilsService.toRippleTime(nft.expiration);
                if (rippleTime <= env.ledgerInfo.currentRippleTime) throw new Error('NFT expiration time must be in the future');
                this.utilsService.setExpiration(tx, Number(rippleTime));

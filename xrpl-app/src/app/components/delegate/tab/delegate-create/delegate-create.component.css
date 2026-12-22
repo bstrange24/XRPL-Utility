@@ -163,10 +163,44 @@
 }
 
 .permission-section-heading {
-     margin: 0 0 0.5rem;
+     display: flex;
+     align-items: center;
+     justify-content: space-between;
+     min-height: 2.25rem;
+     margin: 0;
      color: var(--text-primary);
+     cursor: pointer;
+     list-style: none;
+     border-radius: 0.375rem;
+}
+
+.permission-section-heading::-webkit-details-marker {
+     display: none;
+}
+
+.permission-section-heading::after {
+     content: "";
+     width: 0.5rem;
+     height: 0.5rem;
+     margin-right: 0.25rem;
+     border-right: 1.5px solid currentColor;
+     border-bottom: 1.5px solid currentColor;
+     transform: rotate(45deg);
+     transition: transform 150ms ease;
+}
+
+.permission-section-heading h4 {
+     margin: 0;
      font-size: 0.8rem;
      font-weight: 700;
      letter-spacing: 0.05em;
      text-transform: uppercase;
+}
+
+.permission-section[open] .permission-section-heading {
+     margin-bottom: 0.5rem;
+}
+
+.permission-section[open] .permission-section-heading::after {
+     transform: rotate(225deg);
 }

@@ -229,7 +229,6 @@ export class CreateAmmComponent extends WalletDestinationBase implements OnInit,
                this.ammTransactionViewModelService.activeTab.set(tab as AmmActionTypes);
           }
           this.clearInputFields(true);
-          this.ammFieldsResetTrigger.update(value => value + 1);
           this.txUiService.clearAllOptionsAndMessages();
           if (this.hasWallets()) await this.onAccountChange(false);
           // Account refreshes and delayed dropdown blur events can otherwise
@@ -442,6 +441,8 @@ export class CreateAmmComponent extends WalletDestinationBase implements OnInit,
           if (!item) {
                this.ammStoreService.setField('weWantCurrency', '');
                this.ammStoreService.setField('weWantIssuer', '');
+               this.offerCurrency.currencyStore.setCurrency('');
+               this.offerCurrency.currencyStore.setIssuer('');
                this.ammStoreService.setField('assetPool1Balance', '0');
                this.ammTransactionViewModelService.pool1Currency.set('');
                this.ammTransactionViewModelService.pool1Issuer.set('');
@@ -468,6 +469,7 @@ export class CreateAmmComponent extends WalletDestinationBase implements OnInit,
      async onPool1IssuerSelected(item: SelectItem | null): Promise<void> {
           if (!item) {
                this.ammStoreService.setField('weWantIssuer', '');
+               this.offerCurrency.currencyStore.setIssuer('');
                this.ammTransactionViewModelService.pool1Issuer.set('');
                this.offerCurrency.weWant.issuer.set('');
                this.offerCurrency.weWant.balance.set('0');
@@ -567,6 +569,8 @@ export class CreateAmmComponent extends WalletDestinationBase implements OnInit,
           if (!preservePool) {
                this.ammStoreService.setField('weWantCurrency', '');
                this.ammStoreService.setField('weWantIssuer', '');
+               this.offerCurrency.currencyStore.setCurrency('');
+               this.offerCurrency.currencyStore.setIssuer('');
                this.ammStoreService.setField('assetPool1Balance', '0');
                this.ammStoreService.setField('assetPool2Balance', '0');
                this.ammTransactionViewModelService.pool1Currency.set('');

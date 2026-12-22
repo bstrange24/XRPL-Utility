@@ -30,7 +30,7 @@
           </div>
 
           <div class="flex items-center gap-2">
-               <p class="text-secondary">Amount, in XRP or token, for the offer.</p>
+               <p class="text-secondary">Amount, in {{ currency === 'XRP' ? 'XRP' : currency }}, for the offer.</p>
                <button type="button" (click)="toggleAmountHelper()" class="text-gray-400 hover:text-gray-600 pb-2">
                     <ng-icon name="heroQuestionMarkCircle" size="14" />
                </button>
@@ -42,22 +42,25 @@
                     inputmode="decimal"
                     class="input-base-with-validation"
                     app-focus-border
-                    [isValid]="true"
-                    [isInvalid]="false"
+                    [isValid]="isAmountValid"
+                    [isInvalid]="isAmountInvalid"
                     (keydown)="utilsService.preventNegative($event)"
-                    (input)="amountValidatorService.onAmountInput($event,'accountConfig')"
-                    (blur)="amountValidatorService.onAmountBlur($event,'accountConfig')"
+                    (input)="amountValidatorService.onAmountInput($event,'accountConfig'); onAmountInput($event)"
+                    (blur)="amountValidatorService.onAmountBlur($event,'accountConfig'); onAmountBlur()"
                     (keypress)="amountValidatorService.onAmountKeyPress($event)"
                     [ngModel]="amount"
                     (focus)="onFocus($event)"
                     (ngModelChange)="amountChange.emit($event)"
-                    placeholder="e.g. 10.5"
+                    [placeholder]="amountPlaceholder"
                />
 
                @if (amount && amount.trim().length > 0) {
                <button type="button" (click)="clearAmount()" class="clearInputXmark" aria-label="Clear Amount Field">
                     <lucide-icon name="x" size="16"></lucide-icon>
                </button>
+               }
+               @if (isAmountInvalid) {
+               <p class="form-error mt-2">Please enter an amount for the NFT sell offer.</p>
                }
           </div>
 
@@ -101,7 +104,7 @@
           </div>
 
           <div class="flex items-center gap-2">
-               <p class="text-secondary">Amount, in XRP or token, for the offer.</p>
+               <p class="text-secondary">Amount, in {{ currency === 'XRP' ? 'XRP' : currency }}, for the offer.</p>
                <button type="button" (click)="toggleAmountHelper()" class="text-gray-400 hover:text-gray-600 pb-2">
                     <ng-icon name="heroQuestionMarkCircle" size="14" />
                </button>
@@ -113,22 +116,25 @@
                     inputmode="decimal"
                     class="input-base-with-validation"
                     app-focus-border
-                    [isValid]="true"
-                    [isInvalid]="false"
+                    [isValid]="isAmountValid"
+                    [isInvalid]="isAmountInvalid"
                     (keydown)="utilsService.preventNegative($event)"
-                    (input)="amountValidatorService.onAmountInput($event,'accountConfig')"
-                    (blur)="amountValidatorService.onAmountBlur($event,'accountConfig')"
+                    (input)="amountValidatorService.onAmountInput($event,'accountConfig'); onAmountInput($event)"
+                    (blur)="amountValidatorService.onAmountBlur($event,'accountConfig'); onAmountBlur()"
                     (keypress)="amountValidatorService.onAmountKeyPress($event)"
                     [ngModel]="amount"
                     (focus)="onFocus($event)"
                     (ngModelChange)="amountChange.emit($event)"
-                    placeholder="e.g. 10.5"
+                    [placeholder]="amountPlaceholder"
                />
 
                @if (amount && amount.trim().length > 0) {
                <button type="button" (click)="clearAmount()" class="clearInputXmark" aria-label="Clear Amount Field">
                     <lucide-icon name="x" size="16"></lucide-icon>
                </button>
+               }
+               @if (isAmountInvalid) {
+               <p class="form-error mt-2">Please enter an amount for the NFT sell offer.</p>
                }
           </div>
 

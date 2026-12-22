@@ -20,7 +20,7 @@ export class WalletConfiguratorOrchestratorService extends PerformanceBaseCompon
      private readonly transactionDropdownService = inject(TransactionDropdownService);
      private readonly storageService = inject(StorageService);
 
-     public readonly executionTimeValue = this.executionTime.asReadonly();
+     public executionTimeValue = this.executionTime.asReadonly();
 
      async executeWalletFlow(config: WalletFlowConfig): Promise<{ success: boolean; wallet?: any }> {
           return this.measure(config.perfLabel, false, async () => {

@@ -47,9 +47,16 @@ export class WalletDeriveSecretNumbersComponent {
      }
 
      secretNumberParts = signal<string[]>(Array(8).fill(''));
+     private lastSyncedSecretNumbers: string | null = null;
 
      private syncSecretNumbersFromStore(): void {
-          const parsed = this.parseSecretNumbers(this.walletsStoreService.secretNumbers());
+          const storeValue = this.walletsStoreService.secretNumbers();
+          if (storeValue === this.lastSyncedSecretNumbers) {
+               return;
+          }
+
+          this.lastSyncedSecretNumbers = storeValue;
+          const parsed = this.parseSecretNumbers(storeValue);
 
           const filled = Array.from({ length: 8 }, (_, i) => parsed[i] ?? '');
 
@@ -155,6 +162,7 @@ export class WalletDeriveSecretNumbersComponent {
      }
 
      clearSecretNumbers(): void {
+          this.lastSyncedSecretNumbers = '';
           // Clear the store
           this.walletsStoreService.setField('secretNumbers', '');
           this.walletsStoreService.setField('secretNumberValid', false);
@@ -179,6 +187,7 @@ export class WalletDeriveSecretNumbersComponent {
      private updateSecretNumbers(parts: string[]): void {
           const normalized = parts.filter(Boolean).join(' ');
 
+          this.lastSyncedSecretNumbers = normalized;
           this.walletsStoreService.setField('secretNumbers', normalized);
 
           const isValid = this.validateSecretNumbers(normalized);

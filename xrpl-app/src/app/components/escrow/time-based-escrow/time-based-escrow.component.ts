@@ -15,11 +15,12 @@ import { EscrowsCancelComponent } from '../tab/escrows-cancel/escrows-cancel.com
 import { EscrowsFinishComponent } from '../tab/escrows-finish/escrows-finish.component';
 import { ButtonTooltipComponent } from '../../shared/button-tooltip/button-tooltip.component';
 import { ValidationErrorsComponent } from '../../shared/validation-errors/validation-errors.component';
+import { TransactionOptionsSectionComponent } from '../../shared/transaction-options-section/transaction-options-section.component';
 
 @Component({
      selector: 'app-time-based-escrow',
      standalone: true,
-     imports: [CommonModule, FormsModule, ButtonTooltipComponent, LucideAngularModule, OverlayModule, TransactionPreviewComponent, ExecutionTimeDisplayComponent, TabMenuWithInfoComponent, WarningMessageComponent, MatSlideToggleModule, TransactionOptionsComponent, EscrowsCreateComponent, EscrowsCancelComponent, EscrowsFinishComponent, ValidationErrorsComponent],
+     imports: [CommonModule, FormsModule, ButtonTooltipComponent, LucideAngularModule, OverlayModule, TransactionPreviewComponent, ExecutionTimeDisplayComponent, TabMenuWithInfoComponent, WarningMessageComponent, MatSlideToggleModule, TransactionOptionsComponent, TransactionOptionsSectionComponent, EscrowsCreateComponent, EscrowsCancelComponent, EscrowsFinishComponent, ValidationErrorsComponent],
      templateUrl: './time-based-escrow.component.html',
      styleUrl: './time-based-escrow.component.css',
      changeDetection: ChangeDetectionStrategy.OnPush,
@@ -28,6 +29,11 @@ export class TimeBasedEscrowComponent extends EscrowBaseComponent {
      override readonly isConditional = false;
      readonly validationErrors = signal<string[]>([]);
      readonly validationTitle = signal('Escrow validation issues:');
+     onOptionsValidationChange(validation: { hasError: boolean; message: string; errors: string[] }): void {
+           this.onCredentialOptionsValidationChange(validation);
+          const baseErrors = this.validationErrors().filter(error => !error.includes('Credential ID'));
+          this.validationErrors.set([...baseErrors, ...(validation.errors || [])]);
+     }
 
      handleValidationErrors(errors: string[], title: string): void {
           this.validationErrors.set(errors);

@@ -10,6 +10,8 @@ import { ACCOUNT_ACTIONS } from '../../constants/account-configurator.constants'
 import { LUCIDE_ICONS, LucideIconProvider, icons, LucideAngularComponent } from 'lucide-angular';
 import { provideIcons } from '@ng-icons/core';
 import { heroDocumentText, heroExclamationTriangle, heroInformationCircle, heroKey, heroPencilSquare, heroTrash } from '@ng-icons/heroicons/outline';
+import { ThemeService } from '../../../../services/utils/theme/theme.service';
+import { BehaviorSubject } from 'rxjs';
 
 @Component({
      standalone: true,
@@ -23,13 +25,16 @@ class TestHostComponent {
 describe('AccountConfiguratorRequirementsInfoComponent', () => {
      let fixture: ComponentFixture<TestHostComponent>;
      let host: TestHostComponent;
+     let darkMode$: BehaviorSubject<boolean>;
 
      beforeEach(async () => {
+           darkMode$ = new BehaviorSubject(false);
           await TestBed.configureTestingModule({
                imports: [TestHostComponent],
                providers: [
                     provideRouter([]),
                     provideNoopAnimations(), // ✅ Fix animation errors
+                    { provide: ThemeService, useValue: { darkMode$ } },
                     provideIcons({
                          heroDocumentText,
                          heroExclamationTriangle,
@@ -198,7 +203,7 @@ describe('AccountConfiguratorRequirementsInfoComponent', () => {
      describe('isDark styling bindings', () => {
           it('should apply dark background to the toggle button when isDark is true', () => {
                const inner = getInnerComponent();
-               inner.isDark.set(true);
+               darkMode$.next(true);
                fixture.detectChanges();
 
                const btn: HTMLButtonElement = getToggleButton().nativeElement;
@@ -207,7 +212,7 @@ describe('AccountConfiguratorRequirementsInfoComponent', () => {
 
           it('should apply dark border color to the toggle button when isDark is true', () => {
                const inner = getInnerComponent();
-               inner.isDark.set(true);
+               darkMode$.next(true);
                fixture.detectChanges();
 
                const btn: HTMLButtonElement = getToggleButton().nativeElement;
@@ -216,7 +221,7 @@ describe('AccountConfiguratorRequirementsInfoComponent', () => {
 
           it('should not apply dark background when isDark is false', () => {
                const inner = getInnerComponent();
-               inner.isDark.set(false);
+               darkMode$.next(false);
                fixture.detectChanges();
 
                const btn: HTMLButtonElement = getToggleButton().nativeElement;
@@ -225,7 +230,7 @@ describe('AccountConfiguratorRequirementsInfoComponent', () => {
 
           it('should apply dark styles to inner cards when isDark is true', () => {
                const inner = getInnerComponent();
-               inner.isDark.set(true);
+               darkMode$.next(true);
                fixture.detectChanges();
 
                const cards = fixture.nativeElement.querySelectorAll('.rounded-2xl');
@@ -237,11 +242,11 @@ describe('AccountConfiguratorRequirementsInfoComponent', () => {
 
           it('should react to isDark changes', () => {
                const inner = getInnerComponent();
-               inner.isDark.set(true);
+               darkMode$.next(true);
                fixture.detectChanges();
                expect(getToggleButton().nativeElement.style.background).toContain('rgb(17, 24, 39)');
 
-               inner.isDark.set(false);
+               darkMode$.next(false);
                fixture.detectChanges();
                expect(getToggleButton().nativeElement.style.background).toBe('');
           });
@@ -932,4 +937,4 @@ describe('AccountConfiguratorRequirementsInfoComponent', () => {
                expect(() => fixture.destroy()).not.toThrow();
           });
      });
-};);
+});

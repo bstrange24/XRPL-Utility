@@ -103,6 +103,13 @@ export interface AccountConfig {
      multiSignAddress?: any;
      multiSignSeeds?: any;
      authorizeFlag?: string;
+     authorizeCredentials?: xrpl.AuthorizeCredential[];
+     authorizeCredentialDrafts?: xrpl.AuthorizeCredential[];
+     unauthorizeCredentials?: xrpl.AuthorizeCredential[];
+     authorizeCredentialGroups?: xrpl.AuthorizeCredential[][];
+     unauthorizeCredentialSets?: xrpl.AuthorizeCredential[][];
+     reauthorizeCredentials?: xrpl.AuthorizeCredential[];
+     includeCredentialOptions?: boolean;
      enableRegularKeyFlag?: string;
      enableMultiSignFlag?: string;
      enableNftMinter?: string;
@@ -159,6 +166,10 @@ export interface AccountConfiguratorState {
      depositAuthAddress: string;
      depositAuthEntries: string;
      formattedDepositAuthEntries: string;
+     authorizeCredentials: xrpl.AuthorizeCredential[];
+     authorizeCredentialDrafts: xrpl.AuthorizeCredential[];
+     unauthorizeCredentials: xrpl.AuthorizeCredential[];
+     authorizeCredentialGroups: xrpl.AuthorizeCredential[][];
      isNFTokenMinterEnabled: boolean;
      isAuthorizedNFTokenMinter: boolean;
      isUpdateMetaData: boolean;

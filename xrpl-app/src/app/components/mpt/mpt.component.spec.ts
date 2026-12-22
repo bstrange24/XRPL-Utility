@@ -170,7 +170,6 @@ describe('MptComponent', () => {
                deliverMinAmount: signal(''),
                useDeliverMin: signal(false),
                outstandingMpts: signal(''),
-               tokenCount: signal(1000),
                assetScaleCache: signal(new Map<string, number>()),
                XLS89_TEMPLATE: jasmine.createSpy('XLS89_TEMPLATE').and.returnValue(XLS89_TEMPLATE_MOCK),
           });
@@ -278,10 +277,10 @@ describe('MptComponent', () => {
                expect(rightPanelService.setPanel).toHaveBeenCalled();
           });
 
-           it('should label the clear button as Clear All Fields', () => {
-                const clearButton = fixture.nativeElement.querySelector('button.btn-secondary');
-                expect(clearButton?.textContent?.trim()).toContain('Clear All Fields');
-           });
+          it('should label the clear button as Clear All Fields', () => {
+               const clearButton = fixture.nativeElement.querySelector('button.btn-secondary');
+               expect(clearButton?.textContent?.trim()).toContain('Clear All Fields');
+          });
      });
 
      describe('performAction', () => {
@@ -521,36 +520,36 @@ describe('MptComponent', () => {
                expect(mptStoreService.resetMptFields).toHaveBeenCalled();
           });
 
-           it('should normalize unauthorizeMpt to authorizeMpt and set the action', async () => {
-                await component.setTab('unauthorizeMpt');
-                expect(mptViewModelService.activeTab()).toBe('authorizeMpt');
-                expect(mptStoreService.setField).toHaveBeenCalledWith('authAction', 'unauthorize');
-           });
+          it('should normalize unauthorizeMpt to authorizeMpt and set the action', async () => {
+               await component.setTab('unauthorizeMpt');
+               expect(mptViewModelService.activeTab()).toBe('authorizeMpt');
+               expect(mptStoreService.setField).toHaveBeenCalledWith('authAction', 'unauthorize');
+          });
 
-           it('should normalize unlockMpt to lockMpt and set the action', async () => {
-                await component.setTab('unlockMpt');
-                expect(mptViewModelService.activeTab()).toBe('lockMpt');
-                expect(mptStoreService.setField).toHaveBeenCalledWith('lockAction', 'unlock');
-           });
+          it('should normalize unlockMpt to lockMpt and set the action', async () => {
+               await component.setTab('unlockMpt');
+               expect(mptViewModelService.activeTab()).toBe('lockMpt');
+               expect(mptStoreService.setField).toHaveBeenCalledWith('lockAction', 'unlock');
+          });
 
-           it('should reset shared destination and search fields when changing tabs', async () => {
-                component.selectedDestinationAddress.set('rDestination123');
-                component.destinationSearchQuery.set('rDestination');
+          it('should reset shared destination and search fields when changing tabs', async () => {
+               component.selectedDestinationAddress.set('rDestination123');
+               component.destinationSearchQuery.set('rDestination');
 
-                await component.setTab('sendMpt');
+               await component.setTab('sendMpt');
 
-                expect(component.selectedDestinationAddress()).toBe('');
-                expect(component.destinationSearchQuery()).toBe('');
-           });
+               expect(component.selectedDestinationAddress()).toBe('');
+               expect(component.destinationSearchQuery()).toBe('');
+          });
 
-           it('should not repeat a MPT ledger refresh for repeated tabs in the same wallet', async () => {
-                txEnvironmentService.getValidatedEnvironment.calls.reset();
+          it('should not repeat a MPT ledger refresh for repeated tabs in the same wallet', async () => {
+               txEnvironmentService.getValidatedEnvironment.calls.reset();
 
-                await component.getMptDetails(false);
-                await component.getMptDetails(false);
+               await component.getMptDetails(false);
+               await component.getMptDetails(false);
 
-                expect(txEnvironmentService.getValidatedEnvironment).toHaveBeenCalledTimes(1);
-           });
+               expect(txEnvironmentService.getValidatedEnvironment).toHaveBeenCalledTimes(1);
+          });
      });
 
      describe('selectedMPT', () => {

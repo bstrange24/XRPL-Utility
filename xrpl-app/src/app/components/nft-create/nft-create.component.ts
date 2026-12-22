@@ -291,14 +291,34 @@ export class CreateNftComponent extends WalletDestinationBase implements OnInit,
 
           if (currentTab === 'burnNft') {
                const validNFTs = this.nftUtilService.parseAndValidateNFTokenIDs(this.nftCreateStoreService.nftId());
-               if (!validNFTs) {
+               if (validNFTs.length === 0) {
                     this.toastService.error('Please select a valid NFT ID', AppConstants.TOAST.ERROR);
                     return;
                }
-
-               if (validNFTs.length > 1) {
-                    this.toastService.error("Use Batch Mode to burn multiple NFT's at once.", AppConstants.TOAST.ERROR);
+               if (validNFTs.length > 8) {
+                    this.toastService.error('A Batch can contain no more than 8 NFT burn transactions.', AppConstants.TOAST.ERROR);
                     return;
+               }
+          }
+
+          if (currentTab === 'createNft') {
+               const nftCount = Math.min(8, Math.max(1, Number.parseInt(this.nftCreateStoreService.nftCountField() || '1', 10) || 1));
+               if (nftCount > 1 && this.nftCreateStoreService.enableSellOnNftCreation()) {
+                    const accountTickets = (env.accountObjects?.result?.account_objects ?? [])
+                         .filter((object: any) => object?.LedgerEntryType === 'Ticket')
+                         .map((object: any) => Number(object.TicketSequence))
+                         .filter((value: number) => Number.isInteger(value) && value > 0);
+                    const availableTicketCount = new Set([
+                         ...accountTickets,
+                         ...this.xrplTxOptionsStore.allTicketsForWallet().map((value: string) => Number(value)),
+                         ...this.xrplTxOptionsStore.selectedTicketSequences().map((value: string) => Number(value)),
+                         ...this.xrplTxOptionsStore.selectedTickets().map((value: string) => Number(value)),
+                    ].filter((value: number) => Number.isInteger(value) && value > 0)).size;
+
+                    if (availableTicketCount < nftCount) {
+                         this.toastService.error(`This mint batch needs ${nftCount} available Tickets. Create or select ${nftCount} Tickets before minting NFTs with sell offers.`, AppConstants.TOAST.ERROR);
+                         return;
+                    }
                }
           }
 
@@ -345,13 +365,32 @@ export class CreateNftComponent extends WalletDestinationBase implements OnInit,
           }
 
           const txSucceeded = await this.handleTxResult(txResult, env.client, env.wallet, nftState.nftCreator, this.nftCreateStoreService.destination(), '', { includeNftObjects: true });
-          if (txSucceeded) this.nftUtilService.resetFlags();
+          if (txSucceeded) {
+               const mintSimulation = currentTab === 'createNft' && !!txOptionsState?.isSimulateEnabled;
+               if (!mintSimulation) this.nftUtilService.resetFlags();
+               if (!mintSimulation && currentTab === 'createNft') {
+                    try {
+                         const refreshedEnv = await this.txEnvironmentService.getValidatedEnvironment(true);
+                         if (refreshedEnv) await this.refreshAccountObject(refreshedEnv);
+                    } catch (error: any) {
+                         console.error('Failed to refresh minted NFTs:', error);
+                    }
+               }
+          }
           this.txUiService.resetCurrentStepToIdle();
      }
 
      protected async refreshAccountObject(env: any): Promise<void> {
           try {
-               const accountNfts = await this.xrplService.getAccountNFTs(env.client, env.wallet.classicAddress, 'validated', '');
+               let accountNfts: any = null;
+               for (let attempt = 0; attempt < 3; attempt++) {
+                    accountNfts = await this.xrplService.getAccountNFTs(env.client, env.wallet.classicAddress, 'validated', '');
+                    const nftCount = Array.isArray(accountNfts)
+                         ? accountNfts.length
+                         : (accountNfts?.result?.account_nfts?.length ?? 0);
+                    if (nftCount > 0 && attempt === 2) break;
+                    await new Promise(resolve => setTimeout(resolve, 1200));
+               }
                if (this.walletManagerService.getSelectedWallet()?.classicAddress !== env.wallet.classicAddress) return;
                this.nftCreateTransactionViewModelService.getExistingNfts(accountNfts, env.wallet.classicAddress, env.accountObjects);
           } catch (error: any) {
@@ -437,6 +476,19 @@ export class CreateNftComponent extends WalletDestinationBase implements OnInit,
      populateDefaultDateTime() {
           this.nftCreateStoreService.setField('expiration', '');
      }
+
+     readonly isNftBatchEnabled = computed(() => {
+          const tab = this.nftCreateTransactionViewModelService.activeTab();
+          if (tab === 'createNft') {
+               const nftCount = Number.parseInt(this.nftCreateStoreService.nftCountField() || '1', 10) || 1;
+               return nftCount > 1;
+          }
+          if (tab === 'burnNft') {
+               const nftIds = this.nftUtilService.parseAndValidateNFTokenIDs(this.nftCreateStoreService.nftId());
+               return nftIds.length > 1 && this.nftCreateStoreService.burnWithBatch();
+          }
+          return false;
+     });
 
      public canPerformAction = computed(() => {
           const idle = this.isIdle();

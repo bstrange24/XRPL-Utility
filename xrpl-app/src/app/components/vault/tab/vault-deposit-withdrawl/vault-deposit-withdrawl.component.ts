@@ -31,11 +31,12 @@ import { XrplService } from '../../../../services/xrpl-services/xrpl.service';
 import { MptOrchestratorServiceService } from '../../../../services/mpt/mpt-orchestrator/mpt-orchestrator.service.service';
 import { MptStoreService } from '../../../../services/mpt/mpt-store/mpt-store.service';
 import { MptUtilService } from '../../../../services/mpt/mpt-util/mpt-util.service';
+import { TransactionOptionsSectionComponent } from '../../../shared/transaction-options-section/transaction-options-section.component';
 
 @Component({
      selector: 'app-vault-deposit-withdraw',
      standalone: true,
-     imports: [CommonModule, FormsModule, FocusBorderDirective, FieldHelperComponent, LucideAngularModule, NgIcon, SelectSearchDropdownComponent, InputIconsComponent],
+     imports: [CommonModule, FormsModule, FocusBorderDirective, FieldHelperComponent, LucideAngularModule, NgIcon, SelectSearchDropdownComponent, InputIconsComponent, TransactionOptionsSectionComponent],
      templateUrl: './vault-deposit-withdrawl.component.html',
      styleUrl: './vault-deposit-withdrawl.component.css',
      changeDetection: ChangeDetectionStrategy.OnPush,
@@ -124,6 +125,11 @@ export class VaultDepositWithdrawComponent {
      readonly destinationChange = output<any>();
      readonly performAction = output<void>();
      readonly clearFields = output<void>();
+     private readonly optionsErrors = signal<string[]>([]);
+
+     onOptionsValidationChange(validation: { hasError: boolean; message: string; errors: string[] }) {
+          this.optionsErrors.set(validation.errors || []);
+     }
 
      constructor() {
           // Emit validation status changes
@@ -942,6 +948,7 @@ export class VaultDepositWithdrawComponent {
           } else {
                // For withdrawal, destination is optional (defaults to the sender) but must be valid if provided
                if (this.vaultStoreService.destination() && !this.isDestinationValid()) return false;
+               if (this.txUiService.wantsOptions() && this.optionsErrors().length > 0) return false;
 
                // Check if amount exceeds available balance
                const availableBalance = parseFloat(this.selectedVaultAvailableBalance());
@@ -1013,6 +1020,10 @@ export class VaultDepositWithdrawComponent {
                if (this.vaultStoreService.destination() && !this.isDestinationValid()) {
                     errors.push('Please enter a valid destination address.');
                }
+          }
+
+          if (this.txUiService.wantsOptions() && this.vaultStoreService.vaultAction() === 'withdraw') {
+               errors.push(...this.optionsErrors());
           }
 
           return errors;

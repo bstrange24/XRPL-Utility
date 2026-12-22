@@ -8,7 +8,7 @@
      </header>
 
      <div class="card-stack card-stack--flush card-stack--divided">
-          <section class="fund-wallets-page card-section card-section--divided stack">
+          <section class="fund-wallets-page card-section card-section--divided stack" style="padding-left: 20px !important; padding-right: 20px !important">
                <fieldset class="fund-wallets-fieldset" [disabled]="running()">
                     <div class="fund-wallets-grid">
                          <!-- Row 1: Network + custom URL -->
@@ -46,7 +46,7 @@
                          </div>
 
                          <!-- Row 3: Recipients card -->
-                         <div class="fund-wallets-field fund-wallets-field--full fund-wallets-recipients card-section card-section--divided stack">
+                         <div class="fund-wallets-field fund-wallets-field--full fund-wallets-recipients card-section card-section--divided stack" style="padding-left: 0 !important; padding-right: 0 !important">
                               <div class="fund-wallets-recipients-header">
                                    <label for="fund-wallet-search">Recipient addresses (-recWallets)</label>
                                    <span class="fund-wallets-count">{{ recipients.length }} selected</span>
@@ -54,7 +54,7 @@
 
                               <!-- Toolbar: add-all + bulk paste toggle -->
                               <div class="fund-wallets-recipients-toolbar">
-                                   <button type="button" class="btn-ghost" [disabled]="addableCount() === 0" (click)="addAllFiltered()">Add all{{ walletQuery() ? ' matching' : '' }} ({{ addableCount() }})</button>
+                                   <button type="button" class="btn-ghost" [disabled]="addableCount() === 0" [style]="isDark() ? 'border-color: #22c55e !important' : null" (click)="addAllFiltered()">Add all{{ walletQuery() ? ' matching' : '' }} ({{ addableCount() }})</button>
                                    <button type="button" class="btn-ghost" (click)="showPaste = !showPaste">{{ showPaste ? 'Hide paste' : 'Paste multiple…' }}</button>
                               </div>
 
@@ -113,10 +113,12 @@
                     </div>
                </fieldset>
 
-               <div class="fund-wallets-run">
+               <div class="fund-wallets-run main-button-section">
                     <button type="button" class="btn-primary" [disabled]="running()" [attr.aria-busy]="running()" (click)="run()">@if (running()) { <span class="fund-wallets-spinner" aria-hidden="true"></span> } {{ running() ? 'Funding wallets...' : 'Run Fund Wallets' }}</button>
                     @if (recipients.length > 0) {
-                    <button type="button" class="btn-ghost" (click)="clearRecipients()">Clear All Wallets</button>
+                    <div class="right-buttons">
+                         <button type="button" class="btn-secondary" (click)="clearRecipients()">Clear All Wallets</button>
+                    </div>
                     }
                </div>
 

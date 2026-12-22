@@ -155,7 +155,7 @@ describe('ChecksSummaryComponent', () => {
                wantsOptions: signal(false),
           };
           checkUtilService = jasmine.createSpyObj('CheckUtilService', ['onCheckSelected', 'onCheckSelectedInUi', 'selectedCheckIndex']);
-          checkUtilService.selectedCheckIndex.and.returnValue(null);
+          checkUtilService.selectedCheckIndex.and.returnValue('');
           checksTransactionViewModelService = {
                infoData: infoDataSignal,
                activeTab: signal('createCheck'),
@@ -901,7 +901,7 @@ describe('ChecksSummaryComponent', () => {
           });
 
           it('should pass selected state to app-summary-item', () => {
-               checkUtilService.selectedCheckIndex.and.returnValue(1);
+               checkUtilService.selectedCheckIndex.and.returnValue('1');
                fixture.detectChanges();
                const items = fixture.debugElement.queryAll(By.directive(StubSummaryItemComponent));
                expect(items[0].componentInstance.selected).toBeTrue();
@@ -1125,7 +1125,7 @@ describe('ChecksSummaryComponent', () => {
           it('should return inactive styling for a non-active filter', () => {
                const firstKey = component.quickFilters[0]?.key;
                if (firstKey) {
-                    component.setQuickFilter('');
+                    component.setQuickFilter('all');
                     const cls = component.getQuickFilterClass(firstKey);
                     expect(cls).not.toContain('bg-green');
                }
@@ -1135,7 +1135,7 @@ describe('ChecksSummaryComponent', () => {
      describe('hasActiveFilters', () => {
           it('should return false when no filters are active', () => {
                component.searchQuery.set('');
-               component.activeQuickFilter.set(null);
+               component.activeQuickFilter.set('all');
                expect(component.hasActiveFilters()).toBeFalse();
           });
 
@@ -1145,7 +1145,7 @@ describe('ChecksSummaryComponent', () => {
           });
 
           it('should return true when a quick filter is active', () => {
-               component.activeQuickFilter.set('myChecks');
+               component.activeQuickFilter.set('active');
                expect(component.hasActiveFilters()).toBeTrue();
           });
 
@@ -1168,9 +1168,9 @@ describe('ChecksSummaryComponent', () => {
           });
 
           it('should reset activeQuickFilter', () => {
-               component.activeQuickFilter.set('myChecks');
+               component.activeQuickFilter.set('active');
                component.clearAllFilters();
-               expect(component.activeQuickFilter()).toBeNull();
+               expect(component.activeQuickFilter()).toBe('all');
           });
 
           it('should reset expiresAfter', () => {

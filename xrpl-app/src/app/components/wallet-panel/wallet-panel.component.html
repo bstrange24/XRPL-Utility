@@ -272,7 +272,7 @@
                                              <label [for]="'wallet-group-' + i" [class.text-gray-600]="!isDark()" [class.text-gray-300]="isDark()">Group</label>
                                              <select [id]="'wallet-group-' + i" [ngModel]="wallet.groupId ?? ''" (ngModelChange)="moveWalletToGroup(i, $event)" [attr.aria-label]="'Group for ' + (wallet.name || 'Wallet ' + (i + 1))" class="min-w-0 flex-1 rounded-lg border px-2 py-1.5 text-sm" [class.border-gray-300]="!isDark()" [class.border-gray-600]="isDark()" [class.bg-white]="!isDark()" [class.bg-gray-800]="isDark()" [class.text-gray-900]="!isDark()" [class.text-gray-100]="isDark()">
                                                   <option value="">Ungrouped</option>
-                                                  @for (group of walletGroups(); track group.id) {
+                                                  @for (group of sortedWalletGroups(); track group.id) {
                                                   <option [value]="group.id">{{ group.name }}</option>
                                                   }
                                              </select>

@@ -38,6 +38,7 @@ describe('OfferCurrencyService', () => {
      let mockWallet: any;
 
      beforeEach(() => {
+          localStorage.clear();
           mockClient = {
                request: jasmine.createSpy(),
           };
@@ -69,6 +70,18 @@ describe('OfferCurrencyService', () => {
      }
 
      describe('Initialization', () => {
+          it('should restore the shared currency and issuer selection', () => {
+               localStorage.setItem('xrplUtility.selectedCurrency', 'USD');
+               localStorage.setItem('xrplUtility.selectedIssuer', 'rSavedIssuer');
+
+               const service = createService();
+
+               expect(service.weWant.currency()).toBe('USD');
+               expect(service.weWant.issuer()).toBe('rSavedIssuer');
+               expect(service.currencyStore.currency()).toBe('USD');
+               expect(service.currencyStore.issuer()).toBe('rSavedIssuer');
+          });
+
           it('should initialize with default values', () => {
                const service = createService();
                expect(service.weWant.currency()).toBe('');

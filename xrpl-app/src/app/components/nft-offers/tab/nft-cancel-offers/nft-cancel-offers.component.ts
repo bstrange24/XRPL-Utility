@@ -1,5 +1,5 @@
-import { ChangeDetectionStrategy, Component, computed, effect, inject, input, output, signal } from '@angular/core';
-import { SelectItem, SelectSearchDropdownComponent } from '../../../shared/ui-components/select-search-dropdown/select-search-dropdown.component';
+import { ChangeDetectionStrategy, Component, computed, DestroyRef, effect, ElementRef, inject, input, output, signal, TemplateRef, ViewChild, ViewContainerRef } from '@angular/core';
+import { SelectItem } from '../../../shared/ui-components/select-search-dropdown/select-search-dropdown.component';
 import { CreateNftStoreService } from '../../../../services/nft/nft-store/nft-store.service';
 import { XrplDateService } from '../../../../core/xrpl-date.service';
 import { ChecksStoreService } from '../../../../services/checks/checks-store/checks-store.service';
@@ -19,16 +19,28 @@ import { NftOfferValidatorService } from '../../../../services/shared/validators
 import { NftCancelOfferService } from '../../../../services/shared/validators/nft-offer/nft-cancel-offer/nft-cancel-offer.service';
 import { NgIcon } from '@ng-icons/core';
 import { FieldHelperComponent } from '../../../shared/field-helper/field-helper.component';
+import { Overlay, OverlayRef } from '@angular/cdk/overlay';
+import { TemplatePortal } from '@angular/cdk/portal';
+import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
+import { ToggleSliderComponent } from '../../../shared/toggle-slider/toggle-slider.component';
 
 @Component({
      selector: 'app-nft-cancel-offers',
      standalone: true,
-     imports: [CommonModule, FormsModule, LucideAngularModule, SelectSearchDropdownComponent, MatSlideToggleModule, NgIcon, FieldHelperComponent],
+     imports: [CommonModule, FormsModule, LucideAngularModule, MatSlideToggleModule, NgIcon, FieldHelperComponent, ToggleSliderComponent],
      templateUrl: './nft-cancel-offers.component.html',
      styleUrl: './nft-cancel-offers.component.css',
      changeDetection: ChangeDetectionStrategy.OnPush,
 })
 export class NftCancelOffersComponent {
+     private offerOverlayRef: OverlayRef | null = null;
+     private readonly overlay = inject(Overlay);
+     private readonly viewContainerRef = inject(ViewContainerRef);
+     private readonly destroyRef = inject(DestroyRef);
+
+     @ViewChild('offerDropdownInput') offerDropdownInput!: ElementRef<HTMLInputElement>;
+     @ViewChild('offerDropdownTemplate') offerDropdownTemplate!: TemplateRef<any>;
+
      public readonly txUiService = inject(TransactionUiService);
      public readonly checksStoreService = inject(ChecksStoreService);
      public readonly currencyStoreService = inject(CurrencyStoreService);
@@ -80,6 +92,90 @@ export class NftCancelOffersComponent {
      offerSearchQuery = signal('');
      offerSearchInteracted = signal(false);
      isOfferSearchValid = signal(true);
+
+     readonly selectedOfferIds = computed(() => {
+          return (this.nftCreateStoreService.nftOfferId() || '')
+               .split(',')
+               .map((id: string) => id.trim())
+               .filter(Boolean);
+     });
+
+     readonly filteredOfferItems = computed(() => {
+          const query = this.offerSearchQuery().trim().toLowerCase();
+          const items = this.nftOffersTransactionViewModelService.offerItems();
+          if (!query) return items;
+          return items.filter((item: SelectItem) =>
+               item.id.toLowerCase().includes(query) ||
+               item.display.toLowerCase().includes(query) ||
+               (item.secondary?.toLowerCase().includes(query) ?? false)
+          );
+     });
+
+     readonly allOffersSelected = computed(() => {
+          const items = this.nftOffersTransactionViewModelService.offerItems();
+          return items.length > 0 && items.every((item: SelectItem) => this.selectedOfferIds().includes(item.id));
+     });
+
+     openOfferDropdown(): void {
+          if (!this.offerOverlayRef) {
+               this.offerOverlayRef = this.overlay.create({
+                    hasBackdrop: true,
+                    backdropClass: 'cdk-overlay-transparent-backdrop',
+                    positionStrategy: this.overlay
+                         .position()
+                         .flexibleConnectedTo(this.offerDropdownInput)
+                         .withPositions([
+                              { originX: 'start', originY: 'bottom', overlayX: 'start', overlayY: 'top', offsetY: 4 },
+                              { originX: 'start', originY: 'top', overlayX: 'start', overlayY: 'bottom', offsetY: -4 },
+                         ]),
+                    scrollStrategy: this.overlay.scrollStrategies.reposition(),
+                    width: this.offerDropdownInput.nativeElement.offsetWidth,
+               });
+               this.offerOverlayRef.backdropClick().pipe(takeUntilDestroyed(this.destroyRef)).subscribe(() => this.closeOfferDropdown());
+          }
+          if (!this.offerOverlayRef.hasAttached()) {
+               this.offerOverlayRef.attach(new TemplatePortal(this.offerDropdownTemplate, this.viewContainerRef));
+          }
+     }
+
+     closeOfferDropdown(): void {
+          this.offerOverlayRef?.dispose();
+          this.offerOverlayRef = null;
+          this.offerSearchQuery.set('');
+          this.offerSearchInteracted.set(false);
+     }
+
+     toggleOfferDropdown(): void {
+          this.offerOverlayRef?.hasAttached() ? this.closeOfferDropdown() : this.openOfferDropdown();
+     }
+
+     onOfferSearchInput(event: Event): void {
+          const query = (event.target as HTMLInputElement).value;
+          this.offerSearchQuery.set(query);
+          this.offerSearchInteracted.set(query.trim().length > 0);
+     }
+
+     toggleOfferSelection(item: SelectItem): void {
+          const ids = this.selectedOfferIds();
+          const next = ids.includes(item.id) ? ids.filter(id => id !== item.id) : [...ids, item.id];
+          this.nftCreateStoreService.setField('nftOfferId', next.join(', '));
+     }
+
+     toggleSelectAllOffers(): void {
+          if (this.allOffersSelected()) {
+               this.clearAllSelections();
+          } else {
+               const items = this.nftOffersTransactionViewModelService.offerItems();
+               this.nftCreateStoreService.setField('nftOfferId', items.map((item: SelectItem) => item.id).join(', '));
+          }
+     }
+
+     clearAllSelections(): void {
+          this.nftCreateStoreService.setField('nftOfferId', '');
+          this.nftCreateStoreService.setField('nftId', '');
+          this.offerSearchQuery.set('');
+          this.offerSearchInteracted.set(false);
+     }
 
      handleOfferSearchQueryChange(query: string) {
           const trimmed = query?.trim() ?? '';

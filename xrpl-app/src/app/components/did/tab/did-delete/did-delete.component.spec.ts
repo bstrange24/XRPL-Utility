@@ -31,7 +31,7 @@ describe('DidDeleteComponent', () => {
      });
 
      // ---------------------------------------------------------------------
-     // hasNoExistingDid signal — default state
+     // hasNoExistingDid signal â€” default state
      // ---------------------------------------------------------------------
 
      describe('hasNoExistingDid signal', () => {
@@ -40,20 +40,20 @@ describe('DidDeleteComponent', () => {
           });
 
           it('should be settable to false', () => {
-               component.hasNoExistingDid.set(false);
+               component.didStoreService.setField('existingDid', [{}]);
                fixture.detectChanges();
                expect(component.hasNoExistingDid()).toBeFalse();
           });
 
           it('should be settable to true', () => {
-               component.hasNoExistingDid.set(true);
+               component.didStoreService.setField('existingDid', []);
                fixture.detectChanges();
                expect(component.hasNoExistingDid()).toBeTrue();
           });
 
-          it('should be a writable signal', () => {
-               expect(typeof component.hasNoExistingDid.set).toBe('function');
-               expect(typeof component.hasNoExistingDid.update).toBe('function');
+          it('should be a computed signal', () => {
+               expect(typeof component.hasNoExistingDid).toBe('function');
+               expect(component.hasNoExistingDid()).toBeTrue();
           });
      });
 
@@ -63,7 +63,7 @@ describe('DidDeleteComponent', () => {
 
      describe('Existing DID branch (hasNoExistingDid = false)', () => {
           beforeEach(() => {
-               component.hasNoExistingDid.set(false);
+               component.didStoreService.setField('existingDid', [{}]);
                fixture.detectChanges();
           });
 
@@ -114,7 +114,7 @@ describe('DidDeleteComponent', () => {
 
      describe('No existing DID branch (hasNoExistingDid = true)', () => {
           beforeEach(() => {
-               component.hasNoExistingDid.set(true);
+               component.didStoreService.setField('existingDid', []);
                fixture.detectChanges();
           });
 
@@ -176,35 +176,35 @@ describe('DidDeleteComponent', () => {
 
      describe('Reactivity', () => {
           it('should switch from existing DID branch to no-DID branch', () => {
-               component.hasNoExistingDid.set(false);
+               component.didStoreService.setField('existingDid', [{}]);
                fixture.detectChanges();
                expect(fixture.nativeElement.querySelector('.alert-info')).toBeTruthy();
                expect(fixture.nativeElement.querySelector('.bg-amber-50')).toBeNull();
 
-               component.hasNoExistingDid.set(true);
+               component.didStoreService.setField('existingDid', []);
                fixture.detectChanges();
                expect(fixture.nativeElement.querySelector('.alert-info')).toBeNull();
                expect(fixture.nativeElement.querySelector('.bg-amber-50')).toBeTruthy();
           });
 
           it('should switch from no-DID branch to existing DID branch', () => {
-               component.hasNoExistingDid.set(true);
+               component.didStoreService.setField('existingDid', []);
                fixture.detectChanges();
                expect(fixture.nativeElement.querySelector('.bg-amber-50')).toBeTruthy();
 
-               component.hasNoExistingDid.set(false);
+               component.didStoreService.setField('existingDid', [{}]);
                fixture.detectChanges();
                expect(fixture.nativeElement.querySelector('.alert-info')).toBeTruthy();
                expect(fixture.nativeElement.querySelector('.bg-amber-50')).toBeNull();
           });
 
           it('should not render both branches simultaneously', () => {
-               component.hasNoExistingDid.set(true);
+               component.didStoreService.setField('existingDid', []);
                fixture.detectChanges();
                expect(fixture.nativeElement.querySelector('.alert-info')).toBeNull();
                expect(fixture.nativeElement.querySelector('.bg-amber-50')).toBeTruthy();
 
-               component.hasNoExistingDid.set(false);
+               component.didStoreService.setField('existingDid', [{}]);
                fixture.detectChanges();
                expect(fixture.nativeElement.querySelector('.alert-info')).toBeTruthy();
                expect(fixture.nativeElement.querySelector('.bg-amber-50')).toBeNull();
@@ -217,7 +217,7 @@ describe('DidDeleteComponent', () => {
 
      describe('Structural', () => {
           it('should only render one branch at a time', () => {
-               component.hasNoExistingDid.set(true);
+               component.didStoreService.setField('existingDid', []);
                fixture.detectChanges();
                const amberCount = fixture.nativeElement.querySelectorAll('.bg-amber-50').length;
                const infoCount = fixture.nativeElement.querySelectorAll('.alert-info').length;
@@ -225,14 +225,14 @@ describe('DidDeleteComponent', () => {
           });
 
           it('should render exactly one ng-icon', () => {
-               component.hasNoExistingDid.set(true);
+               component.didStoreService.setField('existingDid', []);
                fixture.detectChanges();
                const icons = fixture.nativeElement.querySelectorAll('ng-icon');
                expect(icons.length).toBe(1);
           });
 
           it('should render a single p element inside the active branch', () => {
-               component.hasNoExistingDid.set(true);
+               component.didStoreService.setField('existingDid', []);
                fixture.detectChanges();
                const ps = fixture.nativeElement.querySelectorAll('p');
                expect(ps.length).toBe(1);
@@ -245,32 +245,32 @@ describe('DidDeleteComponent', () => {
 
      describe('Edge cases', () => {
           it('should handle rapid signal toggles', () => {
-               component.hasNoExistingDid.set(true);
+               component.didStoreService.setField('existingDid', []);
                fixture.detectChanges();
-               component.hasNoExistingDid.set(false);
+               component.didStoreService.setField('existingDid', [{}]);
                fixture.detectChanges();
-               component.hasNoExistingDid.set(true);
+               component.didStoreService.setField('existingDid', []);
                fixture.detectChanges();
-               component.hasNoExistingDid.set(false);
+               component.didStoreService.setField('existingDid', [{}]);
                fixture.detectChanges();
                expect(fixture.nativeElement.querySelector('.alert-info')).toBeTruthy();
           });
 
           it('should not throw when destroyed while showing existing DID branch', () => {
-               component.hasNoExistingDid.set(false);
+               component.didStoreService.setField('existingDid', [{}]);
                fixture.detectChanges();
                expect(() => fixture.destroy()).not.toThrow();
           });
 
           it('should not throw when destroyed while showing no-DID branch', () => {
-               component.hasNoExistingDid.set(true);
+               component.didStoreService.setField('existingDid', []);
                fixture.detectChanges();
                expect(() => fixture.destroy()).not.toThrow();
           });
 
-          it('should use update() to flip the signal', () => {
+          it('should react when existing DID state flips', () => {
                const before = component.hasNoExistingDid();
-               component.hasNoExistingDid.update(v => !v);
+               component.didStoreService.setField('existingDid', before ? [{}] : []);
                expect(component.hasNoExistingDid()).toBe(!before);
           });
      });

@@ -25,34 +25,29 @@
                <app-lending-broker-delete (canDeleteBrokerChange)="onCanDeleteBrokerChange($event)" (validationErrorsChange)="loanBrokerValidationErrors.set($event)" />
                } @else if (tab === 'coverDeposit') {
                <div class="card-base mb-5">
-                    <div class="field-label">
-                         <label class="label-primary">Action <span class="text-red-500">*</span></label>
-                    </div>
-                    <p class="text-secondary mb-3">Select whether to deposit or withdraw First-Loss Capital.</p>
-
-                    <div class="flex flex-wrap gap-6">
-                         <label class="relative flex cursor-pointer items-center gap-2 group">
-                              <input type="radio" name="coverAction" value="deposit" [checked]="loanBrokerStoreService.coverAction() === 'deposit'" (change)="loanBrokerStoreService.setField('coverAction', 'deposit')" class="hidden" />
-                              <div class="flex h-5 w-5 items-center justify-center rounded-full border-2 transition-all duration-200" [class.border-green-500]="loanBrokerStoreService.coverAction() === 'deposit'" [class.border-gray-300]="loanBrokerStoreService.coverAction() !== 'deposit'">
-                                   <div class="h-2.5 w-2.5 rounded-full transition-transform duration-200 bg-green-500" [class.scale-100]="loanBrokerStoreService.coverAction() === 'deposit'" [class.scale-0]="loanBrokerStoreService.coverAction() !== 'deposit'"></div>
+                    <div class="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
+                         <div>
+                              <div class="field-label">
+                                   <label class="label-primary">Action <span class="text-red-500">*</span></label>
                               </div>
-                              <ng-icon name="heroArrowDownCircle" size="18" class="text-green-500"></ng-icon>
-                              <span class="text-sm font-medium text-gray-900">Deposit</span>
-                         </label>
-                         <label class="relative flex cursor-pointer items-center gap-2 group">
-                              <input type="radio" name="coverAction" value="withdraw" [checked]="loanBrokerStoreService.coverAction() === 'withdraw'" (change)="loanBrokerStoreService.setField('coverAction', 'withdraw')" class="hidden" />
-                              <div class="flex h-5 w-5 items-center justify-center rounded-full border-2 transition-all duration-200" [class.border-blue-500]="loanBrokerStoreService.coverAction() === 'withdraw'" [class.border-gray-300]="loanBrokerStoreService.coverAction() !== 'withdraw'">
-                                   <div class="h-2.5 w-2.5 rounded-full transition-transform duration-200 bg-blue-500" [class.scale-100]="loanBrokerStoreService.coverAction() === 'withdraw'" [class.scale-0]="loanBrokerStoreService.coverAction() !== 'withdraw'"></div>
-                              </div>
-                              <ng-icon name="heroArrowUpCircle" size="18" class="text-blue-500"></ng-icon>
-                              <span class="text-sm font-medium text-gray-900">Withdraw</span>
-                         </label>
+                              <p class="text-secondary">Select whether to deposit or withdraw First-Loss Capital.</p>
+                         </div>
+                         <div role="radiogroup" aria-label="First-Loss Capital action" class="inline-flex self-start rounded-lg border border-gray-200 bg-gray-100 p-1 sm:self-auto">
+                              <button type="button" role="radio" [attr.aria-checked]="loanBrokerStoreService.coverAction() === 'deposit'" (click)="loanBrokerStoreService.setField('coverAction', 'deposit')" class="inline-flex items-center gap-1.5 rounded-md px-3 py-1.5 text-sm font-medium transition-colors" [class.bg-white]="loanBrokerStoreService.coverAction() === 'deposit'" [class.text-green-700]="loanBrokerStoreService.coverAction() === 'deposit'" [class.shadow-sm]="loanBrokerStoreService.coverAction() === 'deposit'" [class.text-gray-600]="loanBrokerStoreService.coverAction() !== 'deposit'">
+                                   <ng-icon name="heroArrowDownCircle" size="16"></ng-icon>
+                                   Deposit
+                              </button>
+                              <button type="button" role="radio" [attr.aria-checked]="loanBrokerStoreService.coverAction() === 'withdraw'" (click)="loanBrokerStoreService.setField('coverAction', 'withdraw')" class="inline-flex items-center gap-1.5 rounded-md px-3 py-1.5 text-sm font-medium transition-colors" [class.bg-white]="loanBrokerStoreService.coverAction() === 'withdraw'" [class.text-blue-700]="loanBrokerStoreService.coverAction() === 'withdraw'" [class.shadow-sm]="loanBrokerStoreService.coverAction() === 'withdraw'" [class.text-gray-600]="loanBrokerStoreService.coverAction() !== 'withdraw'">
+                                   <ng-icon name="heroArrowUpCircle" size="16"></ng-icon>
+                                   Withdraw
+                              </button>
+                         </div>
                     </div>
                </div>
                @if (loanBrokerStoreService.coverAction() === 'deposit') {
                <app-lending-broker-cover-deposit (canCoverDepositChange)="onCanCoverDepositChange($event)" (validationErrorsChange)="loanBrokerValidationErrors.set($event)" />
                } @else {
-               <app-lending-broker-cover-withdraw [currentAddress]="currentAddress()" [destinationSearchQuery]="destinationSearchQuery()" (canCoverWithdrawChange)="onCanCoverWithdrawChange($event)" (validationErrorsChange)="loanBrokerValidationErrors.set($event)" (searchQueryChange)="handleSearchQueryChange($event)" (destinationChange)="handleDestinationChange($event)" (destinationTagChange)="handleDestinationTagChange($event)" />
+               <app-lending-broker-cover-withdraw [currentAddress]="currentAddress()" [destinationSearchQuery]="destinationSearchQuery()" (canCoverWithdrawChange)="onCanCoverWithdrawChange($event)" (validationErrorsChange)="onLoanBrokerValidationErrors($event)" (searchQueryChange)="handleSearchQueryChange($event)" (destinationChange)="handleDestinationChange($event)" (destinationTagChange)="handleDestinationTagChange($event)" />
                } } @else if (tab === 'coverClawback') {
                <app-lending-broker-cover-clawback (canCoverClawbackChange)="onCanCoverClawbackChange($event)" (validationErrorsChange)="loanBrokerValidationErrors.set($event)" />
                } @if (tab === 'createBroker') {
@@ -104,6 +99,20 @@
                          </div>
                          <app-select-search-dropdown [items]="permissionedDomainItems()" [value]="selectedPermissionedDomainItem()" (valueChange)="onCreateBrokerPermissionedDomainSelected($event)" placeholder="Select a Permissioned Domain ID..." emptyMessage="No Permissioned Domains found for this account" />
                     </div>
+                    }
+               </div>
+               }
+
+               @if (tab === 'coverDeposit' && loanBrokerStoreService.coverAction() === 'withdraw') {
+               <div class="option-toggle-row">
+                    <div class="options">
+                         <div class="option-toggle-label">
+                              <lucide-icon name="sliders-horizontal" [size]="18" class="option-toggle-icon" />
+                              <button type="button" class="text-sm font-medium text-emerald-600 hover:text-emerald-700" (click)="txUiService.toggleOptions(!txUiService.wantsOptions())">Include option fields in transaction</button>
+                         </div>
+                    </div>
+                    @if (txUiService.wantsOptions()) {
+                    <app-transaction-options-section [activeTab]="'coverWithdraw'" (optionsValidationChange)="onCredentialOptionsValidationChange($event)"></app-transaction-options-section>
                     }
                </div>
                }

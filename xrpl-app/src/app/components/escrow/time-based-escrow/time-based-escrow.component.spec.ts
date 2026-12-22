@@ -227,7 +227,7 @@ describe('TimeBasedEscrowComponent', () => {
           isSummaryLoading: signal(false),
           isSummaryLoadingSignal: signal(false),
           txSignal: signal(null),
-          warningMessage: null,
+          warningMessage: null as string | null,
           clearWarning: jasmine.createSpy('clearWarning'),
           setWarning: jasmine.createSpy('setWarning'),
           setError: jasmine.createSpy('setError'),
@@ -711,10 +711,10 @@ describe('TimeBasedEscrowComponent', () => {
           });
 
           it('should wire (clearFields) to clearInputFields', () => {
-               spyOn(component, 'clearInputFields');
+               spyOn(component as any, 'clearInputFields');
                const child = fixture.debugElement.query(By.directive(StubEscrowsCreateComponent));
                child.componentInstance.clearFields.emit();
-               expect(component.clearInputFields).toHaveBeenCalled();
+               expect((component as any).clearInputFields).toHaveBeenCalled();
           });
 
           it('should wire (searchQueryChange) to handleSearchQueryChange', () => {
@@ -727,8 +727,8 @@ describe('TimeBasedEscrowComponent', () => {
           it('should wire (destinationChange) to handleDestinationChange', () => {
                spyOn(component, 'handleDestinationChange');
                const child = fixture.debugElement.query(By.directive(StubEscrowsCreateComponent));
-               child.componentInstance.destinationChange.emit('rDest');
-               expect(component.handleDestinationChange).toHaveBeenCalledWith('rDest');
+               child.componentInstance.destinationChange.emit({ id: 'rDest', display: 'rDest' });
+               expect(component.handleDestinationChange).toHaveBeenCalledWith({ id: 'rDest', display: 'rDest' } as any);
           });
 
           it('should wire (toggleOptions) to txUiService.toggleOptions', () => {
@@ -961,7 +961,7 @@ describe('TimeBasedEscrowComponent', () => {
 
           it('should render the clear button when destinationTag has value', () => {
                txUiMock.wantsOptions.set(true);
-               component.xrplTxOptionsStore.destinationTag.set('12345');
+               component.xrplTxOptionsStore.setField('destinationTag', '12345');
                fixture.detectChanges();
                const clearBtn = fixture.nativeElement.querySelector('button.clearInputXmark');
                expect(clearBtn).toBeTruthy();
@@ -969,7 +969,7 @@ describe('TimeBasedEscrowComponent', () => {
 
           it('should not render the clear button when destinationTag is empty', () => {
                txUiMock.wantsOptions.set(true);
-               component.xrplTxOptionsStore.destinationTag.set('');
+               component.xrplTxOptionsStore.setField('destinationTag', '');
                fixture.detectChanges();
                const clearBtn = fixture.nativeElement.querySelector('button.clearInputXmark');
                expect(clearBtn).toBeNull();
@@ -977,7 +977,7 @@ describe('TimeBasedEscrowComponent', () => {
 
           it('should call xrplTxOptionsStore.setField on clear button click', () => {
                txUiMock.wantsOptions.set(true);
-               component.xrplTxOptionsStore.destinationTag.set('12345');
+               component.xrplTxOptionsStore.setField('destinationTag', '12345');
                fixture.detectChanges();
                const clearBtn: HTMLButtonElement = fixture.nativeElement.querySelector('button.clearInputXmark');
                clearBtn.click();
@@ -1233,12 +1233,12 @@ describe('TimeBasedEscrowComponent', () => {
           });
 
           it('should call clearInputFields when clicked', () => {
-               spyOn(component, 'clearInputFields');
+               spyOn(component as any, 'clearInputFields');
                const btn: HTMLButtonElement = Array.from(fixture.nativeElement.querySelectorAll('button')).find((b: any) =>
                     b.textContent?.trim() === 'Clear All Fields'
                ) as HTMLButtonElement;
                btn.click();
-               expect(component.clearInputFields).toHaveBeenCalled();
+               expect((component as any).clearInputFields).toHaveBeenCalled();
           });
 
           it('should disable the button when not idle', () => {
@@ -1276,19 +1276,19 @@ describe('TimeBasedEscrowComponent', () => {
 
      describe('Execution time', () => {
           it('should not render app-execution-time-display when executionTime is empty', () => {
-               component.executionTime.set('');
+               (component as any).executionTime.set('');
                fixture.detectChanges();
                expect(fixture.nativeElement.querySelector('[data-testid="execution-time"]')).toBeNull();
           });
 
           it('should render app-execution-time-display when executionTime is set', () => {
-               component.executionTime.set('Execution time: 50 ms');
+               (component as any).executionTime.set('Execution time: 50 ms');
                fixture.detectChanges();
                expect(fixture.nativeElement.querySelector('[data-testid="execution-time"]')).toBeTruthy();
           });
 
           it('should pass executionTime to app-execution-time-display', () => {
-               component.executionTime.set('Execution time: 50 ms');
+               (component as any).executionTime.set('Execution time: 50 ms');
                fixture.detectChanges();
                const display = fixture.debugElement.query(By.directive(StubExecutionTimeDisplayComponent));
                expect(display.componentInstance.time).toBe('Execution time: 50 ms');
@@ -1317,7 +1317,7 @@ describe('TimeBasedEscrowComponent', () => {
 
      describe('Edge cases', () => {
           it('should handle undefined executionTime', () => {
-               component.executionTime.set('');
+               (component as any).executionTime.set('');
                expect(() => fixture.detectChanges()).not.toThrow();
           });
 

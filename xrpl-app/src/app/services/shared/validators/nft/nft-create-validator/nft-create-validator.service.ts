@@ -20,6 +20,7 @@ export class NftCreateValidatorService {
           if (this.nftValidatorService.isNftMinterInvalid()) return false;
           if (this.nftValidatorService.isNftOwnerInvalid()) return false;
           if (this.nftValidatorService.checkForTransferFeeAndTransferFlag()) return false;
+          if (this.nftValidatorService.isNftSellAmountInvalid()) return false;
 
           return true;
      });

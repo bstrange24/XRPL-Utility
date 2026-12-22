@@ -6,6 +6,7 @@ import { XrplTxOptionsStore } from '../../components/shared/stores/xrpl-tx-optio
 import { PermissionedDomainStoreService } from '../permissioned-domain/permissioned-domain-store/permissioned-domain-store.service';
 import { CredentialStore } from '../credentials/credential-store/credential-store.service';
 import { Wallet } from '../wallets/manager/wallet-manager.service';
+import { TransactionUiService } from '../transaction-ui/transaction-ui.service';
 
 describe('TransactionOptionalFieldsService', () => {
      let service: TransactionOptionalFieldsService;
@@ -15,6 +16,7 @@ describe('TransactionOptionalFieldsService', () => {
      let domainMock: any;
      let credentialMock: any;
      let xrplServiceMock: any;
+     let txUiMock: any;
 
      const wallet: Wallet = {
           address: 'r123',
@@ -48,9 +50,12 @@ describe('TransactionOptionalFieldsService', () => {
           xrplServiceMock = {
                checkTicketExists: jasmine.createSpy().and.resolveTo(true),
           };
+          txUiMock = {
+               wantsOptions: signal(true),
+          };
 
           TestBed.configureTestingModule({
-               providers: [TransactionOptionalFieldsService, { provide: UtilsService, useValue: utilsMock }, { provide: XrplTxOptionsStore, useValue: storeMock }, { provide: PermissionedDomainStoreService, useValue: domainMock }, { provide: CredentialStore, useValue: credentialMock }],
+               providers: [TransactionOptionalFieldsService, { provide: UtilsService, useValue: utilsMock }, { provide: XrplTxOptionsStore, useValue: storeMock }, { provide: PermissionedDomainStoreService, useValue: domainMock }, { provide: CredentialStore, useValue: credentialMock }, { provide: TransactionUiService, useValue: txUiMock }],
           });
 
           service = TestBed.inject(TransactionOptionalFieldsService);
@@ -90,6 +95,32 @@ describe('TransactionOptionalFieldsService', () => {
           await service.setTxOptionalFields({} as any, tx, wallet, {}, 'sendXrp', {});
 
           expect(tx.CredentialIDs).toEqual(jasmine.any(Array) as any);
+     });
+
+     it('should set CredentialIDs for Deposit Authorization destination transaction types when options are enabled', async () => {
+          const transactionTypes = [
+               'deleteAccount',
+               'finishEscrow',
+               'claimPaymentChannel',
+               'withdrawlVault',
+               'coverWithdraw',
+               'confidentialMpt',
+          ];
+
+          for (const txType of transactionTypes) {
+               const tx: any = {};
+               await service.setTxOptionalFields({} as any, tx, wallet, {}, txType, {});
+               expect(tx.CredentialIDs).toEqual(['cred1', 'cred2']);
+          }
+     });
+
+     it('should not set CredentialIDs for destination transaction types when options are disabled', async () => {
+          txUiMock.wantsOptions.set(false);
+          const tx: any = {};
+
+          await service.setTxOptionalFields({} as any, tx, wallet, {}, 'finishEscrow', {});
+
+          expect(tx.CredentialIDs).toBeUndefined();
      });
 
      it('should set ticket sequence when ticket enabled', async () => {

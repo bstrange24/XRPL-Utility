@@ -3,6 +3,8 @@ import { ChangeDetectionStrategy, Component, ElementRef, HostListener, ViewChild
 import { FormsModule } from '@angular/forms';
 import { WalletManagerService } from '../../../services/wallets/manager/wallet-manager.service';
 import { NgIconComponent } from '@ng-icons/core';
+import { toSignal } from '@angular/core/rxjs-interop';
+import { ThemeService } from '../../../services/utils/theme/theme.service';
 
 @Component({
      selector: 'app-fund-wallets',
@@ -13,6 +15,9 @@ import { NgIconComponent } from '@ng-icons/core';
      changeDetection: ChangeDetectionStrategy.OnPush,
 })
 export class FundWalletsComponent {
+     private readonly themeService = inject(ThemeService);
+     readonly isDark = toSignal(this.themeService.darkMode$, { initialValue: false });
+
      network = 'wss://s.devnet.rippletest.net:51233';
      networkPreset = 'devnet';
      customNetwork = '';

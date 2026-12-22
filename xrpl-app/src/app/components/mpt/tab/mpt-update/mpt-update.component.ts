@@ -22,10 +22,12 @@ import { FieldHelperComponent } from '../../../shared/field-helper/field-helper.
 import { ThemeService } from '../../../../services/utils/theme/theme.service';
 import { toSignal } from '@angular/core/rxjs-interop';
 import * as xrpl from 'xrpl';
+import { TransactionUiService } from '../../../../services/transaction-ui/transaction-ui.service';
+import { TransactionOptionsSectionComponent } from '../../../shared/transaction-options-section/transaction-options-section.component';
 
 @Component({
      selector: 'app-mpt-update',
-     imports: [CommonModule, FormsModule, FocusBorderDirective, LucideAngularModule, JsonEditorComponent, NgIcon, InputIconsComponent, SelectSearchDropdownComponent, FieldHelperComponent],
+     imports: [CommonModule, FormsModule, FocusBorderDirective, LucideAngularModule, JsonEditorComponent, NgIcon, InputIconsComponent, SelectSearchDropdownComponent, FieldHelperComponent, TransactionOptionsSectionComponent],
      templateUrl: './mpt-update.component.html',
      styleUrl: './mpt-update.component.css',
 })
@@ -35,6 +37,7 @@ export class MptUpdateComponent {
      private readonly themeService = inject(ThemeService);
      readonly isDark = toSignal(this.themeService.darkMode$, { initialValue: false });
 
+     public readonly txUiService = inject(TransactionUiService);
      public readonly mptStoreService = inject(MptStoreService);
      public readonly viewModel = inject(MptTransactionViewModelService);
      public readonly mptUtil = inject(MptUtilService);
@@ -81,6 +84,7 @@ export class MptUpdateComponent {
      validationErrorsChange = output<string[]>();
 
      // Preset values for quick selection
+     readonly optionalFieldsHelperItems = AppConstants.OPTIONAL_FIELDS_HELPER_ITEMS;
      readonly assetScalePresets = AppConstants.ASSET_SCALE_PRESETS;
      readonly tokenCountPresets = AppConstants.MPT_TOKEN_COUNT_PRESETS;
      readonly transferFeePresets = AppConstants.TRANSFER_RATE_PRESETS;
@@ -91,11 +95,16 @@ export class MptUpdateComponent {
      readonly domainIdHelperItems = AppConstants.DOMAIN_ID_HELPER_ITEMS;
      hoveredCapability: number | null = null;
 
+     private readonly optionsHasError = signal(false);
+     private readonly optionsErrorMsg = signal('');
+     private readonly optionsErrors = signal<string[]>([]);
+
      showAssetScaleHelper = signal(false);
      showTransferFeeHelper = signal(false);
      showMptMetadataHelper = signal(false);
      showMaxTokensHelper = signal(false);
      showDomainIdHelper = signal(false);
+     showOptionalFieldsHelper = signal(false);
      isFocused = signal(false);
      isFocusedTokenCount = signal(false);
      isFocusedAssetScale = signal(false);
@@ -163,20 +172,15 @@ export class MptUpdateComponent {
 
           const mptQuery = this.mptSearchQuery().trim();
           if (mptQuery) {
-               const matches = this.viewModel.updateMptItems().some(item =>
-                    item.id === mptQuery || item.display.toLowerCase().includes(mptQuery.toLowerCase()) || (item.secondary?.toLowerCase().includes(mptQuery.toLowerCase()) ?? false)
-               );
+               const matches = this.viewModel.updateMptItems().some(item => item.id === mptQuery || item.display.toLowerCase().includes(mptQuery.toLowerCase()) || (item.secondary?.toLowerCase().includes(mptQuery.toLowerCase()) ?? false));
                if (!matches) errors.push('Selected MPT not found among MPTs issued by this wallet.');
           }
 
           const domainQuery = this.domainSearchQuery().trim();
           if (domainQuery) {
-               const matches = this.permissionedDomainItems().some(item =>
-                    item.id === domainQuery || item.display.toLowerCase().includes(domainQuery.toLowerCase()) || (item.secondary?.toLowerCase().includes(domainQuery.toLowerCase()) ?? false)
-               );
+               const matches = this.permissionedDomainItems().some(item => item.id === domainQuery || item.display.toLowerCase().includes(domainQuery.toLowerCase()) || (item.secondary?.toLowerCase().includes(domainQuery.toLowerCase()) ?? false));
                if (!matches) errors.push('Selected Permissioned Domain was not found for this wallet.');
           }
-
 
           if (this.permissionedDomainStoreService.domainId() && this.domainIdValidatorService.hasInvalidDomainId()) {
                errors.push('Domain ID must be a valid hex string with an even number of characters.');
@@ -429,9 +433,7 @@ export class MptUpdateComponent {
                return;
           }
 
-          const issuance = this.mptStoreService.existingMpts().find((item: any) =>
-               (item.mpt_issuance_id || item.MPTokenIssuanceID || item.id) === issuanceId
-          );
+          const issuance = this.mptStoreService.existingMpts().find((item: any) => (item.mpt_issuance_id || item.MPTokenIssuanceID || item.id) === issuanceId);
           const transferFee = Number(issuance?.TransferFee ?? 0);
           this.mptStoreService.setField('transferFee', Number.isFinite(transferFee) && transferFee >= 0 ? transferFee : 0);
      }
@@ -442,9 +444,7 @@ export class MptUpdateComponent {
                return;
           }
 
-          const issuance = this.mptStoreService.existingMpts().find((item: any) =>
-               (item.mpt_issuance_id || item.MPTokenIssuanceID || item.id) === issuanceId
-          );
+          const issuance = this.mptStoreService.existingMpts().find((item: any) => (item.mpt_issuance_id || item.MPTokenIssuanceID || item.id) === issuanceId);
           const rawMetadata = issuance?.MPTokenMetadata;
           if (!rawMetadata || rawMetadata === 'N/A') {
                this.mptStoreService.setField('metaData', '');
@@ -525,8 +525,8 @@ export class MptUpdateComponent {
 
      isExistingCapability(value: number): boolean {
           const issuance = this.selectedIssuance();
-           const ledgerCapabilityBit = value >> 1;
-           return !!issuance && (Number(issuance.Flags ?? 0) & ledgerCapabilityBit) !== 0;
+          const ledgerCapabilityBit = value >> 1;
+          return !!issuance && (Number(issuance.Flags ?? 0) & ledgerCapabilityBit) !== 0;
      }
 
      get capabilityFlagsValue(): number {
@@ -585,5 +585,15 @@ export class MptUpdateComponent {
 
      toggleDomainIdHelper() {
           this.showDomainIdHelper.set(!this.showDomainIdHelper());
+     }
+
+     toggleOptionalFieldsHelper() {
+          this.showOptionalFieldsHelper.set(!this.showOptionalFieldsHelper());
+     }
+
+     onOptionsValidationChange(validation: { hasError: boolean; message: string; errors: string[] }) {
+          this.optionsHasError.set(validation.hasError);
+          this.optionsErrorMsg.set(validation.message || '');
+          this.optionsErrors.set(validation.errors || []);
      }
 }

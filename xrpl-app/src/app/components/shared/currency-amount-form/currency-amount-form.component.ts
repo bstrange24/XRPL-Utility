@@ -48,18 +48,35 @@ export class CurrencyAmountFormComponent {
      @Input() amountHint = 'Amount, in XRP or IOU token, to send to the destination.';
      @Input() amountPlaceholder = 'e.g. 10.5';
      @Input() showAmount = true; // Allows hiding amount if needed in future
+     @Input() requiredAmount = false;
+     private readonly amountTouched = signal(false);
 
      @Input() disableCurrencySelection = false; // ← NEW
      @Input() forceXrpOnly = false; // ← NEW (optional, for future use)
      @Input() showXrpOnlyBadge = false;
+
+     get isAmountValid(): boolean {
+          if (!this.requiredAmount) return true;
+          const amount = String(this.amount ?? '').trim();
+          return amount.length > 0 && Number(amount) > 0;
+     }
+
+     get isAmountInvalid(): boolean {
+          return this.requiredAmount && this.amountTouched() && !this.isAmountValid;
+     }
 
      onFocus(event: FocusEvent): void {
           (event.target as HTMLInputElement).select();
      }
 
      onAmountInput(event: any): void {
+          this.amountTouched.set(true);
           // You can emit to parent or handle locally if needed
           this.amountChange.emit(event.target.value);
+     }
+
+     onAmountBlur(): void {
+          this.amountTouched.set(true);
      }
 
      clearAmount(): void {

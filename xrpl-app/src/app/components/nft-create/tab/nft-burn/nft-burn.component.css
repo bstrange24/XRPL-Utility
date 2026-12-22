@@ -1,0 +1,24 @@
+.nft-id-badge {
+     min-width: 36px;
+     width: fit-content;
+     padding-left: 8px;
+     padding-right: 8px;
+     white-space: nowrap;
+}
+
+:host-context(.dark) {
+     --nft-burn-dark-red: #450a0a;
+}
+
+:host-context(.dark) ::ng-deep span.flex.h-7.w-7.items-center.justify-center.rounded-lg.bg-red-50.text-red-600 {
+     background: var(--nft-burn-dark-red) !important;
+}
+
+:host-context(.dark) section.selected-nfts-section button.nft-clear-all:hover {
+     background: #450a0a !important;
+     color: #fff !important;
+}
+
+:host-context(.dark) ::ng-deep .selected-nfts-section .divide-y > div {
+     border-color: var(--dark-border) !important;
+}

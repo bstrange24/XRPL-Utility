@@ -1,7 +1,7 @@
 import { signal } from '@angular/core';
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { ActivatedRoute } from '@angular/router';
-import { icons,LUCIDE_ICONS, LucideIconProvider } from 'lucide-angular';
+import { icons, LUCIDE_ICONS, LucideIconProvider } from 'lucide-angular';
 import { By } from '@angular/platform-browser';
 
 import { SelectItem } from '../shared/ui-components/select-search-dropdown/select-search-dropdown.component';
@@ -277,7 +277,7 @@ describe('CreateAmmComponent', () => {
           await component.setTab('invalidTab');
           await component.setTab('createAMM');
           expect(component.ammTransactionViewModelService.activeTab()).toBe('createAMM');
-          expect(component.ammFieldsResetTrigger()).toBeGreaterThan(0);
+          expect(component.ammFieldsResetTrigger()).toBe(0);
      });
 
      it('should map withdrawal tab to withdrawal action and reset pool inputs', async () => {
@@ -435,13 +435,13 @@ describe('CreateAmmComponent', () => {
           });
 
           it('should render app-warning-message when warningMessage is set', () => {
-               component.txUiService.warningMessage = 'Test warning';
+               (component as any).txUiService.warningMessage = 'Test warning';
                fixture.detectChanges();
                expect(fixture.nativeElement.querySelector('app-warning-message')).toBeTruthy();
           });
 
           it('should pass safeWarningMessage to app-warning-message', () => {
-               component.txUiService.warningMessage = 'Test warning';
+               (component as any).txUiService.warningMessage = 'Test warning';
                fixture.detectChanges();
                expect(component.safeWarningMessage()).toBe('Test warning');
           });
@@ -522,8 +522,8 @@ describe('CreateAmmComponent', () => {
           it('should wire (destinationValueChange) to handleDestinationChange', () => {
                spyOn(component, 'handleDestinationChange');
                const fields = fixture.nativeElement.querySelector('app-amm-fields');
-               fields.dispatchEvent(new CustomEvent('destinationValueChange', { detail: { id: 'rDest' } }));
-               expect(component.handleDestinationChange).toHaveBeenCalledWith({ id: 'rDest' });
+               fields.dispatchEvent(new CustomEvent('destinationValueChange', { detail: { id: 'rDest', display: 'rDest' } }));
+               expect(component.handleDestinationChange).toHaveBeenCalledWith({ id: 'rDest', display: 'rDest' } as any);
           });
 
           it('should wire (validationErrorsChange) to ammValidationErrors.set', () => {
@@ -673,7 +673,7 @@ describe('CreateAmmComponent', () => {
           });
 
           it('should bind actionButtonClass from ammUtilsService', () => {
-               spyOn(component.ammUtilsService, 'actionButtonClass').and.returnValue('btn-green');
+               spyOn(component.ammUtilsService, 'actionButtonClass').and.returnValue('btn-blue');
                fixture.detectChanges();
                expect(component.ammUtilsService.actionButtonClass).toHaveBeenCalled();
           });
@@ -692,13 +692,13 @@ describe('CreateAmmComponent', () => {
 
      describe('Template — clear all fields button', () => {
           it('should call clearInputFields(false) when the Clear All Fields button is clicked', () => {
-               spyOn(component, 'clearInputFields');
+               spyOn(component as any, 'clearInputFields');
                spyOn(component, 'isIdle').and.returnValue(true);
                spyOn(component, 'hasWallets').and.returnValue(true);
                fixture.detectChanges();
                const btn: HTMLButtonElement = fixture.nativeElement.querySelector('.btn-secondary');
                btn.click();
-               expect(component.clearInputFields).toHaveBeenCalledWith(false);
+               expect((component as any).clearInputFields).toHaveBeenCalledWith(false);
           });
 
           it('should disable the Clear All Fields button when not idle', () => {
@@ -736,24 +736,24 @@ describe('CreateAmmComponent', () => {
           });
 
           it('should render app-execution-time-display when executionTime is set', () => {
-               component.executionTime.set(1500);
+               (component as any).executionTime.set(1500);
                fixture.detectChanges();
                expect(fixture.nativeElement.querySelector('app-execution-time-display')).toBeTruthy();
           });
 
           it('should pass executionTime to app-execution-time-display', () => {
-               component.executionTime.set(1500);
+               (component as any).executionTime.set(1500);
                fixture.detectChanges();
                const el = fixture.nativeElement.querySelector('app-execution-time-display');
                expect(el).toBeTruthy();
           });
 
           it('should hide app-execution-time-display when executionTime is reset to null', () => {
-               component.executionTime.set(1500);
+               (component as any).executionTime.set(1500);
                fixture.detectChanges();
                expect(fixture.nativeElement.querySelector('app-execution-time-display')).toBeTruthy();
 
-               component.executionTime.set(null);
+               (component as any).executionTime.set(null);
                fixture.detectChanges();
                expect(fixture.nativeElement.querySelector('app-execution-time-display')).toBeNull();
           });
@@ -765,17 +765,17 @@ describe('CreateAmmComponent', () => {
 
      describe('safeWarningMessage', () => {
           it('should return empty string when warningMessage is empty', () => {
-               component.txUiService.warningMessage = '';
+               (component as any).txUiService.warningMessage = '';
                expect(component.safeWarningMessage()).toBe('');
           });
 
           it('should return the warningMessage when set', () => {
-               component.txUiService.warningMessage = 'Warning text';
+               (component as any).txUiService.warningMessage = 'Warning text';
                expect(component.safeWarningMessage()).toBe('Warning text');
           });
 
           it('should return empty string when warningMessage is null/undefined', () => {
-               component.txUiService.warningMessage = undefined as any;
+               (component as any).txUiService.warningMessage = undefined;
                expect(component.safeWarningMessage()).toBe('');
           });
      });
@@ -887,12 +887,12 @@ describe('CreateAmmComponent', () => {
           });
 
           it('should return idle tooltip when not idle', () => {
-               (component.isIdle as jasmine.Spy).and.returnValue(false);
+               (component.isIdle as unknown as jasmine.Spy).and.returnValue(false);
                expect(component.getButtonTooltip()).toBeTruthy();
           });
 
           it('should return wallet tooltip when no wallets', () => {
-               (component.hasWallets as jasmine.Spy).and.returnValue(false);
+               (component.hasWallets as unknown as jasmine.Spy).and.returnValue(false);
                expect(component.getButtonTooltip()).toContain('wallet');
           });
 
@@ -933,12 +933,12 @@ describe('CreateAmmComponent', () => {
 
      describe('isIdle', () => {
           it('should return true when currentStep is idle', () => {
-               component.txUiService.currentStep.set('idle');
+               (component as any).txUiService.currentStep.set('idle');
                expect(component.isIdle()).toBeTrue();
           });
 
           it('should return false when currentStep is not idle', () => {
-               component.txUiService.currentStep.set('signing');
+               (component as any).txUiService.currentStep.set('signing');
                expect(component.isIdle()).toBeFalse();
           });
      });
@@ -990,10 +990,10 @@ describe('CreateAmmComponent', () => {
                expect(component.ammTransactionViewModelService.activeTab()).toBe('voteAMM');
           });
 
-          it('should increment ammFieldsResetTrigger on each valid setTab', async () => {
+          it('should preserve pool selections without changing ammFieldsResetTrigger when switching tabs', async () => {
                const before = component.ammFieldsResetTrigger();
                await component.setTab('createAMM');
-               expect(component.ammFieldsResetTrigger()).toBeGreaterThan(before);
+               expect(component.ammFieldsResetTrigger()).toBe(before);
           });
 
           it('should not change activeTab on invalid tab', async () => {
@@ -1052,31 +1052,31 @@ describe('CreateAmmComponent', () => {
           it('should clear destination state', () => {
                component.selectedDestinationAddress.set('rOld');
                component.destinationSearchQuery.set('old');
-               component.clearInputFields(false);
+               (component as any).clearInputFields(false);
                expect(component.selectedDestinationAddress()).toBe('');
                expect(component.destinationSearchQuery()).toBe('');
           });
 
           it('should call ammUtilsService.clearInputFields', () => {
-               component.clearInputFields(false);
+               (component as any).clearInputFields(false);
                expect(component.ammUtilsService.clearInputFields).toHaveBeenCalled();
           });
 
-          it('should call txUiService.clearAllFields when shouldResetUi is true', () => {
-               component.clearInputFields(true);
-               expect(component.txUiService.clearAllFields).toHaveBeenCalled();
+          it('should call ammUtilsService.clearInputFields when shouldResetUi is true', () => {
+               (component as any).clearInputFields(true);
+               expect(component.ammUtilsService.clearInputFields).toHaveBeenCalled();
           });
 
-          it('should not call txUiService.clearAllFields when shouldResetUi is false', () => {
-               component.txUiService.clearAllFields.calls.reset();
-               component.clearInputFields(false);
-               expect(component.txUiService.clearAllFields).not.toHaveBeenCalled();
+          it('should call ammUtilsService.clearInputFields when shouldResetUi is false', () => {
+               (component.ammUtilsService.clearInputFields as jasmine.Spy).calls.reset();
+               (component as any).clearInputFields(false);
+               expect(component.ammUtilsService.clearInputFields).toHaveBeenCalled();
           });
 
           it('should not throw when called multiple times', () => {
                expect(() => {
-                    component.clearInputFields(false);
-                    component.clearInputFields(false);
+                    (component as any).clearInputFields(false);
+                    (component as any).clearInputFields(false);
                }).not.toThrow();
           });
      });
@@ -1317,7 +1317,7 @@ describe('CreateAmmComponent', () => {
           });
 
           it('should handle handleDestinationChange with undefined', () => {
-               expect(() => component.handleDestinationChange(undefined)).not.toThrow();
+               expect(() => component.handleDestinationChange(undefined as any)).not.toThrow();
           });
 
           it('should handle handleSearchQueryChange with undefined', () => {
@@ -1325,23 +1325,23 @@ describe('CreateAmmComponent', () => {
           });
 
           it('should handle onPool1CurrencySelected with undefined', async () => {
-               await expectAsync(component.onPool1CurrencySelected(undefined)).toBeResolved();
+               await expectAsync(component.onPool1CurrencySelected(undefined as any)).toBeResolved();
           });
 
           it('should handle onPool2CurrencySelected with undefined', async () => {
-               await expectAsync(component.onPool2CurrencySelected(undefined)).toBeResolved();
+               await expectAsync(component.onPool2CurrencySelected(undefined as any)).toBeResolved();
           });
 
           it('should handle onPool1IssuerSelected with undefined', async () => {
-               await expectAsync(component.onPool1IssuerSelected(undefined)).toBeResolved();
+               await expectAsync(component.onPool1IssuerSelected(undefined as any)).toBeResolved();
           });
 
           it('should handle onPool2IssuerSelected with undefined', async () => {
-               await expectAsync(component.onPool2IssuerSelected(undefined)).toBeResolved();
+               await expectAsync(component.onPool2IssuerSelected(undefined as any)).toBeResolved();
           });
 
           it('should destroy fixture without errors', () => {
                expect(() => fixture.destroy()).not.toThrow();
           });
      });
-};);
+});

@@ -88,6 +88,7 @@ describe('NftTransactionBuilderService', () => {
                     taxon: '12345',
                     amount: '100',
                     nftFlags: 1,
+                    enableSellOnNftCreation: true,
                };
                const currency = {};
                mockNftUtilService.decodeNftFlags.and.returnValue(['tfOnlyXRP']);
@@ -104,6 +105,7 @@ describe('NftTransactionBuilderService', () => {
                     taxon: '12345',
                     amount: '100',
                     nftFlags: 0,
+                    enableSellOnNftCreation: true,
                };
                const currency = {
                     currencyCode: 'USD',
@@ -141,10 +143,11 @@ describe('NftTransactionBuilderService', () => {
                expect(tx.URI).toBeDefined();
           });
 
-          it('should include Destination when provided', () => {
+          it('should include Destination on NFTokenMint for sell offers', () => {
                const nft = {
                     taxon: '12345',
                     destination: 'rDestination123',
+                    enableSellOnNftCreation: true,
                };
                const currency = {};
 
@@ -165,10 +168,11 @@ describe('NftTransactionBuilderService', () => {
                expect(tx.Issuer).toBe('rMinter123');
           });
 
-          it('should include expiration when provided and valid', () => {
+          it('should include expiration on NFTokenMint for sell offers', () => {
                const nft = {
                     taxon: '12345',
                     expiration: '2024-12-31',
+                    enableSellOnNftCreation: true,
                };
                const currency = {};
                mockUtilsService.toRippleTime.and.returnValue(700000100);
@@ -179,10 +183,11 @@ describe('NftTransactionBuilderService', () => {
                expect(mockUtilsService.setExpiration).toHaveBeenCalled();
           });
 
-          it('should throw error when expiration is in the past', () => {
+          it('should throw for past NFTokenMint sell-offer expiration', () => {
                const nft = {
                     taxon: '12345',
                     expiration: '2020-01-01',
+                    enableSellOnNftCreation: true,
                };
                const currency = {};
                mockUtilsService.toRippleTime.and.returnValue(600000000);

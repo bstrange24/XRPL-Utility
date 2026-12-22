@@ -162,19 +162,19 @@ describe('LoanComponent', () => {
 
      describe('Warning message', () => {
           it('should not render app-warning-message when warningMessage is empty', () => {
-               component.txUiService.warningMessage = '';
+               (component as any).txUiService.warningMessage = '';
                fixture.detectChanges();
                expect(fixture.nativeElement.querySelector('app-warning-message')).toBeNull();
           });
 
           it('should render app-warning-message when warningMessage is set', () => {
-               component.txUiService.warningMessage = 'Test warning';
+               (component as any).txUiService.warningMessage = 'Test warning';
                fixture.detectChanges();
                expect(fixture.nativeElement.querySelector('app-warning-message')).toBeTruthy();
           });
 
           it('should pass safeWarningMessage to app-warning-message', () => {
-               component.txUiService.warningMessage = 'Test warning';
+               (component as any).txUiService.warningMessage = 'Test warning';
                fixture.detectChanges();
                expect(component.safeWarningMessage()).toBe('Test warning');
           });
@@ -233,25 +233,25 @@ describe('LoanComponent', () => {
           });
 
           it('should not render the Data textarea when wantsOptions is false', () => {
-               component.txUiService.wantsOptions.set(false);
+               (component as any).txUiService.wantsOptions.set(false);
                fixture.detectChanges();
                expect(fixture.nativeElement.querySelector('#data')).toBeNull();
           });
 
           it('should render the Data textarea when wantsOptions is true', () => {
-               component.txUiService.wantsOptions.set(true);
+               (component as any).txUiService.wantsOptions.set(true);
                fixture.detectChanges();
                expect(fixture.nativeElement.querySelector('#data')).toBeTruthy();
           });
 
           it('should render the Data (Metadata) label when wantsOptions is true', () => {
-               component.txUiService.wantsOptions.set(true);
+               (component as any).txUiService.wantsOptions.set(true);
                fixture.detectChanges();
                expect(fixture.nativeElement.textContent).toContain('Data (Metadata)');
           });
 
           it('should render the data description when wantsOptions is true', () => {
-               component.txUiService.wantsOptions.set(true);
+               (component as any).txUiService.wantsOptions.set(true);
                fixture.detectChanges();
                expect(fixture.nativeElement.textContent).toContain(
                     'Arbitrary metadata in hex format. Limited to 256 bytes.'
@@ -259,14 +259,14 @@ describe('LoanComponent', () => {
           });
 
           it('should render the data textarea with placeholder', () => {
-               component.txUiService.wantsOptions.set(true);
+               (component as any).txUiService.wantsOptions.set(true);
                fixture.detectChanges();
                const textarea: HTMLTextAreaElement = fixture.nativeElement.querySelector('#data');
                expect(textarea.placeholder).toBe('Optional metadata (will be converted to hex)');
           });
 
           it('should render the data preview when data is set', () => {
-               component.txUiService.wantsOptions.set(true);
+               (component as any).txUiService.wantsOptions.set(true);
                component.data = 'ABCD1234';
                fixture.detectChanges();
                expect(fixture.nativeElement.textContent).toContain('Data Value');
@@ -275,14 +275,14 @@ describe('LoanComponent', () => {
           });
 
           it('should render the data byte length when data is set', () => {
-               component.txUiService.wantsOptions.set(true);
+               (component as any).txUiService.wantsOptions.set(true);
                component.data = 'ABCD1234';
                fixture.detectChanges();
                expect(fixture.nativeElement.textContent).toContain('/ 256 bytes');
           });
 
           it('should render the "Data exceeds 256 bytes limit." error when data is invalid', () => {
-               component.txUiService.wantsOptions.set(true);
+               (component as any).txUiService.wantsOptions.set(true);
                component.data = 'A'.repeat(300);
                spyOn(component, 'isDataValid').and.returnValue(false);
                fixture.detectChanges();
@@ -290,14 +290,14 @@ describe('LoanComponent', () => {
           });
 
           it('should not render the data preview when data is empty', () => {
-               component.txUiService.wantsOptions.set(true);
+               (component as any).txUiService.wantsOptions.set(true);
                component.data = '';
                fixture.detectChanges();
                expect(fixture.nativeElement.textContent).not.toContain('Data Value');
           });
 
           it('should render the Data field-helper when wantsOptions is true', () => {
-               component.txUiService.wantsOptions.set(true);
+               (component as any).txUiService.wantsOptions.set(true);
                fixture.detectChanges();
                expect(fixture.nativeElement.textContent).toContain('Data');
           });
@@ -516,10 +516,10 @@ describe('LoanComponent', () => {
      });
 
      // ---------------------------------------------------------------------
-     // Primary action button — per tab
+     // Primary action button â€” per tab
      // ---------------------------------------------------------------------
 
-     describe('Primary action button — createLoan', () => {
+     describe('Primary action button â€” createLoan', () => {
           beforeEach(() => {
                component.loanViewModelService.activeTab.set('createLoan');
                fixture.detectChanges();
@@ -566,7 +566,7 @@ describe('LoanComponent', () => {
           });
      });
 
-     describe('Primary action button — payLoan', () => {
+     describe('Primary action button â€” payLoan', () => {
           beforeEach(() => {
                component.loanViewModelService.activeTab.set('payLoan');
                fixture.detectChanges();
@@ -588,7 +588,7 @@ describe('LoanComponent', () => {
           });
      });
 
-     describe('Primary action button — deleteLoan', () => {
+     describe('Primary action button â€” deleteLoan', () => {
           beforeEach(() => {
                component.loanViewModelService.activeTab.set('deleteLoan');
                fixture.detectChanges();
@@ -610,7 +610,7 @@ describe('LoanComponent', () => {
           });
      });
 
-     describe('Primary action button — defaultLoan', () => {
+     describe('Primary action button â€” defaultLoan', () => {
           beforeEach(() => {
                component.loanViewModelService.activeTab.set('defaultLoan');
                fixture.detectChanges();
@@ -632,7 +632,7 @@ describe('LoanComponent', () => {
           });
      });
 
-     describe('Primary action button — impairLoan', () => {
+     describe('Primary action button â€” impairLoan', () => {
           beforeEach(() => {
                component.loanViewModelService.activeTab.set('impairLoan');
                fixture.detectChanges();
@@ -654,7 +654,7 @@ describe('LoanComponent', () => {
           });
      });
 
-     describe('Primary action button — unimpairLoan', () => {
+     describe('Primary action button â€” unimpairLoan', () => {
           beforeEach(() => {
                component.loanViewModelService.activeTab.set('unimpairLoan');
                fixture.detectChanges();
@@ -690,12 +690,12 @@ describe('LoanComponent', () => {
           });
 
           it('should call clearInputFields when clicked', () => {
-               spyOn(component, 'clearInputFields');
+               spyOn(component as any, 'clearInputFields');
                const btn: HTMLButtonElement = Array.from(fixture.nativeElement.querySelectorAll('button')).find((b: any) =>
                     b.textContent?.trim() === 'Clear All Fields'
                ) as HTMLButtonElement;
                btn.click();
-               expect(component.clearInputFields).toHaveBeenCalled();
+               expect((component as any).clearInputFields).toHaveBeenCalled();
           });
 
           it('should disable the button when not idle', () => {
@@ -733,13 +733,13 @@ describe('LoanComponent', () => {
 
      describe('Execution time', () => {
           it('should not render app-execution-time-display when executionTime is empty', () => {
-               component.executionTime.set('');
+               (component as any).executionTime.set('');
                fixture.detectChanges();
                expect(fixture.nativeElement.querySelector('app-execution-time-display')).toBeNull();
           });
 
           it('should render app-execution-time-display when executionTime is set', () => {
-               component.executionTime.set('Execution time: 50 ms');
+               (component as any).executionTime.set('Execution time: 50 ms');
                fixture.detectChanges();
                expect(fixture.nativeElement.querySelector('app-execution-time-display')).toBeTruthy();
           });
@@ -751,21 +751,21 @@ describe('LoanComponent', () => {
 
      describe('safeWarningMessage', () => {
           it('should return empty string when warningMessage is empty', () => {
-               component.txUiService.warningMessage = '';
+               (component as any).txUiService.warningMessage = '';
                expect(component.safeWarningMessage()).toBe('');
           });
 
           it('should return the warningMessage when set', () => {
-               component.txUiService.warningMessage = 'Test warning';
+               (component as any).txUiService.warningMessage = 'Test warning';
                expect(component.safeWarningMessage()).toBe('Test warning');
           });
      });
 
      // ---------------------------------------------------------------------
-     // Child output wiring — createLoan
+     // Child output wiring â€” createLoan
      // ---------------------------------------------------------------------
 
-     describe('Child output wiring — createLoan', () => {
+     describe('Child output wiring â€” createLoan', () => {
           beforeEach(() => {
                component.loanViewModelService.activeTab.set('createLoan');
                fixture.detectChanges();
@@ -779,10 +779,10 @@ describe('LoanComponent', () => {
           });
 
           it('should wire (clearFields) to clearInputFields', () => {
-               spyOn(component, 'clearInputFields');
+               spyOn(component as any, 'clearInputFields');
                const child = fixture.nativeElement.querySelector('app-loan-set');
                child.dispatchEvent(new CustomEvent('clearFields'));
-               expect(component.clearInputFields).toHaveBeenCalled();
+               expect((component as any).clearInputFields).toHaveBeenCalled();
           });
 
           it('should wire (searchQueryChange) to handleSearchQueryChange', () => {
@@ -795,14 +795,15 @@ describe('LoanComponent', () => {
           it('should wire (destinationChange) to handleDestinationChange', () => {
                spyOn(component, 'handleDestinationChange');
                const child = fixture.nativeElement.querySelector('app-loan-set');
-               child.dispatchEvent(new CustomEvent('destinationChange', { detail: 'rBorrower' }));
-               expect(component.handleDestinationChange).toHaveBeenCalledWith('rBorrower');
+               const item = { id: 'rBorrower', display: 'rBorrower' };
+               child.dispatchEvent(new CustomEvent('destinationChange', { detail: item }));
+               expect(component.handleDestinationChange).toHaveBeenCalledWith(item as any);
           });
 
           it('should wire (toggleOptions) to txUiService.toggleOptions', () => {
                const child = fixture.nativeElement.querySelector('app-loan-set');
                child.dispatchEvent(new CustomEvent('toggleOptions', { detail: true }));
-               expect(component.txUiService.toggleOptions).toHaveBeenCalledWith(true);
+               expect((component as any).txUiService.toggleOptions).toHaveBeenCalledWith(true);
           });
 
           it('should wire (validationErrorsChange) to loanValidationErrors.set', () => {
@@ -813,10 +814,10 @@ describe('LoanComponent', () => {
      });
 
      // ---------------------------------------------------------------------
-     // Child output wiring — payLoan
+     // Child output wiring â€” payLoan
      // ---------------------------------------------------------------------
 
-     describe('Child output wiring — payLoan', () => {
+     describe('Child output wiring â€” payLoan', () => {
           beforeEach(() => {
                component.loanViewModelService.activeTab.set('payLoan');
                fixture.detectChanges();
@@ -844,10 +845,10 @@ describe('LoanComponent', () => {
      });
 
      // ---------------------------------------------------------------------
-     // Child output wiring — deleteLoan
+     // Child output wiring â€” deleteLoan
      // ---------------------------------------------------------------------
 
-     describe('Child output wiring — deleteLoan', () => {
+     describe('Child output wiring â€” deleteLoan', () => {
           beforeEach(() => {
                component.loanViewModelService.activeTab.set('deleteLoan');
                fixture.detectChanges();
@@ -875,10 +876,10 @@ describe('LoanComponent', () => {
      });
 
      // ---------------------------------------------------------------------
-     // Child output wiring — defaultLoan / impairLoan / unimpairLoan
+     // Child output wiring â€” defaultLoan / impairLoan / unimpairLoan
      // ---------------------------------------------------------------------
 
-     describe('Child output wiring — defaultLoan', () => {
+     describe('Child output wiring â€” defaultLoan', () => {
           beforeEach(() => {
                component.loanViewModelService.activeTab.set('defaultLoan');
                fixture.detectChanges();
@@ -898,7 +899,7 @@ describe('LoanComponent', () => {
           });
      });
 
-     describe('Child output wiring — impairLoan', () => {
+     describe('Child output wiring â€” impairLoan', () => {
           beforeEach(() => {
                component.loanViewModelService.activeTab.set('impairLoan');
                fixture.detectChanges();
@@ -918,7 +919,7 @@ describe('LoanComponent', () => {
           });
      });
 
-     describe('Child output wiring — unimpairLoan', () => {
+     describe('Child output wiring â€” unimpairLoan', () => {
           beforeEach(() => {
                component.loanViewModelService.activeTab.set('unimpairLoan');
                fixture.detectChanges();
@@ -939,10 +940,10 @@ describe('LoanComponent', () => {
      });
 
      // ---------------------------------------------------------------------
-     // canPerformAction — per tab
+     // canPerformAction â€” per tab
      // ---------------------------------------------------------------------
 
-     describe('canPerformAction — per tab', () => {
+     describe('canPerformAction â€” per tab', () => {
           it('should return true for createLoan when canCreateLoan is true', () => {
                component.loanViewModelService.activeTab.set('createLoan');
                component.canCreateLoan.set(true);
@@ -992,12 +993,12 @@ describe('LoanComponent', () => {
 
      describe('isIdle / hasWallets', () => {
           it('should return true for isIdle when currentStep is idle', () => {
-               component.txUiService.currentStep.set('idle');
+               (component as any).txUiService.currentStep.set('idle');
                expect(component.isIdle()).toBeTrue();
           });
 
           it('should return false for isIdle when currentStep is not idle', () => {
-               component.txUiService.currentStep.set('signing');
+               (component as any).txUiService.currentStep.set('signing');
                expect(component.isIdle()).toBeFalse();
           });
 
@@ -1029,7 +1030,7 @@ describe('LoanComponent', () => {
           });
 
           it('should handle empty executionTime', () => {
-               component.executionTime.set('');
+               (component as any).executionTime.set('');
                expect(() => fixture.detectChanges()).not.toThrow();
           });
 

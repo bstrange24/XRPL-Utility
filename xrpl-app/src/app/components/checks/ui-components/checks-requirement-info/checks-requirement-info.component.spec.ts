@@ -6,16 +6,21 @@ import { heroInformationCircle, heroShieldCheck, heroCurrencyDollar, heroTrash, 
 import { LUCIDE_ICONS, LucideIconProvider, icons, LucideAngularComponent } from 'lucide-angular';
 
 import { ChecksRequirementInfoComponent } from './checks-requirement-info.component';
+import { ThemeService } from '../../../../services/utils/theme/theme.service';
+import { BehaviorSubject } from 'rxjs';
 
 describe('ChecksRequirementInfoComponent', () => {
      let component: ChecksRequirementInfoComponent;
      let fixture: ComponentFixture<ChecksRequirementInfoComponent>;
+     let darkMode$: BehaviorSubject<boolean>;
 
      beforeEach(async () => {
+          darkMode$ = new BehaviorSubject(false);
           await TestBed.configureTestingModule({
                imports: [ChecksRequirementInfoComponent],
                providers: [
                     provideNoopAnimations(),
+                    { provide: ThemeService, useValue: { darkMode$ } },
                     { provide: LUCIDE_ICONS, useValue: new LucideIconProvider(icons), multi: true },
                     provideIcons({
                          heroInformationCircle,
@@ -157,31 +162,31 @@ describe('ChecksRequirementInfoComponent', () => {
 
      describe('isDark styling bindings', () => {
           it('should apply dark background to the toggle button when isDark is true', () => {
-               component.isDark.set(true);
+               darkMode$.next(true);
                fixture.detectChanges();
                expect(getToggleButton().style.background).toContain('rgb(17, 24, 39)');
           });
 
           it('should apply dark border color to the toggle button when isDark is true', () => {
-               component.isDark.set(true);
+               darkMode$.next(true);
                fixture.detectChanges();
                expect(getToggleButton().style.borderColor).toContain('rgb(51, 65, 85)');
           });
 
           it('should not apply dark background when isDark is false', () => {
-               component.isDark.set(false);
+               darkMode$.next(false);
                fixture.detectChanges();
                expect(getToggleButton().style.background).toBe('');
           });
 
           it('should not apply dark border color when isDark is false', () => {
-               component.isDark.set(false);
+               darkMode$.next(false);
                fixture.detectChanges();
                expect(getToggleButton().style.borderColor).toBe('');
           });
 
           it('should apply dark styles to inner cards when isDark is true', () => {
-               component.isDark.set(true);
+               darkMode$.next(true);
                fixture.detectChanges();
                const cards = fixture.nativeElement.querySelectorAll('.rounded-2xl');
                expect(cards.length).toBeGreaterThan(0);
@@ -190,11 +195,11 @@ describe('ChecksRequirementInfoComponent', () => {
           });
 
           it('should react to isDark changes', () => {
-               component.isDark.set(true);
+               darkMode$.next(true);
                fixture.detectChanges();
                expect(getToggleButton().style.background).toContain('rgb(17, 24, 39)');
 
-               component.isDark.set(false);
+               darkMode$.next(false);
                fixture.detectChanges();
                expect(getToggleButton().style.background).toBe('');
           });
@@ -285,19 +290,19 @@ describe('ChecksRequirementInfoComponent', () => {
           it('should render the Create Check Destination Required value', () => {
                const rows = Array.from(fixture.nativeElement.querySelectorAll('.justify-between'));
                const destinationRow = rows.find((r: any) => r.textContent.includes('Destination'));
-               expect(destinationRow.textContent).toContain('Required');
+               expect((destinationRow as HTMLElement).textContent).toContain('Required');
           });
 
           it('should render the Create Check SendMax Required value', () => {
                const rows = Array.from(fixture.nativeElement.querySelectorAll('.justify-between'));
                const sendMaxRow = rows.find((r: any) => r.textContent.includes('SendMax'));
-               expect(sendMaxRow.textContent).toContain('Required');
+               expect((sendMaxRow as HTMLElement).textContent).toContain('Required');
           });
 
           it('should render the Create Check Expiration Optional value', () => {
                const rows = Array.from(fixture.nativeElement.querySelectorAll('.justify-between'));
                const expirationRow = rows.find((r: any) => r.textContent.includes('Expiration'));
-               expect(expirationRow.textContent).toContain('Optional');
+               expect((expirationRow as HTMLElement).textContent).toContain('Optional');
           });
 
           it('should render the Cash Check CheckID row', () => {
@@ -461,11 +466,11 @@ describe('ChecksRequirementInfoComponent', () => {
 
           it('should handle isDark toggling while collapsed', () => {
                component.isExpanded.set(false);
-               component.isDark.set(true);
+               darkMode$.next(true);
                fixture.detectChanges();
                expect(getToggleButton().style.background).toContain('rgb(17, 24, 39)');
 
-               component.isDark.set(false);
+               darkMode$.next(false);
                fixture.detectChanges();
                expect(getToggleButton().style.background).toBe('');
           });

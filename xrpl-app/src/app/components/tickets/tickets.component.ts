@@ -72,6 +72,10 @@ export class CreateTicketsComponent extends WalletDestinationBase implements OnI
 
      activeTabForRequirements = computed(() => this.ticketsViewModelService.activeTab());
      readonly summaryExpanded = signal<boolean>(false);
+     readonly shouldShowTransactionOptions = computed(() => {
+          const tab = this.ticketsViewModelService.activeTab();
+          return tab === 'createTicket' || (tab === 'deleteTicket' && this.xrplTxOptionsStore.walletTicketCount() > 0);
+     });
 
      ngOnInit(): void {
           this.applyTabFromQueryParam(this.route, TICKET_TAB, tab => this.setTab(tab));

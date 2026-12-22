@@ -17,7 +17,6 @@
                     [balance]="currencyStoreService.balance()"
                     (currencySelected)="currencySelected.emit($event)"
                     (amountChange)="nftCreateStoreService.setField('amount', $event.toString())"
-                     (input)="nftCreateStoreService.setField('amount', $any($event.target).value)"
                     (issuerSelected)="issuerSelected.emit($event)"
                />
 
@@ -28,6 +27,40 @@
                <p class="form-error mt-2">{{ nftOfferValidatorService.getAmountErrorMessage() }}</p>
                }
           </div>
+
+          <ng-template #nftDropdownTemplate>
+               <div class="absolute z-50 mt-1 w-full overflow-hidden rounded-2xl border border-gray-200 bg-white shadow-2xl" (mousedown)="$event.stopPropagation()">
+                    <div class="max-h-[340px] overflow-y-auto rounded-2xl">
+                         <div class="sticky top-0 z-10 flex items-center justify-between border-b border-gray-200 bg-white px-4 py-3">
+                              <div class="flex items-center gap-3">
+                                   <label class="flex cursor-pointer items-center gap-2 select-none">
+                                        <input type="checkbox" [checked]="allSellableNftsSelected()" (change)="toggleSelectAllNfts()" class="h-4 w-4 rounded border-gray-300 text-green-600 focus:ring-green-500" />
+                                        <span class="text-sm font-semibold text-gray-800">Select all</span>
+                                   </label>
+                                   <span class="rounded-full bg-gray-100 px-2 py-0.5 text-xs font-medium text-gray-600">{{ filteredSellableNftItems().length }} NFT{{ filteredSellableNftItems().length === 1 ? '' : 's' }}</span>
+                              </div>
+                              <button type="button" class="nft-sell-dropdown-clear rounded-lg px-2 py-1 text-xs font-semibold text-red-600 transition-colors hover:bg-red-50 hover:text-red-700" (click)="clearAllSelections()" [disabled]="selectedNftIds().length === 0">Clear</button>
+                         </div>
+                         <div class="space-y-1 p-2">
+                              @for (nft of filteredSellableNftItems(); track nft.id) {
+                              <label class="nft-sell-dropdown-row group grid cursor-pointer grid-cols-[18px_minmax(0,1fr)_auto] items-center gap-3 rounded-xl border border-transparent px-3 py-2.5 transition-colors hover:border-gray-200 hover:bg-gray-50"
+                                   [class.border-red-100]="selectedNftIds().includes(nft.id)"
+                                   [class.bg-red-50]="selectedNftIds().includes(nft.id)"
+                              >
+                                   <input type="checkbox" [checked]="selectedNftIds().includes(nft.id)" (change)="toggleNftSelection(nft)" class="h-4 w-4 rounded border-gray-300 text-red-600 focus:ring-red-500" />
+                                   <span class="min-w-0">
+                                        <span class="block truncate font-mono text-xs font-semibold text-gray-700">{{ nft.id }}</span>
+                                        <span class="mt-0.5 block truncate text-xs text-gray-500">{{ nft.display }}</span>
+                                   </span>
+                                   <span class="rounded-full bg-blue-50 px-1.5 py-0.5 text-[10px] font-semibold text-blue-700">NFT</span>
+                              </label>
+                              } @empty {
+                              <div class="px-4 py-4 text-center text-sm text-gray-500">No NFTs without sell offers</div>
+                              }
+                         </div>
+                    </div>
+               </div>
+          </ng-template>
 
           <!-- Select NFT -->
           @if (nftCreateStoreService.existingNfts().length > 0) {
@@ -44,46 +77,72 @@
                </div>
 
                <div class="relative">
-                    <app-select-search-dropdown [items]="nftUtilService.nftItems()" [value]="nftUtilService.selectedNftItem()" [optionCardMode]="true" (valueChange)="onNftSelected($event)" placeholder="Search by ID or URI..." emptyMessage="No NFTs found" />
+                    <div class="relative">
+                         <input
+                              #nftDropdownInput
+                              type="text"
+                              [value]="selectedNftIds().length > 0 ? '' : nftSearchQuery()"
+                              (input)="onNftSearchInput($event)"
+                              (focus)="openNftDropdown()"
+                              [placeholder]="selectedNftIds().length > 0 ? selectedNftIds().length + ' NFT' + (selectedNftIds().length === 1 ? '' : 's') + ' selected' : 'Search by ID or URI...'"
+                              class="w-full rounded-2xl border border-gray-200 px-4 py-3 pr-10 text-sm focus:border-green-500 focus:outline-none"
+                              autocomplete="off"
+                         />
+                         <button class="absolute inset-y-0 right-0 flex items-center px-3 text-gray-400 hover:text-gray-600" (click)="toggleNftDropdown()" type="button" aria-label="Toggle NFT selection">
+                              <lucide-icon name="chevron-down" size="18"></lucide-icon>
+                         </button>
+                         @if (selectedNftIds().length > 0) {
+                         <span class="absolute right-10 top-1/2 -translate-y-1/2 rounded-full bg-blue-100 px-2 py-0.5 text-xs font-semibold text-blue-700 pointer-events-none">
+                              {{ selectedNftIds().length }} selected
+                         </span>
+                         }
+                    </div>
+               </div>
+
+               <div class="option-toggle-row mt-4">
+                    <app-toggle-slider
+                         [checked]="nftCreateStoreService.sellWithBatch()"
+                         (checkedChange)="nftCreateStoreService.setField('sellWithBatch', $event)"
+                         iconName="layers"
+                    >Use Batch transaction</app-toggle-slider>
                </div>
 
                <app-field-helper title="Selecting an NFT" [items]="selectNftHelperItems" [show]="showSelectNftHelper" />
           </div>
+
+           @if (selectedNftIds().length > 0) {
+           <section class="selected-sell-nfts-section overflow-hidden rounded-2xl border border-gray-200 bg-white shadow-sm" aria-label="Selected NFTs to create sell offers">
+                <div class="flex items-center justify-between border-b border-gray-100 bg-gray-50 px-4 py-3">
+                     <div class="flex items-center gap-2">
+                          <span class="flex h-7 w-7 items-center justify-center rounded-lg bg-red-50 text-red-600">
+                               <lucide-icon name="handshake" size="16"></lucide-icon>
+                          </span>
+                          <div>
+                               <p class="text-sm font-semibold text-gray-900">Selected NFTs</p>
+                               <p class="text-xs text-gray-500">{{ selectedNftIds().length }} ready to sell</p>
+                          </div>
+                     </div>
+                     <button type="button" class="nft-sell-clear-all rounded-lg px-2 py-1 text-xs font-semibold text-red-600 transition-colors hover:bg-red-50 hover:text-red-700" (click)="clearAllSelections()">Clear all</button>
+                </div>
+                <div class="divide-y divide-gray-100">
+                     @for (nftId of selectedNftIds(); track nftId) {
+                     <div class="group flex items-center gap-3 px-4 py-3 transition-colors hover:bg-gray-50">
+                          <div class="nft-id-badge flex h-9 shrink-0 items-center justify-center rounded-lg border border-gray-200 bg-white px-3 font-mono text-xs font-semibold text-gray-700 shadow-sm">{{ nftId.substring(0, 8) }}...{{ nftId.substring(nftId.length - 8) }}</div>
+                          <div class="min-w-0 flex-1">
+                               <div class="flex items-center gap-2">
+                                    <span class="text-xs font-semibold uppercase tracking-wide text-gray-500">NFT {{ nftId.substring(nftId.length - 8) }}</span>
+                                    <span class="rounded-full px-2 py-0.5 text-xs font-semibold bg-blue-50 text-blue-700">NFT</span>
+                               </div>
+                          </div>
+                          <button type="button" class="nft-sell-remove-button flex h-8 w-8 shrink-0 items-center justify-center rounded-lg text-red-400 transition-colors hover:text-red-600" (click)="toggleNftSelection({ id: nftId, display: 'NFT' })" aria-label="Remove NFT">
+                               <lucide-icon name="trash-2" size="16"></lucide-icon>
+                          </button>
+                     </div>
+                     }
+                </div>
+           </section>
+           }
           }
-
-          <!-- NFT Token ID -->
-          <div>
-               <div class="field-label">
-                    <label for="nftTokenID" class="label-primary"> NFT Token ID <span class="text-red-500">*</span> </label>
-               </div>
-
-               <div class="flex items-center gap-2">
-                    <p class="text-secondary">NFT Token ID generated when the NFT was created.</p>
-                    <button type="button" (click)="toggleNftIdHelper()" class="text-gray-400 hover:text-gray-600 pb-2">
-                         <ng-icon name="heroQuestionMarkCircle" size="14" />
-                    </button>
-               </div>
-
-               <div class="relative">
-                    <input type="text" class="input-base-with-validation font-mono text-sm" app-focus-border [isValid]="!!(nftValidatorService.isNftTokenIdValid() && nftId !== null && nftId !== undefined)" [isInvalid]="!!(nftValidatorService.isNftTokenIdInvalid() && nftId !== null && nftId !== undefined)" [ngModel]="nftCreateStoreService.nftId()" (ngModelChange)="nftCreateStoreService.setField('nftId', $event)" placeholder="Enter 64-character hex NFT Token ID" />
-
-                    <!-- Icons Container -->
-                    <app-input-icons [isValid]="nftValidatorService.isNftTokenIdValid() && nftId !== null && nftId !== undefined" [isInvalid]="nftValidatorService.isNftTokenIdInvalid() && nftId !== nftId && nftId !== undefined" [showClear]="!!nftId" (clear)="clearNftId()" />
-               </div>
-
-               <!-- Character Counter -->
-               @if (nftCreateStoreService.nftId() && nftCreateStoreService.nftId().length > 0) {
-               <div class="mt-2 text-xs" [class.text-green-600]="nftCreateStoreService.nftId().length === 64" [class.text-red-600]="nftCreateStoreService.nftId().length !== 64 && nftCreateStoreService.nftId().length> 0">Character count: {{ nftCreateStoreService.nftId().length }} / 64</div>
-               }
-
-               <!-- Error Message -->
-               @if (nftOfferValidatorService.getNftTokenIdErrorMessage()) {
-               <p class="form-error mt-2">{{ nftOfferValidatorService.getNftTokenIdErrorMessage() }}</p>
-               }
-
-               <!-- Helper Text -->
-               <app-field-helper title="NFT Token ID Guidelines" [items]="nftIdHelperItems" [show]="showNftIdHelper" />
-          </div>
 
           <!-- Expiration -->
           <div class="expiration-field">
@@ -104,4 +163,3 @@
           </div>
      </div>
 </div>
-

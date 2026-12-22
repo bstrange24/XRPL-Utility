@@ -15,6 +15,8 @@ import { NgIcon } from '@ng-icons/core';
 import { AppConstants } from '../../../../core/app.constants';
 import { LucideAngularModule } from 'lucide-angular';
 import { InputIconsComponent } from '../../../shared/input-icons/input-icons.component';
+import { TransactionUiService } from '../../../../services/transaction-ui/transaction-ui.service';
+import { TransactionOptionsSectionComponent } from '../../../shared/transaction-options-section/transaction-options-section.component';
 
 export type ConfidentialMptOperation = 'convert' | 'send' | 'mergeInbox' | 'convertBack' | 'clawback';
 
@@ -28,7 +30,7 @@ export interface ConfidentialMptRequest {
 @Component({
      selector: 'app-mpt-confidential',
      standalone: true,
-     imports: [CommonModule, FormsModule, SelectSearchDropdownComponent, FocusBorderDirective, FieldHelperComponent, NgIcon, LucideAngularModule, InputIconsComponent],
+     imports: [CommonModule, FormsModule, SelectSearchDropdownComponent, FocusBorderDirective, FieldHelperComponent, NgIcon, LucideAngularModule, InputIconsComponent, TransactionOptionsSectionComponent],
      styleUrls: ['./mpt-confidential.component.css'],
      templateUrl: './mpt-confidential.component.html',
 })
@@ -38,6 +40,12 @@ export class MptConfidentialComponent {
      readonly keyStore = inject(MptConfidentialKeyStoreService);
      private readonly walletManager = inject(WalletManagerService);
      private readonly copyUtil = inject(CopyUtilService);
+     public readonly txUiService = inject(TransactionUiService);
+     private readonly optionsErrors = signal<string[]>([]);
+
+     onOptionsValidationChange(validation: { hasError: boolean; message: string; errors: string[] }) {
+          this.optionsErrors.set(validation.errors || []);
+     }
      private readonly txEnvironment = inject(TxEnvironmentService);
 
      readonly operation = signal<ConfidentialMptOperation>('convert');
@@ -216,6 +224,9 @@ export class MptConfidentialComponent {
                } else if (issuance?.IssuerEncryptionKey && issuerKeypair.publicKey.toUpperCase() !== issuance.IssuerEncryptionKey.toUpperCase()) {
                     errors.push('The stored issuer keypair does not match IssuerEncryptionKey registered on the ledger.');
                }
+          }
+          if (this.txUiService.wantsOptions() && op === 'send') {
+               errors.push(...this.optionsErrors());
           }
           return errors;
      });

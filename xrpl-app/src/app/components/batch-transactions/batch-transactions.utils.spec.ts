@@ -9,7 +9,9 @@ import { NgIcon } from '@ng-icons/core';
 import { provideIcons } from '@ng-icons/core';
 import { heroChevronDown, heroArrowUp, heroArrowDown, heroClipboardDocumentList } from '@ng-icons/heroicons/outline';
 import { createBatchTransaction } from './batch-transactions.utils';
+import { BatchTransactionsComponent } from './batch-transactions.component';
 import { WalletManagerService } from '../../services/wallets/manager/wallet-manager.service';
+import { CopyUtilService } from '../../services/utils/copy-util/copy-util.service';
 
 /* ==================== STUBS ==================== */
 
@@ -40,8 +42,8 @@ class MockCopyUtil {
 /* ==================== TEST SUITE ==================== */
 
 describe('BatchBuilderComponent', () => {
-     let component: BatchBuilderComponent;
-     let fixture: ComponentFixture<BatchBuilderComponent>;
+     let component: BatchTransactionsComponent;
+     let fixture: ComponentFixture<BatchTransactionsComponent>;
      let walletManager: MockWalletManager;
      let copyUtil: MockCopyUtil;
 
@@ -50,7 +52,7 @@ describe('BatchBuilderComponent', () => {
           copyUtil = new MockCopyUtil();
 
           await TestBed.configureTestingModule({
-               imports: [BatchBuilderComponent, FormsModule, NgIcon],
+               imports: [BatchTransactionsComponent, FormsModule, NgIcon],
                providers: [
                     { provide: WalletManagerService, useValue: walletManager },
                     { provide: CopyUtilService, useValue: copyUtil },
@@ -63,14 +65,14 @@ describe('BatchBuilderComponent', () => {
                     }),
                ],
           })
-               .overrideComponent(BatchBuilderComponent, {
+               .overrideComponent(BatchTransactionsComponent, {
                     set: {
                          imports: [StubJsonEditorComponent, FormsModule, NgIcon],
                     },
                })
                .compileComponents();
 
-          fixture = TestBed.createComponent(BatchBuilderComponent);
+          fixture = TestBed.createComponent(BatchTransactionsComponent);
           component = fixture.componentInstance;
           fixture.detectChanges();
      });
@@ -93,7 +95,7 @@ describe('BatchBuilderComponent', () => {
           });
 
           it('should render the description paragraph', () => {
-               expect(fixture.nativeElement.textContent).toContain('Add 2–8 transactions from the selected wallet');
+               expect(fixture.nativeElement.textContent).toContain('Add 2Ã¢â‚¬â€œ8 transactions from the selected wallet');
           });
 
           it('should render the XRPL Batch documentation link', () => {
@@ -266,7 +268,7 @@ describe('BatchBuilderComponent', () => {
 
           it('should disable the Add transaction button when there are already 8 transactions', () => {
                const txs = Array.from({ length: 8 }, (_, i) => ({
-                    id: `tx-${i}`,
+                    id: i + 1,
                     transactionType: 'Payment',
                     label: 'Payment',
                     json: '{}',
@@ -294,8 +296,8 @@ describe('BatchBuilderComponent', () => {
 
           it('should update the count when transactions are added', () => {
                component.transactions.set([
-                    { id: 'tx-1', transactionType: 'Payment', label: 'Payment', json: '{}' },
-                    { id: 'tx-2', transactionType: 'Payment', label: 'Payment', json: '{}' },
+                    { id: 1, transactionType: 'Payment', label: 'Payment', json: '{}' },
+                    { id: 2, transactionType: 'Payment', label: 'Payment', json: '{}' },
                ]);
                fixture.detectChanges();
                expect(fixture.nativeElement.textContent).toContain('(2/8)');
@@ -330,7 +332,7 @@ describe('BatchBuilderComponent', () => {
           });
 
           it('should not render the empty state when transactions exist', () => {
-               component.transactions.set([{ id: 'tx-1', transactionType: 'Payment', label: 'Payment', json: '{}' }]);
+               component.transactions.set([{ id: 1, transactionType: 'Payment', label: 'Payment', json: '{}' }]);
                fixture.detectChanges();
                expect(fixture.nativeElement.textContent).not.toContain('No transactions added yet');
           });
@@ -342,8 +344,8 @@ describe('BatchBuilderComponent', () => {
 
      describe('Transaction cards', () => {
           const twoTxs = [
-               { id: 'tx-1', transactionType: 'Payment', label: 'Payment', json: '{"TransactionType":"Payment"}' },
-               { id: 'tx-2', transactionType: 'OfferCreate', label: 'Offer Create', json: '{"TransactionType":"OfferCreate"}' },
+               { id: 1, transactionType: 'Payment', label: 'Payment', json: '{"TransactionType":"Payment"}' },
+               { id: 2, transactionType: 'OfferCreate', label: 'Offer Create', json: '{"TransactionType":"OfferCreate"}' },
           ];
 
           beforeEach(() => {
@@ -437,7 +439,7 @@ describe('BatchBuilderComponent', () => {
 
           it('should disable the Duplicate button when there are already 8 transactions', () => {
                const txs = Array.from({ length: 8 }, (_, i) => ({
-                    id: `tx-${i}`,
+                    id: i + 1,
                     transactionType: 'Payment',
                     label: 'Payment',
                     json: '{}',
@@ -457,17 +459,17 @@ describe('BatchBuilderComponent', () => {
                spyOn(component, 'toggleTransactionEditor');
                const btn: HTMLButtonElement = Array.from(fixture.nativeElement.querySelectorAll('button')).find((b: any) => b.textContent?.trim() === 'Edit JSON') as HTMLButtonElement;
                btn.click();
-               expect(component.toggleTransactionEditor).toHaveBeenCalledWith('tx-1');
+               expect(component.toggleTransactionEditor).toHaveBeenCalledWith(1);
           });
 
           it('should show "Hide editor" when the transaction is expanded', () => {
-               component.expandedTransactionId.set('tx-1');
+               component.expandedTransactionId.set(1);
                fixture.detectChanges();
                expect(fixture.nativeElement.textContent).toContain('Hide editor');
           });
 
           it('should set aria-expanded=true when the transaction is expanded', () => {
-               component.expandedTransactionId.set('tx-1');
+               component.expandedTransactionId.set(1);
                fixture.detectChanges();
                const btn: HTMLButtonElement = Array.from(fixture.nativeElement.querySelectorAll('button')).find((b: any) => b.textContent?.trim() === 'Hide editor') as HTMLButtonElement;
                expect(btn.getAttribute('aria-expanded')).toBe('true');
@@ -496,11 +498,11 @@ describe('BatchBuilderComponent', () => {
      // ---------------------------------------------------------------------
 
      describe('Expanded transaction editor', () => {
-          const tx = { id: 'tx-1', transactionType: 'Payment', label: 'Payment', json: '{"TransactionType":"Payment"}' };
+          const tx = { id: 1, transactionType: 'Payment', label: 'Payment', json: '{"TransactionType":"Payment"}' };
 
           beforeEach(() => {
                component.transactions.set([tx]);
-               component.expandedTransactionId.set('tx-1');
+               component.expandedTransactionId.set(1);
                fixture.detectChanges();
           });
 
@@ -558,8 +560,8 @@ describe('BatchBuilderComponent', () => {
 
      describe('Advanced JSON array', () => {
           const txs = [
-               { id: 'tx-1', transactionType: 'Payment', label: 'Payment', json: '{"TransactionType":"Payment"}' },
-               { id: 'tx-2', transactionType: 'Payment', label: 'Payment', json: '{"TransactionType":"Payment"}' },
+               { id: 1, transactionType: 'Payment', label: 'Payment', json: '{"TransactionType":"Payment"}' },
+               { id: 2, transactionType: 'Payment', label: 'Payment', json: '{"TransactionType":"Payment"}' },
           ];
 
           beforeEach(() => {
@@ -718,10 +720,10 @@ describe('BatchBuilderComponent', () => {
                expect(btn.disabled).toBeTrue();
           });
 
-          it('should show "Preparing…" text when isPreparing is true', () => {
+          it('should show "PreparingÃ¢â‚¬Â¦" text when isPreparing is true', () => {
                component.isPreparing.set(true);
                fixture.detectChanges();
-               expect(fixture.nativeElement.textContent).toContain('Preparing…');
+               expect(fixture.nativeElement.textContent).toContain('PreparingÃ¢â‚¬Â¦');
           });
      });
 
@@ -827,7 +829,7 @@ describe('BatchBuilderComponent', () => {
 
      describe('innerTransactionsJson', () => {
           it('should return a JSON array string', () => {
-               component.transactions.set([{ id: 'tx-1', transactionType: 'Payment', label: 'Payment', json: '{"TransactionType":"Payment"}' }]);
+               component.transactions.set([{ id: 1, transactionType: 'Payment', label: 'Payment', json: '{"TransactionType":"Payment"}' }]);
                const json = component.innerTransactionsJson();
                expect(json).toContain('[');
                expect(json).toContain(']');
@@ -843,13 +845,13 @@ describe('BatchBuilderComponent', () => {
 
      describe('hasInvalidTransactionJson', () => {
           it('should return false when all transactions are valid', () => {
-               component.transactions.set([{ id: 'tx-1', transactionType: 'Payment', label: 'Payment', json: '{"TransactionType":"Payment"}' }]);
+               component.transactions.set([{ id: 1, transactionType: 'Payment', label: 'Payment', json: '{"TransactionType":"Payment"}' }]);
                spyOn(component, 'isTransactionJsonValid').and.returnValue(true);
                expect(component.hasInvalidTransactionJson()).toBeFalse();
           });
 
           it('should return true when any transaction is invalid', () => {
-               component.transactions.set([{ id: 'tx-1', transactionType: 'Payment', label: 'Payment', json: '{}' }]);
+               component.transactions.set([{ id: 1, transactionType: 'Payment', label: 'Payment', json: '{}' }]);
                spyOn(component, 'isTransactionJsonValid').and.returnValue(false);
                expect(component.hasInvalidTransactionJson()).toBeTrue();
           });
@@ -895,7 +897,7 @@ describe('BatchBuilderComponent', () => {
 
           it('should not add a transaction when at 8', () => {
                const txs = Array.from({ length: 8 }, (_, i) => ({
-                    id: `tx-${i}`,
+                    id: i + 1,
                     transactionType: 'Payment',
                     label: 'Payment',
                     json: '{}',
@@ -909,41 +911,41 @@ describe('BatchBuilderComponent', () => {
      describe('moveTransaction', () => {
           it('should move a transaction up', () => {
                component.transactions.set([
-                    { id: 'a', transactionType: 'Payment', label: 'A', json: '{}' },
-                    { id: 'b', transactionType: 'Payment', label: 'B', json: '{}' },
+                    { id: 1, transactionType: 'Payment', label: 'A', json: '{}' },
+                    { id: 2, transactionType: 'Payment', label: 'B', json: '{}' },
                ]);
                component.moveTransaction(1, -1);
-               expect(component.transactions()[0].id).toBe('b');
-               expect(component.transactions()[1].id).toBe('a');
+               expect(component.transactions()[0].id).toBe(2);
+               expect(component.transactions()[1].id).toBe(1);
           });
 
           it('should move a transaction down', () => {
                component.transactions.set([
-                    { id: 'a', transactionType: 'Payment', label: 'A', json: '{}' },
-                    { id: 'b', transactionType: 'Payment', label: 'B', json: '{}' },
+                    { id: 1, transactionType: 'Payment', label: 'A', json: '{}' },
+                    { id: 2, transactionType: 'Payment', label: 'B', json: '{}' },
                ]);
                component.moveTransaction(0, 1);
-               expect(component.transactions()[0].id).toBe('b');
-               expect(component.transactions()[1].id).toBe('a');
+               expect(component.transactions()[0].id).toBe(2);
+               expect(component.transactions()[1].id).toBe(1);
           });
 
           it('should not move when at the boundary', () => {
-               component.transactions.set([{ id: 'a', transactionType: 'Payment', label: 'A', json: '{}' }]);
+               component.transactions.set([{ id: 1, transactionType: 'Payment', label: 'A', json: '{}' }]);
                component.moveTransaction(0, -1);
-               expect(component.transactions()[0].id).toBe('a');
+               expect(component.transactions()[0].id).toBe(1);
           });
      });
 
      describe('duplicateTransaction', () => {
           it('should duplicate a transaction when under the limit', () => {
-               component.transactions.set([{ id: 'a', transactionType: 'Payment', label: 'A', json: '{}' }]);
+               component.transactions.set([{ id: 1, transactionType: 'Payment', label: 'A', json: '{}' }]);
                component.duplicateTransaction(0);
                expect(component.transactions().length).toBe(2);
           });
 
           it('should not duplicate when at 8', () => {
                const txs = Array.from({ length: 8 }, (_, i) => ({
-                    id: `tx-${i}`,
+                    id: i + 1,
                     transactionType: 'Payment',
                     label: 'Payment',
                     json: '{}',
@@ -956,13 +958,13 @@ describe('BatchBuilderComponent', () => {
 
      describe('toggleTransactionEditor', () => {
           it('should set expandedTransactionId to the given id', () => {
-               component.toggleTransactionEditor('tx-1');
-               expect(component.expandedTransactionId()).toBe('tx-1');
+               component.toggleTransactionEditor(1);
+               expect(component.expandedTransactionId()).toBe(1);
           });
 
           it('should clear expandedTransactionId when toggled again', () => {
-               component.toggleTransactionEditor('tx-1');
-               component.toggleTransactionEditor('tx-1');
+               component.toggleTransactionEditor(1);
+               component.toggleTransactionEditor(1);
                expect(component.expandedTransactionId()).toBeNull();
           });
      });
@@ -970,20 +972,20 @@ describe('BatchBuilderComponent', () => {
      describe('removeTransaction', () => {
           it('should remove the transaction at the given index', () => {
                component.transactions.set([
-                    { id: 'a', transactionType: 'Payment', label: 'A', json: '{}' },
-                    { id: 'b', transactionType: 'Payment', label: 'B', json: '{}' },
+                    { id: 1, transactionType: 'Payment', label: 'A', json: '{}' },
+                    { id: 2, transactionType: 'Payment', label: 'B', json: '{}' },
                ]);
                component.removeTransaction(0);
                expect(component.transactions().length).toBe(1);
-               expect(component.transactions()[0].id).toBe('b');
+               expect(component.transactions()[0].id).toBe(2);
           });
 
           it('should clear expandedTransactionId when removing the expanded transaction', () => {
                component.transactions.set([
-                    { id: 'a', transactionType: 'Payment', label: 'A', json: '{}' },
-                    { id: 'b', transactionType: 'Payment', label: 'B', json: '{}' },
+                    { id: 1, transactionType: 'Payment', label: 'A', json: '{}' },
+                    { id: 2, transactionType: 'Payment', label: 'B', json: '{}' },
                ]);
-               component.expandedTransactionId.set('a');
+               component.expandedTransactionId.set(1);
                component.removeTransaction(0);
                expect(component.expandedTransactionId()).toBeNull();
           });
@@ -991,7 +993,7 @@ describe('BatchBuilderComponent', () => {
 
      describe('formatTransaction', () => {
           it('should format the JSON at the given index', () => {
-               component.transactions.set([{ id: 'a', transactionType: 'Payment', label: 'A', json: '{"TransactionType":"Payment"}' }]);
+               component.transactions.set([{ id: 1, transactionType: 'Payment', label: 'A', json: '{"TransactionType":"Payment"}' }]);
                component.formatTransaction(0);
                expect(component.transactions()[0].json).toContain('  ');
           });
@@ -999,7 +1001,7 @@ describe('BatchBuilderComponent', () => {
 
      describe('onTransactionJsonChange', () => {
           it('should update the transaction json at the given index', () => {
-               component.transactions.set([{ id: 'a', transactionType: 'Payment', label: 'A', json: '{}' }]);
+               component.transactions.set([{ id: 1, transactionType: 'Payment', label: 'A', json: '{}' }]);
                component.onTransactionJsonChange(0, '{"TransactionType":"Payment"}');
                expect(component.transactions()[0].json).toBe('{"TransactionType":"Payment"}');
           });
@@ -1023,8 +1025,8 @@ describe('BatchBuilderComponent', () => {
      describe('formatAllTransactions', () => {
           it('should format all transaction JSON', () => {
                component.transactions.set([
-                    { id: 'a', transactionType: 'Payment', label: 'A', json: '{"TransactionType":"Payment"}' },
-                    { id: 'b', transactionType: 'Payment', label: 'B', json: '{"TransactionType":"Payment"}' },
+                    { id: 1, transactionType: 'Payment', label: 'A', json: '{"TransactionType":"Payment"}' },
+                    { id: 2, transactionType: 'Payment', label: 'B', json: '{"TransactionType":"Payment"}' },
                ]);
                component.formatAllTransactions();
                component.transactions().forEach((tx: any) => {
@@ -1095,23 +1097,23 @@ describe('BatchBuilderComponent', () => {
      describe('prepareBatch', () => {
           it('should set batchPreview on success', async () => {
                component.transactions.set([
-                    { id: 'tx-1', transactionType: 'Payment', label: 'Payment', json: '{"TransactionType":"Payment"}' },
-                    { id: 'tx-2', transactionType: 'Payment', label: 'Payment', json: '{"TransactionType":"Payment"}' },
+                    { id: 1, transactionType: 'Payment', label: 'Payment', json: '{"TransactionType":"Payment"}' },
+                    { id: 2, transactionType: 'Payment', label: 'Payment', json: '{"TransactionType":"Payment"}' },
                ]);
                await component.prepareBatch();
                expect(component.batchPreview()).toBeTruthy();
           });
 
           it('should set batchError when preparation fails', async () => {
-               component.transactions.set([{ id: 'tx-1', transactionType: 'Payment', label: 'Payment', json: 'invalid json' }]);
+               component.transactions.set([{ id: 1, transactionType: 'Payment', label: 'Payment', json: 'invalid json' }]);
                await component.prepareBatch();
                expect(component.batchError()).toBeTruthy();
           });
 
           it('should not throw when called with valid transactions', async () => {
                component.transactions.set([
-                    { id: 'tx-1', transactionType: 'Payment', label: 'Payment', json: '{"TransactionType":"Payment"}' },
-                    { id: 'tx-2', transactionType: 'Payment', label: 'Payment', json: '{"TransactionType":"Payment"}' },
+                    { id: 1, transactionType: 'Payment', label: 'Payment', json: '{"TransactionType":"Payment"}' },
+                    { id: 2, transactionType: 'Payment', label: 'Payment', json: '{"TransactionType":"Payment"}' },
                ]);
                await expectAsync(component.prepareBatch()).toBeResolved();
           });
@@ -1124,7 +1126,7 @@ describe('BatchBuilderComponent', () => {
      describe('Edge cases', () => {
           it('should handle 8 transactions at the limit', () => {
                const txs = Array.from({ length: 8 }, (_, i) => ({
-                    id: `tx-${i}`,
+                    id: i + 1,
                     transactionType: 'Payment',
                     label: 'Payment',
                     json: '{}',
@@ -1189,10 +1191,16 @@ describe('createBatchTransaction', () => {
           expect(() => createBatchTransaction(account, 'allOrNothing', JSON.stringify(Array(9).fill({ TransactionType: 'Payment' })))).toThrowError(/between 2 and 8/);
      });
 
-     it('rejects inner transaction fields managed by the batch builder', () => {
-          const input = JSON.stringify([{ TransactionType: 'Payment', Sequence: 1 }, { TransactionType: 'Payment' }]);
+     it('allows Sequence and TicketSequence on inner transactions', () => {
+          const input = JSON.stringify([
+               { TransactionType: 'NFTokenMint', TicketSequence: 123, Sequence: 0 },
+               { TransactionType: 'NFTokenCreateOffer', Sequence: 124, NFTokenID: 'A'.repeat(64), Amount: '1000000', Flags: 1 },
+          ]);
 
-          expect(() => createBatchTransaction(account, 'allOrNothing', input)).toThrowError(/Remove Sequence/);
+          const batch = createBatchTransaction(account, 'allOrNothing', input);
+          expect(batch.RawTransactions[0].RawTransaction.Sequence).toBe(0);
+          expect((batch.RawTransactions[0].RawTransaction as any).TicketSequence).toBe(123);
+          expect(batch.RawTransactions[1].RawTransaction.Sequence).toBe(124);
      });
 
      it('rejects nested batches and invalid inner flags', () => {

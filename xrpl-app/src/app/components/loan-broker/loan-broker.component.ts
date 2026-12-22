@@ -65,6 +65,7 @@ import { LoanBrokerRequirementsInfoComponent } from './ui-components/loan-broker
 import { ValidationErrorsComponent } from '../shared/validation-errors/validation-errors.component';
 import { InputIconsComponent } from '../shared/input-icons/input-icons.component';
 import { DomainIdValidatorService } from '../../services/shared/validators/domain-id-validator/domain-id-validator.service';
+import { TransactionOptionsSectionComponent } from '../shared/transaction-options-section/transaction-options-section.component';
 
 @Component({
      selector: 'app-loan-broker',
@@ -82,6 +83,7 @@ import { DomainIdValidatorService } from '../../services/shared/validators/domai
           TabMenuWithInfoComponent,
           WarningMessageComponent,
           TransactionOptionsComponent,
+          TransactionOptionsSectionComponent,
           LendingBrokerSetComponent,
           LendingBrokerModifyComponent,
           LendingBrokerDeleteComponent,
@@ -199,6 +201,19 @@ export class LoanBrokerComponent extends WalletDestinationBase implements OnInit
      public canCreateBroker = signal(false);
      public canCoverDeposit = signal(false);
      public canCoverClawback = signal(false);
+     private readonly credentialOptionsErrors = signal<string[]>([]);
+
+     onCredentialOptionsValidationChange(validation: { hasError: boolean; message: string; errors: string[] }) {
+          this.credentialOptionsErrors.set(validation.errors || []);
+          this.loanBrokerValidationErrors.update(errors => {
+               const base = errors.filter(error => !error.includes('Credential ID'));
+               return [...base, ...(validation.errors || [])];
+          });
+     }
+
+     onLoanBrokerValidationErrors(errors: string[]) {
+          this.loanBrokerValidationErrors.set([ ...errors.filter(error => !error.includes('Credential ID')), ...this.credentialOptionsErrors() ]);
+     }
 
      constructor(walletManager: WalletManagerService, transactionUiService: TransactionUiService, transactionDropdownService: TransactionDropdownService, walletDataService: WalletDataService, txEnvironmentService: TxEnvironmentService, copyUtilService: CopyUtilService, toastService: ToastService, acccountDataService: AcccountDataService, route: ActivatedRoute, storageService: StorageService) {
           super(walletManager, transactionUiService, transactionDropdownService, walletDataService, txEnvironmentService, copyUtilService, toastService, acccountDataService, route, storageService);
@@ -538,9 +553,11 @@ export class LoanBrokerComponent extends WalletDestinationBase implements OnInit
                case 'deleteBroker':
                     return this.canDeleteBroker();
                case 'coverWithdraw':
-                    return this.canCoverWithdraw();
+                    return this.canCoverWithdraw() && this.credentialOptionsErrors().length === 0;
                case 'coverDeposit':
-                    return this.loanBrokerStoreService.coverAction() === 'withdraw' ? this.canCoverWithdraw() : this.canCoverDeposit();
+                    return this.loanBrokerStoreService.coverAction() === 'withdraw'
+                         ? this.canCoverWithdraw() && this.credentialOptionsErrors().length === 0
+                         : this.canCoverDeposit();
                case 'coverClawback':
                     return this.canCoverClawback();
                default:

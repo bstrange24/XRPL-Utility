@@ -30,6 +30,10 @@ export interface NFtState {
      nftOwnerAddress: string;
      nfTokenMinterAddress: string;
      nfTokenIssuerAddress: string;
+     batchMode: 'allOrNothing' | 'onlyOne' | 'untilFailure' | 'independent';
+     burnWithBatch: boolean;
+     cancelOfferWithBatch: boolean;
+     sellWithBatch: boolean;
      existingNfts: any[];
      existingSellOffers: any[];
      existingBuyOffers: any[];
@@ -56,7 +60,7 @@ const initialState: NFtState = {
      issuerAddress: '',
      expiration: '',
      initialURI: 'https://ipfs.io/ipfs/bafybeigjro2d2tc43bgv7e4sxqg7f5jga7kjizbk7nnmmyhmq35dtz6deq',
-     nftCountField: '',
+     nftCountField: '1',
      enableExpirationDate: false,
      enableSellOnNftCreation: false,
      isNftOwner: false,
@@ -64,6 +68,10 @@ const initialState: NFtState = {
      nftOwnerAddress: '',
      nfTokenMinterAddress: '',
      nfTokenIssuerAddress: '',
+     batchMode: 'allOrNothing',
+     burnWithBatch: false,
+     cancelOfferWithBatch: false,
+     sellWithBatch: false,
      existingNfts: [],
      existingSellOffers: [],
      existingBuyOffers: [],
@@ -137,7 +145,11 @@ export const CreateNftStoreService = signalStore(
                     minterAddress: '',
                     issuerAddress: '',
                     initialURI: 'https://ipfs.io/ipfs/bafybeigjro2d2tc43bgv7e4sxqg7f5jga7kjizbk7nnmmyhmq35dtz6deq',
-                    nftCountField: '',
+                    nftCountField: '1',
+                    batchMode: 'allOrNothing',
+                    burnWithBatch: false,
+                    cancelOfferWithBatch: false,
+                    sellWithBatch: false,
                     destination: '',
                     nftIdSearchQuery: '',
                     outstandingNfts: '',

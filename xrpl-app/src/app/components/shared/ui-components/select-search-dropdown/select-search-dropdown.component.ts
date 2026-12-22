@@ -10,6 +10,10 @@ import { dropDownAnimation } from '../../../../services/utils/animations/animati
 export interface SelectItem {
      id: string;
      display: string;
+     label?: string;
+     secondaryLabel?: string;
+     brokerId?: string;
+     vaultId?: string;
      secondary?: string;
      subject?: string;
      expiration?: string;
@@ -24,6 +28,7 @@ export interface SelectItem {
      amount?: string;
      isCurrentCode?: boolean;
      isCurrentToken?: boolean;
+     isExpired?: boolean;
      group?: string;
      pending?: boolean;
      showSecondaryInInput?: boolean;
@@ -302,7 +307,7 @@ export class SelectSearchDropdownComponent implements AfterViewInit, OnDestroy {
 
      // Computed: CSS classes for the input based on validation state
      inputClasses = computed(() => {
-          const base = 'w-full bg-white border rounded-2xl px-3.5 py-3 text-sm ' + 'focus:outline-none focus:ring-0 focus:shadow-none transition-colors';
+          const base = 'w-full rounded-2xl border border-gray-200 px-4 py-3 pr-10 text-sm focus:border-green-500 focus:outline-none';
 
           // Always apply green focus border
           const focusBorder = 'focus:border-green-500';

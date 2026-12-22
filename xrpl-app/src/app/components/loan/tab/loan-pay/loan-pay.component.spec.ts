@@ -1,4 +1,5 @@
 import { ComponentFixture, TestBed } from '@angular/core/testing';
+import { By } from '@angular/platform-browser';
 
 import { LoanPayComponent } from './loan-pay.component';
 import { LUCIDE_ICONS, LucideIconProvider, icons } from 'lucide-angular';
@@ -247,26 +248,26 @@ describe('LendingPayComponent', () => {
      });
 
      // ---------------------------------------------------------------------
-     // Loan details card — visibility
+     // Loan details card â€” visibility
      // ---------------------------------------------------------------------
 
-     describe('Loan details card — visibility', () => {
+     describe('Loan details card â€” visibility', () => {
           it('should not render the loan details card when selectedLoanItem is null', () => {
-               component.selectedLoanItem.set(null);
+               spyOn(component, 'selectedLoanItem').and.returnValue(null);
                component.loanStoreService.setField('selectedLoanId', 'loan-1');
                fixture.detectChanges();
                expect(fixture.nativeElement.querySelector('.rounded-2xl.bg-gray-50')).toBeNull();
           });
 
           it('should not render the loan details card when selectedLoanId is empty', () => {
-               component.selectedLoanItem.set({ id: 'loan-1', display: 'Loan 1' } as any);
+               spyOn(component, 'selectedLoanItem').and.returnValue({ id: 'loan-1', display: 'Loan 1' } as any);
                component.loanStoreService.setField('selectedLoanId', '');
                fixture.detectChanges();
                expect(fixture.nativeElement.querySelector('.rounded-2xl.bg-gray-50')).toBeNull();
           });
 
           it('should render the loan details card when both are set', () => {
-               component.selectedLoanItem.set({ id: 'loan-1', display: 'Loan 1' } as any);
+               spyOn(component, 'selectedLoanItem').and.returnValue({ id: 'loan-1', display: 'Loan 1' } as any);
                component.loanStoreService.setField('selectedLoanId', 'loan-1');
                fixture.detectChanges();
                expect(fixture.nativeElement.querySelector('.rounded-2xl.bg-gray-50')).toBeTruthy();
@@ -274,12 +275,12 @@ describe('LendingPayComponent', () => {
      });
 
      // ---------------------------------------------------------------------
-     // Loan details card — content
+     // Loan details card â€” content
      // ---------------------------------------------------------------------
 
-     describe('Loan details card — content', () => {
+     describe('Loan details card â€” content', () => {
           beforeEach(() => {
-               component.selectedLoanItem.set({ id: 'loan-1', display: 'Loan 1' } as any);
+               spyOn(component, 'selectedLoanItem').and.returnValue({ id: 'loan-1', display: 'Loan 1' } as any);
                component.loanStoreService.setField('selectedLoanId', 'loan-1');
                fixture.detectChanges();
           });
@@ -294,31 +295,31 @@ describe('LendingPayComponent', () => {
           });
 
           it('should render the Broker ID label and value', () => {
-               component.selectedLoanBrokerId.set('rBroker123');
+               spyOn(component, 'selectedLoanBrokerId').and.returnValue('rBroker123');
                fixture.detectChanges();
                expect(fixture.nativeElement.textContent).toContain('Broker ID');
                expect(fixture.nativeElement.textContent).toContain('rBroker123');
           });
 
           it('should render the Principal Outstanding label and value', () => {
-               component.selectedLoanPrincipalOutstanding.set('100 XRP');
+               spyOn(component, 'selectedLoanPrincipalOutstanding').and.returnValue('100 XRP');
                fixture.detectChanges();
                expect(fixture.nativeElement.textContent).toContain('Principal Outstanding');
                expect(fixture.nativeElement.textContent).toContain('100 XRP');
           });
 
           it('should render the Owner label and value', () => {
-               component.selectedLoanOwner.set('rOwner123');
+               spyOn(component, 'selectedLoanOwner').and.returnValue('rOwner123');
                fixture.detectChanges();
                expect(fixture.nativeElement.textContent).toContain('Owner');
                expect(fixture.nativeElement.textContent).toContain('rOwner123');
           });
 
           it('should render the Payment Progress field when status is not closed and paymentRemaining is set', () => {
-               component.selectedLoanStatus.set('active');
-               component.selectedLoanPaymentRemaining.set(3);
-               component.selectedLoanPaymentTotal.set(10);
-               component.selectedLoanPaymentsMade.set(7);
+               spyOn(component, 'selectedLoanStatus').and.returnValue('active');
+               spyOn(component, 'selectedLoanPaymentRemaining').and.returnValue(3);
+               spyOn(component, 'selectedLoanPaymentTotal').and.returnValue(10);
+               spyOn(component, 'selectedLoanPaymentsMade').and.returnValue(7);
                fixture.detectChanges();
                expect(fixture.nativeElement.textContent).toContain('Payment Progress');
                expect(fixture.nativeElement.textContent).toContain('7 of 10 payments made');
@@ -326,17 +327,17 @@ describe('LendingPayComponent', () => {
           });
 
           it('should use singular "payment" when paymentRemaining is 1', () => {
-               component.selectedLoanStatus.set('active');
-               component.selectedLoanPaymentRemaining.set(1);
-               component.selectedLoanPaymentTotal.set(10);
-               component.selectedLoanPaymentsMade.set(9);
+               spyOn(component, 'selectedLoanStatus').and.returnValue('active');
+               spyOn(component, 'selectedLoanPaymentRemaining').and.returnValue(1);
+               spyOn(component, 'selectedLoanPaymentTotal').and.returnValue(10);
+               spyOn(component, 'selectedLoanPaymentsMade').and.returnValue(9);
                fixture.detectChanges();
                expect(fixture.nativeElement.textContent).toContain('1 payment remaining');
           });
 
           it('should not render Payment Progress when status is closed', () => {
-               component.selectedLoanStatus.set('closed');
-               component.selectedLoanPaymentRemaining.set(3);
+               spyOn(component, 'selectedLoanStatus').and.returnValue('closed');
+               spyOn(component, 'selectedLoanPaymentRemaining').and.returnValue(3);
                fixture.detectChanges();
                const labels = Array.from(fixture.nativeElement.querySelectorAll('.text-xs.text-gray-500'));
                const progressLabel = labels.find((l: any) => l.textContent.trim() === 'Payment Progress');
@@ -344,16 +345,16 @@ describe('LendingPayComponent', () => {
           });
 
           it('should render Next Payment Due when status is not closed and nextPaymentDue is set', () => {
-               component.selectedLoanStatus.set('active');
-               component.selectedLoanNextPaymentDue.set('2025-01-01');
+               spyOn(component, 'selectedLoanStatus').and.returnValue('active');
+               spyOn(component, 'selectedLoanNextPaymentDue').and.returnValue('2025-01-01');
                fixture.detectChanges();
                expect(fixture.nativeElement.textContent).toContain('Next Payment Due');
                expect(fixture.nativeElement.textContent).toContain('2025-01-01');
           });
 
           it('should not render Next Payment Due when status is closed', () => {
-               component.selectedLoanStatus.set('closed');
-               component.selectedLoanNextPaymentDue.set('2025-01-01');
+               spyOn(component, 'selectedLoanStatus').and.returnValue('closed');
+               spyOn(component, 'selectedLoanNextPaymentDue').and.returnValue('2025-01-01');
                fixture.detectChanges();
                const labels = Array.from(fixture.nativeElement.querySelectorAll('.text-xs.text-gray-500'));
                const dueLabel = labels.find((l: any) => l.textContent.trim() === 'Next Payment Due');
@@ -361,13 +362,13 @@ describe('LendingPayComponent', () => {
           });
 
           it('should render Counterparty field when set', () => {
-               component.selectedLoanCounterparty.set('rCounterparty');
+               spyOn(component, 'selectedLoanCounterparty').and.returnValue('rCounterparty');
                fixture.detectChanges();
                expect(fixture.nativeElement.textContent).toContain('Counterparty');
           });
 
           it('should not render Counterparty field when empty', () => {
-               component.selectedLoanCounterparty.set('');
+               spyOn(component, 'selectedLoanCounterparty').and.returnValue('');
                fixture.detectChanges();
                const labels = Array.from(fixture.nativeElement.querySelectorAll('.text-xs.text-gray-500'));
                const cpLabel = labels.find((l: any) => l.textContent.trim() === 'Counterparty');
@@ -375,14 +376,14 @@ describe('LendingPayComponent', () => {
           });
 
           it('should render Interest Rate field when set', () => {
-               component.selectedLoanInterestRate.set(5000);
+               spyOn(component, 'selectedLoanInterestRate').and.returnValue(5000);
                fixture.detectChanges();
                expect(fixture.nativeElement.textContent).toContain('Interest Rate');
                expect(fixture.nativeElement.textContent).toContain('5%');
           });
 
           it('should not render Interest Rate field when empty', () => {
-               component.selectedLoanInterestRate.set('');
+               spyOn(component, 'selectedLoanInterestRate').and.returnValue(0);
                fixture.detectChanges();
                const labels = Array.from(fixture.nativeElement.querySelectorAll('.text-xs.text-gray-500'));
                const irLabel = labels.find((l: any) => l.textContent.trim() === 'Interest Rate');
@@ -390,14 +391,14 @@ describe('LendingPayComponent', () => {
           });
 
           it('should render Remaining Balance field when set', () => {
-               component.selectedLoanRemainingBalance.set('50 XRP');
+               spyOn(component, 'selectedLoanRemainingBalance').and.returnValue('50 XRP');
                fixture.detectChanges();
                expect(fixture.nativeElement.textContent).toContain('Remaining Balance');
                expect(fixture.nativeElement.textContent).toContain('50 XRP');
           });
 
           it('should render Minimum Payment field when set', () => {
-               component.selectedLoanMinimumPayment.set('10 XRP');
+               spyOn(component, 'selectedLoanMinimumPayment').and.returnValue('10 XRP');
                fixture.detectChanges();
                expect(fixture.nativeElement.textContent).toContain('Minimum Payment (with interest)');
                expect(fixture.nativeElement.textContent).toContain('10 XRP');
@@ -406,7 +407,7 @@ describe('LendingPayComponent', () => {
           it('should render "Estimated late payment minimum" label for IOU late payment', () => {
                spyOn(component, 'isAssetIOU').and.returnValue(true);
                component.loanStoreService.setField('tfLoanLatePayment', true);
-               component.selectedLoanMinimumPayment.set('10 XRP');
+               spyOn(component, 'selectedLoanMinimumPayment').and.returnValue('10 XRP');
                fixture.detectChanges();
                expect(fixture.nativeElement.textContent).toContain('Estimated late payment minimum');
           });
@@ -414,7 +415,7 @@ describe('LendingPayComponent', () => {
           it('should render the late interest accrue hint for IOU late payment', () => {
                spyOn(component, 'isAssetIOU').and.returnValue(true);
                component.loanStoreService.setField('tfLoanLatePayment', true);
-               component.selectedLoanMinimumPayment.set('10 XRP');
+               spyOn(component, 'selectedLoanMinimumPayment').and.returnValue('10 XRP');
                fixture.detectChanges();
                expect(fixture.nativeElement.textContent).toContain(
                     'Late interest continues to accrue.'
@@ -436,13 +437,13 @@ describe('LendingPayComponent', () => {
 
      describe('Loan status badge', () => {
           beforeEach(() => {
-               component.selectedLoanItem.set({ id: 'loan-1', display: 'Loan 1' } as any);
+               spyOn(component, 'selectedLoanItem').and.returnValue({ id: 'loan-1', display: 'Loan 1' } as any);
                component.loanStoreService.setField('selectedLoanId', 'loan-1');
                fixture.detectChanges();
           });
 
           it('should render active status with green badge and heroCheckCircle icon', () => {
-               component.selectedLoanStatus.set('active');
+               spyOn(component, 'selectedLoanStatus').and.returnValue('active');
                fixture.detectChanges();
                const badge = fixture.nativeElement.querySelector('.bg-green-100');
                expect(badge).toBeTruthy();
@@ -452,7 +453,7 @@ describe('LendingPayComponent', () => {
           });
 
           it('should render defaulted status with red badge and heroExclamationTriangle icon', () => {
-               component.selectedLoanStatus.set('defaulted');
+               spyOn(component, 'selectedLoanStatus').and.returnValue('defaulted');
                fixture.detectChanges();
                const badge = fixture.nativeElement.querySelector('.bg-red-100');
                expect(badge).toBeTruthy();
@@ -462,7 +463,7 @@ describe('LendingPayComponent', () => {
           });
 
           it('should render impaired status with yellow badge and heroExclamationCircle icon', () => {
-               component.selectedLoanStatus.set('impaired');
+               spyOn(component, 'selectedLoanStatus').and.returnValue('impaired');
                fixture.detectChanges();
                const badge = fixture.nativeElement.querySelector('.bg-yellow-100');
                expect(badge).toBeTruthy();
@@ -472,7 +473,7 @@ describe('LendingPayComponent', () => {
           });
 
           it('should render closed status with gray badge and heroXCircle icon', () => {
-               component.selectedLoanStatus.set('closed');
+               spyOn(component, 'selectedLoanStatus').and.returnValue('closed');
                fixture.detectChanges();
                const badge = fixture.nativeElement.querySelector('.bg-gray-100');
                expect(badge).toBeTruthy();
@@ -488,7 +489,7 @@ describe('LendingPayComponent', () => {
 
      describe('Asset Type badge', () => {
           beforeEach(() => {
-               component.selectedLoanItem.set({ id: 'loan-1', display: 'Loan 1' } as any);
+               spyOn(component, 'selectedLoanItem').and.returnValue({ id: 'loan-1', display: 'Loan 1' } as any);
                component.loanStoreService.setField('selectedLoanId', 'loan-1');
                fixture.detectChanges();
           });
@@ -534,10 +535,10 @@ describe('LendingPayComponent', () => {
      });
 
      // ---------------------------------------------------------------------
-     // Payment amount field — visibility
+     // Payment amount field â€” visibility
      // ---------------------------------------------------------------------
 
-     describe('Payment amount field — visibility', () => {
+     describe('Payment amount field â€” visibility', () => {
           it('should not render the payment amount field when selectedLoanId is empty', () => {
                component.loanStoreService.setField('selectedLoanId', '');
                fixture.detectChanges();
@@ -552,10 +553,10 @@ describe('LendingPayComponent', () => {
      });
 
      // ---------------------------------------------------------------------
-     // Payment amount field — content
+     // Payment amount field â€” content
      // ---------------------------------------------------------------------
 
-     describe('Payment amount field — content', () => {
+     describe('Payment amount field â€” content', () => {
           beforeEach(() => {
                component.loanStoreService.setField('selectedLoanId', 'loan-1');
                fixture.detectChanges();
@@ -937,34 +938,34 @@ describe('LendingPayComponent', () => {
      });
 
      // ---------------------------------------------------------------------
-     // Handlers — additional
+     // Handlers â€” additional
      // ---------------------------------------------------------------------
 
      describe('handleLoanSearchQueryChange', () => {
           it('should update loanSearchQuery signal', () => {
                component.handleLoanSearchQueryChange('rBroker');
-               expect(component.loanSearchQuery()).toBe('rBroker');
+               expect((component as any).loanSearchQuery()).toBe('rBroker');
           });
 
           it('should handle empty string', () => {
                component.handleLoanSearchQueryChange('');
-               expect(component.loanSearchQuery()).toBe('');
+               expect((component as any).loanSearchQuery()).toBe('');
           });
      });
 
      describe('onLoanSearchValidationChange', () => {
           it('should update loanSearchValid signal to true', () => {
                component.onLoanSearchValidationChange(true);
-               expect(component.loanSearchValid()).toBeTrue();
+               expect((component as any).isLoanSearchValid()).toBeTrue();
           });
 
           it('should update loanSearchValid signal to false', () => {
                component.onLoanSearchValidationChange(false);
-               expect(component.loanSearchValid()).toBeFalse();
+               expect((component as any).isLoanSearchValid()).toBeFalse();
           });
      });
 
-     describe('onLoanSelected — additional', () => {
+     describe('onLoanSelected â€” additional', () => {
           it('should update selectedLoanItem signal', () => {
                component.onLoanSelected({ id: 'loan-1', display: 'Loan 1' } as any);
                expect(component.selectedLoanItem()).toEqual({ id: 'loan-1', display: 'Loan 1' } as any);
@@ -981,7 +982,7 @@ describe('LendingPayComponent', () => {
           });
      });
 
-     describe('selectFlag — additional', () => {
+     describe('selectFlag â€” additional', () => {
           it('should set tfLoanFullPayment when selecting it', () => {
                component.selectFlag('tfLoanFullPayment');
                expect(component.loanStoreService.setField).toHaveBeenCalledWith('tfLoanFullPayment', true);
@@ -1010,18 +1011,18 @@ describe('LendingPayComponent', () => {
 
      describe('Reactivity', () => {
           it('should react to selectedLoanItem changes', () => {
-               component.selectedLoanItem.set(null);
+               spyOn(component, 'selectedLoanItem').and.returnValue(null);
                component.loanStoreService.setField('selectedLoanId', 'loan-1');
                fixture.detectChanges();
                expect(fixture.nativeElement.querySelector('.rounded-2xl.bg-gray-50')).toBeNull();
 
-               component.selectedLoanItem.set({ id: 'loan-1', display: 'Loan 1' } as any);
+               spyOn(component, 'selectedLoanItem').and.returnValue({ id: 'loan-1', display: 'Loan 1' } as any);
                fixture.detectChanges();
                expect(fixture.nativeElement.querySelector('.rounded-2xl.bg-gray-50')).toBeTruthy();
           });
 
           it('should react to selectedLoanId changes', () => {
-               component.selectedLoanItem.set({ id: 'loan-1', display: 'Loan 1' } as any);
+               spyOn(component, 'selectedLoanItem').and.returnValue({ id: 'loan-1', display: 'Loan 1' } as any);
                component.loanStoreService.setField('selectedLoanId', '');
                fixture.detectChanges();
                expect(fixture.nativeElement.querySelector('.rounded-2xl.bg-gray-50')).toBeNull();
@@ -1032,21 +1033,21 @@ describe('LendingPayComponent', () => {
           });
 
           it('should react to selectedLoanStatus changes', () => {
-               component.selectedLoanItem.set({ id: 'loan-1', display: 'Loan 1' } as any);
+               spyOn(component, 'selectedLoanItem').and.returnValue({ id: 'loan-1', display: 'Loan 1' } as any);
                component.loanStoreService.setField('selectedLoanId', 'loan-1');
-               component.selectedLoanStatus.set('active');
+               spyOn(component, 'selectedLoanStatus').and.returnValue('active');
                fixture.detectChanges();
                expect(fixture.nativeElement.querySelector('.bg-green-100')).toBeTruthy();
 
-               component.selectedLoanStatus.set('defaulted');
+               spyOn(component, 'selectedLoanStatus').and.returnValue('defaulted');
                fixture.detectChanges();
                expect(fixture.nativeElement.querySelector('.bg-red-100')).toBeTruthy();
 
-               component.selectedLoanStatus.set('impaired');
+               spyOn(component, 'selectedLoanStatus').and.returnValue('impaired');
                fixture.detectChanges();
                expect(fixture.nativeElement.querySelector('.bg-yellow-100')).toBeTruthy();
 
-               component.selectedLoanStatus.set('closed');
+               spyOn(component, 'selectedLoanStatus').and.returnValue('closed');
                fixture.detectChanges();
                expect(fixture.nativeElement.querySelector('.bg-gray-100')).toBeTruthy();
           });
@@ -1091,30 +1092,30 @@ describe('LendingPayComponent', () => {
 
      describe('Edge cases', () => {
           it('should handle empty loanItems', () => {
-               component.loanItems.set([]);
+               spyOn(component, 'loanItems').and.returnValue([]);
                expect(() => fixture.detectChanges()).not.toThrow();
           });
 
           it('should handle undefined loanItems', () => {
-               component.loanItems.set(undefined);
+               spyOn(component, 'loanItems').and.returnValue(undefined as unknown as any[]);
                expect(() => fixture.detectChanges()).not.toThrow();
           });
 
           it('should handle null selectedLoanItem', () => {
-               component.selectedLoanItem.set(null);
+               spyOn(component, 'selectedLoanItem').and.returnValue(null);
                expect(() => fixture.detectChanges()).not.toThrow();
           });
 
           it('should handle very long Loan ID', () => {
-               component.selectedLoanItem.set({ id: 'loan-1', display: 'Loan 1' } as any);
+               spyOn(component, 'selectedLoanItem').and.returnValue({ id: 'loan-1', display: 'Loan 1' } as any);
                component.loanStoreService.setField('selectedLoanId', 'L'.repeat(100));
                expect(() => fixture.detectChanges()).not.toThrow();
           });
 
           it('should handle very long Owner address', () => {
-               component.selectedLoanItem.set({ id: 'loan-1', display: 'Loan 1' } as any);
+               spyOn(component, 'selectedLoanItem').and.returnValue({ id: 'loan-1', display: 'Loan 1' } as any);
                component.loanStoreService.setField('selectedLoanId', 'loan-1');
-               component.selectedLoanOwner.set('r' + 'a'.repeat(100));
+               spyOn(component, 'selectedLoanOwner').and.returnValue('r' + 'a'.repeat(100));
                expect(() => fixture.detectChanges()).not.toThrow();
           });
 

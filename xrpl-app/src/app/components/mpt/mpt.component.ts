@@ -59,6 +59,7 @@ import { XrplTransactionOrchestratorService } from '../../services/xrpl-transact
 import { PermissionedDomainStoreService } from '../../services/permissioned-domain/permissioned-domain-store/permissioned-domain-store.service';
 import { DomainIdValidatorService } from '../../services/shared/validators/domain-id-validator/domain-id-validator.service';
 import { ValidationErrorsComponent } from '../shared/validation-errors/validation-errors.component';
+import { CredentialStore } from '../../services/credentials/credential-store/credential-store.service';
 
 @Component({
      selector: 'app-mpt',
@@ -85,6 +86,7 @@ export class MptComponent extends WalletDestinationBase implements OnInit, OnDes
      public readonly permissionedDomainStoreService = inject(PermissionedDomainStoreService);
      public readonly domainIdValidatorService = inject(DomainIdValidatorService);
      public readonly confidentialKeyStore = inject(MptConfidentialKeyStoreService);
+     public readonly credentialStore = inject(CredentialStore);
      private readonly transactionOrchestrator = inject(XrplTransactionOrchestratorService);
      readonly confidentialCanSubmit = signal(false);
      readonly confidentialSubmitting = signal(false);
@@ -905,6 +907,12 @@ export class MptComponent extends WalletDestinationBase implements OnInit, OnDes
                const confidentialFee = String(Math.ceil(Number(env.fee) * 10));
                if (!Number.isFinite(Number(confidentialFee)) || Number(confidentialFee) <= 0) throw new Error('The network returned an invalid transaction fee.');
                tx.Fee = confidentialFee;
+               if (request.operation === 'send' && this.txUiService.wantsOptions()) {
+                    const credentialIds = this.credentialStore.credentialIDs();
+                    if (credentialIds.length > 0) {
+                         tx.CredentialIDs = [...credentialIds];
+                    }
+               }
                const lastLedgerSequence = env.ledgerInfo.lastIndex + AppConstants.LAST_LEDGER_ADD_TIME;
                tx.LastLedgerSequence = lastLedgerSequence;
                this.txUiService.setTxSignal(tx);

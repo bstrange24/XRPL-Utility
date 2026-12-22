@@ -6,15 +6,19 @@ import { heroInformationCircle } from '@ng-icons/heroicons/outline';
 import { LUCIDE_ICONS, LucideIconProvider, icons, LucideAngularComponent } from 'lucide-angular';
 
 import { DelegateRequirementInfoComponent } from './delegate-requirement-info.component';
+import { ThemeService } from '../../../../services/utils/theme/theme.service';
+import { BehaviorSubject } from 'rxjs';
 
 describe('DelegateRequirementInfoComponent', () => {
      let component: DelegateRequirementInfoComponent;
      let fixture: ComponentFixture<DelegateRequirementInfoComponent>;
+     let darkMode$: BehaviorSubject<boolean>;
 
      beforeEach(async () => {
+          darkMode$ = new BehaviorSubject(false);
           await TestBed.configureTestingModule({
                imports: [DelegateRequirementInfoComponent],
-               providers: [provideNoopAnimations(), provideIcons({ heroInformationCircle }), { provide: LUCIDE_ICONS, useValue: new LucideIconProvider(icons), multi: true }],
+               providers: [provideNoopAnimations(), { provide: ThemeService, useValue: { darkMode$ } }, provideIcons({ heroInformationCircle }), { provide: LUCIDE_ICONS, useValue: new LucideIconProvider(icons), multi: true }],
           }).compileComponents();
 
           fixture = TestBed.createComponent(DelegateRequirementInfoComponent);
@@ -201,31 +205,31 @@ describe('DelegateRequirementInfoComponent', () => {
 
      describe('isDark styling bindings', () => {
           it('should apply dark background to the toggle button when isDark is true', () => {
-               component.isDark.set(true);
+               darkMode$.next(true);
                fixture.detectChanges();
                expect(getToggleButton().style.background).toContain('rgb(17, 24, 39)');
           });
 
           it('should apply dark border color to the toggle button when isDark is true', () => {
-               component.isDark.set(true);
+               darkMode$.next(true);
                fixture.detectChanges();
                expect(getToggleButton().style.borderColor).toContain('rgb(51, 65, 85)');
           });
 
           it('should not apply dark background when isDark is false', () => {
-               component.isDark.set(false);
+               darkMode$.next(false);
                fixture.detectChanges();
                expect(getToggleButton().style.background).toBe('');
           });
 
           it('should not apply dark border color when isDark is false', () => {
-               component.isDark.set(false);
+               darkMode$.next(false);
                fixture.detectChanges();
                expect(getToggleButton().style.borderColor).toBe('');
           });
 
           it('should apply dark styles to inner sections when isDark is true', () => {
-               component.isDark.set(true);
+               darkMode$.next(true);
                fixture.detectChanges();
                const sections = fixture.nativeElement.querySelectorAll('section.rounded-2xl');
                expect(sections.length).toBeGreaterThan(0);
@@ -234,11 +238,11 @@ describe('DelegateRequirementInfoComponent', () => {
           });
 
           it('should react to isDark changes', () => {
-               component.isDark.set(true);
+               darkMode$.next(true);
                fixture.detectChanges();
                expect(getToggleButton().style.background).toContain('rgb(17, 24, 39)');
 
-               component.isDark.set(false);
+               darkMode$.next(false);
                fixture.detectChanges();
                expect(getToggleButton().style.background).toBe('');
           });
@@ -446,11 +450,11 @@ describe('DelegateRequirementInfoComponent', () => {
 
           it('should handle isDark toggling while collapsed', () => {
                component.isExpanded.set(false);
-               component.isDark.set(true);
+               darkMode$.next(true);
                fixture.detectChanges();
                expect(getToggleButton().style.background).toContain('rgb(17, 24, 39)');
 
-               component.isDark.set(false);
+               darkMode$.next(false);
                fixture.detectChanges();
                expect(getToggleButton().style.background).toBe('');
           });

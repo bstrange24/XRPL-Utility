@@ -812,8 +812,8 @@ describe('AccountDeleteFormComponent (template)', () => {
                fixture.detectChanges();
                spyOn(component, 'onOptionsValidationChange');
                const section = fixture.debugElement.query(By.directive(StubTransactionOptionsSectionComponent));
-               section.componentInstance.optionsValidationChange.emit({ hasError: true, errors: ['bad'] });
-               expect(component.onOptionsValidationChange).toHaveBeenCalledWith({ hasError: true, errors: ['bad'] });
+               section.componentInstance.optionsValidationChange.emit({ hasError: true, message: 'bad', errors: ['bad'] });
+               expect(component.onOptionsValidationChange).toHaveBeenCalledWith({ hasError: true, message: 'bad', errors: ['bad'] });
           });
 
           it('should react to wantsOptions signal changes from txUiService', () => {

@@ -1,24 +1,14 @@
 import { TestBed } from '@angular/core/testing';
 import { signal } from '@angular/core';
-import { TxEnvironmentService } from '../../transaction-environment/tx-environment.service';
-import { ValidationService } from '../../utils/validation/transaction-validation-rule.service';
-import { XrplTransactionService } from '../../xrpl-transactions/xrpl-transaction.service';
-import { TransactionUiService } from '../../transaction-ui/transaction-ui.service';
-import { ToastService } from '../../utils/toast/toast.service';
-import { TransactionOptionalFieldsService } from '../../transaction-optional-fields/transaction-optional-fields.service';
-import { SufficentAccountBalanceService } from '../../utils/sufficent-account-balance/sufficent-account-balance.service';
-import { XrplTransactionOrchestratorService } from '../../xrpl-transaction-orchestrator/xrpl-transaction-orchestrator.service';
-import { DidTransactionBuilderService } from '../did-transaction-builder/did-transaction-builder.service';
-import { DidUtilService } from '../did-util/did-util.service';
+import { DidUtilService } from './did-util.service';
 import { DidStoreService } from '../did-store/did-store.service';
-import { DidTransactionOrchestratorService } from '../did-transaction-orchestrator/did-transaction-orchestrator.service';
-import * as xrpl from 'xrpl';
-import { LogServiceService } from '../../shared/log-service/log-service.service';
+import { UtilsService } from '../../utils/util-service/utils.service';
 import { CopyUtilService } from '../../utils/copy-util/copy-util.service';
 import { DownloadUtilService } from '../../utils/download-util/download-util.service';
-import { UtilsService } from '../../utils/util-service/utils.service';
+import { ToastService } from '../../utils/toast/toast.service';
+import { TransactionUiService } from '../../transaction-ui/transaction-ui.service';
 import { WalletManagerService } from '../../wallets/manager/wallet-manager.service';
-import { AppConstants } from '../../../core/app.constants';
+import { LogServiceService } from '../../shared/log-service/log-service.service';
 
 // Mock Buffer globally
 beforeAll(() => {
@@ -34,7 +24,12 @@ beforeAll(() => {
                          return hex;
                     }
                     if (format === 'utf8') {
-                         return str;
+                         // decode hex string back to utf8
+                         let out = '';
+                         for (let i = 0; i < str.length; i += 2) {
+                              out += String.fromCharCode(parseInt(str.substr(i, 2), 16));
+                         }
+                         return out;
                     }
                     return str;
                },
@@ -58,217 +53,6 @@ beforeAll(() => {
      });
 });
 
-describe('DidTransactionOrchestratorService', () => {
-     let service: DidTransactionOrchestratorService;
-
-     let txEnvironmentServiceMock: jasmine.SpyObj<TxEnvironmentService>;
-     let validatorMock: jasmine.SpyObj<ValidationService>;
-     let xrplTransactionServiceMock: jasmine.SpyObj<XrplTransactionService>;
-     let txUiServiceMock: jasmine.SpyObj<TransactionUiService>;
-     let toastServiceMock: jasmine.SpyObj<ToastService>;
-     let transactionOptionalFieldsServiceMock: jasmine.SpyObj<TransactionOptionalFieldsService>;
-     let sufficentAccountBalanceServiceMock: jasmine.SpyObj<SufficentAccountBalanceService>;
-     let xrplTransactionOrchestratorServiceMock: jasmine.SpyObj<XrplTransactionOrchestratorService>;
-     let didTransactionBuilderServiceMock: jasmine.SpyObj<DidTransactionBuilderService>;
-     let didUtilServiceMock: jasmine.SpyObj<DidUtilService>;
-     let didStoreServiceMock: jasmine.SpyObj<typeof DidStoreService>;
-
-     const mockWallet = { address: 'rTestWallet', classicAddress: 'rTestWallet', seed: 'seed123' } as any;
-     const mockClient = {} as xrpl.Client;
-
-     const mockEnv = {
-          client: mockClient,
-          wallet: mockWallet,
-          accountInfo: { result: { account_data: { Sequence: 100 } } },
-          fee: '12',
-          ledgerInfo: { lastIndex: 5000 },
-     } as any;
-
-     const mockTxHash = 'txHash123';
-     const mockTx = {
-          TransactionType: 'DIDSet',
-          Account: 'rTestWallet',
-          Sequence: 100,
-          Fee: '12',
-     } as xrpl.DIDSet;
-
-     const mockDid = {
-          didDocumentData: '{"did":"did:example:123"}',
-          uriData: 'https://example.com/did',
-          didData: '{"did":"did:example:456"}',
-     };
-
-     const baseConfig = {
-          did: mockDid,
-          account: {},
-          txOptions: { isSimulateEnabled: false },
-          preFetchedEnv: null as any,
-          wallet: mockWallet,
-     };
-
-     beforeEach(() => {
-          txEnvironmentServiceMock = jasmine.createSpyObj('TxEnvironmentService', ['prepareTxEnvironment']);
-          validatorMock = jasmine.createSpyObj('ValidationService', ['validate']);
-          xrplTransactionServiceMock = jasmine.createSpyObj('XrplTransactionService', ['waitForFinalOutcome', 'processTxFinalResult', 'processTxError']);
-          txUiServiceMock = jasmine.createSpyObj('TransactionUiService', ['resetCurrentStepToIdle', 'clearAllOptionsAndMessages', 'setTxResultSignal']);
-          Object.defineProperty(txUiServiceMock, 'explorerUrl', {
-               value: signal('https://testnet.xrpl.org/'),
-               writable: true,
-          });
-
-          toastServiceMock = jasmine.createSpyObj('ToastService', ['success', 'error', 'info']);
-          transactionOptionalFieldsServiceMock = jasmine.createSpyObj('TransactionOptionalFieldsService', ['setTxOptionalFields']);
-          sufficentAccountBalanceServiceMock = jasmine.createSpyObj('SufficentAccountBalanceService', ['checkXrpBalance']);
-          xrplTransactionOrchestratorServiceMock = jasmine.createSpyObj('XrplTransactionOrchestratorService', ['executeTx']);
-          didTransactionBuilderServiceMock = jasmine.createSpyObj('DidTransactionBuilderService', ['buildDidSetTransaction', 'buildDidDeleteTransaction']);
-          didUtilServiceMock = jasmine.createSpyObj('DidUtilService', ['validateAndConvertDidJson', 'validateDidSetFields']);
-          didUtilServiceMock.validateDidSetFields.and.returnValue({ success: true });
-          didStoreServiceMock = jasmine.createSpyObj('DidStoreService', ['setField', 'getField']);
-
-          // Default successful returns
-          txEnvironmentServiceMock.prepareTxEnvironment.and.resolveTo(mockEnv);
-          validatorMock.validate.and.resolveTo([]);
-          sufficentAccountBalanceServiceMock.checkXrpBalance.and.resolveTo({
-               success: true,
-               error: '',
-          });
-          transactionOptionalFieldsServiceMock.setTxOptionalFields.and.resolveTo();
-          didTransactionBuilderServiceMock.buildDidSetTransaction.and.returnValue(mockTx);
-          didTransactionBuilderServiceMock.buildDidDeleteTransaction.and.returnValue({
-               ...mockTx,
-               TransactionType: 'DIDDelete',
-          } as xrpl.DIDDelete);
-
-          xrplTransactionOrchestratorServiceMock.executeTx.and.resolveTo({
-               success: true,
-               mode: 'submit',
-               hash: mockTxHash,
-               tx: mockTx,
-               response: { result: { hash: mockTxHash } },
-          } as any);
-
-          TestBed.configureTestingModule({
-               providers: [
-                    DidTransactionOrchestratorService,
-                    { provide: TxEnvironmentService, useValue: txEnvironmentServiceMock },
-                    { provide: ValidationService, useValue: validatorMock },
-                    { provide: XrplTransactionService, useValue: xrplTransactionServiceMock },
-                    { provide: TransactionUiService, useValue: txUiServiceMock },
-                    { provide: ToastService, useValue: toastServiceMock },
-                    { provide: TransactionOptionalFieldsService, useValue: transactionOptionalFieldsServiceMock },
-                    { provide: SufficentAccountBalanceService, useValue: sufficentAccountBalanceServiceMock },
-                    { provide: XrplTransactionOrchestratorService, useValue: xrplTransactionOrchestratorServiceMock },
-                    { provide: DidTransactionBuilderService, useValue: didTransactionBuilderServiceMock },
-                    { provide: DidUtilService, useValue: didUtilServiceMock },
-                    { provide: DidStoreService, useValue: didStoreServiceMock },
-               ],
-          });
-
-          service = TestBed.inject(DidTransactionOrchestratorService);
-     });
-
-     it('should create', () => {
-          expect(service).toBeTruthy();
-     });
-
-     describe('executeDidTx', () => {
-          it('should execute setDid successfully', async () => {
-               const result = await service.executeDidTx('setDid', baseConfig as any);
-               expect(result.success).toBeTrue();
-               expect(result.hash).toBe(mockTxHash);
-               expect(didTransactionBuilderServiceMock.buildDidSetTransaction).toHaveBeenCalled();
-          });
-
-          it('should execute deleteDid successfully', async () => {
-               const result = await service.executeDidTx('deleteDid', baseConfig as any);
-               expect(result.success).toBeTrue();
-               expect(didTransactionBuilderServiceMock.buildDidDeleteTransaction).toHaveBeenCalled();
-          });
-
-          it('should return validation error', async () => {
-               validatorMock.validate.and.resolveTo(['Error 1', 'Error 2']);
-               const result = await service.executeDidTx('setDid', baseConfig as any);
-               expect(result.success).toBeFalse();
-               expect(result.validationError).toBeTrue();
-          });
-
-          it('should handle insufficient balance', async () => {
-               sufficentAccountBalanceServiceMock.checkXrpBalance.and.resolveTo({
-                    success: false,
-                    error: 'Insufficient XRP balance',
-               });
-               const result = await service.executeDidTx('setDid', baseConfig as any);
-               expect(result.success).toBeFalse();
-          });
-
-          it('should handle execution error', async () => {
-               xrplTransactionOrchestratorServiceMock.executeTx.and.resolveTo({
-                    success: false,
-                    mode: 'submit',
-                    error: 'Tx failed',
-               } as any);
-               const result = await service.executeDidTx('setDid', baseConfig as any);
-               expect(result.success).toBeFalse();
-          });
-
-          it('should handle simulation mode', async () => {
-               xrplTransactionOrchestratorServiceMock.executeTx.and.resolveTo({
-                    success: true,
-                    mode: 'simulate',
-                    hash: mockTxHash,
-                    tx: mockTx,
-                    response: {},
-               } as any);
-
-               const simulateConfig = { ...baseConfig, txOptions: { isSimulateEnabled: true } };
-               const result = await service.executeDidTx('setDid', simulateConfig as any);
-               expect(result.success).toBeTrue();
-               expect(toastServiceMock.success).toHaveBeenCalled();
-          });
-
-          it('should handle prepareTxEnvironment failure', async () => {
-               txEnvironmentServiceMock.prepareTxEnvironment.and.rejectWith(new Error('Env failed'));
-               const result = await service.executeDidTx('setDid', baseConfig as any);
-               expect(result.success).toBeFalse();
-          });
-
-          it('should handle unknown transaction type', async () => {
-               const result = await service.executeDidTx('unknown' as any, baseConfig as any);
-               expect(result.success).toBeFalse();
-          });
-
-          it('should call optional fields service', async () => {
-               const configWithOptions = {
-                    ...baseConfig,
-                    txOptions: { isSimulateEnabled: false, memo: 'test' },
-               };
-               await service.executeDidTx('setDid', configWithOptions as any);
-               expect(transactionOptionalFieldsServiceMock.setTxOptionalFields).toHaveBeenCalled();
-          });
-     });
-
-     describe('handleSimulationSuccess', () => {
-          it('should handle setDid simulation', () => {
-               const result = service.handleSimulationSuccess('setDid', mockDid, mockTxHash);
-               expect(result.success).toBeTrue();
-          });
-
-          it('should handle deleteDid simulation', () => {
-               const result = service.handleSimulationSuccess('deleteDid', mockDid, mockTxHash);
-               expect(result.success).toBeTrue();
-          });
-     });
-
-     describe('Edge cases', () => {
-          it('should handle null did data', async () => {
-               const badConfig = { ...baseConfig, did: null };
-               const result = await service.executeDidTx('setDid', badConfig as any);
-               expect(result.success).toBeFalse();
-          });
-     });
-});
-
-// ==================== DidUtilService Tests ====================
 describe('DidUtilService', () => {
      let service: DidUtilService;
      let didStoreServiceMock: any;
@@ -279,7 +63,6 @@ describe('DidUtilService', () => {
      let txUiServiceMock: any;
      let walletManagerServiceMock: any;
      let logServiceMock: any;
-     let didSchema: any;
 
      const mockDidSchema = {
           type: 'object',
@@ -306,9 +89,14 @@ describe('DidUtilService', () => {
                stepMessage: jasmine.createSpy('stepMessage').and.returnValue(''),
           };
 
-          walletManagerServiceMock = {};
+          walletManagerServiceMock = {
+               getSelectedWallet: jasmine.createSpy('getSelectedWallet').and.returnValue({
+                    classicAddress: 'rClassicAddress',
+               }),
+               walletVm: signal({ address: 'rVmAddress' }),
+          };
+
           logServiceMock = { logObjects: jasmine.createSpy('logObjects') };
-          didSchema = mockDidSchema;
 
           TestBed.configureTestingModule({
                providers: [
@@ -331,6 +119,10 @@ describe('DidUtilService', () => {
           expect(service).toBeTruthy();
      });
 
+     // -------------------------
+     // getExistingDid
+     // -------------------------
+
      describe('getExistingDid', () => {
           const mockAccountObjects: any = {
                result: {
@@ -338,9 +130,9 @@ describe('DidUtilService', () => {
                          {
                               LedgerEntryType: 'DID',
                               index: 'did1',
-                              DIDDocument: '446f63756d656e74',
-                              Data: '44617461',
-                              URI: '557269',
+                              DIDDocument: '7b22646f63223a226578616d706c65227d', // {"doc":"example"}
+                              Data: '7b2264617461223a226578616d706c65227d', // {"data":"example"}
+                              URI: '7b22757269223a226578616d706c65227d', // {"uri":"example"}
                          },
                          {
                               LedgerEntryType: 'DID',
@@ -349,6 +141,10 @@ describe('DidUtilService', () => {
                               Data: undefined,
                               URI: undefined,
                          },
+                         {
+                              LedgerEntryType: 'AccountRoot',
+                              index: 'account1',
+                         },
                     ],
                },
           };
@@ -356,7 +152,39 @@ describe('DidUtilService', () => {
           it('should get existing DID objects and store them', () => {
                service.getExistingDid(mockAccountObjects);
                expect(didStoreServiceMock.setField).toHaveBeenCalledWith('existingDid', jasmine.any(Array));
-               expect(logServiceMock.logObjects).toHaveBeenCalled();
+               expect(logServiceMock.logObjects).toHaveBeenCalledWith('existingDid', jasmine.any(Array));
+          });
+
+          it('should filter to only DID ledger entry types', () => {
+               service.getExistingDid(mockAccountObjects);
+               const mapped = didStoreServiceMock.setField.calls.allArgs().find(([field]: any[]) => field === 'existingDid')?.[1];
+               expect(mapped.length).toBe(2);
+          });
+
+          it('should decode hex fields to utf8 and use N/A for missing', () => {
+               service.getExistingDid(mockAccountObjects);
+               const mapped = didStoreServiceMock.setField.calls.allArgs().find(([field]: any[]) => field === 'existingDid')?.[1];
+
+               expect(mapped[0].DIDDocument).toBe('{"doc":"example"}');
+               expect(mapped[0].Data).toBe('{"data":"example"}');
+               expect(mapped[0].URI).toBe('{"uri":"example"}');
+               expect(mapped[1].DIDDocument).toBe('N/A');
+               expect(mapped[1].Data).toBe('N/A');
+               expect(mapped[1].URI).toBe('N/A');
+          });
+
+          it('should sort mapped entries by index', () => {
+               const unsorted: any = {
+                    result: {
+                         account_objects: [
+                              { LedgerEntryType: 'DID', index: 'z', DIDDocument: undefined, Data: undefined, URI: undefined },
+                              { LedgerEntryType: 'DID', index: 'a', DIDDocument: undefined, Data: undefined, URI: undefined },
+                         ],
+                    },
+               };
+               service.getExistingDid(unsorted);
+               const mapped = didStoreServiceMock.setField.calls.allArgs().find(([field]: any[]) => field === 'existingDid')?.[1];
+               expect(mapped.map((m: any) => m.index)).toEqual(['a', 'z']);
           });
 
           it('should handle empty account objects', () => {
@@ -365,7 +193,22 @@ describe('DidUtilService', () => {
                expect(didStoreServiceMock.setField).toHaveBeenCalledWith('existingDid', []);
           });
 
-          it('should prefill DID fields once for update mode', () => {
+          it('should handle undefined account_objects', () => {
+               const undefinedObjects: any = { result: {} };
+               service.getExistingDid(undefinedObjects);
+               expect(didStoreServiceMock.setField).toHaveBeenCalledWith('existingDid', []);
+          });
+
+          it('should clear DID fields when there are no existing DIDs and fields are not dirty', () => {
+               didStoreServiceMock.didFieldsDirty.set(false);
+               service.getExistingDid({ result: { account_objects: [] } } as any);
+
+               expect(didStoreServiceMock.setField).toHaveBeenCalledWith('didDocumentData', '');
+               expect(didStoreServiceMock.setField).toHaveBeenCalledWith('uriData', '');
+               expect(didStoreServiceMock.setField).toHaveBeenCalledWith('didData', '');
+          });
+
+          it('should prefill DID fields when exactly one existing DID and fields are not dirty', () => {
                didStoreServiceMock.didFieldsDirty.set(false);
                const existingObjects: any = {
                     result: {
@@ -381,14 +224,72 @@ describe('DidUtilService', () => {
                     },
                };
                service.getExistingDid(existingObjects);
-               expect(didStoreServiceMock.setField).toHaveBeenCalledWith('didDocumentData', jasmine.any(String));
-               expect(didStoreServiceMock.setField).toHaveBeenCalledWith('uriData', jasmine.any(String));
-               expect(didStoreServiceMock.setField).toHaveBeenCalledWith('didData', jasmine.any(String));
+
+               expect(didStoreServiceMock.setField).toHaveBeenCalledWith('didDocumentData', '{"doc":"example"}');
+               expect(didStoreServiceMock.setField).toHaveBeenCalledWith('uriData', '{"uri":"example"}');
+               expect(didStoreServiceMock.setField).toHaveBeenCalledWith('didData', '{"data":"example"}');
+          });
+
+          it('should not prefill when didFieldsDirty is true', () => {
+               didStoreServiceMock.didFieldsDirty.set(true);
+               const existingObjects: any = {
+                    result: {
+                         account_objects: [
+                              {
+                                   LedgerEntryType: 'DID',
+                                   index: 'did1',
+                                   DIDDocument: '7b22646f63223a226578616d706c65227d',
+                                   Data: '7b2264617461223a226578616d706c65227d',
+                                   URI: '7b22757269223a226578616d706c65227d',
+                              },
+                         ],
+                    },
+               };
+               service.getExistingDid(existingObjects);
+
+               expect(didStoreServiceMock.setField).not.toHaveBeenCalledWith('didDocumentData', jasmine.any(String));
+               expect(didStoreServiceMock.setField).not.toHaveBeenCalledWith('uriData', jasmine.any(String));
+               expect(didStoreServiceMock.setField).not.toHaveBeenCalledWith('didData', jasmine.any(String));
+          });
+
+          it('should use empty string for N/A when prefilling single DID', () => {
+               didStoreServiceMock.didFieldsDirty.set(false);
+               const existingObjects: any = {
+                    result: {
+                         account_objects: [{ LedgerEntryType: 'DID', index: 'did1', DIDDocument: undefined, Data: undefined, URI: undefined }],
+                    },
+               };
+               service.getExistingDid(existingObjects);
+
+               expect(didStoreServiceMock.setField).toHaveBeenCalledWith('didDocumentData', '');
+               expect(didStoreServiceMock.setField).toHaveBeenCalledWith('uriData', '');
+               expect(didStoreServiceMock.setField).toHaveBeenCalledWith('didData', '');
+          });
+
+          it('should not prefill when there are multiple existing DIDs', () => {
+               didStoreServiceMock.didFieldsDirty.set(false);
+               const existingObjects: any = {
+                    result: {
+                         account_objects: [
+                              { LedgerEntryType: 'DID', index: 'did1', DIDDocument: '61', Data: '62', URI: '63' },
+                              { LedgerEntryType: 'DID', index: 'did2', DIDDocument: '64', Data: '65', URI: '66' },
+                         ],
+                    },
+               };
+               service.getExistingDid(existingObjects);
+
+               expect(didStoreServiceMock.setField).not.toHaveBeenCalledWith('didDocumentData', jasmine.any(String));
+               expect(didStoreServiceMock.setField).not.toHaveBeenCalledWith('uriData', jasmine.any(String));
+               expect(didStoreServiceMock.setField).not.toHaveBeenCalledWith('didData', jasmine.any(String));
           });
      });
 
+     // -------------------------
+     // onDidDataChange / onUriDataChange / onDidDocumentDataChange
+     // -------------------------
+
      describe('onDidDataChange', () => {
-          it('should update didData in store', () => {
+          it('should update didData in store and mark dirty', () => {
                service.onDidDataChange('{"test":"data"}');
                expect(didStoreServiceMock.setField).toHaveBeenCalledWith('didData', '{"test":"data"}');
                expect(didStoreServiceMock.setField).toHaveBeenCalledWith('didFieldsDirty', true);
@@ -396,78 +297,93 @@ describe('DidUtilService', () => {
      });
 
      describe('onUriDataChange', () => {
-          it('should update uriData in store', () => {
+          it('should update uriData in store and mark dirty', () => {
                service.onUriDataChange('{"uri":"test"}');
                expect(didStoreServiceMock.setField).toHaveBeenCalledWith('uriData', '{"uri":"test"}');
+               expect(didStoreServiceMock.setField).toHaveBeenCalledWith('didFieldsDirty', true);
           });
      });
 
      describe('onDidDocumentDataChange', () => {
-          it('should update didDocumentData in store', () => {
+          it('should update didDocumentData in store and mark dirty', () => {
                service.onDidDocumentDataChange('{"doc":"test"}');
                expect(didStoreServiceMock.setField).toHaveBeenCalledWith('didDocumentData', '{"doc":"test"}');
+               expect(didStoreServiceMock.setField).toHaveBeenCalledWith('didFieldsDirty', true);
           });
      });
+
+     // -------------------------
+     // clearJsonField
+     // -------------------------
 
      describe('clearJsonField', () => {
-          it('should clear document field', () => {
+          it('should clear document field and mark dirty', () => {
                service.clearJsonField('document');
                expect(didStoreServiceMock.setField).toHaveBeenCalledWith('didDocumentData', '');
+               expect(didStoreServiceMock.setField).toHaveBeenCalledWith('didFieldsDirty', true);
           });
 
-          it('should clear uri field', () => {
+          it('should clear uri field and mark dirty', () => {
                service.clearJsonField('uri');
                expect(didStoreServiceMock.setField).toHaveBeenCalledWith('uriData', '');
+               expect(didStoreServiceMock.setField).toHaveBeenCalledWith('didFieldsDirty', true);
           });
 
-          it('should clear data field', () => {
+          it('should clear data field and mark dirty', () => {
                service.clearJsonField('data');
                expect(didStoreServiceMock.setField).toHaveBeenCalledWith('didData', '');
+               expect(didStoreServiceMock.setField).toHaveBeenCalledWith('didFieldsDirty', true);
           });
      });
+
+     // -------------------------
+     // loadExampleData
+     // -------------------------
 
      describe('loadExampleData', () => {
           it('should populate valid example DID fields and mark them dirty', () => {
                service.loadExampleData();
+
                expect(didStoreServiceMock.setField).toHaveBeenCalledWith('didDocumentData', jasmine.any(String));
                expect(didStoreServiceMock.setField).toHaveBeenCalledWith('uriData', jasmine.any(String));
                expect(didStoreServiceMock.setField).toHaveBeenCalledWith('didData', jasmine.any(String));
                expect(didStoreServiceMock.setField).toHaveBeenCalledWith('didFieldsDirty', true);
 
-               const values = didStoreServiceMock.setField.calls.allArgs()
-                    .filter(([field]) => ['didDocumentData', 'uriData', 'didData'].includes(field))
-                    .map(([, value]) => value as string);
-               expect(values.every(value => new TextEncoder().encode(value).length <= 256)).toBeTrue();
+               const values = didStoreServiceMock.setField.calls
+                    .allArgs()
+                    .filter(([field]: any[]) => ['didDocumentData', 'uriData', 'didData'].includes(field))
+                    .map(([, value]: any[]) => value as string);
+               expect(values.every((value: string | undefined) => new TextEncoder().encode(value).length <= 256)).toBeTrue();
+          });
+
+          it('should include the wallet classicAddress in the example DID id', () => {
+               service.loadExampleData();
+               const didDocCall = didStoreServiceMock.setField.calls.allArgs().find(([field]: any[]) => field === 'didDocumentData');
+               expect(didDocCall?.[1]).toContain('did:xrpl:rClassicAddress');
+          });
+
+          it('should fall back to walletVm address when classicAddress is missing', () => {
+               walletManagerServiceMock.getSelectedWallet.and.returnValue({});
+               walletManagerServiceMock.walletVm = signal({ address: 'rVmAddress' });
+
+               service.loadExampleData();
+               const didDocCall = didStoreServiceMock.setField.calls.allArgs().find(([field]: any[]) => field === 'didDocumentData');
+               expect(didDocCall?.[1]).toContain('did:xrpl:rVmAddress');
+          });
+
+          it('should fall back to rExampleAccount when no wallet address is available', () => {
+               walletManagerServiceMock.getSelectedWallet.and.returnValue(null);
+               walletManagerServiceMock.walletVm = signal(null);
+
+               service.loadExampleData();
+               const didDocCall = didStoreServiceMock.setField.calls.allArgs().find(([field]: any[]) => field === 'didDocumentData');
+               expect(didDocCall?.[1]).toContain('did:xrpl:rExampleAccount');
           });
      });
 
-     describe('DID field validation', () => {
-          it('should reject an empty DIDSet', () => {
-               const result = service.validateDidSetFields({}, mockDidSchema);
-               expect(result.success).toBeFalse();
-               expect(result.errors).toContain('at least one');
-          });
-
-          it('should reject an over-limit UTF-8 field', () => {
-               const result = service.validateDidSetFields({ didDocumentData: JSON.stringify({ data: '😀'.repeat(70) }) }, mockDidSchema);
-               expect(result.success).toBeFalse();
-               expect(result.errors).toContain('256-byte');
-          });
-
-          it('should accept at least one valid DID field', () => {
-               const result = service.validateDidSetFields({ uriData: '{"ipfs":"example"}' }, mockDidSchema);
-               expect(result.success).toBeTrue();
-          });
-
-          it('should reject invalid DID JSON data', () => {
-               const result = service.validateDidSetFields({ didData: '{"invalid":true}' }, {
-                    type: 'object',
-                    required: ['@context', 'id'],
-                    properties: {},
-               });
-               expect(result.success).toBeFalse();
-          });
-     });
+     // -------------------------
+     // button labels
+     // -------------------------
 
      describe('Button labels', () => {
           it('should return "Set DID" when idle', () => {
@@ -491,7 +407,117 @@ describe('DidUtilService', () => {
                txUiServiceMock.stepMessage.and.returnValue('Processing...');
                expect(service.setDidButtonLabel()).toBe('Processing...');
           });
+
+          it('should return step message for deleteDidButtonLabel when not idle', () => {
+               txUiServiceMock.currentStep.set('processing');
+               txUiServiceMock.stepMessage.and.returnValue('Processing...');
+               expect(service.deleteDidButtonLabel()).toBe('Processing...');
+          });
      });
+
+     // -------------------------
+     // validateDidSetFields
+     // -------------------------
+
+     describe('validateDidSetFields', () => {
+          it('should reject an empty DIDSet', () => {
+               const result = service.validateDidSetFields({}, mockDidSchema);
+               expect(result.success).toBeFalse();
+               expect(result.errors).toContain('at least one');
+          });
+
+          it('should reject when all fields are whitespace', () => {
+               const result = service.validateDidSetFields({ didDocumentData: '   ', uriData: '  ', didData: '   ' }, mockDidSchema);
+               expect(result.success).toBeFalse();
+               expect(result.errors).toContain('at least one');
+          });
+
+          it('should reject an over-limit UTF-8 field', () => {
+               const result = service.validateDidSetFields({ didDocumentData: JSON.stringify({ data: '😀'.repeat(70) }) }, mockDidSchema);
+               expect(result.success).toBeFalse();
+               expect(result.errors).toContain('256-byte');
+          });
+
+          it('should reject an over-limit uriData field', () => {
+               const result = service.validateDidSetFields({ uriData: JSON.stringify({ data: 'a'.repeat(300) }) }, mockDidSchema);
+               expect(result.success).toBeFalse();
+               expect(result.errors).toContain('URI Data exceeds the 256-byte limit');
+          });
+
+          it('should reject an over-limit didData field', () => {
+               const result = service.validateDidSetFields({ didData: JSON.stringify({ data: 'a'.repeat(300) }) }, mockDidSchema);
+               expect(result.success).toBeFalse();
+               expect(result.errors).toContain('DID Data exceeds the 256-byte limit');
+          });
+
+          it('should reject invalid JSON in didDocumentData', () => {
+               const result = service.validateDidSetFields({ didDocumentData: 'not json' }, mockDidSchema);
+               expect(result.success).toBeFalse();
+               expect(result.errors).toContain('Invalid JSON in DID Document');
+          });
+
+          it('should reject invalid JSON in uriData', () => {
+               const result = service.validateDidSetFields({ uriData: '{invalid' }, mockDidSchema);
+               expect(result.success).toBeFalse();
+               expect(result.errors).toContain('Invalid JSON in URI Data');
+          });
+
+          it('should reject non-object JSON in didDocumentData', () => {
+               const result = service.validateDidSetFields({ didDocumentData: '"just a string"' }, mockDidSchema);
+               expect(result.success).toBeFalse();
+               expect(result.errors).toContain('DID Document must be a JSON object');
+          });
+
+          it('should reject array JSON in uriData', () => {
+               const result = service.validateDidSetFields({ uriData: '[1,2,3]' }, mockDidSchema);
+               expect(result.success).toBeFalse();
+               expect(result.errors).toContain('URI Data must be a JSON object');
+          });
+
+          it('should reject null JSON in didDocumentData', () => {
+               const result = service.validateDidSetFields({ didDocumentData: 'null' }, mockDidSchema);
+               expect(result.success).toBeFalse();
+               expect(result.errors).toContain('DID Document must be a JSON object');
+          });
+
+          it('should accept at least one valid DID field', () => {
+               const result = service.validateDidSetFields({ uriData: '{"ipfs":"example"}' }, mockDidSchema);
+               expect(result.success).toBeTrue();
+          });
+
+          it('should accept a valid didDocumentData JSON object', () => {
+               const result = service.validateDidSetFields({ didDocumentData: '{"@context":"https://www.w3.org/ns/did/v1","id":"did:xrpl:test"}' }, mockDidSchema);
+               expect(result.success).toBeTrue();
+          });
+
+          it('should reject invalid didData according to schema', () => {
+               const strictSchema = {
+                    type: 'object',
+                    required: ['@context', 'id'],
+                    properties: {},
+               };
+               const result = service.validateDidSetFields({ didData: '{"invalid":true}' }, strictSchema);
+               expect(result.success).toBeFalse();
+          });
+
+          it('should accept valid didData according to schema and return hex', () => {
+               const strictSchema = {
+                    type: 'object',
+                    required: ['@context', 'id'],
+                    properties: {
+                         '@context': { type: 'string' },
+                         id: { type: 'string' },
+                    },
+               };
+               const result = service.validateDidSetFields({ didData: JSON.stringify({ '@context': 'https://www.w3.org/ns/did/v1', id: 'did:xrpl:test' }) }, strictSchema);
+               expect(result.success).toBeTrue();
+               expect(result.hexData).toBeDefined();
+          });
+     });
+
+     // -------------------------
+     // validateAndConvertDidJson
+     // -------------------------
 
      describe('validateAndConvertDidJson', () => {
           const strictDidSchema = {
@@ -509,18 +535,42 @@ describe('DidUtilService', () => {
                id: 'did:xrpl:test:rTest',
           };
 
+          it('should accept a valid single DID document and return hex', () => {
+               const result = service.validateAndConvertDidJson(JSON.stringify(validDidJson), strictDidSchema);
+               expect(result.success).toBeTrue();
+               expect(result.hexData).toBeDefined();
+          });
+
+          it('should accept an array of valid DID documents and return hex', () => {
+               const result = service.validateAndConvertDidJson(JSON.stringify([validDidJson, validDidJson]), strictDidSchema);
+               expect(result.success).toBeTrue();
+               expect(result.hexData).toBeDefined();
+          });
+
           it('should return error for invalid DID document', () => {
                const invalidDid = { invalid: 'object' };
                const result = service.validateAndConvertDidJson(JSON.stringify(invalidDid), strictDidSchema);
                expect(result.success).toBeFalse();
+               expect(result.errors).toContain('DID JSON invalid');
           });
 
           it('should return error for invalid DID document in array', () => {
                const invalidArray = [{ invalid: 'object' }, validDidJson];
                const result = service.validateAndConvertDidJson(JSON.stringify(invalidArray), strictDidSchema);
                expect(result.success).toBeFalse();
+               expect(result.errors).toContain('Document 0 invalid');
+          });
+
+          it('should return error for invalid JSON syntax', () => {
+               const result = service.validateAndConvertDidJson('{not valid json', strictDidSchema);
+               expect(result.success).toBeFalse();
+               expect(result.errors).toContain('Invalid JSON');
           });
      });
+
+     // -------------------------
+     // jsonToHex / hexTojson
+     // -------------------------
 
      describe('jsonToHex', () => {
           it('should convert object to hex', () => {
@@ -528,13 +578,13 @@ describe('DidUtilService', () => {
                const result = service.jsonToHex(obj);
                expect(result).toBeDefined();
                expect(typeof result).toBe('string');
+               expect(result).toBe('7b2274657374223a2264617461227d');
           });
 
           it('should convert string to hex', () => {
                const str = '{"test":"data"}';
                const result = service.jsonToHex(str);
-               expect(result).toBeDefined();
-               expect(typeof result).toBe('string');
+               expect(result).toBe('7b2274657374223a2264617461227d');
           });
      });
 
@@ -542,258 +592,14 @@ describe('DidUtilService', () => {
           it('should convert hex to JSON string', () => {
                const hex = '7b2274657374223a2264617461227d';
                const result = service.hexTojson(hex);
-               expect(result).toBeDefined();
+               expect(result).toBe('{"test":"data"}');
           });
 
-          it('should convert object to hex then back to JSON', () => {
+          it('should round-trip object through jsonToHex then hexTojson', () => {
                const obj = { test: 'data' };
                const hex = service.jsonToHex(obj);
                const result = service.hexTojson(hex);
-               expect(result).toBeDefined();
+               expect(JSON.parse(result)).toEqual(obj);
           });
      });
 });
-
-// import { TestBed } from '@angular/core/testing';
-// import { signal } from '@angular/core';
-// import { TxEnvironmentService } from '../../transaction-environment/tx-environment.service';
-// import { ValidationService } from '../../utils/validation/transaction-validation-rule.service';
-// import { XrplTransactionService } from '../../xrpl-transactions/xrpl-transaction.service';
-// import { TransactionUiService } from '../../transaction-ui/transaction-ui.service';
-// import { ToastService } from '../../utils/toast/toast.service';
-// import { TransactionOptionalFieldsService } from '../../transaction-optional-fields/transaction-optional-fields.service';
-// import { SufficentAccountBalanceService } from '../../utils/sufficent-account-balance/sufficent-account-balance.service';
-// import { XrplTransactionOrchestratorService } from '../../xrpl-transaction-orchestrator/xrpl-transaction-orchestrator.service';
-// import { DidTransactionBuilderService } from '../did-transaction-builder/did-transaction-builder.service';
-// import { DidUtilService } from '../did-util/did-util.service';
-// import { DidStoreService } from '../did-store/did-store.service';
-// import { DidTransactionOrchestratorService } from '../did-transaction-orchestrator/did-transaction-orchestrator.service';
-// import * as xrpl from 'xrpl';
-
-// // Mock Performance API
-// beforeAll(() => {
-//      const mockPerformance = {
-//           mark: jasmine.createSpy('mark'),
-//           measure: jasmine.createSpy('measure'),
-//           clearMarks: jasmine.createSpy('clearMarks'),
-//           clearMeasures: jasmine.createSpy('clearMeasures'),
-//           getEntriesByName: jasmine.createSpy('getEntriesByName').and.returnValue([{ duration: 123.45 } as PerformanceEntry]),
-//      };
-//      Object.defineProperty(window, 'performance', {
-//           value: mockPerformance,
-//           configurable: true,
-//           writable: true,
-//      });
-// });
-
-// describe('DidTransactionOrchestratorService', () => {
-//      let service: DidTransactionOrchestratorService;
-
-//      let txEnvironmentServiceMock: jasmine.SpyObj<TxEnvironmentService>;
-//      let validatorMock: jasmine.SpyObj<ValidationService>;
-//      let xrplTransactionServiceMock: jasmine.SpyObj<XrplTransactionService>;
-//      let txUiServiceMock: jasmine.SpyObj<TransactionUiService>;
-//      let toastServiceMock: jasmine.SpyObj<ToastService>;
-//      let transactionOptionalFieldsServiceMock: jasmine.SpyObj<TransactionOptionalFieldsService>;
-//      let sufficentAccountBalanceServiceMock: jasmine.SpyObj<SufficentAccountBalanceService>;
-//      let xrplTransactionOrchestratorServiceMock: jasmine.SpyObj<XrplTransactionOrchestratorService>;
-//      let didTransactionBuilderServiceMock: jasmine.SpyObj<DidTransactionBuilderService>;
-//      let didUtilServiceMock: jasmine.SpyObj<DidUtilService>;
-//      let didStoreServiceMock: jasmine.SpyObj<typeof DidStoreService>;
-
-//      const mockWallet = { address: 'rTestWallet', classicAddress: 'rTestWallet', seed: 'seed123' } as any;
-//      const mockClient = {} as xrpl.Client; // minimal - real type has many props
-
-//      const mockEnv = {
-//           client: mockClient,
-//           wallet: mockWallet,
-//           accountInfo: { result: { account_data: { Sequence: 100 } } },
-//           fee: '12',
-//           ledgerInfo: { lastIndex: 5000 },
-//      } as any;
-
-//      const mockTxHash = 'txHash123';
-//      const mockTx = {
-//           TransactionType: 'DIDSet',
-//           Account: 'rTestWallet',
-//           Sequence: 100,
-//           Fee: '12',
-//      } as xrpl.DIDSet;
-
-//      const mockDid = {
-//           didDocumentData: '{"did":"did:example:123"}',
-//           uriData: 'https://example.com/did',
-//           didData: '{"did":"did:example:456"}',
-//      };
-
-//      const baseConfig = {
-//           did: mockDid,
-//           account: {},
-//           txOptions: { isSimulateEnabled: false },
-//           preFetchedEnv: null as any,
-//           wallet: mockWallet,
-//      };
-
-//      beforeEach(() => {
-//           txEnvironmentServiceMock = jasmine.createSpyObj('TxEnvironmentService', ['prepareTxEnvironment']);
-//           validatorMock = jasmine.createSpyObj('ValidationService', ['validate']);
-//           xrplTransactionServiceMock = jasmine.createSpyObj('XrplTransactionService', ['waitForFinalOutcome', 'processTxFinalResult', 'processTxError']);
-//           txUiServiceMock = jasmine.createSpyObj('TransactionUiService', ['resetCurrentStepToIdle', 'clearAllOptionsAndMessages', 'setTxResultSignal']);
-//           Object.defineProperty(txUiServiceMock, 'explorerUrl', {
-//                value: signal('https://testnet.xrpl.org/'),
-//                writable: true,
-//           });
-
-//           toastServiceMock = jasmine.createSpyObj('ToastService', ['success', 'error', 'info']);
-//           transactionOptionalFieldsServiceMock = jasmine.createSpyObj('TransactionOptionalFieldsService', ['setTxOptionalFields']);
-//           sufficentAccountBalanceServiceMock = jasmine.createSpyObj('SufficentAccountBalanceService', ['checkXrpBalance']);
-//           xrplTransactionOrchestratorServiceMock = jasmine.createSpyObj('XrplTransactionOrchestratorService', ['executeTx']);
-//           didTransactionBuilderServiceMock = jasmine.createSpyObj('DidTransactionBuilderService', ['buildDidSetTransaction', 'buildDidDeleteTransaction']);
-//           didUtilServiceMock = jasmine.createSpyObj('DidUtilService', ['validateAndConvertDidJson']);
-//           didStoreServiceMock = jasmine.createSpyObj('DidStoreService', ['setField', 'getField']);
-
-//           // Default successful returns
-//           txEnvironmentServiceMock.prepareTxEnvironment.and.resolveTo(mockEnv);
-//           validatorMock.validate.and.resolveTo([]);
-//           sufficentAccountBalanceServiceMock.checkXrpBalance.and.resolveTo({
-//                success: true,
-//                error: '',
-//           });
-//           transactionOptionalFieldsServiceMock.setTxOptionalFields.and.resolveTo();
-//           didTransactionBuilderServiceMock.buildDidSetTransaction.and.returnValue(mockTx);
-//           didTransactionBuilderServiceMock.buildDidDeleteTransaction.and.returnValue({
-//                ...mockTx,
-//                TransactionType: 'DIDDelete',
-//           } as xrpl.DIDDelete);
-
-//           // Full orchestrator response shape
-//           xrplTransactionOrchestratorServiceMock.executeTx.and.resolveTo({
-//                success: true,
-//                mode: 'submit',
-//                hash: mockTxHash,
-//                tx: mockTx,
-//                response: { result: { hash: mockTxHash } },
-//           } as any);
-
-//           TestBed.configureTestingModule({
-//                providers: [
-//                     DidTransactionOrchestratorService,
-//                     { provide: TxEnvironmentService, useValue: txEnvironmentServiceMock },
-//                     { provide: ValidationService, useValue: validatorMock },
-//                     { provide: XrplTransactionService, useValue: xrplTransactionServiceMock },
-//                     { provide: TransactionUiService, useValue: txUiServiceMock },
-//                     { provide: ToastService, useValue: toastServiceMock },
-//                     { provide: TransactionOptionalFieldsService, useValue: transactionOptionalFieldsServiceMock },
-//                     { provide: SufficentAccountBalanceService, useValue: sufficentAccountBalanceServiceMock },
-//                     { provide: XrplTransactionOrchestratorService, useValue: xrplTransactionOrchestratorServiceMock },
-//                     { provide: DidTransactionBuilderService, useValue: didTransactionBuilderServiceMock },
-//                     { provide: DidUtilService, useValue: didUtilServiceMock },
-//                     { provide: DidStoreService, useValue: didStoreServiceMock },
-//                ],
-//           });
-
-//           service = TestBed.inject(DidTransactionOrchestratorService);
-//      });
-
-//      it('should create', () => {
-//           expect(service).toBeTruthy();
-//      });
-
-//      describe('executeDidTx', () => {
-//           it('should execute setDid successfully', async () => {
-//                const result = await service.executeDidTx('setDid', baseConfig as any);
-//                expect(result.success).toBeTrue();
-//                expect(result.hash).toBe(mockTxHash);
-//                expect(didTransactionBuilderServiceMock.buildDidSetTransaction).toHaveBeenCalled();
-//           });
-
-//           it('should execute deleteDid successfully', async () => {
-//                const result = await service.executeDidTx('deleteDid', baseConfig as any);
-//                expect(result.success).toBeTrue();
-//                expect(didTransactionBuilderServiceMock.buildDidDeleteTransaction).toHaveBeenCalled();
-//           });
-
-//           it('should return validation error', async () => {
-//                validatorMock.validate.and.resolveTo(['Error 1', 'Error 2']);
-//                const result = await service.executeDidTx('setDid', baseConfig as any);
-//                expect(result.success).toBeFalse();
-//                expect(result.validationError).toBeTrue();
-//           });
-
-//           it('should handle insufficient balance', async () => {
-//                sufficentAccountBalanceServiceMock.checkXrpBalance.and.resolveTo({
-//                     success: false,
-//                     error: 'Insufficient XRP balance',
-//                });
-//                const result = await service.executeDidTx('setDid', baseConfig as any);
-//                expect(result.success).toBeFalse();
-//           });
-
-//           it('should handle execution error', async () => {
-//                xrplTransactionOrchestratorServiceMock.executeTx.and.resolveTo({
-//                     success: false,
-//                     mode: 'submit',
-//                     error: 'Tx failed',
-//                } as any);
-
-//                const result = await service.executeDidTx('setDid', baseConfig as any);
-//                expect(result.success).toBeFalse();
-//           });
-
-//           it('should handle simulation mode', async () => {
-//                xrplTransactionOrchestratorServiceMock.executeTx.and.resolveTo({
-//                     success: true,
-//                     mode: 'simulate',
-//                     hash: mockTxHash,
-//                     tx: mockTx,
-//                     response: {},
-//                } as any);
-
-//                const simulateConfig = { ...baseConfig, txOptions: { isSimulateEnabled: true } };
-//                const result = await service.executeDidTx('setDid', simulateConfig as any);
-
-//                expect(result.success).toBeTrue();
-//                expect(toastServiceMock.success).toHaveBeenCalled();
-//           });
-
-//           it('should handle prepareTxEnvironment failure', async () => {
-//                txEnvironmentServiceMock.prepareTxEnvironment.and.rejectWith(new Error('Env failed'));
-//                const result = await service.executeDidTx('setDid', baseConfig as any);
-//                expect(result.success).toBeFalse();
-//           });
-
-//           it('should handle unknown transaction type', async () => {
-//                const result = await service.executeDidTx('unknown' as any, baseConfig as any);
-//                expect(result.success).toBeFalse();
-//           });
-
-//           it('should call optional fields service', async () => {
-//                const configWithOptions = {
-//                     ...baseConfig,
-//                     txOptions: { isSimulateEnabled: false, memo: 'test' },
-//                };
-//                await service.executeDidTx('setDid', configWithOptions as any);
-//                expect(transactionOptionalFieldsServiceMock.setTxOptionalFields).toHaveBeenCalled();
-//           });
-//      });
-
-//      describe('handleSimulationSuccess', () => {
-//           it('should handle setDid simulation', () => {
-//                const result = service.handleSimulationSuccess('setDid', mockDid, mockTxHash);
-//                expect(result.success).toBeTrue();
-//           });
-
-//           it('should handle deleteDid simulation', () => {
-//                const result = service.handleSimulationSuccess('deleteDid', mockDid, mockTxHash);
-//                expect(result.success).toBeTrue();
-//           });
-//      });
-
-//      describe('Edge cases', () => {
-//           it('should handle null did data', async () => {
-//                const badConfig = { ...baseConfig, did: null };
-//                const result = await service.executeDidTx('setDid', badConfig as any);
-//                expect(result.success).toBeFalse();
-//           });
-//      });
-// });

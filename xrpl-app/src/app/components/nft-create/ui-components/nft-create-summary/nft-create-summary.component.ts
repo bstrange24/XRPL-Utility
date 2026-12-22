@@ -27,7 +27,7 @@ const NFT_SUMMARY_CONFIG: SummaryTextConfig = {
 };
 
 type SortKey = 'id' | 'taxon' | 'sequence' | 'transferFee';
-type NftQuickFilterKey = 'all' | 'hasUri' | 'noUri' | 'hasTransferFee' | 'noTransferFee';
+type NftQuickFilterKey = 'all' | 'hasUri' | 'noUri' | 'hasTransferFee' | 'noTransferFee' | 'nonXrp';
 
 @Component({
      selector: 'app-nft-create-summary',
@@ -77,12 +77,13 @@ export class NftCreateSummaryComponent {
      ];
 
      // Quick Filter Options
-     quickFilters: { key: 'all' | 'hasUri' | 'noUri' | 'hasTransferFee' | 'noTransferFee'; label: string; icon: string; color: string }[] = [
+     quickFilters: { key: 'all' | 'hasUri' | 'noUri' | 'hasTransferFee' | 'noTransferFee' | 'nonXrp'; label: string; icon: string; color: string }[] = [
           { key: 'all', label: 'All', icon: 'heroSquares2x2', color: 'blue' },
           { key: 'hasUri', label: 'Has URI', icon: 'heroLink', color: 'green' },
           { key: 'noUri', label: 'No URI', icon: 'heroLinkSlash', color: 'gray' },
           { key: 'hasTransferFee', label: 'Has Transfer Fee', icon: 'heroCurrencyDollar', color: 'purple' },
           { key: 'noTransferFee', label: 'No Transfer Fee', icon: 'heroXMark', color: 'amber' },
+          { key: 'nonXrp', label: 'Non XRP', icon: 'heroCurrencyDollar', color: 'blue' },
      ];
 
      explorerUrl = this.txUiService.explorerUrl;
@@ -129,6 +130,8 @@ export class NftCreateSummaryComponent {
                               return this.hasTransferFee(nft);
                          case 'noTransferFee':
                               return this.hasNoTransferFee(nft);
+                         case 'nonXrp':
+                              return !this.hasOnlyXrpFlag(nft);
                          default:
                               return true;
                     }
@@ -250,6 +253,13 @@ export class NftCreateSummaryComponent {
           return Number.isNaN(fee) || fee === 0;
      }
 
+     private hasOnlyXrpFlag(nft: any): boolean {
+          const flags = Array.isArray(nft.flags)
+               ? nft.flags.join(',')
+               : String(nft.flags ?? '');
+          return flags.toLowerCase().includes('onlyxrpnft') || flags.toLowerCase().includes('only xrp');
+     }
+
      getQuickFilterClass(filterKey: string): string {
           const isActive = this.activeQuickFilter() === filterKey;
 
@@ -271,6 +281,9 @@ export class NftCreateSummaryComponent {
                case 'noTransferFee':
                     baseClass = 'btn-filter-amber';
                     break;
+               case 'nonXrp':
+                    baseClass = 'btn-filter-blue';
+                    break;
                default:
                     baseClass = 'btn-filter-blue';
           }
@@ -286,7 +299,7 @@ export class NftCreateSummaryComponent {
           this.searchQuery.set(value);
      }
 
-     setQuickFilter(filter: 'all' | 'hasUri' | 'noUri' | 'hasTransferFee' | 'noTransferFee') {
+     setQuickFilter(filter: 'all' | 'hasUri' | 'noUri' | 'hasTransferFee' | 'noTransferFee' | 'nonXrp') {
           this.activeQuickFilter.set(filter);
      }
 
