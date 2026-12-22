@@ -78,8 +78,10 @@ export class TransactionOptionalFieldsService extends PerformanceBaseComponent {
                if (invoiceIdInput && invoiceIdInput !== '') {
                     tx.InvoiceID = invoiceIdInput;
                }
+          }
 
-               const credentialIdTransactionTypes = new Set([
+          const credentialIdTransactionTypes = new Set([
+                    'sendXrp',
                     'deleteAccount',
                     'finishEscrow',
                     'claimPaymentChannel',
@@ -87,18 +89,11 @@ export class TransactionOptionalFieldsService extends PerformanceBaseComponent {
                     'coverWithdraw',
                     'confidentialMpt',
                ]);
-               if (this.txUiService.wantsOptions() && credentialIdTransactionTypes.has(txType)) {
-                    const credentialIds = this.credentialStore.credentialIDs();
-                    if (credentialIds.length > 0) {
-                         tx.CredentialIDs = [...credentialIds];
-                    }
+          if (this.txUiService.wantsOptions() && credentialIdTransactionTypes.has(txType)) {
+               const credentialIds = this.credentialStore.credentialIDs();
+               if (credentialIds.length > 0) {
+                    tx.CredentialIDs = [...credentialIds];
                }
-
-               const credentials = this.credentialStore.credentialIDs();
-               if (credentials && credentials.length > 0) {
-                    tx.CredentialIDs = credentials;
-               }
-
           }
 
           if (txType === 'sendXrp' || txType === 'issueCurrency') {

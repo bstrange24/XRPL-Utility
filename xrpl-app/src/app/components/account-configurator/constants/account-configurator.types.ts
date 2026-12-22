@@ -161,6 +161,7 @@ export interface AccountConfiguratorState {
      signers: any;
      masterKeyDisabled: boolean;
      depositAuthAddresses: any;
+     existingDepositAuthAddresses: string[];
      depositAuthEnabled: boolean;
      isdepositAuthAddress: boolean;
      depositAuthAddress: string;

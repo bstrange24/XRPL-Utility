@@ -38,6 +38,8 @@ describe('TransactionOptionsSectionComponent', () => {
 
           credentialStore = {
                uri: signal(''),
+               existingCredentials: signal([]),
+               subjectCredentials: signal([]),
                credentialSubjectExpirationDate: signal(''),
                enableExpirationDate: signal(false),
                credentialID: signal(''),
@@ -58,6 +60,7 @@ describe('TransactionOptionsSectionComponent', () => {
 
           credentialUtilService = {
                setCredentialUri: jasmine.createSpy('setCredentialUri'),
+               isCredentialAccepted: jasmine.createSpy('isCredentialAccepted').and.callFake((credential: any) => (credential.Flags & 65536) !== 0),
           };
 
           permissionedDomainStoreService = {
@@ -122,6 +125,7 @@ describe('TransactionOptionsSectionComponent', () => {
      it('should recognize Credential ID tabs for all destination-with-deposit-auth transaction flows', () => {
            const tabs = ['finishEscrow', 'claimPaymentChannel', 'withdrawlVault', 'coverWithdraw', 'confidentialMpt'];
            tabs.forEach(tab => expect(component.isCredentialIdTab(tab)).toBeTrue());
+           expect(component.isCredentialIdTab('sendXrp')).toBeFalse();
            expect(component.isCredentialIdTab('deleteAccount')).toBeFalse();
            expect(component.isCredentialIdTab('createEscrow')).toBeFalse();
       });
@@ -133,6 +137,26 @@ describe('TransactionOptionsSectionComponent', () => {
             component.newCredentialId.set('9CE0AE487C01021509E3E0A8EAA3486CD0D3C2299C686A8C7C308A3A2041F891');
             expect(component.isEnteredCredentialIdInvalid()).toBeFalse();
        });
+
+      it('should distinguish accepted, unaccepted, and missing Credential IDs', () => {
+            const acceptedId = '9CE0AE487C01021509E3E0A8EAA3486CD0D3C2299C686A8C7C308A3A2041F891';
+            const unacceptedId = '5EBED5F8E4684E787EE3AED8F697B5C5F75202B2A1873F942656A83AC8AF04EA';
+            credentialStore.subjectCredentials.set([
+                 { index: acceptedId, Flags: 65536 },
+                 { index: unacceptedId, Flags: 0 },
+            ]);
+
+            expect(component.getCredentialAcceptanceStatus(acceptedId)).toBe('accepted');
+            expect(component.getCredentialAcceptanceStatus(unacceptedId)).toBe('notAccepted');
+            expect(component.getCredentialAcceptanceStatus('1111111111111111111111111111111111111111111111111111111111111111')).toBe('notFound');
+            expect(component.getCredentialAcceptanceError(unacceptedId)).toContain('has not been accepted');
+       });
+
+      it('should detect expired ledger credentials', () => {
+            const expiredRippleTime = 1;
+            expect(component.isLedgerCredentialExpired({ Expiration: expiredRippleTime })).toBeTrue();
+            expect(component.isLedgerCredentialExpired({ Expiration: 0 })).toBeFalse();
+      });
 
      describe('Input properties', () => {
           it('should accept activeTab input', () => {

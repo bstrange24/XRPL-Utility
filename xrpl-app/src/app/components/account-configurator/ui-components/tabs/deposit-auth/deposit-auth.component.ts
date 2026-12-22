@@ -247,7 +247,13 @@ export class DepositAuthComponent {
      }
 
      clearFields() {
-          this.accountConfiguratorStoreService.setField('depositAuthAddresses', [{ account: '' }]);
+          const existingAddresses = this.accountConfiguratorStoreService.existingDepositAuthAddresses();
+          this.accountConfiguratorStoreService.setField(
+               'depositAuthAddresses',
+               existingAddresses.length > 0
+                    ? existingAddresses.map(account => ({ account }))
+                    : [{ account: '' }]
+          );
           this.accountConfiguratorStoreService.setField('authorizeCredentialDrafts', []);
           this.accountConfiguratorStoreService.setField('unauthorizeCredentials', []);
           this.hasUserInteracted.set(false);

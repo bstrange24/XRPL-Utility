@@ -33,6 +33,7 @@ describe('DepositAuthComponent', () => {
 
           accountConfiguratorStoreService = {
                depositAuthAddresses: signal(mockDepositAuthAddresses),
+               existingDepositAuthAddresses: signal([]),
                authorizeCredentials: signal([]),
                authorizeCredentialDrafts: signal([]),
                unauthorizeCredentials: signal([]),
@@ -310,6 +311,23 @@ describe('DepositAuthComponent', () => {
                expect(component.hasUserInteracted()).toBeFalse();
                expect(component.touchedFields().size).toBe(0);
           });
+
+           it('should preserve ledger-existing Deposit Authorization addresses when clear fields is used', () => {
+                accountConfiguratorStoreService.existingDepositAuthAddresses.set(['rExisting1', 'rExisting2']);
+                accountConfiguratorStoreService.depositAuthAddresses.set([
+                     { account: 'rExisting1' },
+                     { account: 'rExisting2' },
+                     { account: 'rUnsaved' },
+                ]);
+                accountConfiguratorStoreService.setField = jasmine.createSpy('setField');
+
+                component.clearFields();
+
+                expect(accountConfiguratorStoreService.setField).toHaveBeenCalledWith('depositAuthAddresses', [
+                     { account: 'rExisting1' },
+                     { account: 'rExisting2' },
+                ]);
+           });
 
           it('should compute address validation and duplicate states', () => {
                const address = 'rHb9CJAWyB4rj91VRWn96DkukG4bwdtyTh';

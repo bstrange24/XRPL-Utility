@@ -38,6 +38,7 @@ const initialState: AccountConfiguratorState = {
      SignerWeight: 1,
      signers: [{ Account: '', seed: '', SignerWeight: 1 }],
      depositAuthAddresses: [{ Account: '', seed: '', SignerWeight: 1 }],
+     existingDepositAuthAddresses: [],
      masterKeyDisabled: false,
      depositAuthEnabled: false,
      isdepositAuthAddress: false,

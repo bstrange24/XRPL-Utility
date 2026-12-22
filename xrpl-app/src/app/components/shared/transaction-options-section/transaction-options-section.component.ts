@@ -31,6 +31,7 @@ import { ThemeService } from '../../../services/utils/theme/theme.service';
 import { toSignal } from '@angular/core/rxjs-interop';
 import { VaultStoreService } from '../../../services/vault/vault-store/vault-store.service';
 import * as xrpl from 'xrpl';
+import { XrplService } from '../../../services/xrpl-services/xrpl.service';
 
 @Component({
      selector: 'app-transaction-options-section',
@@ -42,6 +43,7 @@ import * as xrpl from 'xrpl';
 })
 export class TransactionOptionsSectionComponent {
      private readonly themeService = inject(ThemeService);
+     private readonly xrplService = inject(XrplService);
      readonly isDark = toSignal(this.themeService.darkMode$, { initialValue: false });
      public readonly txUiService = inject(TransactionUiService);
      public readonly utilsService = inject(UtilsService);
@@ -127,6 +129,8 @@ export class TransactionOptionsSectionComponent {
      showPaymentOptionsHelper = signal(false);
      showIssueCurrencyHelper = signal(false);
      showDeleteOptionsHelper = signal(false);
+     readonly authorizeCredentialAcceptance = signal<Record<string, 'accepted' | 'notAccepted' | 'expired' | 'notFound' | 'checking'>>({});
+     readonly credentialAcceptanceStatus = signal<Record<string, 'accepted' | 'notAccepted' | 'expired' | 'notFound' | 'checking'>>({});
 
      isCredentialIdTab(tab: string): boolean {
           return ['finishEscrow', 'claimPaymentChannel', 'withdrawlVault', 'coverWithdraw', 'confidentialMpt'].includes(tab);
@@ -139,6 +143,13 @@ export class TransactionOptionsSectionComponent {
                     message: this.optionsErrorMessage(),
                     errors: this.optionsErrorMessages(),
                });
+          });
+
+          effect(() => {
+               const id = this.newCredentialId();
+               if (/^[A-Fa-f0-9]{64}$/.test(id.trim())) {
+                    void this.validateCredentialIdAcceptance(id.trim());
+               }
           });
      }
 
@@ -156,7 +167,11 @@ export class TransactionOptionsSectionComponent {
 
           if (!id) return false;
 
-          return !this.isEnteredCredentialIdInvalid();
+          if (this.isEnteredCredentialIdInvalid()) return false;
+          if (this.activeTab() === 'sendXrp' || this.activeTab() === 'finishEscrow' || this.activeTab() === 'claimPaymentChannel' || this.activeTab() === 'withdrawlVault' || this.activeTab() === 'coverWithdraw' || this.activeTab() === 'confidentialMpt' || this.activeTab() === 'deleteAccount') {
+               return this.getCredentialAcceptanceStatus(id) === 'accepted';
+          }
+          return true;
      });
 
      addCredentialId() {
@@ -173,6 +188,7 @@ export class TransactionOptionsSectionComponent {
 
           const currentIds = this.credentialStore.credentialIDs();
           this.credentialStore.setField('credentialIDs', [...currentIds, newId]);
+          void this.validateCredentialIdAcceptance(newId);
           this.newCredentialId.set('');
      }
 
@@ -198,6 +214,7 @@ export class TransactionOptionsSectionComponent {
           const updatedIds = [...currentIds];
           updatedIds[index] = newValue;
           this.credentialStore.setField('credentialIDs', updatedIds);
+          void this.validateCredentialIdAcceptance(newValue);
      }
 
      addDepositAuthCredential(kind: string) {
@@ -206,8 +223,10 @@ export class TransactionOptionsSectionComponent {
           if (credentials.length >= 8) return;
           this.accountConfiguratorStoreService.setField(field, [
                ...credentials,
-               { Credential: { Issuer: '', CredentialType: '' } },
-          ]);
+               kind === 'authorize'
+                    ? { Credential: { Issuer: '', CredentialType: '' }, Subject: '' }
+                    : { Credential: { Issuer: '', CredentialType: '' } },
+          ] as any);
      }
 
      removeDepositAuthCredential(kind: string, index: number) {
@@ -216,14 +235,17 @@ export class TransactionOptionsSectionComponent {
           this.accountConfiguratorStoreService.setField(field, credentials.filter((_, i) => i !== index));
      }
 
-     updateDepositAuthCredential(kind: string, index: number, part: 'Issuer' | 'CredentialType', value: string) {
+     updateDepositAuthCredential(kind: string, index: number, part: 'Issuer' | 'CredentialType' | 'Subject', value: string) {
           const field = kind === 'authorize' ? 'authorizeCredentialDrafts' : 'unauthorizeCredentials';
-          const credentials = (this.accountConfiguratorStoreService[field]() as xrpl.AuthorizeCredential[]).map((credential, i) =>
-               i === index
-                    ? { Credential: { ...credential.Credential, [part]: value.trim() } }
-                    : credential
-          );
+          const credentials = (this.accountConfiguratorStoreService[field]() as any[]).map((credential, i) => {
+               if (i !== index) return credential;
+               if (part === 'Subject') return { ...credential, Subject: value.trim() };
+               return { ...credential, Credential: { ...credential.Credential, [part]: value.trim() } };
+          });
           this.accountConfiguratorStoreService.setField(field, credentials);
+          if (kind === 'authorize') {
+               void this.validateAuthorizeCredentialAcceptance(credentials[index]);
+          }
      }
 
      isDepositAuthCredentialIssuerInvalid(credential: xrpl.AuthorizeCredential): boolean {
@@ -235,10 +257,155 @@ export class TransactionOptionsSectionComponent {
           return !!type && !/^[A-Fa-f0-9]{1,64}$/.test(type);
      }
 
+     xrplIsValidAddress(address: string): boolean {
+          return !!address && xrpl.isValidAddress(address);
+     }
+
+     getCredentialAcceptanceStatus(id: string): 'accepted' | 'notAccepted' | 'expired' | 'notFound' | 'checking' | 'invalid' {
+          const trimmed = id?.trim();
+          if (!trimmed) return 'invalid';
+          if (!/^[A-Fa-f0-9]{64}$/.test(trimmed)) return 'invalid';
+          const liveStatus = this.credentialAcceptanceStatus()[trimmed.toUpperCase()];
+          if (liveStatus) return liveStatus;
+
+          const existing = (this.credentialStore.existingCredentials?.() ?? []) as any[];
+          const subject = (this.credentialStore.subjectCredentials?.() ?? []) as any[];
+          const credential = [...existing, ...subject].find(item =>
+               String(item?.index ?? '').toUpperCase() === trimmed.toUpperCase()
+          );
+          if (!credential) return 'checking';
+          if (this.isLedgerCredentialExpired(credential)) return 'expired';
+          return this.credentialUtilService.isCredentialAccepted(credential) ? 'accepted' : 'notAccepted';
+     }
+
+     isLedgerCredentialExpired(credential: any): boolean {
+          const expiration = Number(credential?.Expiration);
+          if (!Number.isFinite(expiration) || expiration <= 0) return false;
+          const rippleEpochSeconds = 946684800;
+          return rippleEpochSeconds + expiration <= Date.now() / 1000;
+     }
+
+     async validateCredentialIdAcceptance(id: string): Promise<void> {
+          const trimmed = id?.trim();
+          if (!trimmed) return;
+          const key = trimmed.toUpperCase();
+          if (!/^[A-Fa-f0-9]{64}$/.test(trimmed)) {
+               this.credentialAcceptanceStatus.update(values => ({ ...values, [key]: 'notFound' }));
+               return;
+          }
+          this.credentialAcceptanceStatus.update(values => ({ ...values, [key]: 'checking' }));
+          try {
+               const client = await this.xrplService.getClient();
+               const response = await client.request({
+                    command: 'ledger_entry',
+                    index: trimmed,
+                    ledger_index: 'validated',
+               } as any);
+               const node = (response as any).result?.node ?? (response as any).node ?? null;
+               if (!node || node.LedgerEntryType !== 'Credential') {
+                    this.credentialAcceptanceStatus.update(values => ({ ...values, [key]: 'notFound' }));
+                    return;
+               }
+               if (this.isLedgerCredentialExpired(node)) {
+                    this.credentialAcceptanceStatus.update(values => ({ ...values, [key]: 'expired' }));
+               } else if ((Number(node.Flags ?? 0) & 65536) !== 0) {
+                    this.credentialAcceptanceStatus.update(values => ({ ...values, [key]: 'accepted' }));
+               } else {
+                    this.credentialAcceptanceStatus.update(values => ({ ...values, [key]: 'notAccepted' }));
+               }
+          } catch {
+               this.credentialAcceptanceStatus.update(values => ({ ...values, [key]: 'notFound' }));
+          }
+     }
+
+     isCredentialIdAcceptedInvalid(id: string): boolean {
+          const status = this.getCredentialAcceptanceStatus(id);
+           return status === 'notAccepted' || status === 'expired' || status === 'notFound';
+      }
+
+     getCredentialAcceptanceError(id: string): string {
+          const status = this.getCredentialAcceptanceStatus(id);
+          if (status === 'invalid') return 'Credential ID must be a 64-character hexadecimal value.';
+          if (status === 'notAccepted') return `Credential ${id} has not been accepted.`;
+          if (status === 'expired') return `Credential ${id} has expired.`;
+          if (status === 'notFound') return `Credential ${id} was not found on the selected account.`;
+          return '';
+     }
+
+     getAuthorizeCredentialKey(credential: any): string {
+          const issuer = credential?.Credential?.Issuer?.trim() ?? '';
+          const credentialType = credential?.Credential?.CredentialType?.trim() ?? '';
+          const subject = credential?.Subject?.trim() ?? '';
+          return `${issuer}|${credentialType}|${subject}`.toUpperCase();
+     }
+
+     async validateAuthorizeCredentialAcceptance(credential: any): Promise<void> {
+          const issuer = credential?.Credential?.Issuer?.trim();
+          const credentialType = credential?.Credential?.CredentialType?.trim();
+          const subject = credential?.Subject?.trim();
+          const key = this.getAuthorizeCredentialKey(credential);
+          if (!issuer || !credentialType || !subject || !xrpl.isValidAddress(subject) || !xrpl.isValidAddress(issuer) || !/^[A-Fa-f0-9]{1,64}$/.test(credentialType)) {
+               this.authorizeCredentialAcceptance.update(values => ({ ...values, [key]: 'checking' }));
+               return;
+          }
+
+          this.authorizeCredentialAcceptance.update(values => ({ ...values, [key]: 'checking' }));
+          try {
+               const client = await this.xrplService.getClient();
+               const response = await this.xrplService.getAccountObjects(client, subject, 'validated', 'credential');
+               const objects = response.result.account_objects as any[];
+               const isCredentialId = /^[A-Fa-f0-9]{64}$/.test(credentialType);
+               const match = objects.find(obj => {
+                    if (obj.LedgerEntryType !== 'Credential') return false;
+                    if (isCredentialId) {
+                         return String(obj.index ?? '').toUpperCase() === credentialType.toUpperCase();
+                    }
+                    return String(obj.Issuer ?? '').toUpperCase() === issuer.toUpperCase()
+                         && String(obj.Subject ?? '').toUpperCase() === subject.toUpperCase()
+                         && String(obj.CredentialType ?? '').toUpperCase() === credentialType.toUpperCase();
+               });
+               const status = match
+                    ? (this.isLedgerCredentialExpired(match)
+                         ? 'expired'
+                         : ((Number(match.Flags ?? 0) & 65536) !== 0 ? 'accepted' : 'notAccepted'))
+                    : 'notFound';
+               this.authorizeCredentialAcceptance.update(values => ({ ...values, [key]: status }));
+
+               if (match) {
+                    const drafts = this.accountConfiguratorStoreService.authorizeCredentialDrafts() as any[];
+                    const resolved = drafts.map(draft => {
+                         if (this.getAuthorizeCredentialKey(draft) !== key) return draft;
+                         return {
+                              ...draft,
+                              ResolvedIssuer: String(match.Issuer ?? issuer),
+                              ResolvedCredentialType: String(match.CredentialType ?? credentialType),
+                              ResolvedSubject: String(match.Subject ?? subject),
+                         };
+                    });
+                    this.accountConfiguratorStoreService.setField('authorizeCredentialDrafts', resolved);
+               }
+
+          } catch {
+               this.authorizeCredentialAcceptance.update(values => ({ ...values, [key]: 'notFound' }));
+          }
+     }
+
+     getAuthorizeCredentialAcceptanceStatus(credential: xrpl.AuthorizeCredential): 'accepted' | 'notAccepted' | 'expired' | 'notFound' | 'checking' {
+          const key = this.getAuthorizeCredentialKey(credential as any);
+          return this.authorizeCredentialAcceptance()[key] ?? 'checking';
+     }
+
      canSubmitDepositAuthCredentials(kind: string): boolean {
           const field = kind === 'authorize' ? 'authorizeCredentialDrafts' : 'unauthorizeCredentials';
           const credentials = this.accountConfiguratorStoreService[field]() as xrpl.AuthorizeCredential[];
           if (!this.credentialActionCanSubmit() || credentials.length < 1 || credentials.length > 8) return false;
+
+          if (kind === 'authorize') {
+               for (const credential of credentials) {
+                    if (!(credential as any).Subject || !xrpl.isValidAddress((credential as any).Subject)) return false;
+                    if (this.getAuthorizeCredentialAcceptanceStatus(credential) !== 'accepted') return false;
+               }
+          }
 
           const seen = new Set<string>();
           for (const credential of credentials) {
@@ -271,6 +438,29 @@ export class TransactionOptionsSectionComponent {
                if (this.credentialValidatorService.hasInvalidCredentialIDs()) {
                     errors.push('Credential IDs must be valid 64-character hexadecimal values');
                }
+                if (this.credentialStore.credentialIDs().length > 8) {
+                     errors.push('A maximum of 8 Credential IDs may be included');
+                }
+                this.credentialStore.credentialIDs().forEach((id: string) => {
+                     const status = this.getCredentialAcceptanceStatus(id);
+                     if (status === 'notAccepted') {
+                          errors.push(`Credential ${id} has not been accepted.`);
+                     } else if (status === 'expired') {
+                          errors.push(`Credential ${id} has expired.`);
+                     } else if (status === 'notFound') {
+                          errors.push(`Credential ${id} was not found on the ledger.`);
+                     }
+                });
+               this.credentialStore.credentialIDs().forEach((id: string) => {
+                    const status = this.getCredentialAcceptanceStatus(id);
+                    if (status === 'notAccepted') {
+                         errors.push(`Credential ${id} has not been accepted.`);
+                    } else if (status === 'expired') {
+                         errors.push(`Credential ${id} has expired.`);
+                    } else if (status === 'notFound') {
+                         errors.push(`Credential ${id} was not found on the selected account.`);
+                    }
+               });
                if (this.credentialStore.credentialIDs().length > 8) {
                     errors.push('A maximum of 8 Credential IDs may be included');
                }
@@ -299,9 +489,27 @@ export class TransactionOptionsSectionComponent {
                               errors.push(`${label} Credential ${index + 1}: Issuer must be a valid XRP address.`);
                          }
                          if (!type) {
-                              errors.push(`${label} Credential ${index + 1}: Credential Type is required.`);
+                              errors.push(`${label} Credential ${index + 1}: Credential ID is required.`);
                          } else if (!/^[A-Fa-f0-9]{1,64}$/.test(type)) {
-                              errors.push(`${label} Credential ${index + 1}: Credential Type must be 1 to 64 hexadecimal characters.`);
+                              errors.push(`${label} Credential ${index + 1}: Credential ID must be 1 to 64 hexadecimal characters.`);
+                         }
+                         if (label === 'Authorize Credentials') {
+                              const subject = (credential as any).Subject?.trim();
+                              if (!subject) {
+                                   errors.push(`${label} Credential ${index + 1}: Credential Subject is required.`);
+                              } else if (!xrpl.isValidAddress(subject)) {
+                                   errors.push(`${label} Credential ${index + 1}: Credential Subject must be a valid XRP address.`);
+                              }
+                         }
+                         if (label === 'Authorize Credentials') {
+                              const status = this.getAuthorizeCredentialAcceptanceStatus(credential);
+                              if (status === 'notAccepted') {
+                                   errors.push(`${label} Credential ${index + 1} has not been accepted.`);
+                              } else if (status === 'expired') {
+                                  errors.push(`${label} Credential ${index + 1} has expired.`);
+                              } else if (status === 'notFound') {
+                                   errors.push(`${label} Credential ${index + 1} was not found for the entered Credential Subject.`);
+                              }
                          }
                     });
 

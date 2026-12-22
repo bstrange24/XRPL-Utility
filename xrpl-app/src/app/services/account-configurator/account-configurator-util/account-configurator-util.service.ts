@@ -306,7 +306,12 @@ export class AccountConfiguratorUtilService extends PerformanceBaseComponent {
           config.depsositAuthEntries = entries;
           config.formattedDepsositAuthEntries = formatted;
           config.authorizeFlag = credentialAuthorizeFlag;
-          config.authorizeCredentials = authorizeCredentials;
+          config.authorizeCredentials = authorizeCredentials.map((credential: any) => ({
+               Credential: {
+                    Issuer: credential.ResolvedIssuer || credential.Credential.Issuer,
+                    CredentialType: credential.ResolvedCredentialType || credential.Credential.CredentialType,
+               },
+          }));
           config.unauthorizeCredentials = unauthorizeCredentials;
           config.unauthorizeCredentialSets = unauthorizeCredentialSets;
           config.reauthorizeCredentials = reauthorizeCredentials;

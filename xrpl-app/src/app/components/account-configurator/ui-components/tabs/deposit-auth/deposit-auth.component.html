@@ -53,7 +53,7 @@
           </div>
 
           <div class="workflow-add-action">
-               <button type="button" class="btn-blue" (click)="addAddress()">+ Add Another Authorized Address</button>
+               <button type="button" class="btn-blue" [disabled]="txUiService.wantsOptions()" [class.opacity-50]="txUiService.wantsOptions()" [attr.aria-disabled]="txUiService.wantsOptions()" (click)="!txUiService.wantsOptions() ? addAddress() : null">+ Add Another Authorized Address</button>
           </div>
 
           <app-field-helper title="Deposit Authorization" [items]="depositAuthHelperItems" [show]="showDepositAuthHelper" />
@@ -80,7 +80,7 @@
      </div>
 
      <div class="transaction-section">
-     <app-transaction-options [showWhenTab]="['modifyMultiSigners','modifyRegularKey','modifyMetaData','modifyDepositAuth','modifyAccountFlags']" [activeTab]="accountConfiguratorViewModelService.activeTab" [multiSigningEnabled]="accountConfiguratorStoreService.multiSigningEnabled()" [regularKeySigningEnabled]="accountConfiguratorStoreService.regularKeySigningEnabled()"> </app-transaction-options>
+          <app-transaction-options [showWhenTab]="['modifyMultiSigners','modifyRegularKey','modifyMetaData','modifyDepositAuth','modifyAccountFlags']" [activeTab]="accountConfiguratorViewModelService.activeTab" [multiSigningEnabled]="accountConfiguratorStoreService.multiSigningEnabled()" [regularKeySigningEnabled]="accountConfiguratorStoreService.regularKeySigningEnabled()"> </app-transaction-options>
      </div>
 
      <!-- Action Buttons -->
@@ -89,11 +89,29 @@
           <!-- Primary Actions -->
           <div class="flex flex-col gap-3 sm:flex-row">
                <app-button-tooltip [tooltipText]="(!canSetDepositAuth() || !connectionGuard.isConnectionReady()) ? 'Cannot set deposit auth at this time. Check for missing or invalid fields.' : !connectionGuard.isConnectionReady() ? 'Connection not ready. Please wait.' : ''">
-                    <button type="button" class="btn-green" (click)="(!txUiService.wantsOptions() && canSetDepositAuth() && connectionGuard.isConnectionReady()) ? performAction.emit('Y') : null" [disabled]="txUiService.wantsOptions() || !canSetDepositAuth() || !connectionGuard.isConnectionReady()" [class.opacity-50]="txUiService.wantsOptions() || !canSetDepositAuth() || !connectionGuard.isConnectionReady()" [attr.aria-disabled]="txUiService.wantsOptions() || !canSetDepositAuth() || !connectionGuard.isConnectionReady()">{{ accountConfiguratorUtilService.setDepositAuthButtonLabel() }}</button>
+                    <button
+                         type="button"
+                         class="btn-green"
+                         (click)="(!txUiService.wantsOptions() && canSetDepositAuth() && connectionGuard.isConnectionReady()) ? performAction.emit('Y') : null"
+                         [disabled]="txUiService.wantsOptions() || !canSetDepositAuth() || !connectionGuard.isConnectionReady()"
+                         [class.opacity-50]="txUiService.wantsOptions() || !canSetDepositAuth() || !connectionGuard.isConnectionReady()"
+                         [attr.aria-disabled]="txUiService.wantsOptions() || !canSetDepositAuth() || !connectionGuard.isConnectionReady()"
+                    >
+                         {{ accountConfiguratorUtilService.setDepositAuthButtonLabel() }}
+                    </button>
                </app-button-tooltip>
 
                <app-button-tooltip [tooltipText]="(!canRemoveDepositAuth() || !connectionGuard.isConnectionReady()) ? 'Cannot remove deposit auth at this time. Check for missing or invalid fields.' : !connectionGuard.isConnectionReady() ? 'Connection not ready. Please wait.' : ''">
-                    <button type="button" class="btn-red" (click)="(!txUiService.wantsOptions() && canRemoveDepositAuth() && connectionGuard.isConnectionReady()) ? performAction.emit('N') : null" [disabled]="txUiService.wantsOptions() || !canRemoveDepositAuth() || !connectionGuard.isConnectionReady()" [class.opacity-50]="txUiService.wantsOptions() || !canRemoveDepositAuth() || !connectionGuard.isConnectionReady()" [attr.aria-disabled]="txUiService.wantsOptions() || !canRemoveDepositAuth() || !connectionGuard.isConnectionReady()">{{ accountConfiguratorUtilService.removeDepositAuthButtonLabel() }}</button>
+                    <button
+                         type="button"
+                         class="btn-red"
+                         (click)="(!txUiService.wantsOptions() && canRemoveDepositAuth() && connectionGuard.isConnectionReady()) ? performAction.emit('N') : null"
+                         [disabled]="txUiService.wantsOptions() || !canRemoveDepositAuth() || !connectionGuard.isConnectionReady()"
+                         [class.opacity-50]="txUiService.wantsOptions() || !canRemoveDepositAuth() || !connectionGuard.isConnectionReady()"
+                         [attr.aria-disabled]="txUiService.wantsOptions() || !canRemoveDepositAuth() || !connectionGuard.isConnectionReady()"
+                    >
+                         {{ accountConfiguratorUtilService.removeDepositAuthButtonLabel() }}
+                    </button>
                </app-button-tooltip>
           </div>
 

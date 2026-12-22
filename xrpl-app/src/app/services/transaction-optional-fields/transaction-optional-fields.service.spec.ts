@@ -97,6 +97,15 @@ describe('TransactionOptionalFieldsService', () => {
           expect(tx.CredentialIDs).toEqual(jasmine.any(Array) as any);
      });
 
+     it('should not set CredentialIDs on sendXrp when options are disabled', async () => {
+          txUiMock.wantsOptions.set(false);
+          const tx: any = {};
+
+          await service.setTxOptionalFields({} as any, tx, wallet, {}, 'sendXrp', {});
+
+          expect(tx.CredentialIDs).toBeUndefined();
+     });
+
      it('should set CredentialIDs for Deposit Authorization destination transaction types when options are enabled', async () => {
           const transactionTypes = [
                'deleteAccount',

@@ -182,6 +182,7 @@ export class AcccountDataService extends PerformanceBaseComponent {
 
      setDepositAuthProperties(hasPreAuthAccounts: boolean, preAuthAccounts: string[], hasAuthorizedCredentials = false): void {
           const store = this.accountConfiguratorStoreService;
+          store.setField('existingDepositAuthAddresses', hasPreAuthAccounts ? [...preAuthAccounts] : []);
           if (hasPreAuthAccounts) {
                store.setField(
                     'depositAuthAddresses',
