@@ -647,6 +647,17 @@ describe('WalletPanelComponent', () => {
                expect(walletManagerService.groups()).toEqual(groups);
           });
 
+          it('should sort wallets alphabetically within their group', () => {
+               walletManagerService.groups.set([{ id: 'group-1', name: 'ALPHA', collapsed: false }]);
+               walletManagerService.wallets.set([
+                    { ...mockWallets[0], name: 'Wallet', groupId: 'group-1' },
+                    { ...mockWallets[1], name: 'Charlie', groupId: 'group-1' },
+                    { ...mockWallets[2], name: 'AlphaWallet', groupId: 'group-1' },
+               ]);
+
+               expect(component.walletSections()[0].wallets.map(item => item.wallet.name)).toEqual(['AlphaWallet', 'Charlie', 'Wallet']);
+          });
+
           it('should include wallets in their assigned groups', () => {
                walletManagerService.groups.set([mockGroup]);
                walletManagerService.wallets.set([{ ...mockWallets[0], groupId: 'group-1' }, mockWallets[1], mockWallets[2]]);

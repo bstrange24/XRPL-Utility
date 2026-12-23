@@ -60,7 +60,10 @@ input[type="number"] {
 .quorum-section {
      margin-top: 0.50rem;
      padding-top: 1.25rem;
+     padding-bottom: 0.5rem;
      border-top: 1px solid var(--workflow-border);
+     padding-left: 8px;
+     padding-right: 8px;
 }
 
 .transaction-section {
@@ -76,22 +79,8 @@ input[type="number"] {
      box-shadow: none;
 }
 
-.workflow-actions {
-     display: flex;
-     align-items: center;
-     justify-content: space-between;
-     gap: 1rem;
-     padding: 1rem 0.25rem 0.25rem;
-     border-top: 1px solid var(--workflow-border);
-}
-
 @media (max-width: 767px) {
      .signer-fields {
           grid-template-columns: 1fr;
-     }
-
-     .workflow-actions {
-          align-items: stretch;
-          flex-direction: column;
      }
 }

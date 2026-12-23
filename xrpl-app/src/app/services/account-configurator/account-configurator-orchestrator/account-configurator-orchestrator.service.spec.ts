@@ -355,6 +355,53 @@ describe('AccountConfiguratorOrchestratorService', () => {
                expect(result.modifyCount).toBe(2);
           });
 
+          it('should submit separate DepositPreauth transactions for each distinct credential pair', async () => {
+              const credentials = [
+                   { Credential: { Issuer: 'rISSUER', CredentialType: '4445504F31' } },
+                   { Credential: { Issuer: 'rISSUER', CredentialType: '4445504F32' } },
+                   { Credential: { Issuer: 'rISSUER', CredentialType: '4445504F33' } },
+                   { Credential: { Issuer: 'rISSUER', CredentialType: '4445504F34' } },
+                   { Credential: { Issuer: 'rISSUER', CredentialType: '4445504F35' } },
+              ];
+              const config = {
+                   ...baseConfig,
+                   authorizeFlag: 'Y',
+                   includeCredentialOptions: true,
+                   authorizeCredentials: credentials,
+              };
+
+              const result = await service.executeDepositAuthTx('modifyDepositAuth', config as any);
+
+              expect(result.success).toBeTrue();
+              expect(result.modifyCount).toBe(5);
+              expect(xrplTransactionOrchestratorServiceMock.executeTx.calls.count()).toBe(5);
+          });
+
+           it('should authorize only a newly added credential when existing credentials are already authorized', async () => {
+                const existingCredentials = [
+                     { Credential: { Issuer: 'rISSUER', CredentialType: '4445504F31' } },
+                     { Credential: { Issuer: 'rISSUER', CredentialType: '4445504F32' } },
+                     { Credential: { Issuer: 'rISSUER', CredentialType: '4445504F33' } },
+                     { Credential: { Issuer: 'rISSUER', CredentialType: '4445504F34' } },
+                     { Credential: { Issuer: 'rISSUER', CredentialType: '4445504F35' } },
+                     { Credential: { Issuer: 'rISSUER', CredentialType: '4445504F36' } },
+                ];
+                const newCredential = { Credential: { Issuer: 'rISSUER', CredentialType: '4445504F37' } };
+                const config = {
+                     ...baseConfig,
+                     authorizeFlag: 'Y',
+                     includeCredentialOptions: true,
+                     authorizeCredentials: [...existingCredentials, newCredential],
+                     authorizeCredentialGroups: [existingCredentials],
+                };
+
+                const result = await service.executeDepositAuthTx('modifyDepositAuth', config as any);
+
+                expect(result.success).toBeTrue();
+                expect(result.modifyCount).toBe(1);
+                expect(xrplTransactionOrchestratorServiceMock.executeTx.calls.count()).toBe(1);
+           });
+
           it('should submit one credential-only transaction regardless of address rows', async () => {
                const config = {
                     ...baseConfig,

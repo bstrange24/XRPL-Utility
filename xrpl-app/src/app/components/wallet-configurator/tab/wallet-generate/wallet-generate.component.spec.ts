@@ -101,6 +101,14 @@ describe('WalletGenerateComponent', () => {
                expect(component.walletsViewModelService).toBe(viewModelMock);
           });
 
+          it('should render three generation buttons in the main action section', () => {
+               const section = fixture.nativeElement.querySelector('.main-button-section');
+               const buttons = section?.querySelectorAll(':scope > button');
+
+               expect(section).not.toBeNull();
+               expect(buttons.length).toBe(3);
+          });
+
           it('should expose the current active tab', () => {
                expect(component.walletsViewModelService.activeTab()).toBe('generate');
           });

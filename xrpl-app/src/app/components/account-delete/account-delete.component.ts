@@ -1,6 +1,6 @@
 import { OverlayModule } from '@angular/cdk/overlay';
 import { CommonModule } from '@angular/common';
-import { ChangeDetectionStrategy, Component, OnInit, effect, inject, signal } from '@angular/core';
+import { ChangeDetectionStrategy, Component, OnInit, computed, effect, inject, signal } from '@angular/core';
 import { FormsModule } from '@angular/forms';
 import { LucideAngularModule } from 'lucide-angular';
 import { DownloadUtilService } from '../../services/utils/download-util/download-util.service';
@@ -36,11 +36,14 @@ import { StorageService } from '../../services/shared/local-storage/storage.serv
 import { ConnectionGuardService } from '../../services/shared/connection-guard/connection-guard.service';
 import { RightPanelService } from '../../services/utils/right-panel/right-panel.service';
 import { DialogService } from '../../services/shared/dialog/dialog.service';
+import { TransactionOptionsComponent } from '../shared/transaction-options/transaction-options.component';
+import { ButtonTooltipComponent } from '../shared/button-tooltip/button-tooltip.component';
+import { ValidationErrorsComponent } from '../shared/validation-errors/validation-errors.component';
 
 @Component({
      selector: 'app-account-delete',
      standalone: true,
-     imports: [CommonModule, FormsModule, LucideAngularModule, OverlayModule, TransactionPreviewComponent, RouterModule, ExecutionTimeDisplayComponent, TabMenuWithInfoComponent, WarningMessageComponent, AccountDeleteFormComponent],
+     imports: [CommonModule, FormsModule, LucideAngularModule, OverlayModule, TransactionPreviewComponent, RouterModule, ExecutionTimeDisplayComponent, TabMenuWithInfoComponent, WarningMessageComponent, AccountDeleteFormComponent, TransactionOptionsComponent, ButtonTooltipComponent, ValidationErrorsComponent],
      templateUrl: './account-delete.component.html',
      styleUrl: './account-delete.component.css',
      changeDetection: ChangeDetectionStrategy.OnPush,
@@ -60,6 +63,36 @@ export class AccountDeleteComponent extends WalletDestinationBase implements OnI
      public readonly tabMeta = ACCOUNT_DELETE_TAB_META;
 
      lastIntendedDestination = signal<string>('');
+     readonly isDestinationValid = signal(false);
+     readonly optionsHasError = signal(false);
+     readonly optionsErrors = signal<string[]>([]);
+
+     readonly canDeleteWallet = computed(() => {
+          const eligibility = this.deleteAccountViewModelService.eligibility?.() ?? null;
+          return this.canSubmit() && this.isDestinationValid() && (!this.txUiService.wantsOptions() || !this.optionsHasError()) && (!eligibility || eligibility.canDelete) && this.connectionGuard.isConnectionReady();
+     });
+
+     readonly validationErrorMessages = computed(() => {
+          const errors: string[] = [];
+          if (!this.isDestinationValid()) {
+               errors.push('Destination address is invalid. Please enter a valid XRP address.');
+          }
+          if (this.txUiService.wantsOptions() && this.optionsHasError()) {
+               errors.push(...this.optionsErrors());
+          }
+          return errors;
+     });
+
+     readonly hasValidationErrors = computed(() => !this.isDestinationValid() || (this.txUiService.wantsOptions() && this.optionsHasError()));
+
+     onDestinationValidationChange(isValid: boolean): void {
+          this.isDestinationValid.set(isValid);
+     }
+
+     onOptionsValidationChange(validation: { hasError: boolean; message: string; errors: string[] }): void {
+          this.optionsHasError.set(validation.hasError);
+          this.optionsErrors.set(validation.errors || []);
+     }
 
      constructor(walletManager: WalletManagerService, transactionUiService: TransactionUiService, transactionDropdownService: TransactionDropdownService, walletDataService: WalletDataService, txEnvironmentService: TxEnvironmentService, copyUtilService: CopyUtilService, toastService: ToastService, acccountDataService: AcccountDataService, route: ActivatedRoute, storageService: StorageService) {
           super(walletManager, transactionUiService, transactionDropdownService, walletDataService, txEnvironmentService, copyUtilService, toastService, acccountDataService, route, storageService);

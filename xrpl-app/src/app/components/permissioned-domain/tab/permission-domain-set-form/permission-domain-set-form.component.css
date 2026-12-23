@@ -65,6 +65,27 @@ input[type="radio"] {
      box-shadow: none;
 }
 
+.permission-domain-details-card {
+     margin: 0 !important;
+     /* padding: 12px 20px !important; */
+     border: 0;
+     border-top: 1px solid var(--border-color) !important;
+     border-bottom: 0 !important;
+     border-radius: 0 !important;
+     background: transparent !important;
+     box-shadow: none !important;
+}
+
+:host-context(.dark) .permission-domain-details-card {
+     border: 0;
+     border-top: 1px solid var(--dark-border) !important;
+     border-bottom: 0 !important;
+     border-radius: 0 !important;
+     background: transparent !important;
+     background-color: transparent !important;
+     box-shadow: none !important;
+}
+
 :host-context(.dark) ::ng-deep .workflow-section label:has(input:checked)>div {
      background: rgba(34, 197, 94, 0.12) !important;
      border-color: #22c55e !important;
@@ -101,13 +122,65 @@ input[type="radio"] {
      overflow-y: hidden;
 }
 
+@media (max-width: 767px) {
+     :host ::ng-deep .status-bar {
+          display: flex;
+          flex-direction: column;
+          align-items: flex-start;
+          justify-content: flex-start;
+          height: auto;
+          min-height: 34px;
+          padding: 8px 12px;
+          overflow: visible;
+          gap: 8px;
+     }
+
+     :host ::ng-deep .status-count {
+          padding-top: 0;
+     }
+
+     :host ::ng-deep .status-bar>.badge-warning {
+          width: 100%;
+          align-self: stretch;
+          margin-top: 0;
+     }
+}
+
 .credential-entry {
+     margin-top: 0 !important;
      padding: 0.85rem 0.5rem 1rem;
      border: 0;
      border-bottom: 1px solid var(--border-color) !important;
      border-radius: 0;
      background: transparent !important;
      transition: background-color 150ms ease;
+}
+
+.credential-list {
+     display: flex;
+     flex-direction: column;
+}
+
+html body .credential-list>.credential-entry:not(:last-child) {
+     border-bottom: 1px solid var(--border-color) !important;
+}
+
+html.dark body .credential-list>.credential-entry:not(:last-child) {
+     border-bottom-color: var(--dark-border) !important;
+}
+
+:host ::ng-deep .credential-list>.credential-entry.credential-entry-last {
+      border: 0 !important;
+      border-bottom: 0 !important;
+      border-bottom-width: 0 !important;
+      border-bottom-style: none !important;
+}
+
+:host-context(.dark) ::ng-deep .credential-list>.credential-entry.credential-entry-last {
+      border: 0 !important;
+     border-bottom: 0 !important;
+      border-bottom-width: 0 !important;
+      border-bottom-style: none !important;
 }
 
 :host-context(.dark) .credential-entry {

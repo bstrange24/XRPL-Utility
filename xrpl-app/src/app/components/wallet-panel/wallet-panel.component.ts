@@ -136,6 +136,13 @@ export class WalletPanelComponent extends PerformanceBaseComponent implements On
                      return name.includes(query) || address.includes(query) || seed.includes(query) || groupName.includes(query);
                 });
 
+          const sortWalletItems = (sectionItems: WalletDisplayItem[]) =>
+               [...sectionItems].sort((a, b) => {
+                    const aName = a.wallet.name?.trim() || `Wallet ${a.index + 1}`;
+                    const bName = b.wallet.name?.trim() || `Wallet ${b.index + 1}`;
+                    return aName.localeCompare(bName, undefined, { sensitivity: 'base', numeric: true });
+               });
+
           return [
                ...sortedGroups.map(group => ({
                     id: group.id,
@@ -143,7 +150,7 @@ export class WalletPanelComponent extends PerformanceBaseComponent implements On
                     collapsed: group.collapsed,
                     hasSelectedWallet: selectedWallet?.groupId === group.id,
                     group,
-                    wallets: items.filter(item => item.wallet.groupId === group.id),
+                    wallets: sortWalletItems(items.filter(item => item.wallet.groupId === group.id)),
                })),
                {
                     id: 'ungrouped',
@@ -151,7 +158,7 @@ export class WalletPanelComponent extends PerformanceBaseComponent implements On
                     collapsed: false,
                     hasSelectedWallet: !!selectedWallet && !groups.some(group => group.id === selectedWallet.groupId),
                     group: null,
-                    wallets: items.filter(item => !groups.some(group => group.id === item.wallet.groupId)),
+                    wallets: sortWalletItems(items.filter(item => !groups.some(group => group.id === item.wallet.groupId))),
                },
           ];
      });

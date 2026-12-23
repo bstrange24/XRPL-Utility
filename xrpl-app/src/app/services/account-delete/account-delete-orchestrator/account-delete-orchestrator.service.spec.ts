@@ -185,7 +185,7 @@ describe('AccountDeleteOrchestratorService', () => {
                const config = { ...baseConfig, txOptions: { isSimulateEnabled: true } };
                const result = await service.executeDeleteAccountTx('deleteAccount', config as any);
                expect(result.success).toBeTrue();
-               expect(toastServiceMock.success).toHaveBeenCalled();
+               expect(toastServiceMock.success).not.toHaveBeenCalled();
           });
 
           it('should handle missing required network data', async () => {
@@ -241,18 +241,18 @@ describe('AccountDeleteOrchestratorService', () => {
      });
 
      describe('handleSimulationSuccess', () => {
-          it('should show simulation toast and return success', () => {
-               const result = service.handleSimulationSuccess(mockEnv, mockTxHash);
+          it('should reset the UI and return success without showing a duplicate toast', () => {
+               const result = service.handleSimulationSuccess(mockTxHash);
                expect(result.success).toBeTrue();
                expect(result.hash).toBe(mockTxHash);
-               expect(toastServiceMock.success).toHaveBeenCalled();
+               expect(toastServiceMock.success).not.toHaveBeenCalled();
                expect(txUiServiceMock.resetCurrentStepToIdle).toHaveBeenCalled();
           });
 
-          it('should work without a hash', () => {
-               const result = service.handleSimulationSuccess(mockEnv);
+          it('should work without a hash or toast', () => {
+               const result = service.handleSimulationSuccess();
                expect(result.success).toBeTrue();
-               expect(toastServiceMock.success).toHaveBeenCalled();
+               expect(toastServiceMock.success).not.toHaveBeenCalled();
           });
      });
 });

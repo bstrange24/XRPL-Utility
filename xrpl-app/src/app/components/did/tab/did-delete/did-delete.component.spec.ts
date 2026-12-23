@@ -4,17 +4,24 @@ import { By } from '@angular/platform-browser';
 import { DidDeleteComponent } from './did-delete.component';
 import { NgIcon } from '@ng-icons/core';
 import { provideIcons } from '@ng-icons/core';
-import { heroCheckCircle, heroExclamationTriangle } from '@ng-icons/heroicons/outline';
+import { heroCheckCircle, heroExclamationTriangle, heroClipboardDocumentList } from '@ng-icons/heroicons/outline';
 import { LUCIDE_ICONS, LucideIconProvider, icons } from 'lucide-angular';
+import { CopyUtilService } from '../../../../services/utils/copy-util/copy-util.service';
 
 describe('DidDeleteComponent', () => {
      let component: DidDeleteComponent;
      let fixture: ComponentFixture<DidDeleteComponent>;
+     let copyUtilService: jasmine.SpyObj<CopyUtilService>;
 
      beforeEach(async () => {
+          copyUtilService = jasmine.createSpyObj<CopyUtilService>('CopyUtilService', ['copyAndToast']);
           await TestBed.configureTestingModule({
                imports: [DidDeleteComponent, NgIcon],
-               providers: [{ provide: LUCIDE_ICONS, useValue: new LucideIconProvider(icons), multi: true }, provideIcons({ heroCheckCircle, heroExclamationTriangle })],
+               providers: [
+                    { provide: LUCIDE_ICONS, useValue: new LucideIconProvider(icons), multi: true },
+                    { provide: CopyUtilService, useValue: copyUtilService },
+                    provideIcons({ heroCheckCircle, heroExclamationTriangle, heroClipboardDocumentList }),
+               ],
           }).compileComponents();
 
           fixture = TestBed.createComponent(DidDeleteComponent);
@@ -63,7 +70,12 @@ describe('DidDeleteComponent', () => {
 
      describe('Existing DID branch (hasNoExistingDid = false)', () => {
           beforeEach(() => {
-               component.didStoreService.setField('existingDid', [{}]);
+               component.didStoreService.setField('existingDid', [{
+                    index: 'DIDINDEX',
+                    URI: '{"ipfs":"//example"}',
+                    Data: '{"name":"Example"}',
+                    DIDDocument: '{"id":"did:xrpl:rExample"}',
+               }]);
                fixture.detectChanges();
           });
 
@@ -105,6 +117,44 @@ describe('DidDeleteComponent', () => {
           it('should apply the flex-shrink-0 class to the icon', () => {
                const icon: HTMLElement = fixture.nativeElement.querySelector('ng-icon[name="heroCheckCircle"]');
                expect(icon.classList.contains('flex-shrink-0')).toBeTrue();
+          });
+
+          it('should render URI, Data, and DID Document details', () => {
+               expect(fixture.nativeElement.querySelector('.did-delete-details')).toBeTruthy();
+               const text = fixture.nativeElement.textContent;
+               expect(text).toContain('DID URI');
+               expect(text).toContain('DID Data');
+               expect(text).toContain('DID Document');
+          });
+
+          it('should render right-aligned copy buttons with each DID detail label', () => {
+               const headers = fixture.nativeElement.querySelectorAll('.did-delete-section-header');
+               expect(headers.length).toBe(3);
+               headers.forEach((header: HTMLElement) => {
+                    expect(header.querySelector('label.label-primary')).toBeTruthy();
+                    expect(header.querySelector('button.btn-utility-small')).toBeTruthy();
+               });
+          });
+
+          it('should copy DID URI', () => {
+               component.copyField('URI');
+               expect(copyUtilService.copyAndToast).toHaveBeenCalledWith('{"ipfs":"//example"}', 'DID URI');
+          });
+
+          it('should copy DID Data', () => {
+               component.copyField('Data');
+               expect(copyUtilService.copyAndToast).toHaveBeenCalledWith('{"name":"Example"}', 'DID Data');
+          });
+
+          it('should copy DID Document', () => {
+               component.copyField('DIDDocument');
+               expect(copyUtilService.copyAndToast).toHaveBeenCalledWith('{"id":"did:xrpl:rExample"}', 'DID Document');
+          });
+
+          it('should pretty-print existing DID JSON fields', () => {
+               expect(component.prettyJson('{"name":"Example"}')).toBe('{\n  "name": "Example"\n}');
+               expect(component.prettyJson('plain-text')).toBe('plain-text');
+               expect(component.prettyJson('N/A')).toBe('N/A');
           });
      });
 

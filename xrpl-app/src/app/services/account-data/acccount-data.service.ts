@@ -135,6 +135,18 @@ export class AcccountDataService extends PerformanceBaseComponent {
      findDepositPreauthCredentials(accountObjects: xrpl.AccountObjectsResponse): xrpl.AuthorizeCredential[] {
           const credentials: xrpl.AuthorizeCredential[] = [];
           const seen = new Set<string>();
+          const subjectsByKey = new Map<string, string[]>();
+          accountObjects.result?.account_objects?.forEach(obj => {
+               if (obj.LedgerEntryType !== 'Credential') return;
+               const issuer = (obj as any).Issuer?.trim();
+               const credentialType = (obj as any).CredentialType?.trim();
+               const subject = (obj as any).Subject?.trim();
+               if (!issuer || !credentialType || !subject) return;
+               const key = `${issuer}|${credentialType.toUpperCase()}`;
+               const subjects = subjectsByKey.get(key) ?? [];
+               if (!subjects.includes(subject)) subjects.push(subject);
+               subjectsByKey.set(key, subjects);
+          });
           if (accountObjects.result && Array.isArray(accountObjects.result.account_objects)) {
                accountObjects.result.account_objects.forEach(obj => {
                     if (obj.LedgerEntryType !== 'DepositPreauth') return;
@@ -146,12 +158,14 @@ export class AcccountDataService extends PerformanceBaseComponent {
                          const key = `${issuer}|${credentialType.toUpperCase()}`;
                          if (seen.has(key)) return;
                          seen.add(key);
-                         credentials.push({
+                        const subjects = subjectsByKey.get(key) ?? [];
+                        credentials.push({
                               Credential: {
                                    Issuer: issuer,
                                    CredentialType: credentialType,
                               },
-                         });
+                             ...(subjects.length > 0 ? { Subjects: subjects } : {}),
+                        } as xrpl.AuthorizeCredential);
                     });
                });
           }

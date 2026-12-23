@@ -84,6 +84,16 @@ describe('PermissionDomainSetFormComponent', () => {
           expect(component).toBeTruthy();
      });
 
+     it('should render Permission Domain Details with the card-base shell', () => {
+          const detailsCard = fixture.nativeElement.querySelector('.permission-domain-details-card');
+
+          expect(detailsCard).not.toBeNull();
+          expect(detailsCard.classList.contains('card-base')).toBeTrue();
+          expect(detailsCard.classList.contains('stack')).toBeFalse();
+          expect(detailsCard.querySelector('[role="radiogroup"][aria-label="Permissioned Domain action"]')).not.toBeNull();
+          expect(detailsCard.querySelectorAll('[role="radio"]').length).toBe(2);
+     });
+
      describe('Form initialization', () => {
           it('should initialize with empty form array', () => {
                expect(component.form).toBeDefined();
@@ -208,6 +218,34 @@ describe('PermissionDomainSetFormComponent', () => {
      });
 
      describe('Credential Management', () => {
+          it('should align the Add Credential control with the desktop credential inputs', () => {
+               const addButton = fixture.nativeElement.querySelector('.credential-adder button.btn-blue');
+               const buttonWrapper = addButton?.parentElement;
+
+               expect(buttonWrapper.classList.contains('md:flex')).toBeTrue();
+               expect(buttonWrapper.classList.contains('md:items-start')).toBeTrue();
+               expect(buttonWrapper.classList.contains('md:pt-[60px]')).toBeTrue();
+               expect(addButton.classList.contains('md:h-[46px]')).toBeTrue();
+               expect(addButton.classList.contains('w-full')).toBeTrue();
+               expect(addButton.classList.contains('md:w-auto')).toBeTrue();
+          });
+
+          it('should mark only the last credential entry and keep entries top-margin-free', () => {
+               component.onNewIssuerSelected(mockDestinationItems[0]);
+               component.credentialType.set('KYC-Level1');
+               component.addCredential();
+
+               component.onNewIssuerSelected(mockDestinationItems[1]);
+               component.credentialType.set('KYC-Level2');
+               component.addCredential();
+               fixture.detectChanges();
+
+               const entries = fixture.nativeElement.querySelectorAll('.credential-list > .credential-entry');
+               expect(entries.length).toBe(2);
+               expect(entries[0].classList.contains('credential-entry-last')).toBeFalse();
+               expect(entries[1].classList.contains('credential-entry-last')).toBeTrue();
+          });
+
           beforeEach(() => {
                // Reset form before each test
                while (component.credentialsArray.length > 0) {

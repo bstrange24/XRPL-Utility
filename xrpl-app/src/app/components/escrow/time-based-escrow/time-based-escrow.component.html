@@ -108,7 +108,9 @@
 
                <!-- Action Buttons -->
                <div class="main-button-section">
+                    @if (validationErrors().length) {
                     <app-validation-errors [errors]="validationErrors()" [title]="validationTitle()" />
+                    }
                     <app-button-tooltip [tooltipText]="getButtonTooltip()">
                          @if (tab === 'createEscrow') {
                          <button type="button" class="btn-primary" [class.opacity-50]="!canPerformAction()" [attr.aria-disabled]="!canPerformAction()" [attr.tabindex]="!canPerformAction() ? 0 : null" (click)="canPerformAction() ? performAction() : null" [disabled]="false">{{ escrowUtilService.createEscrowButtonLabel() }}</button>

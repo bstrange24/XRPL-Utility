@@ -33,6 +33,7 @@ describe('WalletDestinationBase', () => {
      let walletDataMock: any;
      let txEnvMock: any;
      let storageMock: any;
+     let toastMock: any;
 
      const walletSignal = signal<any[]>([]);
      const selectedIndexSignal = signal(0);
@@ -79,6 +80,7 @@ describe('WalletDestinationBase', () => {
           };
 
           storageMock = jasmine.createSpyObj('StorageService', ['set']);
+          toastMock = jasmine.createSpyObj('ToastService', ['error']);
 
           TestBed.configureTestingModule({
                providers: [
@@ -88,7 +90,7 @@ describe('WalletDestinationBase', () => {
                     { provide: WalletDataService, useValue: walletDataMock },
                     { provide: TxEnvironmentService, useValue: txEnvMock },
                     { provide: CopyUtilService, useValue: {} },
-                    { provide: ToastService, useValue: jasmine.createSpyObj('ToastService', ['error']) },
+                    { provide: ToastService, useValue: toastMock },
                     { provide: AcccountDataService, useValue: { refreshUiState: jasmine.createSpy() } },
                     { provide: ActivatedRoute, useValue: { snapshot: { queryParamMap: new Map() } } },
                     { provide: StorageService, useValue: storageMock },
@@ -175,5 +177,19 @@ describe('WalletDestinationBase', () => {
           (component as any).applyTabFromQueryParam(routeMock, ['tab1', 'tab2'], setTab);
 
           expect(setTab).toHaveBeenCalledWith('tab1');
+     });
+
+     it('should show only one error toast for a simulated transaction failure', async () => {
+          (component as any).xrplTxOptionsStore = { isSimulateEnabled: () => true };
+
+          const handled = await (component as any).handleTxResult(
+               { success: false, error: 'Simulation failed.\ntecFAIL' },
+               {} as any,
+               {} as any
+          );
+
+          expect(handled).toBeFalse();
+          expect(toastMock.error).toHaveBeenCalledTimes(1);
+          expect(toastMock.error).toHaveBeenCalledWith('Simulation failed.\ntecFAIL', jasmine.anything());
      });
 });

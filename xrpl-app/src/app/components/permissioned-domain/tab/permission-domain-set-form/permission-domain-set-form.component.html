@@ -1,91 +1,71 @@
 <!-- Mode: Create New vs Update Existing -->
-<!-- <div class="permission-domain-workflow card-stack card-stack--flush"> -->
-<div class="card-stack card-stack--flush card-stack--divided">
-     <div class="stack">
-          <!-- Domain Action Selector Card -->
-          <!-- <section class="workflow-section card-section card-section--divided stack"> -->
-          <div class="card-section card-section--divided">
-               <h4 class="section-heading">
-                    <ng-icon name="heroShieldCheck" size="18" class="text-green-700" />
-                    Permission Domain Details
-               </h4>
-
-               <label for="domainAction" class="label-primary pb-3 pt-3"> Domain Action </label>
-
-               <div class="flex flex-col gap-3 sm:flex-row">
-                    <!-- Create New Domain -->
-                    <label class="flex-1 cursor-pointer">
-                         <input type="radio" name="domainMode" value="create" [(ngModel)]="permissionedDomainStoreService.domainMode" (ngModelChange)="onModeChange()" class="peer sr-only" />
-
-                         <div class="rounded-2xl border border-gray-200 p-4 transition-all peer-checked:border-green-500 peer-checked:bg-green-50 peer-checked:shadow-sm">
-                              <div class="flex items-center gap-2.5">
-                                   <lucide-icon name="lucidePlus" size="14" class="text-gray-700 peer-checked:text-green-600" />
-                                   <div class="font-medium text-gray-900">Create New Domain</div>
-                              </div>
-
-                              <div class="mt-1 text-sm text-gray-500">Create a brand new Permissioned Domain</div>
-                         </div>
-                    </label>
-
-                    <!-- Update Existing Domain -->
-                    <label class="flex-1 cursor-pointer" [class.opacity-50]="permissionedDomainViewModelService.domainItems().length === 0">
-                         <input type="radio" name="domainMode" value="update" [(ngModel)]="permissionedDomainStoreService.domainMode" (ngModelChange)="onModeChange()" [disabled]="permissionedDomainViewModelService.domainItems().length === 0" class="peer sr-only" />
-
-                         <div class="rounded-2xl border border-gray-200 p-4 transition-all peer-checked:border-green-500 peer-checked:bg-green-50 peer-checked:shadow-sm">
-                              <div class="flex items-center gap-2.5">
-                                   <lucide-icon name="lucideRefreshCcw" size="14" class="text-gray-700 peer-checked:text-green-600" />
-                                   <div class="font-medium text-gray-900">Update Existing Domain</div>
-                              </div>
-
-                              <div class="mt-1 text-sm text-gray-500">Replace credentials on an existing domain</div>
-
-                              @if (permissionedDomainViewModelService.domainItems().length === 0) {
-                              <div class="mt-3 flex items-center gap-2 rounded-xl bg-amber-50 p-2 text-xs text-amber-700">
-                                   <ng-icon name="heroExclamationTriangle" size="14" />
-                                   <span>No domains available.</span>
-                              </div>
-                              }
-                         </div>
-                    </label>
+<!-- <div class="card-stack card-stack--flush card-stack--divided"> -->
+<!-- <div class="card-section card-section--divided"> -->
+<!-- Domain Action Selector Card -->
+<div class="card-base permission-domain-details-card" style="padding-top: 12px; padding-bottom: 12px">
+     <div class="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
+          <div>
+               <div class="field-label">
+                    <label class="label-primary">Action <span class="text-red-500">*</span></label>
                </div>
-
-               <!-- Bottom Message -->
-               <!-- <div class="alert-info mt-2 mb-1">
-               @if (permissionedDomainStoreService.domainMode() === 'create') {
-               <div class="alert-content">
-                    <lucide-icon name="lucidePlus" size="16" class="text-blue-600" />
-                    <p>You're creating a new Permissioned Domain</p>
-               </div>
-               } @else {
-               <div class="alert-content">
-                    <lucide-icon name="lucideRefreshCcw" size="14" class="text-blue-600" />
-                    <p>You're updating an existing domain — all existing credentials will be replaced.</p>
-               </div>
-               }
-          </div> -->
+               <p class="text-secondary">Choose to create or update a Permissioned Domain.</p>
+          </div>
+          <div role="radiogroup" aria-label="Permissioned Domain action" class="inline-flex self-start rounded-lg border border-gray-200 bg-gray-100 p-1 sm:self-auto">
+               <button
+                    type="button"
+                    role="radio"
+                    [attr.aria-checked]="permissionedDomainStoreService.domainMode() === 'create'"
+                    (click)="permissionedDomainStoreService.setField('domainMode', 'create'); onModeChange()"
+                    class="inline-flex items-center gap-1.5 rounded-md px-3 py-1.5 text-sm font-medium transition-colors"
+                    [class.bg-white]="permissionedDomainStoreService.domainMode() === 'create'"
+                    [class.text-green-700]="permissionedDomainStoreService.domainMode() === 'create'"
+                    [class.shadow-sm]="permissionedDomainStoreService.domainMode() === 'create'"
+                    [class.text-gray-600]="permissionedDomainStoreService.domainMode() !== 'create'"
+               >
+                    <lucide-icon name="lucidePlus" size="14" />
+                    Create
+               </button>
+               <button
+                    type="button"
+                    role="radio"
+                    [attr.aria-checked]="permissionedDomainStoreService.domainMode() === 'update'"
+                    [disabled]="permissionedDomainViewModelService.domainItems().length === 0"
+                    (click)="permissionedDomainStoreService.setField('domainMode', 'update'); onModeChange()"
+                    class="inline-flex items-center gap-1.5 rounded-md px-3 py-1.5 text-sm font-medium transition-colors"
+                    [class.bg-white]="permissionedDomainStoreService.domainMode() === 'update'"
+                    [class.text-blue-700]="permissionedDomainStoreService.domainMode() === 'update'"
+                    [class.shadow-sm]="permissionedDomainStoreService.domainMode() === 'update'"
+                    [class.text-gray-600]="permissionedDomainStoreService.domainMode() !== 'update'"
+                    [class.opacity-50]="permissionedDomainViewModelService.domainItems().length === 0"
+               >
+                    <lucide-icon name="lucideRefreshCcw" size="14" />
+                    Update
+               </button>
           </div>
      </div>
-     <!-- End of Domain Action Selector Card -->
+</div>
+<!-- </div> -->
+<!-- End of Domain Action Selector Card -->
 
-     <!-- Update Mode: Domain Selector (Conditional Card) -->
-     @if (permissionedDomainStoreService.domainMode() === 'update') {
-     <div class="card-stack card-stack--flush card-stack--divided">
-          <div class="card-section card-section--divided">
-               <div class="stack">
-                    <div class="space-y-2">
+<!-- Update Mode: Domain Selector (Conditional Card) -->
+@if (permissionedDomainStoreService.domainMode() === 'update') {
+<div class="card-stack card-stack--flush card-stack--divided">
+     <div class="card-section card-section--divided">
+          <div class="stack">
+               <div class="space-y-2">
+                    <div>
                          <div>
-                              <div>
-                                   <div class="field-label">
-                                        <label for="selectPDomainToUpdate" class="label-primary"> Select Domain to Update <span class="text-red-500">*</span></label>
-                                   </div>
-                                   <!-- <label for="selectPDomainToUpdate" class="label-primary"> Select Domain to Update <span class="text-red-500">*</span></label> -->
-                                   <p class="text-sm text-gray-600 pb-3">Choose one of your existing Permissioned Domains. This will <strong class="font-semibold text-amber-600">replace</strong> its AcceptedCredentials list.</p>
+                              <div class="field-label">
+                                   <label for="selectPDomainToUpdate" class="label-primary"> Select Domain to Update <span class="text-red-500">*</span></label>
                               </div>
+                              <!-- <label for="selectPDomainToUpdate" class="label-primary"> Select Domain to Update <span class="text-red-500">*</span></label> -->
+                              <p class="text-sm text-gray-600 pb-3">Choose one of your existing Permissioned Domains. This will <strong class="font-semibold text-amber-600">replace</strong> its AcceptedCredentials list.</p>
+                         </div>
 
-                              <app-select-search-dropdown [items]="permissionedDomainViewModelService.domainItems()" [value]="selectedUpdateDomain()" [optionCardMode]="true" (valueChange)="onUpdateDomainSelected($event)" placeholder="Select domain to update..." emptyMessage="No permissioned domains found for this wallet"> </app-select-search-dropdown>
+                         <app-select-search-dropdown [items]="permissionedDomainViewModelService.domainItems()" [value]="selectedUpdateDomain()" [optionCardMode]="true" (valueChange)="onUpdateDomainSelected($event)" placeholder="Select domain to update..." emptyMessage="No permissioned domains found for this wallet"> </app-select-search-dropdown>
 
-                              <!-- Selected Domain ID -->
-                              <!-- @if (permissionedDomainStoreService.domainId()) {
+                         <!-- Selected Domain ID -->
+                         <!-- @if (permissionedDomainStoreService.domainId()) {
                               <div class="mt-4">
                                    <label for="domainID" class="label-primary"> Domain ID</label>
                                    <p class="text-sm text-gray-600 mb-2">Ledger hash of the Permissioned Domain to be updated.</p>
@@ -99,144 +79,144 @@
                                    </div>
                               </div>
                               } -->
-                         </div>
                     </div>
                </div>
-          </div>
-     </div>
-     }
-
-     <!-- Credentials Management Card -->
-     <div class="card-section card-section--divided">
-          <div class="stack">
-               <h4 class="section-heading">
-                    <lucide-icon name="scroll-text" class="section-heading-icon-tan"></lucide-icon>
-                    Accepted Credentials
-               </h4>
-
-               <!-- Add New Credential (Dashed sub-card) -->
-               <div class="credential-adder">
-                    <div class="grid grid-cols-1 items-start gap-4 md:grid-cols-12">
-                         <div class="md:col-span-5">
-                              <div class="field-label">
-                                   <label for="domainIssuer" class="label-primary"> Issuer <span class="text-red-500">*</span></label>
-                              </div>
-
-                              <div class="flex items-center gap-2">
-                                   <p class="text-secondary">The XRPL account that issues this credential.</p>
-                                   <button type="button" (click)="toggleIssuerHelper()" class="text-gray-400 hover:text-gray-600 pb-2">
-                                        <ng-icon name="heroQuestionMarkCircle" size="14" />
-                                   </button>
-                              </div>
-
-                              <app-select-search-dropdown
-                                   app-focus-border
-                                   [validateXrpAddress]="true"
-                                   [showInlineErrorMessage]="false"
-                                   [showClearButton]="true"
-                                   [clearOnEscape]="true"
-                                   [validateOn]="'blur'"
-                                   [closeWhenInvalid]="true"
-                                   [allowCurrentAccountSelection]="true"
-                                   [disableCurrentAccount]="false"
-                                   (searchQueryChange)="issuerInput.set($event)"
-                                   [items]="destinationItems()"
-                                   [value]="issuerItem()"
-                                   (valueChange)="onNewIssuerSelected($event)"
-                                   (isValid)="onIssuerValidationChange($event)"
-                                   placeholder="Enter or select issuer address"
-                              >
-                              </app-select-search-dropdown>
-
-                              <app-field-helper title="Issuer" [items]="issuerHelperItems" [show]="showIssuerHelper" />
-                         </div>
-
-                         <div class="md:col-span-5">
-                              <div class="field-label">
-                                   <label for="credentialSubject" class="label-primary"> Credential Type <span class="text-red-500">*</span> </label>
-                              </div>
-
-                              <div class="flex items-center gap-2">
-                                   <p class="text-secondary">Unique identifier for this credential type.</p>
-                                   <button type="button" (click)="toggleCredentialTypeHelper()" class="text-gray-400 hover:text-gray-600 pb-2">
-                                        <ng-icon name="heroQuestionMarkCircle" size="14" />
-                                   </button>
-                              </div>
-
-                              <div class="relative">
-                                   <input
-                                        type="text"
-                                        class="input-base-with-validation pr-24"
-                                        app-focus-border
-                                        [isValid]="isCredentialTypeValid() && credentialType() !== null && credentialType() !== undefined && credentialType().trim().length > 0"
-                                        [isInvalid]="isCredentialTypeInvalid() && credentialType() !== null && credentialType() !== undefined && credentialType().trim().length > 0"
-                                        [value]="credentialType()"
-                                        (input)="onCredentialTypeInput($event)"
-                                        placeholder="Enter a credential type (e.g. KYC-Level2)"
-                                   />
-
-                                   <app-input-icons [isValid]="isCredentialTypeValid() && credentialType() !== null && credentialType() !== undefined && credentialType().trim().length > 0" [isInvalid]="isCredentialTypeInvalid() && credentialType() !== null && credentialType() !== undefined && credentialType().trim().length > 0" [showClear]="!!credentialType()" (clear)="clearCredentialType()" />
-                              </div>
-
-                              <app-field-helper title="Credential Type" [items]="credentialTypeHelperItems" [show]="showCredentialTypeHelper" />
-                         </div>
-
-                         <div class="md:col-span-2 flex items-start pt-[58px]">
-                              <button type="button" class="btn-blue" [disabled]="!canAddCredential()" (click)="addCredential()">+ Add Credential</button>
-                         </div>
-                    </div>
-
-                    <!-- Counter Footer -->
-                    <div class="status-bar">
-                         <span class="status-count"> Added: <strong>{{ credentialsArray.length }} / {{ maxCredentials }}</strong> </span>
-                         @if (pendingCredential()) {
-                         <span class="badge-warning">
-                              <ng-icon name="heroExclamationTriangle" size="16" class="flex-shrink-0" />
-                              Pending credential - select "Add Credential" before submitting
-                         </span>
-                         } @if (credentialsArray.length >= maxCredentials) {
-                         <span class="badge-warning">
-                              <ng-icon name="heroExclamationTriangle" size="16" class="flex-shrink-0" />
-                              Maximum reached
-                         </span>
-                         }
-                    </div>
-               </div>
-
-               <!-- Existing Credentials List -->
-               <form [formGroup]="form">
-                    <div formArrayName="credentials" class="space-y-4">
-                         @for (control of credentialsArray.controls; track $index; let i = $index) {
-                         <div [formGroupName]="i" class="credential-entry">
-                              <div class="mb-4 flex items-center justify-between">
-                                   <span class="font-medium text-gray-800">Credential {{ i + 1 }}</span>
-                                   <button type="button" (click)="removeCredential(i)" class="text-red-400 transition-colors hover:text-red-600">
-                                        <lucide-icon name="trash-2" size="18"></lucide-icon>
-                                   </button>
-                              </div>
-
-                              <div class="grid grid-cols-1 gap-4 md:grid-cols-2">
-                                   <div>
-                                        <label for="credIssuer" class="label-primary">Issuer</label>
-                                        <div class="relative">
-                                             <input type="text" readonly class="input-disabled pr-10" formControlName="issuer" />
-                                             <button type="button" (click)="copyUtilService.copyAddress(control.get('issuer')?.value)" class="clearInputXmark" aria-label="Copy issuer address">
-                                                  <lucide-icon name="copy" size="14"></lucide-icon>
-                                             </button>
-                                        </div>
-                                   </div>
-                                   <div>
-                                        <label for="credType" class="label-primary">Credential Type</label>
-                                        <input type="text" readonly class="input-disabled" formControlName="credentialType" />
-                                   </div>
-                              </div>
-                         </div>
-                         }
-                    </div>
-               </form>
           </div>
      </div>
 </div>
+}
+
+<!-- Credentials Management Card -->
+<div class="card-section card-section--divided">
+     <div class="stack" style="gap: 12px">
+          <!-- <h4 class="section-heading">
+               <lucide-icon name="scroll-text" class="section-heading-icon-tan"></lucide-icon>
+               Accepted Credentials
+          </h4> -->
+
+          <!-- Add New Credential (Dashed sub-card) -->
+          <div class="credential-adder">
+               <div class="grid grid-cols-1 items-start gap-4 md:grid-cols-12">
+                    <div class="md:col-span-5">
+                         <div class="field-label">
+                              <label for="domainIssuer" class="label-primary"> Issuer <span class="text-red-500">*</span></label>
+                         </div>
+
+                         <div class="flex items-center gap-2">
+                              <p class="text-secondary">The XRPL account that issues this credential.</p>
+                              <button type="button" (click)="toggleIssuerHelper()" class="text-gray-400 hover:text-gray-600 pb-2">
+                                   <ng-icon name="heroQuestionMarkCircle" size="14" />
+                              </button>
+                         </div>
+
+                         <app-select-search-dropdown
+                              app-focus-border
+                              [validateXrpAddress]="true"
+                              [showInlineErrorMessage]="false"
+                              [showClearButton]="true"
+                              [clearOnEscape]="true"
+                              [validateOn]="'blur'"
+                              [closeWhenInvalid]="true"
+                              [allowCurrentAccountSelection]="true"
+                              [disableCurrentAccount]="false"
+                              (searchQueryChange)="issuerInput.set($event)"
+                              [items]="destinationItems()"
+                              [value]="issuerItem()"
+                              (valueChange)="onNewIssuerSelected($event)"
+                              (isValid)="onIssuerValidationChange($event)"
+                              placeholder="Enter or select issuer address"
+                         >
+                         </app-select-search-dropdown>
+
+                         <app-field-helper title="Issuer" [items]="issuerHelperItems" [show]="showIssuerHelper" />
+                    </div>
+
+                    <div class="md:col-span-5">
+                         <div class="field-label">
+                              <label for="credentialSubject" class="label-primary"> Credential Type <span class="text-red-500">*</span> </label>
+                         </div>
+
+                         <div class="flex items-center gap-2">
+                              <p class="text-secondary">Unique identifier for this credential type.</p>
+                              <button type="button" (click)="toggleCredentialTypeHelper()" class="text-gray-400 hover:text-gray-600 pb-2">
+                                   <ng-icon name="heroQuestionMarkCircle" size="14" />
+                              </button>
+                         </div>
+
+                         <div class="relative">
+                              <input
+                                   type="text"
+                                   class="input-base-with-validation pr-24"
+                                   app-focus-border
+                                   [isValid]="isCredentialTypeValid() && credentialType() !== null && credentialType() !== undefined && credentialType().trim().length > 0"
+                                   [isInvalid]="isCredentialTypeInvalid() && credentialType() !== null && credentialType() !== undefined && credentialType().trim().length > 0"
+                                   [value]="credentialType()"
+                                   (input)="onCredentialTypeInput($event)"
+                                   placeholder="Enter a credential type (e.g. KYC-Level2)"
+                              />
+
+                              <app-input-icons [isValid]="isCredentialTypeValid() && credentialType() !== null && credentialType() !== undefined && credentialType().trim().length > 0" [isInvalid]="isCredentialTypeInvalid() && credentialType() !== null && credentialType() !== undefined && credentialType().trim().length > 0" [showClear]="!!credentialType()" (clear)="clearCredentialType()" />
+                         </div>
+
+                         <app-field-helper title="Credential Type" [items]="credentialTypeHelperItems" [show]="showCredentialTypeHelper" />
+                    </div>
+
+                    <div class="md:col-span-2 md:flex md:items-start md:pt-[60px]">
+                         <button type="button" class="btn-blue w-full md:h-[46px] md:w-auto" [disabled]="!canAddCredential()" (click)="addCredential()">+ Add Credential</button>
+                    </div>
+               </div>
+
+               <!-- Counter Footer -->
+               <div class="status-bar">
+                    <span class="status-count"> Added: <strong>{{ credentialsArray.length }} / {{ maxCredentials }}</strong> </span>
+                    @if (pendingCredential()) {
+                    <span class="badge-warning">
+                         <ng-icon name="heroExclamationTriangle" size="16" class="flex-shrink-0" />
+                         Pending credential - select "Add Credential" before submitting
+                    </span>
+                    } @if (credentialsArray.length >= maxCredentials) {
+                    <span class="badge-warning">
+                         <ng-icon name="heroExclamationTriangle" size="16" class="flex-shrink-0" />
+                         Maximum reached
+                    </span>
+                    }
+               </div>
+          </div>
+
+          <!-- Existing Credentials List -->
+          <form [formGroup]="form">
+               <div formArrayName="credentials" class="credential-list">
+                    @for (control of credentialsArray.controls; track $index; let i = $index) {
+                    <div [formGroupName]="i" class="credential-entry" [class.credential-entry-last]="$last">
+                         <div class="mb-4 flex items-center justify-between">
+                              <span class="font-medium text-gray-800">Credential {{ i + 1 }}</span>
+                              <button type="button" (click)="removeCredential(i)" class="text-red-400 transition-colors hover:text-red-600">
+                                   <lucide-icon name="trash-2" size="18"></lucide-icon>
+                              </button>
+                         </div>
+
+                         <div class="grid grid-cols-1 gap-4 md:grid-cols-2">
+                              <div>
+                                   <label for="credIssuer" class="label-primary">Issuer</label>
+                                   <div class="relative">
+                                        <input type="text" readonly class="input-disabled pr-10" formControlName="issuer" />
+                                        <button type="button" (click)="copyUtilService.copyAddress(control.get('issuer')?.value)" class="clearInputXmark" aria-label="Copy issuer address">
+                                             <lucide-icon name="copy" size="14"></lucide-icon>
+                                        </button>
+                                   </div>
+                              </div>
+                              <div>
+                                   <label for="credType" class="label-primary">Credential Type</label>
+                                   <input type="text" readonly class="input-disabled" formControlName="credentialType" />
+                              </div>
+                         </div>
+                    </div>
+                    }
+               </div>
+          </form>
+     </div>
+</div>
+<!-- </div> -->
 
 @if (isCredentialTypeLengthValid()) {
 <div class="mt-5 rounded-xl border border-amber-200 bg-amber-50 p-3">

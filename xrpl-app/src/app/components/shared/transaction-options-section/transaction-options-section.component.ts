@@ -32,6 +32,7 @@ import { toSignal } from '@angular/core/rxjs-interop';
 import { VaultStoreService } from '../../../services/vault/vault-store/vault-store.service';
 import * as xrpl from 'xrpl';
 import { XrplService } from '../../../services/xrpl-services/xrpl.service';
+import { WalletManagerService } from '../../../services/wallets/manager/wallet-manager.service';
 
 @Component({
      selector: 'app-transaction-options-section',
@@ -44,6 +45,7 @@ import { XrplService } from '../../../services/xrpl-services/xrpl.service';
 export class TransactionOptionsSectionComponent {
      private readonly themeService = inject(ThemeService);
      private readonly xrplService = inject(XrplService);
+     private readonly walletManagerService = inject(WalletManagerService);
      readonly isDark = toSignal(this.themeService.darkMode$, { initialValue: false });
      public readonly txUiService = inject(TransactionUiService);
      public readonly utilsService = inject(UtilsService);
@@ -113,6 +115,134 @@ export class TransactionOptionsSectionComponent {
           );
      }
 
+     getSortedDepositAuthCredentials(): xrpl.AuthorizeCredential[] {
+          const credentials = this.accountConfiguratorStoreService.authorizeCredentials() as xrpl.AuthorizeCredential[];
+          return [...credentials].sort((left, right) => {
+               const leftSubjects = this.getDepositAuthCredentialSubjects(left);
+               const rightSubjects = this.getDepositAuthCredentialSubjects(right);
+               const leftSubject = this.getDisplayAddress(leftSubjects[0] || '').toLowerCase();
+               const rightSubject = this.getDisplayAddress(rightSubjects[0] || '').toLowerCase();
+               if (leftSubject !== rightSubject) return leftSubject.localeCompare(rightSubject);
+
+               const leftIssuer = this.getDisplayAddress(left.Credential.Issuer).toLowerCase();
+               const rightIssuer = this.getDisplayAddress(right.Credential.Issuer).toLowerCase();
+               if (leftIssuer !== rightIssuer) return leftIssuer.localeCompare(rightIssuer);
+
+               return (left.Credential.CredentialType || '').localeCompare(right.Credential.CredentialType || '');
+          });
+     }
+
+     getGroupedDepositAuthCredentials(): Array<{ subject: string; label: string; credentials: xrpl.AuthorizeCredential[] }> {
+          const groups = new Map<string, xrpl.AuthorizeCredential[]>();
+          for (const credential of this.accountConfiguratorStoreService.authorizeCredentials() as xrpl.AuthorizeCredential[]) {
+               const subjects = this.getDepositAuthCredentialSubjects(credential);
+               for (const subject of subjects.length > 0 ? subjects : ['']) {
+                    const key = subject.toUpperCase();
+                    const group = groups.get(key) ?? [];
+                    group.push(credential);
+                    groups.set(key, group);
+               }
+          }
+
+          return [...groups.entries()]
+               .map(([key, credentials]) => {
+                    const subject = credentials[0] ? this.getDepositAuthCredentialSubjects(credentials[0]).find(value => value.toUpperCase() === key) ?? '' : '';
+                    const label = this.getDisplayAddress(subject);
+                    const sortedCredentials = [...credentials].sort((left, right) => {
+                         const leftIssuer = this.getDisplayAddress(left.Credential.Issuer).toLowerCase();
+                         const rightIssuer = this.getDisplayAddress(right.Credential.Issuer).toLowerCase();
+                         if (leftIssuer !== rightIssuer) return leftIssuer.localeCompare(rightIssuer);
+                         return (left.Credential.CredentialType || '').localeCompare(right.Credential.CredentialType || '');
+                    });
+                    return { subject, label: label || 'Unknown Subject', credentials: sortedCredentials };
+               })
+               .sort((left, right) => left.label.toLowerCase().localeCompare(right.label.toLowerCase()));
+     }
+
+     getDepositAuthCredentialSubjects(credential: xrpl.AuthorizeCredential): string[] {
+          const issuer = credential?.Credential?.Issuer?.trim() ?? '';
+          const credentialType = credential?.Credential?.CredentialType?.trim().toUpperCase() ?? '';
+          if (!issuer || !credentialType) return [];
+
+          const directSubjects = (credential as any).Subjects as string[] | undefined;
+          if (directSubjects?.length) return [...new Set(directSubjects)];
+
+          const loadedSubjects = this.depositAuthCredentialSubjects()[`${issuer}|${credentialType}`];
+          if (loadedSubjects?.length) return [...new Set(loadedSubjects)];
+
+          const credentials = [
+               ...((this.credentialStore.existingCredentials?.() ?? []) as any[]),
+               ...((this.credentialStore.subjectCredentials?.() ?? []) as any[]),
+          ];
+          const subjects = credentials
+               .filter(item =>
+                    String(item?.Issuer ?? '').toUpperCase() === issuer.toUpperCase()
+                    && String(item?.CredentialType ?? '').toUpperCase() === credentialType
+               )
+               .map(item => String(item?.Subject ?? '').trim())
+               .filter(subject => !!subject);
+
+          return [...new Set(subjects)];
+     }
+
+     async loadDepositAuthCredentialSubjects(credentials: xrpl.AuthorizeCredential[]): Promise<void> {
+          const issuerKeys = [...new Set(credentials
+               .map(credential => credential?.Credential?.Issuer?.trim())
+               .filter(issuer => !!issuer))];
+          if (issuerKeys.length === 0) return;
+
+          try {
+               const client = await this.xrplService.getClient();
+               for (const issuer of issuerKeys) {
+                    const pairKeys = credentials
+                         .filter(credential => credential?.Credential?.Issuer?.trim() === issuer)
+                         .map(credential => `${issuer}|${credential.Credential.CredentialType?.trim().toUpperCase()}`);
+                    const unresolvedKeys = pairKeys.filter(key => !this.loadedDepositAuthCredentialSubjectKeys.has(key));
+                    if (unresolvedKeys.length === 0) continue;
+
+                    const response = await this.xrplService.getAccountObjects(client, issuer as string, 'validated', 'credential');
+                    const objects = (response.result.account_objects as any[]).filter(obj => obj.LedgerEntryType === 'Credential');
+
+                    for (const pairKey of unresolvedKeys) {
+                         const [, credentialType] = pairKey.split('|');
+                         const subjects = [...new Set(objects
+                              .filter(obj =>
+                                   String(obj.Issuer ?? '').toUpperCase() === String(issuer).toUpperCase()
+                                   && String(obj.CredentialType ?? '').toUpperCase() === credentialType
+                              )
+                              .map(obj => String(obj.Subject ?? '').trim())
+                              .filter(subject => !!subject))];
+                         this.depositAuthCredentialSubjects.update(values => ({ ...values, [pairKey]: subjects }));
+                         this.loadedDepositAuthCredentialSubjectKeys.add(pairKey);
+                    }
+               }
+          } catch {
+               // Ledger lookup failures leave the subject list empty rather than blocking Deposit Authorization.
+          }
+     }
+
+     getDisplayAddress(address: string | null | undefined): string {
+          if (!address) return '';
+          const normalizedAddress = address.toLowerCase();
+          const wallet = this.walletManagerService.wallets().find(item =>
+               (item.classicAddress || item.address)?.toLowerCase() === normalizedAddress
+          );
+          return wallet?.name?.trim() || address;
+     }
+
+     getReadableCredentialType(credentialType: string): string {
+          const hex = credentialType?.trim() ?? '';
+          if (!hex || !/^[A-Fa-f0-9]+$/.test(hex) || hex.length % 2 !== 0) return '';
+
+          let readable = '';
+          for (let index = 0; index < hex.length; index += 2) {
+               const charCode = parseInt(hex.slice(index, index + 2), 16);
+               if (charCode < 32 || charCode > 126) return '';
+               readable += String.fromCharCode(charCode);
+          }
+          return readable;
+     }
+
      isDestinationTagFocused = signal(false);
      isSourceTagFocused = signal(false);
      isInvoiceIdFocused = signal(false);
@@ -131,6 +261,8 @@ export class TransactionOptionsSectionComponent {
      showDeleteOptionsHelper = signal(false);
      readonly authorizeCredentialAcceptance = signal<Record<string, 'accepted' | 'notAccepted' | 'expired' | 'notFound' | 'checking'>>({});
      readonly credentialAcceptanceStatus = signal<Record<string, 'accepted' | 'notAccepted' | 'expired' | 'notFound' | 'checking'>>({});
+     readonly depositAuthCredentialSubjects = signal<Record<string, string[]>>({});
+     private readonly loadedDepositAuthCredentialSubjectKeys = new Set<string>();
 
      isCredentialIdTab(tab: string): boolean {
           return ['finishEscrow', 'claimPaymentChannel', 'withdrawlVault', 'coverWithdraw', 'confidentialMpt'].includes(tab);
@@ -143,6 +275,11 @@ export class TransactionOptionsSectionComponent {
                     message: this.optionsErrorMessage(),
                     errors: this.optionsErrorMessages(),
                });
+          });
+
+          effect(() => {
+               const credentials = this.accountConfiguratorStoreService.authorizeCredentials() as xrpl.AuthorizeCredential[];
+               void this.loadDepositAuthCredentialSubjects(credentials);
           });
 
           effect(() => {
@@ -413,7 +550,10 @@ export class TransactionOptionsSectionComponent {
                const credentialType = credential.Credential.CredentialType?.trim();
                if (!issuer || !xrpl.isValidAddress(issuer)) return false;
                if (!credentialType || !/^[A-Fa-f0-9]{1,64}$/.test(credentialType)) return false;
-               const key = `${issuer}|${credentialType.toUpperCase()}`;
+               const subject = kind === 'authorize' ? (credential as any).Subject?.trim() : '';
+               const key = kind === 'authorize'
+                    ? `${issuer}|${credentialType.toUpperCase()}|${subject.toUpperCase()}`
+                    : `${issuer}|${credentialType.toUpperCase()}`;
                if (seen.has(key)) return false;
                seen.add(key);
           }
@@ -513,12 +653,15 @@ export class TransactionOptionsSectionComponent {
                          }
                     });
 
-                    const uniqueCredentials = new Set(credentials.map((credential: xrpl.AuthorizeCredential) =>
-                         `${credential.Credential.Issuer}|${credential.Credential.CredentialType}`
-                    ));
-                    if (uniqueCredentials.size !== credentials.length) {
-                         errors.push(`${label} cannot contain duplicate credentials.`);
-                    }
+                    const seen = new Set<string>();
+                    credentials.forEach((credential: xrpl.AuthorizeCredential) => {
+                         const subject = (credential as any).Subject?.trim() ?? '';
+                         const key = `${credential.Credential.Issuer}|${credential.Credential.CredentialType}|${subject}`.toUpperCase();
+                         if (seen.has(key)) {
+                              errors.push(`${label} cannot contain duplicate credentials.`);
+                         }
+                         seen.add(key);
+                    });
                });
           }
 

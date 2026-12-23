@@ -108,6 +108,83 @@ describe('SelectSearchDropdownComponent', () => {
           expect(items[0].textContent).toContain('USD');
      });
 
+     it('should omit Ungrouped headers for non-destination dropdowns', () => {
+          host.items.set([
+               { id: 'USD', display: 'USD', group: 'Ungrouped' },
+               { id: 'EUR', display: 'EUR', group: 'Currency' },
+          ]);
+          fixture.detectChanges();
+          openDropdown();
+
+          const headers = Array.from(overlayEl.querySelectorAll('.combobox-group-header')).map(element => element.textContent?.trim());
+          expect(headers).not.toContain('Ungrouped');
+          expect(headers).toContain('Currency');
+     });
+
+     it('should retain Ungrouped headers for destination dropdowns', () => {
+          host.validateXrpAddress.set(true);
+          host.items.set([
+               { id: 'r1', display: 'Wallet 1', secondary: 'r1', group: 'Ungrouped' },
+          ]);
+          fixture.detectChanges();
+          openDropdown();
+
+          const headers = Array.from(overlayEl.querySelectorAll('.combobox-group-header')).map(element => element.textContent?.trim());
+          expect(headers).toEqual(['Ungrouped']);
+     });
+
+     it('should sort grouped wallet names alphabetically and keep group headers sorted', () => {
+          host.items.set([
+               { id: 'wallet', display: 'Wallet', group: 'ALPHA' },
+               { id: 'charlie', display: 'Charlie', group: 'ALPHA' },
+               { id: 'alpha-wallet', display: 'AlphaWallet', group: 'ALPHA' },
+               { id: 'zulu-wallet', display: 'ZuluWallet', group: 'Zulu' },
+          ]);
+          fixture.detectChanges();
+          openDropdown();
+
+          const headers = Array.from(overlayEl.querySelectorAll('.combobox-group-header')).map(element => element.textContent?.trim());
+          const itemLabels = Array.from(getOverlayItems()).map(element => element.textContent?.replace(/\s+/g, ' ').trim());
+
+          expect(headers).toEqual(['ALPHA', 'Zulu']);
+          expect(itemLabels[0]).toContain('AlphaWallet');
+          expect(itemLabels[1]).toContain('Charlie');
+          expect(itemLabels[2]).toContain('Wallet');
+          expect(itemLabels[3]).toContain('ZuluWallet');
+     });
+
+     it('should sort currency codes alphabetically by display label', () => {
+          host.items.set([
+               { id: 'USD', display: 'USD', group: 'Currency' },
+               { id: 'EUR', display: 'EUR', group: 'Currency' },
+               { id: 'BTC', display: 'BTC', group: 'Currency' },
+          ]);
+          fixture.detectChanges();
+          openDropdown();
+
+          expect(Array.from(getOverlayItems()).map(element => element.textContent)).toEqual([
+               jasmine.stringMatching(/BTC/),
+               jasmine.stringMatching(/EUR/),
+               jasmine.stringMatching(/USD/),
+          ]);
+     });
+
+     it('should sort issuer options alphabetically while supporting ungrouped items last', () => {
+          host.items.set([
+               { id: 'rZ', display: 'Zulu Issuer', secondary: 'rZ...', group: 'Ungrouped' },
+               { id: 'rA', display: 'Alpha Issuer', secondary: 'rA...', group: 'Issuer' },
+               { id: 'rC', display: 'Charlie Issuer', secondary: 'rC...', group: 'Issuer' },
+          ]);
+          fixture.detectChanges();
+          openDropdown();
+
+          const itemLabels = Array.from(getOverlayItems()).map(element => element.textContent?.replace(/\s+/g, ' ').trim());
+          expect(itemLabels[0]).toContain('Alpha Issuer');
+          expect(itemLabels[1]).toContain('Charlie Issuer');
+          expect(itemLabels[2]).toContain('Zulu Issuer');
+          expect(Array.from(overlayEl.querySelectorAll('.combobox-group-header')).map(element => element.textContent?.trim())).toEqual(['Issuer', 'Ungrouped']);
+     });
+
      it('should show empty message when no results', () => {
           const input = getInput();
 
@@ -272,7 +349,7 @@ describe('SelectSearchDropdownComponent', () => {
           expect(typeof dropdown.isDarkTheme()).toBe('boolean');
           expect(dropdown.isDisabled()).toBeFalse();
           expect(dropdown.getCurrentValue()).toBe('');
-          expect(dropdown.inputClasses()).toContain('rounded-2xl');
+          expect(dropdown.inputClasses()).toContain('rounded-xl');
           expect(dropdown.validationErrorMessage()).toBe('');
      });
 

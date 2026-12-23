@@ -8,11 +8,12 @@ import { ConnectionGuardService } from '../../../../services/shared/connection-g
 import { NgIcon } from '@ng-icons/core';
 import { AppConstants } from '../../../../core/app.constants';
 import { FieldHelperComponent } from '../../../shared/field-helper/field-helper.component';
+import { LucideAngularModule } from 'lucide-angular';
 
 @Component({
      selector: 'app-did-set',
      standalone: true,
-     imports: [CommonModule, NgIcon, FieldHelperComponent, JsonEditorComponent],
+     imports: [CommonModule, NgIcon, FieldHelperComponent, JsonEditorComponent, LucideAngularModule],
      templateUrl: './did-set.component.html',
      styleUrl: './did-set.component.css',
      changeDetection: ChangeDetectionStrategy.OnPush,

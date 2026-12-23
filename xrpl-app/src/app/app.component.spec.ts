@@ -108,7 +108,9 @@ describe('AppComponent', () => {
                wallets: signal([...mockWallets]),
                selectedIndex: signal(0),
                hasWallets: signal(true),
+               groups: signal([]),
                setSelectedIndex: jasmine.createSpy('setSelectedIndex'),
+               setGroupCollapsed: jasmine.createSpy('setGroupCollapsed'),
                isEditing: jasmine.createSpy('isEditing').and.returnValue(false),
                getSelectedWallet: jasmine.createSpy('getSelectedWallet').and.returnValue(mockWallets[0]),
           };
@@ -333,6 +335,27 @@ describe('AppComponent', () => {
                component.selectWallet(undefined as any);
 
                expect(walletManagerService.setSelectedIndex).not.toHaveBeenCalled();
+          });
+     });
+
+     describe('account menu wallet sorting', () => {
+          it('should sort wallet names alphabetically within their existing groups', () => {
+               walletManagerService.groups.set([
+                    { id: 'z', name: 'Zulu', collapsed: false },
+                    { id: 'a', name: 'ALPHA', collapsed: false },
+               ]);
+               walletManagerService.wallets.set([
+                    { address: 'rWallet', classicAddress: 'rWallet', seed: 'seed1', name: 'Wallet', groupId: 'a' },
+                    { address: 'rCharlie', classicAddress: 'rCharlie', seed: 'seed2', name: 'Charlie', groupId: 'a' },
+                    { address: 'rAlpha', classicAddress: 'rAlpha', seed: 'seed3', name: 'AlphaWallet', groupId: 'a' },
+                    { address: 'rZulu', classicAddress: 'rZulu', seed: 'seed4', name: 'ZuluWallet', groupId: 'z' },
+               ]);
+
+               const sections = component.groupedAccountMenuWallets();
+
+               expect(sections.map(section => section.groupName)).toEqual(['ALPHA', 'Zulu']);
+               expect(sections[0].items.map(item => item.wallet.name)).toEqual(['AlphaWallet', 'Charlie', 'Wallet']);
+               expect(sections[1].items.map(item => item.wallet.name)).toEqual(['ZuluWallet']);
           });
      });
 

@@ -144,7 +144,7 @@
 
 :host app-transaction-options {
      display: block;
-     margin-top: 1.5rem;
+     margin-top: 0;
 }
 
 :host .main-button-section.sponsorship-action-bordered {
@@ -226,6 +226,12 @@
 
 :host ::ng-deep .main-button-section app-button-tooltip {
      grid-column: 1;
+}
+
+:host ::ng-deep .main-button-section app-button-tooltip .button-tooltip-trigger {
+     display: flex;
+     align-items: center;
+     gap: 12px;
 }
 
 :host ::ng-deep .main-button-section>.right-buttons {

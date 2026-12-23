@@ -1,33 +1,45 @@
 <div class="delegate-create-workflow">
-     <section class="workflow-section">
-          <h3 class="section-heading" style="margin-bottom: 12px">
-               <lucide-icon name="plus" class="section-heading-icon-green"></lucide-icon>
-               Grant permissions
-          </h3>
-          <div class="delegate-field">
-               <label class="label-primary" for="delegate-authorize">Delegate account <span class="text-red-500">*</span></label>
-               <p class="text-secondary">Choose the XRPL account that may perform the selected actions.</p>
-               <app-select-search-dropdown
-                    id="delegate-authorize"
-                    [items]="destinationItems()"
-                    app-focus-border
-                    [validateXrpAddress]="true"
-                    [showClearButton]="true"
-                    [clearOnEscape]="true"
-                    [validateOn]="'blur'"
-                    [closeWhenInvalid]="true"
-                    [value]="selectedDestinationItem()"
-                    [searchQueryInput]="destinationSearchQuery()"
-                    (searchQueryChange)="handleSearchQueryChange($event)"
-                    (valueChange)="handleDestinationChange($event?.id || '')"
-                    (isValid)="onDestinationValidationChange($event)"
-                    placeholder="Search or enter an account address..."
-                    emptyMessage="No accounts found"
-               />
-          </div>
-     </section>
+     <div class="card-section card-section--divided" style="margin-bottom: 16px">
+          <div class="stack">
+               <h4 class="section-heading">
+                    <lucide-icon name="plus" class="section-heading-icon-green"></lucide-icon>
+                    Grant permissions
+               </h4>
 
-     <section class="workflow-section permissions-workflow">
+               <!-- Delegate Account -->
+               <div class="space-y-2">
+                    <div>
+                         <div class="field-label">
+                              <label class="label-primary" for="delegate-authorize">Delegate account <span class="text-red-500">*</span></label>
+                         </div>
+
+                         <div class="flex items-center gap-2">
+                              <p class="text-secondary">Choose the XRPL account that may perform the selected actions.</p>
+                         </div>
+
+                         <app-select-search-dropdown
+                              id="delegate-authorize"
+                              [items]="destinationItems()"
+                              app-focus-border
+                              [validateXrpAddress]="true"
+                              [showClearButton]="true"
+                              [clearOnEscape]="true"
+                              [validateOn]="'blur'"
+                              [closeWhenInvalid]="true"
+                              [value]="selectedDestinationItem()"
+                              [searchQueryInput]="destinationSearchQuery()"
+                              (searchQueryChange)="handleSearchQueryChange($event)"
+                              (valueChange)="handleDestinationChange($event?.id || '')"
+                              (isValid)="onDestinationValidationChange($event)"
+                              placeholder="Search or enter an account address..."
+                              emptyMessage="No accounts found"
+                         />
+                    </div>
+               </div>
+          </div>
+     </div>
+
+     <section class="workflow-section permissions-workflow" style="padding-left: 16px; padding-right: 16px">
           <div class="delegate-permissions-heading">
                <div>
                     <h3 class="section-heading">Permissions <span class="text-red-500">*</span></h3>

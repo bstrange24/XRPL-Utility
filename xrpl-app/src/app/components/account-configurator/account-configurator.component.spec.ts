@@ -318,11 +318,15 @@ describe('AccountConfiguratorComponent', () => {
           });
 
           it('should clear transaction results when switching tabs', async () => {
+               transactionUiService.wantsOptions.set(true);
                await component.setTab('modifyDepositAuth');
 
                expect(transactionUiService.clearTxResultsHash).toHaveBeenCalled();
                expect(transactionUiService.clearAllOptionsAndMessages).toHaveBeenCalled();
                expect(transactionUiService.resetCurrentStepToIdle).toHaveBeenCalled();
+               expect(transactionUiService.wantsOptions()).toBeFalse();
+               expect(accountConfiguratorStoreService.setField).toHaveBeenCalledWith('authorizeCredentialDrafts', []);
+               expect(accountConfiguratorStoreService.setField).toHaveBeenCalledWith('unauthorizeCredentials', []);
           });
 
           it('should clear execution time when switching tabs', async () => {

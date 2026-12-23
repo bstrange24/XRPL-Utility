@@ -67,6 +67,7 @@ export class AccountConfiguratorComponent extends WalletDestinationBase implemen
      constructor(walletManager: WalletManagerService, transactionUiService: TransactionUiService, transactionDropdownService: TransactionDropdownService, walletDataService: WalletDataService, txEnvironmentService: TxEnvironmentService, copyUtilService: CopyUtilService, toastService: ToastService, acccountDataService: AcccountDataService, route: ActivatedRoute, storageService: StorageService) {
           super(walletManager, transactionUiService, transactionDropdownService, walletDataService, txEnvironmentService, copyUtilService, toastService, acccountDataService, route, storageService);
           this.txUiService.clearAllOptionsAndMessages();
+          this.resetDepositAuthCredentialUi();
      }
 
      activeTabForRequirements = computed(() => this.accountConfiguratorViewModelService.activeTab());
@@ -79,7 +80,14 @@ export class AccountConfiguratorComponent extends WalletDestinationBase implemen
      }
 
      ngOnDestroy(): void {
+          this.resetDepositAuthCredentialUi();
           this.rightPanelService.clearPanel();
+     }
+
+     private resetDepositAuthCredentialUi(): void {
+          this.txUiService.wantsOptions.set(false);
+          this.accountConfiguratorStoreService.setField('authorizeCredentialDrafts', []);
+          this.accountConfiguratorStoreService.setField('unauthorizeCredentials', []);
      }
 
      private readonly updateRightPanelEffect = effect(() => {
@@ -124,6 +132,7 @@ export class AccountConfiguratorComponent extends WalletDestinationBase implemen
           if (tab !== previousTab) {
                this.txUiService.clearTxResultsHash();
                this.txUiService.clearAllOptionsAndMessages();
+               this.resetDepositAuthCredentialUi();
                this.txUiService.resetCurrentStepToIdle();
                this.clearExecutionTime();
           }
@@ -143,6 +152,7 @@ export class AccountConfiguratorComponent extends WalletDestinationBase implemen
           await this.measure('getAccountDetails', true, async () => {
                // Reset all fields and options
                this.txUiService.clearAllOptionsAndMessages();
+               this.resetDepositAuthCredentialUi();
                this.xrplTxOptionsStore.reset();
                this.txUiService.resetCurrentStepToIdle();
                this.accountConfiguratorStoreService.setField('configurationType', null);

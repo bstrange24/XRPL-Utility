@@ -17,19 +17,26 @@
           <div class="side-by-side-fields">
                <!-- URI Section - Update to show validation properly -->
                <div class="space-y-2">
-                    <label for="uri" class="label-primary">URI</label>
-                    <p class="text-secondary">Additional data about the credential (i.e. a link to the VC document).</p>
+                    <div>
+                         <div class="field-label">
+                              <label for="uri" class="label-primary"> URI</label>
+                         </div>
 
-                    <div class="relative">
-                         <input type="url" class="input-base-with-validation pr-24" app-focus-border [isValid]="uriValidatorService.hasInvalidUri() && uri !== null && uri !== undefined && uri.length > 0" [isInvalid]="uriValidatorService.hasInvalidUri() && uri !== null && uri !== undefined && uri.length > 0" [value]="credentialStore.uri()" (input)="credentialUtilService.setCredentialUri($event.target.value)" name="uri" placeholder="Enter a URI (e.g., https://example.com/credential)" />
+                         <div class="flex items-center gap-2">
+                              <p class="text-secondary">Additional data about the credential (i.e. a link to the VC document).</p>
+                         </div>
 
-                         <!-- Icons Container -->
-                         <app-input-icons [isValid]="uriValidatorService.hasInvalidUri() && uri !== null && uri !== undefined && uri.length > 0" [isInvalid]="uriValidatorService.hasInvalidUri() && uri !== null && uri !== undefined && uri.length > 0" [showClear]="!!uri" (clear)="credentialUtilService.setCredentialUri('')" />
+                         <div class="relative">
+                              <input type="url" class="input-base-with-validation pr-24" app-focus-border [isValid]="uriValidatorService.hasInvalidUri() && uri !== null && uri !== undefined && uri.length > 0" [isInvalid]="uriValidatorService.hasInvalidUri() && uri !== null && uri !== undefined && uri.length > 0" [value]="credentialStore.uri()" (input)="credentialUtilService.setCredentialUri($event.target.value)" name="uri" placeholder="Enter a URI (e.g., https://example.com/credential)" />
+
+                              <!-- Icons Container -->
+                              <app-input-icons [isValid]="uriValidatorService.hasInvalidUri() && uri !== null && uri !== undefined && uri.length > 0" [isInvalid]="uriValidatorService.hasInvalidUri() && uri !== null && uri !== undefined && uri.length > 0" [showClear]="!!uri" (clear)="credentialUtilService.setCredentialUri('')" />
+                         </div>
                     </div>
 
                     <!-- Show validation details when URI has content -->
                     @if (credentialStore.uri() && credentialStore.uri().trim().length > 0) {
-                    <div class="mt-4 rounded-2xl border border-gray-100 bg-gray-50 p-4">
+                    <div class="mt-4 rounded-2xl border border-gray-100 bg-gray-50 p-4" [style.background]="isDark() ? '#111827 !important' : null" [style.border-color]="isDark() ? '#334155' : null">
                          <div class="flex items-start justify-between gap-4">
                               <div class="flex-1">
                                    <p class="mb-1 text-xs font-semibold uppercase tracking-wider text-gray-500">URI Value</p>
@@ -77,34 +84,45 @@
      <div class="rounded-2xl border-gray-200 bg-white p-1 deposit-auth-credential-options" [style.background]="isDark() ? '#111827 !important' : null" [style.border-color]="isDark() ? '#334155 !important' : null">
           <div class="deposit-auth-credential-grid">
                <div class="deposit-auth-credential-column">
-                    <div class="deposit-auth-credential-heading">
-                         <div>
-                              <h4 class="label-primary">Credential Authorization</h4>
-                              <p class="text-secondary">Choose whether the credentials should authorize or unauthorize Deposit Authorization.</p>
+                    <div class="deposit-auth-credential-header-row">
+                         <div class="deposit-auth-credential-heading">
+                              <div>
+                                   <h4 class="label-primary">Credential Authorization</h4>
+                                   <p class="text-secondary">Choose whether the credentials should authorize or unauthorize Deposit Authorization.</p>
+                              </div>
                          </div>
-                    </div>
-
-                    <div class="deposit-auth-mode-toggle" role="radiogroup" aria-label="Credential authorization action">
-                         <button
-                              type="button"
-                              role="radio"
-                              [attr.aria-checked]="depositAuthCredentialMode() === 'authorize'"
-                              [class.active]="depositAuthCredentialMode() === 'authorize'"
-                              [class.authorize-active]="depositAuthCredentialMode() === 'authorize'"
-                              (click)="setDepositAuthCredentialMode('authorize')"
-                         >
-                              Authorize
-                         </button>
-                         <button
-                              type="button"
-                              role="radio"
-                              [attr.aria-checked]="depositAuthCredentialMode() === 'unauthorize'"
-                              [class.active]="depositAuthCredentialMode() === 'unauthorize'"
-                              [class.unauthorize-active]="depositAuthCredentialMode() === 'unauthorize'"
-                              (click)="setDepositAuthCredentialMode('unauthorize')"
-                         >
-                              Unauthorize
-                         </button>
+                         <div class="deposit-auth-mode-toggle" [style.background]="isDark() ? '#172033 !important' : '#f3f4f6 !important'" [style.border-color]="isDark() ? '#334155 !important' : '#e5e7eb !important'" role="radiogroup" aria-label="Credential authorization action">
+                              <button
+                                   type="button"
+                                   role="radio"
+                                   [attr.aria-checked]="depositAuthCredentialMode() === 'authorize'"
+                                   [class.active]="depositAuthCredentialMode() === 'authorize'"
+                                   [class.authorize-active]="depositAuthCredentialMode() === 'authorize'"
+                                   [style.background]="depositAuthCredentialMode() === 'authorize' ? (isDark() ? '#1f2937 !important' : '#ffffff !important') : null"
+                                   [style.color]="depositAuthCredentialMode() === 'authorize' ? (isDark() ? '#15803d !important' : '#15803d !important') : (isDark() ? '#9ca3af !important' : '#4b5563 !important')"
+                                   [style.opacity]="depositAuthCredentialMode() === 'authorize' ? '1 !important' : null"
+                                   [style.height]="'32px !important'"
+                                   [style.min-height]="'32px !important'"
+                                   (click)="setDepositAuthCredentialMode('authorize')"
+                              >
+                                   <ng-icon name="heroCheckCircle" size="16" aria-hidden="true" />Authorize
+                              </button>
+                              <button
+                                   type="button"
+                                   role="radio"
+                                   [attr.aria-checked]="depositAuthCredentialMode() === 'unauthorize'"
+                                   [class.active]="depositAuthCredentialMode() === 'unauthorize'"
+                                   [class.unauthorize-active]="depositAuthCredentialMode() === 'unauthorize'"
+                                   [style.background]="depositAuthCredentialMode() === 'unauthorize' ? (isDark() ? '#1f2937 !important' : '#ffffff !important') : null"
+                                   [style.color]="depositAuthCredentialMode() === 'unauthorize' ? (isDark() ? '#b91c1c !important' : '#b91c1c !important') : (isDark() ? '#9ca3af !important' : '#4b5563 !important')"
+                                   [style.opacity]="depositAuthCredentialMode() === 'unauthorize' ? '1 !important' : null"
+                                   [style.height]="'32px !important'"
+                                   [style.min-height]="'32px !important'"
+                                   (click)="setDepositAuthCredentialMode('unauthorize')"
+                              >
+                                   <ng-icon name="heroXCircle" size="16" aria-hidden="true" />Unauthorize
+                              </button>
+                         </div>
                     </div>
 
                     @let kind = depositAuthCredentialMode();
@@ -120,113 +138,74 @@
 
                     @if (kind === 'authorize') {
                     <div class="deposit-auth-credential-list">
-                    @for (credential of accountConfiguratorStoreService.authorizeCredentialDrafts(); track $index; let i = $index) {
-                    <div class="deposit-auth-credential-row">
-                         <div class="flex items-center justify-between">
-                              <span class="label-primary">Credential {{ i + 1 }}</span>
-                              <button type="button" class="text-red-400 transition-colors hover:text-red-600" (click)="removeDepositAuthCredential(kind, i)" aria-label="Remove credential">
-                                   <lucide-icon name="trash-2" size="16" />
-                              </button>
-                         </div>
+                         @for (credential of accountConfiguratorStoreService.authorizeCredentialDrafts(); track $index; let i = $index) {
+                         <div class="deposit-auth-credential-row">
+                              <div class="flex items-center justify-between">
+                                   <span class="label-primary">Credential {{ i + 1 }}</span>
+                                   <button type="button" class="text-red-400 transition-colors hover:text-red-600" (click)="removeDepositAuthCredential(kind, i)" aria-label="Remove credential">
+                                        <lucide-icon name="trash-2" size="16" />
+                                   </button>
+                              </div>
 
-                         <div class="space-y-2">
-                              <label class="label-primary">Credential Issuer</label>
-                              <input
-                                   type="text"
-                                   class="input-base-with-validation"
-                                   app-focus-border
-                                   [isValid]="!!newCredentialId && !isEnteredCredentialIdInvalid()"
-                                   [isInvalid]="isEnteredCredentialIdInvalid()"
-                                   [class.border-green-500]="!!newCredentialId && !isEnteredCredentialIdInvalid()"
-                                   [class.border-red-500]="isEnteredCredentialIdInvalid()"
-                                   [value]="credential.Credential.Issuer"
-                                   (input)="updateDepositAuthCredential(kind, i, 'Issuer', $any($event.target).value)"
-                                   placeholder="r..."
-                              />
-                              @if (isDepositAuthCredentialIssuerInvalid(credential)) {
-                              <p class="form-error">Credential Issuer must be a valid XRP address.</p>
-                              }
-                         </div>
+                              <div class="space-y-2">
+                                   <label class="label-primary">Credential Issuer</label>
+                                   <input type="text" class="input-base-with-validation" app-focus-border [isValid]="!!newCredentialId && !isEnteredCredentialIdInvalid()" [isInvalid]="isEnteredCredentialIdInvalid()" [class.border-green-500]="!!newCredentialId && !isEnteredCredentialIdInvalid()" [class.border-red-500]="isEnteredCredentialIdInvalid()" [value]="credential.Credential.Issuer" (input)="updateDepositAuthCredential(kind, i, 'Issuer', $any($event.target).value)" placeholder="r..." />
+                                   @if (isDepositAuthCredentialIssuerInvalid(credential)) {
+                                   <p class="form-error">Credential Issuer must be a valid XRP address.</p>
+                                   }
+                              </div>
 
-                         @if (kind === 'authorize') {
-                         <div class="space-y-2 deposit-auth-credential-subject">
-                              <label class="label-primary">Credential Subject</label>
-                              <input
-                                   type="text"
-                                   class="input-base-with-validation"
-                                   app-focus-border
-                                   [value]="($any(credential).Subject || '')"
-                                   (input)="updateDepositAuthCredential(kind, i, 'Subject', $any($event.target).value)"
-                                   [isValid]="!!$any(credential).Subject && xrplIsValidAddress($any(credential).Subject)"
-                                   [isInvalid]="!!$any(credential).Subject && !xrplIsValidAddress($any(credential).Subject)"
-                                   placeholder="r..."
-                              />
-                              @if ($any(credential).Subject && !xrplIsValidAddress($any(credential).Subject)) {
-                              <p class="form-error">Credential Subject must be a valid XRP address.</p>
+                              @if (kind === 'authorize') {
+                              <div class="space-y-2 deposit-auth-credential-subject">
+                                   <label class="label-primary">Credential Subject</label>
+                                   <input type="text" class="input-base-with-validation" app-focus-border [value]="($any(credential).Subject || '')" (input)="updateDepositAuthCredential(kind, i, 'Subject', $any($event.target).value)" [isValid]="!!$any(credential).Subject && xrplIsValidAddress($any(credential).Subject)" [isInvalid]="!!$any(credential).Subject && !xrplIsValidAddress($any(credential).Subject)" placeholder="r..." />
+                                   @if ($any(credential).Subject && !xrplIsValidAddress($any(credential).Subject)) {
+                                   <p class="form-error">Credential Subject must be a valid XRP address.</p>
+                                   }
+                              </div>
                               }
+                              <div class="space-y-2 deposit-auth-credential-id">
+                                   <label class="label-primary">Credential ID</label>
+                                   <input type="text" class="input-base-with-validation" [value]="credential.Credential.CredentialType" (input)="updateDepositAuthCredential(kind, i, 'CredentialType', $any($event.target).value)" maxlength="64" placeholder="Credential ID" />
+                                   @if (isDepositAuthCredentialTypeInvalid(credential)) {
+                                   <p class="form-error">Credential ID must be 1 to 64 hexadecimal characters.</p>
+                                   } @if (kind === 'authorize' && getAuthorizeCredentialAcceptanceStatus(credential) === 'notAccepted') {
+                                   <p class="form-error">This credential has not been accepted.</p>
+                                   } @else if (kind === 'authorize' && getAuthorizeCredentialAcceptanceStatus(credential) === 'notFound') {
+                                   <p class="form-error">This credential was not found for the entered Credential Subject.</p>
+                                   } @else if (kind === 'authorize' && getAuthorizeCredentialAcceptanceStatus(credential) === 'expired') {
+                                   <p class="form-error">This credential has expired.</p>
+                                   } @else if (kind === 'authorize' && getAuthorizeCredentialAcceptanceStatus(credential) === 'checking') {
+                                   <p class="text-secondary">Checking credential acceptance for the entered subject...</p>
+                                   }
+                              </div>
                          </div>
                          }
-                         <div class="space-y-2 deposit-auth-credential-id">
-                              <label class="label-primary">Credential ID</label>
-                              <input
-                                   type="text"
-                                   class="input-base-with-validation"
-                                   [value]="credential.Credential.CredentialType"
-                                   (input)="updateDepositAuthCredential(kind, i, 'CredentialType', $any($event.target).value)"
-                                   maxlength="64"
-                                   placeholder="Credential ID"
-                              />
-                              @if (isDepositAuthCredentialTypeInvalid(credential)) {
-                              <p class="form-error">Credential ID must be 1 to 64 hexadecimal characters.</p>
-                              }
-                              @if (kind === 'authorize' && getAuthorizeCredentialAcceptanceStatus(credential) === 'notAccepted') {
-                              <p class="form-error">This credential has not been accepted.</p>
-                              } @else if (kind === 'authorize' && getAuthorizeCredentialAcceptanceStatus(credential) === 'notFound') {
-                              <p class="form-error">This credential was not found for the entered Credential Subject.</p>
-                              } @else if (kind === 'authorize' && getAuthorizeCredentialAcceptanceStatus(credential) === 'expired') {
-                              <p class="form-error">This credential has expired.</p>
-                              } @else if (kind === 'authorize' && getAuthorizeCredentialAcceptanceStatus(credential) === 'checking') {
-                              <p class="text-secondary">Checking credential acceptance for the entered subject...</p>
-                              }
-                         </div>
                     </div>
-                    }
+                    } @else { @if (accountConfiguratorStoreService.authorizeCredentials().length === 0) {
+                    <div class="deposit-auth-empty-state">No authorized credentials are configured for the selected account.</div>
+                    } @else { @for (group of getGroupedDepositAuthCredentials(); track group.subject) {
+                    <div class="deposit-auth-subject-heading">
+                         <h5>Subject: {{ group.label }}</h5>
                     </div>
-                    } @else {
-                         @if (accountConfiguratorStoreService.authorizeCredentials().length === 0) {
-                         <div class="deposit-auth-empty-state">
-                              No authorized credentials are configured for the selected account.
-                         </div>
-                         } @else {
-                         @for (credential of accountConfiguratorStoreService.authorizeCredentials(); track $index) {
-                         <label class="deposit-auth-credential-select">
-                              <input
-                                   type="checkbox"
-                                   [checked]="isDepositAuthUnauthorizeCredentialSelected(credential)"
-                                   (change)="toggleDepositAuthUnauthorizeCredential(credential, $any($event.target).checked)"
-                              />
-                              <span>
+                    @for (credential of group.credentials; track $index) {
+                    <label class="deposit-auth-credential-select">
+                         <input type="checkbox" [checked]="isDepositAuthUnauthorizeCredentialSelected(credential)" (change)="toggleDepositAuthUnauthorizeCredential(credential, $any($event.target).checked)" />
+                         <span>
+                              <span class="deposit-auth-credential-type">
                                    <strong>{{ credential.Credential.CredentialType }}</strong>
-                                   <small>Issuer: {{ credential.Credential.Issuer }}</small>
+                                   @if (getReadableCredentialType(credential.Credential.CredentialType)) {
+                                   <small class="deposit-auth-readable-type">{{ getReadableCredentialType(credential.Credential.CredentialType) }}</small>
+                                   }
                               </span>
-                         </label>
-                         }
-                         }
-                    }
+                              <small>Issuer: {{ getDisplayAddress(credential.Credential.Issuer) }}</small>
+                         </span>
+                    </label>
+                    } } } }
                     <div class="deposit-auth-action-row" [class.has-add]="kind === 'authorize'">
-                         <button
-                              type="button"
-                              [class]="kind === 'authorize' ? 'btn-green' : 'btn-red'"
-                              [disabled]="!canSubmitDepositAuthCredentials(kind)"
-                              [class.opacity-50]="!canSubmitDepositAuthCredentials(kind)"
-                              (click)="credentialAction.emit(kind === 'authorize' ? 'CY' : 'CN')"
-                         >
-                              {{ kind === 'authorize' ? 'Authorize Credentials' : 'Unauthorize Credentials' }}
-                         </button>
+                         <button type="button" [class]="kind === 'authorize' ? 'btn-green' : 'btn-red'" [disabled]="!canSubmitDepositAuthCredentials(kind)" [class.opacity-50]="!canSubmitDepositAuthCredentials(kind)" (click)="credentialAction.emit(kind === 'authorize' ? 'CY' : 'CN')">{{ kind === 'authorize' ? 'Authorize Credentials' : 'Unauthorize Credentials' }}</button>
                          @if (kind === 'authorize') {
-                         <button type="button" class="btn-blue-small" (click)="addDepositAuthCredential(kind)" [disabled]="accountConfiguratorStoreService.authorizeCredentialDrafts().length >= 8">
-                              + Add
-                         </button>
+                         <button type="button" class="btn-blue-small" (click)="addDepositAuthCredential(kind)" [disabled]="accountConfiguratorStoreService.authorizeCredentialDrafts().length >= 8">+ Add</button>
                          }
                     </div>
                </div>
@@ -236,77 +215,51 @@
 
      <!-- Deposit Authorization Credential IDs -->
      @else if(isCredentialIdTab(tab)) {
-     <div class="rounded-2xl border-gray-200 bg-white p-1" [style.background]="isDark() ? '#111827 !important' : null" [style.border-color]="isDark() ? '#334155 !important' : null">
-          <div class="credential-id-options">
-               <div>
-                    <h4 class="label-primary">Credential IDs</h4>
+     <div class="rounded-2xl border-gray-200 bg-white" [style.background]="isDark() ? '#111827 !important' : null" [style.border-color]="isDark() ? '#334155 !important' : null">
+          <div class="space-y-6">
+               <div class="space-y-2">
+                    <label for="credentialIds" class="label-primary">Credential IDs</label>
                     <p class="text-secondary">Credentials associated with the sender of this transaction. Include up to 8 IDs; the credentials must be accepted and unexpired.</p>
-               </div>
 
-               @for (id of credentialStore.credentialIDs(); track $index) {
-               <div class="credential-id-row">
-                    <div class="relative">
-                    <input
-                         type="text"
-                         class="input-base-with-validation"
-                         app-focus-border
-                         [isValid]="!!id && getCredentialAcceptanceStatus(id) === 'accepted'"
-                         [isInvalid]="credentialValidatorService.isCredentialIdInvalid(id) || isCredentialIdAcceptedInvalid(id)"
-                         [class.border-green-500]="!!id && getCredentialAcceptanceStatus(id) === 'accepted'"
-                         [class.border-red-500]="credentialValidatorService.isCredentialIdInvalid(id) || isCredentialIdAcceptedInvalid(id)"
-                         [value]="id"
-                         maxlength="64"
-                         (input)="updateCredentialId($index, $event)"
-                         placeholder="64-character hexadecimal Credential ID"
-                    />
-                    <app-input-icons
-                         [isValid]="!!id && !credentialValidatorService.isCredentialIdInvalid(id)"
-                         [isInvalid]="credentialValidatorService.isCredentialIdInvalid(id)"
-                         [showClear]="!!id"
-                         (clear)="credentialValidatorService.removeCredentialId($index)"
-                    />
+                    <div class="credential-id-add-row">
+                         <div class="relative">
+                              <input type="text" class="input-base-with-validation" [(ngModel)]="newCredentialId" app-focus-border [isValid]="!!newCredentialId && !isEnteredCredentialIdInvalid()" [isInvalid]="isEnteredCredentialIdInvalid()" [class.border-green-500]="!!newCredentialId && !isEnteredCredentialIdInvalid()" [class.border-red-500]="isEnteredCredentialIdInvalid()" maxlength="64" (keydown.enter)="addCredentialId()" placeholder="New Credential ID" />
+                              <app-input-icons [isValid]="!!newCredentialId && !isEnteredCredentialIdInvalid()" [isInvalid]="isEnteredCredentialIdInvalid()" [showClear]="!!newCredentialId" (clear)="newCredentialId.set('')" />
+                         </div>
+                         <button type="button" class="btn-blue-small" (click)="addCredentialId()" [disabled]="!canAddCredentialId() || credentialStore.credentialIDs().length >= 8">+ Add</button>
                     </div>
-                    <button type="button" (click)="credentialValidatorService.removeCredentialId($index)" class="btn-icon btn-secondary" aria-label="Remove credential ID">
-                         <ng-icon name="heroTrash" size="16" />
-                    </button>
-               </div>
-               @if (getCredentialAcceptanceError(id)) {
-               <p class="form-error">{{ getCredentialAcceptanceError(id) }}</p>
-               }
-               }
-
-               @if (credentialValidatorService.hasInvalidCredentialIDs()) {
-               <p class="form-error">Each Credential ID must be a 64-character hexadecimal value.</p>
-               }
-
-               <div class="credential-id-add-row">
-                    <div class="relative">
-                    <input
-                         type="text"
-                         class="input-base-with-validation"
-                         [(ngModel)]="newCredentialId"
-                         app-focus-border
-                         [isValid]="!!newCredentialId && !isEnteredCredentialIdInvalid()"
-                         [isInvalid]="isEnteredCredentialIdInvalid()"
-                         [class.border-green-500]="!!newCredentialId && !isEnteredCredentialIdInvalid()"
-                         [class.border-red-500]="isEnteredCredentialIdInvalid()"
-                         maxlength="64"
-                         (keydown.enter)="addCredentialId()"
-                         placeholder="New Credential ID"
-                    />
-                    <app-input-icons
-                         [isValid]="!!newCredentialId && !isEnteredCredentialIdInvalid()"
-                         [isInvalid]="isEnteredCredentialIdInvalid()"
-                         [showClear]="!!newCredentialId"
-                         (clear)="newCredentialId.set('')"
-                    />
+                    @if (isEnteredCredentialIdInvalid()) {
+                    <p class="form-error">New Credential ID must be a valid 64-character hexadecimal Credential ID.</p>
+                    } @for (id of credentialStore.credentialIDs(); track $index) {
+                    <div class="credential-id-row">
+                         <div class="relative">
+                              <input
+                                   type="text"
+                                   class="input-base-with-validation"
+                                   app-focus-border
+                                   [isValid]="!!id && getCredentialAcceptanceStatus(id) === 'accepted'"
+                                   [isInvalid]="credentialValidatorService.isCredentialIdInvalid(id) || isCredentialIdAcceptedInvalid(id)"
+                                   [class.border-green-500]="!!id && getCredentialAcceptanceStatus(id) === 'accepted'"
+                                   [class.border-red-500]="credentialValidatorService.isCredentialIdInvalid(id) || isCredentialIdAcceptedInvalid(id)"
+                                   [value]="id"
+                                   maxlength="64"
+                                   (input)="updateCredentialId($index, $event)"
+                                   placeholder="64-character hexadecimal Credential ID"
+                              />
+                              <app-input-icons [isValid]="!!id && !credentialValidatorService.isCredentialIdInvalid(id)" [isInvalid]="credentialValidatorService.isCredentialIdInvalid(id)" [showClear]="!!id" (clear)="credentialValidatorService.removeCredentialId($index)" />
+                         </div>
+                         <button type="button" (click)="credentialValidatorService.removeCredentialId($index)" class="btn-icon btn-secondary" [style.background]="isDark() ? '#111827 !important' : '#ffffff !important'" [style.border]="'0 !important'" [style.color]="isDark() ? '#f87171 !important' : '#ef4444 !important'" aria-label="Remove credential ID">
+                              <lucide-icon name="trash-2" size="16" aria-hidden="true" />
+                         </button>
                     </div>
-                    <button type="button" class="btn-blue-small" (click)="addCredentialId()" [disabled]="!canAddCredentialId() || credentialStore.credentialIDs().length >= 8">+ Add</button>
+                    @if (getCredentialAcceptanceError(id)) {
+                    <p class="form-error">{{ getCredentialAcceptanceError(id) }}</p>
+                    } } @if (credentialValidatorService.hasInvalidCredentialIDs()) {
+                    <p class="form-error">Each Credential ID must be a 64-character hexadecimal value.</p>
+                    }
+
+                    <div class="text-xs text-gray-500" style="margin-left: 0.3rem">{{ credentialStore.credentialIDs().length }} / 8 Credential ID(s) added</div>
                </div>
-               @if (isEnteredCredentialIdInvalid()) {
-               <p class="form-error">New Credential ID must be a valid 64-character hexadecimal Credential ID.</p>
-               }
-               <div class="text-xs text-gray-500">{{ credentialStore.credentialIDs().length }} / 8 Credential ID(s) added</div>
           </div>
      </div>
      }
@@ -404,7 +357,21 @@
                          <label for="sendDestinTag" class="label-primary">Destination Tag</label>
                          <p class="text-secondary">Destination Tag identifies the recipient within a shared address.</p>
                          <div class="relative">
-                              <input type="text" inputmode="numeric" class="input-base-with-validation" app-focus-border [isValid]="!tagValidatorService.isDestinationTagInvalid() && destinationTag !== null && destinationTag !== undefined && destinationTag.length > 0" [isInvalid]="tagValidatorService.isDestinationTagInvalid() && destinationTag !== null && destinationTag !== undefined && destinationTag.length > 0" (keydown)="utilsService.preventNegative($event)" (keypress)="tagValidatorService.onDestinationTagKeyPress($event)" (input)="tagValidatorService.onDestinationTagInput($event)" (blur)="tagValidatorService.onDestinationTagBlur($event)" [ngModel]="xrplTxOptionsStore.destinationTag()" (ngModelChange)="xrplTxOptionsStore.setField('destinationTag', $event)" placeholder="e.g. 1123456" />
+                              <input
+                                   type="text"
+                                   inputmode="numeric"
+                                   class="input-base-with-validation"
+                                   app-focus-border
+                                   [isValid]="!tagValidatorService.isDestinationTagInvalid() && destinationTag !== null && destinationTag !== undefined && destinationTag.length > 0"
+                                   [isInvalid]="tagValidatorService.isDestinationTagInvalid() && destinationTag !== null && destinationTag !== undefined && destinationTag.length > 0"
+                                   (keydown)="utilsService.preventNegative($event)"
+                                   (keypress)="tagValidatorService.onDestinationTagKeyPress($event)"
+                                   (input)="tagValidatorService.onDestinationTagInput($event)"
+                                   (blur)="tagValidatorService.onDestinationTagBlur($event)"
+                                   [ngModel]="xrplTxOptionsStore.destinationTag()"
+                                   (ngModelChange)="xrplTxOptionsStore.setField('destinationTag', $event)"
+                                   placeholder="e.g. 1123456"
+                              />
                               <app-input-icons [isValid]="!tagValidatorService.isDestinationTagInvalid() && destinationTag !== null && destinationTag !== undefined && destinationTag.length > 0" [isInvalid]="tagValidatorService.isDestinationTagInvalid() && destinationTag !== null && destinationTag !== undefined && destinationTag.length > 0" [showClear]="!!xrplTxOptionsStore.destinationTag()" (clear)="xrplTxOptionsStore.setField('destinationTag', '')" />
                          </div>
                          @if (tagValidatorService.isDestinationTagInvalid()) {
@@ -415,7 +382,21 @@
                          <label for="sendSourceTag" class="label-primary">Source Tag</label>
                          <p class="text-secondary">Arbitrary integer used to identify the reason for this payment.</p>
                          <div class="relative">
-                              <input type="text" inputmode="numeric" class="input-base-with-validation" app-focus-border [isValid]="!tagValidatorService.isSourceTagInvalid() && sourceTag !== null && sourceTag !== undefined && sourceTag.length > 0" [isInvalid]="tagValidatorService.isSourceTagInvalid() && sourceTag !== null && sourceTag !== undefined && sourceTag.length > 0" (keydown)="utilsService.preventNegative($event)" (keypress)="tagValidatorService.onSourceTagKeyPress($event)" (input)="tagValidatorService.onSourceTagInput($event)" (blur)="tagValidatorService.onSourceTagBlur($event)" [ngModel]="xrplTxOptionsStore.sourceTag()" (ngModelChange)="xrplTxOptionsStore.setField('sourceTag', $event)" placeholder="e.g. 1123456" />
+                              <input
+                                   type="text"
+                                   inputmode="numeric"
+                                   class="input-base-with-validation"
+                                   app-focus-border
+                                   [isValid]="!tagValidatorService.isSourceTagInvalid() && sourceTag !== null && sourceTag !== undefined && sourceTag.length > 0"
+                                   [isInvalid]="tagValidatorService.isSourceTagInvalid() && sourceTag !== null && sourceTag !== undefined && sourceTag.length > 0"
+                                   (keydown)="utilsService.preventNegative($event)"
+                                   (keypress)="tagValidatorService.onSourceTagKeyPress($event)"
+                                   (input)="tagValidatorService.onSourceTagInput($event)"
+                                   (blur)="tagValidatorService.onSourceTagBlur($event)"
+                                   [ngModel]="xrplTxOptionsStore.sourceTag()"
+                                   (ngModelChange)="xrplTxOptionsStore.setField('sourceTag', $event)"
+                                   placeholder="e.g. 1123456"
+                              />
                               <app-input-icons [isValid]="!tagValidatorService.isSourceTagInvalid() && sourceTag !== null && sourceTag !== undefined && sourceTag.length > 0" [isInvalid]="tagValidatorService.isSourceTagInvalid() && sourceTag !== null && sourceTag !== undefined && sourceTag.length > 0" [showClear]="!!xrplTxOptionsStore.sourceTag()" (clear)="xrplTxOptionsStore.setField('sourceTag', '')" />
                          </div>
                          @if (tagValidatorService.isSourceTagInvalid()) {
@@ -429,39 +410,47 @@
                          <label for="sendInvId" class="label-primary">Invoice ID</label>
                          <p class="text-secondary">A 256-bit hash representing a specific reason or identifier for this payment.</p>
                          <div class="relative">
-                              <input type="text" class="input-base-with-validation" app-focus-border [isValid]="!invoiceIdValidatorService.hasInvalidInvoiceId() && invoiceId !== null && invoiceId !== undefined && invoiceId.length > 0" [isInvalid]="invoiceIdValidatorService.hasInvalidInvoiceId() && invoiceId !== null && invoiceId !== undefined && invoiceId.length > 0" [ngModel]="xrplTxOptionsStore.invoiceId()" (ngModelChange)="xrplTxOptionsStore.setField('invoiceId', $event)" placeholder="64-character hexadecimal Invoice ID" />
+                              <input
+                                   type="text"
+                                   class="input-base-with-validation"
+                                   app-focus-border
+                                   [isValid]="!invoiceIdValidatorService.hasInvalidInvoiceId() && invoiceId !== null && invoiceId !== undefined && invoiceId.length > 0"
+                                   [isInvalid]="invoiceIdValidatorService.hasInvalidInvoiceId() && invoiceId !== null && invoiceId !== undefined && invoiceId.length > 0"
+                                   [ngModel]="xrplTxOptionsStore.invoiceId()"
+                                   (ngModelChange)="xrplTxOptionsStore.setField('invoiceId', $event)"
+                                   placeholder="64-character hexadecimal Invoice ID"
+                              />
                               <app-input-icons [isValid]="!invoiceIdValidatorService.hasInvalidInvoiceId() && invoiceId !== null && invoiceId !== undefined && invoiceId.length > 0" [isInvalid]="invoiceIdValidatorService.hasInvalidInvoiceId() && invoiceId !== null && invoiceId !== undefined && invoiceId.length > 0" [showClear]="!!xrplTxOptionsStore.invoiceId()" (clear)="xrplTxOptionsStore.setField('invoiceId', '')" />
                          </div>
                     </div>
                     <div class="space-y-2">
                          <label for="sendDomId" class="label-primary">Domain ID</label>
                          <p class="text-secondary">Select a Permissioned Domain owned by the selected account.</p>
-                         <app-select-search-dropdown [items]="permissionedDomainItems()" [value]="selectedPermissionedDomainItem()" (valueChange)="onPermissionedDomainSelected($event)" placeholder="Select a Permissioned Domain ID..." emptyMessage="No Permissioned Domains found for this account" />
+                         <div class="relative">
+                              <app-select-search-dropdown [items]="permissionedDomainItems()" [value]="selectedPermissionedDomainItem()" (valueChange)="onPermissionedDomainSelected($event)" placeholder="Select a Permissioned Domain ID..." emptyMessage="No Permissioned Domains found for this account" />
+                         </div>
                     </div>
                </div>
 
-               <div class="credential-id-options">
-                    <div>
-                         <h4 class="label-primary">Credential IDs</h4>
-                         <p class="text-secondary">Credentials associated with the sender of this transaction. Include up to 8 IDs; the credentials must be accepted and unexpired.</p>
-                    </div>
-                    @for (id of credentialStore.credentialIDs(); track $index) {
-                    <div class="credential-id-row">
-                         <div class="relative">
-                              <input type="text" class="input-base-with-validation" app-focus-border [isValid]="!!id && getCredentialAcceptanceStatus(id) === 'accepted'" [isInvalid]="credentialValidatorService.isCredentialIdInvalid(id) || isCredentialIdAcceptedInvalid(id)" [class.border-green-500]="!!id && getCredentialAcceptanceStatus(id) === 'accepted'" [class.border-red-500]="credentialValidatorService.isCredentialIdInvalid(id) || isCredentialIdAcceptedInvalid(id)" [value]="id" maxlength="64" (input)="updateCredentialId($index, $event)" placeholder="64-character hexadecimal Credential ID" />
-                              <app-input-icons [isValid]="!!id && getCredentialAcceptanceStatus(id) === 'accepted'" [isInvalid]="credentialValidatorService.isCredentialIdInvalid(id) || isCredentialIdAcceptedInvalid(id)" [showClear]="!!id" (clear)="credentialValidatorService.removeCredentialId($index)" />
-                         </div>
-                         <button type="button" (click)="credentialValidatorService.removeCredentialId($index)" class="btn-icon btn-secondary" aria-label="Remove credential ID">
-                              <ng-icon name="heroTrash" size="16" />
-                         </button>
-                    </div>
-                    @if (getCredentialAcceptanceError(id)) {
-                    <p class="form-error">{{ getCredentialAcceptanceError(id) }}</p>
-                    }
-                    }
+               <div class="space-y-2">
+                    <label for="credentialIds" class="label-primary">Credential IDs</label>
+                    <p class="text-secondary">Credentials associated with the sender of this transaction. Include up to 8 IDs; the credentials must be accepted and unexpired.</p>
+
                     <div class="credential-id-add-row">
                          <div class="relative">
-                              <input type="text" class="input-base-with-validation" app-focus-border [isValid]="!!newCredentialId() && getCredentialAcceptanceStatus(newCredentialId()) === 'accepted'" [isInvalid]="isEnteredCredentialIdInvalid() || isCredentialIdAcceptedInvalid(newCredentialId())" [class.border-green-500]="!!newCredentialId() && getCredentialAcceptanceStatus(newCredentialId()) === 'accepted'" [class.border-red-500]="isEnteredCredentialIdInvalid() || isCredentialIdAcceptedInvalid(newCredentialId())" [(ngModel)]="newCredentialId" maxlength="64" (keydown.enter)="addCredentialId()" placeholder="New Credential ID" />
+                              <input
+                                   type="text"
+                                   class="input-base-with-validation"
+                                   app-focus-border
+                                   [isValid]="!!newCredentialId() && getCredentialAcceptanceStatus(newCredentialId()) === 'accepted'"
+                                   [isInvalid]="isEnteredCredentialIdInvalid() || isCredentialIdAcceptedInvalid(newCredentialId())"
+                                   [class.border-green-500]="!!newCredentialId() && getCredentialAcceptanceStatus(newCredentialId()) === 'accepted'"
+                                   [class.border-red-500]="isEnteredCredentialIdInvalid() || isCredentialIdAcceptedInvalid(newCredentialId())"
+                                   [(ngModel)]="newCredentialId"
+                                   maxlength="64"
+                                   (keydown.enter)="addCredentialId()"
+                                   placeholder="New Credential ID"
+                              />
                               <app-input-icons [isValid]="!!newCredentialId() && getCredentialAcceptanceStatus(newCredentialId()) === 'accepted'" [isInvalid]="isEnteredCredentialIdInvalid() || isCredentialIdAcceptedInvalid(newCredentialId())" [showClear]="!!newCredentialId()" (clear)="newCredentialId.set('')" />
                          </div>
                          <button type="button" class="btn-blue-small" (click)="addCredentialId()" [disabled]="!canAddCredentialId() || credentialStore.credentialIDs().length >= 8">+ Add</button>
@@ -470,8 +459,32 @@
                     <p class="form-error">New Credential ID must be a valid 64-character hexadecimal Credential ID.</p>
                     } @else if (newCredentialId() && getCredentialAcceptanceError(newCredentialId())) {
                     <p class="form-error">{{ getCredentialAcceptanceError(newCredentialId()) }}</p>
-                    }
-                    <div class="text-xs text-gray-500">{{ credentialStore.credentialIDs().length }} / 8 Credential ID(s) added</div>
+                    } @for (id of credentialStore.credentialIDs(); track $index) {
+                    <div class="credential-id-row">
+                         <div class="relative">
+                              <input
+                                   type="text"
+                                   class="input-base-with-validation"
+                                   app-focus-border
+                                   [isValid]="!!id && getCredentialAcceptanceStatus(id) === 'accepted'"
+                                   [isInvalid]="credentialValidatorService.isCredentialIdInvalid(id) || isCredentialIdAcceptedInvalid(id)"
+                                   [class.border-green-500]="!!id && getCredentialAcceptanceStatus(id) === 'accepted'"
+                                   [class.border-red-500]="credentialValidatorService.isCredentialIdInvalid(id) || isCredentialIdAcceptedInvalid(id)"
+                                   [value]="id"
+                                   maxlength="64"
+                                   (input)="updateCredentialId($index, $event)"
+                                   placeholder="64-character hexadecimal Credential ID"
+                              />
+                              <app-input-icons [isValid]="!!id && getCredentialAcceptanceStatus(id) === 'accepted'" [isInvalid]="credentialValidatorService.isCredentialIdInvalid(id) || isCredentialIdAcceptedInvalid(id)" [showClear]="!!id" (clear)="credentialValidatorService.removeCredentialId($index)" />
+                         </div>
+                         <button type="button" (click)="credentialValidatorService.removeCredentialId($index)" class="btn-icon btn-secondary" [style.background]="isDark() ? '#111827 !important' : '#ffffff !important'" [style.border]="'0 !important'" [style.color]="isDark() ? '#f87171 !important' : '#ef4444 !important'" aria-label="Remove credential ID">
+                              <lucide-icon name="trash-2" size="16" aria-hidden="true" />
+                         </button>
+                    </div>
+                    @if (getCredentialAcceptanceError(id)) {
+                    <p class="form-error">{{ getCredentialAcceptanceError(id) }}</p>
+                    } }
+                    <div class="text-xs text-gray-500" style="margin-left: 0.3rem">{{ credentialStore.credentialIDs().length }} / 8 Credential ID(s) added</div>
                </div>
           </div>
      </div>
@@ -672,7 +685,6 @@
                          } -->
                     <!-- </div> -->
                </div>
-
           </div>
           <app-field-helper title="Payment Options" [items]="paymentOptionsHelperItems" [show]="showPaymentOptionsHelper" />
      </div>
@@ -978,28 +990,9 @@
                     }
                </div>
           </div>
-          <div class="credential-id-options mt-4">
-               <div>
-                    <h4 class="label-primary">Credential IDs</h4>
-                    <p class="text-secondary">Credentials associated with the sender of this transaction. Include up to 8 IDs; the credentials must be accepted and unexpired.</p>
-               </div>
-               @for (id of credentialStore.credentialIDs(); track $index) {
-               <div class="credential-id-row">
-                    <div class="relative">
-                         <input type="text" class="input-base-with-validation" app-focus-border [isValid]="!!id && getCredentialAcceptanceStatus(id) === 'accepted'" [isInvalid]="credentialValidatorService.isCredentialIdInvalid(id) || isCredentialIdAcceptedInvalid(id)" [class.border-green-500]="!!id && getCredentialAcceptanceStatus(id) === 'accepted'" [class.border-red-500]="credentialValidatorService.isCredentialIdInvalid(id) || isCredentialIdAcceptedInvalid(id)" [value]="id" maxlength="64" (input)="updateCredentialId($index, $event)" placeholder="64-character hexadecimal Credential ID" />
-                              <app-input-icons [isValid]="!!id && getCredentialAcceptanceStatus(id) === 'accepted'" [isInvalid]="credentialValidatorService.isCredentialIdInvalid(id) || isCredentialIdAcceptedInvalid(id)" [showClear]="!!id" (clear)="credentialValidatorService.removeCredentialId($index)" />
-                    </div>
-                    <button type="button" (click)="credentialValidatorService.removeCredentialId($index)" class="btn-icon btn-secondary" aria-label="Remove credential ID">
-                         <ng-icon name="heroTrash" size="16" />
-                    </button>
-               </div>
-               @if (getCredentialAcceptanceError(id)) {
-               <p class="form-error">{{ getCredentialAcceptanceError(id) }}</p>
-               }
-               }
-               @if (credentialValidatorService.hasInvalidCredentialIDs()) {
-               <p class="form-error">Each Credential ID must be a 64-character hexadecimal value.</p>
-               }
+          <div class="space-y-2" style="margin-top: 1rem">
+               <label for="credentialIds" class="label-primary">Credential IDs</label>
+               <p class="text-secondary">Credentials associated with the sender of this transaction. Include up to 8 IDs; the credentials must be accepted and unexpired.</p>
                <div class="credential-id-add-row">
                     <div class="relative">
                          <input type="text" class="input-base-with-validation" app-focus-border [isValid]="!!newCredentialId && !isEnteredCredentialIdInvalid()" [isInvalid]="isEnteredCredentialIdInvalid()" [class.border-green-500]="!!newCredentialId && !isEnteredCredentialIdInvalid()" [class.border-red-500]="isEnteredCredentialIdInvalid()" [(ngModel)]="newCredentialId" maxlength="64" (keydown.enter)="addCredentialId()" placeholder="New Credential ID" />
@@ -1009,8 +1002,34 @@
                </div>
                @if (isEnteredCredentialIdInvalid()) {
                <p class="form-error">New Credential ID must be a valid 64-character hexadecimal Credential ID.</p>
+               } @for (id of credentialStore.credentialIDs(); track $index) {
+               <div class="credential-id-row">
+                    <div class="relative">
+                         <input
+                              type="text"
+                              class="input-base-with-validation"
+                              app-focus-border
+                              [isValid]="!!id && getCredentialAcceptanceStatus(id) === 'accepted'"
+                              [isInvalid]="credentialValidatorService.isCredentialIdInvalid(id) || isCredentialIdAcceptedInvalid(id)"
+                              [class.border-green-500]="!!id && getCredentialAcceptanceStatus(id) === 'accepted'"
+                              [class.border-red-500]="credentialValidatorService.isCredentialIdInvalid(id) || isCredentialIdAcceptedInvalid(id)"
+                              [value]="id"
+                              maxlength="64"
+                              (input)="updateCredentialId($index, $event)"
+                              placeholder="64-character hexadecimal Credential ID"
+                         />
+                         <app-input-icons [isValid]="!!id && getCredentialAcceptanceStatus(id) === 'accepted'" [isInvalid]="credentialValidatorService.isCredentialIdInvalid(id) || isCredentialIdAcceptedInvalid(id)" [showClear]="!!id" (clear)="credentialValidatorService.removeCredentialId($index)" />
+                    </div>
+                    <button type="button" (click)="credentialValidatorService.removeCredentialId($index)" class="btn-icon btn-secondary" [style.background]="isDark() ? '#111827 !important' : '#ffffff !important'" [style.border]="'0 !important'" [style.color]="isDark() ? '#f87171 !important' : '#ef4444 !important'" aria-label="Remove credential ID">
+                         <lucide-icon name="trash-2" size="16" aria-hidden="true" />
+                    </button>
+               </div>
+               @if (getCredentialAcceptanceError(id)) {
+               <p class="form-error">{{ getCredentialAcceptanceError(id) }}</p>
+               } } @if (credentialValidatorService.hasInvalidCredentialIDs()) {
+               <p class="form-error">Each Credential ID must be a 64-character hexadecimal value.</p>
                }
-               <div class="text-xs text-gray-500">{{ credentialStore.credentialIDs().length }} / 8 Credential ID(s) added</div>
+               <div class="text-xs text-gray-500" style="margin-left: 0.3rem">{{ credentialStore.credentialIDs().length }} / 8 Credential ID(s) added</div>
           </div>
           <app-field-helper title="Delete Account Options" [items]="deleteOptionsHelperItems" [show]="showDeleteOptionsHelper" />
      </div>

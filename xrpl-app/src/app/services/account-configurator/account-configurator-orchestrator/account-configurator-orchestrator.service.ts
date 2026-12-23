@@ -431,6 +431,84 @@ export class AccountConfiguratorOrchestratorService extends PerformanceBaseCompo
                if (credentialMode) {
                     this.txUiService.clearTxResultsHash();
                }
+               if (config.authorizeFlag === 'Y' && config.authorizeCredentials?.length) {
+                    const sets = (config.authorizeCredentialSets?.length
+                         ? config.authorizeCredentialSets
+                         : [config.authorizeCredentials]) as xrpl.AuthorizeCredential[][];
+                    const existingSetKeys = new Set((config.authorizeCredentialGroups || []).map(group =>
+                         group
+                                .map(credential => `${credential.Credential.Issuer}|${credential.Credential.CredentialType}`.toUpperCase())
+                                .sort()
+                                .join(',')
+                    ));
+                    const newSets = sets.filter(set => {
+                         const setKey = set
+                                .map(credential => `${credential.Credential.Issuer}|${credential.Credential.CredentialType}`.toUpperCase())
+                                .sort()
+                                .join(',');
+                         return !existingSetKeys.has(setKey);
+                    });
+
+                    const credentialResults: Array<{ address: string; hash?: string; success: boolean; error?: string }> = [];
+                    for (const [index, credentialSet] of newSets.entries()) {
+                         const operationConfig = {
+                              ...config,
+                                authorizeFlag: 'Y',
+                                authorizeCredentials: credentialSet,
+                                unauthorizeCredentials: [],
+                              includeCredentialOptions: true,
+                         };
+                         try {
+                              const tx = meta.buildTx({
+                                   orchestrator: this,
+                                   wallet: env.wallet || wallet,
+                                   env,
+                                   config: operationConfig,
+                              });
+                              tx.Sequence = baseSequence + index;
+                              tx.LastLedgerSequence = env.ledgerInfo.lastIndex + AppConstants.LAST_LEDGER_ADD_TIME;
+                              await this.transactionOptionalFieldsService.setTxOptionalFields(client, tx, wallet, config.account, type, txOptions);
+
+                              const submitOrSimResult = await this.xrplTransactionOrchestratorService.executeTx({
+                                   client,
+                                   wallet: env.wallet || wallet,
+                                   env,
+                                   mode: txOptions?.isSimulateEnabled ? 'simulate' : 'submit',
+                                   skipBalanceCheck: true,
+                                   ui: { suppressIndividualFeedback: true },
+                                   signing: buildSigningOpts(config.account, txOptions),
+                                   buildTx: () => tx as any,
+                              });
+                              if (!submitOrSimResult?.success) {
+                                   credentialResults.push({
+                                        address: '',
+                                        success: false,
+                                        hash: (submitOrSimResult as any)?.hash,
+                                        error: submitOrSimResult?.error,
+                                   });
+                                   continue;
+                              }
+                              const credentialHash = (submitOrSimResult as any).hash as string | undefined;
+                              if (txOptions?.isSimulateEnabled) {
+                                   this.handleSimulationSuccess(type, operationConfig, credentialHash);
+                                   credentialResults.push({ address: '', success: true, hash: credentialHash });
+                                   continue;
+                              }
+                              if (!credentialHash) throw new Error('Transaction hash missing');
+                              const finalResult = await this.xrplTransactionService.waitForFinalOutcome(client, credentialHash, tx.LastLedgerSequence as number);
+                              this.txUiService.addTxResultSignal(finalResult);
+                              credentialResults.push({ address: '', success: true, hash: credentialHash });
+                         } catch (err: any) {
+                              credentialResults.push({ address: '', success: false, error: err?.message || 'Submission failed' });
+                         }
+                    }
+                    const succeeded = credentialResults.filter(result => result.success);
+                    return {
+                         success: succeeded.length === credentialResults.length && credentialResults.length > 0,
+                         modifyCount: succeeded.length,
+                         results: credentialResults,
+                    };
+               }
                if (config.authorizeFlag === 'N' && config.unauthorizeCredentialSets?.length) {
                     const operations: Array<{ kind: 'unauthorize' | 'authorize'; credentials: xrpl.AuthorizeCredential[] }> =
                          config.unauthorizeCredentialSets.map(credentials => ({ kind: 'unauthorize', credentials }));

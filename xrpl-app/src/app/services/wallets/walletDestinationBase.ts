@@ -135,21 +135,23 @@ export abstract class WalletDestinationBase extends PerformanceBaseComponent {
       * Call this at the very start of each page's main data-fetch method, before
       * the async `await` begins.
       */
-     protected tryPrePopulateFromCache(address: string): void {
-          if (!address) return;
+     protected tryPrePopulateFromCache(address: string): boolean {
+          if (!address) return false;
 
           // 1. Try the short-lived XrplCache (valid for up to 15 s after last fetch)
           const cached = this.xrplCache.get<xrpl.AccountObjectsResponse>(`account:${address}:objects`);
           if (cached) {
                this.handleCachedAccountObjects(cached, address);
-               return;
+               return true;
           }
 
           // 2. Fall back to the cross-page shared store (populated by any prior page)
           if (this.sharedObjectsStore.address() === address) {
                const shared = this.sharedObjectsStore.accountObjects();
                if (shared) this.handleCachedAccountObjects(shared, address);
+               return !!shared;
           }
+          return false;
      }
 
      /**

@@ -1,7 +1,10 @@
 .delegate-clear-workflow {
-     padding: 1.25rem 0.25rem 1.5rem;
+     padding-top: 0;
+     padding-left: 0px;
+     padding-right: 0px;
+     padding-bottom: 16px;
+
      border: 0;
-     border-top: 1px solid var(--border-color);
      border-radius: 0;
      background: transparent !important;
      box-shadow: none !important;
@@ -9,7 +12,6 @@
 
 .delegation-list {
      display: grid;
-     margin-top: 1rem;
      border-top: 1px solid var(--delegate-border);
 }
 
@@ -82,8 +84,6 @@
      display: grid;
      gap: 0.35rem;
      border: 0;
-     border-top: 1px solid var(--border-color);
-     border-bottom: 1px solid var(--border-color);
      border-radius: 0;
      margin-top: 1rem;
      padding: 1.5rem;

@@ -24,22 +24,8 @@
      box-shadow: none;
 }
 
-.workflow-actions {
-     display: flex;
-     align-items: center;
-     justify-content: space-between;
-     gap: 1rem;
-     padding: 1rem 0.25rem 0.25rem;
-     border-top: 1px solid var(--workflow-border);
-}
-
 @media (max-width: 767px) {
      .regular-key-fields {
           grid-template-columns: 1fr;
-     }
-
-     .workflow-actions {
-          align-items: stretch;
-          flex-direction: column;
      }
 }

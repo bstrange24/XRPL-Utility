@@ -1,0 +1,24 @@
+:host {
+     display: block;
+}
+
+.did-delete-details {
+     margin-top: 12px;
+}
+
+.did-delete-section {
+     display: flex;
+     flex-direction: column;
+     gap: 8px;
+}
+
+.did-delete-section-header {
+     display: flex;
+     align-items: center;
+     justify-content: space-between;
+     gap: 12px;
+}
+
+.did-delete-section-header .label-primary {
+     margin-bottom: 0;
+}

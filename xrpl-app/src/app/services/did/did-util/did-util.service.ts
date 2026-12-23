@@ -33,7 +33,8 @@ export class DidUtilService extends PerformanceBaseComponent {
      }
 
      getExistingDid(checkObjects: xrpl.AccountObjectsResponse) {
-          const mapped = (checkObjects.result.account_objects ?? [])
+          const accountObjects = checkObjects?.result?.account_objects ?? [];
+          const mapped = accountObjects
                .filter((obj: any) => obj.LedgerEntryType === 'DID')
                .map((obj: any) => {
                     return {
@@ -53,12 +54,20 @@ export class DidUtilService extends PerformanceBaseComponent {
                     this.didStoreService.setField('didData', '');
                }
                if (mapped.length === 1) {
-               this.didStoreService.setField('didDocumentData', mapped[0].DIDDocument === 'N/A' ? '' : mapped[0].DIDDocument);
-               this.didStoreService.setField('uriData', mapped[0].URI === 'N/A' ? '' : mapped[0].URI);
-               this.didStoreService.setField('didData', mapped[0].Data === 'N/A' ? '' : mapped[0].Data);
+               this.didStoreService.setField('didDocumentData', mapped[0].DIDDocument === 'N/A' ? '' : this.prettyJson(mapped[0].DIDDocument));
+               this.didStoreService.setField('uriData', mapped[0].URI === 'N/A' ? '' : this.prettyJson(mapped[0].URI));
+               this.didStoreService.setField('didData', mapped[0].Data === 'N/A' ? '' : this.prettyJson(mapped[0].Data));
                }
           }
           this.logService.logObjects('existingDid', mapped);
+     }
+
+     private prettyJson(value: string): string {
+          try {
+               return JSON.stringify(JSON.parse(value), null, 2);
+          } catch {
+               return value;
+          }
      }
 
      onDidDataChange(newValue: string) {
@@ -98,10 +107,10 @@ export class DidUtilService extends PerformanceBaseComponent {
                          authentication: [`${didId}#key-1`],
                     },
                     undefined,
-                    0
+                    2
                )
           );
-          this.didStoreService.setField('uriData', JSON.stringify({ ipfs: '//bafybeiexamplehash' }));
+          this.didStoreService.setField('uriData', JSON.stringify({ ipfs: '//bafybeiexamplehash' }, undefined, 2));
           this.didStoreService.setField(
                'didData',
                JSON.stringify(
@@ -109,7 +118,9 @@ export class DidUtilService extends PerformanceBaseComponent {
                          '@context': 'https://www.w3.org/ns/did/v1',
                          id: didId,
                          authentication: [`${didId}#key-1`],
-                    }
+                    },
+                    undefined,
+                    2
                )
           );
           this.didStoreService.setField('didFieldsDirty', true);

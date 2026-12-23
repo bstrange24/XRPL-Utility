@@ -12,15 +12,21 @@ describe('TransactionDropdownService', () => {
      // ---- Signals (controlled state) ----
      const walletSignal = signal<any[]>([]);
      const selectedIndexSignal = signal(0);
+     const groupSignal = signal<any[]>([]);
 
      let walletManagerMock: any;
      let storageMock: jasmine.SpyObj<StorageService>;
      let dropdownMock: any;
 
      beforeEach(() => {
+          walletSignal.set([]);
+          selectedIndexSignal.set(0);
+          groupSignal.set([]);
+
           walletManagerMock = {
                wallets: walletSignal,
                selectedIndex: selectedIndexSignal,
+               groups: groupSignal,
           };
 
           storageMock = jasmine.createSpyObj('StorageService', ['get', 'set']);
@@ -118,6 +124,24 @@ describe('TransactionDropdownService', () => {
 
           expect(items.length).toBe(1);
           expect(items[0].id).toBe('r1');
+     });
+
+     it('should preserve wallet group names in destination dropdown items', () => {
+          groupSignal.set([
+               { id: 'group-alpha', name: 'ALPHA', collapsed: false },
+               { id: 'group-zulu', name: 'Zulu', collapsed: false },
+          ]);
+          walletSignal.set([
+               { address: 'r1', name: 'Wallet', groupId: 'group-zulu' },
+               { address: 'r2', name: 'AlphaWallet', groupId: 'group-alpha' },
+               { address: 'r3', name: 'Charlie', groupId: 'group-alpha' },
+               { address: 'r4', name: 'UngroupedWallet' },
+          ]);
+
+          const all = service.allDestinations(service.customDestinations);
+          const items = service.destinationItems(all)();
+
+          expect(items.map(item => item.group)).toEqual(['Zulu', 'ALPHA', 'ALPHA', undefined]);
      });
 
      it('should filter destinations by search query', () => {

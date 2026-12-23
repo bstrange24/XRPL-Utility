@@ -28,7 +28,12 @@ export class ToastService {
      constructor() {}
 
      success(message: string, duration = 4000, makeHashLink = false, hash?: string, explorerBaseUrl = 'https://livenet.xrpl.org/tx/') {
-          let finalMessage: string | SafeHtml = message;
+          const suffix = 'Review the details and confirm before final submission.';
+          const isSimulationMessage = /simulat/i.test(message);
+          const normalizedMessage = isSimulationMessage && !message.includes(suffix)
+               ? `${message.trim().replace(/[.!]+$/, '')}. ${suffix}`
+               : message;
+          let finalMessage: string | SafeHtml = normalizedMessage;
 
           if (makeHashLink && hash) {
                const link = `${explorerBaseUrl}${hash}`;

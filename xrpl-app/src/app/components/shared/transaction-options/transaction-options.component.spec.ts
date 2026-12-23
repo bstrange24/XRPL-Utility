@@ -118,6 +118,68 @@ describe('TransactionOptionsComponent', () => {
           expect(fixture.nativeElement.querySelector('app-toggle-slider')).toBeTruthy();
      });
 
+     it('should prefix the primary action button while simulation is enabled', async () => {
+          const form = document.createElement('form');
+          const buttonSection = document.createElement('div');
+          buttonSection.className = 'main-button-section';
+          const primaryButton = document.createElement('button');
+          primaryButton.className = 'btn-primary';
+          primaryButton.textContent = 'Send XRP';
+          const generateConditionButton = document.createElement('button');
+          generateConditionButton.className = 'btn-blue';
+          generateConditionButton.textContent = 'Generate Condition';
+          const generateClaimSignatureButton = document.createElement('button');
+          generateClaimSignatureButton.className = 'btn-green';
+          generateClaimSignatureButton.textContent = 'Generate Claim Signature';
+          const otherGreenButton = document.createElement('button');
+          otherGreenButton.className = 'btn-green';
+          otherGreenButton.textContent = 'Submit Green';
+          const otherBlueButton = document.createElement('button');
+          otherBlueButton.className = 'btn-blue';
+          otherBlueButton.textContent = 'Submit Blue';
+          const workflowButton = document.createElement('button');
+          workflowButton.className = 'btn-green';
+          workflowButton.textContent = 'Update Account';
+          const addAuthorizedAddressButton = document.createElement('button');
+          addAuthorizedAddressButton.className = 'btn-blue';
+          addAuthorizedAddressButton.textContent = '+ Add Another Authorized Address';
+          const addSignerButton = document.createElement('button');
+          addSignerButton.className = 'btn-blue';
+          addSignerButton.textContent = '+ Add Another Signer';
+          buttonSection.appendChild(primaryButton);
+          buttonSection.appendChild(generateConditionButton);
+          buttonSection.appendChild(generateClaimSignatureButton);
+          buttonSection.appendChild(otherGreenButton);
+          buttonSection.appendChild(otherBlueButton);
+          const workflowActions = document.createElement('div');
+          workflowActions.className = 'workflow-actions';
+          workflowActions.appendChild(workflowButton);
+          workflowActions.appendChild(addAuthorizedAddressButton);
+          workflowActions.appendChild(addSignerButton);
+          form.appendChild(workflowActions);
+          form.appendChild(buttonSection);
+          fixture.nativeElement.appendChild(form);
+
+          xrplTxOptionsStore.isSimulateEnabled.set(true);
+          fixture.detectChanges();
+          await Promise.resolve();
+
+          expect(primaryButton.textContent).toBe('Simulate Send XRP');
+          expect(generateConditionButton.textContent).toBe('Generate Condition');
+          expect(generateClaimSignatureButton.textContent).toBe('Generate Claim Signature');
+          expect(otherGreenButton.textContent).toBe('Simulate Submit Green');
+          expect(otherBlueButton.textContent).toBe('Simulate Submit Blue');
+          expect(workflowButton.textContent).toBe('Simulate Update Account');
+          expect(addAuthorizedAddressButton.textContent).toBe('+ Add Another Authorized Address');
+          expect(addSignerButton.textContent).toBe('+ Add Another Signer');
+
+          xrplTxOptionsStore.isSimulateEnabled.set(false);
+          fixture.detectChanges();
+          await Promise.resolve();
+
+          expect(primaryButton.textContent).toBe('Send XRP');
+     });
+
      describe('Input signals', () => {
           // it('should accept activeTab input', () => {
           //      expect(component.activeTab()()).toBe('createMpt');

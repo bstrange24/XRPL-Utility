@@ -299,6 +299,7 @@ describe('XrplTransactionOrchestratorService', () => {
 
                     expect(result.success).toBe(false);
                     expect(txUiService.setError).toHaveBeenCalled();
+                     expect(txUiService.setError).toHaveBeenCalledTimes(1);
                });
           });
 

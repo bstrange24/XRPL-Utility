@@ -1,12 +1,45 @@
 @if (!hasNoExistingDid()) {
-<div class="alert-info mt-2 mb-1">
+<!-- <div class="alert-info" style="margin-top: 0px; margin-bottom: 0px; margin-left: 16px; margin-right: 16px">
      <ng-icon name="heroCheckCircle" size="20" class="alert-icon flex-shrink-0" />
      <div class="alert-content">
           <p>DID existing for the selected account.</p>
      </div>
+</div> -->
+@let did = existingDid(); @if (did) {
+<div class="did-delete-details p-5 space-y-5" style="margin-top: 0px">
+     <div class="did-delete-section">
+          <div class="did-delete-section-header">
+               <label class="label-primary">DID URI</label>
+               <button type="button" class="btn-utility-small" title="Copy DID URI" (click)="copyField('URI')">
+                    <ng-icon name="heroClipboardDocumentList" size="16" class="text-gray-500 mr-1"></ng-icon>
+                    Copy
+               </button>
+          </div>
+          <pre class="input-mono p-4 text-xs overflow-auto">{{ did.URI && did.URI !== 'N/A' ? prettyJson(did.URI) : 'N/A' }}</pre>
+     </div>
+     <div class="did-delete-section">
+          <div class="did-delete-section-header">
+               <label class="label-primary">DID Data</label>
+               <button type="button" class="btn-utility-small" title="Copy DID Data" (click)="copyField('Data')">
+                    <ng-icon name="heroClipboardDocumentList" size="16" class="text-gray-500 mr-1"></ng-icon>
+                    Copy
+               </button>
+          </div>
+          <pre class="input-mono p-4 text-xs overflow-auto">{{ did.Data && did.Data !== 'N/A' ? prettyJson(did.Data) : 'N/A' }}</pre>
+     </div>
+     <div class="did-delete-section">
+          <div class="did-delete-section-header">
+               <label class="label-primary">DID Document</label>
+               <button type="button" class="btn-utility-small" title="Copy DID Document" (click)="copyField('DIDDocument')">
+                    <ng-icon name="heroClipboardDocumentList" size="16" class="text-gray-500 mr-1"></ng-icon>
+                    Copy
+               </button>
+          </div>
+          <pre class="input-mono p-4 text-xs overflow-auto">{{ did.DIDDocument && did.DIDDocument !== 'N/A' ? prettyJson(did.DIDDocument) : 'N/A' }}</pre>
+     </div>
 </div>
-} @else {
-<div class="mt-1 rounded-xl border border-amber-200 bg-amber-50 p-3">
+} } @else {
+<div class="mt-1 rounded-xl border border-amber-200 bg-amber-50 p-3" style="margin-top: 0px; margin-bottom: 0px; margin-left: 16px; margin-right: 16px">
      <div class="flex items-center gap-2">
           <ng-icon name="heroExclamationTriangle" size="20" class="text-amber-600" />
           <p class="text-sm text-amber-800">No DID existing for the selected account.</p>

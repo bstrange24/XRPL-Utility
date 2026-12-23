@@ -44,28 +44,27 @@
                     @if (validationErrors().length) {
                     <app-validation-errors [errors]="validationErrors()" [title]="tab === 'cosign' ? 'Sponsorship co-sign validation issues:' : 'Sponsorship validation issues:'" />
                     }
-                    <app-button-tooltip [tooltipText]="getButtonTooltip()">
-                         @if (tab === 'manage') {
-                         <button type="button" class="btn-primary" [class.opacity-50]="!canPerformAction()" [disabled]="false" [attr.aria-disabled]="!canPerformAction()" [attr.tabindex]="!canPerformAction() ? 0 : null" (click)="canPerformAction() ? submitSponsorshipSet() : null">{{ sponsorshipViewModel.manageButtonLabel() }}</button>
-                         } @else if (tab === 'delete') {
-                         <button type="button" class="btn-primary" [class.opacity-50]="!canPerformAction()" [disabled]="false" [attr.aria-disabled]="!canPerformAction()" [attr.tabindex]="!canPerformAction() ? 0 : null" (click)="canPerformAction() ? submitSponsorshipSet(true) : null">{{ sponsorshipViewModel.deleteButtonLabel() }}</button>
-                         } @else if (tab === 'transfer') {
-                         <button type="button" class="btn-primary" [class.opacity-50]="!canPerformAction()" [disabled]="false" [attr.aria-disabled]="!canPerformAction()" [attr.tabindex]="!canPerformAction() ? 0 : null" (click)="canPerformAction() ? submitSponsorshipTransfer() : null">{{ sponsorshipViewModel.transferButtonLabel() }}</button>
-                         @if (sponsorshipStore.transferAction() !== 'end') {
-                         <button type="button" class="btn-secondary" [class.opacity-50]="!canPerformAction() || !isIdle()" [disabled]="false" [attr.aria-disabled]="!canPerformAction() || !isIdle()" [attr.tabindex]="!canPerformAction() || !isIdle() ? 0 : null" (click)="canPerformAction() && isIdle() ? buildSponsorshipTransferBlob() : null">Build Blob</button>
-                         }
-                         } @else if (tab === 'cosign') {
-                         <button type="button" class="btn-primary" [class.opacity-50]="!canPerformAction()" [disabled]="false" [attr.aria-disabled]="!canPerformAction()" [attr.tabindex]="!canPerformAction() ? 0 : null" (click)="canPerformAction() ? signAsSponsor() : null">Add Sponsor Signature</button>
-                         } @else if (tab === 'ledger') {
-                         <button type="button" class="btn-primary" [class.opacity-50]="!canPerformAction()" [disabled]="false" [attr.aria-disabled]="!canPerformAction()" [attr.tabindex]="!canPerformAction() ? 0 : null" (click)="canPerformAction() ? getAccountDetails(true) : null">{{ sponsorshipStore.isLedgerLoading() ? 'Refreshing…' : 'Refresh ledger data' }}</button>
-                         }
-                    </app-button-tooltip>
+                    <div class="flex flex-col gap-3 sm:flex-row">
+                         <app-button-tooltip [tooltipText]="getButtonTooltip()">
+                              @if (tab === 'manage') {
+                              <button type="button" class="btn-primary" [class.opacity-50]="!canPerformAction()" [disabled]="false" [attr.aria-disabled]="!canPerformAction()" [attr.tabindex]="!canPerformAction() ? 0 : null" (click)="canPerformAction() ? submitSponsorshipSet() : null">{{ sponsorshipViewModel.manageButtonLabel() }}</button>
+                              } @else if (tab === 'delete') {
+                              <button type="button" class="btn-primary" [class.opacity-50]="!canPerformAction()" [disabled]="false" [attr.aria-disabled]="!canPerformAction()" [attr.tabindex]="!canPerformAction() ? 0 : null" (click)="canPerformAction() ? submitSponsorshipSet(true) : null">{{ sponsorshipViewModel.deleteButtonLabel() }}</button>
+                              } @else if (tab === 'transfer') {
+                              <button type="button" class="btn-primary" [class.opacity-50]="!canPerformAction()" [disabled]="false" [attr.aria-disabled]="!canPerformAction()" [attr.tabindex]="!canPerformAction() ? 0 : null" (click)="canPerformAction() ? submitSponsorshipTransfer() : null">{{ sponsorshipViewModel.transferButtonLabel() }}</button>
+                              @if (sponsorshipStore.transferAction() !== 'end') {
+                              <button type="button" class="btn-blue" [class.opacity-50]="!canPerformAction() || !isIdle()" [disabled]="false" [attr.aria-disabled]="!canPerformAction() || !isIdle()" [attr.tabindex]="!canPerformAction() || !isIdle() ? 0 : null" (click)="canPerformAction() && isIdle() ? buildSponsorshipTransferBlob() : null">Build Blob</button>
+                              } } @else if (tab === 'cosign') {
+                              <button type="button" class="btn-primary" [class.opacity-50]="!canPerformAction()" [disabled]="false" [attr.aria-disabled]="!canPerformAction()" [attr.tabindex]="!canPerformAction() ? 0 : null" (click)="canPerformAction() ? signAsSponsor() : null">Add Sponsor Signature</button>
+                              } @else if (tab === 'ledger') {
+                              <button type="button" class="btn-primary" [class.opacity-50]="!canPerformAction()" [disabled]="false" [attr.aria-disabled]="!canPerformAction()" [attr.tabindex]="!canPerformAction() ? 0 : null" (click)="canPerformAction() ? getAccountDetails(true) : null">{{ sponsorshipStore.isLedgerLoading() ? 'Refreshing…' : 'Refresh ledger data' }}</button>
+                              }
+                         </app-button-tooltip>
+                    </div>
 
                     <!-- Clear Fields -->
                     <div class="right-buttons">
-                         <app-button-tooltip [tooltipText]="!isIdle() ? 'Wait for the current transaction to finish.' : ''">
-                              <button type="button" class="btn-secondary" [disabled]="!isIdle() || !hasWallets()" (click)="clearFields()">Clear All Fields</button>
-                         </app-button-tooltip>
+                         <button type="button" class="btn-secondary" [disabled]="!isIdle() || !hasWallets()" (click)="clearFields()">Clear All Fields</button>
                     </div>
                </div>
 

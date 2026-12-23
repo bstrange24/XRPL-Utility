@@ -107,6 +107,7 @@ export interface AccountConfig {
      authorizeCredentialDrafts?: xrpl.AuthorizeCredential[];
      unauthorizeCredentials?: xrpl.AuthorizeCredential[];
      authorizeCredentialGroups?: xrpl.AuthorizeCredential[][];
+     authorizeCredentialSets?: xrpl.AuthorizeCredential[][];
      unauthorizeCredentialSets?: xrpl.AuthorizeCredential[][];
      reauthorizeCredentials?: xrpl.AuthorizeCredential[];
      includeCredentialOptions?: boolean;

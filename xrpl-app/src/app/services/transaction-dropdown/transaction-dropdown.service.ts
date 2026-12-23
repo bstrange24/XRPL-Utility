@@ -58,10 +58,17 @@ export class TransactionDropdownService {
                     return customDest(); // only customs when no wallets
                }
                const baseWallets = extraWallets ? extraWallets() : this.wallets(); // ← now callable!
-               const walletDests = baseWallets.map(w => ({
-                    name: w.name ?? `Wallet ${w.address.slice(0, 8)}`,
-                    address: w.address,
-               }));
+               const groups = this.walletManager.groups();
+               const walletDests = baseWallets.map(w => {
+                    const groupName = w.groupId
+                         ? groups.find(group => group.id === w.groupId)?.name
+                         : undefined;
+                    return {
+                         name: w.name ?? `Wallet ${w.address.slice(0, 8)}`,
+                         address: w.address,
+                         group: groupName,
+                    };
+               });
                return [...walletDests, ...customDest()];
           });
      }
@@ -110,6 +117,7 @@ export class TransactionDropdownService {
                     display: d.name ?? `Wallet ${d.address.slice(0, 8)}...`,
                     secondary: d.address,
                     isCurrentAccount: d.address === currentAddr && !!currentAddr,
+                    group: d.group,
                }));
           });
      }
@@ -127,6 +135,7 @@ export class TransactionDropdownService {
                          display: dest.name ?? 'Unknown Wallet',
                          secondary: dest.address,
                          isCurrentAccount: dest.address === this.currentAddress(),
+                         group: dest.group,
                     };
                }
 

@@ -436,6 +436,37 @@ describe('AcccountDataService', () => {
      });
 
      describe('findDepositPreauthCredentials', () => {
+          it('should attach matching credential subjects to DepositPreauth credentials', () => {
+               expect(
+                    service.findDepositPreauthCredentials({
+                         result: {
+                              account_objects: [
+                                   {
+                                        LedgerEntryType: 'Credential',
+                                        Issuer: 'rIssuer1',
+                                        CredentialType: '4445504F31',
+                                        Subject: 'rSubject1',
+                                   },
+                                   {
+                                        LedgerEntryType: 'Credential',
+                                        Issuer: 'rIssuer1',
+                                        CredentialType: '4445504F31',
+                                        Subject: 'rSubject2',
+                                   },
+                                   {
+                                        LedgerEntryType: 'DepositPreauth',
+                                        AuthorizeCredentials: [
+                                             { Credential: { Issuer: 'rIssuer1', CredentialType: '4445504F31' } },
+                                        ],
+                                   },
+                              ],
+                         },
+                    } as any)
+               ).toEqual([{
+                    Credential: { Issuer: 'rIssuer1', CredentialType: '4445504F31' },
+                    Subjects: ['rSubject1', 'rSubject2'],
+               }]);
+          });
           it('should return unique credential objects from DepositPreauth ledger entries', () => {
                const credentials = [
                     { Credential: { Issuer: 'rIssuer1', CredentialType: '4B594300' } },

@@ -53,3 +53,44 @@
 :host ::ng-deep>.p-1>div>form>.flex.flex-col.lg\:flex-row.gap-6>.flex-1.min-w-0 {
      margin-bottom: 1rem;
 }
+
+:host ::ng-deep .main-button-section {
+     align-items: center;
+     grid-template-columns: minmax(0, 1fr) auto;
+}
+
+:host ::ng-deep .main-button-section>.flex.flex-col.gap-3.sm\:flex-row,
+:host ::ng-deep .main-button-section>.right-buttons {
+     display: flex;
+     align-items: center;
+     min-height: 38px;
+}
+
+:host ::ng-deep .main-button-section>.flex.flex-col.gap-3.sm\:flex-row {
+     justify-self: start;
+}
+
+:host ::ng-deep .main-button-section>.right-buttons {
+     justify-self: end;
+}
+
+@media (min-width: 640px) {
+     :host ::ng-deep .main-button-section {
+          grid-template-columns: minmax(0, 1fr) auto;
+          grid-template-rows: 38px;
+          align-items: center;
+     }
+
+     :host ::ng-deep .main-button-section>.flex.flex-col.gap-3.sm\:flex-row {
+          grid-column: 1;
+          grid-row: 1;
+          align-self: center;
+     }
+
+     :host ::ng-deep .main-button-section>.right-buttons {
+          grid-column: 2;
+          grid-row: 1;
+          align-self: center;
+          justify-self: end;
+     }
+}

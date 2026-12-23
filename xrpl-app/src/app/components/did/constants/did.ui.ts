@@ -47,7 +47,7 @@ export const DID_TAB_META: Record<
           icon: 'heroPlusCircle',
           colorClass: 'blue-button-submenu',
           title: 'Set DID',
-          desc: 'Set DID for the selected account.',
+          desc: 'Set, or update an existing DID for the selected account.',
           color: '#10b981',
           iconType: 'ng-icon',
           iconSize: AppConstants.TAB_META_INFO_ICON_SIZE,

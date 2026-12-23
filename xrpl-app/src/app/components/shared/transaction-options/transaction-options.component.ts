@@ -71,17 +71,58 @@ export class TransactionOptionsComponent {
           queueMicrotask(() => {
                const panel = this.elementRef.nativeElement.querySelector('.transaction-options-panel') as HTMLElement | null;
                if (!panel) return;
-               if (isDelete) {
-                    panel.style.setProperty('border', '0', 'important');
-                    panel.style.setProperty('border-bottom', `1px solid ${this.isDark() ? '#334155' : '#374151'}`, 'important');
-                    panel.style.setProperty('margin-bottom', '0', 'important');
-                    panel.style.setProperty('padding-bottom', '20px', 'important');
-               } else {
-                    panel.style.removeProperty('border');
-                    panel.style.removeProperty('border-bottom');
-                    panel.style.removeProperty('margin-bottom');
-                    panel.style.removeProperty('padding-bottom');
-               }
+               // if (isDelete) {
+               //      panel.style.setProperty('border', '0', 'important');
+               //      panel.style.setProperty('border-bottom', `1px solid ${this.isDark() ? '#334155' : '#374151'}`, 'important');
+               //      panel.style.setProperty('margin-bottom', '0', 'important');
+               //      panel.style.setProperty('padding-bottom', '20px', 'important');
+               // } else {
+               panel.style.removeProperty('border');
+               panel.style.removeProperty('border-bottom');
+               panel.style.removeProperty('margin-bottom');
+               panel.style.removeProperty('padding-bottom');
+               // }
+          });
+     });
+
+     private readonly applySimulateButtonLabelsEffect = effect(() => {
+          const isSimulateEnabled = this.xrplTxOptionsStore.isSimulateEnabled();
+          queueMicrotask(() => {
+               const host = this.elementRef.nativeElement as HTMLElement;
+               const container = host.closest('form') ?? host.parentElement;
+               if (!container) return;
+
+               const buttons = container.querySelectorAll<HTMLButtonElement>('button.btn-red, button.btn-primary, button.btn-green, button.btn-blue, button.btn-amber, button.btn-purple');
+
+               buttons.forEach(button => {
+                    const currentLabel = button.textContent?.trim() ?? '';
+                    const storedOriginalLabel = button.dataset['originalActionLabel'];
+                    const nonSimulationLabels = new Set(['Generate Condition', 'Generate Claim Signature', '+ Add Another Authorized Address', '+ Add Another Signer']);
+                    const originalLabel = storedOriginalLabel ?? currentLabel;
+
+                    if (nonSimulationLabels.has(originalLabel)) {
+                         button.textContent = originalLabel;
+                         return;
+                    }
+
+                    if (storedOriginalLabel) {
+                         if (isSimulateEnabled) {
+                              button.textContent = /^simulate\b/i.test(storedOriginalLabel) ? storedOriginalLabel : `Simulate ${storedOriginalLabel}`;
+                         } else {
+                              button.textContent = storedOriginalLabel;
+                         }
+                         return;
+                    }
+
+                    if (/^simulate\b/i.test(currentLabel)) return;
+
+                    if (isSimulateEnabled) {
+                         button.dataset['originalActionLabel'] = currentLabel;
+                         button.textContent = `Simulate ${currentLabel}`;
+                    } else {
+                         button.textContent = currentLabel;
+                    }
+               });
           });
      });
 

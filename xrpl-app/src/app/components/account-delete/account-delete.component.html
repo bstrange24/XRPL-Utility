@@ -29,8 +29,30 @@
                     (searchQueryChange)="handleSearchQueryChange($event)"
                     (destinationChange)="handleDestinationChange($event)"
                     (toggleOptions)="txUiService.toggleOptions($event)"
+                    (destinationValidationChange)="onDestinationValidationChange($event)"
+                    (optionsValidationChange)="onOptionsValidationChange($event)"
                >
                </app-account-delete-form>
+
+               <app-transaction-options [activeTab]="view.activeTab" [multiSigningEnabled]="accountConfiguratorStoreService.multiSigningEnabled()" [regularKeySigningEnabled]="accountConfiguratorStoreService.regularKeySigningEnabled()"> </app-transaction-options>
+
+               <!-- Action Buttons -->
+               <div class="main-button-section">
+                    @if (hasValidationErrors()) {
+                    <app-validation-errors [errors]="validationErrorMessages()" title="Account delete validation issues:" />
+                    }
+
+                    <div class="flex flex-col gap-3 sm:flex-row">
+                         <app-button-tooltip [tooltipText]="!canSubmit() ? 'Cannot delete wallet. Form is invalid.' : view.deleteBlockers().length > 0 ? 'Cannot delete wallet. Resolve blockers first.' : !connectionGuard.isConnectionReady() ? 'Connection not ready. Please wait.' : ''">
+                              <button type="button" class="btn-red" (click)="canDeleteWallet() ? deleteAccount() : null" [disabled]="!canDeleteWallet()" [attr.aria-disabled]="!canDeleteWallet()">{{ view.deleteWalletButtonLabel() }}</button>
+                         </app-button-tooltip>
+                    </div>
+
+                    <!-- Secondary Button -->
+                    <div class="right-buttons">
+                         <button type="button" (click)="clearInputFields()" [disabled]="!canSubmit() || !connectionGuard.isConnectionReady()" class="btn-secondary">Clear All Fields</button>
+                    </div>
+               </div>
 
                <!-- Execution Time -->
                @if (executionTime()) {

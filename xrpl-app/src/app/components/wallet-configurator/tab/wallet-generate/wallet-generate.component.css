@@ -25,3 +25,13 @@
      background: transparent !important;
      background-color: transparent !important;
 }
+
+@media (min-width: 768px) {
+     :host .main-button-section {
+          grid-template-columns: repeat(3, minmax(0, 1fr));
+     }
+
+     :host .main-button-section>button {
+          width: 100%;
+     }
+}

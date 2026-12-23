@@ -1,23 +1,21 @@
 <section class="delegate-clear-workflow">
-     <h3 class="section-heading">
-          <lucide-icon name="minus" class="section-heading-icon-red"></lucide-icon>
-          Delegations granted by this wallet
-     </h3>
-     <p class="text-secondary">These are permissions granted by the selected wallet. Select a delegate account, then tick permissions to remove. Leave none ticked to remove the delegation entirely and release its owner reserve.</p>
+     <div class="card-section card-section--divided">
+          <div class="stack">
+               <h4 class="section-heading">
+                    <lucide-icon name="minus" class="section-heading-icon-red"></lucide-icon>
+                    Delegations granted by this wallet
+               </h4>
+
+               <div class="flex items-center gap-2">
+                    <p class="text-secondary">These are permissions granted by the selected wallet. Select a delegate account, then tick permissions to remove. Leave none ticked to remove the delegation entirely and release its owner reserve.</p>
+               </div>
+          </div>
+     </div>
 
      @if (delegations().length) {
      <div class="delegation-list">
           @for (delegation of delegations(); track delegation.index) {
-          <div
-               class="delegation-card"
-               [class.delegation-card-selected]="isDelegationSelected(delegation)"
-               role="radio"
-               [attr.aria-checked]="isDelegationSelected(delegation)"
-               tabindex="0"
-               (click)="toggleDelegation(delegation)"
-               (keydown.enter)="toggleDelegation(delegation)"
-               (keydown.space)="toggleDelegation(delegation)"
-          >
+          <div class="delegation-card" [class.delegation-card-selected]="isDelegationSelected(delegation)" role="radio" [attr.aria-checked]="isDelegationSelected(delegation)" tabindex="0" (click)="toggleDelegation(delegation)" (keydown.enter)="toggleDelegation(delegation)" (keydown.space)="toggleDelegation(delegation)">
                <input type="radio" name="delegate-to-clear" class="pointer-events-none" [value]="delegation.Authorize" [checked]="isDelegationSelected(delegation)" tabindex="-1" readonly />
                <span class="delegation-card-copy">
                     <span class="delegation-permissions">Delegate account</span>

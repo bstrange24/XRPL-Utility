@@ -81,6 +81,8 @@ export class SelectSearchDropdownComponent implements AfterViewInit, OnDestroy {
      required = input<boolean>(false);
      chipMode = input<boolean>(false);
      optionCardMode = input<boolean>(false);
+     sortGroups = input<boolean>(true);
+     sortItems = input<boolean>(true);
 
      // Outputs
      valueChange = output<SelectItem | null>();
@@ -97,20 +99,20 @@ export class SelectSearchDropdownComponent implements AfterViewInit, OnDestroy {
 
      constructor() {
           effect(() => {
-                const trigger = this.resetTrigger();
-                if (trigger === this.lastResetTrigger) return;
-                this.lastResetTrigger = trigger;
-                if (trigger === 0) return;
+               const trigger = this.resetTrigger();
+               if (trigger === this.lastResetTrigger) return;
+               this.lastResetTrigger = trigger;
+               if (trigger === 0) return;
 
                this.searchQuery.set('');
                this.highlightedIndex.set(-1);
                this.isTouched.set(false);
                this.wasSubmitted.set(false);
                this.editingInvalidQuery.set(false);
-                this.searchQueryChange.emit('');
-                if (this.value()) {
-                     this.valueChange.emit(null);
-                }
+               this.searchQueryChange.emit('');
+               if (this.value()) {
+                    this.valueChange.emit(null);
+               }
                this.close(true);
           });
 
@@ -159,6 +161,14 @@ export class SelectSearchDropdownComponent implements AfterViewInit, OnDestroy {
                SelectSearchDropdownComponent.openInstance = null;
           }
           this.close(true);
+     }
+
+     groupLabel(item: SelectItem): string {
+          const group = item.group?.trim();
+          if (!group || /^(ungrouped|other)$/i.test(group)) {
+               return this.validateXrpAddress() ? 'Ungrouped' : '';
+          }
+          return group;
      }
 
      isDisabled = computed(() => this.disabled() || this.disableCurrencySelection());
@@ -211,10 +221,7 @@ export class SelectSearchDropdownComponent implements AfterViewInit, OnDestroy {
           // value was already selected by the dropdown.
           if (this.validateCurrencyCode() && !this.value()) {
                const normalized = value.toLowerCase();
-               const exactMatch = this.items().some(item =>
-                    item.id.toLowerCase() === normalized ||
-                    item.display.toLowerCase() === normalized
-               );
+               const exactMatch = this.items().some(item => item.id.toLowerCase() === normalized || item.display.toLowerCase() === normalized);
                if (!exactMatch) return false;
           }
 
@@ -223,12 +230,12 @@ export class SelectSearchDropdownComponent implements AfterViewInit, OnDestroy {
                return false;
           }
 
-           // Non-address dropdowns must match an available item.
-           if (!this.validateXrpAddress() && !this.validateCurrencyCode()) {
-                if (!this.isDropdownValid()) {
-                     return false;
-                }
-           }
+          // Non-address dropdowns must match an available item.
+          if (!this.validateXrpAddress() && !this.validateCurrencyCode()) {
+               if (!this.isDropdownValid()) {
+                    return false;
+               }
+          }
 
           return true;
      });
@@ -288,10 +295,7 @@ export class SelectSearchDropdownComponent implements AfterViewInit, OnDestroy {
                }
 
                const normalized = value.toLowerCase();
-               const exactMatch = this.items().some(item =>
-                    item.id.toLowerCase() === normalized ||
-                    item.display.toLowerCase() === normalized
-               );
+               const exactMatch = this.items().some(item => item.id.toLowerCase() === normalized || item.display.toLowerCase() === normalized);
                if (!this.value() && !exactMatch) {
                     return 'No matching currency code found.';
                }
@@ -307,16 +311,16 @@ export class SelectSearchDropdownComponent implements AfterViewInit, OnDestroy {
 
      // Computed: CSS classes for the input based on validation state
      inputClasses = computed(() => {
-          const base = 'w-full rounded-2xl border border-gray-200 px-4 py-3 pr-10 text-sm focus:border-green-500 focus:outline-none';
+          const base = 'w-full h-11 rounded-xl border border-gray-200 px-4 pr-10 text-sm shadow-sm transition-colors focus:border-green-500 focus:outline-none focus:ring-2 focus:ring-green-500/20';
 
           // Always apply green focus border
           const focusBorder = 'focus:border-green-500';
 
           // Error state takes priority
           if (this.showError()) {
-                if (!this.validateXrpAddress()) {
-                     return `${base} border-red-500 focus:border-red-500`;
-                }
+               if (!this.validateXrpAddress()) {
+                    return `${base} border-red-500 focus:border-red-500`;
+               }
                return `${base} border-red-500 focus:border-red-500`;
           }
 
@@ -387,9 +391,44 @@ export class SelectSearchDropdownComponent implements AfterViewInit, OnDestroy {
 
      filteredItems = computed(() => {
           const q = this.searchQuery().toLowerCase().trim();
-          if (!q) return this.items();
 
-          return this.items().filter(item => item.display.toLowerCase().includes(q) || (item.secondary ?? '').toLowerCase().includes(q) || (item.id ?? '').toLowerCase().includes(q) || (item.amount ?? '').toLowerCase().includes(q));
+          // Uncomment this to get unfiltered items when the search query is empty
+          //  if (!q) return this.items();
+
+          // return this.items().filter(item => item.display.toLowerCase().includes(q) || (item.secondary ?? '').toLowerCase().includes(q) || (item.id ?? '').toLowerCase().includes(q) || (item.amount ?? '').toLowerCase().includes(q));
+          // Uncomment this to get unfiltered items when the search query is empty. Comment out the filtering logic below if you do so.
+
+          const filtered = q ? this.items().filter(item => item.display.toLowerCase().includes(q) || (item.secondary ?? '').toLowerCase().includes(q) || (item.id ?? '').toLowerCase().includes(q) || (item.amount ?? '').toLowerCase().includes(q)) : [...this.items()];
+
+          if (!this.sortItems() && !this.sortGroups()) return filtered;
+
+          const compareText = (a: string, b: string) => a.localeCompare(b, undefined, { sensitivity: 'base', numeric: true });
+
+          const getItemLabel = (item: SelectItem) => item.display?.trim() || item.label?.trim() || item.id?.trim() || item.secondary?.trim() || '';
+          const getGroupLabel = (item: SelectItem) => item.group?.trim() || '';
+          const isUngrouped = (group: string) => !group || /^(ungrouped|other)$/i.test(group);
+          const groupOrder = new Map<string, number>();
+          for (const item of filtered) {
+               const group = getGroupLabel(item);
+               if (!groupOrder.has(group)) groupOrder.set(group, groupOrder.size);
+          }
+
+          const compareGroups = (a: SelectItem, b: SelectItem) => {
+               const aGroup = getGroupLabel(a);
+               const bGroup = getGroupLabel(b);
+               if (!this.sortGroups()) {
+                    return (groupOrder.get(aGroup) ?? 0) - (groupOrder.get(bGroup) ?? 0);
+               }
+               if (isUngrouped(aGroup) !== isUngrouped(bGroup)) return isUngrouped(aGroup) ? 1 : -1;
+               return compareText(aGroup, bGroup);
+          };
+
+          return filtered.sort((a, b) => {
+               const groupComparison = compareGroups(a, b);
+               if (groupComparison !== 0) return groupComparison;
+               if (!this.sortItems()) return 0;
+               return compareText(getItemLabel(a), getItemLabel(b)) || compareText(a.id || '', b.id || '');
+          });
      });
 
      isInvalidAndShouldClose = computed(() => {
@@ -575,7 +614,7 @@ export class SelectSearchDropdownComponent implements AfterViewInit, OnDestroy {
           }
 
           this.searchQuery.set('');
-           this.editingInvalidQuery.set(false);
+          this.editingInvalidQuery.set(false);
 
           this.valueChange.emit(item);
           this.selected.emit(item);

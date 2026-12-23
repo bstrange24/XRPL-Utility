@@ -225,9 +225,9 @@ describe('DidUtilService', () => {
                };
                service.getExistingDid(existingObjects);
 
-               expect(didStoreServiceMock.setField).toHaveBeenCalledWith('didDocumentData', '{"doc":"example"}');
-               expect(didStoreServiceMock.setField).toHaveBeenCalledWith('uriData', '{"uri":"example"}');
-               expect(didStoreServiceMock.setField).toHaveBeenCalledWith('didData', '{"data":"example"}');
+               expect(didStoreServiceMock.setField).toHaveBeenCalledWith('didDocumentData', '{\n  "doc": "example"\n}');
+               expect(didStoreServiceMock.setField).toHaveBeenCalledWith('uriData', '{\n  "uri": "example"\n}');
+               expect(didStoreServiceMock.setField).toHaveBeenCalledWith('didData', '{\n  "data": "example"\n}');
           });
 
           it('should not prefill when didFieldsDirty is true', () => {
@@ -354,6 +354,18 @@ describe('DidUtilService', () => {
                     .filter(([field]: any[]) => ['didDocumentData', 'uriData', 'didData'].includes(field))
                     .map(([, value]: any[]) => value as string);
                expect(values.every((value: string | undefined) => new TextEncoder().encode(value).length <= 256)).toBeTrue();
+          });
+
+          it('should populate all example JSON fields with two-space formatting', () => {
+               service.loadExampleData();
+               const calls = didStoreServiceMock.setField.calls.allArgs();
+               const didDocument = calls.find(([field]: any[]) => field === 'didDocumentData')?.[1] as string;
+               const uriData = calls.find(([field]: any[]) => field === 'uriData')?.[1] as string;
+               const didData = calls.find(([field]: any[]) => field === 'didData')?.[1] as string;
+
+               expect(didDocument).toContain('\n  ');
+               expect(uriData).toBe('{\n  "ipfs": "//bafybeiexamplehash"\n}');
+               expect(didData).toContain('\n  ');
           });
 
           it('should include the wallet classicAddress in the example DID id', () => {

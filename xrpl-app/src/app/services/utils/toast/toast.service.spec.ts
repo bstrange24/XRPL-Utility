@@ -33,6 +33,16 @@ describe('ToastService', () => {
      });
 
      describe('success', () => {
+          it('should format simulation success with the review reminder', () => {
+               service.success('Simulated Sending XRP', AppConstants.TOAST.SUCCESS);
+               expect(service.toasts()[0].message).toBe('Simulated Sending XRP. Review the details and confirm before final submission.');
+          });
+
+          it('should not duplicate the review reminder', () => {
+               service.success('Account deletion simulation succeeded. Review the details and confirm before final submission.', AppConstants.TOAST.SUCCESS);
+               expect(service.toasts()[0].message).toBe('Account deletion simulation succeeded. Review the details and confirm before final submission.');
+          });
+
           it('should add a success toast', () => {
                service.success('Operation completed');
                const toasts = service.toasts();

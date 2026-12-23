@@ -63,17 +63,17 @@
                <!-- Action Buttons -->
                <div class="main-button-section">
                     <!-- Validation Summary -->
-                    @switch (tab) { @case ('createPaymentChannel') {
+                    @switch (tab) { @case ('createPaymentChannel') { @if (createValidationErrors().length) {
                     <app-validation-errors [errors]="createValidationErrors()" title="Payment channel create validation issues:" />
-                    } @case ('fundPaymentChannel') {
+                    } } @case ('fundPaymentChannel') { @if (fundValidationErrors().length) {
                     <app-validation-errors [errors]="fundValidationErrors()" title="Payment channel fund validation issues:" />
-                    } @case ('claimPaymentChannel') {
+                    } } @case ('claimPaymentChannel') { @if (claimValidationErrors().length) {
                     <app-validation-errors [errors]="claimValidationErrors()" title="Payment channel claim validation issues:" />
-                    } @case ('renewPaymentChannel') {
+                    } } @case ('renewPaymentChannel') { @if (renewValidationErrors().length) {
                     <app-validation-errors [errors]="renewValidationErrors()" title="Payment channel renew validation issues:" />
-                    } @case ('closePaymentChannel') {
+                    } } @case ('closePaymentChannel') { @if (closeValidationErrors().length) {
                     <app-validation-errors [errors]="closeValidationErrors()" title="Payment channel close validation issues:" />
-                    } }
+                    } } }
 
                     <app-button-tooltip [tooltipText]="getButtonTooltip()">
                          @switch (tab) { @case ('createPaymentChannel') {

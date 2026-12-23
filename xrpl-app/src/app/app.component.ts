@@ -162,12 +162,18 @@ export class AppComponent extends WalletDestinationBase implements OnInit {
           const selectedIndex = this.accountMenuSelectedIndex();
           const selectedWallet = this.walletManager.wallets()[selectedIndex];
           const sortedGroups = [...groups].sort((a, b) => a.name.localeCompare(b.name, undefined, { sensitivity: 'base', numeric: true }));
+          const sortWalletItems = (sectionItems: typeof items) =>
+               [...sectionItems].sort((a, b) => {
+                    const aName = a.wallet.name?.trim() || `Wallet ${a.index + 1}`;
+                    const bName = b.wallet.name?.trim() || `Wallet ${b.index + 1}`;
+                    return aName.localeCompare(bName, undefined, { sensitivity: 'base', numeric: true });
+               });
           const sections = sortedGroups
                .map(group => ({
                     groupId: group.id,
                     groupName: group.name,
                     collapsed: group.collapsed,
-                    items: items.filter(item => item.wallet.groupId === group.id),
+                    items: sortWalletItems(items.filter(item => item.wallet.groupId === group.id)),
                     hasSelectedWallet: selectedWallet?.groupId === group.id,
                }))
                .filter(section => section.items.length > 0);
@@ -180,7 +186,7 @@ export class AppComponent extends WalletDestinationBase implements OnInit {
                     groupId: 'ungrouped',
                     groupName: 'Ungrouped',
                     collapsed: this.accountMenuUngroupedCollapsed(),
-                    items: ungroupedItems,
+                    items: sortWalletItems(ungroupedItems),
                     hasSelectedWallet: !!selectedWallet && (!selectedWallet.groupId || !groups.some(group => group.id === selectedWallet.groupId)),
                });
           }

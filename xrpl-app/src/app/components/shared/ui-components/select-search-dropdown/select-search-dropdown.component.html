@@ -6,7 +6,7 @@
           <input #inputEl type="search" role="combobox" [value]="displayValue()" (focus)="open()" (input)="onInput($event)" (blur)="onBlur()" (keydown)="onKeydown($event)" [placeholder]="placeholder()" [class]="inputClasses()" [class.pr-32]="chipMode() && value()" [class.border-red-500]="isDropdownInvalid()" [attr.style]="isDropdownInvalid() ? 'border: 1px solid var(--dropdown-invalid-border, #ef4444) !important;' : null" autocomplete="off" name="xrpl-wallet-selector" autocorrect="off" autocapitalize="off" spellcheck="false" [disabled]="isDisabled()" />
 
           <!-- Buttons container -->
-          <div class="absolute right-3 top-1/2 -translate-y-1/2 flex items-center gap-1">
+          <div class="dropdown-actions-container absolute right-3 top-1/2 -translate-y-1/2 flex items-center gap-1">
                @if (chipMode() && value()) {
                <span class="mr-1 inline-flex h-6 items-center rounded-full px-2 text-[11px] font-semibold"
                     [class.bg-green-100]="value()?.status === 'Accepted'"
@@ -111,15 +111,15 @@
      <!-- Animated Dropdown -->
      <ng-template #dropdown let-data>
           <div class="combobox-wrapper-stop mt-2 w-full">
-               <div class="combobox-dropdown-overlay bg-white border border-gray-200 rounded-3xl shadow-2xl py-1 max-h-[340px] overflow-auto z-50 w-full" [@fadeSlideDown]>
+               <div class="combobox-dropdown-overlay bg-white border border-gray-200 rounded-xl shadow-xl max-h-[340px] overflow-x-hidden overflow-y-auto z-50 w-full" [@fadeSlideDown]>
                     @if (filteredItems().length === 0) {
-                    <div class="px-6 py-8 text-center text-gray-500">{{ emptyMessage() }}</div>
-                    } @for (item of filteredItems(); track i; let i = $index) { @if (i === 0 || item.group !== (filteredItems()[i - 1]?.group ?? null)) {
-                    <div class="combobox-group-header px-1 py-1 text-xs font-semibold uppercase tracking-widest text-gray-500 bg-gray-50 border-t border-b border-gray-100">{{ item.group || '' }}</div>
+                    <div class="px-4 py-8 text-center text-sm text-gray-500">{{ emptyMessage() }}</div>
+                    } @for (item of filteredItems(); track i; let i = $index) { @if (groupLabel(item) && (i === 0 || groupLabel(item) !== groupLabel(filteredItems()[i - 1]))) {
+                    <div class="combobox-group-header sticky top-0 z-10 px-4 py-2 text-[11px] font-semibold uppercase tracking-wider text-gray-500 bg-gray-50/95 border-y border-gray-100">{{ groupLabel(item) }}</div>
                     }
 
                     <div
-                         class="combobox-item px-6 py-3.5 cursor-pointer transition-all flex flex-col gap-1 border-b border-gray-100 last:border-none"
+                         class="combobox-item px-4 py-3 cursor-pointer transition-colors flex flex-col gap-1"
                          [class.credential-option]="chipMode() || optionCardMode()"
                          [class.px-3]="optionCardMode()"
                          [class.py-2]="optionCardMode()"

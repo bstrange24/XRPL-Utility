@@ -6,7 +6,6 @@ import { SelectSearchDropdownComponent } from '../../../shared/ui-components/sel
 import { MatSlideToggleModule } from '@angular/material/slide-toggle';
 import { TransactionUiService } from '../../../../services/transaction-ui/transaction-ui.service';
 import { ConnectionGuardService } from '../../../../services/shared/connection-guard/connection-guard.service';
-import { TransactionOptionsComponent } from '../../../shared/transaction-options/transaction-options.component';
 import { AccountConfiguratorStoreService } from '../../../../services/account-configurator/account-configurator-store/account-configurator-store.service';
 import { NgIcon } from '@ng-icons/core';
 import { FocusBorderDirective } from '../../../../services/shared/focus-border/focus-border.directive';
@@ -14,14 +13,13 @@ import { XrplTxOptionsStore } from '../../../shared/stores/xrpl-tx-options.store
 import { LucideAngularModule } from 'lucide-angular';
 import { AppConstants } from '../../../../core/app.constants';
 import { FieldHelperComponent } from '../../../shared/field-helper/field-helper.component';
-import { ButtonTooltipComponent } from '../../../shared/button-tooltip/button-tooltip.component';
 import { WalletManagerService } from '../../../../services/wallets/manager/wallet-manager.service';
 import { ErrorMessageComponent } from '../../../shared/ui-components/error-message/error-message.component';
 
 @Component({
      selector: 'app-account-delete-form',
      standalone: true,
-     imports: [CommonModule, FormsModule, FocusBorderDirective, SelectSearchDropdownComponent, TransactionOptionsSectionComponent, ButtonTooltipComponent, MatSlideToggleModule, TransactionOptionsComponent, NgIcon, LucideAngularModule, FieldHelperComponent, ErrorMessageComponent],
+     imports: [CommonModule, FormsModule, FocusBorderDirective, SelectSearchDropdownComponent, TransactionOptionsSectionComponent, MatSlideToggleModule, NgIcon, LucideAngularModule, FieldHelperComponent, ErrorMessageComponent],
      templateUrl: './account-delete-form.component.html',
      styleUrl: './account-delete-form.component.css',
      changeDetection: ChangeDetectionStrategy.OnPush,
@@ -57,6 +55,8 @@ export class AccountDeleteFormComponent {
      searchQueryChange = output<string>();
      destinationChange = output<any>();
      toggleOptions = output<boolean>();
+     destinationValidationChange = output<boolean>();
+     optionsValidationChange = output<{ hasError: boolean; message: string; errors: string[] }>();
      currentAddress = input<string>('');
      lastIntendedDestination = input<string>('');
 
@@ -71,12 +71,14 @@ export class AccountDeleteFormComponent {
 
      onDestinationValidationChange(isValid: boolean) {
           this.isDestinationValid.set(isValid);
+          this.destinationValidationChange.emit(isValid);
      }
 
      onOptionsValidationChange(validation: { hasError: boolean; message: string; errors: string[] }) {
           this.optionsHasError.set(validation.hasError);
           this.optionsErrorMsg.set(validation.message || '');
           this.optionsErrors.set(validation.errors || []);
+          this.optionsValidationChange.emit(validation);
      }
 
      // Update validation error messages

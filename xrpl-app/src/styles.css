@@ -800,6 +800,9 @@ body {
      --stack-gap: var(--space-6);
      --field-gap: var(--space-2);
      --card-padding: var(--space-5);
+     --action-bar-gap: var(--space-3);
+     --action-bar-padding-block: var(--space-4);
+     --action-bar-padding-inline: var(--space-1);
      --bg-primary: #ffffff;
      --bg-secondary: #f9fafb;
      --text-primary: #111827;
@@ -878,6 +881,62 @@ body {
 .field-stack {
      display: flex;
      flex-direction: column;
+}
+
+/* Shared action bars: keep submit, clear, and utility actions consistent across pages. */
+.main-button-section,
+.workflow-actions,
+.metadata-actions,
+.change-summary {
+     width: 100%;
+     margin-top: var(--space-4);
+     border-top: 1px solid var(--border-color);
+     padding: var(--action-bar-padding-block) var(--action-bar-padding-inline) var(--space-1);
+}
+
+.main-button-section,
+.workflow-actions,
+.metadata-actions {
+     gap: var(--action-bar-gap);
+}
+
+.workflow-actions {
+     display: grid;
+     grid-template-columns: minmax(0, 1fr) auto;
+     align-items: center;
+}
+
+.metadata-actions {
+     display: flex;
+     flex-direction: column;
+}
+
+.change-summary {
+     display: flex;
+     align-items: center;
+     justify-content: space-between;
+}
+
+.workflow-actions app-validation-errors,
+.main-button-section app-validation-errors {
+     grid-column: 1 / -1;
+}
+
+.workflow-actions>div.flex-col,
+.main-button-section>app-button-tooltip,
+.main-button-section>.right-buttons {
+     grid-column: 1;
+}
+
+.workflow-actions>div.justify-end {
+     grid-column: 2;
+}
+
+.dark .main-button-section,
+.dark .workflow-actions,
+.dark .metadata-actions,
+.dark .change-summary {
+     border-top-color: var(--dark-border);
 }
 
 .stack {
@@ -1378,8 +1437,8 @@ app-tooltip-link button:focus-visible {
 }
 
 .main-button-section {
-     display: flex;
-     flex-direction: column;
+     display: grid;
+     grid-template-columns: minmax(0, 1fr) auto;
      align-items: stretch;
      justify-content: space-between;
      gap: 0.75rem;
@@ -1399,12 +1458,21 @@ app-tooltip-link button:focus-visible {
 
 @media (min-width: 640px) {
      .main-button-section {
-          flex-direction: row;
           align-items: center;
      }
 }
 
-@media (max-width: 639px) {
+@media (max-width: 767px) {
+     .workflow-actions {
+          grid-template-columns: minmax(0, 1fr);
+     }
+
+     .workflow-actions>div.flex-col,
+     .workflow-actions>div.justify-end {
+          grid-column: 1;
+          width: 100%;
+     }
+
      .amm-mobile-side-heading {
           display: flex;
           margin-bottom: 0.75rem;
@@ -4619,6 +4687,20 @@ html.dark body p.form-error {
      background-color: #111827 !important;
 }
 
+html:not(.dark) body app-transaction-options-section .credential-id-row .btn-icon.btn-secondary {
+     background: #ffffff !important;
+     background-color: #ffffff !important;
+     border: 0 !important;
+     color: #ef4444 !important;
+}
+
+html.dark body app-transaction-options-section .credential-id-row .btn-icon.btn-secondary {
+     background: #111827 !important;
+     background-color: #111827 !important;
+     border: 0 !important;
+     color: #f87171 !important;
+}
+
 /* Shared non-dropdown input validation colors in light mode. */
 html:not(.dark) div.relative>input.border-red-500,
 html:not(.dark) div.relative>textarea.border-red-500 {
@@ -5116,8 +5198,8 @@ html.dark body .app-root .app-layout app-permissioned-domain app-permission-doma
 /* Final dark utility-button authority */
 html.dark body app-select-search-dropdown .dropdown-icon-button,
 html.dark body app-select-search-dropdown .dropdown-icon-button {
-     background: var(--dark-surface, #1e293b) !important;
-     background-color: var(--dark-surface, #1e293b) !important;
+     background: var(--dark-surface-raised, #253449) !important;
+     background-color: var(--dark-surface-raised, #253449) !important;
      border: 0 !important;
      border-radius: 9999px !important;
 }
@@ -5194,8 +5276,8 @@ html:not(.dark) body app-select-search-dropdown textarea.border-red-500 {
 }
 
 html.dark body app-select-search-dropdown .dropdown-icon-button:not(:hover) {
-     background: #1e293b !important;
-     background-color: #1e293b !important;
+     background: var(--dark-surface-raised, #253449) !important;
+     background-color: var(--dark-surface-raised, #253449) !important;
      border: 0 !important;
      border-radius: 9999px !important;
 }
@@ -6984,6 +7066,46 @@ html.dark body app-delegate-clear .delegation-card:hover,
 html.dark body app-delegate-clear .delegation-card-selected {
      background: #172033 !important;
      border-color: var(--dark-border) !important;
+}
+
+/* Shared desktop action-bar authority. Component-specific CSS may define structure,
+   but spacing and submit/clear alignment come from these primitives. */
+@media (min-width: 640px) {
+     html body .main-button-section,
+     html body .workflow-actions,
+     html body .metadata-actions,
+     html body .change-summary {
+          width: 100%;
+          margin-top: var(--space-4) !important;
+          border-top: 1px solid var(--border-color);
+          padding: var(--action-bar-padding-block) var(--action-bar-padding-inline) var(--space-1) !important;
+          gap: 12px 16px;
+     }
+
+     html body .workflow-actions,
+     html body .main-button-section {
+          display: grid;
+          grid-template-columns: minmax(0, 1fr) auto;
+          align-items: center;
+     }
+
+     html body .metadata-actions {
+          display: flex;
+          flex-direction: column;
+     }
+
+     html body .change-summary {
+          display: flex;
+          align-items: center;
+          justify-content: space-between;
+     }
+
+     html.dark body .main-button-section,
+     html.dark body .workflow-actions,
+     html.dark body .metadata-actions,
+     html.dark body .change-summary {
+          border-top-color: var(--dark-border);
+     }
 }
 
 /* Escrow cancel dropdown: match Ticket delete dropdown and selected rows. */

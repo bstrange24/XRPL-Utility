@@ -487,6 +487,10 @@ describe('AccountDeleteComponent', () => {
                expect(component.xrplTxOptionsStore.isSimulateEnabled()).toBeFalse();
                expect(deleteAccountOrchestratorService.executeDeleteAccountTx).toHaveBeenCalled();
                expect(component.deleteWalletAfterDeleteTx).not.toHaveBeenCalled();
+               expect(toastService.success).toHaveBeenCalledWith(
+                    'Account deletion simulation succeeded. Review the details and confirm before final submission.',
+                    jasmine.anything()
+               );
           });
 
           it('should handle transaction environment preparation error', async () => {

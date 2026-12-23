@@ -1,7 +1,7 @@
 <div class="space-y-6">
      <!-- Sponsorship Data Card -->
      <div class="card-section card-section--divided stack">
-          <h4 class="section-heading">
+          <h4 class="section-heading" style="margin-top: 5px">
                <lucide-icon name="handshake" class="section-heading-icon-green"></lucide-icon>
                Selected account sponsorship data
           </h4>
@@ -39,8 +39,7 @@
                          <div class="flex items-center gap-2">
                               @if (viewModel.getLedgerEntrySponsor(entry); as entrySponsor) {
                               <span class="text-caption">Sponsor · {{ entrySponsor }}</span>
-                              }
-                              @if (getObjectId(entry)) {
+                              } @if (getObjectId(entry)) {
                               <button type="button" class="btn-utility-small" title="Copy ledger object ID" (click)="copyObjectId(entry)">
                                    <ng-icon name="heroClipboardDocumentList" size="16" class="text-gray-500 mr-1" />
                                    Copy ID

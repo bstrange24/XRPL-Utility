@@ -21,7 +21,6 @@ type AccountDeleteTxMeta = {
      validationRule: string;
      buildValidationInputs: (args: { wallet: Wallet; env: any; accountDelete: any; account: any; txOptions: any }) => any;
      buildTx: (args: { orchestrator: AccountDeleteOrchestratorService; env: any; wallet: any; accountDelete: any }) => xrpl.Transaction;
-     simulationToastMessage: (args: { orchestrator: AccountDeleteOrchestratorService; env: any }) => string;
      successMessage: (args: { orchestrator: AccountDeleteOrchestratorService; env: any }) => string;
 };
 
@@ -49,7 +48,6 @@ const ACCOUNT_DELETE_META: Record<AccountDeleteTxType, AccountDeleteTxMeta> = {
                destination: accountDelete.destination,
           }),
           buildTx: ({ orchestrator, env, wallet, accountDelete }) => orchestrator.accountDeleteTransactionBuilderService.buildAccountDeleteTx(env.wallet || wallet, env, accountDelete, env.accountInfo),
-          simulationToastMessage: () => `Successfully simulated Deleting Account`,
           successMessage: ({ env }) => `Successfully Deleted Account ${env.wallet?.classicAddress ?? 'selected wallet'}`,
      },
 };
@@ -137,7 +135,7 @@ export class AccountDeleteOrchestratorService extends PerformanceBaseComponent {
 
                // Simulated toast
                if (submitOrSimResult.mode === 'simulate') {
-                    return this.handleSimulationSuccess(env, txHash);
+                    return this.handleSimulationSuccess(txHash);
                }
 
                // Final validated outcome (preserved)
@@ -157,11 +155,8 @@ export class AccountDeleteOrchestratorService extends PerformanceBaseComponent {
           }
      }
 
-     handleSimulationSuccess(env: any, hash?: string) {
-          const msg = ACCOUNT_DELETE_META['deleteAccount'].simulationToastMessage({ orchestrator: this, env });
-
+     handleSimulationSuccess(hash?: string) {
           this.txUiService.resetCurrentStepToIdle();
-          this.toastService.success(msg, AppConstants.TOAST.SUCCESS, false, hash, this.txUiService.explorerUrl() + 'tx/');
 
           return { success: true, hash };
      }

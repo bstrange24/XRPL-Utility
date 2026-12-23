@@ -13,6 +13,7 @@ import { ChecksStoreService } from '../../../services/checks/checks-store/checks
 import { NO_ERRORS_SCHEMA } from '@angular/core';
 import * as xrpl from 'xrpl';
 import { LUCIDE_ICONS, LucideIconProvider, icons } from 'lucide-angular';
+import { WalletManagerService } from '../../../services/wallets/manager/wallet-manager.service';
 
 describe('TransactionOptionsSectionComponent', () => {
      let component: TransactionOptionsSectionComponent;
@@ -28,6 +29,7 @@ describe('TransactionOptionsSectionComponent', () => {
      let accountConfiguratorStoreService: any;
      let paymentChannelStoreService: any;
      let checksStoreService: any;
+     let walletManagerService: any;
 
      beforeEach(async () => {
           txUiService = {
@@ -83,6 +85,13 @@ describe('TransactionOptionsSectionComponent', () => {
                setEnableCheckExpirationDate: jasmine.createSpy('setEnableCheckExpirationDate'),
           };
 
+          walletManagerService = {
+               wallets: signal([
+                    { name: 'Cred Issuer', classicAddress: 'r343phAjqn6859fZTgrBZu1ggoHinV3ncc', address: 'r343phAjqn6859fZTgrBZu1ggoHinV3ncc' },
+                    { name: 'Depo 1', classicAddress: 'rUyBPYm5fNULvMj5t8miJbaEUU87JYqseg', address: 'rUyBPYm5fNULvMj5t8miJbaEUU87JYqseg' },
+               ]),
+          };
+
           await TestBed.configureTestingModule({
                imports: [TransactionOptionsSectionComponent],
                providers: [
@@ -96,6 +105,7 @@ describe('TransactionOptionsSectionComponent', () => {
                     { provide: AccountConfiguratorStoreService, useValue: accountConfiguratorStoreService },
                     { provide: PaymentChannelStoreService, useValue: paymentChannelStoreService },
                     { provide: ChecksStoreService, useValue: checksStoreService },
+                    { provide: WalletManagerService, useValue: walletManagerService },
                ],
                schemas: [NO_ERRORS_SCHEMA],
           }).compileComponents();
@@ -120,6 +130,13 @@ describe('TransactionOptionsSectionComponent', () => {
 
      it('should create', () => {
           expect(component).toBeTruthy();
+     });
+
+     it('shows wallet names for known addresses and raw addresses for unknown addresses', () => {
+          expect(component.getDisplayAddress('r343phAjqn6859fZTgrBZu1ggoHinV3ncc')).toBe('Cred Issuer');
+          expect(component.getDisplayAddress('rUyBPYm5fNULvMj5t8miJbaEUU87JYqseg')).toBe('Depo 1');
+          expect(component.getDisplayAddress('rUnknownAddress')).toBe('rUnknownAddress');
+          expect(component.getDisplayAddress(null)).toBe('');
      });
 
      it('should recognize Credential ID tabs for all destination-with-deposit-auth transaction flows', () => {
@@ -354,6 +371,76 @@ describe('TransactionOptionsSectionComponent', () => {
                fixture.detectChanges();
                expect(checksStoreService.checkExpirationDate()).toBe('2025-12-31');
           });
+     });
+
+     it('allows DEPO credentials with the same issuer/type but different Credential IDs and subjects', () => {
+          accountConfiguratorStoreService.authorizeCredentialDrafts = signal([
+               {
+                    Credential: {
+                         Issuer: 'r343phAjqn6859fZTgrBZu1ggoHinV3ncc',
+                         CredentialType: '9CE0AE487C01021509E3E0A8EAA3486CD0D3C2299C686A8C7C308A3A2041F891',
+                    },
+                    Subject: 'rUyBPYm5fNULvMj5t8miJbaEUU87JYqseg',
+               },
+               {
+                    Credential: {
+                         Issuer: 'r343phAjqn6859fZTgrBZu1ggoHinV3ncc',
+                         CredentialType: 'C7ED9C27E1F395A149A2C2D8F6CAAECC7613BF9356F3D5EB55F7AD1C9842E174',
+                    },
+                    Subject: 'rhWP3pSVLECcNF3xjMDBYwwRZvre1GQqXe',
+               },
+          ]);
+          accountConfiguratorStoreService.unauthorizeCredentials = signal([]);
+          fixture.componentRef.setInput('credentialActionCanSubmit', true);
+          component.authorizeCredentialAcceptance.set({
+               [component.getAuthorizeCredentialKey(accountConfiguratorStoreService.authorizeCredentialDrafts()[0])]: 'accepted',
+               [component.getAuthorizeCredentialKey(accountConfiguratorStoreService.authorizeCredentialDrafts()[1])]: 'accepted',
+          });
+
+          expect(component.canSubmitDepositAuthCredentials('authorize')).toBeTrue();
+     });
+
+     it('sorts authorized credentials by subject before issuer and credential type', () => {
+          accountConfiguratorStoreService.authorizeCredentials = signal([
+               { Credential: { Issuer: 'rIssuer1', CredentialType: '4445504F32' }, Subjects: ['rhWP3pSVLECcNF3xjMDBYwwRZvre1GQqXe'] },
+               { Credential: { Issuer: 'rIssuer1', CredentialType: '4445504F31' }, Subjects: ['rUyBPYm5fNULvMj5t8miJbaEUU87JYqseg'] },
+               { Credential: { Issuer: 'rIssuer1', CredentialType: '4445504F33' }, Subjects: ['rUyBPYm5fNULvMj5t8miJbaEUU87JYqseg'] },
+          ] as xrpl.AuthorizeCredential[]);
+          walletManagerService.wallets.set([
+               { name: 'Depo 2', classicAddress: 'rhWP3pSVLECcNF3xjMDBYwwRZvre1GQqXe', address: 'rhWP3pSVLECcNF3xjMDBYwwRZvre1GQqXe' },
+               { name: 'Depo 1', classicAddress: 'rUyBPYm5fNULvMj5t8miJbaEUU87JYqseg', address: 'rUyBPYm5fNULvMj5t8miJbaEUU87JYqseg' },
+          ]);
+
+          const sorted = component.getSortedDepositAuthCredentials();
+          expect(sorted.map(item => item.Credential.CredentialType)).toEqual(['4445504F31', '4445504F33', '4445504F32']);
+     });
+
+     it('shows matching subjects and decodes readable credential types', () => {
+          credentialStore.existingCredentials.set([
+               {
+                    Issuer: 'r343phAjqn6859fZTgrBZu1ggoHinV3ncc',
+                    CredentialType: '4445504F31',
+                    Subject: 'rUyBPYm5fNULvMj5t8miJbaEUU87JYqseg',
+               },
+               {
+                    Issuer: 'r343phAjqn6859fZTgrBZu1ggoHinV3ncc',
+                    CredentialType: '4445504F31',
+                    Subject: 'rhWP3pSVLECcNF3xjMDBYwwRZvre1GQqXe',
+               },
+          ]);
+
+          const credential = {
+               Credential: {
+                    Issuer: 'r343phAjqn6859fZTgrBZu1ggoHinV3ncc',
+                    CredentialType: '4445504F31',
+               },
+          };
+
+          expect(component.getDepositAuthCredentialSubjects(credential as xrpl.AuthorizeCredential)).toEqual([
+               'rUyBPYm5fNULvMj5t8miJbaEUU87JYqseg',
+               'rhWP3pSVLECcNF3xjMDBYwwRZvre1GQqXe',
+          ]);
+          expect(component.getReadableCredentialType('4445504F31')).toBe('DEPO1');
      });
 
      it('validates, adds, updates, and prevents duplicate credential IDs', () => {

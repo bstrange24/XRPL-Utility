@@ -12,10 +12,8 @@
                     <!-- Sponsee account -->
                     <div class="space-y-2">
                          <div>
-                              <div>
-                                   <div class="field-label">
-                                        <label for="sponseeAccount" class="label-primary">Sponsee account <span class="text-red-500">*</span></label>
-                                   </div>
+                              <div class="field-label">
+                                   <label for="sponseeAccount" class="label-primary">Sponsee account <span class="text-red-500">*</span></label>
                               </div>
 
                               <div class="flex items-center gap-2">
@@ -37,12 +35,14 @@
                                         <label for="reserveAllowance" class="label-primary">Reserve allowance change <span class="text-red-500">*</span></label>
                                    </div>
                               </div>
+
                               <div class="flex items-center gap-2">
                                    <p class="text-secondary">Adjust how many future owner reserves the sponsor covers.</p>
                                    <button type="button" (click)="toggleHelper(showReserveAllowanceHelper)" class="text-gray-400 hover:text-gray-600 pb-2">
                                         <ng-icon name="heroQuestionMarkCircle" size="14" />
                                    </button>
                               </div>
+
                               <input class="input-base-with-validation" type="number" step="1" app-focus-border [isValid]="!!store.ownerCountDelta() && !ownerCountDeltaError()" [isInvalid]="!!store.ownerCountDelta() && !!ownerCountDeltaError()" [ngModel]="store.ownerCountDelta()" (ngModelChange)="setNumericField('ownerCountDelta', $event)" placeholder="e.g. 3 or -1" />
                               @if (ownerCountDeltaError()) {
                               <p class="text-xs text-red-600">{{ ownerCountDeltaError() }}</p>
@@ -129,7 +129,8 @@
                                    </div>
                               </div>
                               <div class="flex items-center gap-2">
-                                   <p class="text-secondary">Require the sponsor to co-sign transactions that use sponsored account or ledger-object reserves.</p>
+                                   <!-- <p class="text-secondary">Require the sponsor to co-sign transactions that use sponsored account or ledger-object reserves.</p> -->
+                                   <p class="text-secondary">Require the sponsor to co-sign transactions that use sponsored account.</p>
                                    <button type="button" (click)="toggleHelper(showReserveSignatureHelper)" class="text-gray-400 hover:text-gray-600 pb-2">
                                         <ng-icon name="heroQuestionMarkCircle" size="14" />
                                    </button>

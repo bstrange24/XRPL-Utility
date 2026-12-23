@@ -151,6 +151,7 @@ export interface RippleState {
 export interface Destination {
      address: string;
      name?: string;
+     group?: string;
 }
 
 export interface DestinationItem {
@@ -158,6 +159,7 @@ export interface DestinationItem {
      display: string;
      secondary: string;
      isCurrentAccount: boolean;
+     group?: string;
 }
 
 export interface AccountFlags {

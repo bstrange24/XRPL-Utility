@@ -256,6 +256,10 @@ export class AccountConfiguratorUtilService extends PerformanceBaseComponent {
           const unauthorizeCredentials = includeCredentialOptions
                ? this.accountConfiguratorStoreService.unauthorizeCredentials()
                : [];
+          const groupsGetter = (this.accountConfiguratorStoreService as any).authorizeCredentialGroups;
+          const authorizeCredentialGroups = typeof groupsGetter === 'function'
+               ? groupsGetter() as xrpl.AuthorizeCredential[][] 
+               : [];
           let unauthorizeCredentialSets: xrpl.AuthorizeCredential[][] = [];
           let reauthorizeCredentials: xrpl.AuthorizeCredential[] = [];
 
@@ -306,15 +310,69 @@ export class AccountConfiguratorUtilService extends PerformanceBaseComponent {
           config.depsositAuthEntries = entries;
           config.formattedDepsositAuthEntries = formatted;
           config.authorizeFlag = credentialAuthorizeFlag;
-          config.authorizeCredentials = authorizeCredentials.map((credential: any) => ({
-               Credential: {
-                    Issuer: credential.ResolvedIssuer || credential.Credential.Issuer,
-                    CredentialType: credential.ResolvedCredentialType || credential.Credential.CredentialType,
-               },
-          }));
+          const uniqueAuthorizeCredentials = new Map<string, xrpl.AuthorizeCredential>();
+          authorizeCredentials.forEach((credential: any) => {
+               const resolvedCredential: xrpl.AuthorizeCredential = {
+                    Credential: {
+                         Issuer: credential.ResolvedIssuer || credential.Credential.Issuer,
+                         CredentialType: credential.ResolvedCredentialType || credential.Credential.CredentialType,
+                    },
+               };
+               const key = `${resolvedCredential.Credential.Issuer}|${resolvedCredential.Credential.CredentialType}`.toUpperCase();
+               uniqueAuthorizeCredentials.set(key, resolvedCredential);
+          });
+          config.authorizeCredentials = [...uniqueAuthorizeCredentials.values()];
+          const authorizeCredentialSets: xrpl.AuthorizeCredential[][] = [];
+          const existingCredentialItems = (this.accountConfiguratorStoreService as any).authorizeCredentials?.() as (xrpl.AuthorizeCredential & { Subjects?: string[] })[] | undefined;
+          authorizeCredentials.forEach((draft: any) => {
+               const subject = draft?.Subject?.trim();
+               if (!subject) return;
+               const setByKey = new Map<string, xrpl.AuthorizeCredential>();
+
+               (existingCredentialItems ?? []).forEach(existing => {
+                    const existingSubjects = (existing as any).Subjects as string[] | undefined;
+                    if (existingSubjects?.some(value => value.toUpperCase() === subject.toUpperCase())) {
+                         setByKey.set(
+                              `${existing.Credential.Issuer}|${existing.Credential.CredentialType}`.toUpperCase(),
+                              existing
+                         );
+                    }
+               });
+
+               authorizeCredentials
+                    .filter((item: any) => item?.Subject?.trim()?.toUpperCase() === subject.toUpperCase())
+                    .forEach((item: any) => {
+                         const credential: xrpl.AuthorizeCredential = {
+                              Credential: {
+                                   Issuer: item.ResolvedIssuer || item.Credential.Issuer,
+                                   CredentialType: item.ResolvedCredentialType || item.Credential.CredentialType,
+                              },
+                         };
+                         setByKey.set(
+                              `${credential.Credential.Issuer}|${credential.Credential.CredentialType}`.toUpperCase(),
+                              credential
+                         );
+                    });
+
+               const set = [...setByKey.values()];
+               const setKey = set
+                    .map(credential => `${credential.Credential.Issuer}|${credential.Credential.CredentialType}`.toUpperCase())
+                    .sort()
+                    .join(',');
+               if (set.length > 0 && !authorizeCredentialSets.some(existingSet =>
+                    existingSet
+                         .map(credential => `${credential.Credential.Issuer}|${credential.Credential.CredentialType}`.toUpperCase())
+                         .sort()
+                         .join(',') === setKey
+               )) {
+                    authorizeCredentialSets.push(set);
+               }
+          });
+          config.authorizeCredentialSets = authorizeCredentialSets;
           config.unauthorizeCredentials = unauthorizeCredentials;
           config.unauthorizeCredentialSets = unauthorizeCredentialSets;
           config.reauthorizeCredentials = reauthorizeCredentials;
+          config.authorizeCredentialGroups = authorizeCredentialGroups;
           config.includeCredentialOptions = includeCredentialOptions;
 
           try {

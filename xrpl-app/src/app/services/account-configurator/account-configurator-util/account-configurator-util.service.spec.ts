@@ -95,6 +95,9 @@ describe('AccountConfiguratorUtilService', () => {
                removeSigner: jasmine.createSpy('removeSigner'),
                addDepositAuthAddress: jasmine.createSpy('addDepositAuthAddress'),
                removeDepositAuthAddress: jasmine.createSpy('removeDepositAuthAddress'),
+               authorizeCredentialDrafts: signal([]),
+               unauthorizeCredentials: signal([]),
+               authorizeCredentialGroups: signal([]),
           };
 
           storageServiceMock = {
@@ -656,6 +659,70 @@ describe('AccountConfiguratorUtilService', () => {
                await service.handleModifyDepositAuth(config as any, 'N');
 
                expect(config.authorizeFlag).toBe('N');
+          });
+
+          it('should deduplicate resolved credentials before submitting DepositPreauth', async () => {
+               storeMock.authorizeCredentialDrafts.set([
+                    {
+                         Credential: { Issuer: 'r343phAjqn6859fZTgrBZu1ggoHinV3ncc', CredentialType: '9CE0AE487C01021509E3E0A8EAA3486CD0D3C2299C686A8C7C308A3A2041F891' },
+                         Subject: 'rUyBPYm5fNULvMj5t8miJbaEUU87JYqseg',
+                         ResolvedIssuer: 'r343phAjqn6859fZTgrBZu1ggoHinV3ncc',
+                         ResolvedCredentialType: '4445504F',
+                    },
+                    {
+                         Credential: { Issuer: 'r343phAjqn6859fZTgrBZu1ggoHinV3ncc', CredentialType: 'C7ED9C27E1F395A149A2C2D8F6CAAECC7613BF9356F3D5EB55F7AD1C9842E174' },
+                         Subject: 'rhWP3pSVLECcNF3xjMDBYwwRZvre1GQqXe',
+                         ResolvedIssuer: 'r343phAjqn6859fZTgrBZu1ggoHinV3ncc',
+                         ResolvedCredentialType: '4445504F',
+                    },
+               ]);
+
+               const config = createConfig();
+               await service.handleModifyDepositAuth(config as any, 'CY');
+
+               expect(config.authorizeCredentials).toEqual([
+                    {
+                         Credential: {
+                              Issuer: 'r343phAjqn6859fZTgrBZu1ggoHinV3ncc',
+                              CredentialType: '4445504F',
+                         },
+                    },
+               ]);
+          });
+
+          it('should preserve multiple distinct resolved credentials in the DepositPreauth array', async () => {
+               storeMock.authorizeCredentialDrafts.set([
+                    {
+                         Credential: { Issuer: 'rIssuer1', CredentialType: '9CE0AE487C01021509E3E0A8EAA3486CD0D3C2299C686A8C7C308A3A2041F891' },
+                         Subject: 'rSubject1',
+                         ResolvedIssuer: 'rIssuer1',
+                         ResolvedCredentialType: '4445504F',
+                    },
+                    {
+                         Credential: { Issuer: 'rIssuer2', CredentialType: 'C7ED9C27E1F395A149A2C2D8F6CAAECC7613BF9356F3D5EB55F7AD1C9842E174' },
+                         Subject: 'rSubject2',
+                         ResolvedIssuer: 'rIssuer2',
+                         ResolvedCredentialType: 'DEPO2',
+                    },
+               ]);
+
+               const config = createConfig();
+               await service.handleModifyDepositAuth(config as any, 'CY');
+
+               expect(config.authorizeCredentials).toEqual([
+                    {
+                         Credential: {
+                              Issuer: 'rIssuer1',
+                              CredentialType: '4445504F',
+                         },
+                    },
+                    {
+                         Credential: {
+                              Issuer: 'rIssuer2',
+                              CredentialType: 'DEPO2',
+                         },
+                    },
+               ]);
           });
 
           it('should log and rethrow orchestrator errors', async () => {

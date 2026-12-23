@@ -48,6 +48,7 @@ import { ButtonTooltipComponent } from '../shared/button-tooltip/button-tooltip.
 })
 export class DidComponent extends WalletDestinationBase implements OnInit, AfterViewInit, OnDestroy {
      private didLoadSequence = 0;
+     private didLoadedAddress = '';
 
      @ViewChild('didDocumentEditor') didDocumentEditor!: JsonEditorComponent;
      @ViewChild('uriEditor') uriEditor!: JsonEditorComponent;
@@ -83,7 +84,18 @@ export class DidComponent extends WalletDestinationBase implements OnInit, After
 
      ngAfterViewInit() {
           this.didViewModelService.setDidDataEditor(this.didDataEditor);
+          void this.getDidForAccount();
      }
+
+     private readonly retryDidLoadEffect = effect(() => {
+          this.xrplService.connectionStatus$();
+          if (!this.xrplService.isConnectionReady()) return;
+
+          const address = this.walletManagerService.getSelectedWallet()?.classicAddress ?? '';
+          if (address && this.didLoadedAddress !== address) {
+               void this.getDidForAccount();
+          }
+     });
 
      private readonly updateRightPanelEffect = effect(() => {
           const wallet = this.currentWallet();
@@ -154,30 +166,47 @@ export class DidComponent extends WalletDestinationBase implements OnInit, After
      async getDidForAccount(forceRefresh = false): Promise<void> {
           const address = this.walletManager.getSelectedWallet()?.classicAddress ?? '';
           const sequence = ++this.didLoadSequence;
-          this.isSummaryLoading.set(true);
-          this.didStoreService.setField('existingDid', []);
-          if (!forceRefresh) this.tryPrePopulateFromCache(address);
+          let prePopulated = false;
+
+          if (forceRefresh || (this.didLoadedAddress && this.didLoadedAddress !== address)) {
+               this.didStoreService.setField('existingDid', []);
+          }
+          if (!forceRefresh) {
+               prePopulated = this.tryPrePopulateFromCache(address);
+          }
+
+          if (!this.connectionGuard.isConnectionReady()) {
+               this.isSummaryLoading.set(false);
+               return;
+          }
+
+          this.isSummaryLoading.set(prePopulated ? false : true);
           await this.measure('getDidForAccount', true, async () => {
                this.txUiService.clearAllOptionsAndMessages();
                this.xrplTxOptionsStore.reset();
                this.txUiService.resetCurrentStepToIdle();
 
-               if (!this.walletManagerService.ensureWalletSelected()) return;
-
                try {
-                    const env = await this.txEnvironmentService.getValidatedEnvironment(forceRefresh);
+                    if (!this.walletManagerService.ensureWalletSelected()) return;
+
+                    const envPromise = this.txEnvironmentService.getValidatedEnvironment(forceRefresh);
+                    const timeoutPromise = new Promise<never>((_, reject) => {
+                         setTimeout(() => reject(new Error('Timed out loading DID data.')), 10_000);
+                    });
+                    const env = await Promise.race([envPromise, timeoutPromise]);
                     if (!env) throw new Error('Unable to get environment.');
                     if (sequence !== this.didLoadSequence || this.walletManagerService.getSelectedWallet()?.classicAddress !== address) return;
 
-                    this.refreshAccountObject(env);
+                    await this.refreshAccountObject(env);
                     this.updateSharedObjectsStore(env);
                     this.acccountDataService.refreshUiState(env.wallet, env.accountInfo, env.accountObjects);
+                    this.didLoadedAddress = address;
                } catch (error: any) {
                     if (sequence !== this.didLoadSequence || this.walletManagerService.getSelectedWallet()?.classicAddress !== address) return;
                     console.error('Error in getDidForAccount:', error);
                     this.toastService.error(error.message || 'Error getting did detail', AppConstants.TOAST.ERROR);
                } finally {
-                    if (sequence === this.didLoadSequence && this.walletManagerService.getSelectedWallet()?.classicAddress === address) {
+                    if (sequence === this.didLoadSequence) {
                          this.isSummaryLoading.set(false);
                          this.txUiService.resetCurrentStepToIdle();
                     }

@@ -164,11 +164,6 @@
      box-shadow: none;
 }
 
-.metadata-actions {
-     padding: 1rem 0.25rem 0.25rem;
-     border-top: 1px solid var(--workflow-border);
-}
-
 .metadata-actions-buttons {
      display: flex;
      align-items: center;

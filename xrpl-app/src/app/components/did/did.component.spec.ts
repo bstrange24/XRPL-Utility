@@ -80,8 +80,11 @@ describe('DidComponent', () => {
           mockPerformance.clearMarks.calls.reset();
           mockPerformance.clearMeasures.calls.reset();
 
-          xrplService = jasmine.createSpyObj('XrplService', ['getNet']);
+          xrplService = jasmine.createSpyObj('XrplService', ['getNet', 'isConnectionReady'], {
+               connectionStatus$: signal('connected'),
+          });
           xrplService.getNet.and.returnValue({ net: 'wss://s.devnet.rippletest.net:51233', environment: 'devnet' });
+          xrplService.isConnectionReady.and.returnValue(true);
 
           walletManager = jasmine.createSpyObj('WalletManagerService', ['getSelectedWallet', 'ensureWalletSelected', 'setSelectedIndex', 'walletVm', 'getSelectedIndex', 'hasWallets'], {
                wallets: signal([mockWallet]),
@@ -199,8 +202,11 @@ describe('DidComponent', () => {
           downloadUtilService.downloadTxResult.and.returnValue();
           downloadUtilService.downloadTxSignal.and.returnValue();
 
-          xrplService = jasmine.createSpyObj('XrplService', ['getNet']);
+          xrplService = jasmine.createSpyObj('XrplService', ['getNet', 'isConnectionReady'], {
+               connectionStatus$: signal('connected'),
+          });
           xrplService.getNet.and.returnValue({ net: 'wss://s.devnet.rippletest.net:51233', environment: 'devnet' });
+          xrplService.isConnectionReady.and.returnValue(true);
 
           rightPanelService = jasmine.createSpyObj('RightPanelService', ['setPanel', 'clearPanel', 'resetFilters'], {
                resetTrigger: signal(0),
@@ -299,6 +305,42 @@ describe('DidComponent', () => {
 
                expect(txEnvironmentService.getValidatedEnvironment).toHaveBeenCalled();
                expect(didUtilService.getExistingDid).toHaveBeenCalled();
+          });
+
+          it('should reset loading instead of hanging while the network is not ready', async () => {
+               const connectionGuard = TestBed.inject(ConnectionGuardService);
+               spyOn(connectionGuard, 'isConnectionReady').and.returnValue(false);
+               component.isSummaryLoading.set(true);
+
+               await component.getDidForAccount();
+
+               expect(component.isSummaryLoading()).toBeFalse();
+               expect(component.actionButtonText()).toBe(existingDidSignal().length ? 'Update DID' : 'Set DID');
+               expect(txEnvironmentService.getValidatedEnvironment).not.toHaveBeenCalled();
+          });
+
+          it('should reset loading and show Set DID when no wallet is selected', async () => {
+               walletManagerService.ensureWalletSelected.and.returnValue(false);
+               component.isSummaryLoading.set(true);
+               existingDidSignal.set([]);
+               didViewModelService.activeTab.set('setDid');
+
+               await component.getDidForAccount();
+
+               expect(component.isSummaryLoading()).toBeFalse();
+               expect(component.actionButtonText()).toBe('Set DID');
+               expect(txEnvironmentService.getValidatedEnvironment).not.toHaveBeenCalled();
+          });
+
+          it('should set Update DID after a DID is loaded from the ledger', async () => {
+               didUtilService.getExistingDid.and.callFake(() => {
+                    existingDidSignal.set([{ index: 'did-index' }]);
+               });
+
+               await component.getDidForAccount();
+
+               expect(component.isSummaryLoading()).toBeFalse();
+               expect(component.actionButtonText()).toBe('Update DID');
           });
 
           it('should handle errors when loading did', async () => {
