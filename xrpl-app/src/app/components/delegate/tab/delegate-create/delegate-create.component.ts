@@ -7,13 +7,13 @@ import { DelegateAction, DelegatePermissionCategory, DelegatePermissionSection }
 import { LucideAngularModule } from 'lucide-angular';
 import { categoryForKey } from '../../constants/delegate-permission-categories';
 
-const SECTION_ORDER: { key: DelegatePermissionCategory; label: string }[] = [
-     { key: 'trustline', label: 'Trustline' },
-     { key: 'accountSettings', label: 'Account Settings' },
-     { key: 'payment', label: 'Payment' },
-     { key: 'mpts', label: 'MPTs' },
-     { key: 'confidentialMpt', label: 'Confidential MPT' },
-     { key: 'other', label: 'Other' },
+const SECTION_ORDER: { key: DelegatePermissionCategory; label: string; description: string }[] = [
+     { key: 'trustline', label: 'Trustline', description: 'Choose which trust line actions the delegate may perform for this account.' },
+     { key: 'accountSettings', label: 'Account Settings', description: 'Choose which account settings the delegate may update.' },
+     { key: 'payment', label: 'Payment', description: 'Choose which payment-related permissions to grant to the delegate.' },
+     { key: 'mpts', label: 'MPTs', description: 'Choose which multipurpose token controls the delegate may manage.' },
+     { key: 'confidentialMpt', label: 'Confidential MPT', description: 'Choose which confidential multipurpose token actions the delegate may perform.' },
+     { key: 'other', label: 'Other', description: 'Choose additional permissions that are not included in another section.' },
 ];
 
 @Component({
@@ -92,7 +92,7 @@ export class DelegateCreateComponent {
                     grouped.set(category, [action]);
                }
           }
-          const sections = SECTION_ORDER.map(({ key, label }) => ({ key, label, actions: grouped.get(key) ?? [] })).filter(s => s.actions.length > 0);
+          const sections = SECTION_ORDER.map(({ key, label, description }) => ({ key, label, description, actions: grouped.get(key) ?? [] })).filter(s => s.actions.length > 0);
           return sections;
      });
 }

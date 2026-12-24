@@ -62,7 +62,7 @@
 
      <!-- Transaction Metadata -->
      <div class="bg-gray-50 rounded-2xl p-4 text-sm">
-          <div class="grid grid-cols-2 gap-4">
+          <div class="grid grid-cols-1 gap-3 sm:grid-cols-2 sm:gap-4">
                <div>
                     @if (parsedResult.hash) {
                     <span class="text-gray-500">Transaction Hash:</span>
@@ -93,14 +93,14 @@
                     @if (parsedResult.errors && parsedResult.errors.length > 0) {
                     <div>
                          <span class="text-gray-500">Error:</span>
-                         <span class="ml-2 mt-3 inline-flex items-center px-2 py-0.5 rounded-full text-xs font-medium" [class]="'bg-red-100 text-red-800'"> {{ parsedResult.errors }} </span>
+                         <span class="mt-2 flex w-full items-start whitespace-normal break-words rounded-lg px-2.5 py-1.5 text-xs font-medium sm:ml-2 sm:mt-3 sm:inline-flex sm:w-auto sm:items-center sm:rounded-full sm:px-2 sm:py-0.5" [class]="'bg-red-100 text-red-800'"> {{ parsedResult.errors }} </span>
                     </div>
                     }
                     <!-- Success -->
                     @else if (parsedResult.successMessage && parsedResult.successMessage.length > 0) {
                     <div>
                          <span class="text-gray-500">Success:</span>
-                         <span class="ml-2 mt-3 inline-flex items-center px-2 py-0.5 rounded-full text-xs font-medium" [class]="'bg-green-100 text-green-800'">{{ parsedResult.successMessage }}</span>
+                         <span class="mt-2 flex w-full items-start whitespace-normal break-words rounded-lg px-2.5 py-1.5 text-xs font-medium sm:ml-2 sm:mt-3 sm:inline-flex sm:w-auto sm:items-center sm:rounded-full sm:px-2 sm:py-0.5" [class]="'bg-green-100 text-green-800'">{{ parsedResult.successMessage }}</span>
                     </div>
                     }
                </div>

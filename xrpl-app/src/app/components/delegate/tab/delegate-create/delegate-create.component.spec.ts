@@ -285,6 +285,15 @@ describe('DelegateCreateComponent', () => {
                expect((headings[0] as any)?.textContent).toBeTruthy();
           });
 
+          it('should render a description under each section heading', () => {
+               fixture.componentRef.setInput('actions', mockActions);
+               fixture.detectChanges();
+               const descriptions = fixture.nativeElement.querySelectorAll('.permission-section-heading p');
+               const sections = fixture.nativeElement.querySelectorAll('.permission-section');
+               expect(descriptions.length).toBe(sections.length);
+               expect(descriptions[0].textContent.trim()).toBeTruthy();
+          });
+
           it('should render permission sections as expandable details elements', () => {
                fixture.componentRef.setInput('actions', mockActions);
                fixture.detectChanges();

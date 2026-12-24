@@ -39,6 +39,7 @@ export class AccountFlagsComponent {
      showConfigTemplatesHelper = signal(false);
      showAccountFlagsHelper = signal(false);
      advancedFlagsOpen = signal(['exchanger', 'issuer'].includes(this.accountConfiguratorStoreService.configurationType() ?? ''));
+     regularFlagGroupsOpen = signal(new Set(['Common controls', 'Incoming transactions']));
 
      readonly flagGroups: {
           title: string;
@@ -109,6 +110,19 @@ export class AccountFlagsComponent {
      toggleAdvancedFlags(event: MouseEvent) {
           event.preventDefault();
           this.advancedFlagsOpen.update(open => !open);
+     }
+
+     toggleRegularFlags(event: MouseEvent, title: string) {
+          event.preventDefault();
+          this.regularFlagGroupsOpen.update(openTitles => {
+               const next = new Set(openTitles);
+               if (next.has(title)) {
+                    next.delete(title);
+               } else {
+                    next.add(title);
+               }
+               return next;
+          });
      }
 
      // Toggle methods

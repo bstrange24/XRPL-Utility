@@ -61,14 +61,35 @@
 }
 
 .flag-groups {
+     display: grid;
      margin-top: 1rem;
 }
 
 .flag-group+.flag-group {
+     margin-top: 0.75rem;
+}
+
+.regular-group:not([open])+.regular-group:not([open]) {
      margin-top: 1.25rem;
 }
 
-.flag-group-heading h5,
+.flag-group:not(.advanced-group) .flag-group-heading {
+     display: flex;
+     min-height: 2.25rem;
+     flex-direction: column;
+     justify-content: center;
+     margin: 0;
+}
+
+.flag-group-heading h5 {
+     margin: 0;
+     color: var(--text-primary);
+     font-size: 0.8rem;
+     font-weight: 700;
+     letter-spacing: 0.05em;
+     text-transform: uppercase;
+}
+
 .flag-group-title {
      margin: 0;
      color: var(--text-primary);
@@ -83,8 +104,27 @@
      font-size: 0.75rem;
 }
 
+.regular-group summary {
+     display: flex;
+     align-items: center;
+     justify-content: space-between;
+     gap: 1rem;
+     list-style: none;
+     cursor: pointer;
+}
+
+.regular-group summary::-webkit-details-marker {
+     display: none;
+}
+
+.regular-group[open] .advanced-chevron {
+     transform: rotate(180deg);
+}
+
 .flag-list {
-     margin-top: 0.6rem;
+     margin-top: 1rem;
+     margin-left: 1rem;
+     margin-bottom: 1rem;
      border-top: 1px solid var(--workflow-border);
 }
 
@@ -96,6 +136,10 @@
      border-bottom: 1px solid var(--workflow-border);
      cursor: pointer;
      transition: background-color 150ms ease;
+}
+
+.flag-row:last-child {
+     border-bottom: 0;
 }
 
 .flag-row-enabled {
@@ -151,11 +195,10 @@
 }
 
 .advanced-group {
-     margin-top: 1.25rem;
-     border: 1px solid var(--workflow-border);
-     border-radius: 0.75rem;
+     border: 0;
+     border-radius: 0;
      background: transparent;
-     overflow: hidden;
+     overflow: visible;
 }
 
 .advanced-group summary {
@@ -164,9 +207,14 @@
      justify-content: space-between;
      gap: 1rem;
      list-style: none;
-     padding: 0.95rem 1rem;
+     padding: 0.95rem 0 0 0;
      cursor: pointer;
-     background: rgb(148 163 184 / 4%);
+     background: #ffffff;
+}
+
+.dark .advanced-group summary,
+:host-context(.dark) .advanced-group summary {
+     background: #111827;
 }
 
 .advanced-group summary::-webkit-details-marker {
@@ -202,13 +250,13 @@
 }
 
 .advanced-group .flag-list {
-     margin: 0;
+     margin: 1rem 0 1rem 1rem;
      border-top: 1px solid var(--workflow-border);
 }
 
 .advanced-group .flag-row {
-     padding-right: 1rem;
-     padding-left: 1rem;
+     padding-right: 0.5rem;
+     padding-left: 0.5rem;
 }
 
 .advanced-chevron {

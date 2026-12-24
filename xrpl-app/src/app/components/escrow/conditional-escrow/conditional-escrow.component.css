@@ -9,6 +9,14 @@
      box-shadow: none;
 }
 
+:host ::ng-deep app-tab-menu-with-info .tab-grid-multiple .menu-btn {
+     font-size: 0.875rem !important;
+}
+
+:host ::ng-deep app-tab-menu-with-info .tab-grid-multiple .menu-btn-text {
+     font-size: inherit !important;
+}
+
 :host-context(.dark) form > .card-base.pt-2\.5 {
      border: 0;
      border-top: 1px solid var(--dark-border);

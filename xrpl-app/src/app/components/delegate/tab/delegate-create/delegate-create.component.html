@@ -53,6 +53,7 @@
                <details class="permission-section" open>
                     <summary class="permission-section-heading" [attr.aria-label]="'Toggle ' + section.label + ' permissions'">
                          <h4>{{ section.label }}</h4>
+                         <p>{{ section.description }}</p>
                     </summary>
                     <div class="permission-grid">
                          @for (action of section.actions; track action.id) {

@@ -1221,6 +1221,27 @@ describe('WalletPanelComponent', () => {
                expect(trustlineCurrencyService.addToken).toHaveBeenCalledWith('USD', 'rWallet1');
           });
 
+          it('should add a valid currency when Enter is pressed', () => {
+               component.issuerCurrencyInput = 'USD';
+               const event = new KeyboardEvent('keydown', { key: 'Enter', cancelable: true });
+
+               component.onIssuerCurrencyKeydown(event, 0);
+
+               expect(event.defaultPrevented).toBeTrue();
+               expect(trustlineCurrencyService.addToken).toHaveBeenCalledWith('USD', 'rWallet1');
+               expect(component.issuerCurrencyInput).toBe('');
+          });
+
+          it('should ignore Enter when the currency code is empty', () => {
+               component.issuerCurrencyInput = '   ';
+               const event = new KeyboardEvent('keydown', { key: 'Enter', cancelable: true });
+
+               component.onIssuerCurrencyKeydown(event, 0);
+
+               expect(event.defaultPrevented).toBeTrue();
+               expect(trustlineCurrencyService.addToken).not.toHaveBeenCalled();
+          });
+
           it('should reject XRP as an issued currency', () => {
                component.issuerCurrencyInput = 'XRP';
 

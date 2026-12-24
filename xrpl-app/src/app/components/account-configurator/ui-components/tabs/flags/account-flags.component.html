@@ -66,11 +66,14 @@
           <div class="flag-groups">
                @for (group of flagGroups; track group.title) {
                @if (!group.advanced) {
-               <section class="flag-group" [attr.aria-labelledby]="'group-' + $index">
-                    <div class="flag-group-heading">
-                         <h5 [id]="'group-' + $index">{{ group.title }}</h5>
-                         <p>{{ group.description }}</p>
-                    </div>
+               <details class="flag-group regular-group" [attr.aria-labelledby]="'group-' + $index" [open]="regularFlagGroupsOpen().has(group.title)">
+                    <summary (click)="toggleRegularFlags($event, group.title)">
+                         <span class="flag-group-heading">
+                              <h5 [id]="'group-' + $index">{{ group.title }}</h5>
+                              <p>{{ group.description }}</p>
+                         </span>
+                         <ng-icon name="heroChevronDown" class="advanced-chevron" size="18"></ng-icon>
+                    </summary>
                     <div class="flag-list">
                          @for (flag of flagsFor(group.keys); track flag.key) {
                          <label class="flag-row" [class.flag-row-enabled]="accountConfiguratorUtilService.flags[flag.key]">
@@ -83,7 +86,7 @@
                          </label>
                          }
                     </div>
-               </section>
+               </details>
                } @else {
                <details class="flag-group advanced-group" [open]="advancedFlagsOpen()">
                     <summary (click)="toggleAdvancedFlags($event)">

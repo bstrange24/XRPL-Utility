@@ -164,10 +164,14 @@
      border-bottom: 0;
 }
 
+.permission-section:not([open]) {
+     padding-bottom: 0.75rem;
+}
+
 .permission-section-heading {
-     display: flex;
+     display: grid;
+     grid-template-columns: minmax(0, 1fr) auto;
      align-items: center;
-     justify-content: space-between;
      min-height: 2.25rem;
      margin: 0;
      color: var(--text-primary);
@@ -182,6 +186,8 @@
 
 .permission-section-heading::after {
      content: "";
+     grid-column: 2;
+     grid-row: 1 / span 2;
      width: 0.5rem;
      height: 0.5rem;
      margin-right: 0.25rem;
@@ -197,6 +203,13 @@
      font-weight: 700;
      letter-spacing: 0.05em;
      text-transform: uppercase;
+}
+
+.permission-section-heading p {
+     grid-column: 1;
+     margin: 0.2rem 0 0;
+     color: var(--text-secondary);
+     font-size: 0.75rem;
 }
 
 .permission-section[open] .permission-section-heading {

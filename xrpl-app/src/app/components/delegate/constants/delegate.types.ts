@@ -39,6 +39,7 @@ export interface DelegateAction {
 export interface DelegatePermissionSection {
      key: DelegatePermissionCategory;
      label: string;
+     description: string;
      actions: DelegateAction[];
 }
 

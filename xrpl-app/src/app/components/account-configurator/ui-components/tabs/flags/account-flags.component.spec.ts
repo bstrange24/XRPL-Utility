@@ -268,6 +268,14 @@ describe('AccountFlagsComponent', () => {
                expect(event.preventDefault).toHaveBeenCalled();
                expect(component.advancedFlagsOpen()).toBeFalse();
 
+               const regularEvent = new MouseEvent('click');
+               spyOn(regularEvent, 'preventDefault');
+               component.toggleRegularFlags(regularEvent, 'Common controls');
+               expect(regularEvent.preventDefault).toHaveBeenCalled();
+               expect(component.regularFlagGroupsOpen().has('Common controls')).toBeFalse();
+               component.toggleRegularFlags(regularEvent, 'Common controls');
+               expect(component.regularFlagGroupsOpen().has('Common controls')).toBeTrue();
+
                component.toggleConfigTemplatesHelper();
                expect(component.showConfigTemplatesHelper()).toBeTrue();
                component.toggleAccountFlagsHelper();

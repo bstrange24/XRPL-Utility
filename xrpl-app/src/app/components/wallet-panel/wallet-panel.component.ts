@@ -310,6 +310,12 @@ export class WalletPanelComponent extends PerformanceBaseComponent implements On
           this.toastService.success(`${currency} added as an IOU issued by this wallet.`);
      }
 
+     onIssuerCurrencyKeydown(event: Event, index: number): void {
+          event.preventDefault();
+          if (!this.issuerCurrencyInput.trim()) return;
+          this.addWalletIssuer(index);
+     }
+
      removeWalletIssuer(index: number, currency: string): void {
           const wallet = this.wallets[index];
           const issuer = wallet?.classicAddress || wallet?.address;
