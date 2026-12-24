@@ -1,10 +1,12 @@
 import { CommonModule } from '@angular/common';
-import { ChangeDetectionStrategy, Component, ElementRef, HostListener, ViewChild, computed, inject, signal } from '@angular/core';
+import { ChangeDetectionStrategy, Component, ElementRef, HostListener, ViewChild, computed, effect, inject, signal } from '@angular/core';
 import { FormsModule } from '@angular/forms';
 import { WalletManagerService } from '../../../services/wallets/manager/wallet-manager.service';
 import { NgIconComponent } from '@ng-icons/core';
 import { toSignal } from '@angular/core/rxjs-interop';
 import { ThemeService } from '../../../services/utils/theme/theme.service';
+import { StorageService } from '../../../services/shared/local-storage/storage.service';
+import { NetworkService } from '../../../services/utils/network/network-service';
 
 @Component({
      selector: 'app-fund-wallets',
@@ -16,6 +18,8 @@ import { ThemeService } from '../../../services/utils/theme/theme.service';
 })
 export class FundWalletsComponent {
      private readonly themeService = inject(ThemeService);
+     private readonly storageService = inject(StorageService);
+     private readonly networkService = inject(NetworkService);
      readonly isDark = toSignal(this.themeService.darkMode$, { initialValue: false });
 
      network = 'wss://s.devnet.rippletest.net:51233';
@@ -86,14 +90,36 @@ export class FundWalletsComponent {
           } catch {
                this.customNetworks = [];
           }
+
+          const selectedNetwork = this.storageService.getNet();
+          this.applySelectedNetwork(selectedNetwork.environment, selectedNetwork.net);
+
+          effect(() => {
+               if (!this.networkService.networkChanged()) return;
+
+               const selected = this.storageService.getNet();
+               this.applySelectedNetwork(selected.environment, selected.net);
+          });
      }
 
      onNetworkPresetChange(value: string): void {
-          this.networkPreset = value;
-          if (value === 'devnet') this.network = 'wss://s.devnet.rippletest.net:51233';
-          if (value === 'testnet') this.network = 'wss://s.altnet.rippletest.net:51233';
-          if (value === 'custom' && this.customNetworks.length > 0) this.network = this.customNetworks[0];
-          if (this.customNetworks.includes(value)) this.network = value;
+          this.applySelectedNetwork(value);
+     }
+
+     private applySelectedNetwork(preset: string, server?: string | null): void {
+          const normalizedPreset = preset.toLowerCase();
+          this.networkPreset = normalizedPreset;
+          if (normalizedPreset === 'devnet') this.network = server || 'wss://s.devnet.rippletest.net:51233';
+          if (normalizedPreset === 'testnet') this.network = server || 'wss://s.altnet.rippletest.net:51233';
+          if (normalizedPreset === 'mainnet') {
+               this.networkPreset = 'mainnet';
+               this.network = server || 'wss://s1.ripple.com';
+          }
+          if (normalizedPreset === 'custom' && this.customNetworks.length > 0) this.network = this.customNetworks[0];
+          if (this.customNetworks.includes(preset)) {
+               this.networkPreset = preset;
+               this.network = preset;
+          }
      }
 
      addCustomNetwork(): void {

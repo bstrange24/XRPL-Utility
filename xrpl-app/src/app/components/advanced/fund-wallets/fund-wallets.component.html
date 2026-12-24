@@ -17,6 +17,7 @@
                               <select id="fund-network" [ngModel]="networkPreset" (ngModelChange)="onNetworkPresetChange($event)">
                                    <option value="devnet">Devnet - wss://s.devnet.rippletest.net:51233</option>
                                    <option value="testnet">Testnet - wss://s.altnet.rippletest.net:51233</option>
+                                   <!-- <option value="mainnet">Mainnet - wss://s1.ripple.com</option> -->
                                    @for (custom of customNetworks; track custom) {
                                    <option [value]="custom">{{ custom }}</option>
                                    }

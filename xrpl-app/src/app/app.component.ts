@@ -1035,6 +1035,12 @@ export class AppComponent extends WalletDestinationBase implements OnInit {
                     submit: 'Enable the funding action to request test XRP.',
                     notes: 'Use only test networks. Test XRP has no real-world value.',
                },
+               amendments: {
+                    configure: 'Select the XRPL network to inspect from the status bar.',
+                    review: 'Review the enabled and disabled amendment lists for the selected network.',
+                    submit: 'Use Refresh to request the latest amendment state. This page does not submit a transaction.',
+                    notes: 'Amendment status comes from the connected rippled server and can differ between networks.',
+               },
                'create-liquidity': {
                     configure: 'Select both assets or issuers and enter the liquidity amounts.',
                     review: 'Confirm pair, issuers, amounts, slippage, and destination AMM account.',
@@ -1276,6 +1282,7 @@ export class AppComponent extends WalletDestinationBase implements OnInit {
                mpt: 'MPT',
                'fund-wallets': 'Fund Test Wallets',
                'create-liquidity': 'Create DEX Liquidity',
+               amendments: 'XRPL Amendments',
                'set-hook': 'Set Hook',
                'account-balance-changes': 'Account Changes',
           };

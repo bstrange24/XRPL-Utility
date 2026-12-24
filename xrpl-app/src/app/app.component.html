@@ -1,4 +1,4 @@
-<div class="app-root min-h-screen w-full bg-gray-50" [class.balance-changes-shell]="isBalanceChangesPage()">
+<div class="app-root min-h-screen w-full bg-gray-50" [class.balance-changes-shell]="isBalanceChangesPage()" [class.network-modal-open]="networkModalService.isOpen()">
      <div class="status-bar-shell sticky top-0 z-50 bg-white dark:bg-gray-900 border-b border-slate-800 shadow-sm">
           <app-xrpl-status-bar></app-xrpl-status-bar>
      </div>

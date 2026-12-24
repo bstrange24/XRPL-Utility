@@ -38,6 +38,7 @@ export const routes: Routes = [
      { path: 'mpt', loadComponent: () => import('./components/mpt/mpt.component').then(m => m.MptComponent), data: { title: 'MPT' } },
      { path: 'fund-wallets', loadComponent: () => import('./components/advanced/fund-wallets/fund-wallets.component').then(m => m.FundWalletsComponent), data: { title: 'Fund Test Wallets' } },
      { path: 'create-liquidity', loadComponent: () => import('./components/advanced/create-liquidity/create-liquidity.component').then(m => m.CreateLiquidityComponent), data: { title: 'Create DEX Liquidity' } },
+     { path: 'amendments', loadComponent: () => import('./components/advanced/amendments/amendments.component').then(m => m.AmendmentsComponent), data: { title: 'XRPL Amendments' } },
      { path: 'xrpl-hex-visualizer', loadComponent: () => import('./components/advanced/xrpl-hex-visualizer/xrpl-hex-visualizer.component').then(m => m.XrplHexVisualizerComponent), data: { title: 'XRPL HEX Visualizer' } },
      { path: 'xrpl-binary-visualizer', loadComponent: () => import('./components/advanced/xrpl-binary-visualizer/xrpl-binary-visualizer.component').then(m => m.XrplBinaryVisualizerComponent), data: { title: 'XRPL Binary Visualizer' } },
 ];

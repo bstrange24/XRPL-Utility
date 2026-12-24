@@ -1,0 +1,119 @@
+<div class="page-content">
+     <header class="amendments-header">
+          <div class="amendments-heading">
+               <ng-icon name="heroCog" size="24" class="section-heading-icon-green" aria-hidden="true"></ng-icon>
+               <h2>XRPL Amendments</h2>
+          </div>
+          <p>Review protocol amendments enabled and disabled on the selected XRPL network.</p>
+     </header>
+
+     <section class="amendments-page">
+          <div class="amendments-toolbar">
+               <div class="amendments-network">
+                    <span class="amendments-network-dot" aria-hidden="true"></span>
+                    <span>Selected network</span>
+                    <strong>{{ networkName() }}</strong>
+               </div>
+               <div class="amendments-actions">
+                    @if (updatedAt()) {
+                    <span class="amendments-updated">Updated {{ updatedAt() | date: 'shortTime' }}</span>
+                    }
+                    <button type="button" class="btn-ghost" [disabled]="loading()" (click)="loadAmendments()">
+                         <ng-icon name="heroArrowPath" size="16"></ng-icon>
+                         {{ loading() ? 'Refreshing...' : 'Refresh' }}
+                    </button>
+               </div>
+          </div>
+
+          <div class="amendments-summary" aria-label="Amendment summary">
+               <article class="amendments-summary-card" role="button" tabindex="0" [class.active]="statusFilter() === 'all'" [attr.aria-pressed]="statusFilter() === 'all'" (click)="setStatusFilter('all')" (keydown)="onFilterKeyDown($event, 'all')">
+                    <span>Total</span>
+                    <strong>{{ amendments().length }}</strong>
+               </article>
+               <article class="amendments-summary-card amendments-summary-card--enabled" role="button" tabindex="0" [class.active]="statusFilter() === 'enabled'" [attr.aria-pressed]="statusFilter() === 'enabled'" (click)="setStatusFilter('enabled')" (keydown)="onFilterKeyDown($event, 'enabled')">
+                    <span>Enabled</span>
+                    <strong>{{ enabledTotal() }}</strong>
+               </article>
+               <article class="amendments-summary-card amendments-summary-card--disabled" role="button" tabindex="0" [class.active]="statusFilter() === 'disabled'" [attr.aria-pressed]="statusFilter() === 'disabled'" (click)="setStatusFilter('disabled')" (keydown)="onFilterKeyDown($event, 'disabled')">
+                    <span>Disabled</span>
+                    <strong>{{ disabledTotal() }}</strong>
+               </article>
+          </div>
+
+          <label class="amendments-search">
+               <span class="sr-only">Search amendments</span>
+               <ng-icon name="heroMagnifyingGlass" size="17" aria-hidden="true"></ng-icon>
+               <input type="search" placeholder="Search by amendment name or ID..." [value]="query()" (input)="updateQuery($event)" />
+          </label>
+
+          @if (error()) {
+          <div class="amendments-error" role="alert">{{ error() }}</div>
+          } @else {
+          <div class="amendments-columns" [class.amendments-columns--single]="statusFilter() !== 'all'">
+               @if (statusFilter() !== 'disabled') {
+               <article class="amendments-panel amendments-panel--enabled">
+                    <header>
+                         <div>
+                              <ng-icon name="heroCheckCircle" size="18" aria-hidden="true"></ng-icon>
+                              <h3>Enabled</h3>
+                         </div>
+                         <span>{{ enabledAmendments().length }}</span>
+                    </header>
+                    <div class="amendments-list">
+                         @if (loading() && !amendments().length) {
+                         <p class="amendments-empty">Loading amendments...</p>
+                         } @else if (!enabledAmendments().length) {
+                         <p class="amendments-empty">No enabled amendments match your search.</p>
+                         } @else {
+                         @for (amendment of enabledAmendments(); track amendment.id) {
+                         <div class="amendment-row">
+                              <div>
+                                   <strong>{{ amendment.name }}</strong>
+                                   <code>{{ amendment.id }}</code>
+                                   <a class="amendment-details-link" [href]="getAmendmentUrl(amendment.name)" target="_blank" rel="noopener noreferrer">View amendment details</a>
+                              </div>
+                              <span class="amendment-badge amendment-badge--enabled" [title]="amendment.retired ? 'Permanently active because the pre-amendment functionality has been retired.' : 'Enabled on the selected network.'">
+                                   {{ amendment.retired ? 'Enabled permanently' : 'Enabled' }}
+                              </span>
+                         </div>
+                         }
+                         }
+                    </div>
+               </article>
+               }
+
+               @if (statusFilter() !== 'enabled') {
+               <article class="amendments-panel amendments-panel--disabled">
+                    <header>
+                         <div>
+                              <ng-icon name="heroXCircle" size="18" aria-hidden="true"></ng-icon>
+                              <h3>Disabled</h3>
+                         </div>
+                         <span>{{ disabledAmendments().length }}</span>
+                    </header>
+                    <div class="amendments-list">
+                         @if (loading() && !amendments().length) {
+                         <p class="amendments-empty">Loading amendments...</p>
+                         } @else if (!disabledAmendments().length) {
+                         <p class="amendments-empty">No disabled amendments match your search.</p>
+                         } @else {
+                         @for (amendment of disabledAmendments(); track amendment.id) {
+                         <div class="amendment-row">
+                              <div>
+                                   <strong>{{ amendment.name }}</strong>
+                                   <code>{{ amendment.id }}</code>
+                                   <a class="amendment-details-link" [href]="getAmendmentUrl(amendment.name)" target="_blank" rel="noopener noreferrer">View amendment details</a>
+                              </div>
+                              <span class="amendment-badge" [class.amendment-badge--unsupported]="!amendment.supported" [title]="amendment.supported ? 'This server supports the amendment, but it is not enabled on the network.' : 'This server does not support the amendment.'">
+                                   {{ amendment.supported ? 'Disabled' : 'Unsupported' }}
+                              </span>
+                         </div>
+                         }
+                         }
+                    </div>
+               </article>
+               }
+          </div>
+          }
+     </section>
+</div>

@@ -170,8 +170,9 @@
                </button>
                @if (!isSidebarCollapsed() && isSectionExpanded('advanced')) {
                <div class="sidebar-submenu">
-                    <a routerLink="/fund-wallets" routerLinkActive="sidebar-sublink-active" (click)="closeMobileMenu()">Fund Test Wallets</a>
+                    <a routerLink="/amendments" routerLinkActive="sidebar-sublink-active" (click)="closeMobileMenu()">Amendments</a>
                     <a routerLink="/create-liquidity" routerLinkActive="sidebar-sublink-active" (click)="closeMobileMenu()">Create DEX Liquidity</a>
+                    <a routerLink="/fund-wallets" routerLinkActive="sidebar-sublink-active" (click)="closeMobileMenu()">Fund Test Wallets</a>
                     <!-- <a routerLink="/xrpl-hex-visualizer" routerLinkActive="sidebar-sublink-active" (click)="closeMobileMenu()">XRPL HEX Visualizer</a> -->
                     <a routerLink="/xrpl-binary-visualizer" routerLinkActive="sidebar-sublink-active" (click)="closeMobileMenu()">XRPL Binary Visualizer</a>
                </div>
@@ -231,8 +232,9 @@
      <a routerLink="/nft-offers" routerLinkActive="sidebar-sublink-active" (click)="flyoutSection.set(null)">NFT Offers</a>
      } @case ('advanced') {
      <div class="sidebar-flyout-title">Advanced</div>
-     <a routerLink="/fund-wallets" routerLinkActive="sidebar-sublink-active" (click)="flyoutSection.set(null)">Fund Test Wallets</a>
+     <a routerLink="/amendments" routerLinkActive="sidebar-sublink-active" (click)="flyoutSection.set(null)">Amendments</a>
      <a routerLink="/create-liquidity" routerLinkActive="sidebar-sublink-active" (click)="flyoutSection.set(null)">Create DEX Liquidity</a>
+     <a routerLink="/fund-wallets" routerLinkActive="sidebar-sublink-active" (click)="flyoutSection.set(null)">Fund Test Wallets</a>
      <a routerLink="/xrpl-hex-visualizer" routerLinkActive="sidebar-sublink-active" (click)="flyoutSection.set(null)">XRPL HEX Visualizer</a>
      <a routerLink="/xrpl-binary-visualizer" routerLinkActive="sidebar-sublink-active" (click)="flyoutSection.set(null)">XRPL Binary Visualizer</a>
      } }
@@ -303,6 +305,7 @@
           <span class="mobile-drawer-label">Advanced</span>
           <a routerLink="/fund-wallets" routerLinkActive="sidebar-link-active" (click)="closeMobileMenu()">Fund Test Wallets</a>
           <a routerLink="/create-liquidity" routerLinkActive="sidebar-link-active" (click)="closeMobileMenu()">Create DEX Liquidity</a>
+          <a routerLink="/amendments" routerLinkActive="sidebar-link-active" (click)="closeMobileMenu()">Amendments</a>
      </nav>
 </aside>
 }

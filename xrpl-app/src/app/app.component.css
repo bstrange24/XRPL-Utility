@@ -53,6 +53,20 @@
      --desktop-overlay-left: calc(252px + 51px);
 }
 
+.app-root.network-modal-open .app-layout {
+     position: relative;
+     z-index: 0;
+}
+
+.app-root.network-modal-open .workspace-main>.flex-1>.overflow-auto {
+     overflow: hidden !important;
+}
+
+body.network-modal-open,
+html.network-modal-open {
+     overflow: hidden;
+}
+
 .app-layout.sidebar-collapsed {
      grid-template-columns: 72px minmax(0, 1fr);
      --desktop-overlay-left: calc(72px + 51px);

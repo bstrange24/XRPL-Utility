@@ -45,6 +45,7 @@ export class XrplStatusBarComponent implements OnInit, OnDestroy {
 
      // Banner debouncing
      private bannerTimeout: any = null;
+     private previouslyFocusedElement: HTMLElement | null = null;
      readonly showSyncBanner = signal<boolean>(false);
 
      constructor() {
@@ -57,7 +58,15 @@ export class XrplStatusBarComponent implements OnInit, OnDestroy {
 
           effect(() => {
                if (this.showNetworkModal()) {
+                    this.previouslyFocusedElement = document.activeElement instanceof HTMLElement ? document.activeElement : null;
+                    document.documentElement.classList.add('network-modal-open');
+                    document.body.classList.add('network-modal-open');
                     this.focusFirstElement();
+               } else {
+                    document.documentElement.classList.remove('network-modal-open');
+                    document.body.classList.remove('network-modal-open');
+                    this.previouslyFocusedElement?.focus();
+                    this.previouslyFocusedElement = null;
                }
           });
 
@@ -69,6 +78,9 @@ export class XrplStatusBarComponent implements OnInit, OnDestroy {
                if (this.bannerTimeout) {
                     clearTimeout(this.bannerTimeout);
                }
+
+               document.documentElement.classList.remove('network-modal-open');
+               document.body.classList.remove('network-modal-open');
 
                if (shouldShowBanner) {
                     // Show banner after 3 seconds of sustained syncing
@@ -359,6 +371,30 @@ export class XrplStatusBarComponent implements OnInit, OnDestroy {
           if (event.key === 'Escape') {
                event.preventDefault();
                this.closeNetworkModal();
+               return;
+          }
+
+          if (event.key === 'Tab') {
+               const modal = document.querySelector('[role="dialog"][aria-modal="true"]') as HTMLElement | null;
+               const focusableElements = modal
+                    ? Array.from(modal.querySelectorAll<HTMLElement>('button:not([disabled]), [href], input:not([disabled]), select:not([disabled]), textarea:not([disabled]), [tabindex]:not([tabindex="-1"])')).filter(element => element.offsetParent !== null)
+                    : [];
+
+               if (!focusableElements.length) {
+                    event.preventDefault();
+                    modal?.focus();
+                    return;
+               }
+
+               const first = focusableElements[0];
+               const last = focusableElements[focusableElements.length - 1];
+               if (event.shiftKey && document.activeElement === first) {
+                    event.preventDefault();
+                    last.focus();
+               } else if (!event.shiftKey && document.activeElement === last) {
+                    event.preventDefault();
+                    first.focus();
+               }
           }
      }
 

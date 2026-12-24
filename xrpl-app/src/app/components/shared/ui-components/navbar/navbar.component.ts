@@ -163,7 +163,7 @@ export class NavbarComponent {
      }
 
      private isAdvancedUrlActive(url: string): boolean {
-          return this.isUrlActive(url, ['/fund-wallets', '/create-liquidity', '/xrpl-hex-visualizer', '/xrpl-binary-visualizer']);
+          return this.isUrlActive(url, ['/fund-wallets', '/create-liquidity', '/amendments', '/xrpl-hex-visualizer', '/xrpl-binary-visualizer']);
      }
 
      isAccountsActive(): boolean {
@@ -201,7 +201,7 @@ export class NavbarComponent {
      }
 
      isAdvancedActive(): boolean {
-          const routes = ['/fund-wallets', '/create-liquidity', '/xrpl-hex-visualizer', '/xrpl-binary-visualizer'];
+          const routes = ['/fund-wallets', '/create-liquidity', '/amendments', '/xrpl-hex-visualizer', '/xrpl-binary-visualizer'];
           return routes.some(route => this.router.url === route || this.router.url.startsWith(route + '?'));
      }
 
