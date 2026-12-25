@@ -5,7 +5,7 @@
 
 <div class="page-content">
      <div>
-          <app-workflow-stepper page="broker" [activeTab]="tab" [vaultReady]="vaultStoreService.existingVaults().length > 0" [brokerReady]="loanBrokerStoreService.existingBrokers().length > 0" [loanReady]="loanStoreService.existingLoans().length > 0"></app-workflow-stepper>
+          <!-- <app-workflow-stepper page="broker" [activeTab]="tab" [vaultReady]="vaultStoreService.existingVaults().length > 0" [brokerReady]="loanBrokerStoreService.existingBrokers().length > 0" [loanReady]="loanStoreService.existingLoans().length > 0"></app-workflow-stepper> -->
           <!-- Menu / Tabs -->
           <app-tab-menu-with-info [tabs]="tabs" [active]="tab" [metaMap]="tabMeta" (activeChange)="setTab($event)"> </app-tab-menu-with-info>
 
@@ -24,26 +24,6 @@
                } @else if (tab === 'deleteBroker') {
                <app-lending-broker-delete (canDeleteBrokerChange)="onCanDeleteBrokerChange($event)" (validationErrorsChange)="loanBrokerValidationErrors.set($event)" />
                } @else if (tab === 'coverDeposit') {
-               <div class="card-base mb-5">
-                    <div class="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
-                         <div>
-                              <div class="field-label">
-                                   <label class="label-primary">Action <span class="text-red-500">*</span></label>
-                              </div>
-                              <p class="text-secondary">Select whether to deposit or withdraw First-Loss Capital.</p>
-                         </div>
-                         <div role="radiogroup" aria-label="First-Loss Capital action" class="inline-flex self-start rounded-lg border border-gray-200 bg-gray-100 p-1 sm:self-auto">
-                              <button type="button" role="radio" [attr.aria-checked]="loanBrokerStoreService.coverAction() === 'deposit'" (click)="loanBrokerStoreService.setField('coverAction', 'deposit')" class="inline-flex items-center gap-1.5 rounded-md px-3 py-1.5 text-sm font-medium transition-colors" [class.bg-white]="loanBrokerStoreService.coverAction() === 'deposit'" [class.text-green-700]="loanBrokerStoreService.coverAction() === 'deposit'" [class.shadow-sm]="loanBrokerStoreService.coverAction() === 'deposit'" [class.text-gray-600]="loanBrokerStoreService.coverAction() !== 'deposit'">
-                                   <ng-icon name="heroArrowDownCircle" size="16"></ng-icon>
-                                   Deposit
-                              </button>
-                              <button type="button" role="radio" [attr.aria-checked]="loanBrokerStoreService.coverAction() === 'withdraw'" (click)="loanBrokerStoreService.setField('coverAction', 'withdraw')" class="inline-flex items-center gap-1.5 rounded-md px-3 py-1.5 text-sm font-medium transition-colors" [class.bg-white]="loanBrokerStoreService.coverAction() === 'withdraw'" [class.text-blue-700]="loanBrokerStoreService.coverAction() === 'withdraw'" [class.shadow-sm]="loanBrokerStoreService.coverAction() === 'withdraw'" [class.text-gray-600]="loanBrokerStoreService.coverAction() !== 'withdraw'">
-                                   <ng-icon name="heroArrowUpCircle" size="16"></ng-icon>
-                                   Withdraw
-                              </button>
-                         </div>
-                    </div>
-               </div>
                @if (loanBrokerStoreService.coverAction() === 'deposit') {
                <app-lending-broker-cover-deposit (canCoverDepositChange)="onCanCoverDepositChange($event)" (validationErrorsChange)="loanBrokerValidationErrors.set($event)" />
                } @else {
@@ -101,9 +81,7 @@
                     </div>
                     }
                </div>
-               }
-
-               @if (tab === 'coverDeposit' && loanBrokerStoreService.coverAction() === 'withdraw') {
+               } @if (tab === 'coverDeposit' && loanBrokerStoreService.coverAction() === 'withdraw') {
                <div class="option-toggle-row">
                     <div class="options">
                          <div class="option-toggle-label">

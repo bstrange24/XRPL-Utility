@@ -199,15 +199,15 @@
      grid-column: 1 / -1;
 }
 
-:host ::ng-deep .main-button-section app-validation-errors .alert-error.mb-0 {
+/* :host ::ng-deep .main-button-section app-validation-errors .alert-error.mb-0 {
      margin: 0 0 12px !important;
-}
+} */
 
 :host ::ng-deep .main-button-section .flex.flex-col.gap-3.sm\:flex-row {
      grid-column: 1;
 }
 
-:host ::ng-deep .main-button-section > .flex.items-center.justify-end {
+:host ::ng-deep .main-button-section>.flex.items-center.justify-end {
      grid-column: 2;
 }
 
@@ -217,7 +217,7 @@
      }
 
      :host ::ng-deep .main-button-section .flex.flex-col.gap-3.sm\:flex-row,
-     :host ::ng-deep .main-button-section > .flex.items-center.justify-end {
+     :host ::ng-deep .main-button-section>.flex.items-center.justify-end {
           grid-column: 1;
      }
 }
@@ -232,7 +232,7 @@
      transition: none;
 }
 
-:host form > .card-base.pt-2\.5 {
+:host form>.card-base.pt-2\.5 {
      margin-top: 0;
      margin-bottom: 0;
      padding: 0.625rem 0.25rem;
@@ -243,7 +243,7 @@
      box-shadow: none;
 }
 
-:host-context(.dark) form > .card-base.pt-2\.5 {
+:host-context(.dark) form>.card-base.pt-2\.5 {
      border: 0;
      border-top: 1px solid var(--dark-border);
      border-radius: 0;

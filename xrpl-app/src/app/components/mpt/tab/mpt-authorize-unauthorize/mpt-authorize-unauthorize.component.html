@@ -1,42 +1,36 @@
-<!-- Authorize / Unauthorize Action -->
-<div class="card-base" style="padding-top: 12px; padding-bottom: 12px">
-     <div class="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
-          <div>
-               <div class="field-label">
-                    <label for="action" class="label-primary">Action <span class="text-red-500">*</span></label>
-               </div>
-               <div class="flex items-center gap-2">
-                    <p class="text-secondary">Select whether to authorize or unauthorize the MPT.</p>
-                    <button type="button" (click)="toggleActionHelper()" class="text-gray-400 hover:text-gray-600 pb-2">
-                         <ng-icon name="heroQuestionMarkCircle" size="14" />
-                    </button>
-               </div>
-          </div>
-          <div role="radiogroup" aria-label="MPT action" class="inline-flex self-start rounded-lg border border-gray-200 bg-gray-100 p-1 sm:self-auto">
-               <button type="button" role="radio" [attr.aria-checked]="authAction === 'authorize'" (click)="setAuthAction('authorize')" class="inline-flex items-center gap-1.5 rounded-md px-3 py-1.5 text-sm font-medium transition-colors" [class.bg-white]="authAction === 'authorize'" [class.text-amber-700]="authAction === 'authorize'" [class.shadow-sm]="authAction === 'authorize'" [class.text-gray-600]="authAction !== 'authorize'">
-                    <ng-icon name="heroCheckCircle" size="16"></ng-icon>
-                    Authorize
-               </button>
-               <button type="button" role="radio" [attr.aria-checked]="authAction === 'unauthorize'" (click)="setAuthAction('unauthorize')" class="inline-flex items-center gap-1.5 rounded-md px-3 py-1.5 text-sm font-medium transition-colors" [class.bg-white]="authAction === 'unauthorize'" [class.text-red-700]="authAction === 'unauthorize'" [class.shadow-sm]="authAction === 'unauthorize'" [class.text-gray-600]="authAction !== 'unauthorize'">
-                    <ng-icon name="heroXCircle" size="16"></ng-icon>
-                    Unauthorize
-               </button>
-          </div>
-     </div>
-     @if (mptAuthorizeValidator.getActionErrorMessage()) {
-     <p class="form-error mt-2">{{ mptAuthorizeValidator.getActionErrorMessage() }}</p>
-     }
-     <app-field-helper title="Action" [items]="mptActionHelperItems" [show]="showMptActionHelper" />
-</div>
-
 <div class="card-stack card-stack--flush card-stack--divided">
      <div class="card-section card-section--divided">
           <!-- MPT Details Card -->
           <div class="stack">
-               <h4 class="section-heading">
-                    <lucide-icon name="gem" class="section-heading-icon-green"></lucide-icon>
-                    MPT Details
-               </h4>
+               <div class="card-base mpt-action-selector">
+                    <div class="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
+                         <div>
+                              <div class="field-label">
+                                   <label for="action" class="label-primary">Action <span class="text-red-500">*</span></label>
+                              </div>
+                              <div class="flex items-center gap-2">
+                                   <p class="text-secondary">Select whether to authorize or unauthorize the MPT.</p>
+                                   <button type="button" (click)="toggleActionHelper()" class="text-gray-400 hover:text-gray-600 pb-2">
+                                        <ng-icon name="heroQuestionMarkCircle" size="14" />
+                                   </button>
+                              </div>
+                         </div>
+                         <div role="radiogroup" aria-label="MPT action" class="inline-flex self-start rounded-lg border border-gray-200 bg-gray-100 p-1 sm:self-auto">
+                              <button type="button" role="radio" [attr.aria-checked]="authAction === 'authorize'" (click)="setAuthAction('authorize')" class="inline-flex items-center gap-1.5 rounded-md px-3 py-1.5 text-sm font-medium transition-colors" [class.bg-white]="authAction === 'authorize'" [class.text-amber-700]="authAction === 'authorize'" [class.shadow-sm]="authAction === 'authorize'" [class.text-gray-600]="authAction !== 'authorize'">
+                                   <ng-icon name="heroCheckCircle" size="16"></ng-icon>
+                                   Authorize
+                              </button>
+                              <button type="button" role="radio" [attr.aria-checked]="authAction === 'unauthorize'" (click)="setAuthAction('unauthorize')" class="inline-flex items-center gap-1.5 rounded-md px-3 py-1.5 text-sm font-medium transition-colors" [class.bg-white]="authAction === 'unauthorize'" [class.text-red-700]="authAction === 'unauthorize'" [class.shadow-sm]="authAction === 'unauthorize'" [class.text-gray-600]="authAction !== 'unauthorize'">
+                                   <ng-icon name="heroXCircle" size="16"></ng-icon>
+                                   Unauthorize
+                              </button>
+                         </div>
+                    </div>
+                    @if (mptAuthorizeValidator.getActionErrorMessage()) {
+                    <p class="form-error mt-2">{{ mptAuthorizeValidator.getActionErrorMessage() }}</p>
+                    }
+                    <app-field-helper title="Action" [items]="mptActionHelperItems" [show]="showMptActionHelper" />
+               </div>
 
                <!-- MPT Issuer (Issuer) -->
                <div class="space-y-2">

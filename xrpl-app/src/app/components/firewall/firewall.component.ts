@@ -176,6 +176,7 @@ export class FirewallComponent extends WalletDestinationBase implements OnInit {
      invoiceIdField = '';
      private lastPaymentTx = '';
      private lastTxResult = '';
+     private readonly firewallDataEnabled = false;
      private issuerFieldSubject = new Subject<void>();
      private destinationInputSubject = new Subject<string>();
      checkExpirationTime: string = 'seconds';
@@ -227,6 +228,11 @@ export class FirewallComponent extends WalletDestinationBase implements OnInit {
 
           this.txUiService.clearAllOptionsAndMessages();
           this.clearFields();
+
+          if (!this.hasWallets() || !this.currentWallet()?.seed || !this.currentWallet()?.encryptionAlgorithm) {
+               this.isSummaryLoading.set(false);
+               return;
+          }
 
           // Fire-and-forget refresh
           void this.getFirewallDetails(true);
@@ -440,6 +446,17 @@ export class FirewallComponent extends WalletDestinationBase implements OnInit {
      }
 
      async getFirewallDetails(forceRefresh = false): Promise<void> {
+          // The route is intentionally a placeholder until the Firewall transaction UI is enabled.
+          if (!this.firewallDataEnabled) {
+               this.isSummaryLoading.set(false);
+               return;
+          }
+
+           if (!this.hasWallets() || !this.currentWallet()?.seed || !this.currentWallet()?.encryptionAlgorithm) {
+                this.isSummaryLoading.set(false);
+                return;
+           }
+
           this.isSummaryLoading.set(true);
           await this.withPerf('getFirewallDetails', async () => {
                this.txUiService.clearAllOptionsAndMessages();

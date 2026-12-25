@@ -5,11 +5,19 @@
                Deposit Authorization Addresses
           </h4>
 
-          <div class="flex items-center gap-2">
-               <p class="text-secondary">These addresses are pre-authorized to send funds to your account when DepositAuth is enabled.</p>
-               <button type="button" (click)="toggleDepositAuthHelper()" class="text-gray-400 hover:text-gray-600 pb-2">
-                    <ng-icon name="heroQuestionMarkCircle" size="14" />
-               </button>
+          <div class="space-y-2">
+               <div>
+                    <div class="field-label">
+                         <label class="label-primary" for="depositAuthAddress">Deposit Authorization Addresses</label>
+                    </div>
+
+                    <div class="flex items-center gap-2">
+                         <p class="text-secondary">These addresses are pre-authorized to send funds to your account when DepositAuth is enabled.</p>
+                         <button type="button" (click)="toggleDepositAuthHelper()" class="text-gray-400 hover:text-gray-600 pb-2">
+                              <ng-icon name="heroQuestionMarkCircle" size="14" />
+                         </button>
+                    </div>
+               </div>
           </div>
 
           <div class="authorization-list">

@@ -91,6 +91,7 @@ describe('AppComponent', () => {
                events: routerEventsSubject.asObservable(),
                url: '/',
                navigate: jasmine.createSpy('navigate'),
+               navigateByUrl: jasmine.createSpy('navigateByUrl').and.resolveTo(true),
           };
 
           activatedRouteSpy = {
@@ -118,6 +119,12 @@ describe('AppComponent', () => {
           transactionUiService = {
                clearAllOptionsAndMessages: jasmine.createSpy('clearAllOptionsAndMessages'),
                currentStep: signal('idle'),
+               result: signal(''),
+               isSuccess: signal(false),
+               isError: signal(false),
+               txResultSignal: signal<any[]>([]),
+               clearMessages: jasmine.createSpy('clearMessages'),
+               stepMessage: jasmine.createSpy('stepMessage').and.returnValue(''),
                warningMessage: '',
                setWarning: jasmine.createSpy('setWarning'),
                setError: jasmine.createSpy('setError'),
@@ -560,6 +567,122 @@ describe('AppComponent', () => {
                expect(fixture.nativeElement.querySelector('aside[aria-label="Summary"]')).toBeNull();
                const mainContent = fixture.nativeElement.querySelector('main > section');
                expect(mainContent.style.gridColumn).toBe('span 19 / span 19');
+          });
+     });
+
+     describe('Transaction builder UX', () => {
+          const addActionForm = (buttonClass = 'btn-primary') => {
+               const form = document.createElement('form');
+               form.className = 'audit-transaction-form';
+
+               const field = document.createElement('div');
+               field.className = 'space-y-2';
+               const label = document.createElement('label');
+               label.textContent = 'Destination Amount';
+               const input = document.createElement('input');
+               input.value = '25';
+               field.append(label, input);
+
+               const actions = document.createElement('div');
+               actions.className = 'main-button-section';
+               const button = document.createElement('button');
+               button.type = 'button';
+               button.className = buttonClass;
+               button.textContent = buttonClass === 'btn-red' ? 'Delete Account' : 'Submit Transaction';
+               actions.append(button);
+
+               form.append(field, actions);
+               const workspace = fixture.nativeElement.querySelector('.workspace-main .overflow-auto') || fixture.nativeElement;
+               workspace.append(form);
+               return { form, button, input };
+          };
+
+          afterEach(() => {
+               fixture.nativeElement.querySelectorAll('.audit-transaction-form').forEach((form: HTMLElement) => form.remove());
+          });
+
+          it('opens the command palette from the shell and delegates route selection', async () => {
+               component.openCommandPalette();
+               fixture.detectChanges();
+
+               expect(fixture.nativeElement.querySelector('app-command-palette')).toBeTruthy();
+
+               await component.selectCommandRoute('/loan');
+
+               expect(routerSpy.navigateByUrl).toHaveBeenCalledWith('/loan');
+               expect(component.commandPaletteOpen()).toBeFalse();
+          });
+
+          it('reviews visible form values before replaying a primary action', fakeAsync(() => {
+               const { button } = addActionForm();
+               const originalAction = jasmine.createSpy('originalAction');
+               button.addEventListener('click', originalAction);
+
+               button.dispatchEvent(new MouseEvent('click', { bubbles: true, cancelable: true }));
+               fixture.detectChanges();
+
+               expect(component.transactionReviewOpen()).toBeTrue();
+               expect(originalAction).not.toHaveBeenCalled();
+               expect(component.transactionReviewFields()).toEqual([{ label: 'Destination Amount', value: '25' }]);
+
+               component.confirmTransactionReview();
+               tick();
+
+               expect(originalAction).toHaveBeenCalledTimes(1);
+               expect(component.transactionReviewOpen()).toBeTrue();
+               expect(component.transactionReviewStage()).toBe('submit');
+
+               transactionUiService.result.set('Transaction accepted for ledger validation');
+               transactionUiService.isSuccess.set(true);
+               transactionUiService.currentStep.set('waiting_validation');
+               fixture.detectChanges();
+               tick(650);
+               fixture.detectChanges();
+
+               expect(component.transactionReviewStage()).toBe('submit');
+
+               transactionUiService.txResultSignal.set([{ result: 'tesSUCCESS' }]);
+               transactionUiService.result.set('');
+               transactionUiService.currentStep.set('idle');
+               fixture.detectChanges();
+               tick(650);
+               fixture.detectChanges();
+
+               expect(component.transactionReviewStage()).toBe('result');
+               expect(component.transactionReviewResult()).toBe('Transaction completed successfully');
+               expect(component.transactionReviewSucceeded()).toBeTrue();
+          }));
+
+          it('requires acknowledgement for destructive actions', fakeAsync(() => {
+               const { button } = addActionForm('btn-red');
+               const originalAction = jasmine.createSpy('destructiveAction');
+               button.addEventListener('click', originalAction);
+
+               button.dispatchEvent(new MouseEvent('click', { bubbles: true, cancelable: true }));
+               fixture.detectChanges();
+
+               expect(component.transactionReviewDestructive()).toBeTrue();
+               component.confirmTransactionReview();
+               tick();
+               expect(originalAction).not.toHaveBeenCalled();
+
+               component.transactionReviewConfirmed.set(true);
+               component.confirmTransactionReview();
+               tick();
+               expect(originalAction).toHaveBeenCalledTimes(1);
+          }));
+
+          it('keeps inspector review state when transaction review is cancelled', () => {
+               component.inspectorReviewFields.set([{ label: 'Amount', value: '10' }]);
+               component.inspectorReviewHiddenFieldCount.set(2);
+               component.transactionReviewFields.set([{ label: 'Action', value: 'Test' }]);
+               component.transactionReviewOpen.set(true);
+
+               component.cancelTransactionReview();
+
+               expect(component.inspectorReviewFields()).toEqual([{ label: 'Amount', value: '10' }]);
+               expect(component.inspectorReviewHiddenFieldCount()).toBe(2);
+               expect(component.transactionReviewFields()).toEqual([]);
           });
      });
 

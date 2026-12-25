@@ -60,6 +60,16 @@
      padding-right: 20px !important;
 }
 
+:host ::ng-deep .card-section.card-section--divided>.stack>.mpt-action-selector {
+     margin: 0 !important;
+     padding: 0 0 16px !important;
+     border: 0 !important;
+     border-bottom: 1px solid var(--builder-border) !important;
+     border-radius: 0 !important;
+     background: transparent !important;
+     box-shadow: none !important;
+}
+
 :host ::ng-deep app-mpt-update .card-base,
 :host ::ng-deep app-mpt-confidential .card-base {
      margin-bottom: 1rem;
@@ -84,9 +94,9 @@
      grid-column: 1 / -1;
 }
 
-:host ::ng-deep .main-button-section app-validation-errors .alert-error.mb-0 {
+/* :host ::ng-deep .main-button-section app-validation-errors .alert-error.mb-0 {
      margin: 0 0 12px !important;
-}
+} */
 
 :host ::ng-deep .main-button-section app-button-tooltip {
      grid-column: 1;
@@ -111,7 +121,7 @@
      margin-bottom: 0 !important;
 }
 
-:host form > .card-base.pt-2\.5.pb-2\.5.mt-3 {
+:host form>.card-base.pt-2\.5.pb-2\.5.mt-3 {
      margin: 0;
      padding: 0.625rem 0.25rem;
      border: 0;

@@ -1,34 +1,3 @@
-<!-- Lock / Unlock Action -->
-<div class="card-base" style="padding-top: 12px; padding-bottom: 12px">
-     <div class="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
-          <div>
-               <div class="field-label">
-                    <label for="action" class="label-primary">Action <span class="text-red-500">*</span></label>
-               </div>
-               <div class="flex items-center gap-2">
-                    <p class="text-secondary">Select whether to lock or unlock the MPT.</p>
-                    <button type="button" (click)="toggleActionHelper()" class="text-gray-400 hover:text-gray-600 pb-2">
-                         <ng-icon name="heroQuestionMarkCircle" size="14" />
-                    </button>
-               </div>
-          </div>
-          <div role="radiogroup" aria-label="MPT lock action" class="inline-flex self-start rounded-lg border border-gray-200 bg-gray-100 p-1 sm:self-auto">
-               <button type="button" role="radio" [attr.aria-checked]="mptStoreService.lockAction() === 'unlock'" (click)="setLockAction('unlock')" class="inline-flex items-center gap-1.5 rounded-md px-3 py-1.5 text-sm font-medium transition-colors" [class.bg-white]="mptStoreService.lockAction() === 'unlock'" [class.text-purple-700]="mptStoreService.lockAction() === 'unlock'" [class.shadow-sm]="mptStoreService.lockAction() === 'unlock'" [class.text-gray-600]="mptStoreService.lockAction() !== 'unlock'">
-                    <ng-icon name="heroLockOpen" size="16"></ng-icon>
-                    Unlock
-               </button>
-               <button type="button" role="radio" [attr.aria-checked]="mptStoreService.lockAction() === 'lock'" (click)="setLockAction('lock')" class="inline-flex items-center gap-1.5 rounded-md px-3 py-1.5 text-sm font-medium transition-colors" [class.bg-white]="mptStoreService.lockAction() === 'lock'" [class.text-red-700]="mptStoreService.lockAction() === 'lock'" [class.shadow-sm]="mptStoreService.lockAction() === 'lock'" [class.text-gray-600]="mptStoreService.lockAction() !== 'lock'">
-                    <ng-icon name="heroLockClosed" size="16"></ng-icon>
-                    Lock
-               </button>
-          </div>
-     </div>
-     @if (mptAuthorizeValidator.getActionErrorMessage()) {
-     <p class="form-error mt-2">{{ mptAuthorizeValidator.getActionErrorMessage() }}</p>
-     }
-     <app-field-helper title="Action" [items]="mptLockActionHelperItems" [show]="showMptLockActionHelper" />
-</div>
-
 <div class="card-stack card-stack--flush card-stack--divided">
      @if (showIssuerRequiredWarning()) {
      <app-warning-message [warningMessage]="'Only the MPT creator (issuer) can lock or unlock its holders. Select an MPT issued by the currently selected wallet.'"></app-warning-message>
@@ -37,10 +6,35 @@
      <!-- MPT Details Card -->
      <div class="card-section card-section--divided">
           <div class="stack">
-               <h4 class="section-heading">
-                    <lucide-icon name="gem" class="section-heading-icon-green"></lucide-icon>
-                    MPT Details
-               </h4>
+               <div class="card-base mpt-action-selector">
+                    <div class="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
+                         <div>
+                              <div class="field-label">
+                                   <label for="action" class="label-primary">Action <span class="text-red-500">*</span></label>
+                              </div>
+                              <div class="flex items-center gap-2">
+                                   <p class="text-secondary">Select whether to lock or unlock the MPT.</p>
+                                   <button type="button" (click)="toggleActionHelper()" class="text-gray-400 hover:text-gray-600 pb-2">
+                                        <ng-icon name="heroQuestionMarkCircle" size="14" />
+                                   </button>
+                              </div>
+                         </div>
+                         <div role="radiogroup" aria-label="MPT lock action" class="inline-flex self-start rounded-lg border border-gray-200 bg-gray-100 p-1 sm:self-auto">
+                              <button type="button" role="radio" [attr.aria-checked]="mptStoreService.lockAction() === 'unlock'" (click)="setLockAction('unlock')" class="inline-flex items-center gap-1.5 rounded-md px-3 py-1.5 text-sm font-medium transition-colors" [class.bg-white]="mptStoreService.lockAction() === 'unlock'" [class.text-purple-700]="mptStoreService.lockAction() === 'unlock'" [class.shadow-sm]="mptStoreService.lockAction() === 'unlock'" [class.text-gray-600]="mptStoreService.lockAction() !== 'unlock'">
+                                   <ng-icon name="heroLockOpen" size="16"></ng-icon>
+                                   Unlock
+                              </button>
+                              <button type="button" role="radio" [attr.aria-checked]="mptStoreService.lockAction() === 'lock'" (click)="setLockAction('lock')" class="inline-flex items-center gap-1.5 rounded-md px-3 py-1.5 text-sm font-medium transition-colors" [class.bg-white]="mptStoreService.lockAction() === 'lock'" [class.text-red-700]="mptStoreService.lockAction() === 'lock'" [class.shadow-sm]="mptStoreService.lockAction() === 'lock'" [class.text-gray-600]="mptStoreService.lockAction() !== 'lock'">
+                                   <ng-icon name="heroLockClosed" size="16"></ng-icon>
+                                   Lock
+                              </button>
+                         </div>
+                    </div>
+                    @if (mptAuthorizeValidator.getActionErrorMessage()) {
+                    <p class="form-error mt-2">{{ mptAuthorizeValidator.getActionErrorMessage() }}</p>
+                    }
+                    <app-field-helper title="Action" [items]="mptLockActionHelperItems" [show]="showMptLockActionHelper" />
+               </div>
 
                <!-- Select MPT -->
                <div class="space-y-2">

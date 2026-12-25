@@ -1,33 +1,32 @@
 <!-- Get view model and store for easier template access -->
 @let store = ammStoreService;
 
-<!-- Show action -->
-@if (tab() === 'depositToAMM') {
-<div class="card-base" style="padding-top: 12px; padding-bottom: 12px">
-     <div class="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
-          <div>
-               <div class="field-label">
-                    <label class="label-primary">Action <span class="text-red-500">*</span></label>
-               </div>
-               <p class="text-secondary">Select whether to deposit or withdraw assets from the AMM.</p>
-          </div>
-          <div role="radiogroup" aria-label="AMM action" class="inline-flex self-start rounded-lg border border-gray-200 bg-gray-100 p-1 sm:self-auto">
-               <button type="button" role="radio" [attr.aria-checked]="store.ammAction() === 'deposit'" (click)="store.setField('ammAction', 'deposit')" class="inline-flex items-center gap-1.5 rounded-md px-3 py-1.5 text-sm font-medium transition-colors" [class.bg-white]="store.ammAction() === 'deposit'" [class.text-green-700]="store.ammAction() === 'deposit'" [class.shadow-sm]="store.ammAction() === 'deposit'" [class.text-gray-600]="store.ammAction() !== 'deposit'">
-                    <ng-icon name="heroArrowDownCircle" size="16"></ng-icon>
-                    Deposit
-               </button>
-               <button type="button" role="radio" [attr.aria-checked]="store.ammAction() === 'withdraw'" (click)="store.setField('ammAction', 'withdraw')" class="inline-flex items-center gap-1.5 rounded-md px-3 py-1.5 text-sm font-medium transition-colors" [class.bg-white]="store.ammAction() === 'withdraw'" [class.text-blue-700]="store.ammAction() === 'withdraw'" [class.shadow-sm]="store.ammAction() === 'withdraw'" [class.text-gray-600]="store.ammAction() !== 'withdraw'">
-                    <ng-icon name="heroArrowUpCircle" size="16"></ng-icon>
-                    Withdraw
-               </button>
-          </div>
-     </div>
-</div>
-}
-
 <div class="card-stack card-stack--flush card-stack--divided">
      <div class="card-section card-section--divided">
           <div class="stack">
+               @if (tab() === 'depositToAMM') {
+               <div class="card-base transaction-action-selector">
+                    <div class="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
+                         <div>
+                              <div class="field-label">
+                                   <label class="label-primary">Action <span class="text-red-500">*</span></label>
+                              </div>
+                              <p class="text-secondary">Select whether to deposit or withdraw assets from the AMM.</p>
+                         </div>
+                         <div role="radiogroup" aria-label="AMM action" class="inline-flex self-start rounded-lg border border-gray-200 bg-gray-100 p-1 sm:self-auto">
+                              <button type="button" role="radio" [attr.aria-checked]="store.ammAction() === 'deposit'" (click)="store.setField('ammAction', 'deposit')" class="inline-flex items-center gap-1.5 rounded-md px-3 py-1.5 text-sm font-medium transition-colors" [class.bg-white]="store.ammAction() === 'deposit'" [class.text-green-700]="store.ammAction() === 'deposit'" [class.shadow-sm]="store.ammAction() === 'deposit'" [class.text-gray-600]="store.ammAction() !== 'deposit'">
+                                   <ng-icon name="heroArrowDownCircle" size="16"></ng-icon>
+                                   Deposit
+                              </button>
+                              <button type="button" role="radio" [attr.aria-checked]="store.ammAction() === 'withdraw'" (click)="store.setField('ammAction', 'withdraw')" class="inline-flex items-center gap-1.5 rounded-md px-3 py-1.5 text-sm font-medium transition-colors" [class.bg-white]="store.ammAction() === 'withdraw'" [class.text-blue-700]="store.ammAction() === 'withdraw'" [class.shadow-sm]="store.ammAction() === 'withdraw'" [class.text-gray-600]="store.ammAction() !== 'withdraw'">
+                                   <ng-icon name="heroArrowUpCircle" size="16"></ng-icon>
+                                   Withdraw
+                              </button>
+                         </div>
+                    </div>
+               </div>
+               }
+
                <!-- ── Pool Assets Section ── -->
                @if (tab() === 'createAMM' || tab() === 'depositToAMM' || tab() === 'withdrawalFromAMM' || tab() === 'clawbackFromAMM' || tab() === 'swapViaAMM' || tab() === 'deleteAMM' || tab() === 'voteAMM' || tab() === 'bidAMM') {
                <amm-asset-issuer-fields

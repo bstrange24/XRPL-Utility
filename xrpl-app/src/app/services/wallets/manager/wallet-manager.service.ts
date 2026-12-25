@@ -107,11 +107,7 @@ export class WalletManagerService {
           if (storedGroups) {
                try {
                     const parsedGroups = JSON.parse(storedGroups);
-                    groups = Array.isArray(parsedGroups)
-                         ? parsedGroups
-                                .filter((group): group is WalletGroup => typeof group?.id === 'string' && typeof group?.name === 'string')
-                                .map(group => ({ id: group.id, name: group.name, collapsed: Boolean(group.collapsed) }))
-                         : [];
+                    groups = Array.isArray(parsedGroups) ? parsedGroups.filter((group): group is WalletGroup => typeof group?.id === 'string' && typeof group?.name === 'string').map(group => ({ id: group.id, name: group.name, collapsed: Boolean(group.collapsed) })) : [];
                } catch (e) {
                     console.error('Failed to parse wallet groups from storage', e);
                }

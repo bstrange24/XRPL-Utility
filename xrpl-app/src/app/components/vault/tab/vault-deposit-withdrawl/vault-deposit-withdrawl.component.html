@@ -1,39 +1,31 @@
-<!-- Deposit / Withdraw Action -->
-<!-- <div class="card-section card-section--divided"> -->
-<div class="card-base" style="padding-top: 12px; padding-bottom: 12px">
-     <div class="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
-          <div>
-               <div class="field-label">
-                    <label for="action" class="label-primary">Action <span class="text-red-500">*</span></label>
-               </div>
-               <p class="text-secondary">Select whether to deposit or withdraw assets from the vault.</p>
-          </div>
-          <div role="radiogroup" aria-label="Vault action" class="inline-flex self-start rounded-lg border border-gray-200 bg-gray-100 p-1 sm:self-auto">
-               <button type="button" role="radio" [attr.aria-checked]="vaultAction === 'deposit'" (click)="setVaultAction('deposit')" class="inline-flex items-center gap-1.5 rounded-md px-3 py-1.5 text-sm font-medium transition-colors" [class.bg-white]="vaultAction === 'deposit'" [class.text-green-700]="vaultAction === 'deposit'" [class.shadow-sm]="vaultAction === 'deposit'" [class.text-gray-600]="vaultAction !== 'deposit'">
-                    <ng-icon name="heroArrowDownCircle" size="16"></ng-icon>
-                    Deposit
-               </button>
-               <button type="button" role="radio" [attr.aria-checked]="vaultAction === 'withdraw'" (click)="setVaultAction('withdraw')" class="inline-flex items-center gap-1.5 rounded-md px-3 py-1.5 text-sm font-medium transition-colors" [class.bg-white]="vaultAction === 'withdraw'" [class.text-blue-700]="vaultAction === 'withdraw'" [class.shadow-sm]="vaultAction === 'withdraw'" [class.text-gray-600]="vaultAction !== 'withdraw'">
-                    <ng-icon name="heroArrowUpCircle" size="16"></ng-icon>
-                    Withdraw
-               </button>
-          </div>
-     </div>
-     @if (vaultDepositValidator.getActionErrorMessage()) {
-     <p class="form-error mt-2">{{ vaultDepositValidator.getActionErrorMessage() }}</p>
-     }
-     <app-field-helper title="Action" [items]="vaultActionHelperItems" [show]="showVaultActionHelper" />
-</div>
-<!-- </div> -->
-
 <div class="card-stack card-stack--flush card-stack--divided">
      <!-- Vault Details Card -->
      <div class="card-section card-section--divided">
           <div class="stack">
-               <h4 class="section-heading">
-                    <lucide-icon name="VaultIcon" class="section-heading-icon-green"></lucide-icon>
-                    Vault Details
-               </h4>
+               <div class="card-base transaction-action-selector">
+                    <div class="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
+                         <div>
+                              <div class="field-label">
+                                   <label for="action" class="label-primary">Action <span class="text-red-500">*</span></label>
+                              </div>
+                              <p class="text-secondary">Select whether to deposit or withdraw assets from the vault.</p>
+                         </div>
+                         <div role="radiogroup" aria-label="Vault action" class="inline-flex self-start rounded-lg border border-gray-200 bg-gray-100 p-1 sm:self-auto">
+                              <button type="button" role="radio" [attr.aria-checked]="vaultAction === 'deposit'" (click)="setVaultAction('deposit')" class="inline-flex items-center gap-1.5 rounded-md px-3 py-1.5 text-sm font-medium transition-colors" [class.bg-white]="vaultAction === 'deposit'" [class.text-green-700]="vaultAction === 'deposit'" [class.shadow-sm]="vaultAction === 'deposit'" [class.text-gray-600]="vaultAction !== 'deposit'">
+                                   <ng-icon name="heroArrowDownCircle" size="16"></ng-icon>
+                                   Deposit
+                              </button>
+                              <button type="button" role="radio" [attr.aria-checked]="vaultAction === 'withdraw'" (click)="setVaultAction('withdraw')" class="inline-flex items-center gap-1.5 rounded-md px-3 py-1.5 text-sm font-medium transition-colors" [class.bg-white]="vaultAction === 'withdraw'" [class.text-blue-700]="vaultAction === 'withdraw'" [class.shadow-sm]="vaultAction === 'withdraw'" [class.text-gray-600]="vaultAction !== 'withdraw'">
+                                   <ng-icon name="heroArrowUpCircle" size="16"></ng-icon>
+                                   Withdraw
+                              </button>
+                         </div>
+                    </div>
+                    @if (vaultDepositValidator.getActionErrorMessage()) {
+                    <p class="form-error mt-2">{{ vaultDepositValidator.getActionErrorMessage() }}</p>
+                    }
+                    <app-field-helper title="Action" [items]="vaultActionHelperItems" [show]="showVaultActionHelper" />
+               </div>
 
                <!-- Select Vault -->
                <div class="space-y-2">

@@ -5,7 +5,7 @@
 
 <div class="page-content">
      <div>
-          <app-workflow-stepper page="loan" [activeTab]="tab" [vaultReady]="vaultStoreService.existingVaults().length > 0" [brokerReady]="loanBrokerStoreService.existingBrokers().length > 0" [loanReady]="loanStoreService.existingLoans().length > 0"></app-workflow-stepper>
+          <!-- <app-workflow-stepper page="loan" [activeTab]="tab" [vaultReady]="vaultStoreService.existingVaults().length > 0" [brokerReady]="loanBrokerStoreService.existingBrokers().length > 0" [loanReady]="loanStoreService.existingLoans().length > 0"></app-workflow-stepper> -->
           <!-- Menu / Tabs -->
           <app-tab-menu-with-info [tabs]="tabs()" [active]="tab" [metaMap]="tabMeta" (activeChange)="setTab($event)"> </app-tab-menu-with-info>
 

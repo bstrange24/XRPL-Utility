@@ -67,23 +67,18 @@ input[type="radio"] {
 
 .permission-domain-details-card {
      margin: 0 !important;
-     /* padding: 12px 20px !important; */
-     border: 0;
-     border-top: 1px solid var(--border-color) !important;
-     border-bottom: 0 !important;
+     padding: 0 0 16px !important;
+     border: 0 !important;
+     border-bottom: 1px solid var(--builder-border) !important;
      border-radius: 0 !important;
      background: transparent !important;
      box-shadow: none !important;
 }
 
 :host-context(.dark) .permission-domain-details-card {
-     border: 0;
-     border-top: 1px solid var(--dark-border) !important;
-     border-bottom: 0 !important;
-     border-radius: 0 !important;
+     border-color: var(--builder-border) !important;
      background: transparent !important;
      background-color: transparent !important;
-     box-shadow: none !important;
 }
 
 :host-context(.dark) ::ng-deep .workflow-section label:has(input:checked)>div {

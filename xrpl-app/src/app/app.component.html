@@ -28,6 +28,9 @@
                               <h1>{{ pageTitle() }}</h1>
                          </div>
                          <div class="mobile-drawer-actions">
+                              <button type="button" class="mobile-command-trigger" (click)="openCommandPalette()" aria-label="Open command palette">
+                                   <lucide-icon name="search" size="15"></lucide-icon>
+                              </button>
                               <button type="button" (click)="toggleAccountMenu()" [attr.aria-expanded]="accountMenuOpen()" aria-label="Open account selector">
                                    <lucide-icon name="wallet" size="15"></lucide-icon>
                                    <span>{{ accountMenuSelectedName() }}</span>
@@ -51,6 +54,11 @@
                          </div>
                          @if (!isMobileViewport()) {
                          <div class="account-selector-wrap">
+                              <button type="button" class="desktop-command-trigger" (click)="openCommandPalette()" aria-label="Open command palette" title="Search pages (Ctrl+K)">
+                                   <lucide-icon name="search" size="14"></lucide-icon>
+                                   <span>Search</span>
+                                   <kbd>Ctrl K</kbd>
+                              </button>
                               <button type="button" class="desktop-accounts-toggle" (click)="toggleAccountMenu()" [attr.aria-expanded]="accountMenuOpen()" aria-label="Open account selector" title="Select or manage accounts">
                                    <lucide-icon name="wallet" size="15"></lucide-icon>
                                    <span class="account-selector-copy">
@@ -172,6 +180,7 @@
                          <div class="context-inspector-tabs" role="tablist" aria-label="Inspector views">
                               <button type="button" role="tab" [attr.aria-selected]="inspectorTab() === 'summary'" [class.active]="inspectorTab() === 'summary'" (click)="setInspectorTab('summary')">Summary</button>
                               <button type="button" role="tab" [attr.aria-selected]="inspectorTab() === 'details'" [class.active]="inspectorTab() === 'details'" (click)="setInspectorTab('details')">Details</button>
+                              <button type="button" role="tab" [attr.aria-selected]="inspectorTab() === 'review'" [class.active]="inspectorTab() === 'review'" (click)="setInspectorTab('review')">Review</button>
                               <button type="button" role="tab" [attr.aria-selected]="inspectorTab() === 'steps'" [class.active]="inspectorTab() === 'steps'" (click)="setInspectorTab('steps')">Execution Steps</button>
                          </div>
                          <button type="button" class="context-inspector-close" (click)="toggleInspector()" aria-label="Close contextual inspector" title="Close inspector">
@@ -192,7 +201,32 @@
                          </div>
                          } @else {
                          <div class="context-inspector-empty">No details available</div>
-                         } } @else { @if (rightPanelService.executionSteps().length > 0) {
+                         } } @else if (inspectorTab() === 'review') {
+                         <div class="context-inspector-panel context-inspector-review">
+                              <div class="context-inspector-review-heading">
+                                   <span>Live review</span>
+                                   <strong>{{ inspectorReviewFields().length }} fields</strong>
+                              </div>
+                              @if (inspectorReviewFields().length > 0) {
+                              <dl class="transaction-review-fields">
+                                   @for (field of inspectorReviewFields(); track field.label + field.value) {
+                                   <div>
+                                        <dt>{{ field.label }}</dt>
+                                        <dd>{{ field.value }}</dd>
+                                   </div>
+                                   }
+                              </dl>
+                              } @else {
+                              <div class="context-inspector-empty">Enter transaction values to build a review summary.</div>
+                              } @if (inspectorReviewHiddenFieldCount() > 0) {
+                              <p class="transaction-review-more">{{ inspectorReviewHiddenFieldCount() }} additional or collapsed fields are unchanged.</p>
+                              }
+                              <div class="transaction-review-notice">
+                                   <ng-icon name="heroInformationCircle" size="18"></ng-icon>
+                                   <p>Seeds, mnemonics, private keys, and raw transaction JSON are never included in this summary.</p>
+                              </div>
+                         </div>
+                         } @else { @if (rightPanelService.executionSteps().length > 0) {
                          <div class="context-inspector-panel execution-steps-panel">
                               @for (step of rightPanelService.executionSteps(); track step.title) {
                               <section class="execution-step">
@@ -223,6 +257,102 @@
      </div>
 
      <!-- Toast Container -->
+     @if (commandPaletteOpen()) {
+     <app-command-palette (closed)="closeCommandPalette()" (selected)="selectCommandRoute($event)" />
+     }
+
+     @if (transactionReviewOpen()) {
+     <div class="transaction-review-backdrop" (click)="cancelTransactionReview()">
+          <section class="transaction-review-dialog" role="dialog" aria-modal="true" aria-labelledby="transaction-review-title" (click)="$event.stopPropagation()">
+               <header class="transaction-review-header">
+                    <div>
+                         <span class="transaction-review-eyebrow">{{ transactionReviewStage() === 'review' ? 'Review before submission' : transactionReviewStage() === 'submit' ? 'Submitting transaction' : 'Transaction result' }}</span>
+                         <h2 id="transaction-review-title">{{ transactionReviewAction() }}</h2>
+                         <p>{{ pageTitle() }} · {{ transactionReviewAccount() }}</p>
+                    </div>
+                    <button type="button" class="transaction-review-close" (click)="cancelTransactionReview()" aria-label="Close transaction review">
+                         <lucide-icon name="x" size="18"></lucide-icon>
+                    </button>
+               </header>
+
+               <ol class="transaction-review-steps" aria-label="Transaction progress">
+                    <li class="complete"><span>1</span>Configure</li>
+                    <li [class.complete]="transactionReviewStage() !== 'review'" [class.active]="transactionReviewStage() === 'review'"><span>2</span>Review</li>
+                    <li [class.complete]="transactionReviewStage() === 'result'" [class.active]="transactionReviewStage() === 'submit'"><span>3</span>Submit</li>
+                    <li [class.active]="transactionReviewStage() === 'result'"><span>4</span>Result</li>
+               </ol>
+
+               <div class="transaction-review-content">
+                    <section>
+                         <div class="transaction-review-section-heading">
+                              <h3>Transaction details</h3>
+                              <span>{{ transactionReviewFieldCount() }} fields</span>
+                         </div>
+                         @if (transactionReviewFieldCount() > 0) {
+                         <dl class="transaction-review-fields">
+                              @for (field of transactionReviewFields(); track field.label + field.value) {
+                              <div>
+                                   <dt>{{ field.label }}</dt>
+                                   <dd>{{ field.value }}</dd>
+                              </div>
+                              }
+                              @if (transactionReviewExecutionTime()) {
+                              <div>
+                                   <dt>Execution Time</dt>
+                                   <dd>{{ transactionReviewExecutionTime() }}</dd>
+                              </div>
+                              }
+                         </dl>
+                         } @else {
+                         <div class="transaction-review-empty">Review the current form, account, and transaction options before continuing.</div>
+                         }
+                         @if (transactionReviewHiddenFieldCount() > 0) {
+                         <p class="transaction-review-more">{{ transactionReviewHiddenFieldCount() }} additional or collapsed fields are unchanged.</p>
+                         }
+                    </section>
+
+                    @if (transactionReviewStage() === 'review') {
+                    <div class="transaction-review-notice">
+                         <ng-icon name="heroInformationCircle" size="18"></ng-icon>
+                         <p>No transaction has been submitted yet. Continuing uses the existing validation, signing, and submission flow for this page.</p>
+                    </div>
+                    } @else if (transactionReviewStage() === 'submit') {
+                    <div class="transaction-review-notice transaction-review-submit-status">
+                         <span class="transaction-review-spinner" aria-hidden="true"></span>
+                         <p>{{ txUiService.stepMessage() || 'Submitting this transaction. Keep this dialog open while the XRPL processes the request.' }}</p>
+                    </div>
+                    } @else {
+                    <div class="transaction-review-result" [class.success]="transactionReviewSucceeded() === true" [class.error]="transactionReviewSucceeded() === false">
+                         <ng-icon [name]="transactionReviewSucceeded() === true ? 'heroCheckCircle' : 'heroXCircle'" size="20"></ng-icon>
+                         <p>{{ transactionReviewResult() }}</p>
+                    </div>
+                    }
+
+                    @if (transactionReviewStage() === 'review' && transactionReviewDestructive()) {
+                    <label class="transaction-review-confirmation">
+                         <input type="checkbox" [checked]="transactionReviewConfirmed()" (change)="transactionReviewConfirmed.set($any($event.target).checked)" />
+                         <span>I understand this action may remove, cancel, default, impair, or irreversibly change XRPL state.</span>
+                    </label>
+                    }
+               </div>
+
+               <footer class="transaction-review-footer">
+                    @if (transactionReviewStage() === 'review') {
+                    <button type="button" class="btn-secondary" (click)="cancelTransactionReview()">Back to configuration</button>
+                    <button type="button" class="btn-primary" [disabled]="transactionReviewDestructive() && !transactionReviewConfirmed()" (click)="confirmTransactionReview()">
+                         Continue to submit
+                    </button>
+                    } @else if (transactionReviewStage() === 'submit') {
+                    <button type="button" class="btn-secondary" (click)="cancelTransactionReview()">Close</button>
+                    <button type="button" class="btn-primary" disabled>Submitting…</button>
+                    } @else {
+                    <button type="button" class="btn-primary transaction-review-result-action" (click)="cancelTransactionReview()">Done</button>
+                    }
+               </footer>
+          </section>
+     </div>
+     }
+
      <div class="fixed bottom-6 left-1/2 -translate-x-1/2 z-[100] flex flex-col gap-3 pointer-events-none" aria-label="Notifications">
           @for (toast of toastService.toasts(); track toast.id) {
           <div

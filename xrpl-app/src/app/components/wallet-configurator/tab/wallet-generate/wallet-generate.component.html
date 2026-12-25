@@ -1,15 +1,23 @@
 @if (walletsViewModelService.activeTab() === 'generate') {
 <div class="card-stack card-stack--flush card-stack--divided">
+     <!-- Encryption Type -->
      <div class="card-section card-section--divided">
           <div class="stack">
+               <h4 class="section-heading">
+                    <lucide-icon name="shieldEllipsis" class="section-heading-icon-green"></lucide-icon>
+                    Encryption Type Details
+               </h4>
+
                <!-- Encryption Type Toggle -->
                <div class="space-y-2">
-                    <h4 class="section-heading">
-                         <ng-icon name="heroShieldCheck" class="section-heading-icon-green"></ng-icon>
-                         Encryption Type
-                    </h4>
-                    <div class="flex items-center gap-2">
-                         <p class="text-secondary">Select the encryption type for your wallet.</p>
+                    <div>
+                         <div class="field-label">
+                              <label for="encryptionType" class="label-primary"> Encryption Type <span class="text-red-500">*</span> </label>
+                         </div>
+
+                         <div class="flex items-center gap-2">
+                              <p class="text-secondary">Select the encryption type for your wallet.</p>
+                         </div>
                     </div>
                </div>
 
@@ -52,21 +60,20 @@
                </div>
 
                <!-- Info Box -->
-               <div class="alert-info" style="margin-top: 0; margin-bottom: 0">
+               <div class="alert-info">
                     <ng-icon name="heroInformationCircle" size="18" class="flex-shrink-0 text-blue-600" />
                     <div class="alert-content">
                          <p><strong class="font-semibold">Note:</strong> Generating a Mnemonic or Secret Number wallet will always use SECP256K1 encryption.</p>
                     </div>
                </div>
-
-               <!-- Generation Buttons -->
-               <!-- <div class="grid grid-cols-1 gap-20 sm:grid-cols-2 lg:grid-cols-3"> -->
-               <div class="main-button-section">
-                    <button type="button" class="btn-green" (click)="walletConfiguratorComponent.generateNewAccount()" [disabled]="walletsStoreService.buttonLoading().generateNewWalletFromSeed || walletsUtilService.isAnyButtonLoading">{{ walletsStoreService.buttonLoading().generateNewWalletFromSeed ? 'Processing...' : 'Generate from Family Seed' }}</button>
-                    <button type="button" class="btn-green" (click)="walletConfiguratorComponent.generateNewWalletFromMnemonic()" [disabled]="walletsStoreService.buttonLoading().generateNewWalletFromMnemonic || walletsUtilService.isAnyButtonLoading">{{ walletsStoreService.buttonLoading().generateNewWalletFromMnemonic ? 'Processing...' : 'Generate from Mnemonic' }}</button>
-                    <button type="button" class="btn-green" (click)="walletConfiguratorComponent.generateNewWalletFromSecretNumbers()" [disabled]="walletsStoreService.buttonLoading().generateNewWalletFromSecretNumbers || walletsUtilService.isAnyButtonLoading">{{ walletsStoreService.buttonLoading().generateNewWalletFromSecretNumbers ? 'Processing...' : 'Generate from Secret Numbers' }}</button>
-               </div>
           </div>
+     </div>
+
+     <!-- Generation Buttons -->
+     <div class="main-button-section">
+          <button type="button" class="btn-green" (click)="walletConfiguratorComponent.generateNewAccount()" [disabled]="walletsStoreService.buttonLoading().generateNewWalletFromSeed || walletsUtilService.isAnyButtonLoading">{{ walletsStoreService.buttonLoading().generateNewWalletFromSeed ? 'Processing...' : 'Generate from Family Seed' }}</button>
+          <button type="button" class="btn-green" (click)="walletConfiguratorComponent.generateNewWalletFromMnemonic()" [disabled]="walletsStoreService.buttonLoading().generateNewWalletFromMnemonic || walletsUtilService.isAnyButtonLoading">{{ walletsStoreService.buttonLoading().generateNewWalletFromMnemonic ? 'Processing...' : 'Generate from Mnemonic' }}</button>
+          <button type="button" class="btn-green" (click)="walletConfiguratorComponent.generateNewWalletFromSecretNumbers()" [disabled]="walletsStoreService.buttonLoading().generateNewWalletFromSecretNumbers || walletsUtilService.isAnyButtonLoading">{{ walletsStoreService.buttonLoading().generateNewWalletFromSecretNumbers ? 'Processing...' : 'Generate from Secret Numbers' }}</button>
      </div>
 </div>
 }

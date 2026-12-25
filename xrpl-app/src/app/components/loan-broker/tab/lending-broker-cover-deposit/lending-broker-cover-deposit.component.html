@@ -2,10 +2,26 @@
      <div class="card-section card-section--divided">
           <!-- Cover Deposit Form -->
           <div class="stack">
-               <h4 class="section-heading">
-                    <lucide-icon name="Building2" class="section-heading-icon-green"></lucide-icon>
-                    Loan Broker Details
-               </h4>
+               <div class="card-base transaction-action-selector">
+                    <div class="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
+                         <div>
+                              <div class="field-label">
+                                   <label class="label-primary">Action <span class="text-red-500">*</span></label>
+                              </div>
+                              <p class="text-secondary">Select whether to deposit or withdraw First-Loss Capital.</p>
+                         </div>
+                         <div role="radiogroup" aria-label="First-Loss Capital action" class="inline-flex self-start rounded-lg border border-gray-200 bg-gray-100 p-1 sm:self-auto">
+                              <button type="button" role="radio" [attr.aria-checked]="loanBrokerStoreService.coverAction() === 'deposit'" (click)="loanBrokerStoreService.setField('coverAction', 'deposit')" class="inline-flex items-center gap-1.5 rounded-md px-3 py-1.5 text-sm font-medium transition-colors" [class.bg-white]="loanBrokerStoreService.coverAction() === 'deposit'" [class.text-green-700]="loanBrokerStoreService.coverAction() === 'deposit'" [class.shadow-sm]="loanBrokerStoreService.coverAction() === 'deposit'" [class.text-gray-600]="loanBrokerStoreService.coverAction() !== 'deposit'">
+                                   <ng-icon name="heroArrowDownCircle" size="16"></ng-icon>
+                                   Deposit
+                              </button>
+                              <button type="button" role="radio" [attr.aria-checked]="loanBrokerStoreService.coverAction() === 'withdraw'" (click)="loanBrokerStoreService.setField('coverAction', 'withdraw')" class="inline-flex items-center gap-1.5 rounded-md px-3 py-1.5 text-sm font-medium transition-colors" [class.bg-white]="loanBrokerStoreService.coverAction() === 'withdraw'" [class.text-blue-700]="loanBrokerStoreService.coverAction() === 'withdraw'" [class.shadow-sm]="loanBrokerStoreService.coverAction() === 'withdraw'" [class.text-gray-600]="loanBrokerStoreService.coverAction() !== 'withdraw'">
+                                   <ng-icon name="heroArrowUpCircle" size="16"></ng-icon>
+                                   Withdraw
+                              </button>
+                         </div>
+                    </div>
+               </div>
 
                <!-- Select Loan Broker -->
                <div class="space-y-2">

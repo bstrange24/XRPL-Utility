@@ -9,53 +9,93 @@
      border-top: 0;
 }
 
-:host > .stack {
+:host>.stack {
      margin-top: 0;
-     padding: 0 var(--space-4);
+     padding: 0;
 }
 
-/* Open transaction option details use flat divider-based sections everywhere. */
 :host .transaction-options-panel {
-     margin: 0;
-     padding: 0 var(--space-4);
-     border: 0;
-     border-top: 0;
-     border-bottom: 0;
-     border-radius: 0;
-     background: transparent !important;
-     box-shadow: none;
+     width: 100%;
+     margin: 2px 0 0;
+     padding: 10px 12px;
+     gap: var(--field-gap);
+     border: 1px solid var(--builder-border);
+     border-radius: var(--builder-radius-md);
+     background: var(--builder-surface-muted);
+     box-shadow: var(--builder-shadow-sm);
 }
 
 :host .transaction-options-panel .section-heading {
+     min-height: 26px;
      margin: 0;
-     color: rgb(5 150 105);
+     color: var(--builder-accent-strong);
 }
 
-:host .transaction-options-panel > .flex.flex-wrap.gap-4.has-active-options {
-     padding-bottom: 0.75rem;
+:host .transaction-options-panel>.flex.flex-wrap.gap-4.has-active-options {
+     padding: 2px 0 10px;
+     /* border-top: 1px solid var(--builder-border); */
 }
 
 :host .transaction-options-heading {
-     width: fit-content;
+     width: 100%;
      padding: 0;
      border: 0;
      background: transparent;
      cursor: pointer;
 }
 
+:host .transaction-options-heading>span {
+     letter-spacing: normal;
+     text-transform: none;
+}
+
+:host .transaction-options-panel>.transaction-options-details {
+     /* margin-top: 2px; */
+     /* padding-top: 12px; */
+     gap: 12px;
+     /* border-top: 1px solid var(--builder-border); */
+}
+
+:host .transaction-options-panel>.transaction-options-details>.memo-panel,
+:host .transaction-options-panel>.transaction-options-details>.transaction-detail-panel {
+     margin: 0 !important;
+     padding: 12px !important;
+     gap: 12px !important;
+     border: 1px solid var(--builder-border) !important;
+     border-radius: 10px !important;
+     background: var(--builder-surface) !important;
+     box-shadow: none !important;
+}
+
+:host .transaction-options-panel>.transaction-options-details>.memo-panel>.stack,
+:host .transaction-options-panel>.transaction-options-details>.transaction-detail-panel>.stack {
+     gap: 12px;
+}
+
 :host-context(.dark) .transaction-options-panel {
-     background: transparent !important;
-     border-color: var(--dark-border);
+     background: var(--builder-surface-muted) !important;
+     border-color: var(--builder-border);
+}
+
+:host-context(.dark) .transaction-options-panel>.transaction-options-details {
+     border-color: var(--builder-border);
+}
+
+:host-context(.dark) .transaction-options-panel>.transaction-options-details>.memo-panel,
+:host-context(.dark) .transaction-options-panel>.transaction-options-details>.transaction-detail-panel {
+     border-color: var(--builder-border) !important;
+     background: var(--builder-surface) !important;
 }
 
 :host-context(.dark):has(.transaction-options-panel) {
      border-color: var(--dark-border);
 }
+
 :host .space-y-4 {
      margin-top: 0;
 }
 
-:host .space-y-4 > .card-base {
+:host .space-y-4>.card-base {
      margin: 0;
      padding: 1rem 0.25rem 1.25rem;
      border: 0;
@@ -65,11 +105,11 @@
      box-shadow: none !important;
 }
 
-:host .space-y-4 > .card-base .space-y-3 {
+:host .space-y-4>.card-base .space-y-3 {
      border-top: 1px solid var(--border-color);
 }
 
-:host .space-y-4 > .card-base .card-base {
+:host .space-y-4>.card-base .card-base {
      margin: 0;
      padding: 0.85rem 0.25rem 1rem;
      border: 0;
@@ -79,11 +119,11 @@
      box-shadow: none !important;
 }
 
-:host .space-y-4 > .card-base .card-base:hover {
+:host .space-y-4>.card-base .card-base:hover {
      box-shadow: none !important;
 }
 
-:host .space-y-4 > .rounded-2xl {
+:host .space-y-4>.rounded-2xl {
      margin: 0;
      padding: 1rem 0.25rem 1.25rem;
      border: 0;
@@ -92,16 +132,14 @@
      background: transparent !important;
 }
 
-:host-context(.dark) .space-y-4 > .card-base,
-:host-context(.dark) .space-y-4 > .card-base .card-base,
-:host-context(.dark) .space-y-4 > .rounded-2xl {
+:host-context(.dark) .space-y-4>.card-base,
+:host-context(.dark) .space-y-4>.card-base .card-base,
+:host-context(.dark) .space-y-4>.rounded-2xl {
      background: transparent !important;
      border-color: var(--dark-border);
 }
 
-:host .memo-panel,
-:host .memo-entry,
-:host .transaction-detail-panel {
+:host .memo-entry {
      margin: 0;
      padding: 0;
      border: 0;
@@ -112,17 +150,6 @@
      display: flex;
      flex-direction: column;
      gap: var(--stack-gap);
-}
-
-:host .memo-panel,
-:host .transaction-detail-panel {
-     border-bottom: 1px solid var(--border-color);
-     padding-bottom: var(--space-6);
-}
-
-:host-context(.dark) .memo-panel,
-:host-context(.dark) .transaction-detail-panel {
-     border-color: var(--dark-border);
 }
 
 :host .memo-entry {
@@ -136,7 +163,7 @@
      margin-bottom: 0;
 }
 
-:host .memo-entry > .space-y-2 {
+:host .memo-entry>.space-y-2 {
      display: flex;
      flex-direction: column;
      gap: var(--field-gap);
@@ -148,9 +175,7 @@
      padding: 0;
 }
 
-:host-context(.dark) .memo-panel,
-:host-context(.dark) .memo-entry,
-:host-context(.dark) .transaction-detail-panel {
+:host-context(.dark) .memo-entry {
      background: transparent !important;
      border-color: var(--dark-border);
 }

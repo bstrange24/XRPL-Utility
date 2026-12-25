@@ -10,7 +10,7 @@
                <div class="space-y-2">
                     <div>
                          <div class="field-label">
-                              <label class="label-primary" for="delegate-authorize">Delegate account <span class="text-red-500">*</span></label>
+                              <label class="label-primary" for="delegate-authorize">Delegate account <span class="text-red-500"> *</span></label>
                          </div>
 
                          <div class="flex items-center gap-2">
@@ -39,36 +39,38 @@
           </div>
      </div>
 
-     <section class="workflow-section permissions-workflow" style="padding-left: 16px; padding-right: 16px">
-          <div class="delegate-permissions-heading">
-               <div>
-                    <h3 class="section-heading">Permissions <span class="text-red-500">*</span></h3>
-                    <p class="text-secondary">Select up to 10 actions to grant. The delegate cannot perform other actions for this account.</p>
-               </div>
-               <span class="permission-count">{{ selectedActions().size }} / 10 selected</span>
-          </div>
-
-          <div class="permission-sections">
-               @for (section of permissionSections(); track section.key) {
-               <details class="permission-section" open>
-                    <summary class="permission-section-heading" [attr.aria-label]="'Toggle ' + section.label + ' permissions'">
-                         <h4>{{ section.label }}</h4>
-                         <p>{{ section.description }}</p>
-                    </summary>
-                    <div class="permission-grid">
-                         @for (action of section.actions; track action.id) {
-                         <label class="permission-card" [class.permission-card-selected]="selectedActions().has(action.id)" [class.permission-card-disabled]="!selectedActions().has(action.id) && selectedActions().size >= 10">
-                              <span class="permission-card-copy">
-                                   <span class="permission-name">{{ action.key }}</span>
-                                   <span class="permission-type">{{ action.txType }}</span>
-                                   <span class="permission-description">{{ action.description }}</span>
-                              </span>
-                              <input type="checkbox" [checked]="selectedActions().has(action.id)" [disabled]="!selectedActions().has(action.id) && selectedActions().size >= 10" (change)="actionToggle.emit(action.id)" />
-                         </label>
-                         }
+     <section class="workflow-section permissions-workflow">
+          <div class="stack">
+               <div class="delegate-permissions-heading">
+                    <div>
+                         <h3 class="section-heading">Permissions <span class="text-red-500">*</span></h3>
+                         <p class="text-secondary">Select up to 10 actions to grant. The delegate cannot perform other actions for this account.</p>
                     </div>
-               </details>
-               }
+                    <span class="permission-count">{{ selectedActions().size }} / 10 selected</span>
+               </div>
+
+               <div class="permission-sections">
+                    @for (section of permissionSections(); track section.key) {
+                    <details class="permission-section" open>
+                         <summary class="permission-section-heading" [attr.aria-label]="'Toggle ' + section.label + ' permissions'">
+                              <h4>{{ section.label }}</h4>
+                              <p>{{ section.description }}</p>
+                         </summary>
+                         <div class="permission-grid">
+                              @for (action of section.actions; track action.id) {
+                              <label class="permission-card" [class.permission-card-selected]="selectedActions().has(action.id)" [class.permission-card-disabled]="!selectedActions().has(action.id) && selectedActions().size >= 10">
+                                   <span class="permission-card-copy">
+                                        <span class="permission-name">{{ action.key }}</span>
+                                        <span class="permission-type">{{ action.txType }}</span>
+                                        <span class="permission-description">{{ action.description }}</span>
+                                   </span>
+                                   <input type="checkbox" [checked]="selectedActions().has(action.id)" [disabled]="!selectedActions().has(action.id) && selectedActions().size >= 10" (change)="actionToggle.emit(action.id)" />
+                              </label>
+                              }
+                         </div>
+                    </details>
+                    }
+               </div>
           </div>
      </section>
 </div>

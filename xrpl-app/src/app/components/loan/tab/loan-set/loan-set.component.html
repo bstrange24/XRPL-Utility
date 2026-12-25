@@ -201,12 +201,16 @@
                } -->
 
                <!-- Fee Section -->
-               <h4 class="section-heading">
-                    <lucide-icon name="Coins" class="section-heading-icon-blue"></lucide-icon>
-                    Fees & Interest Rates
-               </h4>
-
-               <div class="side-by-side-fields">
+               <details class="builder-disclosure">
+                    <summary>
+                         <span class="builder-disclosure-title">
+                              <lucide-icon name="Coins" class="section-heading-icon-blue"></lucide-icon>
+                              <span>Fees &amp; Interest Rates</span>
+                         </span>
+                         <span class="builder-disclosure-meta">Advanced · 9 fields</span>
+                         <lucide-icon name="chevron-down" class="builder-disclosure-chevron" size="16"></lucide-icon>
+                    </summary>
+                    <div class="builder-disclosure-content side-by-side-fields">
                     <!-- Loan Origination Fee -->
                     <div class="space-y-2">
                          <label class="label-primary">Loan Origination Fee</label>
@@ -284,8 +288,9 @@
                          <p class="text-xs text-gray-500">{{ overpaymentInterestRate / 1000 }}%</p>
                          }
                     </div>
-                    <!-- </div> -->
-               </div>
+                         <!-- </div> -->
+                    </div>
+               </details>
 
                <!-- Payment Schedule Section -->
                <h4 class="section-heading">

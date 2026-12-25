@@ -2,7 +2,7 @@
      padding-top: 0;
      padding-left: 0px;
      padding-right: 0px;
-     padding-bottom: 16px;
+     padding-bottom: 0px;
 
      border: 0;
      border-radius: 0;
@@ -93,4 +93,15 @@
 
 .empty-delegations strong {
      color: var(--text-primary);
+}
+
+:host .delegate-clear-workflow .card-section>.stack>.flex>.text-secondary {
+     flex: 1 1 auto;
+     max-width: none;
+}
+
+@media (min-width: 1200px) {
+     :host .delegate-clear-workflow .card-section>.stack>.flex>.text-secondary {
+          white-space: nowrap;
+     }
 }

@@ -44,6 +44,7 @@ export class TrustlineIssueComponent {
      private readonly optionsErrors = signal<string[]>([]);
 
      @Input() activeTab!: 'sendCurrency' | 'issueCurrency' | 'clawbackTokens';
+     @Input() showOptionalFields = true;
      @Input() destinationTag: string = '';
 
      @Output() destinationTagChange = new EventEmitter<string>();

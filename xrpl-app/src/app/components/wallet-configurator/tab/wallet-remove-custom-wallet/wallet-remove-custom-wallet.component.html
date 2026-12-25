@@ -1,44 +1,51 @@
 @if (walletsViewModelService.activeTab() === 'removeCustomWallets') {
 <div class="card-stack card-stack--flush card-stack--divided">
+     <!-- Remove Custom Wallet -->
      <div class="card-section card-section--divided">
           <div class="stack">
+               <!-- Remove Custom Wallet -->
                <h4 class="section-heading">
-                    <ng-icon name="heroShieldCheck" class="section-heading-icon-green"></ng-icon>
-                    Custom Wallets
+                    <lucide-icon name="shieldEllipsis" class="section-heading-icon-green"></lucide-icon>
+                    Custom Wallets Details
                </h4>
+
                <!-- Remove Custom Wallets Section -->
                <div class="space-y-2">
                     <div>
                          <div class="field-label">
-                              <label for="credentialSubject" class="label-primary">Remove Custom Wallet</label>
+                              <label for="removeCustomWallet" class="label-primary">Remove Custom Wallet <span class="text-red-500">*</span> </label>
                          </div>
 
-                         <div class="flex items-center gap-2">
+                         <div class="flex items-center gap-2" style="margin-bottom: 1rem">
                               <p class="text-secondary">Remove a custom wallet manually added in a dropdown.</p>
                          </div>
 
-                         <app-select-search-dropdown app-focus-border [validateXrpAddress]="true" [showClearButton]="true" [clearOnEscape]="true" [validateOn]="'blur'" [closeWhenInvalid]="true" [items]="customOnlyItems()" [value]="selectedCustomItem()" [searchQueryInput]="destinationSearchQuery()" (valueChange)="onCustomWalletSelected($event)" placeholder="Select custom wallet to remove" class="w-full" />
+                         <app-select-search-dropdown app-focus-border [validateXrpAddress]="true" [showClearButton]="true" [clearOnEscape]="true" [validateOn]="'blur'" [closeWhenInvalid]="true" [items]="customOnlyItems()" [value]="selectedCustomItem()" [searchQueryInput]="destinationSearchQuery()" (valueChange)="onCustomWalletSelected($event)" placeholder="Select custom wallet to remove"> </app-select-search-dropdown>
                     </div>
                </div>
 
-               <!-- Selected Wallet Display -->
-               <div class="flex items-center justify-between gap-3 rounded-2xl border border-gray-100 bg-gray-50 p-3 mt-0" style="margin-top: 0px" [style.background]="isDark() ? '#111827 !important' : null" [style.border-color]="isDark() ? '#334155' : null">
-                    <span class="text-sm font-medium text-gray-600">Selected:</span>
-                    <code class="max-w-[70%] break-all text-right font-mono text-sm text-gray-900"> {{ walletsStoreService.selectedAddress() || 'No wallet selected' }} </code>
-               </div>
-
-               <!-- Button Row -->
-               <div class="main-button-section">
-                    <app-button-tooltip [tooltipText]="!walletsStoreService.selectedAddress() ? 'Please select a wallet to remove.' : ''">
-                         <button type="button" class="btn-red" (click)="walletsStoreService.selectedAddress() && !walletsStoreService.buttonLoading().deriveWalletFromSecretNumbers ? confirmRemoveWallet() : null" [disabled]="false" [class.opacity-50]="!walletsStoreService.selectedAddress() || walletsStoreService.buttonLoading().deriveWalletFromSecretNumbers" [attr.aria-disabled]="!walletsStoreService.selectedAddress() || walletsStoreService.buttonLoading().deriveWalletFromSecretNumbers">
-                              {{ walletsStoreService.buttonLoading().deriveWalletFromSecretNumbers ? 'Processing...' : 'Remove Custom Wallet' }}
-                         </button>
-                    </app-button-tooltip>
-
-                    <div class="right-buttons">
-                         <button type="button" class="btn-secondary" (click)="clearInputFields()">Clear Wallet</button>
+               <div class="space-y-2">
+                    <div>
+                         <!-- Selected Wallet Display -->
+                         <div class="flex items-center justify-between gap-3 rounded-2xl border border-gray-100 bg-gray-50 p-3 mt-0" style="margin-top: 0px" [style.background]="isDark() ? '#111827 !important' : null" [style.border-color]="isDark() ? '#334155' : null">
+                              <span class="text-sm font-medium text-gray-600">Selected:</span>
+                              <code class="max-w-[70%] break-all text-right font-mono text-sm text-gray-900"> {{ walletsStoreService.selectedAddress() || 'No wallet selected' }} </code>
+                         </div>
                     </div>
                </div>
+          </div>
+     </div>
+
+     <!-- Button Row -->
+     <div class="main-button-section">
+          <app-button-tooltip [tooltipText]="!walletsStoreService.selectedAddress() ? 'Please select a wallet to remove.' : ''">
+               <button type="button" class="btn-red" (click)="walletsStoreService.selectedAddress() && !walletsStoreService.buttonLoading().deriveWalletFromSecretNumbers ? confirmRemoveWallet() : null" [disabled]="false" [class.opacity-50]="!walletsStoreService.selectedAddress() || walletsStoreService.buttonLoading().deriveWalletFromSecretNumbers" [attr.aria-disabled]="!walletsStoreService.selectedAddress() || walletsStoreService.buttonLoading().deriveWalletFromSecretNumbers">
+                    {{ walletsStoreService.buttonLoading().deriveWalletFromSecretNumbers ? 'Processing...' : 'Remove Custom Wallet' }}
+               </button>
+          </app-button-tooltip>
+
+          <div class="right-buttons">
+               <button type="button" class="btn-secondary" (click)="clearInputFields()">Clear Wallet</button>
           </div>
      </div>
 </div>

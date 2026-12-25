@@ -5,11 +5,19 @@
                Regular Key Configuration
           </h4>
 
-          <div class="flex items-center gap-2">
-               <p class="text-secondary">A secondary key that can sign transactions for your account. Useful for daily operations while keeping your master key secure.</p>
-               <button type="button" (click)="toggleRegularKeyHelper()" class="text-gray-400 hover:text-gray-600 pb-2">
-                    <ng-icon name="heroQuestionMarkCircle" size="14" />
-               </button>
+          <div class="space-y-2">
+               <div>
+                    <div class="field-label">
+                         <label class="label-primary" for="regularKeyConfiguration">Regular Key Configuration</label>
+                    </div>
+
+                    <div class="flex items-center gap-2">
+                         <p class="text-secondary">A secondary key that can sign transactions for your account. Useful for daily operations while keeping your master key secure.</p>
+                         <button type="button" (click)="toggleRegularKeyHelper()" class="text-gray-400 hover:text-gray-600 pb-2">
+                              <ng-icon name="heroQuestionMarkCircle" size="14" />
+                         </button>
+                    </div>
+               </div>
           </div>
 
           <div class="regular-key-fields">
@@ -75,7 +83,7 @@
      </section>
 
      <div class="transaction-section">
-     <app-transaction-options [showWhenTab]="['modifyMultiSigners','modifyRegularKey','modifyMetaData','modifyDepositAuth','modifyAccountFlags']" [activeTab]="accountConfiguratorViewModelService.activeTab" [multiSigningEnabled]="accountConfiguratorStoreService.multiSigningEnabled()" [regularKeySigningEnabled]="accountConfiguratorStoreService.regularKeySigningEnabled()"> </app-transaction-options>
+          <app-transaction-options [showWhenTab]="['modifyMultiSigners','modifyRegularKey','modifyMetaData','modifyDepositAuth','modifyAccountFlags']" [activeTab]="accountConfiguratorViewModelService.activeTab" [multiSigningEnabled]="accountConfiguratorStoreService.multiSigningEnabled()" [regularKeySigningEnabled]="accountConfiguratorStoreService.regularKeySigningEnabled()"> </app-transaction-options>
      </div>
 
      <div class="workflow-actions">

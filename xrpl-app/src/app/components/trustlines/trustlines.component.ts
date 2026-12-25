@@ -52,11 +52,13 @@ import { ToggleSliderComponent } from '../shared/toggle-slider/toggle-slider.com
 import { toSignal } from '@angular/core/rxjs-interop';
 import { ThemeService } from '../../services/utils/theme/theme.service';
 import { ValidationErrorsComponent } from '../shared/validation-errors/validation-errors.component';
+import { FieldHelperComponent } from '../shared/field-helper/field-helper.component';
+import { TransactionOptionsSectionComponent } from '../shared/transaction-options-section/transaction-options-section.component';
 
 @Component({
      selector: 'app-trustlines',
      standalone: true,
-     imports: [CommonModule, FormsModule, NgIcon, LucideAngularModule, ButtonTooltipComponent, ValidationErrorsComponent, OverlayModule, TransactionPreviewComponent, CurrencyFormSectionComponent, ExecutionTimeDisplayComponent, TabMenuWithInfoComponent, WarningMessageComponent, TransactionOptionsComponent, TrustlineFlagsComponent, TrustlineIssuersComponent, TrustlineIssueComponent, TrustlineClawbackComponent, TrustlineDelegateComponent, ToggleSliderComponent],
+     imports: [CommonModule, FormsModule, NgIcon, LucideAngularModule, ButtonTooltipComponent, ValidationErrorsComponent, OverlayModule, TransactionPreviewComponent, CurrencyFormSectionComponent, ExecutionTimeDisplayComponent, TabMenuWithInfoComponent, WarningMessageComponent, TransactionOptionsComponent, TransactionOptionsSectionComponent, FieldHelperComponent, TrustlineFlagsComponent, TrustlineIssuersComponent, TrustlineIssueComponent, TrustlineClawbackComponent, TrustlineDelegateComponent, ToggleSliderComponent],
      templateUrl: './trustlines.component.html',
      styleUrl: './trustlines.component.css',
      changeDetection: ChangeDetectionStrategy.OnPush,
@@ -102,9 +104,10 @@ export class TrustlinesComponent extends WalletDestinationBase implements OnInit
      readonly summaryExpanded = signal<boolean>(false);
      readonly currencyValidationErrors = signal<string[]>([]);
      readonly specialValidationErrors = signal<string[]>([]);
+     readonly optionsValidationErrors = signal<string[]>([]);
      readonly combinedValidationErrors = computed(() => {
           if (this.trustlineViewModelService.activeTab() === 'addNewIssuers') return [];
-          return Array.from(new Set([...this.currencyValidationErrors(), ...this.specialValidationErrors()]));
+          return Array.from(new Set([...this.currencyValidationErrors(), ...this.specialValidationErrors(), ...this.optionsValidationErrors()]));
      });
      readonly delegateOptionEnabled = signal(false);
      readonly showOptionalFieldsHelper = signal(false);
@@ -461,10 +464,15 @@ export class TrustlinesComponent extends WalletDestinationBase implements OnInit
           this.specialValidationErrors.set(errors ?? []);
      }
 
+     onOptionsValidationChange(validation: { hasError: boolean; message: string; errors: string[] }): void {
+          this.optionsValidationErrors.set(validation.errors ?? []);
+     }
+
      async setTab(tab: string): Promise<void> {
           if (!TRUSTLINE_TAB.includes(tab as any)) return;
           this.currencyValidationErrors.set([]);
           this.specialValidationErrors.set([]);
+          this.optionsValidationErrors.set([]);
           this.trustlineViewModelService.activeTab.set(tab as TrustlineActionTypes);
           this.trustlineUtilService.activeTab.set(tab as TrustlineActionTypes);
           this.clearInputFields();
@@ -827,6 +835,7 @@ export class TrustlinesComponent extends WalletDestinationBase implements OnInit
      protected clearInputFields(): void {
           this.currencyValidationErrors.set([]);
           this.specialValidationErrors.set([]);
+          this.optionsValidationErrors.set([]);
           this.xrplTxOptionsStore.reset();
           this.txUiService.toggleOptions(false);
           this.txUiService.disableAdditionalFields();

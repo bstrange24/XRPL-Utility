@@ -13,6 +13,7 @@ import { XrplService } from '../../xrpl-services/xrpl.service';
 
 import { AppConstants } from '../../../core/app.constants';
 import { WalletFlowConfig } from '../../../components/wallet-configurator/constants/wallet-generator.types';
+import { DialogService } from '../../shared/dialog/dialog.service';
 
 describe('WalletConfiguratorOrchestratorService', () => {
      let service: WalletConfiguratorOrchestratorService;
@@ -25,6 +26,8 @@ describe('WalletConfiguratorOrchestratorService', () => {
      let transactionDropdownMock: jasmine.SpyObj<TransactionDropdownService>;
      let storageMock: jasmine.SpyObj<StorageService>;
      let xrplMock: jasmine.SpyObj<XrplService>;
+     let dialogMock: jasmine.SpyObj<DialogService>;
+     let loadingDialogRef: { close: jasmine.Spy };
 
      const mockWallet = {
           address: 'rTestAddress123',
@@ -43,6 +46,9 @@ describe('WalletConfiguratorOrchestratorService', () => {
           storageMock = jasmine.createSpyObj<StorageService>('StorageService', ['set']);
           xrplMock = jasmine.createSpyObj<XrplService>('XrplService', ['getNet']);
           xrplMock.getNet.and.returnValue({ net: 'mainnet', environment: 'mainnet' });
+          loadingDialogRef = { close: jasmine.createSpy('close') };
+          dialogMock = jasmine.createSpyObj<DialogService>('DialogService', ['openLoading']);
+          dialogMock.openLoading.and.returnValue(loadingDialogRef as any);
 
           // Better signal mock for removeCustomWallet
           const customDestinationsSignal = signal([{ address: 'r123' }, { address: 'r456' }]);
@@ -61,6 +67,7 @@ describe('WalletConfiguratorOrchestratorService', () => {
                     { provide: TransactionDropdownService, useValue: transactionDropdownMock },
                     { provide: StorageService, useValue: storageMock },
                     { provide: XrplService, useValue: xrplMock },
+                    { provide: DialogService, useValue: dialogMock },
                ],
           });
 
@@ -91,6 +98,8 @@ describe('WalletConfiguratorOrchestratorService', () => {
                expect(txUiMock.setTxResultSignal).not.toHaveBeenCalled();
                expect(txUiMock.setWalletOperationResult).toHaveBeenCalledWith(mockWallet, 'created');
                expect(toastMock.success).toHaveBeenCalled();
+               expect(dialogMock.openLoading).toHaveBeenCalledWith('Generating wallet from family seed', 'Creating and funding the new wallet. Please wait...');
+               expect(loadingDialogRef.close).toHaveBeenCalled();
           });
 
           it('should execute import wallet flow successfully', async () => {

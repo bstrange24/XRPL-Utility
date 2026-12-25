@@ -18,6 +18,18 @@
      padding-bottom: 0;
 }
 
+.permissions-workflow>.stack {
+     gap: 16px;
+     padding: 16px !important;
+     border: 0;
+}
+
+@media (max-width: 767px) {
+     .permissions-workflow>.stack {
+          padding: 14px !important;
+     }
+}
+
 .delegate-field app-select-search-dropdown {
      display: block;
      width: 100%;

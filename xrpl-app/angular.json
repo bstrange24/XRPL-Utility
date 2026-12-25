@@ -34,7 +34,7 @@
                                         "output": "/"
                                    }
                               ],
-                              "styles": ["src/styles.css", "node_modules/flatpickr/dist/flatpickr.min.css", "src/custom-theme.scss", "node_modules/prismjs/themes/prism-solarizedlight.css"],
+                              "styles": ["src/styles.css", "node_modules/flatpickr/dist/flatpickr.min.css", "src/custom-theme.scss", "node_modules/prismjs/themes/prism-solarizedlight.css", "src/transaction-builder.css"],
                               "scripts": [],
                               "allowedCommonJsDependencies": ["xrpl", "ripple-keypairs", "five-bells-condition", "buffer", "process", "flagnames", "js-sha256", "ajv", "ajv-formats", "bip39", "blueimp-md5", "prismjs"]
                          },
@@ -92,7 +92,7 @@
                                         "input": "public"
                                    }
                               ],
-                              "styles": ["@angular/material/prebuilt-themes/azure-blue.css", "src/styles.css"],
+                              "styles": ["@angular/material/prebuilt-themes/azure-blue.css", "src/styles.css", "src/transaction-builder.css"],
                               "scripts": []
                          }
                     },

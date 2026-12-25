@@ -6,55 +6,60 @@
                NFT Minter Address
           </h4>
 
-          <div class="flex items-center gap-2">
-               <p class="text-secondary">Authorize another account to mint NFTs on your behalf.</p>
-               <button type="button" (click)="toggleNftMinterHelper()" class="text-gray-400 hover:text-gray-600 pb-2">
-                    <ng-icon name="heroQuestionMarkCircle" size="14" />
-               </button>
-          </div>
-
-          <div class="minter-controls">
-               <div class="field-control">
-                    <div class="relative">
-                    <input
-                         type="text"
-                         class="input-base-with-validation"
-                         app-focus-border
-                         [isValid]="isNftMinterValid() && accountConfiguratorStoreService.nfTokenMinterAddress() !== null && accountConfiguratorStoreService.nfTokenMinterAddress() !== undefined && accountConfiguratorStoreService.nfTokenMinterAddress().trim().length > 0"
-                         [isInvalid]="isNftMinterInvalid() && accountConfiguratorStoreService.nfTokenMinterAddress() !== null && accountConfiguratorStoreService.nfTokenMinterAddress() !== undefined && accountConfiguratorStoreService.nfTokenMinterAddress().trim().length > 0"
-                         [ngModel]="accountConfiguratorStoreService.nfTokenMinterAddress()"
-                         (ngModelChange)="accountConfiguratorStoreService.setField('nfTokenMinterAddress', $event)"
-                         placeholder="Enter an XRP account address"
-                    />
-
-                    <app-input-icons
-                         [isValid]="isNftMinterValid() && accountConfiguratorStoreService.nfTokenMinterAddress() !== null && accountConfiguratorStoreService.nfTokenMinterAddress() !== undefined && accountConfiguratorStoreService.nfTokenMinterAddress().trim().length > 0"
-                         [isInvalid]="isNftMinterInvalid() && accountConfiguratorStoreService.nfTokenMinterAddress() !== null && accountConfiguratorStoreService.nfTokenMinterAddress() !== undefined && accountConfiguratorStoreService.nfTokenMinterAddress().trim().length > 0"
-                         [showClear]="!!accountConfiguratorStoreService.nfTokenMinterAddress()"
-                         (clear)="accountConfiguratorStoreService.setField('nfTokenMinterAddress', '')"
-                    />
+          <div class="space-y-2">
+               <div>
+                    <div class="field-label">
+                         <label class="label-primary" for="nfTokenMinterAddress">Modify NFT Minter</label>
                     </div>
-                    @if (isNftMinterInvalid()) {
-                    <p class="form-error">Please enter a valid XRP address.</p>
-                    }
-               </div>
-               <div class="minter-actions">
-                    <app-button-tooltip [tooltipText]="!canSetNftMinter() ? 'Cannot set NFT minter. Enter a valid NFT minter address.' : ''">
-                         <button type="button" class="btn-primary" (click)="performAction.emit('Y')" [disabled]="!canSetNftMinter()" [class.opacity-50]="!canSetNftMinter()" [attr.aria-disabled]="!canSetNftMinter()">
-                              {{ isMobileViewport() ? 'Set Minter' : accountConfiguratorUtilService.setNftMinterButtonLabel() }}
+
+                    <div class="flex items-center gap-2">
+                         <p class="text-secondary">Authorize another account to mint NFTs on your behalf.</p>
+                         <button type="button" (click)="toggleNftMinterHelper()" class="text-gray-400 hover:text-gray-600 pb-2">
+                              <ng-icon name="heroQuestionMarkCircle" size="14" />
                          </button>
-                    </app-button-tooltip>
-
-                    <app-button-tooltip [tooltipText]="!canRemoveNftMinter() ? 'Cannot remove NFT minter. Enter a valid NFT minter address.' : ''">
-                         <button type="button" class="btn-red" (click)="performAction.emit('N')" [disabled]="!canRemoveNftMinter()" [class.opacity-50]="!canRemoveNftMinter()" [attr.aria-disabled]="!canRemoveNftMinter()">{{ isMobileViewport() ? 'Remove Minter' : accountConfiguratorUtilService.removeNftMinterButtonLabel() }}</button>
-                    </app-button-tooltip>
-
-                    <button type="button" (click)="clearMinterAddresField()" class="btn-secondary">{{ isMobileViewport() ? 'Clear Address' : 'Clear' }}</button>
+                    </div>
                </div>
+
+               <div class="minter-controls">
+                    <div class="field-control">
+                         <div class="relative">
+                              <input
+                                   type="text"
+                                   class="input-base-with-validation"
+                                   app-focus-border
+                                   [isValid]="isNftMinterValid() && accountConfiguratorStoreService.nfTokenMinterAddress() !== null && accountConfiguratorStoreService.nfTokenMinterAddress() !== undefined && accountConfiguratorStoreService.nfTokenMinterAddress().trim().length > 0"
+                                   [isInvalid]="isNftMinterInvalid() && accountConfiguratorStoreService.nfTokenMinterAddress() !== null && accountConfiguratorStoreService.nfTokenMinterAddress() !== undefined && accountConfiguratorStoreService.nfTokenMinterAddress().trim().length > 0"
+                                   [ngModel]="accountConfiguratorStoreService.nfTokenMinterAddress()"
+                                   (ngModelChange)="accountConfiguratorStoreService.setField('nfTokenMinterAddress', $event)"
+                                   placeholder="Enter an XRP account address"
+                              />
+
+                              <app-input-icons
+                                   [isValid]="isNftMinterValid() && accountConfiguratorStoreService.nfTokenMinterAddress() !== null && accountConfiguratorStoreService.nfTokenMinterAddress() !== undefined && accountConfiguratorStoreService.nfTokenMinterAddress().trim().length > 0"
+                                   [isInvalid]="isNftMinterInvalid() && accountConfiguratorStoreService.nfTokenMinterAddress() !== null && accountConfiguratorStoreService.nfTokenMinterAddress() !== undefined && accountConfiguratorStoreService.nfTokenMinterAddress().trim().length > 0"
+                                   [showClear]="!!accountConfiguratorStoreService.nfTokenMinterAddress()"
+                                   (clear)="accountConfiguratorStoreService.setField('nfTokenMinterAddress', '')"
+                              />
+                         </div>
+                         @if (isNftMinterInvalid()) {
+                         <p class="form-error">Please enter a valid XRP address.</p>
+                         }
+                    </div>
+                    <div class="minter-actions">
+                         <app-button-tooltip [tooltipText]="!canSetNftMinter() ? 'Cannot set NFT minter. Enter a valid NFT minter address.' : ''">
+                              <button type="button" class="btn-primary" (click)="performAction.emit('Y')" [disabled]="!canSetNftMinter()" [class.opacity-50]="!canSetNftMinter()" [attr.aria-disabled]="!canSetNftMinter()">{{ isMobileViewport() ? 'Set Minter' : accountConfiguratorUtilService.setNftMinterButtonLabel() }}</button>
+                         </app-button-tooltip>
+
+                         <app-button-tooltip [tooltipText]="!canRemoveNftMinter() ? 'Cannot remove NFT minter. Enter a valid NFT minter address.' : ''">
+                              <button type="button" class="btn-red" (click)="performAction.emit('N')" [disabled]="!canRemoveNftMinter()" [class.opacity-50]="!canRemoveNftMinter()" [attr.aria-disabled]="!canRemoveNftMinter()">{{ isMobileViewport() ? 'Remove Minter' : accountConfiguratorUtilService.removeNftMinterButtonLabel() }}</button>
+                         </app-button-tooltip>
+
+                         <button type="button" (click)="clearMinterAddresField()" class="btn-secondary">{{ isMobileViewport() ? 'Clear Address' : 'Clear' }}</button>
+                    </div>
+               </div>
+
+               <app-field-helper title="NFT Minter Address" [items]="nftMinterHelperItems" [show]="showNftMinterHelper" />
           </div>
-
-          <app-field-helper title="NFT Minter Address" [items]="nftMinterHelperItems" [show]="showNftMinterHelper" />
-
      </section>
      }
 
@@ -64,208 +69,222 @@
                Transfer Settings
           </h4>
 
-          <div class="metadata-fields">
+          <!-- <div class="metadata-fields"> -->
+          <div class="side-by-side-fields">
                <!-- Transfer Rate -->
-               <div>
-                    <div class="field-label">
-                         <label for="credentialSubject" class="label-primary">Transfer Rate</label>
+               <div class="space-y-2">
+                    <div>
+                         <div class="field-label">
+                              <label for="credentialSubject" class="label-primary">Transfer Rate</label>
+                         </div>
+
+                         <div class="flex items-center gap-2">
+                              <p class="text-secondary">Fee percentage for issued currencies (0 = no fee, max 100).</p>
+                              <button type="button" (click)="toggleTransferSettingsHelper()" class="text-gray-400 hover:text-gray-600 pb-2">
+                                   <ng-icon name="heroQuestionMarkCircle" size="14" />
+                              </button>
+                         </div>
+
+                         <div class="relative">
+                              <input
+                                   type="text"
+                                   class="input-base-with-validation"
+                                   app-focus-border
+                                   [isValid]="isTransferRateValid() && accountConfiguratorStoreService.transferRate() !== null && accountConfiguratorStoreService.transferRate() !== undefined && accountConfiguratorStoreService.transferRate().trim().length > 0"
+                                   [isInvalid]="isTransferRateInvalid() && accountConfiguratorStoreService.transferRate() !== null && accountConfiguratorStoreService.transferRate() !== undefined && accountConfiguratorStoreService.transferRate().trim().length > 0"
+                                   [ngModel]="accountConfiguratorStoreService.transferRate()"
+                                   (ngModelChange)="accountConfiguratorStoreService.setField('transferRate', $event)"
+                                   placeholder="0–100"
+                              />
+
+                              <app-input-icons
+                                   [isValid]="isTransferRateValid() && accountConfiguratorStoreService.transferRate() !== null && accountConfiguratorStoreService.transferRate() !== undefined && accountConfiguratorStoreService.transferRate().trim().length > 0"
+                                   [isInvalid]="isTransferRateInvalid() && accountConfiguratorStoreService.transferRate() !== null && accountConfiguratorStoreService.transferRate() !== undefined && accountConfiguratorStoreService.transferRate().trim().length > 0"
+                                   [showClear]="!!accountConfiguratorStoreService.transferRate()"
+                                   (clear)="accountConfiguratorStoreService.setField('transferRate', '')"
+                              />
+                         </div>
+
+                         @if (isTransferRateInvalid()) {
+                         <p class="form-error">Transfer Rate must be a number between 0 and 100</p>
+                         }
                     </div>
-
-                    <div class="flex items-center gap-2">
-                         <p class="text-secondary">Fee percentage for issued currencies (0 = no fee, max 100).</p>
-                         <button type="button" (click)="toggleTransferSettingsHelper()" class="text-gray-400 hover:text-gray-600 pb-2">
-                              <ng-icon name="heroQuestionMarkCircle" size="14" />
-                         </button>
-                    </div>
-
-                    <div class="relative">
-                         <input
-                              type="text"
-                              class="input-base-with-validation"
-                              app-focus-border
-                              [isValid]="isTransferRateValid() && accountConfiguratorStoreService.transferRate() !== null && accountConfiguratorStoreService.transferRate() !== undefined && accountConfiguratorStoreService.transferRate().trim().length > 0"
-                              [isInvalid]="isTransferRateInvalid() && accountConfiguratorStoreService.transferRate() !== null && accountConfiguratorStoreService.transferRate() !== undefined && accountConfiguratorStoreService.transferRate().trim().length > 0"
-                              [ngModel]="accountConfiguratorStoreService.transferRate()"
-                              (ngModelChange)="accountConfiguratorStoreService.setField('transferRate', $event)"
-                              placeholder="0–100"
-                         />
-
-                         <app-input-icons
-                              [isValid]="isTransferRateValid() && accountConfiguratorStoreService.transferRate() !== null && accountConfiguratorStoreService.transferRate() !== undefined && accountConfiguratorStoreService.transferRate().trim().length > 0"
-                              [isInvalid]="isTransferRateInvalid() && accountConfiguratorStoreService.transferRate() !== null && accountConfiguratorStoreService.transferRate() !== undefined && accountConfiguratorStoreService.transferRate().trim().length > 0"
-                              [showClear]="!!accountConfiguratorStoreService.transferRate()"
-                              (clear)="accountConfiguratorStoreService.setField('transferRate', '')"
-                         />
-                    </div>
-
-                    @if (isTransferRateInvalid()) {
-                    <p class="form-error">Transfer Rate must be a number between 0 and 100</p>
-                    }
                </div>
 
                <!-- Tick Size -->
-               <div>
-                    <div class="field-label">
-                         <label for="credentialSubject" class="label-primary">Tick Size</label>
+               <div class="space-y-2">
+                    <div>
+                         <div class="field-label">
+                              <label for="credentialSubject" class="label-primary">Tick Size</label>
+                         </div>
+
+                         <div class="flex items-center gap-2">
+                              <p class="text-secondary">Decimal precision for trading (3–15).</p>
+                              <button type="button" (click)="toggleTransferSettingsHelper()" class="text-gray-400 hover:text-gray-600 pb-2">
+                                   <ng-icon name="heroQuestionMarkCircle" size="14" />
+                              </button>
+                         </div>
+
+                         <div class="relative">
+                              <input
+                                   type="text"
+                                   class="input-base-with-validation"
+                                   app-focus-border
+                                   [isValid]="isTickSizeValid() && accountConfiguratorStoreService.tickSize() !== null && accountConfiguratorStoreService.tickSize() !== undefined && accountConfiguratorStoreService.tickSize().length > 0"
+                                   [isInvalid]="isTickSizeInvalid() && accountConfiguratorStoreService.tickSize() !== null && accountConfiguratorStoreService.tickSize() !== undefined && accountConfiguratorStoreService.tickSize().length > 0"
+                                   [ngModel]="accountConfiguratorStoreService.tickSize()"
+                                   (ngModelChange)="accountConfiguratorStoreService.setField('tickSize', $event)"
+                                   placeholder="3–15"
+                              />
+
+                              <app-input-icons
+                                   [isValid]="isTickSizeValid() && accountConfiguratorStoreService.tickSize() !== null && accountConfiguratorStoreService.tickSize() !== undefined && accountConfiguratorStoreService.tickSize().length > 0"
+                                   [isInvalid]="isTickSizeInvalid() && accountConfiguratorStoreService.tickSize() !== null && accountConfiguratorStoreService.tickSize() !== undefined && accountConfiguratorStoreService.tickSize().length > 0"
+                                   [showClear]="!!accountConfiguratorStoreService.tickSize()"
+                                   (clear)="accountConfiguratorStoreService.setField('tickSize', '')"
+                              />
+                         </div>
+
+                         @if (isTickSizeInvalid()) {
+                         <p class="form-error">Tick Size must be a number between 3 and 15</p>
+                         }
                     </div>
-
-                    <div class="flex items-center gap-2">
-                         <p class="text-secondary">Decimal precision for trading (3–15).</p>
-                         <button type="button" (click)="toggleTransferSettingsHelper()" class="text-gray-400 hover:text-gray-600 pb-2">
-                              <ng-icon name="heroQuestionMarkCircle" size="14" />
-                         </button>
-                    </div>
-
-                    <div class="relative">
-                         <input
-                              type="text"
-                              class="input-base-with-validation"
-                              app-focus-border
-                              [isValid]="isTickSizeValid() && accountConfiguratorStoreService.tickSize() !== null && accountConfiguratorStoreService.tickSize() !== undefined && accountConfiguratorStoreService.tickSize().length > 0"
-                              [isInvalid]="isTickSizeInvalid() && accountConfiguratorStoreService.tickSize() !== null && accountConfiguratorStoreService.tickSize() !== undefined && accountConfiguratorStoreService.tickSize().length > 0"
-                              [ngModel]="accountConfiguratorStoreService.tickSize()"
-                              (ngModelChange)="accountConfiguratorStoreService.setField('tickSize', $event)"
-                              placeholder="3–15"
-                         />
-
-                         <app-input-icons
-                              [isValid]="isTickSizeValid() && accountConfiguratorStoreService.tickSize() !== null && accountConfiguratorStoreService.tickSize() !== undefined && accountConfiguratorStoreService.tickSize().length > 0"
-                              [isInvalid]="isTickSizeInvalid() && accountConfiguratorStoreService.tickSize() !== null && accountConfiguratorStoreService.tickSize() !== undefined && accountConfiguratorStoreService.tickSize().length > 0"
-                              [showClear]="!!accountConfiguratorStoreService.tickSize()"
-                              (clear)="accountConfiguratorStoreService.setField('tickSize', '')"
-                         />
-                    </div>
-
-                    @if (isTickSizeInvalid()) {
-                    <p class="form-error">Tick Size must be a number between 3 and 15</p>
-                    }
                </div>
           </div>
-
           <app-field-helper title="Transfer Settings" [items]="transferSettingsHelperItems" [show]="showTransferSettingsHelper" />
+          <!-- </div> -->
      </section>
 
      <section class="workflow-section card-section card-section--divided stack">
-          <div class="field-label">
-               <label for="credentialSubject" class="label-primary">Domain</label>
-          </div>
+          <h4 class="section-heading">
+               <lucide-icon name="settings-2" class="section-heading-icon-green"></lucide-icon>
+               Domain
+          </h4>
 
-          <div class="flex items-center gap-2">
-               <p class="text-secondary">Public domain associated with this account.</p>
-               <button type="button" (click)="toggleDomainHelper()" class="text-gray-400 hover:text-gray-600 pb-2">
-                    <ng-icon name="heroQuestionMarkCircle" size="14" />
-               </button>
-          </div>
-
-          <div class="relative">
-               <input
-                    type="text"
-                    class="input-base-with-validation pr-20"
-                    placeholder="e.g. example.com"
-                    app-focus-border
-                    [isValid]="!isDomainTooLong() && accountConfiguratorStoreService.domain() !== null && accountConfiguratorStoreService.domain() !== undefined && accountConfiguratorStoreService.domain().trim().length > 0"
-                    [isInvalid]="isDomainTooLong()&& accountConfiguratorStoreService.domain() !== null && accountConfiguratorStoreService.domain() !== undefined && accountConfiguratorStoreService.domain().trim().length > 0"
-                    [ngModel]="accountConfiguratorStoreService.domain()"
-                    (ngModelChange)="accountConfiguratorStoreService.setField('domain', $event)"
-               />
-
-               <app-input-icons
-                    [isValid]="!isDomainTooLong() && accountConfiguratorStoreService.domain() !== null && accountConfiguratorStoreService.domain() !== undefined && accountConfiguratorStoreService.domain().trim().length > 0"
-                    [isInvalid]="isDomainTooLong()&& accountConfiguratorStoreService.domain() !== null && accountConfiguratorStoreService.domain() !== undefined && accountConfiguratorStoreService.domain().trim().length > 0"
-                    [showClear]="!!accountConfiguratorStoreService.domain()"
-                    (clear)="accountConfiguratorStoreService.setField('domain', '')"
-               />
-          </div>
-
-          <app-field-helper title="Domain" [items]="domainHelperItems" [show]="showDomainHelper" />
-
-          @if (accountConfiguratorStoreService.domain()) {
-          <div class="domain-preview" [style.background]="isDark() ? '#111827 !important' : null" [style.border-color]="isDark() ? '#334155' : null">
-               <div class="flex items-start justify-between gap-4">
-                    <div class="flex-1">
-                         <p class="mb-1 text-xs font-semibold uppercase tracking-wider text-gray-500">Stored as Hex</p>
-                         <code class="block break-all font-mono text-sm text-gray-700">{{ domainHex() || '(empty)' }}</code>
+          <div class="space-y-2">
+               <div>
+                    <div class="field-label">
+                         <label for="credentialSubject" class="label-primary">Domain</label>
                     </div>
-                    <div class="text-right">
-                         <p class="text-secondary">Length</p>
-                         <p class="font-mono text-sm font-semibold" [class.text-red-600]="isDomainTooLong()" [class.text-green-600]="!isDomainTooLong()">{{ domainHexLengthBytes() }} / 256 bytes</p>
+
+                    <div class="flex items-center gap-2">
+                         <p class="text-secondary">Public domain associated with this account.</p>
+                         <button type="button" (click)="toggleDomainHelper()" class="text-gray-400 hover:text-gray-600 pb-2">
+                              <ng-icon name="heroQuestionMarkCircle" size="14" />
+                         </button>
                     </div>
                </div>
-               @if (isDomainTooLong()) {
-               <div class="mt-3 flex items-center gap-2 rounded-xl bg-red-50 p-2 text-xs text-red-700">
-                    <ng-icon name="heroExclamationTriangle" size="14" />
-                    <span>Domain exceeds 256 byte limit. Please shorten the domain.</span>
+
+               <div class="relative">
+                    <input
+                         type="text"
+                         class="input-base-with-validation pr-20"
+                         placeholder="e.g. example.com"
+                         app-focus-border
+                         [isValid]="!isDomainTooLong() && accountConfiguratorStoreService.domain() !== null && accountConfiguratorStoreService.domain() !== undefined && accountConfiguratorStoreService.domain().trim().length > 0"
+                         [isInvalid]="isDomainTooLong()&& accountConfiguratorStoreService.domain() !== null && accountConfiguratorStoreService.domain() !== undefined && accountConfiguratorStoreService.domain().trim().length > 0"
+                         [ngModel]="accountConfiguratorStoreService.domain()"
+                         (ngModelChange)="accountConfiguratorStoreService.setField('domain', $event)"
+                    />
+
+                    <app-input-icons
+                         [isValid]="!isDomainTooLong() && accountConfiguratorStoreService.domain() !== null && accountConfiguratorStoreService.domain() !== undefined && accountConfiguratorStoreService.domain().trim().length > 0"
+                         [isInvalid]="isDomainTooLong()&& accountConfiguratorStoreService.domain() !== null && accountConfiguratorStoreService.domain() !== undefined && accountConfiguratorStoreService.domain().trim().length > 0"
+                         [showClear]="!!accountConfiguratorStoreService.domain()"
+                         (clear)="accountConfiguratorStoreService.setField('domain', '')"
+                    />
+               </div>
+
+               <app-field-helper title="Domain" [items]="domainHelperItems" [show]="showDomainHelper" />
+
+               @if (accountConfiguratorStoreService.domain()) {
+               <div class="domain-preview" [style.background]="isDark() ? '#111827 !important' : null" [style.border-color]="isDark() ? '#334155' : null">
+                    <div class="flex items-start justify-between gap-4">
+                         <div class="flex-1">
+                              <p class="mb-1 text-xs font-semibold uppercase tracking-wider text-gray-500">Stored as Hex</p>
+                              <code class="block break-all font-mono text-sm text-gray-700">{{ domainHex() || '(empty)' }}</code>
+                         </div>
+                         <div class="text-right">
+                              <p class="text-secondary">Length</p>
+                              <p class="font-mono text-sm font-semibold" [class.text-red-600]="isDomainTooLong()" [class.text-green-600]="!isDomainTooLong()">{{ domainHexLengthBytes() }} / 256 bytes</p>
+                         </div>
+                    </div>
+                    @if (isDomainTooLong()) {
+                    <div class="mt-3 flex items-center gap-2 rounded-xl bg-red-50 p-2 text-xs text-red-700">
+                         <ng-icon name="heroExclamationTriangle" size="14" />
+                         <span>Domain exceeds 256 byte limit. Please shorten the domain.</span>
+                    </div>
+                    }
                </div>
                }
           </div>
-          }
      </section>
 
      @if (!isDelegateOptionEnabled()) {
      <section class="workflow-section card-section card-section--divided stack compact-section">
-          <div class="space-y-3">
-               <button type="button"
-                    class="metadata-option-card cursor-pointer transition-all"
-                    [class.message-key-enabled]="accountConfiguratorStoreService.isMessageKey()"
-                    [attr.aria-pressed]="accountConfiguratorStoreService.isMessageKey()"
-                    (click)="onMessageKeyCardClick($event)">
-                    <div class="flex-1">
-                         <div class="field-label">
-                              <span class="label-primary"> Save Message Key </span>
-                         </div>
+          <h4 class="section-heading">
+               <lucide-icon name="settings-2" class="section-heading-icon-green"></lucide-icon>
+               Message Key
+          </h4>
 
-                         <div class="flex items-center gap-2">
-                              <p class="text-secondary">Public key for receiving encrypted messages.</p>
-                              <span role="button" tabindex="0"
-                                   (click)="onMessageKeyHelperClick($event)"
-                                   (keydown.enter)="onMessageKeyHelperClick($event)"
-                                   (keydown.space)="onMessageKeyHelperClick($event)"
-                                   class="text-gray-400 hover:text-gray-600 pb-2">
-                                   <ng-icon name="heroQuestionMarkCircle" size="14" />
-                              </span>
-                         </div>
+          <div class="space-y-2">
+               <div>
+                    <div class="field-label">
+                         <label for="saveMessageKey" class="label-primary">Save Message Key</label>
                     </div>
-                    <span class="metadata-radio"
-                         [class.metadata-radio-selected]="accountConfiguratorStoreService.isMessageKey()"
-                         aria-hidden="true"></span>
-               </button>
 
+                    <button type="button" class="metadata-option-card cursor-pointer transition-all" [class.message-key-enabled]="accountConfiguratorStoreService.isMessageKey()" [attr.aria-pressed]="accountConfiguratorStoreService.isMessageKey()" (click)="onMessageKeyCardClick($event)">
+                         <div class="flex-1">
+                              <!-- <div class="field-label">
+                                   <span class="label-primary"> Save Message Key </span>
+                              </div> -->
+
+                              <div class="flex items-center gap-2">
+                                   <p class="text-secondary">Public key for receiving encrypted messages.</p>
+                                   <span role="button" tabindex="0" (click)="onMessageKeyHelperClick($event)" (keydown.enter)="onMessageKeyHelperClick($event)" (keydown.space)="onMessageKeyHelperClick($event)" class="text-gray-400 hover:text-gray-600 pb-2">
+                                        <ng-icon name="heroQuestionMarkCircle" size="14" />
+                                   </span>
+                              </div>
+                         </div>
+                         <span class="metadata-radio" [class.metadata-radio-selected]="accountConfiguratorStoreService.isMessageKey()" aria-hidden="true"></span>
+                    </button>
+               </div>
                <app-field-helper title="Message Key" [items]="messageKeyHelperItems" [show]="showMessageKeyHelper" />
           </div>
      </section>
      }
 
      <div class="transaction-section">
-     <app-transaction-options [showWhenTab]="['modifyMultiSigners','modifyRegularKey','modifyMetaData','modifyDepositAuth','modifyAccountFlags']" [activeTab]="accountConfiguratorViewModelService.activeTab" [multiSigningEnabled]="accountConfiguratorStoreService.multiSigningEnabled()" [regularKeySigningEnabled]="accountConfiguratorStoreService.regularKeySigningEnabled()">
-          <app-toggle-slider delegateOption [checked]="isDelegateOptionEnabled()" (checkedChange)="onDelegateToggled($event)"> Delegate </app-toggle-slider>
+          <app-transaction-options [showWhenTab]="['modifyMultiSigners','modifyRegularKey','modifyMetaData','modifyDepositAuth','modifyAccountFlags']" [activeTab]="accountConfiguratorViewModelService.activeTab" [multiSigningEnabled]="accountConfiguratorStoreService.multiSigningEnabled()" [regularKeySigningEnabled]="accountConfiguratorStoreService.regularKeySigningEnabled()">
+               <app-toggle-slider delegateOption [checked]="isDelegateOptionEnabled()" (checkedChange)="onDelegateToggled($event)"> Delegate </app-toggle-slider>
 
-          @if (isDelegateOptionEnabled()) {
-          <div delegateDetails class="mt-4 w-full space-y-3">
-               <p class="text-secondary">Submit Transfer Rate, Tick Size, or Domain changes for another account that delegated these permissions to the selected wallet.</p>
+               @if (isDelegateOptionEnabled()) {
+               <div delegateDetails class="mt-4 w-full space-y-3">
+                    <p class="text-secondary">Submit Transfer Rate, Tick Size, or Domain changes for another account that delegated these permissions to the selected wallet.</p>
 
-               <div class="relative">
-                    <input type="text" class="input-base-with-validation" app-focus-border [isValid]="isDelegating() && !isDelegatorInvalid()" [isInvalid]="isDelegating() && isDelegatorInvalid()" [ngModel]="accountConfiguratorStoreService.delegatorAddress()" (ngModelChange)="accountConfiguratorStoreService.setField('delegatorAddress', $event)" placeholder="Delegator account r..." />
+                    <div class="relative">
+                         <input type="text" class="input-base-with-validation" app-focus-border [isValid]="isDelegating() && !isDelegatorInvalid()" [isInvalid]="isDelegating() && isDelegatorInvalid()" [ngModel]="accountConfiguratorStoreService.delegatorAddress()" (ngModelChange)="accountConfiguratorStoreService.setField('delegatorAddress', $event)" placeholder="Delegator account r..." />
 
-                    <app-input-icons [isValid]="isDelegating() && !isDelegatorInvalid()" [isInvalid]="isDelegating() && isDelegatorInvalid()" [showClear]="isDelegating()" (clear)="clearDelegatorField()" />
+                         <app-input-icons [isValid]="isDelegating() && !isDelegatorInvalid()" [isInvalid]="isDelegating() && isDelegatorInvalid()" [showClear]="isDelegating()" (clear)="clearDelegatorField()" />
+                    </div>
+
+                    @if (isDelegating() && isDelegatorInvalid()) {
+                    <p class="form-error">Enter a valid XRP address different from the selected wallet.</p>
+                    }
+
+                    <p class="text-secondary">Requires the delegator's AccountTransferRateSet, AccountTickSizeSet and/or AccountDomainSet permissions. NFT minter and message key are not delegable.</p>
                </div>
-
-               @if (isDelegating() && isDelegatorInvalid()) {
-               <p class="form-error">Enter a valid XRP address different from the selected wallet.</p>
                }
-
-               <p class="text-secondary">Requires the delegator's AccountTransferRateSet, AccountTickSizeSet and/or AccountDomainSet permissions. NFT minter and message key are not delegable.</p>
-          </div>
-          }
-     </app-transaction-options>
+          </app-transaction-options>
      </div>
 
      <div class="metadata-actions">
           <app-validation-errors [errors]="validationErrorMessage()" title="Meta data validation issues:" />
           <div class="metadata-actions-buttons">
-          <app-button-tooltip [tooltipText]="!canModifyMetadata() ? 'Cannot modify metadata at this time. Check for missing or invalid fields.' : ''">
-               <button type="button" class="btn-primary px-10 py-3 text-base font-semibold" (click)="canModifyMetadata() ? performAction.emit('') : null" [disabled]="false" [class.opacity-50]="!canModifyMetadata()" [attr.aria-disabled]="!canModifyMetadata()">{{ accountConfiguratorUtilService.modifyAccountMetaDataButtonLabel() }}</button>
-          </app-button-tooltip>
-          <button type="button" (click)="clearFields()" class="btn-secondary">{{ isMobileViewport() ? 'Clear All Fields' : 'Clear Meta Data Fields' }}</button>
+               <app-button-tooltip [tooltipText]="!canModifyMetadata() ? 'Cannot modify metadata at this time. Check for missing or invalid fields.' : ''">
+                    <button type="button" class="btn-primary px-10 py-3 text-base font-semibold" (click)="canModifyMetadata() ? performAction.emit('') : null" [disabled]="false" [class.opacity-50]="!canModifyMetadata()" [attr.aria-disabled]="!canModifyMetadata()">{{ accountConfiguratorUtilService.modifyAccountMetaDataButtonLabel() }}</button>
+               </app-button-tooltip>
+               <button type="button" (click)="clearFields()" class="btn-secondary">{{ isMobileViewport() ? 'Clear All Fields' : 'Clear Meta Data Fields' }}</button>
           </div>
      </div>
 </div>

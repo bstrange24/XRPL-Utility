@@ -1,4 +1,4 @@
-:host form > .card-base.pt-2\.5 {
+:host form>.card-base.pt-2\.5 {
      margin-top: 0;
      margin-bottom: 0;
      padding: 0.625rem 0.25rem;
@@ -17,7 +17,7 @@
      font-size: inherit !important;
 }
 
-:host-context(.dark) form > .card-base.pt-2\.5 {
+:host-context(.dark) form>.card-base.pt-2\.5 {
      border: 0;
      border-top: 1px solid var(--dark-border);
      border-radius: 0;
@@ -39,9 +39,9 @@
      grid-column: 1 / -1;
 }
 
-:host ::ng-deep .main-button-section app-validation-errors .alert-error.mb-0 {
+/* :host ::ng-deep .main-button-section app-validation-errors .alert-error.mb-0 {
      margin: 0 0 12px !important;
-}
+} */
 
 :host ::ng-deep .main-button-section app-button-tooltip {
      grid-column: 1;

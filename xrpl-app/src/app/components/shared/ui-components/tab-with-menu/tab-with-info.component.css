@@ -1,5 +1,6 @@
 .menu-bar {
-     box-shadow: 0 1px 2px rgba(0, 0, 0, 0.05);
+     border: 1px solid transparent;
+     box-shadow: none;
      transition: none;
 }
 
@@ -11,9 +12,9 @@
 
 /* Active tab styling */
 .menu-btn.active {
-     background-color: transparent;
-     box-shadow: none;
-     border: 2px solid #10b981;
+     background-color: var(--builder-surface);
+     box-shadow: var(--builder-shadow-sm);
+     border: 1px solid var(--builder-border-strong);
 }
 
 
@@ -25,7 +26,7 @@
 /* Non-active tabs */
 .menu-btn:not(.active) {
      background-color: transparent;
-     border: 1.5px solid transparent;
+     border: 1px solid transparent;
 }
 
 /* Keep icons at their original colors when active (not forcing them to change) */
@@ -41,8 +42,7 @@
 
 .tab-grid {
      display: grid;
-     gap: 0.25rem;
-     /* default tight gap */
+     gap: 4px;
 }
 
 /* Single tab - full width */
@@ -86,21 +86,21 @@
 
 :host-context(.dark) .menu-btn:not(.active) {
      color: #94a3b8;
-     background: #111827;
-     border-color: #334155;
+     background: transparent;
+     border-color: transparent;
 }
 
 :host-context(.dark) .menu-btn:not(.active):hover {
      color: #cbd5e1;
-     background: #263449;
-     border-color: #64748b;
+     background: var(--builder-surface-hover);
+     border-color: var(--builder-border);
 }
 
 :host-context(.dark) .menu-btn.active {
-     color: #94a3b8;
-     background: #111827;
-     border: 2px solid #22c55e;
-     box-shadow: none;
+     color: #f1f5f9;
+     background: var(--builder-surface);
+     border: 1px solid var(--builder-border-strong);
+     box-shadow: var(--builder-shadow-sm);
 }
 
 :host-context(.dark) .menu-btn.active .menu-btn-text {

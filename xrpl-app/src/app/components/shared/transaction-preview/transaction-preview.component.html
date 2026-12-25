@@ -4,7 +4,7 @@
      <!-- Preview Content -->
      <div class="pt-1 pb-1">
           <!-- Status / spinner card (only when active) -->
-          @if (txUiService.currentStep() !== 'idle' && txUiService.currentStep() !== 'success' && txUiService.currentStep() !== 'failed' && txUiService.isSignedTx() === false) {
+          <!-- @if (txUiService.currentStep() !== 'idle' && txUiService.currentStep() !== 'success' && txUiService.currentStep() !== 'failed' && txUiService.isSignedTx() === false) {
           <div class="mb-4 flex flex-col items-center gap-3 p-4 bg-white rounded-xl shadow-sm border border-blue-200" [style.background]="isDark() ? '#111827' : null" [style.border-color]="isDark() ? '#334155' : null" [style.box-shadow]="isDark() ? 'none' : null">
                <div class="relative">
                     <div class="w-8 h-8 border-2 border-blue-200 border-t-green-600 rounded-full animate-spin"></div>
@@ -17,7 +17,7 @@
                     }
                </div>
           </div>
-          }
+          } -->
 
           <!-- Batch header (only when > 1) -->
           @if (txUiService.txSignal().length > 1) {

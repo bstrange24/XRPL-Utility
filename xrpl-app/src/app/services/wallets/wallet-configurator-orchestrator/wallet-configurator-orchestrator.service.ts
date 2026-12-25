@@ -9,6 +9,7 @@ import { TransactionDropdownService } from '../../transaction-dropdown/transacti
 import { StorageService } from '../../shared/local-storage/storage.service';
 import { AppConstants } from '../../../core/app.constants';
 import { WalletFlowConfig } from '../../../components/wallet-configurator/constants/wallet-generator.types';
+import { DialogService } from '../../shared/dialog/dialog.service';
 
 @Injectable({ providedIn: 'root' })
 export class WalletConfiguratorOrchestratorService extends PerformanceBaseComponent {
@@ -19,11 +20,18 @@ export class WalletConfiguratorOrchestratorService extends PerformanceBaseCompon
      private readonly toastService = inject(ToastService);
      private readonly transactionDropdownService = inject(TransactionDropdownService);
      private readonly storageService = inject(StorageService);
+     private readonly dialogService = inject(DialogService);
 
      public executionTimeValue = this.executionTime.asReadonly();
 
      async executeWalletFlow(config: WalletFlowConfig): Promise<{ success: boolean; wallet?: any }> {
           return this.measure(config.perfLabel, false, async () => {
+               const loadingDialog = config.mode === 'generate'
+                    ? this.dialogService.openLoading(
+                         `Generating wallet from ${this.walletTypeLabel(config.walletType)}`,
+                         'Creating and funding the new wallet. Please wait...',
+                    )
+                    : null;
                this.txUiService.clearTxResultsHash();
                this.txUiService.resetCurrentStepToIdle();
 
@@ -61,8 +69,20 @@ export class WalletConfiguratorOrchestratorService extends PerformanceBaseCompon
                          [config.loadingKey]: false,
                     }));
                     this.txUiService.resetCurrentStepToIdle();
+                    loadingDialog?.close();
                }
           });
+     }
+
+     private walletTypeLabel(walletType: WalletFlowConfig['walletType']): string {
+          switch (walletType) {
+               case 'familySeed':
+                    return 'family seed';
+               case 'mnemonic':
+                    return 'mnemonic';
+               case 'secretNumbers':
+                    return 'secret numbers';
+          }
      }
 
      removeCustomWallet(address: string): { success: boolean; error?: string } {

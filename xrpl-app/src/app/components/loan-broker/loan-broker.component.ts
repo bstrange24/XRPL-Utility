@@ -35,7 +35,6 @@ import { TrustlineUtilService } from '../../services/trustlines/trustline-utils/
 import { CopyUtilService } from '../../services/utils/copy-util/copy-util.service';
 import { DownloadUtilService } from '../../services/utils/download-util/download-util.service';
 import { RightPanelService } from '../../services/utils/right-panel/right-panel.service';
-import { NgIcon } from '@ng-icons/core';
 import { ToastService } from '../../services/utils/toast/toast.service';
 import { VaultCacheService } from '../../services/vault/vault-cache/vault-cache.service';
 import { VaultStoreService } from '../../services/vault/vault-store/vault-store.service';
@@ -75,7 +74,6 @@ import { TransactionOptionsSectionComponent } from '../shared/transaction-option
           CommonModule,
           FormsModule,
           LucideAngularModule,
-          NgIcon,
           ButtonTooltipComponent,
           OverlayModule,
           TransactionPreviewComponent,

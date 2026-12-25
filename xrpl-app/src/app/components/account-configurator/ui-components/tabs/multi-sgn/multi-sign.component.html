@@ -5,11 +5,19 @@
                Multi-Signer Configuration
           </h4>
 
-          <div class="flex items-center gap-2">
-               <p class="text-secondary">Add signers and set the required quorum. Each signer must meet the total weight threshold to authorize a transaction.</p>
-               <button type="button" (click)="toggleMultiSignHelper()" class="text-gray-400 hover:text-gray-600 pb-2">
-                    <ng-icon name="heroQuestionMarkCircle" size="14" />
-               </button>
+          <div class="space-y-2">
+               <div>
+                    <div class="field-label">
+                         <label class="label-primary" for="multiSignConfiguration">Multi-Signer Configuration</label>
+                    </div>
+
+                    <div class="flex items-center gap-2">
+                         <p class="text-secondary">Add signers and set the required quorum. Each signer must meet the total weight threshold to authorize a transaction.</p>
+                         <button type="button" (click)="toggleMultiSignHelper()" class="text-gray-400 hover:text-gray-600 pb-2">
+                              <ng-icon name="heroQuestionMarkCircle" size="14" />
+                         </button>
+                    </div>
+               </div>
           </div>
 
           <div class="signer-list">
@@ -103,7 +111,7 @@
      </section>
 
      <div class="transaction-section">
-     <app-transaction-options [showWhenTab]="['modifyMultiSigners','modifyRegularKey','modifyMetaData','modifyDepositAuth','modifyAccountFlags']" [activeTab]="accountConfiguratorViewModelService.activeTab" [multiSigningEnabled]="accountConfiguratorStoreService.multiSigningEnabled()" [regularKeySigningEnabled]="accountConfiguratorStoreService.regularKeySigningEnabled()"> </app-transaction-options>
+          <app-transaction-options [showWhenTab]="['modifyMultiSigners','modifyRegularKey','modifyMetaData','modifyDepositAuth','modifyAccountFlags']" [activeTab]="accountConfiguratorViewModelService.activeTab" [multiSigningEnabled]="accountConfiguratorStoreService.multiSigningEnabled()" [regularKeySigningEnabled]="accountConfiguratorStoreService.regularKeySigningEnabled()"> </app-transaction-options>
      </div>
 
      <div class="workflow-actions">

@@ -24,17 +24,39 @@ import { XrplStatusBarComponent } from './components/shared/xrpl-status-bar/xrpl
 import { NetworkModalService } from './services/utils/network-modal/network-modal.service';
 import { NavbarStore } from './services/shared/navbar/navbar-store.service';
 import { AppConstants } from './core/app.constants';
+import { CommandPaletteComponent } from './components/shared/command-palette/command-palette.component';
 
 @Component({
      selector: 'app-root',
      standalone: true,
-     imports: [RouterOutlet, CommonModule, WalletPanelComponent, NavbarComponent, NgIcon, LucideAngularModule, XrplStatusBarComponent],
+     imports: [RouterOutlet, CommonModule, WalletPanelComponent, NavbarComponent, NgIcon, LucideAngularModule, XrplStatusBarComponent, CommandPaletteComponent],
      animations: [trigger('toastAnimation', [transition(':enter', [style({ opacity: 0, transform: 'translateY(100%)' }), animate('300ms ease-out', style({ opacity: 1, transform: 'translateY(0)' }))]), transition(':leave', [animate('200ms ease-in', style({ opacity: 0, transform: 'translateY(50%)' }))])])],
      templateUrl: './app.component.html',
      styleUrls: ['./app.component.css'],
      changeDetection: ChangeDetectionStrategy.OnPush,
 })
 export class AppComponent extends WalletDestinationBase implements OnInit {
+     readonly transactionReviewOpen = signal(false);
+     readonly transactionReviewConfirmed = signal(false);
+     readonly transactionReviewAction = signal('');
+     readonly transactionReviewAccount = signal('');
+     readonly transactionReviewDestructive = signal(false);
+     readonly transactionReviewFields = signal<Array<{ label: string; value: string }>>([]);
+     readonly transactionReviewHiddenFieldCount = signal(0);
+     readonly transactionReviewStage = signal<'review' | 'submit' | 'result'>('review');
+     readonly transactionReviewResult = signal('');
+     readonly transactionReviewSucceeded = signal<boolean | null>(null);
+     readonly transactionReviewExecutionTime = signal('');
+     readonly transactionReviewFieldCount = computed(() => this.transactionReviewFields().length + (this.transactionReviewExecutionTime() ? 1 : 0));
+     readonly inspectorReviewFields = signal<Array<{ label: string; value: string }>>([]);
+     readonly inspectorReviewHiddenFieldCount = signal(0);
+     private pendingTransactionButton: HTMLButtonElement | null = null;
+     private replayingTransactionButton: HTMLButtonElement | null = null;
+     private transactionReviewTriggerButton: HTMLButtonElement | null = null;
+     private transactionReviewResultTimer: number | null = null;
+     private transactionSubmissionStartedAt = 0;
+     private transactionReviewSawProgress = false;
+
      @ViewChild(WalletPanelComponent)
      private walletPanel?: WalletPanelComponent;
 
@@ -67,9 +89,10 @@ export class AppComponent extends WalletDestinationBase implements OnInit {
      accountMenuOpen = signal(false);
      walletSearch = signal('');
      walletGenerationCount = 1;
-     inspectorTab = signal<'summary' | 'details' | 'steps'>('summary');
+     inspectorTab = signal<'summary' | 'details' | 'review' | 'steps'>('summary');
      readonly refreshingAllWalletBalancesState = signal(false);
      readonly allWalletBalancesRefreshStatus = signal('');
+     readonly commandPaletteOpen = signal(false);
 
      constructor(walletManager: WalletManagerService, transactionUiService: TransactionUiService, transactionDropdownService: TransactionDropdownService, walletDataService: WalletDataService, txEnvironmentService: TxEnvironmentService, copyUtilService: CopyUtilService, toastService: ToastService, acccountDataService: AcccountDataService, route: ActivatedRoute, storageService: StorageService) {
           super(walletManager, transactionUiService, transactionDropdownService, walletDataService, txEnvironmentService, copyUtilService, toastService, acccountDataService, route, storageService);
@@ -90,9 +113,36 @@ export class AppComponent extends WalletDestinationBase implements OnInit {
                const hasMobileOverlay = this.isMobileViewport() && (this.accountMenuOpen() || (this.mobileWalletDrawerOpen() && !this.walletDrawerPinned()) || this.mobileInspectorOpen());
                document.documentElement.classList.toggle('mobile-overlay-open', hasMobileOverlay);
                document.body.classList.toggle('mobile-overlay-open', hasMobileOverlay);
-               const hasScrollLock = this.accountMenuOpen() || (this.walletDrawerOpen() && !this.walletDrawerPinned()) || (this.mobileWalletDrawerOpen() && !this.walletDrawerPinned()) || this.inspectorOpen() || this.mobileInspectorOpen();
+               const hasScrollLock = this.accountMenuOpen() || this.commandPaletteOpen() || this.transactionReviewOpen() || (this.walletDrawerOpen() && !this.walletDrawerPinned()) || (this.mobileWalletDrawerOpen() && !this.walletDrawerPinned()) || this.inspectorOpen() || this.mobileInspectorOpen();
                document.documentElement.classList.toggle('scroll-locked', hasScrollLock);
                document.body.classList.toggle('scroll-locked', hasScrollLock);
+          });
+          effect(() => {
+               if (!this.transactionReviewOpen() || this.transactionReviewStage() !== 'submit') return;
+               const step = transactionUiService.currentStep();
+               const result = transactionUiService.result();
+               const succeeded = transactionUiService.isSuccess();
+               const failed = transactionUiService.isError();
+               if (step !== 'idle') this.transactionReviewSawProgress = true;
+               const completedAtTerminalStep = step === 'success' || step === 'failed';
+               const completedWithoutProgressStep = step === 'idle' && Boolean(result) && (succeeded || failed);
+               const ledgerResults = transactionUiService.txResultSignal();
+               const completedAfterValidation = this.transactionReviewSawProgress && step === 'idle' && Array.isArray(ledgerResults) && ledgerResults.length > 0;
+               const completed = completedAtTerminalStep || completedWithoutProgressStep || completedAfterValidation;
+               if (!completed) return;
+
+               if (this.transactionReviewResultTimer !== null) window.clearTimeout(this.transactionReviewResultTimer);
+               const message = result || (step === 'success' || (completedAfterValidation && !failed) ? 'Transaction completed successfully.' : step === 'failed' || failed ? 'Transaction failed.' : transactionUiService.stepMessage());
+               const delay = Math.max(0, 650 - (Date.now() - this.transactionSubmissionStartedAt));
+               this.transactionReviewResultTimer = window.setTimeout(() => {
+                    if (!this.transactionReviewOpen() || this.transactionReviewStage() !== 'submit') return;
+                    this.transactionReviewResult.set(message);
+                    this.transactionReviewSucceeded.set(step === 'success' || (completedAfterValidation && !failed) || (completedWithoutProgressStep && succeeded));
+                    this.transactionReviewStage.set('result');
+                    this.transactionReviewResultTimer = null;
+                    this.captureTransactionReviewExecutionTime();
+                    this.transactionReviewSawProgress = false;
+               }, delay);
           });
           this.transactionDropdownService.setupAutoSelectOnValidTypedAddress(this.destinationSearchQuery, this.selectedDestinationAddress, this.destinationMap);
           this.txUiService.clearAllOptionsAndMessages();
@@ -106,6 +156,185 @@ export class AppComponent extends WalletDestinationBase implements OnInit {
 
      protected clearInputFields(): void {
           return;
+     }
+
+     private captureTransactionReviewExecutionTime(attempt = 0): void {
+          const input = document.querySelector<HTMLInputElement>('app-execution-time-display input.bg-transparent');
+          const value = input?.value.replace(/^Execution time:\s*/i, '').trim() ?? '';
+          if (value && !/processing/i.test(value)) {
+               this.transactionReviewExecutionTime.set(value);
+               return;
+          }
+          if (attempt < 40 && this.transactionReviewOpen() && this.transactionReviewStage() === 'result') {
+               window.setTimeout(() => this.captureTransactionReviewExecutionTime(attempt + 1), 250);
+          }
+     }
+
+     cancelTransactionReview(): void {
+          const pendingButton = this.pendingTransactionButton || this.transactionReviewTriggerButton;
+          if (this.transactionReviewResultTimer !== null) window.clearTimeout(this.transactionReviewResultTimer);
+          this.transactionReviewOpen.set(false);
+          this.transactionReviewConfirmed.set(false);
+          this.transactionReviewStage.set('review');
+          this.transactionReviewResult.set('');
+          this.transactionReviewSucceeded.set(null);
+          this.transactionReviewExecutionTime.set('');
+          this.transactionReviewSawProgress = false;
+          this.pendingTransactionButton = null;
+          this.transactionReviewTriggerButton = null;
+          this.transactionReviewResultTimer = null;
+          this.transactionReviewFields.set([]);
+          this.transactionReviewHiddenFieldCount.set(0);
+          if (pendingButton) setTimeout(() => pendingButton.focus(), 0);
+     }
+
+     confirmTransactionReview(): void {
+          if (this.transactionReviewDestructive() && !this.transactionReviewConfirmed()) return;
+          const button = this.pendingTransactionButton;
+          if (!button) return;
+
+          this.transactionReviewTriggerButton = button;
+          this.replayingTransactionButton = button;
+          this.pendingTransactionButton = null;
+          this.transactionSubmissionStartedAt = Date.now();
+          this.transactionReviewStage.set('submit');
+          this.transactionReviewResult.set('');
+          this.transactionReviewSucceeded.set(null);
+          this.transactionReviewExecutionTime.set('');
+          this.txUiService.clearMessages();
+          this.txUiService.resetCurrentStepToIdle();
+          queueMicrotask(() => {
+               button.click();
+               if (this.replayingTransactionButton === button) this.replayingTransactionButton = null;
+          });
+     }
+
+     openCommandPalette(): void {
+          this.cancelTransactionReview();
+          this.closeAccountMenu();
+          this.commandPaletteOpen.set(true);
+     }
+
+     closeCommandPalette(): void {
+          this.commandPaletteOpen.set(false);
+     }
+
+     async selectCommandRoute(path: string): Promise<void> {
+          this.closeCommandPalette();
+          await this.router.navigateByUrl(path);
+     }
+
+     @HostListener('document:keydown', ['$event'])
+     onGlobalCommandShortcut(event: KeyboardEvent): void {
+          if (event.key === 'Tab' && this.transactionReviewOpen()) {
+               this.trapDialogFocus(event, '.transaction-review-dialog');
+               return;
+          }
+          if ((event.ctrlKey || event.metaKey) && event.key.toLowerCase() === 'k') {
+               event.preventDefault();
+               if (this.commandPaletteOpen()) {
+                    this.closeCommandPalette();
+               } else {
+                    this.openCommandPalette();
+               }
+          }
+     }
+
+     private trapDialogFocus(event: KeyboardEvent, selector: string): void {
+          const dialog = document.querySelector<HTMLElement>(selector);
+          if (!dialog) return;
+          const focusable = Array.from(dialog.querySelectorAll<HTMLElement>('button:not([disabled]), input:not([disabled]), select:not([disabled]), textarea:not([disabled]), [tabindex]:not([tabindex="-1"])')).filter(element => element.offsetParent !== null);
+          if (!focusable.length) return;
+          const first = focusable[0];
+          const last = focusable[focusable.length - 1];
+          if (event.shiftKey && document.activeElement === first) {
+               event.preventDefault();
+               last.focus();
+          } else if (!event.shiftKey && document.activeElement === last) {
+               event.preventDefault();
+               first.focus();
+          }
+     }
+
+     private readonly captureTransactionAction = (event: MouseEvent): void => {
+          if (!(event.target instanceof Element)) return;
+          const button = event.target.closest<HTMLButtonElement>('button');
+          if (!button || button === this.replayingTransactionButton) {
+               if (button === this.replayingTransactionButton) this.replayingTransactionButton = null;
+               return;
+          }
+          if (button.closest('.transaction-review-dialog')) return;
+
+          const actionContainer = button.closest('.main-button-section, .workflow-actions, .metadata-actions, .change-summary, .button-row');
+          const primaryAction = button.matches('.btn-primary, .btn-green, .btn-red, .btn-blue, .btn-amber');
+          const legacyAction = Boolean(button.closest('.button-row') && !/clear|reset|back|close/i.test(button.textContent || ''));
+          if (!actionContainer || (!primaryAction && !legacyAction)) return;
+          if (button.disabled || button.getAttribute('aria-disabled') === 'true') return;
+          if (this.transactionReviewOpen()) return;
+
+          const action = (button.textContent || 'Submit transaction').replace(/\s+/g, ' ').trim();
+          if (/^clear\b|generate wallet|refresh all wallets|generate from family seed|generate from mnemonic|generate from secret numbers|remove custom wallet|derive wallet from secret numbers|derive wallet from mnemonic|derive wallet from family seed|^generate condition$|^generate claim signature$/i.test(action)) return;
+
+          event.preventDefault();
+          event.stopPropagation();
+          event.stopImmediatePropagation();
+
+          const summary = this.collectTransactionReviewFields();
+          this.pendingTransactionButton = button;
+          this.transactionReviewAction.set(action);
+          this.transactionReviewAccount.set(this.currentWallet()?.name || this.accountMenuSelectedName() || 'Selected account');
+          this.transactionReviewDestructive.set(button.classList.contains('btn-red') || /delete|remove|burn|cancel|default|impair|clawback|revoke|unauthorize/i.test(action));
+          this.transactionReviewFields.set(summary.fields);
+          this.transactionReviewHiddenFieldCount.set(summary.hiddenFieldCount);
+          this.transactionReviewConfirmed.set(false);
+          this.transactionReviewStage.set('review');
+          this.transactionReviewResult.set('');
+          this.transactionReviewSucceeded.set(null);
+          this.transactionReviewExecutionTime.set('');
+          this.transactionReviewSawProgress = false;
+          this.transactionReviewOpen.set(true);
+          setTimeout(() => document.querySelector<HTMLButtonElement>('.transaction-review-close')?.focus(), 0);
+     };
+
+     private collectTransactionReviewFields(): { fields: Array<{ label: string; value: string }>; hiddenFieldCount: number } {
+          const form = document.querySelector<HTMLElement>('.workspace-main form');
+          if (!form) return { fields: [], hiddenFieldCount: 0 };
+
+          const sensitivePattern = /seed|secret|mnemonic|private key|password|passphrase|transaction json|raw json/i;
+          const fields: Array<{ label: string; value: string }> = [];
+          let hiddenFieldCount = 0;
+
+          form.querySelectorAll<HTMLInputElement | HTMLSelectElement | HTMLTextAreaElement>('input, select, textarea').forEach(control => {
+               if (control.disabled || control.type === 'hidden') return;
+               if (control.closest('.main-button-section, .workflow-actions, .metadata-actions')) return;
+
+               const fieldContainer = control.closest<HTMLElement>('.space-y-2, .field-stack, .form-group, .side-by-side-fields > div, .three-column-fields > div');
+               const localLabel = fieldContainer?.querySelector<HTMLLabelElement>('label')?.textContent?.replace(/\s+/g, ' ').trim();
+               const label = control.labels?.[0]?.textContent?.replace(/\s+/g, ' ').trim() || localLabel || control.getAttribute('aria-label')?.trim() || control.getAttribute('placeholder')?.trim() || control.name || control.id;
+               if (!label || sensitivePattern.test(label)) return;
+
+               let value: string;
+               if (control instanceof HTMLInputElement && (control.type === 'checkbox' || control.type === 'radio')) {
+                    if (!control.checked) return;
+                    value = 'Enabled';
+               } else if (control instanceof HTMLSelectElement) {
+                    value = control.selectedOptions[0]?.textContent?.replace(/\s+/g, ' ').trim() || control.value;
+               } else {
+                    value = control.value.trim();
+               }
+               if (!value) return;
+
+               if (!control.checkVisibility()) {
+                    hiddenFieldCount += 1;
+                    return;
+               }
+
+               if (!fields.some(field => field.label === label && field.value === value)) {
+                    fields.push({ label, value: value.length > 120 ? `${value.slice(0, 117)}...` : value });
+               }
+          });
+
+          return { fields: fields.slice(0, 8), hiddenFieldCount: hiddenFieldCount + Math.max(0, fields.length - 8) };
      }
 
      selectWallet(wallet: Wallet): void {
@@ -296,7 +525,11 @@ export class AppComponent extends WalletDestinationBase implements OnInit {
                const toggle = document.querySelector<HTMLElement>('.desktop-accounts-toggle');
                if (!toggle) return;
                const rect = toggle.getBoundingClientRect();
-               this.desktopOverlayLeft.set(Math.round(rect.left));
+               const viewportPadding = 16;
+               const overlayWidth = Math.min(420, window.innerWidth - viewportPadding * 2);
+               const preferredLeft = rect.right - overlayWidth;
+               const maxLeft = window.innerWidth - overlayWidth - viewportPadding;
+               this.desktopOverlayLeft.set(Math.round(Math.max(viewportPadding, Math.min(preferredLeft, maxLeft))));
                this.desktopOverlayTop.set(Math.round(rect.bottom + 4));
                this.desktopWalletOverlayTop.set(Math.round(rect.bottom + 2));
           });
@@ -465,17 +698,33 @@ export class AppComponent extends WalletDestinationBase implements OnInit {
           if (this.isMobileViewport()) {
                const willOpen = !this.mobileInspectorOpen();
                if (willOpen) {
+                    this.refreshInspectorReview();
                     if (!this.walletDrawerPinned()) this.mobileWalletDrawerOpen.set(false);
                     this.closeAccountMenu();
                }
                this.mobileInspectorOpen.set(willOpen);
                return;
           }
-          this.inspectorOpen.update(open => !open);
+          const willOpen = !this.inspectorOpen();
+          if (willOpen) this.refreshInspectorReview();
+          this.inspectorOpen.set(willOpen);
      }
 
-     setInspectorTab(tab: 'summary' | 'details' | 'steps'): void {
+     setInspectorTab(tab: 'summary' | 'details' | 'review' | 'steps'): void {
           this.inspectorTab.set(tab);
+          if (tab === 'review') this.refreshInspectorReview();
+     }
+
+     @HostListener('document:input')
+     @HostListener('document:change')
+     refreshOpenInspectorReview(): void {
+          if (this.inspectorTab() === 'review') this.refreshInspectorReview();
+     }
+
+     private refreshInspectorReview(): void {
+          const review = this.collectTransactionReviewFields();
+          this.inspectorReviewFields.set(review.fields);
+          this.inspectorReviewHiddenFieldCount.set(review.hiddenFieldCount);
      }
 
      private buildExecutionSteps(route: string, tabKey: string, tabLabel: string, pageLabel: string): Array<{ title: string; body: string }> {
@@ -1097,7 +1346,7 @@ export class AppComponent extends WalletDestinationBase implements OnInit {
                     submit: 'Enable Simulate, then create, finish, or cancel the escrow as indicated by the tab.',
                     notes: 'Finish escrow requires valid cryptographic fulfillment. Escrows may have expiration and reserve restrictions.',
                },
-               'loan': {
+               loan: {
                     configure: `For ${tabLabel}, enter the loan ID or account fields plus amount, payer, deadline, or impairment/default values required by the tab.`,
                     review: 'Confirm loan account, owner, counterparty, principal, payment amount, and status fields.',
                     submit: 'Enable Simulate, review the loan preview, then submit the selected loan action.',
@@ -1115,7 +1364,7 @@ export class AppComponent extends WalletDestinationBase implements OnInit {
                     submit: 'Enable Simulate, then submit or cancel the NFT offer action.',
                     notes: 'NFT offers reserve ledger objects and may require transfer fees or destination authorization.',
                },
-               'firewall': {
+               firewall: {
                     configure: `For ${tabLabel}, enter the firewall configuration, account authorization, or target to create, modify, authorize, or destroy.`,
                     review: 'Confirm account IDs, authorized accounts, rule values, and affected firewall object.',
                     submit: 'Enable Simulate, review the firewall preview, then submit the selected action.',
@@ -1290,6 +1539,8 @@ export class AppComponent extends WalletDestinationBase implements OnInit {
      }
 
      ngOnInit() {
+          document.addEventListener('click', this.captureTransactionAction, true);
+          this.destroyRef.onDestroy(() => document.removeEventListener('click', this.captureTransactionAction, true));
           this.onViewportResize();
           this.activeRouteUrl.set(this.router.url);
           void this.xrplService.getClient().catch(error => {
@@ -1301,6 +1552,7 @@ export class AppComponent extends WalletDestinationBase implements OnInit {
                     this.isNavigating.set(true);
                } else if (event instanceof NavigationEnd || event instanceof NavigationCancel || event instanceof NavigationError) {
                     if (event instanceof NavigationEnd) {
+                         this.cancelTransactionReview();
                          this.txUiService.clearWalletOperationResult();
                          this.inspectorOpen.set(false);
                          this.mobileInspectorOpen.set(false);
@@ -1358,6 +1610,12 @@ export class AppComponent extends WalletDestinationBase implements OnInit {
      @HostListener('document:click', ['$event'])
      onDocumentClick(event: MouseEvent): void {
           const target = event.target as HTMLElement;
+          const optionRow = target.closest<HTMLElement>('.option-toggle-row');
+          const optionHeader = target.closest<HTMLElement>('.option-toggle-row > .options');
+          const isInteractiveOption = target.closest('button, input, textarea, select, a, [role="button"]');
+          if (optionRow && (optionHeader || target === optionRow) && !isInteractiveOption) {
+               optionRow.querySelector<HTMLButtonElement>('.option-toggle-label button')?.click();
+          }
           if (target.closest('.account-selector-wallet-drawer')) return;
           if (!target.closest('.account-selector-wrap') && !target.closest('.account-selector-menu') && !target.closest('.mobile-drawer-actions')) {
                this.closeAccountMenu();
@@ -1378,7 +1636,15 @@ export class AppComponent extends WalletDestinationBase implements OnInit {
 
      @HostListener('document:keydown.escape')
      onEscapeKey(): void {
+          if (this.commandPaletteOpen()) {
+               this.closeCommandPalette();
+               return;
+          }
           this.closeAccountMenu();
+          if (this.transactionReviewOpen()) {
+               this.cancelTransactionReview();
+               return;
+          }
           if (this.walletDrawerPinned()) return;
           if (this.isMobileViewport()) {
                this.mobileWalletDrawerOpen.set(false);

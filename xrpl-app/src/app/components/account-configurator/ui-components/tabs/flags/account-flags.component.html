@@ -5,43 +5,51 @@
                Configuration Templates
           </h4>
 
-          <div class="flex items-center gap-2">
-               <p class="text-secondary">Choose a preset configuration based on your account's primary use case.</p>
-               <button type="button" (click)="toggleConfigTemplatesHelper()" class="text-gray-400 hover:text-gray-600 pb-2">
-                    <ng-icon name="heroQuestionMarkCircle" size="14" />
-               </button>
+          <div class="space-y-2">
+               <div>
+                    <div class="field-label">
+                         <label class="label-primary" for="delegate-authorize">Select Configuration</label>
+                    </div>
+
+                    <div class="flex items-center gap-2">
+                         <p class="text-secondary">Choose a preset configuration based on your account's primary use case.</p>
+                         <button type="button" (click)="toggleConfigTemplatesHelper()" class="text-gray-400 hover:text-gray-600 pb-2">
+                              <ng-icon name="heroQuestionMarkCircle" size="14" />
+                         </button>
+                    </div>
+               </div>
+
+               <div class="template-options">
+                    <label class="template-option">
+                         <input type="radio" name="configurationType" value="holder" [checked]="configurationType() === 'holder'" (change)="selectConfiguration('holder')" class="peer sr-only" />
+                         <lucide-icon name="package" size="18"></lucide-icon>
+                         <span>
+                              <strong>Holder</strong>
+                              <small>Receiving assets</small>
+                         </span>
+                    </label>
+
+                    <label class="template-option">
+                         <input type="radio" name="configurationType" value="exchanger" [checked]="configurationType() === 'exchanger'" (change)="selectConfiguration('exchanger')" class="peer sr-only" />
+                         <lucide-icon name="shuffle" size="18"></lucide-icon>
+                         <span>
+                              <strong>Exchanger</strong>
+                              <small>Trading / liquidity</small>
+                         </span>
+                    </label>
+
+                    <label class="template-option">
+                         <input type="radio" name="configurationType" value="issuer" [checked]="configurationType() === 'issuer'" (change)="selectConfiguration('issuer')" class="peer sr-only" />
+                         <lucide-icon name="tag" size="18"></lucide-icon>
+                         <span>
+                              <strong>Issuer</strong>
+                              <small>Token issuance</small>
+                         </span>
+                    </label>
+               </div>
+
+               <app-field-helper title="Configuration Templates" [items]="configTemplatesHelperItems" [show]="showConfigTemplatesHelper" />
           </div>
-
-          <div class="template-options">
-               <label class="template-option">
-                    <input type="radio" name="configurationType" value="holder" [checked]="configurationType() === 'holder'" (change)="selectConfiguration('holder')" class="peer sr-only" />
-                    <lucide-icon name="package" size="18"></lucide-icon>
-                    <span>
-                         <strong>Holder</strong>
-                         <small>Receiving assets</small>
-                    </span>
-               </label>
-
-               <label class="template-option">
-                    <input type="radio" name="configurationType" value="exchanger" [checked]="configurationType() === 'exchanger'" (change)="selectConfiguration('exchanger')" class="peer sr-only" />
-                    <lucide-icon name="shuffle" size="18"></lucide-icon>
-                    <span>
-                         <strong>Exchanger</strong>
-                         <small>Trading / liquidity</small>
-                    </span>
-               </label>
-
-               <label class="template-option">
-                    <input type="radio" name="configurationType" value="issuer" [checked]="configurationType() === 'issuer'" (change)="selectConfiguration('issuer')" class="peer sr-only" />
-                    <lucide-icon name="tag" size="18"></lucide-icon>
-                    <span>
-                         <strong>Issuer</strong>
-                         <small>Token issuance</small>
-                    </span>
-               </label>
-          </div>
-
-          <app-field-helper title="Configuration Templates" [items]="configTemplatesHelperItems" [show]="showConfigTemplatesHelper" />
      </section>
 
      <section class="workflow-section card-section card-section--divided stack flags-section">
@@ -50,11 +58,18 @@
                Account Flags
           </h4>
 
-          <div class="flex items-center gap-2">
-               <p class="text-secondary">Enable or disable specific features for this account.</p>
-               <button type="button" (click)="toggleAccountFlagsHelper()" class="text-gray-400 hover:text-gray-600 pb-2">
-                    <ng-icon name="heroQuestionMarkCircle" size="14" />
-               </button>
+          <div class="space-y-2">
+               <div>
+                    <div class="field-label">
+                         <label class="label-primary" for="delegate-authorize">Modify Account Flags</label>
+                    </div>
+                    <div class="flex items-center gap-2">
+                         <p class="text-secondary">Enable or disable specific features for this account.</p>
+                         <button type="button" (click)="toggleAccountFlagsHelper()" class="text-gray-400 hover:text-gray-600 pb-2">
+                              <ng-icon name="heroQuestionMarkCircle" size="14" />
+                         </button>
+                    </div>
+               </div>
           </div>
 
           @if(showAccountFlagsHelper()) {
@@ -64,8 +79,7 @@
           }
 
           <div class="flag-groups">
-               @for (group of flagGroups; track group.title) {
-               @if (!group.advanced) {
+               @for (group of flagGroups; track group.title) { @if (!group.advanced) {
                <details class="flag-group regular-group" [attr.aria-labelledby]="'group-' + $index" [open]="regularFlagGroupsOpen().has(group.title)">
                     <summary (click)="toggleRegularFlags($event, group.title)">
                          <span class="flag-group-heading">
@@ -117,8 +131,7 @@
                          }
                     </div>
                </details>
-               }
-               }
+               } }
           </div>
      </section>
 

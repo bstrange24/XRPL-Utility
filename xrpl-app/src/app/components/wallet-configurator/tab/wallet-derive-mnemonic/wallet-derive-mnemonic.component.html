@@ -1,13 +1,14 @@
 @if (walletsViewModelService.activeTab() === 'deriveMnemonic') {
 <div class="card-stack card-stack--flush card-stack--divided">
+     <!-- Derive Mnemonic -->
      <div class="card-section card-section--divided">
-          <div class="stack" style="padding-top: 8px">
+          <div class="stack">
                <!-- Header -->
                <div class="space-y-2">
                     <div class="flex items-center justify-between gap-4">
                          <h4 class="section-heading">
-                              <ng-icon name="heroShieldCheck" class="section-heading-icon-green"></ng-icon>
-                              Recovery Mnemonic
+                              <lucide-icon name="shieldEllipsis" class="section-heading-icon-green"></lucide-icon>
+                              Recovery Mnemonic Details
                          </h4>
 
                          <div class="flex items-center gap-3">
@@ -30,8 +31,16 @@
                          </div>
                     </div>
 
-                    <div class="flex items-center gap-2">
-                         <p class="text-secondary">Enter a valid BIP39 mnemonic phrase ({{ selectedWordCount() }} words). You may type or paste the full phrase.</p>
+                    <div class="space-y-2">
+                         <div>
+                              <div class="field-label" style="margin-top: 1rem">
+                                   <label for="bip39phrase" class="label-primary"> BIP39 mnemonic phrase <span class="text-red-500">*</span> </label>
+                              </div>
+
+                              <div class="flex items-center gap-2">
+                                   <p class="text-secondary">Enter a valid BIP39 mnemonic phrase ({{ selectedWordCount() }} words). You may type or paste the full phrase.</p>
+                              </div>
+                         </div>
                     </div>
                </div>
 
@@ -85,39 +94,38 @@
                </div>
 
                <!-- Info -->
-               <div class="alert-info" style="margin-top: 0; margin-bottom: 0">
+               <div class="alert-info">
                     <ng-icon name="heroInformationCircle" size="18" class="flex-shrink-0 text-blue-600" />
                     <div class="alert-content">
                          <p><strong class="font-semibold">Note:</strong> Mnemonic-derived XRPL wallets always use SECP256K1 encryption.</p>
                     </div>
                </div>
+          </div>
+     </div>
 
-               <!-- Buttons -->
-               <div class="main-button-section" style="margin-top: 0">
-                    @if (hasValidationErrors()) {
-                    <app-error-message [errorMessage]="validationErrorMessage()"></app-error-message>
-                    }
+     <!-- Buttons -->
+     <div class="main-button-section">
+          @if (hasValidationErrors()) {
+          <app-error-message [errorMessage]="validationErrorMessage()"></app-error-message>
+          }
 
-                    <!-- LEFT: primary action -->
-                    <!-- <button type="button" class="btn-blue" (click)="deriveWalletFromMnemonic()" [disabled]="walletsStoreService.buttonLoading().deriveWalletFromMnemonic || walletsUtilService.isAnyButtonLoading || !isMnemonicValid()">{{ walletsStoreService.buttonLoading().deriveWalletFromMnemonic ? 'Processing...' : 'Derive Wallet from Mnemonic' }}</button> -->
-                    <app-button-tooltip [tooltipText]="!isMnemonicValid() ? 'Please enter a valid mnemonic phrase.' : ''">
-                         <button
-                              type="button"
-                              class="btn-blue"
-                              (click)="isMnemonicValid() && !walletsStoreService.buttonLoading().deriveWalletFromMnemonic && !walletsUtilService.isAnyButtonLoading ? deriveWalletFromMnemonic() : null"
-                              [disabled]="false"
-                              [class.opacity-50]="!isMnemonicValid() || walletsStoreService.buttonLoading().deriveWalletFromMnemonic || walletsUtilService.isAnyButtonLoading"
-                              [attr.aria-disabled]="!isMnemonicValid() || walletsStoreService.buttonLoading().deriveWalletFromMnemonic || walletsUtilService.isAnyButtonLoading"
-                         >
-                              {{ walletsStoreService.buttonLoading().deriveWalletFromMnemonic ? 'Processing...' : 'Derive Wallet from Mnemonic' }}
-                         </button>
-                    </app-button-tooltip>
+          <!-- LEFT: primary action -->
+          <app-button-tooltip [tooltipText]="!isMnemonicValid() ? 'Please enter a valid mnemonic phrase.' : ''">
+               <button
+                    type="button"
+                    class="btn-blue"
+                    (click)="isMnemonicValid() && !walletsStoreService.buttonLoading().deriveWalletFromMnemonic && !walletsUtilService.isAnyButtonLoading ? deriveWalletFromMnemonic() : null"
+                    [disabled]="false"
+                    [class.opacity-50]="!isMnemonicValid() || walletsStoreService.buttonLoading().deriveWalletFromMnemonic || walletsUtilService.isAnyButtonLoading"
+                    [attr.aria-disabled]="!isMnemonicValid() || walletsStoreService.buttonLoading().deriveWalletFromMnemonic || walletsUtilService.isAnyButtonLoading"
+               >
+                    {{ walletsStoreService.buttonLoading().deriveWalletFromMnemonic ? 'Processing...' : 'Derive Wallet from Mnemonic' }}
+               </button>
+          </app-button-tooltip>
 
-                    <!-- RIGHT: secondary / utility actions -->
-                    <div class="right-buttons">
-                         <button type="button" class="btn-secondary" (click)="clearMnemonic()">Clear Mnemonic</button>
-                    </div>
-               </div>
+          <!-- RIGHT: secondary / utility actions -->
+          <div class="right-buttons">
+               <button type="button" class="btn-secondary" (click)="clearMnemonic()">Clear Mnemonic</button>
           </div>
      </div>
 </div>

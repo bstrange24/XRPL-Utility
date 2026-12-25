@@ -44,6 +44,7 @@
 </div>
 
 <!-- Optional Fields Toggle -->
+@if (showOptionalFields) {
 <div class="option-toggle-row">
      <div class="options">
           <div class="option-toggle-label">
@@ -62,3 +63,4 @@
      <app-transaction-options-section [activeTab]="'issueCurrency'" [permissionedDomainItems]="permissionedDomainItems()" (optionsValidationChange)="onOptionsValidationChange($event)"></app-transaction-options-section>
      }
 </div>
+}

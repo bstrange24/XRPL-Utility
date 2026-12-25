@@ -39,11 +39,10 @@
           @if (showTransactionOptions()) {
           <ng-content select="[delegateDetails]"></ng-content>
           }
-     </div>
 
-     <!-- Active Options Sections -->
-     @if (showTransactionOptions() && hasAnyOptionEnabled()) {
-     <div class="stack">
+          <!-- Active Options Sections -->
+          @if (showTransactionOptions() && hasAnyOptionEnabled()) {
+          <div class="transaction-options-details stack">
           <!-- Memo Section -->
           @if (xrplTxOptionsStore.isMemoEnabled()) {
           <div class="memo-panel stack">
@@ -212,6 +211,7 @@
                <p class="mt-2 text-xs text-gray-500">Select a ticket sequence number for this transaction</p>
           </div>
           }
+          </div>
+          }
      </div>
-     }
 </ng-container>

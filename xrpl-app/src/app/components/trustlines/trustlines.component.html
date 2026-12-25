@@ -21,11 +21,11 @@
 
           <!-- Form -->
           <form #theForm="ngForm">
-               @if (!hasWallets()) {
+               <!-- @if (!hasWallets()) {
                <div class="mt-3 rounded-xl border border-amber-200 bg-amber-50 p-3" role="status">
                     <p class="text-sm text-amber-800">No wallets exist. Create a wallet before continuing.</p>
                </div>
-               }
+               } -->
                <div class="flex flex-col gap-6 lg:flex-row">
                     <!-- Main Form Area (Left) -->
                     <div class="min-w-0 flex-1">
@@ -75,7 +75,7 @@
 
                                    <!-- Get the computed removal status -->
                                    @if (tab === 'removeTrustline') { @let removalStatus = trustlineViewModelService.canRemoveTrustline(); @if (this.hasWallets() && !removalStatus.canRemove) {
-                                   <div class="mt-3 rounded-xl border border-red-200 bg-red-50 p-3 removal-validation-warning">
+                                   <div class="rounded-xl border border-red-200 bg-red-50 p-3 removal-validation-warning">
                                         <p class="mb-2 text-sm font-semibold text-red-800">Unable to remove trustline:</p>
                                         <ul class="ml-5 list-disc space-y-1 text-sm text-red-700">
                                              @for (reason of removalStatus.reasons; track reason) {
@@ -89,6 +89,7 @@
                                    @if (tab === 'sendCurrency' || tab === 'issueCurrency') {
                                    <app-trustline-issue
                                         [activeTab]="tab"
+                                        [showOptionalFields]="false"
                                         [view]="view"
                                         [destinationItems]="destinationItems()"
                                         [permissionedDomainItems]="permissionedDomainItems()"
@@ -131,6 +132,27 @@
                     </div>
                     }
                </div>
+
+               @if (tab === 'sendCurrency' || tab === 'issueCurrency') {
+               <div class="option-toggle-row">
+                    <div class="options">
+                         <div class="option-toggle-label">
+                              <lucide-icon name="sliders-horizontal" [size]="18" class="option-toggle-icon" />
+                              <button type="button" class="text-sm font-medium text-emerald-600 hover:text-emerald-700" (click)="onOptionalFieldsToggled(!txUiService.wantsOptions())">Include option fields in transaction</button>
+                         </div>
+
+                         <button type="button" (click)="toggleOptionalFieldsHelper()" class="text-gray-400 hover:text-gray-600" title="Include option fields in transaction">
+                              <ng-icon name="heroQuestionMarkCircle" size="14"></ng-icon>
+                         </button>
+                    </div>
+
+                    <app-field-helper title="Optional Fields" [items]="optionalFieldsHelperItems" [show]="showOptionalFieldsHelper" />
+
+                    @if (txUiService.wantsOptions()) {
+                    <app-transaction-options-section [activeTab]="'issueCurrency'" [permissionedDomainItems]="permissionedDomainItems()" (optionsValidationChange)="onOptionsValidationChange($event)"></app-transaction-options-section>
+                    }
+               </div>
+               }
 
                <!-- Transaction Options -->
                @if (tab !== 'addNewIssuers') {

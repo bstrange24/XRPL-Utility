@@ -1,6 +1,11 @@
-:host ::ng-deep .workflow-section.card-section.card-section--divided.stack
-     + .workflow-section.card-section.card-section--divided.stack {
-     border-top: 0 !important;
+:host ::ng-deep .workflow-section.card-section.card-section--divided.stack {
+     padding: 32px !important;
+}
+
+@media (max-width: 767px) {
+     :host ::ng-deep .workflow-section.card-section.card-section--divided.stack {
+          padding: 30px !important;
+     }
 }
 
 :host ::ng-deep app-validation-errors {

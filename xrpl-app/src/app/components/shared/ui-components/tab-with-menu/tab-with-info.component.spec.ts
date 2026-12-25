@@ -138,6 +138,16 @@ describe('TabMenuWithInfoComponent', () => {
 
                expect(component.activeChange.emit).toHaveBeenCalledWith('authorizeMpt');
           });
+
+          it('should navigate tabs with arrow keys', () => {
+               spyOn(component.activeChange, 'emit');
+               const tabButtons = fixture.debugElement.queryAll(By.css('[role="tab"]'));
+               const event = new KeyboardEvent('keydown', { key: 'ArrowRight', bubbles: true });
+               tabButtons[0].nativeElement.dispatchEvent(event);
+
+               expect(component.activeChange.emit).toHaveBeenCalledWith('authorizeMpt');
+               expect(document.activeElement).toBe(tabButtons[1].nativeElement);
+          });
      });
 
      describe('Theme service', () => {

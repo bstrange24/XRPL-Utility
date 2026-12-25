@@ -165,9 +165,9 @@
      grid-column: 1 / -1;
 }
 
-:host ::ng-deep .main-button-section app-validation-errors .alert-error.mb-0 {
+/* :host ::ng-deep .main-button-section app-validation-errors .alert-error.mb-0 {
      margin: 0 0 12px !important;
-}
+} */
 
 :host ::ng-deep .main-button-section app-button-tooltip {
      grid-column: 1;

@@ -1,7 +1,7 @@
 .flags-workflow {
      --workflow-border: var(--border-color);
      --workflow-muted: var(--text-secondary);
-     padding: 0.25rem;
+     /* padding: 0.25rem; */
 }
 
 .flags-workflow>.transaction-section {
@@ -285,7 +285,7 @@
 }
 
 .transaction-section {
-     padding-top: 0.25rem;
+     padding-top: 0;
 }
 
 :host ::ng-deep .transaction-options-panel {

@@ -11,7 +11,8 @@
 :host ::ng-deep app-amm-fields .amm-create-card {
      padding-bottom: 0.5rem;
 }
-:host ::ng-deep app-amm-fields > .card-base {
+
+:host ::ng-deep app-amm-fields>.card-base {
      margin: 0 !important;
      margin-bottom: 0 !important;
      padding: 12px 20px !important;
@@ -22,6 +23,7 @@
      background: transparent !important;
      box-shadow: none !important;
 }
+
 :host-context(.dark) ::ng-deep .card-base {
      border: 0;
      border-top: 1px solid var(--dark-border);
@@ -31,7 +33,7 @@
      box-shadow: none !important;
 }
 
-:host-context(.dark) ::ng-deep app-amm-fields > .card-base {
+:host-context(.dark) ::ng-deep app-amm-fields>.card-base {
      border: 0;
      border-top: 1px solid var(--dark-border);
      border-bottom: 0 !important;
@@ -59,15 +61,15 @@
      grid-column: 1 / -1;
 }
 
-:host ::ng-deep .main-button-section app-validation-errors .alert-error.mb-0 {
+/* :host ::ng-deep .main-button-section app-validation-errors .alert-error.mb-0 {
      margin: 0 0 12px !important;
-}
+} */
 
-:host ::ng-deep .main-button-section > .flex.flex-col.gap-3.sm\:flex-row {
+:host ::ng-deep .main-button-section>.flex.flex-col.gap-3.sm\:flex-row {
      grid-column: 1;
 }
 
-:host ::ng-deep .main-button-section > .flex.items-center.justify-end {
+:host ::ng-deep .main-button-section>.flex.items-center.justify-end {
      grid-column: 2;
 }
 
@@ -76,8 +78,8 @@
           grid-template-columns: 1fr;
      }
 
-     :host ::ng-deep .main-button-section > .flex.flex-col.gap-3.sm\:flex-row,
-     :host ::ng-deep .main-button-section > .flex.items-center.justify-end {
+     :host ::ng-deep .main-button-section>.flex.flex-col.gap-3.sm\:flex-row,
+     :host ::ng-deep .main-button-section>.flex.items-center.justify-end {
           grid-column: 1;
      }
 }

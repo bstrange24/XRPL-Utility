@@ -75,6 +75,46 @@ export class TabMenuWithInfoComponent {
           return this.getTabIconColor(tab);
      }
 
+     selectTab(key: string, event: MouseEvent): void {
+          this.activeChange.emit(key);
+          const target = event.currentTarget as HTMLElement | null;
+          if (window.matchMedia('(max-width: 767px)').matches) {
+               target?.scrollIntoView({ block: 'nearest', inline: 'nearest' });
+          }
+     }
+
+     onTabKeydown(event: KeyboardEvent, currentIndex: number): void {
+          const tabCount = this.tabs().length;
+          if (tabCount < 2) return;
+
+          let nextIndex: number;
+          switch (event.key) {
+               case 'ArrowRight':
+               case 'ArrowDown':
+                    nextIndex = (currentIndex + 1) % tabCount;
+                    break;
+               case 'ArrowLeft':
+               case 'ArrowUp':
+                    nextIndex = (currentIndex - 1 + tabCount) % tabCount;
+                    break;
+               case 'Home':
+                    nextIndex = 0;
+                    break;
+               case 'End':
+                    nextIndex = tabCount - 1;
+                    break;
+               default:
+                    return;
+          }
+
+          event.preventDefault();
+          this.activeChange.emit(this.tabs()[nextIndex].key);
+
+          const tabList = (event.currentTarget as HTMLElement | null)?.parentElement;
+          const buttons = tabList?.querySelectorAll<HTMLButtonElement>('[role="tab"]');
+          buttons?.[nextIndex]?.focus();
+     }
+
      getTabIcon(tab: TabConfig): string {
           if (this.active() === 'impairLoan' && tab.key === 'impairLoan') {
                return this.loanBrokerStoreService.impairmentAction() === 'impair' ? 'heroExclamationCircle' : 'heroCheckCircle';

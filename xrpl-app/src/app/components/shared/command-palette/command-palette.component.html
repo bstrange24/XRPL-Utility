@@ -1,0 +1,35 @@
+<div class="command-palette-backdrop" (click)="closed.emit()">
+     <section class="command-palette" role="dialog" aria-modal="true" aria-labelledby="command-palette-title" (click)="$event.stopPropagation()" (keydown)="onDialogKeydown($event)">
+          <h2 id="command-palette-title" class="sr-only">Search XRPL Utility</h2>
+          <div class="command-palette-input-wrap">
+               <lucide-icon name="search" size="18"></lucide-icon>
+               <input #searchInput id="command-palette-input" type="search" [value]="query()" (input)="updateQuery($event)" placeholder="Search pages, actions, or XRPL features..." autocomplete="off" aria-controls="command-palette-results" aria-expanded="true" />
+               <button type="button" (click)="closed.emit()" aria-label="Close command palette">Esc</button>
+          </div>
+          <div id="command-palette-results" class="command-palette-results" role="listbox" aria-label="Pages and tools">
+               @for (route of results(); track route.path; let index = $index) {
+               <button type="button" role="option" [attr.aria-selected]="activeIndex() === index" [class.active]="activeIndex() === index" (mouseenter)="activeIndex.set(index)" (click)="selected.emit(route.path)">
+                    <span class="command-palette-result-icon">
+                         <lucide-icon name="chevron-right" size="15"></lucide-icon>
+                    </span>
+                    <span class="command-palette-result-copy">
+                         <strong>{{ route.title }}</strong>
+                         <small>{{ route.path }}</small>
+                    </span>
+                    <span class="command-palette-result-category">{{ route.category }}</span>
+               </button>
+               } @empty {
+               <div class="command-palette-empty">
+                    <lucide-icon name="search" size="22"></lucide-icon>
+                    <strong>No matching pages</strong>
+                    <span>Try an XRPL action such as “loan”, “token”, “wallet”, or “review”.</span>
+               </div>
+               }
+          </div>
+          <footer class="command-palette-footer">
+               <span><kbd>↑</kbd><kbd>↓</kbd> Navigate</span>
+               <span><kbd>Enter</kbd> Open</span>
+               <span><kbd>Esc</kbd> Close</span>
+          </footer>
+     </section>
+</div>
