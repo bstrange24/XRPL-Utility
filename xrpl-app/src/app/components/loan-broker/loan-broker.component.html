@@ -5,7 +5,7 @@
 
 <div class="page-content">
      <div>
-          <!-- <app-workflow-stepper page="broker" [activeTab]="tab" [vaultReady]="vaultStoreService.existingVaults().length > 0" [brokerReady]="loanBrokerStoreService.existingBrokers().length > 0" [loanReady]="loanStoreService.existingLoans().length > 0"></app-workflow-stepper> -->
+          <app-workflow-stepper page="broker" [activeTab]="tab" [vaultReady]="vaultStoreService.existingVaults().length > 0" [brokerReady]="loanBrokerStoreService.existingBrokers().length > 0" [loanReady]="loanStoreService.existingLoans().length > 0"></app-workflow-stepper>
           <!-- Menu / Tabs -->
           <app-tab-menu-with-info [tabs]="tabs" [active]="tab" [metaMap]="tabMeta" (activeChange)="setTab($event)"> </app-tab-menu-with-info>
 
@@ -23,8 +23,7 @@
                <app-lending-broker-modify [permissionedDomainItems]="permissionedDomainItems()" (canModifyBrokerChange)="onCanModifyBrokerChange($event)" (validationErrorsChange)="loanBrokerValidationErrors.set($event)" />
                } @else if (tab === 'deleteBroker') {
                <app-lending-broker-delete (canDeleteBrokerChange)="onCanDeleteBrokerChange($event)" (validationErrorsChange)="loanBrokerValidationErrors.set($event)" />
-               } @else if (tab === 'coverDeposit') {
-               @if (loanBrokerStoreService.coverAction() === 'deposit') {
+               } @else if (tab === 'coverDeposit') { @if (loanBrokerStoreService.coverAction() === 'deposit') {
                <app-lending-broker-cover-deposit (canCoverDepositChange)="onCanCoverDepositChange($event)" (validationErrorsChange)="loanBrokerValidationErrors.set($event)" />
                } @else {
                <app-lending-broker-cover-withdraw [currentAddress]="currentAddress()" [destinationSearchQuery]="destinationSearchQuery()" (canCoverWithdrawChange)="onCanCoverWithdrawChange($event)" (validationErrorsChange)="onLoanBrokerValidationErrors($event)" (searchQueryChange)="handleSearchQueryChange($event)" (destinationChange)="handleDestinationChange($event)" (destinationTagChange)="handleDestinationTagChange($event)" />

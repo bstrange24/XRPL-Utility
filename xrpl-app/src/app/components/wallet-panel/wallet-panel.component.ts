@@ -57,6 +57,7 @@ export class WalletPanelComponent extends PerformanceBaseComponent implements On
      public readonly trustlineCurrencyService = inject(TrustlineCurrencyService);
      public readonly themeService = inject(ThemeService);
      private readonly dialogService = inject(DialogService);
+     private readonly elementRef = inject(ElementRef<HTMLElement>);
      isDark = toSignal(this.themeService.darkMode$, { initialValue: false });
 
      ngOnInit() {
@@ -244,7 +245,11 @@ export class WalletPanelComponent extends PerformanceBaseComponent implements On
           this.walletManagerService.startEdit(index);
           const wallet = this.wallets[index];
           this.tempName = wallet.name || `Wallet ${index + 1}`;
-          setTimeout(() => this.nameInput?.nativeElement.focus(), 0);
+          setTimeout(() => {
+               const input = this.nameInput?.nativeElement;
+               input?.focus();
+               input?.select();
+          }, 0);
      }
 
      saveName() {
@@ -288,6 +293,12 @@ export class WalletPanelComponent extends PerformanceBaseComponent implements On
           this.issuerCurrencyInput = '';
           this.groupManagementIndex.set(index);
           if (!this.isWalletExpanded(index)) this.toggleWalletExpansion(index);
+          this.cdr.detectChanges();
+          setTimeout(() => {
+               const select = this.elementRef.nativeElement.querySelector(`#wallet-group-${index}`) as HTMLSelectElement | null;
+               select?.scrollIntoView({ block: 'nearest', inline: 'nearest' });
+               select?.focus();
+          }, 0);
      }
 
      addWalletIssuer(index: number): void {

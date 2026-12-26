@@ -261,16 +261,16 @@ export class AccountDeleteComponent extends WalletDestinationBase implements OnI
           const accountState = this.accountConfiguratorStoreService.getAll();
           const txOptionsState = this.xrplTxOptionsStore.getAll();
 
-          if (!txOptionsState.isSimulateEnabled) {
-               const sourceBalanceXrp = Number(xrpl.dropsToXrp(String(env.accountInfo?.result?.account_data?.Balance ?? '0')));
-               const reserveIncXrp = Number(env.serverInfo?.result?.info?.reserve_inc_xrp ?? env.serverInfo?.result?.info?.validated_ledger?.reserve_inc_xrp ?? 0.2);
-               const remainingXrp = Math.max(0, sourceBalanceXrp - reserveIncXrp);
-               const confirmed = await this.dialogService.confirm(`Wallet: ${wallet?.name || wallet?.classicAddress || 'Selected wallet'}\nDestination: ${destination}\nRemaining XRP: approximately ${remainingXrp.toFixed(6)} XRP\nDeletion fee: ${reserveIncXrp.toFixed(6)} XRP\n\nThis permanently removes the account ledger state and cannot be undone.`, 'Confirm Permanent Account Deletion');
-               if (!confirmed) {
-                    this.toastService.info('Account deletion cancelled.', AppConstants.TOAST.INFO);
-                    return;
-               }
-          }
+          // if (!txOptionsState.isSimulateEnabled) {
+          // const sourceBalanceXrp = Number(xrpl.dropsToXrp(String(env.accountInfo?.result?.account_data?.Balance ?? '0')));
+          // const reserveIncXrp = Number(env.serverInfo?.result?.info?.reserve_inc_xrp ?? env.serverInfo?.result?.info?.validated_ledger?.reserve_inc_xrp ?? 0.2);
+          // const remainingXrp = Math.max(0, sourceBalanceXrp - reserveIncXrp);
+          // const confirmed = await this.dialogService.confirm(`Wallet: ${wallet?.name || wallet?.classicAddress || 'Selected wallet'}\nDestination: ${destination}\nRemaining XRP: approximately ${remainingXrp.toFixed(6)} XRP\nDeletion fee: ${reserveIncXrp.toFixed(6)} XRP\n\nThis permanently removes the account ledger state and cannot be undone.`, 'Confirm Permanent Account Deletion');
+          // if (!confirmed) {
+          //      this.toastService.info('Account deletion cancelled.', AppConstants.TOAST.INFO);
+          //      return;
+          // }
+          // }
 
           const config: AccountDeleteConfig = {
                accountDelete: accountDeleteState,

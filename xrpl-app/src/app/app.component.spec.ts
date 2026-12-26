@@ -571,7 +571,7 @@ describe('AppComponent', () => {
      });
 
      describe('Transaction builder UX', () => {
-          const addActionForm = (buttonClass = 'btn-primary') => {
+          const addActionForm = (buttonClass = 'btn-primary', actionContainerClass = 'main-button-section') => {
                const form = document.createElement('form');
                form.className = 'audit-transaction-form';
 
@@ -584,7 +584,7 @@ describe('AppComponent', () => {
                field.append(label, input);
 
                const actions = document.createElement('div');
-               actions.className = 'main-button-section';
+               actions.className = actionContainerClass;
                const button = document.createElement('button');
                button.type = 'button';
                button.className = buttonClass;
@@ -671,6 +671,77 @@ describe('AppComponent', () => {
                tick();
                expect(originalAction).toHaveBeenCalledTimes(1);
           }));
+
+          it('reviews NFT minter actions outside the main action bar', () => {
+               const { button } = addActionForm('btn-primary', 'minter-actions');
+               const originalAction = jasmine.createSpy('minterAction');
+               button.addEventListener('click', originalAction);
+
+               button.dispatchEvent(new MouseEvent('click', { bubbles: true, cancelable: true }));
+               fixture.detectChanges();
+
+               expect(component.transactionReviewOpen()).toBeTrue();
+               expect(component.transactionReviewAction()).toBe('Submit Transaction');
+               expect(originalAction).not.toHaveBeenCalled();
+          });
+
+          it('does not review read-only credential verification', () => {
+               const { button } = addActionForm('btn-amber');
+               button.textContent = 'Verify Credential';
+               const originalAction = jasmine.createSpy('verifyAction');
+               button.addEventListener('click', originalAction);
+
+               button.dispatchEvent(new MouseEvent('click', { bubbles: true, cancelable: true }));
+               fixture.detectChanges();
+
+               expect(component.transactionReviewOpen()).toBeFalse();
+               expect(originalAction).toHaveBeenCalledTimes(1);
+          });
+
+          it('includes accepted credential details in the transaction review', () => {
+               const form = document.createElement('form');
+               form.className = 'audit-transaction-form';
+               const entry = document.createElement('div');
+               entry.className = 'credential-entry';
+
+               const issuer = document.createElement('input');
+               issuer.setAttribute('formcontrolname', 'issuer');
+               issuer.value = 'rIssuerAddress';
+
+               const credentialType = document.createElement('input');
+               credentialType.setAttribute('formcontrolname', 'credentialType');
+               credentialType.value = 'KYC-Level2';
+
+               entry.append(issuer, credentialType);
+               form.append(entry);
+               const workspace = fixture.nativeElement.querySelector('.workspace-main .overflow-auto') || fixture.nativeElement;
+               workspace.append(form);
+
+               const review = (component as any).collectTransactionReviewFields();
+
+               expect(review.fields).toContain({
+                    label: 'Credential 1',
+                    value: 'Issuer: rIssuerAddress · Type: KYC-Level2',
+               });
+          });
+
+          it('labels Deposit Auth addresses for Set Deposit Authorization only', () => {
+               const form = document.createElement('form');
+               form.className = 'audit-transaction-form';
+               const input = document.createElement('input');
+               input.placeholder = 'r...';
+               input.value = 'rDepositAuthAddress';
+               form.append(input);
+               const workspace = fixture.nativeElement.querySelector('.workspace-main .overflow-auto') || fixture.nativeElement;
+               workspace.append(form);
+
+               expect((component as any).collectTransactionReviewFields('Set Deposit Authorization').fields).toEqual([
+                    { label: 'Deposit Auth Address', value: 'rDepositAuthAddress' },
+               ]);
+               expect((component as any).collectTransactionReviewFields('Remove Deposit Authorization').fields).toEqual([
+                    { label: 'r...', value: 'rDepositAuthAddress' },
+               ]);
+          });
 
           it('keeps inspector review state when transaction review is cancelled', () => {
                component.inspectorReviewFields.set([{ label: 'Amount', value: '10' }]);

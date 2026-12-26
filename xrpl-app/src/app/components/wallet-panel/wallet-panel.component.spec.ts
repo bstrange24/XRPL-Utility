@@ -1,5 +1,5 @@
 import { ComponentFixture, TestBed, fakeAsync, tick } from '@angular/core/testing';
-import { Component, Input, signal } from '@angular/core';
+import { Component, ElementRef, Input, signal } from '@angular/core';
 import { BehaviorSubject } from 'rxjs';
 import { CdkDragDrop } from '@angular/cdk/drag-drop';
 import { provideNoopAnimations } from '@angular/platform-browser/animations';
@@ -874,6 +874,21 @@ describe('WalletPanelComponent', () => {
                expect(component.tempName).toBe('Wallet 1');
           });
 
+          it('should focus and select the existing wallet name when editing starts', fakeAsync(() => {
+               const input = document.createElement('input');
+               input.value = 'Wallet 1';
+               component.nameInput = new ElementRef(input);
+               spyOn(input, 'focus');
+               spyOn(input, 'select');
+
+               component.editName(0);
+               tick();
+
+               expect(input.focus).toHaveBeenCalled();
+               expect(input.select).toHaveBeenCalled();
+               expect(input.value).toBe('Wallet 1');
+          }));
+
           it('should save the edited wallet name', () => {
                component.tempName = 'Updated Wallet';
 
@@ -1111,6 +1126,17 @@ describe('WalletPanelComponent', () => {
                expect(component.issuerManagementIndex()).toBeNull();
                expect(component.isWalletExpanded(0)).toBeTrue();
           });
+
+          it('should focus the group select when group management opens', fakeAsync(() => {
+               component.toggleGroupManagement(0);
+               refreshView();
+               tick();
+
+               const select = fixture.nativeElement.querySelector('#wallet-group-0') as HTMLSelectElement;
+
+               expect(select).toBeTruthy();
+               expect(document.activeElement).toBe(select);
+          }));
 
           it('should close group management when toggled for the same wallet', () => {
                component.groupManagementIndex.set(0);

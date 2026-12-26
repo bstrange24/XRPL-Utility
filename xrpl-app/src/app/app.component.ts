@@ -265,7 +265,7 @@ export class AppComponent extends WalletDestinationBase implements OnInit {
           }
           if (button.closest('.transaction-review-dialog')) return;
 
-          const actionContainer = button.closest('.main-button-section, .workflow-actions, .metadata-actions, .change-summary, .button-row');
+          const actionContainer = button.closest('.main-button-section, .workflow-actions, .metadata-actions, .minter-actions, .change-summary, .button-row');
           const primaryAction = button.matches('.btn-primary, .btn-green, .btn-red, .btn-blue, .btn-amber');
           const legacyAction = Boolean(button.closest('.button-row') && !/clear|reset|back|close/i.test(button.textContent || ''));
           if (!actionContainer || (!primaryAction && !legacyAction)) return;
@@ -273,13 +273,13 @@ export class AppComponent extends WalletDestinationBase implements OnInit {
           if (this.transactionReviewOpen()) return;
 
           const action = (button.textContent || 'Submit transaction').replace(/\s+/g, ' ').trim();
-          if (/^clear\b|generate wallet|refresh all wallets|generate from family seed|generate from mnemonic|generate from secret numbers|remove custom wallet|derive wallet from secret numbers|derive wallet from mnemonic|derive wallet from family seed|^generate condition$|^generate claim signature$/i.test(action)) return;
+          if (/^clear\b|run create liquidity|verify credentials?|run fund wallets|generate wallet|refresh all wallets|generate from family seed|generate from mnemonic|generate from secret numbers|remove custom wallet|derive wallet from secret numbers|derive wallet from mnemonic|derive wallet from family seed|^generate condition$|^generate claim signature$/i.test(action)) return;
 
           event.preventDefault();
           event.stopPropagation();
           event.stopImmediatePropagation();
 
-          const summary = this.collectTransactionReviewFields();
+          const summary = this.collectTransactionReviewFields(action);
           this.pendingTransactionButton = button;
           this.transactionReviewAction.set(action);
           this.transactionReviewAccount.set(this.currentWallet()?.name || this.accountMenuSelectedName() || 'Selected account');
@@ -296,7 +296,7 @@ export class AppComponent extends WalletDestinationBase implements OnInit {
           setTimeout(() => document.querySelector<HTMLButtonElement>('.transaction-review-close')?.focus(), 0);
      };
 
-     private collectTransactionReviewFields(): { fields: Array<{ label: string; value: string }>; hiddenFieldCount: number } {
+     private collectTransactionReviewFields(action = ''): { fields: Array<{ label: string; value: string }>; hiddenFieldCount: number } {
           const form = document.querySelector<HTMLElement>('.workspace-main form');
           if (!form) return { fields: [], hiddenFieldCount: 0 };
 
@@ -304,13 +304,36 @@ export class AppComponent extends WalletDestinationBase implements OnInit {
           const fields: Array<{ label: string; value: string }> = [];
           let hiddenFieldCount = 0;
 
+          const permissionedDomainAction = form.querySelector<HTMLElement>('[aria-label="Permissioned Domain action"] [aria-checked="true"]')?.textContent?.replace(/\s+/g, ' ').trim();
+          if (permissionedDomainAction) {
+               fields.push({ label: 'Domain Action', value: permissionedDomainAction });
+          }
+
+          form.querySelectorAll<HTMLElement>('.credential-entry').forEach((entry, index) => {
+               const issuer = entry.querySelector<HTMLInputElement>('input[formcontrolname="issuer"]')?.value.trim();
+               const credentialType = entry.querySelector<HTMLInputElement>('input[formcontrolname="credentialType"]')?.value.trim();
+               if (!issuer || !credentialType) return;
+
+               if (!entry.checkVisibility()) {
+                    hiddenFieldCount += 1;
+                    return;
+               }
+
+               fields.push({
+                    label: `Credential ${index + 1}`,
+                    value: `Issuer: ${issuer} · Type: ${credentialType}`,
+               });
+          });
+
           form.querySelectorAll<HTMLInputElement | HTMLSelectElement | HTMLTextAreaElement>('input, select, textarea').forEach(control => {
                if (control.disabled || control.type === 'hidden') return;
                if (control.closest('.main-button-section, .workflow-actions, .metadata-actions')) return;
+               if (control.closest('.credential-entry')) return;
 
                const fieldContainer = control.closest<HTMLElement>('.space-y-2, .field-stack, .form-group, .side-by-side-fields > div, .three-column-fields > div');
                const localLabel = fieldContainer?.querySelector<HTMLLabelElement>('label')?.textContent?.replace(/\s+/g, ' ').trim();
-               const label = control.labels?.[0]?.textContent?.replace(/\s+/g, ' ').trim() || localLabel || control.getAttribute('aria-label')?.trim() || control.getAttribute('placeholder')?.trim() || control.name || control.id;
+               const rawLabel = control.labels?.[0]?.textContent?.replace(/\s+/g, ' ').trim() || localLabel || control.getAttribute('aria-label')?.trim() || control.getAttribute('placeholder')?.trim() || control.name || control.id;
+               const label = (action === 'Set Deposit Authorization' || action === 'Remove Deposit Authorization') && rawLabel === 'r...' ? 'Deposit Auth Address' : rawLabel;
                if (!label || sensitivePattern.test(label)) return;
 
                let value: string;
@@ -323,6 +346,7 @@ export class AppComponent extends WalletDestinationBase implements OnInit {
                     value = control.value.trim();
                }
                if (!value) return;
+               if (control.closest('.credential-adder') && fields.some(field => field.label.startsWith('Credential ') && field.value.includes(value))) return;
 
                if (!control.checkVisibility()) {
                     hiddenFieldCount += 1;

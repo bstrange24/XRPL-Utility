@@ -665,6 +665,20 @@ html body .transaction-raw-json {
      border-radius: var(--builder-radius-md);
 }
 
+html.dark body app-transaction-previewer .raw-toggle-row,
+html.dark body app-transaction-results .raw-toggle-row {
+     border: 0 !important;
+     background: var(--dark-surface-soft) !important;
+     background-color: var(--dark-surface-soft) !important;
+}
+
+html.dark body app-transaction-previewer .raw-toggle-row>button,
+html.dark body app-transaction-results .raw-toggle-row>button {
+     border: 0 !important;
+     background: var(--dark-surface-soft) !important;
+     background-color: var(--dark-surface-soft) !important;
+}
+
 html body .main-button-section,
 html body .workflow-actions,
 html body .metadata-actions,

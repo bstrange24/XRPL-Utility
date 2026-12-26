@@ -203,7 +203,7 @@
                                                             }
                                                        </span>
                                                        <div class="wallet-actions-row ml-auto">
-                                                            <button (click)="toggleGroupManagement(i); $event.stopPropagation()" [title]="groupManagementIndex() === i ? 'Close wallet group management' : 'Manage wallet group'" [attr.aria-label]="groupManagementIndex() === i ? 'Close wallet group management' : 'Manage wallet group'" class="wallet-action-button" [class.text-blue-700]="!isDark()" [class.text-blue-300]="isDark()">
+                                                            <button type="button" (click)="toggleGroupManagement(i); $event.stopPropagation()" [title]="groupManagementIndex() === i ? 'Close wallet group management' : 'Manage wallet group'" [attr.aria-label]="groupManagementIndex() === i ? 'Close wallet group management' : 'Manage wallet group'" [attr.aria-expanded]="groupManagementIndex() === i" [attr.aria-controls]="'wallet-group-management-' + i" class="wallet-action-button" [class.text-blue-700]="!isDark()" [class.text-blue-300]="isDark()">
                                                                  <lucide-icon name="folder" size="14" />
                                                             </button>
                                                             <button (click)="toggleIssuerManagement(i); $event.stopPropagation()" [title]="issuerManagementIndex() === i ? 'Close IOU management' : 'Manage wallet IOUs'" [attr.aria-label]="issuerManagementIndex() === i ? 'Close IOU management' : 'Manage wallet IOUs'" class="wallet-action-button" [class.text-amber-700]="!isDark()" [class.text-amber-300]="isDark()">
@@ -262,7 +262,7 @@
                               @if (isWalletExpanded(i)) {
                               <div class="p-4 pt-0 border-t mt-2" [class.border-gray-100]="!isDark()" [class.border-gray-700]="isDark()">
                                    @if (groupManagementIndex() === i) {
-                                   <div class="mb-3 rounded-xl border p-3 mt-3" [class.border-gray-200]="!isDark()" [class.border-gray-700]="isDark()" [class.bg-white]="!isDark()" [class.bg-gray-800]="isDark()" (click)="$event.stopPropagation()">
+                                   <div [id]="'wallet-group-management-' + i" class="mb-3 rounded-xl border p-3 mt-3" [class.border-gray-200]="!isDark()" [class.border-gray-700]="isDark()" [class.bg-white]="!isDark()" [class.bg-gray-800]="isDark()" (click)="$event.stopPropagation()">
                                         <div class="flex items-center justify-between gap-2">
                                              <span class="text-sm font-semibold" [class.text-gray-900]="!isDark()" [class.text-gray-100]="isDark()">Manage wallet group</span>
                                              <button type="button" (click)="toggleGroupManagement(i)" class="rounded p-1 text-xs" [class.text-gray-500]="!isDark()" [class.text-gray-400]="isDark()" aria-label="Close wallet group management">Close</button>
