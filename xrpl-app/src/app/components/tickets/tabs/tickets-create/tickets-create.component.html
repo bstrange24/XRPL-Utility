@@ -3,7 +3,7 @@
      <div class="card-section card-section--divided">
           <div class="stack">
                <h4 class="section-heading">
-                    <ng-icon name="heroTicket" class="section-heading-icon-green"></ng-icon>
+                    <ng-icon name="heroTicket" size="20" class="section-heading-icon-green"></ng-icon>
                     Ticket Details
                </h4>
 
@@ -40,7 +40,7 @@
                                    placeholder="e.g. 11"
                               />
                               <app-input-icons [isValid]="amountValidatorService.isTicketCreateAmountValid()" [isInvalid]="amountValidatorService.isTicketCreateAmountInvalid()" [showClear]="!!xrplTxOptionsStore.ticketCountField()" (clear)="this.xrplTxOptionsStore.setField('ticketCountField', '')" />
-                              </div>
+                         </div>
 
                          <app-field-helper title="Number of Tickets" [items]="ticketCountHelperItems" [show]="showTicketCountHelper" />
                     </div>

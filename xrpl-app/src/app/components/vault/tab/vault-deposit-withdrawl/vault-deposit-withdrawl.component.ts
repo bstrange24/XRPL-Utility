@@ -142,8 +142,7 @@ export class VaultDepositWithdrawComponent {
                const address = this.currentAddress();
                if (address) {
                     this.vaultCacheService.setWalletAddress(address);
-                    if (this.vaultStoreService.vaultAction() === 'withdraw' &&
-                         !this.vaultStoreService.destination()) {
+                    if (this.vaultStoreService.vaultAction() === 'withdraw' && !this.vaultStoreService.destination()) {
                          this.vaultStoreService.setField('destination', address);
                          this.vaultViewModelService.selectedDestinationAddress.set(address);
                     }
@@ -380,8 +379,7 @@ export class VaultDepositWithdrawComponent {
                const holderVaults = allVaults.filter(vault => {
                     if (vault.isParticipating === true) return true;
                     if (vault.Shares && Array.isArray(vault.Shares)) {
-                         const isShareHolder = vault.Shares.some((share: any) =>
-                              String(share.Holder || share.Account || '').toLowerCase() === normalizedAddress);
+                         const isShareHolder = vault.Shares.some((share: any) => String(share.Holder || share.Account || '').toLowerCase() === normalizedAddress);
                          if (isShareHolder) return true;
                     }
                     const owner = vault.owner || vault.Account || vault.Owner;
@@ -415,14 +413,15 @@ export class VaultDepositWithdrawComponent {
                               label: `Vault ${vaultId.slice(0, 8)}... - ${amount}`,
                               secondaryLabel: `Owner: ${shortOwner}`,
                               display: `${amount} (${shortOwner})`,
-                               detailFields: this.vaultStoreService.vaultAction() === 'withdraw'
-                                    ? [
-                                         { label: 'Vault ID', value: vaultId },
-                                         { label: 'Vault Owner', value: owner },
-                                         { label: 'Deposited by You', value: this.formatSelectedVaultBalance(this.selectedVaultDepositedRaw(manuallyFetched), manuallyFetched.Asset || manuallyFetched.SendMax) },
-                                         { label: 'Available to Withdraw', value: this.formatSelectedVaultBalance(this.selectedVaultAvailableBalanceRaw(manuallyFetched), manuallyFetched.Asset || manuallyFetched.SendMax) },
-                                    ]
-                                    : [],
+                              detailFields:
+                                   this.vaultStoreService.vaultAction() === 'withdraw'
+                                        ? [
+                                               { label: 'Vault ID', value: vaultId },
+                                               { label: 'Vault Owner', value: owner },
+                                               { label: 'Deposited by You', value: this.formatSelectedVaultBalance(this.selectedVaultDepositedRaw(manuallyFetched), manuallyFetched.Asset || manuallyFetched.SendMax) },
+                                               { label: 'Available to Withdraw', value: this.formatSelectedVaultBalance(this.selectedVaultAvailableBalanceRaw(manuallyFetched), manuallyFetched.Asset || manuallyFetched.SendMax) },
+                                          ]
+                                        : [],
                          };
                     }
                }
@@ -436,12 +435,8 @@ export class VaultDepositWithdrawComponent {
           const existingFields = (item as any).detailFields ?? [];
           const asset = vault.Asset || vault.SendMax;
           return {
-                ...item,
-                detailFields: [
-                     ...existingFields,
-                     { label: 'Deposited by You', value: this.selectedVaultDepositedBalance() },
-                     { label: 'Available to Withdraw', value: this.selectedVaultAvailableBalanceWithUnit() },
-                ],
+               ...item,
+               detailFields: [...existingFields, { label: 'Deposited by You', value: this.selectedVaultDepositedBalance() }, { label: 'Available to Withdraw', value: this.selectedVaultAvailableBalanceWithUnit() }],
           };
      }
 
@@ -472,10 +467,10 @@ export class VaultDepositWithdrawComponent {
      public onVaultSelected(item: SelectItem | null) {
           this.isVaultSelectorTouched.set(true);
           this.isFormDirty.set(true);
-           if (!item) {
-                this.vaultSearchQuery.set('');
-                this.vaultSearchInteracted.set(false);
-           }
+          if (!item) {
+               this.vaultSearchQuery.set('');
+               this.vaultSearchInteracted.set(false);
+          }
           this.manualVaultEntry.set(false);
           this.vaultStoreService.setField('manualVaultId', '');
 
@@ -534,14 +529,8 @@ export class VaultDepositWithdrawComponent {
 
           const asset = vault.Asset || vault.SendMax;
           const shareId = vault.shareMPTID || '';
-          const heldShareMpt = shareId
-               ? this.mptStoreService.existingMpts().find((mpt: any) =>
-                    [mpt.mpt_issuance_id, mpt.MPTokenIssuanceID, mpt.id].some(id => id && String(id) === String(shareId))
-               )
-               : null;
-          const available = vault.isParticipating === true
-               ? vault.mySharesBalance ?? heldShareMpt?.MPTAmount ?? heldShareMpt?.balance ?? heldShareMpt?.amount ?? '0'
-               : vault.AssetsAvailable ?? parseFloat(vault.AssetsTotal || '0') - parseFloat(vault.AssetsWithdrawn || '0');
+          const heldShareMpt = shareId ? this.mptStoreService.existingMpts().find((mpt: any) => [mpt.mpt_issuance_id, mpt.MPTokenIssuanceID, mpt.id].some(id => id && String(id) === String(shareId))) : null;
+          const available = vault.isParticipating === true ? (vault.mySharesBalance ?? heldShareMpt?.MPTAmount ?? heldShareMpt?.balance ?? heldShareMpt?.amount ?? '0') : (vault.AssetsAvailable ?? parseFloat(vault.AssetsTotal || '0') - parseFloat(vault.AssetsWithdrawn || '0'));
           return this.toAssetUnits(available, asset);
      }
 
@@ -564,23 +553,15 @@ export class VaultDepositWithdrawComponent {
           }
 
           const shares = Array.isArray(vault.Shares) ? vault.Shares : [];
-          const matchingShare = shares.find((share: any) =>
-               String(share.Account || share.Holder || '').toLowerCase() === currentAddress
-          );
+          const matchingShare = shares.find((share: any) => String(share.Account || share.Holder || '').toLowerCase() === currentAddress);
           return String(matchingShare?.MPTAmount ?? matchingShare?.Amount ?? matchingShare?.Assets ?? '0');
      }
 
      private selectedVaultAvailableBalanceRaw(vault: any): string {
           const asset = vault.Asset || vault.SendMax;
           const shareId = vault.shareMPTID || vault.ShareMPTID || '';
-          const heldShareMpt = shareId
-               ? this.mptStoreService.existingMpts().find((mpt: any) =>
-                    [mpt.mpt_issuance_id, mpt.MPTokenIssuanceID, mpt.id].some(id => id && String(id) === String(shareId))
-               )
-               : null;
-          return String(vault.isParticipating === true
-               ? vault.mySharesBalance ?? heldShareMpt?.MPTAmount ?? heldShareMpt?.balance ?? heldShareMpt?.amount ?? '0'
-               : vault.AssetsAvailable ?? Math.max(0, parseFloat(vault.AssetsTotal || '0') - parseFloat(vault.AssetsWithdrawn || '0')).toString());
+          const heldShareMpt = shareId ? this.mptStoreService.existingMpts().find((mpt: any) => [mpt.mpt_issuance_id, mpt.MPTokenIssuanceID, mpt.id].some(id => id && String(id) === String(shareId))) : null;
+          return String(vault.isParticipating === true ? (vault.mySharesBalance ?? heldShareMpt?.MPTAmount ?? heldShareMpt?.balance ?? heldShareMpt?.amount ?? '0') : (vault.AssetsAvailable ?? Math.max(0, parseFloat(vault.AssetsTotal || '0') - parseFloat(vault.AssetsWithdrawn || '0')).toString()));
      }
 
      private formatSelectedVaultBalance(raw: string, asset: any): string {
@@ -754,17 +735,20 @@ export class VaultDepositWithdrawComponent {
 
           const selectedVault = this.getSelectedVault();
           if (!selectedVault) {
-               this.toastService.error('Select a vault before authorizing an MPT.', AppConstants.TOAST.ERROR);
+               // this.toastService.error('Select a vault before authorizing an MPT.', AppConstants.TOAST.ERROR);
+               this.txUiService.reportValidationError('Select a vault before authorizing an MPT.');
                return;
           }
 
           const asset = selectedVault.Asset || selectedVault.SendMax;
           if (!asset?.mpt_issuance_id) {
-               this.toastService.error('The selected vault does not have an MPT asset.', AppConstants.TOAST.ERROR);
+               // this.toastService.error('The selected vault does not have an MPT asset.', AppConstants.TOAST.ERROR);
+               this.txUiService.reportValidationError('The selected vault does not have an MPT asset.');
                return;
           }
           if (this.isCurrentWalletMptIssuer()) {
-               this.toastService.error('The MPT issuer cannot hold its own issuance. Select a different holder wallet to authorize it.', AppConstants.TOAST.ERROR);
+               // this.toastService.error('The MPT issuer cannot hold its own issuance. Select a different holder wallet to authorize it.', AppConstants.TOAST.ERROR);
+               this.txUiService.reportValidationError('The MPT issuer cannot hold its own issuance. Select a different holder wallet to authorize it.');
                return;
           }
 
@@ -772,7 +756,8 @@ export class VaultDepositWithdrawComponent {
           try {
                const wallet = this.walletManagerService.getSelectedWallet();
                if (!wallet) {
-                    this.toastService.error('No wallet selected', AppConstants.TOAST.ERROR);
+                    // this.toastService.error('No wallet selected', AppConstants.TOAST.ERROR);
+                    this.txUiService.reportValidationError('No wallet selected');
                     return;
                }
                const env = await this.txEnvironmentService.prepareTxEnvironmentWithWallet(wallet, {
@@ -816,7 +801,8 @@ export class VaultDepositWithdrawComponent {
                };
                const result = await this.mptOrchestratorService.executeMptTx('authorizeMpt', config);
                if (!result.success) {
-                    this.toastService.error(result.error || 'Failed to authorize this MPT.', AppConstants.TOAST.ERROR);
+                    // this.toastService.error(result.error || 'Failed to authorize this MPT.', AppConstants.TOAST.ERROR);
+                    this.txUiService.reportValidationError(result.error || 'Failed to authorize this MPT.');
                     return;
                }
 
@@ -825,7 +811,8 @@ export class VaultDepositWithdrawComponent {
                }
           } catch (error) {
                console.error('Failed to authorize MPT:', error);
-               this.toastService.error(error instanceof Error ? error.message : 'Failed to authorize MPT.', AppConstants.TOAST.ERROR);
+               // this.toastService.error(error instanceof Error ? error.message : 'Failed to authorize MPT.', AppConstants.TOAST.ERROR);
+               this.txUiService.reportValidationError(error instanceof Error ? error.message : 'Failed to authorize MPT.');
           } finally {
                this.isAuthorizingMpt.set(false);
           }
@@ -895,9 +882,7 @@ export class VaultDepositWithdrawComponent {
 
           const action = this.vaultStoreService.vaultAction();
           const ledgerVault = selectedVault.result?.vault ?? selectedVault;
-          const phaseDate = action === 'withdraw'
-               ? ledgerVault.RedemptionDate ?? ledgerVault.redemptionDate
-               : ledgerVault.SubscriptionDate ?? ledgerVault.subscriptionDate;
+          const phaseDate = action === 'withdraw' ? (ledgerVault.RedemptionDate ?? ledgerVault.redemptionDate) : (ledgerVault.SubscriptionDate ?? ledgerVault.subscriptionDate);
           if (phaseDate === undefined || phaseDate === null) return dateError;
 
           const countdown = this.countdownToRipple(Number(phaseDate));
@@ -969,7 +954,7 @@ export class VaultDepositWithdrawComponent {
                if (this.vaultFetchError()) {
                     errors.push(this.vaultFetchError()!);
                } else if (this.isVaultIdInvalid()) {
-                     errors.push('Vault ID must be hexadecimal and at least 10 characters.');
+                    errors.push('Vault ID must be hexadecimal and at least 10 characters.');
                }
           }
 

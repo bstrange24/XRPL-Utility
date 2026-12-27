@@ -66,11 +66,7 @@ export class WalletPanelComponent extends PerformanceBaseComponent implements On
 
      readonly editingIndex = this.walletManagerService.isEditing.bind(this.walletManagerService);
      readonly walletGroups = this.walletManagerService.groups;
-     readonly sortedWalletGroups = computed(() =>
-          [...this.walletManagerService.groups()].sort((a, b) =>
-               a.name.localeCompare(b.name, undefined, { sensitivity: 'base', numeric: true })
-          )
-     );
+     readonly sortedWalletGroups = computed(() => [...this.walletManagerService.groups()].sort((a, b) => a.name.localeCompare(b.name, undefined, { sensitivity: 'base', numeric: true })));
      expandedWallets = signal<Set<number>>(new Set());
      isWalletPanelExpanded = signal(true);
      readonly walletSearch = signal('');
@@ -107,15 +103,15 @@ export class WalletPanelComponent extends PerformanceBaseComponent implements On
           this.dragRequested.emit(event);
      }
 
-     private readonly _hasWalletsEffect = effect(() => {
-          if (this.walletManagerService.hasWallets()) {
-               this.txUiService.clearWarning?.();
-          } else {
-               this.txUiService.setWarning('No wallets exist. Create a new wallet before continuing.');
-               this.txUiService.setError('');
-               this.txUiService.setInfoMessage('');
-          }
-     });
+     // private readonly _hasWalletsEffect = effect(() => {
+     //      if (this.walletManagerService.hasWallets()) {
+     //           this.txUiService.clearWarning?.();
+     //      } else {
+     //           this.txUiService.setWarning('No wallets exist. Create a new wallet before continuing.');
+     //           this.txUiService.setError('');
+     //           this.txUiService.setInfoMessage('');
+     //      }
+     // });
 
      readonly safeWarningMessage = computed(() => this.txUiService.warningMessage?.replaceAll('<', '&lt;').replaceAll('>', '&gt;') ?? '');
 
@@ -125,17 +121,17 @@ export class WalletPanelComponent extends PerformanceBaseComponent implements On
           const sortedGroups = [...groups].sort((a, b) => a.name.localeCompare(b.name, undefined, { sensitivity: 'base', numeric: true }));
           const selectedIndex = this.walletManagerService.selectedIndex();
           const selectedWallet = wallets[selectedIndex];
-           const query = this.walletSearch().trim().toLowerCase();
-           const items = wallets
-                .map((wallet, index) => ({ wallet, index }))
-                .filter(({ wallet }) => {
-                     if (!query) return true;
-                     const name = (wallet.name || '').toLowerCase();
-                     const address = (wallet.address || wallet.classicAddress || '').toLowerCase();
-                     const seed = (wallet.seed || '').toLowerCase();
-                     const groupName = (groups.find(group => group.id === wallet.groupId)?.name || 'Ungrouped').toLowerCase();
-                     return name.includes(query) || address.includes(query) || seed.includes(query) || groupName.includes(query);
-                });
+          const query = this.walletSearch().trim().toLowerCase();
+          const items = wallets
+               .map((wallet, index) => ({ wallet, index }))
+               .filter(({ wallet }) => {
+                    if (!query) return true;
+                    const name = (wallet.name || '').toLowerCase();
+                    const address = (wallet.address || wallet.classicAddress || '').toLowerCase();
+                    const seed = (wallet.seed || '').toLowerCase();
+                    const groupName = (groups.find(group => group.id === wallet.groupId)?.name || 'Ungrouped').toLowerCase();
+                    return name.includes(query) || address.includes(query) || seed.includes(query) || groupName.includes(query);
+               });
 
           const sortWalletItems = (sectionItems: WalletDisplayItem[]) =>
                [...sectionItems].sort((a, b) => {
@@ -165,7 +161,7 @@ export class WalletPanelComponent extends PerformanceBaseComponent implements On
      });
 
      readonly visibleWalletItems = computed(() => this.walletSections().flatMap(section => (section.collapsed ? [] : section.wallets)));
-      readonly hasFilteredWallets = computed(() => this.walletSections().some(section => section.wallets.length > 0));
+     readonly hasFilteredWallets = computed(() => this.walletSections().some(section => section.wallets.length > 0));
 
      private readonly _walletsEffect = effect(() => {
           const currentWallets = this.walletManagerService.wallets();
@@ -442,10 +438,7 @@ export class WalletPanelComponent extends PerformanceBaseComponent implements On
      async generateNewAccount() {
           if (this.walletsStoreService.buttonLoading().generateNewWalletFromSeed) return;
 
-          const loadingDialog = this.dialogService.openLoading(
-               'Generating wallet',
-               'Creating and funding the new wallet. Please wait...'
-          );
+          const loadingDialog = this.dialogService.openLoading('Generating wallet', 'Creating and funding the new wallet. Please wait...');
 
           this.walletsStoreService.updateField('buttonLoading', state => ({
                ...state,
@@ -483,10 +476,7 @@ export class WalletPanelComponent extends PerformanceBaseComponent implements On
           const count = Number.isFinite(parsedCount) ? Math.min(5, Math.max(1, Math.trunc(parsedCount))) : 1;
           this.walletGenerationCount = count;
 
-          const loadingDialog = this.dialogService.openLoading(
-               `Generating ${count} wallet${count === 1 ? '' : 's'}`,
-               `Creating and funding ${count} wallet${count === 1 ? '' : 's'}. Please wait...`
-          );
+          const loadingDialog = this.dialogService.openLoading(`Generating ${count} wallet${count === 1 ? '' : 's'}`, `Creating and funding ${count} wallet${count === 1 ? '' : 's'}. Please wait...`);
 
           this.walletsStoreService.updateField('buttonLoading', state => ({
                ...state,
@@ -505,17 +495,9 @@ export class WalletPanelComponent extends PerformanceBaseComponent implements On
                }
 
                if (successful === count) {
-                    this.toastService.success(
-                         `Generated ${count} wallet${count === 1 ? '' : 's'} successfully!`,
-                         AppConstants.TOAST.SUCCESS,
-                         false
-                    );
+                    this.toastService.success(`Generated ${count} wallet${count === 1 ? '' : 's'} successfully!`, AppConstants.TOAST.SUCCESS, false);
                } else if (successful > 0) {
-                    this.toastService.success(
-                         `Generated ${successful} of ${count} wallets successfully.`,
-                         AppConstants.TOAST.SUCCESS,
-                         false
-                    );
+                    this.toastService.success(`Generated ${successful} of ${count} wallets successfully.`, AppConstants.TOAST.SUCCESS, false);
                }
 
                this.txUiService.resetCurrentStepToIdle();
@@ -533,19 +515,13 @@ export class WalletPanelComponent extends PerformanceBaseComponent implements On
           try {
                this.txUiService.currentStep.set('waiting_for_wallet_creation');
 
-               const newWallet = await this.walletGenerator.generateWallet(
-                    'familySeed',
-                    this.environment(),
-                    this.walletsStoreService.encryptionType()
-               );
+               const newWallet = await this.walletGenerator.generateWallet('familySeed', this.environment(), this.walletsStoreService.encryptionType());
 
                const client = await this.xrplService.getClient();
                await this.walletDataService.refreshWallets(client, [newWallet.address]);
 
                const generatedAddress = newWallet.address || newWallet.classicAddress || newWallet.wallet?.classicAddress;
-               const generatedIndex = this.walletManagerService.wallets().findIndex(wallet =>
-                    wallet.address === generatedAddress || wallet.classicAddress === generatedAddress
-               );
+               const generatedIndex = this.walletManagerService.wallets().findIndex(wallet => wallet.address === generatedAddress || wallet.classicAddress === generatedAddress);
 
                if (generatedIndex >= 0) {
                     this.walletManagerService.setSelectedIndex(generatedIndex);
@@ -567,11 +543,7 @@ export class WalletPanelComponent extends PerformanceBaseComponent implements On
                this.walletGenerated.emit(this.currentWallet);
                this.txUiService.setWalletOperationResult(newWallet, 'created');
                if (showIndividualSuccess) {
-                    this.toastService.success(
-                         `Generated ${newWallet.address || newWallet.wallet?.classicAddress} wallet successfully!`,
-                         AppConstants.TOAST.SUCCESS,
-                         false
-                    );
+                    this.toastService.success(`Generated ${newWallet.address || newWallet.wallet?.classicAddress} wallet successfully!`, AppConstants.TOAST.SUCCESS, false);
                }
                return true;
           } catch (error: any) {

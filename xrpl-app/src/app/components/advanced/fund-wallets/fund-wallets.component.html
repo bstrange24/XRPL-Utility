@@ -47,7 +47,8 @@
                          </div>
 
                          <!-- Row 3: Recipients card -->
-                         <div class="fund-wallets-field fund-wallets-field--full fund-wallets-recipients card-section card-section--divided stack" style="padding-left: 0 !important; padding-right: 0 !important">
+                         <div class="fund-wallets-field fund-wallets-field--full field-stack">
+                              <!-- <div class="fund-wallets-field fund-wallets-field--full fund-wallets-recipients card-section card-section--divided stack" style="padding-left: 0 !important; padding-right: 0 !important;"> -->
                               <div class="fund-wallets-recipients-header">
                                    <label for="fund-wallet-search">Recipient addresses (-recWallets)</label>
                                    <span class="fund-wallets-count">{{ recipients.length }} selected</span>
@@ -114,15 +115,6 @@
                     </div>
                </fieldset>
 
-               <div class="fund-wallets-run main-button-section">
-                    <button type="button" class="btn-primary" [disabled]="running()" [attr.aria-busy]="running()" (click)="run()">@if (running()) { <span class="fund-wallets-spinner" aria-hidden="true"></span> } {{ running() ? 'Funding wallets...' : 'Run Fund Wallets' }}</button>
-                    @if (recipients.length > 0) {
-                    <div class="right-buttons">
-                         <button type="button" class="btn-secondary" (click)="clearRecipients()">Clear All Wallets</button>
-                    </div>
-                    }
-               </div>
-
                @if (error()) {
                <div class="fund-wallets-error" role="alert" aria-live="polite">{{ error() }}</div>
                } @if (output()) {
@@ -134,5 +126,14 @@
                </div>
                }
           </section>
+
+          <div class="fund-wallets-run main-button-section">
+               <button type="button" class="btn-primary" [disabled]="running()" [attr.aria-busy]="running()" (click)="run()">@if (running()) { <span class="fund-wallets-spinner" aria-hidden="true"></span> } {{ running() ? 'Funding wallets...' : 'Run Fund Wallets' }}</button>
+               @if (recipients.length > 0) {
+               <div class="right-buttons">
+                    <button type="button" class="btn-secondary" (click)="clearRecipients()">Clear All Wallets</button>
+               </div>
+               }
+          </div>
      </div>
 </div>

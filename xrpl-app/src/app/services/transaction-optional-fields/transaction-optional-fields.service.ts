@@ -80,21 +80,23 @@ export class TransactionOptionalFieldsService extends PerformanceBaseComponent {
                }
           }
 
-          const credentialIdTransactionTypes = new Set([
-                    'sendXrp',
-                    'deleteAccount',
-                    'finishEscrow',
-                    'claimPaymentChannel',
-                    'withdrawlVault',
-                    'coverWithdraw',
-                    'confidentialMpt',
-               ]);
+          const credentialIdTransactionTypes = new Set(['sendXrp', 'deleteAccount', 'finishEscrow', 'claimPaymentChannel', 'withdrawlVault', 'coverWithdraw', 'confidentialMpt']);
+
           if (this.txUiService.wantsOptions() && credentialIdTransactionTypes.has(txType)) {
                const credentialIds = this.credentialStore.credentialIDs();
+
                if (credentialIds.length > 0) {
-                    tx.CredentialIDs = [...credentialIds];
+                    const validatedIds = await this.validateTransactionCredentials(client, tx.Account, credentialIds);
+                    tx.CredentialIDs = validatedIds;
                }
           }
+
+          // if (this.txUiService.wantsOptions() && credentialIdTransactionTypes.has(txType)) {
+          //      const credentialIds = this.credentialStore.credentialIDs();
+          //      if (credentialIds.length > 0) {
+          //           tx.CredentialIDs = [...credentialIds];
+          //      }
+          // }
 
           if (txType === 'sendXrp' || txType === 'issueCurrency') {
                const domainId = this.permissionedDomainStoreService.domainId();
@@ -125,5 +127,60 @@ export class TransactionOptionalFieldsService extends PerformanceBaseComponent {
                     }
                }
           }
+     }
+
+     private async validateTransactionCredentials(client: xrpl.Client, account: string, credentialIds: string[]): Promise<string[]> {
+          const normalized = credentialIds.map(id => id.trim().toUpperCase());
+
+          if (normalized.length < 1 || normalized.length > 8 || new Set(normalized).size !== normalized.length || normalized.some(id => !/^[A-F0-9]{64}$/.test(id))) {
+               throw new Error('CredentialIDs must contain 1 to 8 unique, ' + '64-character hexadecimal IDs.');
+          }
+
+          const ledger = await client.request({
+               command: 'ledger',
+               ledger_index: 'validated',
+          });
+
+          const ledgerIndex = ledger.result.ledger_index;
+
+          for (const id of normalized) {
+               let credential: any;
+
+               try {
+                    const response = await client.request({
+                         command: 'ledger_entry',
+                         index: id,
+                         ledger_index: ledgerIndex,
+                    });
+
+                    credential = response.result.node;
+               } catch {
+                    throw new Error(`Credential ${id} was not found on the validated ledger.`);
+               }
+
+               if (credential?.LedgerEntryType !== 'Credential') {
+                    throw new Error(`${id} does not identify a Credential ledger entry.`);
+               }
+
+               if (credential.Subject !== account) {
+                    throw new Error(`Credential ${id} does not belong to ` + `transaction sender ${account}.`);
+               }
+
+               const ACCEPTED_FLAG = 0x00010000;
+
+               if (((Number(credential.Flags) || 0) & ACCEPTED_FLAG) === 0) {
+                    throw new Error(`Credential ${id} has not been accepted.`);
+               }
+
+               if (credential.Expiration !== undefined) {
+                    const expiration = Number(credential.Expiration) + 946684800;
+
+                    if (expiration <= Date.now() / 1000) {
+                         throw new Error(`Credential ${id} has expired.`);
+                    }
+               }
+          }
+
+          return normalized;
      }
 }

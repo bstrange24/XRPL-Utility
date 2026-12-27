@@ -210,7 +210,8 @@ export class AccountDeleteComponent extends WalletDestinationBase implements OnI
 
           const destination = this.transactionDropdownService.getFinalDestinationAddress(this.selectedDestinationAddress, this.destinationSearchQuery);
           if (!destination || !xrpl.isValidAddress(destination)) {
-               this.toastService.error('Please enter a valid destination address.', AppConstants.TOAST.ERROR);
+               // this.toastService.error('Please enter a valid destination address.', AppConstants.TOAST.ERROR);
+               this.txUiService.reportValidationError('Please enter a valid destination address.');
                return;
           }
 
@@ -230,7 +231,8 @@ export class AccountDeleteComponent extends WalletDestinationBase implements OnI
                if (!env) throw new Error('Unable to get environment.');
           } catch (err: any) {
                console.error('prepareTxEnvironment failed:', err);
-               this.toastService.error('Failed to prepare transaction environment', AppConstants.TOAST.ERROR);
+               // this.toastService.error('Failed to prepare transaction environment', AppConstants.TOAST.ERROR);
+               this.txUiService.reportValidationError('Failed to prepare transaction environment');
                return;
           }
 
@@ -243,17 +245,20 @@ export class AccountDeleteComponent extends WalletDestinationBase implements OnI
           const freshBlockers = this.deleteAccountViewModelService.deleteBlockers();
           if (freshBlockers.length > 0) {
                const blockerMessage = freshBlockers.map(blocker => blocker.label).join('\n• ');
-               this.toastService.error(`Account deletion is blocked:\n• ${blockerMessage}`, AppConstants.TOAST.ERROR);
+               // this.toastService.error(`Account deletion is blocked:\n• ${blockerMessage}`, AppConstants.TOAST.ERROR);
+               this.txUiService.reportValidationError(`Account deletion is blocked:\n• ${blockerMessage}`);
                return;
           }
 
           if (!env.destinationAccountInfo?.result?.account_data) {
-               this.toastService.error('Destination account is not funded or does not exist on the ledger.', AppConstants.TOAST.ERROR);
+               // this.toastService.error('Destination account is not funded or does not exist on the ledger.', AppConstants.TOAST.ERROR);
+               this.txUiService.reportValidationError('Destination account is not funded or does not exist on the ledger.');
                return;
           }
 
           if (destination === wallet?.address || destination === wallet?.classicAddress) {
-               this.toastService.error('Destination cannot be the account being deleted.', AppConstants.TOAST.ERROR);
+               // this.toastService.error('Destination cannot be the account being deleted.', AppConstants.TOAST.ERROR);
+               this.txUiService.reportValidationError('Destination cannot be the account being deleted.');
                return;
           }
 
@@ -288,7 +293,9 @@ export class AccountDeleteComponent extends WalletDestinationBase implements OnI
                     txResult = await this.deleteAccountOrchestratorService.executeDeleteAccountTx('deleteAccount', config);
                } catch (error: any) {
                     console.error('[deleteAccount] execution failed:', error);
-                    this.toastService.error(error.message || 'Transaction failed', AppConstants.TOAST.ERROR);
+                    // this.toastService.error(error.message || 'Transaction failed', AppConstants.TOAST.ERROR);
+                    const errorMessage = error.message || 'Unexpected error when submitting transaction.';
+                    this.txUiService.reportValidationError(errorMessage);
                     return;
                }
 

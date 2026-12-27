@@ -1,13 +1,12 @@
 .deposit-auth-workflow {
      --workflow-border: var(--border-color);
      --workflow-muted: var(--text-secondary);
-     padding: 0.25rem;
+     /* padding: 0.25rem; */
 }
 
 .transaction-section {
      border-top: 0;
 }
-
 
 .option-toggle-label {
      gap: 0.5rem;
@@ -23,7 +22,7 @@
 }
 
 .authorization-list {
-     margin-top: 0.50rem;
+     /* margin-top: 0.5rem; */
      border-top: 1px solid var(--workflow-border);
 }
 
@@ -34,6 +33,7 @@
 
 .authorization-row:last-child {
      border-bottom: 0;
+     padding-bottom: 0;
 }
 
 .authorization-row-heading {

@@ -17,7 +17,7 @@ export const SEND_XRP_TABS: {
           label: 'Send XRP',
           icon: 'heroPaperAirplane',
           iconType: 'ng-icon',
-          color: '',
+          color: '#10b981',
           iconSize: AppConstants.TAB_ICON_SIZE,
      },
 ] as const;
@@ -37,7 +37,7 @@ export const SEND_XRP_TAB_META: Record<
 > = {
      sendXrp: {
           icon: 'heroPaperAirplane',
-          colorClass: 'bg-green-50 text-green-600 rounded-xl p-3',
+          colorClass: 'green-button-submenu',
           title: 'Send XRP',
           desc: 'Send XRP to another XRPL address.',
           color: '#16a34a',

@@ -139,7 +139,8 @@ export class SetHookComponent extends WalletDestinationBase implements OnInit {
                     this.acccountDataService.refreshUiState(env.wallet, env.accountInfo, env.accountObjects);
                } catch (error: any) {
                     console.error('Error in onAccountChange:', error);
-                    this.toastService.error(error.message || 'Error getting credential detail', AppConstants.TOAST.ERROR);
+                    // this.toastService.error(error.message || 'Error getting credential detail', AppConstants.TOAST.ERROR);
+                    this.txUiService.reportValidationError('Error getting account detail.');
                } finally {
                     this.isSummaryLoading.set(false);
                     this.txUiService.resetCurrentStepToIdle();
@@ -176,7 +177,8 @@ export class SetHookComponent extends WalletDestinationBase implements OnInit {
                          });
                     } catch (err: any) {
                          console.error('prepareTxEnvironment failed:', err);
-                         this.toastService.error('Failed to prepare transaction environment', AppConstants.TOAST.ERROR);
+                         // this.toastService.error('Failed to prepare transaction environment', AppConstants.TOAST.ERROR);
+                         this.txUiService.reportValidationError('Failed to prepare transaction environment.');
                          return;
                     }
 

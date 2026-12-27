@@ -89,10 +89,36 @@ describe('CreateLiquidityComponent', () => {
           expect(component.recipients).toEqual([]);
      });
 
+      it('should set and clear each role seed independently', () => {
+           component.onBuyerSeedSelected({ id: 'buyerSeed', display: 'Buyer Wallet' });
+           component.onSellerSeedSelected({ id: 'sellerSeed', display: 'Seller Wallet' });
+           component.onIssuerSeedSelected({ id: 'issuerSeed', display: 'Issuer Wallet' });
+
+           expect(component.buyerSeed()).toBe('buyerSeed');
+           expect(component.sellerSeed()).toBe('sellerSeed');
+           expect(component.issuerSeed()).toBe('issuerSeed');
+           expect(component.recipients).toEqual(['buyerSeed', 'sellerSeed', 'issuerSeed']);
+
+           component.onSellerSeedSelected(null);
+           expect(component.sellerSeed()).toBe('');
+           expect(component.recipients).toEqual(['buyerSeed', 'issuerSeed']);
+      });
+
+       it('should accept manually entered seeds for each role', () => {
+           component.onBuyerSeedQueryChange('sBuyerManual');
+           component.onSellerSeedQueryChange('sSellerManual');
+           component.onIssuerSeedQueryChange('sIssuerManual');
+
+           expect(component.buyerSeed()).toBe('sBuyerManual');
+           expect(component.sellerSeed()).toBe('sSellerManual');
+           expect(component.issuerSeed()).toBe('sIssuerManual');
+           expect(component.recipients).toEqual(['sBuyerManual', 'sSellerManual', 'sIssuerManual']);
+       });
+
      it('should return the correct seed labels', () => {
-          expect(component.getSeedLabel(0)).toBe('Hot Seed');
-          expect(component.getSeedLabel(1)).toBe('Warm Seed');
-          expect(component.getSeedLabel(2)).toBe('Cold Seed');
+           expect(component.getSeedLabel(0)).toBe('Buyer Seed');
+           expect(component.getSeedLabel(1)).toBe('Seller Seed');
+           expect(component.getSeedLabel(2)).toBe('Issuer Seed');
           expect(component.getSeedLabel(3)).toBe('Seed 4');
      });
 
@@ -113,7 +139,7 @@ describe('CreateLiquidityComponent', () => {
           component.currency = 'USD';
           component.recipients = ['hot', 'warm'];
           await component.run();
-          expect(component.error()).toBe('Hot, Warm, and Cold seeds are required.');
+          expect(component.error()).toBe('Buyer, Seller, and Issuer seeds are required.');
      });
 
      it('should report HTTP JSON errors', async () => {

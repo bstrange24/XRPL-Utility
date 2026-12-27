@@ -1,10 +1,10 @@
-input[type="number"]::-webkit-inner-spin-button,
-input[type="number"]::-webkit-outer-spin-button {
+input[type='number']::-webkit-inner-spin-button,
+input[type='number']::-webkit-outer-spin-button {
      opacity: 0;
      pointer-events: none;
 }
 
-input[type="number"] {
+input[type='number'] {
      -moz-appearance: textfield;
      appearance: textfield;
 }
@@ -12,17 +12,22 @@ input[type="number"] {
 .multi-sign-workflow {
      --workflow-border: var(--border-color);
      --workflow-muted: var(--text-secondary);
-     padding: 0.25rem;
+     /* padding: 0.25rem; */
 }
 
 .signer-list {
-     margin-top: 0.50rem;
+     /* margin-top: 0.5rem; */
      border-top: 1px solid var(--workflow-border);
 }
 
 .signer-row {
      padding: 0.9rem 0.5rem 1.1rem;
      border-bottom: 1px solid var(--workflow-border);
+}
+
+.signer-row:last-child {
+     border-bottom: 0;
+     padding-bottom: 0;
 }
 
 .signer-row:last-child {
@@ -58,9 +63,9 @@ input[type="number"] {
 }
 
 .quorum-section {
-     margin-top: 0.50rem;
-     padding-top: 1.25rem;
-     padding-bottom: 0.5rem;
+     margin-top: 0.5rem;
+     /* padding-top: 1.25rem; */
+     /* padding-bottom: 0.5rem; */
      border-top: 1px solid var(--workflow-border);
      padding-left: 8px;
      padding-right: 8px;
@@ -82,5 +87,15 @@ input[type="number"] {
 @media (max-width: 767px) {
      .signer-fields {
           grid-template-columns: 1fr;
+     }
+
+     .workflow-add-action {
+          grid-template-columns: 1fr;
+          padding: 0;
+     }
+
+     .workflow-add-action .btn-blue {
+          width: 100%;
+          justify-self: stretch;
      }
 }

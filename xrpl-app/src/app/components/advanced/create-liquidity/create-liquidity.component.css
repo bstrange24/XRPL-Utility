@@ -27,7 +27,7 @@
      font-size: 0.875rem;
 }
 
-.fund-wallets-header>p {
+.fund-wallets-header > p {
      margin-top: 0.25rem;
      color: var(--text-secondary);
      font-size: 0.875rem;
@@ -105,7 +105,11 @@
      display: flex;
      flex-direction: column;
      gap: 0.75rem;
-     padding-top: 1rem;
+     /* padding-top: 1rem; */
+     padding-top: 12px;
+     padding-left: 0;
+     padding-right: 0;
+     padding-bottom: 0;
      border-top: 1px solid var(--border-color);
 }
 
@@ -166,7 +170,7 @@
      background-size: 12px 12px;
 }
 
-.create-liquidity-page :is(input, select, textarea):not([type="checkbox"]):not([type="radio"]) {
+.create-liquidity-page :is(input, select, textarea):not([type='checkbox']):not([type='radio']) {
      width: 100%;
      box-sizing: border-box;
      height: var(--control-height, 2.75rem);
@@ -177,27 +181,29 @@
      color: var(--text-primary);
      font-size: 0.875rem;
      font-family: inherit;
-     transition: border-color 0.15s ease, box-shadow 0.15s ease;
+     transition:
+          border-color 0.15s ease,
+          box-shadow 0.15s ease;
 }
 
-.create-liquidity-page :is(input, select, textarea):not([type="checkbox"]):not([type="radio"]):focus-visible {
+.create-liquidity-page :is(input, select, textarea):not([type='checkbox']):not([type='radio']):focus-visible {
      outline: none;
      border-color: #22c55e;
      box-shadow: 0 0 0 3px rgba(34, 197, 94, 0.25);
 }
 
-.create-liquidity-page :is(input, select, textarea):not([type="checkbox"]):not([type="radio"]):disabled {
+.create-liquidity-page :is(input, select, textarea):not([type='checkbox']):not([type='radio']):disabled {
      opacity: 0.6;
      cursor: not-allowed;
 }
 
-:host-context(.dark) .create-liquidity-page :is(input, select, textarea):not([type="checkbox"]):not([type="radio"]) {
+:host-context(.dark) .create-liquidity-page :is(input, select, textarea):not([type='checkbox']):not([type='radio']) {
      background: var(--dark-surface, var(--bg-primary));
      border-color: var(--dark-border, var(--border-color));
      color: var(--dark-text, var(--text-primary));
 }
 
-:host-context(.dark) .create-liquidity-page :is(input, select, textarea):not([type="checkbox"]):not([type="radio"]):focus-visible {
+:host-context(.dark) .create-liquidity-page :is(input, select, textarea):not([type='checkbox']):not([type='radio']):focus-visible {
      border-color: #22c55e;
      box-shadow: 0 0 0 3px rgba(34, 197, 94, 0.35);
 }
@@ -221,11 +227,11 @@
 }
 
 /* Selected (non-empty) select → green border, like Fund Wallets */
-.create-liquidity-page select:not(:has(option[value=""]:checked)) {
+.create-liquidity-page select:not(:has(option[value='']:checked)) {
      border-color: #22c55e;
 }
 
-.create-liquidity-page select:not(:has(option[value=""]:checked)):focus-visible {
+.create-liquidity-page select:not(:has(option[value='']:checked)):focus-visible {
      box-shadow: 0 0 0 3px rgba(34, 197, 94, 0.25);
 }
 
@@ -241,7 +247,7 @@
      box-shadow: 0 0 0 3px rgba(34, 197, 94, 0.35);
 }
 
-:host-context(.dark) .create-liquidity-page select:not(:has(option[value=""]:checked)) {
+:host-context(.dark) .create-liquidity-page select:not(:has(option[value='']:checked)) {
      border-color: #22c55e;
 }
 
@@ -308,7 +314,9 @@
      line-height: 1.25;
      cursor: pointer;
      user-select: none;
-     transition: border-color 0.15s ease, background-color 0.15s ease;
+     transition:
+          border-color 0.15s ease,
+          background-color 0.15s ease;
      /* undo any global label { display: block; margin-bottom: ... } that leaks in */
      margin: 0;
      font-weight: 400;
@@ -325,7 +333,7 @@
 }
 
 /* Hard reset the checkbox input so nothing in the page can resize it */
-.create-liquidity-checkbox input[type="checkbox"] {
+.create-liquidity-checkbox input[type='checkbox'] {
      appearance: auto;
      /* undo any global appearance: none */
      -webkit-appearance: auto;
@@ -350,7 +358,7 @@
      transform: none;
 }
 
-.create-liquidity-checkbox>span {
+.create-liquidity-checkbox > span {
      display: inline;
      flex: 1 1 auto;
      min-width: 0;
@@ -378,7 +386,7 @@
      background: color-mix(in srgb, #f59e0b 6%, var(--bg-primary));
 }
 
-.create-liquidity-checkbox--danger input[type="checkbox"] {
+.create-liquidity-checkbox--danger input[type='checkbox'] {
      accent-color: #f59e0b;
 }
 
@@ -407,14 +415,14 @@
 
 .create-liquidity-spinner {
      display: inline-block;
-     width: 0.875rem;
-     height: 0.875rem;
-     margin-right: 0.5rem;
-     border: 2px solid currentColor;
-     border-right-color: transparent;
+     flex: 0 0 16px;
+     width: 16px;
+     height: 16px;
+     border: 2.5px solid color-mix(in srgb, currentColor 35%, transparent);
+     border-top-color: currentColor;
      border-radius: 50%;
      animation: create-liquidity-spin 0.7s linear infinite;
-     vertical-align: -0.125em;
+     box-sizing: border-box;
 }
 
 @keyframes create-liquidity-spin {
@@ -524,7 +532,11 @@
 
 /* ---- Recipients Card ---- */
 .create-liquidity-recipients {
-     padding: 12px 0;
+     /* padding: 12px 0; */
+     padding-top: 12px;
+     padding-left: 0;
+     padding-right: 0;
+     padding-bottom: 0;
      border: 0;
      border-top: 1px solid var(--border-color);
      border-radius: 0;
@@ -544,7 +556,30 @@
      justify-content: space-between;
      align-items: baseline;
      gap: 0.5rem;
-     margin-bottom: 0.5rem;
+     /* margin-bottom: 0.5rem; */
+}
+
+.create-liquidity-seed-grid {
+     display: grid;
+     grid-template-columns: repeat(3, minmax(0, 1fr));
+     gap: 0.75rem;
+}
+
+.create-liquidity-seed-field {
+     min-width: 0;
+}
+
+.create-liquidity-seed-field > label {
+     display: block;
+     margin-bottom: 0.375rem;
+     font-size: 0.8125rem;
+     font-weight: 600;
+}
+
+@media (max-width: 900px) {
+     .create-liquidity-seed-grid {
+          grid-template-columns: 1fr;
+     }
 }
 
 .create-liquidity-count {
@@ -554,7 +589,7 @@
 }
 
 .create-liquidity-help {
-     margin-top: 0.675rem;
+     /* margin-top: 0.675rem; */
      color: var(--text-secondary);
      font-size: 0.75rem;
 }
@@ -565,7 +600,7 @@
      flex-wrap: wrap;
      gap: 0.5rem;
      list-style: none;
-     margin: 0.75rem 0 0;
+     /* margin: 0.75rem 0 0; */
      padding: 0.75rem;
      border: 1px solid var(--border-color);
      border-radius: var(--radius-control);
@@ -637,9 +672,9 @@
 }
 
 .create-liquidity-recipients-footer {
-     margin-top: 0.5rem;
+     /* margin-top: 0.5rem; */
      display: flex;
-     justify-content: flex-end;
+     justify-content: left;
 }
 
 /* Dark mode tweaks */
@@ -664,6 +699,28 @@
 .create-liquidity-recipients-footer .btn-ghost {
      width: 140px;
      min-width: 140px;
+}
+
+.create-liquidity-run .create-liquidity-run-button {
+     width: 220px;
+     min-width: 220px;
+     display: inline-flex;
+     align-items: center;
+     justify-content: center;
+     gap: 0.5rem;
+     overflow: hidden;
+}
+
+.create-liquidity-run-button:disabled {
+     cursor: wait;
+     opacity: 0.82;
+}
+
+.create-liquidity-run-label {
+     min-width: 0;
+     overflow: hidden;
+     text-overflow: ellipsis;
+     white-space: nowrap;
 }
 
 :host-context(.dark) .create-liquidity-page .btn-ghost,

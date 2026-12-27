@@ -383,13 +383,15 @@ export class CreateAmmComponent extends WalletDestinationBase implements OnInit,
                if (!env) throw new Error('Unable to get environment.');
           } catch (err: any) {
                console.error('prepareTxEnvironment failed:', err);
-               this.toastService.error('Failed to prepare transaction environment', AppConstants.TOAST.ERROR);
+               // this.toastService.error('Failed to prepare transaction environment', AppConstants.TOAST.ERROR);
+               this.txUiService.reportValidationError('Failed to prepare transaction environment');
                return;
           }
 
           const destination = this.transactionDropdownService.getFinalDestinationAddress(this.selectedDestinationAddress, this.destinationSearchQuery);
           if (currentTab === 'swapViaAMM' && this.destinationSearchQuery().trim() && !destination?.trim()) {
-               this.toastService.error('Enter a valid destination address, or clear the field to receive tokens in the selected wallet.', AppConstants.TOAST.ERROR);
+               // this.toastService.error('Enter a valid destination address, or clear the field to receive tokens in the selected wallet.', AppConstants.TOAST.ERROR);
+               this.txUiService.reportValidationError('Enter a valid destination address, or clear the field to receive tokens in the selected wallet.');
                return;
           }
 
@@ -418,12 +420,15 @@ export class CreateAmmComponent extends WalletDestinationBase implements OnInit,
                txResult = await this.ammTransactionOrchestratorService.executeAmmTx(effectiveTab, config);
           } catch (error: any) {
                console.error(`[${currentTab}] execution failed:`, error);
-               this.toastService.error(error.message || 'Transaction failed', AppConstants.TOAST.ERROR);
+               // this.toastService.error(error.message || 'Transaction failed', AppConstants.TOAST.ERROR);
+               const errorMessage = error.message || 'Unexpected error when submitting transaction.';
+               this.txUiService.reportValidationError(errorMessage);
                return;
           }
 
           if (!txResult) {
-               this.toastService.error('Unexpected error when submitting transaction.', AppConstants.TOAST.ERROR);
+               // this.toastService.error('Unexpected error when submitting transaction.', AppConstants.TOAST.ERROR);
+               this.txUiService.reportValidationError('Unexpected error when submitting transaction.');
                return;
           }
 

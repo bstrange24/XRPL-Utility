@@ -60,7 +60,16 @@
 
                <!-- Transaction Options -->
                <div>
-                    <app-transaction-options [showWhenTab]="['createNft', 'burnNft', 'updateNFTMetadata']" [activeTab]="viewModel.activeTab" [hideTicketForBatch]="isNftBatchEnabled()" [multiSigningEnabled]="accountConfiguratorStoreService.multiSigningEnabled()" [regularKeySigningEnabled]="accountConfiguratorStoreService.regularKeySigningEnabled()"> </app-transaction-options>
+                    <app-transaction-options
+                         [showWhenTab]="['createNft', 'burnNft', 'updateNFTMetadata']"
+                         [activeTab]="viewModel.activeTab"
+                         [hideTicketForBatch]="isNftBatchEnabled()"
+                         [showBatch]="tab === 'burnNft'"
+                         [batchChecked]="nftCreateStoreService.burnWithBatch()"
+                         (batchChange)="nftCreateStoreService.setField('burnWithBatch', $event)"
+                         [multiSigningEnabled]="accountConfiguratorStoreService.multiSigningEnabled()"
+                         [regularKeySigningEnabled]="accountConfiguratorStoreService.regularKeySigningEnabled()"
+                    > </app-transaction-options>
                </div>
 
                <!-- Action Buttons -->

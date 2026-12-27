@@ -1,4 +1,4 @@
-<div class="card-stack card-stack--flush card-stack--divided">
+<div class="card-stack card-stack--flush card-stack--divided" style="margin-bottom: 12px">
      <!-- NFT Creation Form -->
      <div class="card-section card-section--divided">
           <div class="stack">
@@ -231,11 +231,14 @@
                </div>
 
                <!-- Create Sell Offer on Mint Toggle -->
-               <div class="option-toggle-row">
+               <div class="option-toggle-row" style="padding: 0; margin: 0">
                     <div class="options">
                          <div class="option-toggle-label">
                               <ng-icon name="heroCurrencyDollar" size="18" class="option-toggle-icon" />
-                              <button type="button" class="text-sm font-medium text-emerald-600 hover:text-emerald-700" (click)="optionsToggled.emit(!nftCreateStoreService.enableSellOnNftCreation())">Create Sell Offer on NFT Creation</button>
+                              <button type="button" class="nft-sell-toggle text-sm font-medium text-emerald-600 hover:text-emerald-700" [attr.aria-expanded]="nftCreateStoreService.enableSellOnNftCreation()" (click)="optionsToggled.emit(!nftCreateStoreService.enableSellOnNftCreation())">
+                                   <span>{{ nftCreateStoreService.enableSellOnNftCreation() ? 'Hide Sell Offer Fields' : 'Create Sell Offer on NFT Creation' }}</span>
+                                   <lucide-icon [name]="nftCreateStoreService.enableSellOnNftCreation() ? 'chevron-down' : 'chevron-right'" size="16" />
+                              </button>
                          </div>
 
                          <!-- <div class="flex items-center gap-2">

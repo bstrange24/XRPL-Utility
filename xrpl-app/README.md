@@ -59,6 +59,8 @@ In another terminal, run the browser-driven MPT lifecycle:
 npm run test:e2e:mpt
 ```
 
+PS C:\Users\SHOWHEY\Documents\BILLY\Xrpl-Util> & "C:\Users\SHOWHEY\Documents\BILLY\Xrpl-Util\Export-XRPL.ps1"
+
 This test creates faucet-funded Devnet wallets and submits MPT transactions. It requires Chromium (install it with `npx playwright install chromium`) and a reachable Devnet faucet and XRPL server. The test creates and destroys its MPT issuance but leaves the funded wallets in its isolated browser context.
 
 ## Additional Resources
@@ -135,6 +137,8 @@ npm cache clean --force
 
 # 2c. Reinstall
 
+Sign Tx page
+Currency Code
 rm -rf node_modules package-lock.json
 npm install
 

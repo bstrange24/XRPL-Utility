@@ -227,16 +227,23 @@ export class CreatePaymentChannelComponent extends WalletDestinationBase impleme
           this.resetPaymentChannelTransactionState(true);
      }
 
-     async getPaymentChannels(forceRefresh = false): Promise<void> {
+     // async getPaymentChannels(forceRefresh = false): Promise<void> {
+     async getPaymentChannels(forceRefresh = false, preserveTransactionResults = false): Promise<void> {
           const address = this.walletManagerService.getSelectedWallet()?.classicAddress ?? '';
           this.isSummaryLoading.set(true);
           if (!forceRefresh) this.tryPrePopulateFromCache(address);
           await this.measure('getPaymentChannels', true, async () => {
                // Reset all fields and options
-               this.txUiService.clearAllOptionsAndMessages();
-               this.xrplTxOptionsStore.reset();
-               this.txUiService.resetCurrentStepToIdle();
-               this.paymentChannelStoreService.resetChannelIdSelection();
+               if (!preserveTransactionResults) {
+                    this.txUiService.clearAllOptionsAndMessages();
+                    this.xrplTxOptionsStore.reset();
+                    this.txUiService.resetCurrentStepToIdle();
+                    this.paymentChannelStoreService.resetChannelIdSelection();
+               }
+               // this.txUiService.clearAllOptionsAndMessages();
+               // this.xrplTxOptionsStore.reset();
+               // this.txUiService.resetCurrentStepToIdle();
+               // this.paymentChannelStoreService.resetChannelIdSelection();
 
                if (!this.walletManagerService.ensureWalletSelected()) return;
 
@@ -259,80 +266,99 @@ export class CreatePaymentChannelComponent extends WalletDestinationBase impleme
                     this.toastService.error(error.message || 'Error getting payment channel detail', AppConstants.TOAST.ERROR);
                } finally {
                     this.isSummaryLoading.set(false);
-                    this.txUiService.resetCurrentStepToIdle();
+
+                    if (!preserveTransactionResults) {
+                         this.txUiService.resetCurrentStepToIdle();
+                    }
                }
           });
      }
 
-     async handlePaymentChannelAction() {
+     async handlePaymentChannelAction(): Promise<void> {
           const currentTab = this.paymentChannelViewModelService.activeTab();
           const wallet = this.currentWallet();
 
+          if (!wallet) {
+               this.txUiService.reportValidationError('No wallet selected.');
+               return;
+          }
+
           let destinationAddress = '';
+
+          // CREATE PAYMENT CHANNEL
           if (currentTab === 'createPaymentChannel') {
                destinationAddress = this.transactionDropdownService.getFinalDestinationAddress(this.selectedDestinationAddress, this.destinationSearchQuery);
+
                if (!destinationAddress || !xrpl.isValidAddress(destinationAddress)) {
-                    this.toastService.error(`Please enter a valid destination address or select one from the dropdown.`, AppConstants.TOAST.ERROR);
+                    this.txUiService.reportValidationError('Please enter a valid destination address or select one from the dropdown.');
                     return;
                }
+
                this.selectedDestinationAddress.set(destinationAddress);
                this.paymentChannelStoreService.setField('destination', destinationAddress);
           }
 
+          // VALIDATE CHANNEL SELECTION
           if (currentTab !== 'createPaymentChannel' && !this.paymentChannelStoreService.channelIDField()) {
-               this.toastService.error('No channel ID selected.', AppConstants.TOAST.ERROR);
+               this.txUiService.reportValidationError('No channel ID selected.');
                return;
           }
 
+          // CLOSE PAYMENT CHANNEL
           if (currentTab === 'closePaymentChannel') {
                const channel = this.paymentChannelViewModelService.selectedChannel();
+
                if (!channel?.isOwner) {
-                    this.toastService.error('Only the channel creator can close this payment channel.', AppConstants.TOAST.ERROR);
+                    this.txUiService.reportValidationError('Only the channel creator can close this payment channel.');
                     return;
                }
+
                if (!channel.canClose) {
-                    this.toastService.error('This channel is not eligible to close yet.', AppConstants.TOAST.ERROR);
+                    this.txUiService.reportValidationError('This channel is not eligible to close yet.');
                     return;
                }
 
                const remainingDrops = BigInt(channel.remainingDrops?.toString() ?? '0');
+
                if (remainingDrops > 0n) {
-                    const confirmed = await this.dialogService.confirm(
-                         `This channel still has ${channel.remaining} available. Closing it forfeits unclaimed XRP to the channel creator after settlement conditions are met.`, 
-                         'Confirm Payment Channel Close'
-                    );
+                    const confirmed = await this.dialogService.confirm(`This channel still has ${channel.remaining} available. ` + `Closing it forfeits unclaimed XRP to the channel creator ` + `after settlement conditions are met.`, 'Confirm Payment Channel Close');
+
                     if (!confirmed) {
-                         this.toastService.info('Payment channel close cancelled', AppConstants.TOAST.INFO);
+                         this.txUiService.reportValidationError('Payment channel close cancelled.');
                          return;
                     }
                }
           }
 
+          // RENEW PAYMENT CHANNEL
           if (currentTab === 'renewPaymentChannel') {
                if (!this.paymentChannelViewModelService.isValidRenewTab()) {
-                    this.toastService.error('Invalid renew setup. Ensure you are the source/creator and a channel is selected.');
+                    this.txUiService.reportValidationError('Invalid renew setup. Ensure you are the source/creator and a channel is selected.');
                     return;
                }
 
                if (!this.paymentChannelViewModelService.isCurrentWalletSource()) {
-                    this.toastService.error('You can only renew a payment channel if you are the creator (source) of the channel.');
+                    this.txUiService.reportValidationError('You can only renew a payment channel if you are the creator (source) of the channel.');
                     return;
                }
           }
 
+          // CLAIM PAYMENT CHANNEL
           if (currentTab === 'claimPaymentChannel') {
                if (!this.paymentChannelViewModelService.isValidClaimTab()) {
-                    this.toastService.error('Invalid claim setup. Ensure you are the destination and a channel is selected.');
+                    this.txUiService.reportValidationError('Invalid claim setup. Ensure you are the destination and a channel is selected.');
                     return;
                }
 
                if (!this.paymentChannelViewModelService.isCurrentWalletDestination()) {
-                    this.toastService.error('You can only claim from a payment channel if you are the destination account.');
+                    this.txUiService.reportValidationError('You can only claim from a payment channel if you are the destination account.');
                     return;
                }
           }
 
+          // PREPARE TRANSACTION ENVIRONMENT
           let env: any = null;
+
           try {
                env = await this.txEnvironmentService.prepareTxEnvironmentWithWallet(wallet, {
                     includeAccountInfo: true,
@@ -344,32 +370,47 @@ export class CreatePaymentChannelComponent extends WalletDestinationBase impleme
                     includePaymentChannelObjects: true,
                     destinationAddress,
                });
-               if (!env) throw new Error('Unable to get environment.');
+
+               if (!env) {
+                    throw new Error('Unable to get environment.');
+               }
           } catch (err: any) {
                console.error('prepareTxEnvironment failed:', err);
-               this.toastService.error('Failed to prepare transaction environment', AppConstants.TOAST.ERROR);
+
+               this.txUiService.reportValidationError(err.message || 'Failed to prepare transaction environment.');
+
                return;
           }
 
+          // VERIFY CLAIM SIGNATURE
           if (currentTab === 'claimPaymentChannel') {
                const channelId = this.paymentChannelStoreService.channelIDField();
                const amount = this.paymentChannelStoreService.amount();
                const selectedChannel = this.paymentChannelViewModelService.selectedChannel();
                const signature = this.paymentChannelStoreService.channelClaimSignatureField();
+
                const signatureContext = this.paymentChannelSignatureContextService.getSignatureContext(signature);
+
                const publicKey = signatureContext?.publicKey || this.paymentChannelStoreService.publicKeyField() || selectedChannel?.publicKey || '';
 
                if (publicKey !== this.paymentChannelStoreService.publicKeyField()) {
                     this.paymentChannelStoreService.setField('publicKeyField', publicKey);
                }
 
-               const signatureVerified = await this.xrplService.getChannelVerifiy(env.client, channelId, amount, publicKey, signature);
-               if (!signatureVerified.result.signature_verified) {
-                    this.toastService.error('Invalid signature');
+               try {
+                    const signatureVerified = await this.xrplService.getChannelVerifiy(env.client, channelId, amount, publicKey, signature);
+
+                    if (!signatureVerified.result.signature_verified) {
+                         this.txUiService.reportValidationError('Invalid payment channel claim signature.');
+                         return;
+                    }
+               } catch (error: any) {
+                    this.txUiService.reportValidationError(error.message || 'Unable to verify payment channel signature.');
                     return;
                }
           }
 
+          // COLLECT TRANSACTION STATE
           const paymentChannelState = this.paymentChannelStoreService.getAll();
           const accountState = this.accountConfiguratorStoreService.getAll();
           const txOptionsState = this.xrplTxOptionsStore.getAll();
@@ -378,45 +419,236 @@ export class CreatePaymentChannelComponent extends WalletDestinationBase impleme
                paymentChannel: paymentChannelState,
                account: accountState,
                txOptions: txOptionsState,
-               wallet: wallet,
+               wallet,
                preFetchedEnv: env,
                extra: {},
           };
 
-          const txResult = await this.withPerf('performAction', async (): Promise<{ success: boolean; hash?: string; error?: string } | null> => {
-               try {
+          // EXECUTE TRANSACTION
+          let txResult: {
+               success: boolean;
+               hash?: string;
+               error?: string;
+          } | null = null;
+
+          try {
+               txResult = await this.withPerf('performAction', async () => {
                     switch (currentTab) {
                          case 'createPaymentChannel':
                               return await this.paymentChannelOrchestratorService.executePaymentChannelTx('createPaymentChannel', config);
+
                          case 'fundPaymentChannel':
                               return await this.paymentChannelOrchestratorService.executePaymentChannelTx('fundPaymentChannel', config);
+
                          case 'claimPaymentChannel':
                               return await this.paymentChannelOrchestratorService.executePaymentChannelTx('claimPaymentChannel', config);
+
                          case 'renewPaymentChannel':
                               return await this.paymentChannelOrchestratorService.executePaymentChannelTx('renewPaymentChannel', config);
+
                          case 'closePaymentChannel':
                               return await this.paymentChannelOrchestratorService.executePaymentChannelTx('closePaymentChannel', config);
-                    }
-                    return null;
-               } catch (error: any) {
-                    console.error(`[${currentTab}] execution failed:`, error);
-                    this.toastService.error(error.message || 'Transaction failed', AppConstants.TOAST.ERROR);
-                    return null;
-               }
-          });
 
-          if (!txResult) {
-               this.toastService.error('Unexpected error when submitting transaction.', AppConstants.TOAST.ERROR);
+                         default:
+                              return null;
+                    }
+               });
+          } catch (error: any) {
+               console.error(`[${currentTab}] execution failed:`, error);
+
+               this.txUiService.reportValidationError(error.message || 'Transaction failed.');
+
                return;
           }
 
-          await this.handleTxResult(txResult, env.client, env.wallet, destinationAddress, this.paymentChannelStoreService.destination(), '', { includePaymentChannelObjects: true });
-          if (txResult?.success === true) {
-               await this.getPaymentChannels(true);
-               this.resetPaymentChannelTransactionState(false);
+          // HANDLE MISSING RESULT
+          if (!txResult) {
+               this.txUiService.reportValidationError('Unexpected error when submitting transaction.');
+               return;
           }
+
+          // HANDLE FAILED TRANSACTION
+          if (!txResult.success) {
+               this.txUiService.reportValidationError(txResult.error || 'Payment channel transaction failed.');
+
+               this.txUiService.resetCurrentStepToIdle();
+               return;
+          }
+
+          // HANDLE SUCCESSFUL TRANSACTION
+          await this.handleTxResult(txResult, env.client, env.wallet, destinationAddress, this.paymentChannelStoreService.destination(), '', { includePaymentChannelObjects: true });
+
+          // Refresh payment channels without clearing
+          // the completed transaction preview or results.
+          await this.getPaymentChannels(true, true);
+
+          // Reset input fields for the next transaction.
+          this.resetPaymentChannelTransactionState(false);
+
           this.txUiService.resetCurrentStepToIdle();
      }
+
+     // async handlePaymentChannelAction() {
+     //      const currentTab = this.paymentChannelViewModelService.activeTab();
+     //      const wallet = this.currentWallet();
+
+     //      let destinationAddress = '';
+     //      if (currentTab === 'createPaymentChannel') {
+     //           destinationAddress = this.transactionDropdownService.getFinalDestinationAddress(this.selectedDestinationAddress, this.destinationSearchQuery);
+     //           if (!destinationAddress || !xrpl.isValidAddress(destinationAddress)) {
+     //                this.toastService.error(`Please enter a valid destination address or select one from the dropdown.`, AppConstants.TOAST.ERROR);
+     //                return;
+     //           }
+     //           this.selectedDestinationAddress.set(destinationAddress);
+     //           this.paymentChannelStoreService.setField('destination', destinationAddress);
+     //      }
+
+     //      if (currentTab !== 'createPaymentChannel' && !this.paymentChannelStoreService.channelIDField()) {
+     //           this.toastService.error('No channel ID selected.', AppConstants.TOAST.ERROR);
+     //           return;
+     //      }
+
+     //      if (currentTab === 'closePaymentChannel') {
+     //           const channel = this.paymentChannelViewModelService.selectedChannel();
+     //           if (!channel?.isOwner) {
+     //                this.toastService.error('Only the channel creator can close this payment channel.', AppConstants.TOAST.ERROR);
+     //                return;
+     //           }
+     //           if (!channel.canClose) {
+     //                this.toastService.error('This channel is not eligible to close yet.', AppConstants.TOAST.ERROR);
+     //                return;
+     //           }
+
+     //           const remainingDrops = BigInt(channel.remainingDrops?.toString() ?? '0');
+     //           if (remainingDrops > 0n) {
+     //                const confirmed = await this.dialogService.confirm(
+     //                     `This channel still has ${channel.remaining} available. Closing it forfeits unclaimed XRP to the channel creator after settlement conditions are met.`,
+     //                     'Confirm Payment Channel Close'
+     //                );
+     //                if (!confirmed) {
+     //                     this.toastService.info('Payment channel close cancelled', AppConstants.TOAST.INFO);
+     //                     return;
+     //                }
+     //           }
+     //      }
+
+     //      if (currentTab === 'renewPaymentChannel') {
+     //           if (!this.paymentChannelViewModelService.isValidRenewTab()) {
+     //                this.toastService.error('Invalid renew setup. Ensure you are the source/creator and a channel is selected.');
+     //                return;
+     //           }
+
+     //           if (!this.paymentChannelViewModelService.isCurrentWalletSource()) {
+     //                this.toastService.error('You can only renew a payment channel if you are the creator (source) of the channel.');
+     //                return;
+     //           }
+     //      }
+
+     //      if (currentTab === 'claimPaymentChannel') {
+     //           if (!this.paymentChannelViewModelService.isValidClaimTab()) {
+     //                this.toastService.error('Invalid claim setup. Ensure you are the destination and a channel is selected.');
+     //                return;
+     //           }
+
+     //           if (!this.paymentChannelViewModelService.isCurrentWalletDestination()) {
+     //                this.toastService.error('You can only claim from a payment channel if you are the destination account.');
+     //                return;
+     //           }
+     //      }
+
+     //      let env: any = null;
+     //      try {
+     //           env = await this.txEnvironmentService.prepareTxEnvironmentWithWallet(wallet, {
+     //                includeAccountInfo: true,
+     //                includeAccountObject: true,
+     //                includeFee: true,
+     //                includeLedgerInfo: true,
+     //                includeServerInfo: true,
+     //                includeDestinationAccountInfo: true,
+     //                includePaymentChannelObjects: true,
+     //                destinationAddress,
+     //           });
+     //           if (!env) throw new Error('Unable to get environment.');
+     //      } catch (err: any) {
+     //           console.error('prepareTxEnvironment failed:', err);
+     //           this.toastService.error('Failed to prepare transaction environment', AppConstants.TOAST.ERROR);
+     //           return;
+     //      }
+
+     //      if (currentTab === 'claimPaymentChannel') {
+     //           const channelId = this.paymentChannelStoreService.channelIDField();
+     //           const amount = this.paymentChannelStoreService.amount();
+     //           const selectedChannel = this.paymentChannelViewModelService.selectedChannel();
+     //           const signature = this.paymentChannelStoreService.channelClaimSignatureField();
+     //           const signatureContext = this.paymentChannelSignatureContextService.getSignatureContext(signature);
+     //           const publicKey = signatureContext?.publicKey || this.paymentChannelStoreService.publicKeyField() || selectedChannel?.publicKey || '';
+
+     //           if (publicKey !== this.paymentChannelStoreService.publicKeyField()) {
+     //                this.paymentChannelStoreService.setField('publicKeyField', publicKey);
+     //           }
+
+     //           const signatureVerified = await this.xrplService.getChannelVerifiy(env.client, channelId, amount, publicKey, signature);
+     //           if (!signatureVerified.result.signature_verified) {
+     //                this.toastService.error('Invalid signature');
+     //                return;
+     //           }
+     //      }
+
+     //      const paymentChannelState = this.paymentChannelStoreService.getAll();
+     //      const accountState = this.accountConfiguratorStoreService.getAll();
+     //      const txOptionsState = this.xrplTxOptionsStore.getAll();
+
+     //      const config: PaymentChannelTxConfig = {
+     //           paymentChannel: paymentChannelState,
+     //           account: accountState,
+     //           txOptions: txOptionsState,
+     //           wallet: wallet,
+     //           preFetchedEnv: env,
+     //           extra: {},
+     //      };
+
+     //      const txResult = await this.withPerf('performAction', async (): Promise<{ success: boolean; hash?: string; error?: string } | null> => {
+     //           try {
+     //                switch (currentTab) {
+     //                     case 'createPaymentChannel':
+     //                          return await this.paymentChannelOrchestratorService.executePaymentChannelTx('createPaymentChannel', config);
+     //                     case 'fundPaymentChannel':
+     //                          return await this.paymentChannelOrchestratorService.executePaymentChannelTx('fundPaymentChannel', config);
+     //                     case 'claimPaymentChannel':
+     //                          return await this.paymentChannelOrchestratorService.executePaymentChannelTx('claimPaymentChannel', config);
+     //                     case 'renewPaymentChannel':
+     //                          return await this.paymentChannelOrchestratorService.executePaymentChannelTx('renewPaymentChannel', config);
+     //                     case 'closePaymentChannel':
+     //                          return await this.paymentChannelOrchestratorService.executePaymentChannelTx('closePaymentChannel', config);
+     //                }
+     //                return null;
+     //           } catch (error: any) {
+     //                console.error(`[${currentTab}] execution failed:`, error);
+     //                this.toastService.error(error.message || 'Transaction failed', AppConstants.TOAST.ERROR);
+     //                return null;
+     //           }
+     //      });
+
+     //      if (!txResult) {
+     //           this.toastService.error('Unexpected error when submitting transaction.', AppConstants.TOAST.ERROR);
+     //           return;
+     //      }
+
+     //      await this.handleTxResult(txResult, env.client, env.wallet, destinationAddress, this.paymentChannelStoreService.destination(), '', { includePaymentChannelObjects: true });
+     //      if (txResult?.success === true) {
+     //           // Refresh payment channels without clearing
+     //           // the completed transaction preview or results.
+     //           await this.getPaymentChannels(true, true);
+
+     //           // Reset input fields for the next transaction.
+     //           this.resetPaymentChannelTransactionState(false);
+     //      }
+     //      // if (txResult?.success === true) {
+     //      //      await this.getPaymentChannels(true);
+     //      //      this.resetPaymentChannelTransactionState(false);
+     //      // }
+     //      this.txUiService.resetCurrentStepToIdle();
+     // }
 
      protected override handleCachedAccountObjects(accountObjects: any, address: string): void {
           if (accountObjects?.result?.account_objects) {
@@ -528,24 +760,24 @@ export class CreatePaymentChannelComponent extends WalletDestinationBase impleme
           this.paymentChannelStoreService.resetChannelData();
      }
 
-      public resetPaymentChannelTransactionState(clearPreview: boolean): void {
-           this.paymentChannelResetTrigger.update(value => value + 1);
-           this.clearInputFields();
-           this.populateDefaultDateTime();
-           this.paymentChannelStoreService.setField('isCreatorMode', false);
-           this.paymentChannelStoreService.setEnableExpirationDate(false);
-           this.paymentChannelStoreService.clearOptionalExpirationDate();
-           this.paymentChannelStoreService.resetChannelIdSelection();
-           this.paymentChannelUtilService.clearFlagsValue();
-           this.xrplTxOptionsStore.reset();
-           this.txUiService.disableAdditionalFields();
+     public resetPaymentChannelTransactionState(clearPreview: boolean): void {
+          this.paymentChannelResetTrigger.update(value => value + 1);
+          this.clearInputFields();
+          this.populateDefaultDateTime();
+          this.paymentChannelStoreService.setField('isCreatorMode', false);
+          this.paymentChannelStoreService.setEnableExpirationDate(false);
+          this.paymentChannelStoreService.clearOptionalExpirationDate();
+          this.paymentChannelStoreService.resetChannelIdSelection();
+          this.paymentChannelUtilService.clearFlagsValue();
+          this.xrplTxOptionsStore.reset();
+          this.txUiService.disableAdditionalFields();
 
-           if (clearPreview) {
-                this.txUiService.clearAllOptionsAndMessages();
-           }
+          if (clearPreview) {
+               this.txUiService.clearAllOptionsAndMessages();
+          }
 
-           queueMicrotask(() => {
-                this.theForm?.resetForm();
-           });
-      }
+          queueMicrotask(() => {
+               this.theForm?.resetForm();
+          });
+     }
 }

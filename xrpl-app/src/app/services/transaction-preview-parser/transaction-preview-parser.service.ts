@@ -78,6 +78,7 @@ export class TransactionPreviewParserService {
           // Add memos and signers
           keyDetails = this.addMemosToKeyDetails(keyDetails, tx);
           keyDetails = this.addSignersToKeyDetails(keyDetails, tx);
+          keyDetails = this.addCredentialIdsToKeyDetails(keyDetails, tx);
           keyDetails = keyDetails.map(detail => (detail.label.toLowerCase() === 'fee' && tx.Fee != null ? { ...detail, value: formatDrops(tx.Fee) } : detail));
 
           // Separate the network fee from native XRP transferred or committed.
@@ -172,6 +173,28 @@ export class TransactionPreviewParserService {
                ];
           }
           return keyDetails;
+     }
+
+     private addCredentialIdsToKeyDetails(keyDetails: KeyDetail[], tx: any): KeyDetail[] {
+          const supportedTypes = new Set(['Payment', 'AccountDelete', 'PaymentChannelClaim']);
+
+          if (!supportedTypes.has(tx.TransactionType)) {
+               return keyDetails;
+          }
+
+          const credentialIds = tx.CredentialIDs;
+
+          if (!Array.isArray(credentialIds) || credentialIds.length === 0) {
+               return keyDetails;
+          }
+
+          return [
+               ...keyDetails.filter(detail => detail.label !== 'Credential IDs'),
+               {
+                    label: 'Credential IDs',
+                    value: credentialIds.join('\n'),
+               },
+          ];
      }
 }
 

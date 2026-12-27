@@ -58,7 +58,29 @@ import { TransactionOptionsSectionComponent } from '../shared/transaction-option
 @Component({
      selector: 'app-trustlines',
      standalone: true,
-     imports: [CommonModule, FormsModule, NgIcon, LucideAngularModule, ButtonTooltipComponent, ValidationErrorsComponent, OverlayModule, TransactionPreviewComponent, CurrencyFormSectionComponent, ExecutionTimeDisplayComponent, TabMenuWithInfoComponent, WarningMessageComponent, TransactionOptionsComponent, TransactionOptionsSectionComponent, FieldHelperComponent, TrustlineFlagsComponent, TrustlineIssuersComponent, TrustlineIssueComponent, TrustlineClawbackComponent, TrustlineDelegateComponent, ToggleSliderComponent],
+     imports: [
+          CommonModule,
+          FormsModule,
+          NgIcon,
+          LucideAngularModule,
+          ButtonTooltipComponent,
+          ValidationErrorsComponent,
+          OverlayModule,
+          TransactionPreviewComponent,
+          CurrencyFormSectionComponent,
+          ExecutionTimeDisplayComponent,
+          TabMenuWithInfoComponent,
+          WarningMessageComponent,
+          TransactionOptionsComponent,
+          TransactionOptionsSectionComponent,
+          FieldHelperComponent,
+          TrustlineFlagsComponent,
+          TrustlineIssuersComponent,
+          TrustlineIssueComponent,
+          TrustlineClawbackComponent,
+          TrustlineDelegateComponent,
+          ToggleSliderComponent,
+     ],
      templateUrl: './trustlines.component.html',
      styleUrl: './trustlines.component.css',
      changeDetection: ChangeDetectionStrategy.OnPush,
@@ -567,11 +589,13 @@ export class TrustlinesComponent extends WalletDestinationBase implements OnInit
           if (currentTab === 'setTrustline' && !isDelegating) {
                const trustLineflags = this.trustlineCurrencyService.flags();
                if (trustLineflags['tfSetNoRipple'] && trustLineflags['tfClearNoRipple']) {
-                    this.toastService.error(`Cannot set both tfSetNoRipple and tfClearNoRipple`, AppConstants.TOAST.ERROR);
+                    // this.toastService.error(`Cannot set both tfSetNoRipple and tfClearNoRipple`, AppConstants.TOAST.ERROR);
+                    this.txUiService.reportValidationError(`Cannot set both tfSetNoRipple and tfClearNoRipple`);
                     return;
                }
                if (trustLineflags['tfSetFreeze'] && trustLineflags['tfClearFreeze']) {
-                    this.toastService.error(`Cannot set both tfSetFreeze and tfClearFreeze`, AppConstants.TOAST.ERROR);
+                    // this.toastService.error(`Cannot set both tfSetFreeze and tfClearFreeze`, AppConstants.TOAST.ERROR);
+                    this.txUiService.reportValidationError(`Cannot set both tfSetFreeze and tfClearFreeze`);
                     return;
                }
                let flags = 0;
@@ -588,7 +612,8 @@ export class TrustlinesComponent extends WalletDestinationBase implements OnInit
           if (this.currencyForm && !isDelegating) {
                const valid = this.currencyForm.validate();
                if (!valid) {
-                    this.toastService.error('Please fix validation errors before submitting.', AppConstants.TOAST.ERROR);
+                    // this.toastService.error('Please fix validation errors before submitting.', AppConstants.TOAST.ERROR);
+                    this.txUiService.reportValidationError('Please fix validation errors before submitting.');
                     return;
                }
           }
@@ -596,13 +621,15 @@ export class TrustlinesComponent extends WalletDestinationBase implements OnInit
           if (currentTab === 'sendCurrency' || currentTab === 'issueCurrency' || currentTab === 'clawbackTokens') {
                const destinationTag = this.xrplTxOptionsStore.destinationTag()?.trim();
                if (destinationTag && (!/^\d+$/.test(destinationTag) || Number(destinationTag) <= 0 || Number(destinationTag) > 4294967295)) {
-                    this.toastService.error('Destination Tag must be a whole number between 1 and 4294967295.', AppConstants.TOAST.ERROR);
+                    // this.toastService.error('Destination Tag must be a whole number between 1 and 4294967295.', AppConstants.TOAST.ERROR);
+                    this.txUiService.reportValidationError('Destination Tag must be a whole number between 1 and 4294967295.');
                     return;
                }
 
                destinationAddress = this.transactionDropdownService.getFinalDestinationAddress(this.selectedDestinationAddress, this.destinationSearchQuery);
                if (!destinationAddress) {
-                    this.toastService.error(`Please enter a valid destination address or select one from the dropdown.`, AppConstants.TOAST.ERROR);
+                    // this.toastService.error(`Please enter a valid destination address or select one from the dropdown.`, AppConstants.TOAST.ERROR);
+                    this.txUiService.reportValidationError(`Please enter a valid destination address or select one from the dropdown.`);
                     return;
                }
                this.currencyStoreService.setField('destination', destinationAddress);
@@ -617,23 +644,26 @@ export class TrustlinesComponent extends WalletDestinationBase implements OnInit
                     includeFee: true,
                     includeLedgerInfo: true,
                     includeServerInfo: true,
-                    ...((currentTab === 'sendCurrency' || currentTab === 'issueCurrency' || currentTab === 'clawbackTokens') ? { destination: destinationAddress } : {}),
+                    ...(currentTab === 'sendCurrency' || currentTab === 'issueCurrency' || currentTab === 'clawbackTokens' ? { destination: destinationAddress } : {}),
                });
                if (!env) throw new Error('Unable to get environment.');
           } catch (err: any) {
                console.error('prepareTxEnvironment failed:', err);
-               this.toastService.error('Failed to prepare transaction environment', AppConstants.TOAST.ERROR);
+               // this.toastService.error('Failed to prepare transaction environment', AppConstants.TOAST.ERROR);
+               this.txUiService.reportValidationError('Failed to prepare transaction environment');
                return;
           }
 
           if (currentTab === 'removeTrustline') {
                const trustLineflags = this.trustlineCurrencyService.flags();
                if (trustLineflags['tfSetNoRipple'] && trustLineflags['tfClearNoRipple']) {
-                    this.toastService.error(`Cannot set both tfSetNoRipple and tfClearNoRipple`, AppConstants.TOAST.ERROR);
+                    // this.toastService.error(`Cannot set both tfSetNoRipple and tfClearNoRipple`, AppConstants.TOAST.ERROR);
+                    this.txUiService.reportValidationError(`Cannot set both tfSetNoRipple and tfClearNoRipple`);
                     return;
                }
                if (trustLineflags['tfSetFreeze'] && trustLineflags['tfClearFreeze']) {
-                    this.toastService.error(`Cannot set both tfSetFreeze and tfClearFreeze`, AppConstants.TOAST.ERROR);
+                    // this.toastService.error(`Cannot set both tfSetFreeze and tfClearFreeze`, AppConstants.TOAST.ERROR);
+                    this.txUiService.reportValidationError(`Cannot set both tfSetFreeze and tfClearFreeze`);
                     return;
                }
 
@@ -643,7 +673,8 @@ export class TrustlinesComponent extends WalletDestinationBase implements OnInit
                });
 
                if (!trustLine) {
-                    this.toastService.error(`No trust line found for ${this.currencyStoreService.currency()} to issuer ${this.currencyStoreService.issuer()}`, AppConstants.TOAST.ERROR);
+                    // this.toastService.error(`No trust line found for ${this.currencyStoreService.currency()} to issuer ${this.currencyStoreService.issuer()}`, AppConstants.TOAST.ERROR);
+                    this.txUiService.reportValidationError(`No trust line found for ${this.currencyStoreService.currency()} to issuer ${this.currencyStoreService.issuer()}`);
                     return;
                }
 
@@ -658,7 +689,8 @@ export class TrustlinesComponent extends WalletDestinationBase implements OnInit
 
                const check = this.trustlineUtilService.canRemoveTrustline(trustLine);
                if (!check.canRemove) {
-                    this.toastService.error(`Cannot remove trustline ${trustLine.currency}/${trustLine.account}: ${check.reasons}`, AppConstants.TOAST.ERROR);
+                    // this.toastService.error(`Cannot remove trustline ${trustLine.currency}/${trustLine.account}: ${check.reasons}`, AppConstants.TOAST.ERROR);
+                    this.txUiService.reportValidationError(`Cannot remove trustline ${trustLine.currency}/${trustLine.account}: ${check.reasons}`);
                     return;
                }
           }
@@ -701,13 +733,16 @@ export class TrustlinesComponent extends WalletDestinationBase implements OnInit
                     }
                } catch (error: any) {
                     console.error(`[${currentTab}] execution failed:`, error);
-                    this.toastService.error(error.message || 'Transaction failed', AppConstants.TOAST.ERROR);
+                    // this.toastService.error(error.message || 'Transaction failed', AppConstants.TOAST.ERROR);
+                    const errorMessage = error.message || 'Unexpected error when submitting transaction.';
+                    this.txUiService.reportValidationError(errorMessage);
                     return;
                }
           });
 
           if (!txResult) {
-               this.toastService.error('Unexpected error when submitting transaction.', AppConstants.TOAST.ERROR);
+               // this.toastService.error('Unexpected error when submitting transaction.', AppConstants.TOAST.ERROR);
+               this.txUiService.reportValidationError('Unexpected error when submitting transaction.');
                return;
           }
 
@@ -840,10 +875,7 @@ export class TrustlinesComponent extends WalletDestinationBase implements OnInit
           this.txUiService.toggleOptions(false);
           this.txUiService.disableAdditionalFields();
           this.trustlineCurrencyService.clearFlagsValue(this.trustlineViewModelService.activeTab());
-          this.currencyStoreService.setField(
-               'amount',
-               this.trustlineViewModelService.activeTab() === 'setTrustline' ? 1000000000 : null
-          );
+          this.currencyStoreService.setField('amount', this.trustlineViewModelService.activeTab() === 'setTrustline' ? 1000000000 : null);
           this.xrplTxOptionsStore.setField('destinationTag', '');
           this.permissionedDomainStoreService.setField('domainId', '');
           this.selectedDestinationAddress.set('');

@@ -242,13 +242,13 @@ export class SendChecksComponent extends WalletDestinationBase implements OnInit
 
      async setTab(tab: string): Promise<void> {
           if (!CHECK_TAB.includes(tab as any)) return;
-           if (tab !== this.checksTransactionViewModelService.activeTab()) {
-                this.validationErrors.set([]);
-                this.txUiService.clearTxResultsHash();
-                this.txUiService.clearAllOptionsAndMessages();
-                this.txUiService.resetCurrentStepToIdle();
-                this.clearExecutionTime();
-           }
+          if (tab !== this.checksTransactionViewModelService.activeTab()) {
+               this.validationErrors.set([]);
+               this.txUiService.clearTxResultsHash();
+               this.txUiService.clearAllOptionsAndMessages();
+               this.txUiService.resetCurrentStepToIdle();
+               this.clearExecutionTime();
+          }
           this.checksTransactionViewModelService.activeTab.set(tab as CheckActionTypes);
           this.clearInputFields();
      }
@@ -298,7 +298,8 @@ export class SendChecksComponent extends WalletDestinationBase implements OnInit
           if (currentTab === 'createCheck') {
                destinationAddress = this.transactionDropdownService.getFinalDestinationAddress(this.selectedDestinationAddress, this.destinationSearchQuery);
                if (!destinationAddress || !xrpl.isValidAddress(destinationAddress)) {
-                    this.toastService.error(`Please enter a valid destination address or select one from the dropdown.`, AppConstants.TOAST.ERROR);
+                    // this.toastService.error(`Please enter a valid destination address or select one from the dropdown.`, AppConstants.TOAST.ERROR);
+                    this.txUiService.reportValidationError('Please enter a valid destination address or select one from the dropdown.');
                     return;
                }
                this.selectedDestinationAddress.set(destinationAddress);
@@ -308,7 +309,8 @@ export class SendChecksComponent extends WalletDestinationBase implements OnInit
           if (currentTab === 'cashCheck' || currentTab === 'cancelCheck') {
                const checkId = this.checksStoreService.checkIdField();
                if (!checkId) {
-                    this.toastService.error('Please select a valid Check ID', AppConstants.TOAST.ERROR);
+                    // this.toastService.error('Please select a valid Check ID', AppConstants.TOAST.ERROR);
+                    this.txUiService.reportValidationError('Please select a valid Check ID.');
                     return;
                }
           }
@@ -329,7 +331,8 @@ export class SendChecksComponent extends WalletDestinationBase implements OnInit
                if (!env) throw new Error('Unable to get environment.');
           } catch (err: any) {
                console.error('prepareTxEnvironment failed:', err);
-               this.toastService.error('Failed to prepare transaction environment', AppConstants.TOAST.ERROR);
+               // this.toastService.error('Failed to prepare transaction environment', AppConstants.TOAST.ERROR);
+               this.txUiService.reportValidationError('Failed to prepare transaction environment.');
                return;
           }
 
@@ -338,7 +341,9 @@ export class SendChecksComponent extends WalletDestinationBase implements OnInit
                const checkObject = preparedCheckObjects.find((object: any) => object.LedgerEntryType === 'Check' && object.index === this.checksStoreService.checkIdField());
                // Fail fast if not found
                if (!checkObject) {
-                    return this.toastService.error(`No check found with Check ID ${this.checksStoreService.checkIdField()}`, AppConstants.TOAST.ERROR);
+                    // return this.toastService.error(`No check found with Check ID ${this.checksStoreService.checkIdField()}`, AppConstants.TOAST.ERROR);
+                    this.txUiService.reportValidationError(`No check found with Check ID ${this.checksStoreService.checkIdField()}.`);
+                    return;
                }
                this.checksStoreService.setField('checkCreator', checkObject.Account);
 
@@ -351,7 +356,9 @@ export class SendChecksComponent extends WalletDestinationBase implements OnInit
                     checkCurrencyCode = this.utilsService.decodeIfNeeded(sendMax.currency);
                     checkCurrencyIssuer = sendMax.issuer;
                } else {
-                    return this.toastService.error('The selected check has an unsupported currency amount.', AppConstants.TOAST.ERROR);
+                    // return this.toastService.error('The selected check has an unsupported currency amount.', AppConstants.TOAST.ERROR);
+                    this.txUiService.reportValidationError(`The selected check has an unsupported currency amount.`);
+                    return;
                }
 
                this.currencyStoreService.setField('currency', checkCurrencyCode);
@@ -363,10 +370,14 @@ export class SendChecksComponent extends WalletDestinationBase implements OnInit
                if (checkObject.Expiration) {
                     const currentRippleTime = env.ledgerInfo?.currentRippleTime;
                     if (currentRippleTime === undefined) {
-                         return this.toastService.error('Unable to verify check expiration.', AppConstants.TOAST.ERROR);
+                         // return this.toastService.error('Unable to verify check expiration.', AppConstants.TOAST.ERROR);
+                         this.txUiService.reportValidationError(`Unable to verify check expiration.`);
+                         return;
                     }
                     if (currentRippleTime >= checkObject.Expiration) {
-                         return this.toastService.error('This check has expired.', AppConstants.TOAST.ERROR);
+                         // return this.toastService.error('This check has expired.', AppConstants.TOAST.ERROR);
+                         this.txUiService.reportValidationError(`This check has expired.`);
+                         return;
                     }
                }
 
@@ -378,7 +389,9 @@ export class SendChecksComponent extends WalletDestinationBase implements OnInit
                     if (currencyCode !== AppConstants.XRP_CURRENCY) {
                          checkIssuer = this.checkUtilService.getIssuerForCheck(issuerCheckObjects, this.checksStoreService.checkIdField(), 'Token');
                          if (checkIssuer && this.currencyStoreService.currencyIssuer() !== checkIssuer) {
-                              return this.toastService.error(`Invalid issuer ${checkIssuer} for this check`, AppConstants.TOAST.ERROR);
+                              // return this.toastService.error(`Invalid issuer ${checkIssuer} for this check`, AppConstants.TOAST.ERROR);
+                              this.txUiService.reportValidationError(`Invalid issuer ${checkIssuer} for this check.`);
+                              return;
                          }
                     }
                }
@@ -418,13 +431,16 @@ export class SendChecksComponent extends WalletDestinationBase implements OnInit
                     }
                } catch (error: any) {
                     console.error(`[${currentTab}] execution failed:`, error);
-                    this.toastService.error(error.message || 'Transaction failed', AppConstants.TOAST.ERROR);
+                    // this.toastService.error(error.message || 'Transaction failed', AppConstants.TOAST.ERROR);
+                    const errorMessage = error.message || 'Unexpected error when submitting transaction.';
+                    this.txUiService.reportValidationError(errorMessage);
                     return;
                }
           });
 
           if (!txResult) {
-               this.toastService.error('Unexpected error when submitting transaction.', AppConstants.TOAST.ERROR);
+               // this.toastService.error('Unexpected error when submitting transaction.', AppConstants.TOAST.ERROR);
+               this.txUiService.reportValidationError('Unexpected error when submitting transaction.');
                return;
           }
 

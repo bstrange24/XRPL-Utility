@@ -118,6 +118,13 @@ export class AppComponent extends WalletDestinationBase implements OnInit {
                document.body.classList.toggle('scroll-locked', hasScrollLock);
           });
           effect(() => {
+               if (!this.transactionReviewOpen()) return;
+               if (this.transactionReviewStage() !== 'submit') return;
+               const failure = transactionUiService.transactionReviewFailure();
+               if (!failure) return;
+               this.showTransactionReviewError(failure);
+          });
+          effect(() => {
                if (!this.transactionReviewOpen() || this.transactionReviewStage() !== 'submit') return;
                const step = transactionUiService.currentStep();
                const result = transactionUiService.result();
@@ -159,7 +166,8 @@ export class AppComponent extends WalletDestinationBase implements OnInit {
      }
 
      private captureTransactionReviewExecutionTime(attempt = 0): void {
-          const input = document.querySelector<HTMLInputElement>('app-execution-time-display input.bg-transparent');
+          // const input = document.querySelector<HTMLInputElement>('app-execution-time-display input.bg-transparent');
+          const input = document.querySelector<HTMLInputElement>('app-execution-time-display input');
           const value = input?.value.replace(/^Execution time:\s*/i, '').trim() ?? '';
           if (value && !/processing/i.test(value)) {
                this.transactionReviewExecutionTime.set(value);
@@ -170,7 +178,27 @@ export class AppComponent extends WalletDestinationBase implements OnInit {
           }
      }
 
+     private showTransactionReviewError(message: string): void {
+          if (!this.transactionReviewOpen()) return;
+
+          if (this.transactionReviewStage() !== 'submit') return;
+
+          if (this.transactionReviewResultTimer !== null) {
+               window.clearTimeout(this.transactionReviewResultTimer);
+               this.transactionReviewResultTimer = null;
+          }
+
+          this.transactionReviewResult.set(message);
+          this.transactionReviewSucceeded.set(false);
+          this.transactionReviewStage.set('result');
+
+          this.transactionReviewSawProgress = false;
+
+          this.captureTransactionReviewExecutionTime();
+     }
+
      cancelTransactionReview(): void {
+          this.txUiService.transactionReviewActive.set(false);
           const pendingButton = this.pendingTransactionButton || this.transactionReviewTriggerButton;
           if (this.transactionReviewResultTimer !== null) window.clearTimeout(this.transactionReviewResultTimer);
           this.transactionReviewOpen.set(false);
@@ -198,9 +226,16 @@ export class AppComponent extends WalletDestinationBase implements OnInit {
           this.pendingTransactionButton = null;
           this.transactionSubmissionStartedAt = Date.now();
           this.transactionReviewStage.set('submit');
+          this.txUiService.transactionReviewActive.set(true);
           this.transactionReviewResult.set('');
           this.transactionReviewSucceeded.set(null);
+          // this.transactionReviewExecutionTime.set('');
+          // this.txUiService.clearMessages();
+          // this.txUiService.resetCurrentStepToIdle();
           this.transactionReviewExecutionTime.set('');
+
+          // Clear any failure from a previous transaction.
+          this.txUiService.clearTransactionReviewFailure();
           this.txUiService.clearMessages();
           this.txUiService.resetCurrentStepToIdle();
           queueMicrotask(() => {
@@ -293,6 +328,7 @@ export class AppComponent extends WalletDestinationBase implements OnInit {
           this.transactionReviewExecutionTime.set('');
           this.transactionReviewSawProgress = false;
           this.transactionReviewOpen.set(true);
+          this.txUiService.transactionReviewActive.set(true);
           setTimeout(() => document.querySelector<HTMLButtonElement>('.transaction-review-close')?.focus(), 0);
      };
 

@@ -8,11 +8,13 @@ import { LucideAngularModule } from 'lucide-angular';
 import { NgIcon } from '@ng-icons/core';
 import { AppConstants } from '../../../../core/app.constants';
 import { FieldHelperComponent } from '../../../shared/field-helper/field-helper.component';
+import { WarningMessageComponent } from '../../../shared/ui-components/warning-message/warning-message.component';
+import { TransactionUiService } from '../../../../services/transaction-ui/transaction-ui.service';
 
 @Component({
      selector: 'app-permission-domain-delete-form',
      standalone: true,
-     imports: [CommonModule, NgIcon, FormsModule, FieldHelperComponent, SelectSearchDropdownComponent, LucideAngularModule],
+     imports: [CommonModule, NgIcon, FormsModule, FieldHelperComponent, SelectSearchDropdownComponent, LucideAngularModule, WarningMessageComponent],
      templateUrl: './permission-domain-delete-form.component.html',
      styleUrl: './permission-domain-delete-form.component.css',
      changeDetection: ChangeDetectionStrategy.OnPush,
@@ -20,9 +22,11 @@ import { FieldHelperComponent } from '../../../shared/field-helper/field-helper.
 export class PermissionDomainDeleteFormComponent {
      permissionedDomainStoreService = inject(PermissionedDomainStoreService);
      permissionedDomainViewModelService = inject(PermissionedDomainViewModelService);
+     txUiService = inject(TransactionUiService);
 
      readonly pDomainDeleteSelectorHelperItems = AppConstants.PDOMAIN_DELETE_SELECTOR_HELPER_ITEMS;
      readonly pDomainIdHelperItems = AppConstants.PDOMAIN_ID_HELPER_ITEMS;
+     readonly safeWarningMessage = computed(() => this.txUiService.warningMessage?.replaceAll('<', '&lt;').replaceAll('>', '&gt;') ?? '');
 
      // Inputs
      view = input.required<any>();

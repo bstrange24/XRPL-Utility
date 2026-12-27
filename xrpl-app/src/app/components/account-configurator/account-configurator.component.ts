@@ -202,7 +202,8 @@ export class AccountConfiguratorComponent extends WalletDestinationBase implemen
                if (!env) throw new Error('Unable to get environment.');
           } catch (err: any) {
                console.error('prepareTxEnvironment failed:', err.message);
-               this.toastService.error('Failed to prepare transaction environment', AppConstants.TOAST.ERROR);
+               // this.toastService.error('Failed to prepare transaction environment', AppConstants.TOAST.ERROR);
+               this.txUiService.reportValidationError('Failed to prepare transaction environment.');
                throw new Error(err.message);
           }
 
@@ -223,14 +224,17 @@ export class AccountConfiguratorComponent extends WalletDestinationBase implemen
                try {
                     const handler = this.accountConfiguratorUtilService.actionHandlers[currentTab];
                     if (!handler) {
-                         this.toastService.error('Unknown action', AppConstants.TOAST.ERROR);
+                         // this.toastService.error('Unknown action', AppConstants.TOAST.ERROR);
+                         this.txUiService.reportValidationError('Unknown action');
                          return;
                     }
 
                     txResult = await handler(config, enabled);
                } catch (error: any) {
                     console.error(`[${currentTab}] execution failed:`, error);
-                    this.toastService.error(error.message || 'Transaction failed', AppConstants.TOAST.ERROR);
+                    // this.toastService.error(error.message || 'Transaction failed', AppConstants.TOAST.ERROR);
+                    const errorMessage = error.message || 'Unexpected error when submitting transaction.';
+                    this.txUiService.reportValidationError(errorMessage);
                     return;
                }
           });

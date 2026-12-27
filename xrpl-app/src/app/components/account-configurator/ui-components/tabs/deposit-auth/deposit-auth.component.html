@@ -1,131 +1,133 @@
-<div class="deposit-auth-workflow">
-     <section class="workflow-section card-section card-section--divided stack">
-          <h4 class="section-heading">
-               <ng-icon name="heroUserGroup" class="section-heading-icon-green"></ng-icon>
-               Deposit Authorization Addresses
-          </h4>
+<div class="card-stack card-stack--flush card-stack--divided">
+     <div class="card-section card-section--divided">
+          <div class="stack">
+               <h4 class="section-heading">
+                    <lucide-icon name="map-pin" class="section-heading-icon-green"></lucide-icon>
+                    Deposit Authorization Addresses
+               </h4>
 
-          <div class="space-y-2">
-               <div>
-                    <div class="field-label">
-                         <label class="label-primary" for="depositAuthAddress">Deposit Authorization Addresses</label>
-                    </div>
+               <div class="space-y-2">
+                    <div>
+                         <div class="field-label">
+                              <label class="label-primary" for="depositAuthAddress">Deposit Authorization Addresses</label>
+                         </div>
 
-                    <div class="flex items-center gap-2">
-                         <p class="text-secondary">These addresses are pre-authorized to send funds to your account when DepositAuth is enabled.</p>
-                         <button type="button" (click)="toggleDepositAuthHelper()" class="text-gray-400 hover:text-gray-600 pb-2">
-                              <ng-icon name="heroQuestionMarkCircle" size="14" />
-                         </button>
+                         <div class="flex items-center gap-2">
+                              <p class="text-secondary">These addresses are pre-authorized to send funds to your account when DepositAuth is enabled.</p>
+                              <button type="button" (click)="toggleDepositAuthHelper()" class="text-gray-400 hover:text-gray-600 pb-2">
+                                   <ng-icon name="heroQuestionMarkCircle" size="14" />
+                              </button>
+                         </div>
                     </div>
                </div>
-          </div>
 
-          <div class="authorization-list">
-               @for (depositAuthAddress of accountConfiguratorStoreService.depositAuthAddresses(); track trackByIndex($index, depositAuthAddress); let i = $index) {
-               <div class="authorization-row">
-                    <div class="authorization-row-heading">
-                         <span>Address {{ i + 1 }}</span>
-                         @if (accountConfiguratorStoreService.depositAuthAddresses().length > 1) {
-                         <button type="button" (click)="removeAddress(i)" class="text-red-400 transition-colors hover:text-red-600">
-                              <lucide-icon name="trash-2" size="16" />
-                         </button>
+               <app-field-helper title="Deposit Authorization" [items]="depositAuthHelperItems" [show]="showDepositAuthHelper" />
+
+               <div class="authorization-list">
+                    @for (depositAuthAddress of accountConfiguratorStoreService.depositAuthAddresses(); track trackByIndex($index, depositAuthAddress); let i = $index) {
+                    <div class="authorization-row">
+                         <div class="authorization-row-heading">
+                              <span>Address {{ i + 1 }}</span>
+                              @if (accountConfiguratorStoreService.depositAuthAddresses().length > 1) {
+                              <button type="button" (click)="removeAddress(i)" class="text-red-400 transition-colors hover:text-red-600">
+                                   <lucide-icon name="trash-2" size="16" />
+                              </button>
+                              }
+                         </div>
+
+                         <div class="field-label">
+                              <label for="depAuthAddress" class="label-primary">Account Address <span class="text-red-500">*</span></label>
+                         </div>
+                         <p class="text-secondary">The account address to pre-authorize</p>
+
+                         <div class="relative">
+                              <input
+                                   type="text"
+                                   class="input-base-with-validation"
+                                   app-focus-border
+                                   [isValid]="isAddressValid(depositAuthAddress.account) && depositAuthAddress.account !== null && depositAuthAddress.account !== undefined && depositAuthAddress.account.trim().length > 0"
+                                   [isInvalid]="isAddressInvalid(depositAuthAddress.account) && depositAuthAddress.account !== null && depositAuthAddress.account !== undefined && depositAuthAddress.account.trim().length > 0"
+                                   [ngModel]="depositAuthAddress.account"
+                                   (ngModelChange)="updateAddress(i, $event)"
+                                   placeholder="r..."
+                              />
+
+                              <app-input-icons [isValid]="isAddressValid(depositAuthAddress.account) && depositAuthAddress.account !== null && depositAuthAddress.account !== undefined && depositAuthAddress.account.trim().length > 0" [isInvalid]="isAddressInvalid(depositAuthAddress.account) && depositAuthAddress.account !== null && depositAuthAddress.account !== undefined && depositAuthAddress.account.trim().length > 0" [showClear]="!!depositAuthAddress.account" (clear)="clearAddress(i)" />
+                         </div>
+
+                         <!-- Helper text for invalid address -->
+                         @if (depositAuthAddress.account && isAddressInvalid(depositAuthAddress.account)) {
+                         <p class="form-error">Please enter a valid XRP address.</p>
                          }
                     </div>
-
-                    <div class="field-label">
-                         <label for="depAuthAddress" class="label-primary">Account Address <span class="text-red-500">*</span></label>
-                    </div>
-                    <p class="text-secondary">The account address to pre-authorize</p>
-
-                    <div class="relative">
-                         <input
-                              type="text"
-                              class="input-base-with-validation"
-                              app-focus-border
-                              [isValid]="isAddressValid(depositAuthAddress.account) && depositAuthAddress.account !== null && depositAuthAddress.account !== undefined && depositAuthAddress.account.trim().length > 0"
-                              [isInvalid]="isAddressInvalid(depositAuthAddress.account) && depositAuthAddress.account !== null && depositAuthAddress.account !== undefined && depositAuthAddress.account.trim().length > 0"
-                              [ngModel]="depositAuthAddress.account"
-                              (ngModelChange)="updateAddress(i, $event)"
-                              placeholder="r..."
-                         />
-
-                         <app-input-icons [isValid]="isAddressValid(depositAuthAddress.account) && depositAuthAddress.account !== null && depositAuthAddress.account !== undefined && depositAuthAddress.account.trim().length > 0" [isInvalid]="isAddressInvalid(depositAuthAddress.account) && depositAuthAddress.account !== null && depositAuthAddress.account !== undefined && depositAuthAddress.account.trim().length > 0" [showClear]="!!depositAuthAddress.account" (clear)="clearAddress(i)" />
-                    </div>
-
-                    <!-- Helper text for invalid address -->
-                    @if (depositAuthAddress.account && isAddressInvalid(depositAuthAddress.account)) {
-                    <p class="form-error">Please enter a valid XRP address.</p>
                     }
+               </div>
+
+               <div class="workflow-add-action">
+                    <button type="button" class="btn-blue" [disabled]="txUiService.wantsOptions()" [class.opacity-50]="txUiService.wantsOptions()" [attr.aria-disabled]="txUiService.wantsOptions()" (click)="!txUiService.wantsOptions() ? addAddress() : null">+ Add Another Authorized Address</button>
+               </div>
+          </div>
+     </div>
+</div>
+
+<!-- Toggle optional fields Card -->
+<div class="option-toggle-row">
+     <div class="options">
+          <div class="option-toggle-label">
+               <lucide-icon name="sliders-horizontal" [size]="18" class="option-toggle-icon" />
+               <button type="button" class="text-sm font-medium text-emerald-600 hover:text-emerald-700" (click)="toggleCredentialOptions(!txUiService.wantsOptions())">Configure Credential ID's</button>
+               @if (authorizedCredentialCount() > 0) {
+               <div class="deposit-auth-credential-info" role="status" aria-live="polite">
+                    <lucide-icon name="circle-check" size="14" />
+                    <span>{{ authorizedCredentialCount() }} authorized credential{{ authorizedCredentialCount() === 1 ? '' : 's' }}</span>
                </div>
                }
           </div>
-
-          <div class="workflow-add-action">
-               <button type="button" class="btn-blue" [disabled]="txUiService.wantsOptions()" [class.opacity-50]="txUiService.wantsOptions()" [attr.aria-disabled]="txUiService.wantsOptions()" (click)="!txUiService.wantsOptions() ? addAddress() : null">+ Add Another Authorized Address</button>
-          </div>
-
-          <app-field-helper title="Deposit Authorization" [items]="depositAuthHelperItems" [show]="showDepositAuthHelper" />
-     </section>
-
-     <!-- Toggle optional fields Card -->
-     <div class="option-toggle-row">
-          <div class="options">
-               <div class="option-toggle-label">
-                    <lucide-icon name="sliders-horizontal" [size]="18" class="option-toggle-icon" />
-                    <button type="button" class="text-sm font-medium text-emerald-600 hover:text-emerald-700" (click)="toggleCredentialOptions(!txUiService.wantsOptions())">Configure Credential ID's</button>
-                    @if (authorizedCredentialCount() > 0) {
-                    <div class="deposit-auth-credential-info" role="status" aria-live="polite">
-                         <lucide-icon name="circle-check" size="14" />
-                         <span>{{ authorizedCredentialCount() }} authorized credential{{ authorizedCredentialCount() === 1 ? '' : 's' }}</span>
-                    </div>
-                    }
-               </div>
-          </div>
-
-          @if (txUiService.wantsOptions()) {
-          <app-transaction-options-section [activeTab]="'modifyDepositAuth'" [credentialActionCanSubmit]="canSubmit() === true && connectionGuard.isConnectionReady()" (credentialAction)="performAction.emit($event)"> </app-transaction-options-section>
-          }
      </div>
 
-     <div class="transaction-section">
-          <app-transaction-options [showWhenTab]="['modifyMultiSigners','modifyRegularKey','modifyMetaData','modifyDepositAuth','modifyAccountFlags']" [activeTab]="accountConfiguratorViewModelService.activeTab" [multiSigningEnabled]="accountConfiguratorStoreService.multiSigningEnabled()" [regularKeySigningEnabled]="accountConfiguratorStoreService.regularKeySigningEnabled()"> </app-transaction-options>
+     @if (txUiService.wantsOptions()) {
+     <app-transaction-options-section [activeTab]="'modifyDepositAuth'" [credentialActionCanSubmit]="canSubmit() === true && connectionGuard.isConnectionReady()" (credentialAction)="performAction.emit($event)"> </app-transaction-options-section>
+     }
+</div>
+
+<div class="transaction-section">
+     <app-transaction-options [showWhenTab]="['modifyMultiSigners','modifyRegularKey','modifyMetaData','modifyDepositAuth','modifyAccountFlags']" [activeTab]="accountConfiguratorViewModelService.activeTab" [multiSigningEnabled]="accountConfiguratorStoreService.multiSigningEnabled()" [regularKeySigningEnabled]="accountConfiguratorStoreService.regularKeySigningEnabled()"> </app-transaction-options>
+</div>
+
+<!-- Action Buttons -->
+<div class="workflow-actions">
+     <app-validation-errors [errors]="validationErrorMessages()" title="Deposit authorization validation issues:" />
+     <!-- Primary Actions -->
+     <div class="flex flex-col gap-3 sm:flex-row">
+          <app-button-tooltip [tooltipText]="(!canSetDepositAuth() || !connectionGuard.isConnectionReady()) ? 'Cannot set deposit auth at this time. Check for missing or invalid fields.' : !connectionGuard.isConnectionReady() ? 'Connection not ready. Please wait.' : ''">
+               <button
+                    type="button"
+                    class="btn-green"
+                    (click)="(!txUiService.wantsOptions() && canSetDepositAuth() && connectionGuard.isConnectionReady()) ? performAction.emit('Y') : null"
+                    [disabled]="txUiService.wantsOptions() || !canSetDepositAuth() || !connectionGuard.isConnectionReady()"
+                    [class.opacity-50]="txUiService.wantsOptions() || !canSetDepositAuth() || !connectionGuard.isConnectionReady()"
+                    [attr.aria-disabled]="txUiService.wantsOptions() || !canSetDepositAuth() || !connectionGuard.isConnectionReady()"
+               >
+                    {{ accountConfiguratorUtilService.setDepositAuthButtonLabel() }}
+               </button>
+          </app-button-tooltip>
+
+          <app-button-tooltip [tooltipText]="(!canRemoveDepositAuth() || !connectionGuard.isConnectionReady()) ? 'Cannot remove deposit auth at this time. Check for missing or invalid fields.' : !connectionGuard.isConnectionReady() ? 'Connection not ready. Please wait.' : ''">
+               <button
+                    type="button"
+                    class="btn-red"
+                    (click)="(!txUiService.wantsOptions() && canRemoveDepositAuth() && connectionGuard.isConnectionReady()) ? performAction.emit('N') : null"
+                    [disabled]="txUiService.wantsOptions() || !canRemoveDepositAuth() || !connectionGuard.isConnectionReady()"
+                    [class.opacity-50]="txUiService.wantsOptions() || !canRemoveDepositAuth() || !connectionGuard.isConnectionReady()"
+                    [attr.aria-disabled]="txUiService.wantsOptions() || !canRemoveDepositAuth() || !connectionGuard.isConnectionReady()"
+               >
+                    {{ accountConfiguratorUtilService.removeDepositAuthButtonLabel() }}
+               </button>
+          </app-button-tooltip>
      </div>
 
-     <!-- Action Buttons -->
-     <div class="workflow-actions">
-          <app-validation-errors [errors]="validationErrorMessages()" title="Deposit authorization validation issues:" />
-          <!-- Primary Actions -->
-          <div class="flex flex-col gap-3 sm:flex-row">
-               <app-button-tooltip [tooltipText]="(!canSetDepositAuth() || !connectionGuard.isConnectionReady()) ? 'Cannot set deposit auth at this time. Check for missing or invalid fields.' : !connectionGuard.isConnectionReady() ? 'Connection not ready. Please wait.' : ''">
-                    <button
-                         type="button"
-                         class="btn-green"
-                         (click)="(!txUiService.wantsOptions() && canSetDepositAuth() && connectionGuard.isConnectionReady()) ? performAction.emit('Y') : null"
-                         [disabled]="txUiService.wantsOptions() || !canSetDepositAuth() || !connectionGuard.isConnectionReady()"
-                         [class.opacity-50]="txUiService.wantsOptions() || !canSetDepositAuth() || !connectionGuard.isConnectionReady()"
-                         [attr.aria-disabled]="txUiService.wantsOptions() || !canSetDepositAuth() || !connectionGuard.isConnectionReady()"
-                    >
-                         {{ accountConfiguratorUtilService.setDepositAuthButtonLabel() }}
-                    </button>
-               </app-button-tooltip>
-
-               <app-button-tooltip [tooltipText]="(!canRemoveDepositAuth() || !connectionGuard.isConnectionReady()) ? 'Cannot remove deposit auth at this time. Check for missing or invalid fields.' : !connectionGuard.isConnectionReady() ? 'Connection not ready. Please wait.' : ''">
-                    <button
-                         type="button"
-                         class="btn-red"
-                         (click)="(!txUiService.wantsOptions() && canRemoveDepositAuth() && connectionGuard.isConnectionReady()) ? performAction.emit('N') : null"
-                         [disabled]="txUiService.wantsOptions() || !canRemoveDepositAuth() || !connectionGuard.isConnectionReady()"
-                         [class.opacity-50]="txUiService.wantsOptions() || !canRemoveDepositAuth() || !connectionGuard.isConnectionReady()"
-                         [attr.aria-disabled]="txUiService.wantsOptions() || !canRemoveDepositAuth() || !connectionGuard.isConnectionReady()"
-                    >
-                         {{ accountConfiguratorUtilService.removeDepositAuthButtonLabel() }}
-                    </button>
-               </app-button-tooltip>
-          </div>
-
-          <!-- Secondary Actions -->
-          <div class="flex items-center justify-end">
-               <button type="button" class="btn-secondary" [disabled]="txUiService.wantsOptions()" [class.opacity-50]="txUiService.wantsOptions()" [attr.aria-disabled]="txUiService.wantsOptions()" (click)="!txUiService.wantsOptions() ? clearFields() : null">Clear All Fields</button>
-          </div>
+     <!-- Secondary Actions -->
+     <div class="flex items-center justify-end">
+          <button type="button" class="btn-secondary" [disabled]="txUiService.wantsOptions()" [class.opacity-50]="txUiService.wantsOptions()" [attr.aria-disabled]="txUiService.wantsOptions()" (click)="!txUiService.wantsOptions() ? clearFields() : null">Clear All Fields</button>
      </div>
 </div>

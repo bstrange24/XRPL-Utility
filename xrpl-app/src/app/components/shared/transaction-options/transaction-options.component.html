@@ -29,6 +29,11 @@
 
                <ng-content select="[delegateOption]"></ng-content>
 
+               <!-- Batch Toggle -->
+               @if (showBatch()) {
+               <app-toggle-slider [checked]="batchChecked()" (checkedChange)="batchChange.emit($event)" iconName="layers"> Batch </app-toggle-slider>
+               }
+
                <!-- Simulate Toggle -->
                @if (showSimulate() && !hideTicketForBatch()) {
                <app-toggle-slider [checked]="xrplTxOptionsStore.isSimulateEnabled()" (checkedChange)="toggleSimulate($event)"> Simulate </app-toggle-slider>

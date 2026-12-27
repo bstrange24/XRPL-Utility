@@ -7,6 +7,11 @@
      border-top: 1px solid var(--workflow-border);
 }
 
+:host-context(.dark) .workflow-section {
+     background: #111827 !important;
+     background-color: #111827 !important;
+}
+
 .workflow-section+.workflow-section {
      border-top: 1px solid var(--workflow-border);
 }

@@ -25,7 +25,6 @@
                               <app-select-search-dropdown [items]="vaultItems()" [value]="selectedVaultItem()" [optionCardMode]="true" (searchQueryChange)="handleVaultSearchQueryChange($event)" (valueChange)="onVaultSelected($event)" (isValid)="onVaultSearchValidationChange($event)" placeholder="Search by Vault ID or owner..." emptyMessage="No eligible vaults. A Loan Broker needs a closed-ended vault that you own (create it on the Vault page with Vault Kind = Closed-ended)." />
                          </div>
 
-
                          <!-- Warning message for non-owned vaults -->
                          <!-- @if (selectedVaultItem() && !isVaultOwned()) {
                     <div class="rounded-2xl bg-red-50 p-4 border border-red-200 mt-2">
@@ -35,7 +34,6 @@
                     </div>
                     <app-field-helper title="Vault ID" [items]="vaultIdHelperItems" [show]="showVaultIdHelper" />
                </div>
-
 
                <!-- Fee and Rate Section -->
                <!-- <div class="card-section card-section--divided"> -->
@@ -117,7 +115,7 @@
                <!-- </div> -->
 
                <!-- Cover Rates Note -->
-               <div class="alert-info mt-2 mb-1">
+               <div class="alert-info">
                     <div class="flex items-start gap-3">
                          <ng-icon name="heroInformationCircle" size="20" class="text-blue-500 flex-shrink-0 mt-0.5" />
                          <div class="alert-content">
@@ -129,5 +127,3 @@
           </div>
      </div>
 </div>
-
-<!-- Summary of validation errors -->

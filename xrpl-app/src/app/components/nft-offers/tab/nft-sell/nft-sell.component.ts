@@ -28,12 +28,11 @@ import { TrustlineStoreService } from '../../../../services/trustlines/trustline
 import { Overlay, OverlayRef } from '@angular/cdk/overlay';
 import { TemplatePortal } from '@angular/cdk/portal';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
-import { ToggleSliderComponent } from '../../../shared/toggle-slider/toggle-slider.component';
 
 @Component({
      selector: 'app-nft-sell',
      standalone: true,
-     imports: [CommonModule, FormsModule, LucideAngularModule, XrplExpirationInputComponent, MatSlideToggleModule, CurrencyAmountFormComponent, NgIcon, FieldHelperComponent, ToggleSliderComponent],
+     imports: [CommonModule, FormsModule, LucideAngularModule, XrplExpirationInputComponent, MatSlideToggleModule, CurrencyAmountFormComponent, NgIcon, FieldHelperComponent],
      templateUrl: './nft-sell.component.html',
      styleUrl: './nft-sell.component.css',
      changeDetection: ChangeDetectionStrategy.OnPush,
@@ -73,9 +72,7 @@ export class NftSellComponent {
                this.canSellNftChange.emit(this.nftSellService.canSellNft() && !balanceError && !trustlineError);
                const errors = this.nftOfferValidatorService.getAllValidationErrors();
                const balanceErrors = [balanceError, trustlineError].filter(Boolean);
-               this.validationErrorsChange.emit(balanceErrors.length
-                    ? [...errors.filter(error => !error.startsWith('Insufficient balance.') && !error.startsWith('No trustline exists.')), ...balanceErrors]
-                    : errors);
+               this.validationErrorsChange.emit(balanceErrors.length ? [...errors.filter(error => !error.startsWith('Insufficient balance.') && !error.startsWith('No trustline exists.')), ...balanceErrors] : errors);
           });
      }
 
@@ -89,11 +86,7 @@ export class NftSellComponent {
           const wallet = this.walletManagerService.getSelectedWallet();
           const spendable = Number(wallet?.spendableXrp);
           const walletBalance = Number(wallet?.balance);
-          const available = Number.isFinite(spendable) && spendable > 0
-               ? spendable
-               : Number.isFinite(walletBalance) && walletBalance > 0
-                    ? walletBalance
-                    : Number(this.currencyStoreService.balance()) || 0;
+          const available = Number.isFinite(spendable) && spendable > 0 ? spendable : Number.isFinite(walletBalance) && walletBalance > 0 ? walletBalance : Number(this.currencyStoreService.balance()) || 0;
 
           if (amount <= available) return '';
           return `Insufficient balance. You have ${available.toFixed(6)} XRP available.`;
@@ -106,10 +99,7 @@ export class NftSellComponent {
           if (!issuer) return '';
 
           const normalizedCurrency = this.utilsService.normalizeCurrencyCode(currency);
-          const hasTrustline = this.trustlineStoreService.existingIOUs().some((line: any) =>
-               this.utilsService.normalizeCurrencyCode(line.currency) === normalizedCurrency &&
-               (line.issuer === issuer || line.account === issuer)
-          );
+          const hasTrustline = this.trustlineStoreService.existingIOUs().some((line: any) => this.utilsService.normalizeCurrencyCode(line.currency) === normalizedCurrency && (line.issuer === issuer || line.account === issuer));
           return hasTrustline ? '' : `No trustline exists for ${currency} (${issuer}).`;
      }
 
@@ -152,11 +142,7 @@ export class NftSellComponent {
           const query = this.nftSearchQuery().trim().toLowerCase();
           const items = this.sellableNftItems();
           if (!query) return items;
-          return items.filter((item: SelectItem) =>
-               item.id.toLowerCase().includes(query) ||
-               item.display.toLowerCase().includes(query) ||
-               (item.secondary?.toLowerCase().includes(query) ?? false)
-          );
+          return items.filter((item: SelectItem) => item.id.toLowerCase().includes(query) || item.display.toLowerCase().includes(query) || (item.secondary?.toLowerCase().includes(query) ?? false));
      });
 
      readonly allSellableNftsSelected = computed(() => {
@@ -179,7 +165,10 @@ export class NftSellComponent {
                     scrollStrategy: this.overlay.scrollStrategies.reposition(),
                     width: this.nftDropdownInput.nativeElement.offsetWidth,
                });
-               this.nftOverlayRef.backdropClick().pipe(takeUntilDestroyed(this.destroyRef)).subscribe(() => this.closeNftDropdown());
+               this.nftOverlayRef
+                    .backdropClick()
+                    .pipe(takeUntilDestroyed(this.destroyRef))
+                    .subscribe(() => this.closeNftDropdown());
           }
           if (!this.nftOverlayRef.hasAttached()) {
                this.nftOverlayRef.attach(new TemplatePortal(this.nftDropdownTemplate, this.viewContainerRef));
@@ -210,7 +199,12 @@ export class NftSellComponent {
           if (this.allSellableNftsSelected()) {
                this.clearAllSelections();
           } else {
-               this.nftCreateStoreService.setField('nftId', this.sellableNftItems().map(item => item.id).join(', '));
+               this.nftCreateStoreService.setField(
+                    'nftId',
+                    this.sellableNftItems()
+                         .map(item => item.id)
+                         .join(', ')
+               );
           }
      }
 
@@ -221,9 +215,10 @@ export class NftSellComponent {
 
      readonly sellableNftItems = computed(() => {
           const offeredNftIds = new Set(
-               this.nftCreateStoreService.existingSellOffers()
+               this.nftCreateStoreService
+                    .existingSellOffers()
                     .map((offer: any) => offer.NFTokenID || offer.nftId)
-                    .filter((id: unknown): id is string => typeof id === 'string' && id.length > 0),
+                    .filter((id: unknown): id is string => typeof id === 'string' && id.length > 0)
           );
           return this.nftUtilService.nftItems().filter(item => !offeredNftIds.has(item.id));
      });

@@ -12,7 +12,6 @@ import { TransactionOptionsComponent } from '../../../../shared/transaction-opti
 import * as xrpl from 'xrpl';
 import { UtilsService } from '../../../../../services/utils/util-service/utils.service';
 import { AppConstants } from '../../../../../core/app.constants';
-import { FieldHelperComponent } from '../../../../shared/field-helper/field-helper.component';
 import { ButtonTooltipComponent } from '../../../../shared/button-tooltip/button-tooltip.component';
 import { InputIconsComponent } from '../../../../shared/input-icons/input-icons.component';
 import { ValidationErrorsComponent } from '../../../../shared/validation-errors/validation-errors.component';
@@ -21,7 +20,7 @@ import { FocusBorderDirective } from '../../../../../services/shared/focus-borde
 @Component({
      selector: 'app-multi-sign',
      standalone: true,
-     imports: [CommonModule, FormsModule, LucideAngularModule, NgIcon, TransactionOptionsComponent, ButtonTooltipComponent, FieldHelperComponent, FocusBorderDirective, InputIconsComponent, ValidationErrorsComponent],
+     imports: [CommonModule, FormsModule, LucideAngularModule, NgIcon, TransactionOptionsComponent, ButtonTooltipComponent, FocusBorderDirective, InputIconsComponent, ValidationErrorsComponent],
      templateUrl: './multi-sign.component.html',
      styleUrl: './multi-sign.component.css',
      changeDetection: ChangeDetectionStrategy.OnPush,

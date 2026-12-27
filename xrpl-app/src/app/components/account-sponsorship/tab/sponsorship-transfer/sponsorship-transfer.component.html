@@ -1,7 +1,7 @@
 <div class="card-stack card-stack--flush card-stack--divided">
      <!-- Checks Details Card -->
      <div class="card-section card-section--divided">
-          <div class="stack" style="padding-bottom: 0px">
+          <div class="stack">
                <h4 class="section-heading">
                     <lucide-icon name="handshake" class="section-heading-icon-green"></lucide-icon>
                     Reserve sponsorship transfer
@@ -167,14 +167,15 @@
                          </div>
                          }
                     </div>
+                    <app-field-helper title="Object ID" [items]="fieldHelpers.objectId" [show]="showObjectIdHelper" />
                </div>
-               <app-field-helper title="Object ID" [items]="fieldHelpers.objectId" [show]="showObjectIdHelper" />
-          </div>
 
-          @if (store.transferAction() !== 'end') {
-          <div class="alert-info" style="margin-top: 0px; margin-bottom: 0px; margin-left: 16px; margin-right: 16px">
-               <div class="alert-content">Account-level sponsorship needs two signatures. The selected wallet submits the transaction; the new sponsor wallet signs it as co-signer.</div>
+               @if (store.transferAction() !== 'end') {
+               <!-- <div class="alert-info" style="margin-top: 0px; margin-bottom: 0px; margin-left: 16px; margin-right: 16px"> -->
+               <div class="alert-info">
+                    <div class="alert-content">Account-level sponsorship needs two signatures. The selected wallet submits the transaction; the new sponsor wallet signs it as co-signer.</div>
+               </div>
+               }
           </div>
-          }
      </div>
 </div>

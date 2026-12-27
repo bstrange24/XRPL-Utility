@@ -2,6 +2,11 @@
      <div class="card-section card-section--divided">
           <!-- MPT Details Card -->
           <div class="stack">
+               <h4 class="section-heading">
+                    <lucide-icon name="gem" class="section-heading-icon-green"></lucide-icon>
+                    MPT Details
+               </h4>
+
                <div class="card-base mpt-action-selector">
                     <div class="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
                          <div>
@@ -77,27 +82,36 @@
                               </div>
                          </div>
 
+                         <!-- If the selected address is not the MPT issuer, then show this -->
+                         @if (!isSelectedAddressMptIssuer()) {
                          <div class="relative">
-                              <app-select-search-dropdown
+                              <input
+                                   type="text"
+                                   [ngModel]="mptIssuanceId"
+                                   (ngModelChange)="setMptIssuanceId($event)"
+                                   (blur)="onMptIssuanceIdBlur()"
+                                   (focus)="onMptIssuanceIdFocus()"
+                                   placeholder="Enter 48-character hex MPT Issuance ID"
+                                   class="input-base-with-validation pr-24 font-mono text-sm"
                                    app-focus-border
-                                   [required]="true"
-                                   [showClearButton]="true"
-                                   [clearOnEscape]="true"
-                                   [validateOn]="'blur'"
-                                   [showInlineErrorMessage]="false"
-                                   [items]="mptIssuanceItems()"
-                                   [value]="selectedMptIssuanceItem()"
-                                   (valueChange)="onMptIssuanceIdSelected($event)"
-                                   placeholder="Select an MPT Issuance ID"
-                                   emptyMessage="No MPTs available for this wallet"
+                                   [isValid]="!!(mptAuthorizeValidator.isMptIssuanceIdValid() && mptIssuanceId && mptIssuanceId.length > 0)"
+                                   [isInvalid]="!!(mptAuthorizeValidator.isMptIssuanceIdInvalid() && mptIssuanceId && mptIssuanceId.length > 0)"
                               />
+
+                              <!-- Icons Container -->
+                              <app-input-icons [isValid]="mptAuthorizeValidator.isMptIssuanceIdValid() && mptIssuanceId !== null && mptIssuanceId !== undefined" [isInvalid]="mptAuthorizeValidator.isMptIssuanceIdInvalid() && mptIssuanceId !== null && mptIssuanceId !== undefined" [showClear]="!!mptIssuanceId" (clear)="clearMptIssuanceId()" />
                          </div>
+                         } @if (isSelectedAddressMptIssuer()) {
+                         <!-- If the selected wallet is the MPT issuer, then show this -->
+                         <div class="relative">
+                              <app-select-search-dropdown app-focus-border [required]="true" [showClearButton]="true" [clearOnEscape]="true" [validateOn]="'blur'" [showInlineErrorMessage]="false" [items]="mptIssuanceItems()" [value]="selectedMptIssuanceItem()" (valueChange)="onMptIssuanceIdSelected($event)" placeholder="Select an MPT Issuance ID" emptyMessage="No MPTs available for this wallet" />
+                         </div>
+                         }
 
                          <!-- MPT ID length indicator -->
                          @if (mptIssuanceId && mptIssuanceId.length > 0) {
                          <div class="mt-2 text-xs" [class.text-green-600]="mptIssuanceId.length === 48" [class.text-red-600]="mptIssuanceId.length !== 48 && mptIssuanceId.length > 0">Character count: {{ mptIssuanceId.length }} / 48</div>
-                         }
-                         @if (mptAuthorizeValidator.getMptIssuanceIdErrorMessage()) {
+                         } @if (mptAuthorizeValidator.getMptIssuanceIdErrorMessage()) {
                          <p class="form-error mt-2">{{ mptAuthorizeValidator.getMptIssuanceIdErrorMessage() }}</p>
                          }
                     </div>
@@ -173,13 +187,10 @@
                <div class="rounded-2xl border border-gray-200 bg-gray-50 p-4">
                     <div class="flex items-center justify-center gap-2">
                          <ng-icon name="heroInformationCircle" size="18" class="text-gray-400" />
-
                          <p class="text-sm text-gray-500">Enter an MPT Issuance ID above to see authorization requirements and details.</p>
                     </div>
                </div>
                }
-
-               <!-- Summary of validation errors -->
           </div>
      </div>
 </div>

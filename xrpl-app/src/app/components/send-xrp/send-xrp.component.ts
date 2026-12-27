@@ -199,7 +199,8 @@ export class SendXrpComponent extends WalletDestinationBase implements OnInit, O
 
           let destination = this.transactionDropdownService.getFinalDestinationAddress(this.selectedDestinationAddress, this.destinationSearchQuery);
           if (!destination || !xrpl.isValidAddress(destination)) {
-               this.toastService.error('Please enter a valid destination address.', AppConstants.TOAST.ERROR);
+               // this.toastService.error('Please enter a valid destination address.', AppConstants.TOAST.ERROR);
+               this.txUiService.reportValidationError('Please enter a valid destination address.');
                return;
           }
           this.accountConfiguratorStoreService.setField('destination', destination);
@@ -220,7 +221,8 @@ export class SendXrpComponent extends WalletDestinationBase implements OnInit, O
                this.updateSharedObjectsStore(env);
           } catch (err: any) {
                console.error('prepareTxEnvironment failed:', err);
-               this.toastService.error('Failed to prepare transaction environment', AppConstants.TOAST.ERROR);
+               // this.toastService.error('Failed to prepare transaction environment', AppConstants.TOAST.ERROR);
+               this.txUiService.reportValidationError('Failed to prepare transaction environment.');
                this.submissionInProgress.set(false);
                this.txUiService.resetCurrentStepToIdle();
                return;
@@ -246,7 +248,9 @@ export class SendXrpComponent extends WalletDestinationBase implements OnInit, O
                     txResult = await this.sendXrpTransactionOrchestratorService.executeXrpPayment('sendXrp', config);
                } catch (error: any) {
                     console.error(`[${currentTab}] execution failed:`, error);
-                    this.toastService.error(error.message || 'Transaction failed', AppConstants.TOAST.ERROR);
+                    // this.toastService.error(error.message || 'Transaction failed', AppConstants.TOAST.ERROR);
+                    const errorMessage = error.message || 'Unexpected error when submitting transaction.';
+                    this.txUiService.reportValidationError(errorMessage);
                     this.submissionInProgress.set(false);
                     this.txUiService.resetCurrentStepToIdle();
                     return;
@@ -254,7 +258,8 @@ export class SendXrpComponent extends WalletDestinationBase implements OnInit, O
           });
 
           if (!txResult) {
-               this.toastService.error('Unexpected error when submitting transaction.', AppConstants.TOAST.ERROR);
+               // this.toastService.error('Unexpected error when submitting transaction.', AppConstants.TOAST.ERROR);
+               this.txUiService.reportValidationError('Unexpected error when submitting transaction.');
                this.submissionInProgress.set(false);
                this.txUiService.resetCurrentStepToIdle();
                return;
@@ -266,7 +271,8 @@ export class SendXrpComponent extends WalletDestinationBase implements OnInit, O
                     await this.refreshSourceWalletBalance(wallet);
                } catch (error) {
                     console.error('Failed to refresh XRP balance after transaction failure:', error);
-                    this.toastService.error('Failed to refresh XRP balance after transaction failure.', AppConstants.TOAST.ERROR);
+                    // this.toastService.error('Failed to refresh XRP balance after transaction failure.', AppConstants.TOAST.ERROR);
+                    this.txUiService.reportValidationError('Failed to refresh XRP balance after transaction failure.');
                }
           } else if (!this.xrplTxOptionsStore.isSimulateEnabled()) {
                // Do not wait for post-transaction refreshes before acknowledging the send.

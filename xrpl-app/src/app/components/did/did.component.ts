@@ -149,10 +149,10 @@ export class DidComponent extends WalletDestinationBase implements OnInit, After
      selectWallet(wallet: Wallet): void {
           if (wallet?.address === this.currentWallet()?.address) return;
 
-         this.didStoreService.setField('didDocumentData', '');
-         this.didStoreService.setField('uriData', '');
-         this.didStoreService.setField('didData', '');
-         this.didStoreService.setField('didFieldsDirty', false);
+          this.didStoreService.setField('didDocumentData', '');
+          this.didStoreService.setField('uriData', '');
+          this.didStoreService.setField('didData', '');
+          this.didStoreService.setField('didFieldsDirty', false);
           this.currentWallet.set(wallet);
      }
 
@@ -219,11 +219,13 @@ export class DidComponent extends WalletDestinationBase implements OnInit, After
           const wallet = this.currentWallet();
 
           if (currentTab === 'setDid' && !this.canPerformAction()) {
-               this.toastService.error('Enter at least one valid DID field.', AppConstants.TOAST.ERROR);
+               // this.toastService.error('Enter at least one valid DID field.', AppConstants.TOAST.ERROR);
+               this.txUiService.reportValidationError('Enter at least one valid DID field.');
                return;
           }
           if (currentTab === 'deleteDid' && this.hasNoExistingDid()) {
-               this.toastService.error('No DID exists to delete.', AppConstants.TOAST.ERROR);
+               // this.toastService.error('No DID exists to delete.', AppConstants.TOAST.ERROR);
+               this.txUiService.reportValidationError('No DID exists to delete.');
                return;
           }
 
@@ -239,7 +241,8 @@ export class DidComponent extends WalletDestinationBase implements OnInit, After
                if (!env) throw new Error('Unable to get environment.');
           } catch (err: any) {
                console.error('prepareTxEnvironment failed:', err);
-               this.toastService.error('Failed to prepare transaction environment', AppConstants.TOAST.ERROR);
+               // this.toastService.error('Failed to prepare transaction environment', AppConstants.TOAST.ERROR);
+               this.txUiService.reportValidationError('Failed to prepare transaction environment.');
                return;
           }
 
@@ -261,13 +264,16 @@ export class DidComponent extends WalletDestinationBase implements OnInit, After
                     return await this.didTransactionOrchestratorService.executeDidTx(currentTab, config);
                } catch (error: any) {
                     console.error(`[${currentTab}] execution failed:`, error);
-                    this.toastService.error(error.message || 'Transaction failed', AppConstants.TOAST.ERROR);
+                    // this.toastService.error(error.message || 'Transaction failed', AppConstants.TOAST.ERROR);
+                    const errorMessage = error.message || 'Unexpected error when submitting transaction.';
+                    this.txUiService.reportValidationError(errorMessage);
                     return null;
                }
           });
 
           if (!txResult) {
-               this.toastService.error('Unexpected error when submitting transaction.', AppConstants.TOAST.ERROR);
+               // this.toastService.error('Unexpected error when submitting transaction.', AppConstants.TOAST.ERROR);
+               this.txUiService.reportValidationError('Unexpected error when submitting transaction.');
                return;
           }
 
@@ -297,6 +303,11 @@ export class DidComponent extends WalletDestinationBase implements OnInit, After
 
      protected async refreshAccountObject(env: any): Promise<void> {
           this.didUtilService.getExistingDid(env.accountObjects);
+     }
+
+     get hideMainButtonSection(): boolean {
+          const tab = this.didViewModelService.activeTab();
+          return tab === 'deleteDid' && this.hasNoExistingDid();
      }
 
      getButtonTooltip(): string {

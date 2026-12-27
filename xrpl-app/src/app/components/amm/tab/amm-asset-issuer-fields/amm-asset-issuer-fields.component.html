@@ -2,10 +2,12 @@
 @let view = ammTransactionViewModelService;
 
 <div>
+     @if (view.activeTab() !== 'depositToAMM') {
      <h4 class="amm-pool-assets-heading section-heading">
           <lucide-icon name="chart-no-axes-combined" class="section-heading-icon-green"></lucide-icon>
           Pool Assets
      </h4>
+     }
 
      <!-- Asset 1 + Asset 2 -->
      <div class="side-by-side-fields">

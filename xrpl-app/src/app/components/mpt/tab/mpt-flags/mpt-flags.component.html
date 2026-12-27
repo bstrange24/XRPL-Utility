@@ -7,6 +7,7 @@
 
      <div class="space-y-3">
           @for (flag of mptFlags; track flag.key) {
+
           <label class="group relative flex cursor-pointer items-start gap-3 rounded-2xl border-2 p-4 transition-all hover:border-gray-300" [class.border-green-500]="mptUtilService.flags()[flag.key]" [class.bg-green-50]="mptUtilService.flags()[flag.key]">
                <input type="checkbox" [checked]="mptUtilService.flags()[flag.key]" (change)="mptUtilService.toggleFlag(flag.key)" class="hidden" />
 

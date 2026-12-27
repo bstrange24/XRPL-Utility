@@ -1103,7 +1103,7 @@ export class OfferUtilsService {
                case 'createOffer':
                     return 'btn-primary';
                case 'getOrderBook':
-                    return 'btn-primary';
+                    return 'btn-blue';
                case 'cancelOffer':
                     return 'btn-red';
                default:

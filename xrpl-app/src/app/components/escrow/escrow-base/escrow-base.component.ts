@@ -390,7 +390,8 @@ export abstract class EscrowBaseComponent extends WalletDestinationBase implemen
           if (currentTab === 'createEscrow') {
                destinationAddress = this.transactionDropdownService.getFinalDestinationAddress(this.escrowTransactionViewModelService.selectedDestinationAddress, this.escrowTransactionViewModelService.destinationSearchQuery);
                if (!destinationAddress || !xrpl.isValidAddress(destinationAddress)) {
-                    this.toastService.error(`Please enter a valid destination address or select one from the dropdown.`, AppConstants.TOAST.ERROR);
+                    // this.toastService.error(`Please enter a valid destination address or select one from the dropdown.`, AppConstants.TOAST.ERROR);
+                    this.txUiService.reportValidationError(`Please enter a valid destination address or select one from the dropdown.`);
                     return;
                }
                this.selectedDestinationAddress.set(destinationAddress);
@@ -400,7 +401,8 @@ export abstract class EscrowBaseComponent extends WalletDestinationBase implemen
           if (currentTab === 'finishEscrow' || currentTab === 'cancelEscrow') {
                const escrowSequenceNumber = this.escrowStoreService.escrowSequenceNumber();
                if (!escrowSequenceNumber) {
-                    this.toastService.error('Please select a valid Escrow Sequence Number', AppConstants.TOAST.ERROR);
+                    // this.toastService.error('Please select a valid Escrow Sequence Number', AppConstants.TOAST.ERROR);
+                    this.txUiService.reportValidationError('Please select a valid Escrow Sequence Number.');
                     return;
                }
           }
@@ -422,7 +424,8 @@ export abstract class EscrowBaseComponent extends WalletDestinationBase implemen
                if (!env) throw new Error('Unable to get environment.');
           } catch (err: any) {
                console.error('prepareTxEnvironment failed:', err);
-               this.toastService.error('Failed to prepare transaction environment', AppConstants.TOAST.ERROR);
+               // this.toastService.error('Failed to prepare transaction environment', AppConstants.TOAST.ERROR);
+               this.txUiService.reportValidationError('Failed to prepare transaction environment.');
                return;
           }
 
@@ -439,9 +442,15 @@ export abstract class EscrowBaseComponent extends WalletDestinationBase implemen
                     escrowObject = response.result.node;
                     const ledgerTime = await this.xrplService.getCurrentRippleTime(env.client);
                     const reason = escrowReadinessError(escrowObject, currentTab, ledgerTime, this.escrowStoreService.condition(), this.escrowStoreService.fulfillment());
-                    if (reason) return this.toastService.error(reason, AppConstants.TOAST.ERROR);
+                    if (reason) {
+                         // return this.toastService.error(reason, AppConstants.TOAST.ERROR);
+                         this.txUiService.reportValidationError(reason);
+                         return;
+                    }
                } catch (error: any) {
-                    return this.toastService.error(`Unable to verify escrow: ${error.message || 'Unknown error'}`, AppConstants.TOAST.ERROR);
+                    // return this.toastService.error(`Unable to verify escrow: ${error.message || 'Unknown error'}`, AppConstants.TOAST.ERROR);
+                    this.txUiService.reportValidationError(`Unable to verify escrow: ${error.message || 'Unknown error'}`);
+                    return;
                }
 
                if (currentTab === 'finishEscrow') {
@@ -461,7 +470,9 @@ export abstract class EscrowBaseComponent extends WalletDestinationBase implemen
                          currencyIssuer = amount.issuer || '';
                          escrowAmount = String(amount.value);
                     } else {
-                         return this.toastService.error('The selected escrow has an unsupported currency amount.', AppConstants.TOAST.ERROR);
+                         // return this.toastService.error('The selected escrow has an unsupported currency amount.', AppConstants.TOAST.ERROR);
+                         this.txUiService.reportValidationError('The selected escrow has an unsupported currency amount.');
+                         return;
                     }
 
                     this.currencyStoreService.setField('currency', currencyCode);
@@ -498,19 +509,20 @@ export abstract class EscrowBaseComponent extends WalletDestinationBase implemen
                     return await this.escrowOrchestratorService.executeEscrowTx(currentTab, config);
                } catch (error: any) {
                     console.error(`[${currentTab}] execution failed:`, error);
-                    this.toastService.error(error.message || 'Transaction failed', AppConstants.TOAST.ERROR);
+                    // this.toastService.error(error.message || 'Transaction failed', AppConstants.TOAST.ERROR);
+                    const errorMessage = error.message || 'Unexpected error when submitting transaction.';
+                    this.txUiService.reportValidationError(errorMessage);
                     return null;
                }
           });
 
           if (!txResult) {
-               this.toastService.error('Unexpected error when submitting transaction.', AppConstants.TOAST.ERROR);
+               // this.toastService.error('Unexpected error when submitting transaction.', AppConstants.TOAST.ERROR);
+               this.txUiService.reportValidationError('Unexpected error when submitting transaction.');
                return;
           }
 
-          const transactionSucceeded = txResult.success && txResult.mode === 'simulate'
-               ? true
-               : await this.handleTxResult(txResult, env.client, env.wallet, this.escrowStoreService.escrowOwner(), this.escrowStoreService.destination());
+          const transactionSucceeded = txResult.success && txResult.mode === 'simulate' ? true : await this.handleTxResult(txResult, env.client, env.wallet, this.escrowStoreService.escrowOwner(), this.escrowStoreService.destination());
           if (currentTab === 'createEscrow' && transactionSucceeded && txResult.mode === 'submit') {
                this.escrowStoreService.setEscrowFinishAfterExpirationDate('');
                this.escrowStoreService.setEscrowCancelAfterExpirationDate('');
@@ -534,14 +546,25 @@ export abstract class EscrowBaseComponent extends WalletDestinationBase implemen
      }
 
      private updateEscrowLists(escrows: any[], address: string): void {
-          const outgoing = escrows.filter(e => e.Sender === address && (!!e.Condition === this.isConditional));
-          this.escrowStoreService.setField('existingEscrow', outgoing.map(e => ({
-               Account: e.Sender, Destination: e.Destination, Amount: e.Amount, Sequence: e.EscrowSequence,
-               FinishAfter: e.FinishAfter, CancelAfter: e.CancelAfter, Condition: e.Condition, DestinationTag: e.DestinationTag, TxHash: e.TxHash,
-          })));
-          this.escrowStoreService.setField('expiredOrFulfilledEscrows', escrows.filter(e =>
-               this.activeTab === 'cancelEscrow' ? e.Sender === address : e.Destination === address
-          ));
+          const outgoing = escrows.filter(e => e.Sender === address && !!e.Condition === this.isConditional);
+          this.escrowStoreService.setField(
+               'existingEscrow',
+               outgoing.map(e => ({
+                    Account: e.Sender,
+                    Destination: e.Destination,
+                    Amount: e.Amount,
+                    Sequence: e.EscrowSequence,
+                    FinishAfter: e.FinishAfter,
+                    CancelAfter: e.CancelAfter,
+                    Condition: e.Condition,
+                    DestinationTag: e.DestinationTag,
+                    TxHash: e.TxHash,
+               }))
+          );
+          this.escrowStoreService.setField(
+               'expiredOrFulfilledEscrows',
+               escrows.filter(e => (this.activeTab === 'cancelEscrow' ? e.Sender === address : e.Destination === address))
+          );
      }
      protected override handleCachedAccountObjects(accountObjects: xrpl.AccountObjectsResponse, address: string): void {
           void this.refreshAccountObject({ accountObjects, wallet: { classicAddress: address } }).catch(error => {
@@ -554,11 +577,11 @@ export abstract class EscrowBaseComponent extends WalletDestinationBase implemen
      }
 
      toggleOptionalFieldsHelper(): void {
-         this.showOptionalFieldsHelper.update(value => !value);
+          this.showOptionalFieldsHelper.update(value => !value);
      }
 
      toggleDestinationTagHelper(): void {
-         this.showEscrowDestTagHelper.update(value => !value);
+          this.showEscrowDestTagHelper.update(value => !value);
      }
 
      private async syncAfterSelection(load = true) {
@@ -632,9 +655,7 @@ export abstract class EscrowBaseComponent extends WalletDestinationBase implemen
                     return this.canCreateEscrowForm();
                case 'finishEscrow':
                case 'cancelEscrow':
-                    return tab === 'finishEscrow'
-                         ? !!selectedSequence && !this.escrowTransactionViewModelService.readinessError() && this.credentialOptionsErrors().length === 0
-                         : !!selectedSequence && !this.escrowTransactionViewModelService.readinessError();
+                    return tab === 'finishEscrow' ? !!selectedSequence && !this.escrowTransactionViewModelService.readinessError() && this.credentialOptionsErrors().length === 0 : !!selectedSequence && !this.escrowTransactionViewModelService.readinessError();
                default:
                     return false;
           }

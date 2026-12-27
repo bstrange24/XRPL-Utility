@@ -140,9 +140,9 @@ describe('OfferUtilsService', () => {
                expect(service.actionButtonClass()).toBe('btn-primary');
           });
 
-          it('should return "btn-primary" when activeTab is getOrderBook', () => {
+          it('should return "btn-blue" when activeTab is getOrderBook', () => {
                offerTransactionViewModelService.activeTab.and.returnValue('getOrderBook');
-               expect(service.actionButtonClass()).toBe('btn-primary');
+              expect(service.actionButtonClass()).toBe('btn-blue');
           });
 
           it('should return "btn-red" when activeTab is cancelOffer', () => {

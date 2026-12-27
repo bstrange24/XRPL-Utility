@@ -45,14 +45,29 @@ export class CredentialValidatorService {
 
      isCredentialIDsValid = computed(() => {
           const ids = this.credentialStore.credentialIDs();
-          if (!ids || ids.length === 0) return true;
 
-          // Each credential ID should be non-empty and reasonable length
-          return ids.every(id => {
-               const trimmed = id?.trim();
-               return trimmed && trimmed.length > 0 && trimmed.length <= 256;
-          });
+          if (!ids?.length) return true;
+          if (ids.length > 8) return false;
+
+          const normalized = ids.map(id => (id ?? '').trim().toUpperCase());
+
+          if (new Set(normalized).size !== normalized.length) {
+               return false;
+          }
+
+          return normalized.every(id => /^[A-F0-9]{64}$/.test(id));
      });
+
+     // isCredentialIDsValid = computed(() => {
+     //      const ids = this.credentialStore.credentialIDs();
+     //      if (!ids || ids.length === 0) return true;
+
+     //      // Each credential ID should be non-empty and reasonable length
+     //      return ids.every(id => {
+     //           const trimmed = id?.trim();
+     //           return trimmed && trimmed.length > 0 && trimmed.length <= 256;
+     //      });
+     // });
 
      hasInvalidCredentialIDs = computed(() => {
           const ids = this.credentialStore.credentialIDs();

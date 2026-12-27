@@ -229,7 +229,8 @@ export class AccountDelegateComponent extends WalletDestinationBase implements O
                if (!env) throw new Error('Unable to get environment.');
           } catch (error: any) {
                console.error('prepareTxEnvironment failed:', error);
-               this.toastService.error(error.message || 'Failed to prepare transaction environment', AppConstants.TOAST.ERROR);
+               // this.toastService.error(error.message || 'Failed to prepare transaction environment', AppConstants.TOAST.ERROR);
+               this.txUiService.reportValidationError(error.message || 'Failed to prepare transaction environment.');
                return;
           }
 
@@ -247,12 +248,15 @@ export class AccountDelegateComponent extends WalletDestinationBase implements O
                     txResult = await this.delegateTransactionOrchestratorService.executeDelegateTx(currentTab, config);
                } catch (error: any) {
                     console.error(`[${currentTab}] execution failed:`, error);
-                    this.toastService.error(error.message || 'Transaction failed', AppConstants.TOAST.ERROR);
+                    // this.toastService.error(error.message || 'Transaction failed', AppConstants.TOAST.ERROR);
+                    const errorMessage = error.message || 'Unexpected error when submitting transaction.';
+                    this.txUiService.reportValidationError(errorMessage);
                }
           });
 
           if (!txResult) {
-               this.toastService.error('Unexpected error when submitting transaction.', AppConstants.TOAST.ERROR);
+               // this.toastService.error('Unexpected error when submitting transaction.', AppConstants.TOAST.ERROR);
+               this.txUiService.reportValidationError('Unexpected error when submitting transaction.');
                return;
           }
 

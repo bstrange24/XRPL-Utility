@@ -10,12 +10,11 @@ import { NgIcon } from '@ng-icons/core';
 import { MptAuthorizeValidatorService } from '../../../../services/shared/validators/mpt/mpt-authorize-validator/mpt-authorize-validator.service';
 import { AppConstants } from '../../../../core/app.constants';
 import { FieldHelperComponent } from '../../../shared/field-helper/field-helper.component';
-import { ErrorMessageComponent } from '../../../shared/ui-components/error-message/error-message.component';
 
 @Component({
      selector: 'app-mpt-destroy',
      standalone: true,
-     imports: [CommonModule, FormsModule, FieldHelperComponent, NgIcon, LucideAngularModule, SelectSearchDropdownComponent, ErrorMessageComponent],
+     imports: [CommonModule, FormsModule, FieldHelperComponent, NgIcon, LucideAngularModule, SelectSearchDropdownComponent],
      templateUrl: './mpt-destroy.component.html',
      styleUrl: './mpt-destroy.component.css',
      changeDetection: ChangeDetectionStrategy.OnPush,
@@ -70,9 +69,7 @@ export class MptDestroyComponent {
                const errors = [...this.mptAuthorizeValidator.getAllValidationErrors()];
                const query = this.mptSearchQuery().trim();
                if (query) {
-                    const matches = this.mptTransactionViewModelService.destroyMptItems().some(item =>
-                         item.id === query || item.display.toLowerCase().includes(query.toLowerCase()) || item.secondary.toLowerCase().includes(query.toLowerCase())
-                    );
+                    const matches = this.mptTransactionViewModelService.destroyMptItems().some(item => item.id === query || item.display.toLowerCase().includes(query.toLowerCase()) || item.secondary.toLowerCase().includes(query.toLowerCase()));
                     if (!matches) errors.push('Selected MPT not found among MPTs issued by this wallet.');
                }
                if (!this.mptUtilService.hasNoOutstandingMpts()) {

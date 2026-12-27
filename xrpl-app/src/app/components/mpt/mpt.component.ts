@@ -64,7 +64,30 @@ import { CredentialStore } from '../../services/credentials/credential-store/cre
 @Component({
      selector: 'app-mpt',
      standalone: true,
-     imports: [CommonModule, FormsModule, LucideAngularModule, ButtonTooltipComponent, OverlayModule, TransactionPreviewComponent, ExecutionTimeDisplayComponent, TabMenuWithInfoComponent, WarningMessageComponent, TransactionOptionsComponent, MptAuthorizeUnauthorizeComponent, MptLockUnlockComponent, MptSendComponent, MptDestroyComponent, MptClawbackComponent, MptCreateComponent, FlagSelectorComponent, MptDelegateComponent, MptUpdateComponent, MptConfidentialComponent, ToggleSliderComponent, ValidationErrorsComponent],
+     imports: [
+          CommonModule,
+          FormsModule,
+          LucideAngularModule,
+          ButtonTooltipComponent,
+          OverlayModule,
+          TransactionPreviewComponent,
+          ExecutionTimeDisplayComponent,
+          TabMenuWithInfoComponent,
+          WarningMessageComponent,
+          TransactionOptionsComponent,
+          MptAuthorizeUnauthorizeComponent,
+          MptLockUnlockComponent,
+          MptSendComponent,
+          MptDestroyComponent,
+          MptClawbackComponent,
+          MptCreateComponent,
+          FlagSelectorComponent,
+          MptDelegateComponent,
+          MptUpdateComponent,
+          MptConfidentialComponent,
+          ToggleSliderComponent,
+          ValidationErrorsComponent,
+     ],
      templateUrl: './mpt.component.html',
      styleUrl: './mpt.component.css',
      changeDetection: ChangeDetectionStrategy.OnPush,
@@ -103,15 +126,24 @@ export class MptComponent extends WalletDestinationBase implements OnInit, OnDes
      public mptValidationErrors = signal<string[]>([]);
      readonly mptValidationTitle = computed(() => {
           switch (this.mptTransactionViewModelService.activeTab()) {
-               case 'createMpt': return 'MPT create validation issues:';
-               case 'updateMpt': return 'MPT update validation issues:';
-               case 'authorizeMpt': return 'MPT auth/unauth validation issues:';
-               case 'lockMpt': return 'MPT lock/unlock validation issues:';
-               case 'sendMpt': return 'MPT send token validation issues:';
-               case 'clawbackMpt': return 'MPT clawback validation issues:';
-               case 'confidentialMpt': return 'Confidential MPT validation issues:';
-               case 'destroyMpt': return 'MPT destroy validation issues:';
-               default: return 'MPT validation issues:';
+               case 'createMpt':
+                    return 'MPT create validation issues:';
+               case 'updateMpt':
+                    return 'MPT update validation issues:';
+               case 'authorizeMpt':
+                    return 'MPT auth/unauth validation issues:';
+               case 'lockMpt':
+                    return 'MPT lock/unlock validation issues:';
+               case 'sendMpt':
+                    return 'MPT send token validation issues:';
+               case 'clawbackMpt':
+                    return 'MPT clawback validation issues:';
+               case 'confidentialMpt':
+                    return 'Confidential MPT validation issues:';
+               case 'destroyMpt':
+                    return 'MPT destroy validation issues:';
+               default:
+                    return 'MPT validation issues:';
           }
      });
      public lastIntendedDestination = signal<string>('');
@@ -348,21 +380,29 @@ export class MptComponent extends WalletDestinationBase implements OnInit, OnDes
           const currentTab = this.mptTransactionViewModelService.activeTab();
 
           if (currentTab === 'destroyMpt' && !this.isSelectedMptOwnedByCurrentWallet()) {
-               this.toastService.error('Only the wallet that issued an MPT can destroy it.', AppConstants.TOAST.ERROR);
+               // this.toastService.error('Only the wallet that issued an MPT can destroy it.', AppConstants.TOAST.ERROR);
+               this.txUiService.reportValidationError('Only the wallet that issued an MPT can destroy it.');
                return;
           }
           if (currentTab === 'updateMpt' && !this.isSelectedMptOwnedByCurrentWallet()) {
-               this.toastService.error('Only the wallet that issued an MPT can update it.', AppConstants.TOAST.ERROR);
+               // this.toastService.error('Only the wallet that issued an MPT can update it.', AppConstants.TOAST.ERROR);
+               this.txUiService.reportValidationError('Only the wallet that issued an MPT can update it.');
                return;
           }
 
           const wallet = this.currentWallet();
 
+          if (!wallet) {
+               this.txUiService.reportValidationError('No wallet selected.');
+               return;
+          }
+
           let destinationAddress = '';
           if (currentTab === 'sendMpt' || currentTab === 'clawbackMpt' || currentTab === 'authorizeMpt' || currentTab === 'lockMpt') {
                destinationAddress = this.transactionDropdownService.getFinalDestinationAddress(this.selectedDestinationAddress, this.destinationSearchQuery);
                if (!destinationAddress || !xrpl.isValidAddress(destinationAddress)) {
-                    this.toastService.error(`Please enter a valid destination address or select one from the dropdown.`, AppConstants.TOAST.ERROR);
+                    // this.toastService.error(`Please enter a valid destination address or select one from the dropdown.`, AppConstants.TOAST.ERROR);
+                    this.txUiService.reportValidationError('Please enter a valid destination address or select one from the dropdown.');
                     return;
                }
                this.selectedDestinationAddress.set(destinationAddress);
@@ -384,7 +424,8 @@ export class MptComponent extends WalletDestinationBase implements OnInit, OnDes
                if (!env) throw new Error('Unable to get environment.');
           } catch (err: any) {
                console.error('prepareTxEnvironment failed:', err);
-               this.toastService.error('Failed to prepare transaction environment', AppConstants.TOAST.ERROR);
+               // this.toastService.error('Failed to prepare transaction environment', AppConstants.TOAST.ERROR);
+               this.txUiService.reportValidationError('Failed to prepare transaction environment.');
                return;
           }
 
@@ -397,7 +438,8 @@ export class MptComponent extends WalletDestinationBase implements OnInit, OnDes
                     await this.mptUtilService.refreshAuthorizedHolders(this.mptStoreService.mptIssuanceId(), env.client, knownWalletAddresses);
                } catch (error) {
                     console.error('Unable to verify authorized MPT holders before destruction:', error);
-                    this.toastService.error('Unable to verify authorized holders. The MPT was not submitted for destruction.', AppConstants.TOAST.ERROR);
+                    // this.toastService.error('Unable to verify authorized holders. The MPT was not submitted for destruction.', AppConstants.TOAST.ERROR);
+                    this.txUiService.reportValidationError('Unable to verify authorized holders. The MPT was not submitted for destruction.');
                     return;
                }
 
@@ -419,13 +461,15 @@ export class MptComponent extends WalletDestinationBase implements OnInit, OnDes
                const holderEntryExists = env.destinationAccountObject?.result?.account_objects?.some((obj: any) => obj.LedgerEntryType === 'MPToken' && obj.MPTokenIssuanceID === issuanceId);
 
                if (requiresIssuerAuthorization && !holderEntryExists) {
-                    this.toastService.error('The holder must first authorize this MPT from their wallet. This creates the holder entry the issuer needs to authorize.', AppConstants.TOAST.ERROR);
+                    // this.toastService.error('The holder must first authorize this MPT from their wallet. This creates the holder entry the issuer needs to authorize.', AppConstants.TOAST.ERROR);
+                    this.txUiService.reportValidationError('The holder must first authorize this MPT from their wallet. This creates the holder entry the issuer needs to authorize.');
                     return;
                }
           }
 
           if (currentTab === 'destroyMpt' && !this.mptUtilService.getMPTokenIssuance(env.accountObjects)) {
-               this.toastService.error(`MPT issuance ID ${this.mptStoreService.mptIssuanceId()} was not issued by ${wallet.classicAddress}.`, AppConstants.TOAST.ERROR);
+               // this.toastService.error(`MPT issuance ID ${this.mptStoreService.mptIssuanceId()} was not issued by ${wallet.classicAddress}.`, AppConstants.TOAST.ERROR);
+               this.txUiService.reportValidationError(`MPT issuance ID ${this.mptStoreService.mptIssuanceId()} was not issued by ${wallet.classicAddress}.`);
                return;
           }
 
@@ -433,27 +477,31 @@ export class MptComponent extends WalletDestinationBase implements OnInit, OnDes
 
           if (currentTab === 'sendMpt' && !isDelegated) {
                if (!this.mptUtilService.isDestinationAuthorizedForMpt(env.accountObjects.result.account_objects, env.destinationAccountObject.result.account_objects, this.mptStoreService.mptIssuanceId())) {
-                    this.toastService.error(`Destination ${destinationAddress} is not authorized to receive this MPT. Please ensure authorization has been completed.`, AppConstants.TOAST.ERROR);
+                    // this.toastService.error(`Destination ${destinationAddress} is not authorized to receive this MPT. Please ensure authorization has been completed.`, AppConstants.TOAST.ERROR);
+                    this.txUiService.reportValidationError(`Destination ${destinationAddress} is not authorized to receive this MPT. Please ensure authorization has been completed.`);
                     return;
                }
           }
 
           if (currentTab === 'lockMpt' && isDelegated && !this.mptStoreService.mptIssuanceId()) {
-               this.toastService.error('Please enter the MPT issuance ID to lock/unlock.', AppConstants.TOAST.ERROR);
+               // this.toastService.error('Please enter the MPT issuance ID to lock/unlock.', AppConstants.TOAST.ERROR);
+               this.txUiService.reportValidationError(`Please enter the MPT issuance ID to lock/unlock.`);
                return;
           }
 
           if (currentTab === 'lockMpt' && !isDelegated) {
                const mptIssuanceId = this.mptStoreService.mptIssuanceId();
                if (!mptIssuanceId) {
-                    this.toastService.error('Please select an MPT to lock/unlock.', AppConstants.TOAST.ERROR);
+                    // this.toastService.error('Please select an MPT to lock/unlock.', AppConstants.TOAST.ERROR);
+                    this.txUiService.reportValidationError('Please select an MPT to lock/unlock.');
                     return;
                }
 
                // Check if the MPT exists and was issued by this account
                const issuanceExists = this.mptUtilService.getMPTokenIssuance(env.accountObjects);
                if (!issuanceExists) {
-                    this.toastService.error(`MPT issuance ID ${mptIssuanceId} was not issued by ${wallet.classicAddress}.`, AppConstants.TOAST.ERROR);
+                    // this.toastService.error(`MPT issuance ID ${mptIssuanceId} was not issued by ${wallet.classicAddress}.`, AppConstants.TOAST.ERROR);
+                    this.txUiService.reportValidationError(`MPT issuance ID ${mptIssuanceId} was not issued by ${wallet.classicAddress}.`);
                     return;
                }
 
@@ -463,14 +511,16 @@ export class MptComponent extends WalletDestinationBase implements OnInit, OnDes
                if (mptIssuance) {
                     const canLock = (mptIssuance.Flags & 0x00000002) !== 0; // tfMPTCanLock flag
                     if (!canLock && this.mptStoreService.lockAction() === 'lock') {
-                         this.toastService.error('This MPT does not have the CanLock flag enabled and cannot be locked.', AppConstants.TOAST.ERROR);
+                         // this.toastService.error('This MPT does not have the CanLock flag enabled and cannot be locked.', AppConstants.TOAST.ERROR);
+                         this.txUiService.reportValidationError('This MPT does not have the CanLock flag enabled and cannot be locked.');
                          return;
                     }
                }
 
                const accountIssuerToken = this.mptUtilService.getAllMptTokens(env.accountObjects);
                if (!accountIssuerToken) {
-                    this.toastService.error(`MPT issuance ID ${this.mptStoreService.mptIssuanceId()} was not issued by ${wallet.classicAddress}.`, AppConstants.TOAST.ERROR);
+                    // this.toastService.error(`MPT issuance ID ${this.mptStoreService.mptIssuanceId()} was not issued by ${wallet.classicAddress}.`, AppConstants.TOAST.ERROR);
+                    this.txUiService.reportValidationError(`MPT issuance ID ${this.mptStoreService.mptIssuanceId()} was not issued by ${wallet.classicAddress}.`);
                     return;
                }
           }
@@ -569,13 +619,16 @@ export class MptComponent extends WalletDestinationBase implements OnInit, OnDes
                     return await this.mptOrchestratorServiceService.executeMptTx(txType, config);
                } catch (error: any) {
                     console.error(`[${currentTab}] execution failed:`, error);
-                    this.toastService.error(error.message || 'Transaction failed', AppConstants.TOAST.ERROR);
+                    // this.toastService.error(error.message || 'Transaction failed', AppConstants.TOAST.ERROR);
+                    const errorMessage = error.message || 'Unexpected error when submitting transaction.';
+                    this.txUiService.reportValidationError(errorMessage);
                     return null;
                }
           });
 
           if (!txResult) {
-               this.toastService.error('Unexpected error when submitting transaction.', AppConstants.TOAST.ERROR);
+               // this.toastService.error('Unexpected error when submitting transaction.', AppConstants.TOAST.ERROR);
+               this.txUiService.reportValidationError('Unexpected error when submitting transaction.');
                return;
           }
 
@@ -755,7 +808,8 @@ export class MptComponent extends WalletDestinationBase implements OnInit, OnDes
           if (this.confidentialSubmitting()) return;
           const wallet = this.currentWallet();
           if (!wallet || !this.walletManagerService.ensureWalletSelected()) {
-               this.toastService.error('Select a wallet before using confidential MPT operations.', AppConstants.TOAST.ERROR);
+               // this.toastService.error('Select a wallet before using confidential MPT operations.', AppConstants.TOAST.ERROR);
+               this.txUiService.reportValidationError('Select a wallet before using confidential MPT operations.');
                return;
           }
 

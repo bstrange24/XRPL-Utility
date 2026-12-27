@@ -48,7 +48,7 @@
                     </div>
                     <app-field-helper title="Account-signed transaction" [items]="fieldHelpers.cosignTransaction" [show]="showTransactionHelper" />
                </div>
-               <div class="alert-info mt-1 mb-1">
+               <div class="alert-info">
                     <div class="alert-content">The transaction must already include <code>Sponsor</code> and <code>SponsorFlags</code>, and must be signed by its submitting account. This step only creates the sponsor signature; it does not submit the transaction.</div>
                </div>
 
@@ -106,7 +106,7 @@
                          <textarea class="input-base-font-mono mt-3 min-h-48 text-xs" readonly [value]="store.signedTransactionJson()"></textarea>
                          }
 
-                         <div class="alert-info mt-2 mb-1">
+                         <div class="alert-info">
                               <div class="alert-content"><a routerLink="/sign-transactions" class="alert-link" (click)="goToSignTransactions()">Click here</a> to go to the Signed Transaction page.</div>
                          </div>
                     </div>

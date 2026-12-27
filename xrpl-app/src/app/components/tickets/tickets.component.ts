@@ -36,14 +36,13 @@ import { TicketsDeleteComponent } from './tabs/tickets-delete/tickets-delete.com
 import { ConnectionGuardService } from '../../services/shared/connection-guard/connection-guard.service';
 import { TicketsSummaryComponent } from './ui-components/tickets-summary/tickets-summary.component';
 import { RightPanelService } from '../../services/utils/right-panel/right-panel.service';
-import { NgIcon } from '@ng-icons/core';
 import { ButtonTooltipComponent } from '../shared/button-tooltip/button-tooltip.component';
 import { ValidationErrorsComponent } from '../shared/validation-errors/validation-errors.component';
 
 @Component({
      selector: 'app-tickets',
      standalone: true,
-     imports: [CommonModule, FormsModule, LucideAngularModule, ButtonTooltipComponent, ValidationErrorsComponent, NgIcon, OverlayModule, TransactionPreviewComponent, TabMenuWithInfoComponent, WarningMessageComponent, ExecutionTimeDisplayComponent, TransactionOptionsComponent, TicketsCreateComponent, TicketsDeleteComponent],
+     imports: [CommonModule, FormsModule, LucideAngularModule, ButtonTooltipComponent, ValidationErrorsComponent, OverlayModule, TransactionPreviewComponent, TabMenuWithInfoComponent, WarningMessageComponent, ExecutionTimeDisplayComponent, TransactionOptionsComponent, TicketsCreateComponent, TicketsDeleteComponent],
      templateUrl: './tickets.component.html',
      styleUrl: './tickets.component.css',
      changeDetection: ChangeDetectionStrategy.OnPush,
@@ -153,7 +152,8 @@ export class CreateTicketsComponent extends WalletDestinationBase implements OnI
           if (currentTab === 'createTicket') {
                const ticketCount = this.xrplTxOptionsStore.ticketCountField();
                if (this.xrplTxOptionsStore.walletTicketCount() + Number(ticketCount) > 250) {
-                    this.toastService.error(`An XRPL account can not hold more than 250 Tickets at one time. This account already has ${this.xrplTxOptionsStore.walletTicketCount()}`, AppConstants.TOAST.ERROR);
+                    // this.toastService.error(`An XRPL account can not hold more than 250 Tickets at one time. This account already has ${this.xrplTxOptionsStore.walletTicketCount()}`, AppConstants.TOAST.ERROR);
+                    this.txUiService.reportValidationError(`An XRPL account can not hold more than 250 Tickets at one time. This account already has ${this.xrplTxOptionsStore.walletTicketCount()}`);
                     return;
                }
           }
@@ -171,19 +171,22 @@ export class CreateTicketsComponent extends WalletDestinationBase implements OnI
                if (!env) throw new Error('Unable to get environment.');
           } catch (err: any) {
                console.error('prepareTxEnvironment failed:', err);
-               this.toastService.error('Failed to prepare transaction environment.', AppConstants.TOAST.ERROR);
+               // this.toastService.error('Failed to prepare transaction environment.', AppConstants.TOAST.ERROR);
+               this.txUiService.reportValidationError('Failed to prepare transaction environment.');
                return;
           }
 
           if (currentTab === 'deleteTicket') {
                const ticketsToDelete = this.xrplTxOptionsStore.selectedTicketSequences();
                if (ticketsToDelete.length === 0) {
-                    this.toastService.error('No tickets selected to delete.', AppConstants.TOAST.ERROR);
+                    // this.toastService.error('No tickets selected to delete.', AppConstants.TOAST.ERROR);
+                    this.txUiService.reportValidationError('No tickets selected to delete.');
                     return;
                }
 
                if (ticketsToDelete.length >= 30) {
-                    this.toastService.error(`Maximum tickets to delete at one time is 30. You selected ${ticketsToDelete.length}`, AppConstants.TOAST.ERROR);
+                    // this.toastService.error(`Maximum tickets to delete at one time is 30. You selected ${ticketsToDelete.length}`, AppConstants.TOAST.ERROR);
+                    this.txUiService.reportValidationError(`Maximum tickets to delete at one time is 30. You selected ${ticketsToDelete.length}`);
                     return;
                }
           }
@@ -215,13 +218,16 @@ export class CreateTicketsComponent extends WalletDestinationBase implements OnI
                     }
                } catch (error: any) {
                     console.error(`[${currentTab}] execution failed:`, error);
-                    this.toastService.error(error.message || 'Transaction failed', AppConstants.TOAST.ERROR);
+                    // this.toastService.error(error.message || 'Transaction failed', AppConstants.TOAST.ERROR);
+                    const errorMessage = error.message || 'Unexpected error when submitting transaction.';
+                    this.txUiService.reportValidationError(errorMessage);
                     return;
                }
           });
 
           if (!txResult) {
-               this.toastService.error('Unexpected error when submitting transaction.', AppConstants.TOAST.ERROR);
+               // this.toastService.error('Unexpected error when submitting transaction.', AppConstants.TOAST.ERROR);
+               this.txUiService.reportValidationError('Unexpected error when submitting transaction.');
                return;
           }
 

@@ -35,18 +35,18 @@
                </div>
           </div>
      </div>
+</div>
 
-     <!-- Button Row -->
-     <div class="main-button-section">
-          <app-button-tooltip [tooltipText]="!walletsStoreService.selectedAddress() ? 'Please select a wallet to remove.' : ''">
-               <button type="button" class="btn-red" (click)="walletsStoreService.selectedAddress() && !walletsStoreService.buttonLoading().deriveWalletFromSecretNumbers ? confirmRemoveWallet() : null" [disabled]="false" [class.opacity-50]="!walletsStoreService.selectedAddress() || walletsStoreService.buttonLoading().deriveWalletFromSecretNumbers" [attr.aria-disabled]="!walletsStoreService.selectedAddress() || walletsStoreService.buttonLoading().deriveWalletFromSecretNumbers">
-                    {{ walletsStoreService.buttonLoading().deriveWalletFromSecretNumbers ? 'Processing...' : 'Remove Custom Wallet' }}
-               </button>
-          </app-button-tooltip>
+<!-- Button Row -->
+<div class="main-button-section">
+     <app-button-tooltip [tooltipText]="!walletsStoreService.selectedAddress() ? 'Please select a wallet to remove.' : ''">
+          <button type="button" class="btn-red" (click)="walletsStoreService.selectedAddress() && !walletsStoreService.buttonLoading().deriveWalletFromSecretNumbers ? confirmRemoveWallet() : null" [disabled]="false" [class.opacity-50]="!walletsStoreService.selectedAddress() || walletsStoreService.buttonLoading().deriveWalletFromSecretNumbers" [attr.aria-disabled]="!walletsStoreService.selectedAddress() || walletsStoreService.buttonLoading().deriveWalletFromSecretNumbers">
+               {{ walletsStoreService.buttonLoading().deriveWalletFromSecretNumbers ? 'Processing...' : 'Remove Custom Wallet' }}
+          </button>
+     </app-button-tooltip>
 
-          <div class="right-buttons">
-               <button type="button" class="btn-secondary" (click)="clearInputFields()">Clear Wallet</button>
-          </div>
+     <div class="right-buttons">
+          <button type="button" class="btn-secondary" (click)="clearInputFields()">Clear Wallet</button>
      </div>
 </div>
 }

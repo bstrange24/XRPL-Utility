@@ -1,107 +1,121 @@
-<div class="regular-key-workflow">
-     <section class="workflow-section card-section card-section--divided stack">
-          <h4 class="section-heading">
-               <ng-icon name="heroKey" class="section-heading-icon-green"></ng-icon>
-               Regular Key Configuration
-          </h4>
+<div class="card-stack card-stack--flush card-stack--divided">
+     <div class="card-section card-section--divided">
+          <div class="stack">
+               <h4 class="section-heading">
+                    <lucide-icon name="key-round" class="section-heading-icon-green"></lucide-icon>
+                    Regular Key Configuration
+               </h4>
 
-          <div class="space-y-2">
-               <div>
-                    <div class="field-label">
-                         <label class="label-primary" for="regularKeyConfiguration">Regular Key Configuration</label>
-                    </div>
+               <div class="space-y-2">
+                    <div>
+                         <div class="field-label">
+                              <label class="label-primary" for="regularKeyConfiguration">Regular Key Configuration</label>
+                         </div>
 
-                    <div class="flex items-center gap-2">
-                         <p class="text-secondary">A secondary key that can sign transactions for your account. Useful for daily operations while keeping your master key secure.</p>
-                         <button type="button" (click)="toggleRegularKeyHelper()" class="text-gray-400 hover:text-gray-600 pb-2">
-                              <ng-icon name="heroQuestionMarkCircle" size="14" />
-                         </button>
+                         <div class="flex items-center gap-2">
+                              <p class="text-secondary">A secondary key that can sign transactions for your account. Useful for daily operations while keeping your master key secure.</p>
+                              <button type="button" (click)="toggleRegularKeyHelper()" class="text-gray-400 hover:text-gray-600 pb-2">
+                                   <ng-icon name="heroQuestionMarkCircle" size="14" />
+                              </button>
+                         </div>
                     </div>
                </div>
+
+               <app-field-helper title="Regular Key Configuration" [items]="regularKeyHelperItems" [show]="showRegularKeyHelper" />
+
+               <div class="side-by-side-fields">
+                    <!-- Regular Key Address -->
+                    <div class="space-y-2">
+                         <div>
+                              <div class="field-label">
+                                   <label for="regularKeyAddress" class="label-primary">Regular Key Address <span class="text-red-500">*</span></label>
+                              </div>
+
+                              <div class="flex items-center gap-2">
+                                   <p class="text-secondary">The account address to use as your regular key</p>
+                              </div>
+
+                              <div class="relative">
+                                   <input
+                                        type="text"
+                                        class="input-base-with-validation"
+                                        app-focus-border
+                                        [isValid]="!regularKeyAddressInvalid() && regularKeyAddress !== null && regularKeyAddress !== undefined && regularKeyAddress.trim().length > 0"
+                                        [isInvalid]="regularKeyAddressInvalid() && regularKeyAddress !== null && regularKeyAddress !== undefined && regularKeyAddress.trim().length > 0"
+                                        (focus)="isRegularKeyAddressFocused.set(true); isRegularKeyAddressFocused()"
+                                        (blur)="isRegularKeyAddressFocused.set(false)"
+                                        [ngModel]="regularKeyAddress"
+                                        (ngModelChange)="regularKeyAddress = $event"
+                                        placeholder="r..."
+                                   />
+
+                                   <app-input-icons [isValid]="!regularKeyAddressInvalid() && regularKeyAddress !== null && regularKeyAddress !== undefined && regularKeyAddress.trim().length > 0" [isInvalid]="regularKeyAddressInvalid() && regularKeyAddress !== null && regularKeyAddress !== undefined && regularKeyAddress.trim().length > 0" [showClear]="!!accountConfiguratorStoreService.regularKeyAddress()" (clear)="accountConfiguratorStoreService.setField('regularKeyAddress','')" />
+                              </div>
+                         </div>
+                    </div>
+
+                    <div class="space-y-2">
+                         <div>
+                              <div class="field-label">
+                                   <label for="regularKeySeed" class="label-primary">Regular Key Seed <span class="text-red-500">*</span></label>
+                              </div>
+
+                              <div class="flex items-center gap-2">
+                                   <p class="text-secondary">Family seed (s...) or secret numbers</p>
+                              </div>
+
+                              <div class="relative">
+                                   <input
+                                        type="text"
+                                        class="input-base-with-validation"
+                                        app-focus-border
+                                        [isValid]="!regularKeySeedInvalid() && regularKeySeed !== null && regularKeySeed !== undefined && regularKeySeed.trim().length > 0"
+                                        [isInvalid]="regularKeySeedInvalid() && regularKeySeed !== null && regularKeySeed !== undefined && regularKeySeed.trim().length > 0"
+                                        (focus)="isRegularKeySeedFocused.set(true); isRegularKeySeedFocused()"
+                                        (blur)="isRegularKeySeedFocused.set(false)"
+                                        [ngModel]="regularKeySeed"
+                                        (ngModelChange)="regularKeySeed = $event"
+                                        placeholder="r..."
+                                   />
+
+                                   <app-input-icons [isValid]="!regularKeySeedInvalid() && regularKeySeed !== null && regularKeySeed !== undefined && regularKeySeed.trim().length > 0" [isInvalid]="regularKeySeedInvalid() && regularKeySeed !== null && regularKeySeed !== undefined && regularKeySeed.trim().length > 0" [showClear]="!!accountConfiguratorStoreService.regularKeySeed()" (clear)="accountConfiguratorStoreService.setField('regularKeySeed','')" />
+                              </div>
+
+                              <!-- Helper text for invalid seed -->
+                              @if (regularKeySeedInvalid()) { @if (isMnemonic(accountConfiguratorStoreService.regularKeySeed())) {
+                              <p class="form-error">Mnemonics are not supported for regular keys. Please use a family seed (s...) or secret numbers.</p>
+                              } }
+                         </div>
+                    </div>
+               </div>
+
+               <!-- Warning when seed is set but address is missing -->
+               @if (accountConfiguratorStoreService.regularKeySeed() && !regularKeySeedInvalid() && !accountConfiguratorStoreService.regularKeyAddress()) {
+               <app-warning-message [warningMessage]="'Address is required to set the regular key. Enter an address or clear the seed.'"></app-warning-message>
+               }
           </div>
+     </div>
+</div>
 
-          <div class="regular-key-fields">
-               <!-- Regular Key Address -->
-               <div>
-                    <div class="field-label">
-                         <label for="regularKeyAddress" class="label-primary">Regular Key Address <span class="text-red-500">*</span></label>
-                    </div>
+<div class="transaction-section">
+     <app-transaction-options [showWhenTab]="['modifyMultiSigners','modifyRegularKey','modifyMetaData','modifyDepositAuth','modifyAccountFlags']" [activeTab]="accountConfiguratorViewModelService.activeTab" [multiSigningEnabled]="accountConfiguratorStoreService.multiSigningEnabled()" [regularKeySigningEnabled]="accountConfiguratorStoreService.regularKeySigningEnabled()"> </app-transaction-options>
+</div>
 
-                    <p class="text-secondary">The account address to use as your regular key</p>
-                    <div class="relative">
-                         <input
-                              type="text"
-                              class="input-base-with-validation"
-                              app-focus-border
-                              [isValid]="!regularKeyAddressInvalid() && regularKeyAddress !== null && regularKeyAddress !== undefined && regularKeyAddress.trim().length > 0"
-                              [isInvalid]="regularKeyAddressInvalid() && regularKeyAddress !== null && regularKeyAddress !== undefined && regularKeyAddress.trim().length > 0"
-                              (focus)="isRegularKeyAddressFocused.set(true); isRegularKeyAddressFocused()"
-                              (blur)="isRegularKeyAddressFocused.set(false)"
-                              [ngModel]="regularKeyAddress"
-                              (ngModelChange)="regularKeyAddress = $event"
-                              placeholder="r..."
-                         />
+<div class="workflow-actions">
+     <app-validation-errors [errors]="validationErrorMessages()" title="Regular key validation issues:" />
+     <!-- Primary Actions -->
+     <div class="flex flex-col gap-3 sm:flex-row">
+          <app-button-tooltip [tooltipText]="(!canSetRegularKey() || !connectionGuard.isConnectionReady()) ? 'Cannot set regular key at this time. Check for missing or invalid fields.' : !connectionGuard.isConnectionReady() ? 'Connection not ready. Please wait.' : ''">
+               <button type="button" class="btn-green" (click)="(canSetRegularKey() && connectionGuard.isConnectionReady()) ? performAction.emit('Y') : null" [class.opacity-50]="!canSetRegularKey() || !connectionGuard.isConnectionReady()" [attr.aria-disabled]="!canSetRegularKey() || !connectionGuard.isConnectionReady()">{{ accountConfiguratorUtilService.setRegularKeyButtonLabel() }}</button>
+          </app-button-tooltip>
 
-                         <app-input-icons [isValid]="!regularKeyAddressInvalid() && regularKeyAddress !== null && regularKeyAddress !== undefined && regularKeyAddress.trim().length > 0" [isInvalid]="regularKeyAddressInvalid() && regularKeyAddress !== null && regularKeyAddress !== undefined && regularKeyAddress.trim().length > 0" [showClear]="!!accountConfiguratorStoreService.regularKeyAddress()" (clear)="accountConfiguratorStoreService.setField('regularKeyAddress','')" />
-                    </div>
-               </div>
-
-               <!-- Regular Key Seed -->
-               <div>
-                    <label for="regularKeySeed" class="label-primary">Regular Key Seed <span class="text-red-500">*</span></label>
-                    <p class="text-secondary">Family seed (s...) or secret numbers</p>
-                    <div class="relative">
-                         <input
-                              type="text"
-                              class="input-base-with-validation"
-                              app-focus-border
-                              [isValid]="!regularKeySeedInvalid() && regularKeySeed !== null && regularKeySeed !== undefined && regularKeySeed.trim().length > 0"
-                              [isInvalid]="regularKeySeedInvalid() && regularKeySeed !== null && regularKeySeed !== undefined && regularKeySeed.trim().length > 0"
-                              (focus)="isRegularKeySeedFocused.set(true); isRegularKeySeedFocused()"
-                              (blur)="isRegularKeySeedFocused.set(false)"
-                              [ngModel]="regularKeySeed"
-                              (ngModelChange)="regularKeySeed = $event"
-                              placeholder="r..."
-                         />
-
-                         <app-input-icons [isValid]="!regularKeySeedInvalid() && regularKeySeed !== null && regularKeySeed !== undefined && regularKeySeed.trim().length > 0" [isInvalid]="regularKeySeedInvalid() && regularKeySeed !== null && regularKeySeed !== undefined && regularKeySeed.trim().length > 0" [showClear]="!!accountConfiguratorStoreService.regularKeySeed()" (clear)="accountConfiguratorStoreService.setField('regularKeySeed','')" />
-                    </div>
-
-                    <!-- Helper text for invalid seed -->
-                    @if (regularKeySeedInvalid()) { @if (isMnemonic(accountConfiguratorStoreService.regularKeySeed())) {
-                    <p class="form-error">Mnemonics are not supported for regular keys. Please use a family seed (s...) or secret numbers.</p>
-                    } }
-               </div>
-          </div>
-
-          <!-- Warning when seed is set but address is missing -->
-          @if (accountConfiguratorStoreService.regularKeySeed() && !regularKeySeedInvalid() && !accountConfiguratorStoreService.regularKeyAddress()) {
-          <app-warning-message [warningMessage]="'Address is required to set the regular key. Enter an address or clear the seed.'"></app-warning-message>
-          }
-
-          <app-field-helper title="Regular Key Configuration" [items]="regularKeyHelperItems" [show]="showRegularKeyHelper" />
-     </section>
-
-     <div class="transaction-section">
-          <app-transaction-options [showWhenTab]="['modifyMultiSigners','modifyRegularKey','modifyMetaData','modifyDepositAuth','modifyAccountFlags']" [activeTab]="accountConfiguratorViewModelService.activeTab" [multiSigningEnabled]="accountConfiguratorStoreService.multiSigningEnabled()" [regularKeySigningEnabled]="accountConfiguratorStoreService.regularKeySigningEnabled()"> </app-transaction-options>
+          <app-button-tooltip [tooltipText]="(!canRemoveRegularKey() || !connectionGuard.isConnectionReady()) ? 'Cannot remove regular key at this time. Check for missing or invalid fields.' : !connectionGuard.isConnectionReady() ? 'Connection not ready. Please wait.' : ''">
+               <button type="button" class="btn-red" (click)="performAction.emit('N')" [disabled]="!canRemoveRegularKey() || !connectionGuard.isConnectionReady()" [class.opacity-50]="!canRemoveRegularKey() || !connectionGuard.isConnectionReady()" [attr.aria-disabled]="!canRemoveRegularKey() || !connectionGuard.isConnectionReady()">{{ accountConfiguratorUtilService.removeRegularKeyButtonLabel() }}</button>
+          </app-button-tooltip>
      </div>
 
-     <div class="workflow-actions">
-          <app-validation-errors [errors]="validationErrorMessages()" title="Regular key validation issues:" />
-          <!-- Primary Actions -->
-          <div class="flex flex-col gap-3 sm:flex-row">
-               <app-button-tooltip [tooltipText]="(!canSetRegularKey() || !connectionGuard.isConnectionReady()) ? 'Cannot set regular key at this time. Check for missing or invalid fields.' : !connectionGuard.isConnectionReady() ? 'Connection not ready. Please wait.' : ''">
-                    <button type="button" class="btn-green" (click)="(canSetRegularKey() && connectionGuard.isConnectionReady()) ? performAction.emit('Y') : null" [class.opacity-50]="!canSetRegularKey() || !connectionGuard.isConnectionReady()" [attr.aria-disabled]="!canSetRegularKey() || !connectionGuard.isConnectionReady()">{{ accountConfiguratorUtilService.setRegularKeyButtonLabel() }}</button>
-               </app-button-tooltip>
-
-               <app-button-tooltip [tooltipText]="(!canRemoveRegularKey() || !connectionGuard.isConnectionReady()) ? 'Cannot remove regular key at this time. Check for missing or invalid fields.' : !connectionGuard.isConnectionReady() ? 'Connection not ready. Please wait.' : ''">
-                    <button type="button" class="btn-red" (click)="performAction.emit('N')" [disabled]="!canRemoveRegularKey() || !connectionGuard.isConnectionReady()" [class.opacity-50]="!canRemoveRegularKey() || !connectionGuard.isConnectionReady()" [attr.aria-disabled]="!canRemoveRegularKey() || !connectionGuard.isConnectionReady()">{{ accountConfiguratorUtilService.removeRegularKeyButtonLabel() }}</button>
-               </app-button-tooltip>
-          </div>
-
-          <!-- Secondary Actions -->
-          <div class="flex items-center justify-end">
-               <button type="button" (click)="clearFields()" class="btn-secondary">Clear All Fields</button>
-          </div>
+     <!-- Secondary Actions -->
+     <div class="flex items-center justify-end">
+          <button type="button" (click)="clearFields()" class="btn-secondary">Clear All Fields</button>
      </div>
 </div>

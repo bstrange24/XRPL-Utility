@@ -179,9 +179,18 @@ export class PermissionedDomainComponent extends WalletDestinationBase implement
 
      async performAction(): Promise<void> {
           const currentTab = this.permissionedDomainViewModelService.activeTab();
+
           const wallet = this.currentWallet();
 
+          // Validate wallet selection
+          if (!wallet) {
+               this.txUiService.reportValidationError('No wallet selected.');
+               return;
+          }
+
+          // Prepare transaction environment
           let env: any = null;
+
           try {
                env = await this.txEnvironmentService.prepareTxEnvironmentWithWallet(wallet, {
                     includeAccountInfo: true,
@@ -190,85 +199,119 @@ export class PermissionedDomainComponent extends WalletDestinationBase implement
                     includeLedgerInfo: true,
                     includeServerInfo: true,
                });
-               if (!env) throw new Error('Unable to get environment.');
+
+               if (!env) {
+                    throw new Error('Unable to get environment.');
+               }
           } catch (err: any) {
                console.error('prepareTxEnvironment failed:', err);
-               this.toastService.error('Failed to prepare transaction environment', AppConstants.TOAST.ERROR);
+
+               this.txUiService.reportValidationError(err.message || 'Failed to prepare transaction environment.');
+
                return;
           }
 
+          // DELETE PERMISSIONED DOMAIN
           if (currentTab === 'deletePermissionedDomain') {
                const selectedId = this.permissionedDomainStoreService.selectedDomainId();
+
                if (!selectedId) {
-                    this.toastService.error('No permissioned domain selected to delete.', AppConstants.TOAST.ERROR);
+                    this.txUiService.reportValidationError('No permissioned domain selected to delete.');
                     return;
                }
 
                const found = env.accountObjects?.result?.account_objects?.some((obj: any) => obj.LedgerEntryType === 'PermissionedDomain' && obj.index === selectedId);
 
                if (!found) {
-                    this.toastService.error(`Permissioned domain with ID ${selectedId} not found.`, AppConstants.TOAST.ERROR);
+                    this.txUiService.reportValidationError(`Permissioned domain with ID ${selectedId} not found.`);
                     return;
                }
           }
 
+          // SET PERMISSIONED DOMAIN
           if (currentTab === 'setPermissionedDomain') {
-               let finalCredentials: Array<{ issuer: string; credentialType: string }> = [];
+               let finalCredentials: Array<{
+                    issuer: string;
+                    credentialType: string;
+               }> = [];
 
                if (this.setFormComponent) {
                     finalCredentials = this.setFormComponent.getAllCredentialsForSubmit();
                } else {
-                    // fallback (should never happen)
                     finalCredentials = this.permissionedDomainStoreService.getAll().setAcceptedCredentials ?? [];
                }
 
+               // Validate credential count
                if (finalCredentials.length === 0 || finalCredentials.length > 10) {
-                    this.toastService.error(`Exactly 1–10 credentials required (got ${finalCredentials.length})`, AppConstants.TOAST.ERROR);
+                    this.txUiService.reportValidationError(`Exactly 1–10 credentials required ` + `(got ${finalCredentials.length}).`);
                     return;
                }
 
-               // Push the final list into the store so the transaction builder uses it
+               // Store the final credentials for the transaction builder
                this.permissionedDomainStoreService.setField('setAcceptedCredentials', finalCredentials);
           }
 
+          // Collect transaction state
           const permissionedDomainState = this.permissionedDomainStoreService.getAll();
+
           const accountState = this.accountConfiguratorStoreService.getAll();
+
           const txOptionsState = this.xrplTxOptionsStore.getAll();
 
           const config: PermissionDomainConfig = {
                permissionedDomain: permissionedDomainState,
                account: accountState,
                txOptions: txOptionsState,
-               wallet: wallet,
+               wallet,
                preFetchedEnv: env,
                extra: {},
           };
 
-          let txResult: { success: boolean; hash?: string; error?: string } | null = null;
+          let txResult: {
+               success: boolean;
+               hash?: string;
+               error?: string;
+          } | null = null;
 
-          await this.withPerf('performAction', async () => {
-               try {
+          // Execute transaction
+          try {
+               txResult = await this.withPerf('performAction', async () => {
                     switch (currentTab) {
                          case 'setPermissionedDomain':
-                              txResult = await this.permissionedDomainOrchestratorService.executePermissionDomainTx('setPermissionedDomain', config);
-                              break;
-                         case 'deletePermissionedDomain':
-                              txResult = await this.permissionedDomainOrchestratorService.executePermissionDomainTx('deletePermissionedDomain', config);
-                              break;
-                    }
-               } catch (error: any) {
-                    console.error(`[${currentTab}] execution failed:`, error);
-                    this.toastService.error(error.message || 'Transaction failed', AppConstants.TOAST.ERROR);
-                    return;
-               }
-          });
+                              return await this.permissionedDomainOrchestratorService.executePermissionDomainTx('setPermissionedDomain', config);
 
-          if (!txResult) {
-               this.toastService.error('Unexpected error when submitting transaction.', AppConstants.TOAST.ERROR);
+                         case 'deletePermissionedDomain':
+                              return await this.permissionedDomainOrchestratorService.executePermissionDomainTx('deletePermissionedDomain', config);
+
+                         default:
+                              return null;
+                    }
+               });
+          } catch (error: any) {
+               console.error(`[${currentTab}] execution failed:`, error);
+
+               this.txUiService.reportValidationError(error.message || 'Transaction failed.');
+
                return;
           }
 
+          // Handle missing transaction result
+          if (!txResult) {
+               this.txUiService.reportValidationError('Unexpected error when submitting transaction.');
+               return;
+          }
+
+          // Handle unsuccessful transaction
+          if (!txResult.success) {
+               this.txUiService.reportValidationError(txResult.error || 'Permissioned Domain transaction failed.');
+
+               this.txUiService.resetCurrentStepToIdle();
+               return;
+          }
+
+          // Process successful transaction
           const successFullTx: boolean = await this.handleTxResult(txResult, env.client, env.wallet, '', this.permissionedDomainStoreService.credentialIssuer(), '', { includePermissionedDomains: true });
+
           if (successFullTx) {
                if (currentTab === 'setPermissionedDomain') {
                     this.clearInputFields();
@@ -279,6 +322,109 @@ export class PermissionedDomainComponent extends WalletDestinationBase implement
 
           this.txUiService.resetCurrentStepToIdle();
      }
+
+     // async performAction(): Promise<void> {
+     //      const currentTab = this.permissionedDomainViewModelService.activeTab();
+     //      const wallet = this.currentWallet();
+
+     //      let env: any = null;
+     //      try {
+     //           env = await this.txEnvironmentService.prepareTxEnvironmentWithWallet(wallet, {
+     //                includeAccountInfo: true,
+     //                includeAccountObject: true,
+     //                includeFee: true,
+     //                includeLedgerInfo: true,
+     //                includeServerInfo: true,
+     //           });
+     //           if (!env) throw new Error('Unable to get environment.');
+     //      } catch (err: any) {
+     //           console.error('prepareTxEnvironment failed:', err);
+     //           this.toastService.error('Failed to prepare transaction environment', AppConstants.TOAST.ERROR);
+     //           return;
+     //      }
+
+     //      if (currentTab === 'deletePermissionedDomain') {
+     //           const selectedId = this.permissionedDomainStoreService.selectedDomainId();
+     //           if (!selectedId) {
+     //                this.toastService.error('No permissioned domain selected to delete.', AppConstants.TOAST.ERROR);
+     //                return;
+     //           }
+
+     //           const found = env.accountObjects?.result?.account_objects?.some((obj: any) => obj.LedgerEntryType === 'PermissionedDomain' && obj.index === selectedId);
+
+     //           if (!found) {
+     //                this.toastService.error(`Permissioned domain with ID ${selectedId} not found.`, AppConstants.TOAST.ERROR);
+     //                return;
+     //           }
+     //      }
+
+     //      if (currentTab === 'setPermissionedDomain') {
+     //           let finalCredentials: Array<{ issuer: string; credentialType: string }> = [];
+
+     //           if (this.setFormComponent) {
+     //                finalCredentials = this.setFormComponent.getAllCredentialsForSubmit();
+     //           } else {
+     //                // fallback (should never happen)
+     //                finalCredentials = this.permissionedDomainStoreService.getAll().setAcceptedCredentials ?? [];
+     //           }
+
+     //           if (finalCredentials.length === 0 || finalCredentials.length > 10) {
+     //                this.toastService.error(`Exactly 1–10 credentials required (got ${finalCredentials.length})`, AppConstants.TOAST.ERROR);
+     //                return;
+     //           }
+
+     //           // Push the final list into the store so the transaction builder uses it
+     //           this.permissionedDomainStoreService.setField('setAcceptedCredentials', finalCredentials);
+     //      }
+
+     //      const permissionedDomainState = this.permissionedDomainStoreService.getAll();
+     //      const accountState = this.accountConfiguratorStoreService.getAll();
+     //      const txOptionsState = this.xrplTxOptionsStore.getAll();
+
+     //      const config: PermissionDomainConfig = {
+     //           permissionedDomain: permissionedDomainState,
+     //           account: accountState,
+     //           txOptions: txOptionsState,
+     //           wallet: wallet,
+     //           preFetchedEnv: env,
+     //           extra: {},
+     //      };
+
+     //      let txResult: { success: boolean; hash?: string; error?: string } | null = null;
+
+     //      await this.withPerf('performAction', async () => {
+     //           try {
+     //                switch (currentTab) {
+     //                     case 'setPermissionedDomain':
+     //                          txResult = await this.permissionedDomainOrchestratorService.executePermissionDomainTx('setPermissionedDomain', config);
+     //                          break;
+     //                     case 'deletePermissionedDomain':
+     //                          txResult = await this.permissionedDomainOrchestratorService.executePermissionDomainTx('deletePermissionedDomain', config);
+     //                          break;
+     //                }
+     //           } catch (error: any) {
+     //                console.error(`[${currentTab}] execution failed:`, error);
+     //                this.toastService.error(error.message || 'Transaction failed', AppConstants.TOAST.ERROR);
+     //                return;
+     //           }
+     //      });
+
+     //      if (!txResult) {
+     //           this.toastService.error('Unexpected error when submitting transaction.', AppConstants.TOAST.ERROR);
+     //           return;
+     //      }
+
+     //      const successFullTx: boolean = await this.handleTxResult(txResult, env.client, env.wallet, '', this.permissionedDomainStoreService.credentialIssuer(), '', { includePermissionedDomains: true });
+     //      if (successFullTx) {
+     //           if (currentTab === 'setPermissionedDomain') {
+     //                this.clearInputFields();
+     //           } else if (currentTab === 'deletePermissionedDomain' && !this.xrplTxOptionsStore.isSimulateEnabled()) {
+     //                this.permissionedDomainStoreService.resetDomainDropDown();
+     //           }
+     //      }
+
+     //      this.txUiService.resetCurrentStepToIdle();
+     // }
 
      protected async refreshAccountObject(env: any): Promise<void> {
           this.permissionedDomainViewModelService.getCreatedPermissionedDomains(env.accountObjects, env.wallet.classicAddress);

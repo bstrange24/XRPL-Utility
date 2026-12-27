@@ -134,25 +134,25 @@
                } }
           </div>
      </section>
+</div>
 
-     <div class="transaction-section">
-          <app-transaction-options [showWhenTab]="['modifyMultiSigners','modifyRegularKey','modifyMetaData','modifyDepositAuth','modifyAccountFlags']" [activeTab]="accountConfiguratorViewModelService.activeTab" [multiSigningEnabled]="accountConfiguratorStoreService.multiSigningEnabled()" [regularKeySigningEnabled]="accountConfiguratorStoreService.regularKeySigningEnabled()"> </app-transaction-options>
+<div class="transaction-section">
+     <app-transaction-options [showWhenTab]="['modifyMultiSigners','modifyRegularKey','modifyMetaData','modifyDepositAuth','modifyAccountFlags']" [activeTab]="accountConfiguratorViewModelService.activeTab" [multiSigningEnabled]="accountConfiguratorStoreService.multiSigningEnabled()" [regularKeySigningEnabled]="accountConfiguratorStoreService.regularKeySigningEnabled()"> </app-transaction-options>
+</div>
+
+<div class="change-summary" aria-label="Account flag change summary">
+     <div class="change-summary-actions">
+          <button type="button" class="btn-green" (click)="performAction.emit('')" [disabled]="!canSubmit() || !connectionGuard.isConnectionReady()">{{ accountConfiguratorUtilService.modifyAccountFlagsButtonLabel() }}</button>
+          <button type="button" (click)="clearFlags()" class="btn-secondary">Clear Flags</button>
      </div>
-
-     <div class="change-summary" aria-label="Account flag change summary">
-          <div class="change-summary-actions">
-               <button type="button" class="btn-green" (click)="performAction.emit('')" [disabled]="!canSubmit() || !connectionGuard.isConnectionReady()">{{ accountConfiguratorUtilService.modifyAccountFlagsButtonLabel() }}</button>
-               <button type="button" (click)="clearFlags()" class="btn-secondary">Clear Flags</button>
+     <div class="change-summary-details">
+          <div>
+               <strong>{{ enabledFlagCount() }} {{ enabledFlagCount() === 1 ? 'flag' : 'flags' }} enabled</strong>
+               <span>{{ configurationType() ? (configurationType() + ' template') : 'Custom configuration' }}</span>
           </div>
-          <div class="change-summary-details">
-               <div>
-                    <strong>{{ enabledFlagCount() }} {{ enabledFlagCount() === 1 ? 'flag' : 'flags' }} enabled</strong>
-                    <span>{{ configurationType() ? (configurationType() + ' template') : 'Custom configuration' }}</span>
-               </div>
-               <div class="flag-total">
-                    <span>Total value</span>
-                    <code>{{ accountConfiguratorStoreService.totalFlagsValue() }} · {{ accountConfiguratorStoreService.totalFlagsHex() }}</code>
-               </div>
+          <div class="flag-total">
+               <span>Total value</span>
+               <code>{{ accountConfiguratorStoreService.totalFlagsValue() }} · {{ accountConfiguratorStoreService.totalFlagsHex() }}</code>
           </div>
      </div>
 </div>

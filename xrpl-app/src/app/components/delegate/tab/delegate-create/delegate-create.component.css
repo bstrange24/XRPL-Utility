@@ -18,6 +18,16 @@
      padding-bottom: 0;
 }
 
+:host-context(.dark) .permissions-workflow {
+     background: #111827 !important;
+     background-color: #111827 !important;
+}
+
+:host-context(.dark) .permission-section {
+     background: #111827 !important;
+     background-color: #111827 !important;
+}
+
 .permissions-workflow>.stack {
      gap: 16px;
      padding: 16px !important;

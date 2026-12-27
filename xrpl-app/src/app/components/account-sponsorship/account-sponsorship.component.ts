@@ -73,7 +73,7 @@ export class AccountSponsorshipComponent extends WalletDestinationBase implement
 
           switch (tab) {
                case 'manage':
-                   return xrpl.isValidAddress(form.counterpartyAddress) && this.hasValidManageModification(form);
+                    return xrpl.isValidAddress(form.counterpartyAddress) && this.hasValidManageModification(form);
                case 'delete':
                     return xrpl.isValidAddress(form.counterpartyAddress);
                case 'transfer':
@@ -145,11 +145,7 @@ export class AccountSponsorshipComponent extends WalletDestinationBase implement
           const ownerCountValid = this.isOptionalOwnerCountValid(form.ownerCountDelta);
           if (!feeValid || !maxFeeValid || !ownerCountValid) return false;
 
-          return form.feeBudgetDeltaXrp.trim() !== '' ||
-               form.maxFeeXrp.trim() !== '' ||
-               form.ownerCountDelta.trim() !== '' ||
-               form.feeSignatureRequirement !== 'unchanged' ||
-               form.reserveSignatureRequirement !== 'unchanged';
+          return form.feeBudgetDeltaXrp.trim() !== '' || form.maxFeeXrp.trim() !== '' || form.ownerCountDelta.trim() !== '' || form.feeSignatureRequirement !== 'unchanged' || form.reserveSignatureRequirement !== 'unchanged';
      }
 
      private getManageModificationTooltip(form: SponsorshipFormState): string {
@@ -298,30 +294,76 @@ export class AccountSponsorshipComponent extends WalletDestinationBase implement
      async submitSponsorshipSet(isDelete = false): Promise<void> {
           try {
                const account = this.currentWallet()?.classicAddress;
-               if (!account) throw new Error('Select a wallet first.');
+
+               if (!account) {
+                    this.txUiService.reportValidationError('Select a wallet first.');
+                    return;
+               }
+
                const form = this.sponsorshipStore.getFormState();
+
                form.sponsorshipRole = isDelete ? form.sponsorshipRole : SPONSORSHIP_ROLE.SPONSOR;
+
                form.deleteSponsorship = isDelete;
+
                const tx = this.sponsorshipBuilder.buildSponsorshipSet(account, form);
+
                await this.executeTransaction(tx);
           } catch (error) {
-               this.toastService.error(error instanceof Error ? error.message : 'Unable to prepare sponsorship transaction.', AppConstants.TOAST.ERROR);
+               this.txUiService.reportValidationError(error instanceof Error ? error.message : 'Unable to prepare sponsorship transaction.');
           }
      }
+
+     // async submitSponsorshipSet(isDelete = false): Promise<void> {
+     //      try {
+     //           const account = this.currentWallet()?.classicAddress;
+     //           if (!account) throw new Error('Select a wallet first.');
+     //           const form = this.sponsorshipStore.getFormState();
+     //           form.sponsorshipRole = isDelete ? form.sponsorshipRole : SPONSORSHIP_ROLE.SPONSOR;
+     //           form.deleteSponsorship = isDelete;
+     //           const tx = this.sponsorshipBuilder.buildSponsorshipSet(account, form);
+     //           await this.executeTransaction(tx);
+     //      } catch (error) {
+     //           this.toastService.error(error instanceof Error ? error.message : 'Unable to prepare sponsorship transaction.', AppConstants.TOAST.ERROR);
+     //      }
+     // }
 
      async submitSponsorshipTransfer(): Promise<void> {
           try {
                const account = this.currentWallet()?.classicAddress;
-               if (!account) throw new Error('Select a wallet first.');
+
+               if (!account) {
+                    this.txUiService.reportValidationError('Select a wallet first.');
+                    return;
+               }
+
                const form = this.sponsorshipStore.getFormState();
+
                const tx = this.sponsorshipBuilder.buildSponsorshipTransfer(account, form);
+
                const relatedAccount = form.transferAction === 'end' ? form.transferSponsee.trim() : form.newSponsorAddress.trim();
+
                const sponsorAddress = 'Sponsor' in tx && typeof tx.Sponsor === 'string' ? tx.Sponsor : '';
+
                await this.executeTransaction(tx, sponsorAddress, relatedAccount);
           } catch (error) {
-               this.toastService.error(error instanceof Error ? error.message : 'Unable to prepare sponsorship transfer.', AppConstants.TOAST.ERROR);
+               this.txUiService.reportValidationError(error instanceof Error ? error.message : 'Unable to prepare sponsorship transfer.');
           }
      }
+
+     // async submitSponsorshipTransfer(): Promise<void> {
+     //      try {
+     //           const account = this.currentWallet()?.classicAddress;
+     //           if (!account) throw new Error('Select a wallet first.');
+     //           const form = this.sponsorshipStore.getFormState();
+     //           const tx = this.sponsorshipBuilder.buildSponsorshipTransfer(account, form);
+     //           const relatedAccount = form.transferAction === 'end' ? form.transferSponsee.trim() : form.newSponsorAddress.trim();
+     //           const sponsorAddress = 'Sponsor' in tx && typeof tx.Sponsor === 'string' ? tx.Sponsor : '';
+     //           await this.executeTransaction(tx, sponsorAddress, relatedAccount);
+     //      } catch (error) {
+     //           this.toastService.error(error instanceof Error ? error.message : 'Unable to prepare sponsorship transfer.', AppConstants.TOAST.ERROR);
+     //      }
+     // }
 
      async buildSponsorshipTransferBlob(): Promise<void> {
           try {
@@ -345,8 +387,13 @@ export class AccountSponsorshipComponent extends WalletDestinationBase implement
                this.toastService.success('The submitting account signed the transaction. Continue in Co-sign Transaction to add the sponsor signature.', AppConstants.TOAST.SUCCESS);
           } catch (error) {
                const message = error instanceof Error ? error.message : 'Unable to build the sponsorship transfer blob.';
-               this.toastService.error(message, AppConstants.TOAST.ERROR);
+
+               this.txUiService.reportValidationError(message);
           }
+          // } catch (error) {
+          //      const message = error instanceof Error ? error.message : 'Unable to build the sponsorship transfer blob.';
+          //      this.toastService.error(message, AppConstants.TOAST.ERROR);
+          // }
      }
 
      signAsSponsor(): void {
@@ -362,10 +409,19 @@ export class AccountSponsorshipComponent extends WalletDestinationBase implement
                this.toastService.success('Sponsor signature added. Share the signed transaction blob with the submitting account.', AppConstants.TOAST.SUCCESS);
           } catch (error) {
                console.error('Sponsor co-signing failed:', error);
+
                const message = error instanceof Error ? error.message : 'Unable to sign as sponsor.';
+
                this.sponsorshipStore.setField('cosignValidationError', message);
-               this.toastService.error(message, AppConstants.TOAST.ERROR);
+
+               this.txUiService.reportValidationError(message);
           }
+          // } catch (error) {
+          //      console.error('Sponsor co-signing failed:', error);
+          //      const message = error instanceof Error ? error.message : 'Unable to sign as sponsor.';
+          //      this.sponsorshipStore.setField('cosignValidationError', message);
+          //      this.toastService.error(message, AppConstants.TOAST.ERROR);
+          // }
      }
 
      clearFields(): void {
@@ -453,39 +509,96 @@ export class AccountSponsorshipComponent extends WalletDestinationBase implement
      private async executeTransaction(tx: xrpl.SponsorshipSet | xrpl.SponsorshipTransfer, sponsorAddress = '', relatedAccount = ''): Promise<void> {
           await this.withPerf('executeSponsorshipTransaction', async () => {
                this.clearTransactionPreview();
+
                const result = await this.sponsorshipOrchestrator.executeTransaction(tx, sponsorAddress);
+
+               // Transaction failed
                if (!result.success) {
-                    this.toastService.error(result.error || `${tx.TransactionType} failed.`, AppConstants.TOAST.ERROR);
+                    this.txUiService.reportValidationError(result.error || `${tx.TransactionType} failed.`);
                     return;
                }
+
+               // Additional sponsor signature required
                if (result.needsSponsorSignature && result.partialSignedTxBlob) {
                     this.sponsorshipStore.clearSignedTransaction();
+
                     this.sponsorshipStore.setField('signedTransactionInput', result.partialSignedTxBlob);
+
                     this.sponsorshipStore.setField('signedTransactionBlob', '');
+
                     this.sponsorshipStore.setField('signingHash', result.partialSignedTxHash || '');
+
                     try {
                          const decoded = xrpl.decode(result.partialSignedTxBlob) as Record<string, unknown>;
+
                          this.sponsorshipStore.setField('signedTransactionJson', JSON.stringify(decoded, null, 2));
+
                          this.sponsorshipStore.setField('cosignReferenceFee', typeof decoded['Fee'] === 'string' ? decoded['Fee'] : '');
                     } catch {
                          this.sponsorshipStore.setField('signedTransactionJson', '');
                     }
+
                     this.sponsorshipViewModel.activeTab.set('cosign');
                     this.setRightPanel();
+
                     this.toastService.success('The submitting account signed the transaction. Continue in Co-sign Transaction to add the sponsor signature.', AppConstants.TOAST.SUCCESS);
+
                     return;
                }
+
+               // Simulation completed
                if (result.simulated) {
                     this.toastService.success(`Simulated ${tx.TransactionType}.`, AppConstants.TOAST.SUCCESS, false, result.hash, this.txUiService.explorerUrl() + 'tx/');
                     return;
                }
+
+               // Missing refresh context
                if (!result.client || !result.wallet) {
-                    this.toastService.error('Transaction completed without an account refresh context.', AppConstants.TOAST.ERROR);
+                    this.txUiService.reportValidationError('Transaction completed without an account refresh context.');
                     return;
                }
+
+               // Successful transaction
                await this.handleTxResult({ success: true }, result.client, result.wallet, relatedAccount || null, null, '', { includeTicketObjects: true });
           });
      }
+
+     // private async executeTransaction(tx: xrpl.SponsorshipSet | xrpl.SponsorshipTransfer, sponsorAddress = '', relatedAccount = ''): Promise<void> {
+     //      await this.withPerf('executeSponsorshipTransaction', async () => {
+     //           this.clearTransactionPreview();
+     //           const result = await this.sponsorshipOrchestrator.executeTransaction(tx, sponsorAddress);
+     //           if (!result.success) {
+     //                this.toastService.error(result.error || `${tx.TransactionType} failed.`, AppConstants.TOAST.ERROR);
+     //                return;
+     //           }
+     //           if (result.needsSponsorSignature && result.partialSignedTxBlob) {
+     //                this.sponsorshipStore.clearSignedTransaction();
+     //                this.sponsorshipStore.setField('signedTransactionInput', result.partialSignedTxBlob);
+     //                this.sponsorshipStore.setField('signedTransactionBlob', '');
+     //                this.sponsorshipStore.setField('signingHash', result.partialSignedTxHash || '');
+     //                try {
+     //                     const decoded = xrpl.decode(result.partialSignedTxBlob) as Record<string, unknown>;
+     //                     this.sponsorshipStore.setField('signedTransactionJson', JSON.stringify(decoded, null, 2));
+     //                     this.sponsorshipStore.setField('cosignReferenceFee', typeof decoded['Fee'] === 'string' ? decoded['Fee'] : '');
+     //                } catch {
+     //                     this.sponsorshipStore.setField('signedTransactionJson', '');
+     //                }
+     //                this.sponsorshipViewModel.activeTab.set('cosign');
+     //                this.setRightPanel();
+     //                this.toastService.success('The submitting account signed the transaction. Continue in Co-sign Transaction to add the sponsor signature.', AppConstants.TOAST.SUCCESS);
+     //                return;
+     //           }
+     //           if (result.simulated) {
+     //                this.toastService.success(`Simulated ${tx.TransactionType}.`, AppConstants.TOAST.SUCCESS, false, result.hash, this.txUiService.explorerUrl() + 'tx/');
+     //                return;
+     //           }
+     //           if (!result.client || !result.wallet) {
+     //                this.toastService.error('Transaction completed without an account refresh context.', AppConstants.TOAST.ERROR);
+     //                return;
+     //           }
+     //           await this.handleTxResult({ success: true }, result.client, result.wallet, relatedAccount || null, null, '', { includeTicketObjects: true });
+     //      });
+     // }
 
      private clearTransactionPreview(): void {
           this.txUiService.clearTxResultsHash();

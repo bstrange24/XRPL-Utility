@@ -118,7 +118,9 @@
                                    <input class="input-base-with-validation" [class.border-red-500]="!!holderPublicKeyError()" [ngModel]="holderPublicKeyInput()" (ngModelChange)="holderPublicKeyInput.set($event)" [ngModelOptions]="{ standalone: true }" placeholder="Compressed 33-byte public key" />
                                    <app-input-icons [isValid]="!!holderPublicKeyInput() && !holderPublicKeyError()" [isInvalid]="!!holderPublicKeyError()" [showClear]="!!holderPublicKeyInput()" (clear)="holderPublicKeyInput.set('')" />
                               </div>
-                              @if (holderPublicKeyError()) { <p class="form-error mt-2">{{ holderPublicKeyError() }}</p> }
+                              @if (holderPublicKeyError()) {
+                              <p class="form-error mt-2">{{ holderPublicKeyError() }}</p>
+                              }
                          </div>
                     </div>
 
@@ -136,7 +138,9 @@
                                    <input type="password" class="input-base-with-validation" [class.border-red-500]="!!holderPrivateKeyError()" [ngModel]="holderPrivateKeyInput()" (ngModelChange)="holderPrivateKeyInput.set($event)" [ngModelOptions]="{ standalone: true }" placeholder="32-byte private key" autocomplete="off" />
                                    <app-input-icons [isValid]="!!holderPrivateKeyInput() && !holderPrivateKeyError()" [isInvalid]="!!holderPrivateKeyError()" [showClear]="!!holderPrivateKeyInput()" (clear)="holderPrivateKeyInput.set('')" />
                               </div>
-                              @if (holderPrivateKeyError()) { <p class="form-error mt-2">{{ holderPrivateKeyError() }}</p> }
+                              @if (holderPrivateKeyError()) {
+                              <p class="form-error mt-2">{{ holderPrivateKeyError() }}</p>
+                              }
                          </div>
                     </div>
                     <!-- </div> -->
@@ -185,7 +189,6 @@
                     </div>
                </div>
 
-
                <!-- Display key import error -->
                @if (keyImportError()) {
                <p class="form-error">{{ keyImportError() }}</p>
@@ -213,7 +216,9 @@
                               <input class="input-base-with-validation" [class.border-red-500]="!!issuerPublicKeyError()" [ngModel]="issuerPublicKeyInput()" (ngModelChange)="issuerPublicKeyInput.set($event)" [ngModelOptions]="{ standalone: true }" placeholder="Registered issuer public key" />
                               <app-input-icons [isValid]="!!issuerPublicKeyInput() && !issuerPublicKeyError()" [isInvalid]="!!issuerPublicKeyError()" [showClear]="!!issuerPublicKeyInput()" (clear)="issuerPublicKeyInput.set('')" />
                          </div>
-                         @if (issuerPublicKeyError()) { <p class="form-error mt-2">{{ issuerPublicKeyError() }}</p> }
+                         @if (issuerPublicKeyError()) {
+                         <p class="form-error mt-2">{{ issuerPublicKeyError() }}</p>
+                         }
                     </div>
                </div>
 
@@ -227,7 +232,9 @@
                               <input type="password" class="input-base-with-validation" [class.border-red-500]="!!issuerPrivateKeyError()" [ngModel]="issuerPrivateKeyInput()" (ngModelChange)="issuerPrivateKeyInput.set($event)" [ngModelOptions]="{ standalone: true }" placeholder="32-byte private key" autocomplete="off" />
                               <app-input-icons [isValid]="!!issuerPrivateKeyInput() && !issuerPrivateKeyError()" [isInvalid]="!!issuerPrivateKeyError()" [showClear]="!!issuerPrivateKeyInput()" (clear)="issuerPrivateKeyInput.set('')" />
                          </div>
-                         @if (issuerPrivateKeyError()) { <p class="form-error mt-2">{{ issuerPrivateKeyError() }}</p> }
+                         @if (issuerPrivateKeyError()) {
+                         <p class="form-error mt-2">{{ issuerPrivateKeyError() }}</p>
+                         }
                     </div>
                </div>
 
@@ -247,7 +254,7 @@
 
                <!-- Confidential balances section -->
                @if (operation() !== 'clawback') {
-               <div class="card-section card-section--divided stack">
+               <div class="stack">
                     <div class="flex items-center justify-between gap-3">
                          <!-- <h4 class="section-heading">Confidential Balances</h4> -->
                          <h4 class="section-heading">
@@ -276,17 +283,17 @@
           </div>
      </div>
 
-      @if (operation() === 'send') {
-      <div class="option-toggle-row">
-           <div class="options">
-                <div class="option-toggle-label">
-                     <lucide-icon name="sliders-horizontal" [size]="18" class="option-toggle-icon" />
-                     <button type="button" class="text-sm font-medium text-emerald-600 hover:text-emerald-700" (click)="txUiService.toggleOptions(!txUiService.wantsOptions())">Include option fields in transaction</button>
-                </div>
-           </div>
-           @if (txUiService.wantsOptions()) {
-           <app-transaction-options-section [activeTab]="'confidentialMpt'" (optionsValidationChange)="onOptionsValidationChange($event)"></app-transaction-options-section>
-           }
-      </div>
-      }
+     @if (operation() === 'send') {
+     <div class="option-toggle-row">
+          <div class="options">
+               <div class="option-toggle-label">
+                    <lucide-icon name="sliders-horizontal" [size]="18" class="option-toggle-icon" />
+                    <button type="button" class="text-sm font-medium text-emerald-600 hover:text-emerald-700" (click)="txUiService.toggleOptions(!txUiService.wantsOptions())">Include option fields in transaction</button>
+               </div>
+          </div>
+          @if (txUiService.wantsOptions()) {
+          <app-transaction-options-section [activeTab]="'confidentialMpt'" (optionsValidationChange)="onOptionsValidationChange($event)"></app-transaction-options-section>
+          }
+     </div>
+     }
 </div>

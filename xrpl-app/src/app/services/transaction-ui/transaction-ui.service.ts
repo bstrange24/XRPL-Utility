@@ -3,6 +3,7 @@ import { DomSanitizer, SafeHtml } from '@angular/platform-browser';
 import { AppConstants } from '../../core/app.constants';
 import { XrplService } from '../xrpl-services/xrpl.service';
 import { AccountDeleteStoreService } from '../account-delete/account-delete-store/account-delete-store.service';
+import { ToastService } from '../utils/toast/toast.service';
 
 export type TxStep = 'idle' | 'preparing' | 'signing' | 'submitting' | 'waiting_validation' | 'waiting_for_wallet_creation' | 'finalizing' | 'success' | 'failed';
 
@@ -11,6 +12,9 @@ export class TransactionUiService {
      public readonly sanitizer = inject(DomSanitizer);
      public readonly xrplService = inject(XrplService);
      public readonly accountDeleteStoreService = inject(AccountDeleteStoreService);
+     private readonly validationToastService = inject(ToastService);
+     readonly transactionReviewFailure = signal<string | null>(null);
+     readonly transactionReviewActive = signal(false);
 
      public txResult: any[] = [];
      private _safeInfo: SafeHtml = '';
@@ -60,6 +64,26 @@ export class TransactionUiService {
                     return '';
           }
      });
+
+     reportValidationError(message: string): void {
+          const errorMessage = message?.trim() || 'Transaction validation failed.';
+
+          if (this.transactionReviewActive()) {
+               // Display the error in the review dialog.
+               this.reportTransactionReviewFailure(errorMessage);
+          } else {
+               // Display the error as a toast.
+               this.validationToastService.error(errorMessage, AppConstants.TOAST.ERROR);
+          }
+     }
+
+     reportTransactionReviewFailure(message: string): void {
+          this.transactionReviewFailure.set(message || 'Transaction failed.');
+     }
+
+     clearTransactionReviewFailure(): void {
+          this.transactionReviewFailure.set(null);
+     }
 
      resetCurrentStepToIdle() {
           this.currentStep.set('idle');

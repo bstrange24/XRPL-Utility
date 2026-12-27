@@ -94,10 +94,17 @@
                </div>
                }
 
-               <div>
-                    <button type="button" class="text-sm font-medium text-emerald-600 hover:text-emerald-700" (click)="toggleManualIds()">
-                         {{ showManualIds() ? 'Hide manual NFT and offer IDs' : 'Enter NFT and offer IDs manually' }}
-                    </button>
+               <div
+                    role="button"
+                    tabindex="0"
+                    class="inline-flex cursor-pointer items-center gap-1 text-sm font-medium text-emerald-600 hover:text-emerald-700"
+                    [attr.aria-expanded]="showManualIds()"
+                    (click)="toggleManualIds()"
+                    (keydown.enter)="toggleManualIds()"
+                    (keydown.space)="toggleManualIds(); $event.preventDefault()"
+               >
+                    <span>{{ showManualIds() ? 'Hide manual NFT and offer IDs' : 'Enter NFT and offer IDs manually' }}</span>
+                    <lucide-icon [name]="showManualIds() ? 'chevron-down' : 'chevron-right'" size="16" />
                </div>
 
                @if (showManualIds()) {

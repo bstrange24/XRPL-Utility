@@ -28,40 +28,41 @@
                          <app-field-helper title="Select MPT" [items]="mptDestroySelectHelperItems" [show]="showMptDestroySelectHelper" />
                     </div>
                </div>
-          </div>
 
-          <!-- Authorized Holder Warning -->
-          @if (destroyWarningMessage()) {
-          <div class="space-y-2">
-               <div class="alert-warning mb-0">
-                    <ng-icon name="heroExclamationTriangle" size="18" class="alert-icon"> </ng-icon>
+               <!-- Authorized Holder Warning -->
+               @if (destroyWarningMessage()) {
+               <div class="rounded-2xl border p-4 transition-all duration-200 border-blue-200 bg-blue-50">
+                    <div class="summary-item-content">
+                         <ng-icon name="heroExclamationTriangle" size="18" class="mt-0.5 flex-shrink-0 text-blue-600" />
 
-                    <div class="alert-content">
-                         <div [innerHTML]="destroyWarningMessage()"></div>
-                         <div class="mt-2 text-sm">
-                              <strong>Consequences:</strong>
-                              <ul class="list-disc list-inside mt-1">
-                                   <li>Authorized holders will still see this MPT in their wallet</li>
-                                   <li>They won't be able to send or receive this MPT (it no longer exists)</li>
-                                   <li>Their authorization entries will become orphaned/stale data</li>
-                                   <li>Each stale entry still consumes ~2-5 XRP in reserve</li>
-                              </ul>
+                         <div class="flex-1">
+                              <div class="text-sm font-medium mb-2 text-blue-800" [innerHTML]="destroyWarningMessage()"></div>
 
-                              <strong class="mt-2 block"> Tracked authorized holders (from localStorage): </strong>
-                              <ul class="list-disc list-inside mt-1">
-                                   @for (holder of trackedHolders(); track holder) {
-                                   <li>{{ holder }}</li>
-                                   }
-                              </ul>
+                              <div class="text-xs space-y-1 text-blue-700">
+                                   <strong>Consequences:</strong>
+                                   <ul class="list-disc list-inside mt-1">
+                                        <li>Authorized holders will still see this MPT in their wallet</li>
+                                        <li>They won't be able to send or receive this MPT (it no longer exists)</li>
+                                        <li>Their authorization entries will become orphaned/stale data</li>
+                                        <li>Each stale entry still consumes ~2-5 XRP in reserve</li>
+                                   </ul>
+
+                                   <strong class="mt-2 block">Tracked authorized holders (from localStorage):</strong>
+                                   <ul class="list-disc list-inside mt-1">
+                                        @for (holder of trackedHolders(); track holder) {
+                                        <li>{{ holder }}</li>
+                                        }
+                                   </ul>
+                              </div>
                          </div>
                     </div>
                </div>
+               }
           </div>
-          }
 
           <!-- Show error for outstanding mpts -->
-          @if(!mptUtilService.hasNoOutstandingMpts()) {
+          <!-- @if(!mptUtilService.hasNoOutstandingMpts()) {
           <app-error-message [errorMessage]="'Cannot destroy MPT with outstanding tokens. All tokens must be clawed back or destroyed first.'"></app-error-message>
-          }
+          } -->
      </div>
 </div>

@@ -22,12 +22,11 @@ import { FieldHelperComponent } from '../../../shared/field-helper/field-helper.
 import { Overlay, OverlayRef } from '@angular/cdk/overlay';
 import { TemplatePortal } from '@angular/cdk/portal';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
-import { ToggleSliderComponent } from '../../../shared/toggle-slider/toggle-slider.component';
 
 @Component({
      selector: 'app-nft-cancel-offers',
      standalone: true,
-     imports: [CommonModule, FormsModule, LucideAngularModule, MatSlideToggleModule, NgIcon, FieldHelperComponent, ToggleSliderComponent],
+     imports: [CommonModule, FormsModule, LucideAngularModule, MatSlideToggleModule, NgIcon, FieldHelperComponent],
      templateUrl: './nft-cancel-offers.component.html',
      styleUrl: './nft-cancel-offers.component.css',
      changeDetection: ChangeDetectionStrategy.OnPush,
@@ -104,11 +103,7 @@ export class NftCancelOffersComponent {
           const query = this.offerSearchQuery().trim().toLowerCase();
           const items = this.nftOffersTransactionViewModelService.offerItems();
           if (!query) return items;
-          return items.filter((item: SelectItem) =>
-               item.id.toLowerCase().includes(query) ||
-               item.display.toLowerCase().includes(query) ||
-               (item.secondary?.toLowerCase().includes(query) ?? false)
-          );
+          return items.filter((item: SelectItem) => item.id.toLowerCase().includes(query) || item.display.toLowerCase().includes(query) || (item.secondary?.toLowerCase().includes(query) ?? false));
      });
 
      readonly allOffersSelected = computed(() => {
@@ -131,7 +126,10 @@ export class NftCancelOffersComponent {
                     scrollStrategy: this.overlay.scrollStrategies.reposition(),
                     width: this.offerDropdownInput.nativeElement.offsetWidth,
                });
-               this.offerOverlayRef.backdropClick().pipe(takeUntilDestroyed(this.destroyRef)).subscribe(() => this.closeOfferDropdown());
+               this.offerOverlayRef
+                    .backdropClick()
+                    .pipe(takeUntilDestroyed(this.destroyRef))
+                    .subscribe(() => this.closeOfferDropdown());
           }
           if (!this.offerOverlayRef.hasAttached()) {
                this.offerOverlayRef.attach(new TemplatePortal(this.offerDropdownTemplate, this.viewContainerRef));

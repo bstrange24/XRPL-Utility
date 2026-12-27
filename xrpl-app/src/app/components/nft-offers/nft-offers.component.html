@@ -54,7 +54,16 @@
 
                <!-- Transaction Options -->
                <!-- <div class="mt-6"> -->
-               <app-transaction-options [showWhenTab]="['buyNft', 'sellNft', 'cancelNftOffer']" [activeTab]="viewModel.activeTab" [hideTicketForBatch]="isNftOfferBatchEnabled()" [multiSigningEnabled]="accountConfiguratorStoreService.multiSigningEnabled()" [regularKeySigningEnabled]="accountConfiguratorStoreService.regularKeySigningEnabled()"> </app-transaction-options>
+               <app-transaction-options
+                    [showWhenTab]="['buyNft', 'sellNft', 'cancelNftOffer']"
+                    [activeTab]="viewModel.activeTab"
+                    [hideTicketForBatch]="isNftOfferBatchEnabled()"
+                    [showBatch]="tab === 'sellNft' || tab === 'cancelNftOffer'"
+                    [batchChecked]="tab === 'sellNft' ? nftCreateStoreService.sellWithBatch() : nftCreateStoreService.cancelOfferWithBatch()"
+                    (batchChange)="onNftOfferBatchChange($event)"
+                    [multiSigningEnabled]="accountConfiguratorStoreService.multiSigningEnabled()"
+                    [regularKeySigningEnabled]="accountConfiguratorStoreService.regularKeySigningEnabled()"
+               > </app-transaction-options>
                <!-- </div> -->
 
                <!-- Action Buttons -->
@@ -64,7 +73,7 @@
                     }
                     <app-button-tooltip [tooltipText]="getButtonTooltip()">
                          @if (tab === 'buyNft') {
-                         <button type="button" class="btn-primary" [class.opacity-50]="!canPerformAction()" [attr.aria-disabled]="!canPerformAction()" [attr.tabindex]="!canPerformAction() ? 0 : null" (click)="canPerformAction() ? performAction() : null" [disabled]="false">{{ nftUtilService.createNftBuyButtonLabel() }}</button>
+                         <button type="button" class="btn-blue" [class.opacity-50]="!canPerformAction()" [attr.aria-disabled]="!canPerformAction()" [attr.tabindex]="!canPerformAction() ? 0 : null" (click)="canPerformAction() ? performAction() : null" [disabled]="false">{{ nftUtilService.createNftBuyButtonLabel() }}</button>
                          } @else if (tab === 'sellNft') {
                          <button type="button" class="btn-primary" [class.opacity-50]="!canPerformAction()" [attr.aria-disabled]="!canPerformAction()" [attr.tabindex]="!canPerformAction() ? 0 : null" (click)="canPerformAction() ? performAction() : null" [disabled]="false">{{ nftUtilService.createNftSellButtonLabel() }}</button>
                          } @else if (tab === 'cancelNftOffer') {

@@ -83,17 +83,7 @@ export class CreateOfferComponent extends WalletDestinationBase implements OnIni
           if (!Array.isArray(accountObjects)) return [];
 
           return accountObjects
-               .filter(
-                    (object: unknown): object is { LedgerEntryType: string; Owner: string; index: string } =>
-                         typeof object === 'object' &&
-                         object !== null &&
-                         'LedgerEntryType' in object &&
-                         object.LedgerEntryType === 'PermissionedDomain' &&
-                         'Owner' in object &&
-                         object.Owner === walletAddress &&
-                         'index' in object &&
-                         typeof object.index === 'string'
-               )
+               .filter((object: unknown): object is { LedgerEntryType: string; Owner: string; index: string } => typeof object === 'object' && object !== null && 'LedgerEntryType' in object && object.LedgerEntryType === 'PermissionedDomain' && 'Owner' in object && object.Owner === walletAddress && 'index' in object && typeof object.index === 'string')
                .map(domain => ({
                     id: domain.index,
                     display: `${domain.index.slice(0, 8)}...${domain.index.slice(-8)}`,
@@ -126,7 +116,6 @@ export class CreateOfferComponent extends WalletDestinationBase implements OnIni
                     this.offerStoreService.setField('domainId', '');
                }
           });
-
      }
 
      ngOnInit(): void {
@@ -268,107 +257,252 @@ export class CreateOfferComponent extends WalletDestinationBase implements OnIni
 
      async performAction(): Promise<void> {
           if (this.actionInProgress()) return;
+
           this.actionInProgress.set(true);
+
           try {
-          const currentTab = this.offerTransactionViewModelService.activeTab();
-          const wallet = this.currentWallet();
+               const currentTab = this.offerTransactionViewModelService.activeTab();
 
-          if (!wallet) {
-               this.toastService.error('No wallet selected', AppConstants.TOAST.ERROR);
-               return;
-          }
+               const wallet = this.currentWallet();
 
-          if (currentTab === 'getOrderBook') {
+               // Validate selected wallet
+               if (!wallet) {
+                    this.txUiService.reportValidationError('No wallet selected');
+                    return;
+               }
+
+               // Order book is a read-only operation.
+               // Keep toast notifications for lookup failures.
+               if (currentTab === 'getOrderBook') {
+                    try {
+                         const env = await this.txEnvironmentService.prepareTxEnvironmentWithWallet(wallet, {
+                              includeAccountInfo: false,
+                              includeAccountObject: false,
+                         });
+
+                         if (env?.client) {
+                              await this.offerUtilsService.fetchOrderBook(env.client, env.wallet);
+                         }
+                    } catch (err: any) {
+                         this.toastService.error(err.message || 'Failed to fetch order book', AppConstants.TOAST.ERROR);
+                    }
+
+                    return;
+               }
+
+               // Prepare transaction environment
+               let env: any = null;
+
                try {
-                    const env = await this.txEnvironmentService.prepareTxEnvironmentWithWallet(wallet, {
-                         includeAccountInfo: false,
-                         includeAccountObject: false,
+                    env = await this.txEnvironmentService.prepareTxEnvironmentWithWallet(wallet, {
+                         includeAccountInfo: true,
+                         includeAccountObject: true,
+                         includeFee: true,
+                         includeLedgerInfo: true,
+                         includeServerInfo: true,
                     });
-                    if (env?.client) {
-                         await this.offerUtilsService.fetchOrderBook(env.client, env.wallet);
+
+                    if (!env) {
+                         throw new Error('Unable to get transaction environment.');
                     }
                } catch (err: any) {
-                    this.toastService.error(err.message || 'Failed to fetch order book', AppConstants.TOAST.ERROR);
+                    console.error('prepareTxEnvironment failed:', err);
+
+                    this.txUiService.reportValidationError(err.message || 'Failed to prepare transaction environment');
+
+                    return;
                }
-               return;
-          }
 
-          let env: any = null;
-          try {
-               env = await this.txEnvironmentService.prepareTxEnvironmentWithWallet(wallet, {
-                    includeAccountInfo: true,
-                    includeAccountObject: true,
-                    includeFee: true,
-                    includeLedgerInfo: true,
-                    includeServerInfo: true,
-               });
-               if (!env) throw new Error('Unable to get environment.');
-          } catch (err: any) {
-               console.error('prepareTxEnvironment failed:', err);
-               this.toastService.error('Failed to prepare transaction environment', AppConstants.TOAST.ERROR);
-               return;
-          }
+               // Collect transaction state
+               const offerState = {
+                    ...this.offerStoreService.getAll(),
+                    domainId: this.permissionedDomainStoreService.domainId(),
+               };
 
-          const offerState = {
-               ...this.offerStoreService.getAll(),
-               domainId: this.permissionedDomainStoreService.domainId(),
-          };
-          const accountState = this.accountConfiguratorStoreService.getAll();
-          const txOptionsState = this.xrplTxOptionsStore.getAll();
+               const accountState = this.accountConfiguratorStoreService.getAll();
 
-          const config: OfferTxConfig = {
-               offer: offerState,
-               account: accountState,
-               txOptions: txOptionsState,
-               wallet,
-               preFetchedEnv: env,
-          };
+               const txOptionsState = this.xrplTxOptionsStore.getAll();
 
-          let txResult: { success: boolean; hash?: string; error?: string } | null = null;
+               const config: OfferTxConfig = {
+                    offer: offerState,
+                    account: accountState,
+                    txOptions: txOptionsState,
+                    wallet,
+                    preFetchedEnv: env,
+               };
 
-          try {
-               txResult = await this.offerTransactionOrchestratorService.executeOfferTx(currentTab, config);
-          } catch (error: any) {
-               console.error(`[${currentTab}] execution failed:`, error);
-               this.toastService.error(error.message || 'Transaction failed', AppConstants.TOAST.ERROR);
-               return;
-          }
+               let txResult: {
+                    success: boolean;
+                    hash?: string;
+                    error?: string;
+               } | null = null;
 
-          if (!txResult) {
-               this.toastService.error('Unexpected error when submitting transaction.', AppConstants.TOAST.ERROR);
-               return;
-          }
+               // Execute transaction
+               try {
+                    txResult = await this.offerTransactionOrchestratorService.executeOfferTx(currentTab, config);
+               } catch (error: any) {
+                    console.error(`[${currentTab}] execution failed:`, error);
 
-          if (txResult.success) {
+                    const errorMessage = error.message || 'Unexpected error when submitting transaction.';
+                    this.txUiService.reportValidationError(errorMessage);
+
+                    return;
+               }
+
+               // Handle missing transaction result
+               if (!txResult) {
+                    this.txUiService.reportValidationError('Unexpected error when submitting transaction.');
+
+                    return;
+               }
+
+               // Handle unsuccessful transaction
+               if (!txResult.success) {
+                    this.txUiService.reportValidationError(txResult.error || 'Offer action failed.');
+
+                    return;
+               }
+
+               // Successful transaction
                this.clearOnlyAmountsAfterTx = true;
+
                try {
                     await this.handleTxResult(txResult, env.client, env.wallet, null, null, '');
                } finally {
                     this.clearOnlyAmountsAfterTx = false;
                }
+
+               // Refresh balances
                this.trustlineCurrencyService.refreshCurrentBalance();
+
                await this.offerCurrency.refreshBothBalances(wallet);
+
+               // Refresh canceled offers
                if (currentTab === 'cancelOffer') {
                     const refreshedObjects = await this.txEnvironmentService.prepareTxEnvironmentWithWallet(wallet, {
                          includeAccountInfo: false,
                          includeAccountObject: true,
                          forceRefresh: true,
                     });
+
                     if (refreshedObjects?.accountObjects) {
                          this.offerUtilsService.getExistingOffers(refreshedObjects.accountObjects, wallet.classicAddress);
+
                          this.offerStoreService.setField('selectedOffersToCancel', []);
+
                          this.offerStoreService.setField('offerSequenceField', '');
                     }
                }
-          } else {
-               this.toastService.error(txResult.error || 'Offer action failed.', AppConstants.TOAST.ERROR);
-          }
 
-          this.txUiService.resetCurrentStepToIdle();
+               this.txUiService.resetCurrentStepToIdle();
           } finally {
                this.actionInProgress.set(false);
           }
      }
+
+     // async performAction(): Promise<void> {
+     //      if (this.actionInProgress()) return;
+     //      this.actionInProgress.set(true);
+     //      try {
+     //      const currentTab = this.offerTransactionViewModelService.activeTab();
+     //      const wallet = this.currentWallet();
+
+     //      if (!wallet) {
+     //           this.toastService.error('No wallet selected', AppConstants.TOAST.ERROR);
+     //           return;
+     //      }
+
+     //      if (currentTab === 'getOrderBook') {
+     //           try {
+     //                const env = await this.txEnvironmentService.prepareTxEnvironmentWithWallet(wallet, {
+     //                     includeAccountInfo: false,
+     //                     includeAccountObject: false,
+     //                });
+     //                if (env?.client) {
+     //                     await this.offerUtilsService.fetchOrderBook(env.client, env.wallet);
+     //                }
+     //           } catch (err: any) {
+     //                this.toastService.error(err.message || 'Failed to fetch order book', AppConstants.TOAST.ERROR);
+     //           }
+     //           return;
+     //      }
+
+     //      let env: any = null;
+     //      try {
+     //           env = await this.txEnvironmentService.prepareTxEnvironmentWithWallet(wallet, {
+     //                includeAccountInfo: true,
+     //                includeAccountObject: true,
+     //                includeFee: true,
+     //                includeLedgerInfo: true,
+     //                includeServerInfo: true,
+     //           });
+     //           if (!env) throw new Error('Unable to get environment.');
+     //      } catch (err: any) {
+     //           console.error('prepareTxEnvironment failed:', err);
+     //           this.toastService.error('Failed to prepare transaction environment', AppConstants.TOAST.ERROR);
+     //           return;
+     //      }
+
+     //      const offerState = {
+     //           ...this.offerStoreService.getAll(),
+     //           domainId: this.permissionedDomainStoreService.domainId(),
+     //      };
+     //      const accountState = this.accountConfiguratorStoreService.getAll();
+     //      const txOptionsState = this.xrplTxOptionsStore.getAll();
+
+     //      const config: OfferTxConfig = {
+     //           offer: offerState,
+     //           account: accountState,
+     //           txOptions: txOptionsState,
+     //           wallet,
+     //           preFetchedEnv: env,
+     //      };
+
+     //      let txResult: { success: boolean; hash?: string; error?: string } | null = null;
+
+     //      try {
+     //           txResult = await this.offerTransactionOrchestratorService.executeOfferTx(currentTab, config);
+     //      } catch (error: any) {
+     //           console.error(`[${currentTab}] execution failed:`, error);
+     //           this.toastService.error(error.message || 'Transaction failed', AppConstants.TOAST.ERROR);
+     //           return;
+     //      }
+
+     //      if (!txResult) {
+     //           this.toastService.error('Unexpected error when submitting transaction.', AppConstants.TOAST.ERROR);
+     //           return;
+     //      }
+
+     //      if (txResult.success) {
+     //           this.clearOnlyAmountsAfterTx = true;
+     //           try {
+     //                await this.handleTxResult(txResult, env.client, env.wallet, null, null, '');
+     //           } finally {
+     //                this.clearOnlyAmountsAfterTx = false;
+     //           }
+     //           this.trustlineCurrencyService.refreshCurrentBalance();
+     //           await this.offerCurrency.refreshBothBalances(wallet);
+     //           if (currentTab === 'cancelOffer') {
+     //                const refreshedObjects = await this.txEnvironmentService.prepareTxEnvironmentWithWallet(wallet, {
+     //                     includeAccountInfo: false,
+     //                     includeAccountObject: true,
+     //                     forceRefresh: true,
+     //                });
+     //                if (refreshedObjects?.accountObjects) {
+     //                     this.offerUtilsService.getExistingOffers(refreshedObjects.accountObjects, wallet.classicAddress);
+     //                     this.offerStoreService.setField('selectedOffersToCancel', []);
+     //                     this.offerStoreService.setField('offerSequenceField', '');
+     //                }
+     //           }
+     //      } else {
+     //           this.toastService.error(txResult.error || 'Offer action failed.', AppConstants.TOAST.ERROR);
+     //      }
+
+     //      this.txUiService.resetCurrentStepToIdle();
+     //      } finally {
+     //           this.actionInProgress.set(false);
+     //      }
+     // }
 
      protected override handleCachedAccountObjects(accountObjects: any, address: string): void {
           if (accountObjects) this.offerUtilsService.getExistingOffers(accountObjects, address);
@@ -609,7 +743,7 @@ export class CreateOfferComponent extends WalletDestinationBase implements OnIni
      }
 
      public canPerformAction = computed(() => {
-           if (this.actionInProgress()) return false;
+          if (this.actionInProgress()) return false;
           const idle = this.isIdle();
           if (!idle || !this.hasWallets()) return false;
 

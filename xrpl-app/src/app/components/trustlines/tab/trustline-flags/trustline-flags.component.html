@@ -1,7 +1,7 @@
 @if (trustlineViewModelService.activeTab() === 'setTrustline' || trustlineViewModelService.activeTab() === 'removeTrustline') {
-<div class="card-section card-section--divided stack" [class.trustline-remove-card]="trustlineViewModelService.activeTab() === 'removeTrustline'">
+<div class="stack" style="gap: 0.75rem" [class.trustline-remove-card]="trustlineViewModelService.activeTab() === 'removeTrustline'">
      <!-- Header -->
-     <div class="mb-4 flex items-center gap-2">
+     <div class="flex items-center gap-1" style="padding-top: 8px; border-top: 1px solid var(--border-color)">
           <lucide-icon name="flag" size="18" class="section-heading-icon-green" />
           <span class="text-sm font-semibold text-gray-900">Trustline Flags</span>
      </div>

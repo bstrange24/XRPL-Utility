@@ -101,17 +101,7 @@ export class VaultComponent extends WalletDestinationBase implements OnInit, OnD
           if (!Array.isArray(accountObjects)) return [];
 
           return accountObjects
-               .filter(
-                    (object: unknown): object is { LedgerEntryType: string; Owner: string; index: string } =>
-                         typeof object === 'object' &&
-                         object !== null &&
-                         'LedgerEntryType' in object &&
-                         object.LedgerEntryType === 'PermissionedDomain' &&
-                         'Owner' in object &&
-                         object.Owner === walletAddress &&
-                         'index' in object &&
-                         typeof object.index === 'string'
-               )
+               .filter((object: unknown): object is { LedgerEntryType: string; Owner: string; index: string } => typeof object === 'object' && object !== null && 'LedgerEntryType' in object && object.LedgerEntryType === 'PermissionedDomain' && 'Owner' in object && object.Owner === walletAddress && 'index' in object && typeof object.index === 'string')
                .map(domain => ({
                     id: domain.index,
                     display: `${domain.index.slice(0, 8)}...${domain.index.slice(-8)}`,
@@ -328,7 +318,8 @@ export class VaultComponent extends WalletDestinationBase implements OnInit, OnD
           const wallet = this.currentWallet();
 
           if (this.tabValidity()[currentTab] !== true) {
-               this.toastService.error('Please fix the highlighted validation issues before submitting.', AppConstants.TOAST.ERROR);
+               // this.toastService.error('Please fix the highlighted validation issues before submitting.', AppConstants.TOAST.ERROR);
+               this.txUiService.reportValidationError('Please fix the highlighted validation issues before submitting.');
                return;
           }
 
@@ -346,7 +337,8 @@ export class VaultComponent extends WalletDestinationBase implements OnInit, OnD
                if (!env) throw new Error('Unable to get environment.');
           } catch (err: any) {
                console.error('prepareTxEnvironment failed:', err);
-               this.toastService.error('Failed to prepare transaction environment', AppConstants.TOAST.ERROR);
+               // this.toastService.error('Failed to prepare transaction environment', AppConstants.TOAST.ERROR);
+               this.txUiService.reportValidationError('Failed to prepare transaction environment');
                return;
           }
 
@@ -360,14 +352,16 @@ export class VaultComponent extends WalletDestinationBase implements OnInit, OnD
                     // Check if depositing MPT
                     if (asset?.mpt_issuance_id) {
                          if (this.mptUtilService.getIssuerFromMptId(asset.mpt_issuance_id) === wallet.classicAddress) {
-                              this.toastService.error('The MPT issuer cannot hold its own issuance. Deposit from a separate holder wallet.', AppConstants.TOAST.ERROR);
+                              // this.toastService.error('The MPT issuer cannot hold its own issuance. Deposit from a separate holder wallet.', AppConstants.TOAST.ERROR);
+                              this.txUiService.reportValidationError('The MPT issuer cannot hold its own issuance. Deposit from a separate holder wallet.');
                               return;
                          }
 
                          // Verify the wallet is authorized to hold this MPT
                          const isAuthorized = await this.vaultUtilService.checkMptAuthorization(env.client, asset.mpt_issuance_id, wallet.address);
                          if (!isAuthorized) {
-                              this.toastService.error('Cannot deposit MPT: Your wallet is not authorized to hold this MPT. Please authorize it first.', AppConstants.TOAST.ERROR);
+                              // this.toastService.error('Cannot deposit MPT: Your wallet is not authorized to hold this MPT. Please authorize it first.', AppConstants.TOAST.ERROR);
+                              this.txUiService.reportValidationError('Cannot deposit MPT: Your wallet is not authorized to hold this MPT. Please authorize it first.');
                               return;
                          }
                     }
@@ -430,13 +424,16 @@ export class VaultComponent extends WalletDestinationBase implements OnInit, OnD
                     }
                } catch (error: any) {
                     console.error(`[${currentTab}] execution failed:`, error);
-                    this.toastService.error(error.message || 'Transaction failed', AppConstants.TOAST.ERROR);
+                    // this.toastService.error(error.message || 'Transaction failed', AppConstants.TOAST.ERROR);
+                    const errorMessage = error.message || 'Unexpected error when submitting transaction.';
+                    this.txUiService.reportValidationError(errorMessage);
                     return;
                }
           });
 
           if (!txResult) {
-               this.toastService.error('Unexpected error when submitting transaction.', AppConstants.TOAST.ERROR);
+               // this.toastService.error('Unexpected error when submitting transaction.', AppConstants.TOAST.ERROR);
+               this.txUiService.reportValidationError('Unexpected error when submitting transaction.');
                return;
           }
 
@@ -446,10 +443,7 @@ export class VaultComponent extends WalletDestinationBase implements OnInit, OnD
 
      protected async refreshAccountObject(env: any): Promise<void> {
           const address = env.wallet.classicAddress;
-          const [existingMpts, vaults] = await Promise.all([
-               this.mptUtilService.getMpts(env.accountObjects, address),
-               this.vaultUtilService.getExistingVaults(env.accountObjects, address, this.vaultViewModelService.activeTab()),
-          ]);
+          const [existingMpts, vaults] = await Promise.all([this.mptUtilService.getMpts(env.accountObjects, address), this.vaultUtilService.getExistingVaults(env.accountObjects, address, this.vaultViewModelService.activeTab())]);
           if (this.walletManagerService.getSelectedWallet()?.classicAddress !== address) return;
 
           this.mptStoreService.setField('existingMpts', existingMpts);

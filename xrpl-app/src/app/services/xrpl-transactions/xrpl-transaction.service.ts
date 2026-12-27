@@ -142,9 +142,20 @@ export class XrplTransactionService extends PerformanceBaseComponent {
           }
      }
 
-     processTxError(waitError: any) {
+     processTxError(waitError: any): void {
+          const errorMessage = waitError instanceof Error ? waitError.message : typeof waitError === 'string' ? waitError : waitError?.message || waitError?.data?.error_message || 'Transaction failed.';
+
+          // Notify the transaction review dialog.
+          // this.txUiService.reportTransactionReviewFailure(errorMessage);
+          this.txUiService.reportValidationError(errorMessage);
+
+          // Preserve existing transaction failure handling.
           this.txUiService.currentStep.set('failed');
      }
+
+     // processTxError(waitError: any) {
+     //      this.txUiService.currentStep.set('failed');
+     // }
 
      buildSendMaxAmount(currencyValue: string, issuerField: string, amountField: string, mptNeeded: boolean) {
           let sendMax;

@@ -210,7 +210,7 @@ export class LoanBrokerComponent extends WalletDestinationBase implements OnInit
      }
 
      onLoanBrokerValidationErrors(errors: string[]) {
-          this.loanBrokerValidationErrors.set([ ...errors.filter(error => !error.includes('Credential ID')), ...this.credentialOptionsErrors() ]);
+          this.loanBrokerValidationErrors.set([...errors.filter(error => !error.includes('Credential ID')), ...this.credentialOptionsErrors()]);
      }
 
      constructor(walletManager: WalletManagerService, transactionUiService: TransactionUiService, transactionDropdownService: TransactionDropdownService, walletDataService: WalletDataService, txEnvironmentService: TxEnvironmentService, copyUtilService: CopyUtilService, toastService: ToastService, acccountDataService: AcccountDataService, route: ActivatedRoute, storageService: StorageService) {
@@ -326,7 +326,8 @@ export class LoanBrokerComponent extends WalletDestinationBase implements OnInit
           const wallet = this.currentWallet();
 
           if (!this.canPerformAction()) {
-               this.toastService.error('Please fix the validation issues on this tab before submitting.', AppConstants.TOAST.ERROR);
+               // this.toastService.error('Please fix the validation issues on this tab before submitting.', AppConstants.TOAST.ERROR);
+               this.txUiService.reportValidationError('Please fix the validation issues on this tab before submitting.');
                return;
           }
 
@@ -344,7 +345,8 @@ export class LoanBrokerComponent extends WalletDestinationBase implements OnInit
                if (!env) throw new Error('Unable to get environment.');
           } catch (err: any) {
                console.error('prepareTxEnvironment failed:', err);
-               this.toastService.error('Failed to prepare transaction environment', AppConstants.TOAST.ERROR);
+               // this.toastService.error('Failed to prepare transaction environment', AppConstants.TOAST.ERROR);
+               this.txUiService.reportValidationError('Failed to prepare transaction environment');
                return;
           }
 
@@ -363,7 +365,8 @@ export class LoanBrokerComponent extends WalletDestinationBase implements OnInit
           if (currentTab === 'coverWithdraw') {
                destinationAddress = this.loanBrokerViewModelService.selectedDestinationAddress();
                if (destinationAddress && !xrpl.isValidAddress(destinationAddress)) {
-                    this.toastService.error('Please enter a valid destination address.', AppConstants.TOAST.ERROR);
+                    // this.toastService.error('Please enter a valid destination address.', AppConstants.TOAST.ERROR);
+                    this.txUiService.reportValidationError('Please enter a valid destination address.');
                     return;
                }
                destinationTag = this.loanBrokerViewModelService.selectedDestinationTag() ?? null;
@@ -414,13 +417,16 @@ export class LoanBrokerComponent extends WalletDestinationBase implements OnInit
                     }
                } catch (error: any) {
                     console.error(`[${currentTab}] execution failed:`, error);
-                    this.toastService.error(error.message || 'Transaction failed', AppConstants.TOAST.ERROR);
+                    // this.toastService.error(error.message || 'Transaction failed', AppConstants.TOAST.ERROR);
+                    const errorMessage = error.message || 'Unexpected error when submitting transaction.';
+                    this.txUiService.reportValidationError(errorMessage);
                     return;
                }
           });
 
           if (!txResult) {
-               this.toastService.error('Unexpected error when submitting transaction.', AppConstants.TOAST.ERROR);
+               // this.toastService.error('Unexpected error when submitting transaction.', AppConstants.TOAST.ERROR);
+               this.txUiService.reportValidationError('Unexpected error when submitting transaction.');
                return;
           }
 
@@ -553,9 +559,7 @@ export class LoanBrokerComponent extends WalletDestinationBase implements OnInit
                case 'coverWithdraw':
                     return this.canCoverWithdraw() && this.credentialOptionsErrors().length === 0;
                case 'coverDeposit':
-                    return this.loanBrokerStoreService.coverAction() === 'withdraw'
-                         ? this.canCoverWithdraw() && this.credentialOptionsErrors().length === 0
-                         : this.canCoverDeposit();
+                    return this.loanBrokerStoreService.coverAction() === 'withdraw' ? this.canCoverWithdraw() && this.credentialOptionsErrors().length === 0 : this.canCoverDeposit();
                case 'coverClawback':
                     return this.canCoverClawback();
                default:

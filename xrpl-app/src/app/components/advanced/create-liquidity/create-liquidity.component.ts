@@ -1,7 +1,11 @@
 import { CommonModule } from '@angular/common';
-import { ChangeDetectionStrategy, Component, ElementRef, HostListener, inject, signal, ViewChild } from '@angular/core';
+import { ChangeDetectionStrategy, Component, computed, ElementRef, HostListener, inject, signal, ViewChild } from '@angular/core';
 import { FormsModule } from '@angular/forms';
 import { NgIconComponent } from '@ng-icons/core';
+import { SelectItem } from '../../shared/ui-components/select-search-dropdown/select-search-dropdown.component';
+import { WalletManagerService } from '../../../services/wallets/manager/wallet-manager.service';
+
+type SeedRole = 'buyer' | 'seller' | 'issuer';
 
 @Component({
      selector: 'app-create-liquidity',
@@ -24,6 +28,32 @@ export class CreateLiquidityComponent {
      readonly walletQuery = signal('');
      readonly suggestionsOpen = signal(false);
      private el = inject(ElementRef);
+     private readonly walletManager = inject(WalletManagerService);
+
+     readonly buyerSeed = signal('');
+     readonly sellerSeed = signal('');
+     readonly issuerSeed = signal('');
+     readonly buyerSeedQuery = signal('');
+     readonly sellerSeedQuery = signal('');
+     readonly issuerSeedQuery = signal('');
+
+     readonly seedItems = computed<SelectItem[]>(() => {
+          const itemsBySeed = new Map<string, SelectItem>();
+          for (const wallet of this.walletManager.wallets()) {
+               if (!wallet.seed?.trim()) continue;
+               itemsBySeed.set(wallet.seed.trim(), {
+                    id: wallet.seed.trim(),
+                    display: wallet.name || 'Wallet',
+                    secondary: wallet.address,
+                    group: wallet.groupId ? this.walletManager.groups().find(group => group.id === wallet.groupId)?.name : undefined,
+               });
+          }
+          return Array.from(itemsBySeed.values());
+     });
+
+     readonly selectedBuyerSeed = computed(() => this.seedItems().find(item => item.id === this.buyerSeed()) ?? null);
+     readonly selectedSellerSeed = computed(() => this.seedItems().find(item => item.id === this.sellerSeed()) ?? null);
+     readonly selectedIssuerSeed = computed(() => this.seedItems().find(item => item.id === this.issuerSeed()) ?? null);
 
      currency = '';
      steps = 5;
@@ -127,6 +157,71 @@ export class CreateLiquidityComponent {
 
      clearRecipients(): void {
           this.recipients = [];
+          this.buyerSeed.set('');
+          this.sellerSeed.set('');
+          this.issuerSeed.set('');
+          this.buyerSeedQuery.set('');
+          this.sellerSeedQuery.set('');
+          this.issuerSeedQuery.set('');
+     }
+
+     onBuyerSeedQueryChange(query: string): void {
+          this.buyerSeedQuery.set(query);
+          this.setSeedForRole('buyer', query);
+     }
+
+     onSellerSeedQueryChange(query: string): void {
+          this.sellerSeedQuery.set(query);
+          this.setSeedForRole('seller', query);
+     }
+
+     onIssuerSeedQueryChange(query: string): void {
+          this.issuerSeedQuery.set(query);
+          this.setSeedForRole('issuer', query);
+     }
+
+     onBuyerSeedSelected(item: SelectItem | null): void {
+          if (item) {
+               this.buyerSeedQuery.set('');
+               this.setSeedForRole('buyer', item.id);
+          } else {
+               this.buyerSeed.set('');
+               this.refreshRecipientSeeds();
+          }
+     }
+
+     onSellerSeedSelected(item: SelectItem | null): void {
+          if (item) {
+               this.sellerSeedQuery.set('');
+               this.setSeedForRole('seller', item.id);
+          } else {
+               this.sellerSeed.set('');
+               this.refreshRecipientSeeds();
+          }
+     }
+
+     onIssuerSeedSelected(item: SelectItem | null): void {
+          if (item) {
+               this.issuerSeedQuery.set('');
+               this.setSeedForRole('issuer', item.id);
+          } else {
+               this.issuerSeed.set('');
+               this.refreshRecipientSeeds();
+          }
+     }
+
+     private setSeedForRole(role: SeedRole, seed: string): void {
+          const value = seed.trim();
+          if (role === 'buyer') this.buyerSeed.set(value);
+          if (role === 'seller') this.sellerSeed.set(value);
+          if (role === 'issuer') this.issuerSeed.set(value);
+
+          this.refreshRecipientSeeds();
+     }
+
+     private refreshRecipientSeeds(): void {
+          const seeds = [this.buyerSeed(), this.sellerSeed(), this.issuerSeed()].filter(Boolean);
+          this.recipients = seeds;
      }
 
      // ---- Run ----
@@ -142,8 +237,10 @@ export class CreateLiquidityComponent {
                this.error.set('Currency is required.');
                return;
           }
-          if (this.recipients.length < 3) {
-               this.error.set('Hot, Warm, and Cold seeds are required.');
+          const seeds = [this.buyerSeed(), this.sellerSeed(), this.issuerSeed()].filter(Boolean);
+          const runRecipients = seeds.length === 3 ? seeds : this.recipients;
+          if (runRecipients.length < 3) {
+               this.error.set('Buyer, Seller, and Issuer seeds are required.');
                return;
           }
 
@@ -155,9 +252,9 @@ export class CreateLiquidityComponent {
                     body: JSON.stringify({
                          net: this.net.trim(),
                          currency: this.currency.trim(),
-                         hotSeed: this.recipients[0],
-                         warmSeed: this.recipients[1],
-                         coldSeed: this.recipients[2],
+                         hotSeed: runRecipients[0],
+                         warmSeed: runRecipients[1],
+                         coldSeed: runRecipients[2],
                          steps: this.steps,
                          base: this.base,
                          midPrice: this.midPrice,
@@ -181,7 +278,7 @@ export class CreateLiquidityComponent {
                if (!response.ok) {
                     const contentType = response.headers.get('content-type') || '';
                     if (contentType.includes('application/json')) {
-                         const result = await response.json() as { error?: string };
+                         const result = (await response.json()) as { error?: string };
                          throw new Error(result.error || 'Unable to start the create liquidity script.');
                     }
                     const text = await response.text();
@@ -212,28 +309,28 @@ export class CreateLiquidityComponent {
           }
      }
 
-          private processEvent(json: string): void {
-               try {
-                    const event = JSON.parse(json) as {
-                         type: 'stdout' | 'stderr' | 'error' | 'done';
-                         data?: string;
-                         exitCode?: number;
-                    };
-                    if (event.type === 'stdout' || event.type === 'stderr') {
-                         this.output.update(value => value + (event.data || ''));
-                    } else if (event.type === 'error') {
-                         this.error.set(event.data || 'The create liquidity script failed.');
-                    } else if (event.type === 'done' && event.exitCode !== 0) {
-                         this.error.set(`Script exited with code ${event.exitCode}.`);
-                    }
-                    queueMicrotask(() => {
-                         const element = this.liquidityOutput?.nativeElement;
-                         if (element) element.scrollTop = element.scrollHeight;
-                    });
-               } catch {
-                    // Ignore incomplete or malformed stream frames.
+     private processEvent(json: string): void {
+          try {
+               const event = JSON.parse(json) as {
+                    type: 'stdout' | 'stderr' | 'error' | 'done';
+                    data?: string;
+                    exitCode?: number;
+               };
+               if (event.type === 'stdout' || event.type === 'stderr') {
+                    this.output.update(value => value + (event.data || ''));
+               } else if (event.type === 'error') {
+                    this.error.set(event.data || 'The create liquidity script failed.');
+               } else if (event.type === 'done' && event.exitCode !== 0) {
+                    this.error.set(`Script exited with code ${event.exitCode}.`);
                }
+               queueMicrotask(() => {
+                    const element = this.liquidityOutput?.nativeElement;
+                    if (element) element.scrollTop = element.scrollHeight;
+               });
+          } catch {
+               // Ignore incomplete or malformed stream frames.
           }
+     }
 
      private getErrorMessage(err: unknown): string {
           if (typeof err === 'object' && err !== null && 'error' in err) {
@@ -245,9 +342,9 @@ export class CreateLiquidityComponent {
 
      /** Helper to get the correct seed label based on its position */
      getSeedLabel(index: number): string {
-          if (index === 0) return 'Hot Seed';
-          if (index === 1) return 'Warm Seed';
-          if (index === 2) return 'Cold Seed';
+          if (index === 0) return 'Buyer Seed';
+          if (index === 1) return 'Seller Seed';
+          if (index === 2) return 'Issuer Seed';
           return `Seed ${index + 1}`;
      }
 }

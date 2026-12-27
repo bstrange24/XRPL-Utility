@@ -68,10 +68,14 @@ export class CreateCredentialsComponent extends WalletDestinationBase implements
      public credentialValidationErrors = signal<string[]>([]);
      public credentialValidationTitle = computed(() => {
           switch (this.credentialViewModelService.activeTab()) {
-               case 'acceptCredential': return 'Credential accept validation issues:';
-               case 'verifyCredential': return 'Credential verify validation issues:';
-               case 'deleteCredential': return 'Credential delete validation issues:';
-               default: return 'Credential create validation issues:';
+               case 'acceptCredential':
+                    return 'Credential accept validation issues:';
+               case 'verifyCredential':
+                    return 'Credential verify validation issues:';
+               case 'deleteCredential':
+                    return 'Credential delete validation issues:';
+               default:
+                    return 'Credential create validation issues:';
           }
      });
      public activeTabForRequirements = computed(() => this.credentialViewModelService.activeTab());
@@ -212,7 +216,8 @@ export class CreateCredentialsComponent extends WalletDestinationBase implements
                     this.selectedDestinationAddress.set(this.credentialStore.subject());
                     subjectDestination = this.transactionDropdownService.getFinalDestinationAddress(this.selectedDestinationAddress, this.destinationSearchQuery);
                     if (!subjectDestination || !xrpl.isValidAddress(subjectDestination)) {
-                         this.toastService.error('Please enter a valid destination address.', AppConstants.TOAST.ERROR);
+                         // this.toastService.error('Please enter a valid destination address.', AppConstants.TOAST.ERROR);
+                         this.txUiService.reportValidationError('Please enter a valid destination address.');
                          return;
                     }
                     this.selectedDestinationAddress.set(subjectDestination);
@@ -221,7 +226,8 @@ export class CreateCredentialsComponent extends WalletDestinationBase implements
           }
 
           if ((currentTab === 'acceptCredential' || currentTab === 'deleteCredential') && !this.credentialStore.credentialID()) {
-               this.toastService.error('No credential selected.', AppConstants.TOAST.ERROR);
+               // this.toastService.error('No credential selected.', AppConstants.TOAST.ERROR);
+               this.txUiService.reportValidationError('No credential selected.');
                return;
           }
 
@@ -238,7 +244,8 @@ export class CreateCredentialsComponent extends WalletDestinationBase implements
                if (!env) throw new Error('Unable to get environment.');
           } catch (err: any) {
                console.error('prepareTxEnvironment failed:', err);
-               this.toastService.error('Failed to prepare transaction environment', AppConstants.TOAST.ERROR);
+               // this.toastService.error('Failed to prepare transaction environment', AppConstants.TOAST.ERROR);
+               this.txUiService.reportValidationError('Failed to prepare transaction environment.');
                return;
           }
 
@@ -272,13 +279,16 @@ export class CreateCredentialsComponent extends WalletDestinationBase implements
                     }
                } catch (error: any) {
                     console.error(`[${currentTab}] execution failed:`, error);
-                    this.toastService.error(error.message || 'Transaction failed', AppConstants.TOAST.ERROR);
+                    // this.toastService.error(error.message || 'Transaction failed', AppConstants.TOAST.ERROR);
+                    const errorMessage = error.message || 'Unexpected error when submitting transaction.';
+                    this.txUiService.reportValidationError(errorMessage);
                     return;
                }
           });
 
           if (!txResult) {
-               this.toastService.error('Unexpected error when submitting transaction.', AppConstants.TOAST.ERROR);
+               // this.toastService.error('Unexpected error when submitting transaction.', AppConstants.TOAST.ERROR);
+               this.txUiService.reportValidationError('Unexpected error when submitting transaction.');
                return;
           }
 

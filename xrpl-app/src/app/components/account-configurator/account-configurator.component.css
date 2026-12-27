@@ -1,10 +1,10 @@
 :host ::ng-deep .workflow-section.card-section.card-section--divided.stack {
-     padding: 32px !important;
+     padding: 22px !important;
 }
 
 @media (max-width: 767px) {
      :host ::ng-deep .workflow-section.card-section.card-section--divided.stack {
-          padding: 30px !important;
+          padding: 22px !important;
      }
 }
 

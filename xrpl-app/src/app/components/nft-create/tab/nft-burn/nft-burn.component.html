@@ -1,4 +1,4 @@
-<div class="card-stack card-stack--flush card-stack--divided">
+<div class="card-stack card-stack--flush card-stack--divided" style="margin-bottom: 12px">
      <!-- NFT Details -->
      <div class="card-section card-section--divided">
           <div class="stack">
@@ -78,14 +78,6 @@
                                    }
                               </div>
                          </div>
-
-                              <div class="option-toggle-row mt-4">
-                                   <app-toggle-slider
-                                        [checked]="nftCreateStoreService.burnWithBatch()"
-                                        (checkedChange)="nftCreateStoreService.setField('burnWithBatch', $event)"
-                                        iconName="layers"
-                                   >Use Batch transaction</app-toggle-slider>
-                              </div>
 
                          <app-field-helper title="Selecting an NFT" [items]="selectNftHelperItems" [show]="showSelectNftHelper" />
                     </div>

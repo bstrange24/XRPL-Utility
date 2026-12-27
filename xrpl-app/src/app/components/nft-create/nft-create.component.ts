@@ -255,7 +255,9 @@ export class CreateNftComponent extends WalletDestinationBase implements OnInit,
           if (currentTab === 'burnNft' || currentTab === 'updateNFTMetadata') {
                const nftId = this.nftCreateStoreService.nftId();
                if (!nftId) {
-                    this.toastService.error('Please select a valid NFT ID', AppConstants.TOAST.ERROR);
+                    // this.toastService.error('Please select a valid NFT ID', AppConstants.TOAST.ERROR);
+                    const errorMessage = `Please select a valid NFT ID.`;
+                    this.txUiService.reportValidationError(errorMessage);
                     return;
                }
           }
@@ -285,18 +287,24 @@ export class CreateNftComponent extends WalletDestinationBase implements OnInit,
                if (!env) throw new Error('Unable to get environment.');
           } catch (err: any) {
                console.error('prepareTxEnvironment failed:', err);
-               this.toastService.error('Failed to prepare transaction environment', AppConstants.TOAST.ERROR);
+               // this.toastService.error('Failed to prepare transaction environment', AppConstants.TOAST.ERROR);
+               const errorMessage = `Failed to prepare transaction environment.`;
+               this.txUiService.reportValidationError(errorMessage);
                return;
           }
 
           if (currentTab === 'burnNft') {
                const validNFTs = this.nftUtilService.parseAndValidateNFTokenIDs(this.nftCreateStoreService.nftId());
                if (validNFTs.length === 0) {
-                    this.toastService.error('Please select a valid NFT ID', AppConstants.TOAST.ERROR);
+                    const errorMessage = `Please select a valid NFT ID.`;
+                    this.txUiService.reportValidationError(errorMessage);
+                    // this.toastService.error('Please select a valid NFT ID', AppConstants.TOAST.ERROR);
                     return;
                }
                if (validNFTs.length > 8) {
-                    this.toastService.error('A Batch can contain no more than 8 NFT burn transactions.', AppConstants.TOAST.ERROR);
+                    const errorMessage = `A Batch can contain no more than 8 NFT burn transactions.`;
+                    this.txUiService.reportValidationError(errorMessage);
+                    // this.toastService.error('A Batch can contain no more than 8 NFT burn transactions.', AppConstants.TOAST.ERROR);
                     return;
                }
           }
@@ -308,17 +316,18 @@ export class CreateNftComponent extends WalletDestinationBase implements OnInit,
                          .filter((object: any) => object?.LedgerEntryType === 'Ticket')
                          .map((object: any) => Number(object.TicketSequence))
                          .filter((value: number) => Number.isInteger(value) && value > 0);
-                    const availableTicketCount = new Set([
-                         ...accountTickets,
-                         ...this.xrplTxOptionsStore.allTicketsForWallet().map((value: string) => Number(value)),
-                         ...this.xrplTxOptionsStore.selectedTicketSequences().map((value: string) => Number(value)),
-                         ...this.xrplTxOptionsStore.selectedTickets().map((value: string) => Number(value)),
-                    ].filter((value: number) => Number.isInteger(value) && value > 0)).size;
+                    const availableTicketCount = new Set([...accountTickets, ...this.xrplTxOptionsStore.allTicketsForWallet().map((value: string) => Number(value)), ...this.xrplTxOptionsStore.selectedTicketSequences().map((value: string) => Number(value)), ...this.xrplTxOptionsStore.selectedTickets().map((value: string) => Number(value))].filter((value: number) => Number.isInteger(value) && value > 0)).size;
 
                     if (availableTicketCount < nftCount) {
-                         this.toastService.error(`This mint batch needs ${nftCount} available Tickets. Create or select ${nftCount} Tickets before minting NFTs with sell offers.`, AppConstants.TOAST.ERROR);
+                         const errorMessage = `This mint batch needs ${nftCount} available Tickets. Create or select ${nftCount} Tickets before minting NFTs with sell offers.`;
+                         this.txUiService.reportValidationError(errorMessage);
                          return;
                     }
+
+                    // if (availableTicketCount < nftCount) {
+                    //      this.toastService.error(`This mint batch needs ${nftCount} available Tickets. Create or select ${nftCount} Tickets before minting NFTs with sell offers.`, AppConstants.TOAST.ERROR);
+                    //      return;
+                    // }
                }
           }
 
@@ -354,7 +363,10 @@ export class CreateNftComponent extends WalletDestinationBase implements OnInit,
                     }
                } catch (error: any) {
                     console.error(`[${currentTab}] execution failed:`, error);
-                    this.toastService.error(error.message || 'Transaction failed', AppConstants.TOAST.ERROR);
+                    // this.toastService.error(error.message || 'Transaction failed', AppConstants.TOAST.ERROR);
+                    // return;
+                    const errorMessage = error.message || 'Unexpected error when submitting transaction.';
+                    this.txUiService.reportValidationError(errorMessage);
                     return;
                }
           });
@@ -385,9 +397,7 @@ export class CreateNftComponent extends WalletDestinationBase implements OnInit,
                let accountNfts: any = null;
                for (let attempt = 0; attempt < 3; attempt++) {
                     accountNfts = await this.xrplService.getAccountNFTs(env.client, env.wallet.classicAddress, 'validated', '');
-                    const nftCount = Array.isArray(accountNfts)
-                         ? accountNfts.length
-                         : (accountNfts?.result?.account_nfts?.length ?? 0);
+                    const nftCount = Array.isArray(accountNfts) ? accountNfts.length : (accountNfts?.result?.account_nfts?.length ?? 0);
                     if (nftCount > 0 && attempt === 2) break;
                     await new Promise(resolve => setTimeout(resolve, 1200));
                }

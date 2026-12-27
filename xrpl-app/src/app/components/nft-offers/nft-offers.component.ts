@@ -268,11 +268,7 @@ export class NftOffersComponent extends WalletDestinationBase implements OnInit 
                const required = Number(xrpl.dropsToXrp(amount));
                const spendable = Number(wallet?.spendableXrp);
                const walletBalance = Number(wallet?.balance);
-               const available = Number.isFinite(spendable) && spendable > 0
-                    ? spendable
-                    : Number.isFinite(walletBalance) && walletBalance > 0
-                         ? walletBalance
-                         : Number(env?.accountInfo?.result?.account_data?.Balance ?? 0) / 1_000_000;
+               const available = Number.isFinite(spendable) && spendable > 0 ? spendable : Number.isFinite(walletBalance) && walletBalance > 0 ? walletBalance : Number(env?.accountInfo?.result?.account_data?.Balance ?? 0) / 1_000_000;
 
                if (required <= available) return '';
                return `Insufficient balance. You have ${available.toFixed(6)} XRP available.`;
@@ -303,7 +299,9 @@ export class NftOffersComponent extends WalletDestinationBase implements OnInit 
           const wallet = this.currentWallet();
 
           if (currentTab !== 'cancelNftOffer' && !this.nftCreateStoreService.nftId()) {
-               this.toastService.error('NFT Token ID can not be empty.', AppConstants.TOAST.ERROR);
+               const errorMessage = `NFT Token ID can not be empty.`;
+               this.txUiService.reportValidationError(errorMessage);
+               // this.toastService.error('NFT Token ID can not be empty.', AppConstants.TOAST.ERROR);
                return;
           }
 
@@ -321,20 +319,26 @@ export class NftOffersComponent extends WalletDestinationBase implements OnInit 
                if (!env) throw new Error('Unable to get environment.');
           } catch (err: any) {
                console.error('prepareTxEnvironment failed:', err);
-               this.toastService.error('Failed to prepare transaction environment', AppConstants.TOAST.ERROR);
+               // this.toastService.error('Failed to prepare transaction environment', AppConstants.TOAST.ERROR);
+               const errorMessage = `Failed to prepare transaction environment.`;
+               this.txUiService.reportValidationError(errorMessage);
                return;
           }
 
           if (currentTab === 'buyNft') {
                const sellOffer = env.nftSellOffersObject.result?.offers || [];
                if (!Array.isArray(sellOffer) || sellOffer.length === 0) {
-                    this.toastService.error(`No sell offers found for this NFT ${this.nftCreateStoreService.nftId()}`, AppConstants.TOAST.ERROR);
+                    // this.toastService.error(`No sell offers found for this NFT ${this.nftCreateStoreService.nftId()}`, AppConstants.TOAST.ERROR);
+                    const errorMessage = `No sell offers found for this NFT ${this.nftCreateStoreService.nftId()}.`;
+                    this.txUiService.reportValidationError(errorMessage);
                     return;
                }
 
                const validOffers = this.nftUtilService.filterOffers(sellOffer, wallet);
                if (validOffers.length === 0) {
-                    this.toastService.error(`No matching sell offers found for this wallet.`, AppConstants.TOAST.ERROR);
+                    // this.toastService.error(`No matching sell offers found for this wallet.`, AppConstants.TOAST.ERROR);
+                    const errorMessage = `No matching sell offers found for this wallet.`;
+                    this.txUiService.reportValidationError(errorMessage);
                     return;
                }
 
@@ -344,41 +348,56 @@ export class NftOffersComponent extends WalletDestinationBase implements OnInit 
                if (selectedOfferId) {
                     const matchingOffer = sellOffer.find((offer: any) => (offer.nft_offer_index || offer.offer_index || offer.OfferIndex) === selectedOfferId);
                     if (!matchingOffer) {
-                         this.toastService.error('The selected NFT offer is no longer available.', AppConstants.TOAST.ERROR);
+                         // this.toastService.error('The selected NFT offer is no longer available.', AppConstants.TOAST.ERROR);
+                         const errorMessage = `The selected NFT offer is no longer available.`;
+                         this.txUiService.reportValidationError(errorMessage);
                          return;
                     }
                     buyOffer = matchingOffer;
                     if (matchingOffer.NFTokenID && matchingOffer.NFTokenID !== this.nftCreateStoreService.nftId()) {
-                         this.toastService.error('The selected offer does not belong to the entered NFT.', AppConstants.TOAST.ERROR);
+                         // this.toastService.error('The selected offer does not belong to the entered NFT.', AppConstants.TOAST.ERROR);
+                         const errorMessage = `The selected offer does not belong to the entered NFT.`;
+                         this.txUiService.reportValidationError(errorMessage);
                          return;
                     }
                     if (matchingOffer.Destination && matchingOffer.Destination !== wallet.classicAddress) {
-                         this.toastService.error(`This NFT is only purchasable by: ${matchingOffer.Destination}`, AppConstants.TOAST.ERROR);
+                         // this.toastService.error(`This NFT is only purchasable by: ${matchingOffer.Destination}`, AppConstants.TOAST.ERROR);
+                         const errorMessage = `This NFT is only purchasable by: ${matchingOffer.Destination}.`;
+                         this.txUiService.reportValidationError(errorMessage);
                          return;
                     }
                     if (matchingOffer.owner === wallet.classicAddress || matchingOffer.Owner === wallet.classicAddress) {
-                         this.toastService.error('You already own this NFT.', AppConstants.TOAST.ERROR);
+                         // this.toastService.error('You already own this NFT.', AppConstants.TOAST.ERROR);
+                         const errorMessage = `You already own this NFT.`;
+                         this.txUiService.reportValidationError(errorMessage);
                          return;
                     }
                     if (matchingOffer.isExpired) {
-                         this.toastService.error('The selected NFT offer has expired.', AppConstants.TOAST.ERROR);
+                         // this.toastService.error('The selected NFT offer has expired.', AppConstants.TOAST.ERROR);
+                         const errorMessage = `The selected NFT offer has expired.`;
+                         this.txUiService.reportValidationError(errorMessage);
                          return;
                     }
                }
 
                const balanceError = this.getBuyOfferBalanceError(buyOffer, wallet, env);
                if (balanceError) {
-                    this.toastService.error(balanceError, AppConstants.TOAST.ERROR);
+                    // this.toastService.error(balanceError, AppConstants.TOAST.ERROR);
+                    this.txUiService.reportValidationError(balanceError);
                     return;
                }
 
                if (selectedOffer?.Destination) {
-                    this.toastService.error(`This NFT is only purchasable by: ${selectedOffer.Destination}`, AppConstants.TOAST.ERROR);
+                    // this.toastService.error(`This NFT is only purchasable by: ${selectedOffer.Destination}`, AppConstants.TOAST.ERROR);
+                    const errorMessage = `This NFT is only purchasable by: ${selectedOffer.Destination}.`;
+                    this.txUiService.reportValidationError(errorMessage);
                     return;
                }
 
                if (selectedOffer?.owner === wallet.classicAddress) {
-                    this.toastService.error(`You already own this NFT.`, AppConstants.TOAST.ERROR);
+                    // this.toastService.error(`You already own this NFT.`, AppConstants.TOAST.ERROR);
+                    const errorMessage = `You already own this NFT.`;
+                    this.txUiService.reportValidationError(errorMessage);
                     return;
                }
           }
@@ -415,13 +434,17 @@ export class NftOffersComponent extends WalletDestinationBase implements OnInit 
                     }
                } catch (error: any) {
                     console.error(`[${currentTab}] execution failed:`, error);
-                    this.toastService.error(error.message || 'Transaction failed', AppConstants.TOAST.ERROR);
+                    // this.toastService.error(error.message || 'Transaction failed', AppConstants.TOAST.ERROR);
+                    const errorMessage = error.message || 'Unexpected error when submitting transaction.';
+                    this.txUiService.reportValidationError(errorMessage);
                     return;
                }
           });
 
           if (!txResult) {
-               this.toastService.error('Unexpected error when submitting transaction.', AppConstants.TOAST.ERROR);
+               // this.toastService.error('Unexpected error when submitting transaction.', AppConstants.TOAST.ERROR);
+               const errorMessage = `Unexpected error when submitting transaction.`;
+               this.txUiService.reportValidationError(errorMessage);
                return;
           }
 
@@ -486,6 +509,15 @@ export class NftOffersComponent extends WalletDestinationBase implements OnInit 
           this.nftCreateStoreService.setField('enableExpirationDate', enabled);
           if (!enabled) {
                this.nftCreateStoreService.setField('expiration', '');
+          }
+     }
+
+     onNftOfferBatchChange(enabled: boolean): void {
+          const tab = this.nftOffersTransactionViewModelService.activeTab();
+          if (tab === 'sellNft') {
+               this.nftCreateStoreService.setField('sellWithBatch', enabled);
+          } else if (tab === 'cancelNftOffer') {
+               this.nftCreateStoreService.setField('cancelOfferWithBatch', enabled);
           }
      }
 

@@ -4,7 +4,7 @@
      /* padding: 0.25rem; */
 }
 
-.flags-workflow>.transaction-section {
+.flags-workflow > .transaction-section {
      border-top: 0;
 }
 
@@ -12,7 +12,7 @@
      display: grid;
      grid-template-columns: repeat(3, minmax(0, 1fr));
      gap: 0.75rem;
-     margin-top: 0.50rem;
+     margin-top: 0.5rem;
 }
 
 .template-option {
@@ -25,7 +25,9 @@
      border: 1px solid var(--workflow-border);
      border-radius: 0.75rem;
      cursor: pointer;
-     transition: border-color 150ms ease, background-color 150ms ease;
+     transition:
+          border-color 150ms ease,
+          background-color 150ms ease;
 }
 
 .template-option:hover {
@@ -62,15 +64,15 @@
 
 .flag-groups {
      display: grid;
-     margin-top: 1rem;
+     /* margin-top: 1rem; */
 }
 
-.flag-group+.flag-group {
+.flag-group + .flag-group {
      margin-top: 0.75rem;
 }
 
-.regular-group:not([open])+.regular-group:not([open]) {
-     margin-top: 1.25rem;
+.regular-group:not([open]) + .regular-group:not([open]) {
+     margin-top: 1.5rem;
 }
 
 .flag-group:not(.advanced-group) .flag-group-heading {
@@ -98,7 +100,7 @@
 }
 
 .flag-group-heading p,
-.advanced-group summary .flag-group-heading>span:last-child {
+.advanced-group summary .flag-group-heading > span:last-child {
      margin: 0.2rem 0 0;
      color: var(--workflow-muted);
      font-size: 0.75rem;
@@ -269,6 +271,10 @@
      transform: rotate(180deg);
 }
 
+:host-context(.dark) .flags-section .flag-group {
+     background: #111827 !important;
+}
+
 .irreversible-badge {
      padding: 0.1rem 0.4rem;
      color: #64748b;
@@ -296,7 +302,6 @@
      background: transparent;
 }
 
-
 :host-context(.dark) .change-summary {
      background: transparent !important;
      box-shadow: none;
@@ -314,7 +319,7 @@
      justify-content: flex-end;
 }
 
-.change-summary-details>div {
+.change-summary-details > div {
      display: flex;
      flex-direction: column;
 }
@@ -350,7 +355,7 @@
           flex: 1;
      }
 
-     .change-summary-actions>.btn-secondary {
+     .change-summary-actions > .btn-secondary {
           margin-left: auto;
      }
 }
@@ -372,7 +377,14 @@
      }
 
      .change-summary-actions {
-          display: grid;
-          grid-template-columns: 1fr 1fr;
+          display: flex;
+          flex-direction: column;
+          width: 100%;
+     }
+
+     .change-summary-actions > .btn-green,
+     .change-summary-actions > .btn-secondary {
+          width: 100%;
+          margin-left: 0;
      }
 }

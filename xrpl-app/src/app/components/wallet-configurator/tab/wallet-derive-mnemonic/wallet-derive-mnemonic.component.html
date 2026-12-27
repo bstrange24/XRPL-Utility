@@ -102,31 +102,31 @@
                </div>
           </div>
      </div>
+</div>
 
-     <!-- Buttons -->
-     <div class="main-button-section">
-          @if (hasValidationErrors()) {
-          <app-error-message [errorMessage]="validationErrorMessage()"></app-error-message>
-          }
+<!-- Buttons -->
+<div class="main-button-section">
+     @if (hasValidationErrors()) {
+     <app-error-message [errorMessage]="validationErrorMessage()"></app-error-message>
+     }
 
-          <!-- LEFT: primary action -->
-          <app-button-tooltip [tooltipText]="!isMnemonicValid() ? 'Please enter a valid mnemonic phrase.' : ''">
-               <button
-                    type="button"
-                    class="btn-blue"
-                    (click)="isMnemonicValid() && !walletsStoreService.buttonLoading().deriveWalletFromMnemonic && !walletsUtilService.isAnyButtonLoading ? deriveWalletFromMnemonic() : null"
-                    [disabled]="false"
-                    [class.opacity-50]="!isMnemonicValid() || walletsStoreService.buttonLoading().deriveWalletFromMnemonic || walletsUtilService.isAnyButtonLoading"
-                    [attr.aria-disabled]="!isMnemonicValid() || walletsStoreService.buttonLoading().deriveWalletFromMnemonic || walletsUtilService.isAnyButtonLoading"
-               >
-                    {{ walletsStoreService.buttonLoading().deriveWalletFromMnemonic ? 'Processing...' : 'Derive Wallet from Mnemonic' }}
-               </button>
-          </app-button-tooltip>
+     <!-- LEFT: primary action -->
+     <app-button-tooltip [tooltipText]="!isMnemonicValid() ? 'Please enter a valid mnemonic phrase.' : ''">
+          <button
+               type="button"
+               class="btn-blue"
+               (click)="isMnemonicValid() && !walletsStoreService.buttonLoading().deriveWalletFromMnemonic && !walletsUtilService.isAnyButtonLoading ? deriveWalletFromMnemonic() : null"
+               [disabled]="false"
+               [class.opacity-50]="!isMnemonicValid() || walletsStoreService.buttonLoading().deriveWalletFromMnemonic || walletsUtilService.isAnyButtonLoading"
+               [attr.aria-disabled]="!isMnemonicValid() || walletsStoreService.buttonLoading().deriveWalletFromMnemonic || walletsUtilService.isAnyButtonLoading"
+          >
+               {{ walletsStoreService.buttonLoading().deriveWalletFromMnemonic ? 'Processing...' : 'Derive Wallet from Mnemonic' }}
+          </button>
+     </app-button-tooltip>
 
-          <!-- RIGHT: secondary / utility actions -->
-          <div class="right-buttons">
-               <button type="button" class="btn-secondary" (click)="clearMnemonic()">Clear Mnemonic</button>
-          </div>
+     <!-- RIGHT: secondary / utility actions -->
+     <div class="right-buttons">
+          <button type="button" class="btn-secondary" (click)="clearMnemonic()">Clear Mnemonic</button>
      </div>
 </div>
 }

@@ -176,9 +176,22 @@ export abstract class WalletDestinationBase extends PerformanceBaseComponent {
      /** Generic TX / Refresh Helpers */
      protected async handleTxResult(result: { success: boolean; error?: string }, client: xrpl.Client, wallet: xrpl.Wallet, destination: string | null = null, issuer: string | null = null, errorMessage: string = '', extraEnvOptions: any = {}): Promise<boolean> {
           if (!result.success) {
-               this.toastService.error(result.error || errorMessage, AppConstants.TOAST.ERROR);
+               const message = result.error || errorMessage || 'Transaction failed.';
+
+               // Report failures to the transaction review dialog.
+               if (this.txUiService.transactionReviewActive()) {
+                    this.txUiService.reportTransactionReviewFailure(message);
+               } else {
+                    // Only show a toast when no transaction review is active.
+                    this.toastService.error(message, AppConstants.TOAST.ERROR);
+               }
+
                return false;
           }
+          // if (!result.success) {
+          //      this.toastService.error(result.error || errorMessage, AppConstants.TOAST.ERROR);
+          //      return false;
+          // }
 
           // Only refresh account info and balances if we are not in simulate mode, delete account or account config.
           if (!this.xrplTxOptionsStore.isSimulateEnabled() && !this.isAccountDelete() && !this.isAccountConfig()) {

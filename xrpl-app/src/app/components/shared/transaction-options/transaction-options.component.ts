@@ -1,4 +1,4 @@
-import { ChangeDetectionStrategy, Component, computed, effect, ElementRef, inject, input, signal } from '@angular/core';
+import { ChangeDetectionStrategy, Component, computed, effect, ElementRef, inject, input, output, signal } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { FormsModule } from '@angular/forms';
 import { MatSlideToggleModule } from '@angular/material/slide-toggle';
@@ -51,6 +51,9 @@ export class TransactionOptionsComponent {
      readonly showTicket = input<boolean>(true);
      readonly showSimulate = input<boolean>(true);
      readonly hideTicketForBatch = input<boolean>(false);
+     readonly showBatch = input<boolean>(false);
+     readonly batchChecked = input<boolean>(false);
+     readonly batchChange = output<boolean>();
 
      private readonly clearTicketForBatchEffect = effect(() => {
           if (!this.hideTicketForBatch()) return;
