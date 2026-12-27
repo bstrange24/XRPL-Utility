@@ -15,7 +15,7 @@ import { WalletManagerService } from '../../../services/wallets/manager/wallet-m
 import { LUCIDE_ICONS, LucideIconProvider, icons } from 'lucide-angular';
 import { NgIcon } from '@ng-icons/core';
 import { provideIcons } from '@ng-icons/core';
-import { heroQuestionMarkCircle } from '@ng-icons/heroicons/outline';
+import { heroInformationCircle } from '@ng-icons/heroicons/outline';
 
 /* ==================== STUBS ==================== */
 
@@ -267,7 +267,7 @@ describe('ConditionalEscrowComponent', () => {
                     { provide: ToastService, useValue: toastService },
                     { provide: UtilsService, useValue: utilsService },
                     { provide: LUCIDE_ICONS, useValue: new LucideIconProvider(icons), multi: true },
-                    provideIcons({ heroQuestionMarkCircle }),
+                    provideIcons({ heroInformationCircle }),
                ],
           })
                .overrideComponent(ConditionalEscrowComponent, {
@@ -769,7 +769,7 @@ describe('ConditionalEscrowComponent', () => {
           it('should call toggleOptionalFieldsHelper when the toggle is clicked', () => {
                spyOn(component, 'toggleOptionalFieldsHelper');
                const buttons = fixture.nativeElement.querySelectorAll('button[type="button"]');
-               const toggles = Array.from(buttons).filter((b: any) => b.querySelector('ng-icon[name="heroQuestionMarkCircle"]'));
+               const toggles = Array.from(buttons).filter((b: any) => b.querySelector('ng-icon[name="heroInformationCircle"]'));
                (toggles[0] as HTMLButtonElement).click();
                expect(component.toggleOptionalFieldsHelper).toHaveBeenCalled();
           });
@@ -821,7 +821,7 @@ describe('ConditionalEscrowComponent', () => {
                fixture.detectChanges();
                spyOn(component, 'toggleDestinationTagHelper');
                const buttons = fixture.nativeElement.querySelectorAll('button[type="button"]');
-               const toggles = Array.from(buttons).filter((b: any) => b.querySelector('ng-icon[name="heroQuestionMarkCircle"]'));
+               const toggles = Array.from(buttons).filter((b: any) => b.querySelector('ng-icon[name="heroInformationCircle"]'));
                // Last toggle is destination tag helper
                (toggles[toggles.length - 1] as HTMLButtonElement).click();
                expect(component.toggleDestinationTagHelper).toHaveBeenCalled();

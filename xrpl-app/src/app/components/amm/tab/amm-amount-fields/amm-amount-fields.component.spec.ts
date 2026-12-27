@@ -163,7 +163,7 @@ describe('AmmAmountFieldsComponent', () => {
           it('should render the asset 1 helper toggle button', () => {
                const btn: HTMLButtonElement = fixture.nativeElement.querySelector('button[type="button"]');
                expect(btn).toBeTruthy();
-               expect(btn.querySelector('ng-icon[name="heroQuestionMarkCircle"]')).toBeTruthy();
+               expect(btn.querySelector('ng-icon[name="heroInformationCircle"]')).toBeTruthy();
           });
 
           it('should call toggleAsset1AmountHelper when the asset 1 toggle is clicked', () => {

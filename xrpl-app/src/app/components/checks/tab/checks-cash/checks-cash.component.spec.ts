@@ -15,7 +15,7 @@ import { XrplTxOptionsStore } from '../../../shared/stores/xrpl-tx-options.store
 import { LUCIDE_ICONS, LucideIconProvider, icons } from 'lucide-angular';
 import { NgIcon } from '@ng-icons/core';
 import { provideIcons } from '@ng-icons/core';
-import { heroQuestionMarkCircle } from '@ng-icons/heroicons/outline';
+import { heroInformationCircle } from '@ng-icons/heroicons/outline';
 
 /* ==================== STUBS ==================== */
 
@@ -183,7 +183,7 @@ describe('ChecksCashComponent', () => {
                     { provide: CurrencyStoreService, useValue: currencyStoreService },
                     { provide: XrplTxOptionsStore, useValue: xrplTxOptionsStore },
                     { provide: LUCIDE_ICONS, useValue: new LucideIconProvider(icons), multi: true },
-                    provideIcons({ heroQuestionMarkCircle }),
+                    provideIcons({ heroInformationCircle }),
                ],
           })
                .overrideComponent(ChecksCashComponent, {
@@ -507,7 +507,7 @@ describe('ChecksCashComponent', () => {
           it('should render the check selector helper toggle button', () => {
                const buttons = fixture.nativeElement.querySelectorAll('button[type="button"]');
                expect(buttons.length).toBeGreaterThanOrEqual(1);
-               expect(buttons[0].querySelector('ng-icon[name="heroQuestionMarkCircle"]')).toBeTruthy();
+               expect(buttons[0].querySelector('ng-icon[name="heroInformationCircle"]')).toBeTruthy();
           });
 
           it('should call toggleCheckSelectorHelper when the toggle is clicked', () => {
@@ -653,7 +653,7 @@ describe('ChecksCashComponent', () => {
                checksTransactionViewModelService.selectedFullCheckForCash.set({ id: 'check123' });
                fixture.detectChanges();
                const buttons = fixture.nativeElement.querySelectorAll('button[type="button"]');
-               const toggle = Array.from(buttons).find((b: any) => b.querySelector('ng-icon[name="heroQuestionMarkCircle"]'));
+               const toggle = Array.from(buttons).find((b: any) => b.querySelector('ng-icon[name="heroInformationCircle"]'));
                expect(toggle).toBeTruthy();
           });
 
@@ -662,7 +662,7 @@ describe('ChecksCashComponent', () => {
                fixture.detectChanges();
                spyOn(component, 'toggleDeliverMinHelper');
                const buttons = fixture.nativeElement.querySelectorAll('button[type="button"]');
-               const toggles = Array.from(buttons).filter((b: any) => b.querySelector('ng-icon[name="heroQuestionMarkCircle"]'));
+               const toggles = Array.from(buttons).filter((b: any) => b.querySelector('ng-icon[name="heroInformationCircle"]'));
                (toggles[toggles.length - 1] as HTMLButtonElement).click();
                expect(component.toggleDeliverMinHelper).toHaveBeenCalled();
           });

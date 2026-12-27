@@ -12,7 +12,7 @@
                          <div class="flex items-center gap-2">
                               <p class="text-secondary mb-1">Sponsorship relationships and sponsored ledger entries returned by <code>account_objects</code>.</p>
                               <button type="button" (click)="toggleHelper(showLedgerHelper)" class="text-gray-400 hover:text-gray-600 pb-2">
-                                   <ng-icon name="heroQuestionMarkCircle" size="14" />
+                                   <ng-icon name="heroInformationCircle" size="14" />
                               </button>
                          </div>
                     </div>
@@ -39,7 +39,7 @@
                               </div>
                               <div class="flex items-center gap-2">
                                    @if (viewModel.getLedgerEntrySponsor(entry); as entrySponsor) {
-                                   <span class="text-caption">Sponsor · {{ entrySponsor }}</span>
+                                   <span class="text-caption">Sponsor Â· {{ entrySponsor }}</span>
                                    } @if (getObjectId(entry)) {
                                    <button type="button" class="btn-utility-small" title="Copy ledger object ID" (click)="copyObjectId(entry)">
                                         <ng-icon name="heroClipboardDocumentList" size="16" class="text-gray-500 mr-1" />
@@ -64,7 +64,7 @@
                     }
                </div>
                } @else {
-               <div class="empty-state min-h-32">{{ store.isLedgerLoading() ? 'Loading sponsorship data…' : 'No sponsorship objects or sponsored ledger entries were returned for this account.' }}</div>
+               <div class="empty-state min-h-32">{{ store.isLedgerLoading() ? 'Loading sponsorship dataâ€¦' : 'No sponsorship objects or sponsored ledger entries were returned for this account.' }}</div>
                }
           </div>
      </div>

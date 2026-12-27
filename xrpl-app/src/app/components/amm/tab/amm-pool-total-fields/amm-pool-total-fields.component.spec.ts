@@ -13,7 +13,7 @@ import { WalletManagerService } from '../../../../services/wallets/manager/walle
 import { LUCIDE_ICONS, LucideIconProvider, icons } from 'lucide-angular';
 import { NgIcon } from '@ng-icons/core';
 import { provideIcons } from '@ng-icons/core';
-import { heroQuestionMarkCircle } from '@ng-icons/heroicons/outline';
+import { heroInformationCircle } from '@ng-icons/heroicons/outline';
 
 /* ==================== STUBS ==================== */
 
@@ -45,7 +45,7 @@ describe('AmmPoolTotalFieldsComponent', () => {
      beforeEach(async () => {
           await TestBed.configureTestingModule({
                imports: [AmmPoolTotalFieldsComponent, NgIcon],
-               providers: [{ provide: AmmStoreService, useClass: MockAmmStore }, { provide: AmmTransactionViewModelService, useValue: {} }, { provide: AmmUtilsService, useValue: {} }, { provide: ConnectionGuardService, useValue: {} }, { provide: TransactionUiService, useValue: {} }, { provide: UtilsService, useValue: {} }, { provide: WalletManagerService, useValue: {} }, { provide: LUCIDE_ICONS, useValue: new LucideIconProvider(icons), multi: true }, provideIcons({ heroQuestionMarkCircle })],
+               providers: [{ provide: AmmStoreService, useClass: MockAmmStore }, { provide: AmmTransactionViewModelService, useValue: {} }, { provide: AmmUtilsService, useValue: {} }, { provide: ConnectionGuardService, useValue: {} }, { provide: TransactionUiService, useValue: {} }, { provide: UtilsService, useValue: {} }, { provide: WalletManagerService, useValue: {} }, { provide: LUCIDE_ICONS, useValue: new LucideIconProvider(icons), multi: true }, provideIcons({ heroInformationCircle })],
           })
                .overrideComponent(AmmPoolTotalFieldsComponent, {
                     set: {
@@ -110,7 +110,7 @@ describe('AmmPoolTotalFieldsComponent', () => {
           it('should render the asset 1 helper toggle button', () => {
                const buttons = fixture.nativeElement.querySelectorAll('button[type="button"]');
                expect(buttons.length).toBeGreaterThanOrEqual(1);
-               expect(buttons[0].querySelector('ng-icon[name="heroQuestionMarkCircle"]')).toBeTruthy();
+               expect(buttons[0].querySelector('ng-icon[name="heroInformationCircle"]')).toBeTruthy();
           });
 
           it('should call togglePoolTotal1AmountHelper when the asset 1 toggle is clicked', () => {
@@ -169,7 +169,7 @@ describe('AmmPoolTotalFieldsComponent', () => {
           it('should render the asset 2 helper toggle button', () => {
                const buttons = fixture.nativeElement.querySelectorAll('button[type="button"]');
                expect(buttons.length).toBeGreaterThanOrEqual(2);
-               expect(buttons[1].querySelector('ng-icon[name="heroQuestionMarkCircle"]')).toBeTruthy();
+               expect(buttons[1].querySelector('ng-icon[name="heroInformationCircle"]')).toBeTruthy();
           });
 
           it('should call togglePoolTotal2AmountHelper when the asset 2 toggle is clicked', () => {

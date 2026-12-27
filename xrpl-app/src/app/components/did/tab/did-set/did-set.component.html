@@ -40,7 +40,7 @@
                <div class="flex items-center gap-2">
                     <p class="text-secondary">Main DID document containing context, id, verificationMethod, etc.</p>
                     <button type="button" (click)="toggleDidDocumentHelper()" class="text-gray-400 hover:text-gray-600 pb-2">
-                         <ng-icon name="heroQuestionMarkCircle" size="14" />
+                         <ng-icon name="heroInformationCircle" size="14" />
                     </button>
                </div>
           </div>
@@ -55,7 +55,7 @@
                     @if (byteLengthDidDocument() > 256) {
                     <div class="flex gap-3 rounded-2xl border border-red-200 bg-red-50 p-2">
                          <ng-icon name="heroExclamationTriangle" size="16" class="flex-shrink-0 text-red-600 ml-2" />
-                         <p class="text-sm text-red-800 pr-2">Exceeded limit – transaction would fail</p>
+                         <p class="text-sm text-red-800 pr-2">Exceeded limit â€“ transaction would fail</p>
                     </div>
                     } @else if (byteLengthDidDocument() > 200) {
                     <div class="flex gap-3 rounded-2xl border border-amber-200 bg-amber-50 p-2">
@@ -103,7 +103,7 @@
                <div class="flex items-center gap-2">
                     <p class="text-secondary">Additional URI-linked data for the DID.</p>
                     <button type="button" (click)="toggleUriDataHelper()" class="text-gray-400 hover:text-gray-600 pb-2">
-                         <ng-icon name="heroQuestionMarkCircle" size="14" />
+                         <ng-icon name="heroInformationCircle" size="14" />
                     </button>
                </div>
           </div>
@@ -118,7 +118,7 @@
                     @if (byteLengthUriData() > 256) {
                     <div class="flex gap-3 rounded-2xl border border-red-200 bg-red-50 p-2">
                          <ng-icon name="heroExclamationTriangle" size="16" class="flex-shrink-0 text-red-600 ml-2" />
-                         <p class="text-sm text-red-800 pr-2">Exceeded limit – transaction would fail</p>
+                         <p class="text-sm text-red-800 pr-2">Exceeded limit â€“ transaction would fail</p>
                     </div>
                     } @else if (byteLengthUriData() > 200) {
                     <div class="flex gap-3 rounded-2xl border border-amber-200 bg-amber-50 p-2">
@@ -160,14 +160,14 @@
                               <ng-icon name="heroTrash" size="16" class="text-gray-500 mr-1"></ng-icon>
                               Clear DID Data
                          </button>
-                         <a href="https://www.w3.org/TR/did-1.0/" target="_blank" rel="noopener noreferrer" class="text-xs text-green-600 hover:text-green-800"> W3C Spec → </a>
+                         <a href="https://www.w3.org/TR/did-1.0/" target="_blank" rel="noopener noreferrer" class="text-xs text-green-600 hover:text-green-800"> W3C Spec â†’ </a>
                     </div>
                </div>
 
                <div class="flex items-center gap-2">
                     <p class="text-secondary">Core DID data and custom properties.</p>
                     <button type="button" (click)="toggleDidDataHelper()" class="text-gray-400 hover:text-gray-600 pb-2">
-                         <ng-icon name="heroQuestionMarkCircle" size="14" />
+                         <ng-icon name="heroInformationCircle" size="14" />
                     </button>
                </div>
           </div>
@@ -182,7 +182,7 @@
                     @if (byteLengthDidData() > 256) {
                     <div class="flex gap-3 rounded-2xl border border-red-200 bg-red-50 p-2">
                          <ng-icon name="heroExclamationTriangle" size="16" class="flex-shrink-0 text-red-600 ml-2" />
-                         <p class="text-sm text-red-800 pr-2">Exceeded limit – transaction would fail</p>
+                         <p class="text-sm text-red-800 pr-2">Exceeded limit â€“ transaction would fail</p>
                     </div>
                     } @else if (byteLengthDidData() > 200) {
                     <div class="flex gap-3 rounded-2xl border border-amber-200 bg-amber-50 p-2">

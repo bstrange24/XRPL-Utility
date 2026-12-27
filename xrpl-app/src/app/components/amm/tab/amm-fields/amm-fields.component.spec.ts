@@ -14,7 +14,7 @@ import { ConnectionGuardService } from '../../../../services/shared/connection-g
 import { LUCIDE_ICONS, LucideIconProvider, icons } from 'lucide-angular';
 import { NgIcon } from '@ng-icons/core';
 import { provideIcons } from '@ng-icons/core';
-import { heroArrowDownCircle, heroArrowUpCircle, heroQuestionMarkCircle } from '@ng-icons/heroicons/outline';
+import { heroArrowDownCircle, heroArrowUpCircle, heroInformationCircle } from '@ng-icons/heroicons/outline';
 
 /* ==================== STUBS ==================== */
 
@@ -136,7 +136,7 @@ describe('AmmFieldsComponent', () => {
                     { provide: WalletManagerService, useValue: {} },
                     { provide: ConnectionGuardService, useValue: {} },
                     { provide: LUCIDE_ICONS, useValue: new LucideIconProvider(icons), multi: true },
-                    provideIcons({ heroArrowDownCircle, heroArrowUpCircle, heroQuestionMarkCircle }),
+                    provideIcons({ heroArrowDownCircle, heroArrowUpCircle, heroInformationCircle }),
                ],
           })
                .overrideComponent(AmmFieldsComponent, {
@@ -572,7 +572,7 @@ describe('AmmFieldsComponent', () => {
           it('should render the trading fee helper toggle button', () => {
                setTab('createAMM');
                const buttons = fixture.nativeElement.querySelectorAll('button[type="button"]');
-               const toggles = Array.from(buttons).filter((b: any) => b.querySelector('ng-icon[name="heroQuestionMarkCircle"]'));
+               const toggles = Array.from(buttons).filter((b: any) => b.querySelector('ng-icon[name="heroInformationCircle"]'));
                expect(toggles.length).toBeGreaterThanOrEqual(1);
           });
 
@@ -580,7 +580,7 @@ describe('AmmFieldsComponent', () => {
                setTab('createAMM');
                spyOn(component, 'toggleTradingFeeHelper');
                const buttons = fixture.nativeElement.querySelectorAll('button[type="button"]');
-               const toggles = Array.from(buttons).filter((b: any) => b.querySelector('ng-icon[name="heroQuestionMarkCircle"]'));
+               const toggles = Array.from(buttons).filter((b: any) => b.querySelector('ng-icon[name="heroInformationCircle"]'));
                (toggles[0] as HTMLButtonElement).click();
                expect(component.toggleTradingFeeHelper).toHaveBeenCalled();
           });
@@ -657,7 +657,7 @@ describe('AmmFieldsComponent', () => {
                setTab('createAMM');
                spyOn(component, 'toggleLpTokenBalanceHelper');
                const buttons = fixture.nativeElement.querySelectorAll('button[type="button"]');
-               const toggles = Array.from(buttons).filter((b: any) => b.querySelector('ng-icon[name="heroQuestionMarkCircle"]'));
+               const toggles = Array.from(buttons).filter((b: any) => b.querySelector('ng-icon[name="heroInformationCircle"]'));
                // Second toggle belongs to LP Token Balance
                (toggles[1] as HTMLButtonElement).click();
                expect(component.toggleLpTokenBalanceHelper).toHaveBeenCalled();
@@ -786,7 +786,7 @@ describe('AmmFieldsComponent', () => {
           it('should call toggleBidMinimumHelper when the Bid Minimum toggle is clicked', () => {
                spyOn(component, 'toggleBidMinimumHelper');
                const buttons = fixture.nativeElement.querySelectorAll('button[type="button"]');
-               const toggles = Array.from(buttons).filter((b: any) => b.querySelector('ng-icon[name="heroQuestionMarkCircle"]'));
+               const toggles = Array.from(buttons).filter((b: any) => b.querySelector('ng-icon[name="heroInformationCircle"]'));
                (toggles[0] as HTMLButtonElement).click();
                expect(component.toggleBidMinimumHelper).toHaveBeenCalled();
           });
@@ -794,7 +794,7 @@ describe('AmmFieldsComponent', () => {
           it('should call toggleBidMaximumHelper when the Bid Maximum toggle is clicked', () => {
                spyOn(component, 'toggleBidMaximumHelper');
                const buttons = fixture.nativeElement.querySelectorAll('button[type="button"]');
-               const toggles = Array.from(buttons).filter((b: any) => b.querySelector('ng-icon[name="heroQuestionMarkCircle"]'));
+               const toggles = Array.from(buttons).filter((b: any) => b.querySelector('ng-icon[name="heroInformationCircle"]'));
                (toggles[1] as HTMLButtonElement).click();
                expect(component.toggleBidMaximumHelper).toHaveBeenCalled();
           });
@@ -802,7 +802,7 @@ describe('AmmFieldsComponent', () => {
           it('should call toggleMaximumLowestBidHelper when the Maximum Lowest Bid toggle is clicked', () => {
                spyOn(component, 'toggleMaximumLowestBidHelper');
                const buttons = fixture.nativeElement.querySelectorAll('button[type="button"]');
-               const toggles = Array.from(buttons).filter((b: any) => b.querySelector('ng-icon[name="heroQuestionMarkCircle"]'));
+               const toggles = Array.from(buttons).filter((b: any) => b.querySelector('ng-icon[name="heroInformationCircle"]'));
                (toggles[2] as HTMLButtonElement).click();
                expect(component.toggleMaximumLowestBidHelper).toHaveBeenCalled();
           });
@@ -810,7 +810,7 @@ describe('AmmFieldsComponent', () => {
           it('should call toggleCurrentTimeIntervalHelper when the Current Time Interval toggle is clicked', () => {
                spyOn(component, 'toggleCurrentTimeIntervalHelper');
                const buttons = fixture.nativeElement.querySelectorAll('button[type="button"]');
-               const toggles = Array.from(buttons).filter((b: any) => b.querySelector('ng-icon[name="heroQuestionMarkCircle"]'));
+               const toggles = Array.from(buttons).filter((b: any) => b.querySelector('ng-icon[name="heroInformationCircle"]'));
                (toggles[3] as HTMLButtonElement).click();
                expect(component.toggleCurrentTimeIntervalHelper).toHaveBeenCalled();
           });
@@ -818,7 +818,7 @@ describe('AmmFieldsComponent', () => {
           it('should call toggleAuctionSlotPriceHelper when the Auction Slot Price toggle is clicked', () => {
                spyOn(component, 'toggleAuctionSlotPriceHelper');
                const buttons = fixture.nativeElement.querySelectorAll('button[type="button"]');
-               const toggles = Array.from(buttons).filter((b: any) => b.querySelector('ng-icon[name="heroQuestionMarkCircle"]'));
+               const toggles = Array.from(buttons).filter((b: any) => b.querySelector('ng-icon[name="heroInformationCircle"]'));
                (toggles[4] as HTMLButtonElement).click();
                expect(component.toggleAuctionSlotPriceHelper).toHaveBeenCalled();
           });
@@ -826,7 +826,7 @@ describe('AmmFieldsComponent', () => {
           it('should call toggleAuthorizedAccountsHelper when the Authorized Accounts toggle is clicked', () => {
                spyOn(component, 'toggleAuthorizedAccountsHelper');
                const buttons = fixture.nativeElement.querySelectorAll('button[type="button"]');
-               const toggles = Array.from(buttons).filter((b: any) => b.querySelector('ng-icon[name="heroQuestionMarkCircle"]'));
+               const toggles = Array.from(buttons).filter((b: any) => b.querySelector('ng-icon[name="heroInformationCircle"]'));
                (toggles[5] as HTMLButtonElement).click();
                expect(component.toggleAuthorizedAccountsHelper).toHaveBeenCalled();
           });
@@ -1103,7 +1103,7 @@ describe('AmmFieldsComponent', () => {
           it('should call toggleClawbackAmountHelper when the clawback amount toggle is clicked', () => {
                spyOn(component, 'toggleClawbackAmountHelper');
                const buttons = fixture.nativeElement.querySelectorAll('button[type="button"]');
-               const toggles = Array.from(buttons).filter((b: any) => b.querySelector('ng-icon[name="heroQuestionMarkCircle"]'));
+               const toggles = Array.from(buttons).filter((b: any) => b.querySelector('ng-icon[name="heroInformationCircle"]'));
                (toggles[0] as HTMLButtonElement).click();
                expect(component.toggleClawbackAmountHelper).toHaveBeenCalled();
           });
@@ -1111,7 +1111,7 @@ describe('AmmFieldsComponent', () => {
           it('should call toggleClawbackHolderHelper when the clawback holder toggle is clicked', () => {
                spyOn(component, 'toggleClawbackHolderHelper');
                const buttons = fixture.nativeElement.querySelectorAll('button[type="button"]');
-               const toggles = Array.from(buttons).filter((b: any) => b.querySelector('ng-icon[name="heroQuestionMarkCircle"]'));
+               const toggles = Array.from(buttons).filter((b: any) => b.querySelector('ng-icon[name="heroInformationCircle"]'));
                (toggles[1] as HTMLButtonElement).click();
                expect(component.toggleClawbackHolderHelper).toHaveBeenCalled();
           });
@@ -1208,7 +1208,7 @@ describe('AmmFieldsComponent', () => {
           it('should call toggleSwapDestinationHelper when the swap destination toggle is clicked', () => {
                spyOn(component, 'toggleSwapDestinationHelper');
                const buttons = fixture.nativeElement.querySelectorAll('button[type="button"]');
-               const toggles = Array.from(buttons).filter((b: any) => b.querySelector('ng-icon[name="heroQuestionMarkCircle"]'));
+               const toggles = Array.from(buttons).filter((b: any) => b.querySelector('ng-icon[name="heroInformationCircle"]'));
                (toggles[0] as HTMLButtonElement).click();
                expect(component.toggleSwapDestinationHelper).toHaveBeenCalled();
           });

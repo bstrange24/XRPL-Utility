@@ -14,7 +14,7 @@ import { WalletManagerService } from '../../../../services/wallets/manager/walle
 import { LUCIDE_ICONS, LucideIconProvider, icons } from 'lucide-angular';
 import { NgIcon } from '@ng-icons/core';
 import { provideIcons } from '@ng-icons/core';
-import { heroQuestionMarkCircle } from '@ng-icons/heroicons/outline';
+import { heroInformationCircle } from '@ng-icons/heroicons/outline';
 
 /* ==================== STUBS ==================== */
 
@@ -99,7 +99,7 @@ describe('AmmAssetIssuerFieldsComponent', () => {
                     { provide: UtilsService, useValue: {} },
                     { provide: WalletManagerService, useValue: {} },
                     { provide: LUCIDE_ICONS, useValue: new LucideIconProvider(icons), multi: true },
-                    provideIcons({ heroQuestionMarkCircle }),
+                    provideIcons({ heroInformationCircle }),
                ],
           })
                .overrideComponent(AmmAssetIssuerFieldsComponent, {
@@ -224,7 +224,7 @@ describe('AmmAssetIssuerFieldsComponent', () => {
 
           it('should render the Asset 1 helper toggle with question mark icon', () => {
                const buttons = fixture.nativeElement.querySelectorAll('button[type="button"]');
-               const toggle = Array.from(buttons).find((b: any) => b.querySelector('ng-icon[name="heroQuestionMarkCircle"]'));
+               const toggle = Array.from(buttons).find((b: any) => b.querySelector('ng-icon[name="heroInformationCircle"]'));
                expect(toggle).toBeTruthy();
           });
 
@@ -352,14 +352,14 @@ describe('AmmAssetIssuerFieldsComponent', () => {
           it('should render the issuer helper toggle', () => {
                const buttons = fixture.nativeElement.querySelectorAll('button[type="button"]');
                // Second question-mark toggle belongs to the issuer field
-               const toggles = Array.from(buttons).filter((b: any) => b.querySelector('ng-icon[name="heroQuestionMarkCircle"]'));
+               const toggles = Array.from(buttons).filter((b: any) => b.querySelector('ng-icon[name="heroInformationCircle"]'));
                expect(toggles.length).toBeGreaterThanOrEqual(2);
           });
 
           it('should call toggleIssuerAsset1Helper when the issuer toggle is clicked', () => {
                spyOn(component, 'toggleIssuerAsset1Helper');
                const buttons = fixture.nativeElement.querySelectorAll('button[type="button"]');
-               const toggles = Array.from(buttons).filter((b: any) => b.querySelector('ng-icon[name="heroQuestionMarkCircle"]'));
+               const toggles = Array.from(buttons).filter((b: any) => b.querySelector('ng-icon[name="heroInformationCircle"]'));
                (toggles[1] as HTMLButtonElement).click();
                expect(component.toggleIssuerAsset1Helper).toHaveBeenCalled();
           });
@@ -580,14 +580,14 @@ describe('AmmAssetIssuerFieldsComponent', () => {
 
           it('should render the Asset 2 helper toggle', () => {
                const buttons = fixture.nativeElement.querySelectorAll('button[type="button"]');
-               const toggles = Array.from(buttons).filter((b: any) => b.querySelector('ng-icon[name="heroQuestionMarkCircle"]'));
+               const toggles = Array.from(buttons).filter((b: any) => b.querySelector('ng-icon[name="heroInformationCircle"]'));
                expect(toggles.length).toBeGreaterThanOrEqual(3);
           });
 
           it('should call toggleAsset2Helper when the asset 2 toggle is clicked', () => {
                spyOn(component, 'toggleAsset2Helper');
                const buttons = fixture.nativeElement.querySelectorAll('button[type="button"]');
-               const toggles = Array.from(buttons).filter((b: any) => b.querySelector('ng-icon[name="heroQuestionMarkCircle"]'));
+               const toggles = Array.from(buttons).filter((b: any) => b.querySelector('ng-icon[name="heroInformationCircle"]'));
                (toggles[2] as HTMLButtonElement).click();
                expect(component.toggleAsset2Helper).toHaveBeenCalled();
           });

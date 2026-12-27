@@ -11,7 +11,7 @@
                     <div class="flex items-center gap-2">
                          <p class="text-secondary">Your current LP token balance in this pool</p>
                          <button type="button" (click)="toggleLpTokenBalanceHelper()" class="text-gray-400 hover:text-gray-600 pb-2">
-                              <ng-icon name="heroQuestionMarkCircle" size="14" />
+                              <ng-icon name="heroInformationCircle" size="14" />
                          </button>
                     </div>
                     <input type="text" readonly class="input-disabled" [value]="ammStoreService.lpTokenBalance() || '0'" />
@@ -27,7 +27,7 @@
                     <div class="flex items-center gap-2">
                          <p class="text-secondary">Number of LP tokens to burn for withdrawal</p>
                          <button type="button" (click)="toggleLpWithdrawHelper()" class="text-gray-400 hover:text-gray-600 pb-2">
-                              <ng-icon name="heroQuestionMarkCircle" size="14" />
+                              <ng-icon name="heroInformationCircle" size="14" />
                          </button>
                     </div>
 

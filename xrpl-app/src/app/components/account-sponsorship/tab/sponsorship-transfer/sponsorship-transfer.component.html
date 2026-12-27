@@ -21,7 +21,7 @@
                               <div class="flex items-center gap-2">
                                    <p class="text-secondary">Choose whether to end, create, or reassign reserve sponsorship.</p>
                                    <button type="button" (click)="toggleHelper(showTransferActionHelper)" class="text-gray-400 hover:text-gray-600 pb-2">
-                                        <ng-icon name="heroQuestionMarkCircle" size="14" />
+                                        <ng-icon name="heroInformationCircle" size="14" />
                                    </button>
                               </div>
                               <app-select-search-dropdown [items]="transferActionItems" [value]="selectedTransferActionItem()" [showShortAddress]="false" (valueChange)="updateTransferAction($event)" placeholder="Select transfer action..." emptyMessage="No transfer actions available" />
@@ -42,7 +42,7 @@
                               <div class="flex items-center gap-2">
                                    <p class="text-secondary">Enter the sponsored account when the selected wallet is the sponsor.</p>
                                    <button type="button" (click)="toggleHelper(showSponseeHelper)" class="text-gray-400 hover:text-gray-600 pb-2">
-                                        <ng-icon name="heroQuestionMarkCircle" size="14" />
+                                        <ng-icon name="heroInformationCircle" size="14" />
                                    </button>
                               </div>
 
@@ -76,7 +76,7 @@
                               <div class="flex items-center gap-2">
                                    <p class="text-secondary">Choose the account that will take over reserve sponsorship.</p>
                                    <button type="button" (click)="toggleHelper(showNewSponsorHelper)" class="text-gray-400 hover:text-gray-600 pb-2">
-                                        <ng-icon name="heroQuestionMarkCircle" size="14" />
+                                        <ng-icon name="heroInformationCircle" size="14" />
                                    </button>
                               </div>
                               <app-select-search-dropdown [items]="sponsorWalletItems()" [value]="selectedSponsorWalletItem()" [searchQueryInput]="newSponsorSearchQuery()" [validateXrpAddress]="true" [showClearButton]="true" [clearOnEscape]="true" (searchQueryChange)="onNewSponsorSearchQueryChange($event)" (valueChange)="updateSponsorWallet($event)" placeholder="Select or enter a sponsor wallet..." emptyMessage="No sponsor wallets available" />
@@ -105,7 +105,7 @@
                          <div class="flex items-center gap-2">
                               <p class="text-secondary">Specify an object index for object reserve sponsorship. Required for object reserve sponsorship</p>
                               <button type="button" (click)="toggleHelper(showObjectIdHelper)" class="text-gray-400 hover:text-gray-600 pb-2">
-                                   <ng-icon name="heroQuestionMarkCircle" size="14" />
+                                   <ng-icon name="heroInformationCircle" size="14" />
                               </button>
                          </div>
 
@@ -139,7 +139,7 @@
                          <div class="flex items-center gap-2">
                               <p class="text-secondary">Specify an object index for object reserve sponsorship. Required for object reserve sponsorship</p>
                               <button type="button" (click)="toggleHelper(showObjectIdHelper)" class="text-gray-400 hover:text-gray-600 pb-2">
-                                   <ng-icon name="heroQuestionMarkCircle" size="14" />
+                                   <ng-icon name="heroInformationCircle" size="14" />
                               </button>
                          </div>
 
@@ -151,7 +151,7 @@
                          <div class="flex items-center gap-2">
                               <p class="text-secondary">Or enter Object ID manually:</p>
                               <button type="button" (click)="toggleHelper(showObjectIdHelper)" class="text-gray-400 hover:text-gray-600 pb-2">
-                                   <ng-icon name="heroQuestionMarkCircle" size="14" />
+                                   <ng-icon name="heroInformationCircle" size="14" />
                               </button>
                          </div>
 

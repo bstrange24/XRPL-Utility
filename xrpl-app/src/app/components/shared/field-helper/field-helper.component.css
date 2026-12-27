@@ -1,0 +1,60 @@
+:host {
+     display: contents;
+}
+
+:host .field-helper-popover {
+     position: fixed;
+     z-index: 140;
+     width: min(360px, calc(100vw - 24px));
+     margin: 0;
+     padding: 12px 14px;
+     border: 1px solid var(--builder-border);
+     border-radius: var(--builder-radius-md);
+     background: var(--builder-surface);
+     box-shadow: 0 16px 40px rgba(15, 23, 42, 0.2);
+     color: var(--builder-text);
+     opacity: 0;
+     pointer-events: none;
+}
+
+:host .field-helper-popover-ready {
+     opacity: 1;
+     pointer-events: auto;
+}
+
+:host .field-helper-popover::before {
+     content: "";
+     position: absolute;
+     left: var(--field-helper-arrow-left, 18px);
+     width: 10px;
+     height: 10px;
+     border: 1px solid var(--builder-border);
+     background: var(--builder-surface);
+     transform: rotate(45deg);
+}
+
+:host .field-helper-popover[data-placement="bottom"]::before {
+     top: -6px;
+     border-right: 0;
+     border-bottom: 0;
+}
+
+:host .field-helper-popover[data-placement="top"]::before {
+     bottom: -6px;
+     border-top: 0;
+     border-left: 0;
+}
+
+:host-context(.dark) .field-helper-popover,
+:host-context(.dark) .field-helper-popover::before {
+     border-color: #334155;
+     background: #172033;
+}
+
+:host-context(.dark) .helper-text-paragraph {
+     color: #f1f5f9;
+}
+
+:host-context(.dark) .helper-text-ul {
+     color: #cbd5e1;
+}

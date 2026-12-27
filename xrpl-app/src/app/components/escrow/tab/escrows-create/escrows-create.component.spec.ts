@@ -21,7 +21,7 @@ import { LUCIDE_ICONS, LucideIconProvider, icons } from 'lucide-angular';
 import { NgIcon } from '@ng-icons/core';
 import { provideIcons } from '@ng-icons/core';
 import {
-     heroQuestionMarkCircle,
+     heroInformationCircle,
      heroExclamationTriangle,
      heroClipboardDocumentList,
 } from '@ng-icons/heroicons/outline';
@@ -237,7 +237,7 @@ describe('EscrowsCreateComponent', () => {
                     { provide: CopyUtilService, useValue: copyUtilService },
                     { provide: LUCIDE_ICONS, useValue: new LucideIconProvider(icons), multi: true },
                     provideIcons({
-                         heroQuestionMarkCircle,
+                         heroInformationCircle,
                          heroExclamationTriangle,
                          heroClipboardDocumentList,
                     }),
@@ -560,7 +560,7 @@ describe('EscrowsCreateComponent', () => {
           });
 
           it('should render the currency code helper toggle', () => {
-               const icons = fixture.nativeElement.querySelectorAll('ng-icon[name="heroQuestionMarkCircle"]');
+               const icons = fixture.nativeElement.querySelectorAll('ng-icon[name="heroInformationCircle"]');
                expect(icons.length).toBeGreaterThanOrEqual(1);
           });
 
@@ -568,7 +568,7 @@ describe('EscrowsCreateComponent', () => {
                spyOn(component, 'toggleCurrencyCodeHelper');
                const buttons = fixture.nativeElement.querySelectorAll('button[type="button"]');
                const toggles = Array.from(buttons).filter((b: any) =>
-                    b.querySelector('ng-icon[name="heroQuestionMarkCircle"]')
+                    b.querySelector('ng-icon[name="heroInformationCircle"]')
                );
                (toggles[0] as HTMLButtonElement).click();
                expect(component.toggleCurrencyCodeHelper).toHaveBeenCalled();
@@ -719,7 +719,7 @@ describe('EscrowsCreateComponent', () => {
                spyOn(component, 'toggleAmountHelper');
                const buttons = fixture.nativeElement.querySelectorAll('button[type="button"]');
                const toggles = Array.from(buttons).filter((b: any) =>
-                    b.querySelector('ng-icon[name="heroQuestionMarkCircle"]')
+                    b.querySelector('ng-icon[name="heroInformationCircle"]')
                );
                (toggles[1] as HTMLButtonElement).click();
                expect(component.toggleAmountHelper).toHaveBeenCalled();
@@ -819,7 +819,7 @@ describe('EscrowsCreateComponent', () => {
                spyOn(component, 'toggleIssuerHelper');
                const buttons = fixture.nativeElement.querySelectorAll('button[type="button"]');
                const toggles = Array.from(buttons).filter((b: any) =>
-                    b.querySelector('ng-icon[name="heroQuestionMarkCircle"]')
+                    b.querySelector('ng-icon[name="heroInformationCircle"]')
                );
                (toggles[2] as HTMLButtonElement).click();
                expect(component.toggleIssuerHelper).toHaveBeenCalled();
@@ -894,7 +894,7 @@ describe('EscrowsCreateComponent', () => {
                spyOn(component, 'toggleCurrencyBalanceHelper');
                const buttons = fixture.nativeElement.querySelectorAll('button[type="button"]');
                const toggles = Array.from(buttons).filter((b: any) =>
-                    b.querySelector('ng-icon[name="heroQuestionMarkCircle"]')
+                    b.querySelector('ng-icon[name="heroInformationCircle"]')
                );
                (toggles[3] as HTMLButtonElement).click();
                expect(component.toggleCurrencyBalanceHelper).toHaveBeenCalled();
@@ -968,7 +968,7 @@ describe('EscrowsCreateComponent', () => {
                spyOn(component, 'toggleMptHelper');
                const buttons = fixture.nativeElement.querySelectorAll('button[type="button"]');
                const toggles = Array.from(buttons).filter((b: any) =>
-                    b.querySelector('ng-icon[name="heroQuestionMarkCircle"]')
+                    b.querySelector('ng-icon[name="heroInformationCircle"]')
                );
                (toggles[2] as HTMLButtonElement).click();
                expect(component.toggleMptHelper).toHaveBeenCalled();
@@ -1042,7 +1042,7 @@ describe('EscrowsCreateComponent', () => {
                spyOn(component, 'toggleMptIssuanceIdHelper');
                const buttons = fixture.nativeElement.querySelectorAll('button[type="button"]');
                const toggles = Array.from(buttons).filter((b: any) =>
-                    b.querySelector('ng-icon[name="heroQuestionMarkCircle"]')
+                    b.querySelector('ng-icon[name="heroInformationCircle"]')
                );
                (toggles[3] as HTMLButtonElement).click();
                expect(component.toggleMptIssuanceIdHelper).toHaveBeenCalled();
@@ -1087,7 +1087,7 @@ describe('EscrowsCreateComponent', () => {
                spyOn(component, 'toggleDestinationHelper');
                const buttons = fixture.nativeElement.querySelectorAll('button[type="button"]');
                const toggles = Array.from(buttons).filter((b: any) =>
-                    b.querySelector('ng-icon[name="heroQuestionMarkCircle"]')
+                    b.querySelector('ng-icon[name="heroInformationCircle"]')
                );
                (toggles[toggles.length - 1] as HTMLButtonElement).click();
                expect(component.toggleDestinationHelper).toHaveBeenCalled();
@@ -1291,7 +1291,7 @@ describe('EscrowsCreateComponent', () => {
                spyOn(component, 'toggleConditionHelper');
                const buttons = fixture.nativeElement.querySelectorAll('button[type="button"]');
                const toggles = Array.from(buttons).filter((b: any) =>
-                    b.querySelector('ng-icon[name="heroQuestionMarkCircle"]')
+                    b.querySelector('ng-icon[name="heroInformationCircle"]')
                );
                (toggles[toggles.length - 2] as HTMLButtonElement).click();
                expect(component.toggleConditionHelper).toHaveBeenCalled();
@@ -1366,7 +1366,7 @@ describe('EscrowsCreateComponent', () => {
                spyOn(component, 'toggleFulfillmentHelper');
                const buttons = fixture.nativeElement.querySelectorAll('button[type="button"]');
                const toggles = Array.from(buttons).filter((b: any) =>
-                    b.querySelector('ng-icon[name="heroQuestionMarkCircle"]')
+                    b.querySelector('ng-icon[name="heroInformationCircle"]')
                );
                (toggles[toggles.length - 1] as HTMLButtonElement).click();
                expect(component.toggleFulfillmentHelper).toHaveBeenCalled();

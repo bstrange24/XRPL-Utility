@@ -32,7 +32,7 @@
                </div>
                }
 
-               <!-- ── Pool Assets Section ── -->
+               <!-- â”€â”€ Pool Assets Section â”€â”€ -->
                @if (tab() === 'createAMM' || tab() === 'depositToAMM' || tab() === 'withdrawalFromAMM' || tab() === 'clawbackFromAMM' || tab() === 'swapViaAMM' || tab() === 'deleteAMM' || tab() === 'voteAMM' || tab() === 'bidAMM') {
                <amm-asset-issuer-fields
                     class="amm-pool-assets"
@@ -74,9 +74,9 @@
                               </div>
 
                               <div class="flex items-center gap-2">
-                                   <p class="text-secondary">Fee charged on every swap (0% – 1%).</p>
+                                   <p class="text-secondary">Fee charged on every swap (0% â€“ 1%).</p>
                                    <button type="button" (click)="toggleTradingFeeHelper()" class="text-gray-400 hover:text-gray-600 pb-2">
-                                        <ng-icon name="heroQuestionMarkCircle" size="14" />
+                                        <ng-icon name="heroInformationCircle" size="14" />
                                    </button>
                               </div>
 
@@ -97,7 +97,7 @@
                               <div class="flex items-center gap-2">
                                    <p class="text-secondary">LP Token Balance</p>
                                    <button type="button" (click)="toggleLpTokenBalanceHelper()" class="text-gray-400 hover:text-gray-600 pb-2">
-                                        <ng-icon name="heroQuestionMarkCircle" size="14" />
+                                        <ng-icon name="heroInformationCircle" size="14" />
                                    </button>
                               </div>
 
@@ -121,7 +121,7 @@
                               <div class="flex items-center gap-2">
                                    <p class="text-secondary">Minimum bid required for this AMM.</p>
                                    <button type="button" (click)="toggleBidMinimumHelper()" class="text-gray-400 hover:text-gray-600 pb-2">
-                                        <ng-icon name="heroQuestionMarkCircle" size="14" />
+                                        <ng-icon name="heroInformationCircle" size="14" />
                                    </button>
                               </div>
 
@@ -142,7 +142,7 @@
                               <div class="flex items-center gap-2">
                                    <p class="text-secondary">Maximum bid allowed for this AMM.</p>
                                    <button type="button" (click)="toggleBidMaximumHelper()" class="text-gray-400 hover:text-gray-600 pb-2">
-                                        <ng-icon name="heroQuestionMarkCircle" size="14" />
+                                        <ng-icon name="heroInformationCircle" size="14" />
                                    </button>
                               </div>
 
@@ -162,7 +162,7 @@
                               <div class="flex items-center gap-2">
                                    <p class="text-secondary">Maximum lowest bid required for this AMM.</p>
                                    <button type="button" (click)="toggleMaximumLowestBidHelper()" class="text-gray-400 hover:text-gray-600 pb-2">
-                                        <ng-icon name="heroQuestionMarkCircle" size="14" />
+                                        <ng-icon name="heroInformationCircle" size="14" />
                                    </button>
                               </div>
 
@@ -180,7 +180,7 @@
                          <div class="flex items-center gap-2">
                               <p class="text-secondary">Your current auction slot for this AMM.</p>
                               <button type="button" (click)="toggleCurrentAuctionSlotHelper()" class="text-gray-400 hover:text-gray-600 pb-2">
-                                   <ng-icon name="heroQuestionMarkCircle" size="14" />
+                                   <ng-icon name="heroInformationCircle" size="14" />
                               </button>
                          </div>
 
@@ -197,7 +197,7 @@
                               <div class="flex items-center gap-2">
                                    <p class="text-secondary">Current time interval for this AMM.</p>
                                    <button type="button" (click)="toggleCurrentTimeIntervalHelper()" class="text-gray-400 hover:text-gray-600 pb-2">
-                                        <ng-icon name="heroQuestionMarkCircle" size="14" />
+                                        <ng-icon name="heroInformationCircle" size="14" />
                                    </button>
                               </div>
 
@@ -215,7 +215,7 @@
                               <div class="flex items-center gap-2">
                                    <p class="text-secondary">Auction slot price for this AMM.</p>
                                    <button type="button" (click)="toggleAuctionSlotPriceHelper()" class="text-gray-400 hover:text-gray-600 pb-2">
-                                        <ng-icon name="heroQuestionMarkCircle" size="14" />
+                                        <ng-icon name="heroInformationCircle" size="14" />
                                    </button>
                               </div>
 
@@ -233,7 +233,7 @@
                               <div class="flex items-center gap-2">
                                    <p class="text-secondary">LP Token Balance</p>
                                    <button type="button" (click)="toggleLpTokenBalanceHelper()" class="text-gray-400 hover:text-gray-600 pb-2">
-                                        <ng-icon name="heroQuestionMarkCircle" size="14" />
+                                        <ng-icon name="heroInformationCircle" size="14" />
                                    </button>
                               </div>
 
@@ -250,7 +250,7 @@
                               <div class="flex items-center gap-2">
                                    <p class="text-secondary">Authorized accounts for this AMM.</p>
                                    <button type="button" (click)="toggleAuthorizedAccountsHelper()" class="text-gray-400 hover:text-gray-600 pb-2">
-                                        <ng-icon name="heroQuestionMarkCircle" size="14" />
+                                        <ng-icon name="heroInformationCircle" size="14" />
                                    </button>
                               </div>
 
@@ -299,9 +299,9 @@
                               </div>
 
                               <div class="flex items-center gap-2">
-                                   <p class="text-secondary">Maximum amount of your issued token to claw back from this holder’s AMM position.</p>
+                                   <p class="text-secondary">Maximum amount of your issued token to claw back from this holderâ€™s AMM position.</p>
                                    <button type="button" (click)="toggleClawbackAmountHelper()" class="text-gray-400 hover:text-gray-600 pb-2">
-                                        <ng-icon name="heroQuestionMarkCircle" size="14" />
+                                        <ng-icon name="heroInformationCircle" size="14" />
                                    </button>
                               </div>
 
@@ -321,7 +321,7 @@
                               <div class="flex items-center gap-2">
                                    <p class="text-secondary">Account whose issued tokens you want to claw back from this pool.</p>
                                    <button type="button" (click)="toggleClawbackHolderHelper()" class="text-gray-400 hover:text-gray-600 pb-2">
-                                        <ng-icon name="heroQuestionMarkCircle" size="14" />
+                                        <ng-icon name="heroInformationCircle" size="14" />
                                    </button>
                               </div>
 
@@ -359,7 +359,7 @@
                          <div class="flex items-center gap-2">
                               <p class="text-secondary">Choose another account to receive the tokens, or leave blank to receive them in the selected wallet.</p>
                               <button type="button" (click)="toggleSwapDestinationHelper()" class="text-gray-400 hover:text-gray-600 pb-2">
-                                   <ng-icon name="heroQuestionMarkCircle" size="14" />
+                                   <ng-icon name="heroInformationCircle" size="14" />
                               </button>
                          </div>
 

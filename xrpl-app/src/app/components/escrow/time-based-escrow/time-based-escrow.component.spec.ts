@@ -42,7 +42,7 @@ import { WalletPanelComponent } from '../../wallet-panel/wallet-panel.component'
 import { LUCIDE_ICONS, LucideIconProvider, icons } from 'lucide-angular';
 import { NgIcon } from '@ng-icons/core';
 import { provideIcons } from '@ng-icons/core';
-import { heroQuestionMarkCircle } from '@ng-icons/heroicons/outline';
+import { heroInformationCircle } from '@ng-icons/heroicons/outline';
 
 /* ==================== STUBS ==================== */
 
@@ -298,7 +298,7 @@ describe('TimeBasedEscrowComponent', () => {
                     provideRouter([]),
                     provideHttpClient(),
                     { provide: LUCIDE_ICONS, useValue: new LucideIconProvider(icons), multi: true },
-                    provideIcons({ heroQuestionMarkCircle }),
+                    provideIcons({ heroInformationCircle }),
                     { provide: WalletManagerService, useValue: walletManagerMock },
                     { provide: TransactionUiService, useValue: txUiMock },
                     { provide: EscrowTransactionViewModelService, useValue: vmMock },
@@ -867,7 +867,7 @@ describe('TimeBasedEscrowComponent', () => {
                spyOn(component, 'toggleOptionalFieldsHelper');
                const buttons = fixture.nativeElement.querySelectorAll('button[type="button"]');
                const toggles = Array.from(buttons).filter((b: any) =>
-                    b.querySelector('ng-icon[name="heroQuestionMarkCircle"]')
+                    b.querySelector('ng-icon[name="heroInformationCircle"]')
                );
                (toggles[0] as HTMLButtonElement).click();
                expect(component.toggleOptionalFieldsHelper).toHaveBeenCalled();
@@ -923,7 +923,7 @@ describe('TimeBasedEscrowComponent', () => {
                spyOn(component, 'toggleDestinationTagHelper');
                const buttons = fixture.nativeElement.querySelectorAll('button[type="button"]');
                const toggles = Array.from(buttons).filter((b: any) =>
-                    b.querySelector('ng-icon[name="heroQuestionMarkCircle"]')
+                    b.querySelector('ng-icon[name="heroInformationCircle"]')
                );
                (toggles[toggles.length - 1] as HTMLButtonElement).click();
                expect(component.toggleDestinationTagHelper).toHaveBeenCalled();

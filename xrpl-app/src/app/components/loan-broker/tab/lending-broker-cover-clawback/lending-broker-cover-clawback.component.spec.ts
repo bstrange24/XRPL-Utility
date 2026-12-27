@@ -7,7 +7,7 @@ import { LendingBrokerCoverClawbackComponent } from './lending-broker-cover-claw
 import { LUCIDE_ICONS, LucideIconProvider, icons } from 'lucide-angular';
 import { NgIcon } from '@ng-icons/core';
 import { provideIcons } from '@ng-icons/core';
-import { heroQuestionMarkCircle, heroExclamationTriangle, heroExclamationCircle, heroInformationCircle } from '@ng-icons/heroicons/outline';
+import { heroInformationCircle, heroExclamationTriangle, heroExclamationCircle, heroInformationCircle } from '@ng-icons/heroicons/outline';
 import { LoanBrokerStoreService } from '../../../../services/loan-broker/loan-broker-store/loan-broker-store.service';
 import { LoanBrokerUtilService } from '../../../../services/loan-broker/loan-broker-util/loan-broker-util.service';
 import { LoanBrokerViewModelService } from '../../../../services/loan-broker/loan-broker-view-model/loan-broker-view-model.service';
@@ -117,7 +117,7 @@ describe('LendingBrokerCoverClawbackComponent', () => {
                     { provide: VaultStoreService, useValue: vaultStoreServiceMock },
                     { provide: LUCIDE_ICONS, useValue: new LucideIconProvider(icons), multi: true },
                     provideIcons({
-                         heroQuestionMarkCircle,
+                         heroInformationCircle,
                          heroExclamationTriangle,
                          heroExclamationCircle,
                          heroInformationCircle,
@@ -180,14 +180,14 @@ describe('LendingBrokerCoverClawbackComponent', () => {
           });
 
           it('should render the question-mark toggle button', () => {
-               const icons = fixture.nativeElement.querySelectorAll('ng-icon[name="heroQuestionMarkCircle"]');
+               const icons = fixture.nativeElement.querySelectorAll('ng-icon[name="heroInformationCircle"]');
                expect(icons.length).toBeGreaterThanOrEqual(1);
           });
 
           it('should call toggleBrokerSelectorHelper when the toggle is clicked', () => {
                spyOn(component, 'toggleBrokerSelectorHelper');
                const buttons = fixture.nativeElement.querySelectorAll('button[type="button"]');
-               const toggles = Array.from(buttons).filter((b: any) => b.querySelector('ng-icon[name="heroQuestionMarkCircle"]'));
+               const toggles = Array.from(buttons).filter((b: any) => b.querySelector('ng-icon[name="heroInformationCircle"]'));
                (toggles[0] as HTMLButtonElement).click();
                expect(component.toggleBrokerSelectorHelper).toHaveBeenCalled();
           });
@@ -430,7 +430,7 @@ describe('LendingBrokerCoverClawbackComponent', () => {
           it('should call toggleAmountHelper when the amount toggle is clicked', () => {
                spyOn(component, 'toggleAmountHelper');
                const buttons = fixture.nativeElement.querySelectorAll('button[type="button"]');
-               const toggles = Array.from(buttons).filter((b: any) => b.querySelector('ng-icon[name="heroQuestionMarkCircle"]'));
+               const toggles = Array.from(buttons).filter((b: any) => b.querySelector('ng-icon[name="heroInformationCircle"]'));
                (toggles[1] as HTMLButtonElement).click();
                expect(component.toggleAmountHelper).toHaveBeenCalled();
           });

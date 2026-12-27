@@ -294,14 +294,14 @@ describe('TicketsDeleteComponent', () => {
           });
 
           it('should render the question-mark toggle button', () => {
-               const icons = fixture.nativeElement.querySelectorAll('ng-icon[name="heroQuestionMarkCircle"]');
+               const icons = fixture.nativeElement.querySelectorAll('ng-icon[name="heroInformationCircle"]');
                expect(icons.length).toBeGreaterThanOrEqual(1);
           });
 
           it('should call toggleDeleteTicketHelper when the toggle is clicked', () => {
                spyOn(component, 'toggleDeleteTicketHelper');
                const buttons = fixture.nativeElement.querySelectorAll('button[type="button"]');
-               const toggles = Array.from(buttons).filter((b: any) => b.querySelector('ng-icon[name="heroQuestionMarkCircle"]'));
+               const toggles = Array.from(buttons).filter((b: any) => b.querySelector('ng-icon[name="heroInformationCircle"]'));
                (toggles[0] as HTMLButtonElement).click();
                expect(component.toggleDeleteTicketHelper).toHaveBeenCalled();
           });

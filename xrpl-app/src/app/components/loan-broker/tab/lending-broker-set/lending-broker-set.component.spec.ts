@@ -18,7 +18,7 @@ import { XrplDateService } from '../../../../core/xrpl-date.service';
 import { LUCIDE_ICONS, LucideIconProvider, icons } from 'lucide-angular';
 import { NgIcon } from '@ng-icons/core';
 import { provideIcons } from '@ng-icons/core';
-import { heroQuestionMarkCircle, heroInformationCircle } from '@ng-icons/heroicons/outline';
+import { heroInformationCircle } from '@ng-icons/heroicons/outline';
 
 /* ==================== STUBS ==================== */
 
@@ -154,7 +154,7 @@ describe('LendingBrokerSetComponent', () => {
                     { provide: ToastService, useValue: toastService },
                     { provide: XrplDateService, useValue: xrplDateService },
                     { provide: LUCIDE_ICONS, useValue: new LucideIconProvider(icons), multi: true },
-                    provideIcons({ heroQuestionMarkCircle, heroInformationCircle }),
+                    provideIcons({ heroInformationCircle }),
                ],
           })
                .overrideComponent(LendingBrokerSetComponent, {
@@ -239,14 +239,14 @@ describe('LendingBrokerSetComponent', () => {
           });
 
           it('should render the question-mark toggle button', () => {
-               const icons = fixture.nativeElement.querySelectorAll('ng-icon[name="heroQuestionMarkCircle"]');
+               const icons = fixture.nativeElement.querySelectorAll('ng-icon[name="heroInformationCircle"]');
                expect(icons.length).toBeGreaterThanOrEqual(1);
           });
 
           it('should call toggleVaultIdHelper when the toggle is clicked', () => {
                spyOn(component, 'toggleVaultIdHelper');
                const buttons = fixture.nativeElement.querySelectorAll('button[type="button"]');
-               const toggles = Array.from(buttons).filter((b: any) => b.querySelector('ng-icon[name="heroQuestionMarkCircle"]'));
+               const toggles = Array.from(buttons).filter((b: any) => b.querySelector('ng-icon[name="heroInformationCircle"]'));
                (toggles[0] as HTMLButtonElement).click();
                expect(component.toggleVaultIdHelper).toHaveBeenCalled();
           });

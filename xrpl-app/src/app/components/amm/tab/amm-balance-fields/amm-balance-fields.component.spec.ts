@@ -7,7 +7,7 @@ import { AmmTransactionViewModelService } from '../../../../services/amm/amm-tra
 import { LUCIDE_ICONS, LucideIconProvider, icons } from 'lucide-angular';
 import { NgIcon } from '@ng-icons/core';
 import { provideIcons } from '@ng-icons/core';
-import { heroQuestionMarkCircle } from '@ng-icons/heroicons/outline';
+import { heroInformationCircle } from '@ng-icons/heroicons/outline';
 
 /* ==================== STUBS ==================== */
 
@@ -41,7 +41,7 @@ describe('AmmBalanceFieldsComponent', () => {
      beforeEach(async () => {
           await TestBed.configureTestingModule({
                imports: [AmmBalanceFieldsComponent, NgIcon],
-               providers: [{ provide: AmmTransactionViewModelService, useClass: MockAmmViewModel }, { provide: LUCIDE_ICONS, useValue: new LucideIconProvider(icons), multi: true }, provideIcons({ heroQuestionMarkCircle })],
+               providers: [{ provide: AmmTransactionViewModelService, useClass: MockAmmViewModel }, { provide: LUCIDE_ICONS, useValue: new LucideIconProvider(icons), multi: true }, provideIcons({ heroInformationCircle })],
           })
                .overrideComponent(AmmBalanceFieldsComponent, {
                     set: {
@@ -135,7 +135,7 @@ describe('AmmBalanceFieldsComponent', () => {
           it('should render the asset 1 helper toggle button', () => {
                const buttons = fixture.nativeElement.querySelectorAll('button[type="button"]');
                expect(buttons.length).toBeGreaterThanOrEqual(1);
-               expect(buttons[0].querySelector('ng-icon[name="heroQuestionMarkCircle"]')).toBeTruthy();
+               expect(buttons[0].querySelector('ng-icon[name="heroInformationCircle"]')).toBeTruthy();
           });
 
           it('should call toggleAsset1TotalBalanceHelper when the asset 1 toggle is clicked', () => {
@@ -203,7 +203,7 @@ describe('AmmBalanceFieldsComponent', () => {
           it('should render the asset 2 helper toggle button', () => {
                const buttons = fixture.nativeElement.querySelectorAll('button[type="button"]');
                expect(buttons.length).toBeGreaterThanOrEqual(2);
-               expect(buttons[1].querySelector('ng-icon[name="heroQuestionMarkCircle"]')).toBeTruthy();
+               expect(buttons[1].querySelector('ng-icon[name="heroInformationCircle"]')).toBeTruthy();
           });
 
           it('should call toggleAsset2TotalBalanceHelper when the asset 2 toggle is clicked', () => {

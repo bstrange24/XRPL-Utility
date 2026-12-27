@@ -17,7 +17,7 @@
                <div class="flex items-center gap-2">
                     <p class="text-secondary">Issued asset combined with the issuer to uniquely define a token.</p>
                     <button type="button" (click)="toggleCurrencyCodeHelper()" class="text-gray-400 hover:text-gray-600 pb-2">
-                         <ng-icon name="heroQuestionMarkCircle" size="14" />
+                         <ng-icon name="heroInformationCircle" size="14" />
                     </button>
                </div>
 
@@ -39,7 +39,7 @@
                <div class="flex items-center gap-2">
                     <p class="text-secondary">The XRPL account that issues and controls this currency.</p>
                     <button type="button" (click)="toggleIssuerHelper()" class="text-gray-400 hover:text-gray-600 pb-2">
-                         <ng-icon name="heroQuestionMarkCircle" size="14" />
+                         <ng-icon name="heroInformationCircle" size="14" />
                     </button>
                </div>
 
@@ -61,7 +61,7 @@
                <div class="flex items-center gap-2">
                     <p class="text-secondary">@if (activeTab === 'issueCurrency') { Amount to issue / send (in selected currency) to the destination account. } @else if (activeTab === 'sendCurrency') { Amount to send (in selected currency) to the destination account. } @else if (activeTab === 'clawbackTokens') { Amount the issuer wants to clawback from the destination. } @else if (activeTab === 'setTrustline') { Maximum amount you're willing to hold. } @else if (activeTab === 'removeTrustline') { Balance must be 0 to remove trustline. }</p>
                     <button type="button" (click)="toggleAmountHelper()" class="text-gray-400 hover:text-gray-600 pb-2">
-                         <ng-icon name="heroQuestionMarkCircle" size="14" />
+                         <ng-icon name="heroInformationCircle" size="14" />
                     </button>
                </div>
 
@@ -90,7 +90,7 @@
                <div class="flex items-center gap-2">
                     <p class="text-secondary">@if (trustlineViewModelService.isIssuerForSelected()) { Total currency issued by this account for the selected code/issuer combination. } @else { Total currency held by this account for the selected code/issuer combination. }</p>
                     <button type="button" (click)="toggleCurrencyBalanceHelper()" class="text-gray-400 hover:text-gray-600 pb-2">
-                         <ng-icon name="heroQuestionMarkCircle" size="14" />
+                         <ng-icon name="heroInformationCircle" size="14" />
                     </button>
                </div>
 
@@ -113,7 +113,7 @@
                <div class="flex items-center gap-2">
                     <p class="text-secondary">Issued asset combined with the issuer to uniquely define a token.</p>
                     <button type="button" (click)="toggleCurrencyCodeHelper()" class="text-gray-400 hover:text-gray-600 pb-2">
-                         <ng-icon name="heroQuestionMarkCircle" size="14" />
+                         <ng-icon name="heroInformationCircle" size="14" />
                     </button>
                </div>
 
@@ -135,7 +135,7 @@
                <div class="flex items-center gap-2">
                     <p class="text-secondary">The XRPL account that issues and controls this currency.</p>
                     <button type="button" (click)="toggleIssuerHelper()" class="text-gray-400 hover:text-gray-600 pb-2">
-                         <ng-icon name="heroQuestionMarkCircle" size="14" />
+                         <ng-icon name="heroInformationCircle" size="14" />
                     </button>
                </div>
 
@@ -159,7 +159,7 @@
                <div class="flex items-center gap-2">
                     <p class="text-secondary">@if (activeTab === 'issueCurrency') { Amount to issue / send (in selected currency) to the destination account. } @else if (activeTab === 'sendCurrency') { Amount to send (in selected currency) to the destination account. } @else if (activeTab === 'clawbackTokens') { Amount the issuer wants to clawback from the destination. } @else if (activeTab === 'setTrustline') { Maximum amount you're willing to hold. } @else if (activeTab === 'removeTrustline') { Balance must be 0 to remove trustline. }</p>
                     <button type="button" (click)="toggleAmountHelper()" class="text-gray-400 hover:text-gray-600 pb-2">
-                         <ng-icon name="heroQuestionMarkCircle" size="14" />
+                         <ng-icon name="heroInformationCircle" size="14" />
                     </button>
                </div>
 
@@ -189,7 +189,7 @@
                <div class="flex items-center gap-2">
                     <p class="text-secondary">@if (trustlineViewModelService.isIssuerForSelected()) { Total currency issued by this account for the selected code/issuer combination. } @else { Total currency held by this account for the selected code/issuer combination. }</p>
                     <button type="button" (click)="toggleCurrencyBalanceHelper()" class="text-gray-400 hover:text-gray-600 pb-2">
-                         <ng-icon name="heroQuestionMarkCircle" size="14" />
+                         <ng-icon name="heroInformationCircle" size="14" />
                     </button>
                </div>
 

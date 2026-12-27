@@ -14,7 +14,7 @@
                     <div class="flex items-center gap-2">
                          <p class="text-secondary">Choose a preset configuration based on your account's primary use case.</p>
                          <button type="button" (click)="toggleConfigTemplatesHelper()" class="text-gray-400 hover:text-gray-600 pb-2">
-                              <ng-icon name="heroQuestionMarkCircle" size="14" />
+                              <ng-icon name="heroInformationCircle" size="14" />
                          </button>
                     </div>
                </div>
@@ -66,7 +66,7 @@
                     <div class="flex items-center gap-2">
                          <p class="text-secondary">Enable or disable specific features for this account.</p>
                          <button type="button" (click)="toggleAccountFlagsHelper()" class="text-gray-400 hover:text-gray-600 pb-2">
-                              <ng-icon name="heroQuestionMarkCircle" size="14" />
+                              <ng-icon name="heroInformationCircle" size="14" />
                          </button>
                     </div>
                </div>
@@ -94,7 +94,7 @@
                               <span class="flag-copy">
                                    <span class="flag-title">{{ flag.title }}</span>
                                    <span class="flag-description">{{ flag.desc }}</span>
-                                   <span class="flag-technical">{{ accountConfiguratorUtilService.FLAG_VALUES[flag.key] }} • {{ flag.key }}</span>
+                                   <span class="flag-technical">{{ accountConfiguratorUtilService.FLAG_VALUES[flag.key] }} â€¢ {{ flag.key }}</span>
                               </span>
                               <input type="checkbox" [checked]="accountConfiguratorUtilService.flags[flag.key]" (change)="accountConfiguratorUtilService.toggleFlag(flag.key)" />
                          </label>
@@ -124,7 +124,7 @@
                                         }
                                    </span>
                                    <span class="flag-description">{{ flag.desc }}</span>
-                                   <span class="flag-technical">{{ accountConfiguratorUtilService.FLAG_VALUES[flag.key] }} • {{ flag.key }}</span>
+                                   <span class="flag-technical">{{ accountConfiguratorUtilService.FLAG_VALUES[flag.key] }} â€¢ {{ flag.key }}</span>
                               </span>
                               <input type="checkbox" [checked]="accountConfiguratorUtilService.flags[flag.key]" (change)="accountConfiguratorUtilService.toggleFlag(flag.key)" />
                          </label>
@@ -152,7 +152,7 @@
           </div>
           <div class="flag-total">
                <span>Total value</span>
-               <code>{{ accountConfiguratorStoreService.totalFlagsValue() }} · {{ accountConfiguratorStoreService.totalFlagsHex() }}</code>
+               <code>{{ accountConfiguratorStoreService.totalFlagsValue() }} Â· {{ accountConfiguratorStoreService.totalFlagsHex() }}</code>
           </div>
      </div>
 </div>

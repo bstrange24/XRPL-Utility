@@ -19,7 +19,7 @@
                               <div class="flex items-center gap-2">
                                    <p class="text-secondary">Issued asset combined with the issuer to uniquely define a token.</p>
                                    <button type="button" (click)="toggleCurrencyCodeHelper()" class="text-gray-400 hover:text-gray-600 pb-2">
-                                        <ng-icon name="heroQuestionMarkCircle" size="14" />
+                                        <ng-icon name="heroInformationCircle" size="14" />
                                    </button>
                               </div>
 
@@ -55,7 +55,7 @@
                               <div class="flex items-center gap-2">
                                    <p class="text-secondary">{{ currencyStoreService.currency() === 'XRP' ? 'Amount of XRP to deduct from the sender balance.' : currencyStoreService.currency() ? 'Amount of ' + currencyStoreService.currency() + ' to deduct from the sender balance.' : 'Amount of the selected issued currency to deduct from the sender balance.' }}</p>
                                    <button type="button" (click)="toggleAmountHelper()" class="text-gray-400 hover:text-gray-600 pb-2">
-                                        <ng-icon name="heroQuestionMarkCircle" size="14" />
+                                        <ng-icon name="heroInformationCircle" size="14" />
                                    </button>
                               </div>
 
@@ -111,7 +111,7 @@
                          <div class="flex items-center gap-2">
                               <p class="text-secondary">The XRPL account that issues and controls this currency.</p>
                               <button type="button" (click)="toggleIssuerHelper()" class="text-gray-400 hover:text-gray-600 pb-2">
-                                   <ng-icon name="heroQuestionMarkCircle" size="14" />
+                                   <ng-icon name="heroInformationCircle" size="14" />
                               </button>
                          </div>
 
@@ -135,7 +135,7 @@
                               <div class="flex items-center gap-2">
                                    <p class="text-secondary">Total currency balance held by this account.</p>
                                    <button type="button" (click)="toggleCurrencyBalanceHelper()" class="text-gray-400 hover:text-gray-600 pb-2">
-                                        <ng-icon name="heroQuestionMarkCircle" size="14" />
+                                        <ng-icon name="heroInformationCircle" size="14" />
                                    </button>
                               </div>
 
@@ -158,7 +158,7 @@
                          <div class="flex items-center gap-2">
                               <p class="text-secondary">The unique address of the account receiving the check. Select destination from the dropdown or manually enter a new destination.</p>
                               <button type="button" (click)="toggleDestinationHelper()" class="text-gray-400 hover:text-gray-600 pb-2">
-                                   <ng-icon name="heroQuestionMarkCircle" size="14" />
+                                   <ng-icon name="heroInformationCircle" size="14" />
                               </button>
                          </div>
 
@@ -204,7 +204,7 @@
           </div>
 
           <button type="button" (click)="toggleOptionalFieldsHelper()" class="text-gray-400 hover:text-gray-600" title="Include option fields in transaction">
-               <ng-icon name="heroQuestionMarkCircle" size="14"></ng-icon>
+               <ng-icon name="heroInformationCircle" size="14"></ng-icon>
           </button>
      </div>
 

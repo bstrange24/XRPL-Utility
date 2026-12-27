@@ -9,7 +9,7 @@ import { AmmUtilsService } from '../../../../services/amm/amm-utils/amm-utils.se
 import { LUCIDE_ICONS, LucideIconProvider, icons } from 'lucide-angular';
 import { NgIcon } from '@ng-icons/core';
 import { provideIcons } from '@ng-icons/core';
-import { heroArrowsRightLeft, heroBanknotes, heroQuestionMarkCircle } from '@ng-icons/heroicons/outline';
+import { heroArrowsRightLeft, heroBanknotes, heroInformationCircle } from '@ng-icons/heroicons/outline';
 
 /* ==================== STUBS ==================== */
 
@@ -51,7 +51,7 @@ describe('WithdrawlAmmComponent', () => {
      beforeEach(async () => {
           await TestBed.configureTestingModule({
                imports: [WithdrawlAmmComponent, FormsModule, NgIcon],
-               providers: [{ provide: AmmStoreService, useClass: MockAmmStore }, { provide: AmmUtilsService, useClass: MockAmmUtils }, { provide: LUCIDE_ICONS, useValue: new LucideIconProvider(icons), multi: true }, provideIcons({ heroArrowsRightLeft, heroBanknotes, heroQuestionMarkCircle })],
+               providers: [{ provide: AmmStoreService, useClass: MockAmmStore }, { provide: AmmUtilsService, useClass: MockAmmUtils }, { provide: LUCIDE_ICONS, useValue: new LucideIconProvider(icons), multi: true }, provideIcons({ heroArrowsRightLeft, heroBanknotes, heroInformationCircle })],
           })
                .overrideComponent(WithdrawlAmmComponent, {
                     set: {
@@ -127,7 +127,7 @@ describe('WithdrawlAmmComponent', () => {
           it('should render the LP Token Balance helper toggle button', () => {
                const buttons = fixture.nativeElement.querySelectorAll('button[type="button"]');
                expect(buttons.length).toBeGreaterThanOrEqual(1);
-               expect(buttons[0].querySelector('ng-icon[name="heroQuestionMarkCircle"]')).toBeTruthy();
+               expect(buttons[0].querySelector('ng-icon[name="heroInformationCircle"]')).toBeTruthy();
           });
 
           it('should call toggleLpTokenBalanceHelper when the toggle is clicked', () => {
@@ -186,7 +186,7 @@ describe('WithdrawlAmmComponent', () => {
           it('should render the LP Tokens to Withdraw helper toggle button', () => {
                const buttons = fixture.nativeElement.querySelectorAll('button[type="button"]');
                expect(buttons.length).toBeGreaterThanOrEqual(2);
-               expect(buttons[1].querySelector('ng-icon[name="heroQuestionMarkCircle"]')).toBeTruthy();
+               expect(buttons[1].querySelector('ng-icon[name="heroInformationCircle"]')).toBeTruthy();
           });
 
           it('should call toggleLpWithdrawHelper when the toggle is clicked', () => {

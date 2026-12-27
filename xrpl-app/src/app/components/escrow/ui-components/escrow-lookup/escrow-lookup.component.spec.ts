@@ -8,7 +8,7 @@ import { EscrowStoreService } from '../../../../services/escrow/escrow-store/esc
 import { LUCIDE_ICONS, LucideIconProvider, icons } from 'lucide-angular';
 import { NgIcon } from '@ng-icons/core';
 import { provideIcons } from '@ng-icons/core';
-import { heroQuestionMarkCircle } from '@ng-icons/heroicons/outline';
+import { heroInformationCircle } from '@ng-icons/heroicons/outline';
 
 /* ==================== STUBS ==================== */
 
@@ -60,7 +60,7 @@ describe('EscrowLookupComponent', () => {
                providers: [
                     { provide: EscrowStoreService, useValue: store },
                     { provide: LUCIDE_ICONS, useValue: new LucideIconProvider(icons), multi: true },
-                    provideIcons({ heroQuestionMarkCircle }),
+                    provideIcons({ heroInformationCircle }),
                ],
           })
                .overrideComponent(EscrowLookupComponent, {
@@ -126,7 +126,7 @@ describe('EscrowLookupComponent', () => {
           it('should render the question-mark toggle button', () => {
                const buttons = fixture.nativeElement.querySelectorAll('button[type="button"]');
                const toggles = Array.from(buttons).filter((b: any) =>
-                    b.querySelector('ng-icon[name="heroQuestionMarkCircle"]')
+                    b.querySelector('ng-icon[name="heroInformationCircle"]')
                );
                expect(toggles.length).toBeGreaterThanOrEqual(1);
           });
@@ -135,7 +135,7 @@ describe('EscrowLookupComponent', () => {
                spyOn(component, 'toggleLookupHelper');
                const buttons = fixture.nativeElement.querySelectorAll('button[type="button"]');
                const toggles = Array.from(buttons).filter((b: any) =>
-                    b.querySelector('ng-icon[name="heroQuestionMarkCircle"]')
+                    b.querySelector('ng-icon[name="heroInformationCircle"]')
                );
                (toggles[0] as HTMLButtonElement).click();
                expect(component.toggleLookupHelper).toHaveBeenCalled();

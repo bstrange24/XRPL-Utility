@@ -574,13 +574,13 @@ describe('AccountDeleteFormComponent (template)', () => {
           });
 
           it('should render the destination helper toggle button with question mark icon', () => {
-               const icon = fixture.nativeElement.querySelector('ng-icon[name="heroQuestionMarkCircle"]');
+               const icon = fixture.nativeElement.querySelector('ng-icon[name="heroInformationCircle"]');
                expect(icon).toBeTruthy();
           });
 
           it('should call toggleDestinationHelper when the helper toggle is clicked', () => {
                spyOn(component, 'toggleDestinationHelper');
-               const btn: HTMLButtonElement = Array.from(fixture.nativeElement.querySelectorAll('button')).find((b: any) => b.querySelector('ng-icon[name="heroQuestionMarkCircle"]')) as HTMLButtonElement;
+               const btn: HTMLButtonElement = Array.from(fixture.nativeElement.querySelectorAll('button')).find((b: any) => b.querySelector('ng-icon[name="heroInformationCircle"]')) as HTMLButtonElement;
                btn.click();
                expect(component.toggleDestinationHelper).toHaveBeenCalled();
           });
@@ -764,7 +764,7 @@ describe('AccountDeleteFormComponent (template)', () => {
           it('should render the optional-fields helper toggle button', () => {
                const btn: HTMLButtonElement = Array.from(fixture.nativeElement.querySelectorAll('button')).find((b: any) => b.getAttribute('title') === 'Include option fields in transaction') as HTMLButtonElement;
                expect(btn).toBeTruthy();
-               expect(btn.querySelector('ng-icon[name="heroQuestionMarkCircle"]')).toBeTruthy();
+               expect(btn.querySelector('ng-icon[name="heroInformationCircle"]')).toBeTruthy();
           });
 
           it('should call toggleOptionalFieldsHelper when the helper toggle is clicked', () => {

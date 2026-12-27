@@ -8,7 +8,7 @@ import { LoanStoreService } from '../../../../services/loan/loan-store/loan-stor
 import { LUCIDE_ICONS, LucideIconProvider, icons } from 'lucide-angular';
 import { NgIcon } from '@ng-icons/core';
 import { provideIcons } from '@ng-icons/core';
-import { heroQuestionMarkCircle, heroCheckCircle, heroExclamationTriangle, heroExclamationCircle, heroXCircle, heroInformationCircle } from '@ng-icons/heroicons/outline';
+import { heroInformationCircle, heroCheckCircle, heroExclamationTriangle, heroExclamationCircle, heroXCircle, heroInformationCircle } from '@ng-icons/heroicons/outline';
 
 /* ==================== STUBS ==================== */
 
@@ -65,7 +65,7 @@ describe('LoanImpairComponent', () => {
                     { provide: LoanStoreService, useValue: loanStoreService },
                     { provide: LUCIDE_ICONS, useValue: new LucideIconProvider(icons), multi: true },
                     provideIcons({
-                         heroQuestionMarkCircle,
+                         heroInformationCircle,
                          heroCheckCircle,
                          heroExclamationTriangle,
                          heroExclamationCircle,
@@ -131,14 +131,14 @@ describe('LoanImpairComponent', () => {
           });
 
           it('should render the question-mark toggle button', () => {
-               const icons = fixture.nativeElement.querySelectorAll('ng-icon[name="heroQuestionMarkCircle"]');
+               const icons = fixture.nativeElement.querySelectorAll('ng-icon[name="heroInformationCircle"]');
                expect(icons.length).toBeGreaterThanOrEqual(1);
           });
 
           it('should call toggleLoanSelectorHelper when the toggle is clicked', () => {
                spyOn(component, 'toggleLoanSelectorHelper');
                const buttons = fixture.nativeElement.querySelectorAll('button[type="button"]');
-               const toggles = Array.from(buttons).filter((b: any) => b.querySelector('ng-icon[name="heroQuestionMarkCircle"]'));
+               const toggles = Array.from(buttons).filter((b: any) => b.querySelector('ng-icon[name="heroInformationCircle"]'));
                (toggles[0] as HTMLButtonElement).click();
                expect(component.toggleLoanSelectorHelper).toHaveBeenCalled();
           });

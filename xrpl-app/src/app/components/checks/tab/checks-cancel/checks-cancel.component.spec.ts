@@ -8,7 +8,7 @@ import { SelectItem } from '../../../shared/ui-components/select-search-dropdown
 import { LUCIDE_ICONS, LucideIconProvider, icons } from 'lucide-angular';
 import { NgIcon } from '@ng-icons/core';
 import { provideIcons } from '@ng-icons/core';
-import { heroQuestionMarkCircle } from '@ng-icons/heroicons/outline';
+import { heroInformationCircle } from '@ng-icons/heroicons/outline';
 
 /* ==================== STUBS ==================== */
 
@@ -76,7 +76,7 @@ describe('ChecksCancelComponent', () => {
 
           await TestBed.configureTestingModule({
                imports: [ChecksCancelComponent, NgIcon],
-               providers: [{ provide: ChecksTransactionViewModelService, useValue: checksTransactionViewModelService }, { provide: LUCIDE_ICONS, useValue: new LucideIconProvider(icons), multi: true }, provideIcons({ heroQuestionMarkCircle })],
+               providers: [{ provide: ChecksTransactionViewModelService, useValue: checksTransactionViewModelService }, { provide: LUCIDE_ICONS, useValue: new LucideIconProvider(icons), multi: true }, provideIcons({ heroInformationCircle })],
           })
                .overrideComponent(ChecksCancelComponent, {
                     set: {
@@ -286,7 +286,7 @@ describe('ChecksCancelComponent', () => {
           it('should render the check selector helper toggle button', () => {
                const buttons = fixture.nativeElement.querySelectorAll('button[type="button"]');
                expect(buttons.length).toBeGreaterThanOrEqual(1);
-               expect(buttons[0].querySelector('ng-icon[name="heroQuestionMarkCircle"]')).toBeTruthy();
+               expect(buttons[0].querySelector('ng-icon[name="heroInformationCircle"]')).toBeTruthy();
           });
 
           it('should call toggleCheckSelectorHelper when the toggle is clicked', () => {

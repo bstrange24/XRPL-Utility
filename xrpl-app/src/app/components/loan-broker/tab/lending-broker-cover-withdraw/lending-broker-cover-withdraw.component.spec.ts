@@ -98,14 +98,14 @@ describe('LendingBrokerCoverWithdrawComponent', () => {
           });
 
           it('should render the question-mark toggle button', () => {
-               const icons = fixture.nativeElement.querySelectorAll('ng-icon[name="heroQuestionMarkCircle"]');
+               const icons = fixture.nativeElement.querySelectorAll('ng-icon[name="heroInformationCircle"]');
                expect(icons.length).toBeGreaterThanOrEqual(1);
           });
 
           it('should call toggleBrokerSelectorHelper when the toggle is clicked', () => {
                spyOn(component, 'toggleBrokerSelectorHelper');
                const buttons = fixture.nativeElement.querySelectorAll('button[type="button"]');
-               const toggles = Array.from(buttons).filter((b: any) => b.querySelector('ng-icon[name="heroQuestionMarkCircle"]'));
+               const toggles = Array.from(buttons).filter((b: any) => b.querySelector('ng-icon[name="heroInformationCircle"]'));
                (toggles[0] as HTMLButtonElement).click();
                expect(component.toggleBrokerSelectorHelper).toHaveBeenCalled();
           });
@@ -365,7 +365,7 @@ describe('LendingBrokerCoverWithdrawComponent', () => {
           it('should call toggleAmountHelper when the amount toggle is clicked', () => {
                spyOn(component, 'toggleAmountHelper');
                const buttons = fixture.nativeElement.querySelectorAll('button[type="button"]');
-               const toggles = Array.from(buttons).filter((b: any) => b.querySelector('ng-icon[name="heroQuestionMarkCircle"]'));
+               const toggles = Array.from(buttons).filter((b: any) => b.querySelector('ng-icon[name="heroInformationCircle"]'));
                (toggles[1] as HTMLButtonElement).click();
                expect(component.toggleAmountHelper).toHaveBeenCalled();
           });
@@ -479,7 +479,7 @@ describe('LendingBrokerCoverWithdrawComponent', () => {
           it('should call toggleDestinationHelper when the destination toggle is clicked', () => {
                spyOn(component, 'toggleDestinationHelper');
                const buttons = fixture.nativeElement.querySelectorAll('button[type="button"]');
-               const toggles = Array.from(buttons).filter((b: any) => b.querySelector('ng-icon[name="heroQuestionMarkCircle"]'));
+               const toggles = Array.from(buttons).filter((b: any) => b.querySelector('ng-icon[name="heroInformationCircle"]'));
                (toggles[2] as HTMLButtonElement).click();
                expect(component.toggleDestinationHelper).toHaveBeenCalled();
           });
@@ -546,7 +546,7 @@ describe('LendingBrokerCoverWithdrawComponent', () => {
           it('should call toggleDestinationTagHelper when the destination tag toggle is clicked', () => {
                spyOn(component, 'toggleDestinationTagHelper');
                const buttons = fixture.nativeElement.querySelectorAll('button[type="button"]');
-               const toggles = Array.from(buttons).filter((b: any) => b.querySelector('ng-icon[name="heroQuestionMarkCircle"]'));
+               const toggles = Array.from(buttons).filter((b: any) => b.querySelector('ng-icon[name="heroInformationCircle"]'));
                (toggles[3] as HTMLButtonElement).click();
                expect(component.toggleDestinationTagHelper).toHaveBeenCalled();
           });

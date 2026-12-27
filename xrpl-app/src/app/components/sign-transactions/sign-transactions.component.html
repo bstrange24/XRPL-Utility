@@ -28,7 +28,7 @@
                                    <div class="flex items-center gap-2">
                                         <p class="mb-3 text-xs text-gray-500">Select a transaction type to sign and submit.</p>
                                         <button type="button" (click)="toggleTransactionDetailsHelper()" class="text-gray-400 hover:text-gray-600 pb-2">
-                                             <ng-icon name="heroQuestionMarkCircle" size="14" />
+                                             <ng-icon name="heroInformationCircle" size="14" />
                                         </button>
                                    </div>
                                    <app-select-search-dropdown [showClearButton]="false" [items]="signTransactionUtilService.transactionTypeItems()" [value]="selectedTransactionItem()" (valueChange)="onTransactionSelected($event)" [showSecondaryInInput]="false" placeholder="Search transaction type..." emptyMessage="No transaction types available" />

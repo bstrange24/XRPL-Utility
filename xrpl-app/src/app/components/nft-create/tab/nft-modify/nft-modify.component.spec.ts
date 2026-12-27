@@ -25,7 +25,7 @@ import { ThemeService } from '../../../../services/utils/theme/theme.service';
 import { LUCIDE_ICONS, LucideIconProvider, icons } from 'lucide-angular';
 import { NgIcon } from '@ng-icons/core';
 import { provideIcons } from '@ng-icons/core';
-import { heroQuestionMarkCircle, heroExclamationTriangle } from '@ng-icons/heroicons/outline';
+import { heroInformationCircle, heroExclamationTriangle } from '@ng-icons/heroicons/outline';
 
 /* ==================== STUBS ==================== */
 
@@ -212,7 +212,7 @@ describe('NftModifyComponent', () => {
                     { provide: NftModifyValidatorService, useValue: nftModifyValidatorService },
                     { provide: ThemeService, useValue: themeService },
                     { provide: LUCIDE_ICONS, useValue: new LucideIconProvider(icons), multi: true },
-                    provideIcons({ heroQuestionMarkCircle, heroExclamationTriangle }),
+                    provideIcons({ heroInformationCircle, heroExclamationTriangle }),
                ],
           })
                .overrideComponent(NftModifyComponent, {
@@ -409,14 +409,14 @@ describe('NftModifyComponent', () => {
           });
 
           it('should render the question-mark toggle button', () => {
-               const icons = fixture.nativeElement.querySelectorAll('ng-icon[name="heroQuestionMarkCircle"]');
+               const icons = fixture.nativeElement.querySelectorAll('ng-icon[name="heroInformationCircle"]');
                expect(icons.length).toBeGreaterThanOrEqual(1);
           });
 
           it('should call toggleUpdateNftHelper when the toggle is clicked', () => {
                spyOn(component, 'toggleUpdateNftHelper');
                const buttons = fixture.nativeElement.querySelectorAll('button[type="button"]');
-               const toggles = Array.from(buttons).filter((b: any) => b.querySelector('ng-icon[name="heroQuestionMarkCircle"]'));
+               const toggles = Array.from(buttons).filter((b: any) => b.querySelector('ng-icon[name="heroInformationCircle"]'));
                (toggles[0] as HTMLButtonElement).click();
                expect(component.toggleUpdateNftHelper).toHaveBeenCalled();
           });
@@ -508,7 +508,7 @@ describe('NftModifyComponent', () => {
           it('should call toggleUriHelper when the URI toggle is clicked', () => {
                spyOn(component, 'toggleUriHelper');
                const buttons = fixture.nativeElement.querySelectorAll('button[type="button"]');
-               const toggles = Array.from(buttons).filter((b: any) => b.querySelector('ng-icon[name="heroQuestionMarkCircle"]'));
+               const toggles = Array.from(buttons).filter((b: any) => b.querySelector('ng-icon[name="heroInformationCircle"]'));
                (toggles[1] as HTMLButtonElement).click();
                expect(component.toggleUriHelper).toHaveBeenCalled();
           });
@@ -597,7 +597,7 @@ describe('NftModifyComponent', () => {
           it('should call toggleNftOwnerHelper when the owner toggle is clicked', () => {
                spyOn(component, 'toggleNftOwnerHelper');
                const buttons = fixture.nativeElement.querySelectorAll('button[type="button"]');
-               const toggles = Array.from(buttons).filter((b: any) => b.querySelector('ng-icon[name="heroQuestionMarkCircle"]'));
+               const toggles = Array.from(buttons).filter((b: any) => b.querySelector('ng-icon[name="heroInformationCircle"]'));
                (toggles[2] as HTMLButtonElement).click();
                expect(component.toggleNftOwnerHelper).toHaveBeenCalled();
           });

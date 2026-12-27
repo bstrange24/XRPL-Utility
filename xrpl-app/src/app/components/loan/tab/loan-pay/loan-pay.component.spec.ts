@@ -165,7 +165,7 @@ describe('LendingPayComponent', () => {
           });
 
           it('should render the question-mark toggle button', () => {
-               const icons = fixture.nativeElement.querySelectorAll('ng-icon[name="heroQuestionMarkCircle"]');
+               const icons = fixture.nativeElement.querySelectorAll('ng-icon[name="heroInformationCircle"]');
                expect(icons.length).toBeGreaterThanOrEqual(1);
           });
 
@@ -173,7 +173,7 @@ describe('LendingPayComponent', () => {
                spyOn(component, 'toggleLoanSelectorHelper');
                const buttons = fixture.nativeElement.querySelectorAll('button[type="button"]');
                const toggles = Array.from(buttons).filter((b: any) =>
-                    b.querySelector('ng-icon[name="heroQuestionMarkCircle"]')
+                    b.querySelector('ng-icon[name="heroInformationCircle"]')
                );
                (toggles[0] as HTMLButtonElement).click();
                expect(component.toggleLoanSelectorHelper).toHaveBeenCalled();
@@ -578,7 +578,7 @@ describe('LendingPayComponent', () => {
           it('should render the amount helper toggle button', () => {
                const buttons = fixture.nativeElement.querySelectorAll('button[type="button"]');
                const toggles = Array.from(buttons).filter((b: any) =>
-                    b.querySelector('ng-icon[name="heroQuestionMarkCircle"]')
+                    b.querySelector('ng-icon[name="heroInformationCircle"]')
                );
                expect(toggles.length).toBeGreaterThanOrEqual(2);
           });
@@ -587,7 +587,7 @@ describe('LendingPayComponent', () => {
                spyOn(component, 'toggleAmountHelper');
                const buttons = fixture.nativeElement.querySelectorAll('button[type="button"]');
                const toggles = Array.from(buttons).filter((b: any) =>
-                    b.querySelector('ng-icon[name="heroQuestionMarkCircle"]')
+                    b.querySelector('ng-icon[name="heroInformationCircle"]')
                );
                (toggles[1] as HTMLButtonElement).click();
                expect(component.toggleAmountHelper).toHaveBeenCalled();

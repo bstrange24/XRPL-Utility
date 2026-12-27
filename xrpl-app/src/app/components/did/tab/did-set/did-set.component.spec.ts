@@ -5,7 +5,7 @@ import { By } from '@angular/platform-browser';
 import { DidSetComponent } from './did-set.component';
 import { NgIcon } from '@ng-icons/core';
 import { provideIcons } from '@ng-icons/core';
-import { heroSparkles, heroClipboardDocumentList, heroTrash, heroQuestionMarkCircle, heroExclamationTriangle, heroCheck } from '@ng-icons/heroicons/outline';
+import { heroSparkles, heroClipboardDocumentList, heroTrash, heroInformationCircle, heroExclamationTriangle, heroCheck } from '@ng-icons/heroicons/outline';
 import { LUCIDE_ICONS, LucideIconProvider, icons } from 'lucide-angular';
 
 /* ==================== STUBS ==================== */
@@ -47,7 +47,7 @@ describe('DidSetComponent', () => {
                          heroSparkles,
                          heroClipboardDocumentList,
                          heroTrash,
-                         heroQuestionMarkCircle,
+                         heroInformationCircle,
                          heroExclamationTriangle,
                          heroCheck,
                     }),
@@ -150,14 +150,14 @@ describe('DidSetComponent', () => {
           });
 
           it('should render the question-mark toggle button for DID Document', () => {
-               const icons = fixture.nativeElement.querySelectorAll('ng-icon[name="heroQuestionMarkCircle"]');
+               const icons = fixture.nativeElement.querySelectorAll('ng-icon[name="heroInformationCircle"]');
                expect(icons.length).toBeGreaterThanOrEqual(3);
           });
 
           it('should call toggleDidDocumentHelper when the DID Document toggle is clicked', () => {
                spyOn(component, 'toggleDidDocumentHelper');
                const buttons = fixture.nativeElement.querySelectorAll('button[type="button"]');
-               const toggles = Array.from(buttons).filter((b: any) => b.querySelector('ng-icon[name="heroQuestionMarkCircle"]'));
+               const toggles = Array.from(buttons).filter((b: any) => b.querySelector('ng-icon[name="heroInformationCircle"]'));
                (toggles[0] as HTMLButtonElement).click();
                expect(component.toggleDidDocumentHelper).toHaveBeenCalled();
           });
@@ -242,7 +242,7 @@ describe('DidSetComponent', () => {
           it('should call toggleUriDataHelper when the URI Data toggle is clicked', () => {
                spyOn(component, 'toggleUriDataHelper');
                const buttons = fixture.nativeElement.querySelectorAll('button[type="button"]');
-               const toggles = Array.from(buttons).filter((b: any) => b.querySelector('ng-icon[name="heroQuestionMarkCircle"]'));
+               const toggles = Array.from(buttons).filter((b: any) => b.querySelector('ng-icon[name="heroInformationCircle"]'));
                (toggles[1] as HTMLButtonElement).click();
                expect(component.toggleUriDataHelper).toHaveBeenCalled();
           });
@@ -318,7 +318,7 @@ describe('DidSetComponent', () => {
           it('should call toggleDidDataHelper when the DID Data toggle is clicked', () => {
                spyOn(component, 'toggleDidDataHelper');
                const buttons = fixture.nativeElement.querySelectorAll('button[type="button"]');
-               const toggles = Array.from(buttons).filter((b: any) => b.querySelector('ng-icon[name="heroQuestionMarkCircle"]'));
+               const toggles = Array.from(buttons).filter((b: any) => b.querySelector('ng-icon[name="heroInformationCircle"]'));
                (toggles[2] as HTMLButtonElement).click();
                expect(component.toggleDidDataHelper).toHaveBeenCalled();
           });
