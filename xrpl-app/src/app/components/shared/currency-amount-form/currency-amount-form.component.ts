@@ -8,10 +8,11 @@ import { UtilsService } from '../../../services/utils/util-service/utils.service
 import { AmountValidatorService } from '../../../services/shared/validators/amount-validator/amount-validator.service';
 import { NgIcon } from '@ng-icons/core';
 import { AppConstants } from '../../../core/app.constants';
+import { WarningMessageComponent } from '../ui-components/warning-message/warning-message.component';
 
 @Component({
      selector: 'app-currency-amount-form',
-     imports: [FormsModule, SelectSearchDropdownComponent, NgIcon, LucideAngularModule, FocusBorderDirective, FieldHelperComponent],
+     imports: [FormsModule, SelectSearchDropdownComponent, NgIcon, LucideAngularModule, FocusBorderDirective, FieldHelperComponent, WarningMessageComponent],
      templateUrl: './currency-amount-form.component.html',
      styleUrl: './currency-amount-form.component.css',
      changeDetection: ChangeDetectionStrategy.OnPush,

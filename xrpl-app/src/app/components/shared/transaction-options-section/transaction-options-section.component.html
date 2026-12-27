@@ -423,13 +423,13 @@
                               <app-input-icons [isValid]="!invoiceIdValidatorService.hasInvalidInvoiceId() && invoiceId !== null && invoiceId !== undefined && invoiceId.length > 0" [isInvalid]="invoiceIdValidatorService.hasInvalidInvoiceId() && invoiceId !== null && invoiceId !== undefined && invoiceId.length > 0" [showClear]="!!xrplTxOptionsStore.invoiceId()" (clear)="xrplTxOptionsStore.setField('invoiceId', '')" />
                          </div>
                     </div>
-                    <div class="space-y-2">
+                    <!-- <div class="space-y-2">
                          <label for="sendDomId" class="label-primary">Domain ID</label>
                          <p class="text-secondary">Select a Permissioned Domain owned by the selected account.</p>
                          <div class="relative">
                               <app-select-search-dropdown [items]="permissionedDomainItems()" [value]="selectedPermissionedDomainItem()" (valueChange)="onPermissionedDomainSelected($event)" placeholder="Select a Permissioned Domain ID..." emptyMessage="No Permissioned Domains found for this account" />
                          </div>
-                    </div>
+                    </div> -->
                </div>
 
                <div class="space-y-2">

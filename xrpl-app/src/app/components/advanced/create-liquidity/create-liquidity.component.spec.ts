@@ -24,6 +24,40 @@ describe('CreateLiquidityComponent', () => {
           expect(component.net).toBe('devnet');
           expect(component.netPreset).toBe('devnet');
           expect(component.steps).toBe(5);
+          expect(component.offerFlag).toBe('passive');
+     });
+
+     it('should require a Domain ID for Hybrid offers', async () => {
+          component.currency = 'USD';
+          component.recipients = ['hot', 'warm', 'cold'];
+          component.offerFlag = 'hybrid';
+          component.domainId = '';
+
+          await component.run();
+
+          expect(component.error()).toBe('Domain ID is required for Hybrid offers.');
+     });
+
+     it('should include the selected offer flag and Domain ID in the request', async () => {
+          component.currency = 'USD';
+          component.recipients = ['hot', 'warm', 'cold'];
+          component.buy = true;
+          component.sell = true;
+          component.offerFlag = 'hybrid';
+          component.domainId = 'ABCDEF1234';
+          const fetchSpy = spyOn(window, 'fetch').and.resolveTo(new Response(JSON.stringify({ error: 'stop' }), {
+               status: 500,
+               headers: { 'Content-Type': 'application/json' },
+          }));
+
+          await component.run();
+
+          const request = fetchSpy.calls.mostRecent().args[1] as RequestInit;
+          const body = JSON.parse(String(request.body));
+          expect(body.offerFlag).toBe('hybrid');
+          expect(body.domainId).toBe('ABCDEF1234');
+          expect(body.buy).toBeTrue();
+          expect(body.sell).toBeTrue();
      });
 
      it('should close suggestions on outside document clicks', () => {

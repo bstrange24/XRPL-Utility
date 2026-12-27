@@ -158,47 +158,20 @@ export class NftTransactionOrchestrator extends PerformanceBaseComponent {
 
                if (type === 'createNft' && nftCount > 1) {
                     const innerTransactions: xrpl.Transaction[] = [];
-                    if (nft.enableSellOnNftCreation) {
-                         const ticketSequences = this.getAvailableTicketSequences(txOptions, env);
-                         if (ticketSequences.length < nftCount) {
-                              return {
-                                   success: false,
-                                   error: `This mint batch needs ${nftCount} available Tickets. Create or select ${nftCount} Tickets before minting NFTs with sell offers.`,
-                              };
-                         }
-
-                         for (let index = 0; index < nftCount; index++) {
-                              const ticketSequence = Number(ticketSequences[index]);
-                              const innerMint = meta.buildTx({ orchestrator: this, env, wallet, nft, currency });
-                              delete (innerMint as any).Account;
-                              delete (innerMint as any).Fee;
-                              delete (innerMint as any).Sequence;
-                              delete (innerMint as any).LastLedgerSequence;
-                              delete (innerMint as any).SigningPubKey;
-                              delete (innerMint as any).TxnSignature;
-                              delete (innerMint as any).Signers;
-                              delete (innerMint as any).BatchSigners;
-                              (innerMint as any).Sequence = 0;
-                              (innerMint as any).TicketSequence = ticketSequence;
-                              innerTransactions.push(innerMint);
-                         }
-                    } else {
-                         for (let index = 0; index < nftCount; index++) {
-                              const innerTx = meta.buildTx({ orchestrator: this, env, wallet, nft, currency });
-                              await this.transactionOptionalFieldsService.setTxOptionalFields(client, innerTx, wallet, config.nft, type, txOptions);
-                              delete (innerTx as any).Account;
-                              delete (innerTx as any).Fee;
-                              delete (innerTx as any).Sequence;
-                              delete (innerTx as any).Amount;
-                              delete (innerTx as any).TicketSequence;
-                              delete (innerTx as any).LastLedgerSequence;
-                              delete (innerTx as any).SigningPubKey;
-                              delete (innerTx as any).TxnSignature;
-                              delete (innerTx as any).Signers;
-                              delete (innerTx as any).BatchSigners;
-                              (innerTx as any).Sequence = accountSequence + index + 1;
-                              innerTransactions.push(innerTx);
-                         }
+                    for (let index = 0; index < nftCount; index++) {
+                         const innerTx = meta.buildTx({ orchestrator: this, env, wallet, nft, currency });
+                         await this.transactionOptionalFieldsService.setTxOptionalFields(client, innerTx, wallet, config.nft, type, txOptions);
+                         delete (innerTx as any).Account;
+                         delete (innerTx as any).Fee;
+                         delete (innerTx as any).Sequence;
+                         delete (innerTx as any).TicketSequence;
+                         delete (innerTx as any).LastLedgerSequence;
+                         delete (innerTx as any).SigningPubKey;
+                         delete (innerTx as any).TxnSignature;
+                         delete (innerTx as any).Signers;
+                         delete (innerTx as any).BatchSigners;
+                         (innerTx as any).Sequence = accountSequence + index + 1;
+                         innerTransactions.push(innerTx);
                     }
 
                     tx = createBatchTransaction(
@@ -210,9 +183,6 @@ export class NftTransactionOrchestrator extends PerformanceBaseComponent {
                          nftCount,
                          sellOffersEnabled: nft.enableSellOnNftCreation,
                          batchMode: nft.batchMode,
-                         ticketSequences: innerTransactions
-                              .filter((inner: any) => inner.TransactionType === 'NFTokenMint')
-                              .map((inner: any) => inner.TicketSequence),
                          innerTransactions,
                     });
                } else if (type === 'burnNft') {
@@ -379,21 +349,6 @@ export class NftTransactionOrchestrator extends PerformanceBaseComponent {
           } finally {
                this.txUiService.resetCurrentStepToIdle();
           }
-     }
-
-     private getAvailableTicketSequences(txOptions: any, env: any): number[] {
-          const selected = [
-               ...(txOptions?.selectedTickets ?? []),
-               ...(txOptions?.selectedTicketSequences ?? []),
-               ...(txOptions?.allTicketsForWallet ?? []),
-          ].map(value => Number(value)).filter(value => Number.isInteger(value) && value > 0);
-
-          const accountTickets = (env?.accountObjects?.result?.account_objects ?? [])
-               .filter((object: any) => object?.LedgerEntryType === 'Ticket')
-               .map((object: any) => Number(object.TicketSequence))
-               .filter((value: number) => Number.isInteger(value) && value > 0);
-
-          return [...new Set([...selected, ...accountTickets])].sort((a, b) => a - b);
      }
 
      handleSimulationSuccess(type: NftCreateTxType, nft: any, hash?: string) {

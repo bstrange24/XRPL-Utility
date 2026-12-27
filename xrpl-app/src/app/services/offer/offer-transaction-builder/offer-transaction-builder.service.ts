@@ -68,6 +68,14 @@ export class OfferTransactionBuilderService {
                flags |= OfferCreateFlags.tfPassive;
           }
 
+          if (offer.isHybrid) {
+               if (!offer.domainId?.trim()) {
+                    throw new Error('Hybrid offers require a Permissioned Domain ID.');
+               }
+
+               flags |= OfferCreateFlags.tfHybrid;
+          }
+
           const tx: xrpl.OfferCreate & { DomainID?: string } = {
                TransactionType: 'OfferCreate',
                Account: wallet.classicAddress,

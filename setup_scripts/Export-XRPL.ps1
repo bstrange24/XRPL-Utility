@@ -2,7 +2,7 @@
 # XRPL-Utility Project Exporter
 # ============================================
 
-$SourceFolder = "C:\Users\SHOWHEY\Documents\BILLY\Xrpl-Util\XRPL-Utility"
+$SourceFolder = "C:\app\Modern XRPL App\XRPL-Utility\"
 
 $OutputFile = Join-Path $env:USERPROFILE "Desktop\XRPL-Utility-Source.txt"
 

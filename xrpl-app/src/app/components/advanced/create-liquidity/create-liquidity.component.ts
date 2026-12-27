@@ -6,6 +6,7 @@ import { SelectItem } from '../../shared/ui-components/select-search-dropdown/se
 import { WalletManagerService } from '../../../services/wallets/manager/wallet-manager.service';
 
 type SeedRole = 'buyer' | 'seller' | 'issuer';
+type LiquidityOfferFlag = 'passive' | 'fillOrKill' | 'immediateOrCancel' | 'hybrid';
 
 @Component({
      selector: 'app-create-liquidity',
@@ -72,8 +73,17 @@ export class CreateLiquidityComponent {
      report = false;
      reportFormat = 'table';
      reportDepth = 15;
+     offerFlag: LiquidityOfferFlag = 'passive';
+     domainId = '';
      dryRun = false;
      help = false;
+
+     readonly offerFlags: ReadonlyArray<{ value: LiquidityOfferFlag; label: string; description: string }> = [
+          { value: 'passive', label: 'Passive', description: 'Avoid consuming exact-price matches.' },
+          { value: 'fillOrKill', label: 'Fill Or Kill', description: 'Only create offers that can fill completely.' },
+          { value: 'immediateOrCancel', label: 'Immediate Or Cancel', description: 'Match immediately without leaving an offer.' },
+          { value: 'hybrid', label: 'Hybrid', description: 'Place offers in both a Permissioned Domain and the open order book.' },
+     ];
 
      readonly running = signal(false);
      readonly output = signal('');
@@ -243,6 +253,10 @@ export class CreateLiquidityComponent {
                this.error.set('Buyer, Seller, and Issuer seeds are required.');
                return;
           }
+          if (this.offerFlag === 'hybrid' && !this.domainId.trim()) {
+               this.error.set('Domain ID is required for Hybrid offers.');
+               return;
+          }
 
           this.running.set(true);
           try {
@@ -271,6 +285,8 @@ export class CreateLiquidityComponent {
                          report: this.report,
                          reportFormat: this.reportFormat,
                          reportDepth: this.reportDepth,
+                         offerFlag: this.offerFlag,
+                         domainId: this.offerFlag === 'hybrid' ? this.domainId.trim() : '',
                          'dry-run': this.dryRun,
                          help: this.help,
                     }),

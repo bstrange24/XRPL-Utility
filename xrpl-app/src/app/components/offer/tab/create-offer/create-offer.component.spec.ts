@@ -44,6 +44,8 @@ describe('CreateOfferTabComponent', () => {
                isPassive: signal(false),
                isFillOrKill: signal(false),
                isMarketOrder: signal(false),
+               isHybrid: signal(false),
+               domainId: signal(''),
                insufficientLiquidityWarning: signal(false),
                setField: jasmine.createSpy('setField').and.callFake((field: string, value: any) => {
                     if (field in offerStoreServiceSpy) {
@@ -65,7 +67,9 @@ describe('CreateOfferTabComponent', () => {
                weSpendUserBalance: signal('200'),
           };
 
-          txUiServiceSpy = {};
+          txUiServiceSpy = {
+               wantsOptions: signal(false),
+          };
 
           await TestBed.configureTestingModule({
                imports: [CreateOfferTabComponent],
@@ -219,8 +223,8 @@ describe('CreateOfferTabComponent', () => {
      });
 
      describe('offerFlagsConfig', () => {
-          it('should have three flags configured', () => {
-               expect(component.offerFlagsConfig.length).toBe(3);
+          it('should have four flags configured', () => {
+               expect(component.offerFlagsConfig.length).toBe(4);
           });
 
           it('should have Passive flag', () => {
@@ -240,6 +244,12 @@ describe('CreateOfferTabComponent', () => {
                expect(marketOrderFlag).toBeDefined();
                expect(marketOrderFlag?.title).toBe('Immediate Or Cancel');
           });
+
+          it('should have Hybrid flag', () => {
+               const hybridFlag = component.offerFlagsConfig.find(f => f.key === 'isHybrid');
+               expect(hybridFlag).toBeDefined();
+               expect(hybridFlag?.title).toBe('Hybrid');
+          });
      });
 
      describe('selectFlag', () => {
@@ -248,6 +258,7 @@ describe('CreateOfferTabComponent', () => {
                offerStoreServiceSpy.isPassive.set(false);
                offerStoreServiceSpy.isFillOrKill.set(false);
                offerStoreServiceSpy.isMarketOrder.set(false);
+               offerStoreServiceSpy.isHybrid.set(false);
                offerStoreServiceSpy.setField.calls.reset();
           });
 
@@ -276,6 +287,15 @@ describe('CreateOfferTabComponent', () => {
                expect(offerStoreServiceSpy.setField).toHaveBeenCalledWith('isFillOrKill', false);
                expect(offerStoreServiceSpy.setField).toHaveBeenCalledWith('isMarketOrder', false);
                expect(offerStoreServiceSpy.setField).toHaveBeenCalledWith('isMarketOrder', true);
+          });
+
+          it('should select Hybrid and expose Permissioned Domain options', () => {
+               component.selectFlag('isHybrid');
+
+               expect(offerStoreServiceSpy.setField).toHaveBeenCalledWith('isHybrid', false);
+               expect(offerStoreServiceSpy.setField).toHaveBeenCalledWith('isHybrid', true);
+               expect(txUiServiceSpy.wantsOptions()).toBeTrue();
+               expect(component.validationErrorMessages()).toContain('Hybrid offers require a Permissioned Domain ID.');
           });
      });
 
@@ -338,6 +358,10 @@ describe('CreateOfferTabComponent', () => {
 
           it('should show isMarketOrder as false by default', () => {
                expect(offerStoreServiceSpy.isMarketOrder()).toBeFalse();
+          });
+
+          it('should show isHybrid as false by default', () => {
+               expect(offerStoreServiceSpy.isHybrid()).toBeFalse();
           });
 
           it('should update flag state when selected', () => {

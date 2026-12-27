@@ -98,6 +98,22 @@ export async function main(
      const doCancel = Boolean(args['cancel'] || args['reset']);
      const reportFormat = String(args['reportFormat'] || 'table').toLowerCase();
      const fundOpt = args['fund'] || false;
+     const offerFlag = String(args['offerFlag'] || 'passive');
+     const domainId = String(args['domainId'] || '').trim();
+
+     const offerFlagValues: Record<string, number> = {
+          passive: xrpl.OfferCreateFlags.tfPassive,
+          fillOrKill: xrpl.OfferCreateFlags.tfFillOrKill,
+          immediateOrCancel: xrpl.OfferCreateFlags.tfImmediateOrCancel,
+          hybrid: xrpl.OfferCreateFlags.tfHybrid,
+     };
+     const offerFlags = offerFlagValues[offerFlag];
+     if (offerFlags === undefined) {
+          throw new Error('--offerFlag must be passive, fillOrKill, immediateOrCancel, or hybrid.');
+     }
+     if (offerFlag === 'hybrid' && !domainId) {
+          throw new Error('--domainId is required when --offerFlag=hybrid.');
+     }
 
      if (!['table', 'json'].includes(reportFormat)) {
           throw new Error('--reportFormat must be table or json.');
@@ -164,14 +180,14 @@ export async function main(
           if (doBuy) {
                const reserveAvailable = await checkReserveRequirement(client, hot, steps);
                console.log(`\n=== Creating ${steps} Buy Offers (XRP → ${CURRENCY}) ===`);
-               buyResults = await createBuyOffers(client, hot, cold, CURRENCY, steps, baseAmount, minPrice, doDryRun, priceRange, reserveAvailable);
+               buyResults = await createBuyOffers(client, hot, cold, CURRENCY, steps, baseAmount, minPrice, doDryRun, priceRange, reserveAvailable, offerFlags, domainId);
                await debugOffers(client, hot, 'HOT (BUY)');
           }
 
           if (doSell) {
                await checkReserveRequirement(client, warm, steps);
                console.log(`\n=== Creating ${steps} Sell Offers (${CURRENCY} → XRP) ===`);
-               sellResults = await createSellOffers(client, warm, cold, CURRENCY, steps, baseAmount, doDryRun, priceRange);
+               sellResults = await createSellOffers(client, warm, cold, CURRENCY, steps, baseAmount, doDryRun, priceRange, offerFlags, domainId);
                await debugOffers(client, warm, 'WARM (SELL)');
           }
 
@@ -218,6 +234,8 @@ Options:
   --report                Generate order-book report
   --reportFormat=table|json
   --reportDepth=15        XRP depth used for liquidity sufficiency
+  --offerFlag=passive|fillOrKill|immediateOrCancel|hybrid
+  --domainId=HEX_ID       Required for Hybrid offers
   --dry-run | --dry       Preview without submitting transactions
   --help
 
@@ -740,6 +758,8 @@ async function createBuyOffers(
      dryRun: boolean,
      priceRange: PriceRange,
      reserveAvailable: number,
+     offerFlags: number,
+     domainId: string,
 ) {
      const { maxBuyPrice, minBuyPrice, minSellPrice } = priceRange;
      const displayCurrency = formatCurrencyCode(currency);
@@ -770,9 +790,10 @@ async function createBuyOffers(
                TransactionType: 'OfferCreate',
                Account: wallet.address,
                Sequence: startingSequence + txs.length,
-               Flags: xrpl.OfferCreateFlags.tfPassive,
+               Flags: offerFlags,
                TakerGets: xrpl.xrpToDrops(xrpAmount.toFixed(6)),
                TakerPays: { currency, issuer: issuer.address, value: tokenAmount.toFixed(6) },
+               ...(offerFlags === xrpl.OfferCreateFlags.tfHybrid ? { DomainID: domainId } : {}),
           });
           preview.push({ '#': index + 1, Status: 'Pending', Token: `${tokenAmount.toFixed(2)} ${displayCurrency}`, Price: price.toFixed(6), XRP: `${xrpAmount.toFixed(6)} XRP` });
      }
@@ -806,6 +827,8 @@ async function createSellOffers(
      baseAmount: number,
      dryRun: boolean,
      priceRange: PriceRange,
+     offerFlags: number,
+     domainId: string,
 ) {
      const { minSellPrice, maxSellPrice, maxBuyPrice } = priceRange;
      const displayCurrency = formatCurrencyCode(currency);
@@ -840,9 +863,10 @@ async function createSellOffers(
                TransactionType: 'OfferCreate',
                Account: wallet.address,
                Sequence: startingSequence + txs.length,
-               Flags: xrpl.OfferCreateFlags.tfPassive,
+               Flags: offerFlags,
                TakerGets: { currency, issuer: issuer.address, value: tokenAmount.toFixed(6) },
                TakerPays: xrpl.xrpToDrops(xrpAmount.toFixed(6)),
+               ...(offerFlags === xrpl.OfferCreateFlags.tfHybrid ? { DomainID: domainId } : {}),
           });
           preview.push({ '#': index + 1, Status: 'Pending', Token: `${tokenAmount.toFixed(2)} ${displayCurrency}`, Price: price.toFixed(6), XRP: `${xrpAmount.toFixed(6)} XRP` });
      }

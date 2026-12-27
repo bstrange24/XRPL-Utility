@@ -14,14 +14,9 @@
 
                          <div class="flex items-center gap-2">
                               <p class="text-secondary">A secondary key that can sign transactions for your account. Useful for daily operations while keeping your master key secure.</p>
-                              <button type="button" (click)="toggleRegularKeyHelper()" class="text-gray-400 hover:text-gray-600 pb-2">
-                                   <ng-icon name="heroQuestionMarkCircle" size="14" />
-                              </button>
                          </div>
                     </div>
                </div>
-
-               <app-field-helper title="Regular Key Configuration" [items]="regularKeyHelperItems" [show]="showRegularKeyHelper" />
 
                <div class="side-by-side-fields">
                     <!-- Regular Key Address -->
@@ -33,6 +28,9 @@
 
                               <div class="flex items-center gap-2">
                                    <p class="text-secondary">The account address to use as your regular key</p>
+                                   <button type="button" (click)="toggleRegularKeyAddressHelper()" class="text-gray-400 hover:text-gray-600 pb-2" aria-label="Regular Key Address help">
+                                        <ng-icon name="heroQuestionMarkCircle" size="14" />
+                                   </button>
                               </div>
 
                               <div class="relative">
@@ -51,6 +49,8 @@
 
                                    <app-input-icons [isValid]="!regularKeyAddressInvalid() && regularKeyAddress !== null && regularKeyAddress !== undefined && regularKeyAddress.trim().length > 0" [isInvalid]="regularKeyAddressInvalid() && regularKeyAddress !== null && regularKeyAddress !== undefined && regularKeyAddress.trim().length > 0" [showClear]="!!accountConfiguratorStoreService.regularKeyAddress()" (clear)="accountConfiguratorStoreService.setField('regularKeyAddress','')" />
                               </div>
+
+                              <app-field-helper title="Regular Key Address" [items]="regularKeyAddressHelperItems" [show]="showRegularKeyAddressHelper" />
                          </div>
                     </div>
 
@@ -62,6 +62,9 @@
 
                               <div class="flex items-center gap-2">
                                    <p class="text-secondary">Family seed (s...) or secret numbers</p>
+                                   <button type="button" (click)="toggleRegularKeySeedHelper()" class="text-gray-400 hover:text-gray-600 pb-2" aria-label="Regular Key Seed help">
+                                        <ng-icon name="heroQuestionMarkCircle" size="14" />
+                                   </button>
                               </div>
 
                               <div class="relative">
@@ -80,6 +83,8 @@
 
                                    <app-input-icons [isValid]="!regularKeySeedInvalid() && regularKeySeed !== null && regularKeySeed !== undefined && regularKeySeed.trim().length > 0" [isInvalid]="regularKeySeedInvalid() && regularKeySeed !== null && regularKeySeed !== undefined && regularKeySeed.trim().length > 0" [showClear]="!!accountConfiguratorStoreService.regularKeySeed()" (clear)="accountConfiguratorStoreService.setField('regularKeySeed','')" />
                               </div>
+
+                              <app-field-helper title="Regular Key Seed" [items]="regularKeySeedHelperItems" [show]="showRegularKeySeedHelper" />
 
                               <!-- Helper text for invalid seed -->
                               @if (regularKeySeedInvalid()) { @if (isMnemonic(accountConfiguratorStoreService.regularKeySeed())) {

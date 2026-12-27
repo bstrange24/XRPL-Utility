@@ -309,28 +309,6 @@ export class CreateNftComponent extends WalletDestinationBase implements OnInit,
                }
           }
 
-          if (currentTab === 'createNft') {
-               const nftCount = Math.min(8, Math.max(1, Number.parseInt(this.nftCreateStoreService.nftCountField() || '1', 10) || 1));
-               if (nftCount > 1 && this.nftCreateStoreService.enableSellOnNftCreation()) {
-                    const accountTickets = (env.accountObjects?.result?.account_objects ?? [])
-                         .filter((object: any) => object?.LedgerEntryType === 'Ticket')
-                         .map((object: any) => Number(object.TicketSequence))
-                         .filter((value: number) => Number.isInteger(value) && value > 0);
-                    const availableTicketCount = new Set([...accountTickets, ...this.xrplTxOptionsStore.allTicketsForWallet().map((value: string) => Number(value)), ...this.xrplTxOptionsStore.selectedTicketSequences().map((value: string) => Number(value)), ...this.xrplTxOptionsStore.selectedTickets().map((value: string) => Number(value))].filter((value: number) => Number.isInteger(value) && value > 0)).size;
-
-                    if (availableTicketCount < nftCount) {
-                         const errorMessage = `This mint batch needs ${nftCount} available Tickets. Create or select ${nftCount} Tickets before minting NFTs with sell offers.`;
-                         this.txUiService.reportValidationError(errorMessage);
-                         return;
-                    }
-
-                    // if (availableTicketCount < nftCount) {
-                    //      this.toastService.error(`This mint batch needs ${nftCount} available Tickets. Create or select ${nftCount} Tickets before minting NFTs with sell offers.`, AppConstants.TOAST.ERROR);
-                    //      return;
-                    // }
-               }
-          }
-
           const nftState = this.nftCreateStoreService.getAll();
           const currency = this.currencyStoreService.getAll();
           const accountState = this.accountConfiguratorStoreService.getAll();

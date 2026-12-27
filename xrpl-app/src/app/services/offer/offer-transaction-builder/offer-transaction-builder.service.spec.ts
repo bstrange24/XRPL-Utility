@@ -214,6 +214,32 @@ describe('OfferTransactionBuilderService', () => {
                expect(tx.Flags).toBe(OfferCreateFlags.tfPassive);
           });
 
+          it('should set tfHybrid and DomainID for a hybrid offer', () => {
+               const hybridDomainId = 'ABCDEF123456';
+               const tx = service.buildOfferCreateTx(mockWallet, {
+                    ...mockOffer,
+                    isMarketOrder: false,
+                    isFillOrKill: false,
+                    isPassive: false,
+                    isHybrid: true,
+                    domainId: hybridDomainId,
+               }, mockEnv);
+
+               expect(tx.Flags).toBe(OfferCreateFlags.tfHybrid);
+               expect(tx.DomainID).toBe(hybridDomainId);
+          });
+
+          it('should reject a hybrid offer without a Permissioned Domain ID', () => {
+               expect(() => service.buildOfferCreateTx(mockWallet, {
+                    ...mockOffer,
+                    isMarketOrder: false,
+                    isFillOrKill: false,
+                    isPassive: false,
+                    isHybrid: true,
+                    domainId: '',
+               }, mockEnv)).toThrowError('Hybrid offers require a Permissioned Domain ID.');
+          });
+
           it('should handle multiple flags priority (market order takes precedence)', () => {
                const mockOfferMultipleFlags: OfferState = {
                     ...mockOffer,

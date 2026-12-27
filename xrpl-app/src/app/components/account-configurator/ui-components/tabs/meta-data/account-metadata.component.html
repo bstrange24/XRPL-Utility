@@ -240,11 +240,18 @@
                               <label for="saveMessageKey" class="label-primary">Save Message Key</label>
                          </div>
 
+                         <div class="flex items-center gap-2">
+                              <p class="text-secondary">Public key for receiving encrypted messages.</p>
+                              <!-- <button type="button" (click)="onMessageKeyHelperClick()" class="text-gray-400 hover:text-gray-600 pb-2">
+                                   <ng-icon name="heroQuestionMarkCircle" size="14" />
+                              </button> -->
+                         </div>
+
                          <button type="button" class="metadata-option-card cursor-pointer transition-all" [class.message-key-enabled]="accountConfiguratorStoreService.isMessageKey()" [attr.aria-pressed]="accountConfiguratorStoreService.isMessageKey()" (click)="onMessageKeyCardClick($event)">
                               <div class="flex-1">
-                                   <!-- <div class="field-label">
-                                   <span class="label-primary"> Save Message Key </span>
-                              </div> -->
+                                   <div class="field-label">
+                                        <span class="label-primary"> Save Message Key </span>
+                                   </div>
 
                                    <div class="flex items-center gap-2">
                                         <p class="text-secondary">Public key for receiving encrypted messages.</p>

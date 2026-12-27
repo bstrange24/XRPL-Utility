@@ -369,12 +369,18 @@
 }
 
 .create-liquidity-checkbox small {
-     display: inline;
+     display: block;
      margin-left: 0.125rem;
      color: var(--text-secondary);
      font-size: 0.75rem;
      font-weight: 400;
      line-height: inherit;
+}
+
+.create-liquidity-field-help {
+     color: var(--text-secondary);
+     font-size: 0.75rem;
+     line-height: 1.35;
 }
 
 .create-liquidity-checkbox--danger:hover,

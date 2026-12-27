@@ -10,7 +10,6 @@ import { ConnectionGuardService } from '../../../../../services/shared/connectio
 import { TransactionOptionsComponent } from '../../../../shared/transaction-options/transaction-options.component';
 import { AccountConfiguratorViewModelService } from '../../../../../services/account-configurator/account-configurator-view-model/account-configurator-view-model.service';
 import * as xrpl from 'xrpl';
-import { AppConstants } from '../../../../../core/app.constants';
 import { FieldHelperComponent } from '../../../../shared/field-helper/field-helper.component';
 import { ButtonTooltipComponent } from '../../../../shared/button-tooltip/button-tooltip.component';
 import { InputIconsComponent } from '../../../../shared/input-icons/input-icons.component';
@@ -34,7 +33,17 @@ export class RegularKeyComponent {
      protected txUiService = inject(TransactionUiService);
 
      // === Helper Items ===
-     readonly regularKeyHelperItems = AppConstants.REGULAR_KEY_HELPER_ITEMS;
+     readonly regularKeyAddressHelperItems = [
+          'Enter the public XRPL account address of the keypair that will sign transactions for this account.',
+          'The address must be a valid XRPL classic address.',
+          'The Regular Key Address must correspond to the Regular Key Seed entered beside it.',
+     ];
+     readonly regularKeySeedHelperItems = [
+          'Enter a family seed beginning with "s" or a supported secret-number format.',
+          'The seed must derive the same address entered in the Regular Key Address field.',
+          'Mnemonic phrases are not supported for regular keys.',
+          'Keep the seed private and use a separate secure wallet or device when possible.',
+     ];
 
      readonly performAction = output<'Y' | 'N' | ''>();
      canSubmit = input<boolean>();
@@ -42,7 +51,8 @@ export class RegularKeyComponent {
      isRegularKeySeedFocused = signal(false);
 
      // UI State
-     showRegularKeyHelper = signal(false);
+     showRegularKeyAddressHelper = signal(false);
+     showRegularKeySeedHelper = signal(false);
 
      regularKeyAddressValid = computed(() => {
           const address = this.accountConfiguratorStoreService.regularKeyAddress();
@@ -158,8 +168,12 @@ export class RegularKeyComponent {
      });
 
      // Toggle Method
-     toggleRegularKeyHelper() {
-          this.showRegularKeyHelper.set(!this.showRegularKeyHelper());
+     toggleRegularKeyAddressHelper() {
+          this.showRegularKeyAddressHelper.update(show => !show);
+     }
+
+     toggleRegularKeySeedHelper() {
+          this.showRegularKeySeedHelper.update(show => !show);
      }
 
      clearFields() {

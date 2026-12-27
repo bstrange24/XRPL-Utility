@@ -8,6 +8,21 @@
      border-top: 0;
 }
 
+:host ::ng-deep app-field-helper .helper-text-main-div {
+     margin-top: 4px;
+     padding-top: 6px;
+     padding-bottom: 6px;
+}
+
+:host ::ng-deep app-field-helper .helper-text-paragraph {
+     margin-bottom: 4px;
+}
+
+:host ::ng-deep app-field-helper .helper-text-ul {
+     margin-top: 0;
+     margin-bottom: 0;
+}
+
 .option-toggle-label {
      gap: 0.5rem;
 }

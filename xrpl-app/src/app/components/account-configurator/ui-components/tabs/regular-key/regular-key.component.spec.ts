@@ -126,8 +126,12 @@ describe('RegularKeyComponent', () => {
                expect(accountConfiguratorStoreService.setField).toHaveBeenCalledWith('regularKeyAddress', 'rTestAddress');
                expect(accountConfiguratorStoreService.setField).toHaveBeenCalledWith('regularKeySeed', 'sTestSeed');
 
-               component.toggleRegularKeyHelper();
-               expect(component.showRegularKeyHelper()).toBeTrue();
+               component.toggleRegularKeyAddressHelper();
+               component.toggleRegularKeySeedHelper();
+               expect(component.showRegularKeyAddressHelper()).toBeTrue();
+               expect(component.showRegularKeySeedHelper()).toBeTrue();
+               expect(component.regularKeyAddressHelperItems.join(' ')).toContain('classic address');
+               expect(component.regularKeySeedHelperItems.join(' ')).toContain('Mnemonic phrases');
                component.clearFields();
                expect(accountConfiguratorStoreService.setField).toHaveBeenCalledWith('regularKeyAddress', '');
                expect(accountConfiguratorStoreService.setField).toHaveBeenCalledWith('regularKeySeed', '');

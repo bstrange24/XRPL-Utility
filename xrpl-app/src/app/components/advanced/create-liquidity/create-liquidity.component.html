@@ -173,7 +173,31 @@
                     </div>
                </div>
 
-               <!-- ── Section 4: Flags ────────────────────────────────────────── -->
+               <!-- ── Section 4: Offer Flags ──────────────────────────────────── -->
+               <div class="create-liquidity-section">
+                    <h3 class="create-liquidity-section-title">Buy &amp; Sell Offer Flags</h3>
+                    <div class="create-liquidity-flags">
+                         @for (flag of offerFlags; track flag.value) {
+                         <label class="create-liquidity-checkbox">
+                              <input type="radio" name="liquidityOfferFlag" [value]="flag.value" [(ngModel)]="offerFlag" />
+                              <span>
+                                   {{ flag.label }}
+                                   <small>{{ flag.description }}</small>
+                              </span>
+                         </label>
+                         }
+                    </div>
+
+                    @if (offerFlag === 'hybrid') {
+                    <div class="create-liquidity-field create-liquidity-field--full field-stack">
+                         <label for="liquidity-domain-id">Permissioned Domain ID <span aria-hidden="true">*</span></label>
+                         <input id="liquidity-domain-id" [(ngModel)]="domainId" required placeholder="Enter the Permissioned Domain ID" />
+                         <small class="create-liquidity-field-help">Required for Hybrid buy and sell offers.</small>
+                    </div>
+                    }
+               </div>
+
+               <!-- ── Section 5: Flags ────────────────────────────────────────── -->
                <div class="create-liquidity-section">
                     <h3 class="create-liquidity-section-title">Action Flags</h3>
                     <div class="create-liquidity-flags">

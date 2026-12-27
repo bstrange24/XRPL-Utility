@@ -750,8 +750,13 @@ export class CreateOfferComponent extends WalletDestinationBase implements OnIni
           const tab = this.offerTransactionViewModelService.activeTab();
 
           switch (tab) {
-               case 'createOffer':
-                    return this.offerUtilsService.canCreateOffer?.() ?? false;
+               case 'createOffer': {
+                    const canCreateOffer = this.offerUtilsService.canCreateOffer?.() ?? false;
+                    const isHybrid = this.offerStoreService.isHybrid();
+                    const domainId = this.permissionedDomainStoreService.domainId()?.trim() ?? '';
+                    const hasValidHybridDomain = !isHybrid || (domainId.length > 0 && this.domainIdValidatorService.isDomainIdValid());
+                    return canCreateOffer && hasValidHybridDomain;
+               }
                case 'cancelOffer':
                     return this.offerUtilsService.canCancelOffer?.() ?? false;
                case 'getOrderBook':
@@ -774,6 +779,9 @@ export class CreateOfferComponent extends WalletDestinationBase implements OnIni
 
           if (!this.canPerformAction()) {
                if (tab === 'createOffer') {
+                    if (this.offerStoreService.isHybrid() && !this.permissionedDomainStoreService.domainId()?.trim()) {
+                         return 'Select a Permissioned Domain for this Hybrid offer';
+                    }
                     return 'Please fill both sides (Taker Gets + Taker Pays)';
                }
                if (tab === 'cancelOffer') {

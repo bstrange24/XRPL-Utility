@@ -10,6 +10,7 @@ export interface OfferState {
      weSpendAmount: string;
      offerSequenceField: string;
      isMarketOrder: boolean;
+     isHybrid: boolean;
      isPassive: boolean;
      isFillOrKill: boolean;
      existingOffers: any[];
@@ -34,6 +35,7 @@ const initialState: OfferState = {
      offerSequenceField: '',
      isMarketOrder: false,
      isPassive: true,
+     isHybrid: false,
      isFillOrKill: false,
      existingOffers: [],
      selectedOffersToCancel: [],
@@ -71,6 +73,7 @@ export const OfferStoreService = signalStore(
                     offerSequenceField: '',
                     isMarketOrder: false,
                     isPassive: true,
+                    isHybrid: false,
                     isFillOrKill: false,
                     insufficientLiquidityWarning: false,
                     selectedOffersToCancel: [],
@@ -92,6 +95,7 @@ export const OfferStoreService = signalStore(
                     weSpendAmount: store.weSpendAmount(),
                     offerSequenceField: store.offerSequenceField(),
                     isMarketOrder: store.isMarketOrder(),
+                    isHybrid: store.isHybrid(),
                     isPassive: store.isPassive(),
                     isFillOrKill: store.isFillOrKill(),
                     existingOffers: store.existingOffers(),

@@ -4,7 +4,7 @@ import { main as runCreateLiquidity } from './create_liquidity.js';
 function buildArgs(body: Record<string, unknown>): string[] {
      const args = [`--net=${String(body['net'] || 'devnet')}`];
      if (body['currency']) args.push(`--currency=${String(body['currency']).toUpperCase()}`);
-     for (const key of ['steps', 'base', 'midPrice', 'spread', 'minPrice', 'maxPrice', 'fund', 'reportFormat', 'reportDepth']) {
+     for (const key of ['steps', 'base', 'midPrice', 'spread', 'minPrice', 'maxPrice', 'fund', 'reportFormat', 'reportDepth', 'offerFlag', 'domainId']) {
           if (body[key] !== undefined && body[key] !== null && body[key] !== '') {
                args.push(`--${key}=${String(body[key])}`);
           }

@@ -210,9 +210,17 @@ export class CreateOfferTabComponent {
      };
 
      validationErrorMessages = computed(() => {
-          if (!this.createInteracted()) return [];
+          const errors: string[] = [];
+          if (this.offerStoreService.isHybrid() && !this.offerStoreService.domainId()?.trim()) {
+               errors.push('Hybrid offers require a Permissioned Domain ID.');
+          }
+          if (this.offerStoreService.isHybrid() && this.domainIdValidatorService.hasInvalidDomainId()) {
+               errors.push('Permissioned Domain ID is invalid.');
+          }
 
-          const errors: string[] = [...this.amountValidationErrors()];
+          if (!this.createInteracted()) return [...new Set(errors)];
+
+          errors.push(...this.amountValidationErrors());
           if (!this.isWeWantCurrencyValid()) errors.push('No matching currency code found.');
           if (!this.isWeSpendCurrencyValid()) errors.push('No matching currency code found.');
           if (this.offerStoreService.weWantCurrency() !== 'XRP' && !this.offerStoreService.weWantIssuer()) {
@@ -221,7 +229,6 @@ export class CreateOfferTabComponent {
           if (this.offerStoreService.weSpendCurrency() !== 'XRP' && !this.offerStoreService.weSpendIssuer()) {
                errors.push('Issuer address is invalid.');
           }
-
           const wantCurrency = this.offerStoreService.weWantCurrency();
           const spendCurrency = this.offerStoreService.weSpendCurrency();
           const wantIssuer = this.offerStoreService.weWantIssuer();
@@ -274,16 +281,20 @@ export class CreateOfferTabComponent {
           { key: 'isPassive' as const, title: 'Passive', desc: 'The offer does not consume offers that exactly match it, and instead becomes an Offer object in the ledger.' },
           { key: 'isFillOrKill' as const, title: 'Fill Or Kill', desc: 'Only try to match existing offers in the ledger, and only do so if the entire TakerPays quantity can be obtained.' },
           { key: 'isMarketOrder' as const, title: 'Immediate Or Cancel', desc: 'The offer never becomes a ledger object: it only tries to match existing offers in the ledger.' },
+          { key: 'isHybrid' as const, title: 'Hybrid', desc: 'The offer is a hybrid order type that combines characteristics of both passive and aggressive orders.' },
      ] as const;
 
-     selectFlag(key: 'isPassive' | 'isFillOrKill' | 'isMarketOrder'): void {
-          // Reset all flags
+     selectFlag(key: 'isPassive' | 'isFillOrKill' | 'isMarketOrder' | 'isHybrid'): void {
           this.offerStoreService.setField('isPassive', false);
           this.offerStoreService.setField('isFillOrKill', false);
           this.offerStoreService.setField('isMarketOrder', false);
+          this.offerStoreService.setField('isHybrid', false);
 
-          // Set the selected flag
           this.offerStoreService.setField(key, true);
+
+          if (key === 'isHybrid') {
+               this.txUiService.wantsOptions.set(true);
+          }
      }
 
      // Toggle Methods
@@ -331,5 +342,4 @@ export class CreateOfferTabComponent {
      toggleTakerPaysDomainIdHelper() {
           this.showTakerPaysDomainIdHelper.set(!this.showTakerPaysDomainIdHelper());
      }
-
 }
