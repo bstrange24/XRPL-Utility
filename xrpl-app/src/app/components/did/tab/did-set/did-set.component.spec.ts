@@ -361,10 +361,10 @@ describe('DidSetComponent', () => {
      });
 
      // ---------------------------------------------------------------------
-     // Size validation Ã¢â‚¬â€ DID Document
+     // Size validation - DID Document
      // ---------------------------------------------------------------------
 
-     describe('Size validation Ã¢â‚¬â€ DID Document', () => {
+     describe('Size validation - DID Document', () => {
           it('should show green "Valid JSON format" when size is within limits and data is valid', () => {
                component.didStoreService.setField('didDocumentData', 'x'.repeat(50));
                component.didStoreService.setField('didDocumentData', '{}');
@@ -385,12 +385,14 @@ describe('DidSetComponent', () => {
                component.didStoreService.setField('didDocumentData', 'x'.repeat(220));
                fixture.detectChanges();
                expect(fixture.nativeElement.textContent).toContain('Approaching limit...');
+               expect(fixture.nativeElement.querySelector('.did-limit-alert--warning')).toBeTruthy();
           });
 
           it('should show "Exceeded limit" when size > 256', () => {
                component.didStoreService.setField('didDocumentData', 'x'.repeat(300));
                fixture.detectChanges();
-               expect(fixture.nativeElement.textContent).toContain('Exceeded limit Ã¢â‚¬â€œ transaction would fail');
+               expect(fixture.nativeElement.textContent).toContain('Exceeded limit – transaction would fail');
+               expect(fixture.nativeElement.querySelector('.did-limit-alert--error')).toBeTruthy();
           });
 
           it('should show the document error message when didDocumentError is set', () => {
@@ -409,10 +411,10 @@ describe('DidSetComponent', () => {
      });
 
      // ---------------------------------------------------------------------
-     // Size validation Ã¢â‚¬â€ URI Data
+     // Size validation - URI Data
      // ---------------------------------------------------------------------
 
-     describe('Size validation Ã¢â‚¬â€ URI Data', () => {
+     describe('Size validation - URI Data', () => {
           it('should show green "Valid JSON format" when size is within limits and data is valid', () => {
                component.didStoreService.setField('uriData', 'x'.repeat(50));
                component.didStoreService.setField('uriData', '{}');
@@ -438,7 +440,7 @@ describe('DidSetComponent', () => {
           it('should show "Exceeded limit" when size > 256', () => {
                component.didStoreService.setField('uriData', 'x'.repeat(300));
                fixture.detectChanges();
-               expect(fixture.nativeElement.textContent).toContain('Exceeded limit Ã¢â‚¬â€œ transaction would fail');
+               expect(fixture.nativeElement.textContent).toContain('Exceeded limit – transaction would fail');
           });
 
           it('should show the URI data error message when uriDataError is set', () => {
@@ -449,10 +451,10 @@ describe('DidSetComponent', () => {
      });
 
      // ---------------------------------------------------------------------
-     // Size validation Ã¢â‚¬â€ DID Data
+     // Size validation - DID Data
      // ---------------------------------------------------------------------
 
-     describe('Size validation Ã¢â‚¬â€ DID Data', () => {
+     describe('Size validation - DID Data', () => {
           it('should show green "Valid JSON format" when size is within limits and data is valid', () => {
                component.didStoreService.setField('didData', 'x'.repeat(50));
                component.didStoreService.setField('didData', '{}');
@@ -478,7 +480,7 @@ describe('DidSetComponent', () => {
           it('should show "Exceeded limit" when size > 256', () => {
                component.didStoreService.setField('didData', 'x'.repeat(300));
                fixture.detectChanges();
-               expect(fixture.nativeElement.textContent).toContain('Exceeded limit Ã¢â‚¬â€œ transaction would fail');
+               expect(fixture.nativeElement.textContent).toContain('Exceeded limit – transaction would fail');
           });
 
           it('should show the DID data error message when didDataError is set', () => {
@@ -602,7 +604,7 @@ describe('DidSetComponent', () => {
 
                component.didStoreService.setField('didDocumentData', 'x'.repeat(300));
                fixture.detectChanges();
-               expect(fixture.nativeElement.textContent).toContain('Exceeded limit Ã¢â‚¬â€œ transaction would fail');
+               expect(fixture.nativeElement.textContent).toContain('Exceeded limit – transaction would fail');
           });
 
           it('should react to didStoreService.didDocumentData changes', () => {

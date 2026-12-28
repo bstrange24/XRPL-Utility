@@ -1,70 +1,75 @@
 <div class="card-stack card-stack--flush card-stack--divided">
      <div class="card-section card-section--divided">
           <div class="stack">
-               <h4 class="section-heading">
-                    <lucide-icon name="map-pin" class="section-heading-icon-green"></lucide-icon>
-                    Deposit Authorization Addresses
-               </h4>
+               <div>
+                    <h4 class="section-heading">
+                         <lucide-icon name="map-pin" class="section-heading-icon-green"></lucide-icon>
+                         Deposit Authorization Addresses
+                    </h4>
 
-               <div class="space-y-2">
-                    <div>
-                         <div class="field-label">
-                              <label class="label-primary" for="depositAuthAddress">Deposit Authorization Addresses</label>
-                         </div>
+                    <div class="space-y-2">
+                         <div>
+                              <div class="field-label">
+                                   <label class="label-primary" for="depositAuthAddress">Deposit Authorization Addresses</label>
+                              </div>
 
-                         <div class="paragraph-helper">
-                              <p class="text-secondary">These addresses are pre-authorized to send funds to your account when DepositAuth is enabled.</p>
-                              <button type="button" (click)="toggleDepositAuthHelper()" class="text-gray-400 hover:text-gray-600 pb-2">
-                                   <ng-icon name="heroInformationCircle" size="14" />
-                              </button>
+                              <div class="paragraph-helper">
+                                   <p class="text-secondary">These addresses are pre-authorized to send funds to your account when DepositAuth is enabled.</p>
+                                   <button type="button" (click)="toggleDepositAuthHelper()" class="text-gray-400 hover:text-gray-600 pb-2">
+                                        <ng-icon name="heroInformationCircle" size="14" />
+                                   </button>
+                              </div>
                          </div>
                     </div>
-               </div>
 
-               <app-field-helper title="Deposit Authorization" [items]="depositAuthHelperItems" [show]="showDepositAuthHelper" />
+                    <app-field-helper title="Deposit Authorization" [items]="depositAuthHelperItems" [show]="showDepositAuthHelper" />
 
-               <div class="authorization-list">
-                    @for (depositAuthAddress of accountConfiguratorStoreService.depositAuthAddresses(); track trackByIndex($index, depositAuthAddress); let i = $index) {
-                    <div class="authorization-row">
-                         <div class="authorization-row-heading">
-                              <span>Address {{ i + 1 }}</span>
-                              @if (accountConfiguratorStoreService.depositAuthAddresses().length > 1) {
-                              <button type="button" (click)="removeAddress(i)" class="text-red-400 transition-colors hover:text-red-600">
-                                   <lucide-icon name="trash-2" size="16" />
-                              </button>
+                    <div class="authorization-list">
+                         @for (depositAuthAddress of accountConfiguratorStoreService.depositAuthAddresses(); track trackByIndex($index, depositAuthAddress); let i = $index) {
+                         <div class="authorization-row">
+                              <div class="authorization-row-heading">
+                                   <span>Address {{ i + 1 }}</span>
+                                   @if (accountConfiguratorStoreService.depositAuthAddresses().length > 1) {
+                                   <button type="button" (click)="removeAddress(i)" class="text-red-400 transition-colors hover:text-red-600">
+                                        <lucide-icon name="trash-2" size="16" />
+                                   </button>
+                                   }
+                              </div>
+
+                              <div class="field-label">
+                                   <label for="depAuthAddress" class="multi-sign-field-label">Account Address <span class="text-red-500">*</span></label>
+                              </div>
+
+                              <div class="paragraph-helper">
+                                   <p class="text-secondary">The account address to pre-authorize</p>
+                              </div>
+
+                              <div class="relative">
+                                   <input
+                                        type="text"
+                                        class="input-base-with-validation"
+                                        app-focus-border
+                                        [isValid]="isAddressValid(depositAuthAddress.account) && depositAuthAddress.account !== null && depositAuthAddress.account !== undefined && depositAuthAddress.account.trim().length > 0"
+                                        [isInvalid]="isAddressInvalid(depositAuthAddress.account) && depositAuthAddress.account !== null && depositAuthAddress.account !== undefined && depositAuthAddress.account.trim().length > 0"
+                                        [ngModel]="depositAuthAddress.account"
+                                        (ngModelChange)="updateAddress(i, $event)"
+                                        placeholder="r..."
+                                   />
+
+                                   <app-input-icons [isValid]="isAddressValid(depositAuthAddress.account) && depositAuthAddress.account !== null && depositAuthAddress.account !== undefined && depositAuthAddress.account.trim().length > 0" [isInvalid]="isAddressInvalid(depositAuthAddress.account) && depositAuthAddress.account !== null && depositAuthAddress.account !== undefined && depositAuthAddress.account.trim().length > 0" [showClear]="!!depositAuthAddress.account" (clear)="clearAddress(i)" />
+                              </div>
+
+                              <!-- Helper text for invalid address -->
+                              @if (depositAuthAddress.account && isAddressInvalid(depositAuthAddress.account)) {
+                              <p class="form-error">Please enter a valid XRP address.</p>
                               }
                          </div>
-
-                         <div class="field-label">
-                              <label for="depAuthAddress" class="label-primary">Account Address <span class="text-red-500">*</span></label>
-                         </div>
-                         <p class="text-secondary">The account address to pre-authorize</p>
-
-                         <div class="relative">
-                              <input
-                                   type="text"
-                                   class="input-base-with-validation"
-                                   app-focus-border
-                                   [isValid]="isAddressValid(depositAuthAddress.account) && depositAuthAddress.account !== null && depositAuthAddress.account !== undefined && depositAuthAddress.account.trim().length > 0"
-                                   [isInvalid]="isAddressInvalid(depositAuthAddress.account) && depositAuthAddress.account !== null && depositAuthAddress.account !== undefined && depositAuthAddress.account.trim().length > 0"
-                                   [ngModel]="depositAuthAddress.account"
-                                   (ngModelChange)="updateAddress(i, $event)"
-                                   placeholder="r..."
-                              />
-
-                              <app-input-icons [isValid]="isAddressValid(depositAuthAddress.account) && depositAuthAddress.account !== null && depositAuthAddress.account !== undefined && depositAuthAddress.account.trim().length > 0" [isInvalid]="isAddressInvalid(depositAuthAddress.account) && depositAuthAddress.account !== null && depositAuthAddress.account !== undefined && depositAuthAddress.account.trim().length > 0" [showClear]="!!depositAuthAddress.account" (clear)="clearAddress(i)" />
-                         </div>
-
-                         <!-- Helper text for invalid address -->
-                         @if (depositAuthAddress.account && isAddressInvalid(depositAuthAddress.account)) {
-                         <p class="form-error">Please enter a valid XRP address.</p>
                          }
                     </div>
-                    }
-               </div>
 
-               <div class="workflow-add-action">
-                    <button type="button" class="btn-blue" [disabled]="txUiService.wantsOptions()" [class.opacity-50]="txUiService.wantsOptions()" [attr.aria-disabled]="txUiService.wantsOptions()" (click)="!txUiService.wantsOptions() ? addAddress() : null">+ Add Another Authorized Address</button>
+                    <div class="workflow-add-action">
+                         <button type="button" class="btn-blue" [disabled]="txUiService.wantsOptions()" [class.opacity-50]="txUiService.wantsOptions()" [attr.aria-disabled]="txUiService.wantsOptions()" (click)="!txUiService.wantsOptions() ? addAddress() : null">+ Add Another Authorized Address</button>
+                    </div>
                </div>
           </div>
      </div>

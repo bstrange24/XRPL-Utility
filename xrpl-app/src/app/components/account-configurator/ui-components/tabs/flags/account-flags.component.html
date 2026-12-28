@@ -1,137 +1,139 @@
 <div class="flags-workflow">
      <section class="workflow-section card-section card-section--divided stack">
-          <h4 class="section-heading">
-               <lucide-icon name="layout-template" class="section-heading-icon-green"></lucide-icon>
-               Configuration Templates
-          </h4>
+          <div>
+               <h4 class="section-heading">
+                    <lucide-icon name="layout-template" class="section-heading-icon-green"></lucide-icon>
+                    Configuration Templates
+               </h4>
 
-          <div class="space-y-2">
-               <div>
-                    <div class="field-label">
-                         <label class="label-primary" for="delegate-authorize">Select Configuration</label>
+               <div class="space-y-2">
+                    <div>
+                         <div class="field-label">
+                              <label class="label-primary" for="delegate-authorize">Select Configuration</label>
+                         </div>
+
+                         <div class="paragraph-helper">
+                              <p class="text-secondary">Choose a preset configuration based on your account's primary use case.</p>
+                              <button type="button" (click)="toggleConfigTemplatesHelper()" class="text-gray-400 hover:text-gray-600 pb-2">
+                                   <ng-icon name="heroInformationCircle" size="14" />
+                              </button>
+                         </div>
                     </div>
 
-                    <div class="paragraph-helper">
-                         <p class="text-secondary">Choose a preset configuration based on your account's primary use case.</p>
-                         <button type="button" (click)="toggleConfigTemplatesHelper()" class="text-gray-400 hover:text-gray-600 pb-2">
-                              <ng-icon name="heroInformationCircle" size="14" />
-                         </button>
+                    <div class="template-options">
+                         <label class="template-option">
+                              <input type="radio" name="configurationType" value="holder" [checked]="configurationType() === 'holder'" (change)="selectConfiguration('holder')" class="peer sr-only" />
+                              <lucide-icon name="package" size="18"></lucide-icon>
+                              <span>
+                                   <strong>Holder</strong>
+                                   <small>Receiving assets</small>
+                              </span>
+                         </label>
+
+                         <label class="template-option">
+                              <input type="radio" name="configurationType" value="exchanger" [checked]="configurationType() === 'exchanger'" (change)="selectConfiguration('exchanger')" class="peer sr-only" />
+                              <lucide-icon name="shuffle" size="18"></lucide-icon>
+                              <span>
+                                   <strong>Exchanger</strong>
+                                   <small>Trading / liquidity</small>
+                              </span>
+                         </label>
+
+                         <label class="template-option">
+                              <input type="radio" name="configurationType" value="issuer" [checked]="configurationType() === 'issuer'" (change)="selectConfiguration('issuer')" class="peer sr-only" />
+                              <lucide-icon name="tag" size="18"></lucide-icon>
+                              <span>
+                                   <strong>Issuer</strong>
+                                   <small>Token issuance</small>
+                              </span>
+                         </label>
                     </div>
+
+                    <app-field-helper title="Configuration Templates" [items]="configTemplatesHelperItems" [show]="showConfigTemplatesHelper" />
                </div>
-
-               <div class="template-options">
-                    <label class="template-option">
-                         <input type="radio" name="configurationType" value="holder" [checked]="configurationType() === 'holder'" (change)="selectConfiguration('holder')" class="peer sr-only" />
-                         <lucide-icon name="package" size="18"></lucide-icon>
-                         <span>
-                              <strong>Holder</strong>
-                              <small>Receiving assets</small>
-                         </span>
-                    </label>
-
-                    <label class="template-option">
-                         <input type="radio" name="configurationType" value="exchanger" [checked]="configurationType() === 'exchanger'" (change)="selectConfiguration('exchanger')" class="peer sr-only" />
-                         <lucide-icon name="shuffle" size="18"></lucide-icon>
-                         <span>
-                              <strong>Exchanger</strong>
-                              <small>Trading / liquidity</small>
-                         </span>
-                    </label>
-
-                    <label class="template-option">
-                         <input type="radio" name="configurationType" value="issuer" [checked]="configurationType() === 'issuer'" (change)="selectConfiguration('issuer')" class="peer sr-only" />
-                         <lucide-icon name="tag" size="18"></lucide-icon>
-                         <span>
-                              <strong>Issuer</strong>
-                              <small>Token issuance</small>
-                         </span>
-                    </label>
-               </div>
-
-               <app-field-helper title="Configuration Templates" [items]="configTemplatesHelperItems" [show]="showConfigTemplatesHelper" />
           </div>
      </section>
 
      <section class="workflow-section card-section card-section--divided stack flags-section">
-          <h4 class="section-heading">
-               <lucide-icon name="flag" class="section-heading-icon-green"></lucide-icon>
-               Account Flags
-          </h4>
+          <div>
+               <h4 class="section-heading">
+                    <lucide-icon name="flag" class="section-heading-icon-green"></lucide-icon>
+                    Account Flags
+               </h4>
 
-          <div class="space-y-2">
-               <div>
-                    <div class="field-label">
-                         <label class="label-primary" for="delegate-authorize">Modify Account Flags</label>
-                    </div>
-                    <div class="paragraph-helper">
-                         <p class="text-secondary">Enable or disable specific features for this account.</p>
-                         <button type="button" (click)="toggleAccountFlagsHelper()" class="text-gray-400 hover:text-gray-600 pb-2">
-                              <ng-icon name="heroInformationCircle" size="14" />
-                         </button>
+               <div class="space-y-2">
+                    <div>
+                         <div class="field-label">
+                              <label class="label-primary" for="delegate-authorize">Modify Account Flags</label>
+                         </div>
+                         <div class="paragraph-helper" style="padding-bottom: 10px">
+                              <p class="text-secondary">Enable or disable specific features for this account.</p>
+                              <button type="button" (click)="toggleAccountFlagsHelper()" class="text-gray-400 hover:text-gray-600 pb-2">
+                                   <ng-icon name="heroInformationCircle" size="14" />
+                              </button>
+                         </div>
                     </div>
                </div>
-          </div>
 
-          @if(showAccountFlagsHelper()) {
-          <div class="mb-3">
+               @if(showAccountFlagsHelper()) {
                <app-field-helper title="Account Flags" [items]="accountFlagsHelperItems" [show]="showAccountFlagsHelper" />
-          </div>
-          }
+               }
 
-          <div class="flag-groups">
-               @for (group of flagGroups; track group.title) { @if (!group.advanced) {
-               <details class="flag-group regular-group" [attr.aria-labelledby]="'group-' + $index" [open]="regularFlagGroupsOpen().has(group.title)">
-                    <summary (click)="toggleRegularFlags($event, group.title)">
-                         <span class="flag-group-heading">
-                              <h5 [id]="'group-' + $index">{{ group.title }}</h5>
-                              <p>{{ group.description }}</p>
-                         </span>
-                         <ng-icon name="heroChevronDown" class="advanced-chevron" size="18"></ng-icon>
-                    </summary>
-                    <div class="flag-list">
-                         @for (flag of flagsFor(group.keys); track flag.key) {
-                         <label class="flag-row" [class.flag-row-enabled]="accountConfiguratorUtilService.flags[flag.key]">
-                              <span class="flag-copy">
-                                   <span class="flag-title">{{ flag.title }}</span>
-                                   <span class="flag-description">{{ flag.desc }}</span>
-                                   <span class="flag-technical">{{ accountConfiguratorUtilService.FLAG_VALUES[flag.key] }} â€¢ {{ flag.key }}</span>
+               <div class="flag-groups">
+                    @for (group of flagGroups; track group.title) { @if (!group.advanced) {
+                    <details class="flag-group regular-group" [attr.aria-labelledby]="'group-' + $index" [open]="regularFlagGroupsOpen().has(group.title)">
+                         <summary (click)="toggleRegularFlags($event, group.title)">
+                              <span class="flag-group-heading">
+                                   <h5 [id]="'group-' + $index">{{ group.title }}</h5>
+                                   <p>{{ group.description }}</p>
                               </span>
-                              <input type="checkbox" [checked]="accountConfiguratorUtilService.flags[flag.key]" (change)="accountConfiguratorUtilService.toggleFlag(flag.key)" />
-                         </label>
-                         }
-                    </div>
-               </details>
-               } @else {
-               <details class="flag-group advanced-group" [open]="advancedFlagsOpen()">
-                    <summary (click)="toggleAdvancedFlags($event)">
-                         <span class="flag-group-heading">
-                              <span class="advanced-title-row">
-                                   <span class="special-section-badge">Special section</span>
-                                   <span class="flag-group-title">{{ group.title }}</span>
-                              </span>
-                              <span class="advanced-description">{{ group.description }}</span>
-                         </span>
-                         <ng-icon name="heroChevronDown" class="advanced-chevron" size="18"></ng-icon>
-                    </summary>
-                    <div class="flag-list">
-                         @for (flag of flagsFor(group.keys); track flag.key) {
-                         <label class="flag-row" [class.flag-row-enabled]="accountConfiguratorUtilService.flags[flag.key]" [class.flag-row-warning]="isIrreversible(flag.key)">
-                              <span class="flag-copy">
-                                   <span class="flag-title-line">
+                              <ng-icon name="heroChevronDown" class="advanced-chevron" size="18"></ng-icon>
+                         </summary>
+                         <div class="flag-list">
+                              @for (flag of flagsFor(group.keys); track flag.key) {
+                              <label class="flag-row" [class.flag-row-enabled]="accountConfiguratorUtilService.flags[flag.key]">
+                                   <span class="flag-copy">
                                         <span class="flag-title">{{ flag.title }}</span>
-                                        @if (isIrreversible(flag.key)) {
-                                        <span class="irreversible-badge">Irreversible</span>
-                                        }
+                                        <span class="flag-description">{{ flag.desc }}</span>
+                                        <span class="flag-technical">{{ accountConfiguratorUtilService.FLAG_VALUES[flag.key] }} • {{ flag.key }}</span>
                                    </span>
-                                   <span class="flag-description">{{ flag.desc }}</span>
-                                   <span class="flag-technical">{{ accountConfiguratorUtilService.FLAG_VALUES[flag.key] }} â€¢ {{ flag.key }}</span>
+                                   <input type="checkbox" [checked]="accountConfiguratorUtilService.flags[flag.key]" (change)="accountConfiguratorUtilService.toggleFlag(flag.key)" />
+                              </label>
+                              }
+                         </div>
+                    </details>
+                    } @else {
+                    <details class="flag-group advanced-group" [open]="advancedFlagsOpen()">
+                         <summary (click)="toggleAdvancedFlags($event)">
+                              <span class="flag-group-heading">
+                                   <span class="advanced-title-row">
+                                        <span class="special-section-badge">Special section</span>
+                                        <span class="flag-group-title">{{ group.title }}</span>
+                                   </span>
+                                   <span class="advanced-description">{{ group.description }}</span>
                               </span>
-                              <input type="checkbox" [checked]="accountConfiguratorUtilService.flags[flag.key]" (change)="accountConfiguratorUtilService.toggleFlag(flag.key)" />
-                         </label>
-                         }
-                    </div>
-               </details>
-               } }
+                              <ng-icon name="heroChevronDown" class="advanced-chevron" size="18"></ng-icon>
+                         </summary>
+                         <div class="flag-list">
+                              @for (flag of flagsFor(group.keys); track flag.key) {
+                              <label class="flag-row" [class.flag-row-enabled]="accountConfiguratorUtilService.flags[flag.key]" [class.flag-row-warning]="isIrreversible(flag.key)">
+                                   <span class="flag-copy">
+                                        <span class="flag-title-line">
+                                             <span class="flag-title">{{ flag.title }}</span>
+                                             @if (isIrreversible(flag.key)) {
+                                             <span class="irreversible-badge">Irreversible</span>
+                                             }
+                                        </span>
+                                        <span class="flag-description">{{ flag.desc }}</span>
+                                        <span class="flag-technical">{{ accountConfiguratorUtilService.FLAG_VALUES[flag.key] }} • {{ flag.key }}</span>
+                                   </span>
+                                   <input type="checkbox" [checked]="accountConfiguratorUtilService.flags[flag.key]" (change)="accountConfiguratorUtilService.toggleFlag(flag.key)" />
+                              </label>
+                              }
+                         </div>
+                    </details>
+                    } }
+               </div>
           </div>
      </section>
 </div>

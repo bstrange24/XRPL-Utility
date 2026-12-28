@@ -1,144 +1,146 @@
 <div class="card-stack card-stack--flush card-stack--divided">
      <div class="card-section card-section--divided">
           <div class="stack">
-               <h4 class="section-heading">
-                    <lucide-icon name="map-pin" class="section-heading-icon-green"></lucide-icon>
-                    Multi-Signer Configuration
-               </h4>
+               <div>
+                    <h4 class="section-heading">
+                         <lucide-icon name="map-pin" class="section-heading-icon-green"></lucide-icon>
+                         Multi-Signer Configuration
+                    </h4>
 
-               <div class="space-y-2">
-                    <div>
-                         <div class="field-label">
-                              <label class="label-primary" for="multiSignConfiguration">Multi-Signer Configuration</label>
-                         </div>
+                    <div class="space-y-2">
+                         <div>
+                              <div class="field-label">
+                                   <label class="label-primary" for="multiSignConfiguration">Multi-Signer Configuration</label>
+                              </div>
 
-                         <div class="paragraph-helper">
-                              <p class="text-secondary">Add signers and set the required quorum. Each signer must meet the total weight threshold to authorize a transaction.</p>
-                              <button type="button" (click)="toggleMultiSignHelper()" class="text-gray-400 hover:text-gray-600 pb-2">
-                                   <ng-icon name="heroInformationCircle" size="14" />
-                              </button>
+                              <div class="paragraph-helper">
+                                   <p class="text-secondary">Add signers and set the required quorum. Each signer must meet the total weight threshold to authorize a transaction.</p>
+                                   <button type="button" (click)="toggleMultiSignHelper()" class="text-gray-400 hover:text-gray-600 pb-2">
+                                        <ng-icon name="heroInformationCircle" size="14" />
+                                   </button>
+                              </div>
                          </div>
                     </div>
-               </div>
 
-               <!-- <app-field-helper title="Multi-Signer Configuration" [items]="multiSignHelperItems" [show]="showMultiSignHelper" /> -->
+                    <!-- <app-field-helper title="Multi-Signer Configuration" [items]="multiSignHelperItems" [show]="showMultiSignHelper" /> -->
 
-               <div class="signer-list">
-                    @for (signer of accountConfiguratorStoreService.signers(); track $index; let i = $index) {
-                    <div class="signer-row">
-                         <div class="signer-row-heading">
-                              <span>Signer {{ i + 1 }}</span>
-                              @if (accountConfiguratorStoreService.signers().length > 1) {
-                              <button type="button" (click)="accountConfiguratorUtilService.removeSigner(i)" class="text-red-400 transition-colors hover:text-red-600">
-                                   <lucide-icon name="trash-2" size="16" />
-                              </button>
+                    <div class="signer-list">
+                         @for (signer of accountConfiguratorStoreService.signers(); track $index; let i = $index) {
+                         <div class="signer-row">
+                              <div class="signer-row-heading">
+                                   <span>Signer {{ i + 1 }}</span>
+                                   @if (accountConfiguratorStoreService.signers().length > 1) {
+                                   <button type="button" (click)="accountConfiguratorUtilService.removeSigner(i)" class="text-red-400 transition-colors hover:text-red-600">
+                                        <lucide-icon name="trash-2" size="16" />
+                                   </button>
+                                   }
+                              </div>
+
+                              <div class="signer-fields">
+                                   <!-- Account -->
+                                   <div>
+                                        <div class="field-label">
+                                             <label for="multiSignAccount" class="multi-sign-field-label">Account <span class="text-red-500">*</span></label>
+                                        </div>
+
+                                        <div class="paragraph-helper">
+                                             <p class="text-secondary">The account address to use for multi signing</p>
+                                             <!-- <button type="button" (click)="toggleSubjectHelper()" class="text-gray-400 hover:text-gray-600 pb-2">
+                                             <ng-icon name="heroInformationCircle" size="14" />
+                                        </button> -->
+                                        </div>
+
+                                        <div class="relative">
+                                             <input type="text" class="input-base-with-validation" app-focus-border [isValid]="isAddressValid(signer.Account)" [isInvalid]="isAddressInvalid(signer.Account)" [ngModel]="signer.Account" (ngModelChange)="accountConfiguratorStoreService.updateSigner(i, 'Account', $event)" placeholder="r..." />
+
+                                             <app-input-icons [isValid]="isAddressValid(signer.Account)" [isInvalid]="isAddressInvalid(signer.Account)" [showClear]="!!signer.Account" (clear)="accountConfiguratorStoreService.updateSigner(i, 'Account', '')" />
+                                        </div>
+
+                                        <!-- Helper text for invalid address -->
+                                        @if (signer.Account && !xrpl.isValidAddress(signer.Account)) {
+                                        <p class="form-error">Please enter a valid XRP address.</p>
+                                        }
+                                   </div>
+
+                                   <!-- Seed -->
+                                   <div>
+                                        <div class="field-label">
+                                             <label for="multiSignSeed" class="multi-sign-field-label">Seed <span class="text-red-500">*</span></label>
+                                        </div>
+
+                                        <div class="paragraph-helper">
+                                             <p class="text-secondary">Family seed (s...) or secret numbers</p>
+                                             <!-- <button type="button" (click)="toggleSubjectHelper()" class="text-gray-400 hover:text-gray-600 pb-2">
+                                             <ng-icon name="heroInformationCircle" size="14" />
+                                        </button> -->
+                                        </div>
+
+                                        <div class="relative">
+                                             <input type="text" class="input-base-with-validation" app-focus-border [isValid]="isSeedValid(signer.seed)" [isInvalid]="isSeedInvalid(signer.seed)" [ngModel]="signer.seed" (ngModelChange)="accountConfiguratorStoreService.updateSigner(i, 'seed', $event)" placeholder="s..." />
+
+                                             <app-input-icons [isValid]="isSeedValid(signer.seed)" [isInvalid]="isSeedInvalid(signer.seed)" [showClear]="!!signer.seed" (clear)="accountConfiguratorStoreService.updateSigner(i, 'seed', '')" />
+                                        </div>
+
+                                        @if (signer.seed && !isSeedValid(signer.seed)) { @if (isMnemonic(signer.seed)) {
+                                        <p class="form-error">Mnemonics are not recommended for multi-signer keys. Please use a family seed (s...) or secret numbers.</p>
+                                        } @else {
+                                        <p class="form-error">Invalid seed. Please enter a valid XRP seed (family seed or secret numbers).</p>
+                                        } }
+                                   </div>
+
+                                   <!-- Weight -->
+                                   <div>
+                                        <div class="field-label">
+                                             <label for="multiSignWeight" class="multi-sign-field-label">Weight <span class="text-red-500">*</span></label>
+                                        </div>
+
+                                        <div class="paragraph-helper">
+                                             <p class="text-secondary">Total weight of the signer</p>
+                                             <!-- <button type="button" (click)="toggleSubjectHelper()" class="text-gray-400 hover:text-gray-600 pb-2">
+                                             <ng-icon name="heroInformationCircle" size="14" />
+                                        </button> -->
+                                        </div>
+
+                                        <div class="relative">
+                                             <input type="number" class="input-base-with-validation" app-focus-border [isValid]="isWeightValid(signer.SignerWeight)" [isInvalid]="isWeightInvalid(signer.SignerWeight)" [ngModel]="signer.SignerWeight" (ngModelChange)="accountConfiguratorStoreService.updateSigner(i, 'SignerWeight', $event)" (keydown)="utilsService.preventNegative($event)" min="1" />
+                                             <app-input-icons [isValid]="isWeightValid(signer.SignerWeight)" [isInvalid]="isWeightInvalid(signer.SignerWeight)" [showClear]="true" (clear)="accountConfiguratorStoreService.updateSigner(i, 'SignerWeight', '')" />
+                                        </div>
+
+                                        @if (signer.SignerWeight <= 0) {
+                                        <p class="form-error">Weight must be > 0</p>
+                                        }
+                                   </div>
+                              </div>
+                         </div>
+                         }
+                    </div>
+
+                    <div class="workflow-add-action">
+                         <button type="button" class="btn-blue" (click)="accountConfiguratorUtilService.addSigner()">+ Add Another Signer</button>
+                    </div>
+
+                    <div class="quorum-section">
+                         <div>
+                              <div class="field-label">
+                                   <label for="multiSignQuorum" class="label-primary">Total Signer Quorum</label>
+                              </div>
+
+                              <div class="paragraph-helper">
+                                   <p class="text-secondary">Minimum total weight required to authorize a transaction</p>
+                              </div>
+
+                              <div class="relative">
+                                   <input type="number" class="input-base-with-validation" app-focus-border [isValid]="isQuorumValid()" [isInvalid]="isQuorumInvalid()" [ngModel]="accountConfiguratorStoreService.signerQuorum()" (ngModelChange)="accountConfiguratorStoreService.setField('signerQuorum', $event)" (keydown)="utilsService.preventNegative($event)" min="1" />
+
+                                   <app-input-icons [isValid]="isQuorumValid()" [isInvalid]="isQuorumInvalid()" [showClear]="!!accountConfiguratorStoreService.signerQuorum()" (clear)="accountConfiguratorStoreService.setField('signerQuorum', 1)" />
+                              </div>
+
+                              @if (!isQuorumValid() && totalSignerWeight() > 0) {
+                              <p class="form-error">Quorum ({{ accountConfiguratorStoreService.signerQuorum() }}) exceeds total signer weight ({{ totalSignerWeight() }}).</p>
+                              } @else if (accountConfiguratorStoreService.signerQuorum() > totalSignerWeight()) {
+                              <p class="form-error">Quorum exceeds total signer weight ({{ totalSignerWeight() }}).</p>
                               }
                          </div>
-
-                         <div class="signer-fields">
-                              <!-- Account -->
-                              <div>
-                                   <div class="field-label">
-                                        <label for="multiSignAccount" class="multi-sign-field-label">Account <span class="text-red-500">*</span></label>
-                                   </div>
-
-                                   <div class="paragraph-helper">
-                                        <p class="text-secondary">The account address to use for multi signing</p>
-                                        <!-- <button type="button" (click)="toggleSubjectHelper()" class="text-gray-400 hover:text-gray-600 pb-2">
-                                             <ng-icon name="heroInformationCircle" size="14" />
-                                        </button> -->
-                                   </div>
-
-                                   <div class="relative">
-                                        <input type="text" class="input-base-with-validation" app-focus-border [isValid]="isAddressValid(signer.Account)" [isInvalid]="isAddressInvalid(signer.Account)" [ngModel]="signer.Account" (ngModelChange)="accountConfiguratorStoreService.updateSigner(i, 'Account', $event)" placeholder="r..." />
-
-                                        <app-input-icons [isValid]="isAddressValid(signer.Account)" [isInvalid]="isAddressInvalid(signer.Account)" [showClear]="!!signer.Account" (clear)="accountConfiguratorStoreService.updateSigner(i, 'Account', '')" />
-                                   </div>
-
-                                   <!-- Helper text for invalid address -->
-                                   @if (signer.Account && !xrpl.isValidAddress(signer.Account)) {
-                                   <p class="form-error">Please enter a valid XRP address.</p>
-                                   }
-                              </div>
-
-                              <!-- Seed -->
-                              <div>
-                                   <div class="field-label">
-                                        <label for="multiSignSeed" class="multi-sign-field-label">Seed <span class="text-red-500">*</span></label>
-                                   </div>
-
-                                   <div class="paragraph-helper">
-                                        <p class="text-secondary">Family seed (s...) or secret numbers</p>
-                                        <!-- <button type="button" (click)="toggleSubjectHelper()" class="text-gray-400 hover:text-gray-600 pb-2">
-                                             <ng-icon name="heroInformationCircle" size="14" />
-                                        </button> -->
-                                   </div>
-
-                                   <div class="relative">
-                                        <input type="text" class="input-base-with-validation" app-focus-border [isValid]="isSeedValid(signer.seed)" [isInvalid]="isSeedInvalid(signer.seed)" [ngModel]="signer.seed" (ngModelChange)="accountConfiguratorStoreService.updateSigner(i, 'seed', $event)" placeholder="s..." />
-
-                                        <app-input-icons [isValid]="isSeedValid(signer.seed)" [isInvalid]="isSeedInvalid(signer.seed)" [showClear]="!!signer.seed" (clear)="accountConfiguratorStoreService.updateSigner(i, 'seed', '')" />
-                                   </div>
-
-                                   @if (signer.seed && !isSeedValid(signer.seed)) { @if (isMnemonic(signer.seed)) {
-                                   <p class="form-error">Mnemonics are not recommended for multi-signer keys. Please use a family seed (s...) or secret numbers.</p>
-                                   } @else {
-                                   <p class="form-error">Invalid seed. Please enter a valid XRP seed (family seed or secret numbers).</p>
-                                   } }
-                              </div>
-
-                              <!-- Weight -->
-                              <div>
-                                   <div class="field-label">
-                                        <label for="multiSignWeight" class="multi-sign-field-label">Weight <span class="text-red-500">*</span></label>
-                                   </div>
-
-                                   <div class="paragraph-helper">
-                                        <p class="text-secondary">Total weight of the signer</p>
-                                        <!-- <button type="button" (click)="toggleSubjectHelper()" class="text-gray-400 hover:text-gray-600 pb-2">
-                                             <ng-icon name="heroInformationCircle" size="14" />
-                                        </button> -->
-                                   </div>
-
-                                   <div class="relative">
-                                        <input type="number" class="input-base-with-validation" app-focus-border [isValid]="isWeightValid(signer.SignerWeight)" [isInvalid]="isWeightInvalid(signer.SignerWeight)" [ngModel]="signer.SignerWeight" (ngModelChange)="accountConfiguratorStoreService.updateSigner(i, 'SignerWeight', $event)" (keydown)="utilsService.preventNegative($event)" min="1" />
-                                        <app-input-icons [isValid]="isWeightValid(signer.SignerWeight)" [isInvalid]="isWeightInvalid(signer.SignerWeight)" [showClear]="true" (clear)="accountConfiguratorStoreService.updateSigner(i, 'SignerWeight', '')" />
-                                   </div>
-
-                                   @if (signer.SignerWeight <= 0) {
-                                   <p class="form-error">Weight must be > 0</p>
-                                   }
-                              </div>
-                         </div>
-                    </div>
-                    }
-               </div>
-
-               <div class="workflow-add-action">
-                    <button type="button" class="btn-blue" (click)="accountConfiguratorUtilService.addSigner()">+ Add Another Signer</button>
-               </div>
-
-               <div class="quorum-section">
-                    <div>
-                         <div class="field-label">
-                              <label for="multiSignQuorum" class="label-primary">Total Signer Quorum</label>
-                         </div>
-
-                         <div class="paragraph-helper">
-                              <p class="text-secondary">Minimum total weight required to authorize a transaction</p>
-                         </div>
-
-                         <div class="relative">
-                              <input type="number" class="input-base-with-validation" app-focus-border [isValid]="isQuorumValid()" [isInvalid]="isQuorumInvalid()" [ngModel]="accountConfiguratorStoreService.signerQuorum()" (ngModelChange)="accountConfiguratorStoreService.setField('signerQuorum', $event)" (keydown)="utilsService.preventNegative($event)" min="1" />
-
-                              <app-input-icons [isValid]="isQuorumValid()" [isInvalid]="isQuorumInvalid()" [showClear]="!!accountConfiguratorStoreService.signerQuorum()" (clear)="accountConfiguratorStoreService.setField('signerQuorum', 1)" />
-                         </div>
-
-                         @if (!isQuorumValid() && totalSignerWeight() > 0) {
-                         <p class="form-error">Quorum ({{ accountConfiguratorStoreService.signerQuorum() }}) exceeds total signer weight ({{ totalSignerWeight() }}).</p>
-                         } @else if (accountConfiguratorStoreService.signerQuorum() > totalSignerWeight()) {
-                         <p class="form-error">Quorum exceeds total signer weight ({{ totalSignerWeight() }}).</p>
-                         }
                     </div>
                </div>
           </div>

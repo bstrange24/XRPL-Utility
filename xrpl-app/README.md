@@ -137,6 +137,8 @@ npm cache clean --force
 
 # 2c. Reinstall
 
+Did Set css
+Did Set html
 Sign Tx page
 Currency Code
 rm -rf node_modules package-lock.json

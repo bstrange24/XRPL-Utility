@@ -50,17 +50,17 @@
 
                <app-field-helper title="DID Document" [items]="didDocumentHelperItems" [show]="showDidDocumentHelper" />
 
-               <div class="mt-3 flex items-center justify-between text-xs">
-                    <span class="text-gray-500 mr-1">Size: {{ byteLengthDidDocument() }} / 256 bytes</span>
+               <div class="did-size-row">
+                    <span class="did-size-label">Size: {{ byteLengthDidDocument() }} / 256 bytes</span>
                     @if (byteLengthDidDocument() > 256) {
-                    <div class="flex gap-3 rounded-2xl border border-red-200 bg-red-50 p-2">
-                         <ng-icon name="heroExclamationTriangle" size="16" class="flex-shrink-0 text-red-600 ml-2" />
-                         <p class="text-sm text-red-800 pr-2">Exceeded limit â€“ transaction would fail</p>
+                    <div class="did-limit-alert did-limit-alert--error">
+                         <ng-icon name="heroExclamationTriangle" size="16" class="did-limit-icon" />
+                         <p class="did-limit-copy">Exceeded limit – transaction would fail</p>
                     </div>
                     } @else if (byteLengthDidDocument() > 200) {
-                    <div class="flex gap-3 rounded-2xl border border-amber-200 bg-amber-50 p-2">
-                         <ng-icon name="heroExclamationTriangle" size="16" class="flex-shrink-0 text-amber-600 ml-2" />
-                         <p class="text-sm text-amber-800 pr-2">Approaching limit...</p>
+                    <div class="did-limit-alert did-limit-alert--warning">
+                         <ng-icon name="heroExclamationTriangle" size="16" class="did-limit-icon" />
+                         <p class="did-limit-copy">Approaching limit...</p>
                     </div>
                     } @let docError = didDocumentError(); @if (docError) {
                     <p class="form-error mt-2">{{ docError }}</p>
@@ -113,17 +113,17 @@
 
                <app-field-helper title="URI Data" [items]="uriDataHelperItems" [show]="showUriDataHelper" />
 
-               <div class="mt-3 flex items-center justify-between text-xs">
-                    <span class="text-gray-500 mr-1">Size: {{ byteLengthUriData() }} / 256 bytes</span>
+               <div class="did-size-row">
+                    <span class="did-size-label">Size: {{ byteLengthUriData() }} / 256 bytes</span>
                     @if (byteLengthUriData() > 256) {
-                    <div class="flex gap-3 rounded-2xl border border-red-200 bg-red-50 p-2">
-                         <ng-icon name="heroExclamationTriangle" size="16" class="flex-shrink-0 text-red-600 ml-2" />
-                         <p class="text-sm text-red-800 pr-2">Exceeded limit â€“ transaction would fail</p>
+                    <div class="did-limit-alert did-limit-alert--error">
+                         <ng-icon name="heroExclamationTriangle" size="16" class="did-limit-icon" />
+                         <p class="did-limit-copy">Exceeded limit – transaction would fail</p>
                     </div>
                     } @else if (byteLengthUriData() > 200) {
-                    <div class="flex gap-3 rounded-2xl border border-amber-200 bg-amber-50 p-2">
-                         <ng-icon name="heroExclamationTriangle" size="16" class="flex-shrink-0 text-amber-600 ml-2" />
-                         <p class="text-sm text-amber-800 pr-2">Approaching limit...</p>
+                    <div class="did-limit-alert did-limit-alert--warning">
+                         <ng-icon name="heroExclamationTriangle" size="16" class="did-limit-icon" />
+                         <p class="did-limit-copy">Approaching limit...</p>
                     </div>
                     } @let uriError = uriDataError(); @if (uriError) {
                     <p class="form-error mt-2">{{ uriError }}</p>
@@ -160,7 +160,7 @@
                               <ng-icon name="heroTrash" size="16" class="text-gray-500 mr-1"></ng-icon>
                               Clear DID Data
                          </button>
-                         <a href="https://www.w3.org/TR/did-1.0/" target="_blank" rel="noopener noreferrer" class="text-xs text-green-600 hover:text-green-800"> W3C Spec â†’ </a>
+                         <a href="https://www.w3.org/TR/did-1.0/" target="_blank" rel="noopener noreferrer" class="text-xs text-green-600 hover:text-green-800"> W3C Spec → </a>
                     </div>
                </div>
 
@@ -177,17 +177,17 @@
 
                <app-field-helper title="DID Data" [items]="didDataHelperItems" [show]="showDidDataHelper" />
 
-               <div class="mt-3 flex items-center justify-between text-xs">
-                    <span class="text-gray-500 mr-1">Size: {{ byteLengthDidData() }} / 256 bytes</span>
+               <div class="did-size-row">
+                    <span class="did-size-label">Size: {{ byteLengthDidData() }} / 256 bytes</span>
                     @if (byteLengthDidData() > 256) {
-                    <div class="flex gap-3 rounded-2xl border border-red-200 bg-red-50 p-2">
-                         <ng-icon name="heroExclamationTriangle" size="16" class="flex-shrink-0 text-red-600 ml-2" />
-                         <p class="text-sm text-red-800 pr-2">Exceeded limit â€“ transaction would fail</p>
+                    <div class="did-limit-alert did-limit-alert--error">
+                         <ng-icon name="heroExclamationTriangle" size="16" class="did-limit-icon" />
+                         <p class="did-limit-copy">Exceeded limit – transaction would fail</p>
                     </div>
                     } @else if (byteLengthDidData() > 200) {
-                    <div class="flex gap-3 rounded-2xl border border-amber-200 bg-amber-50 p-2">
-                         <ng-icon name="heroExclamationTriangle" size="16" class="flex-shrink-0 text-amber-600 ml-2" />
-                         <p class="text-sm text-amber-800 pr-2">Approaching limit...</p>
+                    <div class="did-limit-alert did-limit-alert--warning">
+                         <ng-icon name="heroExclamationTriangle" size="16" class="did-limit-icon" />
+                         <p class="did-limit-copy">Approaching limit...</p>
                     </div>
                     } @let didError = didDataError(); @if (didError) {
                     <p class="form-error mt-2">{{ didError }}</p>

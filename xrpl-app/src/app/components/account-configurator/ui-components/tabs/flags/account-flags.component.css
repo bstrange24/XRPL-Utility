@@ -4,7 +4,7 @@
      /* padding: 0.25rem; */
 }
 
-.flags-workflow>.transaction-section {
+.flags-workflow > .transaction-section {
      border-top: 0;
 }
 
@@ -67,11 +67,11 @@
      /* margin-top: 1rem; */
 }
 
-.flag-group+.flag-group {
+.flag-group + .flag-group {
      margin-top: 0.75rem;
 }
 
-.regular-group:not([open])+.regular-group:not([open]) {
+.regular-group + .regular-group {
      margin-top: 1.5rem;
 }
 
@@ -100,7 +100,7 @@
 }
 
 .flag-group-heading p,
-.advanced-group summary .flag-group-heading>span:last-child {
+.advanced-group summary .flag-group-heading > span:last-child {
      margin: 0.2rem 0 0;
      color: var(--workflow-muted);
      font-size: 0.75rem;
@@ -319,7 +319,7 @@
      justify-content: flex-end;
 }
 
-.change-summary-details>div {
+.change-summary-details > div {
      display: flex;
      flex-direction: column;
 }
@@ -355,7 +355,7 @@
           flex: 1;
      }
 
-     .change-summary-actions>.btn-secondary {
+     .change-summary-actions > .btn-secondary {
           margin-left: auto;
      }
 }
@@ -382,8 +382,8 @@
           width: 100%;
      }
 
-     .change-summary-actions>.btn-green,
-     .change-summary-actions>.btn-secondary {
+     .change-summary-actions > .btn-green,
+     .change-summary-actions > .btn-secondary {
           width: 100%;
           margin-left: 0;
      }

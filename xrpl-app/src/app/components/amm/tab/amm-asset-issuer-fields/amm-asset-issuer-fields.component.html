@@ -27,7 +27,7 @@
                     </div>
 
                     <div class="relative">
-                         <app-select-search-dropdown [resetTrigger]="resetTrigger()" [required]="true" [showInlineErrorMessage]="false" [items]="view.pool1CurrencyItems()" [value]="view.selectedPool1CurrencyItem()" [showShortAddress]="false" [validateOn]="'realtime'" (searchQueryChange)="onPool1CurrencySearchChange($event)" (valueChange)="onPool1CurrencySelected($event)" (isValid)="onPool1CurrencyValidationChange($event)" placeholder="Search currencyâ€¦" emptyMessage="No currencies available">
+                         <app-select-search-dropdown [resetTrigger]="resetTrigger()" [required]="true" [showInlineErrorMessage]="false" [items]="view.pool1CurrencyItems()" [value]="view.selectedPool1CurrencyItem()" [showShortAddress]="false" [validateOn]="'realtime'" (searchQueryChange)="onPool1CurrencySearchChange($event)" (valueChange)="onPool1CurrencySelected($event)" (isValid)="onPool1CurrencyValidationChange($event)" placeholder="Search currency…" emptyMessage="No currencies available">
                               <ng-template #itemTemplate let-item>
                                    <div class="paragraph-helper">
                                         <span>{{ item.display }}</span>

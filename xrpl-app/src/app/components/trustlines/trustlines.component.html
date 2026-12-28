@@ -44,12 +44,12 @@
                          </app-currency-form-section>
 
                          @if (tab === 'setTrustline' && trustlineViewModelService.isSelfTrustline()) {
-                         <app-validation-errors [errors]="['You cannot set a trustline to yourself. Please select a different issuer.']" [title]="tab === 'setTrustline' ? 'Trustline validation issues:' : tab === 'sendCurrency' || tab === 'issueCurrency' ? 'Trustline issue validation issues:' : tab === 'clawbackTokens' ? 'Trustline clawback validation issues:' : 'Trustline removal validation issues:'" />
+                         <app-warning-message [warningMessage]="'You cannot set a trustline to yourself. Please select a different issuer.'" [title]="tab === 'setTrustline' ? 'Trustline validation issues:' : tab === 'sendCurrency' || tab === 'issueCurrency' ? 'Trustline issue validation issues:' : tab === 'clawbackTokens' ? 'Trustline clawback validation issues:' : 'Trustline removal validation issues:'" />
                          }
 
                          <!-- Trustline Exists Warning -->
                          @if (tab === 'setTrustline' && trustlineViewModelService.doesTrustlineExist() && !trustlineViewModelService.isSelfTrustline()) {
-                         <app-validation-errors [errors]="['Trustline already exists for this currency/issuer pair.']" [title]="tab === 'setTrustline' ? 'Trustline validation issues:' : tab === 'sendCurrency' || tab === 'issueCurrency' ? 'Trustline issue validation issues:' : tab === 'clawbackTokens' ? 'Trustline clawback validation issues:' : 'Trustline removal validation issues:'" />
+                         <app-warning-message [warningMessage]="'Trustline already exists for this currency/issuer pair.'" [title]="tab === 'setTrustline' ? 'Trustline validation issues:' : tab === 'sendCurrency' || tab === 'issueCurrency' ? 'Trustline issue validation issues:' : tab === 'clawbackTokens' ? 'Trustline clawback validation issues:' : 'Trustline removal validation issues:'" />
                          }
 
                          <!-- Get the computed removal status -->
