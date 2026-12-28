@@ -68,7 +68,7 @@
                     <label for="selectNft" class="label-primary"> Select NFT <span class="text-red-500">*</span> </label>
                </div>
 
-               <div class="flex items-center gap-2">
+               <div class="paragraph-helper">
                     <p class="text-secondary">Select an existing NFT for this offer.</p>
                     <button type="button" (click)="toggleOfferIndexHelper()" class="text-gray-400 hover:text-gray-600 pb-2">
                          <ng-icon name="heroInformationCircle" size="14" />
@@ -93,7 +93,7 @@
           @if (selectedNftIds().length > 0) {
           <section class="selected-sell-nfts-section overflow-hidden rounded-2xl border border-gray-200 bg-white shadow-sm" aria-label="Selected NFTs to create sell offers">
                <div class="flex items-center justify-between border-b border-gray-100 bg-gray-50 px-4 py-3">
-                    <div class="flex items-center gap-2">
+                    <div class="paragraph-helper">
                          <span class="flex h-7 w-7 items-center justify-center rounded-lg bg-red-50 text-red-600">
                               <lucide-icon name="handshake" size="16"></lucide-icon>
                          </span>
@@ -109,7 +109,7 @@
                     <div class="group flex items-center gap-3 px-4 py-3 transition-colors hover:bg-gray-50">
                          <div class="nft-id-badge flex h-9 shrink-0 items-center justify-center rounded-lg border border-gray-200 bg-white px-3 font-mono text-xs font-semibold text-gray-700 shadow-sm">{{ nftId.substring(0, 8) }}...{{ nftId.substring(nftId.length - 8) }}</div>
                          <div class="min-w-0 flex-1">
-                              <div class="flex items-center gap-2">
+                              <div class="paragraph-helper">
                                    <span class="text-xs font-semibold uppercase tracking-wide text-gray-500">NFT {{ nftId.substring(nftId.length - 8) }}</span>
                                    <span class="rounded-full px-2 py-0.5 text-xs font-semibold bg-blue-50 text-blue-700">NFT</span>
                               </div>

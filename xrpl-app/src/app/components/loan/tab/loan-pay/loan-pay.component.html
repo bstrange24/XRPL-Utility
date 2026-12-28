@@ -12,7 +12,7 @@
                     <label for="selectLoan" class="label-primary">Select Loan to Pay <span class="text-red-500">*</span></label>
                </div>
 
-               <div class="flex items-center gap-2">
+               <div class="paragraph-helper">
                     <p class="text-secondary">Select an existing loan to make a payment against.</p>
                     <button type="button" (click)="toggleLoanSelectorHelper()" class="text-gray-400 hover:text-gray-600 pb-2">
                          <ng-icon name="heroInformationCircle" size="14" />
@@ -142,7 +142,7 @@
                          <label for="paymentAmount" class="label-primary">Payment Amount <span class="text-red-500">*</span></label>
                     </div>
 
-                    <div class="flex items-center gap-2">
+                    <div class="paragraph-helper">
                          <p class="text-secondary">The amount of funds to pay against the loan.</p>
                          <button type="button" (click)="toggleAmountHelper()" class="text-gray-400 hover:text-gray-600 pb-2">
                               <ng-icon name="heroInformationCircle" size="14" />

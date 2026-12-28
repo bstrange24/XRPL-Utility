@@ -10,11 +10,31 @@
                          <p class="text-secondary">Select whether to deposit or withdraw First-Loss Capital.</p>
                     </div>
                     <div role="radiogroup" aria-label="First-Loss Capital action" class="inline-flex self-start rounded-lg border border-gray-200 bg-gray-100 p-1 sm:self-auto">
-                         <button type="button" role="radio" [attr.aria-checked]="loanBrokerStoreService.coverAction() === 'deposit'" (click)="loanBrokerStoreService.setField('coverAction', 'deposit')" class="inline-flex items-center gap-1.5 rounded-md px-3 py-1.5 text-sm font-medium transition-colors" [class.bg-white]="loanBrokerStoreService.coverAction() === 'deposit'" [class.text-green-700]="loanBrokerStoreService.coverAction() === 'deposit'" [class.shadow-sm]="loanBrokerStoreService.coverAction() === 'deposit'" [class.text-gray-600]="loanBrokerStoreService.coverAction() !== 'deposit'">
+                         <button
+                              type="button"
+                              role="radio"
+                              [attr.aria-checked]="loanBrokerStoreService.coverAction() === 'deposit'"
+                              (click)="loanBrokerStoreService.setField('coverAction', 'deposit')"
+                              class="inline-flex items-center gap-1.5 rounded-md px-3 py-1.5 text-sm font-medium transition-colors"
+                              [class.bg-white]="loanBrokerStoreService.coverAction() === 'deposit'"
+                              [class.text-green-700]="loanBrokerStoreService.coverAction() === 'deposit'"
+                              [class.shadow-sm]="loanBrokerStoreService.coverAction() === 'deposit'"
+                              [class.text-gray-600]="loanBrokerStoreService.coverAction() !== 'deposit'"
+                         >
                               <ng-icon name="heroArrowDownCircle" size="16"></ng-icon>
                               Deposit
                          </button>
-                         <button type="button" role="radio" [attr.aria-checked]="loanBrokerStoreService.coverAction() === 'withdraw'" (click)="loanBrokerStoreService.setField('coverAction', 'withdraw')" class="inline-flex items-center gap-1.5 rounded-md px-3 py-1.5 text-sm font-medium transition-colors" [class.bg-white]="loanBrokerStoreService.coverAction() === 'withdraw'" [class.text-blue-700]="loanBrokerStoreService.coverAction() === 'withdraw'" [class.shadow-sm]="loanBrokerStoreService.coverAction() === 'withdraw'" [class.text-gray-600]="loanBrokerStoreService.coverAction() !== 'withdraw'">
+                         <button
+                              type="button"
+                              role="radio"
+                              [attr.aria-checked]="loanBrokerStoreService.coverAction() === 'withdraw'"
+                              (click)="loanBrokerStoreService.setField('coverAction', 'withdraw')"
+                              class="inline-flex items-center gap-1.5 rounded-md px-3 py-1.5 text-sm font-medium transition-colors"
+                              [class.bg-white]="loanBrokerStoreService.coverAction() === 'withdraw'"
+                              [class.text-blue-700]="loanBrokerStoreService.coverAction() === 'withdraw'"
+                              [class.shadow-sm]="loanBrokerStoreService.coverAction() === 'withdraw'"
+                              [class.text-gray-600]="loanBrokerStoreService.coverAction() !== 'withdraw'"
+                         >
                               <ng-icon name="heroArrowUpCircle" size="16"></ng-icon>
                               Withdraw
                          </button>
@@ -28,7 +48,7 @@
                     <label for="selectBroker" class="label-primary">Select Loan Broker <span class="text-red-500">*</span></label>
                </div>
 
-               <div class="flex items-center gap-2">
+               <div class="paragraph-helper">
                     <p class="text-secondary">Select the Loan Broker from which to withdraw First-Loss Capital.</p>
                     <button type="button" (click)="toggleBrokerSelectorHelper()" class="text-gray-400 hover:text-gray-600 pb-2">
                          <ng-icon name="heroInformationCircle" size="14" />
@@ -102,7 +122,7 @@
                          <label for="withdrawAmount" class="label-primary">Amount to Withdraw <span class="text-red-500">*</span></label>
                     </div>
 
-                    <div class="flex items-center gap-2">
+                    <div class="paragraph-helper">
                          <p class="text-secondary">The First-Loss Capital amount to withdraw from the Loan Broker.</p>
                          <button type="button" (click)="toggleAmountHelper()" class="text-gray-400 hover:text-gray-600 pb-2">
                               <ng-icon name="heroInformationCircle" size="14" />
@@ -150,7 +170,7 @@
                          <label for="destination" class="label-primary">Destination Address</label>
                     </div>
 
-                    <div class="flex items-center gap-2">
+                    <div class="paragraph-helper">
                          <p class="text-secondary">Account to receive the assets.</p>
                          <button type="button" (click)="toggleDestinationHelper()" class="text-gray-400 hover:text-gray-600 pb-2">
                               <ng-icon name="heroInformationCircle" size="14" />
@@ -193,7 +213,7 @@
                          <label for="destinationTag" class="label-primary">Destination Tag</label>
                     </div>
 
-                    <div class="flex items-center gap-2">
+                    <div class="paragraph-helper">
                          <p class="text-secondary">Optional tag identifying the reason for the withdrawal to the destination.</p>
                          <button type="button" (click)="toggleDestinationTagHelper()" class="text-gray-400 hover:text-gray-600 pb-2">
                               <ng-icon name="heroInformationCircle" size="14" />
@@ -210,7 +230,6 @@
 
                     <app-field-helper title="Destination Tag" [items]="destinationTagHelperItems" [show]="showDestinationTagHelper" />
                </div>
-
 
                <!-- Warning Message -->
                @if (withdrawAmount && parseFloat(withdrawAmount) > 0 && selectedBrokerCoverBalance()) {

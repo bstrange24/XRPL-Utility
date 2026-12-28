@@ -3,29 +3,34 @@
      <!-- Input -->
      <div class="relative">
           <!-- <input #inputEl type="text" [value]="displayValue()" (focus)="open()" (input)="onInput($event)" (blur)="onBlur()" (keydown)="onKeydown($event)" [placeholder]="placeholder()" [class]="inputClasses()" autocomplete="off" [disabled]="isDisabled()" /> -->
-          <input #inputEl type="search" role="combobox" [value]="displayValue()" (focus)="open()" (input)="onInput($event)" (blur)="onBlur()" (keydown)="onKeydown($event)" [placeholder]="placeholder()" [class]="inputClasses()" [class.pr-32]="chipMode() && value()" [class.border-red-500]="isDropdownInvalid()" [attr.style]="isDropdownInvalid() ? 'border: 1px solid var(--dropdown-invalid-border, #ef4444) !important;' : null" autocomplete="off" name="xrpl-wallet-selector" autocorrect="off" autocapitalize="off" spellcheck="false" [disabled]="isDisabled()" />
+          <input
+               #inputEl
+               type="search"
+               role="combobox"
+               [value]="displayValue()"
+               (focus)="open()"
+               (input)="onInput($event)"
+               (blur)="onBlur()"
+               (keydown)="onKeydown($event)"
+               [placeholder]="placeholder()"
+               [class]="inputClasses()"
+               [class.pr-32]="chipMode() && value()"
+               [class.border-red-500]="isDropdownInvalid()"
+               [attr.style]="isDropdownInvalid() ? 'border: 1px solid var(--dropdown-invalid-border, #ef4444) !important;' : null"
+               autocomplete="off"
+               name="xrpl-wallet-selector"
+               autocorrect="off"
+               autocapitalize="off"
+               spellcheck="false"
+               [disabled]="isDisabled()"
+          />
 
           <!-- Buttons container -->
           <div class="dropdown-actions-container absolute right-3 top-1/2 -translate-y-1/2 flex items-center gap-1">
                @if (chipMode() && value()) {
-               <span class="mr-1 inline-flex h-6 items-center rounded-full px-2 text-[11px] font-semibold"
-                    [class.bg-green-100]="value()?.status === 'Accepted'"
-                    [class.text-green-700]="value()?.status === 'Accepted'"
-                    [class.bg-orange-100]="value()?.status === 'Pending'"
-                    [class.text-orange-700]="value()?.status === 'Pending'"
-                    [class.bg-red-100]="value()?.status === 'Expired'"
-                    [class.text-red-700]="value()?.status === 'Expired'">
-                    {{ value()?.status }}
-               </span>
-               }
-               @if (optionCardMode() && value()?.badge) {
-               <span class="mr-1 inline-flex h-6 items-center rounded-full px-2 text-[11px] font-semibold"
-                    [class.bg-blue-100]="value()?.badgeTone === 'blue'"
-                    [class.text-blue-700]="value()?.badgeTone === 'blue'"
-                    [class.bg-green-100]="value()?.badgeTone === 'green'"
-                    [class.text-green-700]="value()?.badgeTone === 'green'"
-                    [class.bg-gray-100]="!value()?.badgeTone || value()?.badgeTone === 'gray'"
-                    [class.text-gray-600]="!value()?.badgeTone || value()?.badgeTone === 'gray'">
+               <span class="mr-1 inline-flex h-6 items-center rounded-full px-2 text-[11px] font-semibold" [class.bg-green-100]="value()?.status === 'Accepted'" [class.text-green-700]="value()?.status === 'Accepted'" [class.bg-orange-100]="value()?.status === 'Pending'" [class.text-orange-700]="value()?.status === 'Pending'" [class.bg-red-100]="value()?.status === 'Expired'" [class.text-red-700]="value()?.status === 'Expired'"> {{ value()?.status }} </span>
+               } @if (optionCardMode() && value()?.badge) {
+               <span class="mr-1 inline-flex h-6 items-center rounded-full px-2 text-[11px] font-semibold" [class.bg-blue-100]="value()?.badgeTone === 'blue'" [class.text-blue-700]="value()?.badgeTone === 'blue'" [class.bg-green-100]="value()?.badgeTone === 'green'" [class.text-green-700]="value()?.badgeTone === 'green'" [class.bg-gray-100]="!value()?.badgeTone || value()?.badgeTone === 'gray'" [class.text-gray-600]="!value()?.badgeTone || value()?.badgeTone === 'gray'">
                     {{ value()?.badge }}
                </span>
                }
@@ -62,11 +67,7 @@
                     @for (field of value()?.detailFields; track field.label) {
                     <div class="min-w-0">
                          <p class="mb-1 text-[10px] font-semibold uppercase tracking-wide text-gray-500">{{ field.label }}</p>
-                         <p
-                              class="truncate font-mono text-xs"
-                              [style.color]="field.expired === true ? '#dc2626' : field.expired === false ? '#16a34a' : null"
-                              [class.text-gray-500]="field.expired === undefined"
-                         >{{ field.value }}</p>
+                         <p class="truncate font-mono text-xs" [style.color]="field.expired === true ? '#dc2626' : field.expired === false ? '#16a34a' : null" [class.text-gray-500]="field.expired === undefined">{{ field.value }}</p>
                     </div>
                     }
                </div>
@@ -84,18 +85,18 @@
                <lucide-icon [name]="value()?.icon || 'shield-check'" size="16"></lucide-icon>
           </div>
           <div class="min-w-0 flex-1">
-                    @if (value()?.detailFields?.length) {
-                    <div class="mt-2 space-y-2">
-                         @for (field of value()?.detailFields; track field.label) {
-                         <div class="min-w-0">
-                              <p class="mb-1 text-[10px] font-semibold uppercase tracking-wide text-gray-500">{{ field.label }}</p>
-                              <p class="truncate font-mono text-xs text-gray-500">{{ field.value }}</p>
-                         </div>
-                         }
+               @if (value()?.detailFields?.length) {
+               <div class="mt-2 space-y-2">
+                    @for (field of value()?.detailFields; track field.label) {
+                    <div class="min-w-0">
+                         <p class="mb-1 text-[10px] font-semibold uppercase tracking-wide text-gray-500">{{ field.label }}</p>
+                         <p class="truncate font-mono text-xs text-gray-500">{{ field.value }}</p>
                     </div>
-                    } @else {
-                    <p class="mt-0.5 truncate font-mono text-xs text-gray-500">{{ value()?.id }}</p>
                     }
+               </div>
+               } @else {
+               <p class="mt-0.5 truncate font-mono text-xs text-gray-500">{{ value()?.id }}</p>
+               }
           </div>
           <button type="button" (click)="clearInput($event)" class="flex h-8 w-8 shrink-0 items-center justify-center rounded-lg text-gray-400 transition-colors hover:bg-red-50 hover:text-red-600" title="Clear selected value" aria-label="Clear selected option">
                <lucide-icon name="x" size="16"></lucide-icon>
@@ -139,7 +140,7 @@
                                    <lucide-icon [name]="item.icon || 'shield-check'" size="16"></lucide-icon>
                               </div>
                               <div class="min-w-0">
-                                   <div class="flex items-center gap-2">
+                                   <div class="paragraph-helper">
                                         <span class="text-[11px] font-semibold uppercase tracking-wide text-gray-500">{{ item.title || 'Permissioned Domain' }}</span>
                                    </div>
                                    <div class="mt-0.5 truncate font-mono text-sm font-semibold text-gray-900">{{ item.display }}</div>
@@ -148,7 +149,8 @@
                                    }
                               </div>
                               @if (item.badge) {
-                              <span class="rounded-full px-2 py-1 text-[11px] font-semibold"
+                              <span
+                                   class="rounded-full px-2 py-1 text-[11px] font-semibold"
                                    [class.bg-green-100]="item.badgeTone === 'green'"
                                    [class.text-green-700]="item.badgeTone === 'green'"
                                    [class.bg-blue-100]="item.badgeTone === 'blue'"
@@ -158,7 +160,8 @@
                                    [class.bg-red-100]="item.badgeTone === 'red'"
                                    [class.text-red-700]="item.badgeTone === 'red'"
                                    [class.bg-gray-100]="!item.badgeTone || item.badgeTone === 'gray'"
-                                   [class.text-gray-600]="!item.badgeTone || item.badgeTone === 'gray'">
+                                   [class.text-gray-600]="!item.badgeTone || item.badgeTone === 'gray'"
+                              >
                                    {{ item.badge }}
                               </span>
                               }
@@ -182,22 +185,18 @@
                               <span class="text-xs bg-green-100 text-green-700 px-3 py-1 rounded-full">Accepted</span>
                               } @if (item.status === 'Expired') {
                               <span class="text-xs bg-red-100 text-red-700 px-3 py-1 rounded-full">Expired</span>
-                              }
-                              @if (chipMode()) {
+                              } @if (chipMode()) {
                               <span class="ml-auto max-w-[180px] truncate rounded-full bg-gray-100 px-2 py-0.5 font-mono text-[11px] text-gray-600">{{ item.id.slice(0, 12) }}...</span>
                               }
                          </div>
 
                          @if (chipMode() && (item.issuer || item.subject || item.expiration)) {
                          <div class="mt-1 flex flex-wrap gap-x-3 gap-y-1 text-xs text-gray-500">
-                              @if (item.issuer) { <span><span class="font-semibold text-gray-600">Issuer:</span> <span class="font-mono">{{ item.issuer }}</span></span> }
-                              @if (item.subject) { <span><span class="font-semibold text-gray-600">Subject:</span> <span class="font-mono">{{ item.subject }}</span></span> }
-                              @if (item.expiration) { <span><span class="font-semibold text-gray-600">Expires:</span> {{ item.expiration }}</span> }
+                              @if (item.issuer) { <span><span class="font-semibold text-gray-600">Issuer:</span> <span class="font-mono">{{ item.issuer }}</span></span> } @if (item.subject) { <span><span class="font-semibold text-gray-600">Subject:</span> <span class="font-mono">{{ item.subject }}</span></span> } @if (item.expiration) { <span><span class="font-semibold text-gray-600">Expires:</span> {{ item.expiration }}</span> }
                          </div>
                          } @else if (item.secondary && !optionCardMode()) {
                          <div class="text-xs font-mono break-all" [class.text-gray-400]="item.isCurrentAccount" [class.text-gray-500]="!item.isCurrentAccount">{{ item.secondary }}</div>
-                         }
-                         }
+                         } }
                     </div>
                     }
                </div>

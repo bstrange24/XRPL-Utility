@@ -17,7 +17,7 @@
                                    </div>
                               </div>
 
-                              <div class="flex items-center gap-2">
+                              <div class="paragraph-helper">
                                    <p class="text-secondary">Choose whether the selected wallet is the sponsor or sponsee.</p>
                                    <button type="button" (click)="toggleHelper(showAccountRoleHelper)" class="text-gray-400 hover:text-gray-600 pb-2">
                                         <ng-icon name="heroInformationCircle" size="14" />
@@ -36,7 +36,7 @@
                                    </div>
                               </div>
                               <!-- <span class="label-primary">{{ store.sponsorshipRole() === 'sponsor' ? 'Sponsee account' : 'Sponsor account' }}</span> -->
-                              <div class="flex items-center gap-2">
+                              <div class="paragraph-helper">
                                    <p class="text-secondary">Select the other account in the sponsorship relationship.</p>
                                    <button type="button" (click)="toggleHelper(showCounterpartyHelper)" class="text-gray-400 hover:text-gray-600 pb-2">
                                         <ng-icon name="heroInformationCircle" size="14" />
@@ -53,7 +53,7 @@
                </div>
 
                <div class="space-y-2">
-                    <div class="flex items-center gap-2">
+                    <div class="paragraph-helper">
                          <p class="text-secondary">This action removes the sponsorship relationship.</p>
                          <button type="button" (click)="toggleHelper(showDeleteRelationshipHelper)" class="text-gray-400 hover:text-gray-600 pb-2">
                               <ng-icon name="heroInformationCircle" size="14" />

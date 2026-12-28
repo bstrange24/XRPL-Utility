@@ -16,16 +16,16 @@
                               <label for="familySeed" class="label-primary">Family Seed <span class="text-red-500">*</span> </label>
                          </div>
 
-                         <div class="flex items-center gap-2" style="margin-bottom: 1rem">
+                         <div class="paragraph-helper">
                               <p class="text-secondary">Enter a valid XRPL family seed (starts with <code class="font-mono">s</code>).</p>
                          </div>
-                    </div>
 
-                    <div class="relative">
-                         <input #seedInput type="text" class="input-base-with-validation pr-24" app-focus-border [isValid]="isSeedValid()" [isInvalid]="isSeedInvalid()" [ngModel]="walletsStoreService.seed()" (ngModelChange)="onSeedChange($event)" placeholder="e.g. sEd7P3...." autocomplete="off" spellcheck="false" />
-                    </div>
+                         <div class="relative">
+                              <input #seedInput type="text" class="input-base-with-validation pr-24" app-focus-border [isValid]="isSeedValid()" [isInvalid]="isSeedInvalid()" [ngModel]="walletsStoreService.seed()" (ngModelChange)="onSeedChange($event)" placeholder="e.g. sEd7P3...." autocomplete="off" spellcheck="false" />
+                         </div>
 
-                    <app-input-icons [isValid]="isSeedValid()" [isInvalid]="isSeedInvalid()" [showClear]="!!walletsStoreService.seed()" (clear)="clearSeed()" />
+                         <app-input-icons [isValid]="isSeedValid()" [isInvalid]="isSeedInvalid()" [showClear]="!!walletsStoreService.seed()" (clear)="clearSeed()" />
+                    </div>
                </div>
 
                <!-- Example -->
@@ -41,34 +41,34 @@
                               <label for="credentialSubject" class="label-primary"> Encryption Type <span class="text-red-500">*</span> </label>
                          </div>
 
-                         <div class="flex items-center gap-2">
+                         <div class="paragraph-helper">
                               <p class="text-secondary">Select the encryption type for your wallet.</p>
                          </div>
                     </div>
-               </div>
 
-               <div class="side-by-side-fields">
-                    <!-- ED25519 Option -->
-                    <button type="button" class="encryption-option cursor-pointer transition-all" [class.encryption-option-selected]="walletsStoreService.ed25519_encryption_type()" (click)="walletsUtilService.setEncryption('ed25519')">
-                         <div class="summary-item-content">
-                              <div class="flex-1">
-                                   <div class="text-sm font-semibold text-gray-900">ED25519</div>
-                                   <p class="mt-1 text-xs text-gray-500">Modern encryption, faster transactions</p>
+                    <div class="side-by-side-fields">
+                         <!-- ED25519 Option -->
+                         <button type="button" class="encryption-option cursor-pointer transition-all" [class.encryption-option-selected]="walletsStoreService.ed25519_encryption_type()" (click)="walletsUtilService.setEncryption('ed25519')">
+                              <div class="summary-item-content">
+                                   <div class="flex-1">
+                                        <div class="text-sm font-semibold text-gray-900">ED25519</div>
+                                        <p class="mt-1 text-xs text-gray-500">Modern encryption, faster transactions</p>
+                                   </div>
+                                   <input type="radio" name="deriveSeedEncryptionType" [checked]="walletsStoreService.ed25519_encryption_type()" (change)="walletsUtilService.setEncryption('ed25519')" />
                               </div>
-                              <input type="radio" name="deriveSeedEncryptionType" [checked]="walletsStoreService.ed25519_encryption_type()" (change)="walletsUtilService.setEncryption('ed25519')" />
-                         </div>
-                    </button>
+                         </button>
 
-                    <!-- SECP256K1 Option -->
-                    <button type="button" class="encryption-option cursor-pointer transition-all" [class.encryption-option-selected]="walletsStoreService.secp256k1_encryption_type()" (click)="walletsUtilService.setEncryption('secp256k1')">
-                         <div class="summary-item-content">
-                              <div class="flex-1">
-                                   <div class="text-sm font-semibold text-gray-900">SECP256K1</div>
-                                   <p class="mt-1 text-xs text-gray-500">Legacy encryption, widely compatible</p>
+                         <!-- SECP256K1 Option -->
+                         <button type="button" class="encryption-option cursor-pointer transition-all" [class.encryption-option-selected]="walletsStoreService.secp256k1_encryption_type()" (click)="walletsUtilService.setEncryption('secp256k1')">
+                              <div class="summary-item-content">
+                                   <div class="flex-1">
+                                        <div class="text-sm font-semibold text-gray-900">SECP256K1</div>
+                                        <p class="mt-1 text-xs text-gray-500">Legacy encryption, widely compatible</p>
+                                   </div>
+                                   <input type="radio" name="deriveSeedEncryptionType" [checked]="walletsStoreService.secp256k1_encryption_type()" (change)="walletsUtilService.setEncryption('secp256k1')" />
                               </div>
-                              <input type="radio" name="deriveSeedEncryptionType" [checked]="walletsStoreService.secp256k1_encryption_type()" (change)="walletsUtilService.setEncryption('secp256k1')" />
-                         </div>
-                    </button>
+                         </button>
+                    </div>
                </div>
           </div>
      </div>

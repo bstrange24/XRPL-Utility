@@ -14,7 +14,7 @@
                                    <label for="loanBrokerId" class="label-primary">Loan Broker ID <span class="text-red-500">*</span></label>
                               </div>
 
-                              <div class="flex items-center gap-2">
+                              <div class="paragraph-helper">
                                    <p class="text-secondary">Select a Loan Broker associated with the loan.</p>
                                    <button type="button" (click)="toggleBrokerIdHelper()" class="text-gray-400 hover:text-gray-600 pb-2">
                                         <ng-icon name="heroInformationCircle" size="14" />
@@ -34,7 +34,7 @@
                                    <label for="principalRequestedXrp" class="label-primary">Principal Requested <span class="text-red-500">*</span></label>
                               </div>
 
-                              <div class="flex items-center gap-2">
+                              <div class="paragraph-helper">
                                    <p class="text-secondary">The principal amount requested by the Borrower.</p>
                                    <button type="button" (click)="togglePrincipalHelper()" class="text-gray-400 hover:text-gray-600 pb-2">
                                         <ng-icon name="heroInformationCircle" size="14" />
@@ -77,7 +77,7 @@
                                    <label for="principalRequestedXrp" class="label-primary">Manual Broker ID <span class="text-red-500">*</span></label>
                               </div>
 
-                              <div class="flex items-center gap-2">
+                              <div class="paragraph-helper">
                                    <p class="text-secondary">Or enter Broker ID manually.</p>
                                    <button type="button" (click)="toggleBrokerIdHelper()" class="text-gray-400 hover:text-gray-600 pb-2">
                                         <ng-icon name="heroInformationCircle" size="14" />
@@ -110,7 +110,7 @@
                                    <label for="counterparty" class="label-primary">Borrower / Counterparty Address</label>
                               </div>
 
-                              <div class="flex items-center gap-2">
+                              <div class="paragraph-helper">
                                    <p class="text-secondary">The borrower who must co-sign the loan alongside the vault owner.</p>
                                    <button type="button" (click)="toggleCounterpartyHelper()" class="text-gray-400 hover:text-gray-600 pb-2">
                                         <ng-icon name="heroInformationCircle" size="14" />
@@ -148,7 +148,7 @@
                                    <label for="counterparty-seed" class="label-primary">Borrower Seed for Co-signing</label>
                               </div>
 
-                              <div class="flex items-center gap-2">
+                              <div class="paragraph-helper">
                                    <p class="text-secondary">Required seed for the borrower to co-sign Loan Create.</p>
                               </div>
 
@@ -211,83 +211,83 @@
                          <lucide-icon name="chevron-down" class="builder-disclosure-chevron" size="16"></lucide-icon>
                     </summary>
                     <div class="builder-disclosure-content side-by-side-fields">
-                    <!-- Loan Origination Fee -->
-                    <div class="space-y-2">
-                         <label class="label-primary">Loan Origination Fee</label>
-                         <p class="text-secondary text-xs">Nominal funds amount paid to the LoanBroker Owner when the Loan is created.</p>
-                         <input type="text" inputmode="decimal" class="input-base" [ngModel]="loanOriginationFee" (ngModelChange)="loanOriginationFee = $event" placeholder="e.g. 10" />
-                    </div>
+                         <!-- Loan Origination Fee -->
+                         <div class="space-y-2">
+                              <label class="label-primary">Loan Origination Fee</label>
+                              <p class="text-secondary text-xs">Nominal funds amount paid to the LoanBroker Owner when the Loan is created.</p>
+                              <input type="text" inputmode="decimal" class="input-base" [ngModel]="loanOriginationFee" (ngModelChange)="loanOriginationFee = $event" placeholder="e.g. 10" />
+                         </div>
 
-                    <!-- Loan Service Fee -->
-                    <div class="space-y-2">
-                         <label class="label-primary">Loan Service Fee</label>
-                         <p class="text-secondary text-xs">Nominal amount paid to the LoanBroker Owner with every Loan payment.</p>
-                         <input type="text" inputmode="decimal" class="input-base" [ngModel]="loanServiceFee" (ngModelChange)="loanServiceFee = $event" placeholder="e.g. 1" />
-                    </div>
+                         <!-- Loan Service Fee -->
+                         <div class="space-y-2">
+                              <label class="label-primary">Loan Service Fee</label>
+                              <p class="text-secondary text-xs">Nominal amount paid to the LoanBroker Owner with every Loan payment.</p>
+                              <input type="text" inputmode="decimal" class="input-base" [ngModel]="loanServiceFee" (ngModelChange)="loanServiceFee = $event" placeholder="e.g. 1" />
+                         </div>
 
-                    <!-- Late Payment Fee -->
-                    <div class="space-y-2">
-                         <label class="label-primary">Late Payment Fee</label>
-                         <p class="text-secondary text-xs">Nominal funds amount paid to the LoanBroker Owner when a payment is late.</p>
-                         <input type="text" inputmode="decimal" class="input-base" [ngModel]="latePaymentFee" (ngModelChange)="latePaymentFee = $event" placeholder="e.g. 5" />
-                    </div>
+                         <!-- Late Payment Fee -->
+                         <div class="space-y-2">
+                              <label class="label-primary">Late Payment Fee</label>
+                              <p class="text-secondary text-xs">Nominal funds amount paid to the LoanBroker Owner when a payment is late.</p>
+                              <input type="text" inputmode="decimal" class="input-base" [ngModel]="latePaymentFee" (ngModelChange)="latePaymentFee = $event" placeholder="e.g. 5" />
+                         </div>
 
-                    <!-- Close Payment Fee -->
-                    <div class="space-y-2">
-                         <label class="label-primary">Close Payment Fee</label>
-                         <p class="text-secondary text-xs">Nominal funds amount paid to the LoanBroker Owner when an early full repayment is made.</p>
-                         <input type="text" inputmode="decimal" class="input-base" [ngModel]="closePaymentFee" (ngModelChange)="closePaymentFee = $event" placeholder="e.g. 2" />
-                    </div>
+                         <!-- Close Payment Fee -->
+                         <div class="space-y-2">
+                              <label class="label-primary">Close Payment Fee</label>
+                              <p class="text-secondary text-xs">Nominal funds amount paid to the LoanBroker Owner when an early full repayment is made.</p>
+                              <input type="text" inputmode="decimal" class="input-base" [ngModel]="closePaymentFee" (ngModelChange)="closePaymentFee = $event" placeholder="e.g. 2" />
+                         </div>
 
-                    <!-- Overpayment Fee -->
-                    <div class="space-y-2">
-                         <label class="label-primary">Overpayment Fee (%)</label>
-                         <p class="text-secondary text-xs">Fee charged on overpayments in 1/10th basis points (0-100000 = 0%-100%).</p>
-                         <input type="number" class="input-base" [ngModel]="overpaymentFee" (ngModelChange)="overpaymentFee = $event" placeholder="0 - 100000" min="0" max="100000" />
-                         @if (overpaymentFee !== null && overpaymentFee > 0) {
-                         <p class="text-xs text-gray-500">{{ overpaymentFee / 1000 }}%</p>
-                         }
-                    </div>
+                         <!-- Overpayment Fee -->
+                         <div class="space-y-2">
+                              <label class="label-primary">Overpayment Fee (%)</label>
+                              <p class="text-secondary text-xs">Fee charged on overpayments in 1/10th basis points (0-100000 = 0%-100%).</p>
+                              <input type="number" class="input-base" [ngModel]="overpaymentFee" (ngModelChange)="overpaymentFee = $event" placeholder="0 - 100000" min="0" max="100000" />
+                              @if (overpaymentFee !== null && overpaymentFee > 0) {
+                              <p class="text-xs text-gray-500">{{ overpaymentFee / 1000 }}%</p>
+                              }
+                         </div>
 
-                    <!-- Interest Rate -->
-                    <div class="space-y-2">
-                         <label class="label-primary">Interest Rate (%)</label>
-                         <p class="text-secondary text-xs">Annualized interest rate in 1/10th basis points (0-100000 = 0%-100%).</p>
-                         <input type="number" class="input-base" [ngModel]="interestRate" (ngModelChange)="interestRate = $event" placeholder="0 - 100000" min="0" max="100000" />
-                         @if (interestRate !== null && interestRate > 0) {
-                         <p class="text-xs text-gray-500">{{ interestRate / 1000 }}%</p>
-                         }
-                    </div>
+                         <!-- Interest Rate -->
+                         <div class="space-y-2">
+                              <label class="label-primary">Interest Rate (%)</label>
+                              <p class="text-secondary text-xs">Annualized interest rate in 1/10th basis points (0-100000 = 0%-100%).</p>
+                              <input type="number" class="input-base" [ngModel]="interestRate" (ngModelChange)="interestRate = $event" placeholder="0 - 100000" min="0" max="100000" />
+                              @if (interestRate !== null && interestRate > 0) {
+                              <p class="text-xs text-gray-500">{{ interestRate / 1000 }}%</p>
+                              }
+                         </div>
 
-                    <!-- Late Interest Rate -->
-                    <div class="space-y-2">
-                         <label class="label-primary">Late Interest Rate (%)</label>
-                         <p class="text-secondary text-xs">Premium added to interest rate for late payments in 1/10th basis points.</p>
-                         <input type="number" class="input-base" [ngModel]="lateInterestRate" (ngModelChange)="lateInterestRate = $event" placeholder="0 - 100000" min="0" max="100000" />
-                         @if (lateInterestRate !== null && lateInterestRate > 0) {
-                         <p class="text-xs text-gray-500">{{ lateInterestRate / 1000 }}%</p>
-                         }
-                    </div>
+                         <!-- Late Interest Rate -->
+                         <div class="space-y-2">
+                              <label class="label-primary">Late Interest Rate (%)</label>
+                              <p class="text-secondary text-xs">Premium added to interest rate for late payments in 1/10th basis points.</p>
+                              <input type="number" class="input-base" [ngModel]="lateInterestRate" (ngModelChange)="lateInterestRate = $event" placeholder="0 - 100000" min="0" max="100000" />
+                              @if (lateInterestRate !== null && lateInterestRate > 0) {
+                              <p class="text-xs text-gray-500">{{ lateInterestRate / 1000 }}%</p>
+                              }
+                         </div>
 
-                    <!-- Close Interest Rate -->
-                    <div class="space-y-2">
-                         <label class="label-primary">Close Interest Rate (%)</label>
-                         <p class="text-secondary text-xs">Fee rate charged for repaying the Loan early in 1/10th basis points.</p>
-                         <input type="number" class="input-base" [ngModel]="closeInterestRate" (ngModelChange)="closeInterestRate = $event" placeholder="0 - 100000" min="0" max="100000" />
-                         @if (closeInterestRate !== null && closeInterestRate > 0) {
-                         <p class="text-xs text-gray-500">{{ closeInterestRate / 1000 }}%</p>
-                         }
-                    </div>
+                         <!-- Close Interest Rate -->
+                         <div class="space-y-2">
+                              <label class="label-primary">Close Interest Rate (%)</label>
+                              <p class="text-secondary text-xs">Fee rate charged for repaying the Loan early in 1/10th basis points.</p>
+                              <input type="number" class="input-base" [ngModel]="closeInterestRate" (ngModelChange)="closeInterestRate = $event" placeholder="0 - 100000" min="0" max="100000" />
+                              @if (closeInterestRate !== null && closeInterestRate > 0) {
+                              <p class="text-xs text-gray-500">{{ closeInterestRate / 1000 }}%</p>
+                              }
+                         </div>
 
-                    <!-- Overpayment Interest Rate -->
-                    <div class="space-y-2">
-                         <label class="label-primary">Overpayment Interest Rate (%)</label>
-                         <p class="text-secondary text-xs">Interest rate charged on over payments in 1/10th basis points.</p>
-                         <input type="number" class="input-base" [ngModel]="overpaymentInterestRate" (ngModelChange)="overpaymentInterestRate = $event" placeholder="0 - 100000" min="0" max="100000" />
-                         @if (overpaymentInterestRate !== null && overpaymentInterestRate > 0) {
-                         <p class="text-xs text-gray-500">{{ overpaymentInterestRate / 1000 }}%</p>
-                         }
-                    </div>
+                         <!-- Overpayment Interest Rate -->
+                         <div class="space-y-2">
+                              <label class="label-primary">Overpayment Interest Rate (%)</label>
+                              <p class="text-secondary text-xs">Interest rate charged on over payments in 1/10th basis points.</p>
+                              <input type="number" class="input-base" [ngModel]="overpaymentInterestRate" (ngModelChange)="overpaymentInterestRate = $event" placeholder="0 - 100000" min="0" max="100000" />
+                              @if (overpaymentInterestRate !== null && overpaymentInterestRate > 0) {
+                              <p class="text-xs text-gray-500">{{ overpaymentInterestRate / 1000 }}%</p>
+                              }
+                         </div>
                          <!-- </div> -->
                     </div>
                </details>

@@ -9,7 +9,7 @@
                     <label for="balanceAsset1" class="label-primary">Asset 1 Balance</label>
                </div>
 
-               <div class="flex items-center gap-2">
+               <div class="paragraph-helper">
                     <p class="text-secondary">Your available balance of {{ view.pool1Currency() || 'Asset 1' }}</p>
                     <button type="button" (click)="toggleAsset1TotalBalanceHelper()" class="text-gray-400 hover:text-gray-600 pb-2">
                          <ng-icon name="heroInformationCircle" size="14" />
@@ -27,7 +27,7 @@
                     <label for="balanceAsset2" class="label-primary">Asset 2 Balance</label>
                </div>
 
-               <div class="flex items-center gap-2">
+               <div class="paragraph-helper">
                     <p class="text-secondary">Your available balance of {{ view.pool2Currency() || 'Asset 2' }}</p>
                     <button type="button" (click)="toggleAsset2TotalBalanceHelper()" class="text-gray-400 hover:text-gray-600 pb-2">
                          <ng-icon name="heroInformationCircle" size="14" />

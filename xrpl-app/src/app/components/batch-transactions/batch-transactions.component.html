@@ -15,13 +15,7 @@
           <div>
                <label class="mb-1 block text-sm font-semibold text-gray-700" for="batch-mode">Execution mode</label>
                <div class="relative">
-                    <select
-                         id="batch-mode"
-                         [ngModel]="selectedMode()"
-                         (ngModelChange)="onModeChange($event)"
-                         name="batchMode"
-                         class="w-full appearance-none rounded-xl border border-gray-200 bg-white px-4 py-2.5 pr-10 text-sm text-gray-800 focus:outline-none focus:border-green-500 cursor-pointer"
-                    >
+                    <select id="batch-mode" [ngModel]="selectedMode()" (ngModelChange)="onModeChange($event)" name="batchMode" class="w-full appearance-none rounded-xl border border-gray-200 bg-white px-4 py-2.5 pr-10 text-sm text-gray-800 focus:outline-none focus:border-green-500 cursor-pointer">
                          @for (mode of batchModes; track mode.value) {
                          <option [value]="mode.value">{{ mode.label }}</option>
                          }
@@ -39,13 +33,7 @@
                <div>
                     <label class="mb-1 block text-sm font-semibold text-gray-700" for="batch-transaction-type">Transaction to add</label>
                     <div class="relative">
-                         <select
-                              id="batch-transaction-type"
-                              [ngModel]="selectedTransactionType()"
-                              (ngModelChange)="selectedTransactionType.set($event)"
-                              name="batchTransactionType"
-                              class="w-full appearance-none rounded-xl border border-gray-200 bg-white px-4 py-2.5 pr-10 text-sm text-gray-800 focus:outline-none focus:border-green-500 cursor-pointer"
-                         >
+                         <select id="batch-transaction-type" [ngModel]="selectedTransactionType()" (ngModelChange)="selectedTransactionType.set($event)" name="batchTransactionType" class="w-full appearance-none rounded-xl border border-gray-200 bg-white px-4 py-2.5 pr-10 text-sm text-gray-800 focus:outline-none focus:border-green-500 cursor-pointer">
                               @for (item of transactionTypeItems(); track item.id) {
                               <option [value]="item.id">{{ item.group }} · {{ item.display }}</option>
                               }
@@ -72,12 +60,10 @@
                <p class="text-sm font-medium text-gray-700">No transactions added yet</p>
                <p class="mt-1 text-xs text-gray-500">Choose a transaction type above and select Add transaction.</p>
           </div>
-          }
-
-          @for (transaction of transactions(); track transaction.id; let index = $index) {
+          } @for (transaction of transactions(); track transaction.id; let index = $index) {
           <article class="rounded-xl border border-gray-200 bg-white p-4">
                <div class="mb-3 flex flex-wrap items-center justify-between gap-3">
-                    <div class="flex items-center gap-2">
+                    <div class="paragraph-helper">
                          <span class="flex h-7 w-7 items-center justify-center rounded-full bg-green-50 text-xs font-semibold text-green-800">{{ index + 1 }}</span>
                          <div>
                               <h4 class="text-sm font-semibold text-gray-800">{{ transaction.label }}</h4>
@@ -99,8 +85,7 @@
                <app-json-editor [value]="transaction.json" (valueChange)="onTransactionJsonChange(index, $event)"></app-json-editor>
                @if (!isTransactionJsonValid(transaction)) {
                <p role="alert" class="mt-2 text-xs text-red-700">Each transaction must be valid JSON and its TransactionType must match the selected template.</p>
-               }
-               }
+               } }
           </article>
           }
      </div>
@@ -112,7 +97,7 @@
                     <h3 class="text-sm font-semibold text-gray-800">Inner transactions JSON array</h3>
                     <p class="text-xs text-gray-500">Advanced: edit or paste the entire array. Valid changes update the transaction cards above.</p>
                </div>
-               <div class="flex items-center gap-2">
+               <div class="paragraph-helper">
                     <button type="button" (click)="formatAllTransactions()" title="Format JSON" class="btn-utility-small" [disabled]="hasInvalidTransactionJson()">
                          <ng-icon name="heroClipboardDocumentList" size="16" class="text-gray-500 mr-1"></ng-icon>
                          Format JSON
@@ -125,8 +110,7 @@
           </div>
           @if (advancedJsonError()) {
           <p role="alert" class="rounded-xl border border-red-200 bg-red-50 px-3 py-2 text-sm text-red-800">{{ advancedJsonError() }}</p>
-          }
-          @if (hasInvalidTransactionJson()) {
+          } @if (hasInvalidTransactionJson()) {
           <p class="rounded-xl border border-amber-200 bg-amber-50 px-3 py-2 text-sm text-amber-900">Fix the transaction JSON in its card above before viewing or editing the combined array.</p>
           } @else {
           <app-json-editor [value]="innerTransactionsJson()" (valueChange)="onAdvancedJsonChange($event)"></app-json-editor>

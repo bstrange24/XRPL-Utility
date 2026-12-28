@@ -13,7 +13,7 @@
                               <label class="label-primary" for="nfTokenMinterAddress">Modify NFT Minter</label>
                          </div>
 
-                         <div class="flex items-center gap-2">
+                         <div class="paragraph-helper">
                               <p class="text-secondary">Authorize another account to mint NFTs on your behalf.</p>
                               <button type="button" (click)="toggleNftMinterHelper()" class="text-gray-400 hover:text-gray-600 pb-2">
                                    <ng-icon name="heroInformationCircle" size="14" />
@@ -81,7 +81,7 @@
                                    <label for="credentialSubject" class="label-primary">Transfer Rate</label>
                               </div>
 
-                              <div class="flex items-center gap-2">
+                              <div class="paragraph-helper">
                                    <p class="text-secondary">Fee percentage for issued currencies (0 = no fee, max 100).</p>
                                    <button type="button" (click)="toggleTransferSettingsHelper()" class="text-gray-400 hover:text-gray-600 pb-2">
                                         <ng-icon name="heroInformationCircle" size="14" />
@@ -121,7 +121,7 @@
                                    <label for="credentialSubject" class="label-primary">Tick Size</label>
                               </div>
 
-                              <div class="flex items-center gap-2">
+                              <div class="paragraph-helper">
                                    <p class="text-secondary">Decimal precision for trading (3â€“15).</p>
                                    <button type="button" (click)="toggleTransferSettingsHelper()" class="text-gray-400 hover:text-gray-600 pb-2">
                                         <ng-icon name="heroInformationCircle" size="14" />
@@ -172,7 +172,7 @@
                               <label for="credentialSubject" class="label-primary">Domain</label>
                          </div>
 
-                         <div class="flex items-center gap-2">
+                         <div class="paragraph-helper">
                               <p class="text-secondary">Public domain associated with this account.</p>
                               <button type="button" (click)="toggleDomainHelper()" class="text-gray-400 hover:text-gray-600 pb-2">
                                    <ng-icon name="heroInformationCircle" size="14" />
@@ -240,7 +240,7 @@
                               <label for="saveMessageKey" class="label-primary">Save Message Key</label>
                          </div>
 
-                         <div class="flex items-center gap-2">
+                         <div class="paragraph-helper">
                               <p class="text-secondary">Public key for receiving encrypted messages.</p>
                               <!-- <button type="button" (click)="onMessageKeyHelperClick()" class="text-gray-400 hover:text-gray-600 pb-2">
                                    <ng-icon name="heroInformationCircle" size="14" />
@@ -253,7 +253,7 @@
                                         <span class="label-primary"> Save Message Key </span>
                                    </div>
 
-                                   <div class="flex items-center gap-2">
+                                   <div class="paragraph-helper">
                                         <p class="text-secondary">Public key for receiving encrypted messages.</p>
                                         <span role="button" tabindex="0" (click)="onMessageKeyHelperClick($event)" (keydown.enter)="onMessageKeyHelperClick($event)" (keydown.space)="onMessageKeyHelperClick($event)" class="text-gray-400 hover:text-gray-600 pb-2">
                                              <ng-icon name="heroInformationCircle" size="14" />

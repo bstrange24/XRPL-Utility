@@ -7,7 +7,7 @@
                     <label for="amountAsset1" class="label-primary">{{ ammTransactionViewModelService.activeTab() === 'swapViaAMM' ? 'Target Token Amount' : 'Asset 1 Amount' }}</label>
                </div>
 
-               <div class="flex items-center gap-2">
+               <div class="paragraph-helper">
                     <p class="text-secondary">@if (ammTransactionViewModelService.activeTab() === 'swapViaAMM') { Desired token amount to receive; the transaction allows up to 5% slippage. } @else { Amount of Asset 1 to use in the pool. }</p>
                     <button type="button" (click)="toggleAsset1AmountHelper()" class="text-gray-400 hover:text-gray-600 pb-2">
                          <ng-icon name="heroInformationCircle" size="14" />
@@ -30,7 +30,7 @@
                     <label for="amountAsset2" class="label-primary">{{ ammTransactionViewModelService.activeTab() === 'swapViaAMM' ? 'Maximum XRP to Spend' : 'Asset 2 Amount' }}</label>
                </div>
 
-               <div class="flex items-center gap-2">
+               <div class="paragraph-helper">
                     <p class="text-secondary">@if (ammTransactionViewModelService.activeTab() === 'swapViaAMM') { Maximum XRP the payment may spend to reach the target token amount. } @else { Amount of Asset 2 to use in the pool. }</p>
                     <button type="button" (click)="toggleAsset2AmountHelper()" class="text-gray-400 hover:text-gray-600 pb-2">
                          <ng-icon name="heroInformationCircle" size="14" />

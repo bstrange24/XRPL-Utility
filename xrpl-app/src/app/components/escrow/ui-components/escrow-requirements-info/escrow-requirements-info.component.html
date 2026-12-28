@@ -26,7 +26,7 @@
                     @if (page()) {
                     <!-- Conditional -->
                     <div class="border border-gray-100 rounded-2xl p-5" [style.background]="isDark() ? '#111827 !important' : null" [style.border-color]="isDark() ? '#334155' : null">
-                         <div class="flex items-center gap-2 mb-4">
+                         <div class="paragraph-helper">
                               <span class="inline-flex items-center gap-1.5 px-3.5 py-1 text-sm font-medium bg-green-100 text-green-700 rounded-full">
                                    <lucide-icon name="split-icon" size="14" class="text-green-700" />
                                    Condition Only
@@ -50,7 +50,7 @@
                     } @else {
                     <!-- Time-Based -->
                     <div class="border border-gray-100 rounded-2xl p-5" [style.background]="isDark() ? '#111827 !important' : null" [style.border-color]="isDark() ? '#334155' : null">
-                         <div class="flex items-center gap-2 mb-4">
+                         <div class="paragraph-helper">
                               <span class="px-3.5 py-1 text-sm font-medium bg-blue-100 text-blue-700 rounded-full">⏱️ Time-Based</span>
                          </div>
                          <div class="space-y-3 text-sm">
@@ -85,7 +85,7 @@
                </ul>
           </div>
 
-          <div class="rounded-2xl border border-red-200 bg-red-50 p-5"  [style.background]="isDark() ? '#111827 !important' : null" [style.border-color]="isDark() ? '#334155' : null">
+          <div class="rounded-2xl border border-red-200 bg-red-50 p-5" [style.background]="isDark() ? '#111827 !important' : null" [style.border-color]="isDark() ? '#334155' : null">
                <h5 class="font-semibold text-red-800 mb-4 flex items-center gap-2"><ng-icon name="heroExclamationTriangle" size="16" class="text-red-800 flex-shrink-0 mt-0.5" />Important Warning</h5>
                <p class="text-red-700 text-sm">@if (page()) { If the fulfillment is never provided, funds may remain locked permanently unless CancelAfter is set. } @else { If no CancelAfter is set, the escrow cannot be canceled. }</p>
           </div>

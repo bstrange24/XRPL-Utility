@@ -41,7 +41,7 @@
                                    <label for="selectCreatedChanel" class="label-primary">Select Your Created Channel <span class="text-red-500">*</span></label>
                               </div>
 
-                              <div class="flex items-center gap-2">
+                              <div class="paragraph-helper">
                                    <p class="text-secondary">Choose one of your created channels to generate a signature.</p>
                                    <button type="button" (click)="toggleChannelSelectorHelper()" class="text-gray-400 hover:text-gray-600 pb-2">
                                         <ng-icon name="heroInformationCircle" size="14" />
@@ -61,7 +61,7 @@
                          <label for="channelID" class="label-primary">Channel ID <span class="text-red-500">*</span></label>
                     </div>
 
-                    <div class="flex items-center gap-2">
+                    <div class="paragraph-helper">
                          <p class="text-secondary">The unique Channel ID of the channel as a 64-character hexadecimal string.</p>
                          <button type="button" (click)="toggleChannelIdHelper()" class="text-gray-400 hover:text-gray-600 pb-2">
                               <ng-icon name="heroInformationCircle" size="14" />
@@ -82,7 +82,7 @@
                               <label for="xrpAmount" class="label-primary">XRP Amount to Authorize <span class="text-red-500">*</span></label>
                          </div>
 
-                         <div class="flex items-center gap-2">
+                         <div class="paragraph-helper">
                               <p class="text-secondary">The amount the destination is allowed to claim. Must not exceed remaining balance (precision up to 0.000001).</p>
                               <button type="button" (click)="toggleFundAmountHelper()" class="text-gray-400 hover:text-gray-600 pb-2">
                                    <ng-icon name="heroInformationCircle" size="14" />
@@ -124,7 +124,7 @@
                               </div>
                          </div>
 
-                         <div class="flex items-center gap-2">
+                         <div class="paragraph-helper">
                               <p class="text-secondary">The signature generated for the destination to claim XRP.</p>
                               <button type="button" (click)="toggleGeneratedSignatureHelper()" class="text-gray-400 hover:text-gray-600 pb-2">
                                    <ng-icon name="heroInformationCircle" size="14" />
@@ -154,7 +154,7 @@
                               <label for="selectChannelToClaim" class="label-primary">Select Payment Channel to Claim <span class="text-red-500">*</span></label>
                          </div>
 
-                         <div class="flex items-center gap-2">
+                         <div class="paragraph-helper">
                               <p class="text-secondary">Select an existing payment channel to claim funds from.</p>
                               <button type="button" (click)="toggleChannelSelectorHelper()" class="text-gray-400 hover:text-gray-600 pb-2">
                                    <ng-icon name="heroInformationCircle" size="14" />
@@ -173,7 +173,7 @@
                          <label for="channelID" class="label-primary">Channel ID <span class="text-red-500">*</span></label>
                     </div>
 
-                    <div class="flex items-center gap-2">
+                    <div class="paragraph-helper">
                          <p class="text-secondary">The unique Channel ID of the channel as a 64-character hexadecimal string.</p>
                          <button type="button" (click)="toggleChannelIdHelper()" class="text-gray-400 hover:text-gray-600 pb-2">
                               <ng-icon name="heroInformationCircle" size="14" />
@@ -194,7 +194,7 @@
                               <label for="xrpAmount" class="label-primary">XRP Amount to Claim <span class="text-red-500">*</span></label>
                          </div>
 
-                         <div class="flex items-center gap-2">
+                         <div class="paragraph-helper">
                               <p class="text-secondary">The amount of XRP to claim from the channel (precision up to 0.000001).</p>
                               <button type="button" (click)="toggleFundAmountHelper()" class="text-gray-400 hover:text-gray-600 pb-2">
                                    <ng-icon name="heroInformationCircle" size="14" />
@@ -235,7 +235,7 @@
                               </div>
                          </div>
 
-                         <div class="flex items-center gap-2">
+                         <div class="paragraph-helper">
                               <p class="text-secondary">The signed message from the channel creator.</p>
                               <button type="button" (click)="toggleClaimSignatureHelper()" class="text-gray-400 hover:text-gray-600 pb-2">
                                    <ng-icon name="heroInformationCircle" size="14" />

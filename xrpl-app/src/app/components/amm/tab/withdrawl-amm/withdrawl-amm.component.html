@@ -8,7 +8,7 @@
                          <label for="lpTokenBalance" class="label-primary">LP Token Balance</label>
                     </div>
 
-                    <div class="flex items-center gap-2">
+                    <div class="paragraph-helper">
                          <p class="text-secondary">Your current LP token balance in this pool</p>
                          <button type="button" (click)="toggleLpTokenBalanceHelper()" class="text-gray-400 hover:text-gray-600 pb-2">
                               <ng-icon name="heroInformationCircle" size="14" />
@@ -24,7 +24,7 @@
                          <label for="lpTokenToBurn" class="label-primary">LP Tokens to Withdraw</label>
                     </div>
 
-                    <div class="flex items-center gap-2">
+                    <div class="paragraph-helper">
                          <p class="text-secondary">Number of LP tokens to burn for withdrawal</p>
                          <button type="button" (click)="toggleLpWithdrawHelper()" class="text-gray-400 hover:text-gray-600 pb-2">
                               <ng-icon name="heroInformationCircle" size="14" />
@@ -58,7 +58,7 @@
                     </div>
 
                     <div class="flex-1">
-                         <div class="flex items-center gap-2">
+                         <div class="paragraph-helper">
                               <ng-icon name="heroArrowsRightLeft" size="18" class="text-gray-500 transition-colors group-hover:text-gray-700" [class.text-green-600]="opts.withdrawOptions().bothPools"></ng-icon>
                               <span class="text-sm font-medium text-gray-900">Both Assets</span>
                          </div>
@@ -77,7 +77,7 @@
                     </div>
 
                     <div class="flex-1">
-                         <div class="flex items-center gap-2">
+                         <div class="paragraph-helper">
                               <ng-icon name="heroBanknotes" size="18" class="text-gray-500 transition-colors group-hover:text-gray-700" [class.text-green-600]="opts.withdrawOptions().firstPoolOnly"></ng-icon>
                               <span class="text-sm font-medium text-gray-900">Asset 1 Only</span>
                          </div>
@@ -96,7 +96,7 @@
                     </div>
 
                     <div class="flex-1">
-                         <div class="flex items-center gap-2">
+                         <div class="paragraph-helper">
                               <ng-icon name="heroBanknotes" size="18" class="text-gray-500 transition-colors group-hover:text-gray-700" [class.text-green-600]="opts.withdrawOptions().secondPoolOnly"></ng-icon>
                               <span class="text-sm font-medium text-gray-900">Asset 2 Only</span>
                          </div>

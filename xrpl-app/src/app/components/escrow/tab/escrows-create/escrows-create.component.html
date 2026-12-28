@@ -16,7 +16,7 @@
                                    <label for="escrowCurrencyCode" class="label-primary">Currency Code <span class="text-red-500">*</span></label>
                               </div>
 
-                              <div class="flex items-center gap-2">
+                              <div class="paragraph-helper">
                                    <p class="text-secondary">Issued asset combined with the issuer to uniquely define a token.</p>
                                    <button type="button" (click)="toggleCurrencyCodeHelper()" class="text-gray-400 hover:text-gray-600 pb-2">
                                         <ng-icon name="heroInformationCircle" size="14" />
@@ -25,7 +25,7 @@
 
                               <app-select-search-dropdown [required]="true" [showInlineErrorMessage]="false" [items]="currencyItems()" [value]="selectedCurrencyItem()" [showShortAddress]="false" [validateOn]="'realtime'" (valueChange)="onCurrencySelected($event)" (isValid)="onCurrencyValidationChange($event)" placeholder="Search currency code..." emptyMessage="No currencies available">
                                    <ng-template #itemTemplate let-item>
-                                        <div class="flex items-center gap-2">
+                                        <div class="paragraph-helper">
                                              @if (item.id === 'XRP') {
                                              <span class="font-bold text-yellow-500">XRP</span>
                                              } @else {
@@ -51,7 +51,7 @@
                                    </div>
                               </div>
 
-                              <div class="flex items-center gap-2">
+                              <div class="paragraph-helper">
                                    <p class="text-secondary">{{ currencyStoreService.currency() === 'XRP' ? 'Amount of XRP to deduct from the sender balance.' : currencyStoreService.currency() ? 'Amount of ' + currencyStoreService.currency() + ' to deduct from the sender balance.' : 'Amount of the selected issued currency to deduct from the sender balance.' }}</p>
                                    <button type="button" (click)="toggleAmountHelper()" class="text-gray-400 hover:text-gray-600 pb-2">
                                         <ng-icon name="heroInformationCircle" size="14" />
@@ -78,25 +78,14 @@
                                    />
 
                                    <!-- Icons Container -->
-                                   <app-input-icons
-                                        [isValid]="amountValidatorService.isEscrowAmountValid() && !isEscrowAmountOverAvailableBalance(amount) && !!amount && amount.length > 0"
-                                        [isInvalid]="(amountValidatorService.isEscrowAmountInvalid() || isEscrowAmountOverAvailableBalance(amount)) && !!amount && amount.length > 0"
-                                        [showClear]="!!amount"
-                                        (clear)="setCreateField('amount', '')"
-                                   />
+                                   <app-input-icons [isValid]="amountValidatorService.isEscrowAmountValid() && !isEscrowAmountOverAvailableBalance(amount) && !!amount && amount.length > 0" [isInvalid]="(amountValidatorService.isEscrowAmountInvalid() || isEscrowAmountOverAvailableBalance(amount)) && !!amount && amount.length > 0" [showClear]="!!amount" (clear)="setCreateField('amount', '')" />
                               </div>
 
                               <!-- Error Message -->
                               @if (escrowValidatorService.getAmountErrorMessage()) {
                               <p class="form-error mt-2">{{ escrowValidatorService.getAmountErrorMessage() }}</p>
                               } @if (isEscrowAmountOverAvailableBalance(amount)) {
-                              <p class="form-error mt-2">
-                                   @if (currencyStoreService.currency() === 'XRP') {
-                                   Amount exceeds your spendable balance of {{ getAvailableBalance() }} XRP.
-                                   } @else {
-                                   Amount exceeds your available balance of {{ getAvailableBalance() }} {{ currencyStoreService.currency() }}.
-                                   }
-                              </p>
+                              <p class="form-error mt-2">@if (currencyStoreService.currency() === 'XRP') { Amount exceeds your spendable balance of {{ getAvailableBalance() }} XRP. } @else { Amount exceeds your available balance of {{ getAvailableBalance() }} {{ currencyStoreService.currency() }}. }</p>
                               }
                          </div>
                          <app-field-helper title="Escrow Amount" [items]="escrowAmountHelperItems" [show]="showEscrowAmountHelper" />
@@ -113,7 +102,7 @@
                                    <label for="escrowCurrencyIssuer" class="label-primary">Issuer <span class="text-red-500">*</span></label>
                               </div>
 
-                              <div class="flex items-center gap-2">
+                              <div class="paragraph-helper">
                                    <p class="text-secondary">The XRPL account that issues and controls this currency.</p>
                                    <button type="button" (click)="toggleIssuerHelper()" class="text-gray-400 hover:text-gray-600 pb-2">
                                         <ng-icon name="heroInformationCircle" size="14" />
@@ -138,7 +127,7 @@
                                    <label for="escrowCurrencyBalance" class="label-primary">Currency Balance</label>
                               </div>
 
-                              <div class="flex items-center gap-2">
+                              <div class="paragraph-helper">
                                    <p class="text-secondary">Total currency balance held by this account.</p>
                                    <button type="button" (click)="toggleCurrencyBalanceHelper()" class="text-gray-400 hover:text-gray-600 pb-2">
                                         <ng-icon name="heroInformationCircle" size="14" />
@@ -162,7 +151,7 @@
                                    <label for="selectMpt" class="label-primary">Select MPT <span class="text-red-500">*</span></label>
                               </div>
 
-                              <div class="flex items-center gap-2">
+                              <div class="paragraph-helper">
                                    <p class="text-secondary">MPT this account holds that can be sent to another account.</p>
                                    <button type="button" (click)="toggleMptHelper()" class="text-gray-400 hover:text-gray-600 pb-2">
                                         <ng-icon name="heroInformationCircle" size="14" />
@@ -186,7 +175,7 @@
                                    <label for="mptIssuanceID" class="label-primary">MPT Issuance ID</label>
                               </div>
 
-                              <div class="flex items-center gap-2">
+                              <div class="paragraph-helper">
                                    <p class="text-secondary">Identifies the MPTokenIssuance.</p>
                                    <button type="button" (click)="toggleMptIssuanceIdHelper()" class="text-gray-400 hover:text-gray-600 pb-2">
                                         <ng-icon name="heroInformationCircle" size="14" />
@@ -207,7 +196,7 @@
                               <label for="destination" class="label-primary">Destination <span class="text-red-500">*</span></label>
                          </div>
 
-                         <div class="flex items-center gap-2">
+                         <div class="paragraph-helper">
                               <p class="text-secondary">The unique address of the account receiving the XRP, IOU, or MPT escrow.</p>
                               <button type="button" (click)="toggleDestinationHelper()" class="text-gray-400 hover:text-gray-600 pb-2">
                                    <ng-icon name="heroInformationCircle" size="14" />
@@ -260,7 +249,7 @@
 
                          <div class="flex items-center justify-between mb-1">
                               <!-- Left side: centered text + info button -->
-                              <div class="flex items-center gap-2">
+                              <div class="paragraph-helper">
                                    <p class="text-secondary">PREIMAGE-SHA-256 crypto-condition of the created escrow.</p>
                                    <button type="button" (click)="toggleConditionHelper()" class="text-gray-400 hover:text-gray-600 pb-2">
                                         <ng-icon name="heroInformationCircle" size="14"></ng-icon>
@@ -305,7 +294,7 @@
 
                          <div class="flex items-center justify-between mb-1">
                               <!-- Left side: centered text + info button -->
-                              <div class="flex items-center gap-2">
+                              <div class="paragraph-helper">
                                    <p class="text-secondary">PREIMAGE-SHA-256 crypto-condition fulfillment.</p>
                                    <button type="button" (click)="toggleFulfillmentHelper()" class="text-gray-400 hover:text-gray-600 pb-2">
                                         <ng-icon name="heroInformationCircle" size="14"></ng-icon>

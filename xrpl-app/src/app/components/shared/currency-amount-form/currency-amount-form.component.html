@@ -5,7 +5,7 @@
                <label for="nftTokenID" class="label-primary"> Currency Code <span class="text-red-500">*</span> </label>
           </div>
 
-          <div class="flex items-center gap-2">
+          <div class="paragraph-helper">
                <p class="text-secondary">Issued asset combined with the issuer to uniquely define a token. For XRP there is no issuer.</p>
                <button type="button" (click)="toggleCurrencyCodeHelper()" class="text-gray-400 hover:text-gray-600 pb-2">
                     <ng-icon name="heroInformationCircle" size="14" />
@@ -30,7 +30,7 @@
                <label for="amount" class="label-primary">Amount</label>
           </div>
 
-          <div class="flex items-center gap-2">
+          <div class="paragraph-helper">
                <p class="text-secondary">Amount, in {{ currency === 'XRP' ? 'XRP' : currency }}, for the offer.</p>
                <button type="button" (click)="toggleAmountHelper()" class="text-gray-400 hover:text-gray-600 pb-2">
                     <ng-icon name="heroInformationCircle" size="14" />
@@ -76,7 +76,7 @@
                <label for="amount" class="label-primary">Issuer</label>
           </div>
 
-          <div class="flex items-center gap-2">
+          <div class="paragraph-helper">
                <p class="text-secondary">The XRPL account that issues and controls this currency.</p>
                <button type="button" (click)="toggleIssuerHelper()" class="text-gray-400 hover:text-gray-600 pb-2">
                     <ng-icon name="heroInformationCircle" size="14" />
@@ -103,7 +103,7 @@
                <label for="amount" class="label-primary">Amount</label>
           </div>
 
-          <div class="flex items-center gap-2">
+          <div class="paragraph-helper">
                <p class="text-secondary">Amount, in {{ currency === 'XRP' ? 'XRP' : currency }}, for the offer.</p>
                <button type="button" (click)="toggleAmountHelper()" class="text-gray-400 hover:text-gray-600 pb-2">
                     <ng-icon name="heroInformationCircle" size="14" />

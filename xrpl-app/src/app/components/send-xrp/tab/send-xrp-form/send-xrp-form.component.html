@@ -15,7 +15,7 @@
                                    <label for="credentialSubject" class="label-primary"> Destination <span class="text-red-500">*</span></label>
                               </div>
 
-                              <div class="flex items-center gap-2">
+                              <div class="paragraph-helper">
                                    <p class="text-secondary">The unique address receiving the XRP payment.</p>
                                    <button type="button" (click)="toggleDestinationHelper()" class="text-gray-400 hover:text-gray-600 pb-2">
                                         <ng-icon name="heroInformationCircle" size="14" />
@@ -56,7 +56,7 @@
                                    <button type="button" class="text-sm font-medium text-emerald-600 hover:text-emerald-700" (click)="setMaxAmount()">Max</button>
                               </div>
 
-                              <div class="flex items-center gap-2">
+                              <div class="paragraph-helper">
                                    <p class="text-secondary">Amount in XRP (precision up to 0.000001).</p>
                                    <button type="button" (click)="toggleAmountHelper()" class="text-gray-400 hover:text-gray-600 pb-2">
                                         <ng-icon name="heroInformationCircle" size="14" />

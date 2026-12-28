@@ -10,25 +10,15 @@
                     <div class="field-label">
                          <label for="nftTokenLookup" class="label-primary"> NFT Token ID <span class="text-red-500">*</span> </label>
                     </div>
-                    <div class="flex items-center gap-2">
+                    <div class="paragraph-helper">
                          <p class="text-secondary">Enter the NFT Token ID to find active sell offers.</p>
                     </div>
                     <div class="flex gap-2">
                          <div class="relative flex-1">
-                              <input
-                                   id="nftTokenLookup"
-                                   type="text"
-                                   class="input-base-with-validation font-mono text-sm"
-                                   app-focus-border
-                                   [ngModel]="nftCreateStoreService.nftId()"
-                                   (ngModelChange)="onNftIdChange($event)"
-                                   placeholder="Enter 64-character hex NFT Token ID"
-                              />
+                              <input id="nftTokenLookup" type="text" class="input-base-with-validation font-mono text-sm" app-focus-border [ngModel]="nftCreateStoreService.nftId()" (ngModelChange)="onNftIdChange($event)" placeholder="Enter 64-character hex NFT Token ID" />
                               <app-input-icons [isValid]="nftOfferValidatorService.isNftTokenIdValid()" [isInvalid]="nftOfferValidatorService.isNftTokenIdInvalid()" [showClear]="!!nftId" (clear)="clearNftId()" />
                          </div>
-                         <button type="button" class="btn-secondary whitespace-nowrap" [disabled]="isOfferLookupLoading() || nftCreateStoreService.nftId().length !== 64" (click)="lookupSellOffers()">
-                              {{ isOfferLookupLoading() ? 'Loading...' : 'Find Offers' }}
-                         </button>
+                         <button type="button" class="btn-secondary whitespace-nowrap" [disabled]="isOfferLookupLoading() || nftCreateStoreService.nftId().length !== 64" (click)="lookupSellOffers()">{{ isOfferLookupLoading() ? 'Loading...' : 'Find Offers' }}</button>
                     </div>
                     @if (nftCreateStoreService.nftId()) {
                     <div class="mt-2 text-xs" [class.text-green-600]="nftCreateStoreService.nftId().length === 64" [class.text-red-600]="nftCreateStoreService.nftId().length !== 64">{{ nftCreateStoreService.nftId().length }} / 64 characters</div>
@@ -39,18 +29,10 @@
                     <div class="field-label">
                          <label for="nftSellOffer" class="label-primary"> Available NFT Sell Offers <span class="text-red-500">*</span> </label>
                     </div>
-                    <div class="flex items-center gap-2">
+                    <div class="paragraph-helper">
                          <p class="text-secondary">Select an offer to fill the NFT and offer details automatically.</p>
                     </div>
-                    <app-select-search-dropdown
-                         [items]="sellOfferItems()"
-                         [value]="selectedSellOfferItem()"
-                         [optionCardMode]="true"
-                         [disabled]="isOfferLookupLoading()"
-                         (valueChange)="onSellOfferSelected($event)"
-                         placeholder="Select an NFT sell offer..."
-                         [emptyMessage]="nftCreateStoreService.nftId().length === 64 ? 'No sell offers found' : 'Enter an NFT Token ID first'"
-                    />
+                    <app-select-search-dropdown [items]="sellOfferItems()" [value]="selectedSellOfferItem()" [optionCardMode]="true" [disabled]="isOfferLookupLoading()" (valueChange)="onSellOfferSelected($event)" placeholder="Select an NFT sell offer..." [emptyMessage]="nftCreateStoreService.nftId().length === 64 ? 'No sell offers found' : 'Enter an NFT Token ID first'" />
                     @if (offerLookupError()) {
                     <p class="form-error mt-2">{{ offerLookupError() }}</p>
                     }
@@ -94,15 +76,7 @@
                </div>
                }
 
-               <div
-                    role="button"
-                    tabindex="0"
-                    class="inline-flex cursor-pointer items-center gap-1 text-sm font-medium text-emerald-600 hover:text-emerald-700"
-                    [attr.aria-expanded]="showManualIds()"
-                    (click)="toggleManualIds()"
-                    (keydown.enter)="toggleManualIds()"
-                    (keydown.space)="toggleManualIds(); $event.preventDefault()"
-               >
+               <div role="button" tabindex="0" class="inline-flex cursor-pointer items-center gap-1 text-sm font-medium text-emerald-600 hover:text-emerald-700" [attr.aria-expanded]="showManualIds()" (click)="toggleManualIds()" (keydown.enter)="toggleManualIds()" (keydown.space)="toggleManualIds(); $event.preventDefault()">
                     <span>{{ showManualIds() ? 'Hide manual NFT and offer IDs' : 'Enter NFT and offer IDs manually' }}</span>
                     <lucide-icon [name]="showManualIds() ? 'chevron-down' : 'chevron-right'" size="16" />
                </div>
@@ -115,7 +89,7 @@
                          <label for="nftOfferIndex" class="label-primary"> NFT Offer Index <span class="text-red-500">*</span> </label>
                     </div>
 
-                    <div class="flex items-center gap-2">
+                    <div class="paragraph-helper">
                          <p class="text-secondary">NFT Offer Index generated when the offer was created.</p>
                          <button type="button" (click)="toggleOfferIndexHelper()" class="text-gray-400 hover:text-gray-600 pb-2">
                               <ng-icon name="heroInformationCircle" size="14" />
@@ -158,7 +132,7 @@
                          <label for="nftTokenID" class="label-primary"> NFT Token ID <span class="text-red-500">*</span> </label>
                     </div>
 
-                    <div class="flex items-center gap-2">
+                    <div class="paragraph-helper">
                          <p class="text-secondary">NFT Token ID generated when the NFT was created.</p>
                          <button type="button" (click)="toggleNftIdHelper()" class="text-gray-400 hover:text-gray-600 pb-2">
                               <ng-icon name="heroInformationCircle" size="14" />
@@ -185,8 +159,7 @@
                     <!-- Helper Text -->
                     <app-field-helper title="NFT Token ID Guidelines" [items]="nftIdHelperItems" [show]="showNftIdHelper" />
                </div>
-                }
+               }
           </div>
      </div>
 </div>
-

@@ -36,7 +36,7 @@
      @if (parsedResult.affectedAccounts.length > 0) {
      <div class="bg-white rounded-2xl border border-gray-200 overflow-hidden">
           <button (click)="showAffectedAccounts = !showAffectedAccounts" class="w-full flex items-center justify-between p-4 hover:bg-gray-50 transition-colors" [style.background]="isDark() ? '#111827 !important' : null" [style.border-color]="isDark() ? '#334155' : null">
-               <div class="flex items-center gap-2">
+               <div class="paragraph-helper">
                     <svg class="w-5 h-5 text-gray-500" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                          <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17 20h5v-2a3 3 0 00-5.356-1.857M17 20H7m10 0v-2c0-.656-.126-1.283-.356-1.857M7 20H2v-2a3 3 0 015.356-1.857M7 20v-2c0-.656.126-1.283.356-1.857m0 0a5.002 5.002 0 019.288 0M15 7a3 3 0 11-6 0 3 3 0 016 0zm6 3a2 2 0 11-4 0 2 2 0 014 0zM7 10a2 2 0 11-4 0 2 2 0 014 0z"></path>
                     </svg>
@@ -124,16 +124,9 @@
                     <span class="text-sm font-medium text-gray-700"> Raw Transaction Response </span>
                </div>
 
-               <div class="flex items-center gap-2">
+               <div class="paragraph-helper">
                     <div class="raw-search-controls flex items-center gap-1">
-                         <input
-                              type="search"
-                              [ngModel]="rawSearchQuery"
-                              (ngModelChange)="onRawSearchChange($event)"
-                              placeholder="Search response"
-                              aria-label="Search raw transaction response"
-                              class="raw-search-input"
-                         />
+                         <input type="search" [ngModel]="rawSearchQuery" (ngModelChange)="onRawSearchChange($event)" placeholder="Search response" aria-label="Search raw transaction response" class="raw-search-input" />
                          @if (rawSearchQuery.trim()) {
                          <span class="raw-search-count">{{ getRawSearchCount() ? rawSearchIndex + 1 : 0 }}/{{ getRawSearchCount() }}</span>
                          <button type="button" class="raw-search-button" (click)="previousRawSearchMatch()" [disabled]="getRawSearchCount() === 0" aria-label="Previous response match">←</button>

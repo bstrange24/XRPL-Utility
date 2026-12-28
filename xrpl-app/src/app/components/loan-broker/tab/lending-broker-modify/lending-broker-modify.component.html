@@ -11,7 +11,7 @@
                     <label for="selectBroker" class="label-primary">Select Loan Broker <span class="text-red-500">*</span></label>
                </div>
 
-               <div class="flex items-center gap-2">
+               <div class="paragraph-helper">
                     <p class="text-secondary">Select an existing Loan Broker to modify.</p>
                     <button type="button" (click)="toggleBrokerSelectorHelper()" class="text-gray-400 hover:text-gray-600 pb-2">
                          <ng-icon name="heroInformationCircle" size="14" />
@@ -79,7 +79,7 @@
                          <label for="data" class="label-primary">Data (Metadata)</label>
                     </div>
 
-                    <div class="flex items-center gap-2">
+                    <div class="paragraph-helper">
                          <p class="text-secondary">Arbitrary metadata in hex format. Limited to 256 bytes.</p>
                          <button type="button" (click)="toggleDataHelper()" class="text-gray-400 hover:text-gray-600 pb-2">
                               <ng-icon name="heroInformationCircle" size="14" />
@@ -119,7 +119,7 @@
                               <label for="domainId" class="label-primary">Domain ID</label>
                          </div>
 
-                         <div class="flex items-center gap-2">
+                         <div class="paragraph-helper">
                               <p class="text-secondary">Select an existing Permissioned Domain to attach to this Loan Broker.</p>
                               <button type="button" (click)="toggleDomainIdHelper()" class="text-gray-400 hover:text-gray-600 pb-2">
                                    <ng-icon name="heroInformationCircle" size="14" />

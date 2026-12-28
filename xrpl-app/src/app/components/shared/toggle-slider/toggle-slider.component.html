@@ -2,9 +2,14 @@
      @if (iconName) {
      <lucide-icon [name]="iconName" [size]="18" class="toggle-slider-icon" />
      }
-     <span class="select-none text-sm font-medium text-gray-900">
+
+     <div class="field-label">
+          <label for="labelName" class="label-primary" style="margin-bottom: 1px !important"> <ng-content></ng-content> </label>
+     </div>
+
+     <!-- <span class="select-none text-sm font-medium text-gray-900">
           <ng-content></ng-content>
-     </span>
+     </span> -->
      <div class="relative inline-flex items-center">
           <input type="checkbox" class="peer sr-only" [checked]="checked" [disabled]="disabled" (change)="onChange($event)" />
           <div class="h-5 w-10 rounded-full bg-gray-200 shadow-inner transition-all duration-300 peer-checked:bg-gradient-to-r peer-checked:from-green-500 peer-checked:to-green-600"></div>

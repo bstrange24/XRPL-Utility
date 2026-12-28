@@ -18,7 +18,7 @@
                               <label for="selectMptToClawback" class="label-primary">Select MPT to Clawback <span class="text-red-500">*</span></label>
                          </div>
 
-                         <div class="flex items-center gap-2">
+                         <div class="paragraph-helper">
                               <p class="text-secondary">MPT to clawback from a holder.</p>
                               <button type="button" (click)="toggleMptHelper()" class="text-gray-400 hover:text-gray-600 pb-2">
                                    <ng-icon name="heroInformationCircle" size="14" />
@@ -44,7 +44,7 @@
                               <label for="mptIssuanceID" class="label-primary">MPT Issuance ID <span class="text-red-500">*</span></label>
                          </div>
 
-                         <div class="flex items-center gap-2">
+                         <div class="paragraph-helper">
                               <p class="text-secondary">Unique identifier of the MPTokenIssuance.</p>
                               <div class="flex gap-2">
                                    <button type="button" (click)="toggleMptIssuanceHelper()" class="text-gray-400 hover:text-gray-600 pb-2">
@@ -88,7 +88,7 @@
                               <div class="field-label">
                                    <label for="mptHolder" class="label-primary">MPT Holder <span class="text-red-500">*</span></label>
                               </div>
-                              <div class="flex items-center gap-2">
+                              <div class="paragraph-helper">
                                    <p class="text-secondary">MPT holder address to clawback tokens from.</p>
                                    <button type="button" (click)="toggleDestinationHelper()" class="text-gray-400 hover:text-gray-600 pb-2">
                                         <ng-icon name="heroInformationCircle" size="14" />
@@ -134,7 +134,7 @@
                                    <label for="amountToClawback" class="label-primary">Amount to Clawback <span class="text-red-500">*</span></label>
                               </div>
 
-                              <div class="flex items-center gap-2">
+                              <div class="paragraph-helper">
                                    <p class="text-secondary">MPT amount to clawback from an existing holder.</p>
                                    <button type="button" (click)="toggleAmountHelper()" class="text-gray-400 hover:text-gray-600 pb-2">
                                         <ng-icon name="heroInformationCircle" size="14" />

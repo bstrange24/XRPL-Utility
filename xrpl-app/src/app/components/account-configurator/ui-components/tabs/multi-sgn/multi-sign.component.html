@@ -12,7 +12,7 @@
                               <label class="label-primary" for="multiSignConfiguration">Multi-Signer Configuration</label>
                          </div>
 
-                         <div class="flex items-center gap-2">
+                         <div class="paragraph-helper">
                               <p class="text-secondary">Add signers and set the required quorum. Each signer must meet the total weight threshold to authorize a transaction.</p>
                               <button type="button" (click)="toggleMultiSignHelper()" class="text-gray-400 hover:text-gray-600 pb-2">
                                    <ng-icon name="heroInformationCircle" size="14" />
@@ -38,8 +38,16 @@
                          <div class="signer-fields">
                               <!-- Account -->
                               <div>
-                                   <label for="multiSignAccount" class="multi-sign-field-label">Account <span class="text-red-500">*</span></label>
-                                   <p class="text-secondary">The account address to use for multi signing</p>
+                                   <div class="field-label">
+                                        <label for="multiSignAccount" class="multi-sign-field-label">Account <span class="text-red-500">*</span></label>
+                                   </div>
+
+                                   <div class="paragraph-helper">
+                                        <p class="text-secondary">The account address to use for multi signing</p>
+                                        <!-- <button type="button" (click)="toggleSubjectHelper()" class="text-gray-400 hover:text-gray-600 pb-2">
+                                             <ng-icon name="heroInformationCircle" size="14" />
+                                        </button> -->
+                                   </div>
 
                                    <div class="relative">
                                         <input type="text" class="input-base-with-validation" app-focus-border [isValid]="isAddressValid(signer.Account)" [isInvalid]="isAddressInvalid(signer.Account)" [ngModel]="signer.Account" (ngModelChange)="accountConfiguratorStoreService.updateSigner(i, 'Account', $event)" placeholder="r..." />
@@ -55,8 +63,16 @@
 
                               <!-- Seed -->
                               <div>
-                                   <label for="multiSignSeed" class="multi-sign-field-label">Seed <span class="text-red-500">*</span></label>
-                                   <p class="text-secondary">Family seed (s...) or secret numbers</p>
+                                   <div class="field-label">
+                                        <label for="multiSignSeed" class="multi-sign-field-label">Seed <span class="text-red-500">*</span></label>
+                                   </div>
+
+                                   <div class="paragraph-helper">
+                                        <p class="text-secondary">Family seed (s...) or secret numbers</p>
+                                        <!-- <button type="button" (click)="toggleSubjectHelper()" class="text-gray-400 hover:text-gray-600 pb-2">
+                                             <ng-icon name="heroInformationCircle" size="14" />
+                                        </button> -->
+                                   </div>
 
                                    <div class="relative">
                                         <input type="text" class="input-base-with-validation" app-focus-border [isValid]="isSeedValid(signer.seed)" [isInvalid]="isSeedInvalid(signer.seed)" [ngModel]="signer.seed" (ngModelChange)="accountConfiguratorStoreService.updateSigner(i, 'seed', $event)" placeholder="s..." />
@@ -73,8 +89,17 @@
 
                               <!-- Weight -->
                               <div>
-                                   <label for="multiSignWeight" class="multi-sign-field-label">Weight <span class="text-red-500">*</span></label>
-                                   <p class="text-secondary">Total weight of the signer</p>
+                                   <div class="field-label">
+                                        <label for="multiSignWeight" class="multi-sign-field-label">Weight <span class="text-red-500">*</span></label>
+                                   </div>
+
+                                   <div class="paragraph-helper">
+                                        <p class="text-secondary">Total weight of the signer</p>
+                                        <!-- <button type="button" (click)="toggleSubjectHelper()" class="text-gray-400 hover:text-gray-600 pb-2">
+                                             <ng-icon name="heroInformationCircle" size="14" />
+                                        </button> -->
+                                   </div>
+
                                    <div class="relative">
                                         <input type="number" class="input-base-with-validation" app-focus-border [isValid]="isWeightValid(signer.SignerWeight)" [isInvalid]="isWeightInvalid(signer.SignerWeight)" [ngModel]="signer.SignerWeight" (ngModelChange)="accountConfiguratorStoreService.updateSigner(i, 'SignerWeight', $event)" (keydown)="utilsService.preventNegative($event)" min="1" />
                                         <app-input-icons [isValid]="isWeightValid(signer.SignerWeight)" [isInvalid]="isWeightInvalid(signer.SignerWeight)" [showClear]="true" (clear)="accountConfiguratorStoreService.updateSigner(i, 'SignerWeight', '')" />
@@ -99,7 +124,7 @@
                               <label for="multiSignQuorum" class="label-primary">Total Signer Quorum</label>
                          </div>
 
-                         <div class="flex items-center gap-2">
+                         <div class="paragraph-helper">
                               <p class="text-secondary">Minimum total weight required to authorize a transaction</p>
                          </div>
 

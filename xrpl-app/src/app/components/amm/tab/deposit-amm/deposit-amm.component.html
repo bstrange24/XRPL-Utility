@@ -8,7 +8,7 @@
                          <label for="lpTokenBalance" class="label-primary">LP Token Balance</label>
                     </div>
 
-                    <div class="flex items-center gap-2">
+                    <div class="paragraph-helper">
                          <p class="text-secondary">Your current LP token balance in this pool</p>
                          <button type="button" (click)="toggleLpTokenBalanceHelper()" class="text-gray-400 hover:text-gray-600 pb-2">
                               <ng-icon name="heroInformationCircle" size="14" />
@@ -29,7 +29,7 @@
                <!-- Both Pools (Proportional) -->
                <label class="amm-deposit-option" [class.amm-deposit-selected]="opts.depositOptions().bothPools">
                     <div class="flex-1">
-                         <div class="flex items-center gap-2">
+                         <div class="paragraph-helper">
                               <ng-icon name="heroArrowsRightLeft" size="18" class="text-gray-500 transition-colors group-hover:text-gray-700" [class.text-green-600]="opts.depositOptions().bothPools"></ng-icon>
                               <span class="text-sm font-medium text-gray-900">Both Pools</span>
                          </div>
@@ -41,7 +41,7 @@
                <!-- Asset 1 Only -->
                <label class="amm-deposit-option" [class.amm-deposit-selected]="opts.depositOptions().firstPoolOnly">
                     <div class="flex-1">
-                         <div class="flex items-center gap-2">
+                         <div class="paragraph-helper">
                               <ng-icon name="heroBanknotes" size="18" class="text-gray-500 transition-colors group-hover:text-gray-700" [class.text-green-600]="opts.depositOptions().firstPoolOnly"></ng-icon>
                               <span class="text-sm font-medium text-gray-900">Asset 1 Only</span>
                          </div>
@@ -53,7 +53,7 @@
                <!-- Asset 2 Only -->
                <label class="amm-deposit-option" [class.amm-deposit-selected]="opts.depositOptions().secondPoolOnly">
                     <div class="flex-1">
-                         <div class="flex items-center gap-2">
+                         <div class="paragraph-helper">
                               <ng-icon name="heroBanknotes" size="18" class="text-gray-500 transition-colors group-hover:text-gray-700" [class.text-green-600]="opts.depositOptions().secondPoolOnly"></ng-icon>
                               <span class="text-sm font-medium text-gray-900">Asset 2 Only</span>
                          </div>

@@ -41,7 +41,7 @@
                               </div>
                          </div>
 
-                         <div class="flex items-center gap-2">
+                         <div class="paragraph-helper">
                               <p class="text-secondary">Select a vault to deposit or withdraw assets from.</p>
                               <button type="button" (click)="toggleVaultSelectorHelper()" class="text-gray-400 hover:text-gray-600 pb-2">
                                    <ng-icon name="heroInformationCircle" size="14" />
@@ -112,16 +112,16 @@
                          <div class="rounded-2xl bg-purple-50 p-4 border border-purple-200">
                               <p class="text-xs font-semibold uppercase tracking-wider text-purple-700 mb-2">Asset Details</p>
                               @if (getAssetType() === 'MPT') {
-                              <div class="flex items-center gap-2">
+                              <div class="paragraph-helper">
                                    <span class="text-sm text-gray-600">MPT Issuance ID:</span>
                                    <code class="font-mono text-sm text-gray-900">{{ getAssetDetails().mptId }}</code>
                               </div>
                               } @if (getAssetType() === 'IOU') {
-                              <div class="flex items-center gap-2">
+                              <div class="paragraph-helper">
                                    <span class="text-sm text-gray-600">Currency:</span>
                                    <code class="font-mono text-sm text-gray-900">{{ getAssetDetails().currency }}</code>
                               </div>
-                              <div class="flex items-center gap-2 mt-1">
+                              <div class="paragraph-helper">
                                    <span class="text-sm text-gray-600">Issuer:</span>
                                    <code class="font-mono text-sm text-gray-900">{{ getAssetDetails().issuer }}</code>
                               </div>
@@ -154,7 +154,7 @@
                               <label for="vaultAmount" class="label-primary">Amount <span class="text-red-500">*</span></label>
                          </div>
 
-                         <div class="flex items-center gap-2">
+                         <div class="paragraph-helper">
                               <p class="text-secondary">The amount to {{ vaultAction }} {{ vaultAction === 'deposit' ? 'into' : 'from' }} the vault.</p>
                               <button type="button" (click)="toggleAmountHelper()" class="text-gray-400 hover:text-gray-600 pb-2">
                                    <ng-icon name="heroInformationCircle" size="14" />
@@ -215,7 +215,7 @@
                          <label for="destination" class="label-primary">Destination Address <span class="text-red-500">*</span></label>
                     </div>
 
-                    <div class="flex items-center gap-2">
+                    <div class="paragraph-helper">
                          <p class="text-secondary">The account to receive the withdrawn assets.</p>
                          <button type="button" (click)="toggleDestinationHelper()" class="text-gray-400 hover:text-gray-600 pb-2">
                               <ng-icon name="heroInformationCircle" size="14" />
@@ -285,16 +285,16 @@
                <div class="rounded-2xl bg-purple-50 p-4 border border-purple-200">
                     <p class="text-xs font-semibold uppercase tracking-wider text-purple-700 mb-2">Asset Details</p>
                     @if (getAssetType() === 'MPT') {
-                    <div class="flex items-center gap-2">
+                    <div class="paragraph-helper">
                          <span class="text-sm text-gray-600">MPT Issuance ID:</span>
                          <code class="font-mono text-sm text-gray-900">{{ getAssetDetails().mptId }}</code>
                     </div>
                     } @if (getAssetType() === 'IOU') {
-                    <div class="flex items-center gap-2">
+                    <div class="paragraph-helper">
                          <span class="text-sm text-gray-600">Currency:</span>
                          <code class="font-mono text-sm text-gray-900">{{ getAssetDetails().currency }}</code>
                     </div>
-                    <div class="flex items-center gap-2 mt-1">
+                    <div class="paragraph-helper">
                          <span class="text-sm text-gray-600">Issuer:</span>
                          <code class="font-mono text-sm text-gray-900">{{ getAssetDetails().issuer }}</code>
                     </div>

@@ -16,7 +16,7 @@
                               </div>
                          </div>
 
-                         <div class="flex items-center gap-2">
+                         <div class="paragraph-helper">
                               <p class="text-secondary">Select an existing vault to delete.</p>
                               <button type="button" (click)="toggleVaultSelectorHelper()" class="text-gray-400 hover:text-gray-600 pb-2">
                                    <ng-icon name="heroInformationCircle" size="14" />
@@ -66,7 +66,7 @@
                               <label for="vaultID" class="label-primary">Vault ID</label>
                          </div>
 
-                         <div class="flex items-center gap-2">
+                         <div class="paragraph-helper">
                               <p class="text-secondary">The unique identifier for this vault on the ledger.</p>
                               <button type="button" (click)="toggleVaultSequenceHelper()" class="text-gray-400 hover:text-gray-600 pb-2">
                                    <ng-icon name="heroInformationCircle" size="14" />
@@ -84,7 +84,7 @@
                               <label for="vaultOwner" class="label-primary">Vault Owner</label>
                          </div>
 
-                         <div class="flex items-center gap-2">
+                         <div class="paragraph-helper">
                               <p class="text-secondary">The account that originally created the vault.</p>
                               <button type="button" (click)="toggleVaultOwnerHelper()" class="text-gray-400 hover:text-gray-600 pb-2">
                                    <ng-icon name="heroInformationCircle" size="14" />
@@ -102,7 +102,7 @@
                               <label for="vaultAmount" class="label-primary">Maximum Asset Amount</label>
                          </div>
 
-                         <div class="flex items-center gap-2">
+                         <div class="paragraph-helper">
                               <p class="mb-2 text-xs text-gray-500">Maximum amount that can be held in this vault</p>
                               <button type="button" (click)="toggleVaultAmountHelper()" class="text-gray-400 hover:text-gray-600 pb-2">
                                    <ng-icon name="heroInformationCircle" size="14" />
@@ -127,7 +127,7 @@
                               <label for="withdrawalPolicy" class="label-primary">Withdrawal Policy</label>
                          </div>
 
-                         <div class="flex items-center gap-2">
+                         <div class="paragraph-helper">
                               <p class="text-secondary">The vault's withdrawal policy.</p>
                               <button type="button" (click)="toggleVaultWithdrawalPolicyHelper()" class="text-gray-400 hover:text-gray-600 pb-2">
                                    <ng-icon name="heroInformationCircle" size="14" />
@@ -145,7 +145,7 @@
                               <label for="vaultFlags" class="label-primary">Flags</label>
                          </div>
 
-                         <div class="flex items-center gap-2">
+                         <div class="paragraph-helper">
                               <p class="text-secondary">Vault configuration flags.</p>
                               <button type="button" (click)="toggleVaultFlagsHelper()" class="text-gray-400 hover:text-gray-600 pb-2">
                                    <ng-icon name="heroInformationCircle" size="14" />
@@ -162,16 +162,16 @@
                     <div class="rounded-2xl bg-purple-50 p-4 border border-purple-200">
                          <p class="text-xs font-semibold uppercase tracking-wider text-purple-700 mb-2">Asset Details</p>
                          @if (getAssetType() === 'MPT') {
-                         <div class="flex items-center gap-2">
+                         <div class="paragraph-helper">
                               <span class="text-sm text-gray-600">MPT Issuance ID:</span>
                               <span class="font-mono text-xs">{{ getAssetDetails().mptId .slice(0, 15) }}...{{ getAssetDetails().mptId .slice(-15) }}</span>
                          </div>
                          } @if (getAssetType() === 'IOU') {
-                         <div class="flex items-center gap-2">
+                         <div class="paragraph-helper">
                               <span class="text-sm text-gray-600">Currency:</span>
                               <code class="font-mono text-sm text-gray-900">{{ getAssetDetails().currency }}</code>
                          </div>
-                         <div class="flex items-center gap-2 mt-1">
+                         <div class="paragraph-helper">
                               <span class="text-sm text-gray-600">Issuer:</span>
                               <code class="font-mono text-sm text-gray-900">{{ getAssetDetails().issuer }}</code>
                          </div>
@@ -185,7 +185,7 @@
                               <label for="shareMPTID" class="label-primary">Share MPT ID</label>
                          </div>
 
-                         <div class="flex items-center gap-2">
+                         <div class="paragraph-helper">
                               <p class="text-secondary">The MPT ID associated with this vault.</p>
                               <button type="button" (click)="toggleVaultShareMPTIDHelper()" class="text-gray-400 hover:text-gray-600 pb-2">
                                    <ng-icon name="heroInformationCircle" size="14" />
@@ -205,7 +205,7 @@
                               <label for="vaultData" class="label-primary">Vault Data</label>
                          </div>
 
-                         <div class="flex items-center gap-2">
+                         <div class="paragraph-helper">
                               <p class="text-secondary">Additional data stored in the vault (decoded from hex).</p>
                               <button type="button" (click)="toggleVaultDataHelper()" class="text-gray-400 hover:text-gray-600 pb-2">
                                    <ng-icon name="heroInformationCircle" size="14" />

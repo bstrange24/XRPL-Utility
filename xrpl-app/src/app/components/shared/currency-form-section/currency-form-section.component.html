@@ -14,14 +14,30 @@
                     <label for="currencyCode" class="label-primary">Currency Code</label>
                </div>
 
-               <div class="flex items-center gap-2">
+               <div class="paragraph-helper">
                     <p class="text-secondary">Issued asset combined with the issuer to uniquely define a token.</p>
                     <button type="button" (click)="toggleCurrencyCodeHelper()" class="text-gray-400 hover:text-gray-600 pb-2">
                          <ng-icon name="heroInformationCircle" size="14" />
                     </button>
                </div>
 
-               <app-select-search-dropdown app-focus-border [validateXrpAddress]="false" [showClearButton]="true" [clearOnEscape]="true" [validateOn]="'blur'" [closeWhenInvalid]="true" [items]="currencyItems" [value]="selectedCurrency" [showShortAddress]="false" [validateCurrencyCode]="false" (searchQueryChange)="onCurrencySearchQueryChange($event)" (valueChange)="onCurrencyChange($event)" (isValid)="onCurrencyValidationChange($event)" emptyMessage="No currencies available" placeholder="Search currency code..." />
+               <app-select-search-dropdown
+                    app-focus-border
+                    [validateXrpAddress]="false"
+                    [showClearButton]="true"
+                    [clearOnEscape]="true"
+                    [validateOn]="'blur'"
+                    [closeWhenInvalid]="true"
+                    [items]="currencyItems"
+                    [value]="selectedCurrency"
+                    [showShortAddress]="false"
+                    [validateCurrencyCode]="false"
+                    (searchQueryChange)="onCurrencySearchQueryChange($event)"
+                    (valueChange)="onCurrencyChange($event)"
+                    (isValid)="onCurrencyValidationChange($event)"
+                    emptyMessage="No currencies available"
+                    placeholder="Search currency code..."
+               />
 
                @if (isCurrencyCodeInvalid() && currencyErrorMessage()) {
                <p class="form-error mt-2">{{ currencyErrorMessage() }}</p>
@@ -36,14 +52,30 @@
                     <label for="issuer" class="label-primary">Issuer</label>
                </div>
 
-               <div class="flex items-center gap-2">
+               <div class="paragraph-helper">
                     <p class="text-secondary">The XRPL account that issues and controls this currency.</p>
                     <button type="button" (click)="toggleIssuerHelper()" class="text-gray-400 hover:text-gray-600 pb-2">
                          <ng-icon name="heroInformationCircle" size="14" />
                     </button>
                </div>
 
-               <app-select-search-dropdown app-focus-border [validateXrpAddress]="true" [showClearButton]="true" [clearOnEscape]="true" [validateOn]="'blur'" [disableCurrentAccount]="false" [closeWhenInvalid]="true" [items]="issuerItems" [value]="selectedIssuer" [showShortAddress]="true" (searchQueryChange)="onIssuerSearchQueryChange($event)" (valueChange)="onIssuerChange($event)" (isValid)="onIssuerValidationChange($event)" placeholder="Search or select issuer..." emptyMessage="No issuers found" />
+               <app-select-search-dropdown
+                    app-focus-border
+                    [validateXrpAddress]="true"
+                    [showClearButton]="true"
+                    [clearOnEscape]="true"
+                    [validateOn]="'blur'"
+                    [disableCurrentAccount]="false"
+                    [closeWhenInvalid]="true"
+                    [items]="issuerItems"
+                    [value]="selectedIssuer"
+                    [showShortAddress]="true"
+                    (searchQueryChange)="onIssuerSearchQueryChange($event)"
+                    (valueChange)="onIssuerChange($event)"
+                    (isValid)="onIssuerValidationChange($event)"
+                    placeholder="Search or select issuer..."
+                    emptyMessage="No issuers found"
+               />
 
                @if (isIssuerInvalid()) {
                <p class="form-error mt-2">Please enter a valid XRP address.</p>
@@ -58,23 +90,41 @@
                     <label for="limitLabel" class="label-primary">{{ limitLabel }}</label>
                </div>
 
-               <div class="flex items-center gap-2">
-                    <p class="text-secondary">@if (activeTab === 'issueCurrency') { Amount to issue / send (in selected currency) to the destination account. } @else if (activeTab === 'sendCurrency') { Amount to send (in selected currency) to the destination account. } @else if (activeTab === 'clawbackTokens') { Amount the issuer wants to clawback from the destination. } @else if (activeTab === 'setTrustline') { Maximum amount you're willing to hold. } @else if (activeTab === 'removeTrustline') { Balance must be 0 to remove trustline. }</p>
+               <div class="paragraph-helper">
+                    <p class="text-secondary">
+                         @if (activeTab === 'issueCurrency') { Amount to issue / send (in selected currency) to the destination account. } @else if (activeTab === 'sendCurrency') { Amount to send (in selected currency) to the destination account. } @else if (activeTab === 'clawbackTokens') { Amount the issuer wants to clawback from the destination. } @else if (activeTab === 'setTrustline') { Maximum amount you're willing to hold. } @else if (activeTab === 'removeTrustline') { Balance must be 0
+                         to remove trustline. }
+                    </p>
                     <button type="button" (click)="toggleAmountHelper()" class="text-gray-400 hover:text-gray-600 pb-2">
                          <ng-icon name="heroInformationCircle" size="14" />
                     </button>
                </div>
 
                <div class="relative">
-                    <input type="text" inputmode="decimal" class="input-base-with-validation" app-focus-border [isValid]="!isReadOnly && !isAmountInvalid() && getAmount !== null" [isInvalid]="!isReadOnly && isAmountInvalid()" (keydown)="utilsService.preventNegative($event)" (focus)="isFocused.set(true)" (input)="onAmountInput($event)" (blur)="onAmountBlur()" [ngModel]="amountDisplay ?? ''" (ngModelChange)="setAmount = $event" [readonly]="isReadOnly" [disabled]="isReadOnly" placeholder="e.g. 10.5" />
+                    <input
+                         type="text"
+                         inputmode="decimal"
+                         class="input-base-with-validation"
+                         app-focus-border
+                         [isValid]="!isReadOnly && !isAmountInvalid() && getAmount !== null"
+                         [isInvalid]="!isReadOnly && isAmountInvalid()"
+                         (keydown)="utilsService.preventNegative($event)"
+                         (focus)="isFocused.set(true)"
+                         (input)="onAmountInput($event)"
+                         (blur)="onAmountBlur()"
+                         [ngModel]="amountDisplay ?? ''"
+                         (ngModelChange)="setAmount = $event"
+                         [readonly]="isReadOnly"
+                         [disabled]="isReadOnly"
+                         placeholder="e.g. 10.5"
+                    />
 
                     <!-- Icons Container -->
                     <app-input-icons [isValid]="!isReadOnly && !isAmountInvalid() && getAmount !== null" [isInvalid]="!isReadOnly && isAmountInvalid() && getAmount !== null" [showClear]="!isReadOnly && getAmount !== null" (clear)="clearAmount()" />
                </div>
                @if (isAmountInvalid()) {
                <p class="form-error mt-2">{{ amountErrorMessage() }}</p>
-               }
-               @if (activeTab === 'clawbackTokens' && isClawbackAmountOverBalance()) {
+               } @if (activeTab === 'clawbackTokens' && isClawbackAmountOverBalance()) {
                <p class="form-error mt-1.5">Amount exceeds available token balance of {{ formatAmount(currencyBalance) }}.</p>
                }
 
@@ -87,7 +137,7 @@
                     <label for="currencyBalance" class="label-primary">Currency Balance</label>
                </div>
 
-               <div class="flex items-center gap-2">
+               <div class="paragraph-helper">
                     <p class="text-secondary">@if (trustlineViewModelService.isIssuerForSelected()) { Total currency issued by this account for the selected code/issuer combination. } @else { Total currency held by this account for the selected code/issuer combination. }</p>
                     <button type="button" (click)="toggleCurrencyBalanceHelper()" class="text-gray-400 hover:text-gray-600 pb-2">
                          <ng-icon name="heroInformationCircle" size="14" />
@@ -110,14 +160,30 @@
                     <label for="currencyCode" class="label-primary">Currency Code</label>
                </div>
 
-               <div class="flex items-center gap-2">
+               <div class="paragraph-helper">
                     <p class="text-secondary">Issued asset combined with the issuer to uniquely define a token.</p>
                     <button type="button" (click)="toggleCurrencyCodeHelper()" class="text-gray-400 hover:text-gray-600 pb-2">
                          <ng-icon name="heroInformationCircle" size="14" />
                     </button>
                </div>
 
-               <app-select-search-dropdown app-focus-border [validateXrpAddress]="false" [showClearButton]="true" [clearOnEscape]="true" [validateOn]="'blur'" [closeWhenInvalid]="true" [items]="currencyItems" [value]="selectedCurrency" [showShortAddress]="false" [validateCurrencyCode]="false" (searchQueryChange)="onCurrencySearchQueryChange($event)" (valueChange)="onCurrencyChange($event)" (isValid)="onCurrencyValidationChange($event)" emptyMessage="No currencies available" placeholder="Search currency code..." />
+               <app-select-search-dropdown
+                    app-focus-border
+                    [validateXrpAddress]="false"
+                    [showClearButton]="true"
+                    [clearOnEscape]="true"
+                    [validateOn]="'blur'"
+                    [closeWhenInvalid]="true"
+                    [items]="currencyItems"
+                    [value]="selectedCurrency"
+                    [showShortAddress]="false"
+                    [validateCurrencyCode]="false"
+                    (searchQueryChange)="onCurrencySearchQueryChange($event)"
+                    (valueChange)="onCurrencyChange($event)"
+                    (isValid)="onCurrencyValidationChange($event)"
+                    emptyMessage="No currencies available"
+                    placeholder="Search currency code..."
+               />
 
                @if (isCurrencyCodeInvalid() && currencyErrorMessage()) {
                <p class="form-error mt-2">{{ currencyErrorMessage() }}</p>
@@ -132,14 +198,30 @@
                     <label for="issuer" class="label-primary">Issuer</label>
                </div>
 
-               <div class="flex items-center gap-2">
+               <div class="paragraph-helper">
                     <p class="text-secondary">The XRPL account that issues and controls this currency.</p>
                     <button type="button" (click)="toggleIssuerHelper()" class="text-gray-400 hover:text-gray-600 pb-2">
                          <ng-icon name="heroInformationCircle" size="14" />
                     </button>
                </div>
 
-               <app-select-search-dropdown app-focus-border [validateXrpAddress]="true" [showClearButton]="true" [clearOnEscape]="true" [validateOn]="'blur'" [disableCurrentAccount]="false" [closeWhenInvalid]="true" [items]="issuerItems" [value]="selectedIssuer" [showShortAddress]="true" (searchQueryChange)="onIssuerSearchQueryChange($event)" (valueChange)="onIssuerChange($event)" (isValid)="onIssuerValidationChange($event)" placeholder="Search or select issuer..." emptyMessage="No issuers found" />
+               <app-select-search-dropdown
+                    app-focus-border
+                    [validateXrpAddress]="true"
+                    [showClearButton]="true"
+                    [clearOnEscape]="true"
+                    [validateOn]="'blur'"
+                    [disableCurrentAccount]="false"
+                    [closeWhenInvalid]="true"
+                    [items]="issuerItems"
+                    [value]="selectedIssuer"
+                    [showShortAddress]="true"
+                    (searchQueryChange)="onIssuerSearchQueryChange($event)"
+                    (valueChange)="onIssuerChange($event)"
+                    (isValid)="onIssuerValidationChange($event)"
+                    placeholder="Search or select issuer..."
+                    emptyMessage="No issuers found"
+               />
 
                @if (isIssuerInvalid()) {
                <p class="form-error mt-2">Please enter a valid XRP address.</p>
@@ -156,15 +238,34 @@
                     <label for="limitLabel" class="label-primary">{{ limitLabel }}</label>
                </div>
 
-               <div class="flex items-center gap-2">
-                    <p class="text-secondary">@if (activeTab === 'issueCurrency') { Amount to issue / send (in selected currency) to the destination account. } @else if (activeTab === 'sendCurrency') { Amount to send (in selected currency) to the destination account. } @else if (activeTab === 'clawbackTokens') { Amount the issuer wants to clawback from the destination. } @else if (activeTab === 'setTrustline') { Maximum amount you're willing to hold. } @else if (activeTab === 'removeTrustline') { Balance must be 0 to remove trustline. }</p>
+               <div class="paragraph-helper">
+                    <p class="text-secondary">
+                         @if (activeTab === 'issueCurrency') { Amount to issue / send (in selected currency) to the destination account. } @else if (activeTab === 'sendCurrency') { Amount to send (in selected currency) to the destination account. } @else if (activeTab === 'clawbackTokens') { Amount the issuer wants to clawback from the destination. } @else if (activeTab === 'setTrustline') { Maximum amount you're willing to hold. } @else if (activeTab === 'removeTrustline') { Balance must be 0
+                         to remove trustline. }
+                    </p>
                     <button type="button" (click)="toggleAmountHelper()" class="text-gray-400 hover:text-gray-600 pb-2">
                          <ng-icon name="heroInformationCircle" size="14" />
                     </button>
                </div>
 
                <div class="relative">
-                    <input type="text" inputmode="decimal" class="input-base-with-validation" app-focus-border [isValid]="!isReadOnly && !isAmountInvalid() && getAmount !== null" [isInvalid]="!isReadOnly && isAmountInvalid()" (keydown)="utilsService.preventNegative($event)" (focus)="isFocused.set(true)" (input)="onAmountInput($event)" (blur)="onAmountBlur()" [ngModel]="amountDisplay ?? ''" (ngModelChange)="setAmount = $event" [readonly]="isReadOnly" [disabled]="isReadOnly" placeholder="e.g. 10.5" />
+                    <input
+                         type="text"
+                         inputmode="decimal"
+                         class="input-base-with-validation"
+                         app-focus-border
+                         [isValid]="!isReadOnly && !isAmountInvalid() && getAmount !== null"
+                         [isInvalid]="!isReadOnly && isAmountInvalid()"
+                         (keydown)="utilsService.preventNegative($event)"
+                         (focus)="isFocused.set(true)"
+                         (input)="onAmountInput($event)"
+                         (blur)="onAmountBlur()"
+                         [ngModel]="amountDisplay ?? ''"
+                         (ngModelChange)="setAmount = $event"
+                         [readonly]="isReadOnly"
+                         [disabled]="isReadOnly"
+                         placeholder="e.g. 10.5"
+                    />
 
                     <!-- Icons Container -->
                     <app-input-icons [isValid]="!isReadOnly && !isAmountInvalid() && getAmount !== null" [isInvalid]="!isReadOnly && isAmountInvalid() && getAmount !== null" [showClear]="!isReadOnly && getAmount !== null" (clear)="clearAmount()" />
@@ -172,8 +273,7 @@
 
                @if (isAmountInvalid()) {
                <p class="form-error mt-2">{{ amountErrorMessage() }}</p>
-               }
-               @if (activeTab === 'clawbackTokens' && isClawbackAmountOverBalance()) {
+               } @if (activeTab === 'clawbackTokens' && isClawbackAmountOverBalance()) {
                <p class="form-error mt-1.5">Amount exceeds available token balance of {{ formatAmount(currencyBalance) }}.</p>
                }
 
@@ -186,7 +286,7 @@
                     <label for="currencyBalance" class="label-primary">Currency Balance</label>
                </div>
 
-               <div class="flex items-center gap-2">
+               <div class="paragraph-helper">
                     <p class="text-secondary">@if (trustlineViewModelService.isIssuerForSelected()) { Total currency issued by this account for the selected code/issuer combination. } @else { Total currency held by this account for the selected code/issuer combination. }</p>
                     <button type="button" (click)="toggleCurrencyBalanceHelper()" class="text-gray-400 hover:text-gray-600 pb-2">
                          <ng-icon name="heroInformationCircle" size="14" />
@@ -202,4 +302,3 @@
      </div>
      }
 </div>
-

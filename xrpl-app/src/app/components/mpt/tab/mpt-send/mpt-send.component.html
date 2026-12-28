@@ -13,7 +13,7 @@
                               <label for="selectMpt" class="label-primary"> Select MPT <span class="text-red-500">*</span> </label>
                          </div>
 
-                         <div class="flex items-center gap-2">
+                         <div class="paragraph-helper">
                               <p class="text-secondary">MPT this account holds that can be sent to another account.</p>
                               <button type="button" (click)="toggleMptHelper()" class="text-gray-400 hover:text-gray-600 pb-2">
                                    <ng-icon name="heroInformationCircle" size="14" />
@@ -44,7 +44,7 @@
                               <label for="mptIssuanceID" class="label-primary">MPT Issuance ID <span class="text-red-500">*</span></label>
                          </div>
 
-                         <div class="flex items-center gap-2">
+                         <div class="paragraph-helper">
                               <p class="text-secondary">Unique identifier of the MPTokenIssuance.</p>
                               <div class="flex gap-2">
                                    <button type="button" (click)="toggleMptIssuanceHelper()" class="text-gray-400 hover:text-gray-600 pb-2">
@@ -87,7 +87,7 @@
                               <div class="field-label">
                                    <label for="mptDestination" class="label-primary">Destination <span class="text-red-500">*</span> </label>
                               </div>
-                              <div class="flex items-center gap-2">
+                              <div class="paragraph-helper">
                                    <p class="text-secondary">The unique address of the account receiving the MPT.</p>
                                    <button type="button" (click)="toggleDestinationHelper()" class="text-gray-400 hover:text-gray-600 pb-2">
                                         <ng-icon name="heroInformationCircle" size="14" />
@@ -141,7 +141,7 @@
                                    <label for="mptAmount" class="label-primary">MPT Amount <span class="text-red-500">*</span> </label>
                               </div>
 
-                              <div class="flex items-center gap-2">
+                              <div class="paragraph-helper">
                                    <p class="text-secondary">Amount of MPT to send. Make sure the receiving account is authorized.</p>
                                    <button type="button" (click)="toggleAmountHelper()" class="text-gray-400 hover:text-gray-600 pb-2">
                                         <ng-icon name="heroInformationCircle" size="14" />

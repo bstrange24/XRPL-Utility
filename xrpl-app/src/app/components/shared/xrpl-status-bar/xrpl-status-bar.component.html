@@ -130,7 +130,7 @@
 @if (showSyncBanner()) {
 <div class="bg-yellow-700/80 border-b text-xs py-2 px-4 text-center sticky top-0 z-30 backdrop-blur-sm" [class]="bannerColors.borderClass" style="margin-top: -1px">
      <div class="flex items-center justify-center gap-4">
-          <div class="flex items-center gap-2">
+          <div class="paragraph-helper">
                <div class="relative">
                     <div class="w-2 h-2 rounded-full" [class]="bannerColors.dotClass"></div>
                     <div class="absolute inset-0 w-2 h-2 rounded-full animate-ping opacity-75" [class]="bannerColors.dotClass"></div>
@@ -140,7 +140,7 @@
 
           <div class="w-px h-3 bg-slate-700"></div>
 
-          <div class="flex items-center gap-2">
+          <div class="paragraph-helper">
                <lucide-icon name="lucideRefreshCcw" size="12" class="animate-spin"></lucide-icon>
                <span class="text-slate-300 text-[11px]">Synchronizing with {{ getNetworkName() }}...</span>
           </div>
@@ -297,7 +297,7 @@
           <!-- Footer with network stats -->
           <div class="p-6 border-t border-gray-200 bg-gray-50">
                <div class="flex items-center justify-between text-sm">
-                    <div class="flex items-center gap-2">
+                    <div class="paragraph-helper">
                          <div class="w-2 h-2 rounded-full" [class.bg-red-500]="getNetworkName() === 'Mainnet'" [class.bg-amber-500]="getNetworkName() === 'Testnet'" [class.bg-emerald-500]="getNetworkName() === 'Devnet'"></div>
                          <span class="text-gray-600">Currently connected to</span>
                          <span class="font-semibold text-gray-900">{{ getNetworkName() }}</span>

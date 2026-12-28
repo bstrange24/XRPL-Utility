@@ -16,7 +16,7 @@
                                    <label for="sponseeAccount" class="label-primary">Sponsee account <span class="text-red-500">*</span></label>
                               </div>
 
-                              <div class="flex items-center gap-2">
+                              <div class="paragraph-helper">
                                    <p class="text-secondary">Select or enter the sponsee account for this sponsorship relationship.</p>
                                    <button type="button" (click)="toggleHelper(showCounterpartyHelper)" class="text-gray-400 hover:text-gray-600 pb-2">
                                         <ng-icon name="heroInformationCircle" size="14" />
@@ -36,7 +36,7 @@
                                    </div>
                               </div>
 
-                              <div class="flex items-center gap-2">
+                              <div class="paragraph-helper">
                                    <p class="text-secondary">Adjust how many future owner reserves the sponsor covers.</p>
                                    <button type="button" (click)="toggleHelper(showReserveAllowanceHelper)" class="text-gray-400 hover:text-gray-600 pb-2">
                                         <ng-icon name="heroInformationCircle" size="14" />
@@ -62,7 +62,7 @@
                                    </div>
                               </div>
 
-                              <div class="flex items-center gap-2">
+                              <div class="paragraph-helper">
                                    <p class="text-secondary">Add XRP to or remove available XRP from the fee budget.</p>
                                    <button type="button" (click)="toggleHelper(showFeeBudgetHelper)" class="text-gray-400 hover:text-gray-600 pb-2">
                                         <ng-icon name="heroInformationCircle" size="14" />
@@ -85,7 +85,7 @@
                                    </div>
                               </div>
 
-                              <div class="flex items-center gap-2">
+                              <div class="paragraph-helper">
                                    <p class="text-secondary">Set a per-transaction fee limit for the sponsor.</p>
                                    <button type="button" (click)="toggleHelper(showMaxFeeHelper)" class="text-gray-400 hover:text-gray-600 pb-2">
                                         <ng-icon name="heroInformationCircle" size="14" />
@@ -109,7 +109,7 @@
                                         <label for="feeSignatureRequirement" class="label-primary">Fee sponsorship co-signing <span class="text-red-500">*</span></label>
                                    </div>
                               </div>
-                              <div class="flex items-center gap-2">
+                              <div class="paragraph-helper">
                                    <p class="text-secondary">Require the sponsor to co-sign transactions that use sponsored fees.</p>
                                    <button type="button" (click)="toggleHelper(showFeeSignatureHelper)" class="text-gray-400 hover:text-gray-600 pb-2">
                                         <ng-icon name="heroInformationCircle" size="14" />
@@ -128,7 +128,7 @@
                                         <label for="reserveSignatureRequirement" class="label-primary">Reserve sponsorship co-signing <span class="text-red-500">*</span></label>
                                    </div>
                               </div>
-                              <div class="flex items-center gap-2">
+                              <div class="paragraph-helper">
                                    <!-- <p class="text-secondary">Require the sponsor to co-sign transactions that use sponsored account or ledger-object reserves.</p> -->
                                    <p class="text-secondary">Require the sponsor to co-sign transactions that use sponsored account.</p>
                                    <button type="button" (click)="toggleHelper(showReserveSignatureHelper)" class="text-gray-400 hover:text-gray-600 pb-2">

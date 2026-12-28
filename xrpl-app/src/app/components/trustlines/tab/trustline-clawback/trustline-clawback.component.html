@@ -5,7 +5,7 @@
                <div class="field-label">
                     <label for="formTitle" class="label-primary">{{ viewModel.formTitle() }}</label>
                </div>
-               <div class="flex items-center gap-2">
+               <div class="paragraph-helper">
                     <p class="text-secondary">{{ viewModel.hintText() }}</p>
                     <button type="button" (click)="toggleDestinationHelper()" class="text-gray-400 hover:text-gray-600 pb-2">
                          <ng-icon name="heroInformationCircle" size="14" />
@@ -15,7 +15,7 @@
                <div class="field-label">
                     <label for="tokenHolder" class="label-primary">Token Holder</label>
                </div>
-               <div class="flex items-center gap-2">
+               <div class="paragraph-helper">
                     <p class="text-secondary">The unique address of the account holding the tokens. Select destination from the dropdown or manually enter a new destination.</p>
                     <button type="button" (click)="toggleDestinationHelper()" class="text-gray-400 hover:text-gray-600 pb-2">
                          <ng-icon name="heroInformationCircle" size="14" />

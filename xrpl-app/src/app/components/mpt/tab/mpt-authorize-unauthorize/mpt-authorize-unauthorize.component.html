@@ -13,7 +13,7 @@
                               <div class="field-label">
                                    <label for="action" class="label-primary">Action <span class="text-red-500">*</span></label>
                               </div>
-                              <div class="flex items-center gap-2">
+                              <div class="paragraph-helper">
                                    <p class="text-secondary">Select whether to authorize or unauthorize the MPT.</p>
                                    <button type="button" (click)="toggleActionHelper()" class="text-gray-400 hover:text-gray-600 pb-2">
                                         <ng-icon name="heroInformationCircle" size="14" />
@@ -44,7 +44,7 @@
                               <label for="mptIssuerHolder" class="label-primary">MPT Issuer / Holder <span class="text-red-500">*</span> </label>
                          </div>
 
-                         <div class="flex items-center gap-2">
+                         <div class="paragraph-helper">
                               <p class="text-secondary">Account that issued the MPT (the holder's account that needs authorization).</p>
                               <button type="button" (click)="toggleDestinationHelper()" class="text-gray-400 hover:text-gray-600 pb-2">
                                    <ng-icon name="heroInformationCircle" size="14" />
@@ -73,7 +73,7 @@
                               <label for="mptIssueID" class="label-primary"> MPT Issuance ID <span class="text-red-500">*</span> </label>
                          </div>
 
-                         <div class="flex items-center gap-2">
+                         <div class="paragraph-helper">
                               <p class="text-secondary">Unique identifier of the MPTokenIssuance to authorize/unauthorize.</p>
                               <div class="flex gap-2">
                                    <button type="button" (click)="toggleMptIssuanceIdHelper()" class="text-gray-400 hover:text-gray-600 pb-2">

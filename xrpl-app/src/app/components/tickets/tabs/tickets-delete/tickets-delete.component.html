@@ -16,7 +16,7 @@
                               </div>
                          </div>
 
-                         <div class="flex items-center gap-2">
+                         <div class="paragraph-helper">
                               <p class="text-secondary">Select available tickets to delete for the selected account.</p>
                               <button type="button" (click)="toggleDeleteTicketHelper()" class="text-gray-400 hover:text-gray-600 pb-2">
                                    <ng-icon name="heroInformationCircle" size="14" />
@@ -40,9 +40,7 @@
                                         <lucide-icon name="chevron-down" size="18"></lucide-icon>
                                    </button>
                                    @if (xrplTxOptionsStore.selectedTicketSequences().length > 0) {
-                                   <span class="absolute right-10 top-1/2 -translate-y-1/2 rounded-full bg-blue-100 px-2 py-0.5 text-xs font-semibold text-blue-700 pointer-events-none">
-                                        {{ xrplTxOptionsStore.selectedTicketSequences().length }} selected
-                                   </span>
+                                   <span class="absolute right-10 top-1/2 -translate-y-1/2 rounded-full bg-blue-100 px-2 py-0.5 text-xs font-semibold text-blue-700 pointer-events-none"> {{ xrplTxOptionsStore.selectedTicketSequences().length }} selected </span>
                                    }
                               </div>
                          </div>
@@ -54,7 +52,7 @@
                     @if (xrplTxOptionsStore.selectedTicketSequences().length > 0) {
                     <section class="selected-tickets-section overflow-hidden rounded-2xl border border-gray-200 bg-white shadow-sm" aria-label="Selected tickets to delete">
                          <div class="flex items-center justify-between border-b border-gray-100 bg-gray-50 px-4 py-3">
-                              <div class="flex items-center gap-2">
+                              <div class="paragraph-helper">
                                    <span class="flex h-7 w-7 items-center justify-center rounded-lg bg-red-50 text-red-600">
                                         <ng-icon name="heroTicket" size="16"></ng-icon>
                                    </span>
@@ -71,7 +69,7 @@
                               <div class="group flex items-center gap-3 px-4 py-3 transition-colors hover:bg-gray-50">
                                    <div class="ticket-sequence-badge flex h-9 shrink-0 items-center justify-center rounded-lg border border-gray-200 bg-white font-mono text-xs font-semibold text-gray-700 shadow-sm">{{ ticketSeq }}</div>
                                    <div class="min-w-0 flex-1">
-                                        <div class="flex items-center gap-2">
+                                        <div class="paragraph-helper">
                                              <span class="text-xs font-semibold uppercase tracking-wide text-gray-500">Ticket {{ ticketSeq }}</span>
                                              <span class="rounded-full px-2 py-0.5 text-xs font-semibold bg-blue-50 text-blue-700">TICKET</span>
                                         </div>

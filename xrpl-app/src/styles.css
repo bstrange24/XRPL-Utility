@@ -287,6 +287,17 @@ html:not(.dark) .flatpickr-day.endRange:hover {
      }
 }
 
+/* Field helper icons stay vertically centered with their adjacent secondary text. */
+button:has(> ng-icon[name='heroInformationCircle']) {
+     display: inline-flex;
+     align-items: center;
+     justify-content: center;
+     align-self: center;
+     flex-shrink: 0;
+     padding: 0;
+     line-height: 1;
+}
+
 /* ============================================
    REUSABLE CARD / BORDER LAYOUT
    ============================================ */
@@ -1880,6 +1891,10 @@ label:hover .toggle-label {
 
 .options {
      @apply flex items-center justify-between;
+}
+
+.paragraph-helper {
+     @apply flex items-center gap-2 mb-2;
 }
 
 .options .icon {

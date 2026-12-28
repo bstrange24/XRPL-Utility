@@ -44,7 +44,7 @@
                          <div class="field-label">
                               <label for="data" class="label-primary">Data (Metadata)</label>
                          </div>
-                         <div class="flex items-center gap-2">
+                         <div class="paragraph-helper">
                               <p class="text-secondary">Arbitrary metadata in hex format. Limited to 256 bytes.</p>
                          </div>
                          <div class="relative">
@@ -74,7 +74,7 @@
                          <div class="field-label">
                               <label for="domainId" class="label-primary">Domain ID</label>
                          </div>
-                         <div class="flex items-center gap-2">
+                         <div class="paragraph-helper">
                               <p class="text-secondary">Select an existing Permissioned Domain to attach to this Loan Broker.</p>
                          </div>
                          <app-select-search-dropdown [items]="permissionedDomainItems()" [value]="selectedPermissionedDomainItem()" (valueChange)="onCreateBrokerPermissionedDomainSelected($event)" placeholder="Select a Permissioned Domain ID..." emptyMessage="No Permissioned Domains found for this account" />

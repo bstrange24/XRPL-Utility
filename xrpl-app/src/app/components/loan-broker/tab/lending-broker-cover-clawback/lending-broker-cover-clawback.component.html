@@ -22,7 +22,7 @@
                     <label for="selectBroker" class="label-primary">Select Loan Broker</label>
                </div>
 
-               <div class="flex items-center gap-2">
+               <div class="paragraph-helper">
                     <p class="text-secondary">Select the Loan Broker to clawback from. Its Vault determines the asset for this transaction.</p>
                     <button type="button" (click)="toggleBrokerSelectorHelper()" class="text-gray-400 hover:text-gray-600 pb-2">
                          <ng-icon name="heroInformationCircle" size="14" />
@@ -92,7 +92,7 @@
                     <label for="clawbackAmount" class="label-primary">Amount to Clawback</label>
                </div>
 
-               <div class="flex items-center gap-2">
+               <div class="paragraph-helper">
                     <p class="text-secondary">The First-Loss Capital amount to clawback. If 0 or not provided, claws back up to the minimum cover required.</p>
                     <button type="button" (click)="toggleAmountHelper()" class="text-gray-400 hover:text-gray-600 pb-2">
                          <ng-icon name="heroInformationCircle" size="14" />

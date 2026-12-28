@@ -6,7 +6,7 @@
                     Manage DID Document
                </h4>
 
-               <div class="flex items-center gap-2">
+               <div class="paragraph-helper">
                     <p class="text-secondary">Manage the DID document associated with this wallet.</p>
                </div>
           </div>
@@ -21,7 +21,7 @@
                               <label for="didDocument" class="label-primary">DID Document <span class="text-gray-500">(Optional)</span></label>
                          </div>
                     </div>
-                    <div class="flex items-center gap-2">
+                    <div class="paragraph-helper">
                          <button type="button" (click)="didUtilService.loadExampleData()" title="Load example DID fields" class="btn-utility-small">
                               <ng-icon name="heroSparkles" size="16" class="text-gray-500 mr-1"></ng-icon>
                               Load Example
@@ -37,7 +37,7 @@
                     </div>
                </div>
 
-               <div class="flex items-center gap-2">
+               <div class="paragraph-helper">
                     <p class="text-secondary">Main DID document containing context, id, verificationMethod, etc.</p>
                     <button type="button" (click)="toggleDidDocumentHelper()" class="text-gray-400 hover:text-gray-600 pb-2">
                          <ng-icon name="heroInformationCircle" size="14" />
@@ -88,7 +88,7 @@
                     <div class="field-label">
                          <label for="uriData" class="label-primary">URI Data <span class="text-gray-500">(Optional)</span></label>
                     </div>
-                    <div class="flex items-center gap-2">
+                    <div class="paragraph-helper">
                          <button type="button" (click)="uriEditor.format()" title="Format JSON" class="btn-utility-small">
                               <ng-icon name="heroClipboardDocumentList" size="16" class="text-gray-500 mr-1"></ng-icon>
                               Format JSON
@@ -100,7 +100,7 @@
                     </div>
                </div>
 
-               <div class="flex items-center gap-2">
+               <div class="paragraph-helper">
                     <p class="text-secondary">Additional URI-linked data for the DID.</p>
                     <button type="button" (click)="toggleUriDataHelper()" class="text-gray-400 hover:text-gray-600 pb-2">
                          <ng-icon name="heroInformationCircle" size="14" />
@@ -151,7 +151,7 @@
                     <div class="field-label">
                          <label for="didData" class="label-primary">DID Data <span class="text-gray-500">(Optional)</span></label>
                     </div>
-                    <div class="flex items-center gap-2">
+                    <div class="paragraph-helper">
                          <button type="button" (click)="didDataEditor.format()" title="Format JSON" class="btn-utility-small">
                               <ng-icon name="heroClipboardDocumentList" size="16" class="text-gray-500 mr-1"></ng-icon>
                               Format JSON
@@ -164,7 +164,7 @@
                     </div>
                </div>
 
-               <div class="flex items-center gap-2">
+               <div class="paragraph-helper">
                     <p class="text-secondary">Core DID data and custom properties.</p>
                     <button type="button" (click)="toggleDidDataHelper()" class="text-gray-400 hover:text-gray-600 pb-2">
                          <ng-icon name="heroInformationCircle" size="14" />

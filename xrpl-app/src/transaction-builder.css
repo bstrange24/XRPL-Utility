@@ -380,6 +380,10 @@ html body .option-toggle-row {
      width: 100%;
      margin: 12px 0 !important;
      padding: 10px 12px !important;
+     /* padding-top: 12px !important;
+     padding-bottom: 12px !important;
+     padding-left: 6px !important;
+     padding-right: 6px !important; */
      gap: var(--field-gap) !important;
      border: 1px solid var(--builder-border) !important;
      border-radius: var(--builder-radius-md) !important;

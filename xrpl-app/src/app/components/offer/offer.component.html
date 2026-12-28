@@ -51,21 +51,14 @@
                          <div class="field-label">
                               <label for="takerGetsDomainId" class="label-primary">Domain ID</label>
                          </div>
-                         <div class="flex items-center gap-2">
+                         <div class="paragraph-helper">
                               <p class="text-secondary">Select a Permissioned Domain to scope this offer transaction.</p>
                               <button type="button" (click)="toggleDomainIdHelper()" class="text-gray-400 hover:text-gray-600 pb-2">
                                    <ng-icon name="heroInformationCircle" size="14"></ng-icon>
                               </button>
                          </div>
                          <div class="relative">
-                              <app-select-search-dropdown
-                                   app-focus-border
-                                   [items]="permissionedDomainItems()"
-                                   [value]="selectedPermissionedDomainItem()"
-                                   (valueChange)="onPermissionedDomainSelected($event)"
-                                   placeholder="Select a Permissioned Domain ID..."
-                                   emptyMessage="No Permissioned Domains found for this account"
-                              />
+                              <app-select-search-dropdown app-focus-border [items]="permissionedDomainItems()" [value]="selectedPermissionedDomainItem()" (valueChange)="onPermissionedDomainSelected($event)" placeholder="Select a Permissioned Domain ID..." emptyMessage="No Permissioned Domains found for this account" />
                          </div>
                          @if (domainIdValidatorService.hasInvalidDomainId()) {
                          <p class="form-error">Must be a valid Permissioned Domain ID (hex string)</p>

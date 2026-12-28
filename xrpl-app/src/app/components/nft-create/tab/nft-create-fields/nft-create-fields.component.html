@@ -13,7 +13,7 @@
                          <div class="field-label">
                               <label for="nftCount" class="label-primary">Number of NFTs to Create</label>
                          </div>
-                         <div class="flex items-center gap-2">
+                         <div class="paragraph-helper">
                               <p class="text-secondary">Any number besides 1 will use Batch to create the NFTs.</p>
                          </div>
                          <input id="nftCount" name="nftCount" type="number" min="1" max="8" step="1" class="input-base-with-validation" [ngModel]="nftCount" (ngModelChange)="nftCount = $event" />
@@ -24,7 +24,7 @@
                          <div class="field-label">
                               <label for="batch-mode" class="label-primary">Batch Mode</label>
                          </div>
-                         <div class="flex items-center gap-2">
+                         <div class="paragraph-helper">
                               <p class="text-secondary">Controls how the Batch mint transactions are applied.</p>
                          </div>
                          <div class="relative">
@@ -46,7 +46,7 @@
                               </div>
                          </div>
 
-                         <div class="flex items-center gap-2">
+                         <div class="paragraph-helper">
                               <p class="text-secondary">Indicates the taxon associated with this token. The taxon is generally a value chosen by the minter.</p>
                               <button type="button" (click)="toggleTaxonHelper()" class="text-gray-400 hover:text-gray-600 pb-2">
                                    <ng-icon name="heroInformationCircle" size="14" />
@@ -95,7 +95,7 @@
                               </div>
                          </div>
 
-                         <div class="flex items-center gap-2">
+                         <div class="paragraph-helper">
                               <p class="text-secondary">Fee for secondary sales. Only available if Can Transfer is enabled. (0-50,000 = 0%-50%)</p>
                               <button type="button" (click)="toggleTransferFeeHelper()" class="text-gray-400 hover:text-gray-600 pb-2">
                                    <ng-icon name="heroInformationCircle" size="14" />
@@ -150,7 +150,7 @@
                               <label for="nftURI" class="label-primary">URI</label>
                          </div>
 
-                         <div class="flex items-center gap-2">
+                         <div class="paragraph-helper">
                               <p class="text-secondary">URI that points to the data/metadata for this NFT.</p>
                               <button type="button" (click)="toggleUriHelper()" class="text-gray-400 hover:text-gray-600 pb-2">
                                    <ng-icon name="heroInformationCircle" size="14" />
@@ -207,7 +207,7 @@
                               <label for="nftTaxon" class="label-primary">NFT Token Minter</label>
                          </div>
 
-                         <div class="flex items-center gap-2">
+                         <div class="paragraph-helper">
                               <p class="text-secondary">Indicates the account that should be the issuer of this token (optional).</p>
                               <button type="button" (click)="toggleMinterHelper()" class="text-gray-400 hover:text-gray-600 pb-2">
                                    <ng-icon name="heroInformationCircle" size="14" />
@@ -241,7 +241,7 @@
                               </button>
                          </div>
 
-                         <!-- <div class="flex items-center gap-2">
+                         <!-- <div class="paragraph-helper">
                               <button type="button" class="text-gray-400 hover:text-gray-600" (click)="toggleOptionalFieldsHelper()" title="Additional sell offer fields will appear when this option is enabled.">
                                    <ng-icon name="heroInformationCircle" size="14"></ng-icon>
                               </button>
@@ -279,7 +279,7 @@
                          <div class="field-label">
                               <label for="mptDestination" class="label-primary">Destination</label>
                          </div>
-                         <div class="flex items-center gap-2">
+                         <div class="paragraph-helper">
                               <p class="text-secondary">The unique address of the account receiving the NFT.</p>
                               <button type="button" (click)="toggleDestinationHelper()" class="text-gray-400 hover:text-gray-600 pb-2">
                                    <ng-icon name="heroInformationCircle" size="14" />

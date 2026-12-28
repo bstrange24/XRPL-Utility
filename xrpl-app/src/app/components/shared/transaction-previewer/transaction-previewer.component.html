@@ -62,9 +62,7 @@
                </button>
           </div>
      </div>
-     }
-
-     @if (showRawData) {
+     } @if (showRawData) {
      <div id="raw-transaction-request" class="raw-request transaction-raw-json border border-gray-200 rounded-2xl overflow-hidden bg-white">
           <!-- Header -->
           <div class="raw-request-header flex items-center justify-between px-4 py-3 bg-gray-100 border-b border-gray-200">
@@ -73,16 +71,9 @@
                     <span class="text-sm font-medium text-gray-700"> Raw Transaction Request </span>
                </div>
 
-               <div class="flex items-center gap-2">
+               <div class="paragraph-helper">
                     <div class="raw-search-controls flex items-center gap-1">
-                         <input
-                              type="search"
-                              [ngModel]="rawSearchQuery"
-                              (ngModelChange)="onRawSearchChange($event)"
-                              placeholder="Search request"
-                              aria-label="Search raw transaction request"
-                              class="raw-search-input"
-                         />
+                         <input type="search" [ngModel]="rawSearchQuery" (ngModelChange)="onRawSearchChange($event)" placeholder="Search request" aria-label="Search raw transaction request" class="raw-search-input" />
                          @if (rawSearchQuery.trim()) {
                          <span class="raw-search-count">{{ getRawSearchCount() ? rawSearchIndex + 1 : 0 }}/{{ getRawSearchCount() }}</span>
                          <button type="button" class="raw-search-button" (click)="previousRawSearchMatch()" [disabled]="getRawSearchCount() === 0" aria-label="Previous request match">←</button>

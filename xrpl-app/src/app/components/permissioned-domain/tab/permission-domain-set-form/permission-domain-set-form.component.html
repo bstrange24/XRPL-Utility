@@ -79,7 +79,7 @@
                               <label for="domainIssuer" class="label-primary"> Issuer <span class="text-red-500">*</span></label>
                          </div>
 
-                         <div class="flex items-center gap-2">
+                         <div class="paragraph-helper">
                               <p class="text-secondary">The XRPL account that issues this credential.</p>
                               <button type="button" (click)="toggleIssuerHelper()" class="text-gray-400 hover:text-gray-600 pb-2">
                                    <ng-icon name="heroInformationCircle" size="14" />
@@ -113,7 +113,7 @@
                               <label for="credentialSubject" class="label-primary"> Credential Type <span class="text-red-500">*</span> </label>
                          </div>
 
-                         <div class="flex items-center gap-2">
+                         <div class="paragraph-helper">
                               <p class="text-secondary">Unique identifier for this credential type.</p>
                               <button type="button" (click)="toggleCredentialTypeHelper()" class="text-gray-400 hover:text-gray-600 pb-2">
                                    <ng-icon name="heroInformationCircle" size="14" />
@@ -197,7 +197,7 @@
 
 @if (isCredentialTypeLengthValid()) {
 <div class="mt-5 rounded-xl border border-amber-200 bg-amber-50 p-3">
-     <div class="flex items-center gap-2">
+     <div class="paragraph-helper">
           <ng-icon name="heroExclamationTriangle" size="16" class="text-amber-600" />
           <p class="text-sm text-amber-800">Max limit of a credential type is 64 characters.</p>
      </div>

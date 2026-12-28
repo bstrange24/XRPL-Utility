@@ -15,7 +15,7 @@
                               <label for="mptIssuance" class="label-primary">Select MPT issuance<span class="text-red-500">*</span> </label>
                          </div>
 
-                         <div class="flex items-center gap-2">
+                         <div class="paragraph-helper">
                               <p class="text-secondary">Select the MPT issuance you want to work with.</p>
                          </div>
 
@@ -29,7 +29,7 @@
                               <label for="operation" class="label-primary">Operation<span class="text-red-500">*</span> </label>
                          </div>
 
-                         <div class="flex items-center gap-2">
+                         <div class="paragraph-helper">
                               <p class="text-secondary">Select the operation you want to perform on the MPT issuance.</p>
                          </div>
 
@@ -44,7 +44,7 @@
                               <label for="confidentialAmount" class="label-primary">Amount (MPT units)<span class="text-red-500">*</span> </label>
                          </div>
 
-                         <div class="flex items-center gap-2">
+                         <div class="paragraph-helper">
                               <p class="text-secondary">Enter the amount of MPT units for the selected operation.</p>
                          </div>
 
@@ -67,7 +67,7 @@
                               <label for="confidentialDestination" class="label-primary">{{ operation() === 'send' ? 'Recipient' : 'Holder' }} <span class="text-red-500">*</span></label>
                          </div>
 
-                         <div class="mb-2 flex items-center gap-2">
+                         <div class="paragraph-helper">
                               <p class="text-secondary">{{ operation() === 'send' ? 'The unique address receiving the confidential MPT.' : 'The unique address holding the confidential MPT to claw back.' }}</p>
                               <button type="button" (click)="toggleDestinationHelper()" class="text-gray-400 hover:text-gray-600 pb-2">
                                    <ng-icon name="heroInformationCircle" size="14" />
@@ -110,7 +110,7 @@
                                    <label for="credentialSubject" class="label-primary"> Holder public key (hex) </label>
                               </div>
 
-                              <div class="flex items-center gap-2">
+                              <div class="paragraph-helper">
                                    <p class="text-secondary">Enter the holder's public key in hexadecimal format.</p>
                               </div>
 
@@ -130,7 +130,7 @@
                                    <label for="credentialSubject" class="label-primary">Import holder private key (hex)</label>
                               </div>
 
-                              <div class="flex items-center gap-2">
+                              <div class="paragraph-helper">
                                    <p class="text-secondary">Enter the holder's private key in hexadecimal format.</p>
                               </div>
 
@@ -147,7 +147,7 @@
                </div>
 
                <div class="side-by-side-fields">
-                    <div class="flex items-center gap-2">
+                    <div class="paragraph-helper">
                          <button type="button" class="btn-secondary" [disabled]="!mptStoreService.mptIssuanceId() || !!selectedIssuance()?.HolderEncryptionKey" (click)="generateHolderKeypair()">Generate holder keypair</button>
                          @if (generatedPrivateKey()) {
                          <button type="button" class="inline-flex items-center gap-1 px-2 py-1 text-xs text-gray-600 hover:text-gray-900 hover:bg-gray-200 rounded transition-colors ml-auto" (click)="copyHolderPrivateKey()">
@@ -156,7 +156,7 @@
                          </button>
                          }
                     </div>
-                    <div class="flex items-center gap-2">
+                    <div class="paragraph-helper">
                          <button type="button" class="btn-secondary" [disabled]="!mptStoreService.mptIssuanceId()" (click)="importHolderKeypair()">Import saved private key and verify</button>
                          @if (generatedPublicKey()) {
                          <button type="button" class="inline-flex items-center gap-1 px-2 py-1 text-xs text-gray-600 hover:text-gray-900 hover:bg-gray-200 rounded transition-colors ml-auto" (click)="copyHolderPublicKey()">
@@ -204,7 +204,7 @@
                               Issuer Key Required
                          </h4>
 
-                         <div class="mb-2 flex items-center gap-2">
+                         <div class="paragraph-helper">
                               <p class="text-secondary">Import the issuer private key matching the key registered on the ledger. Confidential clawback removes the holder's full confidential balance.</p>
                          </div>
 

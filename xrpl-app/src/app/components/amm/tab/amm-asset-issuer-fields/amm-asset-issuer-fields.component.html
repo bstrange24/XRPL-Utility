@@ -19,7 +19,7 @@
                          <label for="asset1" class="label-primary">Asset 1 <span class="text-red-500">*</span></label>
                     </div>
 
-                    <div class="flex items-center gap-2">
+                    <div class="paragraph-helper">
                          <p class="text-secondary">Issued token paired with XRP.</p>
                          <button type="button" (click)="toggleAsset1Helper()" class="text-gray-400 hover:text-gray-600 pb-2">
                               <ng-icon name="heroInformationCircle" size="14" />
@@ -29,7 +29,7 @@
                     <div class="relative">
                          <app-select-search-dropdown [resetTrigger]="resetTrigger()" [required]="true" [showInlineErrorMessage]="false" [items]="view.pool1CurrencyItems()" [value]="view.selectedPool1CurrencyItem()" [showShortAddress]="false" [validateOn]="'realtime'" (searchQueryChange)="onPool1CurrencySearchChange($event)" (valueChange)="onPool1CurrencySelected($event)" (isValid)="onPool1CurrencyValidationChange($event)" placeholder="Search currencyâ€¦" emptyMessage="No currencies available">
                               <ng-template #itemTemplate let-item>
-                                   <div class="flex items-center gap-2">
+                                   <div class="paragraph-helper">
                                         <span>{{ item.display }}</span>
                                         <span class="text-xs text-gray-500">({{ item.secondary }})</span>
                                    </div>
@@ -48,7 +48,7 @@
                               <label for="issuerAsset1" class="label-primary">Issuer <span class="text-red-500">*</span></label>
                          </div>
 
-                         <div class="flex items-center gap-2">
+                         <div class="paragraph-helper">
                               <p class="text-secondary">Issuer of the pool token.</p>
                               <button type="button" (click)="toggleIssuerAsset1Helper()" class="text-gray-400 hover:text-gray-600 pb-2">
                                    <ng-icon name="heroInformationCircle" size="14" />
@@ -108,7 +108,7 @@
                          <label for="asset2" class="label-primary">Asset 2</label>
                     </div>
 
-                    <div class="flex items-center gap-2">
+                    <div class="paragraph-helper">
                          <p class="text-secondary">XRP, the native asset in every pool.</p>
                          <button type="button" (click)="toggleAsset2Helper()" class="text-gray-400 hover:text-gray-600 pb-2">
                               <ng-icon name="heroInformationCircle" size="14" />

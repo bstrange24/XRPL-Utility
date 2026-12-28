@@ -1,9 +1,14 @@
-<div class="space-y-4">
+<div class="space-y-2">
      <!-- Header -->
      <div>
-          <label for="labelName" class="label-primary"> {{ label }} </label>
+          <div class="field-label">
+               <label for="labelName" class="label-primary"> {{ label }} </label>
+          </div>
+
           @if (hint) {
-          <p class="mb-2 text-sm text-gray-600">{{ hint }}</p>
+          <div class="paragraph-helper">
+               <p class="text-secondary">{{ hint }}</p>
+          </div>
           }
      </div>
 

@@ -19,7 +19,7 @@
                               </div>
                          </div>
 
-                         <div class="flex items-center gap-2">
+                         <div class="paragraph-helper">
                               <p class="text-secondary">Maximum tokens that can ever be issued (supply cap).</p>
                               <button type="button" (click)="toggleMaxTokensHelper()" class="text-gray-400 hover:text-gray-600 pb-2">
                                    <ng-icon name="heroInformationCircle" size="14" />
@@ -66,7 +66,7 @@
                               </div>
                          </div>
 
-                         <div class="flex items-center gap-2">
+                         <div class="paragraph-helper">
                               <p class="text-secondary">Decimal places for the token (0-15). Example: 2 = 0.01 precision.</p>
                               <button type="button" (click)="toggleAssetScaleHelper()" class="text-gray-400 hover:text-gray-600 pb-2">
                                    <ng-icon name="heroInformationCircle" size="14" />
@@ -115,7 +115,7 @@
                               </div>
                          </div>
 
-                         <div class="flex items-center gap-2">
+                         <div class="paragraph-helper">
                               <p class="text-secondary">Fee for secondary sales. Only available if Can Transfer is enabled. (0-50,000 = 0%-50%)</p>
                               <button type="button" (click)="toggleTransferFeeHelper()" class="text-gray-400 hover:text-gray-600 pb-2">
                                    <ng-icon name="heroInformationCircle" size="14" />
@@ -187,7 +187,7 @@
                               </div>
                          </div>
 
-                         <div class="flex items-center gap-2">
+                         <div class="paragraph-helper">
                               <p class="text-secondary pb-0 mb-0">JSON metadata for this MPT issuance (immutable after creation).</p>
                               <button type="button" (click)="toggleMptMetadataHelper()" class="text-gray-400 hover:text-gray-600 pb-0 pt-1 mb-0">
                                    <ng-icon name="heroInformationCircle" size="14" />

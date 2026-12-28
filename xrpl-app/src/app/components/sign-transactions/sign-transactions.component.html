@@ -25,7 +25,7 @@
                                         <label for="credentialSubject" class="label-primary"> Transaction Type <span class="text-red-500">*</span> </label>
                                    </div>
 
-                                   <div class="flex items-center gap-2">
+                                   <div class="paragraph-helper">
                                         <p class="mb-3 text-xs text-gray-500">Select a transaction type to sign and submit.</p>
                                         <button type="button" (click)="toggleTransactionDetailsHelper()" class="text-gray-400 hover:text-gray-600 pb-2">
                                              <ng-icon name="heroInformationCircle" size="14" />
@@ -165,7 +165,7 @@
                                         </div>
                                         } @if (isExternallySignedTx()) {
                                         <div class="mt-3 rounded-xl border border-amber-200 bg-amber-50 p-3">
-                                             <div class="flex items-center gap-2">
+                                             <div class="paragraph-helper">
                                                   <ng-icon name="heroCheckCircle" size="18" class="text-amber-600" />
                                                   <p class="text-sm text-amber-800">This is a signed transaction from an external source. You can submit it directly.</p>
                                              </div>

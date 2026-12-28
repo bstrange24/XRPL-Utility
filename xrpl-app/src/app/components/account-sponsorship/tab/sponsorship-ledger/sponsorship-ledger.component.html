@@ -9,7 +9,7 @@
 
                <div class="space-y-2">
                     <div>
-                         <div class="flex items-center gap-2">
+                         <div class="paragraph-helper">
                               <p class="text-secondary mb-1">Sponsorship relationships and sponsored ledger entries returned by <code>account_objects</code>.</p>
                               <button type="button" (click)="toggleHelper(showLedgerHelper)" class="text-gray-400 hover:text-gray-600 pb-2">
                                    <ng-icon name="heroInformationCircle" size="14" />
@@ -37,7 +37,7 @@
                                    <strong class="label-primary !mb-0">{{ viewModel.getLedgerEntryType(entry) }}</strong>
                                    <p class="text-caption !mb-0">{{ viewModel.getLedgerRelationshipType(entry) }}</p>
                               </div>
-                              <div class="flex items-center gap-2">
+                              <div class="paragraph-helper">
                                    @if (viewModel.getLedgerEntrySponsor(entry); as entrySponsor) {
                                    <span class="text-caption">Sponsor Â· {{ entrySponsor }}</span>
                                    } @if (getObjectId(entry)) {

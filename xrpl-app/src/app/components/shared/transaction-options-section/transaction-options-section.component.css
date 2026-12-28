@@ -1,21 +1,21 @@
-:host-context(.dark) [class*="rounded-2xl"],
-:host-context(.dark) [class*="rounded-xl"],
-:host-context(.dark) [class*="bg-white"],
-:host-context(.dark) [class*="bg-gray-50"] {
+:host-context(.dark) [class*='rounded-2xl'],
+:host-context(.dark) [class*='rounded-xl'],
+:host-context(.dark) [class*='bg-white'],
+:host-context(.dark) [class*='bg-gray-50'] {
      background: #111827 !important;
      border-color: #334155 !important;
 }
 
-:host-context(.dark)>div,
-:host-context(.dark)>div.rounded-2xl,
-:host-context(.dark) [class*="rounded-2xl"][class*="bg-white"] {
+:host-context(.dark) > div,
+:host-context(.dark) > div.rounded-2xl,
+:host-context(.dark) [class*='rounded-2xl'][class*='bg-white'] {
      background: #111827 !important;
      border-color: #334155 !important;
 }
 
-:host-context(.dark)>.transaction-options-section-panel,
-:host-context(.dark)>.transaction-options-section-panel>div,
-:host-context(.dark)>.transaction-options-section-panel [class*="rounded-2xl"] {
+:host-context(.dark) > .transaction-options-section-panel,
+:host-context(.dark) > .transaction-options-section-panel > div,
+:host-context(.dark) > .transaction-options-section-panel [class*='rounded-2xl'] {
      background: #111827 !important;
      border-color: #334155 !important;
 }
@@ -34,7 +34,7 @@
      box-shadow: none;
 }
 
-:host .transaction-options-section-panel>[class*="rounded-2xl"] {
+:host .transaction-options-section-panel > [class*='rounded-2xl'] {
      margin: 0;
      /* padding: 1rem 0.25rem; */
      padding-bottom: 1rem;
@@ -69,7 +69,7 @@
 }
 
 :host-context(.dark) .transaction-options-section-panel,
-:host-context(.dark) .transaction-options-section-panel>[class*="rounded-2xl"] {
+:host-context(.dark) .transaction-options-section-panel > [class*='rounded-2xl'] {
      background: transparent !important;
      border-color: var(--dark-border);
 }
@@ -332,8 +332,8 @@ html.dark body app-transaction-options-section .deposit-auth-mode-toggle button.
      }
 }
 
-.deposit-auth-credential-column>.btn-green,
-.deposit-auth-credential-column>.btn-red {
+.deposit-auth-credential-column > .btn-green,
+.deposit-auth-credential-column > .btn-red {
      width: 100%;
      margin-top: 0.25rem;
 }
@@ -349,7 +349,7 @@ html.dark body app-transaction-options-section .deposit-auth-mode-toggle button.
      grid-template-columns: repeat(2, minmax(0, 1fr));
 }
 
-.deposit-auth-action-row>.btn-blue-small {
+.deposit-auth-action-row > .btn-blue-small {
      width: 100%;
      height: 42px;
      border-radius: 9px;
@@ -357,18 +357,17 @@ html.dark body app-transaction-options-section .deposit-auth-mode-toggle button.
      font-weight: 600;
 }
 
-.deposit-auth-action-row>.btn-green,
-.deposit-auth-action-row>.btn-red {
+.deposit-auth-action-row > .btn-green,
+.deposit-auth-action-row > .btn-red {
      width: 100%;
      height: 42px;
      margin-top: 0;
 }
 
 @media (max-width: 639px) {
-
-     .deposit-auth-action-row>.btn-blue-small,
-     .deposit-auth-action-row>.btn-green,
-     .deposit-auth-action-row>.btn-red {
+     .deposit-auth-action-row > .btn-blue-small,
+     .deposit-auth-action-row > .btn-green,
+     .deposit-auth-action-row > .btn-red {
           width: 100%;
      }
 }
@@ -379,7 +378,7 @@ html.dark body app-transaction-options-section .deposit-auth-mode-toggle button.
      border-top-style: none !important;
 }
 
-.transaction-options-section-panel:has(>.deposit-auth-credential-options) {
+.transaction-options-section-panel:has(> .deposit-auth-credential-options) {
      border-top: 0 !important;
      border-top-width: 0 !important;
      border-top-style: none !important;
@@ -439,7 +438,6 @@ html.dark body .credential-id-row .btn-icon.btn-secondary {
      stroke-width: 2;
 }
 
-
 @media (min-width: 640px) {
      .deposit-auth-credential-list {
           display: grid;
@@ -453,7 +451,7 @@ html.dark body .credential-id-row .btn-icon.btn-secondary {
           margin-bottom: 0.75rem;
      }
 
-     .deposit-auth-credential-list .deposit-auth-credential-row> :first-child {
+     .deposit-auth-credential-list .deposit-auth-credential-row > :first-child {
           grid-column: 1 / -1;
      }
 

@@ -3,7 +3,7 @@
      <lucide-icon name="search" class="section-heading-icon-green"></lucide-icon>
      Look up another escrow
 </h4>
-<div class="flex items-center gap-2" style="margin-top: 12px">
+<div class="paragraph-helper">
      <p class="text-secondary">Any account can submit a finish or cancel transaction. Enter the escrow owner's address and creation sequence or ticket number.</p>
      <button type="button" (click)="toggleLookupHelper()" class="text-gray-400 hover:text-gray-600 pb-2">
           <ng-icon name="heroInformationCircle" size="14" />
@@ -18,7 +18,7 @@
                     <label class="label-primary" for="lookupEscrowOwner">Escrow owner</label>
                </div>
 
-               <div class="flex items-center gap-2">
+               <div class="paragraph-helper">
                     <p class="text-secondary">Enter the escrow owner's address.</p>
                </div>
 
@@ -35,7 +35,7 @@
                     <label class="label-primary" for="lookupEscrowSequence">Creation sequence or ticket</label>
                </div>
 
-               <div class="flex items-center gap-2">
+               <div class="paragraph-helper">
                     <p class="text-secondary">Enter the creation sequence or ticket number for the escrow.</p>
                </div>
 

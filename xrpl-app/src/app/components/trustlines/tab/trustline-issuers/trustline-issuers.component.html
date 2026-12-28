@@ -14,7 +14,7 @@
                               <label for="currencyCode" class="label-primary">Currency Code</label>
                          </div>
 
-                         <div class="flex items-center gap-2">
+                         <div class="paragraph-helper">
                               <p class="text-secondary">Add a unique currency code to this application.</p>
                               <button type="button" (click)="toggleNewCurrencyCodeHelper()" class="text-gray-400 hover:text-gray-600 pb-2">
                                    <ng-icon name="heroInformationCircle" size="14" />
@@ -43,7 +43,7 @@
                               <label for="issuerAddress" class="label-primary">Issuer Address</label>
                          </div>
 
-                         <div class="flex items-center gap-2">
+                         <div class="paragraph-helper">
                               <p class="text-secondary">Add a unique issuer address to this application.</p>
                               <button type="button" (click)="toggleNewIssuerHelper()" class="text-gray-400 hover:text-gray-600 pb-2">
                                    <ng-icon name="heroInformationCircle" size="14" />
@@ -87,7 +87,7 @@
                               <label for="selectCurrency" class="label-primary">Select Currency</label>
                          </div>
 
-                         <div class="flex items-center gap-2">
+                         <div class="paragraph-helper">
                               <p class="text-secondary">Remove a unique currency code from this application.</p>
                               <button type="button" (click)="toggleRemoveCurrencyHelper()" class="text-gray-400 hover:text-gray-600 pb-2">
                                    <ng-icon name="heroInformationCircle" size="14" />
@@ -96,7 +96,7 @@
 
                          <app-select-search-dropdown [items]="trustlineViewModelService.currencyItems()" [value]="trustlineViewModelService.selectedCurrencyItem()" [showShortAddress]="false" (searchQueryChange)="handleRemoveCurrencySearchQueryChange($event)" (valueChange)="handleRemoveCurrencyChange($event)" (isValid)="onRemoveCurrencyValidationChange($event)" placeholder="Search currency code..." emptyMessage="No saved currencies">
                               <ng-template #itemTemplate let-item>
-                                   <div class="flex items-center gap-2">
+                                   <div class="paragraph-helper">
                                         @if (item.id === 'XRP') {
                                         <span class="font-bold text-yellow-500">XRP</span>
                                         } @else {
@@ -117,7 +117,7 @@
                               <label for="selectIssuer" class="label-primary">Select Issuer</label>
                          </div>
 
-                         <div class="flex items-center gap-2">
+                         <div class="paragraph-helper">
                               <p class="text-secondary">Remove a unique issuer address from this application.</p>
                               <button type="button" (click)="toggleRemoveIssuerHelper()" class="text-gray-400 hover:text-gray-600 pb-2">
                                    <ng-icon name="heroInformationCircle" size="14" />

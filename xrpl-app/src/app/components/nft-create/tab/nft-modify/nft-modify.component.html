@@ -14,7 +14,7 @@
                               <label for="selectNft" class="label-primary">Select NFT to Update <span class="text-red-500">*</span></label>
                          </div>
 
-                         <div class="flex items-center gap-2">
+                         <div class="paragraph-helper">
                               <p class="text-secondary">Select an existing NFT to update its metadata.</p>
                               <button type="button" (click)="toggleUpdateNftHelper()" class="text-gray-400 hover:text-gray-600 pb-2">
                                    <ng-icon name="heroInformationCircle" size="14" />
@@ -35,7 +35,7 @@
                     <label for="nftTokenID" class="label-primary">NFT Token ID <span class="text-red-500">*</span></label>
                </div>
 
-               <div class="flex items-center gap-2">
+               <div class="paragraph-helper">
                     <p class="text-secondary">NFT Token ID generated when the NFT was created.</p>
                     <button type="button" (click)="toggleNftHelper()" class="text-gray-400 hover:text-gray-600 pb-2">
                          <ng-icon name="heroInformationCircle" size="14" />
@@ -66,7 +66,7 @@
                               <label for="nftURI" class="label-primary">URI</label>
                          </div>
 
-                         <div class="flex items-center gap-2">
+                         <div class="paragraph-helper">
                               <p class="text-secondary">URI that points to the data/metadata for this NFT.</p>
                               <button type="button" (click)="toggleUriHelper()" class="text-gray-400 hover:text-gray-600 pb-2">
                                    <ng-icon name="heroInformationCircle" size="14" />
@@ -123,7 +123,7 @@
                               <label for="nftTaxon" class="label-primary">NFT Owner</label>
                          </div>
 
-                         <div class="flex items-center gap-2">
+                         <div class="paragraph-helper">
                               <p class="text-secondary">The current owner of the NFT (must match the account submitting the update if required by flags).</p>
                               <button type="button" (click)="toggleNftOwnerHelper()" class="text-gray-400 hover:text-gray-600 pb-2">
                                    <ng-icon name="heroInformationCircle" size="14" />
@@ -164,4 +164,3 @@
           </div>
      </div>
 </div>
-
