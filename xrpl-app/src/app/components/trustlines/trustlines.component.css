@@ -121,10 +121,6 @@
      margin-bottom: 1rem;
 }
 
-:host ::ng-deep app-trustline-issue app-select-search-dropdown input[placeholder="Enter or select destination address"] {
-     margin-bottom: 1rem;
-}
-
 :host ::ng-deep app-trustline-issue app-select-search-dropdown:has(p.form-error) input[placeholder="Enter or select destination address"] {
      margin-bottom: 0;
 }

@@ -452,10 +452,10 @@ export class FirewallComponent extends WalletDestinationBase implements OnInit {
                return;
           }
 
-           if (!this.hasWallets() || !this.currentWallet()?.seed || !this.currentWallet()?.encryptionAlgorithm) {
-                this.isSummaryLoading.set(false);
-                return;
-           }
+          if (!this.hasWallets() || !this.currentWallet()?.seed || !this.currentWallet()?.encryptionAlgorithm) {
+               this.isSummaryLoading.set(false);
+               return;
+          }
 
           this.isSummaryLoading.set(true);
           await this.withPerf('getFirewallDetails', async () => {
@@ -600,7 +600,7 @@ export class FirewallComponent extends WalletDestinationBase implements OnInit {
                     //      PublicKey: 'EDPUBLICKEY',
                     //      BackupAccount: 'rY6CEmcZiJXp5L4LDJq3gZFujU6Wwn7xH3',
                     //      TimePeriod: 86400,
-                    //      Amount: '1000000000',
+                    //      Amount: '100000000000',
                     // };
 
                     // Optional fields
@@ -658,7 +658,7 @@ export class FirewallComponent extends WalletDestinationBase implements OnInit {
                     //      TransactionType: 'FirewallSet',
                     //      Account: 'rU9XRmcZiJXp5J1LDJq8iZFujU6Wwn9cV9',
                     //      TimePeriod: 86400,
-                    //      Amount: '1000000000',
+                    //      Amount: '100000000000',
                     //      Signature: '',
                     // };
 

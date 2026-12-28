@@ -52,35 +52,11 @@ import { ToggleSliderComponent } from '../shared/toggle-slider/toggle-slider.com
 import { toSignal } from '@angular/core/rxjs-interop';
 import { ThemeService } from '../../services/utils/theme/theme.service';
 import { ValidationErrorsComponent } from '../shared/validation-errors/validation-errors.component';
-import { FieldHelperComponent } from '../shared/field-helper/field-helper.component';
-import { TransactionOptionsSectionComponent } from '../shared/transaction-options-section/transaction-options-section.component';
 
 @Component({
      selector: 'app-trustlines',
      standalone: true,
-     imports: [
-          CommonModule,
-          FormsModule,
-          NgIcon,
-          LucideAngularModule,
-          ButtonTooltipComponent,
-          ValidationErrorsComponent,
-          OverlayModule,
-          TransactionPreviewComponent,
-          CurrencyFormSectionComponent,
-          ExecutionTimeDisplayComponent,
-          TabMenuWithInfoComponent,
-          WarningMessageComponent,
-          TransactionOptionsComponent,
-          TransactionOptionsSectionComponent,
-          FieldHelperComponent,
-          TrustlineFlagsComponent,
-          TrustlineIssuersComponent,
-          TrustlineIssueComponent,
-          TrustlineClawbackComponent,
-          TrustlineDelegateComponent,
-          ToggleSliderComponent,
-     ],
+     imports: [CommonModule, FormsModule, NgIcon, LucideAngularModule, ButtonTooltipComponent, ValidationErrorsComponent, OverlayModule, TransactionPreviewComponent, CurrencyFormSectionComponent, ExecutionTimeDisplayComponent, TabMenuWithInfoComponent, WarningMessageComponent, TransactionOptionsComponent, TrustlineFlagsComponent, TrustlineIssuersComponent, TrustlineIssueComponent, TrustlineClawbackComponent, TrustlineDelegateComponent, ToggleSliderComponent],
      templateUrl: './trustlines.component.html',
      styleUrl: './trustlines.component.css',
      changeDetection: ChangeDetectionStrategy.OnPush,

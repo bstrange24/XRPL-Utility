@@ -232,10 +232,7 @@ describe('AccountFlagsComponent', () => {
                     asfRequireDest: true,
                     asfDisableMaster: true,
                };
-               accountConfiguratorUtilService.accountFlagsConfig = [
-                    ...mockAccountFlagsConfig,
-                    { key: 'asfDisableMaster', title: 'Disable Master', desc: 'Disables the master key', flagValue: 0x00040000 },
-               ];
+               accountConfiguratorUtilService.accountFlagsConfig = [...mockAccountFlagsConfig, { key: 'asfDisableMaster', title: 'Disable Master', desc: 'Disables the master key', flagValue: 0x00040000 }];
 
                expect(component.flagsFor(['asfRequireDest']).length).toBe(1);
                expect(component.enabledFlagCount()).toBe(2);

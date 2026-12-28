@@ -39,7 +39,7 @@
      border-bottom: 1px solid var(--workflow-border);
 }
 
-.metadata-workflow > .transaction-section {
+.metadata-workflow>.transaction-section {
      border-top: 0;
 }
 
@@ -175,13 +175,15 @@
 }
 
 @media (min-width: 768px) {
-     .minter-actions > .btn-secondary,
-     .metadata-actions-buttons > .btn-secondary {
+
+     .minter-actions>.btn-secondary,
+     .metadata-actions-buttons>.btn-secondary {
           margin-left: auto;
      }
 }
 
 @media (max-width: 767px) {
+
      .minter-controls,
      .metadata-fields {
           grid-template-columns: 1fr;

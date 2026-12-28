@@ -106,7 +106,12 @@ export class CredentialsSummaryComponent {
           const normalizedAddress = address.toLowerCase();
           return this.walletManagerService.wallets().some(wallet => {
                const walletAddress = (wallet.classicAddress || wallet.address)?.toLowerCase();
-               return walletAddress === normalizedAddress && String(wallet.name ?? '').toLowerCase().includes(query);
+               return (
+                    walletAddress === normalizedAddress &&
+                    String(wallet.name ?? '')
+                         .toLowerCase()
+                         .includes(query)
+               );
           });
      }
 
@@ -119,15 +124,24 @@ export class CredentialsSummaryComponent {
 
           // Text Search
           if (query) {
-               list = list.filter(cred =>
-                    String(cred.index ?? '').toLowerCase().includes(query) ||
-                    String(cred.CredentialType ?? '').toLowerCase().includes(query) ||
-                    String(cred.Issuer ?? '').toLowerCase().includes(query) ||
-                    String(cred.Subject ?? '').toLowerCase().includes(query) ||
-                    this.getDisplayAddress(cred.Issuer).toLowerCase().includes(query) ||
-                    this.getDisplayAddress(cred.Subject).toLowerCase().includes(query) ||
-                    this.matchesWalletName(cred.Issuer, query) ||
-                    this.matchesWalletName(cred.Subject, query)
+               list = list.filter(
+                    cred =>
+                         String(cred.index ?? '')
+                              .toLowerCase()
+                              .includes(query) ||
+                         String(cred.CredentialType ?? '')
+                              .toLowerCase()
+                              .includes(query) ||
+                         String(cred.Issuer ?? '')
+                              .toLowerCase()
+                              .includes(query) ||
+                         String(cred.Subject ?? '')
+                              .toLowerCase()
+                              .includes(query) ||
+                         this.getDisplayAddress(cred.Issuer).toLowerCase().includes(query) ||
+                         this.getDisplayAddress(cred.Subject).toLowerCase().includes(query) ||
+                         this.matchesWalletName(cred.Issuer, query) ||
+                         this.matchesWalletName(cred.Subject, query)
                );
           }
 

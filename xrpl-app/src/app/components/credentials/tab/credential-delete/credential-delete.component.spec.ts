@@ -35,7 +35,7 @@ describe('CredentialDeleteComponent', () => {
           credentialStore = {
                setField: jasmine.createSpy('setField'),
                getField: jasmine.createSpy('getField'),
-                credentialID: signal(''),
+               credentialID: signal(''),
                deleteCredential: jasmine.createSpy('deleteCredential'),
           };
 

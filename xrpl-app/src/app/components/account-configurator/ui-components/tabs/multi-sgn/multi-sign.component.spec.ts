@@ -128,9 +128,7 @@ describe('MultiSignComponent', () => {
           });
 
           it('should compute set and remove button state', () => {
-               accountConfiguratorStoreService.signers.set([
-                    { Account: 'rHb9CJAWyB4rj91VRWn96DkukG4bwdtyTh', seed: 'sEdTs6wAVU86D2JCapoupwQdWATZsL6', SignerWeight: 1 },
-               ]);
+               accountConfiguratorStoreService.signers.set([{ Account: 'rHb9CJAWyB4rj91VRWn96DkukG4bwdtyTh', seed: 'sEdTs6wAVU86D2JCapoupwQdWATZsL6', SignerWeight: 1 }]);
                accountConfiguratorStoreService.signerQuorum.set(1);
                accountConfiguratorStoreService.multiSigningEnabled.set(false);
 
@@ -167,15 +165,11 @@ describe('MultiSignComponent', () => {
           }));
 
           it('should validate invalid, missing, and mnemonic signer data', () => {
-               accountConfiguratorStoreService.signers.set([
-                    { Account: '', seed: '', SignerWeight: 0 },
-               ]);
+               accountConfiguratorStoreService.signers.set([{ Account: '', seed: '', SignerWeight: 0 }]);
                expect(component.hasInvalidSigners()).toBeTrue();
                expect(component.isSignerValid()).toBeFalse();
 
-               accountConfiguratorStoreService.signers.set([
-                    { Account: 'xInvalid', seed: 'not-a-secret', SignerWeight: 1 },
-               ]);
+               accountConfiguratorStoreService.signers.set([{ Account: 'xInvalid', seed: 'not-a-secret', SignerWeight: 1 }]);
                expect(component.isSeedValid('one two three')).toBeFalse();
                expect(component.isSeedValid('1234 5678')).toBeFalse();
           });

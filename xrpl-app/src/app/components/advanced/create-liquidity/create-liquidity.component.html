@@ -44,15 +44,7 @@
                               <div class="create-liquidity-seed-grid">
                                    <div class="create-liquidity-seed-field">
                                         <label>Buyer Seed</label>
-                                        <input
-                                             type="search"
-                                             list="liquidity-buyer-seeds"
-                                             class="border border-gray-200 focus:border-green-500 focus:outline-none focus:ring-2 focus:ring-green-500/20 h-11 pr-10 px-4 rounded-xl shadow-sm text-sm transition-colors w-full"
-                                             autocomplete="off"
-                                             placeholder="Search or enter buyer seed"
-                                             [ngModel]="buyerSeed()"
-                                             (ngModelChange)="onBuyerSeedQueryChange($event)"
-                                        />
+                                        <input type="search" list="liquidity-buyer-seeds" class="border border-gray-200 focus:border-green-500 focus:outline-none focus:ring-2 focus:ring-green-500/20 h-11 pr-10 px-4 rounded-xl shadow-sm text-sm transition-colors w-full" autocomplete="off" placeholder="Search or enter buyer seed" [ngModel]="buyerSeed()" (ngModelChange)="onBuyerSeedQueryChange($event)" />
                                         <datalist id="liquidity-buyer-seeds">
                                              @for (wallet of seedItems(); track wallet.id) {
                                              <option [value]="wallet.id" [label]="wallet.display"></option>
@@ -62,15 +54,7 @@
 
                                    <div class="create-liquidity-seed-field">
                                         <label>Seller Seed</label>
-                                        <input
-                                             type="search"
-                                             list="liquidity-seller-seeds"
-                                             class="border border-gray-200 focus:border-green-500 focus:outline-none focus:ring-2 focus:ring-green-500/20 h-11 pr-10 px-4 rounded-xl shadow-sm text-sm transition-colors w-full"
-                                             autocomplete="off"
-                                             placeholder="Search or enter seller seed"
-                                             [ngModel]="sellerSeed()"
-                                             (ngModelChange)="onSellerSeedQueryChange($event)"
-                                        />
+                                        <input type="search" list="liquidity-seller-seeds" class="border border-gray-200 focus:border-green-500 focus:outline-none focus:ring-2 focus:ring-green-500/20 h-11 pr-10 px-4 rounded-xl shadow-sm text-sm transition-colors w-full" autocomplete="off" placeholder="Search or enter seller seed" [ngModel]="sellerSeed()" (ngModelChange)="onSellerSeedQueryChange($event)" />
                                         <datalist id="liquidity-seller-seeds">
                                              @for (wallet of seedItems(); track wallet.id) {
                                              <option [value]="wallet.id" [label]="wallet.display"></option>
@@ -80,15 +64,7 @@
 
                                    <div class="create-liquidity-seed-field">
                                         <label>Issuer Seed</label>
-                                        <input
-                                             type="search"
-                                             list="liquidity-issuer-seeds"
-                                             class="border border-gray-200 focus:border-green-500 focus:outline-none focus:ring-2 focus:ring-green-500/20 h-11 pr-10 px-4 rounded-xl shadow-sm text-sm transition-colors w-full"
-                                             autocomplete="off"
-                                             placeholder="Search or enter issuer seed"
-                                             [ngModel]="issuerSeed()"
-                                             (ngModelChange)="onIssuerSeedQueryChange($event)"
-                                        />
+                                        <input type="search" list="liquidity-issuer-seeds" class="border border-gray-200 focus:border-green-500 focus:outline-none focus:ring-2 focus:ring-green-500/20 h-11 pr-10 px-4 rounded-xl shadow-sm text-sm transition-colors w-full" autocomplete="off" placeholder="Search or enter issuer seed" [ngModel]="issuerSeed()" (ngModelChange)="onIssuerSeedQueryChange($event)" />
                                         <datalist id="liquidity-issuer-seeds">
                                              @for (wallet of seedItems(); track wallet.id) {
                                              <option [value]="wallet.id" [label]="wallet.display"></option>

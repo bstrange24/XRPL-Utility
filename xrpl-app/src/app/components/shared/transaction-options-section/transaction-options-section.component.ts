@@ -79,7 +79,37 @@ export class TransactionOptionsSectionComponent {
      readonly vaultMetaDataHelperItems = AppConstants.URI_HELPER_ITEMS;
      readonly showVaultMetaDataHelper = signal(false);
 
-     activeTab = input.required<'sendXrp' | 'createCredential' | 'createPaymentChannel' | 'fundPaymentChannel' | 'acceptCredential' | 'deleteCredential' | 'verifyCredential' | 'cashCheck' | 'cancelCheck' | 'createCheck' | 'deleteAccount' | 'modifyDepositAuth' | 'finishEscrow' | 'claimPaymentChannel' | 'withdrawlVault' | 'coverWithdraw' | 'confidentialMpt' | 'set' | 'delete' | 'accept' | 'verify' | 'setPermissionedDomain' | 'deletePermissionedDomain' | 'issueCurrency' | 'createMpt' | 'createVault' | 'createEscrow' | 'updateMpt'>();
+     activeTab = input.required<
+          | 'sendXrp'
+          | 'createCredential'
+          | 'createPaymentChannel'
+          | 'fundPaymentChannel'
+          | 'acceptCredential'
+          | 'deleteCredential'
+          | 'verifyCredential'
+          | 'cashCheck'
+          | 'cancelCheck'
+          | 'createCheck'
+          | 'deleteAccount'
+          | 'modifyDepositAuth'
+          | 'finishEscrow'
+          | 'claimPaymentChannel'
+          | 'withdrawlVault'
+          | 'coverWithdraw'
+          | 'confidentialMpt'
+          | 'set'
+          | 'delete'
+          | 'accept'
+          | 'verify'
+          | 'setPermissionedDomain'
+          | 'deletePermissionedDomain'
+          | 'issueCurrency'
+          | 'createMpt'
+          | 'createVault'
+          | 'createEscrow'
+          | 'updateMpt'
+          | 'sendCurrency'
+     >();
      @Input() wantsOptions: boolean = this.txUiService.wantsOptions();
      optionsValidationChange = output<{
           hasError: boolean;
@@ -100,19 +130,13 @@ export class TransactionOptionsSectionComponent {
      toggleDepositAuthUnauthorizeCredential(credential: xrpl.AuthorizeCredential, selected: boolean) {
           const key = `${credential.Credential.Issuer}|${credential.Credential.CredentialType}`.toUpperCase();
           const current = this.accountConfiguratorStoreService.unauthorizeCredentials() as xrpl.AuthorizeCredential[];
-          const next = selected
-               ? [...current, { Credential: { ...credential.Credential } }]
-               : current.filter(item =>
-                    `${item.Credential.Issuer}|${item.Credential.CredentialType}`.toUpperCase() !== key
-               );
+          const next = selected ? [...current, { Credential: { ...credential.Credential } }] : current.filter(item => `${item.Credential.Issuer}|${item.Credential.CredentialType}`.toUpperCase() !== key);
           this.accountConfiguratorStoreService.setField('unauthorizeCredentials', next);
      }
 
      isDepositAuthUnauthorizeCredentialSelected(credential: xrpl.AuthorizeCredential): boolean {
           const key = `${credential.Credential.Issuer}|${credential.Credential.CredentialType}`.toUpperCase();
-          return (this.accountConfiguratorStoreService.unauthorizeCredentials() as xrpl.AuthorizeCredential[]).some(item =>
-               `${item.Credential.Issuer}|${item.Credential.CredentialType}`.toUpperCase() === key
-          );
+          return (this.accountConfiguratorStoreService.unauthorizeCredentials() as xrpl.AuthorizeCredential[]).some(item => `${item.Credential.Issuer}|${item.Credential.CredentialType}`.toUpperCase() === key);
      }
 
      getSortedDepositAuthCredentials(): xrpl.AuthorizeCredential[] {
@@ -146,7 +170,7 @@ export class TransactionOptionsSectionComponent {
 
           return [...groups.entries()]
                .map(([key, credentials]) => {
-                    const subject = credentials[0] ? this.getDepositAuthCredentialSubjects(credentials[0]).find(value => value.toUpperCase() === key) ?? '' : '';
+                    const subject = credentials[0] ? (this.getDepositAuthCredentialSubjects(credentials[0]).find(value => value.toUpperCase() === key) ?? '') : '';
                     const label = this.getDisplayAddress(subject);
                     const sortedCredentials = [...credentials].sort((left, right) => {
                          const leftIssuer = this.getDisplayAddress(left.Credential.Issuer).toLowerCase();
@@ -170,15 +194,9 @@ export class TransactionOptionsSectionComponent {
           const loadedSubjects = this.depositAuthCredentialSubjects()[`${issuer}|${credentialType}`];
           if (loadedSubjects?.length) return [...new Set(loadedSubjects)];
 
-          const credentials = [
-               ...((this.credentialStore.existingCredentials?.() ?? []) as any[]),
-               ...((this.credentialStore.subjectCredentials?.() ?? []) as any[]),
-          ];
+          const credentials = [...((this.credentialStore.existingCredentials?.() ?? []) as any[]), ...((this.credentialStore.subjectCredentials?.() ?? []) as any[])];
           const subjects = credentials
-               .filter(item =>
-                    String(item?.Issuer ?? '').toUpperCase() === issuer.toUpperCase()
-                    && String(item?.CredentialType ?? '').toUpperCase() === credentialType
-               )
+               .filter(item => String(item?.Issuer ?? '').toUpperCase() === issuer.toUpperCase() && String(item?.CredentialType ?? '').toUpperCase() === credentialType)
                .map(item => String(item?.Subject ?? '').trim())
                .filter(subject => !!subject);
 
@@ -186,17 +204,13 @@ export class TransactionOptionsSectionComponent {
      }
 
      async loadDepositAuthCredentialSubjects(credentials: xrpl.AuthorizeCredential[]): Promise<void> {
-          const issuerKeys = [...new Set(credentials
-               .map(credential => credential?.Credential?.Issuer?.trim())
-               .filter(issuer => !!issuer))];
+          const issuerKeys = [...new Set(credentials.map(credential => credential?.Credential?.Issuer?.trim()).filter(issuer => !!issuer))];
           if (issuerKeys.length === 0) return;
 
           try {
                const client = await this.xrplService.getClient();
                for (const issuer of issuerKeys) {
-                    const pairKeys = credentials
-                         .filter(credential => credential?.Credential?.Issuer?.trim() === issuer)
-                         .map(credential => `${issuer}|${credential.Credential.CredentialType?.trim().toUpperCase()}`);
+                    const pairKeys = credentials.filter(credential => credential?.Credential?.Issuer?.trim() === issuer).map(credential => `${issuer}|${credential.Credential.CredentialType?.trim().toUpperCase()}`);
                     const unresolvedKeys = pairKeys.filter(key => !this.loadedDepositAuthCredentialSubjectKeys.has(key));
                     if (unresolvedKeys.length === 0) continue;
 
@@ -205,13 +219,14 @@ export class TransactionOptionsSectionComponent {
 
                     for (const pairKey of unresolvedKeys) {
                          const [, credentialType] = pairKey.split('|');
-                         const subjects = [...new Set(objects
-                              .filter(obj =>
-                                   String(obj.Issuer ?? '').toUpperCase() === String(issuer).toUpperCase()
-                                   && String(obj.CredentialType ?? '').toUpperCase() === credentialType
-                              )
-                              .map(obj => String(obj.Subject ?? '').trim())
-                              .filter(subject => !!subject))];
+                         const subjects = [
+                              ...new Set(
+                                   objects
+                                        .filter(obj => String(obj.Issuer ?? '').toUpperCase() === String(issuer).toUpperCase() && String(obj.CredentialType ?? '').toUpperCase() === credentialType)
+                                        .map(obj => String(obj.Subject ?? '').trim())
+                                        .filter(subject => !!subject)
+                              ),
+                         ];
                          this.depositAuthCredentialSubjects.update(values => ({ ...values, [pairKey]: subjects }));
                          this.loadedDepositAuthCredentialSubjectKeys.add(pairKey);
                     }
@@ -224,9 +239,7 @@ export class TransactionOptionsSectionComponent {
      getDisplayAddress(address: string | null | undefined): string {
           if (!address) return '';
           const normalizedAddress = address.toLowerCase();
-          const wallet = this.walletManagerService.wallets().find(item =>
-               (item.classicAddress || item.address)?.toLowerCase() === normalizedAddress
-          );
+          const wallet = this.walletManagerService.wallets().find(item => (item.classicAddress || item.address)?.toLowerCase() === normalizedAddress);
           return wallet?.name?.trim() || address;
      }
 
@@ -358,18 +371,16 @@ export class TransactionOptionsSectionComponent {
           const field = kind === 'authorize' ? 'authorizeCredentialDrafts' : 'unauthorizeCredentials';
           const credentials = this.accountConfiguratorStoreService[field]() as xrpl.AuthorizeCredential[];
           if (credentials.length >= 8) return;
-          this.accountConfiguratorStoreService.setField(field, [
-               ...credentials,
-               kind === 'authorize'
-                    ? { Credential: { Issuer: '', CredentialType: '' }, Subject: '' }
-                    : { Credential: { Issuer: '', CredentialType: '' } },
-          ] as any);
+          this.accountConfiguratorStoreService.setField(field, [...credentials, kind === 'authorize' ? { Credential: { Issuer: '', CredentialType: '' }, Subject: '' } : { Credential: { Issuer: '', CredentialType: '' } }] as any);
      }
 
      removeDepositAuthCredential(kind: string, index: number) {
           const field = kind === 'authorize' ? 'authorizeCredentialDrafts' : 'unauthorizeCredentials';
           const credentials = this.accountConfiguratorStoreService[field]() as xrpl.AuthorizeCredential[];
-          this.accountConfiguratorStoreService.setField(field, credentials.filter((_, i) => i !== index));
+          this.accountConfiguratorStoreService.setField(
+               field,
+               credentials.filter((_, i) => i !== index)
+          );
      }
 
      updateDepositAuthCredential(kind: string, index: number, part: 'Issuer' | 'CredentialType' | 'Subject', value: string) {
@@ -407,9 +418,7 @@ export class TransactionOptionsSectionComponent {
 
           const existing = (this.credentialStore.existingCredentials?.() ?? []) as any[];
           const subject = (this.credentialStore.subjectCredentials?.() ?? []) as any[];
-          const credential = [...existing, ...subject].find(item =>
-               String(item?.index ?? '').toUpperCase() === trimmed.toUpperCase()
-          );
+          const credential = [...existing, ...subject].find(item => String(item?.index ?? '').toUpperCase() === trimmed.toUpperCase());
           if (!credential) return 'checking';
           if (this.isLedgerCredentialExpired(credential)) return 'expired';
           return this.credentialUtilService.isCredentialAccepted(credential) ? 'accepted' : 'notAccepted';
@@ -457,8 +466,8 @@ export class TransactionOptionsSectionComponent {
 
      isCredentialIdAcceptedInvalid(id: string): boolean {
           const status = this.getCredentialAcceptanceStatus(id);
-           return status === 'notAccepted' || status === 'expired' || status === 'notFound';
-      }
+          return status === 'notAccepted' || status === 'expired' || status === 'notFound';
+     }
 
      getCredentialAcceptanceError(id: string): string {
           const status = this.getCredentialAcceptanceStatus(id);
@@ -497,15 +506,9 @@ export class TransactionOptionsSectionComponent {
                     if (isCredentialId) {
                          return String(obj.index ?? '').toUpperCase() === credentialType.toUpperCase();
                     }
-                    return String(obj.Issuer ?? '').toUpperCase() === issuer.toUpperCase()
-                         && String(obj.Subject ?? '').toUpperCase() === subject.toUpperCase()
-                         && String(obj.CredentialType ?? '').toUpperCase() === credentialType.toUpperCase();
+                    return String(obj.Issuer ?? '').toUpperCase() === issuer.toUpperCase() && String(obj.Subject ?? '').toUpperCase() === subject.toUpperCase() && String(obj.CredentialType ?? '').toUpperCase() === credentialType.toUpperCase();
                });
-               const status = match
-                    ? (this.isLedgerCredentialExpired(match)
-                         ? 'expired'
-                         : ((Number(match.Flags ?? 0) & 65536) !== 0 ? 'accepted' : 'notAccepted'))
-                    : 'notFound';
+               const status = match ? (this.isLedgerCredentialExpired(match) ? 'expired' : (Number(match.Flags ?? 0) & 65536) !== 0 ? 'accepted' : 'notAccepted') : 'notFound';
                this.authorizeCredentialAcceptance.update(values => ({ ...values, [key]: status }));
 
                if (match) {
@@ -521,7 +524,6 @@ export class TransactionOptionsSectionComponent {
                     });
                     this.accountConfiguratorStoreService.setField('authorizeCredentialDrafts', resolved);
                }
-
           } catch {
                this.authorizeCredentialAcceptance.update(values => ({ ...values, [key]: 'notFound' }));
           }
@@ -551,9 +553,7 @@ export class TransactionOptionsSectionComponent {
                if (!issuer || !xrpl.isValidAddress(issuer)) return false;
                if (!credentialType || !/^[A-Fa-f0-9]{1,64}$/.test(credentialType)) return false;
                const subject = kind === 'authorize' ? (credential as any).Subject?.trim() : '';
-               const key = kind === 'authorize'
-                    ? `${issuer}|${credentialType.toUpperCase()}|${subject.toUpperCase()}`
-                    : `${issuer}|${credentialType.toUpperCase()}`;
+               const key = kind === 'authorize' ? `${issuer}|${credentialType.toUpperCase()}|${subject.toUpperCase()}` : `${issuer}|${credentialType.toUpperCase()}`;
                if (seen.has(key)) return false;
                seen.add(key);
           }
@@ -578,19 +578,19 @@ export class TransactionOptionsSectionComponent {
                if (this.credentialValidatorService.hasInvalidCredentialIDs()) {
                     errors.push('Credential IDs must be valid 64-character hexadecimal values');
                }
-                if (this.credentialStore.credentialIDs().length > 8) {
-                     errors.push('A maximum of 8 Credential IDs may be included');
-                }
-                this.credentialStore.credentialIDs().forEach((id: string) => {
-                     const status = this.getCredentialAcceptanceStatus(id);
-                     if (status === 'notAccepted') {
-                          errors.push(`Credential ${id} has not been accepted.`);
-                     } else if (status === 'expired') {
-                          errors.push(`Credential ${id} has expired.`);
-                     } else if (status === 'notFound') {
-                          errors.push(`Credential ${id} was not found on the ledger.`);
-                     }
-                });
+               if (this.credentialStore.credentialIDs().length > 8) {
+                    errors.push('A maximum of 8 Credential IDs may be included');
+               }
+               this.credentialStore.credentialIDs().forEach((id: string) => {
+                    const status = this.getCredentialAcceptanceStatus(id);
+                    if (status === 'notAccepted') {
+                         errors.push(`Credential ${id} has not been accepted.`);
+                    } else if (status === 'expired') {
+                         errors.push(`Credential ${id} has expired.`);
+                    } else if (status === 'notFound') {
+                         errors.push(`Credential ${id} was not found on the ledger.`);
+                    }
+               });
                this.credentialStore.credentialIDs().forEach((id: string) => {
                     const status = this.getCredentialAcceptanceStatus(id);
                     if (status === 'notAccepted') {
@@ -646,7 +646,7 @@ export class TransactionOptionsSectionComponent {
                               if (status === 'notAccepted') {
                                    errors.push(`${label} Credential ${index + 1} has not been accepted.`);
                               } else if (status === 'expired') {
-                                  errors.push(`${label} Credential ${index + 1} has expired.`);
+                                   errors.push(`${label} Credential ${index + 1} has expired.`);
                               } else if (status === 'notFound') {
                                    errors.push(`${label} Credential ${index + 1} was not found for the entered Credential Subject.`);
                               }

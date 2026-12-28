@@ -89,7 +89,7 @@ export class AccountFlagsComponent {
      clearFlags() {
           this.accountConfiguratorUtilService.resetFlags();
           this.accountConfiguratorStoreService.setField('configurationType', null);
-         this.advancedFlagsOpen.set(false);
+          this.advancedFlagsOpen.set(false);
      }
 
      selectConfiguration(type: 'holder' | 'exchanger' | 'issuer') {

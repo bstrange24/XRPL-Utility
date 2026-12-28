@@ -565,7 +565,7 @@ async function setupTrustlines(client, currency, issuer, wallets, dryRun) {
           const tx = {
                TransactionType: 'TrustSet',
                Account: wallet.address,
-               LimitAmount: { currency, issuer: issuer.address, value: '1000000000' },
+               LimitAmount: { currency, issuer: issuer.address, value: '100000000000' },
           };
           if (dryRun) return { Wallet: wallet.address, Status: '[dry-run] Would set trustline', ok: true };
           try {

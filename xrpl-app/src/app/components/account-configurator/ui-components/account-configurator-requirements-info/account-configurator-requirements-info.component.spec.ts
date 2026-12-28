@@ -28,7 +28,7 @@ describe('AccountConfiguratorRequirementsInfoComponent', () => {
      let darkMode$: BehaviorSubject<boolean>;
 
      beforeEach(async () => {
-           darkMode$ = new BehaviorSubject(false);
+          darkMode$ = new BehaviorSubject(false);
           await TestBed.configureTestingModule({
                imports: [TestHostComponent],
                providers: [

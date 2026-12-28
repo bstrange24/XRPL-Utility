@@ -27,7 +27,7 @@
      font-size: 0.875rem;
 }
 
-.fund-wallets-header > p {
+.fund-wallets-header>p {
      margin-top: 0.25rem;
      color: var(--text-secondary);
      font-size: 0.875rem;
@@ -358,7 +358,7 @@
      transform: none;
 }
 
-.create-liquidity-checkbox > span {
+.create-liquidity-checkbox>span {
      display: inline;
      flex: 1 1 auto;
      min-width: 0;
@@ -575,7 +575,7 @@
      min-width: 0;
 }
 
-.create-liquidity-seed-field > label {
+.create-liquidity-seed-field>label {
      display: block;
      margin-bottom: 0.375rem;
      font-size: 0.8125rem;

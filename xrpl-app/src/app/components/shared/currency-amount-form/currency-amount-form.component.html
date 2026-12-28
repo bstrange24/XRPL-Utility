@@ -1,144 +1,152 @@
-<div class="space-y-6">
-     <!-- Currency Code -->
-     <div>
-          <div class="field-label">
-               <label for="nftTokenID" class="label-primary"> Currency Code <span class="text-red-500">*</span> </label>
+<div class="stack">
+     <div class="space-y-2">
+          <!-- Currency Code -->
+          <div>
+               <div class="field-label">
+                    <label for="nftTokenID" class="label-primary"> Currency Code <span class="text-red-500">*</span> </label>
+               </div>
+
+               <div class="paragraph-helper">
+                    <p class="text-secondary">Issued asset combined with the issuer to uniquely define a token. For XRP there is no issuer.</p>
+                    <button type="button" (click)="toggleCurrencyCodeHelper()" class="text-gray-400 hover:text-gray-600 pb-2">
+                         <ng-icon name="heroInformationCircle" size="14" />
+                    </button>
+               </div>
+
+               <app-select-search-dropdown [items]="currencyItems" [value]="selectedCurrencyItem" [showClearButton]="false" [showShortAddress]="false" (valueChange)="currencySelected.emit($event)" placeholder="Search currency code..." emptyMessage="No currencies available" [disableCurrencySelection]="disableCurrencySelection"> </app-select-search-dropdown>
+
+               @if (showXrpOnlyBadge) {
+               <!-- <app-warning-message [warningMessage]="`Only XRP Allowed when OnlyXRP flag is set.`"></app-warning-message> -->
+               <div class="rounded-2xl mt-3 bg-blue-100 px-3 py-2 text-xs text-blue-700">Only XRP Allowed when OnlyXRP flag is set</div>
+               }
+
+               <!-- Helper Text -->
+               <app-field-helper title="Currency Code Guidelines" [items]="currencyCodeHelperItems" [show]="showCurrencyCodeHelper" />
           </div>
-
-          <div class="paragraph-helper">
-               <p class="text-secondary">Issued asset combined with the issuer to uniquely define a token. For XRP there is no issuer.</p>
-               <button type="button" (click)="toggleCurrencyCodeHelper()" class="text-gray-400 hover:text-gray-600 pb-2">
-                    <ng-icon name="heroInformationCircle" size="14" />
-               </button>
-          </div>
-
-          <app-select-search-dropdown [items]="currencyItems" [value]="selectedCurrencyItem" [showClearButton]="false" [showShortAddress]="false" (valueChange)="currencySelected.emit($event)" placeholder="Search currency code..." emptyMessage="No currencies available" [disableCurrencySelection]="disableCurrencySelection"> </app-select-search-dropdown>
-
-          @if (showXrpOnlyBadge) {
-          <!-- <app-warning-message [warningMessage]="`Only XRP Allowed when OnlyXRP flag is set.`"></app-warning-message> -->
-          <div class="rounded-2xl mt-3 bg-blue-100 px-3 py-2 text-xs text-blue-700">Only XRP Allowed when OnlyXRP flag is set</div>
-          }
-
-          <!-- Helper Text -->
-          <app-field-helper title="Currency Code Guidelines" [items]="currencyCodeHelperItems" [show]="showCurrencyCodeHelper" />
      </div>
 
      <!-- Amount (when not using custom amount mode) -->
      @if (!showAmount) {
-     <div>
-          <div class="field-label">
-               <label for="amount" class="label-primary">Amount</label>
+     <div class="space-y-2">
+          <div>
+               <div class="field-label">
+                    <label for="amount" class="label-primary">Amount</label>
+               </div>
+
+               <div class="paragraph-helper">
+                    <p class="text-secondary">Amount, in {{ currency === 'XRP' ? 'XRP' : currency }}, for the offer.</p>
+                    <button type="button" (click)="toggleAmountHelper()" class="text-gray-400 hover:text-gray-600 pb-2">
+                         <ng-icon name="heroInformationCircle" size="14" />
+                    </button>
+               </div>
+
+               <div class="relative">
+                    <input
+                         type="text"
+                         inputmode="decimal"
+                         class="input-base-with-validation"
+                         app-focus-border
+                         [isValid]="isAmountValid"
+                         [isInvalid]="isAmountInvalid"
+                         (keydown)="utilsService.preventNegative($event)"
+                         (input)="amountValidatorService.onAmountInput($event,'accountConfig'); onAmountInput($event)"
+                         (blur)="amountValidatorService.onAmountBlur($event,'accountConfig'); onAmountBlur()"
+                         (keypress)="amountValidatorService.onAmountKeyPress($event)"
+                         [ngModel]="amount"
+                         (focus)="onFocus($event)"
+                         (ngModelChange)="amountChange.emit($event)"
+                         [placeholder]="amountPlaceholder"
+                    />
+
+                    @if (amount && amount.trim().length > 0) {
+                    <button type="button" (click)="clearAmount()" class="clearInputXmark" aria-label="Clear Amount Field">
+                         <lucide-icon name="x" size="16"></lucide-icon>
+                    </button>
+                    } @if (isAmountInvalid) {
+                    <p class="form-error mt-2">Please enter an amount for the NFT sell offer.</p>
+                    }
+               </div>
+
+               <!-- Helper Text -->
+               <app-field-helper title="Amount Guidelines" [items]="amountHelperItems" [show]="showAmountHelper" />
           </div>
-
-          <div class="paragraph-helper">
-               <p class="text-secondary">Amount, in {{ currency === 'XRP' ? 'XRP' : currency }}, for the offer.</p>
-               <button type="button" (click)="toggleAmountHelper()" class="text-gray-400 hover:text-gray-600 pb-2">
-                    <ng-icon name="heroInformationCircle" size="14" />
-               </button>
-          </div>
-
-          <div class="relative">
-               <input
-                    type="text"
-                    inputmode="decimal"
-                    class="input-base-with-validation"
-                    app-focus-border
-                    [isValid]="isAmountValid"
-                    [isInvalid]="isAmountInvalid"
-                    (keydown)="utilsService.preventNegative($event)"
-                    (input)="amountValidatorService.onAmountInput($event,'accountConfig'); onAmountInput($event)"
-                    (blur)="amountValidatorService.onAmountBlur($event,'accountConfig'); onAmountBlur()"
-                    (keypress)="amountValidatorService.onAmountKeyPress($event)"
-                    [ngModel]="amount"
-                    (focus)="onFocus($event)"
-                    (ngModelChange)="amountChange.emit($event)"
-                    [placeholder]="amountPlaceholder"
-               />
-
-               @if (amount && amount.trim().length > 0) {
-               <button type="button" (click)="clearAmount()" class="clearInputXmark" aria-label="Clear Amount Field">
-                    <lucide-icon name="x" size="16"></lucide-icon>
-               </button>
-               } @if (isAmountInvalid) {
-               <p class="form-error mt-2">Please enter an amount for the NFT sell offer.</p>
-               }
-          </div>
-
-          <!-- Helper Text -->
-          <app-field-helper title="Amount Guidelines" [items]="amountHelperItems" [show]="showAmountHelper" />
      </div>
      }
 
      <!-- Issuer + Balance (when not XRP) -->
      @if (currency !== 'XRP') {
-     <div>
-          <div class="field-label">
-               <label for="amount" class="label-primary">Issuer</label>
+     <div class="space-y-2">
+          <div>
+               <div class="field-label">
+                    <label for="amount" class="label-primary">Issuer</label>
+               </div>
+
+               <div class="paragraph-helper">
+                    <p class="text-secondary">The XRPL account that issues and controls this currency.</p>
+                    <button type="button" (click)="toggleIssuerHelper()" class="text-gray-400 hover:text-gray-600 pb-2">
+                         <ng-icon name="heroInformationCircle" size="14" />
+                    </button>
+               </div>
+
+               <app-select-search-dropdown [items]="issuerItems" [value]="selectedIssuerItem" (valueChange)="issuerSelected.emit($event)" placeholder="Search or select issuer..." emptyMessage="No issuers found" />
+
+               <div>
+                    <label for="currencyBalabce" class="label-primary">Currency Balance</label>
+                    <p class="text-secondary">Total currency balance held by this account.</p>
+                    <input type="text" readonly class="input-disabled" [value]="balance" />
+               </div>
+
+               <!-- Helper Text -->
+               <app-field-helper title="Issuer Guidelines" [items]="issuerHelperItems" [show]="showIssuerHelper" />
           </div>
-
-          <div class="paragraph-helper">
-               <p class="text-secondary">The XRPL account that issues and controls this currency.</p>
-               <button type="button" (click)="toggleIssuerHelper()" class="text-gray-400 hover:text-gray-600 pb-2">
-                    <ng-icon name="heroInformationCircle" size="14" />
-               </button>
-          </div>
-
-          <app-select-search-dropdown [items]="issuerItems" [value]="selectedIssuerItem" (valueChange)="issuerSelected.emit($event)" placeholder="Search or select issuer..." emptyMessage="No issuers found" />
      </div>
-
-     <div>
-          <label for="currencyBalabce" class="label-primary">Currency Balance</label>
-          <p class="text-secondary">Total currency balance held by this account.</p>
-          <input type="text" readonly class="input-disabled" [value]="balance" />
-     </div>
-
-     <!-- Helper Text -->
-     <app-field-helper title="Issuer Guidelines" [items]="issuerHelperItems" [show]="showIssuerHelper" />
      }
 
      <!-- Custom Amount (when showAmount = true) -->
      @if (showAmount) {
-     <div>
-          <div class="field-label">
-               <label for="amount" class="label-primary">Amount</label>
+     <div class="space-y-2">
+          <div>
+               <div class="field-label">
+                    <label for="amount" class="label-primary">Amount</label>
+               </div>
+
+               <div class="paragraph-helper">
+                    <p class="text-secondary">Amount, in {{ currency === 'XRP' ? 'XRP' : currency }}, for the offer.</p>
+                    <button type="button" (click)="toggleAmountHelper()" class="text-gray-400 hover:text-gray-600 pb-2">
+                         <ng-icon name="heroInformationCircle" size="14" />
+                    </button>
+               </div>
+
+               <div class="relative">
+                    <input
+                         type="text"
+                         inputmode="decimal"
+                         class="input-base-with-validation"
+                         app-focus-border
+                         [isValid]="isAmountValid"
+                         [isInvalid]="isAmountInvalid"
+                         (keydown)="utilsService.preventNegative($event)"
+                         (input)="amountValidatorService.onAmountInput($event,'accountConfig'); onAmountInput($event)"
+                         (blur)="amountValidatorService.onAmountBlur($event,'accountConfig'); onAmountBlur()"
+                         (keypress)="amountValidatorService.onAmountKeyPress($event)"
+                         [ngModel]="amount"
+                         (focus)="onFocus($event)"
+                         (ngModelChange)="amountChange.emit($event)"
+                         [placeholder]="amountPlaceholder"
+                    />
+
+                    @if (amount && amount.trim().length > 0) {
+                    <button type="button" (click)="clearAmount()" class="clearInputXmark" aria-label="Clear Amount Field">
+                         <lucide-icon name="x" size="16"></lucide-icon>
+                    </button>
+                    } @if (isAmountInvalid) {
+                    <p class="form-error mt-2">Please enter an amount for the NFT sell offer.</p>
+                    }
+               </div>
+
+               <!-- Helper Text -->
+               <app-field-helper title="Amount Guidelines" [items]="amountHelperItems" [show]="showAmountHelper" />
           </div>
-
-          <div class="paragraph-helper">
-               <p class="text-secondary">Amount, in {{ currency === 'XRP' ? 'XRP' : currency }}, for the offer.</p>
-               <button type="button" (click)="toggleAmountHelper()" class="text-gray-400 hover:text-gray-600 pb-2">
-                    <ng-icon name="heroInformationCircle" size="14" />
-               </button>
-          </div>
-
-          <div class="relative">
-               <input
-                    type="text"
-                    inputmode="decimal"
-                    class="input-base-with-validation"
-                    app-focus-border
-                    [isValid]="isAmountValid"
-                    [isInvalid]="isAmountInvalid"
-                    (keydown)="utilsService.preventNegative($event)"
-                    (input)="amountValidatorService.onAmountInput($event,'accountConfig'); onAmountInput($event)"
-                    (blur)="amountValidatorService.onAmountBlur($event,'accountConfig'); onAmountBlur()"
-                    (keypress)="amountValidatorService.onAmountKeyPress($event)"
-                    [ngModel]="amount"
-                    (focus)="onFocus($event)"
-                    (ngModelChange)="amountChange.emit($event)"
-                    [placeholder]="amountPlaceholder"
-               />
-
-               @if (amount && amount.trim().length > 0) {
-               <button type="button" (click)="clearAmount()" class="clearInputXmark" aria-label="Clear Amount Field">
-                    <lucide-icon name="x" size="16"></lucide-icon>
-               </button>
-               } @if (isAmountInvalid) {
-               <p class="form-error mt-2">Please enter an amount for the NFT sell offer.</p>
-               }
-          </div>
-
-          <!-- Helper Text -->
-          <app-field-helper title="Amount Guidelines" [items]="amountHelperItems" [show]="showAmountHelper" />
      </div>
      }
 </div>

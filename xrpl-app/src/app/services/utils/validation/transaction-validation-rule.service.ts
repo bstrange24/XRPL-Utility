@@ -874,7 +874,7 @@ export class ValidationService {
                }
                return null;
           };
-      }
+     }
 
      private registerBuiltInRules() {
           // AccountInfo
@@ -906,9 +906,7 @@ export class ValidationService {
                          const permissions = ctx.inputs['delegateCreate']?.permissions;
                          if (!Array.isArray(permissions) || permissions.length === 0) return 'Select at least one permission';
                          if (permissions.length > 10) return 'A maximum of 10 permissions can be granted';
-                         return permissions.some((permission: unknown) => typeof permission !== 'string' || !permission.trim())
-                              ? 'Each permission must be a non-empty value'
-                              : null;
+                         return permissions.some((permission: unknown) => typeof permission !== 'string' || !permission.trim()) ? 'Each permission must be a non-empty value' : null;
                     },
                ],
           });
@@ -927,9 +925,7 @@ export class ValidationService {
                     ctx => {
                          const destination = ctx.inputs['delegateClear']?.destination;
                          const objects = ctx.accountObjects?.result?.account_objects ?? [];
-                         return objects.some((object: { LedgerEntryType?: string; Authorize?: string }) => object.LedgerEntryType === 'Delegate' && object.Authorize === destination)
-                              ? null
-                              : 'No active delegation exists for the selected account';
+                         return objects.some((object: { LedgerEntryType?: string; Authorize?: string }) => object.LedgerEntryType === 'Delegate' && object.Authorize === destination) ? null : 'No active delegation exists for the selected account';
                     },
                ],
           });
@@ -954,9 +950,7 @@ export class ValidationService {
                          return null;
                     },
                     ctx => {
-                         const blockingObjects = ctx.inputs['env']?.blockingObjects?.result?.account_objects
-                              ?? ctx.inputs['network']?.blockingObjects?.result?.account_objects
-                              ?? [];
+                         const blockingObjects = ctx.inputs['env']?.blockingObjects?.result?.account_objects ?? ctx.inputs['network']?.blockingObjects?.result?.account_objects ?? [];
                          return blockingObjects.length > 0 ? 'Resolve all account objects that block deletion before proceeding' : null;
                     },
                     ctx => {
@@ -1735,7 +1729,7 @@ export class ValidationService {
                          if (rateStr == null || rateStr === '') return null;
 
                          try {
-                              // Assuming percentToTransferRate is your helper (e.g. "0.5%" → 1000000000 + fee)
+                              // Assuming percentToTransferRate is your helper (e.g. "0.5%" → 100000000000 + fee)
                               const transferRate = percentToTransferRate(rateStr + '%');
 
                               if (transferRate === 0) return null; // disable is allowed
@@ -1828,9 +1822,7 @@ export class ValidationService {
                          const unauthorizeCredentials = ctx.inputs['modifyDepositAuth']?.unauthorizeCredentials || [];
                          const credentials = authorizeFlag === 'Y' ? authorizeCredentials : unauthorizeCredentials;
                          if (entries.length === 0 && credentials.length === 0) {
-                              return authorizeFlag === 'Y'
-                                   ? 'At least one address or authorize credential must be provided when authorizing.'
-                                   : 'At least one address or unauthorize credential must be provided when unauthorizing.';
+                              return authorizeFlag === 'Y' ? 'At least one address or authorize credential must be provided when authorizing.' : 'At least one address or unauthorize credential must be provided when unauthorizing.';
                          }
                          return null;
                     },
@@ -1839,9 +1831,7 @@ export class ValidationService {
                     ctx => {
                          const depositAuth = ctx.inputs['modifyDepositAuth'] || {};
                          const authorizeFlag = depositAuth.authorizeFlag;
-                         const credentials = authorizeFlag === 'Y'
-                              ? depositAuth.authorizeCredentials || []
-                              : depositAuth.unauthorizeCredentials || [];
+                         const credentials = authorizeFlag === 'Y' ? depositAuth.authorizeCredentials || [] : depositAuth.unauthorizeCredentials || [];
                          if (credentials.length > 8) {
                               return 'A maximum of 8 credentials may be provided.';
                          }
@@ -2232,7 +2222,6 @@ export class ValidationService {
                     this.multiSign(),
                ],
           });
-
 
           // CancelNftOffer Actions
           this.registerRule({
@@ -2842,15 +2831,7 @@ export class ValidationService {
           ] as const;
 
           for (const [transactionType, validationAlias] of mptTransactionTypes) {
-               const validators = [
-                    this.walletCredentialRequired(),
-                    (ctx: ValidationContext) => (ctx.accountInfo ? null : 'Account info not loaded'),
-                    this.masterKeyDisabledRequiresAltSigning(),
-                    this.ticketValidation(),
-                    ...this.regularKeySigningValidation(),
-                    this.multiSign(),
-                    this.mptTransactionValidation(),
-               ];
+               const validators = [this.walletCredentialRequired(), (ctx: ValidationContext) => (ctx.accountInfo ? null : 'Account info not loaded'), this.masterKeyDisabledRequiresAltSigning(), this.ticketValidation(), ...this.regularKeySigningValidation(), this.multiSign(), this.mptTransactionValidation()];
 
                this.registerRule({
                     transactionType,

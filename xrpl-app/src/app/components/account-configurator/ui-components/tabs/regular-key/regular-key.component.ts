@@ -33,17 +33,8 @@ export class RegularKeyComponent {
      protected txUiService = inject(TransactionUiService);
 
      // === Helper Items ===
-     readonly regularKeyAddressHelperItems = [
-          'Enter the public XRPL account address of the keypair that will sign transactions for this account.',
-          'The address must be a valid XRPL classic address.',
-          'The Regular Key Address must correspond to the Regular Key Seed entered beside it.',
-     ];
-     readonly regularKeySeedHelperItems = [
-          'Enter a family seed beginning with "s" or a supported secret-number format.',
-          'The seed must derive the same address entered in the Regular Key Address field.',
-          'Mnemonic phrases are not supported for regular keys.',
-          'Keep the seed private and use a separate secure wallet or device when possible.',
-     ];
+     readonly regularKeyAddressHelperItems = ['Enter the public XRPL account address of the keypair that will sign transactions for this account.', 'The address must be a valid XRPL classic address.', 'The Regular Key Address must correspond to the Regular Key Seed entered beside it.'];
+     readonly regularKeySeedHelperItems = ['Enter a family seed beginning with "s" or a supported secret-number format.', 'The seed must derive the same address entered in the Regular Key Address field.', 'Mnemonic phrases are not supported for regular keys.', 'Keep the seed private and use a separate secure wallet or device when possible.'];
 
      readonly performAction = output<'Y' | 'N' | ''>();
      canSubmit = input<boolean>();

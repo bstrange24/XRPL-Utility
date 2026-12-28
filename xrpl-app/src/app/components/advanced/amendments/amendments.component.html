@@ -64,25 +64,19 @@
                          <p class="amendments-empty">Loading amendments...</p>
                          } @else if (!enabledAmendments().length) {
                          <p class="amendments-empty">No enabled amendments match your search.</p>
-                         } @else {
-                         @for (amendment of enabledAmendments(); track amendment.id) {
+                         } @else { @for (amendment of enabledAmendments(); track amendment.id) {
                          <div class="amendment-row">
                               <div>
                                    <strong>{{ amendment.name }}</strong>
                                    <code>{{ amendment.id }}</code>
                                    <a class="amendment-details-link" [href]="getAmendmentUrl(amendment.name)" target="_blank" rel="noopener noreferrer">View amendment details</a>
                               </div>
-                              <span class="amendment-badge amendment-badge--enabled" [title]="amendment.retired ? 'Permanently active because the pre-amendment functionality has been retired.' : 'Enabled on the selected network.'">
-                                   {{ amendment.retired ? 'Enabled permanently' : 'Enabled' }}
-                              </span>
+                              <span class="amendment-badge amendment-badge--enabled" [title]="amendment.retired ? 'Permanently active because the pre-amendment functionality has been retired.' : 'Enabled on the selected network.'"> {{ amendment.retired ? 'Enabled permanently' : 'Enabled' }} </span>
                          </div>
-                         }
-                         }
+                         } }
                     </div>
                </article>
-               }
-
-               @if (statusFilter() !== 'enabled') {
+               } @if (statusFilter() !== 'enabled') {
                <article class="amendments-panel amendments-panel--disabled">
                     <header>
                          <div>
@@ -96,20 +90,16 @@
                          <p class="amendments-empty">Loading amendments...</p>
                          } @else if (!disabledAmendments().length) {
                          <p class="amendments-empty">No disabled amendments match your search.</p>
-                         } @else {
-                         @for (amendment of disabledAmendments(); track amendment.id) {
+                         } @else { @for (amendment of disabledAmendments(); track amendment.id) {
                          <div class="amendment-row">
                               <div>
                                    <strong>{{ amendment.name }}</strong>
                                    <code>{{ amendment.id }}</code>
                                    <a class="amendment-details-link" [href]="getAmendmentUrl(amendment.name)" target="_blank" rel="noopener noreferrer">View amendment details</a>
                               </div>
-                              <span class="amendment-badge" [class.amendment-badge--unsupported]="!amendment.supported" [title]="amendment.supported ? 'This server supports the amendment, but it is not enabled on the network.' : 'This server does not support the amendment.'">
-                                   {{ amendment.supported ? 'Disabled' : 'Unsupported' }}
-                              </span>
+                              <span class="amendment-badge" [class.amendment-badge--unsupported]="!amendment.supported" [title]="amendment.supported ? 'This server supports the amendment, but it is not enabled on the network.' : 'This server does not support the amendment.'"> {{ amendment.supported ? 'Disabled' : 'Unsupported' }} </span>
                          </div>
-                         }
-                         }
+                         } }
                     </div>
                </article>
                }

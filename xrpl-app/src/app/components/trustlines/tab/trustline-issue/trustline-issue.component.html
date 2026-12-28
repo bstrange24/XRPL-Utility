@@ -1,50 +1,71 @@
-<div class="space-y-2">
-     <div>
-          <!-- Destination -->
-          <div>
-               @if (activeTab === 'sendCurrency') {
-               <div class="field-label" [style.background]="isDark() ? '#111827 !important' : null" [style.border-color]="isDark() ? '#334155' : null">
-                    <label for="formTitle" class="label-primary">{{ viewModel.formTitle() }}</label>
-               </div>
-               <div class="paragraph-helper">
-                    <p class="text-secondary">{{ viewModel.hintText() }}</p>
-                    <button type="button" (click)="toggleDestinationHelper()" class="text-gray-400 hover:text-gray-600 pb-2">
-                         <ng-icon name="heroInformationCircle" size="14" />
-                    </button>
-               </div>
-               } @else if (activeTab === 'issueCurrency') {
-               <div class="field-label" [style.background]="isDark() ? '#111827 !important' : null" [style.border-color]="isDark() ? '#334155' : null">
-                    <label for="formTitle" class="label-primary">{{ viewModel.formTitle() }}</label>
-               </div>
+<div style="margin-top: 12px">
+     <div class="card-stack card-stack--flush card-stack--divided">
+          <div class="card-section card-section--divided">
+               <div class="stack">
+                    <div class="space-y-2">
+                         <div>
+                              <!-- Destination -->
+                              <div>
+                                   @if (activeTab === 'sendCurrency') {
+                                   <div class="field-label" [style.background]="isDark() ? '#111827 !important' : null" [style.border-color]="isDark() ? '#334155' : null">
+                                        <label for="formTitle" class="label-primary">{{ viewModel.formTitle() }}</label>
+                                   </div>
+                                   <div class="paragraph-helper">
+                                        <p class="text-secondary">{{ viewModel.hintText() }}</p>
+                                        <button type="button" (click)="toggleDestinationHelper()" class="text-gray-400 hover:text-gray-600 pb-2">
+                                             <ng-icon name="heroInformationCircle" size="14" />
+                                        </button>
+                                   </div>
+                                   } @else if (activeTab === 'issueCurrency') {
+                                   <div class="field-label" [style.background]="isDark() ? '#111827 !important' : null" [style.border-color]="isDark() ? '#334155' : null">
+                                        <label for="formTitle" class="label-primary">{{ viewModel.formTitle() }}</label>
+                                   </div>
 
-               <div class="paragraph-helper">
-                    <p class="text-secondary">{{ viewModel.hintText() }}</p>
-                    <button type="button" (click)="toggleDestinationHelper()" class="text-gray-400 hover:text-gray-600 pb-2">
-                         <ng-icon name="heroInformationCircle" size="14" />
-                    </button>
-               </div>
-               } @else {
-               <div class="field-label">
-                    <label for="destination" class="label-primary">Destination</label>
-               </div>
+                                   <div class="paragraph-helper">
+                                        <p class="text-secondary">{{ viewModel.hintText() }}</p>
+                                        <button type="button" (click)="toggleDestinationHelper()" class="text-gray-400 hover:text-gray-600 pb-2">
+                                             <ng-icon name="heroInformationCircle" size="14" />
+                                        </button>
+                                   </div>
+                                   } @else {
+                                   <div class="field-label">
+                                        <label for="destination" class="label-primary">Destination</label>
+                                   </div>
 
-               <div class="paragraph-helper">
-                    <p class="text-secondary">The unique address of the account receiving the IOU payment. Select destination from the dropdown or manually enter a new destination.</p>
-                    <button type="button" (click)="toggleDestinationHelper()" class="text-gray-400 hover:text-gray-600 pb-2">
-                         <ng-icon name="heroInformationCircle" size="14" />
-                    </button>
-               </div>
-               }
+                                   <div class="paragraph-helper">
+                                        <p class="text-secondary">The unique address of the account receiving the IOU payment. Select destination from the dropdown or manually enter a new destination.</p>
+                                        <button type="button" (click)="toggleDestinationHelper()" class="text-gray-400 hover:text-gray-600 pb-2">
+                                             <ng-icon name="heroInformationCircle" size="14" />
+                                        </button>
+                                   </div>
+                                   }
 
-               <app-select-search-dropdown app-focus-border [validateXrpAddress]="true" [showClearButton]="true" [clearOnEscape]="true" [validateOn]="'blur'" [closeWhenInvalid]="true" [items]="destinationItems()" [value]="selectedDestinationItem()" [searchQueryInput]="destinationSearchQuery()" (searchQueryChange)="handleSearchQueryChange($event)" (valueChange)="handleDestinationChange($event)" (isValid)="onDestinationValidationChange($event)" placeholder="Enter or select destination address">
-               </app-select-search-dropdown>
+                                   <app-select-search-dropdown
+                                        app-focus-border
+                                        [validateXrpAddress]="true"
+                                        [showClearButton]="true"
+                                        [clearOnEscape]="true"
+                                        [validateOn]="'blur'"
+                                        [closeWhenInvalid]="true"
+                                        [items]="destinationItems()"
+                                        [value]="selectedDestinationItem()"
+                                        [searchQueryInput]="destinationSearchQuery()"
+                                        (searchQueryChange)="handleSearchQueryChange($event)"
+                                        (valueChange)="handleDestinationChange($event)"
+                                        (isValid)="onDestinationValidationChange($event)"
+                                        placeholder="Enter or select destination address"
+                                   >
+                                   </app-select-search-dropdown>
+                              </div>
+                              <app-field-helper title="{{ activeTab === 'issueCurrency' ? 'Issue To' : 'Destination' }}" [items]="iouDestinationHelperItems" [show]="showIouDestinationHelper" />
+                         </div>
+                    </div>
+               </div>
           </div>
-          <app-field-helper title="{{ activeTab === 'issueCurrency' ? 'Issue To' : 'Destination' }}" [items]="iouDestinationHelperItems" [show]="showIouDestinationHelper" />
      </div>
 </div>
 
 <!-- Optional Fields Toggle -->
-@if (showOptionalFields) {
 <div class="option-toggle-row">
      <div class="options">
           <div class="option-toggle-label">
@@ -63,4 +84,3 @@
      <app-transaction-options-section [activeTab]="'issueCurrency'" [permissionedDomainItems]="permissionedDomainItems()" (optionsValidationChange)="onOptionsValidationChange($event)"></app-transaction-options-section>
      }
 </div>
-}

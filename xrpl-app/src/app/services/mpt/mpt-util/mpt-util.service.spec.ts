@@ -1310,7 +1310,7 @@ describe('MptUtilService', () => {
           });
 
           it('should strip commas from the amount', () => {
-               expect(service.convertToBaseUnits('1,000', 6)).toBe('1000000000');
+               expect(service.convertToBaseUnits('1,000', 6)).toBe('100000000000');
           });
 
           it('should strip leading zeros', () => {

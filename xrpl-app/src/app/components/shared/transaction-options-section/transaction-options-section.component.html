@@ -90,8 +90,8 @@
 
      <!-- Modify Deposit Authorization Credentials -->
      @else if (tab === 'modifyDepositAuth') {
-     <div class="rounded-2xl border-gray-200 bg-white p-1 deposit-auth-credential-options" [style.background]="isDark() ? '#111827 !important' : null" [style.border-color]="isDark() ? '#334155 !important' : null">
-          <div class="deposit-auth-credential-grid">
+     <div class="card-stack card-stack--flush card-stack--divided">
+          <div class="stack" style="padding-left: 9px !important; padding-right: 9px !important">
                <div class="deposit-auth-credential-column">
                     <div class="deposit-auth-credential-header-row">
                          <div class="deposit-auth-credential-heading">
@@ -100,6 +100,7 @@
                                    <p class="text-secondary">Choose whether the credentials should authorize or unauthorize Deposit Authorization.</p>
                               </div>
                          </div>
+
                          <div class="deposit-auth-mode-toggle" [style.background]="isDark() ? '#172033 !important' : '#f3f4f6 !important'" [style.border-color]="isDark() ? '#334155 !important' : '#e5e7eb !important'" role="radiogroup" aria-label="Credential authorization action">
                               <button
                                    type="button"
@@ -228,7 +229,7 @@
           <div class="stack" style="padding-left: 9px !important; padding-right: 9px !important">
                <h4 class="section-heading">
                     <lucide-icon name="scroll-text" class="section-heading-icon-green"></lucide-icon>
-                    Credential Details HERE
+                    Credential Details
                </h4>
 
                <!-- Credential ID -->
@@ -571,22 +572,16 @@
      @else if (tab === 'createCheck' || tab === 'cashCheck' || tab === 'createEscrow') {
      <div class="card-stack card-stack--flush card-stack--divided">
           <div class="stack" style="padding-left: 9px !important; padding-right: 9px !important">
-               <!-- <div class="flex justify-between items-start">
-                    @if (tab === 'sendXrp') {
-                    <h3 class="section-heading">
-                         <lucide-icon name="settings" class="section-heading-icon-green"></lucide-icon>
-                         Payment Options
-                    </h3>
-                    } @else {
-                    <h3 class="section-heading">
+               <div class="flex justify-between items-start">
+                    <h4 class="section-heading">
                          <lucide-icon name="settings" class="section-heading-icon-green"></lucide-icon>
                          Check Options
-                    </h3>
-                    }
+                    </h4>
+
                     <button type="button" (click)="togglePaymentOptionsHelper()" class="text-gray-400 hover:text-gray-600">
                          <ng-icon name="heroInformationCircle" size="14" />
                     </button>
-               </div> -->
+               </div>
 
                <!-- Tags Row -->
                <div class="side-by-side-fields">
@@ -745,54 +740,6 @@
                          </div>
                     </div>
                     }
-
-                    <!-- Domain ID -->
-                    <!-- <div class="space-y-2"> -->
-                    <!-- <label for="domId" class="label-primary">Domain ID</label>
-                         <p class="text-secondary">@if (tab === 'sendXrp') { Select a Permissioned Domain owned by the selected account. This will be used to scope this payment to a XRPL Permissioned Domain. } @else { Permissioned Domain ID used to scope this payment to a XRPL Permissioned Domain. Must be a valid hex identifier. }</p>
-
-                         <div class="relative">
-                              @if (tab === 'sendXrp') {
-                              <app-select-search-dropdown [items]="permissionedDomainItems()" [value]="selectedPermissionedDomainItem()" (valueChange)="onPermissionedDomainSelected($event)" placeholder="Select a Permissioned Domain ID..." emptyMessage="No Permissioned Domains found for this account" />
-                              } @else {
-                              <input
-                                   type="text"
-                                   class="input-base-with-validation pr-20"
-                                   app-focus-border
-                                   [isValid]="!domainIdValidatorService.hasInvalidDomainId() && domainid !== null && domainid !== undefined && domainid.length > 0"
-                                   [isInvalid]="domainIdValidatorService.hasInvalidDomainId() && domainid !== null && domainid !== undefined && domainid.length > 0"
-                                   [ngModel]="permissionedDomainStoreService.domainId()"
-                                   (ngModelChange)="permissionedDomainStoreService.setField('domainId', $event)"
-                                   name="domainId"
-                                   placeholder="Permissioned Domain ID (hex)"
-                              />
-
-                              <app-input-icons [isValid]="!domainIdValidatorService.hasInvalidDomainId() && domainid !== null && domainid !== undefined && domainid.length > 0" [isInvalid]="domainIdValidatorService.hasInvalidDomainId() && domainid !== null && domainid !== undefined && domainid.length > 0" [showClear]="!!domainid" (clear)="permissionedDomainStoreService.setField('domainId', '')" />
-                              }
-                         </div> -->
-
-                    <!-- @if (permissionedDomainStoreService.domainId()) {
-                         <div class="mt-4 rounded-2xl border border-gray-100 bg-gray-50 p-4">
-                              <div class="flex items-start justify-between gap-4">
-                                   <div class="flex-1">
-                                        <p class="mb-1 text-xs font-semibold uppercase tracking-wider text-gray-500">Domain Validation</p>
-
-                                        <code class="block break-all font-mono text-sm text-gray-700"> {{ permissionedDomainStoreService.domainId() }} </code>
-
-                                        @if (domainIdValidatorService.hasInvalidDomainId()) {
-                                        <p class="form-error">Must be a valid Permissioned Domain ID (hex string)</p>
-                                        }
-                                   </div>
-
-                                   <div class="text-right">
-                                        <p class="text-secondary">Length</p>
-
-                                        <p class="font-mono text-sm font-semibold" [class.text-red-600]="domainIdValidatorService.hasInvalidDomainId()" [class.text-green-600]="!domainIdValidatorService.hasInvalidDomainId()">{{ permissionedDomainStoreService.domainId().length || 0 }} / 64 chars</p>
-                                   </div>
-                              </div>
-                         </div>
-                         } -->
-                    <!-- </div> -->
                </div>
 
                <app-field-helper title="Payment Options" [items]="paymentOptionsHelperItems" [show]="showPaymentOptionsHelper" />
@@ -801,10 +748,10 @@
      }
 
      <!-- Trustline Issued Currency -->
-     @else if (tab === 'issueCurrency') {
-     <div class="issue-currency-options-panel rounded-2xl border-gray-200 bg-white p-1" [style.background]="isDark() ? '#111827 !important' : null" [style.border-color]="isDark() ? '#334155 !important' : null">
+     @else if (tab === 'issueCurrency' || tab === 'sendCurrency') {
+     <div class="card-stack card-stack--flush card-stack--divided">
           <div class="stack" style="padding-left: 9px !important; padding-right: 9px !important">
-               <!-- <div class="flex justify-between items-start">
+               <div class="flex justify-between items-start">
                     @if (tab === 'issueCurrency') {
                     <h4 class="section-heading">
                          <lucide-icon name="settings" class="section-heading-icon-green"></lucide-icon>
@@ -814,7 +761,7 @@
                     <button type="button" (click)="toggleIssueCurrencyHelper()" class="text-gray-400 hover:text-gray-600">
                          <ng-icon name="heroInformationCircle" size="14" />
                     </button>
-               </div> -->
+               </div>
 
                <!-- Tags Row -->
                <div class="side-by-side-fields">
@@ -924,68 +871,69 @@
 
      <!-- Create MPT -->
      @else if (tab === 'createMpt' || tab === 'updateMpt') {
-     <div class="create-mpt-options-panel rounded-2xl border-gray-200 bg-white p-1" [style.background]="isDark() ? '#111827 !important' : null" [style.border-color]="isDark() ? '#334155 !important' : null">
-          <!-- <div class="flex justify-between items-start">
-               <h3 class="section-heading">
-                    <lucide-icon name="settings" class="section-heading-icon-green"></lucide-icon>
-                    MPT Options
-               </h3>
-               <button type="button" (click)="toggleDomainIdHelper()" class="text-gray-400 hover:text-gray-600">
-                    <ng-icon name="heroInformationCircle" size="14" />
-               </button>
-          </div> -->
+     <div class="card-stack card-stack--flush card-stack--divided">
+          <div class="stack" style="padding-left: 9px !important; padding-right: 9px !important">
+               <div class="flex justify-between items-start">
+                    <h4 class="section-heading">
+                         <lucide-icon name="settings" class="section-heading-icon-green"></lucide-icon>
+                         MPT Options
+                    </h4>
+                    <button type="button" (click)="toggleDomainIdHelper()" class="text-gray-400 hover:text-gray-600">
+                         <ng-icon name="heroInformationCircle" size="14" />
+                    </button>
+               </div>
 
-          <div class="space-y-2">
-               <div>
-                    <div class="field-label">
-                         <label for="domainId" class="label-primary">Domain ID</label>
-                    </div>
-
-                    <div class="paragraph-helper">
-                         <p class="text-secondary">Select a Permissioned Domain owned by the selected account. This will scope the MPT transaction to that XRPL Permissioned Domain.</p>
-                    </div>
-
-                    <div class="relative">
-                         <app-select-search-dropdown [items]="permissionedDomainItems()" [value]="selectedPermissionedDomainItem()" (valueChange)="onPermissionedDomainSelected($event)" placeholder="Select a Permissioned Domain ID..." emptyMessage="No Permissioned Domains found for this account" />
-                    </div>
-
-                    @if (permissionedDomainStoreService.domainId()) {
+               <div class="space-y-2">
                     <div>
-                         <div class="flex items-start justify-between gap-4">
-                              <div class="flex-1">
-                                   <p class="mb-1 text-xs font-semibold uppercase tracking-wider text-gray-500">Domain Validation</p>
-                                   <code class="block break-all font-mono text-sm text-gray-700">{{ permissionedDomainStoreService.domainId() }}</code>
-                                   @if (domainIdValidatorService.hasInvalidDomainId()) {
-                                   <p class="form-error">Must be a valid Permissioned Domain ID (hex string)</p>
-                                   }
-                              </div>
-                              <div class="text-right">
-                                   <p class="text-secondary">Length</p>
-                                   <p class="font-mono text-sm font-semibold" [class.text-red-600]="domainIdValidatorService.hasInvalidDomainId()" [class.text-green-600]="!domainIdValidatorService.hasInvalidDomainId()">{{ permissionedDomainStoreService.domainId().length || 0 }} / 64 chars</p>
+                         <div class="field-label">
+                              <label for="domainId" class="label-primary">Domain ID</label>
+                         </div>
+
+                         <div class="paragraph-helper">
+                              <p class="text-secondary">Select a Permissioned Domain owned by the selected account. This will scope the MPT transaction to that XRPL Permissioned Domain.</p>
+                         </div>
+
+                         <div class="relative">
+                              <app-select-search-dropdown [items]="permissionedDomainItems()" [value]="selectedPermissionedDomainItem()" (valueChange)="onPermissionedDomainSelected($event)" placeholder="Select a Permissioned Domain ID..." emptyMessage="No Permissioned Domains found for this account" />
+                         </div>
+
+                         @if (permissionedDomainStoreService.domainId()) {
+                         <div>
+                              <div class="flex items-start justify-between gap-4">
+                                   <div class="flex-1">
+                                        <p class="mb-1 text-xs font-semibold uppercase tracking-wider text-gray-500">Domain Validation</p>
+                                        <code class="block break-all font-mono text-sm text-gray-700">{{ permissionedDomainStoreService.domainId() }}</code>
+                                        @if (domainIdValidatorService.hasInvalidDomainId()) {
+                                        <p class="form-error">Must be a valid Permissioned Domain ID (hex string)</p>
+                                        }
+                                   </div>
+                                   <div class="text-right">
+                                        <p class="text-secondary">Length</p>
+                                        <p class="font-mono text-sm font-semibold" [class.text-red-600]="domainIdValidatorService.hasInvalidDomainId()" [class.text-green-600]="!domainIdValidatorService.hasInvalidDomainId()">{{ permissionedDomainStoreService.domainId().length || 0 }} / 64 chars</p>
+                                   </div>
                               </div>
                          </div>
+                         }
                     </div>
-                    }
+                    <app-field-helper title="Domain ID" [items]="domainIdHelperItems" [show]="showDomainIdHelper" />
                </div>
-               <app-field-helper title="Domain ID" [items]="domainIdHelperItems" [show]="showDomainIdHelper" />
           </div>
      </div>
      }
 
      <!-- Create Vault -->
      @else if (tab === 'createVault') {
-     <!-- <div class="create-vault-options-panel rounded-2xl border-gray-200 bg-white p-1" [style.background]="isDark() ? '#111827 !important' : null" [style.border-color]="isDark() ? '#334155 !important' : null"> -->
      <div class="card-stack card-stack--flush card-stack--divided">
           <div class="stack" style="padding-left: 9px !important; padding-right: 9px !important">
-               <!-- <div class="flex justify-between items-start">
-                    <h3 class="section-heading">
+               <div class="flex justify-between items-start">
+                    <h4 class="section-heading">
                          <lucide-icon name="settings" class="section-heading-icon-green"></lucide-icon>
                          Vault Options
-                    </h3>
+                    </h4>
                     <button type="button" (click)="toggleDomainIdHelper()" class="text-gray-400 hover:text-gray-600">
                          <ng-icon name="heroInformationCircle" size="14" />
                     </button>
-               </div> -->
+               </div>
 
                <div class="space-y-2">
                     <div>

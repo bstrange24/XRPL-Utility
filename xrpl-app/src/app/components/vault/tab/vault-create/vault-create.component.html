@@ -344,9 +344,9 @@
      </div>
 
      <app-field-helper title="Optional Fields" [items]="optionalFieldsHelperItems" [show]="showOptionalFieldsHelper" />
-</div>
 
-<!-- Optional Fields Section -->
-@if (txUiService.wantsOptions()) {
-<app-transaction-options-section [activeTab]="'createVault'" [permissionedDomainItems]="permissionedDomainItems()" (optionsValidationChange)="onOptionsValidationChange($event)"> </app-transaction-options-section>
-}
+     <!-- Optional Fields Section -->
+     @if (txUiService.wantsOptions()) {
+     <app-transaction-options-section [activeTab]="'createVault'" [permissionedDomainItems]="permissionedDomainItems()" (optionsValidationChange)="onOptionsValidationChange($event)"> </app-transaction-options-section>
+     }
+</div>

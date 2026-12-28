@@ -504,7 +504,7 @@ describe('SendChecksComponent', () => {
                const mockEnvResponse = {
                     client: {} as any,
                     wallet: mockWallet,
-                    accountInfo: { result: { account_data: { Balance: '1000000000' } as any, validated: true } } as any,
+                    accountInfo: { result: { account_data: { Balance: '100000000000' } as any, validated: true } } as any,
                     accountObjects: { result: { account_objects: [] } } as any,
                     checkObjects: { result: { account_objects: [] } } as any,
                     fee: '10',
@@ -592,13 +592,13 @@ describe('SendChecksComponent', () => {
                expect(vmMock.activeTab()).toBe('cashCheck');
           });
 
-           it('should not reload checks when switching tabs', async () => {
-                spyOn(component, 'getChecks').and.resolveTo();
+          it('should not reload checks when switching tabs', async () => {
+               spyOn(component, 'getChecks').and.resolveTo();
 
-                await component.setTab('cashCheck');
+               await component.setTab('cashCheck');
 
-                expect(component.getChecks).not.toHaveBeenCalled();
-           });
+               expect(component.getChecks).not.toHaveBeenCalled();
+          });
 
           it('should ignore invalid tab values', async () => {
                vmMock.activeTab.set('createCheck');

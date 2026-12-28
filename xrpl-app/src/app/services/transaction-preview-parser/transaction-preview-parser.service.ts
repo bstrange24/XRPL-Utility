@@ -466,7 +466,7 @@ class AccountSetPreviewFormatter extends BaseTransactionPreviewFormatter {
                details.push({ label: 'Email Hash', value: tx.EmailHash.substring(0, 20) + '...', icon: '📧' });
           }
           if (tx.TransferRate !== undefined) {
-               const rate = tx.TransferRate === 0 ? '0%' : `${((tx.TransferRate - 1000000000) / 10000000).toFixed(2)}%`;
+               const rate = tx.TransferRate === 0 ? '0%' : `${((tx.TransferRate - 100000000000) / 10000000).toFixed(2)}%`;
                details.push({ label: 'Transfer Rate', value: rate, icon: '💱' });
           }
           if (tx.TickSize !== undefined) {

@@ -76,11 +76,7 @@ export class AmmAssetIssuerFieldsComponent {
           this.poolInteracted.set(true);
           this.poolInteractedChange.emit(true);
           const value = query?.trim() ?? '';
-          const valid = !value || this.ammTransactionViewModelService.pool1CurrencyItems().some(item =>
-               item.id === value ||
-               item.display?.toLowerCase().includes(value.toLowerCase()) ||
-               item.secondary?.toLowerCase().includes(value.toLowerCase())
-          );
+          const valid = !value || this.ammTransactionViewModelService.pool1CurrencyItems().some(item => item.id === value || item.display?.toLowerCase().includes(value.toLowerCase()) || item.secondary?.toLowerCase().includes(value.toLowerCase()));
           this.isPool1CurrencyValid.set(valid);
           this.pool1CurrencyValid.emit(valid);
      }
@@ -118,7 +114,6 @@ export class AmmAssetIssuerFieldsComponent {
           }
           this.pool1IssuerValid.emit(isValid);
      }
-
 
      onPool2CurrencySelected(item: SelectItem | null): void {
           this.poolInteracted.set(true);

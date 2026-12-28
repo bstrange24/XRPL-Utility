@@ -13,13 +13,7 @@ import { CurrencyStoreService } from '../../currency/currency-store/currency-sto
 import { AcccountDataService } from '../../account-data/acccount-data.service';
 import { AppConstants } from '../../../core/app.constants';
 
-export function evaluateTrustlineRemoval(args: {
-     currency?: string | null;
-     issuer?: string | null;
-     walletAddress?: string | null;
-     trustline?: any | null;
-     clearFlags?: Record<string, boolean>;
-}): { canRemove: boolean; reasons: string[] } {
+export function evaluateTrustlineRemoval(args: { currency?: string | null; issuer?: string | null; walletAddress?: string | null; trustline?: any | null; clearFlags?: Record<string, boolean> }): { canRemove: boolean; reasons: string[] } {
      const currency = args.currency?.trim();
      const issuer = args.issuer?.trim();
      if (!currency || !issuer) return { canRemove: false, reasons: ['No currency or issuer selected'] };
@@ -160,7 +154,7 @@ export class TrustlineUtilService {
           this.trustlineStoreService.setField('removeTrustlineMessage', []);
 
           if (!currency || !issuer) {
-               this.currencyStoreService.setField('amount', tab === 'removeTrustline' ? 0 : tab === 'setTrustline' ? 1000000000 : null);
+               this.currencyStoreService.setField('amount', tab === 'removeTrustline' ? 0 : tab === 'setTrustline' ? 100000000000 : null);
                this.resetRemoveFlags();
                if (tab === 'removeTrustline') {
                     this.trustlineStoreService.setField('removeTrustlineMessage', ['Select an existing trustline to remove']);
@@ -231,7 +225,7 @@ export class TrustlineUtilService {
 
      async onCurrencyChange(currency: string) {
           this.trustlineCurrencyService.selectCurrency(currency);
-           await this.onCurrencyIssuerChange();
+          await this.onCurrencyIssuerChange();
      }
 
      checkForExistingTrustline(env: any): boolean {
@@ -242,7 +236,7 @@ export class TrustlineUtilService {
                this.trustlineStoreService.setField('trustlineAlreadyExist', false);
                this.trustlineStoreService.setField('removeTrustlineAvailable', true);
                this.trustlineStoreService.setField('removeTrustlineMessage', []);
-               this.currencyStoreService.setField('amount', this.activeTab() === 'removeTrustline' ? 0 : this.activeTab() === 'setTrustline' ? 1000000000 : null);
+               this.currencyStoreService.setField('amount', this.activeTab() === 'removeTrustline' ? 0 : this.activeTab() === 'setTrustline' ? 100000000000 : null);
                return false;
           }
 
@@ -281,7 +275,7 @@ export class TrustlineUtilService {
           } else {
                this.trustlineStoreService.setField('trustlineAlreadyExist', false);
                if (this.activeTab() === 'setTrustline' || this.activeTab() === 'removeTrustline') {
-                    this.currencyStoreService.setField('amount', this.activeTab() === 'removeTrustline' ? 0 : 1000000000);
+                    this.currencyStoreService.setField('amount', this.activeTab() === 'removeTrustline' ? 0 : 100000000000);
                }
                return false;
           }

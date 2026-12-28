@@ -43,14 +43,20 @@ export class BatchTransactionsComponent {
      readonly transactionTypeItems = computed(() => this.signTransactionUtilService.transactionTypeItems().filter(item => item.id !== 'batch' && this.signTransactionUtilService.supportsBatchTransactionTemplate(item.id)));
      readonly innerTransactionsJson = computed(() => {
           try {
-               return JSON.stringify(this.transactions().map(transaction => JSON.parse(transaction.json)), null, 2);
+               return JSON.stringify(
+                    this.transactions().map(transaction => JSON.parse(transaction.json)),
+                    null,
+                    2
+               );
           } catch {
                return '';
           }
      });
-     readonly hasInvalidTransactionJson = computed(() => this.transactions().some(transaction => {
-          return !this.isTransactionJsonValid(transaction);
-     }));
+     readonly hasInvalidTransactionJson = computed(() =>
+          this.transactions().some(transaction => {
+               return !this.isTransactionJsonValid(transaction);
+          })
+     );
      readonly batchPreview = signal<xrpl.Batch | null>(null);
      readonly batchError = signal('');
      readonly advancedJsonError = signal('');
@@ -64,7 +70,7 @@ export class BatchTransactionsComponent {
      private nextTransactionId = 1;
 
      onTransactionJsonChange(index: number, value: string): void {
-          this.transactions.update(transactions => transactions.map((transaction, currentIndex) => currentIndex === index ? { ...transaction, json: value } : transaction));
+          this.transactions.update(transactions => transactions.map((transaction, currentIndex) => (currentIndex === index ? { ...transaction, json: value } : transaction)));
           this.invalidatePreparedBatch();
      }
 
@@ -175,13 +181,15 @@ export class BatchTransactionsComponent {
      }
 
      toggleTransactionEditor(id: number): void {
-          this.expandedTransactionId.update(current => current === id ? null : id);
+          this.expandedTransactionId.update(current => (current === id ? null : id));
      }
 
      transactionSummary(transaction: BatchInnerTransaction): string {
           if (!this.isTransactionJsonValid(transaction)) return 'Invalid transaction JSON';
           const parsed = JSON.parse(transaction.json) as Record<string, unknown>;
-          const fields = Object.entries(parsed).filter(([key]) => key !== 'TransactionType' && key !== 'Flags').slice(0, 2);
+          const fields = Object.entries(parsed)
+               .filter(([key]) => key !== 'TransactionType' && key !== 'Flags')
+               .slice(0, 2);
           return fields.map(([key, value]) => `${key}: ${typeof value === 'object' && value !== null ? JSON.stringify(value) : String(value)}`).join(' · ') || 'No operation fields yet';
      }
 

@@ -6,9 +6,7 @@ import { SponsorshipRequirementInfoComponent } from './sponsorship-requirement-i
 describe('SponsorshipRequirementInfoComponent', () => {
      it('creates with theme and expand state', () => {
           TestBed.configureTestingModule({
-               providers: [
-                    { provide: ThemeService, useValue: { darkMode$: new BehaviorSubject(false) } },
-               ],
+               providers: [{ provide: ThemeService, useValue: { darkMode$: new BehaviorSubject(false) } }],
           });
           const component = TestBed.runInInjectionContext(() => new SponsorshipRequirementInfoComponent());
           expect(component).toBeTruthy();

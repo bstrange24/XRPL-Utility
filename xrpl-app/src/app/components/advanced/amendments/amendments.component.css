@@ -130,7 +130,7 @@
      border-left: 3px solid #22c55e;
 } */
 
-.amendments-summary-card--enabled > span {
+.amendments-summary-card--enabled>span {
      color: #15803d;
 }
 
@@ -146,7 +146,7 @@
      border-left: 3px solid #f59e0b;
 } */
 
-.amendments-summary-card--disabled > span {
+.amendments-summary-card--disabled>span {
      color: #b45309;
 }
 
@@ -285,7 +285,7 @@
      border-bottom: 0;
 }
 
-.amendment-row > div {
+.amendment-row>div {
      min-width: 0;
 }
 
@@ -411,6 +411,7 @@
 }
 
 @media (max-width: 640px) {
+
      .amendments-toolbar,
      .amendments-network {
           align-items: flex-start;

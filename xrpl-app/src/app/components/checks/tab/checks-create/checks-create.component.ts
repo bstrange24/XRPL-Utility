@@ -158,7 +158,7 @@ export class ChecksCreateComponent implements OnDestroy {
           if (isValid || this.destinationInteracted()) {
                this.isDestinationValid.set(isValid);
           }
-         queueMicrotask(() => this.validationErrorsChange.emit(this.validationErrorMessages()));
+          queueMicrotask(() => this.validationErrorsChange.emit(this.validationErrorMessages()));
      }
 
      onCurrencyValidationChange(isValid: boolean) {
@@ -178,7 +178,7 @@ export class ChecksCreateComponent implements OnDestroy {
                this.destinationInteracted.set(false);
           }
           this.searchQueryChange.emit(query);
-         queueMicrotask(() => this.validationErrorsChange.emit(this.validationErrorMessages()));
+          queueMicrotask(() => this.validationErrorsChange.emit(this.validationErrorMessages()));
      }
 
      handleDestinationChange(item: any) {
@@ -250,7 +250,7 @@ export class ChecksCreateComponent implements OnDestroy {
      }
 
      canCreateCheck = computed(() => {
-          const destAddr = (this.destinationSearchQuery?.()?.trim() || this.destinationSearchValue() || this.selectedDestinationAddress?.() || '');
+          const destAddr = this.destinationSearchQuery?.()?.trim() || this.destinationSearchValue() || this.selectedDestinationAddress?.() || '';
           const amountStr = this.checksStoreService.amount()?.trim() ?? '';
 
           if (!destAddr || !this.isDestinationValid()) return false;
@@ -271,16 +271,16 @@ export class ChecksCreateComponent implements OnDestroy {
           const errors: string[] = [];
           const amountStr = this.checksStoreService.amount()?.trim() ?? '';
 
-           if (!this.isCurrencyValid()) {
-                errors.push('Currency code is invalid.');
-           }
+          if (!this.isCurrencyValid()) {
+               errors.push('Currency code is invalid.');
+          }
 
-           if (this.currencyStoreService.currency() !== 'XRP' && !this.isIssuerValid()) {
-                errors.push('Issuer address is invalid.');
-           }
+          if (this.currencyStoreService.currency() !== 'XRP' && !this.isIssuerValid()) {
+               errors.push('Issuer address is invalid.');
+          }
 
           // Destination
-          const destinationValue = (this.destinationSearchQuery?.()?.trim() || this.destinationSearchValue().trim());
+          const destinationValue = this.destinationSearchQuery?.()?.trim() || this.destinationSearchValue().trim();
           if (destinationValue && !this.isDestinationValid()) {
                errors.push('Destination address is invalid.');
           }

@@ -23,11 +23,12 @@ import { TxEnvironmentService } from '../../../../services/transaction-environme
 import { XrplCacheService } from '../../../../services/xrpl-cache/xrpl-cache.service';
 import { XrplDateService } from '../../../../core/xrpl-date.service';
 import { WalletManagerService } from '../../../../services/wallets/manager/wallet-manager.service';
+import { TransactionOptionsSectionComponent } from '../../../shared/transaction-options-section/transaction-options-section.component';
 
 @Component({
      selector: 'app-loan-set',
      standalone: true,
-     imports: [CommonModule, FormsModule, FocusBorderDirective, FieldHelperComponent, LucideAngularModule, NgIcon, SelectSearchDropdownComponent, InputIconsComponent],
+     imports: [CommonModule, FormsModule, FocusBorderDirective, FieldHelperComponent, LucideAngularModule, NgIcon, SelectSearchDropdownComponent, InputIconsComponent, TransactionOptionsSectionComponent],
      templateUrl: './loan-set.component.html',
      styleUrl: './loan-set.component.css',
      changeDetection: ChangeDetectionStrategy.OnPush,
@@ -63,6 +64,7 @@ export class LoanSetComponent {
      readonly principalHelperItems = AppConstants.LOAN_PRINCIPAL_HELPER_ITEMS || [];
      readonly counterpartyHelperItems = AppConstants.LOAN_COUNTERPARTY_HELPER_ITEMS || [];
      readonly dataHelperItems = AppConstants.LOAN_DATA_HELPER_ITEMS || [];
+     readonly optionalFieldsHelperItems = AppConstants.OPTIONAL_FIELDS_HELPER_ITEMS || [];
 
      // === TOUCHED/DIRTY STATE TRACKING ===
      private isBrokerIdTouched = signal(false);
@@ -79,6 +81,9 @@ export class LoanSetComponent {
      private lastCounterpartyAddress = '';
      counterpartySeedInput = signal('');
      private counterpartyCleared = false;
+     private readonly optionsHasError = signal(false);
+     private readonly optionsErrorMsg = signal('');
+     private readonly optionsErrors = signal<string[]>([]);
 
      // Inputs from parent
      readonly wantsOptions = input<boolean>(true);
@@ -104,6 +109,13 @@ export class LoanSetComponent {
      showPrincipalHelper = signal(false);
      showCounterpartyHelper = signal(false);
      showDataHelper = signal(false);
+     showOptionalFieldsHelper = signal(false);
+
+     permissionedDomainItems = input<SelectItem[]>([]);
+     selectedPermissionedDomainItem = computed(() => {
+          const domainId = this.vaultStoreService.domainId();
+          return this.permissionedDomainItems().find(item => item.id === domainId) ?? null;
+     });
 
      constructor() {
           effect(() => {
@@ -933,6 +945,16 @@ export class LoanSetComponent {
 
      toggleDataHelper() {
           this.showDataHelper.set(!this.showDataHelper());
+     }
+
+     toggleOptionalFieldsHelper() {
+          this.showOptionalFieldsHelper.update(v => !v);
+     }
+
+     onOptionsValidationChange(validation: { hasError: boolean; message: string; errors: string[] }) {
+          this.optionsHasError.set(validation.hasError);
+          this.optionsErrorMsg.set(validation.message || '');
+          this.optionsErrors.set(validation.errors || []);
      }
 
      // Reset validation state

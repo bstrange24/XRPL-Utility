@@ -72,7 +72,7 @@ describe('NftOffersComponent', () => {
      const fullEnvMock = {
           client: {} as any,
           wallet: mockWallet,
-          accountInfo: { result: { account_data: { Balance: '1000000000' } } },
+          accountInfo: { result: { account_data: { Balance: '100000000000' } } },
           accountObjects: { result: { account_objects: [] } },
           ledgerInfo: { currentRippleTime: Date.now() },
           nftSellOffersObject: { result: { offers: [{ amount: '1000000', flags: 1 }] } },

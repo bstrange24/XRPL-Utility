@@ -182,12 +182,8 @@ describe('DepositAuthComponent', () => {
           });
 
           it('should disable credential transaction inclusion when options are collapsed', () => {
-               accountConfiguratorStoreService.authorizeCredentials.set([
-                    { Credential: { Issuer: 'rIssuer', CredentialType: '4B594300' } },
-               ]);
-               accountConfiguratorStoreService.unauthorizeCredentials.set([
-                    { Credential: { Issuer: 'rIssuer2', CredentialType: '554B4743' } },
-               ]);
+               accountConfiguratorStoreService.authorizeCredentials.set([{ Credential: { Issuer: 'rIssuer', CredentialType: '4B594300' } }]);
+               accountConfiguratorStoreService.unauthorizeCredentials.set([{ Credential: { Issuer: 'rIssuer2', CredentialType: '554B4743' } }]);
 
                component.toggleCredentialOptions(false);
 
@@ -197,9 +193,7 @@ describe('DepositAuthComponent', () => {
           });
 
           it('should keep the address row and show credential status for existing authorize credentials', () => {
-               accountConfiguratorStoreService.authorizeCredentials.set([
-                    { Credential: { Issuer: 'rIssuer', CredentialType: '4B594300' } },
-               ]);
+               accountConfiguratorStoreService.authorizeCredentials.set([{ Credential: { Issuer: 'rIssuer', CredentialType: '4B594300' } }]);
                accountConfiguratorStoreService.depositAuthAddresses.set([{ account: '' }]);
                fixture.detectChanges();
 
@@ -209,12 +203,8 @@ describe('DepositAuthComponent', () => {
 
           it('should render Configure Credential IDs and expose authorize and unauthorize credential controls', () => {
                txUiService.wantsOptions.set(true);
-               accountConfiguratorStoreService.authorizeCredentials.set([
-                    { Credential: { Issuer: 'rIssuer', CredentialType: '4B594300' } },
-               ]);
-               accountConfiguratorStoreService.unauthorizeCredentials.set([
-                    { Credential: { Issuer: 'rIssuer2', CredentialType: '554B4743' } },
-               ]);
+               accountConfiguratorStoreService.authorizeCredentials.set([{ Credential: { Issuer: 'rIssuer', CredentialType: '4B594300' } }]);
+               accountConfiguratorStoreService.unauthorizeCredentials.set([{ Credential: { Issuer: 'rIssuer2', CredentialType: '554B4743' } }]);
                fixture.detectChanges();
 
                expect(fixture.nativeElement.textContent).toContain("Configure Credential ID's");
@@ -312,22 +302,15 @@ describe('DepositAuthComponent', () => {
                expect(component.touchedFields().size).toBe(0);
           });
 
-           it('should preserve ledger-existing Deposit Authorization addresses when clear fields is used', () => {
-                accountConfiguratorStoreService.existingDepositAuthAddresses.set(['rExisting1', 'rExisting2']);
-                accountConfiguratorStoreService.depositAuthAddresses.set([
-                     { account: 'rExisting1' },
-                     { account: 'rExisting2' },
-                     { account: 'rUnsaved' },
-                ]);
-                accountConfiguratorStoreService.setField = jasmine.createSpy('setField');
+          it('should preserve ledger-existing Deposit Authorization addresses when clear fields is used', () => {
+               accountConfiguratorStoreService.existingDepositAuthAddresses.set(['rExisting1', 'rExisting2']);
+               accountConfiguratorStoreService.depositAuthAddresses.set([{ account: 'rExisting1' }, { account: 'rExisting2' }, { account: 'rUnsaved' }]);
+               accountConfiguratorStoreService.setField = jasmine.createSpy('setField');
 
-                component.clearFields();
+               component.clearFields();
 
-                expect(accountConfiguratorStoreService.setField).toHaveBeenCalledWith('depositAuthAddresses', [
-                     { account: 'rExisting1' },
-                     { account: 'rExisting2' },
-                ]);
-           });
+               expect(accountConfiguratorStoreService.setField).toHaveBeenCalledWith('depositAuthAddresses', [{ account: 'rExisting1' }, { account: 'rExisting2' }]);
+          });
 
           it('should compute address validation and duplicate states', () => {
                const address = 'rHb9CJAWyB4rj91VRWn96DkukG4bwdtyTh';

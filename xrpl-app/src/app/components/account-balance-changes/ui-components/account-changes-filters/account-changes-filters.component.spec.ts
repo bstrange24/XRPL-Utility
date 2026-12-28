@@ -471,12 +471,12 @@ describe('AccountChangesFiltersComponent', () => {
           it('should render the load more button only when hasMoreData is true', () => {
                store.hasMoreData.set(true);
                fixture.detectChanges();
-               const buttons = (Array.from(fixture.nativeElement.querySelectorAll('button')) as HTMLButtonElement[]) as HTMLButtonElement[];
+               const buttons = Array.from(fixture.nativeElement.querySelectorAll('button')) as HTMLButtonElement[] as HTMLButtonElement[];
                expect(buttons.some(b => b.textContent?.includes('Load more history'))).toBeTrue();
 
                store.hasMoreData.set(false);
                fixture.detectChanges();
-               const buttonsAfter = (Array.from(fixture.nativeElement.querySelectorAll('button')) as HTMLButtonElement[]) as HTMLButtonElement[];
+               const buttonsAfter = Array.from(fixture.nativeElement.querySelectorAll('button')) as HTMLButtonElement[] as HTMLButtonElement[];
                expect(buttonsAfter.some(b => b.textContent?.includes('Load more history'))).toBeFalse();
           });
 
@@ -485,7 +485,7 @@ describe('AccountChangesFiltersComponent', () => {
                fixture.detectChanges();
                spyOn(component.loadMore, 'emit');
 
-               const btn: HTMLButtonElement = ((Array.from(fixture.nativeElement.querySelectorAll('button')) as HTMLButtonElement[]) as HTMLButtonElement[]).find(b => b.textContent?.includes('Load more history')) as HTMLButtonElement;
+               const btn: HTMLButtonElement = (Array.from(fixture.nativeElement.querySelectorAll('button')) as HTMLButtonElement[] as HTMLButtonElement[]).find(b => b.textContent?.includes('Load more history')) as HTMLButtonElement;
                btn.click();
 
                expect(component.loadMore.emit).toHaveBeenCalled();
@@ -496,7 +496,7 @@ describe('AccountChangesFiltersComponent', () => {
                store.loadingMore.set(true);
                fixture.detectChanges();
 
-               const btn: HTMLButtonElement = ((Array.from(fixture.nativeElement.querySelectorAll('button')) as HTMLButtonElement[]) as HTMLButtonElement[]).find(b => b.textContent?.includes('Loading')) as HTMLButtonElement;
+               const btn: HTMLButtonElement = (Array.from(fixture.nativeElement.querySelectorAll('button')) as HTMLButtonElement[] as HTMLButtonElement[]).find(b => b.textContent?.includes('Loading')) as HTMLButtonElement;
                expect(btn.disabled).toBeTrue();
           });
 
@@ -504,7 +504,7 @@ describe('AccountChangesFiltersComponent', () => {
                fixture.detectChanges();
                spyOn(component, 'onRefresh');
 
-               const btn: HTMLButtonElement = ((Array.from(fixture.nativeElement.querySelectorAll('button')) as HTMLButtonElement[]) as HTMLButtonElement[]).find(b => b.textContent?.trim() === 'Refresh') as HTMLButtonElement;
+               const btn: HTMLButtonElement = (Array.from(fixture.nativeElement.querySelectorAll('button')) as HTMLButtonElement[] as HTMLButtonElement[]).find(b => b.textContent?.trim() === 'Refresh') as HTMLButtonElement;
                btn.click();
 
                expect(component.onRefresh).toHaveBeenCalled();
@@ -514,14 +514,14 @@ describe('AccountChangesFiltersComponent', () => {
                store.loadingInitial.set(true);
                fixture.detectChanges();
 
-               const btn: HTMLButtonElement = ((Array.from(fixture.nativeElement.querySelectorAll('button')) as HTMLButtonElement[]) as HTMLButtonElement[]).find(b => b.textContent?.includes('Loading')) as HTMLButtonElement;
+               const btn: HTMLButtonElement = (Array.from(fixture.nativeElement.querySelectorAll('button')) as HTMLButtonElement[] as HTMLButtonElement[]).find(b => b.textContent?.includes('Loading')) as HTMLButtonElement;
                expect(btn.disabled).toBeTrue();
           });
 
           it('should disable clear all button when there are no active filters', () => {
                fixture.detectChanges();
 
-               const btn: HTMLButtonElement = ((Array.from(fixture.nativeElement.querySelectorAll('button')) as HTMLButtonElement[]) as HTMLButtonElement[]).find(b => b.textContent?.trim() === 'Clear All Fields') as HTMLButtonElement;
+               const btn: HTMLButtonElement = (Array.from(fixture.nativeElement.querySelectorAll('button')) as HTMLButtonElement[] as HTMLButtonElement[]).find(b => b.textContent?.trim() === 'Clear All Fields') as HTMLButtonElement;
                expect(btn.disabled).toBeTrue();
           });
 
@@ -529,7 +529,7 @@ describe('AccountChangesFiltersComponent', () => {
                store.filterValue.set('abc');
                fixture.detectChanges();
 
-               const btn: HTMLButtonElement = ((Array.from(fixture.nativeElement.querySelectorAll('button')) as HTMLButtonElement[]) as HTMLButtonElement[]).find(b => b.textContent?.trim() === 'Clear All Fields') as HTMLButtonElement;
+               const btn: HTMLButtonElement = (Array.from(fixture.nativeElement.querySelectorAll('button')) as HTMLButtonElement[] as HTMLButtonElement[]).find(b => b.textContent?.trim() === 'Clear All Fields') as HTMLButtonElement;
                expect(btn.disabled).toBeFalse();
           });
 
@@ -538,7 +538,7 @@ describe('AccountChangesFiltersComponent', () => {
                fixture.detectChanges();
                spyOn(component, 'clearAll');
 
-               const btn: HTMLButtonElement = ((Array.from(fixture.nativeElement.querySelectorAll('button')) as HTMLButtonElement[]) as HTMLButtonElement[]).find(b => b.textContent?.trim() === 'Clear All Fields') as HTMLButtonElement;
+               const btn: HTMLButtonElement = (Array.from(fixture.nativeElement.querySelectorAll('button')) as HTMLButtonElement[] as HTMLButtonElement[]).find(b => b.textContent?.trim() === 'Clear All Fields') as HTMLButtonElement;
                btn.click();
 
                expect(component.clearAll).toHaveBeenCalled();

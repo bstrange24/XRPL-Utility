@@ -6,16 +6,16 @@
      border-color: #334155 !important;
 }
 
-:host-context(.dark) > div,
-:host-context(.dark) > div.rounded-2xl,
+:host-context(.dark)>div,
+:host-context(.dark)>div.rounded-2xl,
 :host-context(.dark) [class*='rounded-2xl'][class*='bg-white'] {
      background: #111827 !important;
      border-color: #334155 !important;
 }
 
-:host-context(.dark) > .transaction-options-section-panel,
-:host-context(.dark) > .transaction-options-section-panel > div,
-:host-context(.dark) > .transaction-options-section-panel [class*='rounded-2xl'] {
+:host-context(.dark)>.transaction-options-section-panel,
+:host-context(.dark)>.transaction-options-section-panel>div,
+:host-context(.dark)>.transaction-options-section-panel [class*='rounded-2xl'] {
      background: #111827 !important;
      border-color: #334155 !important;
 }
@@ -34,7 +34,7 @@
      box-shadow: none;
 }
 
-:host .transaction-options-section-panel > [class*='rounded-2xl'] {
+:host .transaction-options-section-panel>[class*='rounded-2xl'] {
      margin: 0;
      /* padding: 1rem 0.25rem; */
      padding-bottom: 1rem;
@@ -69,7 +69,7 @@
 }
 
 :host-context(.dark) .transaction-options-section-panel,
-:host-context(.dark) .transaction-options-section-panel > [class*='rounded-2xl'] {
+:host-context(.dark) .transaction-options-section-panel>[class*='rounded-2xl'] {
      background: transparent !important;
      border-color: var(--dark-border);
 }
@@ -319,7 +319,11 @@ html.dark body app-transaction-options-section .deposit-auth-mode-toggle button.
 .deposit-auth-credential-row {
      display: grid;
      gap: 0.75rem;
-     padding: 0.75rem 0;
+     /* padding: 0.75rem 0; */
+     padding-top: 0.75rem;
+     padding-bottom: 0.75rem;
+     padding-right: 6px;
+     padding-left: 6px;
      margin-bottom: 0.75rem;
      border: 0;
      border-top: 1px solid var(--option-border);
@@ -332,8 +336,8 @@ html.dark body app-transaction-options-section .deposit-auth-mode-toggle button.
      }
 }
 
-.deposit-auth-credential-column > .btn-green,
-.deposit-auth-credential-column > .btn-red {
+.deposit-auth-credential-column>.btn-green,
+.deposit-auth-credential-column>.btn-red {
      width: 100%;
      margin-top: 0.25rem;
 }
@@ -341,6 +345,10 @@ html.dark body app-transaction-options-section .deposit-auth-mode-toggle button.
 .deposit-auth-action-row {
      display: grid;
      grid-template-columns: 1fr;
+     padding-top: 0;
+     padding-bottom: 0;
+     padding-right: 6px;
+     padding-left: 6px;
      gap: 0.75rem;
      margin-top: 0.1rem;
 }
@@ -349,7 +357,7 @@ html.dark body app-transaction-options-section .deposit-auth-mode-toggle button.
      grid-template-columns: repeat(2, minmax(0, 1fr));
 }
 
-.deposit-auth-action-row > .btn-blue-small {
+.deposit-auth-action-row>.btn-blue-small {
      width: 100%;
      height: 42px;
      border-radius: 9px;
@@ -357,17 +365,18 @@ html.dark body app-transaction-options-section .deposit-auth-mode-toggle button.
      font-weight: 600;
 }
 
-.deposit-auth-action-row > .btn-green,
-.deposit-auth-action-row > .btn-red {
+.deposit-auth-action-row>.btn-green,
+.deposit-auth-action-row>.btn-red {
      width: 100%;
      height: 42px;
      margin-top: 0;
 }
 
 @media (max-width: 639px) {
-     .deposit-auth-action-row > .btn-blue-small,
-     .deposit-auth-action-row > .btn-green,
-     .deposit-auth-action-row > .btn-red {
+
+     .deposit-auth-action-row>.btn-blue-small,
+     .deposit-auth-action-row>.btn-green,
+     .deposit-auth-action-row>.btn-red {
           width: 100%;
      }
 }
@@ -451,7 +460,7 @@ html.dark body .credential-id-row .btn-icon.btn-secondary {
           margin-bottom: 0.75rem;
      }
 
-     .deposit-auth-credential-list .deposit-auth-credential-row > :first-child {
+     .deposit-auth-credential-list .deposit-auth-credential-row> :first-child {
           grid-column: 1 / -1;
      }
 

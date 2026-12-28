@@ -127,30 +127,30 @@ html body app-fund-wallets .fund-wallets-recipients {
      cursor: not-allowed;
 }
 
-:host .fund-wallets-recipients-toolbar > button.btn-ghost:first-child {
+:host .fund-wallets-recipients-toolbar>button.btn-ghost:first-child {
      background: #fff !important;
      background-color: #fff !important;
      border-color: #16a34a !important;
      color: #15803d !important;
 }
 
-:host .fund-wallets-recipients-toolbar > button.btn-ghost:first-child:hover,
-:host .fund-wallets-recipients-toolbar > button.btn-ghost:first-child:active {
+:host .fund-wallets-recipients-toolbar>button.btn-ghost:first-child:hover,
+:host .fund-wallets-recipients-toolbar>button.btn-ghost:first-child:active {
      background: #f0fdf4 !important;
      background-color: #f0fdf4 !important;
      border-color: #15803d !important;
      color: #166534 !important;
 }
 
-:host-context(.dark) .fund-wallets-recipients-toolbar > button.btn-ghost:first-child {
+:host-context(.dark) .fund-wallets-recipients-toolbar>button.btn-ghost:first-child {
      background: #14532d !important;
      background-color: #14532d !important;
      border-color: #22c55e !important;
      color: #fff !important;
 }
 
-:host-context(.dark) .fund-wallets-recipients-toolbar > button.btn-ghost:first-child:hover,
-:host-context(.dark) .fund-wallets-recipients-toolbar > button.btn-ghost:first-child:active {
+:host-context(.dark) .fund-wallets-recipients-toolbar>button.btn-ghost:first-child:hover,
+:host-context(.dark) .fund-wallets-recipients-toolbar>button.btn-ghost:first-child:active {
      background: #166534 !important;
      background-color: #166534 !important;
      border-color: #22c55e !important;
@@ -231,9 +231,9 @@ html.dark body app-fund-wallets .btn-ghost {
 :host-context(.dark) .fund-wallets-page .btn-ghost:active,
 html.dark body app-fund-wallets .btn-ghost:hover,
 html.dark body app-fund-wallets .btn-ghost:active,
-:host-context(.dark) .fund-wallets-recipients-toolbar > button.btn-ghost:first-child,
-:host-context(.dark) .fund-wallets-recipients-toolbar > button.btn-ghost:first-child:hover,
-:host-context(.dark) .fund-wallets-recipients-toolbar > button.btn-ghost:first-child:active {
+:host-context(.dark) .fund-wallets-recipients-toolbar>button.btn-ghost:first-child,
+:host-context(.dark) .fund-wallets-recipients-toolbar>button.btn-ghost:first-child:hover,
+:host-context(.dark) .fund-wallets-recipients-toolbar>button.btn-ghost:first-child:active {
      border-color: var(--dark-border-strong) !important;
 }
 
@@ -275,7 +275,7 @@ html.dark body app-fund-wallets .btn-ghost:active,
      background: transparent !important;
 }
 
-.fund-wallets-run > .btn-ghost {
+.fund-wallets-run>.btn-ghost {
      margin-left: auto;
 }
 
@@ -667,8 +667,8 @@ html.dark body app-fund-wallets .btn-ghost:active,
      background: color-mix(in srgb, #22c55e 12%, var(--dark-surface, var(--bg-primary)));
 }
 
-html.dark body app-fund-wallets .fund-wallets-recipients-toolbar > button.btn-ghost:first-child,
-html.dark body app-fund-wallets .fund-wallets-recipients-toolbar > button.btn-ghost:first-child:hover,
-html.dark body app-fund-wallets .fund-wallets-recipients-toolbar > button.btn-ghost:first-child:active {
+html.dark body app-fund-wallets .fund-wallets-recipients-toolbar>button.btn-ghost:first-child,
+html.dark body app-fund-wallets .fund-wallets-recipients-toolbar>button.btn-ghost:first-child:hover,
+html.dark body app-fund-wallets .fund-wallets-recipients-toolbar>button.btn-ghost:first-child:active {
      border-color: #22c55e !important;
 }

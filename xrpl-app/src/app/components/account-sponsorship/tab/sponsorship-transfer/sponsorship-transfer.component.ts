@@ -44,24 +44,24 @@ export class SponsorshipTransferComponent {
 
      readonly sponsorWalletItems = computed<SelectItem[]>(() => {
           const currentAddress = this.walletManagerService.selectedWallet()?.classicAddress;
-           const walletItems = this.walletManagerService.wallets().map(wallet => ({
-                id: wallet.classicAddress,
-                display: wallet.name || 'Wallet',
-                secondary: wallet.classicAddress,
-                isCurrentAccount: wallet.classicAddress === currentAddress,
-           }));
-           const customItems = this.transactionDropdownService.customDestinations().map(destination => ({
-                id: destination.address,
-                display: destination.name || 'Custom Wallet',
-                secondary: destination.address,
-                isCurrentAccount: destination.address === currentAddress,
-           }));
-           const itemsByAddress = new Map<string, SelectItem>();
-           walletItems.forEach(item => itemsByAddress.set(item.id, item));
-           customItems.forEach(item => {
-                if (!itemsByAddress.has(item.id)) itemsByAddress.set(item.id, item);
-           });
-           return Array.from(itemsByAddress.values());
+          const walletItems = this.walletManagerService.wallets().map(wallet => ({
+               id: wallet.classicAddress,
+               display: wallet.name || 'Wallet',
+               secondary: wallet.classicAddress,
+               isCurrentAccount: wallet.classicAddress === currentAddress,
+          }));
+          const customItems = this.transactionDropdownService.customDestinations().map(destination => ({
+               id: destination.address,
+               display: destination.name || 'Custom Wallet',
+               secondary: destination.address,
+               isCurrentAccount: destination.address === currentAddress,
+          }));
+          const itemsByAddress = new Map<string, SelectItem>();
+          walletItems.forEach(item => itemsByAddress.set(item.id, item));
+          customItems.forEach(item => {
+               if (!itemsByAddress.has(item.id)) itemsByAddress.set(item.id, item);
+          });
+          return Array.from(itemsByAddress.values());
      });
 
      readonly selectedSponsorWalletItem = computed(() => {
@@ -76,7 +76,8 @@ export class SponsorshipTransferComponent {
      });
 
      readonly objectIdItems = computed<SelectItem[]>(() =>
-          this.store.accountObjects()
+          this.store
+               .accountObjects()
                .filter((object: any) => typeof object.index === 'string' && object.index.trim() && object.LedgerEntryType !== 'Sponsorship')
                .map((object: any) => {
                     const type = typeof object.LedgerEntryType === 'string' ? object.LedgerEntryType : 'Ledger Object';

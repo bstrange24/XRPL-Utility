@@ -147,20 +147,28 @@ export class DepositAuthComponent {
 
      private hasValidAuthorizeCredentials(): boolean {
           const credentials = this.accountConfiguratorStoreService.authorizeCredentials();
-          return credentials.length > 0 && credentials.length <= 8 && credentials.every((credential: xrpl.AuthorizeCredential) => {
-               const issuer = credential.Credential.Issuer?.trim();
-               const type = credential.Credential.CredentialType?.trim();
-               return !!issuer && xrpl.isValidAddress(issuer) && !!type && /^[A-Fa-f0-9]{1,64}$/.test(type);
-          });
+          return (
+               credentials.length > 0 &&
+               credentials.length <= 8 &&
+               credentials.every((credential: xrpl.AuthorizeCredential) => {
+                    const issuer = credential.Credential.Issuer?.trim();
+                    const type = credential.Credential.CredentialType?.trim();
+                    return !!issuer && xrpl.isValidAddress(issuer) && !!type && /^[A-Fa-f0-9]{1,64}$/.test(type);
+               })
+          );
      }
 
      private hasValidUnauthorizeCredentials(): boolean {
           const credentials = this.accountConfiguratorStoreService.unauthorizeCredentials();
-          return credentials.length > 0 && credentials.length <= 8 && credentials.every((credential: xrpl.AuthorizeCredential) => {
-               const issuer = credential.Credential.Issuer?.trim();
-               const type = credential.Credential.CredentialType?.trim();
-               return !!issuer && xrpl.isValidAddress(issuer) && !!type && /^[A-Fa-f0-9]{1,64}$/.test(type);
-          });
+          return (
+               credentials.length > 0 &&
+               credentials.length <= 8 &&
+               credentials.every((credential: xrpl.AuthorizeCredential) => {
+                    const issuer = credential.Credential.Issuer?.trim();
+                    const type = credential.Credential.CredentialType?.trim();
+                    return !!issuer && xrpl.isValidAddress(issuer) && !!type && /^[A-Fa-f0-9]{1,64}$/.test(type);
+               })
+          );
      }
 
      // Combined validation for Set Deposit Auth button
@@ -248,12 +256,7 @@ export class DepositAuthComponent {
 
      clearFields() {
           const existingAddresses = this.accountConfiguratorStoreService.existingDepositAuthAddresses();
-          this.accountConfiguratorStoreService.setField(
-               'depositAuthAddresses',
-               existingAddresses.length > 0
-                    ? existingAddresses.map(account => ({ account }))
-                    : [{ account: '' }]
-          );
+          this.accountConfiguratorStoreService.setField('depositAuthAddresses', existingAddresses.length > 0 ? existingAddresses.map(account => ({ account })) : [{ account: '' }]);
           this.accountConfiguratorStoreService.setField('authorizeCredentialDrafts', []);
           this.accountConfiguratorStoreService.setField('unauthorizeCredentials', []);
           this.hasUserInteracted.set(false);

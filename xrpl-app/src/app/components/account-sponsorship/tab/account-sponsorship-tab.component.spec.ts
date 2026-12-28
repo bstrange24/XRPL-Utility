@@ -145,12 +145,11 @@ describe('Account sponsorship tab components', () => {
           expect(component.objectIdItems()).toEqual([]);
           walletManager.selectedWallet.set({ classicAddress: 'rSponsor' });
           walletManager.wallets.set([{ classicAddress: 'rSponsor', name: 'Wallet' }]);
-          transactionDropdown.customDestinations.set([{ address: 'rSponsor', name: 'Duplicate' }, { address: 'rCustom', name: 'Custom' }]);
-          store.accountObjects.set([
-               { LedgerEntryType: 'Ticket', index: 'A'.repeat(64) },
-               { LedgerEntryType: 'Sponsorship', index: 'B'.repeat(64) },
-               { LedgerEntryType: 'Offer' },
-          ] as any);
+          transactionDropdown.customDestinations.set([
+               { address: 'rSponsor', name: 'Duplicate' },
+               { address: 'rCustom', name: 'Custom' },
+          ]);
+          store.accountObjects.set([{ LedgerEntryType: 'Ticket', index: 'A'.repeat(64) }, { LedgerEntryType: 'Sponsorship', index: 'B'.repeat(64) }, { LedgerEntryType: 'Offer' }] as any);
           store.objectId.set('C'.repeat(64));
           expect(component.sponsorWalletItems().length).toBe(2);
           expect(component.objectIdItems().length).toBe(1);
@@ -202,10 +201,14 @@ describe('Account sponsorship tab components', () => {
           component.goToSignTransactions();
           expect(component.showSignedTxJson()).toBeTrue();
           walletManager.getSelectedWallet.and.returnValue({ classicAddress: 'rSponsor' });
-          cosignOrchestrator.validateSponsorTransactionInput.and.callFake(() => { throw new Error('Invalid sponsor transaction'); });
+          cosignOrchestrator.validateSponsorTransactionInput.and.callFake(() => {
+               throw new Error('Invalid sponsor transaction');
+          });
           component.updateInput('{}');
           expect(store.cosignValidationError()).toBe('Invalid sponsor transaction');
-          cosignOrchestrator.validateSponsorTransactionInput.and.callFake(() => { throw 'invalid'; });
+          cosignOrchestrator.validateSponsorTransactionInput.and.callFake(() => {
+               throw 'invalid';
+          });
           component.updateInput('{}');
           expect(store.cosignValidationError()).toBe('The transaction is invalid.');
           signValidator.isValidBlob.and.returnValue(false);

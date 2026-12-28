@@ -58,8 +58,12 @@ export class XrplHexVisualizerComponent {
           }
           const printable = text.replace(/\0/g, '').trim();
           const utf8 = text;
-          const binary = Array.from(bytes).map(byte => byte.toString(2).padStart(8, '0')).join(' ');
-          const decimal = Array.from(bytes).map(byte => byte.toString(10)).join(' ');
+          const binary = Array.from(bytes)
+               .map(byte => byte.toString(2).padStart(8, '0'))
+               .join(' ');
+          const decimal = Array.from(bytes)
+               .map(byte => byte.toString(10))
+               .join(' ');
           let base64 = '';
           try {
                base64 = btoa(String.fromCharCode(...bytes));

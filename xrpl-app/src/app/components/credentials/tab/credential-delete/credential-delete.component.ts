@@ -51,7 +51,7 @@ export class CredentialDeleteComponent {
      showCredentialSubjectHelper = signal(false);
      showCredentialIdHelper = signal(false);
      hasUserInteracted = signal(false);
-     validationErrorMessages = computed(() => this.hasUserInteracted() && !this.credentialStore.credentialID() ? ['Credential selection is required.'] : []);
+     validationErrorMessages = computed(() => (this.hasUserInteracted() && !this.credentialStore.credentialID() ? ['Credential selection is required.'] : []));
 
      constructor() {
           effect(() => {

@@ -26,7 +26,7 @@ describe('AccountDeleteViewModelService', () => {
           result: {
                account_data: {
                     Account: 'rTestWallet',
-                    Balance: '1000000000',
+                    Balance: '100000000000',
                     OwnerCount: 5,
                     Sequence: 100,
                     RegularKey: 'rRegularKey',
@@ -59,7 +59,7 @@ describe('AccountDeleteViewModelService', () => {
           accountDeleteStoreServiceMock.accountInfo.set({
                result: {
                     account_data: {
-                         Balance: '1000000000',
+                         Balance: '100000000000',
                          OwnerCount: 0,
                          Sequence: 1,
                     },
@@ -977,7 +977,7 @@ describe('AccountDeleteViewModelService', () => {
                accountDeleteStoreServiceMock.accountInfo.set({
                     result: {
                          account_data: {
-                              Balance: '1000000000',
+                              Balance: '100000000000',
                               Sequence: 1,
                               OwnerCount: 0,
                          },

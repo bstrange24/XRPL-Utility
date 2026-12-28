@@ -653,7 +653,7 @@ export class AccountSetFormatter extends BaseTransactionFormatter {
                details.push({ label: 'Message Key', value: this.getDisplayAddress(tx.MessageKey), icon: '🔑' });
           }
           if (tx.TransferRate !== undefined) {
-               const rate = tx.TransferRate === 0 ? '0%' : `${(tx.TransferRate / 1000000000 - 1) * 100}%`;
+               const rate = tx.TransferRate === 0 ? '0%' : `${(tx.TransferRate / 100000000000 - 1) * 100}%`;
                details.push({ label: 'Transfer Rate', value: rate, icon: '💱' });
           }
           if (tx.TickSize !== undefined) {

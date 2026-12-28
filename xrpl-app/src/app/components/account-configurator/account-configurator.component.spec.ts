@@ -470,8 +470,8 @@ describe('AccountConfiguratorComponent', () => {
 
                await (component as any).onSelectedWalletIndexChange();
 
-              expect(rightPanelService.resetFilters).toHaveBeenCalled();
-              expect(component.getAccountDetails).toHaveBeenCalled();
+               expect(rightPanelService.resetFilters).toHaveBeenCalled();
+               expect(component.getAccountDetails).toHaveBeenCalled();
           });
      });
 

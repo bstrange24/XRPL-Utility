@@ -1,9 +1,9 @@
-:host-context(.dark) .amm-deposit-option:has(input:checked) > .flex-1,
-:host-context(.dark) .amm-deposit-option:has(input:checked):hover > .flex-1,
-:host-context(.dark) .amm-deposit-option:has(input:checked) > .flex-1 > div,
-:host-context(.dark) .amm-deposit-option:has(input:checked):hover > .flex-1 > div,
-:host-context(.dark) .amm-deposit-option:has(input:checked) > .flex-1 > p,
-:host-context(.dark) .amm-deposit-option:has(input:checked):hover > .flex-1 > p {
+:host-context(.dark) .amm-deposit-option:has(input:checked)>.flex-1,
+:host-context(.dark) .amm-deposit-option:has(input:checked):hover>.flex-1,
+:host-context(.dark) .amm-deposit-option:has(input:checked)>.flex-1>div,
+:host-context(.dark) .amm-deposit-option:has(input:checked):hover>.flex-1>div,
+:host-context(.dark) .amm-deposit-option:has(input:checked)>.flex-1>p,
+:host-context(.dark) .amm-deposit-option:has(input:checked):hover>.flex-1>p {
      background: transparent !important;
      background-color: transparent !important;
      border: 0 !important;

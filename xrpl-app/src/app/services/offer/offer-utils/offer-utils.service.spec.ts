@@ -37,7 +37,7 @@ class MockUtilsService {
      encodeIfNeeded = jasmine.createSpy().and.callFake((code: string) => code);
      decodeIfNeeded = jasmine.createSpy().and.callFake((code: string) => code);
      encodeCurrencyCode = jasmine.createSpy().and.callFake((code: string) => code);
-     normalizeAmount = jasmine.createSpy().and.callFake((amount: any) => (typeof amount === 'string' && /^\d+$/.test(amount) ? String(xrpl.dropsToXrp(amount)) : typeof amount === 'string' ? amount : amount?.value ?? '0'));
+     normalizeAmount = jasmine.createSpy().and.callFake((amount: any) => (typeof amount === 'string' && /^\d+$/.test(amount) ? String(xrpl.dropsToXrp(amount)) : typeof amount === 'string' ? amount : (amount?.value ?? '0')));
      roundAmount = jasmine.createSpy().and.callFake((amount: number) => amount.toFixed(6));
 }
 
@@ -142,7 +142,7 @@ describe('OfferUtilsService', () => {
 
           it('should return "btn-blue" when activeTab is getOrderBook', () => {
                offerTransactionViewModelService.activeTab.and.returnValue('getOrderBook');
-              expect(service.actionButtonClass()).toBe('btn-blue');
+               expect(service.actionButtonClass()).toBe('btn-blue');
           });
 
           it('should return "btn-red" when activeTab is cancelOffer', () => {
@@ -283,10 +283,7 @@ describe('OfferUtilsService', () => {
           it('should filter and map existing offers correctly', () => {
                const result = service.getExistingOffers(mockAccountObjects, classicAddress);
 
-               expect(offerStoreService.setField).toHaveBeenCalledWith('existingOffers', jasmine.arrayContaining([
-                    jasmine.objectContaining({ Sequence: 1 }),
-                    jasmine.objectContaining({ Sequence: 2 }),
-               ]));
+               expect(offerStoreService.setField).toHaveBeenCalledWith('existingOffers', jasmine.arrayContaining([jasmine.objectContaining({ Sequence: 1 }), jasmine.objectContaining({ Sequence: 2 })]));
                expect(offerStoreService.setField).toHaveBeenCalledWith('existingOffers', jasmine.any(Array));
                expect(result.length).toBe(2);
                expect(result[0].Sequence).toBe(1);
@@ -481,7 +478,7 @@ describe('OfferUtilsService', () => {
                xrplService.getAMMInfo.and.resolveTo({
                     result: {
                          amm: {
-                              amount: '1000000000',
+                              amount: '100000000000',
                               amount2: { currency: 'BOB', issuer: 'rIssuerAddress', value: '100' },
                               trading_fee: 300,
                          },
@@ -578,7 +575,7 @@ describe('OfferUtilsService', () => {
                xrplService.getAMMInfo.and.resolveTo({
                     result: {
                          amm: {
-                              amount: '1000000000',
+                              amount: '100000000000',
                               amount2: { currency: 'BOB', issuer: 'rIssuerAddress', value: '100' },
                               trading_fee: 300,
                          },
@@ -610,10 +607,7 @@ describe('OfferUtilsService', () => {
                offerStoreService.weSpendCurrency.and.returnValue('');
                await service.fetchOrderBook(mockClient, mockWallet);
 
-               expect(offerStoreService.setField).toHaveBeenCalledWith(
-                    'orderBookStats',
-                    jasmine.objectContaining({ spread: 'N/A', spreadPercent: 'N/A' })
-               );
+               expect(offerStoreService.setField).toHaveBeenCalledWith('orderBookStats', jasmine.objectContaining({ spread: 'N/A', spreadPercent: 'N/A' }));
           });
 
           it('should handle AMM info rejection gracefully', async () => {

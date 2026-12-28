@@ -45,10 +45,12 @@ describe('CreateLiquidityComponent', () => {
           component.sell = true;
           component.offerFlag = 'hybrid';
           component.domainId = 'ABCDEF1234';
-          const fetchSpy = spyOn(window, 'fetch').and.resolveTo(new Response(JSON.stringify({ error: 'stop' }), {
-               status: 500,
-               headers: { 'Content-Type': 'application/json' },
-          }));
+          const fetchSpy = spyOn(window, 'fetch').and.resolveTo(
+               new Response(JSON.stringify({ error: 'stop' }), {
+                    status: 500,
+                    headers: { 'Content-Type': 'application/json' },
+               })
+          );
 
           await component.run();
 
@@ -123,36 +125,36 @@ describe('CreateLiquidityComponent', () => {
           expect(component.recipients).toEqual([]);
      });
 
-      it('should set and clear each role seed independently', () => {
-           component.onBuyerSeedSelected({ id: 'buyerSeed', display: 'Buyer Wallet' });
-           component.onSellerSeedSelected({ id: 'sellerSeed', display: 'Seller Wallet' });
-           component.onIssuerSeedSelected({ id: 'issuerSeed', display: 'Issuer Wallet' });
+     it('should set and clear each role seed independently', () => {
+          component.onBuyerSeedSelected({ id: 'buyerSeed', display: 'Buyer Wallet' });
+          component.onSellerSeedSelected({ id: 'sellerSeed', display: 'Seller Wallet' });
+          component.onIssuerSeedSelected({ id: 'issuerSeed', display: 'Issuer Wallet' });
 
-           expect(component.buyerSeed()).toBe('buyerSeed');
-           expect(component.sellerSeed()).toBe('sellerSeed');
-           expect(component.issuerSeed()).toBe('issuerSeed');
-           expect(component.recipients).toEqual(['buyerSeed', 'sellerSeed', 'issuerSeed']);
+          expect(component.buyerSeed()).toBe('buyerSeed');
+          expect(component.sellerSeed()).toBe('sellerSeed');
+          expect(component.issuerSeed()).toBe('issuerSeed');
+          expect(component.recipients).toEqual(['buyerSeed', 'sellerSeed', 'issuerSeed']);
 
-           component.onSellerSeedSelected(null);
-           expect(component.sellerSeed()).toBe('');
-           expect(component.recipients).toEqual(['buyerSeed', 'issuerSeed']);
-      });
+          component.onSellerSeedSelected(null);
+          expect(component.sellerSeed()).toBe('');
+          expect(component.recipients).toEqual(['buyerSeed', 'issuerSeed']);
+     });
 
-       it('should accept manually entered seeds for each role', () => {
-           component.onBuyerSeedQueryChange('sBuyerManual');
-           component.onSellerSeedQueryChange('sSellerManual');
-           component.onIssuerSeedQueryChange('sIssuerManual');
+     it('should accept manually entered seeds for each role', () => {
+          component.onBuyerSeedQueryChange('sBuyerManual');
+          component.onSellerSeedQueryChange('sSellerManual');
+          component.onIssuerSeedQueryChange('sIssuerManual');
 
-           expect(component.buyerSeed()).toBe('sBuyerManual');
-           expect(component.sellerSeed()).toBe('sSellerManual');
-           expect(component.issuerSeed()).toBe('sIssuerManual');
-           expect(component.recipients).toEqual(['sBuyerManual', 'sSellerManual', 'sIssuerManual']);
-       });
+          expect(component.buyerSeed()).toBe('sBuyerManual');
+          expect(component.sellerSeed()).toBe('sSellerManual');
+          expect(component.issuerSeed()).toBe('sIssuerManual');
+          expect(component.recipients).toEqual(['sBuyerManual', 'sSellerManual', 'sIssuerManual']);
+     });
 
      it('should return the correct seed labels', () => {
-           expect(component.getSeedLabel(0)).toBe('Buyer Seed');
-           expect(component.getSeedLabel(1)).toBe('Seller Seed');
-           expect(component.getSeedLabel(2)).toBe('Issuer Seed');
+          expect(component.getSeedLabel(0)).toBe('Buyer Seed');
+          expect(component.getSeedLabel(1)).toBe('Seller Seed');
+          expect(component.getSeedLabel(2)).toBe('Issuer Seed');
           expect(component.getSeedLabel(3)).toBe('Seed 4');
      });
 
@@ -180,10 +182,12 @@ describe('CreateLiquidityComponent', () => {
           component.net = 'devnet';
           component.currency = 'USD';
           component.recipients = ['hot', 'warm', 'cold'];
-          spyOn(window, 'fetch').and.resolveTo(new Response(JSON.stringify({ error: 'Script failed' }), {
-               status: 500,
-               headers: { 'Content-Type': 'application/json' },
-          }));
+          spyOn(window, 'fetch').and.resolveTo(
+               new Response(JSON.stringify({ error: 'Script failed' }), {
+                    status: 500,
+                    headers: { 'Content-Type': 'application/json' },
+               })
+          );
           await component.run();
           expect(component.error()).toBe('Script failed');
           expect(component.running()).toBeFalse();
@@ -196,7 +200,7 @@ describe('CreateLiquidityComponent', () => {
           const chunks = [new TextEncoder().encode('data: {"type":"error","data":"Stream failed"}\n\ndata: {"type":"done","exitCode":0}\n\n')];
           let index = 0;
           const reader = {
-               read: jasmine.createSpy('read').and.callFake(async () => index < chunks.length ? { done: false, value: chunks[index++] } : { done: true, value: undefined }),
+               read: jasmine.createSpy('read').and.callFake(async () => (index < chunks.length ? { done: false, value: chunks[index++] } : { done: true, value: undefined })),
           };
           spyOn(window, 'fetch').and.resolveTo({ ok: true, body: { getReader: () => reader } } as any);
 
@@ -212,7 +216,7 @@ describe('CreateLiquidityComponent', () => {
           const chunk = new TextEncoder().encode('data: {"type":"stdout","data":"hello"}\n\ndata: {"type":"done","exitCode":2}\n\n');
           let index = 0;
           const reader = {
-               read: jasmine.createSpy('read').and.callFake(async () => index++ === 0 ? { done: false, value: chunk } : { done: true, value: undefined }),
+               read: jasmine.createSpy('read').and.callFake(async () => (index++ === 0 ? { done: false, value: chunk } : { done: true, value: undefined })),
           };
           spyOn(window, 'fetch').and.resolveTo({ ok: true, body: { getReader: () => reader } } as any);
 

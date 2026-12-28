@@ -20,10 +20,7 @@ describe('FundWalletsComponent', () => {
           walletManager = { wallets: signal(wallets) };
           await TestBed.configureTestingModule({
                imports: [FundWalletsComponent],
-               providers: [
-                    provideNoopAnimations(),
-                    { provide: WalletManagerService, useValue: walletManager },
-               ],
+               providers: [provideNoopAnimations(), { provide: WalletManagerService, useValue: walletManager }],
           }).compileComponents();
 
           fixture = TestBed.createComponent(FundWalletsComponent);
@@ -152,11 +149,7 @@ describe('FundWalletsComponent', () => {
      });
 
      it('runs the streaming endpoint and processes stdout, stderr, error, and done events', async () => {
-          const chunks = [
-               'data: {"type":"stdout","data":"hello "}\n\n',
-               'data: {"type":"stderr","data":"warning"}\n\ndata: {"type":"error","data":"failed"}\n\n',
-               'data: {"type":"done","exitCode":0}\n\n',
-          ];
+          const chunks = ['data: {"type":"stdout","data":"hello "}\n\n', 'data: {"type":"stderr","data":"warning"}\n\ndata: {"type":"error","data":"failed"}\n\n', 'data: {"type":"done","exitCode":0}\n\n'];
           let index = 0;
           const reader = {
                read: jasmine.createSpy('read').and.callFake(async () => {
@@ -228,10 +221,7 @@ describe('FundWalletsComponent', () => {
      });
 
      it('covers empty wallet entries, empty selections, and no-op add-all', () => {
-          walletManager.wallets.set([
-               ...wallets,
-               { address: '', classicAddress: '', name: undefined },
-          ]);
+          walletManager.wallets.set([...wallets, { address: '', classicAddress: '', name: undefined }]);
           component.walletQuery.set('');
           expect(component.filteredWallets().length).toBe(3);
           component.walletQuery.set('missing');
@@ -244,9 +234,7 @@ describe('FundWalletsComponent', () => {
      });
 
      it('canonicalizes fallback wallet addresses and handles empty output fields', async () => {
-          walletManager.wallets.set([
-               { address: '', classicAddress: 'rFallbackAddress', name: '' },
-          ]);
+          walletManager.wallets.set([{ address: '', classicAddress: 'rFallbackAddress', name: '' }]);
           component.pasteInput = 'rFallbackAddress';
           component.applyPaste();
           expect(component.recipients).toEqual(['rFallbackAddress']);

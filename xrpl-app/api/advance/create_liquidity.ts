@@ -63,10 +63,7 @@ const WALLET_SEEDS = {
 //      cold: 'ssNu5gTe8LeLRndZaCBimgTDtBgC1',
 // };
 
-export async function main(
-     argv: string[] = process.argv.slice(2),
-     walletSeeds: { warm: string; hot: string; cold: string } = WALLET_SEEDS,
-) {
+export async function main(argv: string[] = process.argv.slice(2), walletSeeds: { warm: string; hot: string; cold: string } = WALLET_SEEDS) {
      const args = parseArgs(argv);
      if (args['help'] || args['h']) {
           printHelp();
@@ -587,7 +584,7 @@ async function setupTrustlines(client, currency, issuer, wallets, dryRun) {
           const tx = {
                TransactionType: 'TrustSet',
                Account: wallet.address,
-               LimitAmount: { currency, issuer: issuer.address, value: '1000000000' },
+               LimitAmount: { currency, issuer: issuer.address, value: '100000000000' },
           };
           if (dryRun) return { Wallet: wallet.address, Status: '[dry-run] Would set trustline', ok: true };
           try {
@@ -693,7 +690,7 @@ async function getAllAccountOffers(client: xrpl.Client, address: string) {
           const request: any = { command: 'account_offers', account: address, ledger_index: 'validated', limit: 400 };
           if (marker !== undefined) request.marker = marker;
           const response = await client.request(request);
-          const result = (response.result as any);
+          const result = response.result as any;
           allOffers.push(...(result.offers || []));
           marker = result.marker;
           if (marker === undefined) return allOffers;
@@ -727,7 +724,7 @@ async function getAllBookOffers(client: xrpl.Client, takerGets: any, takerPays: 
           };
           if (marker !== undefined) request.marker = marker;
           const response = await client.request(request);
-          const result = (response.result as any);
+          const result = response.result as any;
           offers.push(...(result.offers || []));
           marker = result.marker;
           if (marker === undefined) return offers;
@@ -747,20 +744,7 @@ interface PriceRange {
      adjusted: boolean;
 }
 
-async function createBuyOffers(
-     client: xrpl.Client,
-     wallet: xrpl.Wallet,
-     issuer: xrpl.Wallet,
-     currency: string,
-     steps: number,
-     baseAmount: number,
-     minPrice: number,
-     dryRun: boolean,
-     priceRange: PriceRange,
-     reserveAvailable: number,
-     offerFlags: number,
-     domainId: string,
-) {
+async function createBuyOffers(client: xrpl.Client, wallet: xrpl.Wallet, issuer: xrpl.Wallet, currency: string, steps: number, baseAmount: number, minPrice: number, dryRun: boolean, priceRange: PriceRange, reserveAvailable: number, offerFlags: number, domainId: string) {
      const { maxBuyPrice, minBuyPrice, minSellPrice } = priceRange;
      const displayCurrency = formatCurrencyCode(currency);
      console.log(`  Buy price range: ${minBuyPrice.toFixed(6)} - ${maxBuyPrice.toFixed(6)} XRP per ${displayCurrency}`);
@@ -818,18 +802,7 @@ async function createBuyOffers(
      return submitSignedConcurrent(client, signed, 'BUY');
 }
 
-async function createSellOffers(
-     client: xrpl.Client,
-     wallet: xrpl.Wallet,
-     issuer: xrpl.Wallet,
-     currency: string,
-     steps: number,
-     baseAmount: number,
-     dryRun: boolean,
-     priceRange: PriceRange,
-     offerFlags: number,
-     domainId: string,
-) {
+async function createSellOffers(client: xrpl.Client, wallet: xrpl.Wallet, issuer: xrpl.Wallet, currency: string, steps: number, baseAmount: number, dryRun: boolean, priceRange: PriceRange, offerFlags: number, domainId: string) {
      const { minSellPrice, maxSellPrice, maxBuyPrice } = priceRange;
      const displayCurrency = formatCurrencyCode(currency);
      console.log(`  Sell price range: ${minSellPrice.toFixed(6)} - ${maxSellPrice.toFixed(6)} XRP per ${displayCurrency}`);
@@ -1083,7 +1056,7 @@ function computeBookMetrics(offers: any[], tradeDepthXrp: number, side: 'bid' | 
      let depthToken = 0;
      let depthXrp = 0;
 
-      for (const offer of offers) {
+     for (const offer of offers) {
           const gets = getFundedGets(offer);
           const pays = getFundedPays(offer);
           if (gets <= 0 || pays <= 0) continue;
@@ -1182,4 +1155,3 @@ if (process.argv[1]?.replace(/\\/g, '/').endsWith('/create_liquidity.ts')) {
           process.exitCode = 1;
      });
 }
-

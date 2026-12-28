@@ -149,7 +149,7 @@
      box-shadow: none !important;
      display: flex;
      flex-direction: column;
-     gap: var(--stack-gap);
+     /* gap: var(--stack-gap); */
 }
 
 :host .memo-entry {
@@ -157,8 +157,8 @@
      padding-bottom: 0;
 }
 
-:host .memo-panel .mb-3,
-:host .memo-entry .mb-1,
+/* :host .memo-panel .mb-3, */
+/* :host .memo-entry .mb-1, */
 :host .transaction-detail-panel .mb-4 {
      margin-bottom: 0;
 }

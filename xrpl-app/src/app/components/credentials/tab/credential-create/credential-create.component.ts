@@ -97,21 +97,21 @@ export class CredentialCreateComponent {
 
      // Forward events to parent
      handleSearchQueryChange(query: string) {
-           const trimmedQuery = query?.trim() ?? '';
-           if (trimmedQuery) {
-                this.hasUserInteracted.set(true);
-                this.subjectInteracted.set(true);
-           } else {
-                // Clearing a previously invalid value removes that field's error.
-                // It should not convert an empty field into a required-field error.
-                this.subjectInteracted.set(false);
-           }
+          const trimmedQuery = query?.trim() ?? '';
+          if (trimmedQuery) {
+               this.hasUserInteracted.set(true);
+               this.subjectInteracted.set(true);
+          } else {
+               // Clearing a previously invalid value removes that field's error.
+               // It should not convert an empty field into a required-field error.
+               this.subjectInteracted.set(false);
+          }
           this.searchQueryChange.emit(query);
      }
 
      handleDestinationChange(item: any) {
           this.hasUserInteracted.set(true);
-           this.subjectInteracted.set(true);
+          this.subjectInteracted.set(true);
           this.destinationChange.emit(item);
      }
 

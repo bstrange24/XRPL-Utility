@@ -13,11 +13,14 @@ import { LoanBrokerUtilService } from '../../../../services/loan-broker/loan-bro
 import { LoanBrokerViewModelService } from '../../../../services/loan-broker/loan-broker-view-model/loan-broker-view-model.service';
 import { AmountValidatorService } from '../../../../services/shared/validators/amount-validator/amount-validator.service';
 import { UtilsService } from '../../../../services/utils/util-service/utils.service';
+import { TransactionUiService } from '../../../../services/transaction-ui/transaction-ui.service';
+import { TransactionOptionsSectionComponent } from '../../../shared/transaction-options-section/transaction-options-section.component';
+import { PermissionedDomainStoreService } from '../../../../services/permissioned-domain/permissioned-domain-store/permissioned-domain-store.service';
 
 @Component({
      selector: 'app-lending-broker-cover-withdraw',
      standalone: true,
-     imports: [CommonModule, FormsModule, FocusBorderDirective, FieldHelperComponent, LucideAngularModule, NgIcon, SelectSearchDropdownComponent, InputIconsComponent],
+     imports: [CommonModule, FormsModule, FocusBorderDirective, FieldHelperComponent, LucideAngularModule, NgIcon, SelectSearchDropdownComponent, InputIconsComponent, TransactionOptionsSectionComponent],
      templateUrl: './lending-broker-cover-withdraw.component.html',
      styleUrl: './lending-broker-cover-withdraw.component.css',
      changeDetection: ChangeDetectionStrategy.OnPush,
@@ -28,12 +31,15 @@ export class LendingBrokerCoverWithdrawComponent {
      public readonly loanBrokerViewModelService = inject(LoanBrokerViewModelService);
      public readonly amountValidatorService = inject(AmountValidatorService);
      public readonly utilsService = inject(UtilsService);
+     public readonly txUiService = inject(TransactionUiService);
+     public readonly permissionedDomainStoreService = inject(PermissionedDomainStoreService);
 
      // Helper Items
      readonly brokerSelectorHelperItems = AppConstants.LOAN_BROKER_SELECTOR_HELPER_ITEMS || [];
      readonly withdrawAmountHelperItems = AppConstants.LOAN_BROKER_WITHDRAW_AMOUNT_HELPER_ITEMS || [];
      readonly destinationHelperItems = AppConstants.LOAN_BROKER_DESTINATION_HELPER_ITEMS || [];
      readonly destinationTagHelperItems = AppConstants.LOAN_BROKER_DESTINATION_TAG_HELPER_ITEMS || [];
+     readonly optionalFieldsHelperItems = AppConstants.OPTIONAL_FIELDS_HELPER_ITEMS || [];
 
      // === TOUCHED/DIRTY STATE TRACKING ===
      private isBrokerSelectorTouched = signal(false);
@@ -50,6 +56,10 @@ export class LendingBrokerCoverWithdrawComponent {
      private brokerSearchQuery = signal('');
      private brokerSearchInteracted = signal(false);
      private isBrokerSearchValid = signal(true);
+     showOptionalFieldsHelper = signal(false);
+     optionsHasError = signal(false);
+     optionsErrorMsg = signal('');
+     optionsErrors = signal<string[]>([]);
      handleBrokerSearchQueryChange(query: string) {
           const t = query?.trim() ?? '';
           this.brokerSearchQuery.set(t);
@@ -75,6 +85,12 @@ export class LendingBrokerCoverWithdrawComponent {
      // Inputs from parent
      readonly currentAddress = input<string>('');
      readonly destinationSearchQuery = input<string>('');
+
+     permissionedDomainItems = input<SelectItem[]>([]);
+     selectedPermissionedDomainItem = computed(() => {
+          const domainId = this.permissionedDomainStoreService.domainId();
+          return this.permissionedDomainItems().find(item => item.id === domainId) ?? null;
+     });
 
      // Computed values for null-safe template access
      public selectedDestinationItemSafe = computed(() => {
@@ -488,6 +504,16 @@ export class LendingBrokerCoverWithdrawComponent {
 
      toggleDestinationTagHelper() {
           this.showDestinationTagHelper.set(!this.showDestinationTagHelper());
+     }
+
+     toggleOptionalFieldsHelper() {
+          this.showOptionalFieldsHelper.set(!this.showOptionalFieldsHelper());
+     }
+
+     onOptionsValidationChange(validation: { hasError: boolean; message: string; errors: string[] }) {
+          this.optionsHasError.set(validation.hasError);
+          this.optionsErrorMsg.set(validation.message || '');
+          this.optionsErrors.set(validation.errors || []);
      }
 
      // Reset validation state

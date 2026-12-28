@@ -83,7 +83,7 @@ export class AmendmentsComponent {
                               const retired = retiredAmendments.has(feature.name);
                               return { id, ...feature, enabled: feature.enabled || retired, retired };
                          })
-                         .sort((a, b) => a.name.localeCompare(b.name)),
+                         .sort((a, b) => a.name.localeCompare(b.name))
                );
                this.updatedAt.set(new Date());
           } catch (error) {
@@ -137,7 +137,7 @@ export class AmendmentsComponent {
                     JSON.stringify({
                          updatedAt: Date.now(),
                          names: [...names],
-                    }),
+                    })
                );
                return names;
           } catch (error) {

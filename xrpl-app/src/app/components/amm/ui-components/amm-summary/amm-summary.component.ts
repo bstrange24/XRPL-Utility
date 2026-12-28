@@ -125,7 +125,12 @@ export class AmmSummaryComponent {
           const normalizedAddress = address.toLowerCase();
           return this.walletManagerService.wallets().some(wallet => {
                const walletAddress = (wallet.classicAddress || wallet.address)?.toLowerCase();
-               return walletAddress === normalizedAddress && String(wallet.name ?? '').toLowerCase().includes(query);
+               return (
+                    walletAddress === normalizedAddress &&
+                    String(wallet.name ?? '')
+                         .toLowerCase()
+                         .includes(query)
+               );
           });
      }
 
@@ -136,15 +141,24 @@ export class AmmSummaryComponent {
 
           // Text Search
           if (query) {
-               pools = pools.filter(pool =>
-                    String(pool.poolAccount ?? '').toLowerCase().includes(query) ||
-                    this.getDisplayAddress(pool.poolAccount).toLowerCase().includes(query) ||
-                    this.matchesWalletName(pool.poolAccount, query) ||
-                    String(pool.asset1 ?? '').toLowerCase().includes(query) ||
-                    String(pool.asset2 ?? '').toLowerCase().includes(query) ||
-                    String(pool.auctionSlot?.account ?? '').toLowerCase().includes(query) ||
-                    this.getDisplayAddress(pool.auctionSlot?.account).toLowerCase().includes(query) ||
-                    this.matchesWalletName(pool.auctionSlot?.account, query)
+               pools = pools.filter(
+                    pool =>
+                         String(pool.poolAccount ?? '')
+                              .toLowerCase()
+                              .includes(query) ||
+                         this.getDisplayAddress(pool.poolAccount).toLowerCase().includes(query) ||
+                         this.matchesWalletName(pool.poolAccount, query) ||
+                         String(pool.asset1 ?? '')
+                              .toLowerCase()
+                              .includes(query) ||
+                         String(pool.asset2 ?? '')
+                              .toLowerCase()
+                              .includes(query) ||
+                         String(pool.auctionSlot?.account ?? '')
+                              .toLowerCase()
+                              .includes(query) ||
+                         this.getDisplayAddress(pool.auctionSlot?.account).toLowerCase().includes(query) ||
+                         this.matchesWalletName(pool.auctionSlot?.account, query)
                );
           }
 
@@ -261,7 +275,7 @@ export class AmmSummaryComponent {
                          lpTokenBalance: lpTokenBalance || '0',
                          tradingFee: Number.parseFloat(this.ammStoreService.tradingFeeField() || '0'),
                          isLiquidityProvider: hasLP === true,
-                         userShare: hasLP && lpTotal > 0 ? Math.min(100, Number((((lpHeld / lpTotal) * 100)).toFixed(4))) : 0,
+                         userShare: hasLP && lpTotal > 0 ? Math.min(100, Number(((lpHeld / lpTotal) * 100).toFixed(4))) : 0,
                          totalLiquidity: totalLiquidity,
                     });
                }

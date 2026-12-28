@@ -122,7 +122,12 @@ export class ChecksSummaryComponent {
           const normalizedAddress = address.toLowerCase();
           return this.walletManagerService.wallets().some(wallet => {
                const walletAddress = (wallet.classicAddress || wallet.address)?.toLowerCase();
-               return walletAddress === normalizedAddress && String(wallet.name ?? '').toLowerCase().includes(query);
+               return (
+                    walletAddress === normalizedAddress &&
+                    String(wallet.name ?? '')
+                         .toLowerCase()
+                         .includes(query)
+               );
           });
      }
 
@@ -163,13 +168,21 @@ export class ChecksSummaryComponent {
                checks = checks.filter(check => {
                     const partyAddress = this.getParty(check);
                     return (
-                         String(check.index ?? '').toLowerCase().includes(query) ||
-                         String(check.amount ?? '').toLowerCase().includes(query) ||
-                         String(check.sendMax ?? '').toLowerCase().includes(query) ||
+                         String(check.index ?? '')
+                              .toLowerCase()
+                              .includes(query) ||
+                         String(check.amount ?? '')
+                              .toLowerCase()
+                              .includes(query) ||
+                         String(check.sendMax ?? '')
+                              .toLowerCase()
+                              .includes(query) ||
                          partyAddress.toLowerCase().includes(query) ||
                          this.getDisplayAddress(partyAddress).toLowerCase().includes(query) ||
                          this.matchesWalletName(partyAddress, query) ||
-                         String(check.issuer ?? '').toLowerCase().includes(query) ||
+                         String(check.issuer ?? '')
+                              .toLowerCase()
+                              .includes(query) ||
                          this.matchesWalletName(check.issuer, query)
                     );
                });

@@ -48,7 +48,7 @@ import { ButtonTooltipComponent } from '../shared/button-tooltip/button-tooltip.
 import { TransactionOptionsComponent } from '../shared/transaction-options/transaction-options.component';
 import { TransactionPreviewComponent } from '../shared/transaction-preview/transaction-preview.component';
 import { ExecutionTimeDisplayComponent } from '../shared/ui-components/execution-time/execution-time.component';
-import { SelectItem, SelectSearchDropdownComponent } from '../shared/ui-components/select-search-dropdown/select-search-dropdown.component';
+import { SelectItem } from '../shared/ui-components/select-search-dropdown/select-search-dropdown.component';
 import { TabMenuWithInfoComponent } from '../shared/ui-components/tab-with-menu/tab-with-info.component';
 import { WarningMessageComponent } from '../shared/ui-components/warning-message/warning-message.component';
 import { LOAN_BROKER_TAB, LoanBrokerConfig } from './constants/loan-broker.types';
@@ -62,36 +62,12 @@ import { LendingBrokerSetComponent } from './tab/lending-broker-set/lending-brok
 import { LoanBrokerSummaryComponent } from './ui-components/loan-broker-summary/loan-broker-summary.component';
 import { LoanBrokerRequirementsInfoComponent } from './ui-components/loan-broker-requirements-info/loan-broker-requirements-info.component';
 import { ValidationErrorsComponent } from '../shared/validation-errors/validation-errors.component';
-import { InputIconsComponent } from '../shared/input-icons/input-icons.component';
 import { DomainIdValidatorService } from '../../services/shared/validators/domain-id-validator/domain-id-validator.service';
-import { TransactionOptionsSectionComponent } from '../shared/transaction-options-section/transaction-options-section.component';
 
 @Component({
      selector: 'app-loan-broker',
      standalone: true,
-     imports: [
-          WorkflowStepperComponent,
-          CommonModule,
-          FormsModule,
-          LucideAngularModule,
-          ButtonTooltipComponent,
-          OverlayModule,
-          TransactionPreviewComponent,
-          ExecutionTimeDisplayComponent,
-          TabMenuWithInfoComponent,
-          WarningMessageComponent,
-          TransactionOptionsComponent,
-          TransactionOptionsSectionComponent,
-          LendingBrokerSetComponent,
-          LendingBrokerModifyComponent,
-          LendingBrokerDeleteComponent,
-          LendingBrokerCoverWithdrawComponent,
-          LendingBrokerCoverDepositComponent,
-          LendingBrokerCoverClawbackComponent,
-          ValidationErrorsComponent,
-          InputIconsComponent,
-          SelectSearchDropdownComponent,
-     ],
+     imports: [WorkflowStepperComponent, CommonModule, FormsModule, LucideAngularModule, ButtonTooltipComponent, OverlayModule, TransactionPreviewComponent, ExecutionTimeDisplayComponent, TabMenuWithInfoComponent, WarningMessageComponent, TransactionOptionsComponent, LendingBrokerSetComponent, LendingBrokerModifyComponent, LendingBrokerDeleteComponent, LendingBrokerCoverWithdrawComponent, LendingBrokerCoverDepositComponent, LendingBrokerCoverClawbackComponent, ValidationErrorsComponent],
      templateUrl: './loan-broker.component.html',
      styleUrl: './loan-broker.component.css',
      changeDetection: ChangeDetectionStrategy.OnPush,

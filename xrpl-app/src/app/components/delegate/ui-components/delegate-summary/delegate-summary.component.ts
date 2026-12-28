@@ -40,12 +40,7 @@ export class DelegateSummaryComponent {
           if (query) {
                list = list.filter(delegation => {
                     const address = delegation.Authorize || '';
-                    return (
-                         address.toLowerCase().includes(query) ||
-                         this.getDisplayAddress(address).toLowerCase().includes(query) ||
-                         this.matchesWalletName(address, query) ||
-                         delegation.Permissions.some(permission => permission.Permission.PermissionValue.toLowerCase().includes(query))
-                    );
+                    return address.toLowerCase().includes(query) || this.getDisplayAddress(address).toLowerCase().includes(query) || this.matchesWalletName(address, query) || delegation.Permissions.some(permission => permission.Permission.PermissionValue.toLowerCase().includes(query));
                });
           }
 
@@ -72,7 +67,12 @@ export class DelegateSummaryComponent {
           const normalizedAddress = address.toLowerCase();
           return this.walletManagerService.wallets().some(wallet => {
                const walletAddress = (wallet.classicAddress || wallet.address)?.toLowerCase();
-               return walletAddress === normalizedAddress && String(wallet.name ?? '').toLowerCase().includes(query);
+               return (
+                    walletAddress === normalizedAddress &&
+                    String(wallet.name ?? '')
+                         .toLowerCase()
+                         .includes(query)
+               );
           });
      }
 

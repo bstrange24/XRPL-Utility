@@ -38,7 +38,7 @@ describe('CredentialCreateComponent', () => {
           credentialStore = {
                setField: jasmine.createSpy('setField'),
                getField: jasmine.createSpy('getField'),
-                credentialType: signal(''),
+               credentialType: signal(''),
           };
 
           credentialUtilService = {

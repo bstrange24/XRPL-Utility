@@ -24,7 +24,7 @@ describe('AccountConfiguratorViewModelService', () => {
                     Sequence: 100,
                     RegularKey: 'rRegularKey',
                     TickSize: 10,
-                    TransferRate: 1000000000,
+                    TransferRate: 100000000000,
                     Domain: 'example.com',
                     nfTokenMinterAddress: 'rNFTMinter',
                },
