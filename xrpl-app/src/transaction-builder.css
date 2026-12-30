@@ -1,3 +1,5 @@
+@import './workspace-layout.css';
+
 /*
  * App-wide transaction-builder layer.
  * Keep this file focused on shared structure and visual tokens. Page-specific
@@ -65,8 +67,8 @@ html body .page-content {
      padding-block: 14px 88px;
 }
 
-html body .page-content > div,
-html body .page-content > form {
+html body .page-content>div,
+html body .page-content>form {
      min-width: 0;
 }
 
@@ -77,43 +79,29 @@ html body .workspace-main {
      box-shadow: var(--builder-shadow-sm);
 }
 
-html body .workspace-main > .page-heading {
-     border-color: var(--builder-border);
+html body .workspace-main>.page-heading {
+     border: 0;
 }
 
 html body .page-heading {
-     width: min(100%, 1240px);
-     min-height: 64px;
-     grid-template-columns: minmax(180px, 1fr) auto auto;
+     width: 100%;
+     max-width: none;
+     margin-inline: 0;
+     min-height: 52px;
+     display: flex;
+     justify-content: space-between;
      gap: 12px;
-     padding: 10px 16px;
-     background: color-mix(in srgb, var(--builder-surface) 96%, transparent);
-}
-
-html body .page-heading > div:first-child {
-     grid-column: 1;
-     justify-self: start;
-     text-align: left;
+     padding: 8px 24px;
+     border: 0;
+     background: transparent;
 }
 
 html body .page-heading .account-selector-wrap {
-     grid-column: 2;
-     grid-row: 1;
      justify-self: end;
 }
 
 html body .page-heading .desktop-inspector-actions {
-     grid-column: 3;
-     grid-row: 1;
-}
-
-html body .page-heading h1 {
-     color: var(--builder-text);
-     font-size: 17px;
-}
-
-html body .page-heading-eyebrow {
-     color: var(--builder-text-subtle);
+     justify-self: end;
 }
 
 html body .desktop-accounts-toggle,
@@ -218,7 +206,7 @@ html body .form-panel-header .submenu-info-text h2 {
      font-weight: 700;
 }
 
-html body .form-panel-header .submenu-info-text > div:last-child {
+html body .form-panel-header .submenu-info-text>div:last-child {
      flex: 1 1 auto;
      min-width: 0;
 }
@@ -238,7 +226,7 @@ html body .card-stack--flush {
 }
 
 html body .card-stack .card-section,
-html body .card-stack--flush > .card-section {
+html body .card-stack--flush>.card-section {
      overflow: hidden;
      border: 1px solid var(--builder-border);
      border-radius: var(--builder-radius-md);
@@ -263,8 +251,8 @@ html body .requirement-main:hover {
      box-shadow: var(--builder-shadow-sm);
 }
 
-html body .card-section--divided > .stack,
-html body .card-stack--divided > .stack,
+html body .card-section--divided>.stack,
+html body .card-stack--divided>.stack,
 html body .card-section.card-section--divided.stack {
      gap: 16px !important;
      border: 0 !important;
@@ -327,7 +315,7 @@ html body .text-secondary {
      line-height: 1.45;
 }
 
-html body .space-y-2 > .text-secondary {
+html body .space-y-2>.text-secondary {
      margin-bottom: 1px;
 }
 
@@ -391,7 +379,7 @@ html body .option-toggle-row {
      box-shadow: var(--builder-shadow-sm) !important;
 }
 
-html body .option-toggle-row > .options {
+html body .option-toggle-row>.options {
      min-height: 26px;
      color: var(--builder-accent-strong);
      cursor: pointer;
@@ -401,7 +389,7 @@ html:not(.dark) body .option-toggle-row {
      background: var(--builder-surface) !important;
 }
 
-html body .option-toggle-row > app-field-helper:empty {
+html body .option-toggle-row>app-field-helper:empty {
      display: none;
 }
 
@@ -451,7 +439,7 @@ html body app-transaction-options .transaction-options-heading {
      color: var(--builder-accent-strong);
 }
 
-html body app-transaction-options .transaction-options-panel > .flex.flex-wrap.gap-4 {
+html body app-transaction-options .transaction-options-panel>.flex.flex-wrap.gap-4 {
      width: 100%;
      margin-top: 2px;
      padding-left: 0px;
@@ -531,7 +519,7 @@ html body .context-inspector-review-heading strong {
      font-size: 11px;
 }
 
-html body .context-inspector-review .transaction-review-fields > div {
+html body .context-inspector-review .transaction-review-fields>div {
      grid-template-columns: 1fr;
      gap: 4px;
 }
@@ -585,12 +573,12 @@ html body details {
      background: var(--builder-surface);
 }
 
-html body details > summary {
+html body details>summary {
      list-style: none;
      color: var(--builder-text);
 }
 
-html body details > summary::-webkit-details-marker {
+html body details>summary::-webkit-details-marker {
      display: none;
 }
 
@@ -602,7 +590,7 @@ html body .builder-disclosure {
      background: var(--builder-surface-muted);
 }
 
-html body .builder-disclosure > summary {
+html body .builder-disclosure>summary {
      display: grid;
      grid-template-columns: minmax(0, 1fr) auto auto;
      align-items: center;
@@ -613,7 +601,7 @@ html body .builder-disclosure > summary {
      user-select: none;
 }
 
-html body .builder-disclosure > summary:hover {
+html body .builder-disclosure>summary:hover {
      background: var(--builder-surface-hover);
 }
 
@@ -647,7 +635,7 @@ html body .builder-disclosure[open] .builder-disclosure-chevron {
      transform: rotate(180deg);
 }
 
-html body .builder-disclosure[open] > summary {
+html body .builder-disclosure[open]>summary {
      border-bottom: 1px solid var(--builder-border);
      background: var(--builder-surface);
 }
@@ -663,6 +651,11 @@ html body .transaction-request-summary {
      background: linear-gradient(135deg, var(--builder-accent-soft), var(--builder-surface) 60%);
 }
 
+html body app-transaction-previewer > .space-y-4,
+html body app-transaction-results > .space-y-4 {
+     padding: 16px;
+}
+
 html body .raw-request,
 html body .transaction-raw-json {
      border-color: var(--builder-border);
@@ -676,8 +669,8 @@ html.dark body app-transaction-results .raw-toggle-row {
      background-color: var(--dark-surface-soft) !important;
 }
 
-html.dark body app-transaction-previewer .raw-toggle-row > button,
-html.dark body app-transaction-results .raw-toggle-row > button {
+html.dark body app-transaction-previewer .raw-toggle-row>button,
+html.dark body app-transaction-results .raw-toggle-row>button {
      border: 0 !important;
      background: var(--dark-surface-soft) !important;
      background-color: var(--dark-surface-soft) !important;
@@ -873,18 +866,13 @@ html body [class*='warning-message'] {
 
 @media (max-width: 767px) {
      html body .page-heading {
-          grid-template-columns: minmax(0, 1fr) auto;
           gap: 8px;
-          min-height: 58px;
-          padding: 10px 12px;
-     }
-
-     html body .page-heading > div:first-child {
-          grid-column: 1;
+          min-height: 52px;
+          padding: 8px 12px;
      }
 
      html body .page-heading .mobile-drawer-actions {
-          grid-column: 2;
+          width: 100%;
      }
 
      html body .page-content {
@@ -927,8 +915,8 @@ html body [class*='warning-message'] {
           padding: 12px;
      }
 
-     html body .card-section--divided > .stack,
-     html body .card-stack--divided > .stack,
+     html body .card-section--divided>.stack,
+     html body .card-stack--divided>.stack,
      html body .card-section.card-section--divided.stack {
           padding: 14px !important;
      }
@@ -938,7 +926,7 @@ html body [class*='warning-message'] {
           gap: 14px;
      }
 
-     html body .builder-disclosure > summary {
+     html body .builder-disclosure>summary {
           grid-template-columns: minmax(0, 1fr) auto;
      }
 
@@ -970,6 +958,7 @@ html body [class*='warning-message'] {
 }
 
 @media (prefers-reduced-motion: no-preference) {
+
      html body .workspace-main,
      html body .form-panel-header .menu-btn,
      html body .option-toggle-row,
@@ -982,6 +971,7 @@ html body [class*='warning-message'] {
 }
 
 @media (prefers-reduced-motion: reduce) {
+
      html body *,
      html body *::before,
      html body *::after {
@@ -996,7 +986,8 @@ html body [class*='warning-message'] {
 .transaction-review-backdrop {
      position: fixed;
      inset: 0;
-     z-index: 120;
+     /* Above the Vault contextual drawer (z-index: 1000). */
+     z-index: 2000;
      display: grid;
      place-items: center;
      padding: 24px;
@@ -1242,7 +1233,7 @@ html body [class*='warning-message'] {
      background: var(--builder-surface-muted);
 }
 
-.transaction-review-fields > div {
+.transaction-review-fields>div {
      display: grid;
      grid-template-columns: minmax(130px, 0.65fr) minmax(0, 1.35fr);
      gap: 16px;
@@ -1250,7 +1241,7 @@ html body [class*='warning-message'] {
      border-top: 1px solid var(--builder-border);
 }
 
-.transaction-review-fields > div:first-child {
+.transaction-review-fields>div:first-child {
      border-top: 0;
 }
 
@@ -1359,6 +1350,10 @@ html body .page-content .did-delete-details {
      padding-bottom: 5; */
 }
 
+html body .page-content app-account-flags .workflow-section.card-section.card-section--divided.stack {
+     padding: 16px !important;
+}
+
 html body .page-content .workflow-section {
      margin: 0 0 12px !important;
 }
@@ -1373,7 +1368,7 @@ html body .page-content .did-delete-details {
 }
 
 html body .page-content .card-section.card-section--divided .permission-domain-details-card,
-html body .page-content .card-section.card-section--divided > .stack > .transaction-action-selector {
+html body .page-content .card-section.card-section--divided>.stack>.transaction-action-selector {
      margin: 0 0 0 !important;
      padding: 0 0 16px !important;
      border: 0 !important;
@@ -1383,7 +1378,7 @@ html body .page-content .card-section.card-section--divided > .stack > .transact
      box-shadow: none !important;
 }
 
-html.dark body .page-content .card-section.card-section--divided > .stack > .transaction-action-selector {
+html.dark body .page-content .card-section.card-section--divided>.stack>.transaction-action-selector {
      border: 0 !important;
      border-bottom: 1px solid var(--builder-border) !important;
      background: transparent !important;
@@ -1459,19 +1454,56 @@ html.dark body .page-content .card-section.card-section--divided {
      }
 
      @media (max-width: 1023px) {
-          html body .context-inspector {
-               inset: auto 8px 0 8px !important;
-               width: auto !important;
-               height: min(78dvh, 720px) !important;
-               max-height: calc(100dvh - 56px);
-               border-radius: 18px 18px 0 0 !important;
-               box-shadow: 0 -20px 60px rgba(0, 0, 0, 0.32) !important;
+          html body .context-inspector [items-list] > .sticky > div.flex.flex-wrap.gap-2 {
+               display: grid;
+               grid-template-columns: repeat(2, minmax(0, 1fr));
+               gap: 8px;
           }
 
-          html body .wallet-drawer {
+          html body .context-inspector [items-list] > .sticky > div.flex.flex-wrap.gap-2 > button {
+               width: 100%;
+               min-width: 0;
+               justify-content: center;
+               padding-inline: 10px;
+          }
+
+          html body .context-inspector [items-list] .options .paragraph-helper {
+               width: 100%;
+               display: grid;
+               grid-template-columns: minmax(0, 1fr) auto;
+               align-items: end;
+               gap: 8px;
+               margin-bottom: 0;
+          }
+
+          html body .context-inspector [items-list] .options .paragraph-helper > span {
+               grid-column: 1 / -1;
+          }
+
+          html body .context-inspector [items-list] .options .paragraph-helper > .relative,
+          html body .context-inspector [items-list] .options .paragraph-helper select {
+               width: 100%;
+               min-width: 0;
+          }
+
+          html body .context-inspector [items-list] .options .paragraph-helper > button {
+               min-height: 38px;
+               white-space: nowrap;
+          }
+
+          html body .context-inspector {
                inset: 39px 8px 12px 8px !important;
                width: auto !important;
                height: calc(100dvh - 51px) !important;
+               max-height: calc(100dvh - 51px);
+               border-radius: 18px !important;
+               box-shadow: 0 20px 60px rgba(0, 0, 0, 0.32) !important;
+          }
+
+          html body .wallet-drawer {
+               inset: 38px 8px 12px 8px !important;
+               width: auto !important;
+               height: calc(100dvh - 50px) !important;
                border-radius: 18px !important;
                box-shadow: 0 20px 60px rgba(0, 0, 0, 0.32) !important;
           }
@@ -1497,7 +1529,7 @@ html.dark body .page-content .card-section.card-section--divided {
           top: 11px;
      }
 
-     .transaction-review-fields > div {
+     .transaction-review-fields>div {
           grid-template-columns: 1fr;
           gap: 4px;
      }

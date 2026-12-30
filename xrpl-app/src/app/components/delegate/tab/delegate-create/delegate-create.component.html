@@ -15,7 +15,11 @@
 
                          <div class="paragraph-helper">
                               <p class="text-secondary">Choose the XRPL account that may perform the selected actions.</p>
+                              <button type="button" (click)="toggleDelegateAccountHelper()" class="text-gray-400 hover:text-gray-600 pb-2" aria-label="Delegate Account help">
+                                   <ng-icon name="heroInformationCircle" size="14" />
+                              </button>
                          </div>
+                         <app-field-helper title="Delegate Account" [items]="delegateAccountHelperItems" [show]="showDelegateAccountHelper" />
 
                          <app-select-search-dropdown
                               id="delegate-authorize"
@@ -44,7 +48,13 @@
                <div class="delegate-permissions-heading">
                     <div>
                          <h3 class="section-heading">Permissions <span class="text-red-500">*</span></h3>
-                         <p class="text-secondary">Select up to 10 actions to grant. The delegate cannot perform other actions for this account.</p>
+                         <div class="paragraph-helper">
+                              <p class="text-secondary">Select up to 10 actions to grant. The delegate cannot perform other actions for this account.</p>
+                              <button type="button" (click)="toggleDelegatePermissionsHelper()" class="text-gray-400 hover:text-gray-600 pb-2" aria-label="Delegate Permissions help">
+                                   <ng-icon name="heroInformationCircle" size="14" />
+                              </button>
+                         </div>
+                         <app-field-helper title="Delegate Permissions" [items]="delegatePermissionsHelperItems" [show]="showDelegatePermissionsHelper" />
                     </div>
                     <span class="permission-count">{{ selectedActions().size }} / 10 selected</span>
                </div>

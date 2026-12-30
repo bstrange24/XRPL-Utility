@@ -1,79 +1,121 @@
-<!-- Get active tab -->
-@let tab = didViewModelService.activeTab();
-
-<div class="page-content">
-     <div>
-          <!-- Menu / Tabs -->
-          <app-tab-menu-with-info [tabs]="didTabs" [active]="tab" [metaMap]="tabMeta" (activeChange)="setTab($event)"> </app-tab-menu-with-info>
-
-          <!-- Warning Message -->
-          @if (txUiService.warningMessage) {
-          <app-warning-message [warningMessage]="safeWarningMessage()" />
-          }
-
-          <!-- Form -->
-          <form #theForm="ngForm">
-               <div class="flex flex-col lg:flex-row gap-6">
-                    <!-- Main Content -->
-                    <div class="flex-1 min-w-0">
-                         @switch (tab) { @case ('setDid') {
-                         <app-did-set [view]="didViewModelService" [canSubmit]="canSubmit()" (performAction)="performAction()" (clearFields)="clearInputFields()" />
-                         } @case ('deleteDid') {
-                         <app-did-delete [view]="didViewModelService" [canSubmit]="canSubmit()" (performAction)="performAction()" (clearFields)="clearInputFields()" />
-                         } }
-                    </div>
-               </div>
-               <!-- Transaction Options (conditional) -->
-               @if (tab === 'setDid' || (tab === 'deleteDid' && !hasNoExistingDid())) {
-               <app-transaction-options [showWhenTab]="['setDid','deleteDid']" [activeTab]="didViewModelService.activeTab" [multiSigningEnabled]="accountConfiguratorStoreService.multiSigningEnabled()" [regularKeySigningEnabled]="accountConfiguratorStoreService.regularKeySigningEnabled()"> </app-transaction-options>
-               }
-
-               <!-- Action Buttons -->
-               @if (!hideMainButtonSection) {
-               <div class="main-button-section">
-                    <div class="flex flex-col gap-3 sm:flex-row">
-                         <app-button-tooltip [tooltipText]="getButtonTooltip()">
-                              @if (tab === 'setDid') {
-                              <button type="button" class="btn-primary" [class.opacity-50]="!canPerformAction() || !canSubmit()" [attr.aria-disabled]="!canPerformAction() || !canSubmit()" [attr.tabindex]="!canPerformAction() ? 0 : null" (click)="canPerformAction() ? performAction() : null" [disabled]="false">{{ actionButtonText() }}</button>
-                              } @else if (tab === 'deleteDid' && !hasNoExistingDid()) {
-                              <button type="button" class="btn-red" [class.opacity-50]="!canPerformAction()" [attr.aria-disabled]="!canPerformAction()" [attr.tabindex]="!canPerformAction() ? 0 : null" (click)="canPerformAction() ? performAction() : null" [disabled]="false">Delete DID</button>
-                              }
-                         </app-button-tooltip>
-                    </div>
-
-                    <!-- Secondary Button -->
-                    <div class="right-buttons">
-                         @if (tab === 'setDid') {
-                         <button type="button" class="btn-secondary" (click)="clearInputFields()" [disabled]="!canSubmit()">Clear All Fields</button>
-                         }
-                    </div>
-               </div>
-               }
-               <!-- <div class="main-button-section">
-                    <div class="flex flex-col gap-3 sm:flex-row">
-                         <app-button-tooltip [tooltipText]="getButtonTooltip()">
-                              @if (tab === 'setDid') {
-                              <button type="button" class="btn-primary" [class.opacity-50]="!canPerformAction() || !canSubmit()" [attr.aria-disabled]="!canPerformAction() || !canSubmit()" [attr.tabindex]="!canPerformAction() ? 0 : null" (click)="canPerformAction() ? performAction() : null" [disabled]="false">{{ actionButtonText() }}</button>
-                              } @else if (tab === 'deleteDid' && !hasNoExistingDid()) {
-                              <button type="button" class="btn-red" [class.opacity-50]="!canPerformAction()" [attr.aria-disabled]="!canPerformAction()" [attr.tabindex]="!canPerformAction() ? 0 : null" (click)="canPerformAction() ? performAction() : null" [disabled]="false">Delete DID</button>
-                              }
-                         </app-button-tooltip>
-                    </div>
-
-                    <div class="right-buttons">
-                         @if (tab === 'setDid') {
-                         <button type="button" class="btn-secondary" (click)="clearInputFields()" [disabled]="!canSubmit()">Clear All Fields</button>
-                         }
-                    </div>
-               </div> -->
-
-               <!-- Execution Time -->
-               @if (executionTime()) {
-               <app-execution-time-display [time]="executionTime()"></app-execution-time-display>
-               }
-
-               <!-- Transaction Preview -->
-               <app-transaction-preview></app-transaction-preview>
-          </form>
+<!-- Shared DID transaction workspace -->
+<section class="workspace-page" aria-label="DID workspace">
+     <div class="workspace-page__heading">
+          <div>
+               <span class="workspace-page__eyebrow">ACCOUNTS / DID</span>
+               <h1>DID workspace</h1>
+               <p>Set, update, and remove decentralized identity data associated with the active XRPL account.</p>
+          </div>
+          <button type="button" class="workspace-page__primary" (click)="openDidOperation('setDid')">+ {{ hasNoExistingDid() ? 'Set DID' : 'Update DID' }}</button>
      </div>
+     <div class="workspace-page__stats">
+          <div><span>Existing DID</span><strong>{{ didStoreService.existingDid().length ? '1' : '0' }}</strong></div>
+          <div><span>Document Status</span><strong class="workspace-page__small">{{ hasNoExistingDid() ? 'Not published' : 'Published' }}</strong></div>
+          <div><span>Current operation</span><strong class="workspace-page__small">{{ operationTitle() }}</strong></div>
+     </div>
+     <div class="workspace-page__section-heading">
+          <h2>Available DID</h2>
+          <span>Loaded from the active wallet and ledger context</span>
+     </div>
+     @if (didStoreService.existingDid().length) {
+     <div class="workspace-page__grid">
+          <article class="workspace-page__card">
+               <div class="workspace-page__card-top"><span class="workspace-page__symbol">D</span><span class="workspace-page__badge">DID object</span></div>
+               <h3>DID Document</h3>
+               <p class="workspace-page__id">{{ currentAddress() || 'Selected account' }}</p>
+               <div class="workspace-page__actions"><button type="button" (click)="openDidOperation('setDid')">Update</button><button type="button" (click)="openDidOperation('deleteDid')">Delete</button></div>
+               <p class="workspace-page__hint">Opens the transaction workspace for the active DID.</p>
+          </article>
+     </div>
+     } @else {
+     <div class="workspace-page__empty">
+          <strong>No DID found for the current account.</strong>
+          <p>Publish DID document, URI, or custom data for this account.</p>
+          <button type="button" (click)="openDidOperation('setDid')">Set a DID</button>
+     </div>
+     }
+     <div class="workspace-page__section-heading">
+          <h2>Quick actions</h2>
+          <span>Select an operation to open the existing validated form</span>
+     </div>
+     <div class="workspace-page__quick">
+          <button type="button" (click)="openDidOperation('setDid')"><strong>{{ hasNoExistingDid() ? 'Set DID' : 'Update DID' }}</strong><small>Publish DID fields</small></button><button type="button" (click)="openDidOperation('deleteDid')"><strong>Delete DID</strong><small>Remove the DID object</small></button>
+     </div>
+</section>
+@if (didDrawerOpen()) {
+<div class="workspace-page__overlay" (click)="closeDidDrawer()">
+     <section class="workspace-page__drawer workspace-shell" [cdkTrapFocus]="!txUiService.transactionReviewActive()" [cdkTrapFocusAutoCapture]="true" role="dialog" aria-modal="true" aria-labelledby="did-drawer-title" (click)="$event.stopPropagation()" (keydown.escape)="closeDidDrawer()">
+          <header class="workspace-page__drawer-header workspace-shell__header">
+               <div>
+                    <span class="workspace-page__eyebrow">ACCOUNTS / DID TRANSACTION</span>
+                    <h2 id="did-drawer-title">{{ operationTitle() }}</h2>
+                    <p>Configure the transaction, then review it before submission.</p>
+                    <div class="workspace-shell__mobile-summary" aria-label="Transaction summary"><span>{{ operationTitle() }}</span><span [class.workspace-shell__status--ready]="canPerformAction()">{{ canPerformAction() ? 'Ready to review' : 'Complete required fields' }}</span></div>
+               </div>
+               <button type="button" class="workspace-page__drawer-close" cdkFocusInitial (click)="closeDidDrawer()" [disabled]="!isIdle() || txUiService.transactionReviewActive()" aria-label="Close transaction workspace">Close ×</button>
+          </header>
+          <div class="workspace-page__drawer-body">
+               <div class="workspace-shell__columns">
+                    <div class="workspace-shell__form-column">
+                         @let tab = didViewModelService.activeTab();
+                         <div class="page-content">
+                              <div>
+                                   @if (txUiService.warningMessage) { <app-warning-message [warningMessage]="safeWarningMessage()" /> }
+                                   <form #theForm="ngForm">
+                                        <div class="transaction-form-redesign">
+                                             <header class="transaction-form-redesign__intro">
+                                                  <span class="transaction-form-redesign__eyebrow">DID / {{ operationTitle() | uppercase }}</span>
+                                                  <h3>{{ operationTitle() }}</h3>
+                                                  <p>{{ operationDescription() }}</p>
+                                             </header>
+                                             <div class="transaction-form-redesign__section" style="margin-bottom: 0.75rem !important">@if (tab === 'setDid') { <app-did-set [view]="didViewModelService" [canSubmit]="canSubmit()" (performAction)="performAction()" (clearFields)="clearInputFields()" /> } @else { <app-did-delete [view]="didViewModelService" [canSubmit]="canSubmit()" (performAction)="performAction()" (clearFields)="clearInputFields()" /> }</div>
+                                        </div>
+                                        @if (tab === 'setDid' || (tab === 'deleteDid' && !hasNoExistingDid())) { <app-transaction-options [showWhenTab]="['setDid','deleteDid']" [activeTab]="didViewModelService.activeTab" [multiSigningEnabled]="accountConfiguratorStoreService.multiSigningEnabled()" [regularKeySigningEnabled]="accountConfiguratorStoreService.regularKeySigningEnabled()"></app-transaction-options> } @if (!hideMainButtonSection) {
+                                        <div class="main-button-section">
+                                             <app-button-tooltip [tooltipText]="getButtonTooltip()">
+                                                  @if (tab === 'setDid') { <button type="button" class="btn-primary" [class.opacity-50]="!canPerformAction() || !canSubmit()" [disabled]="false" (click)="canPerformAction() ? performAction() : null">{{ actionButtonText() }}</button> } @else { <button type="button" class="btn-red" [class.opacity-50]="!canPerformAction()" [disabled]="false" (click)="canPerformAction() ? performAction() : null">Delete DID</button> }
+                                             </app-button-tooltip>
+                                             <div class="right-buttons">@if (tab === 'setDid') { <button type="button" class="btn-secondary" (click)="clearInputFields()" [disabled]="!canSubmit()">Clear All Fields</button> }</div>
+                                        </div>
+                                        } @if (executionTime()) { <app-execution-time-display [time]="executionTime()"></app-execution-time-display> } @if (txUiService.txSignal().length > 0 || txUiService.txResultSignal().length > 0) { <app-transaction-preview></app-transaction-preview> }
+                                   </form>
+                              </div>
+                         </div>
+                    </div>
+                    <aside class="workspace-shell__context" aria-label="Transaction context">
+                         <div class="workspace-shell__context-heading">
+                              <span>TRANSACTION CONTEXT</span>
+                              <h3>Before you submit</h3>
+                         </div>
+                         <dl class="workspace-shell__facts">
+                              <div>
+                                   <dt>Operation</dt>
+                                   <dd>{{ operationTitle() }}</dd>
+                              </div>
+                              <div>
+                                   <dt>Source account</dt>
+                                   <dd class="workspace-shell__mono">{{ currentAddress() || 'No wallet selected' }}</dd>
+                              </div>
+                              <div>
+                                   <dt>Existing DID</dt>
+                                   <dd>{{ hasNoExistingDid() ? 'No DID published' : 'DID published' }}</dd>
+                              </div>
+                              <div>
+                                   <dt>Form status</dt>
+                                   <dd><span class="workspace-shell__status" [class.workspace-shell__status--ready]="canPerformAction()">{{ canPerformAction() ? 'Ready to review' : 'Complete required fields' }}</span></dd>
+                              </div>
+                         </dl>
+                         <div class="workspace-shell__guidance">
+                              <strong>Review comes next</strong>
+                              <p>The existing transaction-review dialog will confirm DID document, URI, data, and fees before submission.</p>
+                         </div>
+                         <div class="workspace-shell__guidance workspace-shell__guidance--caution">
+                              <strong>Check before continuing</strong>
+                              <p>Verify published DID data, field formatting, JSON validity, account selection, and any advanced options.</p>
+                         </div>
+                    </aside>
+               </div>
+          </div>
+     </section>
 </div>
+}

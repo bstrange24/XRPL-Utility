@@ -1,88 +1,183 @@
-<!-- Get view -->
-@let viewModel = loanViewModelService;
-<!-- Get active tab -->
-@let tab = viewModel.activeTab();
-
-<div class="page-content">
-     <div>
-          <app-workflow-stepper page="loan" [activeTab]="tab" [vaultReady]="vaultStoreService.existingVaults().length > 0" [brokerReady]="loanBrokerStoreService.existingBrokers().length > 0" [loanReady]="loanStoreService.existingLoans().length > 0"></app-workflow-stepper>
-
-          <!-- Menu / Tabs -->
-          <app-tab-menu-with-info [tabs]="tabs()" [active]="tab" [metaMap]="tabMeta" (activeChange)="setTab($event)"> </app-tab-menu-with-info>
-
-          <!-- Warning Message -->
-          @if (txUiService.warningMessage) {
-          <app-warning-message [warningMessage]="safeWarningMessage()"></app-warning-message>
+<section class="workspace-page" aria-label="Loan workspace">
+     <div class="workspace-page__heading">
+          <div>
+               <span class="workspace-page__eyebrow">LENDING / LOANS</span>
+               <h1>Loan workspace</h1>
+               <p>Explore your Loans and choose an operation to open the transaction workspace.</p>
+          </div>
+          <button type="button" class="workspace-page__primary" (click)="openLoanOperation('createLoan')">+ Create Loan</button>
+     </div>
+     <div class="workspace-page__stats">
+          <div><span>Discovered Loans</span><strong>{{ loanStoreService.existingLoans().length }}</strong></div>
+          <div><span>Selected Loan</span><strong class="workspace-page__small">{{ loanStoreService.selectedLoanId() || 'None selected' }}</strong></div>
+          <div><span>Current operation</span><strong class="workspace-page__small">{{ activeTab }}</strong></div>
+     </div>
+     <div class="workspace-page__section-heading">
+          <h2>Available Loans</h2>
+          <span>Loaded from your current wallet context</span>
+     </div>
+     @if (loanStoreService.existingLoans().length) {
+     <div class="workspace-page__grid">
+          @for (loan of loanStoreService.existingLoans(); track loan.index || loan.id || $index) {
+          <article class="workspace-page__card">
+               <div class="workspace-page__card-top"><span class="workspace-page__symbol">L</span><span class="workspace-page__badge">{{ loan.status || 'Ledger object' | titlecase }}</span></div>
+               <h3>Loan {{ $index + 1 }}</h3>
+               <p class="workspace-page__id" [title]="loan.index || loan.id || ''">{{ loan.index || loan.id || 'ID unavailable' }}</p>
+               <div class="workspace-page__actions">
+                    <button type="button" (click)="openLoanOperation('payLoan', loan.index || loan.id)">Pay</button>
+                    <button type="button" (click)="openLoanOperation('impairLoan', loan.index || loan.id)">Impair</button>
+                    <button type="button" (click)="openLoanOperation('deleteLoan', loan.index || loan.id)">Manage</button>
+               </div>
+               <p class="workspace-page__hint">Opens the transaction workspace with this Loan selected.</p>
+          </article>
           }
-
-          <!-- Main Form Area -->
-          <form #theForm="ngForm">
-               <!-- Dynamic Content -->
-               @if (tab === 'createLoan') {
-               <app-loan-set
-                    (canCreateLoanChange)="onCanCreateLoanChange($event)"
-                    [currentAddress]="currentAddress()"
-                    [lastIntendedDestination]="lastIntendedDestination()"
-                    [selectedDestinationAddress]="selectedDestinationAddress()"
-                    [wantsOptions]="txUiService.wantsOptions()"
-                    [canSubmit]="canSubmit()"
-                    [tab]="tab"
-                    (clearFields)="clearInputFields()"
-                    (searchQueryChange)="handleSearchQueryChange($event)"
-                    (destinationChange)="handleDestinationChange($event)"
-                    (toggleOptions)="txUiService.toggleOptions($event)"
-                    (validationErrorsChange)="loanValidationErrors.set($event)"
-               >
-               </app-loan-set>
-               } @else if (tab === 'payLoan') {
-               <app-loan-pay (canPayLoanChange)="onCanPayLoanChange($event)" (validationErrorsChange)="loanValidationErrors.set($event)" (loanBrokerIdSelected)="loadLoanPaymentAsset($event)"></app-loan-pay>
-               } @else if (tab === 'deleteLoan') {
-               <app-loan-delete (canDeleteLoanChange)="onCanDeleteLoanChange($event)" (validationErrorsChange)="loanValidationErrors.set($event)" (loanBrokerIdSelected)="loadLoanPaymentAsset($event)" />
-               } @else if (tab === 'defaultLoan') {
-               <app-loan-default (canDefaultLoanChange)="onCanDefaultLoanChange($event)" (validationErrorsChange)="loanValidationErrors.set($event)" />
-               } @else if (tab === 'impairLoan') {
-               <app-loan-impair (canImpairLoanChange)="onCanImpairLoanChange($event)" (validationErrorsChange)="loanValidationErrors.set($event)" />
-               } @else if (tab === 'unimpairLoan') {
-               <app-loan-unimpair (canUnimpairLoanChange)="onCanUnimpairLoanChange($event)" (validationErrorsChange)="loanValidationErrors.set($event)" />
-               }
-
-               <!-- Transaction Options -->
-               <app-transaction-options [activeTab]="viewModel.activeTab" [multiSigningEnabled]="accountConfiguratorStoreService.multiSigningEnabled()" [regularKeySigningEnabled]="accountConfiguratorStoreService.regularKeySigningEnabled()"> </app-transaction-options>
-
-               <!-- Action Buttons -->
-               <div class="main-button-section">
-                    @if (loanValidationErrors().length > 0) {
-                    <app-validation-errors [errors]="loanValidationErrors()" [title]="tab === 'createLoan' ? 'Loan creation validation issues:' : tab === 'payLoan' ? 'Loan payment validation issues:' : tab === 'deleteLoan' ? 'Loan close validation issues:' : tab === 'defaultLoan' ? 'Loan default validation issues:' : tab === 'impairLoan' ? 'Loan impair validation issues:' : 'Loan unimpair validation issues:'" />
-                    }
-                    <app-button-tooltip [tooltipText]="getButtonTooltip()">
-                         @if (tab === 'createLoan') {
-                         <button type="button" class="btn-primary" [class.opacity-50]="!canPerformAction()" [attr.aria-disabled]="!canPerformAction()" [attr.tabindex]="!canPerformAction() ? 0 : null" (click)="canPerformAction() ? performAction() : null" [disabled]="!canPerformAction()">{{ loanUtilService.createLoanButtonLabel() }}</button>
-                         }@else if (tab === 'payLoan') {
-                         <button type="button" class="btn-green" [class.opacity-50]="!canPerformAction()" [attr.aria-disabled]="!canPerformAction()" [attr.tabindex]="!canPerformAction() ? 0 : null" (click)="canPerformAction() ? performAction() : null" [disabled]="!canPerformAction()">{{ loanUtilService.payLoanButtonLabel() }}</button>
-                         }@else if (tab === 'deleteLoan') {
-                         <button type="button" class="btn-red" [class.opacity-50]="!canPerformAction()" [attr.aria-disabled]="!canPerformAction()" [attr.tabindex]="!canPerformAction() ? 0 : null" (click)="canPerformAction() ? performAction() : null" [disabled]="!canPerformAction()">{{ loanUtilService.deleteLoanButtonLabel() }}</button>
-                         }@else if (tab === 'defaultLoan') {
-                         <button type="button" class="btn-red" [class.opacity-50]="!canPerformAction()" [attr.aria-disabled]="!canPerformAction()" [attr.tabindex]="!canPerformAction() ? 0 : null" (click)="canPerformAction() ? performAction() : null" [disabled]="!canPerformAction()">{{ loanUtilService.defaultLoanButtonLabel() }}</button>
-                         }@else if (tab === 'impairLoan') {
-                         <button type="button" class="btn-amber" [class.opacity-50]="!canPerformAction()" [attr.aria-disabled]="!canPerformAction()" [attr.tabindex]="!canPerformAction() ? 0 : null" (click)="canPerformAction() ? performAction() : null" [disabled]="!canPerformAction()">{{ loanUtilService.impairLoanButtonLabel() }}</button>
-                         }@else if (tab === 'unimpairLoan') {
-                         <button type="button" class="btn-green" [class.opacity-50]="!canPerformAction()" [attr.aria-disabled]="!canPerformAction()" [attr.tabindex]="!canPerformAction() ? 0 : null" (click)="canPerformAction() ? performAction() : null" [disabled]="!canPerformAction()">{{ loanUtilService.unimpairLoanButtonLabel() }}</button>
-                         }
-                    </app-button-tooltip>
-
-                    <!-- Clear Fields -->
-                    <div class="right-buttons">
-                         <button type="button" class="btn-secondary" (click)="clearInputFields()" [disabled]="!isIdle() || !hasWallets()">Clear All Fields</button>
+     </div>
+     } @else {
+     <div class="workspace-page__empty">
+          <strong>No Loans found for the current account.</strong>
+          <p>Create a Loan, or switch to an account with Loan objects.</p>
+          <button type="button" (click)="openLoanOperation('createLoan')">Create a Loan</button>
+     </div>
+     }
+     <div class="workspace-page__section-heading">
+          <h2>Quick actions</h2>
+          <span>Select an operation to open the existing validated form</span>
+     </div>
+     <div class="workspace-page__quick">
+          <button type="button" (click)="openLoanOperation('createLoan')"><strong>Create</strong><small>Start a new Loan</small></button>
+          <button type="button" (click)="openLoanOperation('payLoan')"><strong>Pay</strong><small>Make a payment</small></button>
+          <button type="button" (click)="openLoanOperation('defaultLoan')"><strong>Default</strong><small>Mark as defaulted</small></button>
+          <button type="button" (click)="openLoanOperation('impairLoan')"><strong>Impair</strong><small>Pause normal treatment</small></button>
+          <button type="button" (click)="openLoanOperation('unimpairLoan')"><strong>Unimpair</strong><small>Restore Loan status</small></button>
+          <button type="button" (click)="openLoanOperation('deleteLoan')"><strong>Delete</strong><small>Close a Loan</small></button>
+     </div>
+</section>
+@if (loanDrawerOpen()) {
+<div class="workspace-page__overlay" (click)="closeLoanDrawer()">
+     <section class="workspace-page__drawer workspace-shell" [cdkTrapFocus]="!txUiService.transactionReviewActive()" [cdkTrapFocusAutoCapture]="true" role="dialog" aria-modal="true" aria-labelledby="loan-drawer-title" (click)="$event.stopPropagation()" (keydown.escape)="closeLoanDrawer()">
+          <header class="workspace-page__drawer-header workspace-shell__header">
+               <div>
+                    <span class="workspace-page__eyebrow">LENDING / LOAN TRANSACTION</span>
+                    <h2 id="loan-drawer-title">{{ operationTitle() }}</h2>
+                    <p>Configure the transaction, then review it before submission.</p>
+                    <div class="workspace-shell__mobile-summary" aria-label="Transaction summary">
+                         <span>{{ operationTitle() }}</span>
+                         <span [class.workspace-shell__status--ready]="canPerformAction()">{{ canPerformAction() ? 'Ready to review' : 'Complete required fields' }}</span>
                     </div>
                </div>
-
-               <!-- Execution Time -->
-               @if (executionTime()) {
-               <app-execution-time-display [time]="executionTime()"></app-execution-time-display>
-               }
-
-               <!-- Transaction Preview -->
-               <app-transaction-preview></app-transaction-preview>
-          </form>
-     </div>
+               <button type="button" class="workspace-page__drawer-close" cdkFocusInitial (click)="closeLoanDrawer()" [disabled]="!isIdle() || txUiService.transactionReviewActive()" aria-label="Close transaction workspace">Close ×</button>
+          </header>
+          <div class="workspace-page__drawer-body">
+               <div class="workspace-shell__columns">
+                    <div class="workspace-shell__form-column">
+                         @let tab = loanViewModelService.activeTab();
+                         <div class="page-content">
+                              <div>
+                                   @if (txUiService.warningMessage) {
+                                   <app-warning-message [warningMessage]="safeWarningMessage()"></app-warning-message>
+                                   }
+                                   <form #theForm="ngForm">
+                                        <div class="transaction-form-redesign">
+                                             <header class="transaction-form-redesign__intro">
+                                                  <span class="transaction-form-redesign__eyebrow">LOAN / {{ operationTitle() | uppercase }}</span>
+                                                  <h3>{{ operationTitle() }}</h3>
+                                                  <p>{{ operationDescription() }}</p>
+                                             </header>
+                                             <div class="transaction-form-redesign__stack">
+                                                  <div class="transaction-form-redesign__section">
+                                                       @if (tab === 'createLoan') {
+                                                       <app-loan-set
+                                                            (canCreateLoanChange)="onCanCreateLoanChange($event)"
+                                                            [currentAddress]="currentAddress()"
+                                                            [lastIntendedDestination]="lastIntendedDestination()"
+                                                            [selectedDestinationAddress]="selectedDestinationAddress()"
+                                                            [wantsOptions]="txUiService.wantsOptions()"
+                                                            [canSubmit]="canSubmit()"
+                                                            [tab]="tab"
+                                                            (clearFields)="clearInputFields()"
+                                                            (searchQueryChange)="handleSearchQueryChange($event)"
+                                                            (destinationChange)="handleDestinationChange($event)"
+                                                            (toggleOptions)="txUiService.toggleOptions($event)"
+                                                            (validationErrorsChange)="loanValidationErrors.set($event)"
+                                                       ></app-loan-set>
+                                                       } @else if (tab === 'payLoan') {
+                                                       <app-loan-pay (canPayLoanChange)="onCanPayLoanChange($event)" (validationErrorsChange)="loanValidationErrors.set($event)" (loanBrokerIdSelected)="loadLoanPaymentAsset($event)"></app-loan-pay>
+                                                       } @else if (tab === 'deleteLoan') {
+                                                       <app-loan-delete (canDeleteLoanChange)="onCanDeleteLoanChange($event)" (validationErrorsChange)="loanValidationErrors.set($event)" (loanBrokerIdSelected)="loadLoanPaymentAsset($event)" />
+                                                       } @else if (tab === 'defaultLoan') {
+                                                       <app-loan-default (canDefaultLoanChange)="onCanDefaultLoanChange($event)" (validationErrorsChange)="loanValidationErrors.set($event)" />
+                                                       } @else if (tab === 'impairLoan') {
+                                                       <app-loan-impair (canImpairLoanChange)="onCanImpairLoanChange($event)" (validationErrorsChange)="loanValidationErrors.set($event)" />
+                                                       } @else if (tab === 'unimpairLoan') {
+                                                       <app-loan-unimpair (canUnimpairLoanChange)="onCanUnimpairLoanChange($event)" (validationErrorsChange)="loanValidationErrors.set($event)" />
+                                                       }
+                                                  </div>
+                                             </div>
+                                        </div>
+                                        @if (tab === 'createLoan') {
+                                        <div class="option-toggle-row">
+                                             <div class="options">
+                                                  <div class="option-toggle-label">
+                                                       <lucide-icon name="sliders-horizontal" [size]="18" class="option-toggle-icon" />
+                                                       <button type="button" class="text-sm font-medium text-emerald-600 hover:text-emerald-700" (click)="txUiService.toggleOptions(!txUiService.wantsOptions())">Include option fields in transaction</button>
+                                                  </div>
+                                                  <button type="button" (click)="toggleOptionalFieldsHelper()" class="text-gray-400 hover:text-gray-600" title="Include option fields in transaction">
+                                                       <ng-icon name="heroInformationCircle" size="14"></ng-icon>
+                                                  </button>
+                                             </div>
+                                             <app-field-helper title="Optional Fields" [items]="optionalFieldsHelperItems" [show]="showOptionalFieldsHelper" />
+                                             @if (txUiService.wantsOptions()) {
+                                             <app-transaction-options-section [activeTab]="'createVault'" (optionsValidationChange)="onLoanCreateOptionsValidationChange($event)"></app-transaction-options-section>
+                                             }
+                                        </div>
+                                        }
+                                        <app-transaction-options [activeTab]="loanViewModelService.activeTab" [multiSigningEnabled]="accountConfiguratorStoreService.multiSigningEnabled()" [regularKeySigningEnabled]="accountConfiguratorStoreService.regularKeySigningEnabled()"></app-transaction-options>
+                                        <div class="main-button-section">
+                                             @if (loanValidationErrors().length > 0) {
+                                             <app-validation-errors [errors]="loanValidationErrors()" [title]="operationTitle() + ' validation issues:'" />
+                                             }
+                                             <app-button-tooltip [tooltipText]="getButtonTooltip()">
+                                                  @if (tab === 'createLoan') {
+                                                  <button type="button" class="btn-primary" [disabled]="!canPerformAction()" (click)="canPerformAction() && performAction()">{{ loanUtilService.createLoanButtonLabel() }}</button>
+                                                  } @else if (tab === 'payLoan') {
+                                                  <button type="button" class="btn-green" [disabled]="!canPerformAction()" (click)="canPerformAction() && performAction()">{{ loanUtilService.payLoanButtonLabel() }}</button>
+                                                  } @else if (tab === 'deleteLoan') {
+                                                  <button type="button" class="btn-red" [disabled]="!canPerformAction()" (click)="canPerformAction() && performAction()">{{ loanUtilService.deleteLoanButtonLabel() }}</button>
+                                                  } @else if (tab === 'defaultLoan') {
+                                                  <button type="button" class="btn-red" [disabled]="!canPerformAction()" (click)="canPerformAction() && performAction()">{{ loanUtilService.defaultLoanButtonLabel() }}</button>
+                                                  } @else if (tab === 'impairLoan') {
+                                                  <button type="button" class="btn-amber" [disabled]="!canPerformAction()" (click)="canPerformAction() && performAction()">{{ loanUtilService.impairLoanButtonLabel() }}</button>
+                                                  } @else if (tab === 'unimpairLoan') {
+                                                  <button type="button" class="btn-green" [disabled]="!canPerformAction()" (click)="canPerformAction() && performAction()">{{ loanUtilService.unimpairLoanButtonLabel() }}</button>
+                                                  }
+                                             </app-button-tooltip>
+                                             <div class="right-buttons"><button type="button" class="btn-secondary" (click)="clearInputFields()" [disabled]="!isIdle() || !hasWallets()">Clear All Fields</button></div>
+                                        </div>
+                                        @if (executionTime()) {
+                                        <app-execution-time-display [time]="executionTime()"></app-execution-time-display>
+                                        }
+                                        @if (txUiService.txSignal().length > 0 || txUiService.txResultSignal().length > 0) {
+                                        <app-transaction-preview></app-transaction-preview>
+                                        }
+                                   </form>
+                              </div>
+                         </div>
+                    </div>
+                    <aside class="workspace-shell__context" aria-label="Transaction context">
+                         <div class="workspace-shell__context-heading"><span>TRANSACTION CONTEXT</span><h3>Before you submit</h3></div>
+                         <dl class="workspace-shell__facts">
+                              <div><dt>Operation</dt><dd>{{ operationTitle() }}</dd></div>
+                              <div><dt>Source account</dt><dd class="workspace-shell__mono">{{ currentAddress() || 'No wallet selected' }}</dd></div>
+                              @if (activeTab !== 'createLoan') {
+                              <div><dt>Selected Loan</dt><dd class="workspace-shell__mono">{{ loanStoreService.selectedLoanId() || 'Select a Loan in the form' }}</dd></div>
+                              }
+                              <div><dt>Form status</dt><dd><span class="workspace-shell__status" [class.workspace-shell__status--ready]="canPerformAction()">{{ canPerformAction() ? 'Ready to review' : 'Complete required fields' }}</span></dd></div>
+                         </dl>
+                         <div class="workspace-shell__guidance"><strong>Review comes next</strong><p>The existing transaction-review dialog will confirm your values before signing and submission.</p></div>
+                         <div class="workspace-shell__guidance workspace-shell__guidance--caution"><strong>Check before continuing</strong><p>Verify your wallet, Loan identifier, payment amounts, and any advanced options.</p></div>
+                    </aside>
+               </div>
+          </div>
+     </section>
 </div>
+}

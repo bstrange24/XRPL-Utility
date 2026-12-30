@@ -1,4 +1,5 @@
 import { Component, inject, OnInit, ChangeDetectionStrategy, effect, computed, signal, OnDestroy } from '@angular/core';
+import { A11yModule } from '@angular/cdk/a11y';
 import { CommonModule } from '@angular/common';
 import { FormsModule } from '@angular/forms';
 import { LucideAngularModule } from 'lucide-angular';
@@ -48,9 +49,8 @@ import { ValidationErrorsComponent } from '../shared/validation-errors/validatio
 @Component({
      selector: 'app-offer',
      standalone: true,
-     imports: [CommonModule, FormsModule, LucideAngularModule, ButtonTooltipComponent, OverlayModule, TransactionOptionsComponent, ExecutionTimeDisplayComponent, TabMenuWithInfoComponent, WarningMessageComponent, TransactionPreviewComponent, OfferFieldsComponent, FieldHelperComponent, SelectSearchDropdownComponent, NgIcon, FocusBorderDirective, ValidationErrorsComponent],
+     imports: [A11yModule, CommonModule, FormsModule, LucideAngularModule, ButtonTooltipComponent, OverlayModule, TransactionOptionsComponent, ExecutionTimeDisplayComponent, WarningMessageComponent, TransactionPreviewComponent, OfferFieldsComponent, FieldHelperComponent, SelectSearchDropdownComponent, NgIcon, FocusBorderDirective, ValidationErrorsComponent],
      templateUrl: './offer.component.html',
-     styleUrl: './offer.component.css',
      changeDetection: ChangeDetectionStrategy.OnPush,
 })
 export class CreateOfferComponent extends WalletDestinationBase implements OnInit, OnDestroy {
@@ -104,6 +104,9 @@ export class CreateOfferComponent extends WalletDestinationBase implements OnIni
      readonly offerFieldsResetTrigger = signal(0);
      readonly offerAmountResetTrigger = signal(0);
      private clearOnlyAmountsAfterTx = false;
+     readonly offerDrawerOpen = signal(false);
+     private offerReturnFocus: HTMLElement | null = null;
+     private offerBodyOverflow: string | null = null;
 
      constructor(walletManager: WalletManagerService, transactionUiService: TransactionUiService, transactionDropdownService: TransactionDropdownService, walletDataService: WalletDataService, txEnvironmentService: TxEnvironmentService, copyUtilService: CopyUtilService, toastService: ToastService, acccountDataService: AcccountDataService, route: ActivatedRoute, storageService: StorageService) {
           super(walletManager, transactionUiService, transactionDropdownService, walletDataService, txEnvironmentService, copyUtilService, toastService, acccountDataService, route, storageService);
@@ -139,6 +142,9 @@ export class CreateOfferComponent extends WalletDestinationBase implements OnIni
      ngOnDestroy(): void {
           this.rightPanelService.clearPanel();
           this.isInitialized = false;
+          if (typeof document !== 'undefined' && this.offerBodyOverflow !== null) {
+               document.body.style.overflow = this.offerBodyOverflow;
+          }
      }
 
      private readonly updateRightPanelEffect = effect(() => {
@@ -180,12 +186,71 @@ export class CreateOfferComponent extends WalletDestinationBase implements OnIni
           }
      }
 
-     async setTab(tab: string): Promise<void> {
+     async openOfferOperation(tab: string, offer?: any): Promise<void> {
+          if (!this.prepareOfferTab(tab)) return;
+          this.txUiService.clearTxResultsHash();
+          this.txUiService.clearMessages();
+          this.clearExecutionTime();
+          if (offer && tab === 'cancelOffer') {
+               this.offerStoreService.setField('offerSequenceField', String(offer.Sequence));
+               this.offerStoreService.setField('selectedOffersToCancel', [offer]);
+          }
+          this.openOfferDrawer();
+          if (this.hasWallets()) void this.onAccountChange(false);
+     }
+
+     openOfferDrawer(): void {
+          if (typeof document !== 'undefined' && !this.offerDrawerOpen()) {
+               this.offerReturnFocus = document.activeElement instanceof HTMLElement ? document.activeElement : null;
+               this.offerBodyOverflow = document.body.style.overflow;
+               document.body.style.overflow = 'hidden';
+          }
+          this.offerDrawerOpen.set(true);
+     }
+
+     closeOfferDrawer(): void {
+          if (this.txUiService.transactionReviewActive() || !this.isIdle()) return;
+          this.offerDrawerOpen.set(false);
+          if (typeof document !== 'undefined' && this.offerBodyOverflow !== null) {
+               document.body.style.overflow = this.offerBodyOverflow;
+               this.offerBodyOverflow = null;
+          }
+          const target = this.offerReturnFocus;
+          this.offerReturnFocus = null;
+          setTimeout(() => target?.isConnected && target.focus(), 0);
+     }
+
+     operationTitle(): string {
+          return this.tabMeta[this.offerTransactionViewModelService.activeTab()]?.title || 'Offer Transaction';
+     }
+
+     operationDescription(): string {
+          return this.tabMeta[this.offerTransactionViewModelService.activeTab()]?.desc || 'Configure this XRPL DEX transaction.';
+     }
+
+     existingOffersNewestFirst = computed(() => [...this.offerStoreService.existingOffers()].sort((a, b) => Number(b.Sequence) - Number(a.Sequence)));
+
+     formatOfferGets(offer: any): string {
+          const gets = this.offerTransactionViewModelService.formatAmount(offer.TakerGets);
+          return `${gets.value} ${gets.currency}`.trim();
+     }
+
+     formatOfferPays(offer: any): string {
+          const pays = this.offerTransactionViewModelService.formatAmount(offer.TakerPays);
+          return `${pays.value} ${pays.currency}`.trim();
+     }
+
+     private prepareOfferTab(tab: string): boolean {
           const allowed = Object.values(OFFER_TX_TYPES) as string[];
-          if (!allowed.includes(tab)) return;
+          if (!allowed.includes(tab)) return false;
 
           this.offerTransactionViewModelService.activeTab.set(tab as OfferActionTypes);
           this.txUiService.clearAllOptionsAndMessages();
+          return true;
+     }
+
+     async setTab(tab: string): Promise<void> {
+          if (!this.prepareOfferTab(tab)) return;
 
           if (this.hasWallets() && this.isInitialized) {
                await this.onAccountChange(false);

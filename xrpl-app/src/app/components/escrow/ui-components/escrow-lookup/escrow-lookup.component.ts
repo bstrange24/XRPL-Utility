@@ -9,11 +9,12 @@ import { EscrowStoreService } from '../../../../services/escrow/escrow-store/esc
 import { XrplService } from '../../../../services/xrpl-services/xrpl.service';
 import { InputIconsComponent } from '../../../shared/input-icons/input-icons.component';
 import { FocusBorderDirective } from '../../../../services/shared/focus-border/focus-border.directive';
+import { FieldHelpComponent } from '../../../shared/field-help/field-help.component';
 
 @Component({
      selector: 'app-escrow-lookup',
      standalone: true,
-     imports: [FormsModule, InputIconsComponent, FieldHelperComponent, FocusBorderDirective, LucideAngularModule, NgIcon],
+     imports: [FormsModule, InputIconsComponent, FieldHelperComponent, FieldHelpComponent, FocusBorderDirective, LucideAngularModule, NgIcon],
      templateUrl: './escrow-lookup.component.html',
      changeDetection: ChangeDetectionStrategy.OnPush,
 })

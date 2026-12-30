@@ -1,0 +1,4 @@
+<button type="button" class="text-gray-400 hover:text-gray-600 pb-2" [attr.aria-label]="title() + ' help'" [attr.aria-expanded]="show()" (click)="toggle()">
+     <ng-icon name="heroInformationCircle" size="14" />
+</button>
+<app-field-helper [title]="title()" [items]="items()" [show]="show" />

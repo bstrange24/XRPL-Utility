@@ -1,4 +1,6 @@
-import { Component, OnInit, ChangeDetectorRef, ViewChild, inject, computed, effect, untracked, ChangeDetectionStrategy, ElementRef, signal } from '@angular/core';
+import { Component, OnInit, OnDestroy, ChangeDetectorRef, ViewChild, inject, computed, effect, untracked, ChangeDetectionStrategy, ElementRef, signal } from '@angular/core';
+import { A11yModule } from '@angular/cdk/a11y';
+import { OverlayModule } from '@angular/cdk/overlay';
 import { CommonModule } from '@angular/common';
 import { FormsModule } from '@angular/forms';
 import { LucideAngularModule } from 'lucide-angular';
@@ -29,7 +31,6 @@ import { ConnectionGuardService } from '../../services/shared/connection-guard/c
 import { ExecutionTimeDisplayComponent } from '../shared/ui-components/execution-time/execution-time.component';
 import { RightPanelService } from '../../services/utils/right-panel/right-panel.service';
 import { SIGN_TRANSACTION_TAB_META, SIGN_TRANSACTION_TABS } from './constants/sign-transaction.ui';
-import { TabMenuWithInfoComponent } from '../shared/ui-components/tab-with-menu/tab-with-info.component';
 import { SIGN_TRANSACTION_TAB } from './constants/sign-transaction.constants';
 import { NgIcon } from '@ng-icons/core';
 import { expandCollapse } from '../../services/utils/animations/animations.service';
@@ -38,17 +39,17 @@ import { FieldHelperComponent } from '../shared/field-helper/field-helper.compon
 import { ButtonTooltipComponent } from '../shared/button-tooltip/button-tooltip.component';
 import { BatchTransactionsComponent } from '../batch-transactions/batch-transactions.component';
 import { ToggleSliderComponent } from '../shared/toggle-slider/toggle-slider.component';
+import { FieldHelpComponent } from '../shared/field-help/field-help.component';
 
 @Component({
      selector: 'app-sign-transactions',
      standalone: true,
-     imports: [CommonModule, FormsModule, TabMenuWithInfoComponent, FieldHelperComponent, ButtonTooltipComponent, NgIcon, LucideAngularModule, SelectSearchDropdownComponent, TransactionPreviewComponent, JsonEditorComponent, WarningMessageComponent, ExecutionTimeDisplayComponent, TransactionOptionsComponent, BatchTransactionsComponent, ToggleSliderComponent],
+     imports: [A11yModule, OverlayModule, CommonModule, FormsModule, FieldHelperComponent, FieldHelpComponent, ButtonTooltipComponent, NgIcon, LucideAngularModule, SelectSearchDropdownComponent, TransactionPreviewComponent, JsonEditorComponent, WarningMessageComponent, ExecutionTimeDisplayComponent, TransactionOptionsComponent, BatchTransactionsComponent, ToggleSliderComponent],
      templateUrl: './sign-transactions.component.html',
-     styleUrl: './sign-transactions.component.css',
      animations: [expandCollapse],
      changeDetection: ChangeDetectionStrategy.OnPush,
 })
-export class SignTransactionsComponent extends WalletDestinationBase implements OnInit {
+export class SignTransactionsComponent extends WalletDestinationBase implements OnInit, OnDestroy {
      @ViewChild('jsonEditor') jsonEditor!: JsonEditorComponent;
      @ViewChild('signedEditable') signedEditable!: ElementRef<HTMLTextAreaElement>;
 
@@ -80,6 +81,9 @@ export class SignTransactionsComponent extends WalletDestinationBase implements 
      public readonly tabMeta = SIGN_TRANSACTION_TAB_META;
      readonly isBatchMode = signal(false);
      readonly signingConfirmed = signal(false);
+     readonly signDrawerOpen = signal(false);
+     private signReturnFocus: HTMLElement | null = null;
+     private signBodyOverflow: string | null = null;
      readonly signedBlobMatchesJson = computed(() => {
           const blob = this.signTransationStoreService.outputField().trim();
           const txJson = this.signTransationStoreService.txJson();
@@ -218,6 +222,38 @@ export class SignTransactionsComponent extends WalletDestinationBase implements 
                this.clearSignedJsonField();
           }
           this.clearFields();
+     }
+
+     ngOnDestroy(): void {
+          this.rightPanelService.clearPanel();
+          if (typeof document !== 'undefined' && this.signBodyOverflow !== null) document.body.style.overflow = this.signBodyOverflow;
+     }
+
+     openSignDrawer(): void {
+          if (typeof document !== 'undefined' && !this.signDrawerOpen()) {
+               this.signReturnFocus = document.activeElement instanceof HTMLElement ? document.activeElement : null;
+               this.signBodyOverflow = document.body.style.overflow;
+               document.body.style.overflow = 'hidden';
+          }
+          this.signDrawerOpen.set(true);
+     }
+
+     closeSignDrawer(): void {
+          if (this.txUiService.transactionReviewActive() || !this.isIdle()) return;
+          this.signDrawerOpen.set(false);
+          if (typeof document !== 'undefined' && this.signBodyOverflow !== null) {
+               document.body.style.overflow = this.signBodyOverflow;
+               this.signBodyOverflow = null;
+          }
+          const target = this.signReturnFocus;
+          this.signReturnFocus = null;
+          setTimeout(() => target?.isConnected && target.focus(), 0);
+     }
+
+     signingModeLabel(): string {
+          if (this.xrplTxOptionsStore.useMultiSign()) return 'Multi-sign';
+          if (this.xrplTxOptionsStore.isRegularKeyAddress()) return 'Regular key';
+          return 'Master/selected key';
      }
 
      async setTab(tab: string): Promise<void> {

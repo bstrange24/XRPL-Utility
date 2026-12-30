@@ -1,4 +1,5 @@
-import { Component, OnInit, inject, computed, signal, ChangeDetectionStrategy } from '@angular/core';
+import { Component, OnDestroy, OnInit, ViewChild, inject, computed, signal, ChangeDetectionStrategy } from '@angular/core';
+import { A11yModule } from '@angular/cdk/a11y';
 import { CommonModule } from '@angular/common';
 import { FormsModule } from '@angular/forms';
 import { LucideAngularModule } from 'lucide-angular';
@@ -20,7 +21,6 @@ import { TransactionDropdownService } from '../../services/transaction-dropdown/
 import { ActivatedRoute } from '@angular/router';
 import { AcccountDataService } from '../../services/account-data/acccount-data.service';
 import { WalletsStoreService } from '../../services/wallets/wallets-store/wallets-store.service';
-import { TabMenuWithInfoComponent } from '../shared/ui-components/tab-with-menu/tab-with-info.component';
 import { WALLET_GENERATOR_TAB_META, WALLET_GENERATOR_TABS } from './constants/wallet-generator.ui';
 import { WALLET_GENERATOR_TAB } from './constants/wallet-generator.constants';
 import { WalletGeneratorActionTypes } from './constants/wallet-generator.types';
@@ -36,16 +36,21 @@ import { WalletGenerateComponent } from './tab/wallet-generate/wallet-generate.c
 import { ConnectionGuardService } from '../../services/shared/connection-guard/connection-guard.service';
 import { WalletConfiguratorOrchestratorService } from '../../services/wallets/wallet-configurator-orchestrator/wallet-configurator-orchestrator.service';
 import { RightPanelService } from '../../services/utils/right-panel/right-panel.service';
+import { ButtonTooltipComponent } from '../shared/button-tooltip/button-tooltip.component';
+import { ErrorMessageComponent } from '../shared/ui-components/error-message/error-message.component';
 
 @Component({
      selector: 'app-wallet-configurator',
      standalone: true,
-     imports: [CommonModule, FormsModule, LucideAngularModule, OverlayModule, TransactionPreviewComponent, ExecutionTimeDisplayComponent, TabMenuWithInfoComponent, WarningMessageComponent, WalletDeriveSeedComponent, WalletDeriveMnemonicComponent, WalletDeriveSecretNumbersComponent, WalletRemoveCustomWalletComponent, WalletGenerateComponent],
+     imports: [A11yModule, CommonModule, FormsModule, LucideAngularModule, OverlayModule, TransactionPreviewComponent, ExecutionTimeDisplayComponent, WarningMessageComponent, ButtonTooltipComponent, ErrorMessageComponent, WalletDeriveSeedComponent, WalletDeriveMnemonicComponent, WalletDeriveSecretNumbersComponent, WalletRemoveCustomWalletComponent, WalletGenerateComponent],
      templateUrl: './wallet-configurator.component.html',
-     styleUrl: './wallet-configurator.component.css',
      changeDetection: ChangeDetectionStrategy.OnPush,
 })
-export class WalletConfiguratorComponent extends WalletDestinationBase implements OnInit {
+export class WalletConfiguratorComponent extends WalletDestinationBase implements OnInit, OnDestroy {
+     @ViewChild(WalletDeriveSeedComponent) walletDeriveSeed?: WalletDeriveSeedComponent;
+     @ViewChild(WalletDeriveMnemonicComponent) walletDeriveMnemonic?: WalletDeriveMnemonicComponent;
+     @ViewChild(WalletDeriveSecretNumbersComponent) walletDeriveSecretNumbers?: WalletDeriveSecretNumbersComponent;
+     @ViewChild(WalletRemoveCustomWalletComponent) walletRemoveCustomWallet?: WalletRemoveCustomWalletComponent;
      public readonly connectionGuard = inject(ConnectionGuardService);
      public readonly walletManagerService = inject(WalletManagerService);
      protected override readonly xrplCache = inject(XrplCacheService);
@@ -60,6 +65,9 @@ export class WalletConfiguratorComponent extends WalletDestinationBase implement
      customDestinations = signal<{ name?: string; address: string }[]>([]);
      destinations = computed(() => [...this.customDestinations()]);
      selectedWordCount = signal<string>('24');
+     readonly walletDrawerOpen = signal(false);
+     private walletReturnFocus: HTMLElement | null = null;
+     private walletBodyOverflow: string | null = null;
 
      async onWordCountChange(event: Event) {
           this.selectedWordCount.set((event.target as HTMLInputElement).value);
@@ -81,6 +89,11 @@ export class WalletConfiguratorComponent extends WalletDestinationBase implement
           this.setRightPanel();
      }
 
+     ngOnDestroy(): void {
+          this.rightPanelService.clearPanel();
+          if (typeof document !== 'undefined' && this.walletBodyOverflow !== null) document.body.style.overflow = this.walletBodyOverflow;
+     }
+
      onWalletSelected(wallet: Wallet): void {
           this.selectWallet(wallet);
      }
@@ -100,6 +113,41 @@ export class WalletConfiguratorComponent extends WalletDestinationBase implement
           this.clearInputFields();
           this.walletsStoreService.resetAll();
           this.walletsStoreService.setField('secp256k1_encryption_type', true);
+     }
+
+     async openWalletOperation(tab: string): Promise<void> {
+          await this.setTab(tab);
+          this.txUiService.clearTxResultsHash();
+          this.txUiService.clearMessages();
+          this.openWalletDrawer();
+     }
+
+     openWalletDrawer(): void {
+          if (typeof document !== 'undefined' && !this.walletDrawerOpen()) {
+               this.walletReturnFocus = document.activeElement instanceof HTMLElement ? document.activeElement : null;
+               this.walletBodyOverflow = document.body.style.overflow;
+               document.body.style.overflow = 'hidden';
+          }
+          this.walletDrawerOpen.set(true);
+     }
+
+     closeWalletDrawer(): void {
+          this.walletDrawerOpen.set(false);
+          if (typeof document !== 'undefined' && this.walletBodyOverflow !== null) {
+               document.body.style.overflow = this.walletBodyOverflow;
+               this.walletBodyOverflow = null;
+          }
+          const target = this.walletReturnFocus;
+          this.walletReturnFocus = null;
+          setTimeout(() => target?.isConnected && target.focus(), 0);
+     }
+
+     operationTitle(): string {
+          return this.tabMeta[this.walletsViewModelService.activeTab()]?.title || 'Wallet Operation';
+     }
+
+     operationDescription(): string {
+          return this.tabMeta[this.walletsViewModelService.activeTab()]?.desc || 'Configure this wallet operation.';
      }
 
      async generateNewAccount(): Promise<void> {

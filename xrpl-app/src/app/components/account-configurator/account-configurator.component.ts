@@ -1,4 +1,5 @@
-import { OnInit, Component, inject, ChangeDetectionStrategy, computed, effect, untracked } from '@angular/core';
+import { OnInit, OnDestroy, Component, inject, ChangeDetectionStrategy, computed, effect, untracked, signal } from '@angular/core';
+import { A11yModule } from '@angular/cdk/a11y';
 import { CommonModule } from '@angular/common';
 import { FormsModule } from '@angular/forms';
 import { LucideAngularModule } from 'lucide-angular';
@@ -26,7 +27,6 @@ import { AccountConfiguratorRequirementsInfoComponent } from './ui-components/ac
 import { WalletDestinationBase } from '../../services/wallets/walletDestinationBase';
 import { WalletDataService } from '../../services/wallets/refresh-wallet/refresh-wallets.service';
 import { AccountConfiguratorViewModelService } from '../../services/account-configurator/account-configurator-view-model/account-configurator-view-model.service';
-import { TabMenuWithInfoComponent } from '../shared/ui-components/tab-with-menu/tab-with-info.component';
 import { ACCOUNT_CONFIG_ACTIONS, AccountConfigAction } from './constants/account-configurator.types';
 import { AccountConfiguratorSummaryComponent } from './ui-components/account-configurator-summary/account-configurator-summary.component';
 import { DepositAuthComponent } from './ui-components/tabs/deposit-auth/deposit-auth.component';
@@ -43,13 +43,12 @@ import * as xrpl from 'xrpl';
 @Component({
      selector: 'app-account-configurator',
      standalone: true,
-     imports: [CommonModule, FormsModule, LucideAngularModule, OverlayModule, TransactionPreviewComponent, RouterModule, ExecutionTimeDisplayComponent, WarningMessageComponent, TabMenuWithInfoComponent, DepositAuthComponent, AccountFlagsComponent, AccountMetadataComponent, MultiSignComponent, RegularKeyComponent],
+     imports: [A11yModule, CommonModule, FormsModule, LucideAngularModule, OverlayModule, TransactionPreviewComponent, RouterModule, ExecutionTimeDisplayComponent, WarningMessageComponent, DepositAuthComponent, AccountFlagsComponent, AccountMetadataComponent, MultiSignComponent, RegularKeyComponent],
      animations: [toastAnimation],
      templateUrl: './account-configurator.component.html',
-     styleUrl: './account-configurator.component.css',
      changeDetection: ChangeDetectionStrategy.OnPush,
 })
-export class AccountConfiguratorComponent extends WalletDestinationBase implements OnInit {
+export class AccountConfiguratorComponent extends WalletDestinationBase implements OnInit, OnDestroy {
      public readonly connectionGuard = inject(ConnectionGuardService);
      public readonly walletManagerService = inject(WalletManagerService);
      public readonly downloadUtilService = inject(DownloadUtilService);
@@ -63,6 +62,9 @@ export class AccountConfiguratorComponent extends WalletDestinationBase implemen
      private lastSelectedWalletAddress = this.getSelectedWalletAddress();
      public readonly credentialTabs = ACCOUNT_CONFIG_TABS;
      public readonly tabMeta = ACCOUNT_CONFIG_TAB_META;
+     readonly accountDrawerOpen = signal(false);
+     private accountReturnFocus: HTMLElement | null = null;
+     private accountBodyOverflow: string | null = null;
 
      constructor(walletManager: WalletManagerService, transactionUiService: TransactionUiService, transactionDropdownService: TransactionDropdownService, walletDataService: WalletDataService, txEnvironmentService: TxEnvironmentService, copyUtilService: CopyUtilService, toastService: ToastService, acccountDataService: AcccountDataService, route: ActivatedRoute, storageService: StorageService) {
           super(walletManager, transactionUiService, transactionDropdownService, walletDataService, txEnvironmentService, copyUtilService, toastService, acccountDataService, route, storageService);
@@ -82,6 +84,7 @@ export class AccountConfiguratorComponent extends WalletDestinationBase implemen
      ngOnDestroy(): void {
           this.resetDepositAuthCredentialUi();
           this.rightPanelService.clearPanel();
+          if (typeof document !== 'undefined' && this.accountBodyOverflow !== null) document.body.style.overflow = this.accountBodyOverflow;
      }
 
      private resetDepositAuthCredentialUi(): void {
@@ -141,6 +144,46 @@ export class AccountConfiguratorComponent extends WalletDestinationBase implemen
           if (tab === 'modifyAccountFlags' && accountInfo) {
                this.accountConfiguratorUtilService.setAccountFlags(tab, accountInfo);
           }
+     }
+
+     openAccountOperation(tab: string): void {
+          void this.setTab(tab);
+          this.txUiService.clearTxResultsHash();
+          this.txUiService.clearMessages();
+          this.clearExecutionTime();
+          this.openAccountDrawer();
+          if (this.hasWallets() && !this.accountConfiguratorViewModelService.accountInfo()) void this.getAccountDetails(false);
+     }
+
+     openAccountDrawer(): void {
+          if (typeof document !== 'undefined' && !this.accountDrawerOpen()) {
+               this.accountReturnFocus = document.activeElement instanceof HTMLElement ? document.activeElement : null;
+               this.accountBodyOverflow = document.body.style.overflow;
+               document.body.style.overflow = 'hidden';
+          }
+          this.accountDrawerOpen.set(true);
+     }
+
+     closeAccountDrawer(): void {
+          if (this.txUiService.transactionReviewActive() || !this.isIdle()) return;
+          this.accountDrawerOpen.set(false);
+          if (typeof document !== 'undefined' && this.accountBodyOverflow !== null) {
+               document.body.style.overflow = this.accountBodyOverflow;
+               this.accountBodyOverflow = null;
+          }
+          const target = this.accountReturnFocus;
+          this.accountReturnFocus = null;
+          setTimeout(() => target?.isConnected && target.focus(), 0);
+     }
+
+     operationTitle(): string {
+          const tab = this.accountConfiguratorViewModelService.activeTab();
+          return this.tabMeta[tab]?.title || this.accountConfiguratorUtilService.accountConfigTabsMeta[tab]?.title || 'Account Configuration';
+     }
+
+     operationDescription(): string {
+          const tab = this.accountConfiguratorViewModelService.activeTab();
+          return this.tabMeta[tab]?.desc || this.accountConfiguratorUtilService.accountConfigTabsMeta[tab]?.desc || 'Configure the selected XRPL account.';
      }
 
      async getAccountDetails(forceRefresh = false): Promise<void> {

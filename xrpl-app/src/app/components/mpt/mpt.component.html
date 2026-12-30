@@ -1,199 +1,275 @@
-<!-- Get view -->
-@let viewModel = mptTransactionViewModelService;
-<!-- Get active tab -->
-@let tab = viewModel.activeTab();
-
-<div class="page-content">
-     <div>
-          <!-- Menu / Tabs -->
-          <app-tab-menu-with-info [tabs]="tabs()" [active]="tab" [metaMap]="tabMeta" (activeChange)="setTab($event)"> </app-tab-menu-with-info>
-
-          <!-- Warning Message -->
-          @if (txUiService.warningMessage) {
-          <app-warning-message [warningMessage]="safeWarningMessage()"></app-warning-message>
-          }
-
-          <!-- Form -->
-          <form #theForm="ngForm">
-               <!-- Dynamic Content -->
-               <div class="flex flex-col gap-6">
-                    <div class="min-w-0 flex-1">
-                         @if (tab === 'createMpt') {
-                         <!-- Two-column layout with adjusted widths -->
-                         <div class="create-mpt-layout grid grid-cols-1 lg:grid-cols-3 gap-6">
-                              <!-- Left Column: MPT Create Component - Takes 2/3 of the space -->
-                              <div class="lg:col-span-2">
-                                   <app-mpt-create [metadataByteLength]="viewModel.metadataByteLength()" [metadataIsValid]="viewModel.metadataIsValid()" [permissionedDomainItems]="permissionedDomainItems()" (canCreateMptChange)="onCanCreateMptChange($event)" (validationErrorsChange)="onMptValidationErrorsChange($event)"> </app-mpt-create>
-                              </div>
-
-                              <!-- Right Column: MPT Flags Component - Takes 1/3 of the space -->
-                              <div class="lg:col-span-1">
-                                   <app-flag-selector [title]="'MPT Flags'" [flagsConfig]="mptFlagsConfig" [flags]="mptUtilService.flags()" [totalValue]="mptUtilService.totalFlagsValue()" [totalHex]="mptUtilService.totalFlagsHex()" [toggleFlag]="mptUtilService.toggleFlag.bind(mptUtilService)" />
-                              </div>
-                         </div>
-                         } @if (tab === 'authorizeMpt') {
-                         <app-mpt-authorize-unauthorize
-                              [destinationItems]="destinationItems()"
-                              [currentAddress]="currentAddress()"
-                              [lastIntendedDestination]="lastIntendedDestination()"
-                              [selectedDestinationAddr]="selectedDestinationAddress()"
-                              [selectedDestinationItem]="selectedDestinationItem()"
-                              [destinationSearchQuery]="destinationSearchQuery()"
-                              (destinationChange)="handleDestinationChange($event)"
-                              (searchQueryChange)="handleSearchQueryChange($event)"
-                              (selectedDestinationAddress)="selectedDestinationAddress.set($event)"
-                              (canAuthorizeChange)="onCanAuthorizeMptChange($event)"
-                              (validationErrorsChange)="onMptValidationErrorsChange($event)"
-                         >
-                         </app-mpt-authorize-unauthorize>
-                         } @if (tab === 'lockMpt') {
-                         <app-mpt-lock-unlock
-                              [destinationItems]="destinationItems()"
-                              [currentAddress]="currentAddress()"
-                              [lastIntendedDestination]="lastIntendedDestination()"
-                              [selectedDestinationAddr]="selectedDestinationAddress()"
-                              [selectedDestinationItem]="selectedDestinationItem()"
-                              [destinationSearchQuery]="destinationSearchQuery()"
-                              (destinationChange)="handleDestinationChange($event)"
-                              (searchQueryChange)="handleSearchQueryChange($event)"
-                              (selectedDestinationAddress)="selectedDestinationAddress.set($event)"
-                              (validationErrorsChange)="onMptValidationErrorsChange($event)"
-                         >
-                         </app-mpt-lock-unlock>
-                         } @if (tab === 'sendMpt') {
-                         <app-mpt-send
-                              [destinationItems]="destinationItems()"
-                              [currentAddress]="currentAddress()"
-                              [lastIntendedDestination]="lastIntendedDestination()"
-                              [selectedDestinationAddr]="selectedDestinationAddress()"
-                              [selectedDestinationItem]="selectedDestinationItem()"
-                              [destinationSearchQuery]="destinationSearchQuery()"
-                              [mptItems]="viewModel.mptItems()"
-                              (destinationChange)="handleDestinationChange($event)"
-                              (searchQueryChange)="handleSearchQueryChange($event)"
-                              (selectedDestinationAddress)="selectedDestinationAddress.set($event)"
-                              (selectedMPT)="selectedMPT($event)"
-                              (validationErrorsChange)="onMptValidationErrorsChange($event)"
-                         >
-                         </app-mpt-send>
-                         } @if (tab === 'clawbackMpt') {
-                         <app-mpt-clawback
-                              [destinationItems]="destinationItems()"
-                              [currentAddress]="currentAddress()"
-                              [lastIntendedDestination]="lastIntendedDestination()"
-                              [selectedDestinationAddr]="selectedDestinationAddress()"
-                              [selectedDestinationItem]="selectedDestinationItem()"
-                              [destinationSearchQuery]="destinationSearchQuery()"
-                              [mptItems]="viewModel.mptItems()"
-                              (destinationChange)="handleDestinationChange($event)"
-                              (searchQueryChange)="handleSearchQueryChange($event)"
-                              (selectedDestinationAddress)="selectedDestinationAddress.set($event)"
-                              (selectedMPT)="selectedMPT($event)"
-                              (validationErrorsChange)="onMptValidationErrorsChange($event)"
-                         >
-                         </app-mpt-clawback>
-                         } @if (tab === 'updateMpt') {
-                         <app-mpt-update [metadataByteLength]="viewModel.metadataByteLength()" [metadataIsValid]="viewModel.metadataIsValid()" [permissionedDomainItems]="permissionedDomainItems()" (canCreateMptChange)="onCanCreateMptChange($event)" (validationErrorsChange)="onMptValidationErrorsChange($event)"> </app-mpt-update>
-                         } @if (tab === 'confidentialMpt') {
-                         <app-mpt-confidential
-                              [destinationItems]="destinationItems()"
-                              [selectedDestinationItem]="selectedDestinationItem()"
-                              [destinationSearchQuery]="destinationSearchQuery()"
-                              [currentAddress]="currentAddress()"
-                              [lastIntendedDestination]="lastIntendedDestination()"
-                              (destinationChange)="handleDestinationChange($event)"
-                              (searchQueryChange)="handleSearchQueryChange($event)"
-                              (selectedDestinationAddress)="selectedDestinationAddress.set($event)"
-                              (canSubmitChange)="confidentialCanSubmit.set($event)"
-                              (validationErrorsChange)="onMptValidationErrorsChange($event)"
-                              (request)="performConfidentialAction($event)"
-                         />
-                         } @if (tab === 'destroyMpt') {
-                         <app-mpt-destroy
-                              [destinationItems]="destinationItems()"
-                              [currentAddress]="currentAddress()"
-                              [lastIntendedDestination]="lastIntendedDestination()"
-                              [selectedDestinationAddr]="selectedDestinationAddress()"
-                              [selectedDestinationItem]="selectedDestinationItem()"
-                              [destinationSearchQuery]="destinationSearchQuery()"
-                              (destinationChange)="handleDestinationChange($event)"
-                              (searchQueryChange)="handleSearchQueryChange($event)"
-                              (selectedDestinationAddress)="selectedDestinationAddress.set($event)"
-                              [mptItems]="viewModel.mptItems()"
-                              (selectedMPT)="selectedMPT($event)"
-                              (validationErrorsChange)="onMptValidationErrorsChange($event)"
-                         >
-                         </app-mpt-destroy>
-                         }
-                    </div>
-               </div>
-
-               <!-- @if (tab === 'createMpt') {
-               <div class="option-toggle-row">
-                    <div class="options">
-                         <div class="option-toggle-label">
-                              <lucide-icon name="sliders-horizontal" [size]="18" class="option-toggle-icon" />
-                              <button type="button" class="text-sm font-medium text-emerald-600 hover:text-emerald-700" (click)="toggleOptions(!txUiService.wantsOptions())">Include option fields in transaction</button>
-                         </div>
-                         <button type="button" (click)="toggleOptionalFieldsHelper()" class="text-gray-400 hover:text-gray-600" title="Include option fields in transaction">
-                              <ng-icon name="heroInformationCircle" size="14"></ng-icon>
-                         </button>
-                    </div>
-                    <app-field-helper title="Optional Fields" [items]="optionalFieldsHelperItems" [show]="showOptionalFieldsHelper" />
-
-                    @if (txUiService.wantsOptions()) {
-                    <app-transaction-options-section [activeTab]="'createMpt'" [permissionedDomainItems]="permissionedDomainItems()" (optionsValidationChange)="onOptionsValidationChange($event)"></app-transaction-options-section>
-                    }
-               </div>
-               } -->
-
-               <!-- Transaction Options -->
-               <app-transaction-options [showWhenTab]="['createMpt', 'authorizeMpt', 'sendMpt', 'lockMpt', 'updateMpt', 'clawbackMpt', 'destroyMpt', 'confidentialMpt']" [activeTab]="viewModel.activeTab" [multiSigningEnabled]="accountConfiguratorStoreService.multiSigningEnabled()" [regularKeySigningEnabled]="accountConfiguratorStoreService.regularKeySigningEnabled()">
-                    @if (tab === 'lockMpt' || tab === 'sendMpt') {
-                    <app-toggle-slider delegateOption [checked]="isDelegateOptionEnabled()" (checkedChange)="onDelegateOptionToggled($event)"> Delegate </app-toggle-slider>
-                    } @if (tab === 'lockMpt' || tab === 'sendMpt') {
-                    <app-mpt-delegate delegateDetails [enabled]="isDelegateOptionEnabled()"></app-mpt-delegate>
-                    }
-               </app-transaction-options>
-
-               <!-- Action Buttons -->
-               <div class="main-button-section">
-                    @if (mptValidationErrors().length > 0) {
-                    <app-validation-errors [errors]="mptValidationErrors()" [title]="mptValidationTitle()" />
-                    }
-                    <app-button-tooltip [tooltipText]="getButtonTooltip()">
-                         @if (tab === 'createMpt') {
-                         <button type="button" class="btn-primary" [class.opacity-50]="!canPerformAction()" [attr.aria-disabled]="!canPerformAction()" [attr.tabindex]="!canPerformAction() ? 0 : null" (click)="canPerformAction() ? performAction() : null" [disabled]="false">{{ mptUtilService.createMptButtonLabel() }}</button>
-                         } @else if (tab === 'authorizeMpt') {
-                         <button type="button" [ngClass]="{'btn-amber': mptStoreService.authAction() === 'authorize', 'btn-red': mptStoreService.authAction() === 'unauthorize'}" [class.opacity-50]="!canPerformAction()" [attr.aria-disabled]="!canPerformAction()" [attr.tabindex]="!canPerformAction() ? 0 : null" (click)="canPerformAction() ? performAction() : null" [disabled]="false">{{ mptUtilService.authorizeButtonLabel() }}</button>
-                         } @else if (tab === 'sendMpt') {
-                         <button type="button" class="btn-primary" [class.opacity-50]="!canPerformAction()" [attr.aria-disabled]="!canPerformAction()" [attr.tabindex]="!canPerformAction() ? 0 : null" (click)="canPerformAction() ? performAction() : null" [disabled]="false">{{ mptUtilService.sendMptButtonLabel() }}</button>
-                         } @else if (tab === 'lockMpt') {
-                         <button type="button" [ngClass]="{'btn-red': mptStoreService.lockAction() === 'lock', 'btn-purple': mptStoreService.lockAction() === 'unlock'}" [class.opacity-50]="!canPerformAction()" [attr.aria-disabled]="!canPerformAction()" [attr.tabindex]="!canPerformAction() ? 0 : null" (click)="canPerformAction() ? performAction() : null" [disabled]="false">{{ mptUtilService.lockMptButtonLabel() }}</button>
-                         } @else if (tab === 'updateMpt') {
-                         <button type="button" class="btn-primary" [class.opacity-50]="!canPerformAction()" [attr.aria-disabled]="!canPerformAction()" [attr.tabindex]="!canPerformAction() ? 0 : null" (click)="canPerformAction() ? performAction() : null" [disabled]="false">Update MPT</button>
-                         } @else if (tab === 'confidentialMpt') {
-                         <button type="button" class="btn-purple" [class.opacity-50]="!canPerformAction()" [attr.aria-disabled]="!canPerformAction()" [attr.tabindex]="!canPerformAction() ? 0 : null" (click)="canPerformAction() ? submitConfidentialAction() : null" [disabled]="false">Confidential MPT</button>
-                         } @else if (tab === 'clawbackMpt') {
-                         <button type="button" class="btn-blue whitespace-nowrap" [class.opacity-50]="!canPerformAction()" [attr.aria-disabled]="!canPerformAction()" [attr.tabindex]="!canPerformAction() ? 0 : null" (click)="canPerformAction() ? performAction() : null" [disabled]="false">{{ mptUtilService.clawbackMptButtonLabel() }}</button>
-                         } @else if (tab === 'destroyMpt') {
-                         <button type="button" class="btn-red" [class.opacity-50]="!canPerformAction()" [attr.aria-disabled]="!canPerformAction()" [attr.tabindex]="!canPerformAction() ? 0 : null" (click)="canPerformAction() ? performAction() : null" [disabled]="false">{{ mptUtilService.destroyMptButtonLabel() }}</button>
-                         }
-                    </app-button-tooltip>
-
-                    <!-- Clear Fields -->
-                    <div class="right-buttons">
-                         <button type="button" class="btn-secondary" (click)="clearFields(true)" [disabled]="!isIdle() || !hasWallets()">Clear All Fields</button>
-                    </div>
-               </div>
-
-               <!-- Execution Time -->
-               @if (executionTime()) {
-               <app-execution-time-display [time]="executionTime()"></app-execution-time-display>
-               }
-
-               <!-- Transaction Preview -->
-               <app-transaction-preview></app-transaction-preview>
-          </form>
+<!-- Shared Multi-Purpose Token transaction workspace -->
+<section class="workspace-page" aria-label="MPT workspace">
+     <div class="workspace-page__heading">
+          <div>
+               <span class="workspace-page__eyebrow">ASSETS / MULTI-PURPOSE TOKENS</span>
+               <h1>MPT workspace</h1>
+               <p>Create, manage, transfer, and secure Multi-Purpose Tokens for the active wallet.</p>
+          </div>
+          <button type="button" class="workspace-page__primary" (click)="openMptOperation('createMpt')">+ Create MPT</button>
      </div>
+     <div class="workspace-page__stats">
+          <div><span>Discovered MPTs</span><strong>{{ mptStoreService.existingMpts().length }}</strong></div>
+          <div><span>Selected issuance</span><strong class="workspace-page__small">{{ mptStoreService.mptIssuanceId() || 'None selected' }}</strong></div>
+          <div><span>Current operation</span><strong class="workspace-page__small">{{ operationTitle() }}</strong></div>
+     </div>
+     <div class="workspace-page__section-heading">
+          <h2>Available MPTs</h2>
+          <span>Loaded from the active wallet and ledger context</span>
+     </div>
+     @if (mptStoreService.existingMpts().length) {
+     <div class="workspace-page__grid">
+          @for (mpt of mptStoreService.existingMpts(); track mpt.mpt_issuance_id || mpt.id || $index) {
+          <article class="workspace-page__card">
+               <div class="workspace-page__card-top"><span class="workspace-page__symbol">M</span><span class="workspace-page__badge">{{ mpt.isHolder ? 'Holding' : 'Issuance' }}</span></div>
+               <h3>MPT {{ $index + 1 }}</h3>
+               <p class="workspace-page__id" [title]="mpt.mpt_issuance_id || mpt.id || ''">{{ mpt.mpt_issuance_id || mpt.id || 'Issuance ID unavailable' }}</p>
+               <div class="workspace-page__actions">
+                    <button type="button" (click)="openMptOperation('sendMpt', mpt)">Send</button>
+                    <button type="button" (click)="openMptOperation('updateMpt', mpt)">Update</button>
+                    <button type="button" (click)="openMptOperation('destroyMpt', mpt)">Destroy</button>
+               </div>
+               <p class="workspace-page__hint">Opens the transaction workspace with this MPT selected.</p>
+          </article>
+          }
+     </div>
+     } @else {
+     <div class="workspace-page__empty">
+          <strong>No MPTs found for the current account.</strong>
+          <p>Create an MPT, or switch to a wallet with MPT issuances or holdings.</p>
+          <button type="button" (click)="openMptOperation('createMpt')">Create an MPT</button>
+     </div>
+     }
+     <div class="workspace-page__section-heading">
+          <h2>Quick actions</h2>
+          <span>Select an operation to open the existing validated form</span>
+     </div>
+     <div class="workspace-page__quick">
+          <button type="button" (click)="openMptOperation('createMpt')"><strong>Create</strong><small>Issue a new MPT</small></button>
+          <button type="button" (click)="openMptOperation('authorizeMpt')"><strong>Authorize</strong><small>Approve a holder</small></button>
+          <button type="button" (click)="openMptOperation('unauthorizeMpt')"><strong>Unauthorize</strong><small>Remove a holder's authorization</small></button>
+          <button type="button" (click)="openMptOperation('sendMpt')"><strong>Send</strong><small>Transfer MPT balance</small></button>
+          <button type="button" (click)="openMptOperation('updateMpt')"><strong>Update</strong><small>Change issuance fields or flags</small></button>
+          <button type="button" (click)="openMptOperation('confidentialMpt')"><strong>Confidential</strong><small>Use confidential balances</small></button>
+          <button type="button" (click)="openMptOperation('lockMpt')"><strong>Lock</strong><small>Lock a holder's balance</small></button>
+          <button type="button" (click)="openMptOperation('unlockMpt')"><strong>Unlock</strong><small>Unlock a holder's balance</small></button>
+          <button type="button" (click)="openMptOperation('clawbackMpt')"><strong>Clawback</strong><small>Recover issued tokens</small></button>
+          <button type="button" (click)="openMptOperation('destroyMpt')"><strong>Destroy</strong><small>Remove an empty issuance</small></button>
+     </div>
+</section>
+@if (mptDrawerOpen()) {
+<div class="workspace-page__overlay" (click)="closeMptDrawer()">
+     <section class="workspace-page__drawer workspace-shell" [cdkTrapFocus]="!txUiService.transactionReviewActive()" [cdkTrapFocusAutoCapture]="true" role="dialog" aria-modal="true" aria-labelledby="mpt-drawer-title" (click)="$event.stopPropagation()" (keydown.escape)="closeMptDrawer()">
+          <header class="workspace-page__drawer-header workspace-shell__header">
+               <div>
+                    <span class="workspace-page__eyebrow">ASSETS / MPT TRANSACTION</span>
+                    <h2 id="mpt-drawer-title">{{ operationTitle() }}</h2>
+                    <p>Configure the transaction, then review it before submission.</p>
+                    <div class="workspace-shell__mobile-summary" aria-label="Transaction summary">
+                         <span>{{ operationTitle() }}</span>
+                         <span [class.workspace-shell__status--ready]="canPerformAction()">{{ canPerformAction() ? 'Ready to review' : 'Complete required fields' }}</span>
+                    </div>
+               </div>
+               <button type="button" class="workspace-page__drawer-close" cdkFocusInitial (click)="closeMptDrawer()" [disabled]="!isIdle() || txUiService.transactionReviewActive()" aria-label="Close transaction workspace">Close ×</button>
+          </header>
+          <div class="workspace-page__drawer-body">
+               <div class="workspace-shell__columns">
+                    <div class="workspace-shell__form-column">
+                         @let tab = mptTransactionViewModelService.activeTab();
+                         <div class="page-content">
+                              <div>
+                                   @if (txUiService.warningMessage) {
+                                   <app-warning-message [warningMessage]="safeWarningMessage()"></app-warning-message>
+                                   }
+                                   <form #theForm="ngForm">
+                                        <div class="transaction-form-redesign">
+                                             <header class="transaction-form-redesign__intro">
+                                                  <span class="transaction-form-redesign__eyebrow">MPT / {{ operationTitle() | uppercase }}</span>
+                                                  <h3>{{ operationTitle() }}</h3>
+                                                  <p>{{ operationDescription() }}</p>
+                                             </header>
+                                             <div class="transaction-form-redesign__section">
+                                                  @if (tab === 'createMpt') {
+                                                  <div class="create-mpt-layout grid grid-cols-1 gap-6 lg:grid-cols-3">
+                                                       <div class="lg:col-span-2">
+                                                            <app-mpt-create [metadataByteLength]="mptTransactionViewModelService.metadataByteLength()" [metadataIsValid]="mptTransactionViewModelService.metadataIsValid()" [permissionedDomainItems]="permissionedDomainItems()" (canCreateMptChange)="onCanCreateMptChange($event)" (validationErrorsChange)="onMptValidationErrorsChange($event)"></app-mpt-create>
+                                                       </div>
+                                                       <div class="lg:col-span-1">
+                                                            <app-flag-selector [title]="'MPT Flags'" [flagsConfig]="mptFlagsConfig" [flags]="mptUtilService.flags()" [totalValue]="mptUtilService.totalFlagsValue()" [totalHex]="mptUtilService.totalFlagsHex()" [toggleFlag]="mptUtilService.toggleFlag.bind(mptUtilService)" />
+                                                       </div>
+                                                  </div>
+                                                  } @else if (tab === 'authorizeMpt') {
+                                                  <app-mpt-authorize-unauthorize
+                                                       [destinationItems]="destinationItems()"
+                                                       [currentAddress]="currentAddress()"
+                                                       [lastIntendedDestination]="lastIntendedDestination()"
+                                                       [selectedDestinationAddr]="selectedDestinationAddress()"
+                                                       [selectedDestinationItem]="selectedDestinationItem()"
+                                                       [destinationSearchQuery]="destinationSearchQuery()"
+                                                       (destinationChange)="handleDestinationChange($event)"
+                                                       (searchQueryChange)="handleSearchQueryChange($event)"
+                                                       (selectedDestinationAddress)="selectedDestinationAddress.set($event)"
+                                                       (canAuthorizeChange)="onCanAuthorizeMptChange($event)"
+                                                       (validationErrorsChange)="onMptValidationErrorsChange($event)"
+                                                  ></app-mpt-authorize-unauthorize>
+                                                  } @else if (tab === 'lockMpt') {
+                                                  <app-mpt-lock-unlock
+                                                       [destinationItems]="destinationItems()"
+                                                       [currentAddress]="currentAddress()"
+                                                       [lastIntendedDestination]="lastIntendedDestination()"
+                                                       [selectedDestinationAddr]="selectedDestinationAddress()"
+                                                       [selectedDestinationItem]="selectedDestinationItem()"
+                                                       [destinationSearchQuery]="destinationSearchQuery()"
+                                                       (destinationChange)="handleDestinationChange($event)"
+                                                       (searchQueryChange)="handleSearchQueryChange($event)"
+                                                       (selectedDestinationAddress)="selectedDestinationAddress.set($event)"
+                                                       (validationErrorsChange)="onMptValidationErrorsChange($event)"
+                                                  ></app-mpt-lock-unlock>
+                                                  } @else if (tab === 'sendMpt') {
+                                                  <app-mpt-send
+                                                       [destinationItems]="destinationItems()"
+                                                       [currentAddress]="currentAddress()"
+                                                       [lastIntendedDestination]="lastIntendedDestination()"
+                                                       [selectedDestinationAddr]="selectedDestinationAddress()"
+                                                       [selectedDestinationItem]="selectedDestinationItem()"
+                                                       [destinationSearchQuery]="destinationSearchQuery()"
+                                                       [mptItems]="mptTransactionViewModelService.mptItems()"
+                                                       (destinationChange)="handleDestinationChange($event)"
+                                                       (searchQueryChange)="handleSearchQueryChange($event)"
+                                                       (selectedDestinationAddress)="selectedDestinationAddress.set($event)"
+                                                       (selectedMPT)="selectedMPT($event)"
+                                                       (validationErrorsChange)="onMptValidationErrorsChange($event)"
+                                                  ></app-mpt-send>
+                                                  } @else if (tab === 'clawbackMpt') {
+                                                  <app-mpt-clawback
+                                                       [destinationItems]="destinationItems()"
+                                                       [currentAddress]="currentAddress()"
+                                                       [lastIntendedDestination]="lastIntendedDestination()"
+                                                       [selectedDestinationAddr]="selectedDestinationAddress()"
+                                                       [selectedDestinationItem]="selectedDestinationItem()"
+                                                       [destinationSearchQuery]="destinationSearchQuery()"
+                                                       [mptItems]="mptTransactionViewModelService.mptItems()"
+                                                       (destinationChange)="handleDestinationChange($event)"
+                                                       (searchQueryChange)="handleSearchQueryChange($event)"
+                                                       (selectedDestinationAddress)="selectedDestinationAddress.set($event)"
+                                                       (selectedMPT)="selectedMPT($event)"
+                                                       (validationErrorsChange)="onMptValidationErrorsChange($event)"
+                                                  ></app-mpt-clawback>
+                                                  } @else if (tab === 'updateMpt') {
+                                                  <app-mpt-update [metadataByteLength]="mptTransactionViewModelService.metadataByteLength()" [metadataIsValid]="mptTransactionViewModelService.metadataIsValid()" [permissionedDomainItems]="permissionedDomainItems()" (canCreateMptChange)="onCanCreateMptChange($event)" (validationErrorsChange)="onMptValidationErrorsChange($event)"></app-mpt-update>
+                                                  } @else if (tab === 'confidentialMpt') {
+                                                  <app-mpt-confidential
+                                                       [destinationItems]="destinationItems()"
+                                                       [selectedDestinationItem]="selectedDestinationItem()"
+                                                       [destinationSearchQuery]="destinationSearchQuery()"
+                                                       [currentAddress]="currentAddress()"
+                                                       [lastIntendedDestination]="lastIntendedDestination()"
+                                                       (destinationChange)="handleDestinationChange($event)"
+                                                       (searchQueryChange)="handleSearchQueryChange($event)"
+                                                       (selectedDestinationAddress)="selectedDestinationAddress.set($event)"
+                                                       (canSubmitChange)="confidentialCanSubmit.set($event)"
+                                                       (validationErrorsChange)="onMptValidationErrorsChange($event)"
+                                                       (request)="performConfidentialAction($event)"
+                                                  />
+                                                  } @else if (tab === 'destroyMpt') {
+                                                  <app-mpt-destroy
+                                                       [destinationItems]="destinationItems()"
+                                                       [currentAddress]="currentAddress()"
+                                                       [lastIntendedDestination]="lastIntendedDestination()"
+                                                       [selectedDestinationAddr]="selectedDestinationAddress()"
+                                                       [selectedDestinationItem]="selectedDestinationItem()"
+                                                       [destinationSearchQuery]="destinationSearchQuery()"
+                                                       (destinationChange)="handleDestinationChange($event)"
+                                                       (searchQueryChange)="handleSearchQueryChange($event)"
+                                                       (selectedDestinationAddress)="selectedDestinationAddress.set($event)"
+                                                       [mptItems]="mptTransactionViewModelService.mptItems()"
+                                                       (selectedMPT)="selectedMPT($event)"
+                                                       (validationErrorsChange)="onMptValidationErrorsChange($event)"
+                                                  ></app-mpt-destroy>
+                                                  }
+                                             </div>
+                                        </div>
+
+                                        @if (tab === 'createMpt' || tab === 'updateMpt') {
+                                        <div class="option-toggle-row">
+                                             <div class="options">
+                                                  <div class="option-toggle-label">
+                                                       <lucide-icon name="sliders-horizontal" [size]="18" class="option-toggle-icon" />
+                                                       <button type="button" class="text-sm font-medium text-emerald-600 hover:text-emerald-700" (click)="toggleOptions(!txUiService.wantsOptions())">Include option fields in transaction</button>
+                                                  </div>
+                                                  <button type="button" (click)="toggleOptionalFieldsHelper()" class="text-gray-400 hover:text-gray-600" title="Include option fields in transaction">
+                                                       <span class="inline-flex h-4 w-4 items-center justify-center rounded-full border text-[11px] font-semibold" aria-hidden="true">i</span>
+                                                  </button>
+                                             </div>
+                                             <app-field-helper title="Optional Fields" [items]="optionalFieldsHelperItems" [show]="showOptionalFieldsHelper" />
+                                             @if (txUiService.wantsOptions()) {
+                                             <app-transaction-options-section [activeTab]="tab" [permissionedDomainItems]="permissionedDomainItems()" (optionsValidationChange)="onMptOptionsValidationChange($event)"></app-transaction-options-section>
+                                             }
+                                        </div>
+                                        }
+
+                                        <app-transaction-options [showWhenTab]="['createMpt', 'authorizeMpt', 'sendMpt', 'lockMpt', 'updateMpt', 'clawbackMpt', 'destroyMpt', 'confidentialMpt']" [activeTab]="mptTransactionViewModelService.activeTab" [multiSigningEnabled]="accountConfiguratorStoreService.multiSigningEnabled()" [regularKeySigningEnabled]="accountConfiguratorStoreService.regularKeySigningEnabled()">
+                                             @if (tab === 'lockMpt' || tab === 'sendMpt') {
+                                             <app-toggle-slider delegateOption [checked]="isDelegateOptionEnabled()" (checkedChange)="onDelegateOptionToggled($event)"> Delegate </app-toggle-slider>
+                                             }
+                                             @if (tab === 'lockMpt' || tab === 'sendMpt') {
+                                             <app-mpt-delegate delegateDetails [enabled]="isDelegateOptionEnabled()"></app-mpt-delegate>
+                                             }
+                                        </app-transaction-options>
+
+                                        <div class="main-button-section">
+                                             @if (mptValidationErrors().length > 0) {
+                                             <app-validation-errors [errors]="mptValidationErrors()" [title]="mptValidationTitle()" />
+                                             }
+                                             <app-button-tooltip [tooltipText]="getButtonTooltip()">
+                                                  @if (tab === 'createMpt') {
+                                                  <button type="button" class="btn-primary" [class.opacity-50]="!canPerformAction()" [attr.aria-disabled]="!canPerformAction()" [attr.tabindex]="!canPerformAction() ? 0 : null" (click)="canPerformAction() ? performAction() : null" [disabled]="false">{{ mptUtilService.createMptButtonLabel() }}</button>
+                                                  } @else if (tab === 'authorizeMpt') {
+                                                  <button type="button" [ngClass]="{'btn-amber': mptStoreService.authAction() === 'authorize', 'btn-red': mptStoreService.authAction() === 'unauthorize'}" [class.opacity-50]="!canPerformAction()" [attr.aria-disabled]="!canPerformAction()" [attr.tabindex]="!canPerformAction() ? 0 : null" (click)="canPerformAction() ? performAction() : null" [disabled]="false">{{ mptUtilService.authorizeButtonLabel() }}</button>
+                                                  } @else if (tab === 'sendMpt') {
+                                                  <button type="button" class="btn-primary" [class.opacity-50]="!canPerformAction()" [attr.aria-disabled]="!canPerformAction()" [attr.tabindex]="!canPerformAction() ? 0 : null" (click)="canPerformAction() ? performAction() : null" [disabled]="false">{{ mptUtilService.sendMptButtonLabel() }}</button>
+                                                  } @else if (tab === 'lockMpt') {
+                                                  <button type="button" [ngClass]="{'btn-red': mptStoreService.lockAction() === 'lock', 'btn-purple': mptStoreService.lockAction() === 'unlock'}" [class.opacity-50]="!canPerformAction()" [attr.aria-disabled]="!canPerformAction()" [attr.tabindex]="!canPerformAction() ? 0 : null" (click)="canPerformAction() ? performAction() : null" [disabled]="false">{{ mptUtilService.lockMptButtonLabel() }}</button>
+                                                  } @else if (tab === 'updateMpt') {
+                                                  <button type="button" class="btn-primary" [class.opacity-50]="!canPerformAction()" [attr.aria-disabled]="!canPerformAction()" [attr.tabindex]="!canPerformAction() ? 0 : null" (click)="canPerformAction() ? performAction() : null" [disabled]="false">Update MPT</button>
+                                                  } @else if (tab === 'confidentialMpt') {
+                                                  <button type="button" class="btn-purple" [class.opacity-50]="!canPerformAction()" [attr.aria-disabled]="!canPerformAction()" [attr.tabindex]="!canPerformAction() ? 0 : null" (click)="canPerformAction() ? submitConfidentialAction() : null" [disabled]="false">Confidential MPT</button>
+                                                  } @else if (tab === 'clawbackMpt') {
+                                                  <button type="button" class="btn-blue whitespace-nowrap" [class.opacity-50]="!canPerformAction()" [attr.aria-disabled]="!canPerformAction()" [attr.tabindex]="!canPerformAction() ? 0 : null" (click)="canPerformAction() ? performAction() : null" [disabled]="false">{{ mptUtilService.clawbackMptButtonLabel() }}</button>
+                                                  } @else if (tab === 'destroyMpt') {
+                                                  <button type="button" class="btn-red" [class.opacity-50]="!canPerformAction()" [attr.aria-disabled]="!canPerformAction()" [attr.tabindex]="!canPerformAction() ? 0 : null" (click)="canPerformAction() ? performAction() : null" [disabled]="false">{{ mptUtilService.destroyMptButtonLabel() }}</button>
+                                                  }
+                                             </app-button-tooltip>
+                                             <div class="right-buttons"><button type="button" class="btn-secondary" (click)="clearFields(true)" [disabled]="!isIdle() || !hasWallets()">Clear All Fields</button></div>
+                                        </div>
+                                        @if (executionTime()) {
+                                        <app-execution-time-display [time]="executionTime()"></app-execution-time-display>
+                                        }
+                                        @if (txUiService.txSignal().length > 0 || txUiService.txResultSignal().length > 0) {
+                                        <app-transaction-preview></app-transaction-preview>
+                                        }
+                                   </form>
+                              </div>
+                         </div>
+                    </div>
+                    <aside class="workspace-shell__context" aria-label="Transaction context">
+                         <div class="workspace-shell__context-heading"><span>TRANSACTION CONTEXT</span><h3>Before you submit</h3></div>
+                         <dl class="workspace-shell__facts">
+                              <div><dt>Operation</dt><dd>{{ operationTitle() }}</dd></div>
+                              <div><dt>Source account</dt><dd class="workspace-shell__mono">{{ currentAddress() || 'No wallet selected' }}</dd></div>
+                              @if (tab !== 'createMpt') {
+                              <div><dt>Selected MPT</dt><dd class="workspace-shell__mono">{{ mptStoreService.mptIssuanceId() || 'Select an MPT in the form' }}</dd></div>
+                              }
+                              @if (tab === 'authorizeMpt' || tab === 'lockMpt' || tab === 'sendMpt' || tab === 'clawbackMpt' || tab === 'confidentialMpt') {
+                              <div><dt>Destination</dt><dd class="workspace-shell__mono">{{ selectedDestinationAddress() || mptStoreService.destination() || 'No destination selected' }}</dd></div>
+                              }
+                              <div><dt>Form status</dt><dd><span class="workspace-shell__status" [class.workspace-shell__status--ready]="canPerformAction()">{{ canPerformAction() ? 'Ready to review' : 'Complete required fields' }}</span></dd></div>
+                         </dl>
+                         <div class="workspace-shell__guidance"><strong>Review comes next</strong><p>The existing transaction-review dialog will confirm your values before signing and submission.</p></div>
+                         <div class="workspace-shell__guidance workspace-shell__guidance--caution"><strong>Check before continuing</strong><p>Verify the source account, MPT issuance, destination, amounts, flags, fees, and any advanced options.</p></div>
+                    </aside>
+               </div>
+          </div>
+     </section>
 </div>
+}

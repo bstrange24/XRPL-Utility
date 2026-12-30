@@ -71,6 +71,40 @@
      right: 4px;
 }
 
+.direction-options {
+     border: 0;
+     padding: 0;
+     gap: 8px;
+     background: transparent;
+}
+
+@media (min-width: 640px) {
+     .balance-filter-grid {
+          grid-template-columns: repeat(2, minmax(0, 1fr)) !important;
+     }
+
+     .balance-filter-transaction {
+          order: 1;
+     }
+
+     .balance-filter-grid>div:nth-child(3) {
+          order: 2;
+     }
+
+     .balance-filter-direction {
+          order: 3;
+     }
+
+     .balance-filter-grid>div:nth-child(4) {
+          order: 4;
+     }
+}
+
+:host {
+     display: block;
+     color: var(--builder-text);
+}
+
 :host-context(.dark) .date-preset-button {
      background: var(--dark-surface) !important;
      border-color: var(--dark-border) !important;
@@ -90,8 +124,8 @@
 }
 
 :host-context(.dark) .direction-options {
-     background: var(--dark-surface-soft);
-     border-color: var(--dark-border) !important;
+     border: 0 !important;
+     background: transparent;
 }
 
 :host-context(.dark) .direction-option {
@@ -112,4 +146,41 @@
 :host-context(.dark) .date-preset-button:focus-visible,
 :host-context(.dark) .direction-option:focus-visible {
      box-shadow: 0 0 0 2px rgba(34, 197, 94, 0.35);
+}
+
+:host-context(.dark) label,
+:host-context(.dark) summary,
+:host-context(.dark) [aria-live='polite'] {
+     color: var(--dark-text-muted);
+}
+
+:host-context(.dark) input {
+     border-color: var(--dark-border);
+     background: var(--dark-surface);
+     color: var(--dark-text);
+}
+
+:host-context(.dark) input::placeholder {
+     color: var(--dark-text-subtle);
+}
+
+:host-context(.dark) .border-t {
+     border-color: var(--dark-border);
+}
+
+:host-context(.dark) .inline-flex.rounded-full {
+     border: 1px solid var(--dark-border);
+     background: var(--dark-surface-soft);
+     color: var(--dark-text);
+}
+
+:host-context(.dark) .inline-flex.rounded-full button,
+:host-context(.dark) .lucide-icon,
+:host-context(.dark) .text-gray-500 {
+     color: var(--dark-text-muted);
+}
+
+:host-context(.dark) .text-gray-900,
+:host-context(.dark) .font-semibold {
+     color: var(--dark-text);
 }

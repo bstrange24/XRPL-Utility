@@ -1,74 +1,171 @@
-<!-- Get view -->
-@let viewModel = loanBrokerViewModelService;
-<!-- Get active tab -->
-@let tab = viewModel.activeTab();
-
-<div class="page-content">
-     <div>
-          <app-workflow-stepper page="broker" [activeTab]="tab" [vaultReady]="vaultStoreService.existingVaults().length > 0" [brokerReady]="loanBrokerStoreService.existingBrokers().length > 0" [loanReady]="loanStoreService.existingLoans().length > 0"></app-workflow-stepper>
-
-          <!-- Menu / Tabs -->
-          <app-tab-menu-with-info [tabs]="tabs" [active]="tab" [metaMap]="tabMeta" (activeChange)="setTab($event)"> </app-tab-menu-with-info>
-
-          <!-- Warning Message -->
-          @if (txUiService.warningMessage) {
-          <app-warning-message [warningMessage]="safeWarningMessage()"></app-warning-message>
+<section class="workspace-page" aria-label="Loan Broker workspace">
+     <div class="workspace-page__heading">
+          <div>
+               <span class="workspace-page__eyebrow">LENDING / LOAN BROKERS</span>
+               <h1>Loan Broker workspace</h1>
+               <p>Explore your Loan Brokers and choose an operation to open the transaction workspace.</p>
+          </div>
+          <button type="button" class="workspace-page__primary" (click)="openBrokerOperation('createBroker')">+ Create Broker</button>
+     </div>
+     <div class="workspace-page__stats">
+          <div><span>Discovered Brokers</span><strong>{{ loanBrokerStoreService.existingBrokers().length }}</strong></div>
+          <div><span>Selected Broker</span><strong class="workspace-page__small">{{ loanBrokerStoreService.selectedBrokerId() || 'None selected' }}</strong></div>
+          <div><span>Current operation</span><strong class="workspace-page__small">{{ activeTab === 'coverDeposit' ? (loanBrokerStoreService.coverAction() === 'withdraw' ? 'coverWithdraw' : 'coverDeposit') : activeTab }}</strong></div>
+     </div>
+     <div class="workspace-page__section-heading">
+          <h2>Available Loan Brokers</h2>
+          <span>Loaded from your current wallet context</span>
+     </div>
+     @if (loanBrokerStoreService.existingBrokers().length) {
+     <div class="workspace-page__grid">
+          @for (broker of loanBrokerStoreService.existingBrokers(); track broker.index || broker.id || broker.LoanBrokerID || $index) {
+          <article class="workspace-page__card">
+               <div class="workspace-page__card-top"><span class="workspace-page__symbol">B</span><span class="workspace-page__badge">Ledger object</span></div>
+               <h3>Loan Broker {{ $index + 1 }}</h3>
+               <p class="workspace-page__id" [title]="broker.index || broker.id || broker.LoanBrokerID || ''">{{ broker.index || broker.id || broker.LoanBrokerID || 'ID unavailable' }}</p>
+               <div class="workspace-page__actions">
+                    <button type="button" (click)="openBrokerOperation('coverDeposit', broker.index || broker.id || broker.LoanBrokerID)">Deposit</button>
+                    <button type="button" (click)="openBrokerOperation('coverWithdraw', broker.index || broker.id || broker.LoanBrokerID)">Withdraw</button>
+                    <button type="button" (click)="openBrokerOperation('modifyBroker', broker.index || broker.id || broker.LoanBrokerID)">Manage</button>
+               </div>
+               <p class="workspace-page__hint">Opens the transaction workspace with this Loan Broker selected.</p>
+          </article>
           }
-
-          <!-- Main Form Area -->
-          <form #theForm="ngForm">
-               <!-- Dynamic Content -->
-               @if (tab === 'createBroker') {
-               <app-lending-broker-set [permissionedDomainItems]="permissionedDomainItems()" (canCreateBrokerChange)="onCanCreateBrokerChange($event)" (validationErrorsChange)="loanBrokerValidationErrors.set($event)" />
-               } @else if (tab === 'modifyBroker') {
-               <app-lending-broker-modify [permissionedDomainItems]="permissionedDomainItems()" (canModifyBrokerChange)="onCanModifyBrokerChange($event)" (validationErrorsChange)="loanBrokerValidationErrors.set($event)" />
-               } @else if (tab === 'deleteBroker') {
-               <app-lending-broker-delete (canDeleteBrokerChange)="onCanDeleteBrokerChange($event)" (validationErrorsChange)="loanBrokerValidationErrors.set($event)" />
-               } @else if (tab === 'coverDeposit') { @if (loanBrokerStoreService.coverAction() === 'deposit') {
-               <app-lending-broker-cover-deposit (canCoverDepositChange)="onCanCoverDepositChange($event)" (validationErrorsChange)="loanBrokerValidationErrors.set($event)" />
-               } @else {
-               <app-lending-broker-cover-withdraw [currentAddress]="currentAddress()" [destinationSearchQuery]="destinationSearchQuery()" (canCoverWithdrawChange)="onCanCoverWithdrawChange($event)" (validationErrorsChange)="onLoanBrokerValidationErrors($event)" (searchQueryChange)="handleSearchQueryChange($event)" (destinationChange)="handleDestinationChange($event)" (destinationTagChange)="handleDestinationTagChange($event)" />
-               } } @else if (tab === 'coverClawback') {
-               <app-lending-broker-cover-clawback (canCoverClawbackChange)="onCanCoverClawbackChange($event)" (validationErrorsChange)="loanBrokerValidationErrors.set($event)" />
-               }
-
-               <!-- Transaction Options -->
-               <app-transaction-options [activeTab]="viewModel.activeTab" [multiSigningEnabled]="accountConfiguratorStoreService.multiSigningEnabled()" [regularKeySigningEnabled]="accountConfiguratorStoreService.regularKeySigningEnabled()"> </app-transaction-options>
-
-               <!-- Action Buttons -->
-               <div class="main-button-section">
-                    @if (getCreateBrokerValidationErrors().length > 0) {
-                    <app-validation-errors [errors]="getCreateBrokerValidationErrors()" [title]="tab === 'createBroker' ? 'Loan Broker validation issues:' : tab === 'modifyBroker' ? 'Loan Broker modify validation issues:' : tab === 'deleteBroker' ? 'Loan Broker delete validation issues:' : tab === 'coverDeposit' ? 'First-Loss Capital deposit validation issues:' : tab === 'coverClawback' ? 'First-Loss Capital clawback validation issues:' : 'First-Loss Capital withdrawal validation issues:'" />
-                    }
-                    <app-button-tooltip [tooltipText]="getButtonTooltip()">
-                         @if (tab === 'createBroker') {
-                         <button type="button" class="btn-primary" [class.opacity-50]="!canPerformAction()" [attr.aria-disabled]="!canPerformAction()" [attr.tabindex]="!canPerformAction() ? 0 : null" (click)="canPerformAction() ? performAction() : null" [disabled]="!canPerformAction()">{{ loanBrokerUtilService.createBrokerButtonLabel() }}</button>
-                         } @else if (tab === 'modifyBroker') {
-                         <button type="button" class="btn-green" [class.opacity-50]="!canPerformAction()" [attr.aria-disabled]="!canPerformAction()" [attr.tabindex]="!canPerformAction() ? 0 : null" (click)="canPerformAction() ? performAction() : null" [disabled]="!canPerformAction()">{{ loanBrokerUtilService.modifyBrokerButtonLabel() }}</button>
-                         } @else if (tab === 'coverDeposit') {
-                         <button type="button" [class.btn-green]="loanBrokerStoreService.coverAction() === 'deposit'" [class.btn-blue]="loanBrokerStoreService.coverAction() === 'withdraw'" [class.opacity-50]="!canPerformAction()" [attr.aria-disabled]="!canPerformAction()" [attr.tabindex]="!canPerformAction() ? 0 : null" (click)="canPerformAction() ? performAction() : null" [disabled]="!canPerformAction()">
-                              {{ loanBrokerStoreService.coverAction() === 'deposit' ? loanBrokerUtilService.coverDepositButtonLabel() : loanBrokerUtilService.coverWithdrawButtonLabel() }}
-                         </button>
-                         } @else if (tab === 'coverClawback') {
-                         <button type="button" class="btn-blue" [class.opacity-50]="!canPerformAction()" [attr.aria-disabled]="!canPerformAction()" [attr.tabindex]="!canPerformAction() ? 0 : null" (click)="canPerformAction() ? performAction() : null" [disabled]="!canPerformAction()">{{ loanBrokerUtilService.coverClawbackButtonLabel() }}</button>
-                         }@else if (tab === 'deleteBroker') {
-                         <button type="button" class="btn-red" [class.opacity-50]="!canPerformAction()" [attr.aria-disabled]="!canPerformAction()" [attr.tabindex]="!canPerformAction() ? 0 : null" (click)="canPerformAction() ? performAction() : null" [disabled]="!canPerformAction()">{{ loanBrokerUtilService.deleteBrokerButtonLabel() }}</button>
-                         }
-                    </app-button-tooltip>
-
-                    <!-- Clear Fields -->
-                    <div class="right-buttons">
-                         <button type="button" (click)="clearInputFields()" [disabled]="!isIdle() || !hasWallets()" class="btn-secondary">Clear All Fields</button>
+     </div>
+     } @else {
+     <div class="workspace-page__empty">
+          <strong>No Loan Brokers found for the current account.</strong>
+          <p>Create a Loan Broker, or switch to an account with Loan Broker objects.</p>
+          <button type="button" (click)="openBrokerOperation('createBroker')">Create a Loan Broker</button>
+     </div>
+     }
+     <div class="workspace-page__section-heading">
+          <h2>Quick actions</h2>
+          <span>Select an operation to open the existing validated form</span>
+     </div>
+     <div class="workspace-page__quick">
+          <button type="button" (click)="openBrokerOperation('createBroker')"><strong>Create</strong><small>Start a new Loan Broker</small></button>
+          <button type="button" (click)="openBrokerOperation('coverDeposit')"><strong>Deposit</strong><small>Supply First-Loss Capital</small></button>
+          <button type="button" (click)="openBrokerOperation('coverWithdraw')"><strong>Withdraw</strong><small>Remove cover capital</small></button>
+          <button type="button" (click)="openBrokerOperation('modifyBroker')"><strong>Modify</strong><small>Update configuration</small></button>
+          <button type="button" (click)="openBrokerOperation('coverClawback')"><strong>Clawback</strong><small>Restricted action</small></button>
+          <button type="button" (click)="openBrokerOperation('deleteBroker')"><strong>Delete</strong><small>Close a Loan Broker</small></button>
+     </div>
+</section>
+@if (brokerDrawerOpen()) {
+<div class="workspace-page__overlay" (click)="closeBrokerDrawer()">
+     <section class="workspace-page__drawer workspace-shell" [cdkTrapFocus]="!txUiService.transactionReviewActive()" [cdkTrapFocusAutoCapture]="true" role="dialog" aria-modal="true" aria-labelledby="broker-drawer-title" (click)="$event.stopPropagation()" (keydown.escape)="closeBrokerDrawer()">
+          <header class="workspace-page__drawer-header workspace-shell__header">
+               <div>
+                    <span class="workspace-page__eyebrow">LENDING / LOAN BROKER TRANSACTION</span>
+                    <h2 id="broker-drawer-title">{{ operationTitle() }}</h2>
+                    <p>Configure the transaction, then review it before submission.</p>
+                    <div class="workspace-shell__mobile-summary" aria-label="Transaction summary">
+                         <span>{{ operationTitle() }}</span>
+                         <span [class.workspace-shell__status--ready]="canPerformAction()">{{ canPerformAction() ? 'Ready to review' : 'Complete required fields' }}</span>
                     </div>
                </div>
-
-               <!-- Execution Time -->
-               @if (executionTime()) {
-               <app-execution-time-display [time]="executionTime()"></app-execution-time-display>
-               }
-
-               <!-- Transaction Preview -->
-               <app-transaction-preview></app-transaction-preview>
-          </form>
-     </div>
+               <button type="button" class="workspace-page__drawer-close" cdkFocusInitial (click)="closeBrokerDrawer()" [disabled]="!isIdle() || txUiService.transactionReviewActive()" aria-label="Close transaction workspace">Close ×</button>
+          </header>
+          <div class="workspace-page__drawer-body">
+               <div class="workspace-shell__columns">
+                    <div class="workspace-shell__form-column">
+                         @let tab = loanBrokerViewModelService.activeTab();
+                         <div class="page-content">
+                              <div>
+                                   @if (txUiService.warningMessage) {
+                                   <app-warning-message [warningMessage]="safeWarningMessage()"></app-warning-message>
+                                   }
+                                   <form #theForm="ngForm">
+                                        <div class="transaction-form-redesign">
+                                             <header class="transaction-form-redesign__intro">
+                                                  <span class="transaction-form-redesign__eyebrow">LOAN BROKER / {{ operationTitle() | uppercase }}</span>
+                                                  <h3>{{ operationTitle() }}</h3>
+                                                  <p>{{ operationDescription() }}</p>
+                                             </header>
+                                             <div class="transaction-form-redesign__stack">
+                                                  <div class="transaction-form-redesign__section">
+                                                       @if (tab === 'createBroker') {
+                                                       <app-lending-broker-set [permissionedDomainItems]="permissionedDomainItems()" (canCreateBrokerChange)="onCanCreateBrokerChange($event)" (validationErrorsChange)="loanBrokerValidationErrors.set($event)" />
+                                                       } @else if (tab === 'modifyBroker') {
+                                                       <app-lending-broker-modify [permissionedDomainItems]="permissionedDomainItems()" (canModifyBrokerChange)="onCanModifyBrokerChange($event)" (validationErrorsChange)="loanBrokerValidationErrors.set($event)" />
+                                                       } @else if (tab === 'deleteBroker') {
+                                                       <app-lending-broker-delete (canDeleteBrokerChange)="onCanDeleteBrokerChange($event)" (validationErrorsChange)="loanBrokerValidationErrors.set($event)" />
+                                                       } @else if (tab === 'coverDeposit') {
+                                                       @if (loanBrokerStoreService.coverAction() === 'deposit') {
+                                                       <app-lending-broker-cover-deposit (canCoverDepositChange)="onCanCoverDepositChange($event)" (validationErrorsChange)="loanBrokerValidationErrors.set($event)" />
+                                                       } @else {
+                                                       <app-lending-broker-cover-withdraw [currentAddress]="currentAddress()" [destinationSearchQuery]="destinationSearchQuery()" (canCoverWithdrawChange)="onCanCoverWithdrawChange($event)" (validationErrorsChange)="onLoanBrokerValidationErrors($event)" (searchQueryChange)="handleSearchQueryChange($event)" (destinationChange)="handleDestinationChange($event)" (destinationTagChange)="handleDestinationTagChange($event)" />
+                                                       }
+                                                       } @else if (tab === 'coverClawback') {
+                                                       <app-lending-broker-cover-clawback (canCoverClawbackChange)="onCanCoverClawbackChange($event)" (validationErrorsChange)="loanBrokerValidationErrors.set($event)" />
+                                                       }
+                                                  </div>
+                                             </div>
+                                        </div>
+                                        @if (tab === 'createBroker' || (tab === 'coverDeposit' && loanBrokerStoreService.coverAction() === 'withdraw')) {
+                                        <div class="option-toggle-row">
+                                             <div class="options">
+                                                  <div class="option-toggle-label">
+                                                       <lucide-icon name="sliders-horizontal" [size]="18" class="option-toggle-icon" />
+                                                       <button type="button" class="text-sm font-medium text-emerald-600 hover:text-emerald-700" (click)="txUiService.toggleOptions(!txUiService.wantsOptions())">Include option fields in transaction</button>
+                                                  </div>
+                                                  <app-field-help title="Optional Fields" [items]="['Enable optional Loan Broker transaction fields.', 'Optional values are validated before transaction review.']" />
+                                             </div>
+                                             @if (txUiService.wantsOptions()) {
+                                             @if (tab === 'createBroker') {
+                                             <app-transaction-options-section [activeTab]="'createVault'" [permissionedDomainItems]="permissionedDomainItems()" (optionsValidationChange)="onCreateBrokerOptionsValidationChange($event)"></app-transaction-options-section>
+                                             } @else {
+                                             <app-transaction-options-section [activeTab]="'coverWithdraw'" [permissionedDomainItems]="permissionedDomainItems()" (optionsValidationChange)="onCoverWithdrawOptionsValidationChange($event)"></app-transaction-options-section>
+                                             }
+                                             }
+                                        </div>
+                                        }
+                                        <app-transaction-options [activeTab]="loanBrokerViewModelService.activeTab" [multiSigningEnabled]="accountConfiguratorStoreService.multiSigningEnabled()" [regularKeySigningEnabled]="accountConfiguratorStoreService.regularKeySigningEnabled()"></app-transaction-options>
+                                        <div class="main-button-section">
+                                             @if (getCreateBrokerValidationErrors().length > 0) {
+                                             <app-validation-errors [errors]="getCreateBrokerValidationErrors()" [title]="operationTitle() + ' validation issues:'" />
+                                             }
+                                             <app-button-tooltip [tooltipText]="getButtonTooltip()">
+                                                  @if (tab === 'createBroker') {
+                                                  <button type="button" class="btn-primary" [disabled]="!canPerformAction()" (click)="canPerformAction() && performAction()">{{ loanBrokerUtilService.createBrokerButtonLabel() }}</button>
+                                                  } @else if (tab === 'modifyBroker') {
+                                                  <button type="button" class="btn-green" [disabled]="!canPerformAction()" (click)="canPerformAction() && performAction()">{{ loanBrokerUtilService.modifyBrokerButtonLabel() }}</button>
+                                                  } @else if (tab === 'coverDeposit') {
+                                                  <button type="button" [class.btn-green]="loanBrokerStoreService.coverAction() === 'deposit'" [class.btn-blue]="loanBrokerStoreService.coverAction() === 'withdraw'" [disabled]="!canPerformAction()" (click)="canPerformAction() && performAction()">{{ loanBrokerStoreService.coverAction() === 'deposit' ? loanBrokerUtilService.coverDepositButtonLabel() : loanBrokerUtilService.coverWithdrawButtonLabel() }}</button>
+                                                  } @else if (tab === 'coverClawback') {
+                                                  <button type="button" class="btn-blue" [disabled]="!canPerformAction()" (click)="canPerformAction() && performAction()">{{ loanBrokerUtilService.coverClawbackButtonLabel() }}</button>
+                                                  } @else if (tab === 'deleteBroker') {
+                                                  <button type="button" class="btn-red" [disabled]="!canPerformAction()" (click)="canPerformAction() && performAction()">{{ loanBrokerUtilService.deleteBrokerButtonLabel() }}</button>
+                                                  }
+                                             </app-button-tooltip>
+                                             <div class="right-buttons"><button type="button" class="btn-secondary" (click)="clearInputFields()" [disabled]="!isIdle() || !hasWallets()">Clear All Fields</button></div>
+                                        </div>
+                                        @if (executionTime()) {
+                                        <app-execution-time-display [time]="executionTime()"></app-execution-time-display>
+                                        }
+                                        @if (txUiService.txSignal().length > 0 || txUiService.txResultSignal().length > 0) {
+                                        <app-transaction-preview></app-transaction-preview>
+                                        }
+                                   </form>
+                              </div>
+                         </div>
+                    </div>
+                    <aside class="workspace-shell__context" aria-label="Transaction context">
+                         <div class="workspace-shell__context-heading"><span>TRANSACTION CONTEXT</span><h3>Before you submit</h3></div>
+                         <dl class="workspace-shell__facts">
+                              <div><dt>Operation</dt><dd>{{ operationTitle() }}</dd></div>
+                              <div><dt>Source account</dt><dd class="workspace-shell__mono">{{ currentAddress() || 'No wallet selected' }}</dd></div>
+                              @if (activeTab !== 'createBroker') {
+                              <div><dt>Selected Broker</dt><dd class="workspace-shell__mono">{{ loanBrokerStoreService.selectedBrokerId() || 'Select a Loan Broker in the form' }}</dd></div>
+                              }
+                              <div><dt>Form status</dt><dd><span class="workspace-shell__status" [class.workspace-shell__status--ready]="canPerformAction()">{{ canPerformAction() ? 'Ready to review' : 'Complete required fields' }}</span></dd></div>
+                         </dl>
+                         <div class="workspace-shell__guidance"><strong>Review comes next</strong><p>The existing transaction-review dialog will confirm your values before signing and submission.</p></div>
+                         <div class="workspace-shell__guidance workspace-shell__guidance--caution"><strong>Check before continuing</strong><p>Verify your wallet, Loan Broker identifier, cover amounts, and any advanced options.</p></div>
+                    </aside>
+               </div>
+          </div>
+     </section>
 </div>
+}

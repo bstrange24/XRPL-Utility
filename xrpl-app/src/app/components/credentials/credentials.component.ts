@@ -1,6 +1,7 @@
 import { OverlayModule } from '@angular/cdk/overlay';
+import { A11yModule } from '@angular/cdk/a11y';
 import { CommonModule } from '@angular/common';
-import { ChangeDetectionStrategy, Component, OnDestroy, OnInit, computed, effect, inject, signal } from '@angular/core';
+import { ChangeDetectionStrategy, Component, OnDestroy, OnInit, computed, effect, inject, signal, ViewChild } from '@angular/core';
 import { FormsModule } from '@angular/forms';
 import { LucideAngularModule } from 'lucide-angular';
 import * as xrpl from 'xrpl';
@@ -25,7 +26,6 @@ import { XrplDateService } from '../../core/xrpl-date.service';
 import { CredentialStore } from '../../services/credentials/credential-store/credential-store.service';
 import { CredentialViewModelService } from '../../services/credentials/credential-view-model/credential-view-model.service';
 import { ExecutionTimeDisplayComponent } from '../shared/ui-components/execution-time/execution-time.component';
-import { TabMenuWithInfoComponent } from '../shared/ui-components/tab-with-menu/tab-with-info.component';
 import { WarningMessageComponent } from '../shared/ui-components/warning-message/warning-message.component';
 import { CredentialsSummaryComponent } from './ui-components/credential-summary/credentials-summary.component';
 import { CredentialDeleteComponent } from './tab/credential-delete/credential-delete.component';
@@ -41,16 +41,18 @@ import { RightPanelService } from '../../services/utils/right-panel/right-panel.
 import { CredentialRequirementsInfoComponent } from './ui-components/credential-requirements-info/credential-requirements-info.component';
 import { ButtonTooltipComponent } from '../shared/button-tooltip/button-tooltip.component';
 import { ValidationErrorsComponent } from '../shared/validation-errors/validation-errors.component';
+import { FieldHelperComponent } from '../shared/field-helper/field-helper.component';
+import { TransactionOptionsSectionComponent } from '../shared/transaction-options-section/transaction-options-section.component';
 
 @Component({
      selector: 'app-credentials',
      standalone: true,
-     imports: [CommonModule, FormsModule, LucideAngularModule, OverlayModule, ButtonTooltipComponent, ValidationErrorsComponent, TransactionPreviewComponent, TransactionOptionsComponent, ExecutionTimeDisplayComponent, TabMenuWithInfoComponent, WarningMessageComponent, CredentialDeleteComponent, CredentialVerifyComponent, CredentialCreateComponent, CredentialAcceptComponent],
+     imports: [A11yModule, CommonModule, FormsModule, LucideAngularModule, OverlayModule, ButtonTooltipComponent, ValidationErrorsComponent, TransactionPreviewComponent, TransactionOptionsComponent, TransactionOptionsSectionComponent, FieldHelperComponent, ExecutionTimeDisplayComponent, WarningMessageComponent, CredentialDeleteComponent, CredentialVerifyComponent, CredentialCreateComponent, CredentialAcceptComponent],
      templateUrl: './credentials.component.html',
-     styleUrl: './credentials.component.css',
      changeDetection: ChangeDetectionStrategy.OnPush,
 })
 export class CreateCredentialsComponent extends WalletDestinationBase implements OnInit, OnDestroy {
+     @ViewChild(CredentialCreateComponent) private credentialCreateComponent?: CredentialCreateComponent;
      public readonly connectionGuard = inject(ConnectionGuardService);
      public readonly walletManagerService = inject(WalletManagerService);
      public readonly downloadUtilService = inject(DownloadUtilService);
@@ -80,6 +82,11 @@ export class CreateCredentialsComponent extends WalletDestinationBase implements
      });
      public activeTabForRequirements = computed(() => this.credentialViewModelService.activeTab());
      public lastIntendedDestination = signal<string>('');
+     readonly credentialDrawerOpen = signal(false);
+     readonly showOptionalFieldsHelper = signal(false);
+     readonly optionalFieldsHelperItems = AppConstants.OPTIONAL_FIELDS_HELPER_ITEMS;
+     private credentialReturnFocus: HTMLElement | null = null;
+     private credentialBodyOverflow: string | null = null;
 
      constructor(walletManager: WalletManagerService, transactionUiService: TransactionUiService, transactionDropdownService: TransactionDropdownService, walletDataService: WalletDataService, txEnvironmentService: TxEnvironmentService, copyUtilService: CopyUtilService, toastService: ToastService, acccountDataService: AcccountDataService, route: ActivatedRoute, storageService: StorageService) {
           super(walletManager, transactionUiService, transactionDropdownService, walletDataService, txEnvironmentService, copyUtilService, toastService, acccountDataService, route, storageService);
@@ -106,6 +113,7 @@ export class CreateCredentialsComponent extends WalletDestinationBase implements
 
      ngOnDestroy(): void {
           this.rightPanelService.clearPanel();
+          if (typeof document !== 'undefined' && this.credentialBodyOverflow !== null) document.body.style.overflow = this.credentialBodyOverflow;
      }
 
      private readonly updateRightPanelEffect = effect(() => {
@@ -147,6 +155,57 @@ export class CreateCredentialsComponent extends WalletDestinationBase implements
           this.resetCredentialValidation.update(value => value + 1);
           this.clearInputFields();
           if (this.hasWallets()) await this.getCredentialsForAccount();
+     }
+
+     openCredentialOperation(tab: string, credential?: CredentialItemVm): void {
+          if (!CREDENTIAL_TAB.includes(tab as any)) return;
+          this.credentialValidationErrors.set([]);
+          this.credentialViewModelService.activeTab.set(tab as CredentialActionTypes);
+          this.resetCredentialValidation.update(value => value + 1);
+          this.clearInputFields();
+          this.txUiService.clearTxResultsHash();
+          this.txUiService.clearMessages();
+          this.clearExecutionTime();
+          if (credential) this.selectCredential(credential, 'list');
+          this.openCredentialDrawer();
+          if (this.hasWallets() && !credential) void this.getCredentialsForAccount(false);
+     }
+
+     openCredentialDrawer(): void {
+          if (typeof document !== 'undefined' && !this.credentialDrawerOpen()) {
+               this.credentialReturnFocus = document.activeElement instanceof HTMLElement ? document.activeElement : null;
+               this.credentialBodyOverflow = document.body.style.overflow;
+               document.body.style.overflow = 'hidden';
+          }
+          this.credentialDrawerOpen.set(true);
+     }
+
+     closeCredentialDrawer(): void {
+          if (this.txUiService.transactionReviewActive() || !this.isIdle()) return;
+          this.credentialDrawerOpen.set(false);
+          if (typeof document !== 'undefined' && this.credentialBodyOverflow !== null) {
+               document.body.style.overflow = this.credentialBodyOverflow;
+               this.credentialBodyOverflow = null;
+          }
+          const target = this.credentialReturnFocus;
+          this.credentialReturnFocus = null;
+          setTimeout(() => target?.isConnected && target.focus(), 0);
+     }
+
+     operationTitle(): string {
+          return this.tabMeta[this.credentialViewModelService.activeTab()]?.title || 'Credential Transaction';
+     }
+
+     operationDescription(): string {
+          return this.tabMeta[this.credentialViewModelService.activeTab()]?.desc || 'Configure this credential operation.';
+     }
+
+     toggleOptionalFieldsHelper(): void {
+          this.showOptionalFieldsHelper.update(value => !value);
+     }
+
+     onOptionsValidationChange(validation: { hasError: boolean; message: string; errors: string[] }): void {
+          this.credentialCreateComponent?.onOptionsValidationChange(validation);
      }
 
      public canPerformAction = computed(() => {

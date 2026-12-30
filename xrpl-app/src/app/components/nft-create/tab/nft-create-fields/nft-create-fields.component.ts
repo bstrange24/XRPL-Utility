@@ -29,11 +29,12 @@ import { NftValidatorService } from '../../../../services/shared/validators/nft/
 import { InputIconsComponent } from '../../../shared/input-icons/input-icons.component';
 import { ThemeService } from '../../../../services/utils/theme/theme.service';
 import { toSignal } from '@angular/core/rxjs-interop';
+import { FieldHelpComponent } from '../../../shared/field-help/field-help.component';
 
 @Component({
      selector: 'app-nft-create-fields',
      standalone: true,
-     imports: [CommonModule, FormsModule, NgIcon, FocusBorderDirective, FieldHelperComponent, LucideAngularModule, SelectSearchDropdownComponent, XrplExpirationInputComponent, MatSlideToggleModule, CurrencyAmountFormComponent, InputIconsComponent],
+     imports: [CommonModule, FormsModule, NgIcon, FocusBorderDirective, FieldHelperComponent, FieldHelpComponent, LucideAngularModule, SelectSearchDropdownComponent, XrplExpirationInputComponent, MatSlideToggleModule, CurrencyAmountFormComponent, InputIconsComponent],
      templateUrl: './nft-create-fields.component.html',
      styleUrl: './nft-create-fields.component.css',
      changeDetection: ChangeDetectionStrategy.OnPush,

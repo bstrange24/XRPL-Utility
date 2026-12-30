@@ -1,4 +1,5 @@
 import { OnInit, Component, inject, ChangeDetectionStrategy, ViewChild, computed, signal, effect, input, OnDestroy } from '@angular/core';
+import { A11yModule } from '@angular/cdk/a11y';
 import { CommonModule } from '@angular/common';
 import { FormsModule } from '@angular/forms';
 import { LucideAngularModule } from 'lucide-angular';
@@ -29,7 +30,6 @@ import { MptRequirementsInfoComponent } from './ui-components/mpt-requirements-i
 import { MptTransactionViewModelService } from '../../services/mpt/mpt-transaction-view-model/mpt-transaction-view-model.service';
 import { MPT_TAB_META, MPT_TABS } from './constants/mpt.ui';
 import { ExecutionTimeDisplayComponent } from '../shared/ui-components/execution-time/execution-time.component';
-import { TabMenuWithInfoComponent } from '../shared/ui-components/tab-with-menu/tab-with-info.component';
 import { MPT_TAB, MPT_FLAGS_CONFIG } from './constants/mpt.constants';
 import { MptActionTypes, MptTxConfig, MptTxType } from './constants/mpt.types';
 import { WalletDestinationBase } from '../../services/wallets/walletDestinationBase';
@@ -60,11 +60,14 @@ import { PermissionedDomainStoreService } from '../../services/permissioned-doma
 import { DomainIdValidatorService } from '../../services/shared/validators/domain-id-validator/domain-id-validator.service';
 import { ValidationErrorsComponent } from '../shared/validation-errors/validation-errors.component';
 import { CredentialStore } from '../../services/credentials/credential-store/credential-store.service';
+import { FieldHelperComponent } from '../shared/field-helper/field-helper.component';
+import { TransactionOptionsSectionComponent } from '../shared/transaction-options-section/transaction-options-section.component';
 
 @Component({
      selector: 'app-mpt',
      standalone: true,
      imports: [
+          A11yModule,
           CommonModule,
           FormsModule,
           LucideAngularModule,
@@ -72,7 +75,6 @@ import { CredentialStore } from '../../services/credentials/credential-store/cre
           OverlayModule,
           TransactionPreviewComponent,
           ExecutionTimeDisplayComponent,
-          TabMenuWithInfoComponent,
           WarningMessageComponent,
           TransactionOptionsComponent,
           MptAuthorizeUnauthorizeComponent,
@@ -86,15 +88,17 @@ import { CredentialStore } from '../../services/credentials/credential-store/cre
           MptUpdateComponent,
           MptConfidentialComponent,
           ToggleSliderComponent,
+          FieldHelperComponent,
+          TransactionOptionsSectionComponent,
           ValidationErrorsComponent,
      ],
      templateUrl: './mpt.component.html',
-     styleUrl: './mpt.component.css',
      changeDetection: ChangeDetectionStrategy.OnPush,
 })
 export class MptComponent extends WalletDestinationBase implements OnInit, OnDestroy {
      @ViewChild('jsonEditor') jsonEditor!: JsonEditorComponent;
      @ViewChild(MptConfidentialComponent) confidentialMptComponent?: MptConfidentialComponent;
+     @ViewChild(MptUpdateComponent) private mptUpdateComponent?: MptUpdateComponent;
      public readonly connectionGuard = inject(ConnectionGuardService);
      public readonly walletManagerService = inject(WalletManagerService);
      public readonly downloadUtilService = inject(DownloadUtilService);
@@ -151,6 +155,9 @@ export class MptComponent extends WalletDestinationBase implements OnInit, OnDes
      readonly optionalFieldsHelperItems = AppConstants.OPTIONAL_FIELDS_HELPER_ITEMS;
      readonly showOptionalFieldsHelper = signal(false);
      private mptDetailsAddress = '';
+     readonly mptDrawerOpen = signal(false);
+     private mptReturnFocus: HTMLElement | null = null;
+     private mptBodyOverflow: string | null = null;
 
      readonly permissionedDomainItems = computed<SelectItem[]>(() => {
           const walletAddress = this.currentWallet()?.classicAddress;
@@ -221,6 +228,9 @@ export class MptComponent extends WalletDestinationBase implements OnInit, OnDes
 
      ngOnDestroy(): void {
           this.rightPanelService.clearPanel();
+          if (typeof document !== 'undefined' && this.mptBodyOverflow !== null) {
+               document.body.style.overflow = this.mptBodyOverflow;
+          }
      }
 
      private readonly updateRightPanelEffect = effect(() => {
@@ -324,8 +334,51 @@ export class MptComponent extends WalletDestinationBase implements OnInit, OnDes
           this.selectWallet(wallet);
      }
 
-     async setTab(tab: string): Promise<void> {
-          if (!MPT_TAB.includes(tab as any)) return;
+     async openMptOperation(tab: string, mpt?: any): Promise<void> {
+          if (!this.prepareMptTab(tab)) return;
+          this.txUiService.clearTxResultsHash();
+          this.txUiService.clearMessages();
+          this.clearExecutionTime();
+          const issuanceId = mpt?.mpt_issuance_id || mpt?.id || '';
+          if (issuanceId) this.onMptSelectedFromSummary(mpt);
+          this.openMptDrawer();
+          if (this.hasWallets()) void this.getMptDetails(false);
+     }
+
+     openMptDrawer(): void {
+          if (typeof document !== 'undefined' && !this.mptDrawerOpen()) {
+               this.mptReturnFocus = document.activeElement instanceof HTMLElement ? document.activeElement : null;
+               this.mptBodyOverflow = document.body.style.overflow;
+               document.body.style.overflow = 'hidden';
+          }
+          this.mptDrawerOpen.set(true);
+     }
+
+     closeMptDrawer(): void {
+          if (this.txUiService.transactionReviewActive() || !this.isIdle()) return;
+          this.mptDrawerOpen.set(false);
+          if (typeof document !== 'undefined' && this.mptBodyOverflow !== null) {
+               document.body.style.overflow = this.mptBodyOverflow;
+               this.mptBodyOverflow = null;
+          }
+          const target = this.mptReturnFocus;
+          this.mptReturnFocus = null;
+          setTimeout(() => target?.isConnected && target.focus(), 0);
+     }
+
+     operationTitle(): string {
+          const tab = this.mptTransactionViewModelService.activeTab();
+          if (tab === 'authorizeMpt') return this.mptStoreService.authAction() === 'unauthorize' ? 'Unauthorize MPT' : 'Authorize MPT';
+          if (tab === 'lockMpt') return this.mptStoreService.lockAction() === 'lock' ? 'Lock MPT' : 'Unlock MPT';
+          return this.tabMeta[tab]?.title || 'MPT Transaction';
+     }
+
+     operationDescription(): string {
+          return this.tabMeta[this.mptTransactionViewModelService.activeTab()]?.desc || 'Configure this MPT transaction.';
+     }
+
+     private prepareMptTab(tab: string): boolean {
+          if (!MPT_TAB.includes(tab as any)) return false;
           if (tab === 'unauthorizeMpt') {
                this.mptStoreService.setField('authAction', 'unauthorize');
                tab = 'authorizeMpt';
@@ -341,6 +394,11 @@ export class MptComponent extends WalletDestinationBase implements OnInit, OnDes
           this.mptTransactionViewModelService.nonIssuerMptSelection.set(null);
           this.mptTransactionViewModelService.activeTab.set(tab as MptActionTypes);
           this.clearInputFields();
+          return true;
+     }
+
+     async setTab(tab: string): Promise<void> {
+          if (!this.prepareMptTab(tab)) return;
           if (this.hasWallets()) await this.getMptDetails(false);
      }
 
@@ -685,6 +743,13 @@ export class MptComponent extends WalletDestinationBase implements OnInit, OnDes
 
      onOptionsValidationChange(event: { hasError: boolean }): void {
           this.mptOptionsValidationError.set(event.hasError);
+     }
+
+     onMptOptionsValidationChange(event: { hasError: boolean; message: string; errors: string[] }): void {
+          this.onOptionsValidationChange(event);
+          if (this.mptTransactionViewModelService.activeTab() === 'updateMpt') {
+               this.mptUpdateComponent?.onOptionsValidationChange(event);
+          }
      }
 
      handleDestinationChange(item: SelectItem | null) {

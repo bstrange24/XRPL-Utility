@@ -9,15 +9,14 @@ import { WalletsViewModelService } from '../../../../services/wallets/wallets-vi
 import { WalletConfiguratorComponent } from '../../wallet-configurator.component';
 import { NgIcon } from '@ng-icons/core';
 import { FocusBorderDirective } from '../../../../services/shared/focus-border/focus-border.directive';
-import { ButtonTooltipComponent } from '../../../shared/button-tooltip/button-tooltip.component';
 import { ThemeService } from '../../../../services/utils/theme/theme.service';
-import { ErrorMessageComponent } from '../../../shared/ui-components/error-message/error-message.component';
 import { toSignal } from '@angular/core/rxjs-interop';
+import { FieldHelperComponent } from '../../../shared/field-helper/field-helper.component';
 
 @Component({
      selector: 'app-wallet-derive-secret-numbers',
      standalone: true,
-     imports: [CommonModule, FormsModule, FocusBorderDirective, LucideAngularModule, OverlayModule, NgIcon, ButtonTooltipComponent, ErrorMessageComponent],
+     imports: [CommonModule, FormsModule, FocusBorderDirective, LucideAngularModule, OverlayModule, NgIcon, FieldHelperComponent],
      templateUrl: './wallet-derive-secret-numbers.component.html',
      styleUrl: './wallet-derive-secret-numbers.component.css',
      changeDetection: ChangeDetectionStrategy.OnPush,
@@ -34,6 +33,12 @@ export class WalletDeriveSecretNumbersComponent {
      readonly isDark = toSignal(this.themeService.darkMode$, { initialValue: false });
 
      readonly emptyParts = Array(8).fill('');
+     readonly showSecretNumbersHelper = signal(false);
+     readonly secretNumbersHelperItems = ['Enter exactly eight Secret Numbers, each containing six digits.', 'You may paste all eight values separated by spaces, commas, tabs, or new lines.', 'Secret Numbers are sensitive recovery material and should be kept private.'];
+
+     toggleSecretNumbersHelper(): void {
+          this.showSecretNumbersHelper.update(value => !value);
+     }
 
      ngOnInit(): void {
           this.syncSecretNumbersFromStore();

@@ -1,16 +1,18 @@
-import { WorkflowStepperComponent } from '../shared/ui-components/workflow-stepper/workflow-stepper.component';
+import { A11yModule } from '@angular/cdk/a11y';
 import { OverlayModule } from '@angular/cdk/overlay';
 import { CommonModule } from '@angular/common';
 import { ChangeDetectionStrategy, Component, computed, effect, inject, input, OnDestroy, OnInit, signal, ViewChild } from '@angular/core';
 import * as xrpl from 'xrpl';
 import { FormsModule } from '@angular/forms';
 import { LucideAngularModule } from 'lucide-angular';
+import { NgIcon } from '@ng-icons/core';
 import { WalletDestinationBase } from '../../services/wallets/walletDestinationBase';
 import { ButtonTooltipComponent } from '../shared/button-tooltip/button-tooltip.component';
 import { TransactionOptionsComponent } from '../shared/transaction-options/transaction-options.component';
+import { TransactionOptionsSectionComponent } from '../shared/transaction-options-section/transaction-options-section.component';
+import { FieldHelperComponent } from '../shared/field-helper/field-helper.component';
 import { TransactionPreviewComponent } from '../shared/transaction-preview/transaction-preview.component';
 import { ExecutionTimeDisplayComponent } from '../shared/ui-components/execution-time/execution-time.component';
-import { TabMenuWithInfoComponent } from '../shared/ui-components/tab-with-menu/tab-with-info.component';
 import { WarningMessageComponent } from '../shared/ui-components/warning-message/warning-message.component';
 import { ActivatedRoute } from '@angular/router';
 import { AcccountDataService } from '../../services/account-data/acccount-data.service';
@@ -55,10 +57,6 @@ import { LoanStoreService } from '../../services/loan/loan-store/loan-store.serv
 import { LoanBrokerStoreService } from '../../services/loan-broker/loan-broker-store/loan-broker-store.service';
 import { LoanBrokerUtilService } from '../../services/loan-broker/loan-broker-util/loan-broker-util.service';
 import { LoanRequirementsInfoComponent } from './ui-components/loan-requirements-info/loan-requirements-info.component';
-import { FieldHelperComponent } from '../shared/field-helper/field-helper.component';
-import { NgIcon } from '@ng-icons/core';
-import { InputIconsComponent } from '../shared/input-icons/input-icons.component';
-import { FocusBorderDirective } from '../../services/shared/focus-border/focus-border.directive';
 import { LoanDefaultComponent } from './tab/loan-default/loan-default.component';
 import { LoanImpairComponent } from './tab/loan-impair/loan-impair.component';
 import { LoanUnimpairComponent } from './tab/loan-unimpair/loan-unimpair.component';
@@ -67,9 +65,8 @@ import { ValidationErrorsComponent } from '../shared/validation-errors/validatio
 @Component({
      selector: 'app-loan',
      standalone: true,
-     imports: [WorkflowStepperComponent, CommonModule, FormsModule, LucideAngularModule, ButtonTooltipComponent, OverlayModule, TransactionPreviewComponent, ExecutionTimeDisplayComponent, TabMenuWithInfoComponent, WarningMessageComponent, TransactionOptionsComponent, LoanSetComponent, LoanPayComponent, LoanDeleteComponent, LoanDefaultComponent, LoanImpairComponent, LoanUnimpairComponent, FieldHelperComponent, NgIcon, InputIconsComponent, FocusBorderDirective, ValidationErrorsComponent],
+     imports: [A11yModule, CommonModule, FormsModule, LucideAngularModule, NgIcon, ButtonTooltipComponent, OverlayModule, TransactionPreviewComponent, ExecutionTimeDisplayComponent, WarningMessageComponent, TransactionOptionsComponent, TransactionOptionsSectionComponent, FieldHelperComponent, LoanSetComponent, LoanPayComponent, LoanDeleteComponent, LoanDefaultComponent, LoanImpairComponent, LoanUnimpairComponent, ValidationErrorsComponent],
      templateUrl: './loan.component.html',
-     styleUrl: './loan.component.css',
      changeDetection: ChangeDetectionStrategy.OnPush,
 })
 export class LoanComponent extends WalletDestinationBase implements OnInit, OnDestroy {
@@ -143,6 +140,47 @@ export class LoanComponent extends WalletDestinationBase implements OnInit, OnDe
      activeTabForRequirements = computed(() => this.loanViewModelService.activeTab());
      readonly summaryExpanded = signal<boolean>(false);
      readonly loanValidationErrors = signal<string[]>([]);
+     readonly loanDrawerOpen = signal(false);
+     private loanReturnFocus: HTMLElement | null = null;
+     private loanBodyOverflow: string | null = null;
+
+     public async openLoanOperation(tab: string, loanId?: string): Promise<void> {
+          if (!(await this.setTab(tab))) return;
+          this.txUiService.clearTxResultsHash();
+          this.txUiService.clearMessages();
+          this.clearExecutionTime();
+          if (loanId) this.loanStoreService.setField('selectedLoanId', loanId);
+          this.openLoanDrawer();
+     }
+
+     public openLoanDrawer(): void {
+          if (typeof document !== 'undefined' && !this.loanDrawerOpen()) {
+               this.loanReturnFocus = document.activeElement instanceof HTMLElement ? document.activeElement : null;
+               this.loanBodyOverflow = document.body.style.overflow;
+               document.body.style.overflow = 'hidden';
+          }
+          this.loanDrawerOpen.set(true);
+     }
+
+     public closeLoanDrawer(): void {
+          if (this.txUiService.transactionReviewActive() || !this.isIdle()) return;
+          this.loanDrawerOpen.set(false);
+          if (typeof document !== 'undefined' && this.loanBodyOverflow !== null) {
+               document.body.style.overflow = this.loanBodyOverflow;
+               this.loanBodyOverflow = null;
+          }
+          const target = this.loanReturnFocus;
+          this.loanReturnFocus = null;
+          setTimeout(() => target?.isConnected && target.focus(), 0);
+     }
+
+     operationTitle(): string {
+          return this.tabMeta[this.activeTab]?.title || 'Loan Transaction';
+     }
+
+     operationDescription(): string {
+          return this.tabMeta[this.activeTab]?.desc || 'Configure this Loan transaction.';
+     }
 
      ngOnInit(): void {
           this.applyTabFromQueryParam(this.route, LOAN_TAB, tab => this.setTab(tab));
@@ -154,6 +192,7 @@ export class LoanComponent extends WalletDestinationBase implements OnInit, OnDe
 
      ngOnDestroy(): void {
           this.rightPanelService.clearPanel();
+          if (typeof document !== 'undefined' && this.loanBodyOverflow !== null) document.body.style.overflow = this.loanBodyOverflow;
      }
 
      private readonly updateRightPanelEffect = effect(() => {
@@ -194,10 +233,11 @@ export class LoanComponent extends WalletDestinationBase implements OnInit, OnDe
           this.selectWallet(wallet);
      }
 
-     async setTab(tab: string): Promise<void> {
-          if (!LOAN_TAB.includes(tab as any)) return;
+     async setTab(tab: string): Promise<boolean> {
+          if (!LOAN_TAB.includes(tab as any)) return false;
           this.loanViewModelService.activeTab.set(tab as LoanActionTypes);
           this.clearInputFields();
+          return true;
      }
 
      async getLoans(forceRefresh = false): Promise<void> {
@@ -620,6 +660,10 @@ export class LoanComponent extends WalletDestinationBase implements OnInit, OnDe
 
      toggleOptionalFieldsHelper(): void {
           this.showOptionalFieldsHelper.update(value => !value);
+     }
+
+     onLoanCreateOptionsValidationChange(validation: { hasError: boolean; message: string; errors: string[] }): void {
+          this.loanSetComponent?.onOptionsValidationChange(validation);
      }
 
      toggleDataHelper(): void {

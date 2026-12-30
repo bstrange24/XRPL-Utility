@@ -17,7 +17,11 @@
 
                          <div class="paragraph-helper">
                               <p class="text-secondary">Select the encryption type for your wallet.</p>
+                              <button type="button" (click)="toggleEncryptionHelper()" class="text-gray-400 hover:text-gray-600 pb-2" aria-label="Encryption Type help">
+                                   <ng-icon name="heroInformationCircle" size="14" />
+                              </button>
                          </div>
+                         <app-field-helper title="Encryption Type" [items]="encryptionHelperItems" [show]="showEncryptionHelper" />
                     </div>
 
                     <div class="side-by-side-fields">
@@ -70,10 +74,4 @@
      </div>
 </div>
 
-<!-- Generation Buttons -->
-<div class="main-button-section">
-     <button type="button" class="btn-green" (click)="walletConfiguratorComponent.generateNewAccount()" [disabled]="walletsStoreService.buttonLoading().generateNewWalletFromSeed || walletsUtilService.isAnyButtonLoading">{{ walletsStoreService.buttonLoading().generateNewWalletFromSeed ? 'Processing...' : 'Generate from Family Seed' }}</button>
-     <button type="button" class="btn-green" (click)="walletConfiguratorComponent.generateNewWalletFromMnemonic()" [disabled]="walletsStoreService.buttonLoading().generateNewWalletFromMnemonic || walletsUtilService.isAnyButtonLoading">{{ walletsStoreService.buttonLoading().generateNewWalletFromMnemonic ? 'Processing...' : 'Generate from Mnemonic' }}</button>
-     <button type="button" class="btn-green" (click)="walletConfiguratorComponent.generateNewWalletFromSecretNumbers()" [disabled]="walletsStoreService.buttonLoading().generateNewWalletFromSecretNumbers || walletsUtilService.isAnyButtonLoading">{{ walletsStoreService.buttonLoading().generateNewWalletFromSecretNumbers ? 'Processing...' : 'Generate from Secret Numbers' }}</button>
-</div>
 }

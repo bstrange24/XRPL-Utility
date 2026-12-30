@@ -20,15 +20,16 @@ import { WalletsViewModelService } from '../../../../services/wallets/wallets-vi
 import { WalletConfiguratorComponent } from '../../wallet-configurator.component';
 import { AppConstants } from '../../../../core/app.constants';
 import { DialogService } from '../../../../services/shared/dialog/dialog.service';
-import { ButtonTooltipComponent } from '../../../shared/button-tooltip/button-tooltip.component';
 import { FocusBorderDirective } from '../../../../services/shared/focus-border/focus-border.directive';
 import { ThemeService } from '../../../../services/utils/theme/theme.service';
 import { toSignal } from '@angular/core/rxjs-interop';
+import { NgIcon } from '@ng-icons/core';
+import { FieldHelperComponent } from '../../../shared/field-helper/field-helper.component';
 
 @Component({
      selector: 'app-wallet-remove-custom-wallet',
      standalone: true,
-     imports: [CommonModule, FormsModule, SelectSearchDropdownComponent, LucideAngularModule, OverlayModule, ButtonTooltipComponent, FocusBorderDirective],
+     imports: [CommonModule, FormsModule, SelectSearchDropdownComponent, LucideAngularModule, OverlayModule, FocusBorderDirective, NgIcon, FieldHelperComponent],
      templateUrl: './wallet-remove-custom-wallet.component.html',
      styleUrl: './wallet-remove-custom-wallet.component.css',
      changeDetection: ChangeDetectionStrategy.OnPush,
@@ -41,6 +42,13 @@ export class WalletRemoveCustomWalletComponent extends WalletDestinationBase {
      private readonly themeService = inject(ThemeService);
      typedDestination = signal<string>('');
      readonly isDark = toSignal(this.themeService.darkMode$, { initialValue: false });
+     readonly showRemoveWalletHelper = signal(false);
+     readonly removeWalletHelperItems = ['Only custom wallet entries added to this app can be removed.', 'Removing an entry does not delete the XRPL account or affect funds on the ledger.', 'Keep the wallet seed or other recovery material before removing the local entry.'];
+
+     toggleRemoveWalletHelper(): void {
+          this.showRemoveWalletHelper.update(value => !value);
+     }
+
      constructor(walletManager: WalletManagerService, transactionUiService: TransactionUiService, transactionDropdownService: TransactionDropdownService, walletDataService: WalletDataService, txEnvironmentService: TxEnvironmentService, copyUtilService: CopyUtilService, toastService: ToastService, acccountDataService: AcccountDataService, route: ActivatedRoute, storageService: StorageService) {
           super(walletManager, transactionUiService, transactionDropdownService, walletDataService, txEnvironmentService, copyUtilService, toastService, acccountDataService, route, storageService);
      }
@@ -106,6 +114,12 @@ export class WalletRemoveCustomWalletComponent extends WalletDestinationBase {
      protected clearInputFields(): void {
           this.walletsStoreService.setField('selectedAddress', '');
           return;
+     }
+
+     clearSelection(): void {
+          this.clearInputFields();
+          this.destinationSearchQuery.set('');
+          this.typedDestination.set('');
      }
 
      async confirmRemoveWallet(): Promise<void> {

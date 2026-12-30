@@ -8,6 +8,9 @@
           @if (hint) {
           <div class="paragraph-helper">
                <p class="text-secondary">{{ hint }}</p>
+               @if (helperItems.length) {
+               <app-field-help [title]="label" [items]="helperItems" />
+               }
           </div>
           }
      </div>

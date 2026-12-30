@@ -18,12 +18,11 @@ import { SelectItem } from '../../../shared/ui-components/select-search-dropdown
 import { PermissionedDomainStoreService } from '../../../../services/permissioned-domain/permissioned-domain-store/permissioned-domain-store.service';
 import { DomainIdValidatorService } from '../../../../services/shared/validators/domain-id-validator/domain-id-validator.service';
 import { TransactionUiService } from '../../../../services/transaction-ui/transaction-ui.service';
-import { TransactionOptionsSectionComponent } from '../../../shared/transaction-options-section/transaction-options-section.component';
 
 @Component({
      selector: 'app-mpt-create',
      standalone: true,
-     imports: [CommonModule, FormsModule, FocusBorderDirective, FieldHelperComponent, LucideAngularModule, JsonEditorComponent, NgIcon, InputIconsComponent, TransactionOptionsSectionComponent],
+     imports: [CommonModule, FormsModule, FocusBorderDirective, FieldHelperComponent, LucideAngularModule, JsonEditorComponent, NgIcon, InputIconsComponent],
      templateUrl: './mpt-create.component.html',
      styleUrl: './mpt-create.component.css',
      changeDetection: ChangeDetectionStrategy.OnPush,

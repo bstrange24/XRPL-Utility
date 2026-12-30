@@ -1,41 +1,104 @@
-<!-- Three-column layout matching Send XRP styling -->
-<div class="page-content">
-     <div>
-          <!-- Menu / Tabs -->
-          @let tabs = menuTabs;
-          <app-tab-menu-with-info [tabs]="tabs" [active]="walletsViewModelService.activeTab()" [metaMap]="tabMeta" (activeChange)="setTab($event)"> </app-tab-menu-with-info>
-
-          <!-- Warning Message -->
-          @if (txUiService.warningMessage) {
-          <app-warning-message [warningMessage]="safeWarningMessage()"></app-warning-message>
-          }
-
-          <!-- Form -->
-          <form #theForm="ngForm">
-               <!-- Derive Seed -->
-               <app-wallet-derive-seed></app-wallet-derive-seed>
-
-               <!-- Derive Mnemonic -->
-               <app-wallet-derive-mnemonic></app-wallet-derive-mnemonic>
-
-               <!-- Derive Secret Numbers -->
-               <app-wallet-derive-secret-numbers></app-wallet-derive-secret-numbers>
-
-               <!-- Remove custom wallets -->
-               <app-wallet-remove-custom-wallet></app-wallet-remove-custom-wallet>
-
-               <!-- Generate buttons -->
-               <app-wallet-generate></app-wallet-generate>
-
-               <!-- Execution Time -->
-               @if (walletConfiguratorOrchestrator.executionTimeValue()) {
-               <!-- <div class="text-sm text-gray-500 mt-4"> -->
-               <app-execution-time-display [time]="walletConfiguratorOrchestrator.executionTimeValue()"></app-execution-time-display>
-               <!-- </div> -->
-               }
-
-               <!-- Transaction Preview -->
-               <app-transaction-preview></app-transaction-preview>
-          </form>
+<!-- Shared wallet configuration workspace -->
+<section class="workspace-page" aria-label="Wallet Configurator workspace">
+     <div class="workspace-page__heading">
+          <div><span class="workspace-page__eyebrow">WALLETS / CONFIGURATOR</span><h1>Wallet workspace</h1><p>Generate new wallets, derive existing wallets, and manage custom wallet entries.</p></div>
+          <button type="button" class="workspace-page__primary" (click)="openWalletOperation('generate')">+ Generate Wallet</button>
      </div>
+     <div class="workspace-page__stats"><div><span>Saved Wallets</span><strong>{{ walletManagerService.wallets().length }}</strong></div><div><span>Selected Wallet</span><strong class="workspace-page__small">{{ currentWallet().name || 'None selected' }}</strong></div><div><span>Current operation</span><strong class="workspace-page__small">{{ operationTitle() }}</strong></div></div>
+     <div class="workspace-page__section-heading"><h2>Available Wallets</h2><span>Wallets configured in the current application session</span></div>
+     @if (walletManagerService.wallets().length) {
+     <div class="workspace-page__grid">
+          @for (wallet of walletManagerService.wallets(); track (wallet.classicAddress || wallet.address || $index)) {
+          <article class="workspace-page__card">
+               <div class="workspace-page__card-top"><span class="workspace-page__symbol">W</span><span class="workspace-page__badge">{{ wallet.address === currentWallet().address ? 'Selected' : 'Wallet' }}</span></div>
+               <h3>{{ wallet.name || 'XRPL Wallet' }}</h3><p class="workspace-page__id" [title]="wallet.classicAddress || wallet.address">{{ wallet.classicAddress || wallet.address }}</p><p class="workspace-page__hint">{{ wallet.balance || '0' }} XRP</p>
+               <div class="workspace-page__actions"><button type="button" (click)="selectWallet(wallet)">Select</button></div>
+               <p class="workspace-page__hint">Uses the existing global wallet-selection flow.</p>
+          </article>
+          }
+     </div>
+     } @else {
+     <div class="workspace-page__empty"><strong>No wallets configured.</strong><p>Generate a new wallet or derive one from an existing secret.</p><button type="button" (click)="openWalletOperation('generate')">Generate a Wallet</button></div>
+     }
+     <div class="workspace-page__section-heading"><h2>Quick actions</h2><span>Select a wallet operation to open the existing validated flow</span></div>
+     <div class="workspace-page__quick">
+          <button type="button" (click)="openWalletOperation('generate')"><strong>Generate</strong><small>Create a new XRPL wallet</small></button>
+          <button type="button" (click)="openWalletOperation('deriveSeed')"><strong>Derive Seed</strong><small>Import from a family seed</small></button>
+          <button type="button" (click)="openWalletOperation('deriveMnemonic')"><strong>Derive Mnemonic</strong><small>Import from mnemonic words</small></button>
+          <button type="button" (click)="openWalletOperation('deriveSecretNumbers')"><strong>Secret Numbers</strong><small>Import from secret numbers</small></button>
+          <button type="button" (click)="openWalletOperation('removeCustomWallets')"><strong>Remove Custom</strong><small>Delete a custom wallet entry</small></button>
+     </div>
+</section>
+@if (walletDrawerOpen()) {
+<div class="workspace-page__overlay" (click)="closeWalletDrawer()">
+     <section class="workspace-page__drawer workspace-shell" cdkTrapFocus cdkTrapFocusAutoCapture role="dialog" aria-modal="true" aria-labelledby="wallet-drawer-title" (click)="$event.stopPropagation()" (keydown.escape)="closeWalletDrawer()">
+          <header class="workspace-page__drawer-header workspace-shell__header"><div><span class="workspace-page__eyebrow">WALLETS / CONFIGURATION FLOW</span><h2 id="wallet-drawer-title">{{ operationTitle() }}</h2><p>Configure the wallet flow; sensitive values remain in the existing local wallet controls.</p><div class="workspace-shell__mobile-summary" aria-label="Wallet summary"><span>{{ operationTitle() }}</span><span>Review values before continuing</span></div></div><button type="button" class="workspace-page__drawer-close" cdkFocusInitial (click)="closeWalletDrawer()" aria-label="Close wallet workspace">Close ×</button></header>
+          <div class="workspace-page__drawer-body"><div class="workspace-shell__columns">
+               <div class="workspace-shell__form-column"><div class="page-content"><div>
+                    @if (txUiService.warningMessage) { <app-warning-message [warningMessage]="safeWarningMessage()"></app-warning-message> }
+                    <form #theForm="ngForm">
+                         <div class="transaction-form-redesign"><header class="transaction-form-redesign__intro"><span class="transaction-form-redesign__eyebrow">WALLET / {{ operationTitle() | uppercase }}</span><h3>{{ operationTitle() }}</h3><p>{{ operationDescription() }}</p></header><div class="transaction-form-redesign__section">
+                              <app-wallet-generate></app-wallet-generate>
+                              <app-wallet-derive-seed></app-wallet-derive-seed>
+                              <app-wallet-derive-mnemonic></app-wallet-derive-mnemonic>
+                              <app-wallet-derive-secret-numbers></app-wallet-derive-secret-numbers>
+                              <app-wallet-remove-custom-wallet></app-wallet-remove-custom-wallet>
+                         </div>
+                         @if (walletsViewModelService.activeTab() === 'generate') {
+                         <div class="main-button-section wallet-generate-actions">
+                              <button type="button" class="btn-green" (click)="generateNewAccount()" [disabled]="walletsStoreService.buttonLoading().generateNewWalletFromSeed || walletsUtilService.isAnyButtonLoading">{{ walletsStoreService.buttonLoading().generateNewWalletFromSeed ? 'Processing...' : 'Generate from Family Seed' }}</button>
+                              <button type="button" class="btn-green" (click)="generateNewWalletFromMnemonic()" [disabled]="walletsStoreService.buttonLoading().generateNewWalletFromMnemonic || walletsUtilService.isAnyButtonLoading">{{ walletsStoreService.buttonLoading().generateNewWalletFromMnemonic ? 'Processing...' : 'Generate from Mnemonic' }}</button>
+                              <button type="button" class="btn-green" (click)="generateNewWalletFromSecretNumbers()" [disabled]="walletsStoreService.buttonLoading().generateNewWalletFromSecretNumbers || walletsUtilService.isAnyButtonLoading">{{ walletsStoreService.buttonLoading().generateNewWalletFromSecretNumbers ? 'Processing...' : 'Generate from Secret Numbers' }}</button>
+                         </div>
+                         }
+                         @if (walletsViewModelService.activeTab() === 'deriveSeed') {
+                         <div class="main-button-section">
+                              @if (walletDeriveSeed?.hasValidationErrors()) {
+                              <app-error-message [errorMessage]="walletDeriveSeed?.validationErrorMessage() || ''"></app-error-message>
+                              }
+                              <app-button-tooltip [tooltipText]="!walletDeriveSeed?.isSeedValid() ? 'Please enter a valid family seed.' : ''">
+                                   <button type="button" class="btn-blue" (click)="walletDeriveSeed?.isSeedValid() && !walletsStoreService.buttonLoading().deriveWalletFromFamilySeed && !walletsUtilService.isAnyButtonLoading ? deriveWalletFromFamilySeed() : null" [disabled]="false" [class.opacity-50]="!walletDeriveSeed?.isSeedValid() || walletsStoreService.buttonLoading().deriveWalletFromFamilySeed || walletsUtilService.isAnyButtonLoading" [attr.aria-disabled]="!walletDeriveSeed?.isSeedValid() || walletsStoreService.buttonLoading().deriveWalletFromFamilySeed || walletsUtilService.isAnyButtonLoading">{{ walletsStoreService.buttonLoading().deriveWalletFromFamilySeed ? 'Processing...' : 'Derive Wallet from Family Seed' }}</button>
+                              </app-button-tooltip>
+                              <div class="right-buttons"><button type="button" class="btn-secondary" (click)="walletDeriveSeed?.clearSeed()">Clear Seed</button></div>
+                         </div>
+                         }
+                         @if (walletsViewModelService.activeTab() === 'deriveMnemonic') {
+                         <div class="main-button-section">
+                              @if (walletDeriveMnemonic?.hasValidationErrors()) {
+                              <app-error-message [errorMessage]="walletDeriveMnemonic?.validationErrorMessage() || ''"></app-error-message>
+                              }
+                              <app-button-tooltip [tooltipText]="!walletDeriveMnemonic?.isMnemonicValid() ? 'Please enter a valid mnemonic phrase.' : ''">
+                                   <button type="button" class="btn-blue" (click)="walletDeriveMnemonic?.isMnemonicValid() && !walletsStoreService.buttonLoading().deriveWalletFromMnemonic && !walletsUtilService.isAnyButtonLoading ? walletDeriveMnemonic?.deriveWalletFromMnemonic() : null" [disabled]="false" [class.opacity-50]="!walletDeriveMnemonic?.isMnemonicValid() || walletsStoreService.buttonLoading().deriveWalletFromMnemonic || walletsUtilService.isAnyButtonLoading" [attr.aria-disabled]="!walletDeriveMnemonic?.isMnemonicValid() || walletsStoreService.buttonLoading().deriveWalletFromMnemonic || walletsUtilService.isAnyButtonLoading">{{ walletsStoreService.buttonLoading().deriveWalletFromMnemonic ? 'Processing...' : 'Derive Wallet from Mnemonic' }}</button>
+                              </app-button-tooltip>
+                              <div class="right-buttons"><button type="button" class="btn-secondary" (click)="walletDeriveMnemonic?.clearMnemonic()">Clear Mnemonic</button></div>
+                         </div>
+                         }
+                         @if (walletsViewModelService.activeTab() === 'deriveSecretNumbers') {
+                         <div class="main-button-section">
+                              @if (walletDeriveSecretNumbers?.hasValidationErrors()) {
+                              <app-error-message [errorMessage]="walletDeriveSecretNumbers?.validationErrorMessage() || ''"></app-error-message>
+                              }
+                              <app-button-tooltip [tooltipText]="!walletDeriveSecretNumbers?.isSecretNumbersValid() ? 'Please enter valid secret numbers.' : ''">
+                                   <button type="button" class="btn-blue" (click)="walletDeriveSecretNumbers?.isSecretNumbersValid() && !walletsStoreService.buttonLoading().deriveWalletFromSecretNumbers && !walletsUtilService.isAnyButtonLoading ? deriveWalletFromSecretNumbers() : null" [disabled]="false" [class.opacity-50]="!walletDeriveSecretNumbers?.isSecretNumbersValid() || walletsStoreService.buttonLoading().deriveWalletFromSecretNumbers || walletsUtilService.isAnyButtonLoading" [attr.aria-disabled]="!walletDeriveSecretNumbers?.isSecretNumbersValid() || walletsStoreService.buttonLoading().deriveWalletFromSecretNumbers || walletsUtilService.isAnyButtonLoading">{{ walletsStoreService.buttonLoading().deriveWalletFromSecretNumbers ? 'Processing...' : 'Derive Wallet from Secret Numbers' }}</button>
+                              </app-button-tooltip>
+                              <div class="right-buttons"><button type="button" class="btn-secondary" (click)="walletDeriveSecretNumbers?.clearSecretNumbers()">Clear Secret Numbers</button></div>
+                         </div>
+                         }
+                         @if (walletsViewModelService.activeTab() === 'removeCustomWallets') {
+                         <div class="main-button-section">
+                              <app-button-tooltip [tooltipText]="!walletsStoreService.selectedAddress() ? 'Please select a wallet to remove.' : ''">
+                                   <button type="button" class="btn-red" (click)="walletsStoreService.selectedAddress() && !walletsStoreService.buttonLoading().deriveWalletFromSecretNumbers ? walletRemoveCustomWallet?.confirmRemoveWallet() : null" [disabled]="false" [class.opacity-50]="!walletsStoreService.selectedAddress() || walletsStoreService.buttonLoading().deriveWalletFromSecretNumbers" [attr.aria-disabled]="!walletsStoreService.selectedAddress() || walletsStoreService.buttonLoading().deriveWalletFromSecretNumbers">{{ walletsStoreService.buttonLoading().deriveWalletFromSecretNumbers ? 'Processing...' : 'Remove Custom Wallet' }}</button>
+                              </app-button-tooltip>
+                              <div class="right-buttons"><button type="button" class="btn-secondary" (click)="walletRemoveCustomWallet?.clearSelection()">Clear Wallet</button></div>
+                         </div>
+                         }
+                         </div>
+                         @if (walletConfiguratorOrchestrator.executionTimeValue()) { <app-execution-time-display [time]="walletConfiguratorOrchestrator.executionTimeValue()"></app-execution-time-display> }
+                         @if (txUiService.txSignal().length > 0 || txUiService.txResultSignal().length > 0) { <app-transaction-preview></app-transaction-preview> }
+                    </form>
+               </div></div></div>
+               <aside class="workspace-shell__context" aria-label="Wallet operation context"><div class="workspace-shell__context-heading"><span>WALLET CONTEXT</span><h3>Before you continue</h3></div><dl class="workspace-shell__facts"><div><dt>Operation</dt><dd>{{ operationTitle() }}</dd></div><div><dt>Selected wallet</dt><dd class="workspace-shell__mono">{{ currentWallet().name || currentWallet().address || 'None selected' }}</dd></div><div><dt>Saved wallets</dt><dd>{{ walletManagerService.wallets().length }}</dd></div><div><dt>Sensitive data</dt><dd>Keep seeds, mnemonics, and secret numbers private.</dd></div></dl><div class="workspace-shell__guidance"><strong>Store recovery material safely</strong><p>Generated or derived wallet secrets should be copied only to a secure offline location.</p></div><div class="workspace-shell__guidance workspace-shell__guidance--caution"><strong>Check before continuing</strong><p>Verify encryption type, word count, imported secret, network, and selected custom wallet before running the action.</p></div></aside>
+          </div></div>
+     </section>
 </div>
+}

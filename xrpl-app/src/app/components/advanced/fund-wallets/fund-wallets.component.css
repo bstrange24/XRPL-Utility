@@ -10,17 +10,11 @@
 /* ---- Page shell ---- */
 .fund-wallets-page {
      margin: 0;
-     padding: 12px 20px;
-     border: 0;
-     border-top: 1px solid var(--border-color);
-     border-radius: 0;
-     box-shadow: none;
-     background: transparent;
+     padding: 20px;
 }
 
 html body app-fund-wallets .fund-wallets-page {
-     padding-left: 20px !important;
-     padding-right: 20px !important;
+     padding: 20px !important;
 }
 
 html body app-fund-wallets .fund-wallets-recipients {
@@ -237,13 +231,9 @@ html.dark body app-fund-wallets .btn-ghost:active,
      border-color: var(--dark-border-strong) !important;
 }
 
-:host-context(.dark) .fund-wallets-page,
 :host-context(.dark) .fund-wallets-recipients {
-     border: 0;
-     border-top: 1px solid var(--dark-border);
-     border-radius: 0;
+     border-top-color: var(--dark-border);
      background: transparent !important;
-     box-shadow: none !important;
 }
 
 .fund-wallets-recipients-header {

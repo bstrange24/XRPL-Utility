@@ -39,7 +39,11 @@
 
                          <div class="paragraph-helper">
                               <p class="text-secondary">Enter a valid BIP39 mnemonic phrase ({{ selectedWordCount() }} words). You may type or paste the full phrase.</p>
+                              <button type="button" (click)="toggleMnemonicHelper()" class="text-gray-400 hover:text-gray-600 pb-2" aria-label="BIP39 Mnemonic help">
+                                   <ng-icon name="heroInformationCircle" size="14" />
+                              </button>
                          </div>
+                         <app-field-helper title="BIP39 Mnemonic Phrase" [items]="mnemonicHelperItems" [show]="showMnemonicHelper" />
                     </div>
                     <!-- </div> -->
                </div>
@@ -104,29 +108,4 @@
      </div>
 </div>
 
-<!-- Buttons -->
-<div class="main-button-section">
-     @if (hasValidationErrors()) {
-     <app-error-message [errorMessage]="validationErrorMessage()"></app-error-message>
-     }
-
-     <!-- LEFT: primary action -->
-     <app-button-tooltip [tooltipText]="!isMnemonicValid() ? 'Please enter a valid mnemonic phrase.' : ''">
-          <button
-               type="button"
-               class="btn-blue"
-               (click)="isMnemonicValid() && !walletsStoreService.buttonLoading().deriveWalletFromMnemonic && !walletsUtilService.isAnyButtonLoading ? deriveWalletFromMnemonic() : null"
-               [disabled]="false"
-               [class.opacity-50]="!isMnemonicValid() || walletsStoreService.buttonLoading().deriveWalletFromMnemonic || walletsUtilService.isAnyButtonLoading"
-               [attr.aria-disabled]="!isMnemonicValid() || walletsStoreService.buttonLoading().deriveWalletFromMnemonic || walletsUtilService.isAnyButtonLoading"
-          >
-               {{ walletsStoreService.buttonLoading().deriveWalletFromMnemonic ? 'Processing...' : 'Derive Wallet from Mnemonic' }}
-          </button>
-     </app-button-tooltip>
-
-     <!-- RIGHT: secondary / utility actions -->
-     <div class="right-buttons">
-          <button type="button" class="btn-secondary" (click)="clearMnemonic()">Clear Mnemonic</button>
-     </div>
-</div>
 }

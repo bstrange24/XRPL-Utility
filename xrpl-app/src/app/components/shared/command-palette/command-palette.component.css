@@ -189,13 +189,13 @@
 
 @media (max-width: 1023px) {
      .command-palette-backdrop {
-          align-items: end;
-          padding: 12px;
+          align-items: start;
+          padding: 39px 12px 12px;
      }
 
      .command-palette {
           width: 100%;
-          max-height: calc(100dvh - 24px);
+          max-height: calc(100dvh - 51px);
           border-radius: 18px;
      }
 

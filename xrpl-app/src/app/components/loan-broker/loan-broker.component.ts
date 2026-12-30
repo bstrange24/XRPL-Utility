@@ -1,4 +1,4 @@
-import { WorkflowStepperComponent } from '../shared/ui-components/workflow-stepper/workflow-stepper.component';
+import { A11yModule } from '@angular/cdk/a11y';
 import { OverlayModule } from '@angular/cdk/overlay';
 import { CommonModule } from '@angular/common';
 import { ChangeDetectionStrategy, Component, computed, effect, inject, input, OnDestroy, OnInit, signal, ViewChild } from '@angular/core';
@@ -46,10 +46,10 @@ import { WalletDestinationBase } from '../../services/wallets/walletDestinationB
 import { XrplTransactionService } from '../../services/xrpl-transactions/xrpl-transaction.service';
 import { ButtonTooltipComponent } from '../shared/button-tooltip/button-tooltip.component';
 import { TransactionOptionsComponent } from '../shared/transaction-options/transaction-options.component';
+import { TransactionOptionsSectionComponent } from '../shared/transaction-options-section/transaction-options-section.component';
 import { TransactionPreviewComponent } from '../shared/transaction-preview/transaction-preview.component';
 import { ExecutionTimeDisplayComponent } from '../shared/ui-components/execution-time/execution-time.component';
 import { SelectItem } from '../shared/ui-components/select-search-dropdown/select-search-dropdown.component';
-import { TabMenuWithInfoComponent } from '../shared/ui-components/tab-with-menu/tab-with-info.component';
 import { WarningMessageComponent } from '../shared/ui-components/warning-message/warning-message.component';
 import { LOAN_BROKER_TAB, LoanBrokerConfig } from './constants/loan-broker.types';
 import { LOAN_BROKER_TAB_META, LOAN_BROKER_TABS } from './constants/loan-broker.ui';
@@ -63,13 +63,13 @@ import { LoanBrokerSummaryComponent } from './ui-components/loan-broker-summary/
 import { LoanBrokerRequirementsInfoComponent } from './ui-components/loan-broker-requirements-info/loan-broker-requirements-info.component';
 import { ValidationErrorsComponent } from '../shared/validation-errors/validation-errors.component';
 import { DomainIdValidatorService } from '../../services/shared/validators/domain-id-validator/domain-id-validator.service';
+import { FieldHelpComponent } from '../shared/field-help/field-help.component';
 
 @Component({
      selector: 'app-loan-broker',
      standalone: true,
-     imports: [WorkflowStepperComponent, CommonModule, FormsModule, LucideAngularModule, ButtonTooltipComponent, OverlayModule, TransactionPreviewComponent, ExecutionTimeDisplayComponent, TabMenuWithInfoComponent, WarningMessageComponent, TransactionOptionsComponent, LendingBrokerSetComponent, LendingBrokerModifyComponent, LendingBrokerDeleteComponent, LendingBrokerCoverWithdrawComponent, LendingBrokerCoverDepositComponent, LendingBrokerCoverClawbackComponent, ValidationErrorsComponent],
+     imports: [A11yModule, CommonModule, FormsModule, LucideAngularModule, ButtonTooltipComponent, OverlayModule, TransactionPreviewComponent, ExecutionTimeDisplayComponent, WarningMessageComponent, TransactionOptionsComponent, TransactionOptionsSectionComponent, FieldHelpComponent, LendingBrokerSetComponent, LendingBrokerModifyComponent, LendingBrokerDeleteComponent, LendingBrokerCoverWithdrawComponent, LendingBrokerCoverDepositComponent, LendingBrokerCoverClawbackComponent, ValidationErrorsComponent],
      templateUrl: './loan-broker.component.html',
-     styleUrl: './loan-broker.component.css',
      changeDetection: ChangeDetectionStrategy.OnPush,
 })
 export class LoanBrokerComponent extends WalletDestinationBase implements OnInit, OnDestroy {
@@ -189,6 +189,14 @@ export class LoanBrokerComponent extends WalletDestinationBase implements OnInit
           this.loanBrokerValidationErrors.set([...errors.filter(error => !error.includes('Credential ID')), ...this.credentialOptionsErrors()]);
      }
 
+     onCoverWithdrawOptionsValidationChange(validation: { hasError: boolean; message: string; errors: string[] }): void {
+          this.coverWithdrawComponent?.onOptionsValidationChange(validation);
+     }
+
+     onCreateBrokerOptionsValidationChange(validation: { hasError: boolean; message: string; errors: string[] }): void {
+          this.brokerSetComponent?.onOptionsValidationChange(validation);
+     }
+
      constructor(walletManager: WalletManagerService, transactionUiService: TransactionUiService, transactionDropdownService: TransactionDropdownService, walletDataService: WalletDataService, txEnvironmentService: TxEnvironmentService, copyUtilService: CopyUtilService, toastService: ToastService, acccountDataService: AcccountDataService, route: ActivatedRoute, storageService: StorageService) {
           super(walletManager, transactionUiService, transactionDropdownService, walletDataService, txEnvironmentService, copyUtilService, toastService, acccountDataService, route, storageService);
           this.transactionDropdownService.setupAutoSelectOnValidTypedAddress(this.destinationSearchQuery, this.selectedDestinationAddress, this.destinationMap);
@@ -202,6 +210,49 @@ export class LoanBrokerComponent extends WalletDestinationBase implements OnInit
 
      activeTabForRequirements = computed(() => this.loanBrokerViewModelService.activeTab());
      readonly summaryExpanded = signal<boolean>(false);
+     readonly brokerDrawerOpen = signal(false);
+     private brokerReturnFocus: HTMLElement | null = null;
+     private brokerBodyOverflow: string | null = null;
+
+     public async openBrokerOperation(tab: string, brokerId?: string): Promise<void> {
+          if (!(await this.setTab(tab))) return;
+          this.txUiService.clearTxResultsHash();
+          this.txUiService.clearMessages();
+          this.clearExecutionTime();
+          if (brokerId) this.loanBrokerStoreService.setField('selectedBrokerId', brokerId);
+          this.openBrokerDrawer();
+     }
+
+     public openBrokerDrawer(): void {
+          if (typeof document !== 'undefined' && !this.brokerDrawerOpen()) {
+               this.brokerReturnFocus = document.activeElement instanceof HTMLElement ? document.activeElement : null;
+               this.brokerBodyOverflow = document.body.style.overflow;
+               document.body.style.overflow = 'hidden';
+          }
+          this.brokerDrawerOpen.set(true);
+     }
+
+     public closeBrokerDrawer(): void {
+          if (this.txUiService.transactionReviewActive() || !this.isIdle()) return;
+          this.brokerDrawerOpen.set(false);
+          if (typeof document !== 'undefined' && this.brokerBodyOverflow !== null) {
+               document.body.style.overflow = this.brokerBodyOverflow;
+               this.brokerBodyOverflow = null;
+          }
+          const target = this.brokerReturnFocus;
+          this.brokerReturnFocus = null;
+          setTimeout(() => target?.isConnected && target.focus(), 0);
+     }
+
+     operationTitle(): string {
+          if (this.activeTab === 'coverDeposit') return this.loanBrokerStoreService.coverAction() === 'withdraw' ? 'Withdraw First-Loss Capital' : 'Deposit First-Loss Capital';
+          return this.activeTab === 'createBroker' ? 'Create Loan Broker' : this.activeTab === 'modifyBroker' ? 'Modify Loan Broker' : this.activeTab === 'deleteBroker' ? 'Delete Loan Broker' : 'Clawback First-Loss Capital';
+     }
+
+     operationDescription(): string {
+          if (this.activeTab === 'coverDeposit') return this.loanBrokerStoreService.coverAction() === 'withdraw' ? 'Withdraw cover capital from a Loan Broker.' : 'Supply cover capital to a Loan Broker.';
+          return this.tabMeta[this.activeTab]?.desc || 'Configure this Loan Broker transaction.';
+     }
 
      ngOnInit(): void {
           this.applyTabFromQueryParam(this.route, LOAN_BROKER_TAB, tab => this.setTab(tab));
@@ -214,6 +265,7 @@ export class LoanBrokerComponent extends WalletDestinationBase implements OnInit
 
      ngOnDestroy(): void {
           this.rightPanelService.clearPanel();
+          if (typeof document !== 'undefined' && this.brokerBodyOverflow !== null) document.body.style.overflow = this.brokerBodyOverflow;
      }
 
      private readonly updateRightPanelEffect = effect(() => {
@@ -252,8 +304,8 @@ export class LoanBrokerComponent extends WalletDestinationBase implements OnInit
           this.selectWallet(wallet);
      }
 
-     async setTab(tab: string): Promise<void> {
-          if (!LOAN_BROKER_TAB.includes(tab as any)) return;
+     async setTab(tab: string): Promise<boolean> {
+          if (!LOAN_BROKER_TAB.includes(tab as any)) return false;
           if (tab === 'coverWithdraw') {
                this.loanBrokerStoreService.setField('coverAction', 'withdraw');
                this.loanBrokerViewModelService.activeTab.set('coverDeposit');
@@ -264,6 +316,7 @@ export class LoanBrokerComponent extends WalletDestinationBase implements OnInit
                this.loanBrokerViewModelService.activeTab.set(tab as any);
           }
           this.clearInputFields();
+          return true;
      }
 
      async getLoanBroker(forceRefresh = false): Promise<void> {

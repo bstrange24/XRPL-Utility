@@ -1,88 +1,215 @@
-<!-- Get view -->
-@let viewModel = vaultViewModelService;
-<!-- Get active tab -->
-@let tab = viewModel.activeTab();
-
-<div class="page-content">
-     <div>
-          <app-workflow-stepper page="vault" [activeTab]="tab" [vaultReady]="vaultStoreService.existingVaults().length > 0"></app-workflow-stepper>
-
-          <!-- Menu / Tabs -->
-          <app-tab-menu-with-info [tabs]="tabs" [active]="tab" [metaMap]="tabMeta" (activeChange)="setTab($event)"> </app-tab-menu-with-info>
-
-          <!-- Warning Message -->
-          @if (txUiService.warningMessage) {
-          <app-warning-message [warningMessage]="safeWarningMessage()"></app-warning-message>
+<!-- Vault workspace: existing transaction components and signing logic remain unchanged. -->
+<section class="workspace-page" aria-label="Vault workspace">
+     <div class="workspace-page__heading">
+          <div>
+               <span class="workspace-page__eyebrow">LENDING / VAULTS</span>
+               <h1>Vault workspace</h1>
+               <p>Explore your Vaults and choose an operation to open the transaction workspace.</p>
+          </div>
+          <button type="button" class="workspace-page__primary" (click)="openVaultOperation('createVault')">+ Create Vault</button>
+     </div>
+     <div class="workspace-page__stats">
+          <div><span>Discovered Vaults</span><strong>{{ vaultStoreService.existingVaults().length }}</strong></div>
+          <div><span>Selected Vault</span><strong class="workspace-page__small">{{ vaultStoreService.selectedVaultId() || 'None selected' }}</strong></div>
+          <div><span>Current operation</span><strong class="workspace-page__small">{{ activeTab }}</strong></div>
+     </div>
+     <div class="workspace-page__section-heading">
+          <h2>Available Vaults</h2>
+          <span>Loaded from your current wallet context</span>
+     </div>
+     @if (vaultStoreService.existingVaults().length) {
+     <div class="workspace-page__grid">
+          @for (vault of vaultStoreService.existingVaults(); track vault.index || vault.id || $index) {
+          <article class="workspace-page__card">
+               <div class="workspace-page__card-top"><span class="workspace-page__symbol">V</span><span class="workspace-page__badge">Ledger object</span></div>
+               <h3>Vault {{ $index + 1 }}</h3>
+               <p class="workspace-page__id" [title]="vault.index || vault.id || ''">{{ vault.index || vault.id || 'ID unavailable' }}</p>
+               <div class="workspace-page__actions">
+                    <button type="button" (click)="openVaultOperation('depositVault', vault.index || vault.id)">Deposit</button>
+                    <button type="button" (click)="openVaultOperation('withdrawlVault', vault.index || vault.id)">Withdraw</button>
+                    <button type="button" (click)="openVaultOperation('modifyVault', vault.index || vault.id)">Manage</button>
+               </div>
+               <p class="workspace-page__hint">Opens the transaction workspace with this Vault selected.</p>
+          </article>
           }
-
-          <!-- Main Form Area -->
-          <form #theForm="ngForm">
-               <!-- Dynamic Content -->
-               @if (tab === 'createVault') {
-               <app-vault-create
-                    [currentAddress]="currentAddress()"
-                    [lastIntendedDestination]="lastIntendedDestination()"
-                    [selectedDestinationAddress]="selectedDestinationAddress()"
-                    [permissionedDomainItems]="permissionedDomainItems()"
-                    [wantsOptions]="txUiService.wantsOptions()"
-                    [canSubmit]="canSubmit()"
-                    [tab]="tab"
-                    [showValidationErrors]="showValidationErrors()"
-                    (canCreateVaultChange)="setTabValidity('createVault', $event)"
-                    (clearFields)="clearInputFields()"
-                    (searchQueryChange)="handleSearchQueryChange($event)"
-                    (destinationChange)="handleDestinationChange($event)"
-                    (toggleOptions)="txUiService.toggleOptions($event)"
-                    (validationErrorsChange)="vaultValidationErrors.set($event)"
-               >
-               </app-vault-create>
-               } @if (tab === 'deleteVault') {
-               <app-vault-delete (canDeleteVaultChange)="setTabValidity('deleteVault', $event)" (validationErrorsChange)="vaultValidationErrors.set($event)"></app-vault-delete>
-               } @if (tab === 'modifyVault') {
-               <app-vault-set [permissionedDomainItems]="permissionedDomainItems()" (canModifyVaultChange)="setTabValidity('modifyVault', $event)" (validationErrorsChange)="vaultValidationErrors.set($event)"></app-vault-set>
-               } @if (tab === 'clawbackVault') {
-               <app-vault-clawback (canClawbackVaultChange)="setTabValidity('clawbackVault', $event)" (validationErrorsChange)="vaultValidationErrors.set($event)"></app-vault-clawback>
-               } @if (tab === 'depositVault') {
-               <app-vault-deposit-withdraw [currentAddress]="currentAddress()" [lastIntendedDestination]="lastIntendedDestination()" [showValidationErrors]="showValidationErrors()" (canDepositWithdrawChange)="setTabValidity('depositVault', $event)" (validationErrorsChange)="vaultValidationErrors.set($event)" (searchQueryChange)="handleSearchQueryChange($event)" (destinationChange)="handleDestinationChange($event)"> </app-vault-deposit-withdraw>
-               }
-
-               <!-- Transaction Options -->
-               <app-transaction-options [activeTab]="viewModel.activeTab" [multiSigningEnabled]="accountConfiguratorStoreService.multiSigningEnabled()" [regularKeySigningEnabled]="accountConfiguratorStoreService.regularKeySigningEnabled()"> </app-transaction-options>
-
-               <!-- Action Buttons -->
-               <div class="main-button-section">
-                    @if (vaultValidationErrors().length > 0) {
-                    <app-validation-errors [errors]="vaultValidationErrors()" [title]="tab === 'createVault' ? 'Vault create validation issues:' : tab === 'deleteVault' ? 'Vault delete validation issues:' : tab === 'modifyVault' ? 'Vault modify validation issues:' : tab === 'clawbackVault' ? 'Vault clawback validation issues:' : 'Vault deposit/withdraw validation issues:'" />
-                    }
-                    <app-button-tooltip [tooltipText]="getButtonTooltip()">
-                         @if (tab === 'createVault') {
-                         <button type="button" class="btn-primary" [class.opacity-50]="!tabValidity()[tab]" [attr.aria-disabled]="!tabValidity()[tab]" [attr.tabindex]="!tabValidity()[tab] ? 0 : null" (click)="tabValidity()[tab] ? performAction() : null" [disabled]="!tabValidity()[tab]">{{ vaultUtilService.createVaultButtonLabel() }}</button>
-                         } @else if (tab === 'deleteVault') {
-                         <button type="button" class="btn-red" [class.opacity-50]="!tabValidity()[tab]" [attr.aria-disabled]="!tabValidity()[tab]" [attr.tabindex]="!tabValidity()[tab] ? 0 : null" (click)="tabValidity()[tab] ? performAction() : null" [disabled]="!tabValidity()[tab]">{{ vaultUtilService.deleteVaultButtonLabel() }}</button>
-                         }@else if (tab === 'modifyVault') {
-                         <button type="button" class="btn-green" [class.opacity-50]="!tabValidity()[tab]" [attr.aria-disabled]="!tabValidity()[tab]" [attr.tabindex]="!tabValidity()[tab] ? 0 : null" (click)="tabValidity()[tab] ? performAction() : null" [disabled]="!tabValidity()[tab]">{{ vaultUtilService.modifyVaultButtonLabel() }}</button>
-                         } @else if (tab === 'depositVault' || tab === 'withdrawlVault') {
-                         <button type="button" [ngClass]="{'btn-green': vaultStoreService.vaultAction() === 'deposit', 'btn-blue': vaultStoreService.vaultAction() === 'withdraw'}" [class.opacity-50]="!tabValidity()[tab]" [attr.aria-disabled]="!tabValidity()[tab]" [attr.tabindex]="!tabValidity()[tab] ? 0 : null" (click)="tabValidity()[tab] ? performAction() : null" [disabled]="!tabValidity()[tab]">{{ vaultUtilService.depositButtonLabel() }}</button>
-                         } @else if (tab === 'clawbackVault') {
-                         <button type="button" class="btn-blue" [class.opacity-50]="!tabValidity()[tab]" [attr.aria-disabled]="!tabValidity()[tab]" [attr.tabindex]="!tabValidity()[tab] ? 0 : null" (click)="tabValidity()[tab] ? performAction() : null" [disabled]="!tabValidity()[tab]">{{ vaultUtilService.clawbackVaultButtonLabel() }}</button>
-                         }
-                    </app-button-tooltip>
-
-                    <!-- Clear Fields -->
-                    <div class="right-buttons">
-                         <app-button-tooltip [tooltipText]="!isIdle() ? 'Wait for the current transaction to finish.' : ''">
-                              <button type="button" class="btn-secondary" (click)="clearInputFields()" [disabled]="!isIdle() || !hasWallets()">Clear All Fields</button>
-                         </app-button-tooltip>
+     </div>
+     } @else {
+     <div class="workspace-page__empty">
+          <strong>No Vaults found for the current account.</strong>
+          <p>Create a Vault, or switch to an account with Vault objects.</p>
+          <button type="button" (click)="openVaultOperation('createVault')">Create a Vault</button>
+     </div>
+     }
+     <div class="workspace-page__section-heading">
+          <h2>Quick actions</h2>
+          <span>Select an operation to open the existing validated form</span>
+     </div>
+     <div class="workspace-page__quick">
+          <button type="button" (click)="openVaultOperation('createVault')"><strong>Create</strong><small>Start a new Vault</small></button>
+          <button type="button" (click)="openVaultOperation('depositVault')"><strong>Deposit</strong><small>Supply assets</small></button>
+          <button type="button" (click)="openVaultOperation('withdrawlVault')"><strong>Withdraw</strong><small>Redeem shares</small></button>
+          <button type="button" (click)="openVaultOperation('modifyVault')"><strong>Modify</strong><small>Update configuration</small></button>
+          <button type="button" (click)="openVaultOperation('clawbackVault')"><strong>Clawback</strong><small>Restricted action</small></button>
+          <button type="button" (click)="openVaultOperation('deleteVault')"><strong>Delete</strong><small>Close a Vault</small></button>
+     </div>
+</section>
+@if (vaultDrawerOpen()) {
+<div class="workspace-page__overlay" (click)="closeVaultDrawer()">
+     <section class="workspace-page__drawer workspace-shell" [cdkTrapFocus]="!txUiService.transactionReviewActive()" [cdkTrapFocusAutoCapture]="true" role="dialog" aria-modal="true" aria-labelledby="vault-drawer-title" (click)="$event.stopPropagation()" (keydown.escape)="closeVaultDrawer()">
+          <header class="workspace-page__drawer-header workspace-shell__header">
+               <div>
+                    <span class="workspace-page__eyebrow">LENDING / VAULT TRANSACTION</span>
+                    <h2 id="vault-drawer-title">{{ activeTab === 'createVault' ? 'Create Vault' : activeTab === 'modifyVault' ? 'Modify Vault' : activeTab === 'deleteVault' ? 'Delete Vault' : activeTab === 'clawbackVault' ? 'Clawback Assets' : vaultStoreService.vaultAction() === 'withdraw' ? 'Withdraw from Vault' : 'Deposit to Vault' }}</h2>
+                    <p>Configure the transaction, then review it before submission.</p>
+                    <div class="workspace-shell__mobile-summary" aria-label="Transaction summary">
+                         <span>{{ activeTab === 'createVault' ? 'Create' : activeTab === 'modifyVault' ? 'Modify' : activeTab === 'deleteVault' ? 'Delete' : activeTab === 'clawbackVault' ? 'Clawback' : vaultStoreService.vaultAction() === 'withdraw' ? 'Withdraw' : 'Deposit' }}</span>
+                         <span [class.workspace-shell__status--ready]="tabValidity()[vaultViewModelService.activeTab()]">{{ tabValidity()[vaultViewModelService.activeTab()] ? 'Ready to review' : 'Complete required fields' }}</span>
                     </div>
                </div>
+               <button type="button" class="workspace-page__drawer-close" cdkFocusInitial (click)="closeVaultDrawer()" [disabled]="!isIdle() || txUiService.transactionReviewActive()" aria-label="Close transaction workspace">Close ×</button>
+          </header>
+          <div class="workspace-page__drawer-body">
+               <div class="workspace-shell__columns">
+                    <div class="workspace-shell__form-column">
+                         <!-- Get view -->
+                         @let viewModel = vaultViewModelService;
+                         <!-- Get active tab -->
+                         @let tab = viewModel.activeTab();
 
-               <!-- Execution Time -->
-               @if (executionTime()) {
-               <app-execution-time-display [time]="executionTime()"></app-execution-time-display>
-               }
+                         <div class="page-content">
+                              <div>
+                                   <!-- <app-workflow-stepper page="vault" [activeTab]="tab" [vaultReady]="vaultStoreService.existingVaults().length > 0"></app-workflow-stepper> -->
 
-               <!-- Transaction Preview -->
-               <app-transaction-preview></app-transaction-preview>
-          </form>
-     </div>
+                                   <!-- Menu / Tabs -->
+                                   <!-- <app-tab-menu-with-info [tabs]="tabs" [active]="tab" [metaMap]="tabMeta" (activeChange)="setTab($event)"> </app-tab-menu-with-info> -->
+
+                                   <!-- Warning Message -->
+                                   @if (txUiService.warningMessage) {
+                                   <app-warning-message [warningMessage]="safeWarningMessage()"></app-warning-message>
+                                   }
+
+                                   <!-- Main Form Area -->
+                                   <form #theForm="ngForm">
+                                        <!-- Dynamic Content -->
+                                        @if (tab === 'createVault') {
+                                        <app-vault-create
+                                             [currentAddress]="currentAddress()"
+                                             [lastIntendedDestination]="lastIntendedDestination()"
+                                             [selectedDestinationAddress]="selectedDestinationAddress()"
+                                             [permissionedDomainItems]="permissionedDomainItems()"
+                                             [wantsOptions]="txUiService.wantsOptions()"
+                                             [canSubmit]="canSubmit()"
+                                             [tab]="tab"
+                                             [showValidationErrors]="showValidationErrors()"
+                                             (canCreateVaultChange)="setTabValidity('createVault', $event)"
+                                             (clearFields)="clearInputFields()"
+                                             (searchQueryChange)="handleSearchQueryChange($event)"
+                                             (destinationChange)="handleDestinationChange($event)"
+                                             (toggleOptions)="txUiService.toggleOptions($event)"
+                                             (validationErrorsChange)="vaultValidationErrors.set($event)"
+                                        >
+                                        </app-vault-create>
+                                        } @if (tab === 'deleteVault') {
+                                        <app-vault-delete (canDeleteVaultChange)="setTabValidity('deleteVault', $event)" (validationErrorsChange)="vaultValidationErrors.set($event)"></app-vault-delete>
+                                        } @if (tab === 'modifyVault') {
+                                        <app-vault-set [permissionedDomainItems]="permissionedDomainItems()" (canModifyVaultChange)="setTabValidity('modifyVault', $event)" (validationErrorsChange)="vaultValidationErrors.set($event)"></app-vault-set>
+                                        } @if (tab === 'clawbackVault') {
+                                        <app-vault-clawback (canClawbackVaultChange)="setTabValidity('clawbackVault', $event)" (validationErrorsChange)="vaultValidationErrors.set($event)"></app-vault-clawback>
+                                        } @if (tab === 'depositVault') {
+                                        <app-vault-deposit-withdraw [currentAddress]="currentAddress()" [lastIntendedDestination]="lastIntendedDestination()" [showValidationErrors]="showValidationErrors()" (canDepositWithdrawChange)="setTabValidity('depositVault', $event)" (validationErrorsChange)="vaultValidationErrors.set($event)" (searchQueryChange)="handleSearchQueryChange($event)" (destinationChange)="handleDestinationChange($event)"> </app-vault-deposit-withdraw>
+                                        }
+
+                                        <!-- Transaction Options -->
+                                        <app-transaction-options [activeTab]="viewModel.activeTab" [multiSigningEnabled]="accountConfiguratorStoreService.multiSigningEnabled()" [regularKeySigningEnabled]="accountConfiguratorStoreService.regularKeySigningEnabled()"> </app-transaction-options>
+
+                                        <!-- Action Buttons -->
+                                        <div class="main-button-section">
+                                             @if (vaultValidationErrors().length > 0) {
+                                             <app-validation-errors [errors]="vaultValidationErrors()" [title]="tab === 'createVault' ? 'Vault create validation issues:' : tab === 'deleteVault' ? 'Vault delete validation issues:' : tab === 'modifyVault' ? 'Vault modify validation issues:' : tab === 'clawbackVault' ? 'Vault clawback validation issues:' : 'Vault deposit/withdraw validation issues:'" />
+                                             }
+                                             <app-button-tooltip [tooltipText]="getButtonTooltip()">
+                                                  @if (tab === 'createVault') {
+                                                  <button data-vault-confirmed-action="true" (vault-confirmed-submit)="performAction()" type="button" class="btn-primary" [class.opacity-50]="!tabValidity()[tab]" [attr.aria-disabled]="!tabValidity()[tab]" [attr.tabindex]="!tabValidity()[tab] ? 0 : null" (click)="tabValidity()[tab] ? performAction() : null" [disabled]="!tabValidity()[tab]">{{ vaultUtilService.createVaultButtonLabel() }}</button>
+                                                  } @else if (tab === 'deleteVault') {
+                                                  <button data-vault-confirmed-action="true" (vault-confirmed-submit)="performAction()" type="button" class="btn-red" [class.opacity-50]="!tabValidity()[tab]" [attr.aria-disabled]="!tabValidity()[tab]" [attr.tabindex]="!tabValidity()[tab] ? 0 : null" (click)="tabValidity()[tab] ? performAction() : null" [disabled]="!tabValidity()[tab]">{{ vaultUtilService.deleteVaultButtonLabel() }}</button>
+                                                  }@else if (tab === 'modifyVault') {
+                                                  <button data-vault-confirmed-action="true" (vault-confirmed-submit)="performAction()" type="button" class="btn-green" [class.opacity-50]="!tabValidity()[tab]" [attr.aria-disabled]="!tabValidity()[tab]" [attr.tabindex]="!tabValidity()[tab] ? 0 : null" (click)="tabValidity()[tab] ? performAction() : null" [disabled]="!tabValidity()[tab]">{{ vaultUtilService.modifyVaultButtonLabel() }}</button>
+                                                  } @else if (tab === 'depositVault' || tab === 'withdrawlVault') {
+                                                  <button
+                                                       data-vault-confirmed-action="true"
+                                                       (vault-confirmed-submit)="performAction()"
+                                                       type="button"
+                                                       [ngClass]="{'btn-green': vaultStoreService.vaultAction() === 'deposit', 'btn-blue': vaultStoreService.vaultAction() === 'withdraw'}"
+                                                       [class.opacity-50]="!tabValidity()[tab]"
+                                                       [attr.aria-disabled]="!tabValidity()[tab]"
+                                                       [attr.tabindex]="!tabValidity()[tab] ? 0 : null"
+                                                       (click)="tabValidity()[tab] ? performAction() : null"
+                                                       [disabled]="!tabValidity()[tab]"
+                                                  >
+                                                       {{ vaultUtilService.depositButtonLabel() }}
+                                                  </button>
+                                                  } @else if (tab === 'clawbackVault') {
+                                                  <button data-vault-confirmed-action="true" (vault-confirmed-submit)="performAction()" type="button" class="btn-blue" [class.opacity-50]="!tabValidity()[tab]" [attr.aria-disabled]="!tabValidity()[tab]" [attr.tabindex]="!tabValidity()[tab] ? 0 : null" (click)="tabValidity()[tab] ? performAction() : null" [disabled]="!tabValidity()[tab]">{{ vaultUtilService.clawbackVaultButtonLabel() }}</button>
+                                                  }
+                                             </app-button-tooltip>
+
+                                             <!-- Clear Fields -->
+                                             <div class="right-buttons">
+                                                  <app-button-tooltip [tooltipText]="!isIdle() ? 'Wait for the current transaction to finish.' : ''">
+                                                       <button type="button" class="btn-secondary" (click)="clearInputFields()" [disabled]="!isIdle() || !hasWallets()">Clear All Fields</button>
+                                                  </app-button-tooltip>
+                                             </div>
+                                        </div>
+
+                                        <!-- Execution Time -->
+                                        @if (executionTime()) {
+                                        <app-execution-time-display [time]="executionTime()"></app-execution-time-display>
+                                        }
+
+                                        <!-- Transaction Preview -->
+                                        @if (txUiService.txSignal().length > 0 || txUiService.txResultSignal().length > 0) {
+                                        <app-transaction-preview></app-transaction-preview>
+                                        }
+                                   </form>
+                              </div>
+                         </div>
+                    </div>
+                    <aside class="workspace-shell__context" aria-label="Transaction context">
+                         <div class="workspace-shell__context-heading">
+                              <span>TRANSACTION CONTEXT</span>
+                              <h3>Before you submit</h3>
+                         </div>
+                         <dl class="workspace-shell__facts">
+                              <div>
+                                   <dt>Operation</dt>
+                                   <dd>{{ activeTab === 'createVault' ? 'Create' : activeTab === 'modifyVault' ? 'Modify' : activeTab === 'deleteVault' ? 'Delete' : activeTab === 'clawbackVault' ? 'Clawback' : vaultStoreService.vaultAction() === 'withdraw' ? 'Withdraw' : 'Deposit' }}</dd>
+                              </div>
+                              <div>
+                                   <dt>Source account</dt>
+                                   <dd class="workspace-shell__mono">{{ currentAddress() || 'No wallet selected' }}</dd>
+                              </div>
+                              @if (activeTab !== 'createVault') {
+                              <div>
+                                   <dt>Selected Vault</dt>
+                                   <dd class="workspace-shell__mono">{{ vaultStoreService.selectedVaultId() || 'Select a Vault in the form' }}</dd>
+                              </div>
+                              }
+                              <div>
+                                   <dt>Form status</dt>
+                                   <dd><span class="workspace-shell__status" [class.workspace-shell__status--ready]="tabValidity()[vaultViewModelService.activeTab()]">{{ tabValidity()[vaultViewModelService.activeTab()] ? 'Ready to review' : 'Complete required fields' }}</span></dd>
+                              </div>
+                         </dl>
+                         <div class="workspace-shell__guidance">
+                              <strong>Review comes next</strong>
+                              <p>The existing transaction-review dialog will confirm your values before signing and submission.</p>
+                         </div>
+                         <div class="workspace-shell__guidance workspace-shell__guidance--caution">
+                              <strong>Check before continuing</strong>
+                              <p>Verify your wallet, Vault identifier, amounts, and any advanced options. Network fees and ledger conditions are validated during execution.</p>
+                         </div>
+                    </aside>
+               </div>
+          </div>
+     </section>
 </div>
+}

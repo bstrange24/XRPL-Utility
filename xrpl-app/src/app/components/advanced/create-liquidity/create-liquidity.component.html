@@ -1,13 +1,19 @@
-<div class="page-content">
-     <header class="fund-wallets-header create-liquidity-header">
-          <div class="fund-wallets-heading create-liquidity-heading">
-               <ng-icon name="heroPaperAirplane" size="24" class="section-heading-icon-green" aria-hidden="true"></ng-icon>
-               <h2>Create DEX Liquidity</h2>
+<section class="workspace-page workspace-page--natural" aria-label="Create DEX Liquidity workspace">
+     <div class="workspace-page__heading">
+          <div>
+               <span class="workspace-page__eyebrow">ADVANCED / MARKETS</span>
+               <h1>Create DEX Liquidity</h1>
+               <p>Generate and manage DEX offers across Buyer, Seller, and Issuer wallets.</p>
           </div>
-          <p class="fund-wallets-subtitle">Run create liquidity script to generate DEX Offers with the arguments below.</p>
-     </header>
+     </div>
+     <div class="workspace-page__stats">
+          <div><span>Network</span><strong class="workspace-page__small">{{ net }}</strong></div>
+          <div><span>Selected Seeds</span><strong>{{ recipients.length }}</strong></div>
+          <div><span>Offer Steps</span><strong>{{ steps }}</strong></div>
+     </div>
 
-     <section class="create-liquidity-page card-section card-section--divided stack" style="padding-left: 20px !important; padding-right: 20px !important">
+     <div class="workspace-page__section-heading"><h2>Liquidity configuration</h2><span>Network, wallets, market parameters, reporting, and action flags</span></div>
+     <section class="workspace-page__surface create-liquidity-page card-section card-section--divided stack">
           <fieldset class="create-liquidity-fieldset" [disabled]="running()">
                <!-- ── Section 1: Connection & Wallets ─────────────────────────── -->
                <div class="create-liquidity-section">
@@ -241,4 +247,4 @@
                }
           </button>
      </div>
-</div>
+</section>

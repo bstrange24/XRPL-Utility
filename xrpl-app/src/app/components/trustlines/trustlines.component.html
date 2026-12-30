@@ -1,139 +1,219 @@
-<!-- Get view -->
-@let view = trustlineViewModelService;
-<!-- Get active tab -->
-@let tab = view.activeTab();
-<!-- Get trustlineStore -->
-@let trustlineStore = trustlineStoreService;
-<!-- Get currency store -->
-@let currencyStore = currencyStoreService;
-
-<div class="page-content">
-     <div>
-          <!-- Menu / Tabs -->
-          <app-tab-menu-with-info [tabs]="tabs" [active]="tab" [metaMap]="tabMeta" (activeChange)="setTab($event)"> </app-tab-menu-with-info>
-
-          <!-- Warning Message -->
-          @if (txUiService.warningMessage) {
-          <app-warning-message [warningMessage]="safeWarningMessage()"></app-warning-message>
-          }
-
-          <!-- Form -->
-          <form #theForm="ngForm">
-               <div class="flex flex-col gap-6 lg:flex-row">
-                    <!-- Main Form Area (Left) -->
-                    <div class="min-w-0 flex-1">
-                         <!-- Currency Flow Section -->
-                         @if (isCurrencyFlow() && !isDelegating()) {
-                         <app-currency-form-section
-                              #currencyFormRef
-                              [layout]="view.currencyLayout()"
-                              [currencyItems]="view.currencyItems()"
-                              [issuerItems]="view.issuerItems()"
-                              [selectedCurrency]="view.selectedCurrencyItem()"
-                              [selectedIssuer]="view.selectedIssuerItem()"
-                              [amount]="currencyStore.amount()"
-                              [currencyBalance]="view.displayedBalance()"
-                              [activeTab]="tab"
-                              [isReadOnly]="view.isAmountReadOnly()"
-                              [trustlineAlreadyExist]="trustlineStore.trustlineAlreadyExist()"
-                              (currencyChange)="onCurrencyChange($event)"
-                              (issuerChange)="onIssuerChange($event)"
-                              (amountChange)="currencyStore.setAmount($event)"
-                              (validationChange)="onCurrencyValidationErrors($event)"
-                         >
-                         </app-currency-form-section>
-
-                         @if (tab === 'setTrustline' && trustlineViewModelService.isSelfTrustline()) {
-                         <app-warning-message [warningMessage]="'You cannot set a trustline to yourself. Please select a different issuer.'" [title]="tab === 'setTrustline' ? 'Trustline validation issues:' : tab === 'sendCurrency' || tab === 'issueCurrency' ? 'Trustline issue validation issues:' : tab === 'clawbackTokens' ? 'Trustline clawback validation issues:' : 'Trustline removal validation issues:'" />
-                         }
-
-                         <!-- Trustline Exists Warning -->
-                         @if (tab === 'setTrustline' && trustlineViewModelService.doesTrustlineExist() && !trustlineViewModelService.isSelfTrustline()) {
-                         <app-warning-message [warningMessage]="'Trustline already exists for this currency/issuer pair.'" [title]="tab === 'setTrustline' ? 'Trustline validation issues:' : tab === 'sendCurrency' || tab === 'issueCurrency' ? 'Trustline issue validation issues:' : tab === 'clawbackTokens' ? 'Trustline clawback validation issues:' : 'Trustline removal validation issues:'" />
-                         }
-
-                         <!-- Get the computed removal status -->
-                         <!-- @if (tab === 'removeTrustline') { @let removalStatus = trustlineViewModelService.canRemoveTrustline(); @if (this.hasWallets() && !removalStatus.canRemove) {
-                         <app-validation-errors [errors]="removalStatus.reasons" [title]="'Trustline removal validation issues:'" />
-                         } }  -->
-                         }
-
-                         <!-- Special Tabs -->
-                         @if (tab === 'sendCurrency' || tab === 'issueCurrency') {
-                         <app-trustline-issue
-                              [activeTab]="tab"
-                              [showOptionalFields]="false"
-                              [view]="view"
-                              [destinationItems]="destinationItems()"
-                              [permissionedDomainItems]="permissionedDomainItems()"
-                              [selectedDestinationItem]="selectedDestinationItem()"
-                              [destinationSearchQuery]="destinationSearchQuery()"
-                              [canSubmit]="canSubmit()"
-                              (performAction)="performAction()"
-                              (clearFields)="clearInputFields()"
-                              (searchQueryChange)="handleSearchQueryChange($event)"
-                              (destinationChange)="handleDestinationChange($event)"
-                              (validationErrorsChange)="onSpecialValidationErrors($event)"
-                         >
-                         </app-trustline-issue>
-                         } @if (tab === 'clawbackTokens') {
-                         <app-trustline-clawback [activeTab]="tab" [view]="view" [destinationItems]="destinationItems()" [selectedDestinationItem]="selectedDestinationItem()" [destinationSearchQuery]="destinationSearchQuery()" [canSubmit]="canSubmit()" (performAction)="performAction()" (clearFields)="clearInputFields()" (searchQueryChange)="handleSearchQueryChange($event)" (destinationChange)="handleDestinationChange($event)" (validationErrorsChange)="onSpecialValidationErrors($event)">
-                         </app-trustline-clawback>
-                         } @if (tab === 'addNewIssuers') {
-                         <app-trustline-issuers (currencySelected)="onCurrencySelected($event)" (issuerSelected)="onIssuerSelected($event)" [isIdle]="isIdle()" />
-                         }
-                    </div>
-
-                    <!-- Right Sidebar: Flags -->
-                    @if ((tab === 'setTrustline' && !isDelegating()) || tab === 'removeTrustline') {
-                    <div class="w-full flex-shrink-0 lg:w-80">
-                         <app-trustline-flags />
-                    </div>
-                    }
-               </div>
-
-               <!-- Transaction Options -->
-               @if (tab !== 'addNewIssuers') {
-               <div class="trustline-transaction-options">
-                    <app-transaction-options [showWhenTab]="['setTrustline', 'removeTrustline', 'sendCurrency', 'issueCurrency', 'clawbackTokens']" [activeTab]="view.activeTab" [multiSigningEnabled]="accountConfiguratorStoreService.multiSigningEnabled()" [regularKeySigningEnabled]="accountConfiguratorStoreService.regularKeySigningEnabled()">
-                         @if (tab === 'setTrustline') {
-                         <app-toggle-slider delegateOption [checked]="isDelegateOptionEnabled()" (checkedChange)="onDelegateOptionToggled($event)"> Delegate </app-toggle-slider>
-                         } @if (tab === 'setTrustline') {
-                         <app-trustline-delegate delegateDetails [enabled]="isDelegateOptionEnabled()"></app-trustline-delegate>
-                         }
-                    </app-transaction-options>
-               </div>
-               }
-
-               <!-- Action Buttons -->
-               @if (tab !== 'addNewIssuers') {
-               <div class="main-button-section">
-                    @if (combinedValidationErrors().length > 0) {
-                    <app-validation-errors [errors]="combinedValidationErrors()" [title]="tab === 'setTrustline' ? 'Trustline validation issues:' : tab === 'sendCurrency' || tab === 'issueCurrency' ? 'Trustline issue validation issues:' : tab === 'clawbackTokens' ? 'Trustline clawback validation issues:' : 'Trustline removal validation issues:'" />
-                    }
-                    <app-button-tooltip [tooltipText]="getButtonTooltip()">
-                         @if (tab === 'setTrustline') {
-                         <button type="button" class="btn-green" [class.opacity-50]="!canPerformAction()" [attr.aria-disabled]="!canPerformAction()" [attr.tabindex]="!canPerformAction() ? 0 : null" (click)="canPerformAction() ? performAction() : null" [disabled]="false">{{ view.trustlineSetButtonLabel() }}</button>
-                         } @else if (tab === 'removeTrustline') {
-                         <button type="button" class="btn-red" [class.opacity-50]="!canPerformAction()" [attr.aria-disabled]="!canPerformAction()" [attr.tabindex]="!canPerformAction() ? 0 : null" (click)="canPerformAction() ? performAction() : null" [disabled]="false">{{ view.trustlineRemoveButtonLabel() }}</button>
-                         } @else if (tab === 'sendCurrency' || tab === 'issueCurrency') {
-                         <button type="button" class="btn-primary" [class.opacity-50]="!canPerformAction()" [attr.aria-disabled]="!canPerformAction()" [attr.tabindex]="!canPerformAction() ? 0 : null" (click)="canPerformAction() ? performAction() : null" [disabled]="false">{{ view.actionButtonLabel() }}</button>
-                         } @else if (tab === 'clawbackTokens') {
-                         <button type="button" class="btn-blue" [class.opacity-50]="!canPerformAction()" [attr.aria-disabled]="!canPerformAction()" [attr.tabindex]="!canPerformAction() ? 0 : null" (click)="canPerformAction() ? performAction() : null" [disabled]="false">{{ view.clawbackButtonLabel() }}</button>
-                         }
-                    </app-button-tooltip>
-
-                    <button type="button" class="btn-secondary" (click)="clearInputFields()" [disabled]="!canSubmit()">Clear All Fields</button>
-               </div>
-               }
-
-               <!-- Execution Time -->
-               @if (executionTime()) {
-               <app-execution-time-display [time]="executionTime()"></app-execution-time-display>
-               }
-
-               <!-- Transaction Preview -->
-               <app-transaction-preview></app-transaction-preview>
-          </form>
+<!-- Shared trustline transaction workspace -->
+<section class="workspace-page" aria-label="Trustlines workspace">
+     <div class="workspace-page__heading">
+          <div>
+               <span class="workspace-page__eyebrow">ASSETS / TRUSTLINES</span>
+               <h1>Trustlines workspace</h1>
+               <p>Manage currency trustlines, issued assets, transfers, clawbacks, and local issuer pairs.</p>
+          </div>
+          <button type="button" class="workspace-page__primary" (click)="openTrustlineOperation('setTrustline')">+ Set Trustline</button>
      </div>
+     <div class="workspace-page__stats">
+          <div><span>Discovered Trustlines</span><strong>{{ trustlineStoreService.existingIOUs().length }}</strong></div>
+          <div><span>Selected Pair</span><strong class="workspace-page__small">{{ currencyStoreService.currency() || 'Choose currency' }} / {{ currencyStoreService.issuer() || 'Choose issuer' }}</strong></div>
+          <div><span>Current operation</span><strong class="workspace-page__small">{{ operationTitle() }}</strong></div>
+     </div>
+     <div class="workspace-page__section-heading">
+          <h2>Available Trustlines</h2>
+          <span>Loaded from the active wallet and ledger context</span>
+     </div>
+     @if (trustlineStoreService.existingIOUs().length) {
+     <div class="workspace-page__grid">
+          @for (trustline of trustlineStoreService.existingIOUs(); track (trustline.currency + trustline.issuer + $index)) {
+          <article class="workspace-page__card">
+               <div class="workspace-page__card-top"><span class="workspace-page__symbol">T</span><span class="workspace-page__badge">Trustline</span></div>
+               <h3>{{ trustline.currency || 'Issued Currency' }}</h3>
+               <p class="workspace-page__id" [title]="trustline.issuer">{{ trustline.issuer }}</p>
+               <p class="workspace-page__hint">Balance {{ trustline.balance || '0' }} · Limit {{ trustline.limit || '0' }}</p>
+               <div class="workspace-page__actions">
+                    <button type="button" (click)="openTrustlineOperation('sendCurrency', trustline)">Send</button>
+                    <button type="button" (click)="openTrustlineOperation('setTrustline', trustline)">Set</button>
+                    <button type="button" (click)="openTrustlineOperation('removeTrustline', trustline)">Remove</button>
+               </div>
+               <p class="workspace-page__hint">Opens the transaction workspace with this trustline selected.</p>
+          </article>
+          }
+     </div>
+     } @else {
+     <div class="workspace-page__empty">
+          <strong>No Trustlines found for the current account.</strong>
+          <p>Set a trustline, or switch to a wallet with issued currency relationships.</p>
+          <button type="button" (click)="openTrustlineOperation('setTrustline')">Set a Trustline</button>
+     </div>
+     }
+     <div class="workspace-page__section-heading">
+          <h2>Quick actions</h2>
+          <span>Select an operation to open the existing validated form</span>
+     </div>
+     <div class="workspace-page__quick">
+          <button type="button" (click)="openTrustlineOperation('setTrustline')"><strong>Set Trustline</strong><small>Create or update a line</small></button>
+          <button type="button" (click)="openTrustlineOperation('sendCurrency')"><strong>Send Currency</strong><small>Transfer held issued currency</small></button>
+          <button type="button" (click)="openTrustlineOperation('issueCurrency')"><strong>Issue Currency</strong><small>Issue tokens to a holder</small></button>
+          <button type="button" (click)="openTrustlineOperation('clawbackTokens')"><strong>Clawback</strong><small>Recover issued tokens</small></button>
+          <button type="button" (click)="openTrustlineOperation('removeTrustline')"><strong>Remove Trustline</strong><small>Close an eligible line</small></button>
+          <button type="button" (click)="openTrustlineOperation('addNewIssuers')"><strong>Modify Issuers</strong><small>Manage local issuer pairs</small></button>
+     </div>
+</section>
+@if (trustlineDrawerOpen()) {
+<div class="workspace-page__overlay" (click)="closeTrustlineDrawer()">
+     <section class="workspace-page__drawer workspace-shell" [cdkTrapFocus]="!txUiService.transactionReviewActive()" [cdkTrapFocusAutoCapture]="true" role="dialog" aria-modal="true" aria-labelledby="trustline-drawer-title" (click)="$event.stopPropagation()" (keydown.escape)="closeTrustlineDrawer()">
+          <header class="workspace-page__drawer-header workspace-shell__header">
+               <div>
+                    <span class="workspace-page__eyebrow">ASSETS / TRUSTLINE TRANSACTION</span>
+                    <h2 id="trustline-drawer-title">{{ operationTitle() }}</h2>
+                    <p>Configure the operation, then review it before continuing.</p>
+                    <div class="workspace-shell__mobile-summary" aria-label="Transaction summary">
+                         <span>{{ operationTitle() }}</span>
+                         <span [class.workspace-shell__status--ready]="operationReady()">{{ operationReady() ? 'Ready to continue' : 'Complete required fields' }}</span>
+                    </div>
+               </div>
+               <button type="button" class="workspace-page__drawer-close" cdkFocusInitial (click)="closeTrustlineDrawer()" [disabled]="!isIdle() || txUiService.transactionReviewActive()" aria-label="Close transaction workspace">Close ×</button>
+          </header>
+          <div class="workspace-page__drawer-body">
+               <div class="workspace-shell__columns">
+                    <div class="workspace-shell__form-column">
+                         @let tab = trustlineViewModelService.activeTab();
+                         <div class="page-content">
+                              <div>
+                                   @if (txUiService.warningMessage) {
+                                   <app-warning-message [warningMessage]="safeWarningMessage()"></app-warning-message>
+                                   }
+                                   <form #theForm="ngForm">
+                                        <div class="transaction-form-redesign">
+                                             <header class="transaction-form-redesign__intro">
+                                                  <span class="transaction-form-redesign__eyebrow">TRUSTLINE / {{ operationTitle() | uppercase }}</span>
+                                                  <h3>{{ operationTitle() }}</h3>
+                                                  <p>{{ operationDescription() }}</p>
+                                             </header>
+                                             <div class="transaction-form-redesign__section">
+                                                  <div class="trustline-form-layout flex flex-col gap-6 lg:flex-row">
+                                                       <div class="min-w-0 flex-1">
+                                                            @if (isCurrencyFlow() && !isDelegating()) {
+                                                            <app-currency-form-section
+                                                                 #currencyFormRef
+                                                                 [layout]="trustlineViewModelService.currencyLayout()"
+                                                                 [currencyItems]="trustlineViewModelService.currencyItems()"
+                                                                 [issuerItems]="trustlineViewModelService.issuerItems()"
+                                                                 [selectedCurrency]="trustlineViewModelService.selectedCurrencyItem()"
+                                                                 [selectedIssuer]="trustlineViewModelService.selectedIssuerItem()"
+                                                                 [amount]="currencyStoreService.amount()"
+                                                                 [currencyBalance]="trustlineViewModelService.displayedBalance()"
+                                                                 [activeTab]="tab"
+                                                                 [isReadOnly]="trustlineViewModelService.isAmountReadOnly()"
+                                                                 [trustlineAlreadyExist]="trustlineStoreService.trustlineAlreadyExist()"
+                                                                 (currencyChange)="onCurrencyChange($event)"
+                                                                 (issuerChange)="onIssuerChange($event)"
+                                                                 (amountChange)="currencyStoreService.setAmount($event)"
+                                                                 (validationChange)="onCurrencyValidationErrors($event)"
+                                                            ></app-currency-form-section>
+                                                            @if (tab === 'setTrustline' && trustlineViewModelService.isSelfTrustline()) {
+                                                            <app-warning-message [warningMessage]="'You cannot set a trustline to yourself. Please select a different issuer.'" title="Trustline validation issues:" />
+                                                            }
+                                                            @if (tab === 'setTrustline' && trustlineViewModelService.doesTrustlineExist() && !trustlineViewModelService.isSelfTrustline()) {
+                                                            <app-warning-message [warningMessage]="'Trustline already exists for this currency/issuer pair.'" title="Trustline validation issues:" />
+                                                            }
+                                                            }
+                                                            @if (tab === 'sendCurrency' || tab === 'issueCurrency') {
+                                                            <app-trustline-issue
+                                                                 [activeTab]="tab"
+                                                                 [showOptionalFields]="false"
+                                                                 [view]="trustlineViewModelService"
+                                                                 [destinationItems]="destinationItems()"
+                                                                 [permissionedDomainItems]="permissionedDomainItems()"
+                                                                 [selectedDestinationItem]="selectedDestinationItem()"
+                                                                 [destinationSearchQuery]="destinationSearchQuery()"
+                                                                 [canSubmit]="canSubmit()"
+                                                                 (performAction)="performAction()"
+                                                                 (clearFields)="clearInputFields()"
+                                                                 (searchQueryChange)="handleSearchQueryChange($event)"
+                                                                 (destinationChange)="handleDestinationChange($event)"
+                                                                 (validationErrorsChange)="onSpecialValidationErrors($event)"
+                                                            ></app-trustline-issue>
+                                                            } @else if (tab === 'clawbackTokens') {
+                                                            <app-trustline-clawback [activeTab]="tab" [view]="trustlineViewModelService" [destinationItems]="destinationItems()" [selectedDestinationItem]="selectedDestinationItem()" [destinationSearchQuery]="destinationSearchQuery()" [canSubmit]="canSubmit()" (performAction)="performAction()" (clearFields)="clearInputFields()" (searchQueryChange)="handleSearchQueryChange($event)" (destinationChange)="handleDestinationChange($event)" (validationErrorsChange)="onSpecialValidationErrors($event)"></app-trustline-clawback>
+                                                            } @else if (tab === 'addNewIssuers') {
+                                                            <app-trustline-issuers (currencySelected)="onCurrencySelected($event)" (issuerSelected)="onIssuerSelected($event)" [isIdle]="isIdle()" />
+                                                            }
+                                                       </div>
+                                                       @if ((tab === 'setTrustline' && !isDelegating()) || tab === 'removeTrustline') {
+                                                       <div class="trustline-flags-panel w-full flex-shrink-0 lg:w-80"><app-trustline-flags /></div>
+                                                       }
+                                                  </div>
+                                             </div>
+                                        </div>
+
+                                        @if (tab === 'sendCurrency' || tab === 'issueCurrency') {
+                                        <div class="option-toggle-row">
+                                             <div class="options">
+                                                  <div class="option-toggle-label">
+                                                       <lucide-icon name="sliders-horizontal" [size]="18" class="option-toggle-icon" />
+                                                       <button type="button" class="text-sm font-medium text-emerald-600 hover:text-emerald-700" (click)="onOptionalFieldsToggled(!txUiService.wantsOptions())">Include option fields in transaction</button>
+                                                  </div>
+                                                  <button type="button" (click)="toggleOptionalFieldsHelper()" class="text-gray-400 hover:text-gray-600" title="Include option fields in transaction">
+                                                       <span class="inline-flex h-4 w-4 items-center justify-center rounded-full border text-[11px] font-semibold" aria-hidden="true">i</span>
+                                                  </button>
+                                             </div>
+                                             <app-field-helper title="Optional Fields" [items]="optionalFieldsHelperItems" [show]="showOptionalFieldsHelper" />
+                                             @if (txUiService.wantsOptions()) {
+                                             <app-transaction-options-section [activeTab]="'issueCurrency'" [permissionedDomainItems]="permissionedDomainItems()" (optionsValidationChange)="onOptionsValidationChange($event)"></app-transaction-options-section>
+                                             }
+                                        </div>
+                                        }
+
+                                        @if (tab !== 'addNewIssuers') {
+                                        <div class="trustline-transaction-options">
+                                             <app-transaction-options [showWhenTab]="['setTrustline', 'removeTrustline', 'sendCurrency', 'issueCurrency', 'clawbackTokens']" [activeTab]="trustlineViewModelService.activeTab" [multiSigningEnabled]="accountConfiguratorStoreService.multiSigningEnabled()" [regularKeySigningEnabled]="accountConfiguratorStoreService.regularKeySigningEnabled()">
+                                                  @if (tab === 'setTrustline') {
+                                                  <app-toggle-slider delegateOption [checked]="isDelegateOptionEnabled()" (checkedChange)="onDelegateOptionToggled($event)"> Delegate </app-toggle-slider>
+                                                  }
+                                                  @if (tab === 'setTrustline') {
+                                                  <app-trustline-delegate delegateDetails [enabled]="isDelegateOptionEnabled()"></app-trustline-delegate>
+                                                  }
+                                             </app-transaction-options>
+                                        </div>
+                                        <div class="main-button-section">
+                                             @if (combinedValidationErrors().length > 0) {
+                                             <app-validation-errors [errors]="combinedValidationErrors()" [title]="tab === 'setTrustline' ? 'Trustline validation issues:' : tab === 'sendCurrency' || tab === 'issueCurrency' ? 'Trustline issue validation issues:' : tab === 'clawbackTokens' ? 'Trustline clawback validation issues:' : 'Trustline removal validation issues:'" />
+                                             }
+                                             <app-button-tooltip [tooltipText]="getButtonTooltip()">
+                                                  @if (tab === 'setTrustline') {
+                                                  <button type="button" class="btn-green" [class.opacity-50]="!canPerformAction()" [attr.aria-disabled]="!canPerformAction()" [attr.tabindex]="!canPerformAction() ? 0 : null" (click)="canPerformAction() ? performAction() : null" [disabled]="false">{{ trustlineViewModelService.trustlineSetButtonLabel() }}</button>
+                                                  } @else if (tab === 'removeTrustline') {
+                                                  <button type="button" class="btn-red" [class.opacity-50]="!canPerformAction()" [attr.aria-disabled]="!canPerformAction()" [attr.tabindex]="!canPerformAction() ? 0 : null" (click)="canPerformAction() ? performAction() : null" [disabled]="false">{{ trustlineViewModelService.trustlineRemoveButtonLabel() }}</button>
+                                                  } @else if (tab === 'sendCurrency' || tab === 'issueCurrency') {
+                                                  <button type="button" class="btn-primary" [class.opacity-50]="!canPerformAction()" [attr.aria-disabled]="!canPerformAction()" [attr.tabindex]="!canPerformAction() ? 0 : null" (click)="canPerformAction() ? performAction() : null" [disabled]="false">{{ tab === 'issueCurrency' ? 'Issue Currency' : 'Send Currency' }}</button>
+                                                  } @else if (tab === 'clawbackTokens') {
+                                                  <button type="button" class="btn-blue" [class.opacity-50]="!canPerformAction()" [attr.aria-disabled]="!canPerformAction()" [attr.tabindex]="!canPerformAction() ? 0 : null" (click)="canPerformAction() ? performAction() : null" [disabled]="false">{{ trustlineViewModelService.clawbackButtonLabel() }}</button>
+                                                  }
+                                             </app-button-tooltip>
+                                             <div class="right-buttons"><button type="button" class="btn-secondary" (click)="clearInputFields()" [disabled]="!canSubmit()">Clear All Fields</button></div>
+                                        </div>
+                                        }
+                                        @if (executionTime()) {
+                                        <app-execution-time-display [time]="executionTime()"></app-execution-time-display>
+                                        }
+                                        @if (txUiService.txSignal().length > 0 || txUiService.txResultSignal().length > 0) {
+                                        <app-transaction-preview></app-transaction-preview>
+                                        }
+                                   </form>
+                              </div>
+                         </div>
+                    </div>
+                    <aside class="workspace-shell__context" aria-label="Transaction context">
+                         <div class="workspace-shell__context-heading"><span>TRANSACTION CONTEXT</span><h3>Before you continue</h3></div>
+                         <dl class="workspace-shell__facts">
+                              <div><dt>Operation</dt><dd>{{ operationTitle() }}</dd></div>
+                              <div><dt>Source account</dt><dd class="workspace-shell__mono">{{ currentAddress() || 'No wallet selected' }}</dd></div>
+                              <div><dt>Currency</dt><dd>{{ currencyStoreService.currency() || 'Select a currency' }}</dd></div>
+                              <div><dt>Issuer</dt><dd class="workspace-shell__mono">{{ currencyStoreService.issuer() || 'Select an issuer' }}</dd></div>
+                              <div><dt>Destination</dt><dd class="workspace-shell__mono">{{ selectedDestinationAddress() || 'No destination required or selected' }}</dd></div>
+                              <div><dt>Form status</dt><dd><span class="workspace-shell__status" [class.workspace-shell__status--ready]="operationReady()">{{ operationReady() ? 'Ready to continue' : 'Complete required fields' }}</span></dd></div>
+                         </dl>
+                         <div class="workspace-shell__guidance"><strong>Review comes next</strong><p>The existing review flow will confirm transaction values before signing and submission.</p></div>
+                         <div class="workspace-shell__guidance workspace-shell__guidance--caution"><strong>Check before continuing</strong><p>Verify the source account, currency, issuer, destination, amount, limits, fees, and any advanced options.</p></div>
+                    </aside>
+               </div>
+          </div>
+     </section>
 </div>
+}

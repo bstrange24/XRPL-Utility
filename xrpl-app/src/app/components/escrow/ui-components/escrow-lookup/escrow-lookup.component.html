@@ -20,6 +20,7 @@
 
                <div class="paragraph-helper">
                     <p class="text-secondary">Enter the escrow owner's address.</p>
+                    <app-field-help title="Escrow Owner" [items]="['Enter the XRPL account that created the escrow.', 'Only the original creator address and matching sequence identify the escrow.']" />
                </div>
 
                <div class="relative">
@@ -37,6 +38,7 @@
 
                <div class="paragraph-helper">
                     <p class="text-secondary">Enter the creation sequence or ticket number for the escrow.</p>
+                    <app-field-help title="Escrow Sequence" [items]="['Use the OfferSequence shown on the escrow ledger entry.', 'A ticket sequence can be used when the escrow was created with Tickets.']" />
                </div>
 
                <div class="relative">

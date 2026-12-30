@@ -37,7 +37,7 @@ export class CancelOfferTabComponent implements OnDestroy {
      offerDropdownTemplate!: TemplateRef<any>;
 
      readonly offerSearchQuery = signal<string>('');
-     readonly selectedOfferSequences = signal<number[]>([]);
+     readonly selectedOfferSequences = signal<number[]>(this.offerStoreService.selectedOffersToCancel().map((offer: any) => Number(offer.Sequence)).filter((sequence: number) => Number.isInteger(sequence) && sequence > 0));
      readonly highlightedOfferIndex = signal<number>(-1);
      private lastWalletAddress: string | null = null;
 

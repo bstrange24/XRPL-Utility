@@ -32,11 +32,12 @@ import { MptOrchestratorServiceService } from '../../../../services/mpt/mpt-orch
 import { MptStoreService } from '../../../../services/mpt/mpt-store/mpt-store.service';
 import { MptUtilService } from '../../../../services/mpt/mpt-util/mpt-util.service';
 import { TransactionOptionsSectionComponent } from '../../../shared/transaction-options-section/transaction-options-section.component';
+import { FieldHelpComponent } from '../../../shared/field-help/field-help.component';
 
 @Component({
      selector: 'app-vault-deposit-withdraw',
      standalone: true,
-     imports: [CommonModule, FormsModule, FocusBorderDirective, FieldHelperComponent, LucideAngularModule, NgIcon, SelectSearchDropdownComponent, InputIconsComponent, TransactionOptionsSectionComponent],
+     imports: [CommonModule, FormsModule, FocusBorderDirective, FieldHelperComponent, FieldHelpComponent, LucideAngularModule, NgIcon, SelectSearchDropdownComponent, InputIconsComponent, TransactionOptionsSectionComponent],
      templateUrl: './vault-deposit-withdrawl.component.html',
      styleUrl: './vault-deposit-withdrawl.component.css',
      changeDetection: ChangeDetectionStrategy.OnPush,

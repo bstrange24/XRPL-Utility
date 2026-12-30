@@ -10,15 +10,14 @@ import { WalletConfiguratorComponent } from '../../wallet-configurator.component
 import { NgIcon } from '@ng-icons/core';
 import * as bip39 from 'bip39';
 import { FocusBorderDirective } from '../../../../services/shared/focus-border/focus-border.directive';
-import { ButtonTooltipComponent } from '../../../shared/button-tooltip/button-tooltip.component';
 import { ThemeService } from '../../../../services/utils/theme/theme.service';
-import { ErrorMessageComponent } from '../../../shared/ui-components/error-message/error-message.component';
 import { toSignal } from '@angular/core/rxjs-interop';
+import { FieldHelperComponent } from '../../../shared/field-helper/field-helper.component';
 
 @Component({
      selector: 'app-wallet-derive-mnemonic',
      standalone: true,
-     imports: [CommonModule, FormsModule, FocusBorderDirective, LucideAngularModule, OverlayModule, NgIcon, ButtonTooltipComponent, ErrorMessageComponent],
+     imports: [CommonModule, FormsModule, FocusBorderDirective, LucideAngularModule, OverlayModule, NgIcon, FieldHelperComponent],
      templateUrl: './wallet-derive-mnemonic.component.html',
      styleUrl: './wallet-derive-mnemonic.component.css',
      changeDetection: ChangeDetectionStrategy.OnPush,
@@ -36,6 +35,12 @@ export class WalletDeriveMnemonicComponent {
 
      readonly maxWords = 24;
      selectedWordCount = signal<number>(24);
+     readonly showMnemonicHelper = signal(false);
+     readonly mnemonicHelperItems = ['Select the expected word count before entering the phrase.', 'Enter only BIP39 words in the correct order; the checksum must validate.', 'You can enter each word separately or paste the complete phrase into the full-phrase field.'];
+
+     toggleMnemonicHelper(): void {
+          this.showMnemonicHelper.update(value => !value);
+     }
 
      ngOnInit(): void {
           this.syncMnemonicFromStore();

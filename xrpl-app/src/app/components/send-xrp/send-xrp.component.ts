@@ -1,4 +1,5 @@
-import { Component, OnInit, inject, ChangeDetectionStrategy, OnDestroy, computed, effect, signal, input, untracked } from '@angular/core';
+import { Component, OnInit, inject, ChangeDetectionStrategy, OnDestroy, computed, effect, signal, input, untracked, ViewChild } from '@angular/core';
+import { A11yModule } from '@angular/cdk/a11y';
 import { CommonModule } from '@angular/common';
 import { FormsModule } from '@angular/forms';
 import { LucideAngularModule } from 'lucide-angular';
@@ -25,7 +26,6 @@ import { WalletDestinationBase } from '../../services/wallets/walletDestinationB
 import { SendXrpRequirementsInfoComponent } from './ui-components/send-xrp-requirements-info/send-xrp-requirements-info.component';
 import { SendXrpFormComponent } from './tab/send-xrp-form/send-xrp-form.component';
 import { ActivatedRoute } from '@angular/router';
-import { TabMenuWithInfoComponent } from '../shared/ui-components/tab-with-menu/tab-with-info.component';
 import { WarningMessageComponent } from '../shared/ui-components/warning-message/warning-message.component';
 import { ExecutionTimeDisplayComponent } from '../shared/ui-components/execution-time/execution-time.component';
 import { SendXrpViewModelService } from '../../services/send-xrp/send-xrp-view-model/send-xrp-view-model.service';
@@ -37,20 +37,21 @@ import { SEND_XRP_TAB } from './constants/send-xrp.constants';
 import { SendXrpSummaryComponent } from './ui-components/send-xrp-summary/send-xrp-summary.component';
 import { ConnectionGuardService } from '../../services/shared/connection-guard/connection-guard.service';
 import { RightPanelService } from '../../services/utils/right-panel/right-panel.service';
-import { MatSlideToggleModule } from '@angular/material/slide-toggle';
 import { ButtonTooltipComponent } from '../shared/button-tooltip/button-tooltip.component';
 import { XrpReserveService } from '../../services/shared/xrp-reserve/xrp-reserve.service';
 import { ValidationErrorsComponent } from '../shared/validation-errors/validation-errors.component';
+import { FieldHelperComponent } from '../shared/field-helper/field-helper.component';
+import { TransactionOptionsSectionComponent } from '../shared/transaction-options-section/transaction-options-section.component';
 
 @Component({
      selector: 'app-send-xrp',
      standalone: true,
-     imports: [CommonModule, FormsModule, LucideAngularModule, OverlayModule, TransactionPreviewComponent, ButtonTooltipComponent, TransactionOptionsComponent, SendXrpFormComponent, TabMenuWithInfoComponent, WarningMessageComponent, ExecutionTimeDisplayComponent, MatSlideToggleModule, ValidationErrorsComponent],
+     imports: [A11yModule, CommonModule, FormsModule, LucideAngularModule, OverlayModule, TransactionPreviewComponent, ButtonTooltipComponent, TransactionOptionsComponent, TransactionOptionsSectionComponent, FieldHelperComponent, SendXrpFormComponent, WarningMessageComponent, ExecutionTimeDisplayComponent, ValidationErrorsComponent],
      templateUrl: './send-xrp.component.html',
-     styleUrl: './send-xrp.component.css',
      changeDetection: ChangeDetectionStrategy.OnPush,
 })
 export class SendXrpComponent extends WalletDestinationBase implements OnInit, OnDestroy {
+     @ViewChild(SendXrpFormComponent) sendXrpFormComponent?: SendXrpFormComponent;
      public readonly connectionGuard = inject(ConnectionGuardService);
      public readonly walletManagerService = inject(WalletManagerService);
      public readonly downloadUtilService = inject(DownloadUtilService);
@@ -85,6 +86,11 @@ export class SendXrpComponent extends WalletDestinationBase implements OnInit, O
      public canSendXrpFrom = signal<boolean>(false);
      public lastIntendedDestination = signal<string>('');
      public resetTrigger = input<number>(0);
+     readonly sendDrawerOpen = signal(false);
+     readonly showOptionalFieldsHelper = signal(false);
+     readonly optionalFieldsHelperItems = AppConstants.OPTIONAL_FIELDS_HELPER_ITEMS;
+     private sendReturnFocus: HTMLElement | null = null;
+     private sendBodyOverflow: string | null = null;
 
      constructor(walletManager: WalletManagerService, transactionUiService: TransactionUiService, transactionDropdownService: TransactionDropdownService, walletDataService: WalletDataService, txEnvironmentService: TxEnvironmentService, copyUtilService: CopyUtilService, toastService: ToastService, acccountDataService: AcccountDataService, route: ActivatedRoute, storageService: StorageService) {
           super(walletManager, transactionUiService, transactionDropdownService, walletDataService, txEnvironmentService, copyUtilService, toastService, acccountDataService, route, storageService);
@@ -125,6 +131,7 @@ export class SendXrpComponent extends WalletDestinationBase implements OnInit, O
      ngOnDestroy(): void {
           this.accountChangeRequest++;
           this.rightPanelService.clearPanel();
+          if (typeof document !== 'undefined' && this.sendBodyOverflow !== null) document.body.style.overflow = this.sendBodyOverflow;
      }
 
      private readonly updateRightPanelEffect = effect(() => {
@@ -144,6 +151,43 @@ export class SendXrpComponent extends WalletDestinationBase implements OnInit, O
           this.sendXrpViewModelService.activeTab.set(tab);
           this.clearInputFields();
           if (this.hasWallets()) await this.onAccountChange(true);
+     }
+
+     async openSendXrpOperation(): Promise<void> {
+          await this.setTab('sendXrp');
+          this.txUiService.clearTxResultsHash();
+          this.txUiService.clearMessages();
+          this.clearExecutionTime();
+          this.openSendDrawer();
+     }
+
+     openSendDrawer(): void {
+          if (typeof document !== 'undefined' && !this.sendDrawerOpen()) {
+               this.sendReturnFocus = document.activeElement instanceof HTMLElement ? document.activeElement : null;
+               this.sendBodyOverflow = document.body.style.overflow;
+               document.body.style.overflow = 'hidden';
+          }
+          this.sendDrawerOpen.set(true);
+     }
+
+     closeSendDrawer(): void {
+          if (this.txUiService.transactionReviewActive() || !this.isIdle()) return;
+          this.sendDrawerOpen.set(false);
+          if (typeof document !== 'undefined' && this.sendBodyOverflow !== null) {
+               document.body.style.overflow = this.sendBodyOverflow;
+               this.sendBodyOverflow = null;
+          }
+          const target = this.sendReturnFocus;
+          this.sendReturnFocus = null;
+          setTimeout(() => target?.isConnected && target.focus(), 0);
+     }
+
+     toggleOptionalFieldsHelper(): void {
+          this.showOptionalFieldsHelper.update(value => !value);
+     }
+
+     onOptionsValidationChange(validation: { hasError: boolean; message: string; errors: string[] }): void {
+          this.sendXrpFormComponent?.onOptionsValidationChange(validation);
      }
 
      async onAccountChange(forceRefresh = false): Promise<void> {

@@ -23,10 +23,6 @@
                <!-- MAIN CONTENT - Made wider -->
                <section class="workspace-main min-h-0 overflow-hidden bg-white rounded-2xl shadow-sm flex flex-col">
                     <div class="page-heading">
-                         <div>
-                              <p class="page-heading-eyebrow">XRPL Utility</p>
-                              <h1>{{ pageTitle() }}</h1>
-                         </div>
                          <div class="mobile-drawer-actions">
                               <button type="button" class="mobile-command-trigger" (click)="openCommandPalette()" aria-label="Open command palette">
                                    <lucide-icon name="search" size="15"></lucide-icon>
@@ -43,9 +39,6 @@
                               <!-- } -->
                               @if (!isBalanceChangesPage() && !isSignTransactionsPage()) {
                               <div class="mobile-inspector-actions">
-                                   @if (rightPanelService.summaryLabel()) {
-                                   <span class="mobile-inspector-summary-label">{{ rightPanelService.summaryLabel() }}</span>
-                                   }
                                    <button type="button" (click)="toggleInspector()" [attr.aria-expanded]="isMobileViewport() ? mobileInspectorOpen() : inspectorOpen()" aria-label="Open contextual inspector">
                                         <span>Inspector</span>
                                    </button>
@@ -76,9 +69,6 @@
                          </div>
                          } @if (!isMobileViewport() && !isBalanceChangesPage() && !isSignTransactionsPage() && !(isMobileViewport() ? mobileInspectorOpen() : inspectorOpen())) {
                          <div class="desktop-inspector-actions">
-                              @if (rightPanelService.summaryLabel()) {
-                              <span class="inspector-summary-label">{{ rightPanelService.summaryLabel() }}</span>
-                              }
                               <button type="button" class="desktop-inspector-toggle" (click)="toggleInspector()" aria-label="Open contextual inspector" title="Open inspector">Inspector</button>
                          </div>
                          }
@@ -180,8 +170,6 @@
                          <div class="context-inspector-tabs" role="tablist" aria-label="Inspector views">
                               <button type="button" role="tab" [attr.aria-selected]="inspectorTab() === 'summary'" [class.active]="inspectorTab() === 'summary'" (click)="setInspectorTab('summary')">Summary</button>
                               <button type="button" role="tab" [attr.aria-selected]="inspectorTab() === 'details'" [class.active]="inspectorTab() === 'details'" (click)="setInspectorTab('details')">Details</button>
-                              <button type="button" role="tab" [attr.aria-selected]="inspectorTab() === 'review'" [class.active]="inspectorTab() === 'review'" (click)="setInspectorTab('review')">Review</button>
-                              <button type="button" role="tab" [attr.aria-selected]="inspectorTab() === 'steps'" [class.active]="inspectorTab() === 'steps'" (click)="setInspectorTab('steps')">Execution Steps</button>
                          </div>
                          <button type="button" class="context-inspector-close" (click)="toggleInspector()" aria-label="Close contextual inspector" title="Close inspector">
                               <span aria-hidden="true">×</span>

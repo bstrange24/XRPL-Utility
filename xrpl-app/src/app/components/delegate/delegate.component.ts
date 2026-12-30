@@ -1,4 +1,5 @@
 import { CommonModule } from '@angular/common';
+import { A11yModule } from '@angular/cdk/a11y';
 import { ChangeDetectionStrategy, Component, OnDestroy, OnInit, computed, effect, inject, signal, untracked } from '@angular/core';
 import { FormsModule } from '@angular/forms';
 import { ActivatedRoute } from '@angular/router';
@@ -25,7 +26,6 @@ import { ButtonTooltipComponent } from '../shared/button-tooltip/button-tooltip.
 import { TransactionOptionsComponent } from '../shared/transaction-options/transaction-options.component';
 import { TransactionPreviewComponent } from '../shared/transaction-preview/transaction-preview.component';
 import { ExecutionTimeDisplayComponent } from '../shared/ui-components/execution-time/execution-time.component';
-import { TabMenuWithInfoComponent } from '../shared/ui-components/tab-with-menu/tab-with-info.component';
 import { WarningMessageComponent } from '../shared/ui-components/warning-message/warning-message.component';
 import { DELEGATE_TAB } from './constants/delegate.constants';
 import { DelegateActionTypes, DelegateTxConfig } from './constants/delegate.types';
@@ -39,9 +39,8 @@ import { ValidationErrorsComponent } from '../shared/validation-errors/validatio
 @Component({
      selector: 'app-delegate',
      standalone: true,
-     imports: [CommonModule, FormsModule, TabMenuWithInfoComponent, WarningMessageComponent, ExecutionTimeDisplayComponent, TransactionOptionsComponent, TransactionPreviewComponent, DelegateCreateComponent, DelegateClearComponent, ButtonTooltipComponent, ValidationErrorsComponent],
+     imports: [A11yModule, CommonModule, FormsModule, WarningMessageComponent, ExecutionTimeDisplayComponent, TransactionOptionsComponent, TransactionPreviewComponent, DelegateCreateComponent, DelegateClearComponent, ButtonTooltipComponent, ValidationErrorsComponent],
      templateUrl: './delegate.component.html',
-     styleUrl: './delegate.component.css',
      changeDetection: ChangeDetectionStrategy.OnPush,
 })
 export class AccountDelegateComponent extends WalletDestinationBase implements OnInit, OnDestroy {
@@ -58,6 +57,9 @@ export class AccountDelegateComponent extends WalletDestinationBase implements O
      private accountDetailsRequestId = 0;
      readonly showExecutionTime = signal(false);
      readonly delegateValidationErrors = signal<string[]>([]);
+     readonly delegateDrawerOpen = signal(false);
+     private delegateReturnFocus: HTMLElement | null = null;
+     private delegateBodyOverflow: string | null = null;
 
      readonly canPerformAction = computed(() => {
           if (!this.connectionGuard.isConnectionReady() || !this.isIdle() || !this.hasWallets()) return false;
@@ -94,6 +96,7 @@ export class AccountDelegateComponent extends WalletDestinationBase implements O
 
      ngOnDestroy(): void {
           this.rightPanelService.clearPanel();
+          if (typeof document !== 'undefined' && this.delegateBodyOverflow !== null) document.body.style.overflow = this.delegateBodyOverflow;
      }
 
      private setRightPanel(): void {
@@ -148,6 +151,52 @@ export class AccountDelegateComponent extends WalletDestinationBase implements O
           if (this.hasWallets()) await this.getAccountDetails(false);
           this.showExecutionTime.set(false);
           this.clearExecutionTime();
+     }
+
+     openDelegateOperation(tab: string, delegation?: any): void {
+          if (!DELEGATE_TAB.includes(tab as DelegateActionTypes)) return;
+          this.delegateValidationErrors.set([]);
+          this.showExecutionTime.set(false);
+          this.delegateTransactionViewModelService.activeTab.set(tab as DelegateActionTypes);
+          this.clearInputFields();
+          this.txUiService.clearTxResultsHash();
+          this.txUiService.clearMessages();
+          this.clearExecutionTime();
+          if (delegation) {
+               const destination = delegation.Authorize || '';
+               this.setDelegateDestination(destination);
+          }
+          this.openDelegateDrawer();
+          if (this.hasWallets() && !delegation) void this.getAccountDetails(false);
+     }
+
+     openDelegateDrawer(): void {
+          if (typeof document !== 'undefined' && !this.delegateDrawerOpen()) {
+               this.delegateReturnFocus = document.activeElement instanceof HTMLElement ? document.activeElement : null;
+               this.delegateBodyOverflow = document.body.style.overflow;
+               document.body.style.overflow = 'hidden';
+          }
+          this.delegateDrawerOpen.set(true);
+     }
+
+     closeDelegateDrawer(): void {
+          if (this.txUiService.transactionReviewActive() || !this.isIdle()) return;
+          this.delegateDrawerOpen.set(false);
+          if (typeof document !== 'undefined' && this.delegateBodyOverflow !== null) {
+               document.body.style.overflow = this.delegateBodyOverflow;
+               this.delegateBodyOverflow = null;
+          }
+          const target = this.delegateReturnFocus;
+          this.delegateReturnFocus = null;
+          setTimeout(() => target?.isConnected && target.focus(), 0);
+     }
+
+     operationTitle(): string {
+          return this.tabMeta[this.delegateTransactionViewModelService.activeTab()]?.title || 'Delegate Transaction';
+     }
+
+     operationDescription(): string {
+          return this.tabMeta[this.delegateTransactionViewModelService.activeTab()]?.desc || 'Configure this delegation operation.';
      }
 
      toggleSelection(id: number): void {

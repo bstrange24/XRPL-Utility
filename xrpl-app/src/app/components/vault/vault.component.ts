@@ -1,4 +1,4 @@
-import { WorkflowStepperComponent } from '../shared/ui-components/workflow-stepper/workflow-stepper.component';
+import { A11yModule } from '@angular/cdk/a11y';
 import { OverlayModule } from '@angular/cdk/overlay';
 import { CommonModule } from '@angular/common';
 import { ChangeDetectionStrategy, Component, computed, effect, inject, input, OnDestroy, OnInit, signal, ViewChild } from '@angular/core';
@@ -9,7 +9,6 @@ import { ButtonTooltipComponent } from '../shared/button-tooltip/button-tooltip.
 import { TransactionOptionsComponent } from '../shared/transaction-options/transaction-options.component';
 import { TransactionPreviewComponent } from '../shared/transaction-preview/transaction-preview.component';
 import { ExecutionTimeDisplayComponent } from '../shared/ui-components/execution-time/execution-time.component';
-import { TabMenuWithInfoComponent } from '../shared/ui-components/tab-with-menu/tab-with-info.component';
 import { WarningMessageComponent } from '../shared/ui-components/warning-message/warning-message.component';
 import { VAULT_TAB_META, VAULT_TABS } from './constants/vault.ui';
 import { VAULT_FLAGS_CONFIG, VAULT_TAB } from './constants/vault.constants';
@@ -60,9 +59,8 @@ import { ValidationErrorsComponent } from '../shared/validation-errors/validatio
 @Component({
      selector: 'app-vault',
      standalone: true,
-     imports: [WorkflowStepperComponent, CommonModule, FormsModule, LucideAngularModule, ButtonTooltipComponent, OverlayModule, TransactionPreviewComponent, ExecutionTimeDisplayComponent, TabMenuWithInfoComponent, WarningMessageComponent, TransactionOptionsComponent, VaultCreateComponent, VaultDeleteComponent, VaultSetComponent, VaultClawbackComponent, VaultDepositWithdrawComponent, ValidationErrorsComponent],
+     imports: [A11yModule, CommonModule, FormsModule, LucideAngularModule, ButtonTooltipComponent, OverlayModule, TransactionPreviewComponent, ExecutionTimeDisplayComponent, WarningMessageComponent, TransactionOptionsComponent, VaultCreateComponent, VaultDeleteComponent, VaultSetComponent, VaultClawbackComponent, VaultDepositWithdrawComponent, ValidationErrorsComponent],
      templateUrl: './vault.component.html',
-     styleUrl: './vault.component.css',
      changeDetection: ChangeDetectionStrategy.OnPush,
 })
 export class VaultComponent extends WalletDestinationBase implements OnInit, OnDestroy {
@@ -138,6 +136,43 @@ export class VaultComponent extends WalletDestinationBase implements OnInit, OnD
      activeTabForRequirements = computed(() => this.vaultViewModelService.activeTab());
      readonly summaryExpanded = signal<boolean>(false);
 
+     public readonly vaultDrawerOpen = signal(false);
+     private vaultReturnFocus: HTMLElement | null = null;
+     private vaultBodyOverflow: string | null = null;
+     public async openVaultOperation(tab: string, vaultId?: string): Promise<void> {
+          const opened = await this.setTab(tab);
+          if (!opened) return;
+          this.txUiService.clearTxResultsHash();
+          this.txUiService.clearMessages();
+          this.clearExecutionTime();
+          if (vaultId) this.vaultStoreService.setField('selectedVaultId', vaultId);
+          this.openVaultDrawer();
+     }
+     public scrollToVaultEditor(): void {
+          this.openVaultDrawer();
+     }
+     public openVaultDrawer(): void {
+          if (typeof document !== 'undefined' && !this.vaultDrawerOpen()) {
+               this.vaultReturnFocus = document.activeElement instanceof HTMLElement ? document.activeElement : null;
+               this.vaultBodyOverflow = document.body.style.overflow;
+               document.body.style.overflow = 'hidden';
+          }
+          this.vaultDrawerOpen.set(true);
+     }
+     public closeVaultDrawer(): void {
+          if (this.txUiService.transactionReviewActive() || !this.isIdle()) return;
+          this.vaultDrawerOpen.set(false);
+          if (typeof document !== 'undefined' && this.vaultBodyOverflow !== null) {
+               document.body.style.overflow = this.vaultBodyOverflow;
+               this.vaultBodyOverflow = null;
+          }
+          const target = this.vaultReturnFocus;
+          this.vaultReturnFocus = null;
+          setTimeout(() => {
+               if (target?.isConnected) target.focus();
+          }, 0);
+     }
+
      ngOnInit(): void {
           this.applyTabFromQueryParam(this.route, VAULT_TAB, tab => this.setTab(tab));
           this.trustlineCurrencyService.load();
@@ -155,8 +190,10 @@ export class VaultComponent extends WalletDestinationBase implements OnInit, OnD
 
      ngOnDestroy(): void {
           this.rightPanelService.clearPanel();
+          if (typeof document !== 'undefined' && this.vaultBodyOverflow !== null) {
+               document.body.style.overflow = this.vaultBodyOverflow;
+          }
      }
-
      private readonly updateRightPanelEffect = effect(() => {
           const wallet = this.currentWallet();
           if (wallet?.address) {
@@ -264,14 +301,13 @@ export class VaultComponent extends WalletDestinationBase implements OnInit, OnD
           this.selectWallet(wallet);
      }
 
-     async setTab(tab: string): Promise<void> {
-          if (!VAULT_TAB.includes(tab as any)) return;
+     async setTab(tab: string): Promise<boolean> {
+          if (!VAULT_TAB.includes(tab as (typeof VAULT_TAB)[number])) return false;
           const activeTab = tab === 'withdrawlVault' ? 'depositVault' : (tab as VaultActionTypes);
           this.vaultViewModelService.activeTab.set(activeTab);
-          if (tab === 'withdrawlVault') {
-               this.vaultStoreService.setField('vaultAction', 'withdraw');
-          }
           this.clearInputFields();
+          if (activeTab === 'depositVault') this.vaultStoreService.setField('vaultAction', tab === 'withdrawlVault' ? 'withdraw' : 'deposit');
+          return true;
      }
 
      async getVaults(forceRefresh = false): Promise<void> {

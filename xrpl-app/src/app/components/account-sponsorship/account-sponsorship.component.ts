@@ -1,4 +1,5 @@
 import { CommonModule } from '@angular/common';
+import { A11yModule } from '@angular/cdk/a11y';
 import { ChangeDetectionStrategy, Component, computed, effect, inject, OnDestroy, OnInit, signal, untracked } from '@angular/core';
 import { ActivatedRoute } from '@angular/router';
 import * as xrpl from 'xrpl';
@@ -25,9 +26,7 @@ import { ButtonTooltipComponent } from '../shared/button-tooltip/button-tooltip.
 import { TransactionOptionsComponent } from '../shared/transaction-options/transaction-options.component';
 import { TransactionPreviewComponent } from '../shared/transaction-preview/transaction-preview.component';
 import { ExecutionTimeDisplayComponent } from '../shared/ui-components/execution-time/execution-time.component';
-import { TabMenuWithInfoComponent } from '../shared/ui-components/tab-with-menu/tab-with-info.component';
 import { WarningMessageComponent } from '../shared/ui-components/warning-message/warning-message.component';
-import { WorkflowStepperComponent } from '../shared/ui-components/workflow-stepper/workflow-stepper.component';
 import { SPONSORSHIP_ROLE, SPONSORSHIP_TAB, SponsorshipTab } from './constants/sponsorship.constants';
 import { SPONSORSHIP_TAB_META, SPONSORSHIP_TABS } from './constants/sponsorship.ui';
 import { SponsorshipFormState } from './constants/sponsorship.types';
@@ -44,9 +43,8 @@ import { ValidationErrorsComponent } from '../shared/validation-errors/validatio
 @Component({
      selector: 'app-account-sponsorship',
      standalone: true,
-     imports: [CommonModule, TabMenuWithInfoComponent, FormsModule, WarningMessageComponent, ButtonTooltipComponent, ValidationErrorsComponent, TransactionOptionsComponent, TransactionPreviewComponent, ExecutionTimeDisplayComponent, WorkflowStepperComponent, SponsorshipManageComponent, SponsorshipTransferComponent, SponsorshipCosignComponent, SponsorshipDeleteComponent, SponsorshipLedgerComponent],
+     imports: [A11yModule, CommonModule, FormsModule, WarningMessageComponent, ButtonTooltipComponent, ValidationErrorsComponent, TransactionOptionsComponent, TransactionPreviewComponent, ExecutionTimeDisplayComponent, SponsorshipManageComponent, SponsorshipTransferComponent, SponsorshipCosignComponent, SponsorshipDeleteComponent, SponsorshipLedgerComponent],
      templateUrl: './account-sponsorship.component.html',
-     styleUrl: './account-sponsorship.component.css',
      changeDetection: ChangeDetectionStrategy.OnPush,
 })
 export class AccountSponsorshipComponent extends WalletDestinationBase implements OnInit, OnDestroy {
@@ -62,6 +60,9 @@ export class AccountSponsorshipComponent extends WalletDestinationBase implement
      private accountDetailsInFlightKey = '';
      private accountDetailsLoadingRequestId: number | null = null;
      private routeQueryParamsSubscription?: Subscription;
+     readonly sponsorshipDrawerOpen = signal(false);
+     private sponsorshipReturnFocus: HTMLElement | null = null;
+     private sponsorshipBodyOverflow: string | null = null;
 
      readonly menuTabs = SPONSORSHIP_TABS;
      readonly tabMeta = SPONSORSHIP_TAB_META;
@@ -205,6 +206,7 @@ export class AccountSponsorshipComponent extends WalletDestinationBase implement
           this.sponsorshipStore.setField('isLedgerLoading', false);
           this.sponsorshipStore.clearCosignTransaction();
           this.rightPanelService.clearPanel();
+          if (typeof document !== 'undefined' && this.sponsorshipBodyOverflow !== null) document.body.style.overflow = this.sponsorshipBodyOverflow;
      }
 
      private setRightPanel(): void {
@@ -289,6 +291,57 @@ export class AccountSponsorshipComponent extends WalletDestinationBase implement
                this.sponsorshipViewModel.activeTab.set(nextTab);
                this.setRightPanel();
           }
+     }
+
+     openSponsorshipOperation(tab: string, entry?: any): void {
+          this.setTab(tab);
+          this.validationErrors.set([]);
+          this.clearTransactionPreview();
+          this.clearExecutionTime();
+          if (entry) {
+               const counterparty = entry.Sponsee || entry.Owner || '';
+               const objectId = entry.ObjectID || (entry.LedgerEntryType === 'Sponsorship' ? '' : entry.index) || '';
+               if (counterparty) this.sponsorshipStore.setField('counterpartyAddress', String(counterparty));
+               if (objectId) this.sponsorshipStore.setField('objectId', String(objectId));
+               if (tab === 'transfer') {
+                    this.sponsorshipStore.setField('transferSponsee', String(entry.Sponsee || ''));
+               }
+          }
+          this.openSponsorshipDrawer();
+          if (tab === 'ledger' && this.hasWallets()) void this.getAccountDetails(false);
+     }
+
+     openSponsorshipDrawer(): void {
+          if (typeof document !== 'undefined' && !this.sponsorshipDrawerOpen()) {
+               this.sponsorshipReturnFocus = document.activeElement instanceof HTMLElement ? document.activeElement : null;
+               this.sponsorshipBodyOverflow = document.body.style.overflow;
+               document.body.style.overflow = 'hidden';
+          }
+          this.sponsorshipDrawerOpen.set(true);
+     }
+
+     closeSponsorshipDrawer(): void {
+          if (this.txUiService.transactionReviewActive() || !this.isIdle()) return;
+          this.sponsorshipDrawerOpen.set(false);
+          if (typeof document !== 'undefined' && this.sponsorshipBodyOverflow !== null) {
+               document.body.style.overflow = this.sponsorshipBodyOverflow;
+               this.sponsorshipBodyOverflow = null;
+          }
+          const target = this.sponsorshipReturnFocus;
+          this.sponsorshipReturnFocus = null;
+          setTimeout(() => target?.isConnected && target.focus(), 0);
+     }
+
+     operationTitle(): string {
+          return this.tabMeta[this.sponsorshipViewModel.activeTab()]?.title || 'Sponsorship Operation';
+     }
+
+     operationDescription(): string {
+          return this.tabMeta[this.sponsorshipViewModel.activeTab()]?.desc || 'Configure this sponsorship operation.';
+     }
+
+     operationEntryTitle(entry: any): string {
+          return this.sponsorshipViewModel.getLedgerEntryType(entry);
      }
 
      async submitSponsorshipSet(isDelete = false): Promise<void> {

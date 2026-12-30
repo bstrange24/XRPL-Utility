@@ -1,4 +1,5 @@
 import { Component, OnInit, inject, ChangeDetectionStrategy, OnDestroy, effect, signal, computed, input, ViewChild } from '@angular/core';
+import { A11yModule } from '@angular/cdk/a11y';
 import { CommonModule } from '@angular/common';
 import { FormsModule, NgForm } from '@angular/forms';
 import { LucideAngularModule } from 'lucide-angular';
@@ -26,7 +27,6 @@ import { XrplDateService } from '../../core/xrpl-date.service';
 import { WalletDestinationBase } from '../../services/wallets/walletDestinationBase';
 import { PaymentChannelRequirementsInfoComponent } from './ui-components/payment-channel-requirements-info/payment-channel-requirements-info.component';
 import { ExecutionTimeDisplayComponent } from '../shared/ui-components/execution-time/execution-time.component';
-import { TabMenuWithInfoComponent } from '../shared/ui-components/tab-with-menu/tab-with-info.component';
 import { WarningMessageComponent } from '../shared/ui-components/warning-message/warning-message.component';
 import { PaymentChannelViewModelService } from '../../services/payment-channel/payment-channel-transaction-view-model/payment-channel-view-model.service';
 import { PAYMENT_CHANNEL_TAB_META, PAYMENT_CHANNEL_TABS } from './constants/payment-channel.ui';
@@ -48,17 +48,21 @@ import { RightPanelService } from '../../services/utils/right-panel/right-panel.
 import { ButtonTooltipComponent } from '../shared/button-tooltip/button-tooltip.component';
 import { DialogService } from '../../services/shared/dialog/dialog.service';
 import { ValidationErrorsComponent } from '../shared/validation-errors/validation-errors.component';
+import { FieldHelperComponent } from '../shared/field-helper/field-helper.component';
+import { TransactionOptionsSectionComponent } from '../shared/transaction-options-section/transaction-options-section.component';
 
 @Component({
      selector: 'app-account',
      standalone: true,
-     imports: [CommonModule, FormsModule, LucideAngularModule, ButtonTooltipComponent, OverlayModule, TransactionPreviewComponent, TransactionOptionsComponent, ExecutionTimeDisplayComponent, TabMenuWithInfoComponent, PaymentChannelCreateComponent, PaymentChannelFundComponent, PaymentChannelRenewComponent, PaymentChannelClaimComponent, PaymentChannelCloseComponent, PaymentChannelFlagsComponent, WarningMessageComponent, ValidationErrorsComponent],
+     imports: [A11yModule, CommonModule, FormsModule, LucideAngularModule, ButtonTooltipComponent, OverlayModule, TransactionPreviewComponent, TransactionOptionsComponent, TransactionOptionsSectionComponent, FieldHelperComponent, ExecutionTimeDisplayComponent, PaymentChannelCreateComponent, PaymentChannelFundComponent, PaymentChannelRenewComponent, PaymentChannelClaimComponent, PaymentChannelCloseComponent, PaymentChannelFlagsComponent, WarningMessageComponent, ValidationErrorsComponent],
      templateUrl: './payment-channel.component.html',
-     styleUrl: './payment-channel.component.css',
      changeDetection: ChangeDetectionStrategy.OnPush,
 })
 export class CreatePaymentChannelComponent extends WalletDestinationBase implements OnInit, OnDestroy {
      @ViewChild('theForm') private theForm?: NgForm;
+     @ViewChild(PaymentChannelCreateComponent) private createChannelComponent?: PaymentChannelCreateComponent;
+     @ViewChild(PaymentChannelFundComponent) private fundChannelComponent?: PaymentChannelFundComponent;
+     @ViewChild(PaymentChannelClaimComponent) private claimChannelComponent?: PaymentChannelClaimComponent;
      public readonly connectionGuard = inject(ConnectionGuardService);
      public readonly walletManagerService = inject(WalletManagerService);
      public readonly downloadUtilService = inject(DownloadUtilService);
@@ -86,8 +90,17 @@ export class CreatePaymentChannelComponent extends WalletDestinationBase impleme
      public closeValidationErrors = signal<string[]>([]);
      public lastIntendedDestination = signal<string>('');
      public resetTrigger = input<number>(0);
+     readonly optionalFieldsHelperItems = AppConstants.OPTIONAL_FIELDS_HELPER_ITEMS;
+     readonly showOptionalFieldsHelper = signal(false);
 
      readonly summaryExpanded = signal<boolean>(false);
+     readonly channelDrawerOpen = signal(false);
+     private channelReturnFocus: HTMLElement | null = null;
+     private channelBodyOverflow: string | null = null;
+     readonly availableChannels = computed(() => {
+          const channels = [...this.paymentChannelStoreService.existingPaymentChannels(), ...this.paymentChannelStoreService.receivablePaymentChannels()];
+          return [...new Map(channels.map(channel => [channel.id, channel])).values()];
+     });
 
      toggleSummaryPanel() {
           this.summaryExpanded.update(expanded => !expanded);
@@ -165,6 +178,7 @@ export class CreatePaymentChannelComponent extends WalletDestinationBase impleme
           }
 
           this.rightPanelService.clearPanel();
+          if (typeof document !== 'undefined' && this.channelBodyOverflow !== null) document.body.style.overflow = this.channelBodyOverflow;
      }
 
      private readonly updateRightPanelEffect = effect(() => {
@@ -225,6 +239,63 @@ export class CreatePaymentChannelComponent extends WalletDestinationBase impleme
           if (!PAYMENT_CHANNEL_TAB.includes(tab as any)) return;
           this.paymentChannelViewModelService.activeTab.set(tab as PaymentChannelActionTypes);
           this.resetPaymentChannelTransactionState(true);
+     }
+
+     async openChannelOperation(tab: string, channel?: UnifiedPaymentChannel): Promise<void> {
+          await this.setTab(tab);
+          this.txUiService.clearTxResultsHash();
+          this.txUiService.clearMessages();
+          this.clearExecutionTime();
+          if (channel) this.paymentChannelSelected(channel);
+          this.openChannelDrawer();
+          if (this.hasWallets()) void this.getPaymentChannels(false, true);
+     }
+
+     openChannelDrawer(): void {
+          if (typeof document !== 'undefined' && !this.channelDrawerOpen()) {
+               this.channelReturnFocus = document.activeElement instanceof HTMLElement ? document.activeElement : null;
+               this.channelBodyOverflow = document.body.style.overflow;
+               document.body.style.overflow = 'hidden';
+          }
+          this.channelDrawerOpen.set(true);
+     }
+
+     closeChannelDrawer(): void {
+          if (this.txUiService.transactionReviewActive() || !this.isIdle()) return;
+          this.channelDrawerOpen.set(false);
+          if (typeof document !== 'undefined' && this.channelBodyOverflow !== null) {
+               document.body.style.overflow = this.channelBodyOverflow;
+               this.channelBodyOverflow = null;
+          }
+          const target = this.channelReturnFocus;
+          this.channelReturnFocus = null;
+          setTimeout(() => target?.isConnected && target.focus(), 0);
+     }
+
+     operationTitle(): string {
+          return this.tabMeta[this.paymentChannelViewModelService.activeTab()]?.title || 'Payment Channel Transaction';
+     }
+
+     operationDescription(): string {
+          return this.tabMeta[this.paymentChannelViewModelService.activeTab()]?.desc || 'Configure this payment channel operation.';
+     }
+
+     toggleOptionalFieldsHelper(): void {
+          this.showOptionalFieldsHelper.update(value => !value);
+     }
+
+     onPaymentChannelOptionsValidationChange(validation: { hasError: boolean; message: string; errors: string[] }): void {
+          switch (this.paymentChannelViewModelService.activeTab()) {
+               case 'createPaymentChannel':
+                    this.createChannelComponent?.onOptionsValidationChange(validation);
+                    break;
+               case 'fundPaymentChannel':
+                    this.fundChannelComponent?.onOptionsValidationChange(validation);
+                    break;
+               case 'claimPaymentChannel':
+                    this.claimChannelComponent?.onOptionsValidationChange(validation);
+                    break;
+          }
      }
 
      // async getPaymentChannels(forceRefresh = false): Promise<void> {

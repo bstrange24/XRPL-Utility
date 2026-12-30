@@ -1,4 +1,5 @@
 import { OverlayModule } from '@angular/cdk/overlay';
+import { A11yModule } from '@angular/cdk/a11y';
 import { CommonModule } from '@angular/common';
 import { ChangeDetectionStrategy, Component, computed, effect, inject, OnDestroy, OnInit, signal, ViewChild } from '@angular/core';
 import * as xrpl from 'xrpl';
@@ -27,7 +28,6 @@ import { PermissionedDomainViewModelService } from '../../services/permissioned-
 import { CredentialUtilService } from '../../services/credentials/credential-util/credential-util.service';
 import { PermissionedDomainStoreService } from '../../services/permissioned-domain/permissioned-domain-store/permissioned-domain-store.service';
 import { ExecutionTimeDisplayComponent } from '../shared/ui-components/execution-time/execution-time.component';
-import { TabMenuWithInfoComponent } from '../shared/ui-components/tab-with-menu/tab-with-info.component';
 import { WarningMessageComponent } from '../shared/ui-components/warning-message/warning-message.component';
 import { PermissionedDomainsSummaryComponent } from './ui-components/permissioned-domain-summary/permissioned-domains-summary.component';
 import { PERMISSION_DOMAIN_TAB_META, PERMISSION_DOMAIN_TABS } from './constants/permissioned-domain.ui';
@@ -46,9 +46,8 @@ import { ValidationErrorsComponent } from '../shared/validation-errors/validatio
 @Component({
      selector: 'app-permissioned-domain',
      standalone: true,
-     imports: [CommonModule, FormsModule, LucideAngularModule, ButtonTooltipComponent, ValidationErrorsComponent, OverlayModule, TransactionPreviewComponent, TransactionOptionsComponent, ExecutionTimeDisplayComponent, TabMenuWithInfoComponent, WarningMessageComponent, PermissionDomainDeleteFormComponent, PermissionDomainSetFormComponent],
+     imports: [A11yModule, CommonModule, FormsModule, LucideAngularModule, ButtonTooltipComponent, ValidationErrorsComponent, OverlayModule, TransactionPreviewComponent, TransactionOptionsComponent, ExecutionTimeDisplayComponent, WarningMessageComponent, PermissionDomainDeleteFormComponent, PermissionDomainSetFormComponent],
      templateUrl: './permissioned-domain.component.html',
-     styleUrl: './permissioned-domain.component.css',
      changeDetection: ChangeDetectionStrategy.OnPush,
 })
 export class PermissionedDomainComponent extends WalletDestinationBase implements OnInit, OnDestroy {
@@ -72,6 +71,9 @@ export class PermissionedDomainComponent extends WalletDestinationBase implement
      canSetPermissionDomainForm = signal(false);
      activeTabForRequirements = computed(() => this.permissionedDomainViewModelService.activeTab());
      readonly summaryExpanded = signal<boolean>(false);
+     readonly domainDrawerOpen = signal(false);
+     private domainReturnFocus: HTMLElement | null = null;
+     private domainBodyOverflow: string | null = null;
 
      constructor(walletManager: WalletManagerService, transactionUiService: TransactionUiService, transactionDropdownService: TransactionDropdownService, walletDataService: WalletDataService, txEnvironmentService: TxEnvironmentService, copyUtilService: CopyUtilService, toastService: ToastService, acccountDataService: AcccountDataService, route: ActivatedRoute, storageService: StorageService) {
           super(walletManager, transactionUiService, transactionDropdownService, walletDataService, txEnvironmentService, copyUtilService, toastService, acccountDataService, route, storageService);
@@ -96,6 +98,7 @@ export class PermissionedDomainComponent extends WalletDestinationBase implement
 
      ngOnDestroy(): void {
           this.rightPanelService.clearPanel();
+          if (typeof document !== 'undefined' && this.domainBodyOverflow !== null) document.body.style.overflow = this.domainBodyOverflow;
      }
 
      private readonly updateRightPanelEffect = effect(() => {
@@ -125,6 +128,59 @@ export class PermissionedDomainComponent extends WalletDestinationBase implement
           this.permissionedDomainViewModelService.activeTab.set(tab as PermissionDomainActionTypes);
           this.clearInputFields();
           if (this.hasWallets()) await this.getPermissionedDomainForAccount();
+     }
+
+     openDomainOperation(tab: string, domain?: any, mode: 'create' | 'update' = 'create'): void {
+          if (!PERMISSION_DOMAIN_TAB.includes(tab as any)) return;
+          this.validationErrors.set([]);
+          this.permissionedDomainViewModelService.activeTab.set(tab as PermissionDomainActionTypes);
+          this.clearInputFields();
+          this.txUiService.clearTxResultsHash();
+          this.txUiService.clearMessages();
+          this.clearExecutionTime();
+          if (domain) {
+               if (tab === 'setPermissionedDomain') this.permissionedDomainStoreService.setField('domainMode', 'update');
+               this.selectPermissionedDomainFromList(domain);
+          } else if (tab === 'setPermissionedDomain') {
+               this.permissionedDomainStoreService.setField('domainMode', mode);
+          }
+          this.openDomainDrawer();
+          if (this.hasWallets() && !domain) void this.getPermissionedDomainForAccount(false);
+     }
+
+     openDomainDrawer(): void {
+          if (typeof document !== 'undefined' && !this.domainDrawerOpen()) {
+               this.domainReturnFocus = document.activeElement instanceof HTMLElement ? document.activeElement : null;
+               this.domainBodyOverflow = document.body.style.overflow;
+               document.body.style.overflow = 'hidden';
+          }
+          this.domainDrawerOpen.set(true);
+     }
+
+     closeDomainDrawer(): void {
+          if (this.txUiService.transactionReviewActive() || !this.isIdle()) return;
+          this.domainDrawerOpen.set(false);
+          if (typeof document !== 'undefined' && this.domainBodyOverflow !== null) {
+               document.body.style.overflow = this.domainBodyOverflow;
+               this.domainBodyOverflow = null;
+          }
+          const target = this.domainReturnFocus;
+          this.domainReturnFocus = null;
+          setTimeout(() => target?.isConnected && target.focus(), 0);
+     }
+
+     operationTitle(): string {
+          if (this.permissionedDomainViewModelService.activeTab() === 'setPermissionedDomain' && this.permissionedDomainStoreService.domainMode() === 'update') {
+               return 'Update Permissioned Domain';
+          }
+          return this.tabMeta[this.permissionedDomainViewModelService.activeTab()]?.title || 'Permissioned Domain Transaction';
+     }
+
+     operationDescription(): string {
+          if (this.permissionedDomainViewModelService.activeTab() === 'setPermissionedDomain' && this.permissionedDomainStoreService.domainMode() === 'update') {
+               return 'Replace the accepted credentials for an existing Permissioned Domain.';
+          }
+          return this.tabMeta[this.permissionedDomainViewModelService.activeTab()]?.desc || 'Configure this permissioned domain operation.';
      }
 
      public canPerformAction = computed(() => {

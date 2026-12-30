@@ -103,6 +103,39 @@ input[type="radio"] {
      margin-top: 159px;
 }
 
+@media (min-width: 768px) {
+     .credential-adder > .grid {
+          grid-template-columns: minmax(0, 1fr) minmax(0, 1fr) 130px;
+          column-gap: 14px;
+     }
+
+     .credential-adder > .grid > :nth-child(1),
+     .credential-adder > .grid > :nth-child(2),
+     .credential-adder > .grid > :nth-child(3) {
+          grid-column: auto;
+          min-width: 0;
+     }
+
+     .credential-adder > .grid > :nth-child(1) .paragraph-helper,
+     .credential-adder > .grid > :nth-child(2) .paragraph-helper {
+          min-height: 39px;
+     }
+
+     .credential-adder > .grid > :nth-child(3) {
+          align-self: end;
+          padding-top: 0;
+     }
+
+     .credential-adder > .grid > :nth-child(3) > button {
+          width: 100%;
+          height: 46px;
+     }
+
+     :host ::ng-deep .credential-adder > .grid > :nth-child(1) app-select-search-dropdown input {
+          height: 46px;
+     }
+}
+
 :host ::ng-deep .status-count {
      padding-top: 6px;
 }

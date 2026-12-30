@@ -1,14 +1,20 @@
-<div class="page-content">
-     <header class="fund-wallets-header">
-          <div class="fund-wallets-heading">
-               <ng-icon name="heroPaperAirplane" size="24" class="section-heading-icon-green" aria-hidden="true"></ng-icon>
-               <h2>Fund Wallets</h2>
+<section class="workspace-page workspace-page--natural" aria-label="Fund Test Wallets workspace">
+     <div class="workspace-page__heading">
+          <div>
+               <span class="workspace-page__eyebrow">ADVANCED / TEST WALLETS</span>
+               <h1>Fund Test Wallets</h1>
+               <p>Create funded test wallets and deliver them to the selected recipients.</p>
           </div>
-          <p class="fund-wallets-subtitle">Run wallet funding script with the arguments below.</p>
-     </header>
+     </div>
+     <div class="workspace-page__stats">
+          <div><span>Network</span><strong class="workspace-page__small">{{ networkPreset }}</strong></div>
+          <div><span>Wallets per Recipient</span><strong>{{ numberOfWallets }}</strong></div>
+          <div><span>Recipients</span><strong>{{ recipients.length }}</strong></div>
+     </div>
 
      <div class="card-stack card-stack--flush card-stack--divided">
-          <section class="fund-wallets-page card-section card-section--divided stack" style="padding-left: 20px !important; padding-right: 20px !important">
+          <div class="workspace-page__section-heading"><h2>Funding configuration</h2><span>Network, wallet count, concurrency, and recipient addresses</span></div>
+          <section class="workspace-page__surface fund-wallets-page card-section card-section--divided stack">
                <fieldset class="fund-wallets-fieldset" [disabled]="running()">
                     <div class="fund-wallets-grid">
                          <!-- Row 1: Network + custom URL -->
@@ -136,4 +142,4 @@
                }
           </div>
      </div>
-</div>
+</section>

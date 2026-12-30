@@ -1,6 +1,7 @@
 import { OverlayModule } from '@angular/cdk/overlay';
+import { A11yModule } from '@angular/cdk/a11y';
 import { CommonModule } from '@angular/common';
-import { ChangeDetectionStrategy, Component, OnInit, computed, effect, inject, signal } from '@angular/core';
+import { ChangeDetectionStrategy, Component, OnDestroy, OnInit, computed, effect, inject, signal } from '@angular/core';
 import { FormsModule } from '@angular/forms';
 import { LucideAngularModule } from 'lucide-angular';
 import { DownloadUtilService } from '../../services/utils/download-util/download-util.service';
@@ -21,7 +22,6 @@ import { XrplTransactionService } from '../../services/xrpl-transactions/xrpl-tr
 import { ActivatedRoute, RouterModule } from '@angular/router';
 import { WalletDestinationBase } from '../../services/wallets/walletDestinationBase';
 import { ExecutionTimeDisplayComponent } from '../shared/ui-components/execution-time/execution-time.component';
-import { TabMenuWithInfoComponent } from '../shared/ui-components/tab-with-menu/tab-with-info.component';
 import { WarningMessageComponent } from '../shared/ui-components/warning-message/warning-message.component';
 import { ACCOUNT_DELETE_TAB_META, ACCOUNT_DELETE_TABS } from './constants/account-delete.ui';
 import { AccountDeleteOrchestratorService } from '../../services/account-delete/account-delete-orchestrator/account-delete-orchestrator.service';
@@ -39,16 +39,17 @@ import { DialogService } from '../../services/shared/dialog/dialog.service';
 import { TransactionOptionsComponent } from '../shared/transaction-options/transaction-options.component';
 import { ButtonTooltipComponent } from '../shared/button-tooltip/button-tooltip.component';
 import { ValidationErrorsComponent } from '../shared/validation-errors/validation-errors.component';
+import { FieldHelperComponent } from '../shared/field-helper/field-helper.component';
+import { TransactionOptionsSectionComponent } from '../shared/transaction-options-section/transaction-options-section.component';
 
 @Component({
      selector: 'app-account-delete',
      standalone: true,
-     imports: [CommonModule, FormsModule, LucideAngularModule, OverlayModule, TransactionPreviewComponent, RouterModule, ExecutionTimeDisplayComponent, TabMenuWithInfoComponent, WarningMessageComponent, AccountDeleteFormComponent, TransactionOptionsComponent, ButtonTooltipComponent, ValidationErrorsComponent],
+     imports: [A11yModule, CommonModule, FormsModule, LucideAngularModule, OverlayModule, TransactionPreviewComponent, RouterModule, ExecutionTimeDisplayComponent, WarningMessageComponent, AccountDeleteFormComponent, TransactionOptionsComponent, TransactionOptionsSectionComponent, FieldHelperComponent, ButtonTooltipComponent, ValidationErrorsComponent],
      templateUrl: './account-delete.component.html',
-     styleUrl: './account-delete.component.css',
      changeDetection: ChangeDetectionStrategy.OnPush,
 })
-export class AccountDeleteComponent extends WalletDestinationBase implements OnInit {
+export class AccountDeleteComponent extends WalletDestinationBase implements OnInit, OnDestroy {
      public readonly connectionGuard = inject(ConnectionGuardService);
      public readonly walletManagerService = inject(WalletManagerService);
      public readonly downloadUtilService = inject(DownloadUtilService);
@@ -66,6 +67,11 @@ export class AccountDeleteComponent extends WalletDestinationBase implements OnI
      readonly isDestinationValid = signal(false);
      readonly optionsHasError = signal(false);
      readonly optionsErrors = signal<string[]>([]);
+     readonly deleteDrawerOpen = signal(false);
+     readonly showOptionalFieldsHelper = signal(false);
+     readonly optionalFieldsHelperItems = AppConstants.OPTIONAL_FIELDS_HELPER_ITEMS;
+     private deleteReturnFocus: HTMLElement | null = null;
+     private deleteBodyOverflow: string | null = null;
 
      readonly canDeleteWallet = computed(() => {
           const eligibility = this.deleteAccountViewModelService.eligibility?.() ?? null;
@@ -127,6 +133,7 @@ export class AccountDeleteComponent extends WalletDestinationBase implements OnI
           this.deleteAccountStoreService.setField('savedTxJson', []);
           this.deleteAccountStoreService.setField('savedTxResult', []);
           this.txUiService.clearTxResultsHash();
+          if (typeof document !== 'undefined' && this.deleteBodyOverflow !== null) document.body.style.overflow = this.deleteBodyOverflow;
      }
 
      private readonly updateRightPanelEffect = effect(() => {
@@ -158,6 +165,41 @@ export class AccountDeleteComponent extends WalletDestinationBase implements OnI
           this.clearInputFields();
           this.txUiService.clearAllOptionsAndMessages();
           if (this.hasWallets()) await this.getAccountDetails(true);
+     }
+
+     openDeleteAccountOperation(): void {
+          this.deleteAccountViewModelService.activeTab.set('deleteAccount');
+          this.clearInputFields();
+          this.txUiService.clearTxResultsHash();
+          this.txUiService.clearMessages();
+          this.clearExecutionTime();
+          this.openDeleteDrawer();
+          if (this.hasWallets()) void this.getAccountDetails(false);
+     }
+
+     openDeleteDrawer(): void {
+          if (typeof document !== 'undefined' && !this.deleteDrawerOpen()) {
+               this.deleteReturnFocus = document.activeElement instanceof HTMLElement ? document.activeElement : null;
+               this.deleteBodyOverflow = document.body.style.overflow;
+               document.body.style.overflow = 'hidden';
+          }
+          this.deleteDrawerOpen.set(true);
+     }
+
+     closeDeleteDrawer(): void {
+          if (this.txUiService.transactionReviewActive() || !this.isIdle()) return;
+          this.deleteDrawerOpen.set(false);
+          if (typeof document !== 'undefined' && this.deleteBodyOverflow !== null) {
+               document.body.style.overflow = this.deleteBodyOverflow;
+               this.deleteBodyOverflow = null;
+          }
+          const target = this.deleteReturnFocus;
+          this.deleteReturnFocus = null;
+          setTimeout(() => target?.isConnected && target.focus(), 0);
+     }
+
+     toggleOptionalFieldsHelper(): void {
+          this.showOptionalFieldsHelper.update(value => !value);
      }
 
      async getAccountDetails(forceRefresh = false): Promise<void> {

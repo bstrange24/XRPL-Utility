@@ -239,8 +239,24 @@ export class AppComponent extends WalletDestinationBase implements OnInit {
           this.txUiService.clearMessages();
           this.txUiService.resetCurrentStepToIdle();
           queueMicrotask(() => {
-               button.click();
-               if (this.replayingTransactionButton === button) this.replayingTransactionButton = null;
+               try {
+                    if (!button.isConnected || button.disabled) {
+                         this.txUiService.reportTransactionReviewFailure('The transaction action is no longer available. Return to configuration, verify the form, and try again.');
+                         return;
+                    }
+                    // The Vault drawer is a separate modal surface. Replay its confirmed
+                    // action directly so another click interceptor cannot swallow it.
+                    if (button.dataset['vaultConfirmedAction'] === 'true') {
+                         button.dispatchEvent(new Event('vault-confirmed-submit', { bubbles: true }));
+                    } else {
+                         button.click();
+                    }
+               } catch (error) {
+                    console.error('Confirmed transaction action failed:', error);
+                    this.txUiService.reportTransactionReviewFailure(error instanceof Error ? error.message : 'Unable to invoke the transaction action.');
+               } finally {
+                    if (this.replayingTransactionButton === button) this.replayingTransactionButton = null;
+               }
           });
      }
 
@@ -308,7 +324,7 @@ export class AppComponent extends WalletDestinationBase implements OnInit {
           if (this.transactionReviewOpen()) return;
 
           const action = (button.textContent || 'Submit transaction').replace(/\s+/g, ' ').trim();
-          if (/^clear\b|run create liquidity|verify credentials?|run fund wallets|generate wallet|refresh all wallets|generate from family seed|generate from mnemonic|generate from secret numbers|remove custom wallet|derive wallet from secret numbers|derive wallet from mnemonic|derive wallet from family seed|^generate condition$|^generate claim signature$/i.test(action)) return;
+          if (/^clear\b|run create liquidity|verify credentials?|signed transaction|run fund wallets|generate wallet|refresh all wallets|generate from family seed|generate from mnemonic|generate from secret numbers|remove custom wallet|derive wallet from secret numbers|derive wallet from mnemonic|derive wallet from family seed|^generate condition$|^generate claim signature$/i.test(action)) return;
 
           event.preventDefault();
           event.stopPropagation();
@@ -357,7 +373,7 @@ export class AppComponent extends WalletDestinationBase implements OnInit {
 
                fields.push({
                     label: `Credential ${index + 1}`,
-                    value: `Issuer: ${issuer} · Type: ${credentialType}`,
+                    value: `Issuer: ${issuer} Â· Type: ${credentialType}`,
                });
           });
 
@@ -587,7 +603,7 @@ export class AppComponent extends WalletDestinationBase implements OnInit {
                const rect = toggle.getBoundingClientRect();
                const viewportPadding = 16;
                const overlayWidth = Math.min(420, window.innerWidth - viewportPadding * 2);
-               const preferredLeft = rect.right - overlayWidth;
+               const preferredLeft = rect.left;
                const maxLeft = window.innerWidth - overlayWidth - viewportPadding;
                this.desktopOverlayLeft.set(Math.round(Math.max(viewportPadding, Math.min(preferredLeft, maxLeft))));
                this.desktopOverlayTop.set(Math.round(rect.bottom + 4));
@@ -1311,7 +1327,7 @@ export class AppComponent extends WalletDestinationBase implements OnInit {
           const config = configs[key];
           if (config) {
                return [
-                    { title: `${tabLabel} — Execution Steps`, body: `Complete this workflow on the ${pageLabel} page with the selected account.` },
+                    { title: `${tabLabel} â€” Execution Steps`, body: `Complete this workflow on the ${pageLabel} page with the selected account.` },
                     { title: 'Step One: Configure the operation', body: config.configure },
                     { title: 'Step Two: Review transaction details', body: config.review },
                     { title: 'Step Three: Submit or simulate', body: config.submit },
@@ -1373,7 +1389,7 @@ export class AppComponent extends WalletDestinationBase implements OnInit {
           const routeConfig = routeDefaults[route];
           if (routeConfig) {
                return [
-                    { title: `${tabLabel || pageLabel} — Execution Steps`, body: `Complete this workflow on the ${pageLabel} page with the selected account.` },
+                    { title: `${tabLabel || pageLabel} â€” Execution Steps`, body: `Complete this workflow on the ${pageLabel} page with the selected account.` },
                     { title: 'Step One: Configure the operation', body: routeConfig.configure },
                     { title: 'Step Two: Review transaction details', body: routeConfig.review },
                     { title: 'Step Three: Submit or complete the action', body: routeConfig.submit },
@@ -1441,7 +1457,7 @@ export class AppComponent extends WalletDestinationBase implements OnInit {
           const tabRouteConfig = routeTabDefaults[route];
           if (tabRouteConfig) {
                return [
-                    { title: `${tabLabel} — Execution Steps`, body: `Complete this workflow on the ${pageLabel} page with the selected account.` },
+                    { title: `${tabLabel} â€” Execution Steps`, body: `Complete this workflow on the ${pageLabel} page with the selected account.` },
                     { title: 'Step One: Configure the operation', body: tabRouteConfig.configure },
                     { title: 'Step Two: Review transaction details', body: tabRouteConfig.review },
                     { title: 'Step Three: Submit or complete the action', body: tabRouteConfig.submit },
@@ -1450,7 +1466,7 @@ export class AppComponent extends WalletDestinationBase implements OnInit {
           }
 
           return [
-               { title: `${tabLabel} — Execution Steps`, body: `Complete this workflow on the ${pageLabel} page with the selected account.` },
+               { title: `${tabLabel} â€” Execution Steps`, body: `Complete this workflow on the ${pageLabel} page with the selected account.` },
                { title: 'Step One: Configure the operation', body: `Select the ${tabLabel} tab and enter all required fields shown for this operation. Confirm the selected wallet is the account that will submit or authorize the transaction.` },
                { title: 'Step Two: Review transaction details', body: `Review the ${tabLabel} preview. Confirm account addresses, asset or object identifiers, amounts, flags, expiration values, fees, and any destination or signer fields.` },
                { title: 'Step Three: Submit or simulate', body: `Enable Simulate to test ${tabLabel}, review the response, then select the page action button when ready to submit. A multi-sign or sponsored flow may require additional signatures.` },

@@ -18,12 +18,12 @@ import { XrplDateService } from '../../../../core/xrpl-date.service';
 import { PermissionedDomainStoreService } from '../../../../services/permissioned-domain/permissioned-domain-store/permissioned-domain-store.service';
 import { DomainIdValidatorService } from '../../../../services/shared/validators/domain-id-validator/domain-id-validator.service';
 import { TransactionUiService } from '../../../../services/transaction-ui/transaction-ui.service';
-import { TransactionOptionsSectionComponent } from '../../../shared/transaction-options-section/transaction-options-section.component';
+import { FieldHelpComponent } from '../../../shared/field-help/field-help.component';
 
 @Component({
      selector: 'app-lending-broker-set',
      standalone: true,
-     imports: [CommonModule, FormsModule, FieldHelperComponent, LucideAngularModule, NgIcon, SelectSearchDropdownComponent, TransactionOptionsSectionComponent],
+     imports: [CommonModule, FormsModule, FieldHelperComponent, FieldHelpComponent, LucideAngularModule, NgIcon, SelectSearchDropdownComponent],
      templateUrl: './lending-broker-set.component.html',
      styleUrl: './lending-broker-set.component.css',
      changeDetection: ChangeDetectionStrategy.OnPush,
@@ -51,7 +51,6 @@ export class LendingBrokerSetComponent {
      readonly vaultIdHelperItems = AppConstants.LOAN_BROKER_VAULT_ID_HELPER_ITEMS || [];
      readonly brokerIdHelperItems = AppConstants.LOAN_BROKER_ID_HELPER_ITEMS || [];
      readonly dataHelperItems = AppConstants.LOAN_BROKER_DATA_HELPER_ITEMS || [];
-     readonly optionalFieldsHelperItems = AppConstants.OPTIONAL_FIELDS_HELPER_ITEMS || [];
 
      // === TOUCHED/DIRTY STATE TRACKING ===
      private isVaultIdTouched = signal(false);
@@ -99,7 +98,6 @@ export class LendingBrokerSetComponent {
      showDomainIdHelper = signal(false);
      readonly showOptionalFields = signal(false);
      readonly domainIdHelperItems = AppConstants.DOMAIN_ID_HELPER_ITEMS;
-     showOptionalFieldsHelper = signal(false);
      permissionedDomainItems = input<SelectItem[]>([]);
      selectedPermissionedDomainItem = computed(() => {
           const domainId = this.permissionedDomainStoreService.domainId();
@@ -517,10 +515,6 @@ export class LendingBrokerSetComponent {
 
      onPermissionedDomainSelected(item: SelectItem | null): void {
           this.permissionedDomainStoreService.setField('domainId', item?.id ?? '');
-     }
-
-     toggleOptionalFieldsHelper() {
-          this.showOptionalFieldsHelper.set(!this.showOptionalFieldsHelper());
      }
 
      onOptionsValidationChange(validation: { hasError: boolean; message: string; errors: string[] }) {

@@ -58,7 +58,8 @@ export class AccountMetadataComponent {
 
      // === Helper Constants ===
      readonly nftMinterHelperItems = AppConstants.NFT_MINTER_HELPER_ITEMS;
-     readonly transferSettingsHelperItems = AppConstants.TRANSFER_SETTINGS_HELPER_ITEMS;
+     readonly transferRateHelperItems = ['Set the percentage fee applied when this account&apos;s issued currencies are transferred.', 'Use 0 for no transfer fee. The supported display range is 0 through 100.'];
+     readonly tickSizeHelperItems = ['Tick Size controls the number of significant digits used for order prices.', 'Enter a whole number from 3 through 15.'];
      readonly domainHelperItems = AppConstants.DOMAIN_HELPER_ITEMS;
      readonly messageKeyHelperItems = AppConstants.MESSAGE_KEY_HELPER_ITEMS;
 
@@ -71,7 +72,8 @@ export class AccountMetadataComponent {
 
      // UI State
      showNftMinterHelper = signal(false);
-     showTransferSettingsHelper = signal(false);
+     showTransferRateHelper = signal(false);
+     showTickSizeHelper = signal(false);
      showDomainHelper = signal(false);
      showMessageKeyHelper = signal(false);
 
@@ -266,8 +268,12 @@ export class AccountMetadataComponent {
           this.showNftMinterHelper.set(!this.showNftMinterHelper());
      }
 
-     toggleTransferSettingsHelper() {
-          this.showTransferSettingsHelper.set(!this.showTransferSettingsHelper());
+     toggleTransferRateHelper() {
+          this.showTransferRateHelper.update(value => !value);
+     }
+
+     toggleTickSizeHelper() {
+          this.showTickSizeHelper.update(value => !value);
      }
 
      toggleDomainHelper() {

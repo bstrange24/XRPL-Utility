@@ -3,6 +3,7 @@ import { CommonModule } from '@angular/common';
 import { FormsModule } from '@angular/forms';
 import { LucideAngularModule } from 'lucide-angular';
 import { OverlayModule } from '@angular/cdk/overlay';
+import { A11yModule } from '@angular/cdk/a11y';
 import { AppConstants } from '../../core/app.constants';
 import { StorageService } from '../../services/shared/local-storage/storage.service';
 import { TransactionUiService } from '../../services/transaction-ui/transaction-ui.service';
@@ -21,7 +22,6 @@ import { AccountConfiguratorStoreService } from '../../services/account-configur
 import { CurrencyStoreService } from '../../services/currency/currency-store/currency-store.service';
 import { WalletDestinationBase } from '../../services/wallets/walletDestinationBase';
 import { ExecutionTimeDisplayComponent } from '../shared/ui-components/execution-time/execution-time.component';
-import { TabMenuWithInfoComponent } from '../shared/ui-components/tab-with-menu/tab-with-info.component';
 import { WarningMessageComponent } from '../shared/ui-components/warning-message/warning-message.component';
 import { NftOffersTransactionViewModelService } from '../../services/nft/nft-offers-transaction-view-model/nft-offers-transaction-view-model.service';
 import { NFT_OFFERS_TAB_META, NFT_OFFERS_TABS } from './constants/nft-offers.ui';
@@ -49,9 +49,8 @@ import { ValidationErrorsComponent } from '../shared/validation-errors/validatio
 @Component({
      selector: 'app-nft-offers',
      standalone: true,
-     imports: [CommonModule, FormsModule, ButtonTooltipComponent, LucideAngularModule, OverlayModule, TransactionOptionsComponent, ExecutionTimeDisplayComponent, TabMenuWithInfoComponent, WarningMessageComponent, TransactionPreviewComponent, NftSellComponent, NftBuyComponent, NftCancelOffersComponent, ValidationErrorsComponent],
+     imports: [A11yModule, CommonModule, FormsModule, ButtonTooltipComponent, LucideAngularModule, OverlayModule, TransactionOptionsComponent, ExecutionTimeDisplayComponent, WarningMessageComponent, TransactionPreviewComponent, NftSellComponent, NftBuyComponent, NftCancelOffersComponent, ValidationErrorsComponent],
      templateUrl: './nft-offers.component.html',
-     styleUrl: './nft-offers.component.css',
      changeDetection: ChangeDetectionStrategy.OnPush,
 })
 export class NftOffersComponent extends WalletDestinationBase implements OnInit {
@@ -92,6 +91,53 @@ export class NftOffersComponent extends WalletDestinationBase implements OnInit 
 
      activeTabForRequirements = computed(() => this.nftOffersTransactionViewModelService.activeTab());
      readonly summaryExpanded = signal<boolean>(false);
+     readonly offerDrawerOpen = signal(false);
+     private offerReturnFocus: HTMLElement | null = null;
+     private offerBodyOverflow: string | null = null;
+
+     availableNftOffers = computed(() => [
+          ...this.nftCreateStoreService.existingSellOffers().map(offer => ({ ...offer, offerKind: 'sell' as const })),
+          ...this.nftCreateStoreService.existingBuyOffers().map(offer => ({ ...offer, offerKind: 'buy' as const })),
+     ]);
+
+     public async openOfferOperation(tab: string, offer?: any): Promise<void> {
+          if (!this.prepareOfferTab(tab)) return;
+          this.txUiService.clearTxResultsHash();
+          this.txUiService.clearMessages();
+          this.clearExecutionTime();
+          if (offer) this.onNftOfferSelectedFromSummary(offer);
+          this.openOfferDrawer();
+          if (this.hasWallets()) void this.getNFTOffers(false);
+     }
+
+     public openOfferDrawer(): void {
+          if (typeof document !== 'undefined' && !this.offerDrawerOpen()) {
+               this.offerReturnFocus = document.activeElement instanceof HTMLElement ? document.activeElement : null;
+               this.offerBodyOverflow = document.body.style.overflow;
+               document.body.style.overflow = 'hidden';
+          }
+          this.offerDrawerOpen.set(true);
+     }
+
+     public closeOfferDrawer(): void {
+          if (this.txUiService.transactionReviewActive() || !this.isIdle()) return;
+          this.offerDrawerOpen.set(false);
+          if (typeof document !== 'undefined' && this.offerBodyOverflow !== null) {
+               document.body.style.overflow = this.offerBodyOverflow;
+               this.offerBodyOverflow = null;
+          }
+          const target = this.offerReturnFocus;
+          this.offerReturnFocus = null;
+          setTimeout(() => target?.isConnected && target.focus(), 0);
+     }
+
+     operationTitle(): string {
+          return this.tabMeta[this.nftOffersTransactionViewModelService.activeTab()]?.title || 'NFT Offer Transaction';
+     }
+
+     operationDescription(): string {
+          return this.tabMeta[this.nftOffersTransactionViewModelService.activeTab()]?.desc || 'Configure this NFT offer transaction.';
+     }
 
      ngOnInit(): void {
           this.applyTabFromQueryParam(this.route, NFT_OFFERS_TAB, tab => this.setTab(tab));
@@ -109,6 +155,7 @@ export class NftOffersComponent extends WalletDestinationBase implements OnInit 
 
      ngOnDestroy(): void {
           this.rightPanelService.clearPanel();
+          if (typeof document !== 'undefined' && this.offerBodyOverflow !== null) document.body.style.overflow = this.offerBodyOverflow;
      }
 
      private readonly updateRightPanelEffect = effect(() => {
@@ -215,11 +262,17 @@ export class NftOffersComponent extends WalletDestinationBase implements OnInit 
           this.getNFTOffers(true);
      }
 
-     async setTab(tab: string): Promise<void> {
-          if (!NFT_OFFERS_TAB.includes(tab as any)) return;
+     private prepareOfferTab(tab: string): boolean {
+          if (!NFT_OFFERS_TAB.includes(tab as any)) return false;
           this.nftOffersTransactionViewModelService.activeTab.set(tab as NftOfferActionTypes);
           this.clearInputFields();
+          return true;
+     }
+
+     async setTab(tab: string): Promise<boolean> {
+          if (!this.prepareOfferTab(tab)) return false;
           if (this.hasWallets()) await this.getNFTOffers(false);
+          return true;
      }
 
      async getNFTOffers(forceRefresh = false): Promise<void> {

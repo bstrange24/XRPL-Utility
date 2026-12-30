@@ -58,3 +58,16 @@
 :host-context(.dark) .helper-text-ul {
      color: #cbd5e1;
 }
+
+@media (max-width: 767px) {
+     :host .field-helper-popover,
+     :host .field-helper-popover p,
+     :host .field-helper-popover ul,
+     :host .field-helper-popover li {
+          min-width: 0;
+          max-width: 100%;
+          white-space: normal;
+          overflow-wrap: anywhere;
+          word-break: break-word;
+     }
+}

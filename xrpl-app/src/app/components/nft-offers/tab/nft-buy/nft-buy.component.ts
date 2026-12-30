@@ -17,12 +17,13 @@ import { WalletManagerService } from '../../../../services/wallets/manager/walle
 import { XrplDateService } from '../../../../core/xrpl-date.service';
 import { CurrencyStoreService } from '../../../../services/currency/currency-store/currency-store.service';
 import { TrustlineStoreService } from '../../../../services/trustlines/trustline-store/trustline-store.service';
+import { FieldHelpComponent } from '../../../shared/field-help/field-help.component';
 import * as xrpl from 'xrpl';
 
 @Component({
      selector: 'app-nft-buy',
      standalone: true,
-     imports: [CommonModule, FormsModule, FocusBorderDirective, FieldHelperComponent, LucideAngularModule, NgIcon, InputIconsComponent, SelectSearchDropdownComponent],
+     imports: [CommonModule, FormsModule, FocusBorderDirective, FieldHelperComponent, FieldHelpComponent, LucideAngularModule, NgIcon, InputIconsComponent, SelectSearchDropdownComponent],
      templateUrl: './nft-buy.component.html',
      styleUrl: './nft-buy.component.css',
      changeDetection: ChangeDetectionStrategy.OnPush,

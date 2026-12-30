@@ -1,4 +1,5 @@
-import { Component, OnInit, inject, ChangeDetectionStrategy, effect, computed, signal, input, OnDestroy } from '@angular/core';
+import { Component, OnInit, inject, ChangeDetectionStrategy, effect, computed, signal, input, OnDestroy, ViewChild } from '@angular/core';
+import { A11yModule } from '@angular/cdk/a11y';
 import { CommonModule } from '@angular/common';
 import { FormsModule } from '@angular/forms';
 import { LucideAngularModule } from 'lucide-angular';
@@ -26,7 +27,6 @@ import { TrustlineStoreService } from '../../services/trustlines/trustline-store
 import { CurrencyStoreService } from '../../services/currency/currency-store/currency-store.service';
 import { MptUtilService } from '../../services/mpt/mpt-util/mpt-util.service';
 import { WarningMessageComponent } from '../shared/ui-components/warning-message/warning-message.component';
-import { TabMenuWithInfoComponent } from '../shared/ui-components/tab-with-menu/tab-with-info.component';
 import { WalletDestinationBase } from '../../services/wallets/walletDestinationBase';
 import { StorageService } from '../../services/shared/local-storage/storage.service';
 import { CHECK_TAB } from './constants/checks.constants';
@@ -50,16 +50,18 @@ import { RightPanelService } from '../../services/utils/right-panel/right-panel.
 import { ButtonTooltipComponent } from '../shared/button-tooltip/button-tooltip.component';
 import { PermissionedDomainStoreService } from '../../services/permissioned-domain/permissioned-domain-store/permissioned-domain-store.service';
 import { ValidationErrorsComponent } from '../shared/validation-errors/validation-errors.component';
+import { FieldHelperComponent } from '../shared/field-helper/field-helper.component';
+import { TransactionOptionsSectionComponent } from '../shared/transaction-options-section/transaction-options-section.component';
 
 @Component({
      selector: 'app-checks',
      standalone: true,
-     imports: [CommonModule, FormsModule, LucideAngularModule, ButtonTooltipComponent, OverlayModule, TransactionPreviewComponent, TransactionOptionsComponent, ExecutionTimeDisplayComponent, TabMenuWithInfoComponent, WarningMessageComponent, ChecksCreateComponent, ChecksCashComponent, ChecksCancelComponent, ValidationErrorsComponent],
+     imports: [A11yModule, CommonModule, FormsModule, LucideAngularModule, ButtonTooltipComponent, OverlayModule, TransactionPreviewComponent, TransactionOptionsComponent, TransactionOptionsSectionComponent, FieldHelperComponent, ExecutionTimeDisplayComponent, WarningMessageComponent, ChecksCreateComponent, ChecksCashComponent, ChecksCancelComponent, ValidationErrorsComponent],
      templateUrl: './checks.component.html',
-     styleUrl: './checks.component.css',
      changeDetection: ChangeDetectionStrategy.OnPush,
 })
 export class SendChecksComponent extends WalletDestinationBase implements OnInit, OnDestroy {
+     @ViewChild(ChecksCreateComponent) checksCreateComponent?: ChecksCreateComponent;
      public readonly connectionGuard = inject(ConnectionGuardService);
      public readonly walletManagerService = inject(WalletManagerService);
      public readonly downloadUtilService = inject(DownloadUtilService);
@@ -89,6 +91,15 @@ export class SendChecksComponent extends WalletDestinationBase implements OnInit
      public activeTabForRequirements = computed(() => this.checksTransactionViewModelService.activeTab());
      public lastIntendedDestination = signal<string>('');
      readonly summaryExpanded = signal<boolean>(false);
+     readonly checkDrawerOpen = signal(false);
+     private checkReturnFocus: HTMLElement | null = null;
+     private checkBodyOverflow: string | null = null;
+     readonly showOptionalFieldsHelper = signal(false);
+     readonly optionalFieldsHelperItems = AppConstants.OPTIONAL_FIELDS_HELPER_ITEMS;
+     readonly availableChecks = computed(() => {
+          const checks = [...this.checksStoreService.existingChecks(), ...this.checksStoreService.cashableChecks()];
+          return [...new Map(checks.map(check => [check.id || check.index, check])).values()];
+     });
 
      constructor(walletManager: WalletManagerService, transactionUiService: TransactionUiService, transactionDropdownService: TransactionDropdownService, walletDataService: WalletDataService, txEnvironmentService: TxEnvironmentService, copyUtilService: CopyUtilService, toastService: ToastService, acccountDataService: AcccountDataService, route: ActivatedRoute, storageService: StorageService) {
           super(walletManager, transactionUiService, transactionDropdownService, walletDataService, txEnvironmentService, copyUtilService, toastService, acccountDataService, route, storageService);
@@ -127,6 +138,7 @@ export class SendChecksComponent extends WalletDestinationBase implements OnInit
 
      ngOnDestroy(): void {
           this.rightPanelService.clearPanel();
+          if (typeof document !== 'undefined' && this.checkBodyOverflow !== null) document.body.style.overflow = this.checkBodyOverflow;
      }
 
      private readonly updateRightPanelEffect = effect(() => {
@@ -251,6 +263,54 @@ export class SendChecksComponent extends WalletDestinationBase implements OnInit
           }
           this.checksTransactionViewModelService.activeTab.set(tab as CheckActionTypes);
           this.clearInputFields();
+     }
+
+     async openCheckOperation(tab: string, check?: any): Promise<void> {
+          await this.setTab(tab);
+          this.txUiService.clearTxResultsHash();
+          this.txUiService.clearMessages();
+          this.clearExecutionTime();
+          if (check) {
+               this.checksStoreService.setField('checkIdField', check.id || check.index || '');
+               this.checksStoreService.setField('checkCreator', check.sender || check.Account || '');
+               this.checksStoreService.setField('amount', String(check.amount || check.SendMax || ''));
+               this.checksStoreService.setField('totalCheckAmount', String(check.amount || check.SendMax || ''));
+          }
+          this.openCheckDrawer();
+          if (this.hasWallets()) void this.getChecks(false);
+     }
+
+     openCheckDrawer(): void {
+          if (typeof document !== 'undefined' && !this.checkDrawerOpen()) {
+               this.checkReturnFocus = document.activeElement instanceof HTMLElement ? document.activeElement : null;
+               this.checkBodyOverflow = document.body.style.overflow;
+               document.body.style.overflow = 'hidden';
+          }
+          this.checkDrawerOpen.set(true);
+     }
+
+     closeCheckDrawer(): void {
+          if (this.txUiService.transactionReviewActive() || !this.isIdle()) return;
+          this.checkDrawerOpen.set(false);
+          if (typeof document !== 'undefined' && this.checkBodyOverflow !== null) {
+               document.body.style.overflow = this.checkBodyOverflow;
+               this.checkBodyOverflow = null;
+          }
+          const target = this.checkReturnFocus;
+          this.checkReturnFocus = null;
+          setTimeout(() => target?.isConnected && target.focus(), 0);
+     }
+
+     operationTitle(): string {
+          return this.tabMeta[this.checksTransactionViewModelService.activeTab()]?.title || 'Check Transaction';
+     }
+
+     operationDescription(): string {
+          return this.tabMeta[this.checksTransactionViewModelService.activeTab()]?.desc || 'Configure this check transaction.';
+     }
+
+     onOptionsValidationChange(validation: { hasError: boolean; message: string; errors: string[] }): void {
+          this.checksCreateComponent?.onOptionsValidationChange(validation);
      }
 
      async getChecks(forceRefresh = false): Promise<void> {
@@ -464,6 +524,10 @@ export class SendChecksComponent extends WalletDestinationBase implements OnInit
 
      toggleOptions(enabled: boolean): void {
           this.txUiService.wantsOptions.set(enabled);
+     }
+
+     toggleOptionalFieldsHelper(): void {
+          this.showOptionalFieldsHelper.update(value => !value);
      }
 
      toggleExpiration(enabled: boolean): void {

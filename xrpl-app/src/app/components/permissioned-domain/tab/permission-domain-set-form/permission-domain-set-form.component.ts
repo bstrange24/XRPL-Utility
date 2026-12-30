@@ -70,6 +70,8 @@ export class PermissionDomainSetFormComponent {
      isIssuerValid = signal(true);
      showIssuerHelper = signal(false);
      showCredentialTypeHelper = signal(false);
+     showUpdateDomainHelper = signal(false);
+     readonly updateDomainHelperItems = ['Updating an existing Permissioned Domain replaces its complete Accepted Credentials list.', 'Select the domain first, review the pre-populated credentials, then add or remove values as needed.'];
 
      private readonly optionsHasError = signal(false);
      private readonly optionsErrors = signal<string[]>([]);
@@ -460,6 +462,10 @@ export class PermissionDomainSetFormComponent {
 
      toggleCredentialTypeHelper() {
           this.showCredentialTypeHelper.set(!this.showCredentialTypeHelper());
+     }
+
+     toggleUpdateDomainHelper() {
+          this.showUpdateDomainHelper.update(value => !value);
      }
 
      getPendingCredential(): { issuer: string; credentialType: string } | null {

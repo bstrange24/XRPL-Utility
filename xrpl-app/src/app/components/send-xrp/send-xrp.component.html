@@ -1,77 +1,149 @@
-<!-- Get view -->
-@let view = sendXrpViewModelService;
-<!-- Get active tab -->
-@let tab = view.activeTab();
-
-<div class="page-content">
-     <div>
-          <!-- Menu / Tabs -->
-          <app-tab-menu-with-info [tabs]="[]" [active]="tab" [metaMap]="tabMeta" (activeChange)="setTab($event)"> </app-tab-menu-with-info>
-
-          <!-- Warning Message -->
-          @if (txUiService.warningMessage) {
-          <app-warning-message [warningMessage]="safeWarningMessage()"></app-warning-message>
-          }
-
-          <!-- Form -->
-          <form #theForm="ngForm">
-               <app-send-xrp-form
-                    #sendXrpForm
-                    [view]="view"
-                    [info]="view.infoData()"
-                    [destinationItems]="destinationItems()"
-                    [permissionedDomainItems]="permissionedDomainItems()"
-                    [currentAddress]="currentAddress()"
-                    [lastIntendedDestination]="lastIntendedDestination()"
-                    [selectedDestinationAddress]="selectedDestinationAddress()"
-                    [selectedDestinationItem]="selectedDestinationItem()"
-                    [destinationSearchQuery]="destinationSearchQuery()"
-                    [wantsOptions]="txUiService.wantsOptions()"
-                    [canSubmit]="canSubmit()"
-                    [tab]="tab"
-                    (performAction)="performAction()"
-                    (clearFields)="clearInputFields()"
-                    (searchQueryChange)="handleSearchQueryChange($event)"
-                    (destinationChange)="handleDestinationChange($event)"
-                    (toggleOptions)="txUiService.toggleOptions($event)"
-                    (canSendXrpChange)="handleCanSendXrpChange($event)"
-               >
-               </app-send-xrp-form>
-
-               <!-- Options -->
-               <app-transaction-options [showWhenTab]="['sendXrp']" [activeTab]="view.activeTab" [multiSigningEnabled]="accountConfiguratorStoreService.multiSigningEnabled()" [regularKeySigningEnabled]="accountConfiguratorStoreService.regularKeySigningEnabled()"> </app-transaction-options>
-
-               <div class="main-button-section">
-                    @if (sendXrpForm.hasUserInteracted() && sendXrpForm.hasValidationErrors()) {
-                    <app-validation-errors [errors]="sendXrpForm.validationErrorMessages()" title="Payment validation issues:" />
-                    }
-                    <!-- LEFT: primary action -->
-                    <app-button-tooltip [tooltipText]="submissionInProgress() ? 'Submitting XRP. Please wait.' : !connectionGuard.isConnectionReady() ? 'Waiting for XRPL connection.' : !canSendXrpFrom() ? 'Cannot send XRP at this time. Check for missing or invalid fields.' : !isIdle() ? 'Wallet is busy. Please wait.' : !hasWallets() ? 'No wallets available.' : ''">
-                         <button
-                              type="button"
-                              class="btn-green"
-                              (click)="canSendXrpFrom() && connectionGuard.isConnectionReady() && isIdle() && hasWallets() && !submissionInProgress() ? performAction() : null"
-                              [disabled]="submissionInProgress() || !connectionGuard.isConnectionReady() || !canSendXrpFrom() || !isIdle() || !hasWallets()"
-                              [class.opacity-50]="submissionInProgress() || !connectionGuard.isConnectionReady() || !canSendXrpFrom() || !isIdle() || !hasWallets()"
-                              [attr.aria-disabled]="submissionInProgress() || !connectionGuard.isConnectionReady() || !canSendXrpFrom() || !isIdle() || !hasWallets()"
-                         >
-                              {{ sendXrpUtilService.sendButtonLabel() }}
-                         </button>
-                    </app-button-tooltip>
-
-                    <!-- RIGHT: secondary / utility actions -->
-                    <div class="right-buttons">
-                         <button type="button" (click)="sendXrpForm.resetValidationState(); clearInputFields()" [disabled]="!isIdle() || !hasWallets()" class="btn-secondary">Clear All Fields</button>
-                    </div>
-               </div>
-
-               <!-- Execution Time -->
-               @if (executionTime()) {
-               <app-execution-time-display [time]="executionTime()"></app-execution-time-display>
-               }
-
-               <!-- Transaction Preview -->
-               <app-transaction-preview></app-transaction-preview>
-          </form>
+<!-- Shared Send XRP transaction workspace -->
+<section class="workspace-page" aria-label="Send XRP workspace">
+     <div class="workspace-page__heading">
+          <div>
+               <span class="workspace-page__eyebrow">PAYMENTS / SEND XRP</span>
+               <h1>Send XRP workspace</h1>
+               <p>Review wallet availability and open the validated XRP payment workspace.</p>
+          </div>
+          <button type="button" class="workspace-page__primary" (click)="openSendXrpOperation()">+ Send XRP</button>
      </div>
+     <div class="workspace-page__stats">
+          <div><span>Source Wallet</span><strong class="workspace-page__small">{{ currentWallet().name || 'No wallet selected' }}</strong></div>
+          <div><span>Spendable Balance</span><strong>{{ currentWallet().balance || '0' }} XRP</strong></div>
+          <div><span>Destination</span><strong class="workspace-page__small">{{ selectedDestinationAddress() || 'None selected' }}</strong></div>
+     </div>
+     <div class="workspace-page__section-heading">
+          <h2>Payment setup</h2>
+          <span>Native XRP uses the XRPL Payment transaction</span>
+     </div>
+     <div class="workspace-page__empty">
+          <strong>Ready to send XRP from the active wallet.</strong>
+          <p>Choose a destination and amount, add optional transaction fields, then review before signing.</p>
+          <button type="button" (click)="openSendXrpOperation()">Open Send XRP</button>
+     </div>
+     <!-- <div class="workspace-page__section-heading">
+          <h2>Quick action</h2>
+          <span>Open the existing validated payment form</span>
+     </div>
+     <div class="workspace-page__quick">
+          <button type="button" (click)="openSendXrpOperation()"><strong>Send XRP</strong><small>Send native XRP to another account</small></button>
+     </div> -->
+</section>
+@if (sendDrawerOpen()) {
+<div class="workspace-page__overlay" (click)="closeSendDrawer()">
+     <section class="workspace-page__drawer workspace-shell" [cdkTrapFocus]="!txUiService.transactionReviewActive()" [cdkTrapFocusAutoCapture]="true" role="dialog" aria-modal="true" aria-labelledby="send-xrp-drawer-title" (click)="$event.stopPropagation()" (keydown.escape)="closeSendDrawer()">
+          <header class="workspace-page__drawer-header workspace-shell__header">
+               <div>
+                    <span class="workspace-page__eyebrow">PAYMENTS / XRP TRANSACTION</span>
+                    <h2 id="send-xrp-drawer-title">Send XRP</h2>
+                    <p>Configure the transaction, then review it before submission.</p>
+                    <div class="workspace-shell__mobile-summary" aria-label="Transaction summary"><span>Send XRP</span><span [class.workspace-shell__status--ready]="canSendXrpFrom() && !submissionInProgress()">{{ canSendXrpFrom() && !submissionInProgress() ? 'Ready to review' : 'Complete required fields' }}</span></div>
+               </div>
+               <button type="button" class="workspace-page__drawer-close" cdkFocusInitial (click)="closeSendDrawer()" [disabled]="!isIdle() || submissionInProgress() || txUiService.transactionReviewActive()" aria-label="Close transaction workspace">Close ×</button>
+          </header>
+          <div class="workspace-page__drawer-body">
+               <div class="workspace-shell__columns">
+                    <div class="workspace-shell__form-column">
+                         <div class="page-content">
+                              <div>
+                                   @if (txUiService.warningMessage) { <app-warning-message [warningMessage]="safeWarningMessage()"></app-warning-message> }
+                                   <form #theForm="ngForm">
+                                        <div class="transaction-form-redesign">
+                                             <header class="transaction-form-redesign__intro">
+                                                  <span class="transaction-form-redesign__eyebrow">XRP / SEND PAYMENT</span>
+                                                  <h3>Send XRP</h3>
+                                                  <p>Send native XRP from the active wallet to a valid XRPL destination.</p>
+                                             </header>
+                                             <div class="transaction-form-redesign__section">
+                                                  <app-send-xrp-form
+                                                       #sendXrpForm
+                                                       [view]="sendXrpViewModelService"
+                                                       [info]="sendXrpViewModelService.infoData()"
+                                                       [destinationItems]="destinationItems()"
+                                                       [permissionedDomainItems]="permissionedDomainItems()"
+                                                       [currentAddress]="currentAddress()"
+                                                       [lastIntendedDestination]="lastIntendedDestination()"
+                                                       [selectedDestinationAddress]="selectedDestinationAddress()"
+                                                       [selectedDestinationItem]="selectedDestinationItem()"
+                                                       [destinationSearchQuery]="destinationSearchQuery()"
+                                                       [wantsOptions]="txUiService.wantsOptions()"
+                                                       [canSubmit]="canSubmit()"
+                                                       [tab]="'sendXrp'"
+                                                       (performAction)="performAction()"
+                                                       (clearFields)="clearInputFields()"
+                                                       (searchQueryChange)="handleSearchQueryChange($event)"
+                                                       (destinationChange)="handleDestinationChange($event)"
+                                                       (toggleOptions)="txUiService.toggleOptions($event)"
+                                                       (canSendXrpChange)="handleCanSendXrpChange($event)"
+                                                  ></app-send-xrp-form>
+                                             </div>
+                                        </div>
+                                        <div class="option-toggle-row">
+                                             <div class="options">
+                                                  <div class="option-toggle-label"><lucide-icon name="sliders-horizontal" [size]="18" class="option-toggle-icon" /><button type="button" class="text-sm font-medium text-emerald-600 hover:text-emerald-700" (click)="txUiService.toggleOptions(!txUiService.wantsOptions())">Include option fields in transaction</button></div>
+                                                  <button type="button" (click)="toggleOptionalFieldsHelper()" class="text-gray-400 hover:text-gray-600" title="Include option fields in transaction"><span class="inline-flex h-4 w-4 items-center justify-center rounded-full border text-[11px] font-semibold" aria-hidden="true">i</span></button>
+                                             </div>
+                                             <app-field-helper title="Optional Fields" [items]="optionalFieldsHelperItems" [show]="showOptionalFieldsHelper" />
+                                             @if (txUiService.wantsOptions()) {
+                                             <app-transaction-options-section [activeTab]="'sendXrp'" [permissionedDomainItems]="permissionedDomainItems()" (optionsValidationChange)="onOptionsValidationChange($event)"></app-transaction-options-section>
+                                             }
+                                        </div>
+                                        <app-transaction-options [showWhenTab]="['sendXrp']" [activeTab]="sendXrpViewModelService.activeTab" [multiSigningEnabled]="accountConfiguratorStoreService.multiSigningEnabled()" [regularKeySigningEnabled]="accountConfiguratorStoreService.regularKeySigningEnabled()"></app-transaction-options>
+                                        <div class="main-button-section">
+                                             @if (sendXrpForm.hasUserInteracted() && sendXrpForm.hasValidationErrors()) {
+                                             <app-validation-errors [errors]="sendXrpForm.validationErrorMessages()" title="Payment validation issues:" />
+                                             }
+                                             <app-button-tooltip [tooltipText]="submissionInProgress() ? 'Submitting XRP. Please wait.' : !connectionGuard.isConnectionReady() ? 'Waiting for XRPL connection.' : !canSendXrpFrom() ? 'Cannot send XRP at this time. Check for missing or invalid fields.' : !isIdle() ? 'Wallet is busy. Please wait.' : !hasWallets() ? 'No wallets available.' : ''">
+                                                  <button type="button" class="btn-green" (click)="canSendXrpFrom() && connectionGuard.isConnectionReady() && isIdle() && hasWallets() && !submissionInProgress() ? performAction() : null" [disabled]="submissionInProgress() || !connectionGuard.isConnectionReady() || !canSendXrpFrom() || !isIdle() || !hasWallets()" [class.opacity-50]="submissionInProgress() || !connectionGuard.isConnectionReady() || !canSendXrpFrom() || !isIdle() || !hasWallets()">
+                                                       {{ sendXrpUtilService.sendButtonLabel() }}
+                                                  </button>
+                                             </app-button-tooltip>
+                                             <div class="right-buttons"><button type="button" (click)="sendXrpForm.resetValidationState(); clearInputFields()" [disabled]="!isIdle() || !hasWallets()" class="btn-secondary">Clear All Fields</button></div>
+                                        </div>
+                                        @if (executionTime()) { <app-execution-time-display [time]="executionTime()"></app-execution-time-display> } @if (txUiService.txSignal().length > 0 || txUiService.txResultSignal().length > 0) { <app-transaction-preview></app-transaction-preview> }
+                                   </form>
+                              </div>
+                         </div>
+                    </div>
+                    <aside class="workspace-shell__context" aria-label="Transaction context">
+                         <div class="workspace-shell__context-heading">
+                              <span>TRANSACTION CONTEXT</span>
+                              <h3>Before you submit</h3>
+                         </div>
+                         <dl class="workspace-shell__facts">
+                              <div>
+                                   <dt>Operation</dt>
+                                   <dd>Send XRP</dd>
+                              </div>
+                              <div>
+                                   <dt>Source account</dt>
+                                   <dd class="workspace-shell__mono">{{ currentAddress() || 'No wallet selected' }}</dd>
+                              </div>
+                              <div>
+                                   <dt>Destination</dt>
+                                   <dd class="workspace-shell__mono">{{ selectedDestinationAddress() || 'Enter a destination' }}</dd>
+                              </div>
+                              <div>
+                                   <dt>Amount</dt>
+                                   <dd>{{ accountConfiguratorStoreService.amount() || 'Enter an amount' }}</dd>
+                              </div>
+                              <div>
+                                   <dt>Form status</dt>
+                                   <dd><span class="workspace-shell__status" [class.workspace-shell__status--ready]="canSendXrpFrom() && !submissionInProgress()">{{ canSendXrpFrom() && !submissionInProgress() ? 'Ready to review' : 'Complete required fields' }}</span></dd>
+                              </div>
+                         </dl>
+                         <div class="workspace-shell__guidance">
+                              <strong>Review comes next</strong>
+                              <p>The existing transaction-review dialog will confirm values before signing and submission.</p>
+                         </div>
+                         <div class="workspace-shell__guidance workspace-shell__guidance--caution">
+                              <strong>Check before continuing</strong>
+                              <p>Verify the source wallet, destination, amount, destination tag, fees, and any advanced options.</p>
+                         </div>
+                    </aside>
+               </div>
+          </div>
+     </section>
 </div>
+}

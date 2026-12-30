@@ -17,6 +17,7 @@ import { LucideAngularModule } from 'lucide-angular';
 import { InputIconsComponent } from '../../../shared/input-icons/input-icons.component';
 import { TransactionUiService } from '../../../../services/transaction-ui/transaction-ui.service';
 import { TransactionOptionsSectionComponent } from '../../../shared/transaction-options-section/transaction-options-section.component';
+import { FieldHelpComponent } from '../../../shared/field-help/field-help.component';
 
 export type ConfidentialMptOperation = 'convert' | 'send' | 'mergeInbox' | 'convertBack' | 'clawback';
 
@@ -30,7 +31,7 @@ export interface ConfidentialMptRequest {
 @Component({
      selector: 'app-mpt-confidential',
      standalone: true,
-     imports: [CommonModule, FormsModule, SelectSearchDropdownComponent, FocusBorderDirective, FieldHelperComponent, NgIcon, LucideAngularModule, InputIconsComponent, TransactionOptionsSectionComponent],
+     imports: [CommonModule, FormsModule, SelectSearchDropdownComponent, FocusBorderDirective, FieldHelperComponent, FieldHelpComponent, NgIcon, LucideAngularModule, InputIconsComponent, TransactionOptionsSectionComponent],
      styleUrls: ['./mpt-confidential.component.css'],
      templateUrl: './mpt-confidential.component.html',
 })

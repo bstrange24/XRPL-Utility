@@ -18,7 +18,11 @@
 
                          <div class="paragraph-helper">
                               <p class="text-secondary">Remove a custom wallet manually added in a dropdown.</p>
+                              <button type="button" (click)="toggleRemoveWalletHelper()" class="text-gray-400 hover:text-gray-600 pb-2" aria-label="Remove Custom Wallet help">
+                                   <ng-icon name="heroInformationCircle" size="14" />
+                              </button>
                          </div>
+                         <app-field-helper title="Remove Custom Wallet" [items]="removeWalletHelperItems" [show]="showRemoveWalletHelper" />
 
                          <app-select-search-dropdown app-focus-border [validateXrpAddress]="true" [showClearButton]="true" [clearOnEscape]="true" [validateOn]="'blur'" [closeWhenInvalid]="true" [items]="customOnlyItems()" [value]="selectedCustomItem()" [searchQueryInput]="destinationSearchQuery()" (valueChange)="onCustomWalletSelected($event)" placeholder="Select custom wallet to remove"> </app-select-search-dropdown>
                     </div>
@@ -37,16 +41,4 @@
      </div>
 </div>
 
-<!-- Button Row -->
-<div class="main-button-section">
-     <app-button-tooltip [tooltipText]="!walletsStoreService.selectedAddress() ? 'Please select a wallet to remove.' : ''">
-          <button type="button" class="btn-red" (click)="walletsStoreService.selectedAddress() && !walletsStoreService.buttonLoading().deriveWalletFromSecretNumbers ? confirmRemoveWallet() : null" [disabled]="false" [class.opacity-50]="!walletsStoreService.selectedAddress() || walletsStoreService.buttonLoading().deriveWalletFromSecretNumbers" [attr.aria-disabled]="!walletsStoreService.selectedAddress() || walletsStoreService.buttonLoading().deriveWalletFromSecretNumbers">
-               {{ walletsStoreService.buttonLoading().deriveWalletFromSecretNumbers ? 'Processing...' : 'Remove Custom Wallet' }}
-          </button>
-     </app-button-tooltip>
-
-     <div class="right-buttons">
-          <button type="button" class="btn-secondary" (click)="clearInputFields()">Clear Wallet</button>
-     </div>
-</div>
 }

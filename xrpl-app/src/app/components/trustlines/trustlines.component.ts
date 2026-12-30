@@ -1,4 +1,5 @@
 import { Component, ChangeDetectorRef, OnInit, inject, ChangeDetectionStrategy, computed, effect, signal, OnDestroy, ViewChild } from '@angular/core';
+import { A11yModule } from '@angular/cdk/a11y';
 import { CommonModule } from '@angular/common';
 import { FormsModule } from '@angular/forms';
 import { LucideAngularModule } from 'lucide-angular';
@@ -26,7 +27,6 @@ import { WalletDestinationBase } from '../../services/wallets/walletDestinationB
 import { StorageService } from '../../services/shared/local-storage/storage.service';
 import { TRUSTLINE_TAB_META, TRUSTLINE_TABS, SET_FLAGS, CLEAR_FLAGS } from './constants/trustline.ui';
 import { ExecutionTimeDisplayComponent } from '../shared/ui-components/execution-time/execution-time.component';
-import { TabMenuWithInfoComponent } from '../shared/ui-components/tab-with-menu/tab-with-info.component';
 import { WarningMessageComponent } from '../shared/ui-components/warning-message/warning-message.component';
 import { TRUSTLINE, TRUSTLINE_TAB } from './constants/trustline.constants';
 import { TrustlineStoreService } from '../../services/trustlines/trustline-store/trustline-store.service';
@@ -51,13 +51,14 @@ import { ToggleSliderComponent } from '../shared/toggle-slider/toggle-slider.com
 import { toSignal } from '@angular/core/rxjs-interop';
 import { ThemeService } from '../../services/utils/theme/theme.service';
 import { ValidationErrorsComponent } from '../shared/validation-errors/validation-errors.component';
+import { FieldHelperComponent } from '../shared/field-helper/field-helper.component';
+import { TransactionOptionsSectionComponent } from '../shared/transaction-options-section/transaction-options-section.component';
 
 @Component({
      selector: 'app-trustlines',
      standalone: true,
-     imports: [CommonModule, FormsModule, LucideAngularModule, ButtonTooltipComponent, ValidationErrorsComponent, OverlayModule, TransactionPreviewComponent, CurrencyFormSectionComponent, ExecutionTimeDisplayComponent, TabMenuWithInfoComponent, WarningMessageComponent, TransactionOptionsComponent, TrustlineFlagsComponent, TrustlineIssuersComponent, TrustlineIssueComponent, TrustlineClawbackComponent, TrustlineDelegateComponent, ToggleSliderComponent],
+     imports: [A11yModule, CommonModule, FormsModule, LucideAngularModule, ButtonTooltipComponent, ValidationErrorsComponent, OverlayModule, TransactionPreviewComponent, CurrencyFormSectionComponent, ExecutionTimeDisplayComponent, WarningMessageComponent, TransactionOptionsComponent, TransactionOptionsSectionComponent, FieldHelperComponent, TrustlineFlagsComponent, TrustlineIssuersComponent, TrustlineIssueComponent, TrustlineClawbackComponent, TrustlineDelegateComponent, ToggleSliderComponent],
      templateUrl: './trustlines.component.html',
-     styleUrl: './trustlines.component.css',
      changeDetection: ChangeDetectionStrategy.OnPush,
 })
 export class TrustlinesComponent extends WalletDestinationBase implements OnInit, OnDestroy {
@@ -111,6 +112,9 @@ export class TrustlinesComponent extends WalletDestinationBase implements OnInit
      readonly optionalFieldsHelperItems = AppConstants.OPTIONAL_FIELDS_HELPER_ITEMS;
      readonly iouDestinationTagHelperItems = AppConstants.IOU_DESTINATION_TAG_HELPER_ITEMS;
      readonly showIouDestinationTagHelper = signal(false);
+     readonly trustlineDrawerOpen = signal(false);
+     private trustlineReturnFocus: HTMLElement | null = null;
+     private trustlineBodyOverflow: string | null = null;
 
      readonly selectedPermissionedDomainItem = computed(() => {
           const domainId = this.permissionedDomainStoreService.domainId();
@@ -277,6 +281,9 @@ export class TrustlinesComponent extends WalletDestinationBase implements OnInit
 
      ngOnDestroy(): void {
           this.rightPanelService.clearPanel();
+          if (typeof document !== 'undefined' && this.trustlineBodyOverflow !== null) {
+               document.body.style.overflow = this.trustlineBodyOverflow;
+          }
      }
 
      private readonly updateRightPanelEffect = effect(() => {
@@ -465,8 +472,54 @@ export class TrustlinesComponent extends WalletDestinationBase implements OnInit
           this.optionsValidationErrors.set(validation.errors ?? []);
      }
 
-     async setTab(tab: string): Promise<void> {
-          if (!TRUSTLINE_TAB.includes(tab as any)) return;
+     async openTrustlineOperation(tab: string, trustline?: any): Promise<void> {
+          if (!this.prepareTrustlineTab(tab)) return;
+          this.txUiService.clearTxResultsHash();
+          this.txUiService.clearMessages();
+          this.clearExecutionTime();
+          if (trustline) {
+               if (trustline.currency) this.currencyStoreService.setCurrency(trustline.currency);
+               if (trustline.issuer) this.currencyStoreService.setIssuer(trustline.issuer);
+          }
+          this.openTrustlineDrawer();
+          if (this.hasWallets() && tab !== 'addNewIssuers') void this.getTrustlinesForAccount(false, true);
+     }
+
+     openTrustlineDrawer(): void {
+          if (typeof document !== 'undefined' && !this.trustlineDrawerOpen()) {
+               this.trustlineReturnFocus = document.activeElement instanceof HTMLElement ? document.activeElement : null;
+               this.trustlineBodyOverflow = document.body.style.overflow;
+               document.body.style.overflow = 'hidden';
+          }
+          this.trustlineDrawerOpen.set(true);
+     }
+
+     closeTrustlineDrawer(): void {
+          if (this.txUiService.transactionReviewActive() || !this.isIdle()) return;
+          this.trustlineDrawerOpen.set(false);
+          if (typeof document !== 'undefined' && this.trustlineBodyOverflow !== null) {
+               document.body.style.overflow = this.trustlineBodyOverflow;
+               this.trustlineBodyOverflow = null;
+          }
+          const target = this.trustlineReturnFocus;
+          this.trustlineReturnFocus = null;
+          setTimeout(() => target?.isConnected && target.focus(), 0);
+     }
+
+     operationTitle(): string {
+          return this.tabMeta[this.trustlineViewModelService.activeTab()]?.title || 'Trustline Transaction';
+     }
+
+     operationDescription(): string {
+          return this.tabMeta[this.trustlineViewModelService.activeTab()]?.desc || 'Configure this trustline operation.';
+     }
+
+     operationReady(): boolean {
+          return this.trustlineViewModelService.activeTab() === 'addNewIssuers' ? this.isIdle() && this.hasWallets() : this.canPerformAction();
+     }
+
+     private prepareTrustlineTab(tab: string): boolean {
+          if (!TRUSTLINE_TAB.includes(tab as any)) return false;
           this.currencyValidationErrors.set([]);
           this.specialValidationErrors.set([]);
           this.optionsValidationErrors.set([]);
@@ -476,6 +529,11 @@ export class TrustlinesComponent extends WalletDestinationBase implements OnInit
           this.txUiService.resetCurrentStepToIdle();
           this.txUiService.clearAllOptionsAndMessages();
           this.xrplTxOptionsStore.reset();
+          return true;
+     }
+
+     async setTab(tab: string): Promise<void> {
+          if (!this.prepareTrustlineTab(tab)) return;
           if (this.hasWallets() && this.trustlineStoreService.isLoaded()) {
                await this.trustlineUtilService.onCurrencyIssuerChange();
           }

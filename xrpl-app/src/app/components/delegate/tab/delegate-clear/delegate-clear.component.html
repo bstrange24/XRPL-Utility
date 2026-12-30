@@ -8,7 +8,11 @@
 
                <div class="paragraph-helper">
                     <p class="text-secondary">These are permissions granted by the selected wallet. Select a delegate account, then tick permissions to remove. Leave none ticked to remove the delegation entirely and release its owner reserve.</p>
+                    <button type="button" (click)="toggleClearDelegationHelper()" class="text-gray-400 hover:text-gray-600 pb-2" aria-label="Clear Delegation help">
+                         <ng-icon name="heroInformationCircle" size="14" />
+                    </button>
                </div>
+               <app-field-helper title="Clear Delegation" [items]="clearDelegationHelperItems" [show]="showClearDelegationHelper" />
 
                @if (delegations().length) {
                <div class="delegation-list">

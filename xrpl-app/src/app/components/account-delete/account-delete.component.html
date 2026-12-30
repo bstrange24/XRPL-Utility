@@ -1,66 +1,147 @@
-<!-- Get view -->
-@let view = deleteAccountViewModelService;
-
-<div class="page-content">
-     <div>
-          <!-- Menu / Tabs (kept for consistency even if empty) -->
-          <app-tab-menu-with-info [tabs]="[]" [active]="view.activeTab()" [metaMap]="tabMeta" (activeChange)="setTab($event)"> </app-tab-menu-with-info>
-
-          <!-- Warning Message -->
-          @if (txUiService.warningMessage) {
-          <app-warning-message [warningMessage]="safeWarningMessage()"></app-warning-message>
-          }
-
-          <!-- Form -->
-          <form #theForm="ngForm">
-               <app-account-delete-form
-                    [view]="deleteAccountViewModelService"
-                    [info]="view.infoData()"
-                    [destinationItems]="destinationItems()"
-                    [selectedDestinationItem]="selectedDestinationItem()"
-                    [currentAddress]="currentAddress()"
-                    [lastIntendedDestination]="lastIntendedDestination()"
-                    [destinationSearchQuery]="destinationSearchQuery()"
-                    [wantsOptions]="txUiService.wantsOptions()"
-                    [canSubmit]="canSubmit()"
-                    [tab]="view.activeTab()"
-                    (performAction)="deleteAccount()"
-                    (clearFields)="clearInputFields()"
-                    (searchQueryChange)="handleSearchQueryChange($event)"
-                    (destinationChange)="handleDestinationChange($event)"
-                    (toggleOptions)="txUiService.toggleOptions($event)"
-                    (destinationValidationChange)="onDestinationValidationChange($event)"
-                    (optionsValidationChange)="onOptionsValidationChange($event)"
-               >
-               </app-account-delete-form>
-
-               <app-transaction-options [activeTab]="view.activeTab" [multiSigningEnabled]="accountConfiguratorStoreService.multiSigningEnabled()" [regularKeySigningEnabled]="accountConfiguratorStoreService.regularKeySigningEnabled()"> </app-transaction-options>
-
-               <!-- Action Buttons -->
-               <div class="main-button-section">
-                    @if (hasValidationErrors()) {
-                    <app-validation-errors [errors]="validationErrorMessages()" title="Account delete validation issues:" />
-                    }
-
-                    <div class="flex flex-col gap-3 sm:flex-row">
-                         <app-button-tooltip [tooltipText]="!canSubmit() ? 'Cannot delete wallet. Form is invalid.' : view.deleteBlockers().length > 0 ? 'Cannot delete wallet. Resolve blockers first.' : !connectionGuard.isConnectionReady() ? 'Connection not ready. Please wait.' : ''">
-                              <button type="button" class="btn-red" (click)="canDeleteWallet() ? deleteAccount() : null" [disabled]="!canDeleteWallet()" [attr.aria-disabled]="!canDeleteWallet()">{{ view.deleteWalletButtonLabel() }}</button>
-                         </app-button-tooltip>
-                    </div>
-
-                    <!-- Secondary Button -->
-                    <div class="right-buttons">
-                         <button type="button" (click)="clearInputFields()" [disabled]="!canSubmit() || !connectionGuard.isConnectionReady()" class="btn-secondary">Clear All Fields</button>
-                    </div>
-               </div>
-
-               <!-- Execution Time -->
-               @if (executionTime()) {
-               <app-execution-time-display [time]="executionTime()"></app-execution-time-display>
-               }
-
-               <!-- Transaction Preview -->
-               <app-transaction-preview></app-transaction-preview>
-          </form>
+<!-- Shared Delete Account transaction workspace -->
+<section class="workspace-page" aria-label="Delete Account workspace">
+     <div class="workspace-page__heading">
+          <div>
+               <span class="workspace-page__eyebrow">ACCOUNTS / DELETE ACCOUNT</span>
+               <h1>Delete Account workspace</h1>
+               <p>Review deletion blockers, transfer the remaining XRP, and permanently remove the selected account.</p>
+          </div>
+          <button type="button" class="workspace-page__primary btn-red" (click)="openDeleteAccountOperation()">Delete Account</button>
      </div>
+     <div class="workspace-page__stats">
+          <div><span>Source Wallet</span><strong class="workspace-page__small">{{ currentWallet().name || 'No wallet selected' }}</strong></div>
+          <div><span>Deletion Blockers</span><strong>{{ deleteAccountViewModelService.deleteBlockers().length }}</strong></div>
+          <div><span>Current operation</span><strong class="workspace-page__small">Delete Account</strong></div>
+     </div>
+     <div class="workspace-page__section-heading">
+          <h2>Account deletion</h2>
+          <span>Permanent XRPL ledger action</span>
+     </div>
+     <div class="workspace-page__empty">
+          <strong>Review this action carefully.</strong>
+          <p>Account deletion is permanent. The app checks ledger blockers, destination status, fees, and reserve conditions before submission.</p>
+          <button type="button" (click)="openDeleteAccountOperation()">Open Delete Account</button>
+     </div>
+     <!-- <div class="workspace-page__section-heading">
+          <h2>Quick action</h2>
+          <span>Open the existing validated form</span>
+     </div>
+     <div class="workspace-page__quick">
+          <button type="button" (click)="openDeleteAccountOperation()"><strong>Delete Account</strong><small>Transfer balance and remove account</small></button>
+     </div> -->
+</section>
+@if (deleteDrawerOpen()) {
+<div class="workspace-page__overlay" (click)="closeDeleteDrawer()">
+     <section class="workspace-page__drawer workspace-shell" [cdkTrapFocus]="!txUiService.transactionReviewActive()" [cdkTrapFocusAutoCapture]="true" role="dialog" aria-modal="true" aria-labelledby="delete-account-drawer-title" (click)="$event.stopPropagation()" (keydown.escape)="closeDeleteDrawer()">
+          <header class="workspace-page__drawer-header workspace-shell__header">
+               <div>
+                    <span class="workspace-page__eyebrow">ACCOUNTS / ACCOUNT DELETION</span>
+                    <h2 id="delete-account-drawer-title">Delete Account</h2>
+                    <p>Resolve blockers and transfer the remaining XRP before submission.</p>
+                    <div class="workspace-shell__mobile-summary" aria-label="Transaction summary"><span>Delete Account</span><span [class.workspace-shell__status--ready]="canDeleteWallet()">{{ canDeleteWallet() ? 'Ready to review' : 'Complete required fields' }}</span></div>
+               </div>
+               <button type="button" class="workspace-page__drawer-close" cdkFocusInitial (click)="closeDeleteDrawer()" [disabled]="!isIdle() || txUiService.transactionReviewActive()" aria-label="Close transaction workspace">Close ×</button>
+          </header>
+          <div class="workspace-page__drawer-body">
+               <div class="workspace-shell__columns">
+                    <div class="workspace-shell__form-column">
+                         <div class="page-content">
+                              <div>
+                                   @if (txUiService.warningMessage) { <app-warning-message [warningMessage]="safeWarningMessage()"></app-warning-message> }
+                                   <form #theForm="ngForm">
+                                        <div class="transaction-form-redesign">
+                                             <header class="transaction-form-redesign__intro">
+                                                  <span class="transaction-form-redesign__eyebrow">ACCOUNT / DELETE ACCOUNT</span>
+                                                  <h3>Delete Account</h3>
+                                                  <p>Permanently remove the selected XRPL account after transferring its remaining XRP balance.</p>
+                                             </header>
+                                             <div class="transaction-form-redesign__section">
+                                                  <app-account-delete-form
+                                                       [view]="deleteAccountViewModelService"
+                                                       [info]="deleteAccountViewModelService.infoData()"
+                                                       [destinationItems]="destinationItems()"
+                                                       [selectedDestinationItem]="selectedDestinationItem()"
+                                                       [currentAddress]="currentAddress()"
+                                                       [lastIntendedDestination]="lastIntendedDestination()"
+                                                       [destinationSearchQuery]="destinationSearchQuery()"
+                                                       [wantsOptions]="txUiService.wantsOptions()"
+                                                       [canSubmit]="canSubmit()"
+                                                       [tab]="'deleteAccount'"
+                                                       (performAction)="deleteAccount()"
+                                                       (clearFields)="clearInputFields()"
+                                                       (searchQueryChange)="handleSearchQueryChange($event)"
+                                                       (destinationChange)="handleDestinationChange($event)"
+                                                       (toggleOptions)="txUiService.toggleOptions($event)"
+                                                       (destinationValidationChange)="onDestinationValidationChange($event)"
+                                                       (optionsValidationChange)="onOptionsValidationChange($event)"
+                                                  />
+                                             </div>
+                                        </div>
+                                        <div class="option-toggle-row">
+                                             <div class="options">
+                                                  <div class="option-toggle-label"><lucide-icon name="sliders-horizontal" [size]="18" class="option-toggle-icon" /><button type="button" class="text-sm font-medium text-emerald-600 hover:text-emerald-700" (click)="txUiService.toggleOptions(!txUiService.wantsOptions())">Include option fields in transaction</button></div>
+                                                  <button type="button" (click)="toggleOptionalFieldsHelper()" class="text-gray-400 hover:text-gray-600" title="Include option fields in transaction"><span class="inline-flex h-4 w-4 items-center justify-center rounded-full border text-[11px] font-semibold" aria-hidden="true">i</span></button>
+                                             </div>
+                                             <app-field-helper title="Optional Fields" [items]="optionalFieldsHelperItems" [show]="showOptionalFieldsHelper" />@if (txUiService.wantsOptions()) { <app-transaction-options-section [activeTab]="'deleteAccount'" (optionsValidationChange)="onOptionsValidationChange($event)"></app-transaction-options-section> }
+                                        </div>
+                                        <app-transaction-options [activeTab]="deleteAccountViewModelService.activeTab" [multiSigningEnabled]="accountConfiguratorStoreService.multiSigningEnabled()" [regularKeySigningEnabled]="accountConfiguratorStoreService.regularKeySigningEnabled()"></app-transaction-options>
+                                        <div class="main-button-section">
+                                             @if (hasValidationErrors()) { <app-validation-errors [errors]="validationErrorMessages()" title="Account delete validation issues:" /> }<app-button-tooltip [tooltipText]="!canSubmit() ? 'Cannot delete wallet. Form is invalid.' : deleteAccountViewModelService.deleteBlockers().length > 0 ? 'Cannot delete wallet. Resolve blockers first.' : !connectionGuard.isConnectionReady() ? 'Connection not ready. Please wait.' : ''"
+                                                  ><button type="button" class="btn-red" (click)="canDeleteWallet() ? deleteAccount() : null" [disabled]="!canDeleteWallet()">{{ deleteAccountViewModelService.deleteWalletButtonLabel() }}</button></app-button-tooltip
+                                             >
+                                             <div class="right-buttons"><button type="button" (click)="clearInputFields()" [disabled]="!canSubmit() || !connectionGuard.isConnectionReady()" class="btn-secondary">Clear All Fields</button></div>
+                                        </div>
+                                        @if (executionTime()) { <app-execution-time-display [time]="executionTime()"></app-execution-time-display> } @if (txUiService.txSignal().length > 0 || txUiService.txResultSignal().length > 0) { <app-transaction-preview></app-transaction-preview> }
+                                   </form>
+                              </div>
+                         </div>
+                    </div>
+                    <aside class="workspace-shell__context" aria-label="Transaction context">
+                         <div class="workspace-shell__context-heading">
+                              <span>TRANSACTION CONTEXT</span>
+                              <h3>Before you submit</h3>
+                         </div>
+                         <dl class="workspace-shell__facts">
+                              <div>
+                                   <dt>Operation</dt>
+                                   <dd>Delete Account</dd>
+                              </div>
+                              <div>
+                                   <dt>Source account</dt>
+                                   <dd class="workspace-shell__mono">{{ currentAddress() || 'No wallet selected' }}</dd>
+                              </div>
+                              <div>
+                                   <dt>Destination</dt>
+                                   <dd class="workspace-shell__mono">{{ selectedDestinationAddress() || 'Enter a funded destination' }}</dd>
+                              </div>
+                              <div class="workspace-shell__blocker-fact">
+                                   <dt>Deletion blockers</dt>
+                                   <dd>
+                                        <span>{{ deleteAccountViewModelService.deleteBlockers().length }}</span>@if (deleteAccountViewModelService.deleteBlockers().length > 0) {
+                                        <ul class="workspace-shell__blocker-list">
+                                             @for (blocker of deleteAccountViewModelService.deleteBlockers(); track blocker.label) {
+                                             <li><span class="workspace-shell__blocker-label">{{ blocker.count }} {{ blocker.label }}</span>@if (blocker.details?.length) { <span class="workspace-shell__blocker-detail">{{ blocker.details?.join('; ') }}</span> }</li>
+                                             }
+                                        </ul>
+                                        }
+                                   </dd>
+                              </div>
+                              <div>
+                                   <dt>Form status</dt>
+                                   <dd><span class="workspace-shell__status" [class.workspace-shell__status--ready]="canDeleteWallet()">{{ canDeleteWallet() ? 'Ready to review' : 'Complete required fields' }}</span></dd>
+                              </div>
+                         </dl>
+                         <div class="workspace-shell__guidance">
+                              <strong>Permanent action</strong>
+                              <p>Account deletion permanently removes ledger state and cannot be undone after submission.</p>
+                         </div>
+                         <div class="workspace-shell__guidance workspace-shell__guidance--caution">
+                              <strong>Check before continuing</strong>
+                              <p>Verify the destination, deletion blockers, transferred balance, ledger fees, and every advanced option.</p>
+                         </div>
+                    </aside>
+               </div>
+          </div>
+     </section>
 </div>
+}

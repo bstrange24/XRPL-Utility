@@ -1,4 +1,4 @@
-import { ChangeDetectionStrategy, Component, computed, effect, inject, input, OnDestroy, OnInit, signal } from '@angular/core';
+import { ChangeDetectionStrategy, Component, computed, effect, inject, input, OnDestroy, OnInit, signal, ViewChild } from '@angular/core';
 import { Wallet, WalletManagerService } from '../../../services/wallets/manager/wallet-manager.service';
 import { WalletDestinationBase } from '../../../services/wallets/walletDestinationBase';
 import { DownloadUtilService } from '../../../services/utils/download-util/download-util.service';
@@ -38,6 +38,7 @@ import { EscrowRequirementsInfoComponent } from '../ui-components/escrow-require
 import { EscrowSummaryComponent } from '../ui-components/escrow-summary/escrow-summary.component';
 import { TagValidatorService } from '../../../services/shared/validators/tag-validator/tag-validator.service';
 import { escrowReadinessError } from '../constants/escrow-readiness';
+import { EscrowsCreateComponent } from '../tab/escrows-create/escrows-create.component';
 
 @Component({
      standalone: true,
@@ -45,6 +46,7 @@ import { escrowReadinessError } from '../constants/escrow-readiness';
      changeDetection: ChangeDetectionStrategy.OnPush,
 })
 export abstract class EscrowBaseComponent extends WalletDestinationBase implements OnInit, OnDestroy {
+     @ViewChild(EscrowsCreateComponent) public escrowCreateComponent?: EscrowsCreateComponent;
      public readonly connectionGuard = inject(ConnectionGuardService);
      public readonly walletManagerService = inject(WalletManagerService);
      public readonly downloadUtilService = inject(DownloadUtilService);
@@ -131,6 +133,10 @@ export abstract class EscrowBaseComponent extends WalletDestinationBase implemen
 
      activeTabForRequirements = computed(() => this.escrowTransactionViewModelService.activeTab());
      readonly summaryExpanded = signal<boolean>(false);
+     readonly escrowDrawerOpen = signal(false);
+     private escrowReturnFocus: HTMLElement | null = null;
+     private escrowBodyOverflow: string | null = null;
+     readonly availableEscrows = computed(() => (this.escrowStoreService.allEscrowsRaw() ?? []).filter((escrow: any) => Boolean(escrow.Condition) === this.isConditional));
 
      toggleSummaryPanel() {
           this.summaryExpanded.update(expanded => !expanded);
@@ -155,6 +161,9 @@ export abstract class EscrowBaseComponent extends WalletDestinationBase implemen
      ngOnDestroy(): void {
           this.refreshVersion++;
           this.rightPanelService.clearPanel();
+          if (typeof document !== 'undefined' && this.escrowBodyOverflow !== null) {
+               document.body.style.overflow = this.escrowBodyOverflow;
+          }
      }
 
      private readonly updateRightPanelEffect = effect(() => {
@@ -345,6 +354,57 @@ export abstract class EscrowBaseComponent extends WalletDestinationBase implemen
           this.onEscrowSelected(null);
           const address = this.walletManager.getSelectedWallet()?.classicAddress;
           if (address) this.updateEscrowLists(this.escrowStoreService.allEscrowsRaw(), address);
+     }
+
+     async openEscrowOperation(tab: string, escrow?: any): Promise<void> {
+          await this.setTab(tab);
+          this.txUiService.clearTxResultsHash();
+          this.txUiService.clearMessages();
+          this.clearExecutionTime();
+          if (escrow) {
+               this.escrowStoreService.setField('escrowSequenceNumber', String(escrow.EscrowSequence ?? ''));
+               this.escrowStoreService.setField('escrowOwner', escrow.Sender ?? '');
+               this.escrowStoreService.setField('condition', escrow.Condition ?? '');
+               this.escrowStoreService.setField('fulfillment', '');
+               this.escrowStoreService.setField('amount', this.escrowUtilService.formatEscrowAmount(escrow.Amount).split(' ')[0] ?? '');
+          }
+          this.openEscrowDrawer();
+          if (this.hasWallets()) void this.getEscrows(false);
+     }
+
+     openEscrowDrawer(): void {
+          if (typeof document !== 'undefined' && !this.escrowDrawerOpen()) {
+               this.escrowReturnFocus = document.activeElement instanceof HTMLElement ? document.activeElement : null;
+               this.escrowBodyOverflow = document.body.style.overflow;
+               document.body.style.overflow = 'hidden';
+          }
+          this.escrowDrawerOpen.set(true);
+     }
+
+     closeEscrowDrawer(): void {
+          if (this.txUiService.transactionReviewActive() || !this.isIdle()) return;
+          this.escrowDrawerOpen.set(false);
+          if (typeof document !== 'undefined' && this.escrowBodyOverflow !== null) {
+               document.body.style.overflow = this.escrowBodyOverflow;
+               this.escrowBodyOverflow = null;
+          }
+          const target = this.escrowReturnFocus;
+          this.escrowReturnFocus = null;
+          setTimeout(() => target?.isConnected && target.focus(), 0);
+     }
+
+     operationTitle(): string {
+          const meta = this.isConditional ? this.conditionTabMeta[this.escrowTransactionViewModelService.activeTab()] : this.timeTabMeta[this.escrowTransactionViewModelService.activeTab()];
+          return meta?.title || 'Escrow Transaction';
+     }
+
+     operationDescription(): string {
+          const meta = this.isConditional ? this.conditionTabMeta[this.escrowTransactionViewModelService.activeTab()] : this.timeTabMeta[this.escrowTransactionViewModelService.activeTab()];
+          return meta?.desc || 'Configure this escrow transaction.';
+     }
+
+     workspaceKind(): string {
+          return this.isConditional ? 'Conditional Escrows' : 'Time Escrows';
      }
 
      async getEscrows(forceRefresh = false): Promise<void> {

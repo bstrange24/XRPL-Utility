@@ -7,7 +7,6 @@ import { SelectSearchDropdownComponent } from '../../../shared/ui-components/sel
 import { ConnectionGuardService } from '../../../../services/shared/connection-guard/connection-guard.service';
 import { MatSlideToggleModule } from '@angular/material/slide-toggle';
 import { TransactionUiService } from '../../../../services/transaction-ui/transaction-ui.service';
-import { TransactionOptionsSectionComponent } from '../../../shared/transaction-options-section/transaction-options-section.component';
 import { NgIcon } from '@ng-icons/core';
 import { LucideAngularModule } from 'lucide-angular';
 import { FocusBorderDirective } from '../../../../services/shared/focus-border/focus-border.directive';
@@ -21,7 +20,7 @@ import * as xrpl from 'xrpl';
 @Component({
      selector: 'app-credential-create',
      standalone: true,
-     imports: [CommonModule, FormsModule, SelectSearchDropdownComponent, FieldHelperComponent, TransactionOptionsSectionComponent, MatSlideToggleModule, NgIcon, LucideAngularModule, FocusBorderDirective, InputIconsComponent],
+     imports: [CommonModule, FormsModule, SelectSearchDropdownComponent, FieldHelperComponent, MatSlideToggleModule, NgIcon, LucideAngularModule, FocusBorderDirective, InputIconsComponent],
      templateUrl: './credential-create.component.html',
      styleUrl: './credential-create.component.css',
      changeDetection: ChangeDetectionStrategy.OnPush,

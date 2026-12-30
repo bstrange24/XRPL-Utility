@@ -7,7 +7,6 @@ import { ChecksStoreService } from '../../../../services/checks/checks-store/che
 import { CurrencyStoreService } from '../../../../services/currency/currency-store/currency-store.service';
 import { ChecksTransactionViewModelService } from '../../../../services/checks/checks-transaction-view-model/checks-transaction-view-model.service';
 import { UtilsService } from '../../../../services/utils/util-service/utils.service';
-import { TransactionOptionsSectionComponent } from '../../../shared/transaction-options-section/transaction-options-section.component';
 import { TrustlineCurrencyService } from '../../../../services/trustlines/trustline-currency/trustline-currency.service';
 import { TrustlineUtilService } from '../../../../services/trustlines/trustline-utils/trustline-util.service';
 import { XrplDateService } from '../../../../core/xrpl-date.service';
@@ -31,7 +30,7 @@ import { InputIconsComponent } from '../../../shared/input-icons/input-icons.com
 @Component({
      selector: 'app-checks-create',
      standalone: true,
-     imports: [CommonModule, FormsModule, FocusBorderDirective, FieldHelperComponent, SelectSearchDropdownComponent, NgIcon, LucideAngularModule, TransactionOptionsSectionComponent, MatSlideToggleModule, InputIconsComponent],
+     imports: [CommonModule, FormsModule, FocusBorderDirective, FieldHelperComponent, SelectSearchDropdownComponent, NgIcon, LucideAngularModule, MatSlideToggleModule, InputIconsComponent],
      templateUrl: './checks-create.component.html',
      styleUrl: './checks-create.component.css',
      changeDetection: ChangeDetectionStrategy.OnPush,

@@ -119,6 +119,8 @@ export class TransactionOptionsSectionComponent {
      credentialAction = output<'CY' | 'CN'>();
      credentialActionCanSubmit = input<boolean>(false);
      readonly depositAuthCredentialMode = signal<'authorize' | 'unauthorize'>('authorize');
+     readonly showDepositAuthCredentialsHelper = signal(false);
+     readonly depositAuthCredentialsHelperItems = ['Authorize mode adds 1 to 8 accepted, unexpired credential objects owned by the transaction sender.', 'Unauthorize mode removes currently authorized credentials from the selected account.', 'Each credential is identified by its issuer and credential type.'];
 
      setDepositAuthCredentialMode(mode: 'authorize' | 'unauthorize') {
           this.depositAuthCredentialMode.set(mode);
@@ -857,6 +859,10 @@ export class TransactionOptionsSectionComponent {
 
      toggleCredentialOptionsHelper() {
           this.showCredentialOptionsHelper.set(!this.showCredentialOptionsHelper());
+     }
+
+     toggleDepositAuthCredentialsHelper() {
+          this.showDepositAuthCredentialsHelper.update(value => !value);
      }
 
      togglePaymentChannelHelper() {

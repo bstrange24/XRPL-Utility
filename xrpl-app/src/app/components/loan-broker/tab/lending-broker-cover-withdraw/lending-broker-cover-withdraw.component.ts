@@ -13,14 +13,13 @@ import { LoanBrokerUtilService } from '../../../../services/loan-broker/loan-bro
 import { LoanBrokerViewModelService } from '../../../../services/loan-broker/loan-broker-view-model/loan-broker-view-model.service';
 import { AmountValidatorService } from '../../../../services/shared/validators/amount-validator/amount-validator.service';
 import { UtilsService } from '../../../../services/utils/util-service/utils.service';
-import { TransactionUiService } from '../../../../services/transaction-ui/transaction-ui.service';
-import { TransactionOptionsSectionComponent } from '../../../shared/transaction-options-section/transaction-options-section.component';
 import { PermissionedDomainStoreService } from '../../../../services/permissioned-domain/permissioned-domain-store/permissioned-domain-store.service';
+import { FieldHelpComponent } from '../../../shared/field-help/field-help.component';
 
 @Component({
      selector: 'app-lending-broker-cover-withdraw',
      standalone: true,
-     imports: [CommonModule, FormsModule, FocusBorderDirective, FieldHelperComponent, LucideAngularModule, NgIcon, SelectSearchDropdownComponent, InputIconsComponent, TransactionOptionsSectionComponent],
+     imports: [CommonModule, FormsModule, FocusBorderDirective, FieldHelperComponent, FieldHelpComponent, LucideAngularModule, NgIcon, SelectSearchDropdownComponent, InputIconsComponent],
      templateUrl: './lending-broker-cover-withdraw.component.html',
      styleUrl: './lending-broker-cover-withdraw.component.css',
      changeDetection: ChangeDetectionStrategy.OnPush,
@@ -31,7 +30,6 @@ export class LendingBrokerCoverWithdrawComponent {
      public readonly loanBrokerViewModelService = inject(LoanBrokerViewModelService);
      public readonly amountValidatorService = inject(AmountValidatorService);
      public readonly utilsService = inject(UtilsService);
-     public readonly txUiService = inject(TransactionUiService);
      public readonly permissionedDomainStoreService = inject(PermissionedDomainStoreService);
 
      // Helper Items
@@ -39,7 +37,6 @@ export class LendingBrokerCoverWithdrawComponent {
      readonly withdrawAmountHelperItems = AppConstants.LOAN_BROKER_WITHDRAW_AMOUNT_HELPER_ITEMS || [];
      readonly destinationHelperItems = AppConstants.LOAN_BROKER_DESTINATION_HELPER_ITEMS || [];
      readonly destinationTagHelperItems = AppConstants.LOAN_BROKER_DESTINATION_TAG_HELPER_ITEMS || [];
-     readonly optionalFieldsHelperItems = AppConstants.OPTIONAL_FIELDS_HELPER_ITEMS || [];
 
      // === TOUCHED/DIRTY STATE TRACKING ===
      private isBrokerSelectorTouched = signal(false);
@@ -56,7 +53,6 @@ export class LendingBrokerCoverWithdrawComponent {
      private brokerSearchQuery = signal('');
      private brokerSearchInteracted = signal(false);
      private isBrokerSearchValid = signal(true);
-     showOptionalFieldsHelper = signal(false);
      optionsHasError = signal(false);
      optionsErrorMsg = signal('');
      optionsErrors = signal<string[]>([]);
@@ -504,10 +500,6 @@ export class LendingBrokerCoverWithdrawComponent {
 
      toggleDestinationTagHelper() {
           this.showDestinationTagHelper.set(!this.showDestinationTagHelper());
-     }
-
-     toggleOptionalFieldsHelper() {
-          this.showOptionalFieldsHelper.set(!this.showOptionalFieldsHelper());
      }
 
      onOptionsValidationChange(validation: { hasError: boolean; message: string; errors: string[] }) {

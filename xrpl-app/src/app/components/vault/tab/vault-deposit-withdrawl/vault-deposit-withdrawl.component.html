@@ -1,190 +1,183 @@
-<div class="card-stack card-stack--flush card-stack--divided">
-     <!-- Vault Details Card -->
-     <div class="card-section card-section--divided">
-          <div class="stack">
-               <h4 class="section-heading">
-                    <lucide-icon name="VaultIcon" class="section-heading-icon-green"></lucide-icon>
-                    Vault Details
-               </h4>
+<header class="transaction-form-redesign__intro">
+     <span class="transaction-form-redesign__eyebrow">VAULT / {{ vaultAction === 'withdraw' ? 'WITHDRAW FROM VAULT' : 'DEPOSIT TO VAULT' }}</span>
+     <h3>{{ vaultAction === 'withdraw' ? 'Withdraw from Vault' : 'Deposit to Vault' }}</h3>
+     <p>{{ vaultAction === 'withdraw' ? 'Redeem assets from a Vault. Complete the fields below, then use the existing transaction review before submission.' : 'Supply assets to a Vault. Complete the fields below, then use the existing transaction review before submission.' }}</p>
+</header>
 
-               <div class="card-base transaction-action-selector">
-                    <div class="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
+<div class="transaction-form-redesign">
+     <div class="transaction-form-redesign__stack">
+          <!-- Vault Details Card -->
+          <div class="transaction-form-redesign__section">
+               <div class="stack">
+                    <h4 class="transaction-form-redesign__legacy-heading section-heading">
+                         <lucide-icon name="VaultIcon" class="section-heading-icon-green"></lucide-icon>
+                         Vault Details
+                    </h4>
+
+                    <div class="transaction-form-redesign__step">
+                         <span>01</span>
+                         <h4>Select Vault</h4>
+                    </div>
+                    <!-- Select Vault -->
+                    <div class="transaction-form-redesign__field space-y-2">
                          <div>
-                              <div class="field-label">
-                                   <label for="action" class="label-primary">Action <span class="text-red-500">*</span></label>
+                              <div>
+                                   <div class="transaction-form-redesign__label field-label">
+                                        <label for="selectVault" class="label-primary">Select Vault <span class="text-red-500">*</span></label>
+                                   </div>
                               </div>
-                              <p class="text-secondary">Select whether to deposit or withdraw assets from the vault.</p>
-                         </div>
-                         <div role="radiogroup" aria-label="Vault action" class="inline-flex self-start rounded-lg border border-gray-200 bg-gray-100 p-1 sm:self-auto">
-                              <button type="button" role="radio" [attr.aria-checked]="vaultAction === 'deposit'" (click)="setVaultAction('deposit')" class="inline-flex items-center gap-1.5 rounded-md px-3 py-1.5 text-sm font-medium transition-colors" [class.bg-white]="vaultAction === 'deposit'" [class.text-green-700]="vaultAction === 'deposit'" [class.shadow-sm]="vaultAction === 'deposit'" [class.text-gray-600]="vaultAction !== 'deposit'">
-                                   <ng-icon name="heroArrowDownCircle" size="16"></ng-icon>
-                                   Deposit
-                              </button>
-                              <button type="button" role="radio" [attr.aria-checked]="vaultAction === 'withdraw'" (click)="setVaultAction('withdraw')" class="inline-flex items-center gap-1.5 rounded-md px-3 py-1.5 text-sm font-medium transition-colors" [class.bg-white]="vaultAction === 'withdraw'" [class.text-blue-700]="vaultAction === 'withdraw'" [class.shadow-sm]="vaultAction === 'withdraw'" [class.text-gray-600]="vaultAction !== 'withdraw'">
-                                   <ng-icon name="heroArrowUpCircle" size="16"></ng-icon>
-                                   Withdraw
-                              </button>
+
+                              <div class="transaction-form-redesign__helper paragraph-helper">
+                                   <p class="text-secondary">Select a vault to deposit or withdraw assets from.</p>
+                                   <button type="button" (click)="toggleVaultSelectorHelper()" class="text-gray-400 hover:text-gray-600 pb-2">
+                                        <ng-icon name="heroInformationCircle" size="14" />
+                                   </button>
+                              </div>
+
+                              <div class="relative">
+                                   <app-select-search-dropdown [items]="vaultItems()" [value]="selectedVaultItem()" [optionCardMode]="true" [showShortAddress]="false" (searchQueryChange)="handleVaultSearchQueryChange($event)" (valueChange)="onVaultSelected($event)" (isValid)="onVaultSearchValidationChange($event)" placeholder="Search by amount, address, or id..." emptyMessage="No vaults available" />
+                              </div>
+                              <app-field-helper title="Select Vault" [items]="vaultSelectorHelperItems" [show]="showVaultSelectorHelper" />
                          </div>
                     </div>
-                    @if (vaultDepositValidator.getActionErrorMessage()) {
-                    <p class="form-error mt-2">{{ vaultDepositValidator.getActionErrorMessage() }}</p>
-                    }
-                    <app-field-helper title="Action" [items]="vaultActionHelperItems" [show]="showVaultActionHelper" />
-               </div>
 
-               <!-- Select Vault -->
-               <div class="space-y-2">
+                    @if (!selectedVaultItem() || manualVaultEntry()) {
                     <div>
-                         <div>
-                              <div class="field-label">
-                                   <label for="selectVault" class="label-primary">Select Vault <span class="text-red-500">*</span></label>
-                              </div>
-                         </div>
-
                          <div class="paragraph-helper">
-                              <p class="text-secondary">Select a vault to deposit or withdraw assets from.</p>
-                              <button type="button" (click)="toggleVaultSelectorHelper()" class="text-gray-400 hover:text-gray-600 pb-2">
-                                   <ng-icon name="heroInformationCircle" size="14" />
-                              </button>
+                              <p class="text-xs text-gray-500 mb-2">Or enter Vault ID manually:</p>
+                              <app-field-help title="Vault ID" [items]="['Enter the 64-character hexadecimal ledger entry ID for the Vault.', 'Use a discovered Vault when possible to avoid mistyping the ID.']" />
                          </div>
-
                          <div class="relative">
-                              <app-select-search-dropdown [items]="vaultItems()" [value]="selectedVaultItem()" [optionCardMode]="true" [showShortAddress]="false" (searchQueryChange)="handleVaultSearchQueryChange($event)" (valueChange)="onVaultSelected($event)" (isValid)="onVaultSearchValidationChange($event)" placeholder="Search by amount, address, or id..." emptyMessage="No vaults available" />
-                         </div>
-                         <app-field-helper title="Select Vault" [items]="vaultSelectorHelperItems" [show]="showVaultSelectorHelper" />
-                    </div>
-               </div>
+                              <input type="text" class="input-base-with-validation font-mono text-sm pr-12" [ngModel]="vaultStoreService.manualVaultId()" (ngModelChange)="onManualVaultIdChange($event)" placeholder="Enter Vault ID (hex string)" app-focus-border [isValid]="isVaultIdValid() && !isLoadingVault()" [isInvalid]="isVaultIdInvalid() || !!vaultFetchError()" />
 
-               @if (!selectedVaultItem() || manualVaultEntry()) {
-               <div>
-                    <p class="text-xs text-gray-500 mb-2">Or enter Vault ID manually:</p>
-                    <div class="relative">
-                         <input type="text" class="input-base-with-validation font-mono text-sm pr-12" [ngModel]="vaultStoreService.manualVaultId()" (ngModelChange)="onManualVaultIdChange($event)" placeholder="Enter Vault ID (hex string)" app-focus-border [isValid]="isVaultIdValid() && !isLoadingVault()" [isInvalid]="isVaultIdInvalid() || !!vaultFetchError()" />
-
-                         <!-- Loading indicator -->
-                         @if (isLoadingVault()) {
-                         <div class="absolute right-12 top-1/2 -translate-y-1/2">
-                              <div class="animate-spin h-4 w-4 border-2 border-blue-500 border-t-transparent rounded-full"></div>
+                              <!-- Loading indicator -->
+                              @if (isLoadingVault()) {
+                              <div class="absolute right-12 top-1/2 -translate-y-1/2">
+                                   <div class="animate-spin h-4 w-4 border-2 border-blue-500 border-t-transparent rounded-full"></div>
+                              </div>
+                              }
+                              <app-input-icons [isValid]="isVaultIdValid() && !isLoadingVault()" [isInvalid]="isVaultIdInvalid() || !!vaultFetchError()" [showClear]="!!vaultStoreService.manualVaultId()" (clear)="onManualVaultIdChange('')" />
                          </div>
+
+                         @if (vaultFetchError()) {
+                         <p class="form-error mt-2">{{ vaultFetchError() }}</p>
+                         } @else if (vaultStoreService.manualVaultId()?.length) {
+                         <p class="text-xs mt-2" [class.text-green-600]="isVaultIdValid()" [class.text-red-600]="isVaultIdInvalid()">{{ isVaultIdValid() ? 'Valid Vault ID' : 'Vault ID must be hexadecimal and at least 10 characters' }}</p>
                          }
-                         <app-input-icons [isValid]="isVaultIdValid() && !isLoadingVault()" [isInvalid]="isVaultIdInvalid() || !!vaultFetchError()" [showClear]="!!vaultStoreService.manualVaultId()" (clear)="onManualVaultIdChange('')" />
                     </div>
-
-                    @if (vaultFetchError()) {
-                    <p class="form-error mt-2">{{ vaultFetchError() }}</p>
-                    } @else if (vaultStoreService.manualVaultId()?.length) {
-                    <p class="text-xs mt-2" [class.text-green-600]="isVaultIdValid()" [class.text-red-600]="isVaultIdInvalid()">{{ isVaultIdValid() ? 'Valid Vault ID' : 'Vault ID must be hexadecimal and at least 10 characters' }}</p>
                     }
-               </div>
-               }
 
-               <!-- Vault Details Display -->
-               @if (selectedVaultItem() && vaultStoreService.selectedVaultId()) {
-               <div class="rounded-2xl bg-gray-50 p-4 border border-gray-200">
-                    <h5 class="text-sm font-semibold text-gray-700 mb-3">Vault Details</h5>
-                    <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
-                         <div>
-                              <p class="text-xs text-gray-500">Vault ID</p>
-                              <p class="font-mono text-sm text-gray-900 break-all">{{ vaultStoreService.selectedVaultId() }}</p>
-                         </div>
-                         <div>
-                              <p class="text-xs text-gray-500">Owner</p>
-                              <p class="font-mono text-sm text-gray-900">{{ selectedVaultOwner() }}</p>
-                         </div>
-                         <div>
-                              <p class="text-xs text-gray-500">Asset Type</p>
-                              <span class="inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-xs font-medium" [class.bg-yellow-100]="getAssetType() === 'XRP'" [class.text-yellow-800]="getAssetType() === 'XRP'" [class.bg-purple-100]="getAssetType() === 'MPT'" [class.text-purple-800]="getAssetType() === 'MPT'" [class.bg-blue-100]="getAssetType() === 'IOU'" [class.text-blue-800]="getAssetType() === 'IOU'"> {{ getAssetType() }} </span>
-                         </div>
-                         <div>
-                              <p class="text-xs text-gray-500">Total Assets</p>
-                              <p class="font-mono text-sm text-gray-900">{{ selectedVaultTotalAssets() }}</p>
-                         </div>
-                         <div>
-                              <p class="text-xs text-gray-500">{{ selectedVaultBalanceLabel() }}</p>
-                              <p class="font-mono text-sm text-gray-900">{{ selectedVaultAvailableBalance() }}</p>
-                         </div>
-                         <div>
-                              <p class="text-xs text-gray-500">Maximum Capacity</p>
-                              <p class="font-mono text-sm text-gray-900">{{ selectedVaultMaximumAmount() }}</p>
-                         </div>
+                    <!-- Vault Details Display -->
+                    <!-- @if (selectedVaultItem() && vaultStoreService.selectedVaultId()) {
+                    <div class="rounded-2xl bg-gray-50 p-4 border border-gray-200">
+                         <h5 class="text-sm font-semibold text-gray-700 mb-3">Vault Details</h5>
+                         <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+                              <div>
+                                   <p class="text-xs text-gray-500">Vault ID</p>
+                                   <p class="font-mono text-sm text-gray-900 break-all">{{ vaultStoreService.selectedVaultId() }}</p>
+                              </div>
+                              <div>
+                                   <p class="text-xs text-gray-500">Owner</p>
+                                   <p class="font-mono text-sm text-gray-900">{{ selectedVaultOwner() }}</p>
+                              </div>
+                              <div>
+                                   <p class="text-xs text-gray-500">Asset Type</p>
+                                   <span class="inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-xs font-medium" [class.bg-yellow-100]="getAssetType() === 'XRP'" [class.text-yellow-800]="getAssetType() === 'XRP'" [class.bg-purple-100]="getAssetType() === 'MPT'" [class.text-purple-800]="getAssetType() === 'MPT'" [class.bg-blue-100]="getAssetType() === 'IOU'" [class.text-blue-800]="getAssetType() === 'IOU'"> {{ getAssetType() }} </span>
+                              </div>
+                              <div>
+                                   <p class="text-xs text-gray-500">Total Assets</p>
+                                   <p class="font-mono text-sm text-gray-900">{{ selectedVaultTotalAssets() }}</p>
+                              </div>
+                              <div>
+                                   <p class="text-xs text-gray-500">{{ selectedVaultBalanceLabel() }}</p>
+                                   <p class="font-mono text-sm text-gray-900">{{ selectedVaultAvailableBalance() }}</p>
+                              </div>
+                              <div>
+                                   <p class="text-xs text-gray-500">Maximum Capacity</p>
+                                   <p class="font-mono text-sm text-gray-900">{{ selectedVaultMaximumAmount() }}</p>
+                              </div>
 
-                         @if (getAssetType() !== 'Unknown' && getAssetType() !== 'XRP' && vaultStoreService.selectedVaultId()) {
-                         <div class="rounded-2xl bg-purple-50 p-4 border border-purple-200">
-                              <p class="text-xs font-semibold uppercase tracking-wider text-purple-700 mb-2">Asset Details</p>
-                              @if (getAssetType() === 'MPT') {
-                              <div class="paragraph-helper">
-                                   <span class="text-sm text-gray-600">MPT Issuance ID:</span>
-                                   <code class="font-mono text-sm text-gray-900">{{ getAssetDetails().mptId }}</code>
+                              @if (getAssetType() !== 'Unknown' && getAssetType() !== 'XRP' && vaultStoreService.selectedVaultId()) {
+                              <div class="rounded-2xl bg-purple-50 p-4 border border-purple-200">
+                                   <p class="text-xs font-semibold uppercase tracking-wider text-purple-700 mb-2">Asset Details</p>
+                                   @if (getAssetType() === 'MPT') {
+                                   <div class="transaction-form-redesign__helper paragraph-helper">
+                                        <span class="text-sm text-gray-600">MPT Issuance ID:</span>
+                                        <code class="font-mono text-sm text-gray-900">{{ getAssetDetails().mptId }}</code>
+                                   </div>
+                                   } @if (getAssetType() === 'IOU') {
+                                   <div class="transaction-form-redesign__helper paragraph-helper">
+                                        <span class="text-sm text-gray-600">Currency:</span>
+                                        <code class="font-mono text-sm text-gray-900">{{ getAssetDetails().currency }}</code>
+                                   </div>
+                                   <div class="transaction-form-redesign__helper paragraph-helper">
+                                        <span class="text-sm text-gray-600">Issuer:</span>
+                                        <code class="font-mono text-sm text-gray-900">{{ getAssetDetails().issuer }}</code>
+                                   </div>
+                                   }
                               </div>
-                              } @if (getAssetType() === 'IOU') {
-                              <div class="paragraph-helper">
-                                   <span class="text-sm text-gray-600">Currency:</span>
-                                   <code class="font-mono text-sm text-gray-900">{{ getAssetDetails().currency }}</code>
-                              </div>
-                              <div class="paragraph-helper">
-                                   <span class="text-sm text-gray-600">Issuer:</span>
-                                   <code class="font-mono text-sm text-gray-900">{{ getAssetDetails().issuer }}</code>
+                              } @if (getAssetType() === 'MPT' && vaultStoreService.selectedVaultId()) {
+                              <div class="rounded-2xl p-4 border" [class.bg-yellow-50]="!isMptAuthorized()" [class.border-yellow-200]="!isMptAuthorized()" [class.bg-green-50]="isMptAuthorized()" [class.border-green-200]="isMptAuthorized()">
+                                   <div class="flex items-center gap-3">
+                                        <ng-icon [name]="isMptAuthorized() ? 'heroCheckCircle' : 'heroExclamationTriangle'" class="shrink-0" [class.text-green-500]="isMptAuthorized()" [class.text-yellow-500]="!isMptAuthorized()" size="20" />
+                                        <div>
+                                             <p class="text-sm font-medium" [class.text-green-800]="isMptAuthorized()" [class.text-yellow-800]="!isMptAuthorized()">MPT Authorization Status</p>
+                                             <p class="text-sm" [class.text-green-700]="isMptAuthorized()" [class.text-yellow-700]="!isMptAuthorized()">
+                                                  @if (isCurrentWalletMptIssuer()) { This wallet issued the MPT and cannot hold its own issuance. Use a separate holder wallet. } @else if (isMptAuthorized()) { âœ… Your wallet is authorized to hold this MPT } @else { Your wallet is NOT authorized to hold this MPT.
+                                                  <button type="button" class="text-blue-600 hover:underline disabled:opacity-50" [disabled]="isAuthorizingMpt()" (click)="authorizeMpt()">{{ isAuthorizingMpt() ? 'Authorizing...' : 'Authorize Now' }}</button>
+                                                  }
+                                             </p>
+                                        </div>
+                                   </div>
                               </div>
                               }
                          </div>
-                         } @if (getAssetType() === 'MPT' && vaultStoreService.selectedVaultId()) {
-                         <div class="rounded-2xl p-4 border" [class.bg-yellow-50]="!isMptAuthorized()" [class.border-yellow-200]="!isMptAuthorized()" [class.bg-green-50]="isMptAuthorized()" [class.border-green-200]="isMptAuthorized()">
-                              <div class="flex items-center gap-3">
-                                   <ng-icon [name]="isMptAuthorized() ? 'heroCheckCircle' : 'heroExclamationTriangle'" class="shrink-0" [class.text-green-500]="isMptAuthorized()" [class.text-yellow-500]="!isMptAuthorized()" size="20" />
-                                   <div>
-                                        <p class="text-sm font-medium" [class.text-green-800]="isMptAuthorized()" [class.text-yellow-800]="!isMptAuthorized()">MPT Authorization Status</p>
-                                        <p class="text-sm" [class.text-green-700]="isMptAuthorized()" [class.text-yellow-700]="!isMptAuthorized()">
-                                             @if (isCurrentWalletMptIssuer()) { This wallet issued the MPT and cannot hold its own issuance. Use a separate holder wallet. } @else if (isMptAuthorized()) { ✅ Your wallet is authorized to hold this MPT } @else { Your wallet is NOT authorized to hold this MPT.
-                                             <button type="button" class="text-blue-600 hover:underline disabled:opacity-50" [disabled]="isAuthorizingMpt()" (click)="authorizeMpt()">{{ isAuthorizingMpt() ? 'Authorizing...' : 'Authorize Now' }}</button>
-                                             }
-                                        </p>
-                                   </div>
-                              </div>
-                         </div>
-                         }
                     </div>
-               </div>
-               }
+                    } -->
 
-               <!-- Amount -->
-               @if (vaultStoreService.selectedVaultId()) {
-               <div class="space-y-2">
-                    <div>
-                         <div class="field-label">
-                              <label for="vaultAmount" class="label-primary">Amount <span class="text-red-500">*</span></label>
-                         </div>
+                    <div class="transaction-form-redesign__step">
+                         <span>02</span>
+                         <h4>Transaction amount</h4>
+                    </div>
+                    <!-- Amount -->
+                    @if (vaultStoreService.selectedVaultId()) {
+                    <div class="transaction-form-redesign__field space-y-2">
+                         <div>
+                              <div class="transaction-form-redesign__label field-label">
+                                   <label for="vaultAmount" class="label-primary">Amount <span class="text-red-500">*</span></label>
+                              </div>
 
-                         <div class="paragraph-helper">
-                              <p class="text-secondary">The amount to {{ vaultAction }} {{ vaultAction === 'deposit' ? 'into' : 'from' }} the vault.</p>
-                              <button type="button" (click)="toggleAmountHelper()" class="text-gray-400 hover:text-gray-600 pb-2">
-                                   <ng-icon name="heroInformationCircle" size="14" />
-                              </button>
-                         </div>
+                              <div class="transaction-form-redesign__helper paragraph-helper">
+                                   <p class="text-secondary">The amount to {{ vaultAction }} {{ vaultAction === 'deposit' ? 'into' : 'from' }} the vault.</p>
+                                   <button type="button" (click)="toggleAmountHelper()" class="text-gray-400 hover:text-gray-600 pb-2">
+                                        <ng-icon name="heroInformationCircle" size="14" />
+                                   </button>
+                              </div>
 
-                         <div class="relative">
-                              <input
-                                   type="text"
-                                   inputmode="decimal"
-                                   class="input-base-with-validation"
-                                   app-focus-border
-                                   [isValid]="isAmountValid() && vaultAmount !== null && vaultAmount !== undefined && vaultAmount.trim().length > 0"
-                                   [isInvalid]="isAmountInvalid() && vaultAmount !== null && vaultAmount !== undefined && vaultAmount.trim().length > 0"
-                                   (keydown)="utilsService.preventNegative($event)"
-                                   (focus)="isFocused.set(true)"
-                                   (input)="amountValidatorService.onAmountInput($event,'vaultDepositWithdraw')"
-                                   (blur)="amountValidatorService.onAmountBlur($event,'vaultDepositWithdraw')"
-                                   (keypress)="amountValidatorService.onAmountKeyPress($event)"
-                                   (input)="amountValidatorService.onAmountInput($event,'vaultDepositWithdraw')"
-                                   [ngModel]="vaultStoreService.vaultAmount()"
-                                   (ngModelChange)="vaultStoreService.setField('vaultAmount', $event)"
-                                   [placeholder]="'Amount to ' + vaultAction"
-                              />
+                              <div class="relative">
+                                   <input
+                                        type="text"
+                                        inputmode="decimal"
+                                        class="input-base-with-validation"
+                                        app-focus-border
+                                        [isValid]="isAmountValid() && vaultAmount !== null && vaultAmount !== undefined && vaultAmount.trim().length > 0"
+                                        [isInvalid]="isAmountInvalid() && vaultAmount !== null && vaultAmount !== undefined && vaultAmount.trim().length > 0"
+                                        (keydown)="utilsService.preventNegative($event)"
+                                        (focus)="isFocused.set(true)"
+                                        (input)="amountValidatorService.onAmountInput($event,'vaultDepositWithdraw')"
+                                        (blur)="amountValidatorService.onAmountBlur($event,'vaultDepositWithdraw')"
+                                        (keypress)="amountValidatorService.onAmountKeyPress($event)"
+                                        (input)="amountValidatorService.onAmountInput($event,'vaultDepositWithdraw')"
+                                        [ngModel]="vaultStoreService.vaultAmount()"
+                                        (ngModelChange)="vaultStoreService.setField('vaultAmount', $event)"
+                                        [placeholder]="'Amount to ' + vaultAction"
+                                   />
 
-                              <!-- Icons Container -->
-                              <app-input-icons [isValid]="isAmountValid() && !!vaultAmount && vaultAmount.length > 0" [isInvalid]="isAmountInvalid() && !!vaultAmount && vaultAmount.length > 0" [showClear]="!!vaultAmount" (clear)="vaultStoreService.setField('vaultAmount', '')" />
-                         </div>
+                                   <!-- Icons Container -->
+                                   <app-input-icons [isValid]="isAmountValid() && !!vaultAmount && vaultAmount.length > 0" [isInvalid]="isAmountInvalid() && !!vaultAmount && vaultAmount.length > 0" [showClear]="!!vaultAmount" (clear)="vaultStoreService.setField('vaultAmount', '')" />
+                              </div>
 
-                         <!-- @if (vaultAmount && vaultAmount.trim().length > 0) {
+                              <!-- @if (vaultAmount && vaultAmount.trim().length > 0) {
                          <div class="mt-2">
                               @if (vaultAction === 'deposit') {
                               <p class="text-xs text-gray-500">
@@ -203,75 +196,69 @@
                               }
                          </div>
                          } -->
-                    </div>
-                    <app-field-helper title="Amount" [items]="vaultAmountHelperItems" [show]="showVaultAmountHelper" />
-               </div>
-               }
-
-               <!-- Destination (for withdrawal) -->
-               @if (vaultAction === 'withdraw' && vaultStoreService.selectedVaultId()) {
-               <div>
-                    <div class="field-label">
-                         <label for="destination" class="label-primary">Destination Address <span class="text-red-500">*</span></label>
-                    </div>
-
-                    <div class="paragraph-helper">
-                         <p class="text-secondary">The account to receive the withdrawn assets.</p>
-                         <button type="button" (click)="toggleDestinationHelper()" class="text-gray-400 hover:text-gray-600 pb-2">
-                              <ng-icon name="heroInformationCircle" size="14" />
-                         </button>
-                    </div>
-
-                    <div>
-                         <app-select-search-dropdown
-                              app-focus-border
-                              [validateXrpAddress]="true"
-                              [showClearButton]="true"
-                              [clearOnEscape]="true"
-                              [validateOn]="'blur'"
-                              [closeWhenInvalid]="true"
-                              [disableCurrentAccount]="false"
-                              [allowCurrentAccountSelection]="true"
-                              [showInlineErrorMessage]="false"
-                              [items]="destinationItems"
-                              [value]="selectedDestinationItem"
-                              (searchQueryChange)="onSearchQueryChange($event)"
-                              (valueChange)="onDestinationChange($event)"
-                              (isValid)="onDestinationValidationChange($event)"
-                              placeholder="Enter or select destination address"
-                         />
-                    </div>
-
-                    @if (lastIntendedDestination() && lastIntendedDestination() === currentAddress()) {
-                    <p class="same-addrress-as-selected-account">
-                         <ng-icon name="heroExclamationTriangle" size="14" />
-                         This is your currently active wallet. You cannot withdraw to yourself.
-                    </p>
-                    }
-
-                    <app-field-helper title="Destination" [items]="vaultDestinationHelperItems" [show]="showVaultDestinationHelper" />
-               </div>
-               } @if (vaultAction === 'withdraw') {
-               <div class="option-toggle-row">
-                    <div class="options">
-                         <div class="option-toggle-label">
-                              <lucide-icon name="sliders-horizontal" [size]="18" class="option-toggle-icon" />
-                              <button type="button" class="text-sm font-medium text-emerald-600 hover:text-emerald-700" (click)="txUiService.toggleOptions(!txUiService.wantsOptions())">Include option fields in transaction</button>
                          </div>
+                         <app-field-helper title="Amount" [items]="vaultAmountHelperItems" [show]="showVaultAmountHelper" />
                     </div>
-                    @if (txUiService.wantsOptions()) {
-                    <app-transaction-options-section [activeTab]="'withdrawlVault'" (optionsValidationChange)="onOptionsValidationChange($event)"></app-transaction-options-section>
                     }
-               </div>
-               }
-               <!-- @if (getAssetType() === 'MPT' && vaultStoreService.selectedVaultId()) {
+
+                    @if (vaultAction === 'withdraw') {
+                    <div class="transaction-form-redesign__step">
+                         <span>03</span>
+                         <h4>Withdrawal destination</h4>
+                    </div>
+                    <!-- Destination (for withdrawal) -->
+                    @if (vaultStoreService.selectedVaultId()) {
+                    <div>
+                         <div class="transaction-form-redesign__label field-label">
+                              <label for="destination" class="label-primary">Destination Address <span class="text-red-500">*</span></label>
+                         </div>
+
+                         <div class="transaction-form-redesign__helper paragraph-helper">
+                              <p class="text-secondary">The account to receive the withdrawn assets.</p>
+                              <button type="button" (click)="toggleDestinationHelper()" class="text-gray-400 hover:text-gray-600 pb-2">
+                                   <ng-icon name="heroInformationCircle" size="14" />
+                              </button>
+                         </div>
+
+                         <div>
+                              <app-select-search-dropdown
+                                   app-focus-border
+                                   [validateXrpAddress]="true"
+                                   [showClearButton]="true"
+                                   [clearOnEscape]="true"
+                                   [validateOn]="'blur'"
+                                   [closeWhenInvalid]="true"
+                                   [disableCurrentAccount]="false"
+                                   [allowCurrentAccountSelection]="true"
+                                   [showInlineErrorMessage]="false"
+                                   [items]="destinationItems"
+                                   [value]="selectedDestinationItem"
+                                   (searchQueryChange)="onSearchQueryChange($event)"
+                                   (valueChange)="onDestinationChange($event)"
+                                   (isValid)="onDestinationValidationChange($event)"
+                                   placeholder="Enter or select destination address"
+                              />
+                         </div>
+
+                         @if (lastIntendedDestination() && lastIntendedDestination() === currentAddress()) {
+                         <p class="same-addrress-as-selected-account">
+                              <ng-icon name="heroExclamationTriangle" size="14" />
+                              This is your currently active wallet. You cannot withdraw to yourself.
+                         </p>
+                         }
+
+                         <app-field-helper title="Destination" [items]="vaultDestinationHelperItems" [show]="showVaultDestinationHelper" />
+                    </div>
+                    }
+                    }
+                    <!-- @if (getAssetType() === 'MPT' && vaultStoreService.selectedVaultId()) {
                <div class="rounded-2xl p-4 border" [class.bg-yellow-50]="!isMptAuthorized()" [class.border-yellow-200]="!isMptAuthorized()" [class.bg-green-50]="isMptAuthorized()" [class.border-green-200]="isMptAuthorized()">
                     <div class="flex items-center gap-3">
                          <ng-icon [name]="isMptAuthorized() ? 'heroCheckCircle' : 'heroExclamationTriangle'" [class.text-green-500]="isMptAuthorized()" [class.text-yellow-500]="!isMptAuthorized()" size="20" />
                          <div>
                               <p class="text-sm font-medium" [class.text-green-800]="isMptAuthorized()" [class.text-yellow-800]="!isMptAuthorized()">MPT Authorization Status</p>
                               <p class="text-sm" [class.text-green-700]="isMptAuthorized()" [class.text-yellow-700]="!isMptAuthorized()">
-                                   @if (isMptAuthorized()) { ✅ Your wallet is authorized to hold this MPT } @else { Your wallet is NOT authorized to hold this MPT.
+                                   @if (isMptAuthorized()) { âœ… Your wallet is authorized to hold this MPT } @else { Your wallet is NOT authorized to hold this MPT.
                                    <button class="text-blue-600 hover:underline" (click)="authorizeMpt()">Authorize Now</button>
                                    }
                               </p>
@@ -280,21 +267,21 @@
                </div>
                } -->
 
-               <!-- Asset Details -->
-               <!-- @if (getAssetType() !== 'Unknown' && getAssetType() !== 'XRP' && vaultStoreService.selectedVaultId()) {
+                    <!-- Asset Details -->
+                    <!-- @if (getAssetType() !== 'Unknown' && getAssetType() !== 'XRP' && vaultStoreService.selectedVaultId()) {
                <div class="rounded-2xl bg-purple-50 p-4 border border-purple-200">
                     <p class="text-xs font-semibold uppercase tracking-wider text-purple-700 mb-2">Asset Details</p>
                     @if (getAssetType() === 'MPT') {
-                    <div class="paragraph-helper">
+                    <div class="transaction-form-redesign__helper paragraph-helper">
                          <span class="text-sm text-gray-600">MPT Issuance ID:</span>
                          <code class="font-mono text-sm text-gray-900">{{ getAssetDetails().mptId }}</code>
                     </div>
                     } @if (getAssetType() === 'IOU') {
-                    <div class="paragraph-helper">
+                    <div class="transaction-form-redesign__helper paragraph-helper">
                          <span class="text-sm text-gray-600">Currency:</span>
                          <code class="font-mono text-sm text-gray-900">{{ getAssetDetails().currency }}</code>
                     </div>
-                    <div class="paragraph-helper">
+                    <div class="transaction-form-redesign__helper paragraph-helper">
                          <span class="text-sm text-gray-600">Issuer:</span>
                          <code class="font-mono text-sm text-gray-900">{{ getAssetDetails().issuer }}</code>
                     </div>
@@ -302,21 +289,37 @@
                </div>
                } -->
 
-               <!-- Warning Message -->
-               @if (vaultStoreService.selectedVaultId() && vaultAmount && parseFloat(vaultAmount) > 0) {
-               <div class="rounded-2xl" [class.bg-green-50]="vaultAction === 'deposit'" [class.bg-blue-50]="vaultAction === 'withdraw'" [class.border]="true" [class.border-green-200]="vaultAction === 'deposit'" [class.border-blue-200]="vaultAction === 'withdraw'">
-                    <div class="flex items-start gap-3 p-4">
-                         <ng-icon [name]="vaultAction === 'deposit' ? 'heroArrowDownCircle' : 'heroArrowUpCircle'" size="20" [class.text-green-500]="vaultAction === 'deposit'" [class.text-blue-500]="vaultAction === 'withdraw'" class="flex-shrink-0 mt-0.5" />
-                         <div>
-                              <p class="text-sm font-medium" [class.text-green-800]="vaultAction === 'deposit'" [class.text-blue-800]="vaultAction === 'withdraw'">{{ vaultAction === 'deposit' ? 'Deposit' : 'Withdraw' }} Confirmation</p>
-                              <p class="text-sm" [class.text-green-700]="vaultAction === 'deposit'" [class.text-blue-700]="vaultAction === 'withdraw'">
-                                   You are about to <strong>{{ vaultAction }}</strong> <strong> {{ vaultAmount }}</strong> {{ getAssetType() }} @if (vaultAction === 'withdraw') { to <strong class="font-mono">{{ selectedDestinationItem?.display || selectedDestinationItem?.id || 'your account' }}</strong>
-                                   }
-                              </p>
+                    <!-- Warning Message -->
+                    @if (vaultStoreService.selectedVaultId() && vaultAmount && parseFloat(vaultAmount) > 0) {
+                    <div class="rounded-2xl" [class.bg-green-50]="vaultAction === 'deposit'" [class.bg-blue-50]="vaultAction === 'withdraw'" [class.border]="true" [class.border-green-200]="vaultAction === 'deposit'" [class.border-blue-200]="vaultAction === 'withdraw'">
+                         <div class="flex items-start gap-3 p-4">
+                              <ng-icon [name]="vaultAction === 'deposit' ? 'heroArrowDownCircle' : 'heroArrowUpCircle'" size="20" [class.text-green-500]="vaultAction === 'deposit'" [class.text-blue-500]="vaultAction === 'withdraw'" class="flex-shrink-0 mt-0.5" />
+                              <div>
+                                   <p class="text-sm font-medium" [class.text-green-800]="vaultAction === 'deposit'" [class.text-blue-800]="vaultAction === 'withdraw'">{{ vaultAction === 'deposit' ? 'Deposit' : 'Withdraw' }} Confirmation</p>
+                                   <p class="text-sm" [class.text-green-700]="vaultAction === 'deposit'" [class.text-blue-700]="vaultAction === 'withdraw'">
+                                        You are about to <strong>{{ vaultAction }}</strong> <strong> {{ vaultAmount }}</strong> {{ getAssetType() }} @if (vaultAction === 'withdraw') { to <strong class="font-mono">{{ selectedDestinationItem?.display || selectedDestinationItem?.id || 'your account' }}</strong>
+                                        }
+                                   </p>
+                              </div>
                          </div>
+
                     </div>
+                    }
                </div>
-               }
           </div>
      </div>
 </div>
+
+@if (vaultAction === 'withdraw') {
+<div class="option-toggle-row">
+     <div class="options">
+          <div class="option-toggle-label">
+               <lucide-icon name="sliders-horizontal" [size]="18" class="option-toggle-icon" />
+               <button type="button" class="text-sm font-medium text-emerald-600 hover:text-emerald-700" (click)="txUiService.toggleOptions(!txUiService.wantsOptions())">Include option fields in transaction</button>
+          </div>
+     </div>
+     @if (txUiService.wantsOptions()) {
+     <app-transaction-options-section [activeTab]="'withdrawlVault'" (optionsValidationChange)="onOptionsValidationChange($event)"></app-transaction-options-section>
+     }
+</div>
+}

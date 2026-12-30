@@ -1,4 +1,5 @@
 import { OverlayModule } from '@angular/cdk/overlay';
+import { A11yModule } from '@angular/cdk/a11y';
 import { CommonModule } from '@angular/common';
 import { AfterViewInit, ChangeDetectionStrategy, Component, computed, effect, inject, OnDestroy, OnInit, signal, ViewChild } from '@angular/core';
 import { FormsModule } from '@angular/forms';
@@ -24,7 +25,6 @@ import { ActivatedRoute } from '@angular/router';
 import { DidStoreService } from '../../services/did/did-store/did-store.service';
 import { DidViewModelService } from '../../services/did/did-view-model/did-view-model.service';
 import { ExecutionTimeDisplayComponent } from '../shared/ui-components/execution-time/execution-time.component';
-import { TabMenuWithInfoComponent } from '../shared/ui-components/tab-with-menu/tab-with-info.component';
 import { DidSummaryComponent } from './ui-components/did-summary/did-summary.component';
 import { WarningMessageComponent } from '../shared/ui-components/warning-message/warning-message.component';
 import { DID_TAB_META, DID_TABS } from './constants/did.ui';
@@ -41,9 +41,8 @@ import { ButtonTooltipComponent } from '../shared/button-tooltip/button-tooltip.
 @Component({
      selector: 'app-did',
      standalone: true,
-     imports: [CommonModule, FormsModule, LucideAngularModule, ButtonTooltipComponent, OverlayModule, TransactionPreviewComponent, TransactionOptionsComponent, ExecutionTimeDisplayComponent, TabMenuWithInfoComponent, WarningMessageComponent, DidDeleteComponent, DidSetComponent],
+     imports: [A11yModule, CommonModule, FormsModule, LucideAngularModule, ButtonTooltipComponent, OverlayModule, TransactionPreviewComponent, TransactionOptionsComponent, ExecutionTimeDisplayComponent, WarningMessageComponent, DidDeleteComponent, DidSetComponent],
      templateUrl: './did.component.html',
-     styleUrl: './did.component.css',
      changeDetection: ChangeDetectionStrategy.OnPush,
 })
 export class DidComponent extends WalletDestinationBase implements OnInit, AfterViewInit, OnDestroy {
@@ -65,6 +64,9 @@ export class DidComponent extends WalletDestinationBase implements OnInit, After
      private readonly rightPanelService = inject(RightPanelService);
      public readonly didTabs = DID_TABS;
      public readonly tabMeta = DID_TAB_META;
+     readonly didDrawerOpen = signal(false);
+     private didReturnFocus: HTMLElement | null = null;
+     private didBodyOverflow: string | null = null;
 
      constructor(walletManager: WalletManagerService, transactionUiService: TransactionUiService, transactionDropdownService: TransactionDropdownService, walletDataService: WalletDataService, txEnvironmentService: TxEnvironmentService, copyUtilService: CopyUtilService, toastService: ToastService, acccountDataService: AcccountDataService, route: ActivatedRoute, storageService: StorageService) {
           super(walletManager, transactionUiService, transactionDropdownService, walletDataService, txEnvironmentService, copyUtilService, toastService, acccountDataService, route, storageService);
@@ -80,6 +82,7 @@ export class DidComponent extends WalletDestinationBase implements OnInit, After
 
      ngOnDestroy() {
           this.rightPanelService.clearPanel();
+          if (typeof document !== 'undefined' && this.didBodyOverflow !== null) document.body.style.overflow = this.didBodyOverflow;
      }
 
      ngAfterViewInit() {
@@ -161,6 +164,45 @@ export class DidComponent extends WalletDestinationBase implements OnInit, After
           this.didViewModelService.activeTab.set(tab as DidTxType);
           this.txUiService.clearAllOptionsAndMessages();
           this.setRightPanel();
+     }
+
+     openDidOperation(tab: string): void {
+          if (!DID_TAB.includes(tab as any)) return;
+          this.didViewModelService.activeTab.set(tab as DidTxType);
+          this.txUiService.clearAllOptionsAndMessages();
+          this.txUiService.clearTxResultsHash();
+          this.clearExecutionTime();
+          this.openDidDrawer();
+          if (this.hasWallets() && !this.didDrawerOpen()) void this.getDidForAccount(false);
+     }
+
+     openDidDrawer(): void {
+          if (typeof document !== 'undefined' && !this.didDrawerOpen()) {
+               this.didReturnFocus = document.activeElement instanceof HTMLElement ? document.activeElement : null;
+               this.didBodyOverflow = document.body.style.overflow;
+               document.body.style.overflow = 'hidden';
+          }
+          this.didDrawerOpen.set(true);
+     }
+
+     closeDidDrawer(): void {
+          if (this.txUiService.transactionReviewActive() || !this.isIdle()) return;
+          this.didDrawerOpen.set(false);
+          if (typeof document !== 'undefined' && this.didBodyOverflow !== null) {
+               document.body.style.overflow = this.didBodyOverflow;
+               this.didBodyOverflow = null;
+          }
+          const target = this.didReturnFocus;
+          this.didReturnFocus = null;
+          setTimeout(() => target?.isConnected && target.focus(), 0);
+     }
+
+     operationTitle(): string {
+          return this.tabMeta[this.didViewModelService.activeTab()]?.title || 'DID Transaction';
+     }
+
+     operationDescription(): string {
+          return this.tabMeta[this.didViewModelService.activeTab()]?.desc || 'Configure this DID operation.';
      }
 
      async getDidForAccount(forceRefresh = false): Promise<void> {

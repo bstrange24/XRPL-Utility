@@ -15,3 +15,5 @@ mobile-fullwidth-verified.png
 mobile-inspector-right-dark.png
 mobile-layout-verified.png
 mobile-popups-dark-final.png
+setup_scripts/Export-Vault.ps1
+setup_scripts/vault-source.txt

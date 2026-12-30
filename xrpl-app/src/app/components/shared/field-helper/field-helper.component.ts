@@ -87,13 +87,19 @@ export class FieldHelperComponent {
           const anchorRect = anchor.getBoundingClientRect();
           const viewportPadding = 12;
           const gap = 8;
-          const width = Math.min(popover.offsetWidth, window.innerWidth - viewportPadding * 2);
+          const isMobile = window.matchMedia('(max-width: 767px)').matches;
+          const containerRect = isMobile ? anchor.closest('.card-section')?.getBoundingClientRect() ?? null : null;
+          const horizontalMin = containerRect ? Math.max(viewportPadding, containerRect.left + viewportPadding) : viewportPadding;
+          const horizontalMax = containerRect ? Math.min(window.innerWidth - viewportPadding, containerRect.right - viewportPadding) : window.innerWidth - viewportPadding;
+          popover.style.maxWidth = `${Math.max(0, horizontalMax - horizontalMin)}px`;
+
+          const width = Math.min(popover.offsetWidth, horizontalMax - horizontalMin);
           const height = popover.offsetHeight;
           const anchorCenter = anchorRect.left + anchorRect.width / 2;
           const preferredArrowCenter = 20;
           const left = Math.min(
-               Math.max(anchorCenter - preferredArrowCenter, viewportPadding),
-               window.innerWidth - width - viewportPadding
+               Math.max(anchorCenter - preferredArrowCenter, horizontalMin),
+               horizontalMax - width
           );
           const placeAbove = anchorRect.bottom + gap + height > window.innerHeight - viewportPadding;
           const top = placeAbove

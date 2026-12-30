@@ -1,7 +1,6 @@
 import { CommonModule } from '@angular/common';
 import { ChangeDetectionStrategy, Component, computed, ElementRef, HostListener, inject, signal, ViewChild } from '@angular/core';
 import { FormsModule } from '@angular/forms';
-import { NgIconComponent } from '@ng-icons/core';
 import { SelectItem } from '../../shared/ui-components/select-search-dropdown/select-search-dropdown.component';
 import { WalletManagerService } from '../../../services/wallets/manager/wallet-manager.service';
 
@@ -11,7 +10,7 @@ type LiquidityOfferFlag = 'passive' | 'fillOrKill' | 'immediateOrCancel' | 'hybr
 @Component({
      selector: 'app-create-liquidity',
      standalone: true,
-     imports: [CommonModule, FormsModule, NgIconComponent],
+     imports: [CommonModule, FormsModule],
      templateUrl: './create-liquidity.component.html',
      styleUrl: './create-liquidity.component.css',
      changeDetection: ChangeDetectionStrategy.OnPush,

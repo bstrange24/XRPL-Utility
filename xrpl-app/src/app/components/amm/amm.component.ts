@@ -3,6 +3,7 @@ import { CommonModule } from '@angular/common';
 import { FormsModule } from '@angular/forms';
 import { LucideAngularModule } from 'lucide-angular';
 import { OverlayModule } from '@angular/cdk/overlay';
+import { A11yModule } from '@angular/cdk/a11y';
 import { AppConstants } from '../../core/app.constants';
 import { StorageService } from '../../services/shared/local-storage/storage.service';
 import { TransactionUiService } from '../../services/transaction-ui/transaction-ui.service';
@@ -23,7 +24,6 @@ import { AmmTransactionViewModelService } from '../../services/amm/amm-transacti
 import { AMM_TAB_META, AMM_TABS } from './constants/amm.ui';
 import { AMM_TX_TYPES } from './constants/amm.constants';
 import { ExecutionTimeDisplayComponent } from '../shared/ui-components/execution-time/execution-time.component';
-import { TabMenuWithInfoComponent } from '../shared/ui-components/tab-with-menu/tab-with-info.component';
 import { WarningMessageComponent } from '../shared/ui-components/warning-message/warning-message.component';
 import { AmmActionTypes, AmmTxConfig } from './constants/amm.types';
 import { WalletDestinationBase } from '../../services/wallets/walletDestinationBase';
@@ -47,9 +47,8 @@ import * as xrpl from 'xrpl';
 @Component({
      selector: 'app-amm',
      standalone: true,
-     imports: [CommonModule, FormsModule, LucideAngularModule, OverlayModule, TransactionOptionsComponent, ExecutionTimeDisplayComponent, TabMenuWithInfoComponent, WarningMessageComponent, TransactionPreviewComponent, AmmFieldsComponent, ButtonTooltipComponent, ValidationErrorsComponent],
-     templateUrl: './amm.component.html',
-     styleUrl: './amm.component.css',
+     imports: [A11yModule, CommonModule, FormsModule, LucideAngularModule, OverlayModule, TransactionOptionsComponent, ExecutionTimeDisplayComponent, WarningMessageComponent, TransactionPreviewComponent, AmmFieldsComponent, ButtonTooltipComponent, ValidationErrorsComponent],
+     templateUrl: './amm.workspace.component.html',
      changeDetection: ChangeDetectionStrategy.OnPush,
 })
 export class CreateAmmComponent extends WalletDestinationBase implements OnInit, OnDestroy {
@@ -157,6 +156,7 @@ export class CreateAmmComponent extends WalletDestinationBase implements OnInit,
           clearTimeout(this.refreshDebouncer);
           ++this.ammRefreshRequest;
           this.rightPanelService.clearPanel();
+          if (typeof document !== 'undefined' && this.ammBodyOverflow !== null) document.body.style.overflow = this.ammBodyOverflow;
      }
 
      private readonly updateRightPanelEffect = effect(() => {
@@ -167,6 +167,53 @@ export class CreateAmmComponent extends WalletDestinationBase implements OnInit,
      });
 
      activeTabForRequirements = computed(() => this.ammTransactionViewModelService.activeTab());
+     readonly ammDrawerOpen = signal(false);
+     private ammReturnFocus: HTMLElement | null = null;
+     private ammBodyOverflow: string | null = null;
+
+     public async openAmmOperation(tab: string): Promise<void> {
+          if (!this.prepareAmmTab(tab)) return;
+          this.txUiService.clearTxResultsHash();
+          this.txUiService.clearMessages();
+          this.clearExecutionTime();
+          this.openAmmDrawer();
+          if (this.hasWallets()) void this.onAccountChange(false);
+     }
+
+     public openAmmDrawer(): void {
+          if (typeof document !== 'undefined' && !this.ammDrawerOpen()) {
+               this.ammReturnFocus = document.activeElement instanceof HTMLElement ? document.activeElement : null;
+               this.ammBodyOverflow = document.body.style.overflow;
+               document.body.style.overflow = 'hidden';
+          }
+          this.ammDrawerOpen.set(true);
+     }
+
+     public closeAmmDrawer(): void {
+          if (this.txUiService.transactionReviewActive() || !this.isIdle()) return;
+          this.ammDrawerOpen.set(false);
+          if (typeof document !== 'undefined' && this.ammBodyOverflow !== null) {
+               document.body.style.overflow = this.ammBodyOverflow;
+               this.ammBodyOverflow = null;
+          }
+          const target = this.ammReturnFocus;
+          this.ammReturnFocus = null;
+          setTimeout(() => target?.isConnected && target.focus(), 0);
+     }
+
+     operationTitle(): string {
+          if (this.ammTransactionViewModelService.activeTab() === 'depositToAMM') {
+               return this.ammStoreService.ammAction() === 'withdraw' ? 'Withdraw AMM Assets' : 'Deposit AMM Assets';
+          }
+          return this.tabMeta[this.ammTransactionViewModelService.activeTab()]?.title || 'AMM Transaction';
+     }
+
+     operationDescription(): string {
+          if (this.ammTransactionViewModelService.activeTab() === 'depositToAMM') {
+               return this.ammStoreService.ammAction() === 'withdraw' ? 'Withdraw assets or LP tokens from an AMM pool.' : 'Supply assets to an AMM pool.';
+          }
+          return this.tabMeta[this.ammTransactionViewModelService.activeTab()]?.desc || 'Configure this AMM transaction.';
+     }
 
      private setRightPanel(): void {
           this.rightPanelService.setPanel({
@@ -215,9 +262,9 @@ export class CreateAmmComponent extends WalletDestinationBase implements OnInit,
           }
      }
 
-     async setTab(tab: string): Promise<void> {
+     private prepareAmmTab(tab: string): boolean {
           const allowed = Object.values(AMM_TX_TYPES) as string[];
-          if (!allowed.includes(tab)) return;
+          if (!allowed.includes(tab)) return false;
           this.transactionDropdownService.resetDestinationInputs(this.destinationSearchQuery, this.selectedDestinationAddress);
           if (tab === 'withdrawalFromAMM') {
                this.ammStoreService.setField('ammAction', 'withdraw');
@@ -230,10 +277,16 @@ export class CreateAmmComponent extends WalletDestinationBase implements OnInit,
           }
           this.clearInputFields(true);
           this.txUiService.clearAllOptionsAndMessages();
+          return true;
+     }
+
+     async setTab(tab: string): Promise<boolean> {
+          if (!this.prepareAmmTab(tab)) return false;
           if (this.hasWallets()) await this.onAccountChange(false);
           // Account refreshes and delayed dropdown blur events can otherwise
           // reintroduce destination state from the previous tab.
           this.transactionDropdownService.resetDestinationInputs(this.destinationSearchQuery, this.selectedDestinationAddress);
+          return true;
      }
 
      async onAccountChange(forceRefresh = false): Promise<void> {

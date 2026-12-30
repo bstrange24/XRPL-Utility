@@ -15,14 +15,13 @@
 
                               <div class="paragraph-helper">
                                    <p class="text-secondary">Add signers and set the required quorum. Each signer must meet the total weight threshold to authorize a transaction.</p>
-                                   <button type="button" (click)="toggleMultiSignHelper()" class="text-gray-400 hover:text-gray-600 pb-2">
+                                   <button type="button" (click)="toggleMultiSignHelper()" class="text-gray-400 hover:text-gray-600 pb-2" aria-label="Multi-Signer Configuration help">
                                         <ng-icon name="heroInformationCircle" size="14" />
                                    </button>
                               </div>
+                              <app-field-helper title="Multi-Signer Configuration" [items]="multiSignHelperItems" [show]="showMultiSignHelper" />
                          </div>
                     </div>
-
-                    <!-- <app-field-helper title="Multi-Signer Configuration" [items]="multiSignHelperItems" [show]="showMultiSignHelper" /> -->
 
                     <div class="signer-list">
                          @for (signer of accountConfiguratorStoreService.signers(); track $index; let i = $index) {
@@ -127,7 +126,11 @@
 
                               <div class="paragraph-helper">
                                    <p class="text-secondary">Minimum total weight required to authorize a transaction</p>
+                                   <button type="button" (click)="toggleQuorumHelper()" class="text-gray-400 hover:text-gray-600 pb-2" aria-label="Total Signer Quorum help">
+                                        <ng-icon name="heroInformationCircle" size="14" />
+                                   </button>
                               </div>
+                              <app-field-helper title="Total Signer Quorum" [items]="quorumHelperItems" [show]="showQuorumHelper" />
 
                               <div class="relative">
                                    <input type="number" class="input-base-with-validation" app-focus-border [isValid]="isQuorumValid()" [isInvalid]="isQuorumInvalid()" [ngModel]="accountConfiguratorStoreService.signerQuorum()" (ngModelChange)="accountConfiguratorStoreService.setField('signerQuorum', $event)" (keydown)="utilsService.preventNegative($event)" min="1" />

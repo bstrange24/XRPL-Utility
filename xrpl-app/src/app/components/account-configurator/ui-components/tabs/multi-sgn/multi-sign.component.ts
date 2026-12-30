@@ -16,11 +16,12 @@ import { ButtonTooltipComponent } from '../../../../shared/button-tooltip/button
 import { InputIconsComponent } from '../../../../shared/input-icons/input-icons.component';
 import { ValidationErrorsComponent } from '../../../../shared/validation-errors/validation-errors.component';
 import { FocusBorderDirective } from '../../../../../services/shared/focus-border/focus-border.directive';
+import { FieldHelperComponent } from '../../../../shared/field-helper/field-helper.component';
 
 @Component({
      selector: 'app-multi-sign',
      standalone: true,
-     imports: [CommonModule, FormsModule, LucideAngularModule, NgIcon, TransactionOptionsComponent, ButtonTooltipComponent, FocusBorderDirective, InputIconsComponent, ValidationErrorsComponent],
+     imports: [CommonModule, FormsModule, LucideAngularModule, NgIcon, TransactionOptionsComponent, ButtonTooltipComponent, FocusBorderDirective, InputIconsComponent, ValidationErrorsComponent, FieldHelperComponent],
      templateUrl: './multi-sign.component.html',
      styleUrl: './multi-sign.component.css',
      changeDetection: ChangeDetectionStrategy.OnPush,
@@ -35,6 +36,7 @@ export class MultiSignComponent {
 
      // === Helper Items ===
      readonly multiSignHelperItems = AppConstants.MULTI_SIGN_HELPER_ITEMS;
+     readonly quorumHelperItems = ['Quorum is the minimum combined signer weight required to authorize a transaction.', 'Keep the quorum no greater than the total weight of all configured signers.'];
 
      readonly performAction = output<'Y' | 'N' | ''>();
      canSubmit = input<boolean>();
@@ -46,6 +48,7 @@ export class MultiSignComponent {
 
      // UI State
      showMultiSignHelper = signal(false);
+     showQuorumHelper = signal(false);
 
      // Clear specific account field
      clearAccount(index: number, event: MouseEvent) {
@@ -256,6 +259,10 @@ export class MultiSignComponent {
      // Toggle Method
      toggleMultiSignHelper() {
           this.showMultiSignHelper.set(!this.showMultiSignHelper());
+     }
+
+     toggleQuorumHelper() {
+          this.showQuorumHelper.update(value => !value);
      }
 
      clearFields() {

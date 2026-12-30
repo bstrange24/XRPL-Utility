@@ -73,20 +73,7 @@
 /* ─── Page shell ──────────────────────────────────────────────────── */
 .create-liquidity-page {
      margin: 0;
-     padding: 12px 20px;
-     border: 0;
-     border-top: 1px solid var(--border-color);
-     border-radius: 0;
-     box-shadow: none;
-     background: transparent;
-}
-
-:host-context(.dark) .create-liquidity-page {
-     border: 0;
-     border-top: 1px solid var(--dark-border);
-     border-radius: 0;
-     background: transparent !important;
-     box-shadow: none !important;
+     padding: 20px;
 }
 
 .create-liquidity-fieldset {
@@ -323,6 +310,11 @@
      text-align: left;
 }
 
+.create-liquidity-page label.create-liquidity-checkbox {
+     display: flex;
+     margin: 0;
+}
+
 .create-liquidity-checkbox:hover {
      border-color: var(--accent-color, #22c55e);
 }
@@ -332,8 +324,8 @@
      background: color-mix(in srgb, #22c55e 6%, var(--bg-primary));
 }
 
-/* Hard reset the checkbox input so nothing in the page can resize it */
-.create-liquidity-checkbox input[type='checkbox'] {
+.create-liquidity-checkbox input[type='checkbox'],
+.create-liquidity-checkbox input[type='radio'] {
      appearance: auto;
      /* undo any global appearance: none */
      -webkit-appearance: auto;
@@ -358,14 +350,40 @@
      transform: none;
 }
 
+.create-liquidity-checkbox input[type='checkbox'],
+.create-liquidity-checkbox input[type='radio'] {
+     appearance: none;
+     -webkit-appearance: none;
+     border: 1.5px solid var(--builder-border-strong);
+     border-radius: 50%;
+     background: var(--builder-surface);
+}
+
+.create-liquidity-checkbox input[type='checkbox']:checked,
+.create-liquidity-checkbox input[type='radio']:checked {
+     border-color: var(--builder-accent);
+     background: radial-gradient(circle, var(--builder-accent) 0 42%, transparent 46%);
+}
+
+:host-context(.dark) .create-liquidity-checkbox input[type='checkbox'],
+:host-context(.dark) .create-liquidity-checkbox input[type='radio'] {
+     border-color: var(--dark-border-strong);
+     background: var(--dark-surface);
+}
+
+:host-context(.dark) .create-liquidity-checkbox input[type='checkbox']:checked,
+:host-context(.dark) .create-liquidity-checkbox input[type='radio']:checked {
+     border-color: #22c55e;
+     background: radial-gradient(circle, #22c55e 0 42%, transparent 46%);
+}
+
 .create-liquidity-checkbox>span {
      display: inline;
      flex: 1 1 auto;
      min-width: 0;
      color: inherit;
      line-height: 1.25;
-     margin-left: 10px;
-     margin-bottom: 10px;
+     margin: 0;
 }
 
 .create-liquidity-checkbox small {

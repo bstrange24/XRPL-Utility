@@ -20,7 +20,6 @@ import { AccountChangesViewModelService } from '../../services/account-balance-c
 import { TransactionDropdownService } from '../../services/transaction-dropdown/transaction-dropdown.service';
 import { ThemeService } from '../../services/utils/theme/theme.service';
 import { toSignal } from '@angular/core/rxjs-interop';
-import { TabMenuWithInfoComponent } from '../shared/ui-components/tab-with-menu/tab-with-info.component';
 import { ACCOUNT_BALANCE_TABS, ACCOUNT_BALANCE_TAB_META } from './constants/account-balance.ui';
 import { AccountBalanceActionTypes } from './constants/account-balance.types';
 
@@ -28,9 +27,8 @@ import { AccountBalanceActionTypes } from './constants/account-balance.types';
      selector: 'app-account-changes',
      standalone: true,
      changeDetection: ChangeDetectionStrategy.OnPush,
-     imports: [CommonModule, LucideAngularModule, WarningMessageComponent, AccountChangesFiltersComponent, AccountChangesTableComponent, TabMenuWithInfoComponent],
+     imports: [CommonModule, LucideAngularModule, WarningMessageComponent, AccountChangesFiltersComponent, AccountChangesTableComponent],
      templateUrl: './account-balance-changes.component.html',
-     styleUrl: './account-balance-changes.component.css',
      host: { class: 'balance-page-component' },
 })
 export class AccountChangesComponent extends WalletDestinationBase implements OnInit {
@@ -83,5 +81,13 @@ export class AccountChangesComponent extends WalletDestinationBase implements On
 
      onRefresh(): void {
           this.orchestrator.loadBalanceChanges(true);
+     }
+
+     filteredCount(): number {
+          return this.viewModel.filteredBalanceChanges().length;
+     }
+
+     loadedCount(): number {
+          return this.store.balanceChanges().length;
      }
 }

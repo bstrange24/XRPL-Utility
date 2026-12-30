@@ -1,55 +1,49 @@
-<!-- Get view -->
-@let view = viewModel;
-<!-- Get active tab -->
-@let tab = view.activeTab();
+<!-- Shared account balance history workspace -->
+<section class="workspace-page workspace-page--data" aria-label="Account Changes workspace">
+     <div class="workspace-page__heading">
+          <div>
+               <span class="workspace-page__eyebrow">ACCOUNTS / BALANCE CHANGES</span>
+               <h1>Account Changes workspace</h1>
+               <p>Filter and review XRP and issued-asset balance movement for the active wallet.</p>
+          </div>
+          <button type="button" class="workspace-page__primary" (click)="onRefresh()" [disabled]="store.loadingInitial() || !walletManager.getSelectedWallet()?.address">{{ store.loadingInitial() ? 'Refreshing…' : 'Refresh History' }}</button>
+     </div>
+     <div class="workspace-page__stats">
+          <div><span>Loaded Changes</span><strong>{{ loadedCount() }}</strong></div>
+          <div><span>Matching Filters</span><strong>{{ filteredCount() }}</strong></div>
+          <div><span>Wallet Balance</span><strong class="workspace-page__small">{{ currentWallet().balance || '0' }} XRP</strong></div>
+     </div>
 
-<!-- Main content -->
-<div class="h-full w-full flex flex-col min-h-0 overflow-hidden account-balance-page">
-     <div class="flex flex-1 gap-4 min-h-0 overflow-hidden">
-          <div class="flex-1 flex flex-col min-h-0 overflow-hidden">
-               <!-- Menu / Tabs -->
-               <app-tab-menu-with-info [tabs]="[]" [active]="tab" [metaMap]="tabMeta" (activeChange)="setTab($event)"> </app-tab-menu-with-info>
+     @if (txUiService.warningMessage) {
+     <app-warning-message [warningMessage]="txUiService.warningMessage"></app-warning-message>
+     }
 
-               <!-- Warning Message -->
-               @if (txUiService.warningMessage) {
-               <div class="mt-4">
-                    <app-warning-message [warningMessage]="txUiService.warningMessage"></app-warning-message>
-               </div>
-               }
-
-               <!-- Main Content -->
-               @if (walletManager.getSelectedWallet()?.address) {
-               <div class="account-changes-content-card flex-1 flex flex-col min-h-0 overflow-hidden mt-4">
-                    <!-- Filters -->
-                    <div class="account-changes-filter-section p-4">
-                         <app-account-changes-filters (refresh)="onRefresh()" (loadMore)="onLoadMore()"></app-account-changes-filters>
-                    </div>
-
-                    <!-- Table Area -->
-                    <div class="account-changes-table-area flex flex-1 flex-col min-h-0 overflow-hidden">
-                         @if (store.loadingInitial()) {
-                         <!-- Loading State -->
-                         <div class="flex-1 p-8 space-y-6 overflow-auto">
-                              @for (i of [1,2,3,4,5,6,7,8]; track i) {
-                              <div class="h-12 bg-gray-100 rounded-xl animate-pulse"></div>
-                              }
-                         </div>
-                         } @else {
-                         <!-- Table -->
-                         <app-account-changes-table class="flex-1 min-h-0" (scrolledToBottom)="onLoadMore()"></app-account-changes-table>
-                         }
-                    </div>
+     <div class="workspace-page__section-heading">
+          <h2>Balance history</h2>
+          <span>Search, filter, refresh, and load older ledger history</span>
+     </div>
+     @if (walletManager.getSelectedWallet()?.address) {
+     <div class="workspace-page__content-card">
+          <div class="workspace-page__filter-bar">
+               <app-account-changes-filters (refresh)="onRefresh()" (loadMore)="onLoadMore()"></app-account-changes-filters>
+          </div>
+          <div class="workspace-page__table-area">
+               @if (store.loadingInitial()) {
+               <div class="workspace-page__loading">
+                    @for (i of [1,2,3,4,5,6,7,8]; track i) {
+                    <div class="workspace-page__skeleton"></div>
+                    }
                </div>
                } @else {
-               <!-- Empty State Card -->
-               <div class="empty-state">
-                    <div class="empty-state-icon">
-                         <lucide-icon name="wallet" size="20" class="text-gray-400" />
-                    </div>
-                    <p class="empty-state-title">No accounts yet</p>
-                    <p class="empty-state-subtitle">Generate your first wallet to get started</p>
-               </div>
+               <app-account-changes-table class="workspace-page__table" (scrolledToBottom)="onLoadMore()"></app-account-changes-table>
                }
           </div>
      </div>
-</div>
+     } @else {
+     <div class="workspace-page__empty">
+          <strong>No accounts yet.</strong>
+          <p>Generate or select a wallet to view balance changes.</p>
+     </div>
+     }
+
+</section>

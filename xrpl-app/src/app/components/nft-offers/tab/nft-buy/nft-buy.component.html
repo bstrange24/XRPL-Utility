@@ -12,6 +12,7 @@
                     </div>
                     <div class="paragraph-helper">
                          <p class="text-secondary">Enter the NFT Token ID to find active sell offers.</p>
+                         <app-field-help title="NFT Token ID" [items]="['Enter the 64-character hexadecimal NFTokenID.', 'The app uses it to query active sell offers for that NFT.']" />
                     </div>
                     <div class="flex gap-2">
                          <div class="relative flex-1">
@@ -31,6 +32,7 @@
                     </div>
                     <div class="paragraph-helper">
                          <p class="text-secondary">Select an offer to fill the NFT and offer details automatically.</p>
+                         <app-field-help title="Available NFT Sell Offers" [items]="['Select an active sell offer for the NFT.', 'The offer index and required purchase details are populated automatically.']" />
                     </div>
                     <app-select-search-dropdown [items]="sellOfferItems()" [value]="selectedSellOfferItem()" [optionCardMode]="true" [disabled]="isOfferLookupLoading()" (valueChange)="onSellOfferSelected($event)" placeholder="Select an NFT sell offer..." [emptyMessage]="nftCreateStoreService.nftId().length === 64 ? 'No sell offers found' : 'Enter an NFT Token ID first'" />
                     @if (offerLookupError()) {

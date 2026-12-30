@@ -47,7 +47,10 @@
                     <div class="space-y-2">
                          <div>
                               <label class="label-primary">Management Fee Rate (%)</label>
-                              <p class="text-secondary text-xs">1/10th basis point fee (0-10000 = 1%-10%)</p>
+                              <div class="paragraph-helper">
+                                   <p class="text-secondary text-xs">1/10th basis point fee (0-10000 = 1%-10%)</p>
+                                   <app-field-help title="Management Fee Rate" [items]="['The rate is stored in 1/10th basis points.', 'A value from 0 to 10000 maps to 0% through 10%.']" />
+                              </div>
                               <input type="number" class="input-base" [ngModel]="managementFeeRate" (ngModelChange)="managementFeeRate = $event" placeholder="0 - 10000" min="0" max="10000" />
                          </div>
                          @if (managementFeeRate !== null && managementFeeRate > 0) {
@@ -59,7 +62,10 @@
                     <div class="space-y-2">
                          <div>
                               <label class="label-primary">Debt Maximum</label>
-                              <p class="text-secondary text-xs">Maximum amount the protocol can owe the Vault (in drops for XRP; 0 = no limit)</p>
+                              <div class="paragraph-helper">
+                                   <p class="text-secondary text-xs">Maximum amount the protocol can owe the Vault (in drops for XRP; 0 = no limit)</p>
+                                   <app-field-help title="Debt Maximum" [items]="['Caps the total debt the Loan Broker may owe the Vault.', 'Use drops for XRP or the issuance unit for issued assets; 0 means no limit.']" />
+                              </div>
                               <input type="text" inputmode="decimal" class="input-base" [ngModel]="debtMaximum" (ngModelChange)="debtMaximum = $event" placeholder="e.g. 100000" />
                          </div>
                          @if (debtMaximum && isDebtMaximumInvalid()) {
@@ -84,7 +90,10 @@
                          <div class="space-y-2">
                               <div>
                                    <label class="label-primary">Cover Rate Minimum (%)</label>
-                                   <p class="text-secondary text-xs">1/10th basis point (0-100000 = 0%-100%)</p>
+                                   <div class="paragraph-helper">
+                                        <p class="text-secondary text-xs">1/10th basis point (0-100000 = 0%-100%)</p>
+                                        <app-field-help title="Cover Rate Minimum" [items]="['Sets the minimum first-loss cover threshold.', 'The minimum and liquidation cover rates must both be zero or both non-zero.']" />
+                                   </div>
                                    <input type="number" class="input-base" [ngModel]="coverRateMinimum" (ngModelChange)="coverRateMinimum = $event" placeholder="0 - 100000" min="0" max="100000" />
                               </div>
                               @if (coverRateMinimum !== null && coverRateMinimum > 0) {
@@ -96,7 +105,10 @@
                          <div class="space-y-2">
                               <div>
                                    <label class="label-primary">Cover Rate Liquidation (%)</label>
-                                   <p class="text-secondary text-xs">1/10th basis point (0-100000 = 0%-100%)</p>
+                                   <div class="paragraph-helper">
+                                        <p class="text-secondary text-xs">1/10th basis point (0-100000 = 0%-100%)</p>
+                                        <app-field-help title="Cover Rate Liquidation" [items]="['Sets the liquidation threshold for first-loss cover.', 'The liquidation and minimum cover rates must use matching zero or non-zero state.']" />
+                                   </div>
                                    <input type="number" class="input-base" [ngModel]="coverRateLiquidation" (ngModelChange)="coverRateLiquidation = $event" placeholder="0 - 100000" min="0" max="100000" />
                               </div>
                               @if (coverRateLiquidation !== null && coverRateLiquidation > 0) {
@@ -128,23 +140,3 @@
      </div>
 </div>
 
-<!-- Toggle optional fields Card -->
-<div class="option-toggle-row">
-     <div class="options">
-          <div class="option-toggle-label">
-               <lucide-icon name="sliders-horizontal" [size]="18" class="option-toggle-icon" />
-               <button type="button" class="text-sm font-medium text-emerald-600 hover:text-emerald-700" (click)="txUiService.toggleOptions(!txUiService.wantsOptions())">Include option fields in transaction</button>
-          </div>
-
-          <button type="button" (click)="toggleOptionalFieldsHelper()" class="text-gray-400 hover:text-gray-600" title="Include option fields in transaction">
-               <ng-icon name="heroInformationCircle" size="14"></ng-icon>
-          </button>
-     </div>
-
-     <app-field-helper title="Optional Fields" [items]="optionalFieldsHelperItems" [show]="showOptionalFieldsHelper" />
-
-     <!-- Optional Fields Section -->
-     @if (txUiService.wantsOptions()) {
-     <app-transaction-options-section [activeTab]="'createVault'" [permissionedDomainItems]="permissionedDomainItems()" (optionsValidationChange)="onOptionsValidationChange($event)"> </app-transaction-options-section>
-     }
-</div>

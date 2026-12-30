@@ -17,6 +17,7 @@
 
                          <div class="paragraph-helper">
                               <p class="text-secondary">Select the MPT issuance you want to work with.</p>
+                              <app-field-help title="Confidential MPT Issuance" [items]="['Select a confidential-enabled MPT issuance.', 'The issuance determines the confidential balance and operation context.']" />
                          </div>
 
                          <app-select-search-dropdown [items]="viewModel.mptItems()" [value]="viewModel.selectedMptItem()" [optionCardMode]="true" (searchQueryChange)="onMptSearchQueryChange($event)" (valueChange)="onMptSelection($event)" placeholder="Search by issuance ID..." emptyMessage="No MPT issuances or holdings found" />
@@ -31,6 +32,7 @@
 
                          <div class="paragraph-helper">
                               <p class="text-secondary">Select the operation you want to perform on the MPT issuance.</p>
+                              <app-field-help title="Confidential MPT Operation" [items]="['Choose whether to convert, send, merge, convert back, or claw back confidential balances.', 'Available fields update based on the selected operation.']" />
                          </div>
 
                          <app-select-search-dropdown [items]="operationOptions" [value]="selectedOperationItem()" (valueChange)="onOperationSelection($event)" placeholder="Search operations..." emptyMessage="No operations found" />
@@ -46,6 +48,7 @@
 
                          <div class="paragraph-helper">
                               <p class="text-secondary">Enter the amount of MPT units for the selected operation.</p>
+                              <app-field-help title="Confidential MPT Amount" [items]="['Enter the amount using the issuance asset scale.', 'The value must fit the current confidential or public balance for the operation.']" />
                          </div>
 
                          <div class="relative">
@@ -112,6 +115,7 @@
 
                               <div class="paragraph-helper">
                                    <p class="text-secondary">Enter the holder's public key in hexadecimal format.</p>
+                                   <app-field-help title="Holder Public Key" [items]="['Enter the holder compressed public key as 66 hexadecimal characters.', 'The key is used to encrypt confidential balance data for the holder.']" />
                               </div>
 
                               <div class="relative">
@@ -132,6 +136,7 @@
 
                               <div class="paragraph-helper">
                                    <p class="text-secondary">Enter the holder's private key in hexadecimal format.</p>
+                                   <app-field-help title="Holder Private Key" [items]="['Enter the 32-byte private key as 64 hexadecimal characters.', 'Private keys are sensitive and should never be shared or stored insecurely.']" />
                               </div>
 
                               <div class="relative">

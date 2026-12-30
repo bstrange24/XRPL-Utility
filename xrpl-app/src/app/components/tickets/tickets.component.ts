@@ -1,4 +1,5 @@
-import { Component, OnInit, inject, ChangeDetectionStrategy, ChangeDetectorRef, computed, effect, signal, output } from '@angular/core';
+import { Component, OnInit, OnDestroy, inject, ChangeDetectionStrategy, ChangeDetectorRef, computed, effect, signal, output } from '@angular/core';
+import { A11yModule } from '@angular/cdk/a11y';
 import * as xrpl from 'xrpl';
 import { CommonModule } from '@angular/common';
 import { FormsModule } from '@angular/forms';
@@ -28,7 +29,6 @@ import { TicketActionTypes, TicketTxConfig } from './constants/tickets.types';
 import { WalletDestinationBase } from '../../services/wallets/walletDestinationBase';
 import { TicketStore } from '../../services/tickets/tickets-store/tickets-store.service';
 import { TicketsRequirementsInfoComponent } from './ui-components/tickets-requirements-info/tickets-requirements-info.component';
-import { TabMenuWithInfoComponent } from '../shared/ui-components/tab-with-menu/tab-with-info.component';
 import { WarningMessageComponent } from '../shared/ui-components/warning-message/warning-message.component';
 import { ExecutionTimeDisplayComponent } from '../shared/ui-components/execution-time/execution-time.component';
 import { TicketsCreateComponent } from './tabs/tickets-create/tickets-create.component';
@@ -42,12 +42,11 @@ import { ValidationErrorsComponent } from '../shared/validation-errors/validatio
 @Component({
      selector: 'app-tickets',
      standalone: true,
-     imports: [CommonModule, FormsModule, LucideAngularModule, ButtonTooltipComponent, ValidationErrorsComponent, OverlayModule, TransactionPreviewComponent, TabMenuWithInfoComponent, WarningMessageComponent, ExecutionTimeDisplayComponent, TransactionOptionsComponent, TicketsCreateComponent, TicketsDeleteComponent],
+     imports: [A11yModule, CommonModule, FormsModule, LucideAngularModule, ButtonTooltipComponent, ValidationErrorsComponent, OverlayModule, TransactionPreviewComponent, WarningMessageComponent, ExecutionTimeDisplayComponent, TransactionOptionsComponent, TicketsCreateComponent, TicketsDeleteComponent],
      templateUrl: './tickets.component.html',
-     styleUrl: './tickets.component.css',
      changeDetection: ChangeDetectionStrategy.OnPush,
 })
-export class CreateTicketsComponent extends WalletDestinationBase implements OnInit {
+export class CreateTicketsComponent extends WalletDestinationBase implements OnInit, OnDestroy {
      public readonly connectionGuard = inject(ConnectionGuardService);
      public readonly walletManagerService = inject(WalletManagerService);
      public readonly downloadUtilService = inject(DownloadUtilService);
@@ -62,6 +61,9 @@ export class CreateTicketsComponent extends WalletDestinationBase implements OnI
      public readonly tabMeta = TICKET_TAB_META;
      public canCreateTicket = signal(false);
      readonly validationErrors = signal<string[]>([]);
+     readonly ticketDrawerOpen = signal(false);
+     private ticketReturnFocus: HTMLElement | null = null;
+     private ticketBodyOverflow: string | null = null;
 
      constructor(walletManager: WalletManagerService, transactionUiService: TransactionUiService, transactionDropdownService: TransactionDropdownService, walletDataService: WalletDataService, txEnvironmentService: TxEnvironmentService, copyUtilService: CopyUtilService, toastService: ToastService, acccountDataService: AcccountDataService, route: ActivatedRoute, storageService: StorageService) {
           super(walletManager, transactionUiService, transactionDropdownService, walletDataService, txEnvironmentService, copyUtilService, toastService, acccountDataService, route, storageService);
@@ -85,6 +87,7 @@ export class CreateTicketsComponent extends WalletDestinationBase implements OnI
 
      ngOnDestroy(): void {
           this.rightPanelService.clearPanel();
+          if (typeof document !== 'undefined' && this.ticketBodyOverflow !== null) document.body.style.overflow = this.ticketBodyOverflow;
      }
 
      private readonly updateRightPanelEffect = effect(() => {
@@ -115,6 +118,48 @@ export class CreateTicketsComponent extends WalletDestinationBase implements OnI
           this.ticketsViewModelService.activeTab.set(tab as TicketActionTypes);
           this.clearInputFields();
           if (this.hasWallets()) await this.getTickets(false);
+     }
+
+     openTicketOperation(tab: string, sequence?: string): void {
+          if (!TICKET_TAB.includes(tab as any)) return;
+          this.validationErrors.set([]);
+          this.ticketsViewModelService.activeTab.set(tab as TicketActionTypes);
+          this.clearInputFields();
+          this.txUiService.clearTxResultsHash();
+          this.txUiService.clearMessages();
+          this.clearExecutionTime();
+          if (sequence) this.xrplTxOptionsStore.setField('selectedTicketSequences', [sequence]);
+          this.openTicketDrawer();
+          if (this.hasWallets() && !sequence) void this.getTickets(false);
+     }
+
+     openTicketDrawer(): void {
+          if (typeof document !== 'undefined' && !this.ticketDrawerOpen()) {
+               this.ticketReturnFocus = document.activeElement instanceof HTMLElement ? document.activeElement : null;
+               this.ticketBodyOverflow = document.body.style.overflow;
+               document.body.style.overflow = 'hidden';
+          }
+          this.ticketDrawerOpen.set(true);
+     }
+
+     closeTicketDrawer(): void {
+          if (this.txUiService.transactionReviewActive() || !this.isIdle()) return;
+          this.ticketDrawerOpen.set(false);
+          if (typeof document !== 'undefined' && this.ticketBodyOverflow !== null) {
+               document.body.style.overflow = this.ticketBodyOverflow;
+               this.ticketBodyOverflow = null;
+          }
+          const target = this.ticketReturnFocus;
+          this.ticketReturnFocus = null;
+          setTimeout(() => target?.isConnected && target.focus(), 0);
+     }
+
+     operationTitle(): string {
+          return this.tabMeta[this.ticketsViewModelService.activeTab()]?.title || 'Ticket Transaction';
+     }
+
+     operationDescription(): string {
+          return this.tabMeta[this.ticketsViewModelService.activeTab()]?.desc || 'Configure this ticket operation.';
      }
 
      async getTickets(forceRefresh = false): Promise<void> {

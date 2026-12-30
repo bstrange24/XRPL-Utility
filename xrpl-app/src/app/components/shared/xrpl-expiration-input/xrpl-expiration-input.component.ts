@@ -8,11 +8,12 @@ import { RealTimeExpirationService } from '../../../services/shared/real-time-da
 import { ToggleSliderComponent } from '../toggle-slider/toggle-slider.component';
 import { ThemeService } from '../../../services/utils/theme/theme.service';
 import { toSignal } from '@angular/core/rxjs-interop';
+import { FieldHelpComponent } from '../field-help/field-help.component';
 
 @Component({
      selector: 'app-xrpl-expiration-input',
      standalone: true,
-     imports: [CommonModule, NgIcon, ToggleSliderComponent],
+     imports: [CommonModule, NgIcon, ToggleSliderComponent, FieldHelpComponent],
      templateUrl: './xrpl-expiration-input.component.html',
      styleUrl: './xrpl-expiration-input.component.css',
      changeDetection: ChangeDetectionStrategy.OnPush,
@@ -43,6 +44,7 @@ export class XrplExpirationInputComponent implements AfterViewInit, OnDestroy {
 
      @Input() label = 'Expiration (optional)';
      @Input() hint = '';
+     @Input() helperItems: string[] = [];
 
      showPicker = false;
      private picker: any = null;

@@ -3,6 +3,7 @@ import { CommonModule } from '@angular/common';
 import { FormsModule } from '@angular/forms';
 import { LucideAngularModule } from 'lucide-angular';
 import { OverlayModule } from '@angular/cdk/overlay';
+import { A11yModule } from '@angular/cdk/a11y';
 import * as xrpl from 'xrpl';
 import { AppConstants } from '../../core/app.constants';
 import { StorageService } from '../../services/shared/local-storage/storage.service';
@@ -19,7 +20,6 @@ import { ToastService } from '../../services/utils/toast/toast.service';
 import { TrustlineCurrencyService } from '../../services/trustlines/trustline-currency/trustline-currency.service';
 import { ActivatedRoute } from '@angular/router';
 import { NFT_CREATE_TAB_META, NFT_CREATE_TABS } from './constants/nft-create.ui';
-import { TabMenuWithInfoComponent } from '../shared/ui-components/tab-with-menu/tab-with-info.component';
 import { ExecutionTimeDisplayComponent } from '../shared/ui-components/execution-time/execution-time.component';
 import { NftTransactionViewModelService } from '../../services/nft/nft-transaction-view-model/nft-transaction-view-model.service';
 import { NFT_CREATE_TAB, NFT_FLAGS_CONFIG } from './constants/nft-create.constants';
@@ -50,9 +50,8 @@ import { ValidationErrorsComponent } from '../shared/validation-errors/validatio
 @Component({
      selector: 'app-nft-create',
      standalone: true,
-     imports: [CommonModule, FormsModule, ButtonTooltipComponent, LucideAngularModule, OverlayModule, TransactionOptionsComponent, ExecutionTimeDisplayComponent, TabMenuWithInfoComponent, TransactionPreviewComponent, NftCreateFieldsComponent, NftModifyComponent, NftBurnComponent, WarningMessageComponent, FlagSelectorComponent, ValidationErrorsComponent],
+     imports: [A11yModule, CommonModule, FormsModule, ButtonTooltipComponent, LucideAngularModule, OverlayModule, TransactionOptionsComponent, ExecutionTimeDisplayComponent, TransactionPreviewComponent, NftCreateFieldsComponent, NftModifyComponent, NftBurnComponent, WarningMessageComponent, FlagSelectorComponent, ValidationErrorsComponent],
      templateUrl: './nft-create.component.html',
-     styleUrl: './nft-create.component.css',
      changeDetection: ChangeDetectionStrategy.OnPush,
 })
 export class CreateNftComponent extends WalletDestinationBase implements OnInit, OnDestroy {
@@ -101,6 +100,48 @@ export class CreateNftComponent extends WalletDestinationBase implements OnInit,
 
      activeTabForRequirements = computed(() => this.nftCreateTransactionViewModelService.activeTab());
      readonly summaryExpanded = signal<boolean>(false);
+     readonly nftDrawerOpen = signal(false);
+     private nftReturnFocus: HTMLElement | null = null;
+     private nftBodyOverflow: string | null = null;
+
+     public async openNftOperation(tab: string, nftId?: string): Promise<void> {
+          if (!this.prepareNftTab(tab)) return;
+          this.txUiService.clearTxResultsHash();
+          this.txUiService.clearMessages();
+          this.clearExecutionTime();
+          if (nftId) this.nftCreateStoreService.setField('nftId', nftId);
+          this.openNftDrawer();
+          if (this.hasWallets()) void this.getNFT();
+     }
+
+     public openNftDrawer(): void {
+          if (typeof document !== 'undefined' && !this.nftDrawerOpen()) {
+               this.nftReturnFocus = document.activeElement instanceof HTMLElement ? document.activeElement : null;
+               this.nftBodyOverflow = document.body.style.overflow;
+               document.body.style.overflow = 'hidden';
+          }
+          this.nftDrawerOpen.set(true);
+     }
+
+     public closeNftDrawer(): void {
+          if (this.txUiService.transactionReviewActive() || !this.isIdle()) return;
+          this.nftDrawerOpen.set(false);
+          if (typeof document !== 'undefined' && this.nftBodyOverflow !== null) {
+               document.body.style.overflow = this.nftBodyOverflow;
+               this.nftBodyOverflow = null;
+          }
+          const target = this.nftReturnFocus;
+          this.nftReturnFocus = null;
+          setTimeout(() => target?.isConnected && target.focus(), 0);
+     }
+
+     operationTitle(): string {
+          return this.tabMeta[this.nftCreateTransactionViewModelService.activeTab()]?.title || 'NFT Transaction';
+     }
+
+     operationDescription(): string {
+          return this.tabMeta[this.nftCreateTransactionViewModelService.activeTab()]?.desc || 'Configure this NFT transaction.';
+     }
 
      ngOnInit(): void {
           this.applyTabFromQueryParam(this.route, NFT_CREATE_TAB, tab => this.setTab(tab));
@@ -119,6 +160,7 @@ export class CreateNftComponent extends WalletDestinationBase implements OnInit,
 
      ngOnDestroy(): void {
           this.rightPanelService.clearPanel();
+          if (typeof document !== 'undefined' && this.nftBodyOverflow !== null) document.body.style.overflow = this.nftBodyOverflow;
      }
 
      private readonly updateRightPanelEffect = effect(() => {
@@ -211,12 +253,18 @@ export class CreateNftComponent extends WalletDestinationBase implements OnInit,
           return this.nftUtilService.nftFlags().onlyXrpNft ?? false;
      }
 
-     async setTab(tab: string): Promise<void> {
-          if (!NFT_CREATE_TAB.includes(tab as any)) return;
+     private prepareNftTab(tab: string): boolean {
+          if (!NFT_CREATE_TAB.includes(tab as any)) return false;
           this.nftCreateTransactionViewModelService.activeTab.set(tab as NftCreateActionTypes);
           this.clearInputFields();
           this.nftUtilService.resetFlags();
+          return true;
+     }
+
+     async setTab(tab: string): Promise<boolean> {
+          if (!this.prepareNftTab(tab)) return false;
           if (this.hasWallets()) await this.getNFT();
+          return true;
      }
 
      async getNFT(forceRefresh = false): Promise<void> {

@@ -144,7 +144,11 @@
                          } @else {
                          <p class="text-secondary">Select one or more credentials currently authorized for the selected account.</p>
                          }
+                         <button type="button" (click)="toggleDepositAuthCredentialsHelper()" class="text-gray-400 hover:text-gray-600 pb-2" aria-label="Deposit Authorization Credentials help">
+                              <ng-icon name="heroInformationCircle" size="14" />
+                         </button>
                     </div>
+                    <app-field-helper title="Deposit Authorization Credentials" [items]="depositAuthCredentialsHelperItems" [show]="showDepositAuthCredentialsHelper" />
 
                     @if (kind === 'authorize') {
                     <div class="deposit-auth-credential-list">

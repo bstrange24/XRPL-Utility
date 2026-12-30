@@ -86,10 +86,11 @@
 
                                    <div class="paragraph-helper">
                                         <p class="text-secondary">Fee percentage for issued currencies (0 = no fee, max 100).</p>
-                                        <button type="button" (click)="toggleTransferSettingsHelper()" class="text-gray-400 hover:text-gray-600 pb-2">
+                                        <button type="button" (click)="toggleTransferRateHelper()" class="text-gray-400 hover:text-gray-600 pb-2" aria-label="Transfer Rate help">
                                              <ng-icon name="heroInformationCircle" size="14" />
                                         </button>
                                    </div>
+                                   <app-field-helper title="Transfer Rate" [items]="transferRateHelperItems" [show]="showTransferRateHelper" />
 
                                    <div class="relative">
                                         <input
@@ -126,10 +127,11 @@
 
                                    <div class="paragraph-helper">
                                         <p class="text-secondary">Decimal precision for trading (3–15).</p>
-                                        <button type="button" (click)="toggleTransferSettingsHelper()" class="text-gray-400 hover:text-gray-600 pb-2">
+                                        <button type="button" (click)="toggleTickSizeHelper()" class="text-gray-400 hover:text-gray-600 pb-2" aria-label="Tick Size help">
                                              <ng-icon name="heroInformationCircle" size="14" />
                                         </button>
                                    </div>
+                                   <app-field-helper title="Tick Size" [items]="tickSizeHelperItems" [show]="showTickSizeHelper" />
 
                                    <div class="relative">
                                         <input
@@ -157,7 +159,6 @@
                               </div>
                          </div>
                     </div>
-                    <app-field-helper title="Transfer Settings" [items]="transferSettingsHelperItems" [show]="showTransferSettingsHelper" />
                     <!-- </div> -->
                </div>
           </div>
@@ -249,9 +250,9 @@
 
                               <div class="paragraph-helper">
                                    <p class="text-secondary">Public key for receiving encrypted messages.</p>
-                                   <!-- <button type="button" (click)="onMessageKeyHelperClick()" class="text-gray-400 hover:text-gray-600 pb-2">
-                                   <ng-icon name="heroInformationCircle" size="14" />
-                              </button> -->
+                                   <button type="button" (click)="onMessageKeyHelperClick($event)" class="text-gray-400 hover:text-gray-600 pb-2" aria-label="Message Key help">
+                                        <ng-icon name="heroInformationCircle" size="14" />
+                                   </button>
                               </div>
 
                               <button type="button" class="metadata-option-card cursor-pointer transition-all" [class.message-key-enabled]="accountConfiguratorStoreService.isMessageKey()" [attr.aria-pressed]="accountConfiguratorStoreService.isMessageKey()" (click)="onMessageKeyCardClick($event)">
@@ -260,12 +261,7 @@
                                              <span class="label-primary"> Save Message Key </span>
                                         </div>
 
-                                        <div class="paragraph-helper">
-                                             <p class="text-secondary">Public key for receiving encrypted messages.</p>
-                                             <span role="button" tabindex="0" (click)="onMessageKeyHelperClick($event)" (keydown.enter)="onMessageKeyHelperClick($event)" (keydown.space)="onMessageKeyHelperClick($event)" class="text-gray-400 hover:text-gray-600 pb-2">
-                                                  <ng-icon name="heroInformationCircle" size="14" />
-                                             </span>
-                                        </div>
+                                        <p class="text-secondary">Public key for receiving encrypted messages.</p>
                                    </div>
                                    <span class="metadata-radio" [class.metadata-radio-selected]="accountConfiguratorStoreService.isMessageKey()" aria-hidden="true"></span>
                               </button>

@@ -1,198 +1,260 @@
-<div class="page-content">
-     <div>
-          <!-- Menu / Tabs -->
-          <app-tab-menu-with-info [tabs]="[]" [active]="'sendXrp'" [metaMap]="tabMeta" (activeChange)="setTab($event)"> </app-tab-menu-with-info>
+<section class="workspace-page" aria-label="Sign Transactions workspace">
+     <div class="workspace-page__heading">
+          <div>
+               <span class="workspace-page__eyebrow">TRANSACTIONS / SIGNING</span>
+               <h1>Sign Transactions workspace</h1>
+               <p>Prepare, review, sign, and submit XRPL transaction JSON with the selected wallet.</p>
+          </div>
+          <button type="button" class="workspace-page__primary" (click)="openSignDrawer()">Sign Transaction</button>
+     </div>
+     <div class="workspace-page__stats">
+          <div><span>Signing Wallet</span><strong class="workspace-page__small">{{ currentWallet().name || 'None selected' }}</strong></div>
+          <div><span>Transaction Type</span><strong class="workspace-page__small">{{ selectedTransactionItem()?.display || 'Not selected' }}</strong></div>
+          <div><span>Signing Mode</span><strong class="workspace-page__small">{{ signingModeLabel() }}</strong></div>
+     </div>
+     <div class="workspace-page__section-heading">
+          <h2>Signing workspace</h2>
+          <span>Review the active wallet and transaction configuration before opening the signer</span>
+     </div>
+     <div class="workspace-page__grid">
+          <article class="workspace-page__card">
+               <div class="workspace-page__card-top"><span class="workspace-page__symbol">S</span><span class="workspace-page__badge">Selected</span></div>
+               <h3>{{ currentWallet().name || 'Signing Wallet' }}</h3>
+               <p class="workspace-page__id" [title]="currentWallet().classicAddress">{{ currentWallet().classicAddress || 'No wallet selected' }}</p>
+               <p class="workspace-page__hint">{{ signingModeLabel() }}</p>
+               <div class="workspace-page__actions"><button type="button" (click)="openSignDrawer()">Open Signer</button></div>
+          </article>
+     </div>
+     <!-- <div class="workspace-page__section-heading">
+          <h2>Quick actions</h2>
+          <span>Open the existing validated signing workflow</span>
+     </div>
+     <div class="workspace-page__quick">
+          <button type="button" (click)="openSignDrawer()"><strong>Sign Transaction</strong><small>Generate, review, sign, and submit XRPL JSON</small></button>
+     </div> -->
+</section>
 
-          <!-- Warning Message -->
-          @if (txUiService.warningMessage) {
-          <app-warning-message [warningMessage]="safeWarningMessage()"></app-warning-message>
-          }
-
-          <!-- Form -->
-          <form #theForm="ngForm">
-               <div class="flex flex-col lg:flex-row gap-6">
-                    <!-- Main Content Area -->
-                    <div class="flex-1 min-w-0" style="margin-bottom: 0">
-                         <!-- Transaction Type Card -->
-                         <div class="space-y-6">
-                              <div class="card-base">
-                                   <h4 class="section-heading" style="padding-bottom: 12px">
-                                        <lucide-icon name="signature" class="section-heading-icon-green"></lucide-icon>
-                                        Transaction Details
-                                   </h4>
-
-                                   <div class="field-label">
-                                        <label for="credentialSubject" class="label-primary"> Transaction Type <span class="text-red-500">*</span> </label>
-                                   </div>
-
-                                   <div class="paragraph-helper">
-                                        <p class="mb-3 text-xs text-gray-500">Select a transaction type to sign and submit.</p>
-                                        <button type="button" (click)="toggleTransactionDetailsHelper()" class="text-gray-400 hover:text-gray-600 pb-2">
-                                             <ng-icon name="heroInformationCircle" size="14" />
-                                        </button>
-                                   </div>
-                                   <app-select-search-dropdown [showClearButton]="false" [items]="signTransactionUtilService.transactionTypeItems()" [value]="selectedTransactionItem()" (valueChange)="onTransactionSelected($event)" [showSecondaryInInput]="false" placeholder="Search transaction type..." emptyMessage="No transaction types available" />
-
-                                   <div class="card-base mt-6">
-                                        <h4 class="mb-4 text-sm font-semibold text-gray-900">Transaction Capabilities</h4>
-                                        <div class="flex flex-wrap gap-4">
-                                             <app-toggle-slider [checked]="xrplTxOptionsStore.isSponsorshipEnabled()" [disabled]="isSponsorshipTransactionType()" (checkedChange)="toggleSponsorship($event)"> Sponsorship </app-toggle-slider>
-                                        </div>
-                                   </div>
-
-                                   <app-field-helper title="Transaction Details" [items]="signTransactionDetailsHelperItems" [show]="showSignTransactionDetailsHelper" />
-
-                                   @if (isBatchMode()) {
-                                   <app-batch-transactions (batchPrepared)="onBatchPrepared($event)"></app-batch-transactions>
-                                   } @else {
-                                   <div class="card-base mt-6">
-                                        <div class="mb-4">
-                                             <div class="sign-json-toolbar flex items-center justify-between mb-2">
-                                                  <label for="transactionJson" class="label-primary">Transaction JSON</label>
-                                                  <div class="sign-json-actions flex items-center gap-2">
-                                                       <button type="button" (click)="jsonEditor.format()" title="Format JSON" class="btn-utility-small">
-                                                            <ng-icon name="heroClipboardDocumentList" size="16" class="text-gray-500 mr-1"></ng-icon>
-                                                            Format JSON
-                                                       </button>
-                                                       <button type="button" (click)="copyUtilService.copySignTx(signTransationStoreService.txJson())" title="Copy Transaction" class="btn-utility-small">
-                                                            <ng-icon name="heroClipboardDocumentList" size="16" class="text-gray-500 mr-1"></ng-icon>
-                                                            Copy
-                                                       </button>
-                                                       <button type="button" (click)="downloadUtilService.downloadSignTxJson(signTransationStoreService.txJson())" title="Download Transaction" class="btn-utility-small">
-                                                            <ng-icon name="heroArrowDownOnSquareStack" size="16" class="text-gray-500 mr-1"></ng-icon>
-                                                            Download
-                                                       </button>
-                                                  </div>
-                                             </div>
-                                             <p class="text-secondary">Manually build or edit a raw XRPL transaction JSON. Must include <span class="font-medium">TransactionType</span>, <span class="font-medium">Account</span>, and other required fields.</p>
-                                        </div>
-                                        <app-json-editor [value]="signTransationStoreService.txJson()" (valueChange)="signTransactionUtilService.onTxJsonChange($event)" #jsonEditor> </app-json-editor>
-                                   </div>
+@if (signDrawerOpen()) {
+<div class="workspace-page__overlay" (click)="closeSignDrawer()">
+     <section class="workspace-page__drawer workspace-shell" cdkTrapFocus cdkTrapFocusAutoCapture role="dialog" aria-modal="true" aria-labelledby="sign-drawer-title" (click)="$event.stopPropagation()" (keydown.escape)="closeSignDrawer()">
+          <header class="workspace-page__drawer-header workspace-shell__header">
+               <div>
+                    <span class="workspace-page__eyebrow">TRANSACTIONS / SIGNING FLOW</span>
+                    <h2 id="sign-drawer-title">Sign Transaction</h2>
+                    <p>Prepare transaction JSON, confirm the signing method, and submit only after review.</p>
+                    <div class="workspace-shell__mobile-summary"><span>{{ selectedTransactionItem()?.display || 'Transaction' }}</span><span>{{ signingModeLabel() }}</span></div>
+               </div>
+               <button type="button" class="workspace-page__drawer-close" cdkFocusInitial (click)="closeSignDrawer()" aria-label="Close signing workspace">Close ×</button>
+          </header>
+          <div class="workspace-page__drawer-body">
+               <div class="workspace-shell__columns">
+                    <div class="workspace-shell__form-column">
+                         <div class="page-content">
+                              <div>
+                                   @if (txUiService.warningMessage) {
+                                   <app-warning-message [warningMessage]="safeWarningMessage()"></app-warning-message>
                                    }
 
-                                   <div class="card-base mt-6">
-                                        <div class="mb-3">
-                                             <h4 class="mb-1 text-sm font-semibold text-gray-900">Signing Review</h4>
-                                             <p class="text-xs text-gray-500">Confirm the transaction details and signing mode before creating a signature.</p>
-                                        </div>
-                                        <dl class="grid grid-cols-1 gap-2 rounded-xl border border-gray-200 bg-gray-50 p-3 text-xs sm:grid-cols-2">
-                                             <div>
-                                                  <dt class="text-gray-500">Signing wallet</dt>
-                                                  <dd class="mt-1 break-all font-medium text-gray-900">{{ currentWallet().classicAddress || 'No wallet selected' }}</dd>
-                                             </div>
-                                             <div>
-                                                  <dt class="text-gray-500">Signing mode</dt>
-                                                  <dd class="mt-1 font-medium text-gray-900">@if (xrplTxOptionsStore.useMultiSign()) { Multi-sign } @else if (xrplTxOptionsStore.isRegularKeyAddress()) { Regular key } @else { Master/selected key }</dd>
-                                             </div>
-                                        </dl>
-                                        <label class="mt-3 flex items-start gap-2 text-sm text-gray-700">
-                                             <input type="checkbox" [checked]="signingConfirmed()" (change)="signingConfirmed.set($any($event.target).checked)" [disabled]="!!signTransationStoreService.outputField().trim()" />
-                                             <span>I reviewed the transaction JSON and confirm the signing wallet and signing mode.</span>
-                                        </label>
-                                   </div>
+                                   <form #theForm="ngForm">
+                                        <div class="transaction-form-redesign sign-transaction-form">
+                                             <header class="transaction-form-redesign__intro">
+                                                  <span class="transaction-form-redesign__eyebrow">SIGNING / {{ selectedTransactionItem()?.display || 'TRANSACTION' | uppercase }}</span>
+                                                  <h3>Prepare and sign transaction</h3>
+                                                  <p>Generate or edit the JSON, choose signing options, create the signed blob, and submit only after validation.</p>
+                                             </header>
+                                             <div class="transaction-form-redesign__section">
+                                                  <div class="flex flex-col lg:flex-row gap-6">
+                                                       <!-- Main Content Area -->
+                                                       <div class="flex-1 min-w-0" style="margin-bottom: 0">
+                                                            <!-- Transaction Type Card -->
+                                                            <div class="space-y-6">
+                                                                 <div class="card-base">
+                                                                      <h4 class="section-heading" style="padding-bottom: 12px">
+                                                                           <lucide-icon name="signature" class="section-heading-icon-green"></lucide-icon>
+                                                                           Transaction Details
+                                                                      </h4>
 
-                                   <div class="main-button-section">
-                                        <div class="flex flex-col gap-3 sm:flex-row">
-                                             <app-button-tooltip [tooltipText]="getJsonTooltip()">
-                                                  <button type="button" class="btn-primary" [class.opacity-50]="!canGetJson()" [attr.aria-disabled]="!canGetJson()" [attr.tabindex]="!canGetJson() ? 0 : null" (click)="canGetJson() ? getTransactionJSON() : null" [disabled]="false">{{ signTransactionUtilService.getTransactionJsonButtonLabel() }}</button>
-                                             </app-button-tooltip>
+                                                                      <div class="field-label">
+                                                                           <label for="credentialSubject" class="label-primary"> Transaction Type <span class="text-red-500">*</span> </label>
+                                                                      </div>
 
-                                             @if (xrplTxOptionsStore.useMultiSign()) {
-                                             <app-button-tooltip [tooltipText]="signMultiSignTooltip()">
-                                                  <button type="button" class="btn-primary" [class.opacity-50]="!canSign()" [attr.aria-disabled]="!canSign()" [attr.tabindex]="!canSign() ? 0 : null" (click)="canSign() ? signForMultiSign() : null" [disabled]="false">{{ signTransactionUtilService.signMultiSignButtonLabel() }}</button>
-                                             </app-button-tooltip>
-                                             } @else if (xrplTxOptionsStore.isRegularKeyAddress()) {
-                                             <app-button-tooltip [tooltipText]="signRegularKeyTooltip()">
-                                                  <button type="button" class="btn-primary" [class.opacity-50]="!canSign()" [attr.aria-disabled]="!canSign()" [attr.tabindex]="!canSign() ? 0 : null" (click)="canSign() ? signWithRegularKey() : null" [disabled]="false">{{ signTransactionUtilService.signWithRegularKeyButtonLabel() }}</button>
-                                             </app-button-tooltip>
-                                             } @else {
-                                             <app-button-tooltip [tooltipText]="signTooltip()">
-                                                  <button type="button" class="btn-primary" [class.opacity-50]="!canSign()" [attr.aria-disabled]="!canSign()" [attr.tabindex]="!canSign() ? 0 : null" (click)="canSign() ? signedTransaction() : null" [disabled]="false">{{ signTransactionUtilService.signTransactionButtonLabel() }}</button>
-                                             </app-button-tooltip>
-                                             }
-                                        </div>
-                                   </div>
+                                                                      <div class="paragraph-helper">
+                                                                           <p class="mb-3 text-xs text-gray-500">Select a transaction type to sign and submit.</p>
+                                                                           <button type="button" (click)="toggleTransactionDetailsHelper()" class="text-gray-400 hover:text-gray-600 pb-2" aria-label="Transaction Details help">
+                                                                                <ng-icon name="heroInformationCircle" size="14" />
+                                                                           </button>
+                                                                      </div>
+                                                                      <app-select-search-dropdown [showClearButton]="false" [items]="signTransactionUtilService.transactionTypeItems()" [value]="selectedTransactionItem()" (valueChange)="onTransactionSelected($event)" [showSecondaryInInput]="false" placeholder="Search transaction type..." emptyMessage="No transaction types available" />
 
-                                   <!-- Signed Transaction Card -->
-                                   <div class="card-base relative mt-6">
-                                        <div class="mb-4">
-                                             <div class="signed-json-toolbar flex items-center justify-between mb-2">
-                                                  <label class="label-primary">Signed Transaction</label>
-                                                  <div class="signed-json-actions flex items-center gap-2">
-                                                       <button type="button" (click)="populateTxDetails()" title="Decode JSON" class="btn-utility-small">
-                                                            <ng-icon name="heroCodeBracket" size="16" class="text-gray-500 mr-1"></ng-icon>
-                                                            View Signed Tx Json
-                                                       </button>
-                                                       <button type="button" (click)="copyUtilService.copySignedTx(signTransationStoreService.outputField())" title="Copy Transaction" class="btn-utility-small">
-                                                            <ng-icon name="heroClipboardDocumentList" size="16" class="text-gray-500 mr-1"></ng-icon>
-                                                            Copy
-                                                       </button>
-                                                       <button type="button" (click)="downloadUtilService.downloadSignTxJson(signTransationStoreService.outputField())" title="Download Transaction" class="btn-utility-small">
-                                                            <ng-icon name="heroArrowDownOnSquareStack" size="16" class="text-gray-500 mr-1"></ng-icon>
-                                                            Download
-                                                       </button>
-                                                       <button type="button" (click)="clearSignedJsonField()" title="Clear Decode" class="btn-utility-small">
-                                                            <ng-icon name="heroTrash" size="16" class="text-gray-500 mr-1"></ng-icon>
-                                                            Clear Blob
-                                                       </button>
-                                                  </div>
-                                             </div>
-                                             <p class="text-secondary mb-3">Signed transaction blob after signing. Copy or download the blob for submission to the XRPL.</p>
-                                        </div>
+                                                                      <div class="card-base mt-6" style="margin-top: 0.75rem">
+                                                                           <h4 class="mb-4 text-sm font-semibold text-gray-900">Transaction Capabilities</h4>
+                                                                           <div class="flex flex-wrap gap-4">
+                                                                                <app-toggle-slider [checked]="xrplTxOptionsStore.isSponsorshipEnabled()" [disabled]="isSponsorshipTransactionType()" (checkedChange)="toggleSponsorship($event)"> Sponsorship </app-toggle-slider>
+                                                                           </div>
+                                                                      </div>
 
-                                        <textarea
-                                             #signedEditable
-                                             spellcheck="false"
-                                             autocapitalize="off"
-                                             autocomplete="off"
-                                             (paste)="onPaste($event)"
-                                             class="signed-transaction-editor w-full min-h-[160px] rounded-2xl border border-gray-200 bg-white p-4 font-mono text-sm text-gray-900 transition-colors duration-200 focus:outline-none focus:border-green-500 resize-y overflow-auto break-words whitespace-pre-wrap cursor-text"
-                                             [class.border-amber-300]="isExternallySignedTx()"
-                                             [class.bg-amber-50]="isExternallySignedTx()"
-                                             (input)="onSignedTxInput($event)"
-                                             (blur)="onSignedTxBlur()"
-                                             placeholder="Paste signed transaction blob here..."
-                                        ></textarea>
+                                                                      <app-field-helper title="Transaction Details" [items]="signTransactionDetailsHelperItems" [show]="showSignTransactionDetailsHelper" />
 
-                                        @if (signTransationStoreService.outputField()) {
-                                        <div class="mt-2 flex justify-end">
-                                             <div class="inline-flex items-center gap-1.5 text-xs text-gray-500 bg-gray-100 px-2 py-1 rounded-full">
-                                                  <ng-icon name="heroDocumentText" size="12" />
-                                                  <span>{{ signTransactionUtilService.getBlobLength() }} characters</span>
-                                                  <span class="w-1 h-1 rounded-full bg-gray-400"></span>
-                                                  <span>{{ signTransactionUtilService.getBlobSize() }}</span>
-                                             </div>
-                                        </div>
-                                        } @if (isExternallySignedTx()) {
-                                        <div class="mt-3 rounded-xl border border-amber-200 bg-amber-50 p-3">
-                                             <div class="paragraph-helper">
-                                                  <ng-icon name="heroCheckCircle" size="18" class="text-amber-600" />
-                                                  <p class="text-sm text-amber-800">This is a signed transaction from an external source. You can submit it directly.</p>
-                                             </div>
-                                        </div>
-                                        } @if (signTransationStoreService.outputField() && !signedBlobMatchesJson()) {
-                                        <div class="mt-3 rounded-xl border border-red-200 bg-red-50 p-3">
-                                             <p class="text-sm text-red-800">The signed blob does not match the current transaction JSON. Clear the blob or re-sign after making edits.</p>
-                                        </div>
-                                        }
-                                   </div>
-                              </div>
+                                                                      @if (isBatchMode()) {
+                                                                      <app-batch-transactions (batchPrepared)="onBatchPrepared($event)"></app-batch-transactions>
+                                                                      } @else {
+                                                                      <div class="card-base mt-6">
+                                                                           <div class="mb-4">
+                                                                                <div class="sign-json-toolbar flex items-center justify-between mb-2">
+                                                                                     <label for="transactionJson" class="label-primary">Transaction JSON</label>
+                                                                                     <div class="sign-json-actions flex items-center gap-2">
+                                                                                          <button type="button" (click)="jsonEditor.format()" title="Format JSON" class="btn-utility-small">
+                                                                                               <ng-icon name="heroClipboardDocumentList" size="16" class="text-gray-500 mr-1"></ng-icon>
+                                                                                               Format JSON
+                                                                                          </button>
+                                                                                          <button type="button" (click)="copyUtilService.copySignTx(signTransationStoreService.txJson())" title="Copy Transaction" class="btn-utility-small">
+                                                                                               <ng-icon name="heroClipboardDocumentList" size="16" class="text-gray-500 mr-1"></ng-icon>
+                                                                                               Copy
+                                                                                          </button>
+                                                                                          <button type="button" (click)="downloadUtilService.downloadSignTxJson(signTransationStoreService.txJson())" title="Download Transaction" class="btn-utility-small">
+                                                                                               <ng-icon name="heroArrowDownOnSquareStack" size="16" class="text-gray-500 mr-1"></ng-icon>
+                                                                                               Download
+                                                                                          </button>
+                                                                                     </div>
+                                                                                </div>
+                                                                                <div class="paragraph-helper">
+                                                                                     <p class="text-secondary">Manually build or edit a raw XRPL transaction JSON. Must include <span class="font-medium">TransactionType</span>, <span class="font-medium">Account</span>, and other required fields.</p>
+                                                                                     <app-field-help title="Raw Transaction JSON" [items]="['Paste or build valid XRPL transaction JSON.', 'The JSON must include TransactionType, Account, and every field required by the selected transaction.']" />
+                                                                                </div>
+                                                                           </div>
+                                                                           <app-json-editor [value]="signTransationStoreService.txJson()" (valueChange)="signTransactionUtilService.onTxJsonChange($event)" #jsonEditor> </app-json-editor>
+                                                                      </div>
+                                                                      }
 
-                              <!-- Transaction Options (Component handles its own card) -->
-                              @if (!isBatchMode()) {
-                              <app-transaction-options [multiSigningEnabled]="accountConfiguratorStoreService.multiSigningEnabled()" [regularKeySigningEnabled]="accountConfiguratorStoreService.regularKeySigningEnabled()" />
-                              }
+                                                                      <div class="card-base mt-6">
+                                                                           <div class="mb-3">
+                                                                                <h4 class="mb-1 text-sm font-semibold text-gray-900">Signing Review</h4>
+                                                                                <div class="paragraph-helper">
+                                                                                     <p class="text-xs text-gray-500">Confirm the transaction details and signing mode before creating a signature.</p>
+                                                                                     <app-field-help title="Signing Review" [items]="['Review the wallet and transaction mode before confirming.', 'Confirmation is required before a signature can be created.']" />
+                                                                                </div>
+                                                                           </div>
+                                                                           <dl class="grid grid-cols-1 gap-2 rounded-xl border border-gray-200 bg-gray-50 p-3 text-xs sm:grid-cols-2">
+                                                                                <div>
+                                                                                     <dt class="text-gray-500">Signing wallet</dt>
+                                                                                     <dd class="mt-1 break-all font-medium text-gray-900">{{ currentWallet().classicAddress || 'No wallet selected' }}</dd>
+                                                                                </div>
+                                                                                <div>
+                                                                                     <dt class="text-gray-500">Signing mode</dt>
+                                                                                     <dd class="mt-1 font-medium text-gray-900">@if (xrplTxOptionsStore.useMultiSign()) { Multi-sign } @else if (xrplTxOptionsStore.isRegularKeyAddress()) { Regular key } @else { Master/selected key }</dd>
+                                                                                </div>
+                                                                           </dl>
+                                                                           <label class="mt-3 flex items-center gap-2 text-sm text-gray-700">
+                                                                                <input type="checkbox" [checked]="signingConfirmed()" (change)="signingConfirmed.set($any($event.target).checked)" [disabled]="!!signTransationStoreService.outputField().trim()" />
+                                                                                <span>I reviewed the transaction JSON and confirm the signing wallet and signing mode.</span>
+                                                                           </label>
+                                                                      </div>
 
-                              <!-- Action Buttons Card -->
-                              <div class="main-button-section">
-                                   <div class="flex flex-col gap-3 sm:flex-row">
-                                        <!-- Get JSON -->
-                                        <!-- <app-button-tooltip [tooltipText]="getJsonTooltip()">
+                                                                      <div class="main-button-section">
+                                                                           <div class="flex flex-col gap-3 sm:flex-row">
+                                                                                <app-button-tooltip [tooltipText]="getJsonTooltip()">
+                                                                                     <button type="button" class="btn-primary" [class.opacity-50]="!canGetJson()" [attr.aria-disabled]="!canGetJson()" [attr.tabindex]="!canGetJson() ? 0 : null" (click)="canGetJson() ? getTransactionJSON() : null" [disabled]="false">{{ signTransactionUtilService.getTransactionJsonButtonLabel() }}</button>
+                                                                                </app-button-tooltip>
+
+                                                                                @if (xrplTxOptionsStore.useMultiSign()) {
+                                                                                <app-button-tooltip [tooltipText]="signMultiSignTooltip()">
+                                                                                     <button type="button" class="btn-primary" [class.opacity-50]="!canSign()" [attr.aria-disabled]="!canSign()" [attr.tabindex]="!canSign() ? 0 : null" (click)="canSign() ? signForMultiSign() : null" [disabled]="false">{{ signTransactionUtilService.signMultiSignButtonLabel() }}</button>
+                                                                                </app-button-tooltip>
+                                                                                } @else if (xrplTxOptionsStore.isRegularKeyAddress()) {
+                                                                                <app-button-tooltip [tooltipText]="signRegularKeyTooltip()">
+                                                                                     <button type="button" class="btn-primary" [class.opacity-50]="!canSign()" [attr.aria-disabled]="!canSign()" [attr.tabindex]="!canSign() ? 0 : null" (click)="canSign() ? signWithRegularKey() : null" [disabled]="false">{{ signTransactionUtilService.signWithRegularKeyButtonLabel() }}</button>
+                                                                                </app-button-tooltip>
+                                                                                } @else {
+                                                                                <app-button-tooltip [tooltipText]="signTooltip()">
+                                                                                     <button type="button" class="btn-primary" [class.opacity-50]="!canSign()" [attr.aria-disabled]="!canSign()" [attr.tabindex]="!canSign() ? 0 : null" (click)="canSign() ? signedTransaction() : null" [disabled]="false">{{ signTransactionUtilService.signTransactionButtonLabel() }}</button>
+                                                                                </app-button-tooltip>
+                                                                                }
+                                                                           </div>
+                                                                      </div>
+
+                                                                      <!-- Signed Transaction Card -->
+                                                                      <div class="card-base relative mt-6" style="margin-top: 0.75rem; padding-bottom: 0 !important">
+                                                                           <div class="mb-4">
+                                                                                <div class="signed-json-toolbar flex items-center justify-between mb-2">
+                                                                                     <label class="label-primary">Signed Transaction</label>
+                                                                                     <div class="signed-json-actions flex items-center gap-2">
+                                                                                          <button type="button" (click)="populateTxDetails()" title="Decode JSON" class="btn-utility-small">
+                                                                                               <ng-icon name="heroCodeBracket" size="16" class="text-gray-500 mr-1"></ng-icon>
+                                                                                               View Signed Tx Json
+                                                                                          </button>
+                                                                                          <button type="button" (click)="copyUtilService.copySignedTx(signTransationStoreService.outputField())" title="Copy Transaction" class="btn-utility-small">
+                                                                                               <ng-icon name="heroClipboardDocumentList" size="16" class="text-gray-500 mr-1"></ng-icon>
+                                                                                               Copy
+                                                                                          </button>
+                                                                                          <button type="button" (click)="downloadUtilService.downloadSignTxJson(signTransationStoreService.outputField())" title="Download Transaction" class="btn-utility-small">
+                                                                                               <ng-icon name="heroArrowDownOnSquareStack" size="16" class="text-gray-500 mr-1"></ng-icon>
+                                                                                               Download
+                                                                                          </button>
+                                                                                          <button type="button" (click)="clearSignedJsonField()" title="Clear Decode" class="btn-utility-small">
+                                                                                               <ng-icon name="heroTrash" size="16" class="text-gray-500 mr-1"></ng-icon>
+                                                                                               Clear Blob
+                                                                                          </button>
+                                                                                     </div>
+                                                                                </div>
+                                                                                <div class="paragraph-helper">
+                                                                                     <p class="text-secondary mb-3">Signed transaction blob after signing. Copy or download the blob for submission to the XRPL.</p>
+                                                                                     <app-field-help title="Signed Transaction Blob" [items]="['The blob is the signed XRPL binary transaction in hexadecimal form.', 'Copy or download it, then submit it to a valid XRPL endpoint.']" />
+                                                                                </div>
+                                                                           </div>
+
+                                                                           <textarea
+                                                                                #signedEditable
+                                                                                spellcheck="false"
+                                                                                autocapitalize="off"
+                                                                                autocomplete="off"
+                                                                                (paste)="onPaste($event)"
+                                                                                class="signed-transaction-editor w-full min-h-[160px] rounded-2xl border border-gray-200 bg-white p-4 font-mono text-sm text-gray-900 transition-colors duration-200 focus:outline-none focus:border-green-500 resize-y overflow-auto break-words whitespace-pre-wrap cursor-text"
+                                                                                [class.border-amber-300]="isExternallySignedTx()"
+                                                                                [class.bg-amber-50]="isExternallySignedTx()"
+                                                                                (input)="onSignedTxInput($event)"
+                                                                                (blur)="onSignedTxBlur()"
+                                                                                placeholder="Paste signed transaction blob here..."
+                                                                           ></textarea>
+
+                                                                           @if (signTransationStoreService.outputField()) {
+                                                                           <div class="mt-2 flex justify-end">
+                                                                                <div class="inline-flex items-center gap-1.5 text-xs text-gray-500 bg-gray-100 px-2 py-1 rounded-full">
+                                                                                     <ng-icon name="heroDocumentText" size="12" />
+                                                                                     <span>{{ signTransactionUtilService.getBlobLength() }} characters</span>
+                                                                                     <span class="w-1 h-1 rounded-full bg-gray-400"></span>
+                                                                                     <span>{{ signTransactionUtilService.getBlobSize() }}</span>
+                                                                                </div>
+                                                                           </div>
+                                                                           } @if (isExternallySignedTx()) {
+                                                                           <div class="mt-3 rounded-xl border border-amber-200 bg-amber-50 p-3">
+                                                                                <div class="paragraph-helper">
+                                                                                     <ng-icon name="heroCheckCircle" size="18" class="text-amber-600" />
+                                                                                     <p class="text-sm text-amber-800">This is a signed transaction from an external source. You can submit it directly.</p>
+                                                                                </div>
+                                                                           </div>
+                                                                           } @if (signTransationStoreService.outputField() && !signedBlobMatchesJson()) {
+                                                                           <div class="mt-3 rounded-xl border border-red-200 bg-red-50 p-3">
+                                                                                <p class="text-sm text-red-800">The signed blob does not match the current transaction JSON. Clear the blob or re-sign after making edits.</p>
+                                                                           </div>
+                                                                           }
+                                                                      </div>
+                                                                 </div>
+
+                                                                 <!-- Transaction Options (Component handles its own card) -->
+                                                                 @if (!isBatchMode()) {
+                                                                 <app-transaction-options [multiSigningEnabled]="accountConfiguratorStoreService.multiSigningEnabled()" [regularKeySigningEnabled]="accountConfiguratorStoreService.regularKeySigningEnabled()" />
+                                                                 }
+
+                                                                 <!-- Action Buttons Card -->
+                                                                 <div class="main-button-section">
+                                                                      <div class="flex flex-col gap-3 sm:flex-row">
+                                                                           <!-- Get JSON -->
+                                                                           <!-- <app-button-tooltip [tooltipText]="getJsonTooltip()">
                                              <button type="button" class="btn-primary" [class.opacity-50]="!canGetJson()" [attr.aria-disabled]="!canGetJson()" [attr.tabindex]="!canGetJson() ? 0 : null" (click)="canGetJson() ? getTransactionJSON() : null" [disabled]="false">{{ signTransactionUtilService.getTransactionJsonButtonLabel() }}</button>
                                         </app-button-tooltip> -->
 
-                                        <!-- Signing Button -->
-                                        <!-- @if (xrplTxOptionsStore.useMultiSign()) {
+                                                                           <!-- Signing Button -->
+                                                                           <!-- @if (xrplTxOptionsStore.useMultiSign()) {
                                         <app-button-tooltip [tooltipText]="signMultiSignTooltip()">
                                              <button type="button" class="btn-primary" [class.opacity-50]="!canSign()" [attr.aria-disabled]="!canSign()" [attr.tabindex]="!canSign() ? 0 : null" (click)="canSign() ? signForMultiSign() : null" [disabled]="false">{{ signTransactionUtilService.signMultiSignButtonLabel() }}</button>
                                         </app-button-tooltip>
@@ -206,18 +268,18 @@
                                         </app-button-tooltip>
                                         } -->
 
-                                        <!-- Submit -->
-                                        <app-button-tooltip [tooltipText]="submitTooltip()">
-                                             <button type="button" class="btn-primary" [class.opacity-50]="!canSubmitTx()" [attr.aria-disabled]="!canSubmitTx()" [attr.tabindex]="!canSubmitTx() ? 0 : null" (click)="canSubmitTx() ? submitTransaction() : null" [disabled]="false">{{ signTransactionUtilService.submitTransactionButtonLabel() }}</button>
-                                        </app-button-tooltip>
-                                   </div>
+                                                                           <!-- Submit -->
+                                                                           <app-button-tooltip [tooltipText]="submitTooltip()">
+                                                                                <button type="button" class="btn-primary" [class.opacity-50]="!canSubmitTx()" [attr.aria-disabled]="!canSubmitTx()" [attr.tabindex]="!canSubmitTx() ? 0 : null" (click)="canSubmitTx() ? submitTransaction() : null" [disabled]="false">{{ signTransactionUtilService.submitTransactionButtonLabel() }}</button>
+                                                                           </app-button-tooltip>
+                                                                      </div>
 
-                                   <!-- Clear All Fields -->
-                                   <div class="flex items-center justify-end">
-                                        <button type="button" class="btn-secondary" (click)="clearInputFields()" [disabled]="!isIdle() || !hasWallets()">Clear All Fields</button>
-                                   </div>
-                              </div>
-                              <!-- <div class="main-button-section">
+                                                                      <!-- Clear All Fields -->
+                                                                      <div class="flex items-center justify-end">
+                                                                           <button type="button" class="btn-secondary" (click)="clearInputFields()" [disabled]="!isIdle() || !hasWallets()">Clear All Fields</button>
+                                                                      </div>
+                                                                 </div>
+                                                                 <!-- <div class="main-button-section">
                                    <div class="flex flex-col gap-3 sm:flex-row">
                                         <button type="button" class="btn-primary" (click)="getTransactionJSON()" [disabled]="!isIdle() || !hasWallets() || signTransationStoreService.buttonLoading().getJson || signTransactionUtilService.isAnyButtonLoading">{{ signTransactionUtilService.getTransactionJsonButtonLabel() }}</button>
 
@@ -236,34 +298,74 @@
                                    </div>
                               </div> -->
 
-                              <!-- Execution Time -->
-                              @if (executionTime()) {
-                              <app-execution-time-display [time]="executionTime()"></app-execution-time-display>
-                              }
+                                                                 <!-- Execution Time -->
+                                                                 @if (executionTime()) {
+                                                                 <app-execution-time-display [time]="executionTime()"></app-execution-time-display>
+                                                                 }
 
-                              <!-- Loading State Card -->
-                              @if (txUiService.currentStep() !== 'idle' && txUiService.currentStep() !== 'success' && txUiService.currentStep() !== 'failed') {
-                              <div class="flex flex-col items-center gap-3 p-4 bg-white rounded-2xl shadow-lg border border-blue-200 mt-3 mb-5">
-                                   <div class="relative">
-                                        <div class="w-8 h-8 border-2 border-blue-200 border-t-green-600 rounded-full animate-spin"></div>
-                                        <lucide-icon name="loader" size="16" class="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 text-green-600"> </lucide-icon>
-                                   </div>
+                                                                 <!-- Loading State Card -->
+                                                                 @if (txUiService.currentStep() !== 'idle' && txUiService.currentStep() !== 'success' && txUiService.currentStep() !== 'failed') {
+                                                                 <div class="flex flex-col items-center gap-3 p-4 bg-white rounded-2xl shadow-lg border border-blue-200 mt-3 mb-5">
+                                                                      <div class="relative">
+                                                                           <div class="w-8 h-8 border-2 border-blue-200 border-t-green-600 rounded-full animate-spin"></div>
+                                                                           <lucide-icon name="loader" size="16" class="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 text-green-600"> </lucide-icon>
+                                                                      </div>
 
-                                   <div class="text-center">
-                                        <p class="text-xs font-medium text-blue-900">{{ txUiService.stepMessage() }}</p>
+                                                                      <div class="text-center">
+                                                                           <p class="text-xs font-medium text-blue-900">{{ txUiService.stepMessage() }}</p>
 
-                                        @if (txUiService.detailedStatus()) {
-                                        <p class="text-[11px] text-blue-500 mt-0.5">{{ txUiService.detailedStatus() }}</p>
-                                        }
-                                   </div>
+                                                                           @if (txUiService.detailedStatus()) {
+                                                                           <p class="text-[11px] text-blue-500 mt-0.5">{{ txUiService.detailedStatus() }}</p>
+                                                                           }
+                                                                      </div>
+                                                                 </div>
+                                                                 }
+
+                                                                 <!-- Transaction Preview -->
+                                                                 <app-transaction-preview></app-transaction-preview>
+                                                            </div>
+                                                       </div>
+                                                  </div>
+                                             </div>
+                                        </div>
+                                   </form>
                               </div>
-                              }
-
-                              <!-- Transaction Preview -->
-                              <app-transaction-preview></app-transaction-preview>
                          </div>
                     </div>
+                    <aside class="workspace-shell__context" aria-label="Signing context">
+                         <div class="workspace-shell__context-heading">
+                              <span>SIGNING CONTEXT</span>
+                              <h3>Before you continue</h3>
+                         </div>
+                         <dl class="workspace-shell__facts">
+                              <div>
+                                   <dt>Wallet</dt>
+                                   <dd class="workspace-shell__mono">{{ currentWallet().classicAddress || 'No wallet selected' }}</dd>
+                              </div>
+                              <div>
+                                   <dt>Transaction</dt>
+                                   <dd>{{ selectedTransactionItem()?.display || 'Not selected' }}</dd>
+                              </div>
+                              <div>
+                                   <dt>Mode</dt>
+                                   <dd>{{ signingModeLabel() }}</dd>
+                              </div>
+                              <div>
+                                   <dt>Review confirmed</dt>
+                                   <dd>{{ signingConfirmed() ? 'Yes' : 'No' }}</dd>
+                              </div>
+                         </dl>
+                         <div class="workspace-shell__guidance">
+                              <strong>Review transaction JSON</strong>
+                              <p>Verify Account, fields, fees, and transaction type before signing.</p>
+                         </div>
+                         <div class="workspace-shell__guidance workspace-shell__guidance--caution">
+                              <strong>Signing is client-side</strong>
+                              <p>Secrets remain local. Never submit until the signed blob matches the JSON.</p>
+                         </div>
+                    </aside>
                </div>
-          </form>
-     </div>
+          </div>
+     </section>
 </div>
+}

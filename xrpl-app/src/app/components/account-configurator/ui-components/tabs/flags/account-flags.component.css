@@ -302,8 +302,13 @@
      background: transparent;
 }
 
+:host {
+     display: block;
+}
+
 :host-context(.dark) .change-summary {
-     background: transparent !important;
+     background: #111827 !important;
+     background-color: #111827 !important;
      box-shadow: none;
 }
 

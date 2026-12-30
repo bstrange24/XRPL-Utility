@@ -1,78 +1,111 @@
-<!-- Get view -->
-@let viewModel = checksTransactionViewModelService;
-<!-- Get active tab -->
-@let tab = viewModel.activeTab();
-
-<div class="page-content">
-     <div>
-          <!-- Menu / Tabs -->
-          <app-tab-menu-with-info [tabs]="tabs" [active]="tab" [metaMap]="tabMeta" (activeChange)="setTab($event)"> </app-tab-menu-with-info>
-
-          <!-- Warning Message -->
-          @if (txUiService.warningMessage) {
-          <app-warning-message [warningMessage]="safeWarningMessage()"></app-warning-message>
-          }
-
-          <!-- Main Form Area -->
-          <form #theForm="ngForm">
-               <!-- Dynamic Content -->
-               @if (tab === 'createCheck') {
-               <app-checks-create
-                    [destinationItems]="destinationItems()"
-                    (currencySelected)="onCurrencySelected($event)"
-                    (issuerSelected)="onIssuerSelected($event)"
-                    [selectedDestinationItem]="selectedDestinationItem()"
-                    [currentAddress]="currentAddress()"
-                    [lastIntendedDestination]="lastIntendedDestination()"
-                    [selectedDestinationAddress]="selectedDestinationAddress()"
-                    [destinationSearchQuery]="destinationSearchQuery()"
-                    [wantsOptions]="txUiService.wantsOptions()"
-                    [tab]="tab"
-                    (clearFields)="clearInputFields()"
-                    (searchQueryChange)="handleSearchQueryChange($event)"
-                    (destinationChange)="handleDestinationChange($event)"
-                    (toggleOptions)="txUiService.toggleOptions($event)"
-                    (canCreateCheckChange)="onCanCreateCheckChange($event)"
-                    (validationErrorsChange)="onValidationErrorsChange($event)"
-                    (destinationValidationChange)="onDestinationValidationChange($event)"
-               />
-               } @else if (tab === 'cashCheck') {
-               <app-checks-cash [resetTrigger]="fieldsResetTrigger()" (checkSelected)="onCheckSelected($event)" (canCashCheckChange)="onCanCashCheckChange($event)" (validationErrorsChange)="onValidationErrorsChange($event)"></app-checks-cash>
-               } @else if (tab === 'cancelCheck') {
-               <app-checks-cancel [resetTrigger]="fieldsResetTrigger()" (checkSelected)="onCheckSelected($event)" (validationErrorsChange)="onValidationErrorsChange($event)" />
-               }
-
-               <!-- Transaction Options -->
-               <app-transaction-options [showWhenTab]="['createCheck', 'cashCheck', 'cancelCheck']" [activeTab]="viewModel.activeTab" [multiSigningEnabled]="accountConfiguratorStoreService.multiSigningEnabled()" [regularKeySigningEnabled]="accountConfiguratorStoreService.regularKeySigningEnabled()"> </app-transaction-options>
-
-               <!-- Action Buttons -->
-               <div class="main-button-section">
-                    @if (combinedValidationErrors().length > 0) {
-                    <app-validation-errors [errors]="combinedValidationErrors()" [title]="tab === 'createCheck' ? 'Check validation issues:' : tab === 'cashCheck' ? 'Check cash validation issues:' : 'Check cancel validation issues:'" />
-                    }
-                    <app-button-tooltip [tooltipText]="getButtonTooltip()">
-                         @if (tab === 'createCheck') {
-                         <button type="button" class="btn-primary" [class.opacity-50]="!canPerformAction() || !connectionGuard.isConnectionReady()" [attr.aria-disabled]="!canPerformAction() || !connectionGuard.isConnectionReady()" [attr.tabindex]="(!canPerformAction() || !connectionGuard.isConnectionReady()) ? 0 : null" (click)="(canPerformAction() && connectionGuard.isConnectionReady() ) ? performAction() : null" [disabled]="false">{{ viewModel.createCheckButtonLabel() }}</button>
-                         } @else if (tab === 'cashCheck') {
-                         <button type="button" class="btn-blue whitespace-nowrap" [class.opacity-50]="!canPerformAction() || !connectionGuard.isConnectionReady()" [attr.aria-disabled]="!canPerformAction() || !connectionGuard.isConnectionReady()" [attr.tabindex]="(!canPerformAction() || !connectionGuard.isConnectionReady()) ? 0 : null" (click)="(canPerformAction() && connectionGuard.isConnectionReady() ) ? performAction() : null" [disabled]="false">{{ viewModel.cashCheckButtonLabel() }}</button>
-                         } @else if (tab === 'cancelCheck') {
-                         <button type="button" class="btn-red" [class.opacity-50]="!canPerformAction() || !connectionGuard.isConnectionReady()" [attr.aria-disabled]="!canPerformAction() || !connectionGuard.isConnectionReady()" [attr.tabindex]="(!canPerformAction() || !connectionGuard.isConnectionReady()) ? 0 : null" (click)="(canPerformAction() && connectionGuard.isConnectionReady() ) ? performAction() : null" [disabled]="false">{{ viewModel.cancelCheckButtonLabel() }}</button>
-                         }
-                    </app-button-tooltip>
-
-                    <!-- Clear Fields -->
-                    <div class="right-buttons">
-                         <button type="button" (click)="clearInputFields()" [disabled]="!isIdle() || !hasWallets()" class="btn-secondary">Clear All Fields</button>
-                    </div>
-               </div>
-
-               <!-- Execution Time -->
-               @if (executionTime()) {
-               <app-execution-time-display [time]="executionTime()"></app-execution-time-display>
-               }
-
-               <!-- Transaction Preview -->
-               <app-transaction-preview></app-transaction-preview>
-          </form>
+<!-- Shared Checks transaction workspace -->
+<section class="workspace-page" aria-label="Checks workspace">
+     <div class="workspace-page__heading">
+          <div><span class="workspace-page__eyebrow">PAYMENTS / CHECKS</span><h1>Checks workspace</h1><p>Create deferred payments, cash checks sent to this wallet, and cancel eligible checks.</p></div>
+          <button type="button" class="workspace-page__primary" (click)="openCheckOperation('createCheck')">+ Create Check</button>
      </div>
+     <div class="workspace-page__stats"><div><span>Available Checks</span><strong>{{ availableChecks().length }}</strong></div><div><span>Selected Check</span><strong class="workspace-page__small">{{ checksStoreService.checkIdField() || 'None selected' }}</strong></div><div><span>Current operation</span><strong class="workspace-page__small">{{ operationTitle() }}</strong></div></div>
+     <div class="workspace-page__section-heading"><h2>Available Checks</h2><span>Loaded from the active wallet and ledger context</span></div>
+     @if (availableChecks().length) {
+     <div class="workspace-page__grid">
+          @for (check of availableChecks(); track check.id) {
+          <article class="workspace-page__card">
+               <div class="workspace-page__card-top"><span class="workspace-page__symbol">C</span><span class="workspace-page__badge">{{ check.isExpired ? 'Expired' : 'Check' }}</span></div>
+               <h3>{{ check.amount }}</h3>
+               <p class="workspace-page__id" [title]="check.id">{{ check.id }}</p>
+               <p class="workspace-page__hint">From {{ check.sender }} to {{ check.destination }}</p>
+               <div class="workspace-page__actions">
+                    @if (check.destination === currentAddress()) {
+                    <button type="button" (click)="openCheckOperation('cashCheck', check)">Cash</button>
+                    }
+                    @if (check.sender === currentAddress()) {
+                    <button type="button" (click)="openCheckOperation('cancelCheck', check)">Cancel</button>
+                    }
+               </div>
+               <p class="workspace-page__hint">Opens the transaction workspace with this check selected.</p>
+          </article>
+          }
+     </div>
+     } @else {
+     <div class="workspace-page__empty"><strong>No Checks found for the current account.</strong><p>Create a check, or switch to a wallet with cashable or cancellable checks.</p><button type="button" (click)="openCheckOperation('createCheck')">Create a Check</button></div>
+     }
+     <div class="workspace-page__section-heading"><h2>Quick actions</h2><span>Select an operation to open the existing validated form</span></div>
+     <div class="workspace-page__quick">
+          <button type="button" (click)="openCheckOperation('createCheck')"><strong>Create</strong><small>Create a deferred payment</small></button>
+          <button type="button" (click)="openCheckOperation('cashCheck')"><strong>Cash</strong><small>Claim a check sent to you</small></button>
+          <button type="button" (click)="openCheckOperation('cancelCheck')"><strong>Cancel</strong><small>Cancel a check you created</small></button>
+     </div>
+</section>
+@if (checkDrawerOpen()) {
+<div class="workspace-page__overlay" (click)="closeCheckDrawer()">
+     <section class="workspace-page__drawer workspace-shell" [cdkTrapFocus]="!txUiService.transactionReviewActive()" [cdkTrapFocusAutoCapture]="true" role="dialog" aria-modal="true" aria-labelledby="check-drawer-title" (click)="$event.stopPropagation()" (keydown.escape)="closeCheckDrawer()">
+          <header class="workspace-page__drawer-header workspace-shell__header"><div><span class="workspace-page__eyebrow">PAYMENTS / CHECK TRANSACTION</span><h2 id="check-drawer-title">{{ operationTitle() }}</h2><p>Configure the transaction, then review it before submission.</p><div class="workspace-shell__mobile-summary" aria-label="Transaction summary"><span>{{ operationTitle() }}</span><span [class.workspace-shell__status--ready]="canPerformAction()">{{ canPerformAction() ? 'Ready to review' : 'Complete required fields' }}</span></div></div><button type="button" class="workspace-page__drawer-close" cdkFocusInitial (click)="closeCheckDrawer()" [disabled]="!isIdle() || txUiService.transactionReviewActive()" aria-label="Close transaction workspace">Close ×</button></header>
+          <div class="workspace-page__drawer-body">
+               <div class="workspace-shell__columns">
+                    <div class="workspace-shell__form-column">
+                         @let tab = checksTransactionViewModelService.activeTab();
+                         <div class="page-content"><div>
+                              @if (txUiService.warningMessage) { <app-warning-message [warningMessage]="safeWarningMessage()"></app-warning-message> }
+                              <form #theForm="ngForm">
+                                   <div class="transaction-form-redesign">
+                                        <header class="transaction-form-redesign__intro"><span class="transaction-form-redesign__eyebrow">CHECK / {{ operationTitle() | uppercase }}</span><h3>{{ operationTitle() }}</h3><p>{{ operationDescription() }}</p></header>
+                                        <div class="transaction-form-redesign__section">
+                                             @if (tab === 'createCheck') {
+                                             <app-checks-create
+                                                  [destinationItems]="destinationItems()"
+                                                  (currencySelected)="onCurrencySelected($event)"
+                                                  (issuerSelected)="onIssuerSelected($event)"
+                                                  [selectedDestinationItem]="selectedDestinationItem()"
+                                                  [currentAddress]="currentAddress()"
+                                                  [lastIntendedDestination]="lastIntendedDestination()"
+                                                  [selectedDestinationAddress]="selectedDestinationAddress()"
+                                                  [destinationSearchQuery]="destinationSearchQuery()"
+                                                  [wantsOptions]="txUiService.wantsOptions()"
+                                                  [tab]="tab"
+                                                  (clearFields)="clearInputFields()"
+                                                  (searchQueryChange)="handleSearchQueryChange($event)"
+                                                  (destinationChange)="handleDestinationChange($event)"
+                                                  (toggleOptions)="txUiService.toggleOptions($event)"
+                                                  (canCreateCheckChange)="onCanCreateCheckChange($event)"
+                                                  (validationErrorsChange)="onValidationErrorsChange($event)"
+                                                  (destinationValidationChange)="onDestinationValidationChange($event)"
+                                             />
+                                             } @else if (tab === 'cashCheck') {
+                                             <app-checks-cash [resetTrigger]="fieldsResetTrigger()" (checkSelected)="onCheckSelected($event)" (canCashCheckChange)="onCanCashCheckChange($event)" (validationErrorsChange)="onValidationErrorsChange($event)"></app-checks-cash>
+                                             } @else {
+                                             <app-checks-cancel [resetTrigger]="fieldsResetTrigger()" (checkSelected)="onCheckSelected($event)" (validationErrorsChange)="onValidationErrorsChange($event)" />
+                                             }
+                                        </div>
+                                   </div>
+                                   @if (tab === 'createCheck') {
+                                   <div class="option-toggle-row">
+                                        <div class="options"><div class="option-toggle-label"><lucide-icon name="sliders-horizontal" [size]="18" class="option-toggle-icon" /><button type="button" class="text-sm font-medium text-emerald-600 hover:text-emerald-700" (click)="toggleOptions(!txUiService.wantsOptions())">Include option fields in transaction</button></div><button type="button" (click)="toggleOptionalFieldsHelper()" class="text-gray-400 hover:text-gray-600" title="Include option fields in transaction"><span class="inline-flex h-4 w-4 items-center justify-center rounded-full border text-[11px] font-semibold" aria-hidden="true">i</span></button></div>
+                                        <app-field-helper title="Optional Fields" [items]="optionalFieldsHelperItems" [show]="showOptionalFieldsHelper" />
+                                        @if (txUiService.wantsOptions()) {
+                                        <app-transaction-options-section [activeTab]="'createCheck'" (optionsValidationChange)="onOptionsValidationChange($event)"></app-transaction-options-section>
+                                        }
+                                   </div>
+                                   }
+                                   <app-transaction-options [showWhenTab]="['createCheck', 'cashCheck', 'cancelCheck']" [activeTab]="checksTransactionViewModelService.activeTab" [multiSigningEnabled]="accountConfiguratorStoreService.multiSigningEnabled()" [regularKeySigningEnabled]="accountConfiguratorStoreService.regularKeySigningEnabled()"></app-transaction-options>
+                                   <div class="main-button-section">
+                                        @if (combinedValidationErrors().length > 0) {
+                                        <app-validation-errors [errors]="combinedValidationErrors()" [title]="tab === 'createCheck' ? 'Check validation issues:' : tab === 'cashCheck' ? 'Check cash validation issues:' : 'Check cancel validation issues:'" />
+                                        }
+                                        <app-button-tooltip [tooltipText]="getButtonTooltip()">
+                                             @if (tab === 'createCheck') { <button type="button" class="btn-primary" [class.opacity-50]="!canPerformAction() || !connectionGuard.isConnectionReady()" [disabled]="false" (click)="canPerformAction() && connectionGuard.isConnectionReady() ? performAction() : null">{{ checksTransactionViewModelService.createCheckButtonLabel() }}</button> }
+                                             @else if (tab === 'cashCheck') { <button type="button" class="btn-blue whitespace-nowrap" [class.opacity-50]="!canPerformAction() || !connectionGuard.isConnectionReady()" [disabled]="false" (click)="canPerformAction() && connectionGuard.isConnectionReady() ? performAction() : null">{{ checksTransactionViewModelService.cashCheckButtonLabel() }}</button> }
+                                             @else { <button type="button" class="btn-red" [class.opacity-50]="!canPerformAction() || !connectionGuard.isConnectionReady()" [disabled]="false" (click)="canPerformAction() && connectionGuard.isConnectionReady() ? performAction() : null">{{ checksTransactionViewModelService.cancelCheckButtonLabel() }}</button> }
+                                        </app-button-tooltip>
+                                        <div class="right-buttons"><button type="button" (click)="clearInputFields()" [disabled]="!isIdle() || !hasWallets()" class="btn-secondary">Clear All Fields</button></div>
+                                   </div>
+                                   @if (executionTime()) { <app-execution-time-display [time]="executionTime()"></app-execution-time-display> }
+                                   @if (txUiService.txSignal().length > 0 || txUiService.txResultSignal().length > 0) { <app-transaction-preview></app-transaction-preview> }
+                              </form>
+                         </div></div>
+                    </div>
+                    <aside class="workspace-shell__context" aria-label="Transaction context"><div class="workspace-shell__context-heading"><span>TRANSACTION CONTEXT</span><h3>Before you submit</h3></div><dl class="workspace-shell__facts"><div><dt>Operation</dt><dd>{{ operationTitle() }}</dd></div><div><dt>Source account</dt><dd class="workspace-shell__mono">{{ currentAddress() || 'No wallet selected' }}</dd></div><div><dt>Selected check</dt><dd class="workspace-shell__mono">{{ checksStoreService.checkIdField() || 'Select a check in the form' }}</dd></div><div><dt>Form status</dt><dd><span class="workspace-shell__status" [class.workspace-shell__status--ready]="canPerformAction()">{{ canPerformAction() ? 'Ready to review' : 'Complete required fields' }}</span></dd></div></dl><div class="workspace-shell__guidance"><strong>Review comes next</strong><p>The existing transaction-review dialog will confirm values before signing and submission.</p></div><div class="workspace-shell__guidance workspace-shell__guidance--caution"><strong>Check before continuing</strong><p>Verify the amount, destination, check ID, creator, expiration, fees, and any advanced options.</p></div></aside>
+               </div>
+          </div>
+     </section>
 </div>
+}

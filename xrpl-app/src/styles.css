@@ -4554,7 +4554,7 @@ html.dark body .app-root .workspace-main {
 }
 
 .dark .page-heading {
-     border-bottom: 1px solid var(--dark-border) !important;
+     border: 0 !important;
 }
 
 .dark .sidebar-desktop,
@@ -4775,10 +4775,6 @@ html:not(.dark) textarea.ng-invalid.ng-touched {
 .dark .mobile-brand,
 .dark .sidebar-logo-text {
      color: #f1f5f9 !important;
-}
-
-.dark .page-heading-eyebrow {
-     color: #94a3b8 !important;
 }
 
 .dark .desktop-accounts-toggle,

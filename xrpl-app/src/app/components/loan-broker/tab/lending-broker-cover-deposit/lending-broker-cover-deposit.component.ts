@@ -15,11 +15,12 @@ import { AmountValidatorService } from '../../../../services/shared/validators/a
 import { UtilsService } from '../../../../services/utils/util-service/utils.service';
 import { VaultStoreService } from '../../../../services/vault/vault-store/vault-store.service';
 import * as xrpl from 'xrpl';
+import { FieldHelpComponent } from '../../../shared/field-help/field-help.component';
 
 @Component({
      selector: 'app-lending-broker-cover-deposit',
      standalone: true,
-     imports: [CommonModule, FormsModule, FocusBorderDirective, FieldHelperComponent, LucideAngularModule, NgIcon, SelectSearchDropdownComponent, InputIconsComponent],
+     imports: [CommonModule, FormsModule, FocusBorderDirective, FieldHelperComponent, FieldHelpComponent, LucideAngularModule, NgIcon, SelectSearchDropdownComponent, InputIconsComponent],
      templateUrl: './lending-broker-cover-deposit.component.html',
      styleUrl: './lending-broker-cover-deposit.component.css',
      changeDetection: ChangeDetectionStrategy.OnPush,

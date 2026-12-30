@@ -6,6 +6,8 @@ import { SelectItem, SelectSearchDropdownComponent } from '../../../shared/ui-co
 import { DelegateAction, DelegatePermissionCategory, DelegatePermissionSection } from '../../constants/delegate.types';
 import { LucideAngularModule } from 'lucide-angular';
 import { categoryForKey } from '../../constants/delegate-permission-categories';
+import { NgIcon } from '@ng-icons/core';
+import { FieldHelperComponent } from '../../../shared/field-helper/field-helper.component';
 
 const SECTION_ORDER: { key: DelegatePermissionCategory; label: string; description: string }[] = [
      { key: 'trustline', label: 'Trustline', description: 'Choose which trust line actions the delegate may perform for this account.' },
@@ -19,7 +21,7 @@ const SECTION_ORDER: { key: DelegatePermissionCategory; label: string; descripti
 @Component({
      selector: 'app-delegate-create',
      standalone: true,
-     imports: [CommonModule, FocusBorderDirective, SelectSearchDropdownComponent, LucideAngularModule],
+     imports: [CommonModule, FocusBorderDirective, SelectSearchDropdownComponent, LucideAngularModule, NgIcon, FieldHelperComponent],
      templateUrl: './delegate-create.component.html',
      styleUrl: './delegate-create.component.css',
 })
@@ -36,6 +38,18 @@ export class DelegateCreateComponent {
 
      private readonly isDestinationValid = signal(true);
      private readonly destinationInteracted = signal(false);
+     readonly showDelegateAccountHelper = signal(false);
+     readonly showDelegatePermissionsHelper = signal(false);
+     readonly delegateAccountHelperItems = ['Choose the XRPL account that will act as the delegate.', 'The selected delegate can perform only the permissions you grant in this flow.'];
+     readonly delegatePermissionsHelperItems = ['Select up to 10 permission values for the delegate.', 'Permissions not selected remain unavailable to that delegate for this account.'];
+
+     toggleDelegateAccountHelper(): void {
+          this.showDelegateAccountHelper.update(value => !value);
+     }
+
+     toggleDelegatePermissionsHelper(): void {
+          this.showDelegatePermissionsHelper.update(value => !value);
+     }
 
      constructor() {
           effect(() => {

@@ -18,16 +18,15 @@ import { MptConfidentialKeyStoreService } from '../../../../services/mpt/mpt-con
 import { CopyUtilService } from '../../../../services/utils/copy-util/copy-util.service';
 import { PermissionedDomainStoreService } from '../../../../services/permissioned-domain/permissioned-domain-store/permissioned-domain-store.service';
 import { DomainIdValidatorService } from '../../../../services/shared/validators/domain-id-validator/domain-id-validator.service';
-import { FieldHelperComponent } from '../../../shared/field-helper/field-helper.component';
 import { ThemeService } from '../../../../services/utils/theme/theme.service';
 import { toSignal } from '@angular/core/rxjs-interop';
 import * as xrpl from 'xrpl';
 import { TransactionUiService } from '../../../../services/transaction-ui/transaction-ui.service';
-import { TransactionOptionsSectionComponent } from '../../../shared/transaction-options-section/transaction-options-section.component';
+import { FieldHelpComponent } from '../../../shared/field-help/field-help.component';
 
 @Component({
      selector: 'app-mpt-update',
-     imports: [CommonModule, FormsModule, FocusBorderDirective, LucideAngularModule, JsonEditorComponent, NgIcon, InputIconsComponent, SelectSearchDropdownComponent, FieldHelperComponent, TransactionOptionsSectionComponent],
+     imports: [CommonModule, FormsModule, FocusBorderDirective, LucideAngularModule, JsonEditorComponent, NgIcon, InputIconsComponent, SelectSearchDropdownComponent, FieldHelpComponent],
      templateUrl: './mpt-update.component.html',
      styleUrl: './mpt-update.component.css',
 })
