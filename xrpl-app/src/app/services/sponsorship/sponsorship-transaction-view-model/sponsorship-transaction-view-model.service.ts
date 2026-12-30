@@ -7,12 +7,15 @@ import { PrepareTxEnvironmentResult } from '../../transaction-environment/tx-env
 import { TransactionUiService } from '../../transaction-ui/transaction-ui.service';
 import { WalletManagerService } from '../../wallets/manager/wallet-manager.service';
 import { SponsorshipStoreService } from '../sponsorship-store/sponsorship-store.service';
+import { WalletsUtilService } from '../../wallets/wallets-util/wallets-util.service';
 
 @Injectable({ providedIn: 'root' })
 export class SponsorshipTransactionViewModelService {
      readonly walletManagerService = inject(WalletManagerService);
      readonly sponsorshipStore = inject(SponsorshipStoreService);
      readonly txUiService = inject(TransactionUiService);
+     public readonly walletsUtilService = inject(WalletsUtilService);
+
      readonly activeTab = signal<SponsorshipTab>('manage');
      readonly manageButtonLabel = this.buildTxLabel('Submit Sponsorship');
      readonly deleteButtonLabel = this.buildTxLabel('Delete Sponsorship');
@@ -66,13 +69,6 @@ export class SponsorshipTransactionViewModelService {
           return labels[key] || key.replace(/([A-Z])/g, ' $1').trim();
      }
 
-     getDisplayAddress(address: string | null | undefined): string {
-          if (!address) return '';
-          const normalizedAddress = address.toLowerCase();
-          const wallet = this.walletManagerService.wallets().find(item => (item.classicAddress || item.address)?.toLowerCase() === normalizedAddress);
-          return wallet?.name?.trim() || address;
-     }
-
      getLedgerFields(entry: xrpl.AccountObject): { key: string; value: string }[] {
           const hiddenFields = new Set(['LedgerEntryType', 'OwnerNode', 'PreviousTxnLgrSeq', 'SponseeNode', 'index', 'PreviousTxnID']);
           const fieldOrder = ['Owner', 'Sponsee', 'FeeAmount', 'MaxFee', 'RemainingOwnerCount', 'Object ID'];
@@ -97,7 +93,7 @@ export class SponsorshipTransactionViewModelService {
      private formatLedgerFieldValue(key: string, value: unknown): string {
           const valueString = typeof value === 'string' ? value : (JSON.stringify(value) ?? String(value));
           if (key === 'Owner' || key === 'Sponsee') {
-               return this.getDisplayAddress(valueString);
+               return this.walletsUtilService.getDisplayAddress(valueString);
           }
           if ((key !== 'FeeAmount' && key !== 'MaxFee') || !/^\d+$/.test(valueString)) return valueString;
 

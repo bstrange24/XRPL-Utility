@@ -1,4 +1,3 @@
-// vault-delete.component.ts
 import { ChangeDetectionStrategy, Component, computed, effect, inject, output, signal } from '@angular/core';
 import { SelectItem, SelectSearchDropdownComponent } from '../../../shared/ui-components/select-search-dropdown/select-search-dropdown.component';
 import { CommonModule } from '@angular/common';
@@ -15,6 +14,7 @@ import { FieldHelperComponent } from '../../../shared/field-helper/field-helper.
 import { UtilsService } from '../../../../services/utils/util-service/utils.service';
 import { TxEnvironmentService } from '../../../../services/transaction-environment/tx-environment.service';
 import { XrplCacheService } from '../../../../services/xrpl-cache/xrpl-cache.service';
+import { WalletsUtilService } from '../../../../services/wallets/wallets-util/wallets-util.service';
 
 @Component({
      selector: 'app-vault-delete',
@@ -32,6 +32,7 @@ export class VaultDeleteComponent {
      private readonly utilsService = inject(UtilsService);
      private readonly txEnvironmentService = inject(TxEnvironmentService);
      private readonly xrplCacheService = inject(XrplCacheService);
+     public readonly walletsUtilService = inject(WalletsUtilService);
 
      readonly vaultDeletionObligations = signal<string[]>([]);
      readonly vaultDeletionCheckLoading = signal(false);
@@ -81,10 +82,12 @@ export class VaultDeleteComponent {
           return [];
      });
 
+     get deletionMemo(): string { return this.vaultStoreService.deletionMemo(); }
+     set deletionMemo(v: string) { this.vaultStoreService.setField('deletionMemo', v); }
      constructor() {
           effect(() => {
                this.canDeleteVaultChange.emit(this.canDeleteVault());
-                this.validationErrorsChange.emit(this.validationErrorMessages());
+               this.validationErrorsChange.emit(this.validationErrorMessages());
           });
 
           effect(() => {
@@ -144,7 +147,6 @@ export class VaultDeleteComponent {
           const asset = vault.Asset || vault.SendMax;
           const assetsMaximum = vault.AssetsMaximum;
 
-
           return this.vaultUtilService.formatVaultAmount(asset, assetsMaximum);
      }
 
@@ -192,7 +194,7 @@ export class VaultDeleteComponent {
 
      public selectedVaultOwner(): string {
           const vault = this.getSelectedVault();
-          return this.vaultUtilService.getDisplayAddress(vault?.owner || vault?.Account || '');
+          return this.walletsUtilService.getDisplayAddress(vault?.owner || vault?.Account || '');
      }
 
      public selectedVaultData(): string {
@@ -248,8 +250,8 @@ export class VaultDeleteComponent {
 
      public onVaultSelected(item: SelectItem | null) {
           if (!item?.id) {
-                this.vaultSearchQuery.set('');
-                this.vaultSearchInteracted.set(false);
+               this.vaultSearchQuery.set('');
+               this.vaultSearchInteracted.set(false);
                this.vaultStoreService.setField('selectedVaultId', null);
                this.vaultStoreService.setField('selectedVaultSequence', null);
                this.vaultDeletionCheckedVaultId.set(null);
@@ -339,18 +341,15 @@ export class VaultDeleteComponent {
                     let unrelatedOwnedObjectCount = 0;
                     for (const object of pseudoObjectsList as any[]) {
                          const objectShareMptId = String(object.mpt_issuance_id ?? object.MPTokenIssuanceID ?? '');
-                         if (
-                              object.LedgerEntryType === 'MPTokenIssuance'
-                              && (!shareMptId || objectShareMptId === String(shareMptId))
-                         ) {
+                         if (object.LedgerEntryType === 'MPTokenIssuance' && (!shareMptId || objectShareMptId === String(shareMptId))) {
                               continue;
                          }
                          if (object.LedgerEntryType === 'LoanBroker' && String(object.VaultID ?? '') === String(vaultId)) {
                               if (!matchingBrokers.some(broker => broker.index === object.index)) {
                                    matchingBrokers.push(object);
                               }
-                          } else if (object.LedgerEntryType !== 'RippleState') {
-                               unrelatedOwnedObjectCount++;
+                         } else if (object.LedgerEntryType !== 'RippleState') {
+                              unrelatedOwnedObjectCount++;
                          }
                          if (object.LedgerEntryType === 'RippleState') {
                               const balance = String(object.Balance?.value ?? object.Balance ?? '0');

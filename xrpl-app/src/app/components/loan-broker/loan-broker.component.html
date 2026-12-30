@@ -5,7 +5,7 @@
                <h1>Loan Broker workspace</h1>
                <p>Explore your Loan Brokers and choose an operation to open the transaction workspace.</p>
           </div>
-          <button type="button" class="workspace-page__primary" (click)="openBrokerOperation('createBroker')">+ Create Broker</button>
+          <button type="button" class="workspace-page__primary" (click)="openBrokerOperation('createBroker')" [disabled]="!hasWallets()" [attr.aria-description]="!hasWallets() ? 'Create or select a wallet first.' : null" [title]="!hasWallets() ? 'Create or select a wallet first.' : null"><lucide-icon name="plus" size="15"></lucide-icon> Create Broker</button>
      </div>
      <div class="workspace-page__stats">
           <div><span>Discovered Brokers</span><strong>{{ loanBrokerStoreService.existingBrokers().length }}</strong></div>
@@ -33,10 +33,15 @@
           }
      </div>
      } @else {
-     <div class="workspace-page__empty">
+     <div class="workspace-page__empty" [class.workspace-no-wallet]="!hasWallets()">
+          @if (!hasWallets()) { <strong>No wallet configured.</strong>
+          <p>Create or select a wallet before continuing.</p>
+          } @else {
           <strong>No Loan Brokers found for the current account.</strong>
           <p>Create a Loan Broker, or switch to an account with Loan Broker objects.</p>
           <button type="button" (click)="openBrokerOperation('createBroker')">Create a Loan Broker</button>
+
+          }
      </div>
      }
      <div class="workspace-page__section-heading">
@@ -44,12 +49,12 @@
           <span>Select an operation to open the existing validated form</span>
      </div>
      <div class="workspace-page__quick">
-          <button type="button" (click)="openBrokerOperation('createBroker')"><strong>Create</strong><small>Start a new Loan Broker</small></button>
-          <button type="button" (click)="openBrokerOperation('coverDeposit')"><strong>Deposit</strong><small>Supply First-Loss Capital</small></button>
-          <button type="button" (click)="openBrokerOperation('coverWithdraw')"><strong>Withdraw</strong><small>Remove cover capital</small></button>
-          <button type="button" (click)="openBrokerOperation('modifyBroker')"><strong>Modify</strong><small>Update configuration</small></button>
-          <button type="button" (click)="openBrokerOperation('coverClawback')"><strong>Clawback</strong><small>Restricted action</small></button>
-          <button type="button" (click)="openBrokerOperation('deleteBroker')"><strong>Delete</strong><small>Close a Loan Broker</small></button>
+          <button type="button" (click)="openBrokerOperation('createBroker')" [disabled]="!hasWallets()" [attr.aria-description]="!hasWallets() ? 'Create or select a wallet first.' : null" [title]="!hasWallets() ? 'Create or select a wallet first.' : null"><strong>Create</strong><small>Start a new Loan Broker</small></button>
+          <button type="button" (click)="openBrokerOperation('coverDeposit')" [disabled]="!hasWallets()" [attr.aria-description]="!hasWallets() ? 'Create or select a wallet first.' : null" [title]="!hasWallets() ? 'Create or select a wallet first.' : null"><strong>Deposit</strong><small>Supply First-Loss Capital</small></button>
+          <button type="button" (click)="openBrokerOperation('coverWithdraw')" [disabled]="!hasWallets()" [attr.aria-description]="!hasWallets() ? 'Create or select a wallet first.' : null" [title]="!hasWallets() ? 'Create or select a wallet first.' : null"><strong>Withdraw</strong><small>Remove cover capital</small></button>
+          <button type="button" (click)="openBrokerOperation('modifyBroker')" [disabled]="!hasWallets()" [attr.aria-description]="!hasWallets() ? 'Create or select a wallet first.' : null" [title]="!hasWallets() ? 'Create or select a wallet first.' : null"><strong>Modify</strong><small>Update configuration</small></button>
+          <button type="button" (click)="openBrokerOperation('coverClawback')" [disabled]="!hasWallets()" [attr.aria-description]="!hasWallets() ? 'Create or select a wallet first.' : null" [title]="!hasWallets() ? 'Create or select a wallet first.' : null"><strong>Clawback</strong><small>Restricted action</small></button>
+          <button type="button" (click)="openBrokerOperation('deleteBroker')" [disabled]="!hasWallets()" [attr.aria-description]="!hasWallets() ? 'Create or select a wallet first.' : null" [title]="!hasWallets() ? 'Create or select a wallet first.' : null"><strong>Delete</strong><small>Close a Loan Broker</small></button>
      </div>
 </section>
 @if (brokerDrawerOpen()) {
@@ -65,7 +70,7 @@
                          <span [class.workspace-shell__status--ready]="canPerformAction()">{{ canPerformAction() ? 'Ready to review' : 'Complete required fields' }}</span>
                     </div>
                </div>
-               <button type="button" class="workspace-page__drawer-close" cdkFocusInitial (click)="closeBrokerDrawer()" [disabled]="!isIdle() || txUiService.transactionReviewActive()" aria-label="Close transaction workspace">Close ×</button>
+               <button type="button" class="workspace-page__drawer-close" cdkFocusInitial (click)="closeBrokerDrawer()" [disabled]="!isIdle() || txUiService.transactionReviewActive()" aria-label="Close transaction workspace"><lucide-icon name="x" size="18" aria-hidden="true" /></button>
           </header>
           <div class="workspace-page__drawer-body">
                <div class="workspace-shell__columns">
@@ -73,7 +78,7 @@
                          @let tab = loanBrokerViewModelService.activeTab();
                          <div class="page-content">
                               <div>
-                                   @if (txUiService.warningMessage) {
+                                   @if (txUiService.warningMessage && hasWallets()) {
                                    <app-warning-message [warningMessage]="safeWarningMessage()"></app-warning-message>
                                    }
                                    <form #theForm="ngForm">
@@ -91,13 +96,11 @@
                                                        <app-lending-broker-modify [permissionedDomainItems]="permissionedDomainItems()" (canModifyBrokerChange)="onCanModifyBrokerChange($event)" (validationErrorsChange)="loanBrokerValidationErrors.set($event)" />
                                                        } @else if (tab === 'deleteBroker') {
                                                        <app-lending-broker-delete (canDeleteBrokerChange)="onCanDeleteBrokerChange($event)" (validationErrorsChange)="loanBrokerValidationErrors.set($event)" />
-                                                       } @else if (tab === 'coverDeposit') {
-                                                       @if (loanBrokerStoreService.coverAction() === 'deposit') {
+                                                       } @else if (tab === 'coverDeposit') { @if (loanBrokerStoreService.coverAction() === 'deposit') {
                                                        <app-lending-broker-cover-deposit (canCoverDepositChange)="onCanCoverDepositChange($event)" (validationErrorsChange)="loanBrokerValidationErrors.set($event)" />
                                                        } @else {
                                                        <app-lending-broker-cover-withdraw [currentAddress]="currentAddress()" [destinationSearchQuery]="destinationSearchQuery()" (canCoverWithdrawChange)="onCanCoverWithdrawChange($event)" (validationErrorsChange)="onLoanBrokerValidationErrors($event)" (searchQueryChange)="handleSearchQueryChange($event)" (destinationChange)="handleDestinationChange($event)" (destinationTagChange)="handleDestinationTagChange($event)" />
-                                                       }
-                                                       } @else if (tab === 'coverClawback') {
+                                                       } } @else if (tab === 'coverClawback') {
                                                        <app-lending-broker-cover-clawback (canCoverClawbackChange)="onCanCoverClawbackChange($event)" (validationErrorsChange)="loanBrokerValidationErrors.set($event)" />
                                                        }
                                                   </div>
@@ -108,17 +111,15 @@
                                              <div class="options">
                                                   <div class="option-toggle-label">
                                                        <lucide-icon name="sliders-horizontal" [size]="18" class="option-toggle-icon" />
-                                                       <button type="button" class="text-sm font-medium text-emerald-600 hover:text-emerald-700" (click)="txUiService.toggleOptions(!txUiService.wantsOptions())">Include option fields in transaction</button>
+                                                       <button type="button" class="text-sm font-medium text-emerald-600 hover:text-emerald-700" (click)="txUiService.toggleOptions(!txUiService.wantsOptions())">Include optional fields in transaction</button>
                                                   </div>
                                                   <app-field-help title="Optional Fields" [items]="['Enable optional Loan Broker transaction fields.', 'Optional values are validated before transaction review.']" />
                                              </div>
-                                             @if (txUiService.wantsOptions()) {
-                                             @if (tab === 'createBroker') {
-                                             <app-transaction-options-section [activeTab]="'createVault'" [permissionedDomainItems]="permissionedDomainItems()" (optionsValidationChange)="onCreateBrokerOptionsValidationChange($event)"></app-transaction-options-section>
+                                             @if (txUiService.wantsOptions()) { @if (tab === 'createBroker') {
+                                             <app-transaction-options-section [activeTab]="'createBroker'" (optionsValidationChange)="onCreateBrokerOptionsValidationChange($event)"></app-transaction-options-section>
                                              } @else {
                                              <app-transaction-options-section [activeTab]="'coverWithdraw'" [permissionedDomainItems]="permissionedDomainItems()" (optionsValidationChange)="onCoverWithdrawOptionsValidationChange($event)"></app-transaction-options-section>
-                                             }
-                                             }
+                                             } }
                                         </div>
                                         }
                                         <app-transaction-options [activeTab]="loanBrokerViewModelService.activeTab" [multiSigningEnabled]="accountConfiguratorStoreService.multiSigningEnabled()" [regularKeySigningEnabled]="accountConfiguratorStoreService.regularKeySigningEnabled()"></app-transaction-options>
@@ -143,8 +144,7 @@
                                         </div>
                                         @if (executionTime()) {
                                         <app-execution-time-display [time]="executionTime()"></app-execution-time-display>
-                                        }
-                                        @if (txUiService.txSignal().length > 0 || txUiService.txResultSignal().length > 0) {
+                                        } @if (txUiService.txSignal().length > 0 || txUiService.txResultSignal().length > 0) {
                                         <app-transaction-preview></app-transaction-preview>
                                         }
                                    </form>
@@ -152,17 +152,38 @@
                          </div>
                     </div>
                     <aside class="workspace-shell__context" aria-label="Transaction context">
-                         <div class="workspace-shell__context-heading"><span>TRANSACTION CONTEXT</span><h3>Before you submit</h3></div>
+                         <div class="workspace-shell__context-heading">
+                              <span>TRANSACTION CONTEXT</span>
+                              <h3>Before you submit</h3>
+                         </div>
                          <dl class="workspace-shell__facts">
-                              <div><dt>Operation</dt><dd>{{ operationTitle() }}</dd></div>
-                              <div><dt>Source account</dt><dd class="workspace-shell__mono">{{ currentAddress() || 'No wallet selected' }}</dd></div>
+                              <div>
+                                   <dt>Operation</dt>
+                                   <dd>{{ operationTitle() }}</dd>
+                              </div>
+                              <div>
+                                   <dt>Source account</dt>
+                                   <dd class="workspace-shell__mono">{{ walletsUtilService.getDisplayAddress(currentAddress()) || 'No wallet selected' }}</dd>
+                              </div>
                               @if (activeTab !== 'createBroker') {
-                              <div><dt>Selected Broker</dt><dd class="workspace-shell__mono">{{ loanBrokerStoreService.selectedBrokerId() || 'Select a Loan Broker in the form' }}</dd></div>
+                              <div>
+                                   <dt>Selected Broker</dt>
+                                   <dd class="workspace-shell__mono">{{ loanBrokerStoreService.selectedBrokerId() || 'Select a Loan Broker in the form' }}</dd>
+                              </div>
                               }
-                              <div><dt>Form status</dt><dd><span class="workspace-shell__status" [class.workspace-shell__status--ready]="canPerformAction()">{{ canPerformAction() ? 'Ready to review' : 'Complete required fields' }}</span></dd></div>
+                              <div>
+                                   <dt>Form status</dt>
+                                   <dd><span class="workspace-shell__status" [class.workspace-shell__status--ready]="canPerformAction()">{{ canPerformAction() ? 'Ready to review' : 'Complete required fields' }}</span></dd>
+                              </div>
                          </dl>
-                         <div class="workspace-shell__guidance"><strong>Review comes next</strong><p>The existing transaction-review dialog will confirm your values before signing and submission.</p></div>
-                         <div class="workspace-shell__guidance workspace-shell__guidance--caution"><strong>Check before continuing</strong><p>Verify your wallet, Loan Broker identifier, cover amounts, and any advanced options.</p></div>
+                         <div class="workspace-shell__guidance">
+                              <strong>Review comes next</strong>
+                              <p>The existing transaction-review dialog will confirm your values before signing and submission.</p>
+                         </div>
+                         <div class="workspace-shell__guidance workspace-shell__guidance--caution">
+                              <strong>Check before continuing</strong>
+                              <p>Verify your wallet, Loan Broker identifier, cover amounts, and any advanced options.</p>
+                         </div>
                     </aside>
                </div>
           </div>

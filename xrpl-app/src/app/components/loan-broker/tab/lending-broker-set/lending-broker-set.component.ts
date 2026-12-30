@@ -378,7 +378,11 @@ export class LendingBrokerSetComponent {
      isDebtMaximumValid(): boolean {
           const value = this.debtMaximum;
           if (!value) return true;
-          return this.loanBrokerUtilService.validateDebtMaximum(value);
+          if (!this.loanBrokerUtilService.validateDebtMaximum(value)) return false;
+          const vaultId = this.vaultStoreService.selectedVaultId();
+          const vault = this.vaultStoreService.existingVaults().find(entry => String(entry.index || entry.id) === String(vaultId));
+          const asset: any = vault?.Asset || vault?.SendMax;
+          return !(asset?.currency === 'XRP' || asset?.mpt_issuance_id) || /^\d+$/.test(value.trim());
      }
 
      isDebtMaximumInvalid(): boolean {
@@ -390,8 +394,7 @@ export class LendingBrokerSetComponent {
      isCoverRateValid(): boolean {
           const min = this.coverRateMinimum;
           const liquid = this.coverRateLiquidation;
-          if (min === null && liquid === null) return true;
-          return this.loanBrokerUtilService.validateCoverRatePair(min, liquid);
+          return this.loanBrokerUtilService.validateCoverRate(min) && this.loanBrokerUtilService.validateCoverRate(liquid) && this.loanBrokerUtilService.validateCoverRatePair(min, liquid);
      }
 
      isCoverRatePairInvalid(): boolean {
@@ -433,9 +436,6 @@ export class LendingBrokerSetComponent {
           // Optional: Cover Rate pair validation
           if (!this.isCoverRateValid()) return false;
 
-          // Optional: Domain ID validation
-          if (this.permissionedDomainStoreService.domainId() && this.isDomainIdInvalid()) return false;
-
           return true;
      });
 
@@ -468,10 +468,6 @@ export class LendingBrokerSetComponent {
                errors.push('Data exceeds 256 bytes limit.');
           }
 
-          if (this.permissionedDomainStoreService.domainId() && this.isDomainIdInvalid()) {
-               errors.push('Domain ID must contain an even number of hexadecimal characters.');
-          }
-
           // Management Fee
           if (this.isFeeTouched() && !this.isManagementFeeValid()) {
                errors.push('Management Fee Rate must be between 0 and 10000.');
@@ -479,12 +475,12 @@ export class LendingBrokerSetComponent {
 
           // Debt Maximum
           if (this.isDebtTouched() && !this.isDebtMaximumValid()) {
-               errors.push('Debt Maximum must be a non-negative value.');
+               errors.push('Debt Maximum must be a non-negative base-unit value (whole units for XRP or MPT).');
           }
 
           // Cover Rates
           if (this.isCoverRateTouched() && !this.isCoverRateValid()) {
-               errors.push('Cover Rate Minimum and Cover Rate Liquidation must both be zero or both be non-zero.');
+               errors.push('Cover rates must be whole numbers from 0 to 100000, and Minimum/Liquidation must both be zero or both be non-zero.');
           }
 
           return errors;

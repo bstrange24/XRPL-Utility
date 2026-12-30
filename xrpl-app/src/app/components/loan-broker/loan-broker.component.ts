@@ -385,6 +385,7 @@ export class LoanBrokerComponent extends WalletDestinationBase implements OnInit
           const brokerState = {
                ...this.loanBrokerStoreService.getAll(),
                domainId: this.permissionedDomainStoreService.domainId(),
+               data: selectedTab === 'createBroker' && !this.txUiService.wantsOptions() ? '' : this.loanBrokerStoreService.data(),
           };
           const loanState = this.loanStoreService.getAll();
 

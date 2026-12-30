@@ -83,7 +83,7 @@
 
                                         <!-- Dynamic Sender / Destination -->
                                         <app-summary-key-value [label]="channel.isOwner ? 'Destination' : 'Sender'">
-                                             <span class="font-mono"> {{ getDisplayAddress(channel) }} </span>
+                                             <span class="font-mono"> {{ walletsUtilService.getDisplayAddress(channel) }} </span>
                                         </app-summary-key-value>
 
                                         <!-- Remaining -->

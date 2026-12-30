@@ -516,10 +516,10 @@ describe('LoanComponent', () => {
      });
 
      // ---------------------------------------------------------------------
-     // Primary action button â€” per tab
+     // Primary action button — per tab
      // ---------------------------------------------------------------------
 
-     describe('Primary action button â€” createLoan', () => {
+     describe('Primary action button — createLoan', () => {
           beforeEach(() => {
                component.loanViewModelService.activeTab.set('createLoan');
                fixture.detectChanges();
@@ -566,7 +566,7 @@ describe('LoanComponent', () => {
           });
      });
 
-     describe('Primary action button â€” payLoan', () => {
+     describe('Primary action button — payLoan', () => {
           beforeEach(() => {
                component.loanViewModelService.activeTab.set('payLoan');
                fixture.detectChanges();
@@ -588,7 +588,7 @@ describe('LoanComponent', () => {
           });
      });
 
-     describe('Primary action button â€” deleteLoan', () => {
+     describe('Primary action button — deleteLoan', () => {
           beforeEach(() => {
                component.loanViewModelService.activeTab.set('deleteLoan');
                fixture.detectChanges();
@@ -610,7 +610,7 @@ describe('LoanComponent', () => {
           });
      });
 
-     describe('Primary action button â€” defaultLoan', () => {
+     describe('Primary action button — defaultLoan', () => {
           beforeEach(() => {
                component.loanViewModelService.activeTab.set('defaultLoan');
                fixture.detectChanges();
@@ -632,7 +632,7 @@ describe('LoanComponent', () => {
           });
      });
 
-     describe('Primary action button â€” impairLoan', () => {
+     describe('Primary action button — impairLoan', () => {
           beforeEach(() => {
                component.loanViewModelService.activeTab.set('impairLoan');
                fixture.detectChanges();
@@ -654,7 +654,7 @@ describe('LoanComponent', () => {
           });
      });
 
-     describe('Primary action button â€” unimpairLoan', () => {
+     describe('Primary action button — unimpairLoan', () => {
           beforeEach(() => {
                component.loanViewModelService.activeTab.set('unimpairLoan');
                fixture.detectChanges();
@@ -762,10 +762,10 @@ describe('LoanComponent', () => {
      });
 
      // ---------------------------------------------------------------------
-     // Child output wiring â€” createLoan
+     // Child output wiring — createLoan
      // ---------------------------------------------------------------------
 
-     describe('Child output wiring â€” createLoan', () => {
+     describe('Child output wiring — createLoan', () => {
           beforeEach(() => {
                component.loanViewModelService.activeTab.set('createLoan');
                fixture.detectChanges();
@@ -814,10 +814,10 @@ describe('LoanComponent', () => {
      });
 
      // ---------------------------------------------------------------------
-     // Child output wiring â€” payLoan
+     // Child output wiring — payLoan
      // ---------------------------------------------------------------------
 
-     describe('Child output wiring â€” payLoan', () => {
+     describe('Child output wiring — payLoan', () => {
           beforeEach(() => {
                component.loanViewModelService.activeTab.set('payLoan');
                fixture.detectChanges();
@@ -845,10 +845,10 @@ describe('LoanComponent', () => {
      });
 
      // ---------------------------------------------------------------------
-     // Child output wiring â€” deleteLoan
+     // Child output wiring — deleteLoan
      // ---------------------------------------------------------------------
 
-     describe('Child output wiring â€” deleteLoan', () => {
+     describe('Child output wiring — deleteLoan', () => {
           beforeEach(() => {
                component.loanViewModelService.activeTab.set('deleteLoan');
                fixture.detectChanges();
@@ -876,10 +876,10 @@ describe('LoanComponent', () => {
      });
 
      // ---------------------------------------------------------------------
-     // Child output wiring â€” defaultLoan / impairLoan / unimpairLoan
+     // Child output wiring — defaultLoan / impairLoan / unimpairLoan
      // ---------------------------------------------------------------------
 
-     describe('Child output wiring â€” defaultLoan', () => {
+     describe('Child output wiring — defaultLoan', () => {
           beforeEach(() => {
                component.loanViewModelService.activeTab.set('defaultLoan');
                fixture.detectChanges();
@@ -899,7 +899,7 @@ describe('LoanComponent', () => {
           });
      });
 
-     describe('Child output wiring â€” impairLoan', () => {
+     describe('Child output wiring — impairLoan', () => {
           beforeEach(() => {
                component.loanViewModelService.activeTab.set('impairLoan');
                fixture.detectChanges();
@@ -919,7 +919,7 @@ describe('LoanComponent', () => {
           });
      });
 
-     describe('Child output wiring â€” unimpairLoan', () => {
+     describe('Child output wiring — unimpairLoan', () => {
           beforeEach(() => {
                component.loanViewModelService.activeTab.set('unimpairLoan');
                fixture.detectChanges();
@@ -940,10 +940,10 @@ describe('LoanComponent', () => {
      });
 
      // ---------------------------------------------------------------------
-     // canPerformAction â€” per tab
+     // canPerformAction — per tab
      // ---------------------------------------------------------------------
 
-     describe('canPerformAction â€” per tab', () => {
+     describe('canPerformAction — per tab', () => {
           it('should return true for createLoan when canCreateLoan is true', () => {
                component.loanViewModelService.activeTab.set('createLoan');
                component.canCreateLoan.set(true);

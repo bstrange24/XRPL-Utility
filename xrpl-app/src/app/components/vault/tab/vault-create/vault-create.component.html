@@ -13,15 +13,10 @@
                          <lucide-icon name="VaultIcon" class="section-heading-icon-green"></lucide-icon>
                          Vault Details
                     </h4>
-
-                    <div class="transaction-form-redesign__step">
-                         <span>01</span>
-                         <h4>Asset and funding</h4>
-                    </div>
                     <!-- Currency + Amount -->
                     <div class="side-by-side-fields">
                          <!-- Currency Code -->
-                         <div class="transaction-form-redesign__field space-y-2">
+                         <div class="space-y-2">
                               <div>
                                    <div class="transaction-form-redesign__label field-label">
                                         <label for="escrowCurrencyCode" class="label-primary">Currency Code <span class="text-red-500">*</span></label>
@@ -53,7 +48,7 @@
                          </div>
 
                          <!-- Amount -->
-                         <div class="transaction-form-redesign__field space-y-2">
+                         <div class="space-y-2">
                               <div>
                                    <div class="transaction-form-redesign__label field-label">
                                         <label for="xrpAmount" class="label-primary">Maximum Asset Amount <span class="text-red-500">*</span></label>
@@ -100,12 +95,8 @@
 
                     <!-- Issuer + Balance (non-XRP, non-MPT) -->
                     @if (currencyStoreService.currency() !== 'XRP' && currencyStoreService.currency() !== 'MPT') {
-                    <div class="transaction-form-redesign__step">
-                         <span>02</span>
-                         <h4>Issuer details</h4>
-                    </div>
                     <div class="side-by-side-fields mt-3">
-                         <div class="transaction-form-redesign__field space-y-2">
+                         <div class="space-y-2">
                               <!-- Issuer -->
                               <div class="transaction-form-redesign__label field-label">
                                    <label for="escrowCurrencyIssuer" class="label-primary">Issuer <span class="text-red-500">*</span></label>
@@ -126,7 +117,7 @@
                          </div>
 
                          <!-- Currency Balance -->
-                         <div class="transaction-form-redesign__field space-y-2">
+                         <div class="space-y-2">
                               <div>
                                    <label for="escrowCurrencyBalance" class="label-primary">Currency Balance</label>
                                    <p class="text-secondary">Total currency balance held by this account.</p>
@@ -138,10 +129,6 @@
 
                     <!-- Asset Scale - ONLY for IOU -->
                     @if (currencyStoreService.currency() !== 'XRP' && currencyStoreService.currency() !== 'MPT') {
-                    <div class="transaction-form-redesign__step">
-                         <span>03</span>
-                         <h4>Asset precision</h4>
-                    </div>
                     <div class="side-by-side-fields mt-6">
                          <div class="space-y-2 mt-4 mb-2">
                               <div>
@@ -184,7 +171,7 @@
                                    </div>
 
                                    @if (assetScale !== null && assetScale !== undefined && isVaultAssetScaleInvalid()) {
-                                   <p class="form-error mt-2">{{ mptValidator.getAssetScaleErrorMessage() }}</p>
+                                   <p class="form-error mt-2">Asset Scale must be a whole number between 0 and 18.</p>
                                    }
 
                                    <app-field-helper title="Asset Scale Guidelines" [items]="assetScaleHelperItems" [show]="showAssetScaleHelper" />
@@ -195,13 +182,9 @@
 
                     <!-- Token Metadata - ONLY for MPT -->
                     @if (currencyStoreService.currency() === 'MPT') {
-                    <div class="transaction-form-redesign__step">
-                         <span>03</span>
-                         <h4>MPT issuance</h4>
-                    </div>
                     <div class="side-by-side-fields mt-3">
                          <!-- Select Existing MPT -->
-                         <div class="transaction-form-redesign__field space-y-2">
+                         <div class="space-y-2">
                               <div>
                                    <div class="transaction-form-redesign__label field-label">
                                         <label for="selectMpt" class="label-primary">Select Existing MPT <span class="text-red-500">*</span></label>
@@ -230,7 +213,7 @@
                          </div>
 
                          <!-- MPT Issuance ID (Read-only) -->
-                         <div class="transaction-form-redesign__field space-y-2">
+                         <div class="space-y-2">
                               <label for="mptIssuanceID" class="label-primary">MPT Issuance ID</label>
                               <p class="text-secondary">The unique identifier of the selected MPT.</p>
                               <input type="text" [ngModel]="mptStoreService.mptIssuanceId()" readonly class="input-disabled font-mono text-sm" [class.bg-gray-100]="!mptStoreService.mptIssuanceId()" />
@@ -264,11 +247,6 @@
                          }
                     </div>
                     } }
-
-                    <div class="transaction-form-redesign__step">
-                         <span>04</span>
-                         <h4>Vault configuration</h4>
-                    </div>
                     <!-- Vault Type -->
                     <div class="mt-4 space-y-2">
                          <div class="transaction-form-redesign__helper paragraph-helper">
@@ -332,11 +310,6 @@
                          </div>
                          }
                     </div>
-
-                    <div class="transaction-form-redesign__step">
-                         <span>05</span>
-                         <h4>Vault permissions</h4>
-                    </div>
                     <!-- Vault Flags -->
                     <div class="mt-6">
                          <div class="transaction-form-redesign__helper paragraph-helper">
@@ -354,7 +327,7 @@
                                    <input type="checkbox" [checked]="vaultStoreService[flag.key]()" (change)="selectFlag(flag.key)" />
                               </label>
                               }
-                              <div class="text-xs text-gray-500 mt-2">Select one or none. First Come First Serve is independent.</div>
+                              <div class="text-xs text-gray-500">Select any combination that applies to this Vault.</div>
                          </div>
                     </div>
                </div>
@@ -366,10 +339,10 @@
           <div class="options">
                <div class="option-toggle-label">
                     <lucide-icon name="sliders-horizontal" [size]="18" class="option-toggle-icon" />
-                    <button type="button" class="text-sm font-medium text-emerald-600 hover:text-emerald-700" (click)="txUiService.toggleOptions(!txUiService.wantsOptions())">Include option fields in transaction</button>
+                    <button type="button" class="text-sm font-medium text-emerald-600 hover:text-emerald-700" (click)="txUiService.toggleOptions(!txUiService.wantsOptions())">Include optional fields in transaction</button>
                </div>
 
-               <button type="button" (click)="toggleOptionalFieldsHelper()" class="text-gray-400 hover:text-gray-600" title="Include option fields in transaction">
+               <button type="button" (click)="toggleOptionalFieldsHelper()" class="text-gray-400 hover:text-gray-600" title="Include optional fields in transaction">
                     <ng-icon name="heroInformationCircle" size="14"></ng-icon>
                </button>
           </div>

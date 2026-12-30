@@ -20,8 +20,13 @@ export class TransactionOptionalFieldsService extends PerformanceBaseComponent {
      public readonly txUiService = inject(TransactionUiService);
 
      async setTxOptionalFields(client: xrpl.Client, tx: any, wallet: Wallet, config: any, txType: string, txOptions: any) {
+          const vaultTxTypes = new Set(['createVault', 'modifyVault', 'depositVault', 'withdrawlVault', 'clawbackVault', 'deleteVault']);
+          const loanBrokerTxTypes = new Set(['createBroker', 'modifyBroker', 'deleteBroker', 'coverDeposit', 'coverWithdraw', 'coverClawback']);
+          const isVaultTx = vaultTxTypes.has(txType);
+          const isLoanBrokerTx = loanBrokerTxTypes.has(txType);
+          const applyVaultOptions = !isVaultTx || this.txUiService.wantsOptions();
           const invoiceIdField = this.xrplTxOptionsStore.invoiceId();
-          if (invoiceIdField) {
+          if (invoiceIdField && !isVaultTx && !isLoanBrokerTx && applyVaultOptions) {
                this.utilsService.setInvoiceIdField(tx, invoiceIdField);
           }
 
@@ -31,7 +36,7 @@ export class TransactionOptionalFieldsService extends PerformanceBaseComponent {
           }
 
           const destinationTagField = this.xrplTxOptionsStore.destinationTag();
-          if (destinationTagField) {
+          if (destinationTagField && !isLoanBrokerTx && (!isVaultTx || txType === 'withdrawlVault') && applyVaultOptions) {
                this.utilsService.setDestinationTag(tx, destinationTagField);
           }
 

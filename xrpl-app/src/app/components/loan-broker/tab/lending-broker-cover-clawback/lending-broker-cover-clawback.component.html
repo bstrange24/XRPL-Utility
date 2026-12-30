@@ -1,3 +1,4 @@
+<label for="brokerAllExcess"><input id="brokerAllExcess" name="brokerAllExcess" type="checkbox" [(ngModel)]="clawbackAllExcess" /> Claw back all eligible excess cover (omit Amount)</label>
 <div class="card-section card-section--divided">
      <!-- Cover Clawback Form -->
      <div class="stack">
@@ -33,58 +34,7 @@
                     <app-select-search-dropdown [items]="brokerItems()" [value]="selectedBrokerItem()" [optionCardMode]="true" [showShortAddress]="false" (searchQueryChange)="handleBrokerSearchQueryChange($event)" (valueChange)="onBrokerSelected($event)" (isValid)="onBrokerSearchValidationChange($event)" placeholder="Search by Broker ID, Vault ID, or owner (optional)..." emptyMessage="No loan brokers available" />
                </div>
                <app-field-helper title="Select Broker" [items]="brokerSelectorHelperItems" [show]="showBrokerSelectorHelper" />
-
-               <!-- <p class="text-xs text-gray-500 mt-2">
-                    <ng-icon name="heroInformationCircle" size="14" class="text-gray-400" />
-                    Select a Loan Broker to identify the asset. The amount is optional and may be left blank to claw back the maximum allowed.
-               </p> -->
           </div>
-
-          <!-- Current Broker Details -->
-          @if (selectedBrokerItem() && loanBrokerStoreService.selectedBrokerId()) {
-          <div class="selected-option-card rounded-2xl bg-gray-50 p-4 border border-gray-200">
-               <h5 class="text-sm font-semibold text-gray-700 mb-3">Broker Details</h5>
-               <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
-                    <div>
-                         <p class="text-xs text-gray-500">Loan Broker ID</p>
-                         <p class="font-mono text-sm text-gray-900 break-all">{{ loanBrokerStoreService.selectedBrokerId() }}</p>
-                    </div>
-                    <div>
-                         <p class="text-xs text-gray-500">Vault ID</p>
-                         <p class="font-mono text-sm text-gray-900 break-all">{{ selectedBrokerVaultId() }}</p>
-                    </div>
-                    <!-- <div>
-                         <p class="text-xs text-gray-500">Loan Broker ID</p>
-                         <p class="font-mono text-sm text-gray-900">{{ selectedBrokerLoanBrokerId() || 'N/A' }}</p>
-                    </div> -->
-                    <div>
-                         <p class="text-xs text-gray-500">Owner</p>
-                         <p class="font-mono text-sm text-gray-900">{{ selectedBrokerOwner() }}</p>
-                    </div>
-                    @if (selectedBrokerCoverBalance()) {
-                    <div>
-                         <p class="text-xs text-gray-500">Current First-Loss Capital Balance</p>
-                         <p class="font-mono text-sm font-semibold text-gray-900">{{ selectedBrokerCoverBalance() }}</p>
-                    </div>
-                    } @if (selectedBrokerDebtTotal()) {
-                    <div>
-                         <p class="text-xs text-gray-500">Current Debt Total</p>
-                         <p class="font-mono text-sm text-gray-900">{{ selectedBrokerDebtTotal() }}</p>
-                    </div>
-                    } @if (selectedBrokerCoverMinimum()) {
-                    <div>
-                         <p class="text-xs text-gray-500">Cover Rate Minimum</p>
-                         <p class="font-mono text-sm text-gray-900">{{ selectedBrokerCoverMinimum() }}</p>
-                    </div>
-                    } @if (selectedBrokerMinimumCoverRequired()) {
-                    <div>
-                         <p class="text-xs text-gray-500">Minimum Cover Required</p>
-                         <p class="font-mono text-sm font-semibold text-gray-900">{{ selectedBrokerMinimumCoverRequired() }}</p>
-                    </div>
-                    }
-               </div>
-          </div>
-          }
 
           <!-- Amount (Optional) -->
           <div>
@@ -126,7 +76,7 @@
                     } @else if (isAmountExceedsCoverBalance()) {
                     <p class="form-error mt-2">Amount exceeds the available first-loss capital balance of {{ selectedBrokerCoverBalance() }}.</p>
                     } @else if (isAmountExceedsMaximum()) {
-                    <p class="form-error mt-2">Amount cannot exceed the minimum cover required of {{ selectedBrokerMinimumCoverRequired() }}.</p>
+                    <p class="form-error mt-2">Amount cannot exceed the maximum clawback of {{ selectedBrokerMaximumClawback() }}.</p>
                     } @if (!isAmountInvalid() && !isAmountExceedsCoverBalance() && !isAmountExceedsMaximum() && parseFloat(clawbackAmount) > 0) {
                     <p class="text-xs text-green-600">Valid amount</p>
                     }
@@ -152,14 +102,14 @@
           }
 
           <!-- Amount Exceeds Maximum -->
-          @if (clawbackAmount && selectedBrokerMinimumCoverRequired() && parseFloat(clawbackAmount) > parseFloat(selectedBrokerMinimumCoverRequired() || '0')) {
+          @if (clawbackAmount && selectedBrokerMaximumClawback() && parseFloat(clawbackAmount) > parseFloat(selectedBrokerMaximumClawback() || '0')) {
           <div class="rounded-2xl bg-red-50 p-4 border border-red-200">
                <div class="flex items-start gap-3">
                     <ng-icon name="heroExclamationCircle" size="20" class="text-red-500 flex-shrink-0 mt-0.5" />
                     <div>
                          <p class="text-sm font-medium text-red-800">Amount Exceeds Limit</p>
                          <p class="text-sm text-red-700 mt-1">
-                              Clawback amount cannot exceed the minimum cover required of <strong>{{ selectedBrokerMinimumCoverRequired() }}</strong>. @if (!loanBrokerStoreService.selectedBrokerId()) {
+                              Clawback amount cannot exceed the maximum clawback of <strong>{{ selectedBrokerMaximumClawback() }}</strong>. @if (!loanBrokerStoreService.selectedBrokerId()) {
                               <span class="block mt-1">Select a Loan Broker to see the specific limit for that broker.</span>
                               }
                          </p>
@@ -177,12 +127,12 @@
                     <div class="alert-content">
                          <p>Clawback Summary</p>
                          <p>
-                              You are about to clawback <strong>{{ clawbackAmount || 'maximum allowed' }}</strong> from the First-Loss Capital. @if (selectedBrokerMinimumCoverRequired()) {
-                              <span class="block mt-1"> Maximum allowed: <strong>{{ selectedBrokerMinimumCoverRequired() }}</strong> </span>
+                              You are about to clawback <strong>{{ clawbackAmount || 'maximum allowed' }}</strong> from the First-Loss Capital. @if (selectedBrokerMaximumClawback()) {
+                              <span class="block mt-1"> Maximum allowed: <strong>{{ selectedBrokerMaximumClawback() }}</strong> </span>
                               } @if (!clawbackAmount) {
                               <span class="mt-1 flex items-start gap-1.5 text-yellow-600">
                                    <!-- <ng-icon name="heroExclamationTriangle" size="18" class="alert-icon flex-shrink-0"></ng-icon> -->
-                                   <span>Amount not specified - will clawback up to the minimum cover required.</span>
+                                   <span>Amount not specified - will claw back the maximum permitted excess cover.</span>
                               </span>
                               }
                          </p>

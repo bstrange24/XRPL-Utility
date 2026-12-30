@@ -95,7 +95,7 @@ describe('BatchBuilderComponent', () => {
           });
 
           it('should render the description paragraph', () => {
-               expect(fixture.nativeElement.textContent).toContain('Add 2Ã¢â‚¬â€œ8 transactions from the selected wallet');
+               expect(fixture.nativeElement.textContent).toContain('Add 2–8 transactions from the selected wallet');
           });
 
           it('should render the XRPL Batch documentation link', () => {
@@ -720,10 +720,10 @@ describe('BatchBuilderComponent', () => {
                expect(btn.disabled).toBeTrue();
           });
 
-          it('should show "PreparingÃ¢â‚¬Â¦" text when isPreparing is true', () => {
+          it('should show "Preparing…" text when isPreparing is true', () => {
                component.isPreparing.set(true);
                fixture.detectChanges();
-               expect(fixture.nativeElement.textContent).toContain('PreparingÃ¢â‚¬Â¦');
+               expect(fixture.nativeElement.textContent).toContain('Preparing…');
           });
      });
 

@@ -15,6 +15,11 @@ import { AmountValidatorService } from '../../../../services/shared/validators/a
 import { UtilsService } from '../../../../services/utils/util-service/utils.service';
 import { PermissionedDomainStoreService } from '../../../../services/permissioned-domain/permissioned-domain-store/permissioned-domain-store.service';
 import { FieldHelpComponent } from '../../../shared/field-help/field-help.component';
+import { WalletsUtilService } from '../../../../services/wallets/wallets-util/wallets-util.service';
+import { VaultStoreService } from '../../../../services/vault/vault-store/vault-store.service';
+import * as xrpl from 'xrpl';
+import { MptStoreService } from '../../../../services/mpt/mpt-store/mpt-store.service';
+import { MptUtilService } from '../../../../services/mpt/mpt-util/mpt-util.service';
 
 @Component({
      selector: 'app-lending-broker-cover-withdraw',
@@ -31,6 +36,10 @@ export class LendingBrokerCoverWithdrawComponent {
      public readonly amountValidatorService = inject(AmountValidatorService);
      public readonly utilsService = inject(UtilsService);
      public readonly permissionedDomainStoreService = inject(PermissionedDomainStoreService);
+     public readonly walletsUtilService = inject(WalletsUtilService);
+     public readonly vaultStoreService = inject(VaultStoreService);
+     public readonly mptStoreService = inject(MptStoreService);
+     public readonly mptUtilService = inject(MptUtilService);
 
      // Helper Items
      readonly brokerSelectorHelperItems = AppConstants.LOAN_BROKER_SELECTOR_HELPER_ITEMS || [];
@@ -128,13 +137,13 @@ export class LendingBrokerCoverWithdrawComponent {
 
      // Form field accessors
      get withdrawAmount() {
-          return this.loanBrokerStoreService.debtMaximum(); // Reuse debtMaximum as withdraw amount
+          return this.loanBrokerStoreService.withdrawAmount();
      }
 
      set withdrawAmount(value: string) {
           this.isAmountTouched.set(true);
           this.isFormDirty.set(true);
-          this.loanBrokerStoreService.setField('debtMaximum', value);
+          this.loanBrokerStoreService.setField('withdrawAmount', value);
      }
 
      get destinationTag() {
@@ -191,7 +200,8 @@ export class LendingBrokerCoverWithdrawComponent {
           // 2. If not found, check manually fetched broker
           if (!broker) {
                const manuallyFetched = this.loanBrokerStoreService.manuallyFetchedBroker();
-               broker = manuallyFetched ?? undefined; // Convert null to undefined
+               const manualId = manuallyFetched?.id || manuallyFetched?.index || manuallyFetched?.LoanBrokerID;
+               broker = manualId && String(manualId) === String(selectedId) ? manuallyFetched : undefined; // Convert null to undefined
           }
 
           return broker || null;
@@ -269,6 +279,9 @@ export class LendingBrokerCoverWithdrawComponent {
                if (broker) {
                     const brokerId = broker.id || broker.index;
                     this.loanBrokerStoreService.setField('selectedBrokerId', brokerId!);
+                    this.loanBrokerStoreService.setField('withdrawAmount', '');
+                    this._destinationTag.set(null);
+                    this.destinationTagChange.emit(null);
                     this.brokerFetchError.set(null);
                }
           } catch (error: any) {
@@ -291,6 +304,8 @@ export class LendingBrokerCoverWithdrawComponent {
 
           if (!item?.id) {
                this.loanBrokerStoreService.setField('selectedBrokerId', null);
+               this._destinationTag.set(null);
+               this.destinationTagChange.emit(null);
                return;
           }
 
@@ -304,8 +319,9 @@ export class LendingBrokerCoverWithdrawComponent {
 
                this.loanBrokerStoreService.setField('selectedBrokerId', item.id);
                // Reset amount when broker changes
-               this.loanBrokerStoreService.setField('debtMaximum', '');
+               this.loanBrokerStoreService.setField('withdrawAmount', '');
                this._destinationTag.set(null);
+               this.destinationTagChange.emit(null);
           }
      }
 
@@ -323,13 +339,50 @@ export class LendingBrokerCoverWithdrawComponent {
      public selectedBrokerOwner(): string {
           const broker = this.getSelectedBroker();
           const address = broker?.Owner || broker?.Account || '';
-          return this.loanBrokerUtilService.getDisplayAddress(address);
+          return this.walletsUtilService.getDisplayAddress(address);
      }
 
      public selectedBrokerCoverBalance(): string | null {
           const broker = this.getSelectedBroker();
           if (!broker) return null;
-          return broker.CoverBalance?.toString() || '0';
+          return this.formatSelectedBrokerAssetAmount(broker.CoverAvailable?.toString() ?? broker.CoverBalance?.toString() ?? '0');
+     }
+
+     public isSelectedBrokerXrp(): boolean {
+          const broker = this.getSelectedBroker();
+          if (!broker?.VaultID) return false;
+          const vault = this.vaultStoreService.existingVaults().find((entry: any) => String(entry.index || entry.id) === broker.VaultID);
+          const asset: any = vault?.Asset || vault?.SendMax;
+          return !!asset && (asset === 'XRP' || (asset.currency === 'XRP' && !asset.issuer));
+     }
+
+     public selectedBrokerMinimumCoverRequired(): string | null {
+          const broker = this.getSelectedBroker();
+          if (!broker?.DebtTotal || broker.CoverRateMinimum === null || broker.CoverRateMinimum === undefined) return '0';
+          const debt = Number(this.formatSelectedBrokerAssetAmount(broker.DebtTotal.toString()));
+          if (!Number.isFinite(debt)) return null;
+          return String((debt * broker.CoverRateMinimum) / 100000);
+     }
+
+     public selectedBrokerMaximumWithdrawable(): string | null {
+          const balance = Number(this.selectedBrokerCoverBalance() ?? '0');
+          const required = Number(this.selectedBrokerMinimumCoverRequired() ?? '0');
+          if (!Number.isFinite(balance) || !Number.isFinite(required)) return null;
+          return String(Math.max(0, balance - required));
+     }
+
+     private formatSelectedBrokerAssetAmount(value: string): string {
+          const broker = this.getSelectedBroker();
+          const vault = this.vaultStoreService.existingVaults().find((entry: any) => String(entry.index || entry.id) === broker?.VaultID);
+          const asset: any = vault?.Asset || vault?.SendMax;
+          if (asset === 'XRP' || (asset?.currency === 'XRP' && !asset?.issuer)) {
+               return /^\d+$/.test(value) ? xrpl.dropsToXrp(value).toString() : value;
+          }
+          if (asset?.mpt_issuance_id) {
+               const issuance = this.mptStoreService.existingMpts().find((entry: any) => entry.mpt_issuance_id === asset.mpt_issuance_id);
+               return this.mptUtilService.formatMptAmount(value, issuance?.AssetScale ?? this.mptStoreService.assetScaleCache().get(asset.mpt_issuance_id) ?? 0);
+          }
+          return value;
      }
 
      // Destination methods
@@ -396,6 +449,13 @@ export class LendingBrokerCoverWithdrawComponent {
           return amountNum > balanceNum;
      }
 
+     isAmountExceedsMaximumWithdrawable(): boolean {
+          if (!this.loanBrokerStoreService.selectedBrokerId() || !this.withdrawAmount) return false;
+          const amount = Number(this.withdrawAmount);
+          const maximum = Number(this.selectedBrokerMaximumWithdrawable() ?? 0);
+          return Number.isFinite(amount) && Number.isFinite(maximum) && amount > maximum;
+     }
+
      public parseFloat(value: any): number {
           return parseFloat(value);
      }
@@ -412,7 +472,7 @@ export class LendingBrokerCoverWithdrawComponent {
      isDestinationTagValid(): boolean {
           const tag = this.destinationTag;
           if (tag === null || tag === undefined) return true;
-          return tag >= 0 && tag <= 4294967295;
+          return Number.isInteger(tag) && tag >= 0 && tag <= 4294967295;
      }
 
      // Computed validation
@@ -429,10 +489,12 @@ export class LendingBrokerCoverWithdrawComponent {
 
           // Check if amount exceeds balance
           if (this.isAmountExceedsBalance()) return false;
+          if (this.isAmountExceedsMaximumWithdrawable()) return false;
 
           // Destination validation (optional but must be valid if provided)
           const dest = this.loanBrokerViewModelService.selectedDestinationAddress();
           if (dest && !this.isDestinationValid()) return false;
+          if (this.destinationTag !== null && !dest) return false;
 
           // Destination Tag validation
           if (!this.isDestinationTagValid()) return false;
@@ -463,6 +525,8 @@ export class LendingBrokerCoverWithdrawComponent {
                     }
                     if (this.isAmountExceedsBalance()) {
                          errors.push('Amount exceeds available First-Loss Capital balance.');
+                    } else if (this.isAmountExceedsMaximumWithdrawable()) {
+                         errors.push(`Amount exceeds the maximum withdrawable cover of ${this.selectedBrokerMaximumWithdrawable()}.`);
                     }
                }
           }
@@ -477,7 +541,10 @@ export class LendingBrokerCoverWithdrawComponent {
 
           // Destination Tag validation
           if (this.isDestinationTagTouched() && !this.isDestinationTagValid()) {
-               errors.push('Destination Tag must be between 0 and 4294967295.');
+               errors.push('Destination Tag must be a whole number between 0 and 4294967295.');
+          }
+          if (this.isDestinationTagTouched() && this.destinationTag !== null && !this.loanBrokerViewModelService.selectedDestinationAddress()) {
+               errors.push('Select a destination address before using a Destination Tag.');
           }
 
           return errors;

@@ -15,13 +15,14 @@ import { EscrowsCreateComponent } from '../tab/escrows-create/escrows-create.com
 import { EscrowsFinishComponent } from '../tab/escrows-finish/escrows-finish.component';
 import { ButtonTooltipComponent } from '../../shared/button-tooltip/button-tooltip.component';
 import { ValidationErrorsComponent } from '../../shared/validation-errors/validation-errors.component';
+import { NgIcon } from '@ng-icons/core';
 import { TransactionOptionsSectionComponent } from '../../shared/transaction-options-section/transaction-options-section.component';
 import { FieldHelperComponent } from '../../shared/field-helper/field-helper.component';
 
 @Component({
      selector: 'app-conditional-escrow',
      standalone: true,
-     imports: [A11yModule, CommonModule, FormsModule, LucideAngularModule, ButtonTooltipComponent, OverlayModule, TransactionPreviewComponent, ExecutionTimeDisplayComponent, WarningMessageComponent, TransactionOptionsComponent, TransactionOptionsSectionComponent, FieldHelperComponent, EscrowsCreateComponent, EscrowsCancelComponent, EscrowsFinishComponent, ValidationErrorsComponent],
+     imports: [A11yModule, CommonModule, FormsModule, LucideAngularModule, NgIcon, ButtonTooltipComponent, OverlayModule, TransactionPreviewComponent, ExecutionTimeDisplayComponent, WarningMessageComponent, TransactionOptionsComponent, TransactionOptionsSectionComponent, FieldHelperComponent, EscrowsCreateComponent, EscrowsCancelComponent, EscrowsFinishComponent, ValidationErrorsComponent],
      templateUrl: './conditional-escrow.component.html',
      changeDetection: ChangeDetectionStrategy.OnPush,
 })

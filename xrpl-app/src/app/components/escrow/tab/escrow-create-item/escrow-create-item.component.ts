@@ -13,6 +13,7 @@ import { NgIcon } from '@ng-icons/core';
 import { SummaryKeyValueComponent } from '../../../shared/ui-components/summary/summary-key-value/summary-key-value.component';
 import { XrplDateService } from '../../../../core/xrpl-date.service';
 import { WalletManagerService } from '../../../../services/wallets/manager/wallet-manager.service';
+import { WalletsUtilService } from '../../../../services/wallets/wallets-util/wallets-util.service';
 
 @Component({
      selector: 'app-escrow-create-item',
@@ -29,7 +30,7 @@ export class EscrowCreateItemComponent {
      public readonly escrowTransactionViewModelService = inject(EscrowTransactionViewModelService);
      public readonly utilsService = inject(UtilsService);
      public readonly xrplDateService = inject(XrplDateService);
-     private readonly walletManagerService = inject(WalletManagerService);
+     public readonly walletsUtilService = inject(WalletsUtilService);
 
      @Input({ required: true }) escrow!: EscrowDisplayItem & { tab: 'createEscrow' | 'cancelEscrow' };
      escrowSelected = output<any>();
@@ -41,12 +42,5 @@ export class EscrowCreateItemComponent {
 
      selectEscrow(escrow: any, _source: 'list') {
           this.escrowUtilService.onEscrowSelected(escrow);
-     }
-
-     getDisplayAddress(address: string | undefined): string {
-          if (!address) return '';
-          const normalizedAddress = address.toLowerCase();
-          const wallet = this.walletManagerService.wallets().find(item => (item.classicAddress || item.address)?.toLowerCase() === normalizedAddress);
-          return wallet?.name?.trim() || address;
      }
 }

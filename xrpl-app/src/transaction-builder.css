@@ -336,6 +336,17 @@ html body select.form-control {
      font-size: 13px;
 }
 
+html body input.input-base,
+html body input.input-mono,
+html body input.input-base-font-mono,
+html body input.input-base-with-validation,
+html body input.form-input,
+html body input.form-control {
+     height: 42px;
+     min-height: 42px;
+     padding-block: 11px;
+}
+
 html body .input-base::placeholder,
 html body .input-mono::placeholder,
 html body .input-base-with-validation::placeholder,
@@ -398,6 +409,10 @@ html body .option-toggle-row .option-toggle-label {
 }
 
 html body .option-toggle-row .option-toggle-icon {
+     color: var(--builder-accent);
+}
+
+html body app-transaction-options .transaction-options-heading .option-toggle-icon {
      color: var(--builder-accent);
 }
 
@@ -651,8 +666,8 @@ html body .transaction-request-summary {
      background: linear-gradient(135deg, var(--builder-accent-soft), var(--builder-surface) 60%);
 }
 
-html body app-transaction-previewer > .space-y-4,
-html body app-transaction-results > .space-y-4 {
+html body app-transaction-previewer>.space-y-4,
+html body app-transaction-results>.space-y-4 {
      padding: 16px;
 }
 
@@ -1454,13 +1469,13 @@ html.dark body .page-content .card-section.card-section--divided {
      }
 
      @media (max-width: 1023px) {
-          html body .context-inspector [items-list] > .sticky > div.flex.flex-wrap.gap-2 {
+          html body .context-inspector [items-list]>.sticky>div.flex.flex-wrap.gap-2 {
                display: grid;
                grid-template-columns: repeat(2, minmax(0, 1fr));
                gap: 8px;
           }
 
-          html body .context-inspector [items-list] > .sticky > div.flex.flex-wrap.gap-2 > button {
+          html body .context-inspector [items-list]>.sticky>div.flex.flex-wrap.gap-2>button {
                width: 100%;
                min-width: 0;
                justify-content: center;
@@ -1476,17 +1491,17 @@ html.dark body .page-content .card-section.card-section--divided {
                margin-bottom: 0;
           }
 
-          html body .context-inspector [items-list] .options .paragraph-helper > span {
+          html body .context-inspector [items-list] .options .paragraph-helper>span {
                grid-column: 1 / -1;
           }
 
-          html body .context-inspector [items-list] .options .paragraph-helper > .relative,
+          html body .context-inspector [items-list] .options .paragraph-helper>.relative,
           html body .context-inspector [items-list] .options .paragraph-helper select {
                width: 100%;
                min-width: 0;
           }
 
-          html body .context-inspector [items-list] .options .paragraph-helper > button {
+          html body .context-inspector [items-list] .options .paragraph-helper>button {
                min-height: 38px;
                white-space: nowrap;
           }

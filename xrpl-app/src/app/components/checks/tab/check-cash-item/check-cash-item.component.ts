@@ -2,6 +2,7 @@ import { ChangeDetectionStrategy, Component, inject, Input } from '@angular/core
 import { CopyUtilService } from '../../../../services/utils/copy-util/copy-util.service';
 import { TransactionUiService } from '../../../../services/transaction-ui/transaction-ui.service';
 import { UtilsService } from '../../../../services/utils/util-service/utils.service';
+import { WalletsUtilService } from '../../../../services/wallets/wallets-util/wallets-util.service';
 import { OverlayModule } from '@angular/cdk/overlay';
 import { CommonModule } from '@angular/common';
 import { FormsModule } from '@angular/forms';
@@ -23,14 +24,8 @@ export class CheckCashItemComponent {
      readonly txUiService = inject(TransactionUiService);
      readonly utilsService = inject(UtilsService);
      readonly copyUtilService = inject(CopyUtilService);
-     private readonly walletManagerService = inject(WalletManagerService);
+     public readonly walletsUtilService = inject(WalletsUtilService);
      @Input({ required: true }) check!: CashCheckItem;
 
      constructor() {}
-     getDisplayAddress(address: string | null | undefined): string {
-          if (!address) return '';
-          const normalizedAddress = address.toLowerCase();
-          const wallet = this.walletManagerService.wallets().find(item => (item.classicAddress || item.address)?.toLowerCase() === normalizedAddress);
-          return wallet?.name?.trim() || address;
-     }
 }

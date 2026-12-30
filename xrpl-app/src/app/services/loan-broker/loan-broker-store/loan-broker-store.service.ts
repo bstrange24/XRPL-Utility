@@ -2,6 +2,10 @@ import { signalStore, withState, withMethods, patchState } from '@ngrx/signals';
 import { LoanBrokerDisplayItem } from '../../../components/loan-broker/constants/loan-broker.types';
 
 export interface LoanBrokerState {
+     depositAmount: string;
+     withdrawAmount: string;
+     clawbackAmount: string;
+     clawbackAllExcess: boolean;
      vaultId: string;
      loanBrokerId: string;
      data: string;
@@ -18,6 +22,10 @@ export interface LoanBrokerState {
 }
 
 const initialState: LoanBrokerState = {
+     depositAmount: '',
+     withdrawAmount: '',
+     clawbackAmount: '',
+     clawbackAllExcess: false,
      vaultId: '',
      loanBrokerId: '',
      data: '',
@@ -51,6 +59,10 @@ export const LoanBrokerStoreService = signalStore(
 
           resetFormFields() {
                patchState(store, {
+                    depositAmount: '',
+                    withdrawAmount: '',
+                    clawbackAmount: '',
+                    clawbackAllExcess: false,
                     vaultId: '',
                     loanBrokerId: '',
                     data: '',

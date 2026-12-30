@@ -18,6 +18,7 @@ import { ExpirationFilterInputComponent } from '../../../shared/expiration-filte
 import { NgIcon } from '@ng-icons/core';
 import { WalletManagerService } from '../../../../services/wallets/manager/wallet-manager.service';
 import { AppConstants } from '../../../../core/app.constants';
+import { WalletsUtilService } from '../../../../services/wallets/wallets-util/wallets-util.service';
 
 const CHECKS_SUMMARY_CONFIG: SummaryTextConfig = {
      itemName: 'check',
@@ -47,6 +48,7 @@ export class ChecksSummaryComponent {
      public readonly summaryTextConfigService = inject(SummaryTextConfigService);
      public readonly utilsService = inject(UtilsService);
      private readonly walletManagerService = inject(WalletManagerService);
+     public readonly walletsUtilService = inject(WalletsUtilService);
 
      constructor() {
           // Auto-clear search when parent tells us to reset
@@ -110,13 +112,6 @@ export class ChecksSummaryComponent {
           return check.destination || '';
      }
 
-     getDisplayAddress(address: string | null | undefined): string {
-          if (!address) return '';
-          const normalizedAddress = address.toLowerCase();
-          const wallet = this.walletManagerService.wallets().find(item => (item.classicAddress || item.address)?.toLowerCase() === normalizedAddress);
-          return wallet?.name?.trim() || address;
-     }
-
      matchesWalletName(address: string | null | undefined, query: string): boolean {
           if (!address) return false;
           const normalizedAddress = address.toLowerCase();
@@ -178,7 +173,7 @@ export class ChecksSummaryComponent {
                               .toLowerCase()
                               .includes(query) ||
                          partyAddress.toLowerCase().includes(query) ||
-                         this.getDisplayAddress(partyAddress).toLowerCase().includes(query) ||
+                         this.walletsUtilService.getDisplayAddress(partyAddress).toLowerCase().includes(query) ||
                          this.matchesWalletName(partyAddress, query) ||
                          String(check.issuer ?? '')
                               .toLowerCase()
@@ -234,8 +229,8 @@ export class ChecksSummaryComponent {
                          valB = this.getAmountValue(b);
                          break;
                     case 'party':
-                         valA = this.getDisplayAddress(this.getParty(a));
-                         valB = this.getDisplayAddress(this.getParty(b));
+                         valA = this.walletsUtilService.getDisplayAddress(this.getParty(a));
+                         valB = this.walletsUtilService.getDisplayAddress(this.getParty(b));
                          break;
                     case 'index':
                          valA = a.index || '';

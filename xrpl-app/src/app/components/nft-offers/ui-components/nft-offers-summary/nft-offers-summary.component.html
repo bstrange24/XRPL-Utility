@@ -98,7 +98,7 @@
                                         </app-summary-key-value>
 
                                         <app-summary-key-value label="Counterparty">
-                                             <span class="font-mono truncate">{{ getDisplayAddress(offer.counterparty) }}</span>
+                                             <span class="font-mono truncate">{{ walletsUtilService.getDisplayAddress(offer.counterparty) }}</span>
                                         </app-summary-key-value>
 
                                         @if (offer.expiration) {

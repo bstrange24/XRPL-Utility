@@ -31,6 +31,7 @@ import { DomainIdValidatorService } from '../../../../services/shared/validators
 import { VaultUtilService } from '../../../../services/vault/vault-util/vault-util.service';
 import { WalletManagerService } from '../../../../services/wallets/manager/wallet-manager.service';
 import { TransactionOptionsSectionComponent } from '../../../shared/transaction-options-section/transaction-options-section.component';
+import { WalletsUtilService } from '../../../../services/wallets/wallets-util/wallets-util.service';
 
 @Component({
      selector: 'app-vault-set',
@@ -63,6 +64,7 @@ export class VaultSetComponent {
      public readonly permissionedDomainStoreService = inject(PermissionedDomainStoreService);
      public readonly domainIdValidatorService = inject(DomainIdValidatorService);
      public readonly vaultUtilService = inject(VaultUtilService);
+     public readonly walletsUtilService = inject(WalletsUtilService);
      public readonly walletManagerService = inject(WalletManagerService);
      permissionedDomainItems = input<SelectItem[]>([]);
      selectedPermissionedDomainItem = computed(() => {
@@ -111,6 +113,8 @@ export class VaultSetComponent {
      private permissionedDomainSearchQuery = signal('');
      private permissionedDomainInteracted = signal(false);
      private isPermissionedDomainSearchValid = signal(true);
+     private originalVaultMetadata = signal('');
+     private originalDomainId = signal('');
 
      handleVaultSearchQueryChange(query: string) {
           const trimmed = query?.trim() ?? '';
@@ -181,6 +185,13 @@ export class VaultSetComponent {
                this.vaultSearchInteracted.set(false);
                this.vaultStoreService.setField('selectedVaultId', null);
                this.vaultStoreService.setField('selectedVaultSequence', null);
+               this.vaultStoreService.setField('vaultMetaData', '');
+               this.vaultStoreService.setField('assetsMaximum', '');
+               this.vaultStoreService.setField('domainId', '');
+               this.permissionedDomainStoreService.setField('domainId', '');
+               this.originalVaultMetadata.set('');
+               this.originalDomainId.set('');
+               this.isFormDirty.set(false);
                return;
           }
 
@@ -196,20 +207,35 @@ export class VaultSetComponent {
                this.vaultStoreService.setField('selectedVaultId', vaultId);
                this.vaultStoreService.setField('selectedVaultSequence', vault.VaultSequence || vault.Sequence);
 
-               // Pre-populate fields with existing values
+               let metadata = '';
                if (vault.data) {
                     try {
                          const decoded = this.vaultUtilService.decodeVaultData(vault.data);
-                         this.vaultStoreService.setField('vaultMetaData', decoded);
+                         metadata = decoded;
                     } catch {
-                         this.vaultStoreService.setField('vaultMetaData', vault.data);
+                         metadata = vault.data;
+                    }
+               } else if (vault.Data) {
+                    try {
+                         metadata = this.vaultUtilService.decodeVaultData(vault.Data);
+                    } catch {
+                         metadata = vault.Data;
                     }
                }
+               this.vaultStoreService.setField('vaultMetaData', metadata);
+               this.originalVaultMetadata.set(metadata);
+               this.vaultStoreService.setField('assetsMaximum', '');
+
+               const domainId = vault.DomainID || vault.domainId || '';
+               this.vaultStoreService.setField('domainId', domainId);
+               this.permissionedDomainStoreService.setField('domainId', domainId);
+               this.originalDomainId.set(domainId);
 
                // Store the current assets maximum for reference
                if (vault.AssetsMaximum) {
                     this.vaultStoreService.setField('currentAssetsMaximum', vault.AssetsMaximum);
                }
+               this.isFormDirty.set(false);
           }
      }
 
@@ -220,7 +246,7 @@ export class VaultSetComponent {
      // Getters for selected vault details
      public selectedVaultOwner(): string {
           const vault = this.getSelectedVault();
-          return this.vaultUtilService.getDisplayAddress(vault?.owner || vault?.Account || '');
+          return this.walletsUtilService.getDisplayAddress(vault?.owner || vault?.Account || '');
      }
 
      public selectedVaultAmount(): string {
@@ -294,6 +320,7 @@ export class VaultSetComponent {
 
      set assetsMaximum(value: string) {
           this.vaultStoreService.setField('assetsMaximum', value);
+          this.isFormDirty.set(true);
      }
 
      get domainId() {
@@ -313,13 +340,20 @@ export class VaultSetComponent {
           const hasVaultSelected = !!this.vaultStoreService.selectedVaultId();
           if (!hasVaultSelected) return false;
 
-          // At least one field should be modified
-          if (this.isFormDirty()) {
+          const hasMetaDataChange = (this.vaultStoreService.vaultMetaData() ?? '') !== this.originalVaultMetadata();
+          const hasAssetsMaximumChange = !!this.vaultStoreService.assetsMaximum()?.trim();
+          const hasDomainIdChange = (this.vaultStoreService.domainId() ?? '') !== this.originalDomainId();
+          if (!hasMetaDataChange && !hasAssetsMaximumChange && !hasDomainIdChange) return false;
+
+          if (this.isFormDirty() || hasMetaDataChange || hasAssetsMaximumChange || hasDomainIdChange) {
                const hasMetaData = !!this.vaultStoreService.vaultMetaData()?.trim();
-               const hasAssetsMaximum = !!this.vaultStoreService.assetsMaximum()?.trim();
+               const hasAssetsMaximum = hasAssetsMaximumChange;
                const hasDomainId = !!this.vaultStoreService.domainId()?.trim();
 
-               if (!hasMetaData && !hasAssetsMaximum && !hasDomainId) {
+               if (hasMetaDataChange && !hasMetaData) {
+                    return false;
+               }
+               if (hasDomainIdChange && !hasDomainId) {
                     return false;
                }
 
@@ -339,7 +373,7 @@ export class VaultSetComponent {
                }
 
                // Validate domain ID if provided
-               if (hasDomainId) {
+               if (hasDomainIdChange && hasDomainId) {
                     if (this.domainIdValidatorService.hasInvalidDomainId()) {
                          return false;
                     }
@@ -374,13 +408,20 @@ export class VaultSetComponent {
                errors.push('Please select a vault to modify.');
           }
 
-          if (this.isFormDirty()) {
+          const hasMetaDataChange = (this.vaultStoreService.vaultMetaData() ?? '') !== this.originalVaultMetadata();
+          const hasAssetsMaximumChange = !!this.vaultStoreService.assetsMaximum()?.trim();
+          const hasDomainIdChange = (this.vaultStoreService.domainId() ?? '') !== this.originalDomainId();
+
+          if (hasMetaDataChange || hasAssetsMaximumChange || hasDomainIdChange) {
                const hasMetaData = !!this.vaultStoreService.vaultMetaData()?.trim();
-               const hasAssetsMaximum = !!this.vaultStoreService.assetsMaximum()?.trim();
+               const hasAssetsMaximum = hasAssetsMaximumChange;
                const hasDomainId = !!this.vaultStoreService.domainId()?.trim();
 
-               if (!hasMetaData && !hasAssetsMaximum && !hasDomainId) {
-                    errors.push('At least one field must be modified.');
+               if (hasMetaDataChange && !hasMetaData) {
+                    errors.push('Vault metadata cannot be cleared; enter a replacement value or restore the original value.');
+               }
+               if (hasDomainIdChange && !hasDomainId) {
+                    errors.push('Domain ID cannot be cleared; select a replacement domain or restore the original value.');
                }
 
                if (hasAssetsMaximum) {
@@ -396,9 +437,11 @@ export class VaultSetComponent {
                     }
                }
 
-               if (hasDomainId && this.domainIdValidatorService.hasInvalidDomainId()) {
+               if (hasDomainIdChange && hasDomainId && this.domainIdValidatorService.hasInvalidDomainId()) {
                     errors.push('Invalid Domain ID format. Must be a valid hex string.');
                }
+          } else if (this.isFormDirty()) {
+               errors.push('At least one field must be modified.');
           }
 
           return errors;

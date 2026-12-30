@@ -1,3 +1,4 @@
+<!-- Loan Broker Details Card -->
 <div class="card-section card-section--divided">
      <div class="stack">
           <h4 class="section-heading">
@@ -6,81 +7,37 @@
           </h4>
 
           <!-- Select Broker to Modify -->
-          <div>
-               <div class="field-label">
-                    <label for="selectBroker" class="label-primary">Select Loan Broker <span class="text-red-500">*</span></label>
-               </div>
+          <div class="space-y-2">
+               <div>
+                    <div class="field-label">
+                         <label for="selectBroker" class="label-primary">Select Loan Broker <span class="text-red-500">*</span></label>
+                    </div>
 
-               <div class="paragraph-helper">
-                    <p class="text-secondary">Select an existing Loan Broker to modify.</p>
-                    <button type="button" (click)="toggleBrokerSelectorHelper()" class="text-gray-400 hover:text-gray-600 pb-2">
-                         <ng-icon name="heroInformationCircle" size="14" />
-                    </button>
-               </div>
+                    <div class="paragraph-helper">
+                         <p class="text-secondary">Select an existing Loan Broker to modify.</p>
+                         <button type="button" (click)="toggleBrokerSelectorHelper()" class="text-gray-400 hover:text-gray-600 pb-2">
+                              <ng-icon name="heroInformationCircle" size="14" />
+                         </button>
+                    </div>
 
-               <div class="relative">
-                    <app-select-search-dropdown [items]="brokerItems()" [value]="selectedBrokerItem()" [optionCardMode]="true" [showShortAddress]="false" (searchQueryChange)="handleBrokerSearchQueryChange($event)" (valueChange)="onBrokerSelected($event)" (isValid)="onBrokerSearchValidationChange($event)" placeholder="Search by Broker ID, Vault ID, or owner..." emptyMessage="No loan brokers available to modify" />
+                    <div class="relative">
+                         <app-select-search-dropdown [items]="brokerItems()" [value]="selectedBrokerItem()" [optionCardMode]="true" [showShortAddress]="false" (searchQueryChange)="handleBrokerSearchQueryChange($event)" (valueChange)="onBrokerSelected($event)" (isValid)="onBrokerSearchValidationChange($event)" placeholder="Search by Broker ID, Vault ID, or owner..." emptyMessage="No loan brokers available to modify" />
+                    </div>
                </div>
                <app-field-helper title="Select Broker" [items]="brokerSelectorHelperItems" [show]="showBrokerSelectorHelper" />
           </div>
 
-          <!-- Current Broker Details -->
-          @if (selectedBrokerItem() && loanBrokerStoreService.selectedBrokerId()) {
-          <div class="selected-option-card rounded-2xl bg-gray-50 p-4 border border-gray-200">
-               <h5 class="text-sm font-semibold text-gray-700 mb-3">Current Broker Details</h5>
-               <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
-                    <div>
-                         <p class="text-xs text-gray-500">Loan Broker ID</p>
-                         <p class="font-mono text-sm text-gray-900 break-all">{{ loanBrokerStoreService.selectedBrokerId() }}</p>
-                    </div>
-                    <div>
-                         <p class="text-xs text-gray-500">Vault ID</p>
-                         <p class="font-mono text-sm text-gray-900 break-all">{{ selectedBrokerVaultId() }}</p>
-                    </div>
-                    <!-- <div>
-                         <p class="text-xs text-gray-500">Loan Broker ID</p>
-                         <p class="font-mono text-sm text-gray-900">{{ selectedBrokerLoanBrokerId() || 'N/A' }}</p>
-                    </div> -->
-                    <div>
-                         <p class="text-xs text-gray-500">Owner</p>
-                         <p class="font-mono text-sm text-gray-900">{{ selectedBrokerOwner() }}</p>
-                    </div>
-                    @if (selectedBrokerManagementFeeDisplay() !== null) {
-                    <div>
-                         <p class="text-xs text-gray-500">Management Fee</p>
-                         <p class="font-mono text-sm text-gray-900">{{ selectedBrokerManagementFeeDisplay() }}%</p>
-                    </div>
-                    } @if (selectedBrokerDebtMaximum()) {
-                    <div>
-                         <p class="text-xs text-gray-500">Debt Maximum</p>
-                         <p class="font-mono text-sm text-gray-900">{{ selectedBrokerDebtMaximum() }}</p>
-                    </div>
-                    }@if (selectedBrokerCoverRateMinimumDisplay() !== null) {
-                    <div>
-                         <p class="text-xs text-gray-500">Cover Rate Minimum</p>
-                         <p class="font-mono text-sm text-gray-900">{{ selectedBrokerCoverRateMinimumDisplay() }}%</p>
-                    </div>
-                    }@if (selectedBrokerCoverRateLiquidationDisplay() !== null) {
-                    <div>
-                         <p class="text-xs text-gray-500">Cover Rate Liquidation</p>
-                         <p class="font-mono text-sm text-gray-900">{{ selectedBrokerCoverRateLiquidationDisplay() }}%</p>
-                    </div>
-                    }
-               </div>
-          </div>
-          }
-
           <!-- Modify Fields -->
           @if (loanBrokerStoreService.selectedBrokerId()) {
-          <div class="stack">
-               <!-- Data (Metadata) -->
+          <!-- Data (Metadata) -->
+          <div class="space-y-2">
                <div>
                     <div class="field-label">
                          <label for="data" class="label-primary">Data (Metadata)</label>
                     </div>
 
                     <div class="paragraph-helper">
-                         <p class="text-secondary">Arbitrary metadata in hex format. Limited to 256 bytes.</p>
+                         <p class="text-secondary">Arbitrary text metadata. It is converted to hex and limited to 256 bytes.</p>
                          <button type="button" (click)="toggleDataHelper()" class="text-gray-400 hover:text-gray-600 pb-2">
                               <ng-icon name="heroInformationCircle" size="14" />
                          </button>
@@ -93,7 +50,7 @@
                     </div>
 
                     @if (data && data.length > 0) {
-                    <div class="mt-4 rounded-2xl border border-gray-100 bg-gray-50 p-4">
+                    <div class="rounded-2xl border border-gray-100 bg-gray-50 p-4">
                          <div class="flex items-start justify-between gap-4">
                               <div class="flex-1 min-w-0">
                                    <p class="mb-1 text-xs font-semibold uppercase tracking-wider text-gray-500">Data Value</p>
@@ -104,98 +61,68 @@
                                    <p class="font-mono text-sm font-semibold" [class.text-red-600]="isDataInvalid()" [class.text-green-600]="isDataValid()">{{ getDataByteLength() }} / 256 bytes</p>
                               </div>
                          </div>
-                         @if (isDataInvalid()) {
-                         <p class="mt-3 rounded-xl border border-red-200 bg-red-50 p-3 text-sm text-red-700">Data exceeds 256 bytes limit.</p>
-                         }
                     </div>
                     }
-
-                    <app-field-helper title="Data" [items]="dataHelperItems" [show]="showDataHelper" />
                </div>
+               <app-field-helper title="Data" [items]="dataHelperItems" [show]="showDataHelper" />
+          </div>
 
-               <div class="space-y-2 mt-4">
-                    <div>
-                         <div class="field-label">
-                              <label for="domainId" class="label-primary">Domain ID</label>
-                         </div>
-
-                         <div class="paragraph-helper">
-                              <p class="text-secondary">Select an existing Permissioned Domain to attach to this Loan Broker.</p>
-                              <button type="button" (click)="toggleDomainIdHelper()" class="text-gray-400 hover:text-gray-600 pb-2">
-                                   <ng-icon name="heroInformationCircle" size="14" />
-                              </button>
-                         </div>
-
-                         <div class="relative">
-                              <app-select-search-dropdown [items]="permissionedDomainItems()" [value]="selectedPermissionedDomainItem()" (valueChange)="onPermissionedDomainSelected($event)" placeholder="Select a Permissioned Domain ID..." emptyMessage="No Permissioned Domains found for this account" />
-                         </div>
-
-                         @if (permissionedDomainStoreService.domainId()) {
-                         <div class="mt-2 rounded-xl border border-gray-200 bg-gray-50 p-3">
-                              <p class="text-xs font-medium text-gray-500">Selected Domain ID</p>
-                              <code class="mt-1 block break-all font-mono text-sm text-gray-700">{{ permissionedDomainStoreService.domainId() }}</code>
-                              @if (isDomainIdInvalid()) {
-                              <p class="mt-2 text-xs text-red-600">Domain ID must contain an even number of hexadecimal characters.</p>
-                              }
-                         </div>
-                         }
-                    </div>
-                    <app-field-helper title="Domain ID" [items]="domainIdHelperItems" [show]="showDomainIdHelper" />
-               </div>
-
-               <!-- Management Fee Rate -->
-               <!-- <div>
+          <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+               <div class="space-y-2">
                     <label class="label-primary">Management Fee Rate (%)</label>
-                    <p class="text-secondary text-xs">1/10th basis point fee (0-10000 = 1%-10%)</p>
-                    <input type="number" class="input-base" [ngModel]="managementFeeRate" (ngModelChange)="managementFeeRate = $event" placeholder="0 - 10000" min="0" max="10000" />
+                    <div class="paragraph-helper">
+                         <p class="text-secondary text-xs">1/10th basis point fee (0-10000 = 0%-10%)</p>
+                         <app-field-help title="Management Fee Rate" [items]="['The rate is stored in 1/10th basis points.', 'A value from 0 to 10000 maps to 0% through 10%.']" />
+                    </div>
+                    <input type="number" class="input-base" [ngModel]="managementFeeRate" (ngModelChange)="managementFeeRate = $event" placeholder="0 - 10000" min="0" max="10000" step="1" />
                     @if (managementFeeRate !== null && managementFeeRate > 0) {
                     <p class="text-xs text-gray-500">{{ managementFeeRate / 1000 }}%</p>
-                    }
-               </div> -->
-
-               <!-- Debt Maximum -->
-               <div>
-                    <label class="label-primary">Debt Maximum</label>
-                    <p class="text-secondary text-xs">Maximum amount the protocol can owe the Vault (in drops for XRP; cannot be 0 on modify)</p>
-                    <input type="text" inputmode="decimal" class="input-base" [ngModel]="debtMaximum" (ngModelChange)="debtMaximum = $event" placeholder="e.g. 100000" />
-                    @if (debtMaximum && isDebtMaximumInvalid()) {
-                    <p class="text-xs text-red-600">Debt Maximum must be a non-negative value</p>
+                    } @if (managementFeeRate !== null && !isManagementFeeValid()) {
+                    <p class="text-xs text-red-600">Management Fee Rate must be a whole number between 0 and 10000.</p>
                     }
                </div>
 
-               <!-- Cover Rates -->
-               <!-- <div class="space-y-4">
-                    <p class="text-secondary text-sm">Cover Rate Minimum and Cover Rate Liquidation must both be zero or both be non-zero.</p>
-
-                    <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
-                         <div>
-                              <label class="label-primary">Cover Rate Minimum (%)</label>
-                              <p class="text-secondary text-xs">1/10th basis point (0-100000 = 0%-100%)</p>
-                              <input type="number" class="input-base" [ngModel]="coverRateMinimum" (ngModelChange)="coverRateMinimum = $event" placeholder="0 - 100000" min="0" max="100000" />
-                              @if (coverRateMinimum !== null && coverRateMinimum > 0) {
-                              <p class="text-xs text-gray-500">{{ coverRateMinimum / 1000 }}%</p>
-                              }
-                         </div>
-
-                         <div>
-                              <label class="label-primary">Cover Rate Liquidation (%)</label>
-                              <p class="text-secondary text-xs">1/10th basis point (0-100000 = 0%-100%)</p>
-                              <input type="number" class="input-base" [ngModel]="coverRateLiquidation" (ngModelChange)="coverRateLiquidation = $event" placeholder="0 - 100000" min="0" max="100000" />
-                              @if (coverRateLiquidation !== null && coverRateLiquidation > 0) {
-                              <p class="text-xs text-gray-500">{{ coverRateLiquidation / 1000 }}%</p>
-                              }
-                         </div>
+               <div class="space-y-2">
+                    <label class="label-primary">Debt Maximum</label>
+                    <div class="paragraph-helper">
+                         <p class="text-secondary text-xs">Maximum amount owed to the Vault in base units (drops for XRP); 0 means no limit.</p>
+                         <app-field-help title="Debt Maximum" [items]="['Caps the total debt the Loan Broker may owe the Vault.', 'Use drops for XRP, MPT base units, or the issued-currency amount.', 'Set 0 for no limit.']" />
                     </div>
-
-                    @if (isCoverRatePairInvalid()) {
-                    <div class="rounded-2xl bg-red-50 p-4 border border-red-200">
-                         <p class="text-sm text-red-700">Cover Rate Minimum and Cover Rate Liquidation must both be zero or both be non-zero.</p>
-                    </div>
+                    <input type="text" inputmode="numeric" class="input-base" [ngModel]="debtMaximum" (ngModelChange)="debtMaximum = $event" placeholder="e.g. 100000" />
+                    @if (debtMaximum && isDebtMaximumInvalid()) {
+                    <p class="text-xs text-red-600">Debt Maximum must be a non-negative base-unit value (whole units for XRP or MPT).</p>
                     }
-               </div> -->
+               </div>
+          </div>
+
+          <div class="space-y-4">
+               <p class="text-secondary text-sm">Cover Rate Minimum and Cover Rate Liquidation must both be zero or both be non-zero.</p>
+               <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+                    <div class="space-y-2">
+                         <label class="label-primary">Cover Rate Minimum (%)</label>
+                         <div class="paragraph-helper">
+                              <p class="text-secondary text-xs">1/10th basis point (0-100000 = 0%-100%)</p>
+                         </div>
+                         <input type="number" class="input-base" [ngModel]="coverRateMinimum" (ngModelChange)="coverRateMinimum = $event" placeholder="0 - 100000" min="0" max="100000" step="1" />
+                         @if (coverRateMinimum !== null && coverRateMinimum > 0) {
+                         <p class="text-xs text-gray-500">{{ coverRateMinimum / 1000 }}%</p>
+                         }
+                    </div>
+                    <div class="space-y-2">
+                         <label class="label-primary">Cover Rate Liquidation (%)</label>
+                         <div class="paragraph-helper">
+                              <p class="text-secondary text-xs">1/10th basis point (0-100000 = 0%-100%)</p>
+                         </div>
+                         <input type="number" class="input-base" [ngModel]="coverRateLiquidation" (ngModelChange)="coverRateLiquidation = $event" placeholder="0 - 100000" min="0" max="100000" step="1" />
+                         @if (coverRateLiquidation !== null && coverRateLiquidation > 0) {
+                         <p class="text-xs text-gray-500">{{ coverRateLiquidation / 1000 }}%</p>
+                         }
+                    </div>
+               </div>
+               @if (isCoverRatePairInvalid()) {
+               <p class="form-error">Cover Rate Minimum and Cover Rate Liquidation must both be zero or both be non-zero.</p>
+               }
           </div>
           }
      </div>
 </div>
-
-<!-- Summary of validation errors -->

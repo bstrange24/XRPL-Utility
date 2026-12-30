@@ -1,4 +1,3 @@
-<!-- Shared Send XRP transaction workspace -->
 <section class="workspace-page" aria-label="Send XRP workspace">
      <div class="workspace-page__heading">
           <div>
@@ -6,7 +5,7 @@
                <h1>Send XRP workspace</h1>
                <p>Review wallet availability and open the validated XRP payment workspace.</p>
           </div>
-          <button type="button" class="workspace-page__primary" (click)="openSendXrpOperation()">+ Send XRP</button>
+          <button type="button" class="workspace-page__primary" (click)="openSendXrpOperation()" [disabled]="!hasWallets()" [attr.aria-description]="!hasWallets() ? 'Create or select a wallet first.' : null" [title]="!hasWallets() ? 'Create or select a wallet first.' : null"><lucide-icon name="plus" size="15"></lucide-icon> Send XRP</button>
      </div>
      <div class="workspace-page__stats">
           <div><span>Source Wallet</span><strong class="workspace-page__small">{{ currentWallet().name || 'No wallet selected' }}</strong></div>
@@ -17,17 +16,22 @@
           <h2>Payment setup</h2>
           <span>Native XRP uses the XRPL Payment transaction</span>
      </div>
-     <div class="workspace-page__empty">
+     <div class="workspace-page__empty" [class.workspace-no-wallet]="!hasWallets()">
+          @if (!hasWallets()) { <strong>No wallet configured.</strong>
+          <p>Create or select a wallet before continuing.</p>
+          } @else {
           <strong>Ready to send XRP from the active wallet.</strong>
           <p>Choose a destination and amount, add optional transaction fields, then review before signing.</p>
           <button type="button" (click)="openSendXrpOperation()">Open Send XRP</button>
+
+          }
      </div>
      <!-- <div class="workspace-page__section-heading">
           <h2>Quick action</h2>
           <span>Open the existing validated payment form</span>
      </div>
      <div class="workspace-page__quick">
-          <button type="button" (click)="openSendXrpOperation()"><strong>Send XRP</strong><small>Send native XRP to another account</small></button>
+          <button type="button" (click)="openSendXrpOperation()" [disabled]="!hasWallets()" [attr.aria-description]="!hasWallets() ? 'Create or select a wallet first.' : null" [title]="!hasWallets() ? 'Create or select a wallet first.' : null"><strong>Send XRP</strong><small>Send native XRP to another account</small></button>
      </div> -->
 </section>
 @if (sendDrawerOpen()) {
@@ -40,14 +44,14 @@
                     <p>Configure the transaction, then review it before submission.</p>
                     <div class="workspace-shell__mobile-summary" aria-label="Transaction summary"><span>Send XRP</span><span [class.workspace-shell__status--ready]="canSendXrpFrom() && !submissionInProgress()">{{ canSendXrpFrom() && !submissionInProgress() ? 'Ready to review' : 'Complete required fields' }}</span></div>
                </div>
-               <button type="button" class="workspace-page__drawer-close" cdkFocusInitial (click)="closeSendDrawer()" [disabled]="!isIdle() || submissionInProgress() || txUiService.transactionReviewActive()" aria-label="Close transaction workspace">Close ×</button>
+               <button type="button" class="workspace-page__drawer-close" cdkFocusInitial (click)="closeSendDrawer()" [disabled]="!isIdle() || submissionInProgress() || txUiService.transactionReviewActive()" aria-label="Close transaction workspace"><lucide-icon name="x" size="18" aria-hidden="true" /></button>
           </header>
           <div class="workspace-page__drawer-body">
                <div class="workspace-shell__columns">
                     <div class="workspace-shell__form-column">
                          <div class="page-content">
                               <div>
-                                   @if (txUiService.warningMessage) { <app-warning-message [warningMessage]="safeWarningMessage()"></app-warning-message> }
+                                   @if (txUiService.warningMessage && hasWallets()) { <app-warning-message [warningMessage]="safeWarningMessage()"></app-warning-message> }
                                    <form #theForm="ngForm">
                                         <div class="transaction-form-redesign">
                                              <header class="transaction-form-redesign__intro">
@@ -81,8 +85,8 @@
                                         </div>
                                         <div class="option-toggle-row">
                                              <div class="options">
-                                                  <div class="option-toggle-label"><lucide-icon name="sliders-horizontal" [size]="18" class="option-toggle-icon" /><button type="button" class="text-sm font-medium text-emerald-600 hover:text-emerald-700" (click)="txUiService.toggleOptions(!txUiService.wantsOptions())">Include option fields in transaction</button></div>
-                                                  <button type="button" (click)="toggleOptionalFieldsHelper()" class="text-gray-400 hover:text-gray-600" title="Include option fields in transaction"><span class="inline-flex h-4 w-4 items-center justify-center rounded-full border text-[11px] font-semibold" aria-hidden="true">i</span></button>
+                                                  <div class="option-toggle-label"><lucide-icon name="sliders-horizontal" [size]="18" class="option-toggle-icon" /><button type="button" class="text-sm font-medium text-emerald-600 hover:text-emerald-700" (click)="txUiService.toggleOptions(!txUiService.wantsOptions())">Include optional fields in transaction</button></div>
+                                                  <button type="button" (click)="toggleOptionalFieldsHelper()" class="text-gray-400 hover:text-gray-600" title="Include optional fields in transaction"><ng-icon name="heroInformationCircle" size="14" /></button>
                                              </div>
                                              <app-field-helper title="Optional Fields" [items]="optionalFieldsHelperItems" [show]="showOptionalFieldsHelper" />
                                              @if (txUiService.wantsOptions()) {
@@ -118,11 +122,11 @@
                               </div>
                               <div>
                                    <dt>Source account</dt>
-                                   <dd class="workspace-shell__mono">{{ currentAddress() || 'No wallet selected' }}</dd>
+                                   <dd class="workspace-shell__mono">{{ walletsUtilService.getDisplayAddress(currentAddress()) || 'No wallet selected' }}</dd>
                               </div>
                               <div>
                                    <dt>Destination</dt>
-                                   <dd class="workspace-shell__mono">{{ selectedDestinationAddress() || 'Enter a destination' }}</dd>
+                                   <dd class="workspace-shell__mono">{{ walletsUtilService.getDisplayAddress(selectedDestinationAddress()) || 'Enter a destination' }}</dd>
                               </div>
                               <div>
                                    <dt>Amount</dt>

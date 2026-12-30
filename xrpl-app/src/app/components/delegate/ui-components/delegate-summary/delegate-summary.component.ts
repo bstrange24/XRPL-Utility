@@ -9,6 +9,7 @@ import { SummaryItemComponent } from '../../../shared/ui-components/summary/summ
 import { XRPLDelegate } from '../../constants/delegate.types';
 import { WalletManagerService } from '../../../../services/wallets/manager/wallet-manager.service';
 import { SortChangeEvent, SortControlComponent, SortOption } from '../../../shared/sort-control/sort-control.component';
+import { WalletsUtilService } from '../../../../services/wallets/wallets-util/wallets-util.service';
 
 type DelegateSortKey = 'address' | 'permissionCount';
 
@@ -23,6 +24,7 @@ export class DelegateSummaryComponent {
      public readonly viewModel = inject(DelegateTransactionViewModelService);
      public readonly copyUtilService = inject(CopyUtilService);
      private readonly walletManagerService = inject(WalletManagerService);
+     public readonly walletsUtilService = inject(WalletsUtilService);
 
      readonly info = this.viewModel.infoData;
      readonly tab = this.viewModel.activeTab;
@@ -40,7 +42,7 @@ export class DelegateSummaryComponent {
           if (query) {
                list = list.filter(delegation => {
                     const address = delegation.Authorize || '';
-                    return address.toLowerCase().includes(query) || this.getDisplayAddress(address).toLowerCase().includes(query) || this.matchesWalletName(address, query) || delegation.Permissions.some(permission => permission.Permission.PermissionValue.toLowerCase().includes(query));
+                    return address.toLowerCase().includes(query) || this.walletsUtilService.getDisplayAddress(address).toLowerCase().includes(query) || this.matchesWalletName(address, query) || delegation.Permissions.some(permission => permission.Permission.PermissionValue.toLowerCase().includes(query));
                });
           }
 
@@ -49,18 +51,11 @@ export class DelegateSummaryComponent {
                     const cmp = (a.Permissions.length ?? 0) - (b.Permissions.length ?? 0);
                     return this.sortDirection() === 'asc' ? cmp : -cmp;
                }
-               const cmp = this.getDisplayAddress(a.Authorize || '').localeCompare(this.getDisplayAddress(b.Authorize || ''));
+               const cmp = this.walletsUtilService.getDisplayAddress(a.Authorize || '').localeCompare(this.walletsUtilService.getDisplayAddress(b.Authorize || ''));
                return this.sortDirection() === 'asc' ? cmp : -cmp;
           });
      });
      readonly totalCount = computed(() => this.info()?.delegationCount ?? 0);
-
-     getDisplayAddress(address: string | null | undefined): string {
-          if (!address) return '';
-          const normalizedAddress = address.toLowerCase();
-          const wallet = this.walletManagerService.wallets().find(item => (item.classicAddress || item.address)?.toLowerCase() === normalizedAddress);
-          return wallet?.name?.trim() || address;
-     }
 
      matchesWalletName(address: string | null | undefined, query: string): boolean {
           if (!address) return false;

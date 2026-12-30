@@ -9,6 +9,7 @@ import { AppConstants } from '../../../../core/app.constants';
 import { LoanViewModelService } from '../../../../services/loan/loan-view-model/loan-view-model.service';
 import { LoanUtilService } from '../../../../services/loan/loan-util/loan-util.service';
 import { LoanStoreService } from '../../../../services/loan/loan-store/loan-store.service';
+import { WalletsUtilService } from '../../../../services/wallets/wallets-util/wallets-util.service';
 
 @Component({
      selector: 'app-loan-default',
@@ -22,6 +23,7 @@ export class LoanDefaultComponent {
      public readonly loanStoreService = inject(LoanStoreService);
      public readonly loanUtilService = inject(LoanUtilService);
      public readonly loanViewModelService = inject(LoanViewModelService);
+     public readonly walletsUtilService = inject(WalletsUtilService);
 
      readonly loanSelectorHelperItems = AppConstants.LOAN_SELECTOR_HELPER_ITEMS || [];
 
@@ -109,7 +111,7 @@ export class LoanDefaultComponent {
 
      public selectedLoanOwner(): string {
           const loan = this.getSelectedLoan();
-          return this.loanUtilService.getDisplayAddress(loan?.Borrower || loan?.Account || '');
+          return this.walletsUtilService.getDisplayAddress(loan?.Borrower || loan?.Account || '');
      }
 
      public selectedLoanCounterparty(): string {

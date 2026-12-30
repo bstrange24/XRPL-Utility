@@ -13,6 +13,7 @@ import { FormsModule } from '@angular/forms';
 import { SortChangeEvent, SortControlComponent, SortOption } from '../../../shared/sort-control/sort-control.component';
 import { PermissionedDomainTab } from '../../constants/permissioned-domain.types';
 import { WalletManagerService } from '../../../../services/wallets/manager/wallet-manager.service';
+import { WalletsUtilService } from '../../../../services/wallets/wallets-util/wallets-util.service';
 
 export interface PermissionedDomainItem {
      index: string;
@@ -44,6 +45,7 @@ export class PermissionedDomainsSummaryComponent {
      public utilsService = inject(UtilsService);
      public permissionedDomainStoreService = inject(PermissionedDomainStoreService);
      private readonly walletManagerService = inject(WalletManagerService);
+     public readonly walletsUtilService = inject(WalletsUtilService);
 
      constructor() {
           // Auto-clear search when parent tells us to reset
@@ -99,19 +101,17 @@ export class PermissionedDomainsSummaryComponent {
      explorerUrl = this.txUiService.explorerUrl;
      hasDomains = computed(() => (this.info()?.permissionedDomainCount ?? 0) > 0);
 
-     getDisplayAddress(address: string | null | undefined): string {
-          if (!address) return '';
-          const normalizedAddress = address.toLowerCase();
-          const wallet = this.walletManagerService.wallets().find(item => (item.classicAddress || item.address)?.toLowerCase() === normalizedAddress);
-          return wallet?.name?.trim() || address;
-     }
-
      matchesWalletName(address: string | null | undefined, query: string): boolean {
           if (!address) return false;
           const normalizedAddress = address.toLowerCase();
           return this.walletManagerService.wallets().some(wallet => {
                const walletAddress = (wallet.classicAddress || wallet.address)?.toLowerCase();
-               return walletAddress === normalizedAddress && String(wallet.name ?? '').toLowerCase().includes(query);
+               return (
+                    walletAddress === normalizedAddress &&
+                    String(wallet.name ?? '')
+                         .toLowerCase()
+                         .includes(query)
+               );
           });
      }
 
@@ -126,14 +126,22 @@ export class PermissionedDomainsSummaryComponent {
 
           // 1. Text Search
           if (query) {
-               list = list.filter(d =>
-                    String(d.index ?? '').toLowerCase().includes(query) ||
-                    d.AcceptedCredentials?.some((c: any) =>
-                         String(c.CredentialType ?? '').toLowerCase().includes(query) ||
-                         String(c.Issuer ?? '').toLowerCase().includes(query) ||
-                         this.getDisplayAddress(c.Issuer).toLowerCase().includes(query) ||
-                         this.matchesWalletName(c.Issuer, query)
-                    )
+               list = list.filter(
+                    d =>
+                         String(d.index ?? '')
+                              .toLowerCase()
+                              .includes(query) ||
+                         d.AcceptedCredentials?.some(
+                              (c: any) =>
+                                   String(c.CredentialType ?? '')
+                                        .toLowerCase()
+                                        .includes(query) ||
+                                   String(c.Issuer ?? '')
+                                        .toLowerCase()
+                                        .includes(query) ||
+                                   this.walletsUtilService.getDisplayAddress(c.Issuer).toLowerCase().includes(query) ||
+                                   this.matchesWalletName(c.Issuer, query)
+                         )
                );
           }
 
@@ -265,8 +273,7 @@ export class PermissionedDomainsSummaryComponent {
 
      isSelected(domainIndex: string): boolean {
           if (this.tab() === 'setPermissionedDomain') {
-               return this.permissionedDomainStoreService.domainMode() === 'update' &&
-                    this.permissionedDomainStoreService.domainId() === domainIndex;
+               return this.permissionedDomainStoreService.domainMode() === 'update' && this.permissionedDomainStoreService.domainId() === domainIndex;
           }
           return domainIndex === this.permissionedDomainStoreService.selectedDomainId();
      }

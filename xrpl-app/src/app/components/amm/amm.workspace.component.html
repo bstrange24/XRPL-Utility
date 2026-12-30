@@ -6,7 +6,7 @@
                <h1>AMM workspace</h1>
                <p>Explore AMM pools and choose an operation to open the transaction workspace.</p>
           </div>
-          <button type="button" class="workspace-page__primary" (click)="openAmmOperation('createAMM')">+ Create AMM</button>
+          <button type="button" class="workspace-page__primary" (click)="openAmmOperation('createAMM')" [disabled]="!hasWallets()" [attr.aria-description]="!hasWallets() ? 'Create or select a wallet first.' : null" [title]="!hasWallets() ? 'Create or select a wallet first.' : null"><lucide-icon name="plus" size="15"></lucide-icon> Create AMM</button>
      </div>
      <div class="workspace-page__stats">
           <div><span>Discovered Pools</span><strong>{{ ammStoreService.ammPoolCount() }}</strong></div>
@@ -22,7 +22,7 @@
           <article class="workspace-page__card">
                <div class="workspace-page__card-top"><span class="workspace-page__symbol">A</span><span class="workspace-page__badge">AMM pool</span></div>
                <h3>{{ ammTransactionViewModelService.pool1Currency() || 'Asset 1' }} / {{ ammTransactionViewModelService.pool2Currency() || 'Asset 2' }}</h3>
-               <p class="workspace-page__id" [title]="ammStoreService.ammAccount()">{{ ammStoreService.ammAccount() }}</p>
+               <p class="workspace-page__id" [title]="ammStoreService.ammAccount()">{{ walletsUtilService.getDisplayAddress(ammStoreService.ammAccount()) }}</p>
                <div class="workspace-page__actions">
                     <button type="button" (click)="openAmmOperation('depositToAMM')">Deposit</button>
                     <button type="button" (click)="openAmmOperation('withdrawalFromAMM')">Withdraw</button>
@@ -32,10 +32,13 @@
           </article>
      </div>
      } @else {
-     <div class="workspace-page__empty">
-          <strong>No active AMM pool selected.</strong>
+     <div class="workspace-page__empty" [class.workspace-no-wallet]="!hasWallets()">
+          @if (!hasWallets()) { <strong>No wallet configured.</strong><p>Create or select a wallet before continuing.</p> } @else {
+<strong>No active AMM pool selected.</strong>
           <p>Select an asset pair in an AMM action, or create a new pool.</p>
           <button type="button" (click)="openAmmOperation('createAMM')">Create an AMM</button>
+     
+          }
      </div>
      }
      <div class="workspace-page__section-heading">
@@ -43,14 +46,14 @@
           <span>Select an operation to open the existing validated form</span>
      </div>
      <div class="workspace-page__quick">
-          <button type="button" (click)="openAmmOperation('createAMM')"><strong>Create</strong><small>Start a new AMM pool</small></button>
-          <button type="button" (click)="openAmmOperation('depositToAMM')"><strong>Deposit</strong><small>Supply AMM liquidity</small></button>
-          <button type="button" (click)="openAmmOperation('withdrawalFromAMM')"><strong>Withdraw</strong><small>Redeem AMM liquidity</small></button>
-          <button type="button" (click)="openAmmOperation('clawbackFromAMM')"><strong>Clawback</strong><small>Recover issued tokens</small></button>
-          <button type="button" (click)="openAmmOperation('swapViaAMM')"><strong>Swap</strong><small>Trade through the pool</small></button>
-          <button type="button" (click)="openAmmOperation('voteAMM')"><strong>Vote</strong><small>Set AMM fee preference</small></button>
-          <button type="button" (click)="openAmmOperation('bidAMM')"><strong>Bid</strong><small>Bid for the auction slot</small></button>
-          <button type="button" (click)="openAmmOperation('deleteAMM')"><strong>Delete</strong><small>Remove an AMM pool</small></button>
+          <button type="button" (click)="openAmmOperation('createAMM')" [disabled]="!hasWallets()" [attr.aria-description]="!hasWallets() ? 'Create or select a wallet first.' : null" [title]="!hasWallets() ? 'Create or select a wallet first.' : null"><strong>Create</strong><small>Start a new AMM pool</small></button>
+          <button type="button" (click)="openAmmOperation('depositToAMM')" [disabled]="!hasWallets()" [attr.aria-description]="!hasWallets() ? 'Create or select a wallet first.' : null" [title]="!hasWallets() ? 'Create or select a wallet first.' : null"><strong>Deposit</strong><small>Supply AMM liquidity</small></button>
+          <button type="button" (click)="openAmmOperation('withdrawalFromAMM')" [disabled]="!hasWallets()" [attr.aria-description]="!hasWallets() ? 'Create or select a wallet first.' : null" [title]="!hasWallets() ? 'Create or select a wallet first.' : null"><strong>Withdraw</strong><small>Redeem AMM liquidity</small></button>
+          <button type="button" (click)="openAmmOperation('clawbackFromAMM')" [disabled]="!hasWallets()" [attr.aria-description]="!hasWallets() ? 'Create or select a wallet first.' : null" [title]="!hasWallets() ? 'Create or select a wallet first.' : null"><strong>Clawback</strong><small>Recover issued tokens</small></button>
+          <button type="button" (click)="openAmmOperation('swapViaAMM')" [disabled]="!hasWallets()" [attr.aria-description]="!hasWallets() ? 'Create or select a wallet first.' : null" [title]="!hasWallets() ? 'Create or select a wallet first.' : null"><strong>Swap</strong><small>Trade through the pool</small></button>
+          <button type="button" (click)="openAmmOperation('voteAMM')" [disabled]="!hasWallets()" [attr.aria-description]="!hasWallets() ? 'Create or select a wallet first.' : null" [title]="!hasWallets() ? 'Create or select a wallet first.' : null"><strong>Vote</strong><small>Set AMM fee preference</small></button>
+          <button type="button" (click)="openAmmOperation('bidAMM')" [disabled]="!hasWallets()" [attr.aria-description]="!hasWallets() ? 'Create or select a wallet first.' : null" [title]="!hasWallets() ? 'Create or select a wallet first.' : null"><strong>Bid</strong><small>Bid for the auction slot</small></button>
+          <button type="button" (click)="openAmmOperation('deleteAMM')" [disabled]="!hasWallets()" [attr.aria-description]="!hasWallets() ? 'Create or select a wallet first.' : null" [title]="!hasWallets() ? 'Create or select a wallet first.' : null"><strong>Delete</strong><small>Remove an AMM pool</small></button>
      </div>
 </section>
 @if (ammDrawerOpen()) {
@@ -66,7 +69,7 @@
                          <span [class.workspace-shell__status--ready]="canPerformAction()">{{ canPerformAction() ? 'Ready to review' : 'Complete required fields' }}</span>
                     </div>
                </div>
-               <button type="button" class="workspace-page__drawer-close" cdkFocusInitial (click)="closeAmmDrawer()" [disabled]="!isIdle() || txUiService.transactionReviewActive()" aria-label="Close transaction workspace">Close ×</button>
+               <button type="button" class="workspace-page__drawer-close" cdkFocusInitial (click)="closeAmmDrawer()" [disabled]="!isIdle() || txUiService.transactionReviewActive()" aria-label="Close transaction workspace"><lucide-icon name="x" size="18" aria-hidden="true" /></button>
           </header>
           <div class="workspace-page__drawer-body">
                <div class="workspace-shell__columns">
@@ -74,7 +77,7 @@
                          @let tab = ammTransactionViewModelService.activeTab();
                          <div class="page-content">
                               <div>
-                                   @if (txUiService.warningMessage) {
+                                   @if (txUiService.warningMessage && hasWallets()) {
                                    <app-warning-message [warningMessage]="safeWarningMessage()"></app-warning-message>
                                    }
                                    <form #theForm="ngForm">
@@ -129,10 +132,10 @@
                          <div class="workspace-shell__context-heading"><span>TRANSACTION CONTEXT</span><h3>Before you submit</h3></div>
                          <dl class="workspace-shell__facts">
                               <div><dt>Operation</dt><dd>{{ operationTitle() }}</dd></div>
-                              <div><dt>Source account</dt><dd class="workspace-shell__mono">{{ currentAddress() || 'No wallet selected' }}</dd></div>
+                              <div><dt>Source account</dt><dd class="workspace-shell__mono">{{ walletsUtilService.getDisplayAddress(currentAddress()) || 'No wallet selected' }}</dd></div>
                               <div><dt>Asset pair</dt><dd class="workspace-shell__mono">{{ ammTransactionViewModelService.pool1Currency() || 'Select asset' }} / {{ ammTransactionViewModelService.pool2Currency() || 'Select asset' }}</dd></div>
                               @if (ammTransactionViewModelService.activeTab() !== 'createAMM') {
-                              <div><dt>Selected pool</dt><dd class="workspace-shell__mono">{{ ammStoreService.ammAccount() || 'Select an AMM asset pair' }}</dd></div>
+                              <div><dt>Selected pool</dt><dd class="workspace-shell__mono">{{ walletsUtilService.getDisplayAddress(ammStoreService.ammAccount()) || 'Select an AMM asset pair' }}</dd></div>
                               }
                               <div><dt>Form status</dt><dd><span class="workspace-shell__status" [class.workspace-shell__status--ready]="canPerformAction()">{{ canPerformAction() ? 'Ready to review' : 'Complete required fields' }}</span></dd></div>
                          </dl>

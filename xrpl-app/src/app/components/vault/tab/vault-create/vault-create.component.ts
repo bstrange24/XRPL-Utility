@@ -108,7 +108,12 @@ export class VaultCreateComponent {
      readonly escrowDestTagHelperItems = AppConstants.ESCROW_DEST_TAG_HELPER_ITEMS;
      readonly escrowConditionHelperItems = AppConstants.ESCROW_CONDITION_HELPER_ITEMS;
      readonly escrowFulfillmentHelperItems = AppConstants.ESCROW_FULFILLMENT_HELPER_ITEMS;
-     readonly assetScaleHelperItems = AppConstants.ASSET_SCALE_HELPER_ITEMS;
+     readonly assetScaleHelperItems = [
+          'Scale 0: whole token precision',
+          'Scale 6: 0.000001 token precision',
+          'Scale 18: maximum supported precision',
+          'This scale controls the issued-currency vault share precision.',
+     ];
      readonly uriHelperItems = AppConstants.URI_HELPER_ITEMS;
      readonly optionalFieldsHelperItems = AppConstants.OPTIONAL_FIELDS_HELPER_ITEMS;
      readonly mptMetadataHelperItems = AppConstants.MPT_META_DATA_HELPER;
@@ -361,6 +366,10 @@ export class VaultCreateComponent {
           }
 
           this.mptStoreService.setField('mptIssuanceId', item.id || '');
+          const mpt = this.mptStoreService.existingMpts().find((entry: any) => entry.mpt_issuance_id === item.id || entry.id === item.id);
+          if (mpt && Number.isInteger(Number(mpt.AssetScale))) {
+               this.mptStoreService.setField('assetScale', Number(mpt.AssetScale));
+          }
      }
 
      get amount() {
@@ -414,7 +423,7 @@ export class VaultCreateComponent {
           const scale = this.vaultStoreService.assetScale();
           if (scale === null || scale === undefined || scale === '') return false;
           const value = Number(scale);
-          return !Number.isInteger(value) || value < 0 || value > 15;
+          return !Number.isInteger(value) || value < 0 || value > 18;
      });
 
      get domainid() {
@@ -463,20 +472,9 @@ export class VaultCreateComponent {
 
      selectFlag(key: 'tfVaultPrivate' | 'tfVaultShareNonTransferable' | 'vaultStrategyFirstComeFirstServe'): void {
           if (key === 'vaultStrategyFirstComeFirstServe') {
-               // Independent toggle
                this.vaultStoreService.setField('vaultStrategyFirstComeFirstServe', !this.vaultStoreService.vaultStrategyFirstComeFirstServe());
           } else {
-               // Vault Private + Share Non Transferable logic
-               const isCurrentlySelected = this.vaultStoreService[key]();
-
-               // Reset both
-               this.vaultStoreService.setField('tfVaultPrivate', false);
-               this.vaultStoreService.setField('tfVaultShareNonTransferable', false);
-
-               // If it was already selected → we are deselecting (leave both false)
-               if (!isCurrentlySelected) {
-                    this.vaultStoreService.setField(key, true);
-               }
+               this.vaultStoreService.setField(key, !this.vaultStoreService[key]());
           }
      }
 
@@ -491,6 +489,7 @@ export class VaultCreateComponent {
      canCreateVault = computed(() => {
           const amountStr = this.vaultStoreService.amount()?.trim() ?? '';
           if (this.isMaximumAmountInvalid() || this.isVaultAssetScaleInvalid() || this.domainIdValidatorService.hasInvalidDomainId() || this.vaultMetadataError()) return false;
+          if (this.vaultStoreService.domainId() && !this.vaultStoreService.tfVaultPrivate()) return false;
 
           const currency = this.currencyStoreService.currency() || 'XRP';
           if (currency === 'MPT' && !this.mptStoreService.mptIssuanceId()) return false;
@@ -579,8 +578,9 @@ export class VaultCreateComponent {
 
           if (!amountStr) errors.push('Maximum asset amount is required.');
           else if (this.isMaximumAmountInvalid()) errors.push(`Maximum asset amount must be between 0 and ${AppConstants.MAX_TOKEN_COUNT}.`);
-          if (this.isVaultAssetScaleInvalid()) errors.push('Asset Scale must be a whole number between 0 and 15.');
+          if (this.isVaultAssetScaleInvalid()) errors.push('Asset Scale must be a whole number between 0 and 18.');
           if (this.domainIdValidatorService.hasInvalidDomainId()) errors.push('Domain ID must contain an even number of hexadecimal characters.');
+          if (this.vaultStoreService.domainId() && !this.vaultStoreService.tfVaultPrivate()) errors.push('Domain ID requires the Vault Private flag.');
           if (this.vaultMetadataError()) errors.push(this.vaultMetadataError());
 
           const currency = this.currencyStoreService.currency() || 'XRP';

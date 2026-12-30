@@ -239,10 +239,10 @@ describe('LoanRequirementsInfoComponent', () => {
      });
 
      // ---------------------------------------------------------------------
-     // Main description heading Ã¢â‚¬â€ per activeTab
+     // Main description heading — per activeTab
      // ---------------------------------------------------------------------
 
-     describe('Main description heading Ã¢â‚¬â€ per activeTab', () => {
+     describe('Main description heading — per activeTab', () => {
           const expectedHeadings: Record<string, string> = {
                createLoan: 'Create Loan',
                payLoan: 'Pay Loan',
@@ -265,10 +265,10 @@ describe('LoanRequirementsInfoComponent', () => {
      });
 
      // ---------------------------------------------------------------------
-     // Requirements Ã¢â‚¬â€ createLoan
+     // Requirements — createLoan
      // ---------------------------------------------------------------------
 
-     describe('Requirements Ã¢â‚¬â€ createLoan', () => {
+     describe('Requirements — createLoan', () => {
           beforeEach(() => {
                setActiveTab('createLoan');
           });
@@ -314,10 +314,10 @@ describe('LoanRequirementsInfoComponent', () => {
      });
 
      // ---------------------------------------------------------------------
-     // Requirements Ã¢â‚¬â€ payLoan
+     // Requirements — payLoan
      // ---------------------------------------------------------------------
 
-     describe('Requirements Ã¢â‚¬â€ payLoan', () => {
+     describe('Requirements — payLoan', () => {
           beforeEach(() => {
                setActiveTab('payLoan');
           });
@@ -357,10 +357,10 @@ describe('LoanRequirementsInfoComponent', () => {
      });
 
      // ---------------------------------------------------------------------
-     // Requirements Ã¢â‚¬â€ deleteLoan
+     // Requirements — deleteLoan
      // ---------------------------------------------------------------------
 
-     describe('Requirements Ã¢â‚¬â€ deleteLoan', () => {
+     describe('Requirements — deleteLoan', () => {
           beforeEach(() => {
                setActiveTab('deleteLoan');
           });
@@ -388,10 +388,10 @@ describe('LoanRequirementsInfoComponent', () => {
      });
 
      // ---------------------------------------------------------------------
-     // Requirements Ã¢â‚¬â€ defaultLoan
+     // Requirements — defaultLoan
      // ---------------------------------------------------------------------
 
-     describe('Requirements Ã¢â‚¬â€ defaultLoan', () => {
+     describe('Requirements — defaultLoan', () => {
           beforeEach(() => {
                setActiveTab('defaultLoan');
           });
@@ -419,10 +419,10 @@ describe('LoanRequirementsInfoComponent', () => {
      });
 
      // ---------------------------------------------------------------------
-     // Requirements Ã¢â‚¬â€ impairLoan
+     // Requirements — impairLoan
      // ---------------------------------------------------------------------
 
-     describe('Requirements Ã¢â‚¬â€ impairLoan', () => {
+     describe('Requirements — impairLoan', () => {
           beforeEach(() => {
                setActiveTab('impairLoan');
           });
@@ -450,10 +450,10 @@ describe('LoanRequirementsInfoComponent', () => {
      });
 
      // ---------------------------------------------------------------------
-     // Requirements Ã¢â‚¬â€ unimpairLoan
+     // Requirements — unimpairLoan
      // ---------------------------------------------------------------------
 
-     describe('Requirements Ã¢â‚¬â€ unimpairLoan', () => {
+     describe('Requirements — unimpairLoan', () => {
           beforeEach(() => {
                setActiveTab('unimpairLoan');
           });

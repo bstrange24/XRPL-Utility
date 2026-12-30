@@ -1,5 +1,6 @@
 import { CommonModule } from '@angular/common';
 import { ChangeDetectionStrategy, Component, computed, effect, inject, output, signal } from '@angular/core';
+import { WalletsUtilService } from '../../../../services/wallets/wallets-util/wallets-util.service';
 import { FormsModule } from '@angular/forms';
 import { NgIcon } from '@ng-icons/core';
 import { LucideAngularModule } from 'lucide-angular';
@@ -26,6 +27,7 @@ export class LendingBrokerDeleteComponent {
      public readonly loanBrokerViewModelService = inject(LoanBrokerViewModelService);
      private readonly txEnvironmentService = inject(TxEnvironmentService);
      private readonly xrplCacheService = inject(XrplCacheService);
+     public readonly walletsUtilService = inject(WalletsUtilService);
 
      readonly brokerDeletionObligations = signal<string[]>([]);
      readonly brokerDeletionCheckLoading = signal(false);
@@ -205,17 +207,17 @@ export class LendingBrokerDeleteComponent {
 
                const pseudoAccount = broker.Account;
                if (pseudoAccount) {
-                    try {
-                         const pseudoInfo = await env.client.request({
-                              command: 'account_info',
-                              account: String(pseudoAccount),
-                              ledger_index: 'validated',
-                         } as any);
-                         const pseudoData = (pseudoInfo as any).result?.account_data;
-                         if (Number(pseudoData?.OwnerCount ?? 0) > 0) {
-                              obligations.push(`Loan Broker pseudo-account owns ${pseudoData.OwnerCount} ledger object${pseudoData.OwnerCount === 1 ? '' : 's'}`);
-                         }
-                    } catch {}
+                    // try {
+                    //      const pseudoInfo = await env.client.request({
+                    //           command: 'account_info',
+                    //           account: String(pseudoAccount),
+                    //           ledger_index: 'validated',
+                    //      } as any);
+                    //      const pseudoData = (pseudoInfo as any).result?.account_data;
+                    //      if (Number(pseudoData?.OwnerCount ?? 0) > 0) {
+                    //           obligations.push(`Loan Broker pseudo-account owns ${pseudoData.OwnerCount} ledger object${pseudoData.OwnerCount === 1 ? '' : 's'}`);
+                    //      }
+                    // } catch {}
 
                     try {
                          const pseudoObjects = await this.xrplCacheService.getAccountObjects(env.client, String(pseudoAccount), true);
@@ -262,7 +264,7 @@ export class LendingBrokerDeleteComponent {
      public selectedBrokerOwner(): string {
           const broker = this.getSelectedBroker();
           const address = broker?.Owner || broker?.Account || '';
-          return this.loanBrokerUtilService.getDisplayAddress(address);
+          return this.walletsUtilService.getDisplayAddress(address);
      }
 
      public selectedBrokerManagementFee(): number | null {

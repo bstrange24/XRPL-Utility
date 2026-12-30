@@ -300,8 +300,8 @@ describe('AmmRequirementsInfoComponent', () => {
                expect(fixture.nativeElement.textContent).toContain('Trading Fee');
           });
 
-          it('should render the Trading Fee Optional (0â€“1%) value', () => {
-               expect(fixture.nativeElement.textContent).toContain('Optional (0â€“1%)');
+          it('should render the Trading Fee Optional (0–1%) value', () => {
+               expect(fixture.nativeElement.textContent).toContain('Optional (0–1%)');
           });
 
           it('should render the Pool assets (issued token + XRP) row', () => {
@@ -411,7 +411,7 @@ describe('AmmRequirementsInfoComponent', () => {
           });
 
           it('should render the Allow Trust Line Clawback bullet', () => {
-               expect(fixture.nativeElement.textContent).toContain('Allow Trust Line Clawback must be enabled while the issuerâ€™s owner directory is empty');
+               expect(fixture.nativeElement.textContent).toContain('Allow Trust Line Clawback must be enabled while the issuer’s owner directory is empty');
           });
 
           it('should render the Deleting an AMM bullet', () => {
@@ -459,7 +459,7 @@ describe('AmmRequirementsInfoComponent', () => {
           });
 
           it('should render the TradingFee permanent bullet', () => {
-               expect(fixture.nativeElement.textContent).toContain('TradingFee is permanent â€” choose carefully.');
+               expect(fixture.nativeElement.textContent).toContain('TradingFee is permanent — choose carefully.');
           });
 
           it('should render the owner reserve bullet', () => {

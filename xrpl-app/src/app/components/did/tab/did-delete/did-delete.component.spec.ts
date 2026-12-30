@@ -38,7 +38,7 @@ describe('DidDeleteComponent', () => {
      });
 
      // ---------------------------------------------------------------------
-     // hasNoExistingDid signal â€” default state
+     // hasNoExistingDid signal — default state
      // ---------------------------------------------------------------------
 
      describe('hasNoExistingDid signal', () => {

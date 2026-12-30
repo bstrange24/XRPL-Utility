@@ -72,7 +72,7 @@
                                         </app-summary-key-value>
 
                                         <app-summary-key-value label="Issuer">
-                                             <span class="font-mono">{{ getDisplayAddress(offer.issuer) }}</span>
+                                             <span class="font-mono">{{ walletsUtilService.getDisplayAddress(offer.issuer) }}</span>
                                         </app-summary-key-value>
 
                                         @if (offer.flags && offer.flags.length) {

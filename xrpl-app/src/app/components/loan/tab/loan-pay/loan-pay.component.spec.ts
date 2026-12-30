@@ -248,10 +248,10 @@ describe('LendingPayComponent', () => {
      });
 
      // ---------------------------------------------------------------------
-     // Loan details card â€” visibility
+     // Loan details card — visibility
      // ---------------------------------------------------------------------
 
-     describe('Loan details card â€” visibility', () => {
+     describe('Loan details card — visibility', () => {
           it('should not render the loan details card when selectedLoanItem is null', () => {
                spyOn(component, 'selectedLoanItem').and.returnValue(null);
                component.loanStoreService.setField('selectedLoanId', 'loan-1');
@@ -275,10 +275,10 @@ describe('LendingPayComponent', () => {
      });
 
      // ---------------------------------------------------------------------
-     // Loan details card â€” content
+     // Loan details card — content
      // ---------------------------------------------------------------------
 
-     describe('Loan details card â€” content', () => {
+     describe('Loan details card — content', () => {
           beforeEach(() => {
                spyOn(component, 'selectedLoanItem').and.returnValue({ id: 'loan-1', display: 'Loan 1' } as any);
                component.loanStoreService.setField('selectedLoanId', 'loan-1');
@@ -535,10 +535,10 @@ describe('LendingPayComponent', () => {
      });
 
      // ---------------------------------------------------------------------
-     // Payment amount field â€” visibility
+     // Payment amount field — visibility
      // ---------------------------------------------------------------------
 
-     describe('Payment amount field â€” visibility', () => {
+     describe('Payment amount field — visibility', () => {
           it('should not render the payment amount field when selectedLoanId is empty', () => {
                component.loanStoreService.setField('selectedLoanId', '');
                fixture.detectChanges();
@@ -553,10 +553,10 @@ describe('LendingPayComponent', () => {
      });
 
      // ---------------------------------------------------------------------
-     // Payment amount field â€” content
+     // Payment amount field — content
      // ---------------------------------------------------------------------
 
-     describe('Payment amount field â€” content', () => {
+     describe('Payment amount field — content', () => {
           beforeEach(() => {
                component.loanStoreService.setField('selectedLoanId', 'loan-1');
                fixture.detectChanges();
@@ -938,7 +938,7 @@ describe('LendingPayComponent', () => {
      });
 
      // ---------------------------------------------------------------------
-     // Handlers â€” additional
+     // Handlers — additional
      // ---------------------------------------------------------------------
 
      describe('handleLoanSearchQueryChange', () => {
@@ -965,7 +965,7 @@ describe('LendingPayComponent', () => {
           });
      });
 
-     describe('onLoanSelected â€” additional', () => {
+     describe('onLoanSelected — additional', () => {
           it('should update selectedLoanItem signal', () => {
                component.onLoanSelected({ id: 'loan-1', display: 'Loan 1' } as any);
                expect(component.selectedLoanItem()).toEqual({ id: 'loan-1', display: 'Loan 1' } as any);
@@ -982,7 +982,7 @@ describe('LendingPayComponent', () => {
           });
      });
 
-     describe('selectFlag â€” additional', () => {
+     describe('selectFlag — additional', () => {
           it('should set tfLoanFullPayment when selecting it', () => {
                component.selectFlag('tfLoanFullPayment');
                expect(component.loanStoreService.setField).toHaveBeenCalledWith('tfLoanFullPayment', true);

@@ -50,13 +50,14 @@ import { RightPanelService } from '../../services/utils/right-panel/right-panel.
 import { ButtonTooltipComponent } from '../shared/button-tooltip/button-tooltip.component';
 import { PermissionedDomainStoreService } from '../../services/permissioned-domain/permissioned-domain-store/permissioned-domain-store.service';
 import { ValidationErrorsComponent } from '../shared/validation-errors/validation-errors.component';
+import { NgIcon } from '@ng-icons/core';
 import { FieldHelperComponent } from '../shared/field-helper/field-helper.component';
 import { TransactionOptionsSectionComponent } from '../shared/transaction-options-section/transaction-options-section.component';
 
 @Component({
      selector: 'app-checks',
      standalone: true,
-     imports: [A11yModule, CommonModule, FormsModule, LucideAngularModule, ButtonTooltipComponent, OverlayModule, TransactionPreviewComponent, TransactionOptionsComponent, TransactionOptionsSectionComponent, FieldHelperComponent, ExecutionTimeDisplayComponent, WarningMessageComponent, ChecksCreateComponent, ChecksCashComponent, ChecksCancelComponent, ValidationErrorsComponent],
+     imports: [A11yModule, CommonModule, FormsModule, LucideAngularModule, NgIcon, ButtonTooltipComponent, OverlayModule, TransactionPreviewComponent, TransactionOptionsComponent, TransactionOptionsSectionComponent, FieldHelperComponent, ExecutionTimeDisplayComponent, WarningMessageComponent, ChecksCreateComponent, ChecksCashComponent, ChecksCancelComponent, ValidationErrorsComponent],
      templateUrl: './checks.component.html',
      changeDetection: ChangeDetectionStrategy.OnPush,
 })

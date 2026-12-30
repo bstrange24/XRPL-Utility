@@ -99,10 +99,21 @@ export class WalletConfiguratorComponent extends WalletDestinationBase implement
      }
 
      selectWallet(wallet: Wallet): void {
-          if (wallet?.address === this.currentWallet()?.address) return;
-          this.currentWallet.set(wallet);
-          this.xrplCache.invalidateAccountCache(wallet.address);
-          if (this.walletsStoreService.selectedAddress() === wallet.address) this.walletsStoreService.setField('selectedAddress', '');
+          const address = wallet?.address || wallet?.classicAddress;
+          if (!address) return;
+
+          const index = this.walletManagerService.wallets().findIndex(item => (item.address || item.classicAddress) === address);
+          if (index < 0) return;
+
+          if (this.walletManagerService.selectedIndex() === index) {
+               this.currentWallet.set(wallet);
+               return;
+          }
+
+          this.walletManagerService.setSelectedIndex(index);
+          this.currentWallet.set(this.walletManagerService.getSelectedWallet() || wallet);
+          this.xrplCache.invalidateAccountCache(address);
+          if (this.walletsStoreService.selectedAddress() === address) this.walletsStoreService.setField('selectedAddress', '');
      }
 
      async setTab(tab: string): Promise<void> {

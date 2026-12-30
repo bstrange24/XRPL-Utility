@@ -51,7 +51,7 @@ describe('DidRequirementsInfoComponent', () => {
      }
 
      // ---------------------------------------------------------------------
-     // Existing behavior (preserved â€” broken assertion fixed)
+     // Existing behavior (preserved — broken assertion fixed)
      // ---------------------------------------------------------------------
 
      describe('Existing behavior', () => {

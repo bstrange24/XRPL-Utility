@@ -83,7 +83,7 @@ describe('LoanManageComponent', () => {
 
      const mockLoanItem = {
           id: 'loan-1',
-          display: 'Loan 1 â€” 100 XRP',
+          display: 'Loan 1 — 100 XRP',
           secondary: 'Broker: rBroker1',
      };
 
@@ -286,10 +286,10 @@ describe('LoanManageComponent', () => {
      });
 
      // ---------------------------------------------------------------------
-     // Current Loan Details card â€” visibility
+     // Current Loan Details card — visibility
      // ---------------------------------------------------------------------
 
-     describe('Current Loan Details card â€” visibility', () => {
+     describe('Current Loan Details card — visibility', () => {
           it('should not render the loan details card when selectedLoanItem is null', () => {
                spyOn(component, 'selectedLoanItem').and.returnValue(null);
                loanStoreService.selectedLoanId.set('loan-1');
@@ -313,10 +313,10 @@ describe('LoanManageComponent', () => {
      });
 
      // ---------------------------------------------------------------------
-     // Current Loan Details card â€” content
+     // Current Loan Details card — content
      // ---------------------------------------------------------------------
 
-     describe('Current Loan Details card â€” content', () => {
+     describe('Current Loan Details card — content', () => {
           beforeEach(() => {
                spyOn(component, 'selectedLoanItem').and.returnValue(mockLoanItem);
                loanStoreService.selectedLoanId.set('loan-1');
@@ -465,10 +465,10 @@ describe('LoanManageComponent', () => {
      });
 
      // ---------------------------------------------------------------------
-     // Data (Metadata) section â€” visibility
+     // Data (Metadata) section — visibility
      // ---------------------------------------------------------------------
 
-     describe('Data (Metadata) section â€” visibility', () => {
+     describe('Data (Metadata) section — visibility', () => {
           it('should not render the Data section when selectedLoanId is empty', () => {
                loanStoreService.selectedLoanId.set('');
                fixture.detectChanges();
@@ -483,10 +483,10 @@ describe('LoanManageComponent', () => {
      });
 
      // ---------------------------------------------------------------------
-     // Data (Metadata) section â€” content
+     // Data (Metadata) section — content
      // ---------------------------------------------------------------------
 
-     describe('Data (Metadata) section â€” content', () => {
+     describe('Data (Metadata) section — content', () => {
           beforeEach(() => {
                loanStoreService.selectedLoanId.set('loan-1');
                fixture.detectChanges();
@@ -576,10 +576,10 @@ describe('LoanManageComponent', () => {
      });
 
      // ---------------------------------------------------------------------
-     // Loan Management Flags section â€” visibility
+     // Loan Management Flags section — visibility
      // ---------------------------------------------------------------------
 
-     describe('Loan Management Flags section â€” visibility', () => {
+     describe('Loan Management Flags section — visibility', () => {
           it('should not render the flags section when selectedLoanId is empty', () => {
                loanStoreService.selectedLoanId.set('');
                fixture.detectChanges();
@@ -594,10 +594,10 @@ describe('LoanManageComponent', () => {
      });
 
      // ---------------------------------------------------------------------
-     // Loan Management Flags section â€” content
+     // Loan Management Flags section — content
      // ---------------------------------------------------------------------
 
-     describe('Loan Management Flags section â€” content', () => {
+     describe('Loan Management Flags section — content', () => {
           beforeEach(() => {
                loanStoreService.selectedLoanId.set('loan-1');
                fixture.detectChanges();

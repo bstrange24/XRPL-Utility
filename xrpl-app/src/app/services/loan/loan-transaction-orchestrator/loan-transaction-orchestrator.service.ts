@@ -39,7 +39,7 @@ const LOAN_META: Record<LoanTxTypes, LoanTxMeta> = {
           successMessage: ({ orchestrator, loan, amount }) => {
                const loanId = loan.selectedLoanId || '';
                const shortId = loanId.length > 16 ? `${loanId.slice(0, 8)}...${loanId.slice(-8)}` : loanId;
-               return `Successfully paid ${amount || '0'} on Loan ${shortId}`;
+               return `Loan payment validated for ${shortId}. The ledger may apply less than the submitted maximum; inspect transaction metadata for the actual amount.`;
           },
      },
      deleteLoan: {
@@ -110,6 +110,7 @@ export class LoanTransactionOrchestratorService {
 
                // Step 2: Create counterparty wallet from seed (Borrower)
                const counterpartyWallet = xrpl.Wallet.fromSeed(counterpartySeed);
+               if ((txToSign as any).Counterparty !== counterpartyWallet.address) throw new Error('Counterparty signer does not match the transaction Counterparty.');
 
                // Step 3: Counterparty signs using signLoanSetByCounterparty
                const fullySigned = xrpl.signLoanSetByCounterparty(counterpartyWallet, firstSigned.tx_blob);
@@ -158,6 +159,66 @@ export class LoanTransactionOrchestratorService {
           }
      }
 
+     private async getLedgerNode(client: xrpl.Client, index: string): Promise<any> {
+          if (!/^[A-Fa-f0-9]{64}$/.test(index || '')) throw new Error('Invalid ledger object ID.');
+          const response = await client.request({ command: 'ledger_entry', index, ledger_index: 'validated' } as any);
+          const node = (response as any).result?.node;
+          if (!node) throw new Error('Ledger entry not found.');
+          return node;
+     }
+
+     private async preflightLoan(client: xrpl.Client, type: LoanTxTypes, loanState: any, wallet: xrpl.Wallet): Promise<void> {
+          if (type === 'createLoan') {
+               const broker = await this.getLedgerNode(client, loanState.loanBrokerId);
+               if (broker.LedgerEntryType !== 'LoanBroker' || !broker.VaultID) throw new Error('Loan Broker not found.');
+               if (broker.Owner !== wallet.address) throw new Error('Loan creation must be initiated by the Loan Broker owner in this signing workflow.');
+               const vault = await this.getLedgerNode(client, broker.VaultID);
+               if (vault.LedgerEntryType !== 'Vault' || Number(vault.VaultKind ?? 0) !== 1) throw new Error('Loan creation requires a closed-ended vault.');
+               const now = Math.floor(Date.now() / 1000) - 946684800;
+               const subscription = Number(vault.SubscriptionDate);
+               const redemption = Number(vault.RedemptionDate);
+               if (!Number.isFinite(subscription) || !Number.isFinite(redemption) || now < subscription || now >= redemption) throw new Error('Loans can only originate during the vault investment phase.');
+               const interval = Number(loanState.paymentInterval), count = Number(loanState.paymentTotal);
+               if (!Number.isSafeInteger(interval) || !Number.isSafeInteger(count) || interval <= 0 || count <= 0 || now + interval * count > redemption - 60) throw new Error('Final scheduled loan payment must precede vault redemption by at least 60 seconds.');
+               return;
+          }
+          const loan = await this.getLedgerNode(client, loanState.selectedLoanId);
+          if (loan.LedgerEntryType !== 'Loan') throw new Error('Selected ledger entry is not a Loan.');
+          const loanFlags = Number(loan.Flags ?? 0);
+          const isDefaulted = (loanFlags & 0x00010000) !== 0;
+          const isImpaired = (loanFlags & 0x00020000) !== 0;
+          const overpaymentAllowed = (loanFlags & 0x00040000) !== 0;
+          const remaining = Number(loan.PaymentRemaining ?? 0);
+          if (type === 'payLoan') {
+               if (loan.Borrower !== wallet.address) throw new Error('Only the borrower may pay this loan.');
+               if (isDefaulted || remaining <= 0) throw new Error('Loan is defaulted or fully paid.');
+               if ([loanState.tfLoanOverpayment, loanState.tfLoanFullPayment, loanState.tfLoanLatePayment].filter(Boolean).length > 1) throw new Error('Select only one repayment mode.');
+               if (loanState.tfLoanOverpayment && !overpaymentAllowed) throw new Error('This loan does not permit overpayments.');
+               if (loanState.tfLoanFullPayment && remaining <= 1) throw new Error('Use a regular payment when one payment remains.');
+               const due = Number(loan.NextPaymentDueDate ?? 0);
+               const now = Math.floor(Date.now() / 1000) - 946684800;
+               const late = due > 0 && now > due;
+               if (late && !loanState.tfLoanLatePayment) throw new Error('Payment is overdue. Select Late Payment.');
+               if (!late && loanState.tfLoanLatePayment) throw new Error('Late Payment cannot be used before the payment is overdue.');
+               return;
+          }
+          const broker = await this.getLedgerNode(client, loan.LoanBrokerID);
+          if (type === 'deleteLoan') {
+               if (loan.Borrower !== wallet.address && broker.Owner !== wallet.address) throw new Error('Only borrower or broker owner may delete this loan.');
+               if (Number(loan.PrincipalOutstanding ?? 0) !== 0 || Number(loan.TotalValueOutstanding ?? 0) !== 0 || Number(loan.PaymentRemaining ?? 0) > 0) throw new Error('Loan still has outstanding obligations.');
+               return;
+          }
+          if (broker.Owner !== wallet.address) throw new Error('Only the Loan Broker owner may manage this loan.');
+          if (isDefaulted || remaining <= 0) throw new Error('Defaulted or fully paid loans cannot be managed.');
+          if (loanState.tfLoanImpair && isImpaired) throw new Error('Loan is already impaired.');
+          if (loanState.tfLoanUnimpair && !isImpaired) throw new Error('Loan is not impaired.');
+          const flags = [loanState.tfLoanDefault, loanState.tfLoanImpair, loanState.tfLoanUnimpair].filter(Boolean);
+          if (flags.length !== 1) throw new Error('Select exactly one management action.');
+          const due = Number(loan.NextPaymentDueDate ?? 0), grace = Number(loan.GracePeriod ?? 0);
+          const now = Math.floor(Date.now() / 1000) - 946684800;
+          if ((loanState.tfLoanDefault || loanState.tfLoanImpair) && (!due || now <= due + grace)) throw new Error('Loan is not past its due date and grace period.');
+     }
+
      async executeLoanTx(type: LoanTxTypes, config: LoanConfig, amount?: string): Promise<{ success: boolean; hash?: string; error?: string; validationError?: boolean; tx?: xrpl.Transaction; finalResult?: any }> {
           const { loan, account, vault, loanBroker, txOptions, preFetchedEnv, wallet } = config;
           let env: any;
@@ -182,10 +243,15 @@ export class LoanTransactionOrchestratorService {
                client = env.client;
                if (!env.accountInfo || !env.fee || !env.ledgerInfo?.lastIndex) throw new Error('Required network data missing');
 
+               await this.preflightLoan(client, type, loan, env.wallet || wallet);
+
                const meta = LOAN_META[type];
 
                // For createLoan with counterparty, handle cosigning specially
-               if (type === 'createLoan' && loan.counterparty && loan.counterpartySeed) {
+               if (type === 'createLoan') {
+                    if (!loan.counterparty || !loan.counterpartySeed) throw new Error('LoanSet requires borrower counterparty authorization; single-sign submission is disabled.');
+                    const signer = xrpl.Wallet.fromSeed(loan.counterpartySeed);
+                    if (signer.address !== loan.counterparty) throw new Error('Counterparty seed does not match the borrower address.');
                     // Build the transaction
                     const baseTx = await this.loanTransactionBuilderService.buildLoanSetTx(wallet, env, loan, true);
 
@@ -230,8 +296,25 @@ export class LoanTransactionOrchestratorService {
                     }
                }
 
-               // Regular flow for non-cosigned transactions
-               const tx = await meta.buildTx({ orchestrator: this, env, wallet, loan, vault, loanBroker, amount });
+               // Resolve the loan's underlying asset from validated ledger entries.
+               let currentLoan = loan, currentVault = vault, currentBroker = loanBroker;
+               if (type === 'payLoan') {
+                    const loanEntry = await this.getLedgerNode(client, loan.selectedLoanId);
+                    const brokerEntry = await this.getLedgerNode(client, loanEntry.LoanBrokerID);
+                    const vaultEntry = await this.getLedgerNode(client, brokerEntry.VaultID);
+                    if (vaultEntry.LedgerEntryType !== 'Vault' || !vaultEntry.Asset) throw new Error('Loan vault asset could not be verified.');
+                    let verifiedScale = loan.assetScale;
+                    if (vaultEntry.Asset?.mpt_issuance_id) {
+                         const issuance = await client.request({ command: 'ledger_entry', mpt_issuance: vaultEntry.Asset.mpt_issuance_id, ledger_index: 'validated' } as any);
+                         const scale = Number((issuance as any).result?.node?.AssetScale ?? 0);
+                         if (!Number.isInteger(scale) || scale < 0 || scale > 19) throw new Error('Invalid MPT AssetScale.');
+                         verifiedScale = scale;
+                    }
+                    currentLoan = { ...loan, assetScale: verifiedScale, loanBrokerId: loanEntry.LoanBrokerID, existingLoans: [{ ...loanEntry, id: loan.selectedLoanId }] };
+                    currentBroker = { ...loanBroker, selectedBrokerId: loanEntry.LoanBrokerID, existingBrokers: [{ ...brokerEntry, id: loanEntry.LoanBrokerID }] };
+                    currentVault = { ...vault, existingVaults: [{ ...vaultEntry, index: brokerEntry.VaultID }] };
+               }
+               const tx = await meta.buildTx({ orchestrator: this, env, wallet, loan: currentLoan, vault: currentVault, loanBroker: currentBroker, amount });
 
                // Optional fields
                await this.transactionOptionalFieldsService.setTxOptionalFields(client, tx, wallet, config.extra, type, txOptions);
@@ -282,10 +365,11 @@ export class LoanTransactionOrchestratorService {
                const finalResult = await this.xrplTransactionService.waitForFinalOutcome(client, txHash!, (tx as any).LastLedgerSequence);
                this.txUiService.setTxResultSignal(finalResult);
 
-               const message = meta.successMessage({ orchestrator: this, loan, amount });
-               this.xrplTransactionService.processTxFinalResult(finalResult, message, { success: true, hash: txHash });
-
-               return { success: true, hash: txHash };
+               const finalSuccess = this.utilsService.isTxSuccessful({ result: finalResult });
+               const message = finalSuccess ? meta.successMessage({ orchestrator: this, loan, amount }) : `Loan transaction ${type} was not successful.`;
+               this.xrplTransactionService.processTxFinalResult(finalResult, message, { success: finalSuccess, hash: txHash });
+               if (!finalSuccess) return { success: false, hash: txHash, error: this.utilsService.getTransactionResultMessage({ result: finalResult }), finalResult };
+               return { success: true, hash: txHash, finalResult };
           } catch (err: any) {
                console.error(`[${type}] executeLoanTx failed:`, err);
                this.xrplTransactionService.processTxError(err);

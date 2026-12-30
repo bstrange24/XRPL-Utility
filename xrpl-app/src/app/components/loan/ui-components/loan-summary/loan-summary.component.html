@@ -84,20 +84,18 @@
                                         </app-summary-key-value>
 
                                         <app-summary-key-value label="Owner">
-                                             <span class="font-mono text-xs">{{ getDisplayAddress(loan.Borrower || loan.Account) }}</span>
+                                             <span class="font-mono text-xs">{{ walletsUtilService.getDisplayAddress(loan.Borrower || loan.Account) }}</span>
                                         </app-summary-key-value>
 
                                         @if (isLoanExpanded(loan)) { @if (loan.Counterparty) {
                                         <app-summary-key-value label="Counterparty">
-                                             <span class="font-mono text-xs">{{ getDisplayAddress(loan.Counterparty) }}</span>
+                                             <span class="font-mono text-xs">{{ walletsUtilService.getDisplayAddress(loan.Counterparty) }}</span>
                                         </app-summary-key-value>
                                         } @if (loan.InterestRate !== undefined && loan.InterestRate !== null) {
                                         <app-summary-key-value label="Interest Rate">
                                              <span class="font-mono text-xs">{{ loan.InterestRate / 1000 }}%</span>
                                         </app-summary-key-value>
-                                        }
-                                        @if (loan.PaymentRemaining !== undefined && loan.PaymentRemaining !== null) {
-                                        @if (loan.PaymentTotal) {
+                                        } @if (loan.PaymentRemaining !== undefined && loan.PaymentRemaining !== null) { @if (loan.PaymentTotal) {
                                         <app-summary-key-value label="Payments Made">
                                              <span class="font-mono text-xs">{{ paymentsMade(loan) }} of {{ loan.PaymentTotal }} payments made</span>
                                         </app-summary-key-value>
@@ -105,8 +103,7 @@
                                         <app-summary-key-value label="Payments Remaining">
                                              <span class="font-mono text-xs">{{ loan.PaymentRemaining }}</span>
                                         </app-summary-key-value>
-                                        }
-                                        @if (loan.NextPaymentDueDate) {
+                                        } @if (loan.NextPaymentDueDate) {
                                         <app-summary-key-value label="Next Payment Due">
                                              <span class="font-mono text-xs">{{ formatRippleDate(loan.NextPaymentDueDate) }}</span>
                                         </app-summary-key-value>

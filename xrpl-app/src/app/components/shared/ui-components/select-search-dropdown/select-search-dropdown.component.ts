@@ -6,6 +6,7 @@ import { LucideAngularModule } from 'lucide-angular';
 import { NgIcon } from '@ng-icons/core';
 import * as xrpl from 'xrpl';
 import { dropDownAnimation } from '../../../../services/utils/animations/animations.service';
+import { WalletsUtilService } from '../../../../services/wallets/wallets-util/wallets-util.service';
 
 export interface SelectItem {
      id: string;
@@ -51,10 +52,17 @@ export class SelectSearchDropdownComponent implements AfterViewInit, OnDestroy {
      private static openInstance: SelectSearchDropdownComponent | null = null;
      private readonly overlay = inject(Overlay);
      private readonly vcr = inject(ViewContainerRef);
+     readonly walletsUtilService = inject(WalletsUtilService);
      private overlayRef: OverlayRef | null = null;
      private portal!: TemplatePortal<any>;
      private isDropdownOpening = false;
      private lastResetTrigger = -1;
+
+     displayDetailValue(field: { label: string; value: string }): string {
+          return /issuer|subject|destination|owner|sponsor|delegate|account/i.test(field.label)
+               ? this.walletsUtilService.getDisplayAddress(field.value)
+               : field.value;
+     }
 
      // Inputs
      items = input.required<SelectItem[]>();

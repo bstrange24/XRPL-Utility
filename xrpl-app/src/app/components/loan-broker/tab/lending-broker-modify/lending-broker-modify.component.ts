@@ -13,11 +13,14 @@ import { LoanBrokerUtilService } from '../../../../services/loan-broker/loan-bro
 import { LoanBrokerViewModelService } from '../../../../services/loan-broker/loan-broker-view-model/loan-broker-view-model.service';
 import { PermissionedDomainStoreService } from '../../../../services/permissioned-domain/permissioned-domain-store/permissioned-domain-store.service';
 import { DomainIdValidatorService } from '../../../../services/shared/validators/domain-id-validator/domain-id-validator.service';
+import { WalletsUtilService } from '../../../../services/wallets/wallets-util/wallets-util.service';
+import { FieldHelpComponent } from '../../../shared/field-help/field-help.component';
+import { VaultStoreService } from '../../../../services/vault/vault-store/vault-store.service';
 
 @Component({
      selector: 'app-lending-broker-modify',
      standalone: true,
-     imports: [CommonModule, FormsModule, FocusBorderDirective, FieldHelperComponent, LucideAngularModule, NgIcon, SelectSearchDropdownComponent, InputIconsComponent],
+     imports: [CommonModule, FormsModule, FocusBorderDirective, FieldHelperComponent, FieldHelpComponent, LucideAngularModule, NgIcon, SelectSearchDropdownComponent, InputIconsComponent],
      templateUrl: './lending-broker-modify.component.html',
      styleUrl: './lending-broker-modify.component.css',
      changeDetection: ChangeDetectionStrategy.OnPush,
@@ -28,6 +31,8 @@ export class LendingBrokerModifyComponent {
      public readonly loanBrokerViewModelService = inject(LoanBrokerViewModelService);
      public readonly permissionedDomainStoreService = inject(PermissionedDomainStoreService);
      public readonly domainIdValidatorService = inject(DomainIdValidatorService);
+     public readonly walletsUtilService = inject(WalletsUtilService);
+     public readonly vaultStoreService = inject(VaultStoreService);
 
      // Helper Items
      readonly brokerSelectorHelperItems = AppConstants.LOAN_BROKER_SELECTOR_HELPER_ITEMS || [];
@@ -40,6 +45,11 @@ export class LendingBrokerModifyComponent {
      private isDebtTouched = signal(false);
      private isCoverRateTouched = signal(false);
      private isFormDirty = signal(false);
+     private originalData = signal('');
+     private originalManagementFeeRate = signal<number | null>(null);
+     private originalDebtMaximum = signal('');
+     private originalCoverRateMinimum = signal<number | null>(null);
+     private originalCoverRateLiquidation = signal<number | null>(null);
      private brokerSearchQuery = signal('');
      private brokerSearchInteracted = signal(false);
      private isBrokerSearchValid = signal(true);
@@ -169,6 +179,16 @@ export class LendingBrokerModifyComponent {
 
           if (!item?.id) {
                this.loanBrokerStoreService.setField('selectedBrokerId', null);
+               this.loanBrokerStoreService.setField('data', '');
+               this.loanBrokerStoreService.setField('managementFeeRate', null);
+               this.loanBrokerStoreService.setField('debtMaximum', '');
+               this.loanBrokerStoreService.setField('coverRateMinimum', null);
+               this.loanBrokerStoreService.setField('coverRateLiquidation', null);
+               this.originalData.set('');
+               this.originalManagementFeeRate.set(null);
+               this.originalDebtMaximum.set('');
+               this.originalCoverRateMinimum.set(null);
+               this.originalCoverRateLiquidation.set(null);
                return;
           }
 
@@ -183,24 +203,24 @@ export class LendingBrokerModifyComponent {
                     this.loanBrokerStoreService.setField('vaultId', broker.VaultID);
                }
 
-               if (broker.Data) {
-                    this.loanBrokerStoreService.setField('data', broker.Data);
-               }
-               if (broker.DomainID) {
-                    this.permissionedDomainStoreService.setField('domainId', broker.DomainID);
-               }
-               if (broker.ManagementFeeRate !== undefined && broker.ManagementFeeRate !== null) {
-                    this.loanBrokerStoreService.setField('managementFeeRate', broker.ManagementFeeRate);
-               }
-               if (broker.DebtMaximum) {
-                    this.loanBrokerStoreService.setField('debtMaximum', broker.DebtMaximum);
-               }
-               if (broker.CoverRateMinimum !== undefined && broker.CoverRateMinimum !== null) {
-                    this.loanBrokerStoreService.setField('coverRateMinimum', broker.CoverRateMinimum);
-               }
-               if (broker.CoverRateLiquidation !== undefined && broker.CoverRateLiquidation !== null) {
-                    this.loanBrokerStoreService.setField('coverRateLiquidation', broker.CoverRateLiquidation);
-               }
+               const data = broker.Data ?? '';
+               const managementFeeRate = broker.ManagementFeeRate ?? null;
+               const debtMaximum = broker.DebtMaximum ?? '';
+               const coverRateMinimum = broker.CoverRateMinimum ?? null;
+               const coverRateLiquidation = broker.CoverRateLiquidation ?? null;
+
+               this.loanBrokerStoreService.setField('data', data);
+               this.loanBrokerStoreService.setField('managementFeeRate', managementFeeRate);
+               this.loanBrokerStoreService.setField('debtMaximum', debtMaximum);
+               this.loanBrokerStoreService.setField('coverRateMinimum', coverRateMinimum);
+               this.loanBrokerStoreService.setField('coverRateLiquidation', coverRateLiquidation);
+
+               this.originalData.set(data);
+               this.originalManagementFeeRate.set(managementFeeRate);
+               this.originalDebtMaximum.set(debtMaximum);
+               this.originalCoverRateMinimum.set(coverRateMinimum);
+               this.originalCoverRateLiquidation.set(coverRateLiquidation);
+               this.isFormDirty.set(false);
           }
      }
 
@@ -218,7 +238,7 @@ export class LendingBrokerModifyComponent {
      public selectedBrokerOwner(): string {
           const broker = this.getSelectedBroker();
           const address = broker?.Owner || broker?.Account || '';
-          return this.loanBrokerUtilService.getDisplayAddress(address);
+          return this.walletsUtilService.getDisplayAddress(address);
      }
 
      public selectedBrokerManagementFee(): number | null {
@@ -271,7 +291,11 @@ export class LendingBrokerModifyComponent {
      isDebtMaximumValid(): boolean {
           const value = this.debtMaximum;
           if (!value) return true;
-          return this.loanBrokerUtilService.validateDebtMaximum(value);
+          if (!this.loanBrokerUtilService.validateDebtMaximum(value)) return false;
+          const broker = this.getSelectedBroker();
+          const vault = this.vaultStoreService.existingVaults().find(entry => String(entry.index || entry.id) === broker?.VaultID);
+          const asset: any = vault?.Asset || vault?.SendMax;
+          return !(asset?.currency === 'XRP' || asset?.mpt_issuance_id) || /^\d+$/.test(value.trim());
      }
 
      isDebtMaximumInvalid(): boolean {
@@ -283,8 +307,7 @@ export class LendingBrokerModifyComponent {
      isCoverRateValid(): boolean {
           const min = this.coverRateMinimum;
           const liquid = this.coverRateLiquidation;
-          if (min === null && liquid === null) return true;
-          return this.loanBrokerUtilService.validateCoverRatePair(min, liquid);
+          return this.loanBrokerUtilService.validateCoverRate(min) && this.loanBrokerUtilService.validateCoverRate(liquid) && this.loanBrokerUtilService.validateCoverRatePair(min, liquid);
      }
 
      isCoverRatePairInvalid(): boolean {
@@ -326,7 +349,13 @@ export class LendingBrokerModifyComponent {
 
      // Check if any field has been modified
      hasChanges(): boolean {
-          return !!this.data?.trim() || this.managementFeeRate !== null || !!this.debtMaximum?.trim() || this.coverRateMinimum !== null || this.coverRateLiquidation !== null;
+          return (
+               (this.data ?? '') !== this.originalData() ||
+               this.managementFeeRate !== this.originalManagementFeeRate() ||
+               (this.debtMaximum ?? '') !== this.originalDebtMaximum() ||
+               this.coverRateMinimum !== this.originalCoverRateMinimum() ||
+               this.coverRateLiquidation !== this.originalCoverRateLiquidation()
+          );
      }
 
      // Computed validation
@@ -336,6 +365,10 @@ export class LendingBrokerModifyComponent {
 
           // At least one field must be modified
           if (!this.hasChanges()) return false;
+          if (this.originalData() && !this.data?.trim()) return false;
+          if (this.originalManagementFeeRate() !== null && this.managementFeeRate === null) return false;
+          if (this.originalDebtMaximum() && !this.debtMaximum?.trim()) return false;
+          if ((this.originalCoverRateMinimum() !== null || this.originalCoverRateLiquidation() !== null) && (this.coverRateMinimum === null || this.coverRateLiquidation === null)) return false;
 
           // Data validation
           if (this.data && !this.isDataValid()) return false;
@@ -361,19 +394,27 @@ export class LendingBrokerModifyComponent {
                errors.push('Please select a Loan Broker to modify.');
           }
 
-          if (this.isFormDirty() && this.loanBrokerStoreService.selectedBrokerId()) {
+          if (this.hasChanges() && this.loanBrokerStoreService.selectedBrokerId()) {
                // At least one modification
                if (!this.hasChanges()) {
                     errors.push('At least one field must be modified.');
+               }
+               if (this.originalData() && !this.data?.trim()) {
+                    errors.push('Loan Broker data cannot be cleared; enter replacement text or restore the original value.');
+               }
+               if (this.originalManagementFeeRate() !== null && this.managementFeeRate === null) {
+                    errors.push('Management Fee Rate cannot be cleared; enter 0 or restore the original value.');
+               }
+               if (this.originalDebtMaximum() && !this.debtMaximum?.trim()) {
+                    errors.push('Debt Maximum cannot be cleared; enter 0 or restore the original value.');
+               }
+               if ((this.originalCoverRateMinimum() !== null || this.originalCoverRateLiquidation() !== null) && (this.coverRateMinimum === null || this.coverRateLiquidation === null)) {
+                    errors.push('Cover rates cannot be cleared; enter 0 for both or restore the original values.');
                }
 
                // Data validation
                if (this.isDataTouched() && this.data && !this.isDataValid()) {
                     errors.push('Data exceeds 256 bytes limit.');
-               }
-
-               if (this.permissionedDomainStoreService.domainId() && this.isDomainIdInvalid()) {
-                    errors.push('Domain ID must contain an even number of hexadecimal characters.');
                }
 
                // Management Fee
@@ -383,12 +424,12 @@ export class LendingBrokerModifyComponent {
 
                // Debt Maximum
                if (this.isDebtTouched() && !this.isDebtMaximumValid()) {
-                    errors.push('Debt Maximum must be a non-negative value.');
+                    errors.push('Debt Maximum must be a non-negative base-unit value (whole units for XRP or MPT).');
                }
 
                // Cover Rates
                if (this.isCoverRateTouched() && !this.isCoverRateValid()) {
-                    errors.push('Cover Rate Minimum and Cover Rate Liquidation must both be zero or both be non-zero.');
+                    errors.push('Cover rates must be whole numbers from 0 to 100000, and Minimum/Liquidation must both be zero or both be non-zero.');
                }
           }
 
@@ -418,6 +459,11 @@ export class LendingBrokerModifyComponent {
           this.isDebtTouched.set(false);
           this.isCoverRateTouched.set(false);
           this.isFormDirty.set(false);
+          this.originalData.set('');
+          this.originalManagementFeeRate.set(null);
+          this.originalDebtMaximum.set('');
+          this.originalCoverRateMinimum.set(null);
+          this.originalCoverRateLiquidation.set(null);
      }
 
      onPermissionedDomainSelected(item: SelectItem | null): void {

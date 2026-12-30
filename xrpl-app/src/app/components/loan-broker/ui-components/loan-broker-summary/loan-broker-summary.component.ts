@@ -20,6 +20,7 @@ import { WalletManagerService } from '../../../../services/wallets/manager/walle
 import { VaultStoreService } from '../../../../services/vault/vault-store/vault-store.service';
 import * as xrpl from 'xrpl';
 import { XrplDateService } from '../../../../core/xrpl-date.service';
+import { WalletsUtilService } from '../../../../services/wallets/wallets-util/wallets-util.service';
 
 const LOAN_BROKER_SUMMARY_CONFIG: SummaryTextConfig = {
      itemName: 'loan broker',
@@ -58,14 +59,8 @@ export class LoanBrokerSummaryComponent {
      private readonly nowTick = signal(Date.now());
      private readonly nowTimer = setInterval(() => this.nowTick.set(Date.now()), 1000);
      private readonly destroyRef = inject(DestroyRef);
+     public readonly walletsUtilService = inject(WalletsUtilService);
      private readonly clearNowTimer = this.destroyRef.onDestroy(() => clearInterval(this.nowTimer));
-
-     getDisplayAddress(address: string | null | undefined): string {
-          if (!address) return '';
-          const normalizedAddress = address.toLowerCase();
-          const wallet = this.walletManagerService.wallets().find(item => (item.classicAddress || item.address)?.toLowerCase() === normalizedAddress);
-          return wallet?.name?.trim() || address;
-     }
 
      matchesWalletName(address: string | null | undefined, query: string): boolean {
           if (!address) return false;
@@ -164,7 +159,7 @@ export class LoanBrokerSummaryComponent {
                          this.getBrokerId(broker).toLowerCase().includes(query) ||
                          this.getVaultId(broker).toLowerCase().includes(query) ||
                          owner.toLowerCase().includes(query) ||
-                         this.getDisplayAddress(owner).toLowerCase().includes(query) ||
+                         this.walletsUtilService.getDisplayAddress(owner).toLowerCase().includes(query) ||
                          this.matchesWalletName(owner, query) ||
                          String(broker.Data ?? '')
                               .toLowerCase()
@@ -202,8 +197,8 @@ export class LoanBrokerSummaryComponent {
                          valB = this.getVaultId(b);
                          break;
                     case 'owner':
-                         valA = this.getDisplayAddress(this.getOwner(a));
-                         valB = this.getDisplayAddress(this.getOwner(b));
+                         valA = this.walletsUtilService.getDisplayAddress(this.getOwner(a));
+                         valB = this.walletsUtilService.getDisplayAddress(this.getOwner(b));
                          break;
                     case 'managementFee':
                          valA = this.getManagementFee(a);
@@ -385,14 +380,10 @@ export class LoanBrokerSummaryComponent {
 
      getBrokerStatus(broker: LoanBrokerDisplayItem): { label: string; color: string } {
           const cover = Number(broker.CoverBalance ?? broker.CoverAvailable ?? 0);
-          const vault = broker.VaultID
-               ? this.vaultStoreService.existingVaults().find(v => (v.index || v.id) === broker.VaultID)
-               : null;
+          const vault = broker.VaultID ? this.vaultStoreService.existingVaults().find(v => (v.index || v.id) === broker.VaultID) : null;
           const asset = vault?.Asset || vault?.SendMax;
           const rawDebt = String(broker.DebtTotal ?? '0');
-          const debt = asset === 'XRP' || asset?.currency === 'XRP'
-               ? ( /^\d+$/.test(rawDebt) ? Number(xrpl.dropsToXrp(rawDebt)) : Number(rawDebt))
-               : Number(rawDebt);
+          const debt = asset === 'XRP' || asset?.currency === 'XRP' ? (/^\d+$/.test(rawDebt) ? Number(xrpl.dropsToXrp(rawDebt)) : Number(rawDebt)) : Number(rawDebt);
           const coverMin = broker.CoverRateMinimum ?? 0;
           // CoverRateMinimum is in 1/10th basis points of the outstanding debt
           const required = (debt * coverMin) / 100000;

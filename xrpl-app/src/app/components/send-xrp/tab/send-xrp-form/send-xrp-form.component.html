@@ -88,7 +88,7 @@
                               @if (amountValidatorService.isAmountOverSpendable(amount)) {
                               <p class="form-error mt-1.5">Amount exceeds your spendable balance of {{ amountValidatorService.spendableXrp() }} XRP.</p>
                               } @else {
-                              <p class="mt-1.5 text-xs text-gray-500">Remaining spendable: <strong>{{ remainingSpendableXrp() }} XRP</strong></p>
+                              <p class="mt-1 text-xs text-gray-500">Remaining spendable: <strong>{{ remainingSpendableXrp() }} XRP</strong></p>
                               }
                          </div>
                          <app-field-helper title="XRP Amount" [items]="sendXrpAmountHelperItems" [show]="showSendXrpAmountHelper" />

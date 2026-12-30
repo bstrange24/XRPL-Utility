@@ -33,6 +33,7 @@ import { MptStoreService } from '../../../../services/mpt/mpt-store/mpt-store.se
 import { MptUtilService } from '../../../../services/mpt/mpt-util/mpt-util.service';
 import { TransactionOptionsSectionComponent } from '../../../shared/transaction-options-section/transaction-options-section.component';
 import { FieldHelpComponent } from '../../../shared/field-help/field-help.component';
+import { WalletsUtilService } from '../../../../services/wallets/wallets-util/wallets-util.service';
 
 @Component({
      selector: 'app-vault-deposit-withdraw',
@@ -65,6 +66,7 @@ export class VaultDepositWithdrawComponent {
      private readonly mptOrchestratorService = inject(MptOrchestratorServiceService);
      private readonly mptStoreService = inject(MptStoreService);
      private readonly mptUtilService = inject(MptUtilService);
+     public readonly walletsUtilService = inject(WalletsUtilService);
      private readonly rippleEpochOffset = 946684800;
      private readonly nowTick = signal(Date.now());
      private readonly nowTimer = setInterval(() => this.nowTick.set(Date.now()), 1000);
@@ -503,7 +505,7 @@ export class VaultDepositWithdrawComponent {
      // Getters for selected vault details
      public selectedVaultOwner(): string {
           const vault = this.getSelectedVault();
-          return this.vaultUtilService.getDisplayAddress(vault?.owner || vault?.Account || '');
+          return this.walletsUtilService.getDisplayAddress(vault?.owner || vault?.Account || '');
      }
 
      public selectedVaultTotalAssets(): string {
@@ -652,6 +654,13 @@ export class VaultDepositWithdrawComponent {
           // }
           // return { currency: '', issuer: '', mptId: '' };
      }
+
+     get withdrawMode(): 'assets' | 'shares' { return this.vaultStoreService.withdrawMode(); }
+     set withdrawMode(v: 'assets' | 'shares') { this.vaultStoreService.setField('withdrawMode', v); }
+     get credentialIdsText(): string { return this.vaultStoreService.credentialIds().join(','); }
+     set credentialIdsText(v: string) { this.vaultStoreService.setField('credentialIds', v.split(',').map(x => x.trim()).filter(Boolean)); }
+     get destinationTagText(): string { return this.vaultStoreService.destinationTag(); }
+     set destinationTagText(v: string) { this.vaultStoreService.setField('destinationTag', v); }
 
      // Form field accessors
      get vaultAmount() {

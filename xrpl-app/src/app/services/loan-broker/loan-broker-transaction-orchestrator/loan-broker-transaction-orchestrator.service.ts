@@ -42,7 +42,7 @@ const LOAN_BROKER_META: Record<LoanBrokerTxType, LoanBrokerTxMeta> = {
      },
 
      deleteBroker: {
-          buildTx: ({ orchestrator, client, env, wallet, broker }) => orchestrator.loanBrokerTransactionBuilderService.buildLoanBrokerDeleteTx(env.wallet || wallet, env, broker),
+          buildTx: ({ orchestrator, client, env, wallet, broker }) => orchestrator.loanBrokerTransactionBuilderService.buildLoanBrokerDeleteTx(env.wallet || wallet, client, env, broker),
           simulationToastMessage: ({ orchestrator, broker }) => `Simulated deleting Loan Broker ${broker.selectedBrokerId || 'N/A'}`,
           successMessage: ({ orchestrator, broker }) => {
                const brokerId = broker.selectedBrokerId || '';
@@ -165,23 +165,19 @@ export class LoanBrokerTransactionOrchestratorService {
                await this.transactionOptionalFieldsService.setTxOptionalFields(client, tx, wallet, config.extra, type, txOptions);
 
                // Balance checks
-               let isInsufficientBalance;
-               if (type === 'coverDeposit' || type === 'coverWithdraw') {
-                    const amount = broker.debtMaximum || '0';
-                    const amountValue = (tx as any).Amount;
-                    const isXrpAmount = typeof amountValue === 'string' || (typeof amountValue === 'object' && !amountValue?.currency && !amountValue?.issuer && !amountValue?.mpt_issuance_id);
-                    if (isXrpAmount) {
-                         isInsufficientBalance = await this.sufficentAccountBalanceService.checkXrpBalance(env, tx, amount);
-                    } else {
-                         isInsufficientBalance = { success: true, error: '' };
-                    }
-               } else {
-                    // For other operations, just check enough for fee
-                    isInsufficientBalance = await this.sufficentAccountBalanceService.checkXrpBalance(env, tx, '0');
+               const isDeposit = type === 'coverDeposit';
+               const amountValue = (tx as any).Amount;
+               const xrpAmount = isDeposit && typeof amountValue === 'string' ? broker.debtMaximum || '0' : '0';
+               const xrpBalance = await this.sufficentAccountBalanceService.checkXrpBalance(env, tx, xrpAmount);
+               if (!xrpBalance.success) {
+                    return { success: false, error: xrpBalance.error };
                }
 
-               if (!isInsufficientBalance.success) {
-                    return { success: false, error: isInsufficientBalance.error };
+               if (isDeposit && typeof amountValue === 'object' && amountValue?.currency && amountValue?.issuer) {
+                    const tokenBalance = await this.sufficentAccountBalanceService.checkTokenBalance(env, tx);
+                    if (!tokenBalance.success) {
+                         return { success: false, error: tokenBalance.error };
+                    }
                }
 
                // Submit / simulate

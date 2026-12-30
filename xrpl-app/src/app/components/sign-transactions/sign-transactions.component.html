@@ -5,7 +5,7 @@
                <h1>Sign Transactions workspace</h1>
                <p>Prepare, review, sign, and submit XRPL transaction JSON with the selected wallet.</p>
           </div>
-          <button type="button" class="workspace-page__primary" (click)="openSignDrawer()">Sign Transaction</button>
+          <button type="button" class="workspace-page__primary" (click)="openSignDrawer()" [disabled]="!hasWallets()" [attr.aria-description]="!hasWallets() ? 'Create or select a wallet first.' : null" [title]="!hasWallets() ? 'Create or select a wallet first.' : null">Sign Transaction</button>
      </div>
      <div class="workspace-page__stats">
           <div><span>Signing Wallet</span><strong class="workspace-page__small">{{ currentWallet().name || 'None selected' }}</strong></div>
@@ -16,21 +16,25 @@
           <h2>Signing workspace</h2>
           <span>Review the active wallet and transaction configuration before opening the signer</span>
      </div>
+     @if (!hasWallets()) {
+     <div class="workspace-page__empty workspace-no-wallet"><strong>No wallet configured.</strong><p>Create or select a wallet before continuing.</p></div>
+     } @else {
      <div class="workspace-page__grid">
           <article class="workspace-page__card">
                <div class="workspace-page__card-top"><span class="workspace-page__symbol">S</span><span class="workspace-page__badge">Selected</span></div>
                <h3>{{ currentWallet().name || 'Signing Wallet' }}</h3>
-               <p class="workspace-page__id" [title]="currentWallet().classicAddress">{{ currentWallet().classicAddress || 'No wallet selected' }}</p>
+               <p class="workspace-page__id" [title]="currentWallet().classicAddress">{{ walletsUtilService.getDisplayAddress(currentWallet().classicAddress) || 'No wallet selected' }}</p>
                <p class="workspace-page__hint">{{ signingModeLabel() }}</p>
                <div class="workspace-page__actions"><button type="button" (click)="openSignDrawer()">Open Signer</button></div>
           </article>
      </div>
+     }
      <!-- <div class="workspace-page__section-heading">
           <h2>Quick actions</h2>
           <span>Open the existing validated signing workflow</span>
      </div>
      <div class="workspace-page__quick">
-          <button type="button" (click)="openSignDrawer()"><strong>Sign Transaction</strong><small>Generate, review, sign, and submit XRPL JSON</small></button>
+          <button type="button" (click)="openSignDrawer()" [disabled]="!hasWallets()" [attr.aria-description]="!hasWallets() ? 'Create or select a wallet first.' : null" [title]="!hasWallets() ? 'Create or select a wallet first.' : null"><strong>Sign Transaction</strong><small>Generate, review, sign, and submit XRPL JSON</small></button>
      </div> -->
 </section>
 
@@ -44,14 +48,14 @@
                     <p>Prepare transaction JSON, confirm the signing method, and submit only after review.</p>
                     <div class="workspace-shell__mobile-summary"><span>{{ selectedTransactionItem()?.display || 'Transaction' }}</span><span>{{ signingModeLabel() }}</span></div>
                </div>
-               <button type="button" class="workspace-page__drawer-close" cdkFocusInitial (click)="closeSignDrawer()" aria-label="Close signing workspace">Close ×</button>
+               <button type="button" class="workspace-page__drawer-close" cdkFocusInitial (click)="closeSignDrawer()" aria-label="Close signing workspace"><lucide-icon name="x" size="18" aria-hidden="true" /></button>
           </header>
           <div class="workspace-page__drawer-body">
                <div class="workspace-shell__columns">
                     <div class="workspace-shell__form-column">
                          <div class="page-content">
                               <div>
-                                   @if (txUiService.warningMessage) {
+                                   @if (txUiService.warningMessage && hasWallets()) {
                                    <app-warning-message [warningMessage]="safeWarningMessage()"></app-warning-message>
                                    }
 
@@ -137,7 +141,7 @@
                                                                            <dl class="grid grid-cols-1 gap-2 rounded-xl border border-gray-200 bg-gray-50 p-3 text-xs sm:grid-cols-2">
                                                                                 <div>
                                                                                      <dt class="text-gray-500">Signing wallet</dt>
-                                                                                     <dd class="mt-1 break-all font-medium text-gray-900">{{ currentWallet().classicAddress || 'No wallet selected' }}</dd>
+                                                                                     <dd class="mt-1 break-all font-medium text-gray-900">{{ walletsUtilService.getDisplayAddress(currentWallet().classicAddress) || 'No wallet selected' }}</dd>
                                                                                 </div>
                                                                                 <div>
                                                                                      <dt class="text-gray-500">Signing mode</dt>
@@ -340,7 +344,7 @@
                          <dl class="workspace-shell__facts">
                               <div>
                                    <dt>Wallet</dt>
-                                   <dd class="workspace-shell__mono">{{ currentWallet().classicAddress || 'No wallet selected' }}</dd>
+                                   <dd class="workspace-shell__mono">{{ walletsUtilService.getDisplayAddress(currentWallet().classicAddress) || 'No wallet selected' }}</dd>
                               </div>
                               <div>
                                    <dt>Transaction</dt>

@@ -12,6 +12,7 @@ import { LoanStoreService } from '../../../../services/loan/loan-store/loan-stor
 import { LoanBrokerStoreService } from '../../../../services/loan-broker/loan-broker-store/loan-broker-store.service';
 import { VaultStoreService } from '../../../../services/vault/vault-store/vault-store.service';
 import { MptUtilService } from '../../../../services/mpt/mpt-util/mpt-util.service';
+import { WalletsUtilService } from '../../../../services/wallets/wallets-util/wallets-util.service';
 
 @Component({
      selector: 'app-loan-delete',
@@ -28,6 +29,7 @@ export class LoanDeleteComponent {
      public readonly loanBrokerStoreService = inject(LoanBrokerStoreService);
      public readonly vaultStoreService = inject(VaultStoreService);
      private readonly mptUtilService = inject(MptUtilService);
+     public readonly walletsUtilService = inject(WalletsUtilService);
 
      // Helper Items
      readonly loanSelectorHelperItems = AppConstants.LOAN_SELECTOR_HELPER_ITEMS || [];
@@ -146,7 +148,7 @@ export class LoanDeleteComponent {
 
      public selectedLoanOwner(): string {
           const loan = this.getSelectedLoan();
-          return this.loanUtilService.getDisplayAddress(loan?.Borrower || loan?.Account || '');
+          return this.walletsUtilService.getDisplayAddress(loan?.Borrower || loan?.Account || '');
      }
 
      public selectedLoanCounterparty(): string {

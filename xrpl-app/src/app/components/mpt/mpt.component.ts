@@ -53,7 +53,7 @@ import { MptAuthorizedStorageService } from '../../services/mpt/mpt-authorized-s
 import { ButtonTooltipComponent } from '../shared/button-tooltip/button-tooltip.component';
 import { ToggleSliderComponent } from '../shared/toggle-slider/toggle-slider.component';
 import { MptUpdateComponent } from './tab/mpt-update/mpt-update.component';
-import { MptConfidentialComponent, ConfidentialMptRequest } from './tab/mpt-confidential/mpt-confidential.component';
+import { MptConfidentialComponent, ConfidentialMptOperation, ConfidentialMptRequest } from './tab/mpt-confidential/mpt-confidential.component';
 import { MptConfidentialKeyStoreService } from '../../services/mpt/mpt-confidential-key-store/mpt-confidential-key-store.service';
 import { XrplTransactionOrchestratorService } from '../../services/xrpl-transaction-orchestrator/xrpl-transaction-orchestrator.service';
 import { PermissionedDomainStoreService } from '../../services/permissioned-domain/permissioned-domain-store/permissioned-domain-store.service';
@@ -62,6 +62,7 @@ import { ValidationErrorsComponent } from '../shared/validation-errors/validatio
 import { CredentialStore } from '../../services/credentials/credential-store/credential-store.service';
 import { FieldHelperComponent } from '../shared/field-helper/field-helper.component';
 import { TransactionOptionsSectionComponent } from '../shared/transaction-options-section/transaction-options-section.component';
+import { NgIcon } from '@ng-icons/core';
 
 @Component({
      selector: 'app-mpt',
@@ -71,6 +72,7 @@ import { TransactionOptionsSectionComponent } from '../shared/transaction-option
           CommonModule,
           FormsModule,
           LucideAngularModule,
+          NgIcon,
           ButtonTooltipComponent,
           OverlayModule,
           TransactionPreviewComponent,
@@ -116,6 +118,7 @@ export class MptComponent extends WalletDestinationBase implements OnInit, OnDes
      public readonly credentialStore = inject(CredentialStore);
      private readonly transactionOrchestrator = inject(XrplTransactionOrchestratorService);
      readonly confidentialCanSubmit = signal(false);
+     readonly confidentialOperation = signal<ConfidentialMptOperation>('convert');
      readonly confidentialSubmitting = signal(false);
      readonly delegateOptionEnabled = signal(false);
      private readonly rightPanelService = inject(RightPanelService);

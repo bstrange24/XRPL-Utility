@@ -2,6 +2,13 @@ import { signalStore, withState, withMethods, patchState } from '@ngrx/signals';
 import * as xrpl from 'xrpl';
 
 export interface VaultState {
+     withdrawMode: 'assets' | 'shares';
+     clawbackMode: 'assets' | 'shares';
+     credentialIds: string[];
+     destinationTag: string;
+     deletionMemo: string;
+     mpTokenMetadata: string;
+
      amount: string;
      vaultIdSearchQuery: string;
      vaultStrategyFirstComeFirstServe: boolean;
@@ -33,6 +40,12 @@ export interface VaultState {
 }
 
 const initialState: VaultState = {
+     withdrawMode: 'assets',
+     clawbackMode: 'assets',
+     credentialIds: [],
+     destinationTag: '',
+     deletionMemo: '',
+     mpTokenMetadata: '',
      amount: '',
      vaultIdSearchQuery: '',
      vaultMetaData: '',

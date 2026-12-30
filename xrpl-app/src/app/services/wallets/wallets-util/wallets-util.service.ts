@@ -6,6 +6,7 @@ import { StorageService } from '../../shared/local-storage/storage.service';
 import * as xrpl from 'xrpl';
 import * as bip39 from 'bip39';
 import { ToastService } from '../../utils/toast/toast.service';
+import { WalletManagerService } from '../manager/wallet-manager.service';
 
 @Injectable({
      providedIn: 'root',
@@ -15,6 +16,7 @@ export class WalletsUtilService {
      public readonly utilsService = inject(UtilsService);
      private readonly storageService = inject(StorageService);
      private readonly toastService = inject(ToastService);
+     private readonly walletManagerService = inject(WalletManagerService);
 
      get isAnyButtonLoading(): boolean {
           return Object.values(this.walletsStoreService.buttonLoading()).includes(true);
@@ -178,5 +180,13 @@ export class WalletsUtilService {
 
      truncateAddress(address: string): string {
           return `${address.slice(0, 8)}...${address.slice(-6)}`;
+     }
+
+     getDisplayAddress(address: string | null | undefined): string {
+          if (!address) return '';
+
+          const normalizedAddress = address.toLowerCase();
+          const wallet = this.walletManagerService.wallets().find(item => (item.classicAddress || item.address)?.toLowerCase() === normalizedAddress);
+          return wallet?.name?.trim() || address;
      }
 }

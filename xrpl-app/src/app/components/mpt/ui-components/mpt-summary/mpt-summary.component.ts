@@ -9,6 +9,7 @@ import { MptUtilService } from '../../../../services/mpt/mpt-util/mpt-util.servi
 import { SummaryContainerComponent } from '../../../shared/ui-components/summary/summary-container/summary-container.component';
 import { SummaryItemComponent } from '../../../shared/ui-components/summary/summary-item/summary-item.component';
 import { SummaryTextConfig, SummaryTextConfigService } from '../../../../services/shared/summary-text-config/summary-text-config.service';
+import { WalletsUtilService } from '../../../../services/wallets/wallets-util/wallets-util.service';
 import { SummaryKeyValueComponent } from '../../../shared/ui-components/summary/summary-key-value/summary-key-value.component';
 import { FormsModule } from '@angular/forms';
 import { SortChangeEvent, SortControlComponent, SortOption } from '../../../shared/sort-control/sort-control.component';
@@ -46,20 +47,19 @@ export class MptSummaryComponent {
      public readonly mptUtilService = inject(MptUtilService);
      public readonly summaryTextConfigService = inject(SummaryTextConfigService);
      private readonly walletManagerService = inject(WalletManagerService);
-
-     getDisplayAddress(address: string | null | undefined): string {
-          if (!address) return '';
-          const normalizedAddress = address.toLowerCase();
-          const wallet = this.walletManagerService.wallets().find(item => (item.classicAddress || item.address)?.toLowerCase() === normalizedAddress);
-          return wallet?.name?.trim() || address;
-     }
+     public readonly walletsUtilService = inject(WalletsUtilService);
 
      matchesWalletName(address: string | null | undefined, query: string): boolean {
           if (!address) return false;
           const normalizedAddress = address.toLowerCase();
           return this.walletManagerService.wallets().some(wallet => {
                const walletAddress = (wallet.classicAddress || wallet.address)?.toLowerCase();
-               return walletAddress === normalizedAddress && String(wallet.name ?? '').toLowerCase().includes(query);
+               return (
+                    walletAddress === normalizedAddress &&
+                    String(wallet.name ?? '')
+                         .toLowerCase()
+                         .includes(query)
+               );
           });
      }
 
@@ -129,14 +129,25 @@ export class MptSummaryComponent {
 
           // Text Search
           if (query) {
-               mpts = mpts.filter(mpt =>
-                    String(mpt.mpt_issuance_id ?? '').toLowerCase().includes(query) ||
-                    String(mpt.ticker ?? '').toLowerCase().includes(query) ||
-                    String(mpt.formattedAmount ?? '').toLowerCase().includes(query) ||
-                    String(mpt.maxAmount ?? '').toLowerCase().includes(query) ||
-                    String(mpt.Issuer ?? '').toLowerCase().includes(query) ||
-                    this.getDisplayAddress(mpt.Issuer).toLowerCase().includes(query) ||
-                    this.matchesWalletName(mpt.Issuer, query)
+               mpts = mpts.filter(
+                    mpt =>
+                         String(mpt.mpt_issuance_id ?? '')
+                              .toLowerCase()
+                              .includes(query) ||
+                         String(mpt.ticker ?? '')
+                              .toLowerCase()
+                              .includes(query) ||
+                         String(mpt.formattedAmount ?? '')
+                              .toLowerCase()
+                              .includes(query) ||
+                         String(mpt.maxAmount ?? '')
+                              .toLowerCase()
+                              .includes(query) ||
+                         String(mpt.Issuer ?? '')
+                              .toLowerCase()
+                              .includes(query) ||
+                         this.walletsUtilService.getDisplayAddress(mpt.Issuer).toLowerCase().includes(query) ||
+                         this.matchesWalletName(mpt.Issuer, query)
                );
           }
 

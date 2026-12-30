@@ -25,10 +25,15 @@ export class LoanBrokerTransactionBuilderService {
       * Build LoanBrokerSet transaction (Create or Modify)
       */
      async buildLoanBrokerSetTx(client: xrpl.Client, wallet: xrpl.Wallet, env: PrepareTxEnvironmentResult, brokerState: any, isModify: boolean = false): Promise<xrpl.Transaction> {
+          const selectedBroker = isModify ? this.findSelectedBroker(brokerState) : null;
+          if (isModify && (!selectedBroker || !brokerState.selectedBrokerId)) {
+               throw new Error('Select a Loan Broker to modify');
+          }
+
           const tx: LoanBrokerSet = {
                TransactionType: 'LoanBrokerSet',
                Account: wallet.address,
-               VaultID: brokerState.vaultId || '',
+               VaultID: selectedBroker?.VaultID || brokerState.vaultId || '',
                Fee: env.fee,
                // Flags: 0,
                LastLedgerSequence: env.ledgerInfo.lastIndex + AppConstants.LAST_LEDGER_ADD_TIME,
@@ -40,58 +45,55 @@ export class LoanBrokerTransactionBuilderService {
           }
 
           // Optional fields
-          if (brokerState.loanBrokerId && !isModify) {
-               // Only set LoanBrokerID on creation if explicitly provided
-               tx.LoanBrokerID = brokerState.loanBrokerId;
-          }
-
-          if (brokerState.data) {
+          if (brokerState.data && (!isModify || brokerState.data !== selectedBroker?.Data)) {
                tx.Data = xrpl.convertStringToHex(brokerState.data);
+               if (tx.Data.length > 512) throw new Error('Broker metadata exceeds 256 bytes.');
           }
 
-          if (brokerState.managementFeeRate !== null && brokerState.managementFeeRate !== undefined) {
+          if (!isModify && brokerState.managementFeeRate !== null && brokerState.managementFeeRate !== undefined && (!isModify || brokerState.managementFeeRate !== selectedBroker?.ManagementFeeRate)) {
                tx.ManagementFeeRate = brokerState.managementFeeRate;
           }
 
-          if (brokerState.debtMaximum) {
-               const vaultId = brokerState.vaultId || '';
-               if (vaultId) {
-                    const asset = await this.getBrokerAsset(client, vaultId);
-                    const assetScale = await this.getMptAssetScale(client, asset);
-                    if (asset?.mpt_issuance_id) {
-                         tx.DebtMaximum = this.mptUtilService.convertToBaseUnits(brokerState.debtMaximum, assetScale ?? 0);
-                    } else if (asset?.currency === 'XRP') {
-                         tx.DebtMaximum = xrpl.xrpToDrops(brokerState.debtMaximum);
-                    } else {
-                         tx.DebtMaximum = brokerState.debtMaximum;
-                    }
-               } else {
-                    tx.DebtMaximum = brokerState.debtMaximum;
-               }
+          if (brokerState.debtMaximum !== '' && brokerState.debtMaximum !== null && brokerState.debtMaximum !== undefined && (!isModify || String(brokerState.debtMaximum) !== String(selectedBroker?.DebtMaximum ?? ''))) {
+               const debtMaximum = String(brokerState.debtMaximum).trim();
+               const asset = await this.getBrokerAsset(client, tx.VaultID);
+               if (!/^(?:0|[1-9]\d*)(?:\.\d+)?$/.test(debtMaximum)) throw new Error('DebtMaximum must be a nonnegative decimal string.');
+               if (asset?.currency === 'XRP' && !/^\d+$/.test(debtMaximum)) throw new Error('XRP debt maximum must be an integer in ledger units.');
+               tx.DebtMaximum = debtMaximum;
           }
 
-          if (brokerState.coverRateMinimum !== null && brokerState.coverRateMinimum !== undefined) {
+          if (!isModify && brokerState.coverRateMinimum !== null && brokerState.coverRateMinimum !== undefined && (!isModify || brokerState.coverRateMinimum !== selectedBroker?.CoverRateMinimum)) {
                tx.CoverRateMinimum = brokerState.coverRateMinimum;
           }
 
-          if (brokerState.coverRateLiquidation !== null && brokerState.coverRateLiquidation !== undefined) {
+          if (!isModify && brokerState.coverRateLiquidation !== null && brokerState.coverRateLiquidation !== undefined && (!isModify || brokerState.coverRateLiquidation !== selectedBroker?.CoverRateLiquidation)) {
                tx.CoverRateLiquidation = brokerState.coverRateLiquidation;
           }
 
+          if (!isModify) {
+               await this.assertClosedVault(client, tx.VaultID, wallet.address);
+               this.assertIntegerRange(tx.ManagementFeeRate, 0, 10000, 'ManagementFeeRate');
+               this.assertIntegerRange(tx.CoverRateMinimum, 0, 100000, 'CoverRateMinimum');
+               this.assertIntegerRange(tx.CoverRateLiquidation, 0, 100000, 'CoverRateLiquidation');
+          } else {
+               if (tx.DebtMaximum !== undefined && tx.DebtMaximum !== '0' && Number(tx.DebtMaximum) < Number(selectedBroker?.DebtTotal ?? 0)) throw new Error('DebtMaximum cannot be below DebtTotal.');
+               if (tx.Data === undefined && tx.DebtMaximum === undefined) throw new Error('No mutable Loan Broker field changed.');
+          }
           return tx as xrpl.Transaction;
      }
 
      /**
       * Build LoanBrokerDelete transaction
       */
-     buildLoanBrokerDeleteTx(wallet: xrpl.Wallet, env: PrepareTxEnvironmentResult, brokerState: any): xrpl.Transaction {
-          return {
-               TransactionType: 'LoanBrokerDelete',
-               Account: wallet.address,
-               LoanBrokerID: brokerState.selectedBrokerId || '',
-               Fee: env.fee,
-               LastLedgerSequence: env.ledgerInfo.lastIndex + AppConstants.LAST_LEDGER_ADD_TIME,
-          } as xrpl.Transaction;
+     async buildLoanBrokerDeleteTx(wallet: xrpl.Wallet, client: xrpl.Client, env: PrepareTxEnvironmentResult, brokerState: any): Promise<xrpl.Transaction> {
+          const broker = this.findSelectedBroker(brokerState);
+          if (!broker) throw new Error('Select a Loan Broker to delete.');
+          this.assertOwner(broker, wallet.address);
+          if (Number((broker as any).OwnerCount ?? 0) !== 0 || Number((broker as any).DebtTotal ?? 0) !== 0 || Number((broker as any).CoverAvailable ?? 0) !== 0) {
+               throw new Error('Loan Broker has outstanding loans, debt or cover. Clear obligations before deletion.');
+          }
+          return { TransactionType: 'LoanBrokerDelete', Account: wallet.address, LoanBrokerID: brokerState.selectedBrokerId,
+               Fee: env.fee, LastLedgerSequence: env.ledgerInfo.lastIndex + AppConstants.LAST_LEDGER_ADD_TIME } as xrpl.Transaction;
      }
 
      /**
@@ -103,7 +105,8 @@ export class LoanBrokerTransactionBuilderService {
                throw new Error('Selected Loan Broker not found');
           }
 
-          const amount = brokerState.debtMaximum;
+          this.assertOwner(selectedBroker, wallet.address);
+          const amount = brokerState.depositAmount;
           this.validateAmount(amount);
 
           // Get the asset from the vault
@@ -130,13 +133,15 @@ export class LoanBrokerTransactionBuilderService {
                throw new Error('Selected Loan Broker not found');
           }
 
-          const amount = brokerState.debtMaximum; // Reusing debtMaximum as withdraw amount
+          this.assertOwner(selectedBroker, wallet.address);
+          const amount = brokerState.withdrawAmount;
           this.validateAmount(amount);
 
           // Get the asset type from the vault
           const asset = await this.getBrokerAsset(client, selectedBroker.VaultID);
           const assetScale = await this.getMptAssetScale(client, asset);
 
+          this.assertCoverAfterWithdraw(selectedBroker, amount);
           const amountValue = this.buildAmount(asset, amount, assetScale);
 
           const tx: any = {
@@ -150,12 +155,14 @@ export class LoanBrokerTransactionBuilderService {
 
           // Optional destination
           if (destinationAddress) {
+               if (!xrpl.isValidClassicAddress(destinationAddress)) throw new Error('Invalid destination address.');
                tx.Destination = destinationAddress;
           }
 
           // Optional destination tag
           if (destinationTag !== null && destinationTag !== undefined) {
-               tx.DestinationTag = destinationTag;
+               if (!Number.isInteger(Number(destinationTag)) || Number(destinationTag) < 0 || Number(destinationTag) > 4294967295) throw new Error('DestinationTag must be a UInt32.');
+               tx.DestinationTag = Number(destinationTag);
           }
 
           return Promise.resolve(tx);
@@ -166,7 +173,7 @@ export class LoanBrokerTransactionBuilderService {
       */
      async buildLoanBrokerCoverClawbackTx(wallet: xrpl.Wallet, client: xrpl.Client, env: PrepareTxEnvironmentResult, brokerState: any): Promise<xrpl.Transaction> {
           const selectedBroker = this.findSelectedBroker(brokerState);
-          const amount = brokerState.debtMaximum; // Reusing debtMaximum as clawback amount
+          const amount = brokerState.clawbackAmount;
           if (!selectedBroker) {
                throw new Error('Select a Loan Broker so the clawback asset can be determined');
           }
@@ -174,7 +181,10 @@ export class LoanBrokerTransactionBuilderService {
           if (asset?.currency === 'XRP') {
                throw new Error('XRP cover cannot be clawed back');
           }
+          const issuer = await this.resolveAssetIssuer(client, asset);
+          if (issuer !== wallet.address) throw new Error('Only the underlying asset issuer may claw back cover.');
           const assetScale = await this.getMptAssetScale(client, asset);
+          if (!brokerState.clawbackAllExcess) { this.validateAmount(amount); this.assertCoverAfterWithdraw(selectedBroker, amount); }
 
           const tx: any = {
                TransactionType: 'LoanBrokerCoverClawback',
@@ -186,7 +196,7 @@ export class LoanBrokerTransactionBuilderService {
           tx.LoanBrokerID = brokerState.selectedBrokerId;
 
           // Amount is optional - include if provided
-          if (amount && amount.trim().length > 0 && parseFloat(amount) > 0) {
+          if (!brokerState.clawbackAllExcess) {
                const amountValue = this.buildAmount(asset, amount, assetScale);
                tx.Amount = amountValue;
           }
@@ -204,13 +214,17 @@ export class LoanBrokerTransactionBuilderService {
           // 1. Check existing brokers
           const brokers = brokerState.existingBrokers || [];
           let broker = brokers.find((b: any) => {
-               const id = b.id || b.index;
-               return id === selectedId;
+               const id = b.id || b.index || b.LoanBrokerID;
+               return String(id) === String(selectedId);
           });
 
           // 2. If not found, check manually fetched broker
           if (!broker) {
-               broker = brokerState.manuallyFetchedBroker;
+               const manual = brokerState.manuallyFetchedBroker;
+               const manualId = manual?.id || manual?.index || manual?.LoanBrokerID;
+               if (manual && String(manualId) === String(selectedId)) {
+                    broker = manual;
+               }
           }
 
           return broker || null;
@@ -233,7 +247,7 @@ export class LoanBrokerTransactionBuilderService {
       */
      private async getBrokerAsset(client: xrpl.Client, vaultId: string): Promise<any> {
           const result = await this.xrplCache.getVaultInfo(client, vaultId);
-          const node = result.result.vault;
+          const node = (result as any)?.result?.vault ?? (result as any)?.vault ?? (result as any)?.result?.node;
           if (!node || node.LedgerEntryType !== 'Vault' || !node.Asset) {
                throw new Error(`Unable to determine the asset for Loan Broker vault ${vaultId}`);
           }
@@ -245,11 +259,43 @@ export class LoanBrokerTransactionBuilderService {
      //      return { currency: 'XRP' };
      // }
 
+     private assertOwner(broker: any, account: string): void {
+          if (!broker?.Owner || broker.Owner !== account) throw new Error('Loan Broker owner does not match the signing account. Refresh broker ledger data.');
+     }
+     private assertIntegerRange(value: any, min: number, max: number, name: string): void {
+          if (value !== undefined && value !== null && (!Number.isInteger(Number(value)) || Number(value) < min || Number(value) > max)) throw new Error(`${name} must be an integer from ${min} to ${max}.`);
+     }
+     private assertCoverAfterWithdraw(broker: any, amount: string): void {
+          const available = Number(broker?.CoverAvailable);
+          const debt = Number(broker?.DebtTotal);
+          const rate = Number(broker?.CoverRateMinimum);
+          const request = Number(amount);
+          if (![available, debt, rate, request].every(Number.isFinite)) throw new Error('Cover ledger values unavailable. Refresh broker before proceeding.');
+          const required = debt * rate / 100000;
+          if (request > available || available - request < required) throw new Error('Amount would reduce first-loss capital below the required cover.');
+     }
+     private async assertClosedVault(client: xrpl.Client, vaultId: string, owner: string): Promise<void> {
+          const response = await this.xrplCache.getVaultInfo(client, vaultId);
+          const vault = (response as any)?.result?.vault ?? (response as any)?.vault ?? response;
+          if (vault?.Owner !== owner) throw new Error('Only the associated vault owner can create its Loan Broker.');
+          if (Number(vault?.VaultKind ?? 0) !== 1) throw new Error('A newly created Loan Broker requires a closed-ended vault.');
+     }
+     private async resolveAssetIssuer(client: xrpl.Client, asset: any): Promise<string> {
+          if (asset?.issuer) return asset.issuer;
+          if (asset?.mpt_issuance_id) {
+               const result = await client.request({ command: 'ledger_entry', mpt_issuance: asset.mpt_issuance_id, ledger_index: 'validated' } as any);
+               const node = (result as any)?.result?.node;
+               if (!node?.Issuer) throw new Error('Unable to verify MPT asset issuer.');
+               return node.Issuer;
+          }
+          throw new Error('Cannot determine underlying asset issuer.');
+     }
+
      /**
       * Helper: Validate amount
       */
      private validateAmount(amount: string): void {
-          if (!amount || parseFloat(amount) <= 0) {
+          if (!amount || !/^(?:0|[1-9]\d*)(?:\.\d+)?$/.test(String(amount)) || !Number.isFinite(Number(amount)) || Number(amount) <= 0) {
                throw new Error('Invalid amount');
           }
      }
@@ -259,11 +305,7 @@ export class LoanBrokerTransactionBuilderService {
       */
      private async getMptAssetScale(client: xrpl.Client, asset: any): Promise<number | null> {
           if (!asset?.mpt_issuance_id) return null;
-          try {
-               return await this.mptUtilService.getMptAssetScale(client, asset.mpt_issuance_id);
-          } catch {
-               return 0;
-          }
+          return this.mptUtilService.getMptAssetScale(client, asset.mpt_issuance_id);
      }
 
      private buildAmount(asset: any, amount: string, assetScale?: number | null): any {
@@ -282,8 +324,7 @@ export class LoanBrokerTransactionBuilderService {
                     value: amount,
                };
           } else {
-               // Default to XRP if asset type unknown
-               return xrpl.xrpToDrops(amount);
+               throw new Error('Unable to determine the Loan Broker vault asset type');
           }
      }
 }

@@ -22,6 +22,7 @@ import { MptUtilService } from '../../../../services/mpt/mpt-util/mpt-util.servi
 import { VaultStoreService } from '../../../../services/vault/vault-store/vault-store.service';
 import { WalletManagerService } from '../../../../services/wallets/manager/wallet-manager.service';
 import { XrplDateService } from '../../../../core/xrpl-date.service';
+import { WalletsUtilService } from '../../../../services/wallets/wallets-util/wallets-util.service';
 
 const VAULT_SUMMARY_CONFIG: SummaryTextConfig = {
      itemName: 'vault',
@@ -58,17 +59,11 @@ export class VaultSummaryComponent {
      public readonly vaultStoreService = inject(VaultStoreService);
      private readonly walletManagerService = inject(WalletManagerService);
      private readonly xrplDateService = inject(XrplDateService);
+     public readonly walletsUtilService = inject(WalletsUtilService);
      private readonly nowTick = signal(Date.now());
      private readonly nowTimer = setInterval(() => this.nowTick.set(Date.now()), 1000);
      private readonly destroyRef = inject(DestroyRef);
      private readonly clearNowTimer = this.destroyRef.onDestroy(() => clearInterval(this.nowTimer));
-
-     getDisplayAddress(address: string | null | undefined): string {
-          if (!address) return '';
-          const normalizedAddress = address.toLowerCase();
-          const wallet = this.walletManagerService.wallets().find(item => (item.classicAddress || item.address)?.toLowerCase() === normalizedAddress);
-          return wallet?.name?.trim() || address;
-     }
 
      matchesWalletName(address: string | null | undefined, query: string): boolean {
           if (!address) return false;
@@ -212,12 +207,12 @@ export class VaultSummaryComponent {
                               .toLowerCase()
                               .includes(query) ||
                          owner.toLowerCase().includes(query) ||
-                         this.getDisplayAddress(owner).toLowerCase().includes(query) ||
+                         this.walletsUtilService.getDisplayAddress(owner).toLowerCase().includes(query) ||
                          this.matchesWalletName(owner, query) ||
                          String(vault.issuer ?? '')
                               .toLowerCase()
                               .includes(query) ||
-                         this.getDisplayAddress(vault.issuer).toLowerCase().includes(query) ||
+                         this.walletsUtilService.getDisplayAddress(vault.issuer).toLowerCase().includes(query) ||
                          this.matchesWalletName(vault.issuer, query) ||
                          String(vault.VaultSequence ?? '')
                               .toLowerCase()
@@ -276,8 +271,8 @@ export class VaultSummaryComponent {
                          valB = parseFloat(b.amount || '0');
                          break;
                     case 'owner':
-                         valA = this.getDisplayAddress(this.getOwner(a));
-                         valB = this.getDisplayAddress(this.getOwner(b));
+                         valA = this.walletsUtilService.getDisplayAddress(this.getOwner(a));
+                         valB = this.walletsUtilService.getDisplayAddress(this.getOwner(b));
                          break;
                     case 'sequence':
                          valA = a.VaultSequence || 0;

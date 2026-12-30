@@ -32,6 +32,7 @@ import { CredentialDeleteComponent } from './tab/credential-delete/credential-de
 import { CredentialVerifyComponent } from './tab/credential-verify/credential-verify.component';
 import { CredentialCreateComponent } from './tab/credential-create/credential-create.component';
 import { CredentialAcceptComponent } from './tab/credential-accept/credential-accept.component';
+import { NgIcon } from '@ng-icons/core';
 import { CREDENTIAL_TAB_META, CREDENTIAL_TABS } from './constants/credential.ui';
 import { CredentialActionTypes, CredentialItem, CredentialItemVm, CredentialTxConfig } from './constants/credential.types';
 import { CREDENTIAL_REGEX, CREDENTIAL_TAB } from './constants/credential.constants';
@@ -47,7 +48,7 @@ import { TransactionOptionsSectionComponent } from '../shared/transaction-option
 @Component({
      selector: 'app-credentials',
      standalone: true,
-     imports: [A11yModule, CommonModule, FormsModule, LucideAngularModule, OverlayModule, ButtonTooltipComponent, ValidationErrorsComponent, TransactionPreviewComponent, TransactionOptionsComponent, TransactionOptionsSectionComponent, FieldHelperComponent, ExecutionTimeDisplayComponent, WarningMessageComponent, CredentialDeleteComponent, CredentialVerifyComponent, CredentialCreateComponent, CredentialAcceptComponent],
+     imports: [A11yModule, CommonModule, FormsModule, LucideAngularModule, NgIcon, OverlayModule, ButtonTooltipComponent, ValidationErrorsComponent, TransactionPreviewComponent, TransactionOptionsComponent, TransactionOptionsSectionComponent, FieldHelperComponent, ExecutionTimeDisplayComponent, WarningMessageComponent, CredentialDeleteComponent, CredentialVerifyComponent, CredentialCreateComponent, CredentialAcceptComponent],
      templateUrl: './credentials.component.html',
      changeDetection: ChangeDetectionStrategy.OnPush,
 })

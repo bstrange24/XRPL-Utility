@@ -6,7 +6,7 @@
                <h1>Account Changes workspace</h1>
                <p>Filter and review XRP and issued-asset balance movement for the active wallet.</p>
           </div>
-          <button type="button" class="workspace-page__primary" (click)="onRefresh()" [disabled]="store.loadingInitial() || !walletManager.getSelectedWallet()?.address">{{ store.loadingInitial() ? 'Refreshing…' : 'Refresh History' }}</button>
+          <button type="button" class="workspace-page__primary" (click)="onRefresh()" [disabled]="store.loadingInitial() || !walletManager.getSelectedWallet()?.address" [disabled]="!hasWallets()" [attr.aria-description]="!hasWallets() ? 'Create or select a wallet first.' : null" [title]="!hasWallets() ? 'Create or select a wallet first.' : null">{{ store.loadingInitial() ? 'Refreshing…' : 'Refresh History' }}</button>
      </div>
      <div class="workspace-page__stats">
           <div><span>Loaded Changes</span><strong>{{ loadedCount() }}</strong></div>
@@ -14,7 +14,7 @@
           <div><span>Wallet Balance</span><strong class="workspace-page__small">{{ currentWallet().balance || '0' }} XRP</strong></div>
      </div>
 
-     @if (txUiService.warningMessage) {
+     @if (txUiService.warningMessage && hasWallets()) {
      <app-warning-message [warningMessage]="txUiService.warningMessage"></app-warning-message>
      }
 
@@ -40,9 +40,13 @@
           </div>
      </div>
      } @else {
-     <div class="workspace-page__empty">
+     <div class="workspace-page__empty" [class.workspace-no-wallet]="!hasWallets()">
+          @if (!hasWallets()) { <strong>No wallet configured.</strong><p>Create or select a wallet before continuing.</p> } @else {
+
           <strong>No accounts yet.</strong>
           <p>Generate or select a wallet to view balance changes.</p>
+     
+          }
      </div>
      }
 

@@ -214,35 +214,50 @@
                          <!-- Loan Origination Fee -->
                          <div class="space-y-2">
                               <label class="label-primary">Loan Origination Fee</label>
-                              <div class="paragraph-helper"><p class="text-secondary text-xs">Nominal funds amount paid to the LoanBroker Owner when the Loan is created.</p><app-field-help title="Loan Origination Fee" [items]="['A fixed amount paid to the Loan Broker owner when the loan is created.']" /></div>
+                              <div class="paragraph-helper">
+                                   <p class="text-secondary text-xs">Nominal funds amount paid to the LoanBroker Owner when the Loan is created.</p>
+                                   <app-field-help title="Loan Origination Fee" [items]="['A fixed amount paid to the Loan Broker owner when the loan is created.']" />
+                              </div>
                               <input type="text" inputmode="decimal" class="input-base" [ngModel]="loanOriginationFee" (ngModelChange)="loanOriginationFee = $event" placeholder="e.g. 10" />
                          </div>
 
                          <!-- Loan Service Fee -->
                          <div class="space-y-2">
                               <label class="label-primary">Loan Service Fee</label>
-                              <div class="paragraph-helper"><p class="text-secondary text-xs">Nominal amount paid to the LoanBroker Owner with every Loan payment.</p><app-field-help title="Loan Service Fee" [items]="['A fixed amount added to each scheduled loan payment.']" /></div>
+                              <div class="paragraph-helper">
+                                   <p class="text-secondary text-xs">Nominal amount paid to the LoanBroker Owner with every Loan payment.</p>
+                                   <app-field-help title="Loan Service Fee" [items]="['A fixed amount added to each scheduled loan payment.']" />
+                              </div>
                               <input type="text" inputmode="decimal" class="input-base" [ngModel]="loanServiceFee" (ngModelChange)="loanServiceFee = $event" placeholder="e.g. 1" />
                          </div>
 
                          <!-- Late Payment Fee -->
                          <div class="space-y-2">
                               <label class="label-primary">Late Payment Fee</label>
-                              <div class="paragraph-helper"><p class="text-secondary text-xs">Nominal funds amount paid to the LoanBroker Owner when a payment is late.</p><app-field-help title="Late Payment Fee" [items]="['A fixed fee charged when a scheduled payment becomes late.']" /></div>
+                              <div class="paragraph-helper">
+                                   <p class="text-secondary text-xs">Nominal funds amount paid to the LoanBroker Owner when a payment is late.</p>
+                                   <app-field-help title="Late Payment Fee" [items]="['A fixed fee charged when a scheduled payment becomes late.']" />
+                              </div>
                               <input type="text" inputmode="decimal" class="input-base" [ngModel]="latePaymentFee" (ngModelChange)="latePaymentFee = $event" placeholder="e.g. 5" />
                          </div>
 
                          <!-- Close Payment Fee -->
                          <div class="space-y-2">
                               <label class="label-primary">Close Payment Fee</label>
-                              <div class="paragraph-helper"><p class="text-secondary text-xs">Nominal funds amount paid to the LoanBroker Owner when an early full repayment is made.</p><app-field-help title="Close Payment Fee" [items]="['A fixed fee charged when the loan is fully repaid before the final scheduled payment.']" /></div>
+                              <div class="paragraph-helper">
+                                   <p class="text-secondary text-xs">Nominal funds amount paid to the LoanBroker Owner when an early full repayment is made.</p>
+                                   <app-field-help title="Close Payment Fee" [items]="['A fixed fee charged when the loan is fully repaid before the final scheduled payment.']" />
+                              </div>
                               <input type="text" inputmode="decimal" class="input-base" [ngModel]="closePaymentFee" (ngModelChange)="closePaymentFee = $event" placeholder="e.g. 2" />
                          </div>
 
                          <!-- Overpayment Fee -->
                          <div class="space-y-2">
                               <label class="label-primary">Overpayment Fee (%)</label>
-                              <div class="paragraph-helper"><p class="text-secondary text-xs">Fee charged on overpayments in 1/10th basis points (0-100000 = 0%-100%).</p><app-field-help title="Overpayment Fee" [items]="['The fee rate applies to amounts paid above the scheduled payment.', 'Enter 1/10th basis points from 0 through 100000.']" /></div>
+                              <div class="paragraph-helper">
+                                   <p class="text-secondary text-xs">Fee charged on overpayments in 1/10th basis points (0-100000 = 0%-100%).</p>
+                                   <app-field-help title="Overpayment Fee" [items]="['The fee rate applies to amounts paid above the scheduled payment.', 'Enter 1/10th basis points from 0 through 100000.']" />
+                              </div>
                               <input type="number" class="input-base" [ngModel]="overpaymentFee" (ngModelChange)="overpaymentFee = $event" placeholder="0 - 100000" min="0" max="100000" />
                               @if (overpaymentFee !== null && overpaymentFee > 0) {
                               <p class="text-xs text-gray-500">{{ overpaymentFee / 1000 }}%</p>
@@ -252,7 +267,10 @@
                          <!-- Interest Rate -->
                          <div class="space-y-2">
                               <label class="label-primary">Interest Rate (%)</label>
-                              <div class="paragraph-helper"><p class="text-secondary text-xs">Annualized interest rate in 1/10th basis points (0-100000 = 0%-100%).</p><app-field-help title="Interest Rate" [items]="['The annualized base interest rate for the loan.', 'Enter 1/10th basis points from 0 through 100000.']" /></div>
+                              <div class="paragraph-helper">
+                                   <p class="text-secondary text-xs">Annualized interest rate in 1/10th basis points (0-100000 = 0%-100%).</p>
+                                   <app-field-help title="Interest Rate" [items]="['The annualized base interest rate for the loan.', 'Enter 1/10th basis points from 0 through 100000.']" />
+                              </div>
                               <input type="number" class="input-base" [ngModel]="interestRate" (ngModelChange)="interestRate = $event" placeholder="0 - 100000" min="0" max="100000" />
                               @if (interestRate !== null && interestRate > 0) {
                               <p class="text-xs text-gray-500">{{ interestRate / 1000 }}%</p>
@@ -262,7 +280,10 @@
                          <!-- Late Interest Rate -->
                          <div class="space-y-2">
                               <label class="label-primary">Late Interest Rate (%)</label>
-                              <div class="paragraph-helper"><p class="text-secondary text-xs">Premium added to interest rate for late payments in 1/10th basis points.</p><app-field-help title="Late Interest Rate" [items]="['An additional rate applied after a scheduled payment becomes late.']" /></div>
+                              <div class="paragraph-helper">
+                                   <p class="text-secondary text-xs">Premium added to interest rate for late payments in 1/10th basis points.</p>
+                                   <app-field-help title="Late Interest Rate" [items]="['An additional rate applied after a scheduled payment becomes late.']" />
+                              </div>
                               <input type="number" class="input-base" [ngModel]="lateInterestRate" (ngModelChange)="lateInterestRate = $event" placeholder="0 - 100000" min="0" max="100000" />
                               @if (lateInterestRate !== null && lateInterestRate > 0) {
                               <p class="text-xs text-gray-500">{{ lateInterestRate / 1000 }}%</p>
@@ -272,7 +293,10 @@
                          <!-- Close Interest Rate -->
                          <div class="space-y-2">
                               <label class="label-primary">Close Interest Rate (%)</label>
-                              <div class="paragraph-helper"><p class="text-secondary text-xs">Fee rate charged for repaying the Loan early in 1/10th basis points.</p><app-field-help title="Close Interest Rate" [items]="['A rate applied when the remaining loan is repaid early.']" /></div>
+                              <div class="paragraph-helper">
+                                   <p class="text-secondary text-xs">Fee rate charged for repaying the Loan early in 1/10th basis points.</p>
+                                   <app-field-help title="Close Interest Rate" [items]="['A rate applied when the remaining loan is repaid early.']" />
+                              </div>
                               <input type="number" class="input-base" [ngModel]="closeInterestRate" (ngModelChange)="closeInterestRate = $event" placeholder="0 - 100000" min="0" max="100000" />
                               @if (closeInterestRate !== null && closeInterestRate > 0) {
                               <p class="text-xs text-gray-500">{{ closeInterestRate / 1000 }}%</p>
@@ -282,7 +306,10 @@
                          <!-- Overpayment Interest Rate -->
                          <div class="space-y-2">
                               <label class="label-primary">Overpayment Interest Rate (%)</label>
-                              <div class="paragraph-helper"><p class="text-secondary text-xs">Interest rate charged on over payments in 1/10th basis points.</p><app-field-help title="Overpayment Interest Rate" [items]="['An interest rate applied to overpayment amounts.']" /></div>
+                              <div class="paragraph-helper">
+                                   <p class="text-secondary text-xs">Interest rate charged on over payments in 1/10th basis points.</p>
+                                   <app-field-help title="Overpayment Interest Rate" [items]="['An interest rate applied to overpayment amounts.']" />
+                              </div>
                               <input type="number" class="input-base" [ngModel]="overpaymentInterestRate" (ngModelChange)="overpaymentInterestRate = $event" placeholder="0 - 100000" min="0" max="100000" />
                               @if (overpaymentInterestRate !== null && overpaymentInterestRate > 0) {
                               <p class="text-xs text-gray-500">{{ overpaymentInterestRate / 1000 }}%</p>
@@ -302,14 +329,20 @@
                     <!-- Payment Total -->
                     <div class="space-y-2">
                          <label class="label-primary">Payment Total</label>
-                         <div class="paragraph-helper"><p class="text-secondary text-xs">Total number of payments to be made against the Loan.</p><app-field-help title="Payment Total" [items]="['The scheduled number of payments for the full loan term.']" /></div>
+                         <div class="paragraph-helper">
+                              <p class="text-secondary text-xs">Total number of payments to be made against the Loan.</p>
+                              <app-field-help title="Payment Total" [items]="['The scheduled number of payments for the full loan term.']" />
+                         </div>
                          <input type="number" class="input-base" [ngModel]="paymentTotal" (ngModelChange)="paymentTotal = $event" placeholder="Number of payments" min="1" />
                     </div>
 
                     <!-- Payment Interval -->
                     <div class="space-y-2">
                          <label class="label-primary">Payment Interval (seconds)</label>
-                         <div class="paragraph-helper"><p class="text-secondary text-xs">Number of seconds between Loan payments. Minimum 60 seconds.</p><app-field-help title="Payment Interval" [items]="['Time between scheduled payments, in seconds.', 'The minimum supported interval is 60 seconds.']" /></div>
+                         <div class="paragraph-helper">
+                              <p class="text-secondary text-xs">Number of seconds between Loan payments. Minimum 60 seconds.</p>
+                              <app-field-help title="Payment Interval" [items]="['Time between scheduled payments, in seconds.', 'The minimum supported interval is 60 seconds.']" />
+                         </div>
                          <input type="number" class="input-base" [ngModel]="paymentInterval" (ngModelChange)="paymentInterval = $event" placeholder="e.g. 86400" min="60" />
                          @if (isPaymentIntervalInvalid()) {
                          <p class="text-xs text-red-600">Payment Interval must be at least 60 seconds.</p>
@@ -321,7 +354,10 @@
                     <!-- Grace Period -->
                     <div class="space-y-2">
                          <label class="label-primary">Grace Period (seconds)</label>
-                         <div class="paragraph-helper"><p class="text-secondary text-xs">Number of seconds after Payment Due Date can be Defaulted.</p><app-field-help title="Grace Period" [items]="['Time after the due date before the payment can enter default.', 'The grace period cannot exceed the payment interval.']" /></div>
+                         <div class="paragraph-helper">
+                              <p class="text-secondary text-xs">Number of seconds after Payment Due Date can be Defaulted.</p>
+                              <app-field-help title="Grace Period" [items]="['Time after the due date before the payment can enter default.', 'The grace period cannot exceed the payment interval.']" />
+                         </div>
                          <input type="number" class="input-base" [ngModel]="gracePeriod" (ngModelChange)="gracePeriod = $event" placeholder="e.g. 3600" min="60" />
                          @if (isGracePeriodInvalid()) {
                          <p class="text-xs text-red-600">Grace Period must be at least 60 seconds and cannot exceed the Payment Interval.</p>
@@ -408,7 +444,4 @@
                </div> -->
           </div>
      </div>
-
-     <!-- Summary of validation errors -->
 </div>
-

@@ -114,9 +114,9 @@
                     <div class="mt-2">
                          @if (isAmountInvalid()) {
                          <p class="form-error mt-2">Invalid amount format. Please enter a valid number.</p>
-                         } @if (withdrawAmount && isAmountExceedsBalance()) {
-                         <p class="form-error mt-2">Amount exceeds available First-Loss Capital balance</p>
-                         } @if (!isAmountInvalid() && !isAmountExceedsBalance() && parseFloat(withdrawAmount) > 0) {
+                         } @if (withdrawAmount && (isAmountExceedsBalance() || isAmountExceedsMaximumWithdrawable())) {
+                         <p class="form-error mt-2">Amount exceeds the maximum withdrawable First-Loss Capital.</p>
+                         } @if (!isAmountInvalid() && !isAmountExceedsBalance() && !isAmountExceedsMaximumWithdrawable() && parseFloat(withdrawAmount) > 0) {
                          <p class="text-xs text-green-600">Valid amount</p>
                          }
                     </div>
@@ -157,39 +157,31 @@
                               placeholder="Enter or select destination address"
                          />
                     </div>
-
-                    @if (selectedDestinationItemSafe() && isDestinationCurrentWallet()) {
-                    <p class="text-xs text-gray-500 mt-2">
-                         <ng-icon name="heroInformationCircle" size="14" class="text-gray-400" />
-                         Withdrawing to your own wallet. You can also specify a different destination.
-                    </p>
-                    }
-
                     <app-field-helper title="Destination" [items]="destinationHelperItems" [show]="showDestinationHelper" />
                </div>
 
-               <!-- Destination Tag (Optional) -->
-               <div>
+               <div class="space-y-2">
                     <div class="field-label">
                          <label for="destinationTag" class="label-primary">Destination Tag</label>
                     </div>
-
                     <div class="paragraph-helper">
-                         <p class="text-secondary">Optional tag identifying the reason for the withdrawal to the destination.</p>
-                         <button type="button" (click)="toggleDestinationTagHelper()" class="text-gray-400 hover:text-gray-600 pb-2">
-                              <ng-icon name="heroInformationCircle" size="14" />
-                         </button>
+                         <p class="text-secondary">Optional recipient identifier for a shared destination account.</p>
+                         <app-field-help title="Destination Tag" [items]="destinationTagHelperItems" />
                     </div>
-
-                    <div class="relative">
-                         <input type="number" class="input-base-with-validation" app-focus-border [ngModel]="destinationTag" (ngModelChange)="destinationTag = $event" placeholder="Optional destination tag" min="0" max="4294967295" />
-                    </div>
-
-                    @if (destinationTag && (destinationTag < 0 || destinationTag > 4294967295)) {
-                    <p class="form-error mt-2">Destination Tag must be between 0 and 4294967295</p>
+                    <input
+                         id="destinationTag"
+                         type="number"
+                         class="input-base"
+                         [ngModel]="destinationTag"
+                         (ngModelChange)="destinationTag = $event"
+                         min="0"
+                         max="4294967295"
+                         step="1"
+                         placeholder="e.g. 123456"
+                    />
+                    @if (destinationTag !== null && !isDestinationTagValid()) {
+                    <p class="form-error">Destination Tag must be a whole number between 0 and 4294967295.</p>
                     }
-
-                    <app-field-helper title="Destination Tag" [items]="destinationTagHelperItems" [show]="showDestinationTagHelper" />
                </div>
 
                <!-- Warning Message -->
@@ -211,4 +203,3 @@
           }
      </div>
 </div>
-

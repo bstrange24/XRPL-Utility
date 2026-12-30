@@ -68,6 +68,7 @@
      display: inline-flex;
      align-items: center;
      justify-content: center;
+     gap: 6px;
      padding: 8px 14px;
      background: var(--builder-accent);
      border-color: var(--builder-accent);
@@ -226,6 +227,22 @@ html.dark body .workspace-page .workspace-page__primary:hover {
      background: var(--builder-surface);
 }
 
+.workspace-page__empty.workspace-no-wallet strong {
+     color: #c9760a;
+}
+
+.workspace-page__empty.workspace-no-wallet p {
+     color: #475569;
+}
+
+html.dark .workspace-page__empty.workspace-no-wallet strong {
+     color: #c9760a;
+}
+
+html.dark .workspace-page__empty.workspace-no-wallet p {
+     color: #cbd5e1;
+}
+
 .workspace-page__empty button {
      margin-top: 10px;
 }
@@ -238,6 +255,18 @@ html.dark body .workspace-page .workspace-page__primary:hover {
 
 .workspace-page__quick button {
      text-align: left;
+}
+
+.workspace-page .workspace-page__primary:disabled,
+.workspace-page .workspace-page__quick button:disabled {
+     cursor: not-allowed;
+     opacity: 0.5;
+     filter: saturate(0.65);
+}
+
+.workspace-page .workspace-page__quick button:disabled strong,
+.workspace-page .workspace-page__quick button:disabled small {
+     color: inherit;
 }
 
 .workspace-page__quick strong,
@@ -336,8 +365,13 @@ html.dark body .workspace-page .workspace-page__primary:hover {
 }
 
 @keyframes workspacePulse {
-     from { opacity: 0.55; }
-     to { opacity: 1; }
+     from {
+          opacity: 0.55;
+     }
+
+     to {
+          opacity: 1;
+     }
 }
 
 .workspace-page__overlay {
@@ -409,20 +443,24 @@ html.dark body .workspace-page .workspace-page__primary:hover {
 }
 
 .workspace-page__drawer-close {
-     flex-shrink: 0;
-     padding: 9px 12px;
-     border: 1px solid var(--builder-border-strong);
-     border-radius: var(--builder-radius-sm);
+     width: 34px;
+     height: 34px;
+     flex: none;
+     display: inline-flex;
+     align-items: center;
+     justify-content: center;
+     padding: 0;
+     border: 1px solid var(--builder-border);
+     border-radius: 9px;
      background: var(--builder-surface-muted);
-     color: var(--builder-text);
+     color: var(--builder-text-muted);
      cursor: pointer;
-     white-space: nowrap;
 }
 
 .workspace-page__drawer-close:hover {
-     border-color: var(--builder-accent);
-     background: var(--builder-accent-soft);
-     color: var(--builder-accent-strong);
+     border-color: var(--builder-border-strong);
+     background: var(--builder-surface-hover);
+     color: var(--builder-text);
 }
 
 .workspace-page__drawer-close:disabled {
@@ -470,7 +508,7 @@ html.dark body .workspace-page .workspace-page__primary:hover {
 
 .workspace-shell__columns {
      display: grid;
-     grid-template-columns: minmax(0, 1.85fr) minmax(250px, 1fr);
+     grid-template-columns: minmax(0, 2.05fr) minmax(240px, 1fr);
      gap: 20px;
      align-items: start;
 }
@@ -510,12 +548,12 @@ html.dark .workspace-shell .main-button-section {
      backdrop-filter: blur(8px);
 }
 
-.workspace-shell form > app-transaction-options {
+.workspace-shell form>app-transaction-options {
      display: block;
      margin-top: 12px;
 }
 
-.workspace-shell form:has(.option-toggle-row) > app-transaction-options {
+.workspace-shell form:has(.option-toggle-row)>app-transaction-options {
      margin-top: 0;
 }
 
@@ -544,9 +582,37 @@ html.dark .workspace-shell .main-button-section {
      .workspace-shell .main-button-section {
           grid-template-columns: minmax(0, 1fr) auto;
      }
+
+     .workspace-shell form .paragraph-helper {
+          min-width: 0;
+          max-width: 100%;
+     }
+
+     .workspace-shell form .paragraph-helper>.text-secondary {
+          min-width: 0;
+          flex: 1 1 auto;
+          overflow-wrap: anywhere;
+     }
+
+     .workspace-shell form .paragraph-helper>app-field-help,
+     .workspace-shell form .paragraph-helper>button:has(> ng-icon[name='heroInformationCircle']) {
+          max-width: 14px;
+          flex: 0 0 14px;
+     }
+
+     .workspace-shell form .option-toggle-row>.options {
+          min-width: 0;
+          max-width: 100%;
+     }
+
+     .workspace-shell form .option-toggle-row>.options>.option-toggle-label {
+          min-width: 0;
+          flex: 1 1 auto;
+     }
 }
 
 @media (max-width: 640px) {
+
      .workspace-shell .sign-json-toolbar,
      .workspace-shell .signed-json-toolbar {
           align-items: flex-start;
@@ -829,20 +895,20 @@ html.dark body :is(app-wallet-generate, app-wallet-derive-seed) button.encryptio
      grid-template-columns: repeat(3, minmax(0, 1fr));
 }
 
-.workspace-shell .main-button-section.wallet-generate-actions > button {
+.workspace-shell .main-button-section.wallet-generate-actions>button {
      width: 100%;
 }
 
 @media (min-width: 768px) {
-     .workspace-shell .main-button-section.wallet-generate-actions > button {
-         min-width: 0;
-         min-height: 38px;
-         align-self: stretch;
-         display: inline-flex;
-         align-items: center;
-         justify-content: center;
-         white-space: normal;
-         overflow-wrap: anywhere;
+     .workspace-shell .main-button-section.wallet-generate-actions>button {
+          min-width: 0;
+          min-height: 38px;
+          align-self: stretch;
+          display: inline-flex;
+          align-items: center;
+          justify-content: center;
+          white-space: normal;
+          overflow-wrap: anywhere;
      }
 }
 
@@ -860,11 +926,11 @@ html.dark body :is(app-wallet-generate, app-wallet-derive-seed) button.encryptio
 
 @media (max-width: 767px) {
      .workspace-shell .main-button-section.wallet-generate-actions {
-         grid-template-columns: 1fr;
+          grid-template-columns: 1fr;
      }
 
-     .workspace-shell .main-button-section.wallet-generate-actions > button {
-         grid-column: 1;
+     .workspace-shell .main-button-section.wallet-generate-actions>button {
+          grid-column: 1;
      }
 
 }
@@ -874,7 +940,7 @@ html.dark body :is(app-wallet-generate, app-wallet-derive-seed) button.encryptio
           grid-template-columns: minmax(0, 1fr) !important;
      }
 
-     .workspace-shell .create-mpt-layout > div {
+     .workspace-shell .create-mpt-layout>div {
           grid-column: 1 / -1 !important;
      }
 
@@ -888,7 +954,7 @@ html.dark body :is(app-wallet-generate, app-wallet-derive-seed) button.encryptio
           grid-template-columns: minmax(0, 1fr) !important;
      }
 
-     .workspace-shell .create-nft-layout > div {
+     .workspace-shell .create-nft-layout>div {
           grid-column: 1 / -1 !important;
      }
 
@@ -920,7 +986,7 @@ html.dark body :is(app-wallet-generate, app-wallet-derive-seed) button.encryptio
           width: 100% !important;
      }
 
-     .workspace-shell app-payment-channel-flags > .card-base > .space-y-3 {
+     .workspace-shell app-payment-channel-flags>.card-base>.space-y-3 {
           display: grid;
           grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
           gap: 16px;
@@ -958,6 +1024,14 @@ html.dark body :is(app-wallet-generate, app-wallet-derive-seed) button.encryptio
      border-radius: var(--builder-radius-md);
      background: var(--builder-surface);
      box-shadow: var(--builder-shadow-sm);
+}
+
+app-vault .workspace-shell .transaction-form-redesign__section>.stack {
+     min-width: 0;
+     padding: 22px;
+     border: 1px solid var(--builder-border);
+     border-radius: var(--builder-radius-md);
+     background: var(--builder-surface);
 }
 
 .workspace-shell .transaction-form-redesign__section .card-stack {
@@ -1095,6 +1169,10 @@ html.dark body :is(app-wallet-generate, app-wallet-derive-seed) button.encryptio
      border-top: 1px solid var(--builder-border);
 }
 
+.workspace-shell__facts>div:last-child {
+     padding-bottom: 0;
+}
+
 .workspace-shell__facts dt {
      margin-bottom: 5px;
      color: var(--builder-text-muted);
@@ -1149,7 +1227,7 @@ html.dark body :is(app-wallet-generate, app-wallet-derive-seed) button.encryptio
      display: inline-block;
      padding: 6px 9px;
      border: 1px solid color-mix(in srgb, var(--builder-warning) 35%, transparent);
-     border-radius: 20px;
+     border-radius: 6px;
      background: var(--builder-warning-soft);
      color: var(--builder-warning);
      font-size: 11px;

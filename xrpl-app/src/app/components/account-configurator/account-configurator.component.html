@@ -1,46 +1,141 @@
 <!-- Shared Account Configurator workspace -->
 <section class="workspace-page" aria-label="Account Configurator workspace">
-     <div class="workspace-page__heading"><div><span class="workspace-page__eyebrow">ACCOUNTS / CONFIGURATION</span><h1>Account Configurator workspace</h1><p>Manage account flags, metadata, deposit authorization, multisigning, and regular keys for the active wallet.</p></div><button type="button" class="workspace-page__primary" (click)="openAccountOperation('modifyAccountFlags')">Modify Flags</button></div>
-     <div class="workspace-page__stats"><div><span>Selected Account</span><strong class="workspace-page__small">{{ currentWallet().name || 'No wallet selected' }}</strong></div><div><span>Account Address</span><strong class="workspace-page__small">{{ currentAddress() || 'None selected' }}</strong></div><div><span>Current operation</span><strong class="workspace-page__small">{{ operationTitle() }}</strong></div></div>
-     <div class="workspace-page__section-heading"><h2>Available Account Configuration</h2><span>Actions apply to the active XRPL account</span></div>
-     <div class="workspace-page__grid">
-          <article class="workspace-page__card"><div class="workspace-page__card-top"><span class="workspace-page__symbol">F</span><span class="workspace-page__badge">Account</span></div><h3>Account flags</h3><p class="workspace-page__id">Set or clear account-level flags</p><div class="workspace-page__actions"><button type="button" (click)="openAccountOperation('modifyAccountFlags')">Configure</button></div></article>
-          <article class="workspace-page__card"><div class="workspace-page__card-top"><span class="workspace-page__symbol">D</span><span class="workspace-page__badge">Account</span></div><h3>Deposit authorization</h3><p class="workspace-page__id">Manage approved deposit credentials</p><div class="workspace-page__actions"><button type="button" (click)="openAccountOperation('modifyDepositAuth')">Configure</button></div></article>
-          <article class="workspace-page__card"><div class="workspace-page__card-top"><span class="workspace-page__symbol">M</span><span class="workspace-page__badge">Account</span></div><h3>Metadata</h3><p class="workspace-page__id">Modify account metadata</p><div class="workspace-page__actions"><button type="button" (click)="openAccountOperation('modifyMetaData')">Configure</button></div></article>
+     <div class="workspace-page__heading">
+          <div>
+               <span class="workspace-page__eyebrow">ACCOUNTS / CONFIGURATION</span>
+               <h1>Account Configurator workspace</h1>
+               <p>Manage account flags, metadata, deposit authorization, multisigning, and regular keys for the active wallet.</p>
+          </div>
+          <button type="button" class="workspace-page__primary" (click)="openAccountOperation('modifyAccountFlags')" [disabled]="!hasWallets()" [attr.aria-description]="!hasWallets() ? 'Create or select a wallet first.' : null" [title]="!hasWallets() ? 'Create or select a wallet first.' : null">Modify Flags</button>
      </div>
-     <div class="workspace-page__section-heading"><h2>Quick actions</h2><span>Select an account workflow to open the existing validated form</span></div>
+     <div class="workspace-page__stats">
+          <div><span>Selected Account</span><strong class="workspace-page__small">{{ currentWallet().name || 'No wallet selected' }}</strong></div>
+          <div><span>Account Address</span><strong class="workspace-page__small">{{ currentAddress() || 'None selected' }}</strong></div>
+          <div><span>Current operation</span><strong class="workspace-page__small">{{ operationTitle() }}</strong></div>
+     </div>
+     <!-- <div class="workspace-page__section-heading">
+          <h2>Available Account Configuration</h2>
+          <span>Actions apply to the active XRPL account</span>
+     </div> -->
+     @if (!hasWallets()) {
+     <div class="workspace-page__empty workspace-no-wallet">
+          <strong>No wallet configured.</strong>
+          <p>Create or select a wallet before continuing.</p>
+     </div>
+     }
+     <!-- @else {
+     <div class="workspace-page__grid">
+          <article class="workspace-page__card">
+               <div class="workspace-page__card-top"><span class="workspace-page__symbol">F</span><span class="workspace-page__badge">Account</span></div>
+               <h3>Account flags</h3>
+               <p class="workspace-page__id">Set or clear account-level flags</p>
+               <div class="workspace-page__actions"><button type="button" (click)="openAccountOperation('modifyAccountFlags')">Configure</button></div>
+          </article>
+          <article class="workspace-page__card">
+               <div class="workspace-page__card-top"><span class="workspace-page__symbol">D</span><span class="workspace-page__badge">Account</span></div>
+               <h3>Deposit authorization</h3>
+               <p class="workspace-page__id">Manage approved deposit credentials</p>
+               <div class="workspace-page__actions"><button type="button" (click)="openAccountOperation('modifyDepositAuth')">Configure</button></div>
+          </article>
+          <article class="workspace-page__card">
+               <div class="workspace-page__card-top"><span class="workspace-page__symbol">M</span><span class="workspace-page__badge">Account</span></div>
+               <h3>Metadata</h3>
+               <p class="workspace-page__id">Modify account metadata</p>
+               <div class="workspace-page__actions"><button type="button" (click)="openAccountOperation('modifyMetaData')">Configure</button></div>
+          </article>
+     </div>
+     } -->
+     <div class="workspace-page__section-heading">
+          <h2>Quick actions</h2>
+          <span>Select an account workflow to open the existing validated form</span>
+     </div>
      <div class="workspace-page__quick">
-          <button type="button" (click)="openAccountOperation('modifyAccountFlags')"><strong>Flags</strong><small>Set or clear account flags</small></button>
-          <button type="button" (click)="openAccountOperation('modifyMetaData')"><strong>Metadata</strong><small>Update account metadata</small></button>
-          <button type="button" (click)="openAccountOperation('modifyDepositAuth')"><strong>Deposit Auth</strong><small>Authorize deposits</small></button>
-          <button type="button" (click)="openAccountOperation('modifyMultiSigners')"><strong>Multi-sign</strong><small>Configure signer lists</small></button>
-          <button type="button" (click)="openAccountOperation('modifyRegularKey')"><strong>Regular Key</strong><small>Set or remove a regular key</small></button>
+          <button type="button" (click)="openAccountOperation('modifyAccountFlags')" [disabled]="!hasWallets()" [attr.aria-description]="!hasWallets() ? 'Create or select a wallet first.' : null" [title]="!hasWallets() ? 'Create or select a wallet first.' : null"><strong>Flags</strong><small>Set or clear account flags</small></button>
+          <button type="button" (click)="openAccountOperation('modifyMetaData')" [disabled]="!hasWallets()" [attr.aria-description]="!hasWallets() ? 'Create or select a wallet first.' : null" [title]="!hasWallets() ? 'Create or select a wallet first.' : null"><strong>Metadata</strong><small>Update account metadata</small></button>
+          <button type="button" (click)="openAccountOperation('modifyDepositAuth')" [disabled]="!hasWallets()" [attr.aria-description]="!hasWallets() ? 'Create or select a wallet first.' : null" [title]="!hasWallets() ? 'Create or select a wallet first.' : null"><strong>Deposit Auth</strong><small>Authorize deposits</small></button>
+          <button type="button" (click)="openAccountOperation('modifyMultiSigners')" [disabled]="!hasWallets()" [attr.aria-description]="!hasWallets() ? 'Create or select a wallet first.' : null" [title]="!hasWallets() ? 'Create or select a wallet first.' : null"><strong>Multi-sign</strong><small>Configure signer lists</small></button>
+          <button type="button" (click)="openAccountOperation('modifyRegularKey')" [disabled]="!hasWallets()" [attr.aria-description]="!hasWallets() ? 'Create or select a wallet first.' : null" [title]="!hasWallets() ? 'Create or select a wallet first.' : null"><strong>Regular Key</strong><small>Set or remove a regular key</small></button>
      </div>
 </section>
 @if (accountDrawerOpen()) {
 <div class="workspace-page__overlay" (click)="closeAccountDrawer()">
      <section class="workspace-page__drawer workspace-shell" [cdkTrapFocus]="!txUiService.transactionReviewActive()" [cdkTrapFocusAutoCapture]="true" role="dialog" aria-modal="true" aria-labelledby="account-config-drawer-title" (click)="$event.stopPropagation()" (keydown.escape)="closeAccountDrawer()">
-          <header class="workspace-page__drawer-header workspace-shell__header"><div><span class="workspace-page__eyebrow">ACCOUNTS / CONFIGURATION TRANSACTION</span><h2 id="account-config-drawer-title">{{ operationTitle() }}</h2><p>Configure the account change, then review it before submission.</p><div class="workspace-shell__mobile-summary" aria-label="Account configuration summary"><span>{{ operationTitle() }}</span><span>Complete the workflow</span></div></div><button type="button" class="workspace-page__drawer-close" cdkFocusInitial (click)="closeAccountDrawer()" [disabled]="!isIdle() || txUiService.transactionReviewActive()" aria-label="Close transaction workspace">Close ×</button></header>
-          <div class="workspace-page__drawer-body"><div class="workspace-shell__columns">
-               <div class="workspace-shell__form-column">
-                    @let tab = accountConfiguratorViewModelService.activeTab();
-                    <div class="page-content"><div>
-                         @if (txUiService.warningMessage) { <app-warning-message [warningMessage]="safeWarningMessage()"></app-warning-message> }
-                         <form #theForm="ngForm">
-                              <div class="transaction-form-redesign"><header class="transaction-form-redesign__intro"><span class="transaction-form-redesign__eyebrow">ACCOUNT / {{ operationTitle() | uppercase }}</span><h3>{{ operationTitle() }}</h3><p>{{ operationDescription() }}</p></header><div class="transaction-form-redesign__section">
-                                   @if (tab === 'modifyAccountFlags') { <app-account-flags [canSubmit]="canSubmit()" (performAction)="performAction($event)"></app-account-flags> }
-                                   @else if (tab === 'modifyDepositAuth') { <app-deposit-auth [canSubmit]="canSubmit()" (performAction)="performAction($event)"></app-deposit-auth> }
-                                   @else if (tab === 'modifyMetaData') { <app-account-metadata [canSubmit]="canSubmit()" (performAction)="performAction($event)"></app-account-metadata> }
-                                   @else if (tab === 'modifyMultiSigners') { <app-multi-sign [canSubmit]="canSubmit()" (performAction)="performAction($event)"></app-multi-sign> }
-                                   @else { <app-regular-key [canSubmit]="canSubmit()" (performAction)="performAction($event)"></app-regular-key> }
-                              </div></div>
-                              @if (executionTime()) { <app-execution-time-display [time]="executionTime()"></app-execution-time-display> }
-                              @if (txUiService.txSignal().length > 0 || txUiService.txResultSignal().length > 0) { <app-transaction-preview></app-transaction-preview> }
-                         </form>
-                    </div></div>
+          <header class="workspace-page__drawer-header workspace-shell__header">
+               <div>
+                    <span class="workspace-page__eyebrow">ACCOUNTS / CONFIGURATION TRANSACTION</span>
+                    <h2 id="account-config-drawer-title">{{ operationTitle() }}</h2>
+                    <p>Configure the account change, then review it before submission.</p>
+                    <div class="workspace-shell__mobile-summary" aria-label="Account configuration summary"><span>{{ operationTitle() }}</span><span>Complete the workflow</span></div>
                </div>
-               <aside class="workspace-shell__context" aria-label="Account configuration context"><div class="workspace-shell__context-heading"><span>ACCOUNT CONTEXT</span><h3>Before you submit</h3></div><dl class="workspace-shell__facts"><div><dt>Operation</dt><dd>{{ operationTitle() }}</dd></div><div><dt>Source account</dt><dd class="workspace-shell__mono">{{ currentAddress() || 'No wallet selected' }}</dd></div><div><dt>Wallet</dt><dd>{{ currentWallet().name || 'No wallet selected' }}</dd></div><div><dt>Workflow</dt><dd>Existing account configuration form</dd></div></dl><div class="workspace-shell__guidance"><strong>Review comes next</strong><p>Each account workflow retains its own validation and transaction-review controls.</p></div><div class="workspace-shell__guidance workspace-shell__guidance--caution"><strong>Check before continuing</strong><p>Verify account state, signer lists, keys, metadata, credentials, flags, fees, and any advanced options.</p></div></aside>
-          </div></div>
+               <button type="button" class="workspace-page__drawer-close" cdkFocusInitial (click)="closeAccountDrawer()" [disabled]="!isIdle() || txUiService.transactionReviewActive()" aria-label="Close transaction workspace"><lucide-icon name="x" size="18" aria-hidden="true" /></button>
+          </header>
+          <div class="workspace-page__drawer-body">
+               <div class="workspace-shell__columns">
+                    <div class="workspace-shell__form-column">
+                         @let tab = accountConfiguratorViewModelService.activeTab();
+                         <div class="page-content">
+                              <div>
+                                   @if (txUiService.warningMessage && hasWallets()) { <app-warning-message [warningMessage]="safeWarningMessage()"></app-warning-message> }
+                                   <form #theForm="ngForm">
+                                        <div class="transaction-form-redesign">
+                                             <header class="transaction-form-redesign__intro">
+                                                  <span class="transaction-form-redesign__eyebrow">ACCOUNT / {{ operationTitle() | uppercase }}</span>
+                                                  <h3>{{ operationTitle() }}</h3>
+                                                  <p>{{ operationDescription() }}</p>
+                                             </header>
+                                             <div class="transaction-form-redesign__section">
+                                                  @if (tab === 'modifyAccountFlags') {
+                                                  <app-account-flags [canSubmit]="canSubmit()" (performAction)="performAction($event)"></app-account-flags>
+                                                  } @else if (tab === 'modifyDepositAuth') {
+                                                  <app-deposit-auth [canSubmit]="canSubmit()" (performAction)="performAction($event)"></app-deposit-auth>
+                                                  } @else if (tab === 'modifyMetaData') {
+                                                  <app-account-metadata [canSubmit]="canSubmit()" (performAction)="performAction($event)"></app-account-metadata>
+                                                  } @else if (tab === 'modifyMultiSigners') {
+                                                  <app-multi-sign [canSubmit]="canSubmit()" (performAction)="performAction($event)"></app-multi-sign>
+                                                  } @else {
+                                                  <app-regular-key [canSubmit]="canSubmit()" (performAction)="performAction($event)"></app-regular-key>
+                                                  }
+                                             </div>
+                                        </div>
+                                        @if (executionTime()) { <app-execution-time-display [time]="executionTime()"></app-execution-time-display> } @if (txUiService.txSignal().length > 0 || txUiService.txResultSignal().length > 0) { <app-transaction-preview></app-transaction-preview> }
+                                   </form>
+                              </div>
+                         </div>
+                    </div>
+                    <aside class="workspace-shell__context" aria-label="Account configuration context">
+                         <div class="workspace-shell__context-heading">
+                              <span>ACCOUNT CONTEXT</span>
+                              <h3>Before you submit</h3>
+                         </div>
+                         <dl class="workspace-shell__facts">
+                              <div>
+                                   <dt>Operation</dt>
+                                   <dd>{{ operationTitle() }}</dd>
+                              </div>
+                              <div>
+                                   <dt>Source account</dt>
+                                   <dd class="workspace-shell__mono">{{ walletsUtilService.getDisplayAddress(currentAddress()) || 'No wallet selected' }}</dd>
+                              </div>
+                              <div>
+                                   <dt>Wallet</dt>
+                                   <dd>{{ currentWallet().name || 'No wallet selected' }}</dd>
+                              </div>
+                              <div>
+                                   <dt>Workflow</dt>
+                                   <dd>Existing account configuration form</dd>
+                              </div>
+                         </dl>
+                         <div class="workspace-shell__guidance">
+                              <strong>Review comes next</strong>
+                              <p>Each account workflow retains its own validation and transaction-review controls.</p>
+                         </div>
+                         <div class="workspace-shell__guidance workspace-shell__guidance--caution">
+                              <strong>Check before continuing</strong>
+                              <p>Verify account state, signer lists, keys, metadata, credentials, flags, fees, and any advanced options.</p>
+                         </div>
+                    </aside>
+               </div>
+          </div>
      </section>
 </div>
 }

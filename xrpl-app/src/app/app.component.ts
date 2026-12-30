@@ -317,7 +317,9 @@ export class AppComponent extends WalletDestinationBase implements OnInit {
           if (button.closest('.transaction-review-dialog')) return;
 
           const actionContainer = button.closest('.main-button-section, .workflow-actions, .metadata-actions, .minter-actions, .change-summary, .button-row');
-          const primaryAction = button.matches('.btn-primary, .btn-green, .btn-red, .btn-blue, .btn-amber');
+          const primaryAction =
+               button.matches('.btn-primary, .btn-green, .btn-red, .btn-blue, .btn-amber') ||
+               (button.classList.contains('btn-purple') && /^Accept Credential$/i.test((button.textContent || '').replace(/\s+/g, ' ').trim()));
           const legacyAction = Boolean(button.closest('.button-row') && !/clear|reset|back|close/i.test(button.textContent || ''));
           if (!actionContainer || (!primaryAction && !legacyAction)) return;
           if (button.disabled || button.getAttribute('aria-disabled') === 'true') return;
@@ -373,7 +375,7 @@ export class AppComponent extends WalletDestinationBase implements OnInit {
 
                fields.push({
                     label: `Credential ${index + 1}`,
-                    value: `Issuer: ${issuer} Â· Type: ${credentialType}`,
+                    value: `Issuer: ${issuer} · Type: ${credentialType}`,
                });
           });
 
@@ -1327,7 +1329,7 @@ export class AppComponent extends WalletDestinationBase implements OnInit {
           const config = configs[key];
           if (config) {
                return [
-                    { title: `${tabLabel} â€” Execution Steps`, body: `Complete this workflow on the ${pageLabel} page with the selected account.` },
+                    { title: `${tabLabel} — Execution Steps`, body: `Complete this workflow on the ${pageLabel} page with the selected account.` },
                     { title: 'Step One: Configure the operation', body: config.configure },
                     { title: 'Step Two: Review transaction details', body: config.review },
                     { title: 'Step Three: Submit or simulate', body: config.submit },
@@ -1389,7 +1391,7 @@ export class AppComponent extends WalletDestinationBase implements OnInit {
           const routeConfig = routeDefaults[route];
           if (routeConfig) {
                return [
-                    { title: `${tabLabel || pageLabel} â€” Execution Steps`, body: `Complete this workflow on the ${pageLabel} page with the selected account.` },
+                    { title: `${tabLabel || pageLabel} — Execution Steps`, body: `Complete this workflow on the ${pageLabel} page with the selected account.` },
                     { title: 'Step One: Configure the operation', body: routeConfig.configure },
                     { title: 'Step Two: Review transaction details', body: routeConfig.review },
                     { title: 'Step Three: Submit or complete the action', body: routeConfig.submit },
@@ -1457,7 +1459,7 @@ export class AppComponent extends WalletDestinationBase implements OnInit {
           const tabRouteConfig = routeTabDefaults[route];
           if (tabRouteConfig) {
                return [
-                    { title: `${tabLabel} â€” Execution Steps`, body: `Complete this workflow on the ${pageLabel} page with the selected account.` },
+                    { title: `${tabLabel} — Execution Steps`, body: `Complete this workflow on the ${pageLabel} page with the selected account.` },
                     { title: 'Step One: Configure the operation', body: tabRouteConfig.configure },
                     { title: 'Step Two: Review transaction details', body: tabRouteConfig.review },
                     { title: 'Step Three: Submit or complete the action', body: tabRouteConfig.submit },
@@ -1466,7 +1468,7 @@ export class AppComponent extends WalletDestinationBase implements OnInit {
           }
 
           return [
-               { title: `${tabLabel} â€” Execution Steps`, body: `Complete this workflow on the ${pageLabel} page with the selected account.` },
+               { title: `${tabLabel} — Execution Steps`, body: `Complete this workflow on the ${pageLabel} page with the selected account.` },
                { title: 'Step One: Configure the operation', body: `Select the ${tabLabel} tab and enter all required fields shown for this operation. Confirm the selected wallet is the account that will submit or authorize the transaction.` },
                { title: 'Step Two: Review transaction details', body: `Review the ${tabLabel} preview. Confirm account addresses, asset or object identifiers, amounts, flags, expiration values, fees, and any destination or signer fields.` },
                { title: 'Step Three: Submit or simulate', body: `Enable Simulate to test ${tabLabel}, review the response, then select the page action button when ready to submit. A multi-sign or sponsored flow may require additional signatures.` },

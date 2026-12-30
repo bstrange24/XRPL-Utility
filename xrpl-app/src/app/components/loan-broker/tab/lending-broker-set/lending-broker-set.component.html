@@ -48,7 +48,7 @@
                          <div>
                               <label class="label-primary">Management Fee Rate (%)</label>
                               <div class="paragraph-helper">
-                                   <p class="text-secondary text-xs">1/10th basis point fee (0-10000 = 1%-10%)</p>
+                                   <p class="text-secondary text-xs">1/10th basis point fee (0-10000 = 0%-10%)</p>
                                    <app-field-help title="Management Fee Rate" [items]="['The rate is stored in 1/10th basis points.', 'A value from 0 to 10000 maps to 0% through 10%.']" />
                               </div>
                               <input type="number" class="input-base" [ngModel]="managementFeeRate" (ngModelChange)="managementFeeRate = $event" placeholder="0 - 10000" min="0" max="10000" />
@@ -69,7 +69,7 @@
                               <input type="text" inputmode="decimal" class="input-base" [ngModel]="debtMaximum" (ngModelChange)="debtMaximum = $event" placeholder="e.g. 100000" />
                          </div>
                          @if (debtMaximum && isDebtMaximumInvalid()) {
-                         <p class="text-xs text-red-600">Debt Maximum must be a non-negative value</p>
+                         <p class="text-xs text-red-600">Debt Maximum must be a non-negative base-unit value (whole units for XRP or MPT).</p>
                          }
                     </div>
                </div>

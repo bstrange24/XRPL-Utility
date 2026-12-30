@@ -461,7 +461,7 @@ describe('AccountChangesTableComponent', () => {
           });
      });
 
-     describe('template rendering â€” rows', () => {
+     describe('template rendering — rows', () => {
           it('should render one .balance-change-row per filtered balance change', () => {
                fixture.detectChanges();
                // Note: cdk-virtual-scroll only renders visible rows, so assert at least the first row exists
@@ -485,7 +485,7 @@ describe('AccountChangesTableComponent', () => {
                const link: HTMLAnchorElement = txCell.querySelector('a')!;
                expect(link.textContent).toContain('hash1234');
                expect(link.textContent).toContain('12345678');
-               expect(link.textContent).toContain('â€¦');
+               expect(link.textContent).toContain('…');
           });
 
           it('should build the explorer href from explorerUrl + tx/ + hash', () => {
@@ -581,7 +581,7 @@ describe('AccountChangesTableComponent', () => {
                fixture.detectChanges();
 
                const feeCell: HTMLElement = fixture.nativeElement.querySelector('.balance-change-fee');
-               expect(feeCell.textContent?.trim()).toBe('â€”');
+               expect(feeCell.textContent?.trim()).toBe('—');
           });
 
           it('should render the counterparty cell', () => {
@@ -597,7 +597,7 @@ describe('AccountChangesTableComponent', () => {
           });
      });
 
-     describe('template rendering â€” loading more', () => {
+     describe('template rendering — loading more', () => {
           it('should render the loading-more indicator when loadingMore is true', () => {
                store.loadingMore.set(true);
                fixture.detectChanges();
@@ -622,7 +622,7 @@ describe('AccountChangesTableComponent', () => {
           });
      });
 
-     describe('template rendering â€” empty state', () => {
+     describe('template rendering — empty state', () => {
           it('should render the empty state when no changes and not loading initially', () => {
                store.loadingInitial.set(false);
                viewModel.filteredBalanceChanges.set([]);
@@ -658,7 +658,7 @@ describe('AccountChangesTableComponent', () => {
           });
      });
 
-     describe('template rendering â€” end of history', () => {
+     describe('template rendering — end of history', () => {
           it('should render the end-of-history indicator when all conditions are met', () => {
                // Arrange: endReached true, not loading, no more data, changes exist
                store.loadingInitial.set(false);
@@ -748,7 +748,7 @@ describe('AccountChangesTableComponent', () => {
           });
      });
 
-     describe('template rendering â€” header', () => {
+     describe('template rendering — header', () => {
           it('should render the sticky header with expected column labels', () => {
                fixture.detectChanges();
                const header: HTMLElement = fixture.nativeElement.querySelector('.account-changes-table-heading');
@@ -770,7 +770,7 @@ describe('AccountChangesTableComponent', () => {
           });
      });
 
-     describe('template rendering â€” virtual scroll viewport', () => {
+     describe('template rendering — virtual scroll viewport', () => {
           it('should render a cdk-virtual-scroll-viewport', () => {
                fixture.detectChanges();
                const vp = fixture.nativeElement.querySelector('cdk-virtual-scroll-viewport');
@@ -845,7 +845,7 @@ describe('AccountChangesTableComponent', () => {
           });
      });
 
-     describe('Edge cases â€” additional', () => {
+     describe('Edge cases — additional', () => {
           it('should handle a change with zero amount', () => {
                viewModel.filteredBalanceChanges.set([{ ...mockBalanceChanges[0], change: 0 }]);
                fixture.detectChanges();
@@ -904,7 +904,7 @@ describe('AccountChangesTableComponent', () => {
           });
      });
 
-     describe('onScroll â€” threshold behavior', () => {
+     describe('onScroll — threshold behavior', () => {
           it('should emit when scrollTop + clientHeight >= scrollHeight - threshold', () => {
                const event = {
                     target: { scrollHeight: 1000, scrollTop: 780, clientHeight: 200 },

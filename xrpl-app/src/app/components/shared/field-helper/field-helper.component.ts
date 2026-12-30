@@ -87,11 +87,17 @@ export class FieldHelperComponent {
           const anchorRect = anchor.getBoundingClientRect();
           const viewportPadding = 12;
           const gap = 8;
-          const isMobile = window.matchMedia('(max-width: 767px)').matches;
-          const containerRect = isMobile ? anchor.closest('.card-section')?.getBoundingClientRect() ?? null : null;
+          const isMobile = window.matchMedia('(max-width: 820px)').matches;
+          const containerRect = isMobile
+               ? anchor.closest('form')?.getBoundingClientRect() ?? anchor.closest('.card-section')?.getBoundingClientRect() ?? null
+               : null;
           const horizontalMin = containerRect ? Math.max(viewportPadding, containerRect.left + viewportPadding) : viewportPadding;
           const horizontalMax = containerRect ? Math.min(window.innerWidth - viewportPadding, containerRect.right - viewportPadding) : window.innerWidth - viewportPadding;
+          const verticalMin = containerRect ? Math.max(viewportPadding, containerRect.top + viewportPadding) : viewportPadding;
+          const verticalMax = containerRect ? Math.min(window.innerHeight - viewportPadding, containerRect.bottom - viewportPadding) : window.innerHeight - viewportPadding;
           popover.style.maxWidth = `${Math.max(0, horizontalMax - horizontalMin)}px`;
+          popover.style.maxHeight = containerRect ? `${Math.max(0, verticalMax - verticalMin)}px` : '';
+          popover.style.overflowY = containerRect ? 'auto' : '';
 
           const width = Math.min(popover.offsetWidth, horizontalMax - horizontalMin);
           const height = popover.offsetHeight;
@@ -101,10 +107,10 @@ export class FieldHelperComponent {
                Math.max(anchorCenter - preferredArrowCenter, horizontalMin),
                horizontalMax - width
           );
-          const placeAbove = anchorRect.bottom + gap + height > window.innerHeight - viewportPadding;
+          const placeAbove = anchorRect.bottom + gap + height > verticalMax;
           const top = placeAbove
-               ? Math.max(viewportPadding, anchorRect.top - height - gap)
-               : Math.min(window.innerHeight - height - viewportPadding, anchorRect.bottom + gap);
+               ? Math.max(verticalMin, anchorRect.top - height - gap)
+               : Math.min(verticalMax - height, anchorRect.bottom + gap);
 
           this.popupPosition.set({
                top,

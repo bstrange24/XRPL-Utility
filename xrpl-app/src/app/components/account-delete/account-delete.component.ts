@@ -41,11 +41,12 @@ import { ButtonTooltipComponent } from '../shared/button-tooltip/button-tooltip.
 import { ValidationErrorsComponent } from '../shared/validation-errors/validation-errors.component';
 import { FieldHelperComponent } from '../shared/field-helper/field-helper.component';
 import { TransactionOptionsSectionComponent } from '../shared/transaction-options-section/transaction-options-section.component';
+import { NgIcon } from '@ng-icons/core';
 
 @Component({
      selector: 'app-account-delete',
      standalone: true,
-     imports: [A11yModule, CommonModule, FormsModule, LucideAngularModule, OverlayModule, TransactionPreviewComponent, RouterModule, ExecutionTimeDisplayComponent, WarningMessageComponent, AccountDeleteFormComponent, TransactionOptionsComponent, TransactionOptionsSectionComponent, FieldHelperComponent, ButtonTooltipComponent, ValidationErrorsComponent],
+     imports: [A11yModule, CommonModule, FormsModule, LucideAngularModule, NgIcon, OverlayModule, TransactionPreviewComponent, RouterModule, ExecutionTimeDisplayComponent, WarningMessageComponent, AccountDeleteFormComponent, TransactionOptionsComponent, TransactionOptionsSectionComponent, FieldHelperComponent, ButtonTooltipComponent, ValidationErrorsComponent],
      templateUrl: './account-delete.component.html',
      changeDetection: ChangeDetectionStrategy.OnPush,
 })

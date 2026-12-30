@@ -14,6 +14,7 @@ import { AmmTransactionViewModelService } from '../../../../services/amm/amm-tra
 import { WalletManagerService } from '../../../../services/wallets/manager/wallet-manager.service';
 import { XrplCacheService } from '../../../../services/xrpl-cache/xrpl-cache.service';
 import { XrplService } from '../../../../services/xrpl-services/xrpl.service';
+import { WalletsUtilService } from '../../../../services/wallets/wallets-util/wallets-util.service';
 
 type SortKey = 'asset1' | 'asset2' | 'totalLiquidity' | 'lpTokens' | 'tradingFee' | 'userShare';
 type QuickFilter = 'all' | 'myPools' | 'highLiquidity' | 'lowFee';
@@ -51,6 +52,7 @@ export class AmmSummaryComponent {
      public readonly txUiService = inject(TransactionUiService);
      public readonly copyUtilService = inject(CopyUtilService);
      public readonly walletManagerService = inject(WalletManagerService);
+     public readonly walletsUtilService = inject(WalletsUtilService);
      public readonly xrplCacheService = inject(XrplCacheService);
      public readonly xrplService = inject(XrplService);
 
@@ -112,14 +114,6 @@ export class AmmSummaryComponent {
           };
      });
 
-     // Filtered and Sorted Pools
-     getDisplayAddress(address: string | null | undefined): string {
-          if (!address) return '';
-          const normalizedAddress = address.toLowerCase();
-          const wallet = this.walletManagerService.wallets().find(item => (item.classicAddress || item.address)?.toLowerCase() === normalizedAddress);
-          return wallet?.name?.trim() || address;
-     }
-
      matchesWalletName(address: string | null | undefined, query: string): boolean {
           if (!address) return false;
           const normalizedAddress = address.toLowerCase();
@@ -146,7 +140,7 @@ export class AmmSummaryComponent {
                          String(pool.poolAccount ?? '')
                               .toLowerCase()
                               .includes(query) ||
-                         this.getDisplayAddress(pool.poolAccount).toLowerCase().includes(query) ||
+                         this.walletsUtilService.getDisplayAddress(pool.poolAccount).toLowerCase().includes(query) ||
                          this.matchesWalletName(pool.poolAccount, query) ||
                          String(pool.asset1 ?? '')
                               .toLowerCase()
@@ -157,7 +151,7 @@ export class AmmSummaryComponent {
                          String(pool.auctionSlot?.account ?? '')
                               .toLowerCase()
                               .includes(query) ||
-                         this.getDisplayAddress(pool.auctionSlot?.account).toLowerCase().includes(query) ||
+                         this.walletsUtilService.getDisplayAddress(pool.auctionSlot?.account).toLowerCase().includes(query) ||
                          this.matchesWalletName(pool.auctionSlot?.account, query)
                );
           }

@@ -33,13 +33,6 @@ export class VaultUtilService {
      private readonly xrplCache = inject(XrplCacheService);
      public readonly xrplDateService = inject(XrplDateService);
 
-     getDisplayAddress(address: string | null | undefined): string {
-          if (!address) return '';
-          const normalizedAddress = address.toLowerCase();
-          const wallet = this.walletManagerService.wallets().find(item =>
-               (item.classicAddress || item.address)?.toLowerCase() === normalizedAddress);
-          return wallet?.name?.trim() || address;
-     }
      public readonly currencyStoreService = inject(CurrencyStoreService);
      public readonly logService = inject(LogServiceService);
      public readonly vaultStoreService = inject(VaultStoreService);
@@ -66,7 +59,8 @@ export class VaultUtilService {
                }
           } else {
                const redemptionDate = ledgerVault.RedemptionDate ?? ledgerVault.redemptionDate;
-               if (redemptionDate !== undefined && redemptionDate !== null && nowRipple < Number(redemptionDate)) {
+               const subscriptionDate = ledgerVault.SubscriptionDate ?? ledgerVault.subscriptionDate;
+               if (subscriptionDate !== undefined && redemptionDate !== undefined && nowRipple >= Number(subscriptionDate) && nowRipple < Number(redemptionDate)) {
                     const date = new Date((Number(redemptionDate) + rippleEpochOffset) * 1000).toLocaleString();
                     return `Withdrawals are not available until the Redemption Date (${date}).`;
                }
@@ -577,30 +571,31 @@ export class VaultUtilService {
                     icon: 'layers',
                     badge: maximumAmount,
                     badgeTone: 'blue',
-                    detailFields: detailMode === 'clawback'
-                         ? [
-                              { label: 'Vault ID', value: vaultId },
-                              { label: 'Vault Owner', value: owner },
-                              { label: 'Total Assets', value: totalAssets },
-                              { label: 'Asset Details', value: assetDetails },
-                         ]
-                         : detailMode === 'modify'
-                         ? [
-                              { label: 'Vault ID', value: vaultId },
-                              { label: 'Owner', value: owner },
-                              { label: 'Current Amount', value: currentAmount },
-                              { label: 'Asset Type', value: assetType },
-                              { label: 'Total Assets', value: totalAssets },
-                              { label: 'Available Balance', value: availableBalance },
-                              { label: 'Maximum Capacity', value: maximumAmount },
-                         ]
-                         : [
-                              { label: 'Vault ID', value: vaultId },
-                              { label: 'Vault Owner', value: owner },
-                              { label: 'Maximum Asset Amount', value: maximumAmount },
-                              { label: 'Withdrawal Policy', value: withdrawalPolicyName },
-                              { label: 'Flags', value: flags },
-                         ],
+                    detailFields:
+                         detailMode === 'clawback'
+                              ? [
+                                     { label: 'Vault ID', value: vaultId },
+                                     { label: 'Vault Owner', value: owner },
+                                     { label: 'Total Assets', value: totalAssets },
+                                     { label: 'Asset Details', value: assetDetails },
+                                ]
+                              : detailMode === 'modify'
+                                ? [
+                                       { label: 'Vault ID', value: vaultId },
+                                       { label: 'Owner', value: owner },
+                                       { label: 'Current Amount', value: currentAmount },
+                                       { label: 'Asset Type', value: assetType },
+                                       { label: 'Total Assets', value: totalAssets },
+                                       { label: 'Available Balance', value: availableBalance },
+                                       { label: 'Maximum Capacity', value: maximumAmount },
+                                  ]
+                                : [
+                                       { label: 'Vault ID', value: vaultId },
+                                       { label: 'Vault Owner', value: owner },
+                                       { label: 'Maximum Asset Amount', value: maximumAmount },
+                                       { label: 'Withdrawal Policy', value: withdrawalPolicyName },
+                                       { label: 'Flags', value: flags },
+                                  ],
                };
           });
      }

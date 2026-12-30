@@ -5,7 +5,7 @@
                <h1>Loan workspace</h1>
                <p>Explore your Loans and choose an operation to open the transaction workspace.</p>
           </div>
-          <button type="button" class="workspace-page__primary" (click)="openLoanOperation('createLoan')">+ Create Loan</button>
+          <button type="button" class="workspace-page__primary" (click)="openLoanOperation('createLoan')" [disabled]="!hasWallets()" [attr.aria-description]="!hasWallets() ? 'Create or select a wallet first.' : null" [title]="!hasWallets() ? 'Create or select a wallet first.' : null"><lucide-icon name="plus" size="15"></lucide-icon> Create Loan</button>
      </div>
      <div class="workspace-page__stats">
           <div><span>Discovered Loans</span><strong>{{ loanStoreService.existingLoans().length }}</strong></div>
@@ -33,10 +33,13 @@
           }
      </div>
      } @else {
-     <div class="workspace-page__empty">
-          <strong>No Loans found for the current account.</strong>
+     <div class="workspace-page__empty" [class.workspace-no-wallet]="!hasWallets()">
+          @if (!hasWallets()) { <strong>No wallet configured.</strong><p>Create or select a wallet before continuing.</p> } @else {
+<strong>No Loans found for the current account.</strong>
           <p>Create a Loan, or switch to an account with Loan objects.</p>
           <button type="button" (click)="openLoanOperation('createLoan')">Create a Loan</button>
+     
+          }
      </div>
      }
      <div class="workspace-page__section-heading">
@@ -44,12 +47,12 @@
           <span>Select an operation to open the existing validated form</span>
      </div>
      <div class="workspace-page__quick">
-          <button type="button" (click)="openLoanOperation('createLoan')"><strong>Create</strong><small>Start a new Loan</small></button>
-          <button type="button" (click)="openLoanOperation('payLoan')"><strong>Pay</strong><small>Make a payment</small></button>
-          <button type="button" (click)="openLoanOperation('defaultLoan')"><strong>Default</strong><small>Mark as defaulted</small></button>
-          <button type="button" (click)="openLoanOperation('impairLoan')"><strong>Impair</strong><small>Pause normal treatment</small></button>
-          <button type="button" (click)="openLoanOperation('unimpairLoan')"><strong>Unimpair</strong><small>Restore Loan status</small></button>
-          <button type="button" (click)="openLoanOperation('deleteLoan')"><strong>Delete</strong><small>Close a Loan</small></button>
+          <button type="button" (click)="openLoanOperation('createLoan')" [disabled]="!hasWallets()" [attr.aria-description]="!hasWallets() ? 'Create or select a wallet first.' : null" [title]="!hasWallets() ? 'Create or select a wallet first.' : null"><strong>Create</strong><small>Start a new Loan</small></button>
+          <button type="button" (click)="openLoanOperation('payLoan')" [disabled]="!hasWallets()" [attr.aria-description]="!hasWallets() ? 'Create or select a wallet first.' : null" [title]="!hasWallets() ? 'Create or select a wallet first.' : null"><strong>Pay</strong><small>Make a payment</small></button>
+          <button type="button" (click)="openLoanOperation('defaultLoan')" [disabled]="!hasWallets()" [attr.aria-description]="!hasWallets() ? 'Create or select a wallet first.' : null" [title]="!hasWallets() ? 'Create or select a wallet first.' : null"><strong>Default</strong><small>Mark as defaulted</small></button>
+          <button type="button" (click)="openLoanOperation('impairLoan')" [disabled]="!hasWallets()" [attr.aria-description]="!hasWallets() ? 'Create or select a wallet first.' : null" [title]="!hasWallets() ? 'Create or select a wallet first.' : null"><strong>Impair</strong><small>Pause normal treatment</small></button>
+          <button type="button" (click)="openLoanOperation('unimpairLoan')" [disabled]="!hasWallets()" [attr.aria-description]="!hasWallets() ? 'Create or select a wallet first.' : null" [title]="!hasWallets() ? 'Create or select a wallet first.' : null"><strong>Unimpair</strong><small>Restore Loan status</small></button>
+          <button type="button" (click)="openLoanOperation('deleteLoan')" [disabled]="!hasWallets()" [attr.aria-description]="!hasWallets() ? 'Create or select a wallet first.' : null" [title]="!hasWallets() ? 'Create or select a wallet first.' : null"><strong>Delete</strong><small>Close a Loan</small></button>
      </div>
 </section>
 @if (loanDrawerOpen()) {
@@ -65,7 +68,7 @@
                          <span [class.workspace-shell__status--ready]="canPerformAction()">{{ canPerformAction() ? 'Ready to review' : 'Complete required fields' }}</span>
                     </div>
                </div>
-               <button type="button" class="workspace-page__drawer-close" cdkFocusInitial (click)="closeLoanDrawer()" [disabled]="!isIdle() || txUiService.transactionReviewActive()" aria-label="Close transaction workspace">Close ×</button>
+               <button type="button" class="workspace-page__drawer-close" cdkFocusInitial (click)="closeLoanDrawer()" [disabled]="!isIdle() || txUiService.transactionReviewActive()" aria-label="Close transaction workspace"><lucide-icon name="x" size="18" aria-hidden="true" /></button>
           </header>
           <div class="workspace-page__drawer-body">
                <div class="workspace-shell__columns">
@@ -73,7 +76,7 @@
                          @let tab = loanViewModelService.activeTab();
                          <div class="page-content">
                               <div>
-                                   @if (txUiService.warningMessage) {
+                                   @if (txUiService.warningMessage && hasWallets()) {
                                    <app-warning-message [warningMessage]="safeWarningMessage()"></app-warning-message>
                                    }
                                    <form #theForm="ngForm">
@@ -119,9 +122,9 @@
                                              <div class="options">
                                                   <div class="option-toggle-label">
                                                        <lucide-icon name="sliders-horizontal" [size]="18" class="option-toggle-icon" />
-                                                       <button type="button" class="text-sm font-medium text-emerald-600 hover:text-emerald-700" (click)="txUiService.toggleOptions(!txUiService.wantsOptions())">Include option fields in transaction</button>
+                                                       <button type="button" class="text-sm font-medium text-emerald-600 hover:text-emerald-700" (click)="txUiService.toggleOptions(!txUiService.wantsOptions())">Include optional fields in transaction</button>
                                                   </div>
-                                                  <button type="button" (click)="toggleOptionalFieldsHelper()" class="text-gray-400 hover:text-gray-600" title="Include option fields in transaction">
+                                                  <button type="button" (click)="toggleOptionalFieldsHelper()" class="text-gray-400 hover:text-gray-600" title="Include optional fields in transaction">
                                                        <ng-icon name="heroInformationCircle" size="14"></ng-icon>
                                                   </button>
                                              </div>
@@ -167,7 +170,7 @@
                          <div class="workspace-shell__context-heading"><span>TRANSACTION CONTEXT</span><h3>Before you submit</h3></div>
                          <dl class="workspace-shell__facts">
                               <div><dt>Operation</dt><dd>{{ operationTitle() }}</dd></div>
-                              <div><dt>Source account</dt><dd class="workspace-shell__mono">{{ currentAddress() || 'No wallet selected' }}</dd></div>
+                              <div><dt>Source account</dt><dd class="workspace-shell__mono">{{ walletsUtilService.getDisplayAddress(currentAddress()) || 'No wallet selected' }}</dd></div>
                               @if (activeTab !== 'createLoan') {
                               <div><dt>Selected Loan</dt><dd class="workspace-shell__mono">{{ loanStoreService.selectedLoanId() || 'Select a Loan in the form' }}</dd></div>
                               }

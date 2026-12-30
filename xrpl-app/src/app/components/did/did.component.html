@@ -6,7 +6,7 @@
                <h1>DID workspace</h1>
                <p>Set, update, and remove decentralized identity data associated with the active XRPL account.</p>
           </div>
-          <button type="button" class="workspace-page__primary" (click)="openDidOperation('setDid')">+ {{ hasNoExistingDid() ? 'Set DID' : 'Update DID' }}</button>
+          <button type="button" class="workspace-page__primary" (click)="openDidOperation('setDid')" [disabled]="!hasWallets()" [attr.aria-description]="!hasWallets() ? 'Create or select a wallet first.' : null" [title]="!hasWallets() ? 'Create or select a wallet first.' : null"><lucide-icon name="plus" size="15"></lucide-icon> {{ hasNoExistingDid() ? 'Set DID' : 'Update DID' }}</button>
      </div>
      <div class="workspace-page__stats">
           <div><span>Existing DID</span><strong>{{ didStoreService.existingDid().length ? '1' : '0' }}</strong></div>
@@ -22,16 +22,19 @@
           <article class="workspace-page__card">
                <div class="workspace-page__card-top"><span class="workspace-page__symbol">D</span><span class="workspace-page__badge">DID object</span></div>
                <h3>DID Document</h3>
-               <p class="workspace-page__id">{{ currentAddress() || 'Selected account' }}</p>
+               <p class="workspace-page__id">{{ walletsUtilService.getDisplayAddress(currentAddress()) || 'Selected account' }}</p>
                <div class="workspace-page__actions"><button type="button" (click)="openDidOperation('setDid')">Update</button><button type="button" (click)="openDidOperation('deleteDid')">Delete</button></div>
                <p class="workspace-page__hint">Opens the transaction workspace for the active DID.</p>
           </article>
      </div>
      } @else {
-     <div class="workspace-page__empty">
-          <strong>No DID found for the current account.</strong>
+     <div class="workspace-page__empty" [class.workspace-no-wallet]="!hasWallets()">
+          @if (!hasWallets()) { <strong>No wallet configured.</strong><p>Create or select a wallet before continuing.</p> } @else {
+<strong>No DID found for the current account.</strong>
           <p>Publish DID document, URI, or custom data for this account.</p>
           <button type="button" (click)="openDidOperation('setDid')">Set a DID</button>
+     
+          }
      </div>
      }
      <div class="workspace-page__section-heading">
@@ -39,7 +42,7 @@
           <span>Select an operation to open the existing validated form</span>
      </div>
      <div class="workspace-page__quick">
-          <button type="button" (click)="openDidOperation('setDid')"><strong>{{ hasNoExistingDid() ? 'Set DID' : 'Update DID' }}</strong><small>Publish DID fields</small></button><button type="button" (click)="openDidOperation('deleteDid')"><strong>Delete DID</strong><small>Remove the DID object</small></button>
+          <button type="button" (click)="openDidOperation('setDid')" [disabled]="!hasWallets()" [attr.aria-description]="!hasWallets() ? 'Create or select a wallet first.' : null" [title]="!hasWallets() ? 'Create or select a wallet first.' : null"><strong>{{ hasNoExistingDid() ? 'Set DID' : 'Update DID' }}</strong><small>Publish DID fields</small></button><button type="button" (click)="openDidOperation('deleteDid')" [disabled]="!hasWallets()" [attr.aria-description]="!hasWallets() ? 'Create or select a wallet first.' : null" [title]="!hasWallets() ? 'Create or select a wallet first.' : null"><strong>Delete DID</strong><small>Remove the DID object</small></button>
      </div>
 </section>
 @if (didDrawerOpen()) {
@@ -52,7 +55,7 @@
                     <p>Configure the transaction, then review it before submission.</p>
                     <div class="workspace-shell__mobile-summary" aria-label="Transaction summary"><span>{{ operationTitle() }}</span><span [class.workspace-shell__status--ready]="canPerformAction()">{{ canPerformAction() ? 'Ready to review' : 'Complete required fields' }}</span></div>
                </div>
-               <button type="button" class="workspace-page__drawer-close" cdkFocusInitial (click)="closeDidDrawer()" [disabled]="!isIdle() || txUiService.transactionReviewActive()" aria-label="Close transaction workspace">Close ×</button>
+               <button type="button" class="workspace-page__drawer-close" cdkFocusInitial (click)="closeDidDrawer()" [disabled]="!isIdle() || txUiService.transactionReviewActive()" aria-label="Close transaction workspace"><lucide-icon name="x" size="18" aria-hidden="true" /></button>
           </header>
           <div class="workspace-page__drawer-body">
                <div class="workspace-shell__columns">
@@ -60,7 +63,7 @@
                          @let tab = didViewModelService.activeTab();
                          <div class="page-content">
                               <div>
-                                   @if (txUiService.warningMessage) { <app-warning-message [warningMessage]="safeWarningMessage()" /> }
+                                   @if (txUiService.warningMessage && hasWallets()) { <app-warning-message [warningMessage]="safeWarningMessage()" /> }
                                    <form #theForm="ngForm">
                                         <div class="transaction-form-redesign">
                                              <header class="transaction-form-redesign__intro">
@@ -94,7 +97,7 @@
                               </div>
                               <div>
                                    <dt>Source account</dt>
-                                   <dd class="workspace-shell__mono">{{ currentAddress() || 'No wallet selected' }}</dd>
+                                   <dd class="workspace-shell__mono">{{ walletsUtilService.getDisplayAddress(currentAddress()) || 'No wallet selected' }}</dd>
                               </div>
                               <div>
                                    <dt>Existing DID</dt>

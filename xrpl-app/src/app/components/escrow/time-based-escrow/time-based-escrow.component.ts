@@ -14,13 +14,14 @@ import { EscrowsCancelComponent } from '../tab/escrows-cancel/escrows-cancel.com
 import { EscrowsFinishComponent } from '../tab/escrows-finish/escrows-finish.component';
 import { ButtonTooltipComponent } from '../../shared/button-tooltip/button-tooltip.component';
 import { ValidationErrorsComponent } from '../../shared/validation-errors/validation-errors.component';
+import { NgIcon } from '@ng-icons/core';
 import { TransactionOptionsSectionComponent } from '../../shared/transaction-options-section/transaction-options-section.component';
 import { FieldHelperComponent } from '../../shared/field-helper/field-helper.component';
 
 @Component({
      selector: 'app-time-based-escrow',
      standalone: true,
-     imports: [A11yModule, CommonModule, FormsModule, ButtonTooltipComponent, LucideAngularModule, OverlayModule, TransactionPreviewComponent, ExecutionTimeDisplayComponent, WarningMessageComponent, TransactionOptionsComponent, TransactionOptionsSectionComponent, FieldHelperComponent, EscrowsCreateComponent, EscrowsCancelComponent, EscrowsFinishComponent, ValidationErrorsComponent],
+     imports: [A11yModule, CommonModule, FormsModule, ButtonTooltipComponent, LucideAngularModule, NgIcon, OverlayModule, TransactionPreviewComponent, ExecutionTimeDisplayComponent, WarningMessageComponent, TransactionOptionsComponent, TransactionOptionsSectionComponent, FieldHelperComponent, EscrowsCreateComponent, EscrowsCancelComponent, EscrowsFinishComponent, ValidationErrorsComponent],
      templateUrl: './time-based-escrow.component.html',
      changeDetection: ChangeDetectionStrategy.OnPush,
 })

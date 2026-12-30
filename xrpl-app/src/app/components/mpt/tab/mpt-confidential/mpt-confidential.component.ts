@@ -16,7 +16,6 @@ import { AppConstants } from '../../../../core/app.constants';
 import { LucideAngularModule } from 'lucide-angular';
 import { InputIconsComponent } from '../../../shared/input-icons/input-icons.component';
 import { TransactionUiService } from '../../../../services/transaction-ui/transaction-ui.service';
-import { TransactionOptionsSectionComponent } from '../../../shared/transaction-options-section/transaction-options-section.component';
 import { FieldHelpComponent } from '../../../shared/field-help/field-help.component';
 
 export type ConfidentialMptOperation = 'convert' | 'send' | 'mergeInbox' | 'convertBack' | 'clawback';
@@ -31,7 +30,7 @@ export interface ConfidentialMptRequest {
 @Component({
      selector: 'app-mpt-confidential',
      standalone: true,
-     imports: [CommonModule, FormsModule, SelectSearchDropdownComponent, FocusBorderDirective, FieldHelperComponent, FieldHelpComponent, NgIcon, LucideAngularModule, InputIconsComponent, TransactionOptionsSectionComponent],
+     imports: [CommonModule, FormsModule, SelectSearchDropdownComponent, FocusBorderDirective, FieldHelperComponent, FieldHelpComponent, NgIcon, LucideAngularModule, InputIconsComponent],
      styleUrls: ['./mpt-confidential.component.css'],
      templateUrl: './mpt-confidential.component.html',
 })
@@ -134,6 +133,7 @@ export class MptConfidentialComponent {
           return BigInt(match[1] + fraction);
      }
      readonly request = output<ConfidentialMptRequest>();
+     readonly operationChange = output<ConfidentialMptOperation>();
      readonly canSubmitChange = output<boolean>();
      readonly validationErrorsChange = output<string[]>();
      readonly destinationItems = input<SelectItem[]>([]);
@@ -148,6 +148,7 @@ export class MptConfidentialComponent {
      readonly mptDestinationHelperItems = AppConstants.MPT_DESTINATION_SEND_HELPER_ITEMS;
 
      constructor() {
+          effect(() => this.operationChange.emit(this.operation()));
           effect(() => {
                this.validationErrorsChange.emit(this.validationErrors());
           });

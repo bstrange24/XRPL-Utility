@@ -56,7 +56,7 @@ describe('LoanDefaultComponent', () => {
 
      const mockLoanItem = {
           id: 'loan-1',
-          display: 'Loan 1 â€” 100 XRP',
+          display: 'Loan 1 — 100 XRP',
           secondary: 'Broker: rBroker1',
      };
 
@@ -259,10 +259,10 @@ describe('LoanDefaultComponent', () => {
      });
 
      // ---------------------------------------------------------------------
-     // Loan details card â€” visibility
+     // Loan details card — visibility
      // ---------------------------------------------------------------------
 
-     describe('Loan details card â€” visibility', () => {
+     describe('Loan details card — visibility', () => {
           it('should not render the loan details card when selectedLoanItem is null', () => {
                spyOn(component, 'selectedLoanItem').and.returnValue(null);
                loanStoreService.selectedLoanId.set('loan-1');
@@ -286,10 +286,10 @@ describe('LoanDefaultComponent', () => {
      });
 
      // ---------------------------------------------------------------------
-     // Loan details card â€” content
+     // Loan details card — content
      // ---------------------------------------------------------------------
 
-     describe('Loan details card â€” content', () => {
+     describe('Loan details card — content', () => {
           beforeEach(() => {
                spyOn(component, 'selectedLoanItem').and.returnValue(mockLoanItem);
                loanStoreService.selectedLoanId.set('loan-1');
@@ -421,10 +421,10 @@ describe('LoanDefaultComponent', () => {
      });
 
      // ---------------------------------------------------------------------
-     // Warning messages â€” defaulted
+     // Warning messages — defaulted
      // ---------------------------------------------------------------------
 
-     describe('Warning messages â€” defaulted', () => {
+     describe('Warning messages — defaulted', () => {
           beforeEach(() => {
                spyOn(component, 'selectedLoanItem').and.returnValue(mockLoanItem);
                loanStoreService.selectedLoanId.set('loan-1');
@@ -454,10 +454,10 @@ describe('LoanDefaultComponent', () => {
      });
 
      // ---------------------------------------------------------------------
-     // Warning messages â€” closed
+     // Warning messages — closed
      // ---------------------------------------------------------------------
 
-     describe('Warning messages â€” closed', () => {
+     describe('Warning messages — closed', () => {
           beforeEach(() => {
                spyOn(component, 'selectedLoanItem').and.returnValue(mockLoanItem);
                loanStoreService.selectedLoanId.set('loan-1');
@@ -489,10 +489,10 @@ describe('LoanDefaultComponent', () => {
      });
 
      // ---------------------------------------------------------------------
-     // Warning messages â€” active / impaired (Default Warning)
+     // Warning messages — active / impaired (Default Warning)
      // ---------------------------------------------------------------------
 
-     describe('Warning messages â€” Default Warning (active)', () => {
+     describe('Warning messages — Default Warning (active)', () => {
           beforeEach(() => {
                spyOn(component, 'selectedLoanItem').and.returnValue(mockLoanItem);
                loanStoreService.selectedLoanId.set('loan-1');
@@ -553,7 +553,7 @@ describe('LoanDefaultComponent', () => {
           });
      });
 
-     describe('Warning messages â€” Default Warning (impaired)', () => {
+     describe('Warning messages — Default Warning (impaired)', () => {
           beforeEach(() => {
                spyOn(component, 'selectedLoanItem').and.returnValue(mockLoanItem);
                loanStoreService.selectedLoanId.set('loan-1');
@@ -571,10 +571,10 @@ describe('LoanDefaultComponent', () => {
      });
 
      // ---------------------------------------------------------------------
-     // Warning visibility â€” no loan selected
+     // Warning visibility — no loan selected
      // ---------------------------------------------------------------------
 
-     describe('Warning visibility â€” no loan selected', () => {
+     describe('Warning visibility — no loan selected', () => {
           it('should not render any warning when no loan is selected', () => {
                spyOn(component, 'selectedLoanItem').and.returnValue(null);
                loanStoreService.selectedLoanId.set('');

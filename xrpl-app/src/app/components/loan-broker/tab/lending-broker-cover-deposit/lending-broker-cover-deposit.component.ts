@@ -16,6 +16,9 @@ import { UtilsService } from '../../../../services/utils/util-service/utils.serv
 import { VaultStoreService } from '../../../../services/vault/vault-store/vault-store.service';
 import * as xrpl from 'xrpl';
 import { FieldHelpComponent } from '../../../shared/field-help/field-help.component';
+import { WalletsUtilService } from '../../../../services/wallets/wallets-util/wallets-util.service';
+import { MptStoreService } from '../../../../services/mpt/mpt-store/mpt-store.service';
+import { MptUtilService } from '../../../../services/mpt/mpt-util/mpt-util.service';
 
 @Component({
      selector: 'app-lending-broker-cover-deposit',
@@ -32,6 +35,9 @@ export class LendingBrokerCoverDepositComponent {
      public readonly amountValidatorService = inject(AmountValidatorService);
      public readonly utilsService = inject(UtilsService);
      public readonly vaultStoreService = inject(VaultStoreService);
+     public readonly walletsUtilService = inject(WalletsUtilService);
+     public readonly mptStoreService = inject(MptStoreService);
+     public readonly mptUtilService = inject(MptUtilService);
 
      // Helper Items
      readonly brokerSelectorHelperItems = AppConstants.LOAN_BROKER_SELECTOR_HELPER_ITEMS || [];
@@ -74,13 +80,13 @@ export class LendingBrokerCoverDepositComponent {
 
      // Form field accessors
      get depositAmount() {
-          return this.loanBrokerStoreService.debtMaximum(); // Reuse debtMaximum as deposit amount
+          return this.loanBrokerStoreService.depositAmount();
      }
 
      set depositAmount(value: string) {
           this.isAmountTouched.set(true);
           this.isFormDirty.set(true);
-          this.loanBrokerStoreService.setField('debtMaximum', value);
+          this.loanBrokerStoreService.setField('depositAmount', value);
      }
 
      // Broker Selection
@@ -122,7 +128,8 @@ export class LendingBrokerCoverDepositComponent {
           // 2. If not found, check manually fetched broker
           if (!broker) {
                const manuallyFetched = this.loanBrokerStoreService.manuallyFetchedBroker();
-               broker = manuallyFetched ?? undefined; // Convert null to undefined
+               const manualId = manuallyFetched?.id || manuallyFetched?.index || manuallyFetched?.LoanBrokerID;
+               broker = manualId && String(manualId) === String(selectedId) ? manuallyFetched : undefined; // Convert null to undefined
           }
 
           return broker || null;
@@ -153,7 +160,7 @@ export class LendingBrokerCoverDepositComponent {
 
                this.loanBrokerStoreService.setField('selectedBrokerId', item.id);
                // Reset amount when broker changes
-               this.loanBrokerStoreService.setField('debtMaximum', '');
+               this.loanBrokerStoreService.setField('depositAmount', '');
           }
      }
 
@@ -171,21 +178,14 @@ export class LendingBrokerCoverDepositComponent {
      public selectedBrokerOwner(): string {
           const broker = this.getSelectedBroker();
           const address = broker?.Owner || broker?.Account || '';
-          return this.loanBrokerUtilService.getDisplayAddress(address);
+          return this.walletsUtilService.getDisplayAddress(address);
      }
 
      public selectedBrokerCoverBalance(): string | null {
           const broker = this.getSelectedBroker();
           if (!broker) return null;
-          if (broker.CoverBalance !== undefined && broker.CoverBalance !== null) {
-               return broker.CoverBalance.toString();
-          }
           const rawBalance = broker.CoverAvailable?.toString();
-          if (!rawBalance) return '0';
-          if (this.isSelectedBrokerXrp() && /^\d+$/.test(rawBalance)) {
-               return xrpl.dropsToXrp(rawBalance).toString();
-          }
-          return rawBalance;
+          return this.formatSelectedBrokerAssetAmount(rawBalance ?? broker.CoverBalance?.toString() ?? '0');
      }
 
      public selectedBrokerCoverMinimum(): string | null {
@@ -205,13 +205,8 @@ export class LendingBrokerCoverDepositComponent {
           const coverRate = broker.CoverRateMinimum;
           if (coverRate === null || coverRate === undefined) return null;
 
-          const rawDebt = broker.DebtTotal?.toString();
-          if (!rawDebt) return '0';
-
-          let debt = parseFloat(rawDebt);
-          if (this.isSelectedBrokerXrp() && /^\d+$/.test(rawDebt)) {
-               debt = Number(xrpl.dropsToXrp(rawDebt));
-          }
+          const formattedDebt = this.formatSelectedBrokerAssetAmount(broker.DebtTotal?.toString() ?? '0');
+          const debt = Number(formattedDebt);
           if (!Number.isFinite(debt)) return null;
 
           return ((debt * coverRate) / 100000).toString();
@@ -229,6 +224,20 @@ export class LendingBrokerCoverDepositComponent {
           const vault = this.vaultStoreService.existingVaults().find(v => (v.index || v.id) === broker.VaultID);
           const asset: any = vault?.Asset || vault?.SendMax;
           return !!asset && (asset === 'XRP' || (asset.currency === 'XRP' && !asset.issuer));
+     }
+
+     private formatSelectedBrokerAssetAmount(value: string): string {
+          const broker = this.getSelectedBroker();
+          const vault = this.vaultStoreService.existingVaults().find((entry: any) => String(entry.index || entry.id) === broker?.VaultID);
+          const asset: any = vault?.Asset || vault?.SendMax;
+          if (asset === 'XRP' || (asset?.currency === 'XRP' && !asset?.issuer)) {
+               return /^\d+$/.test(value) ? xrpl.dropsToXrp(value).toString() : value;
+          }
+          if (asset?.mpt_issuance_id) {
+               const issuance = this.mptStoreService.existingMpts().find((entry: any) => entry.mpt_issuance_id === asset.mpt_issuance_id);
+               return this.mptUtilService.formatMptAmount(value, issuance?.AssetScale ?? this.mptStoreService.assetScaleCache().get(asset.mpt_issuance_id) ?? 0);
+          }
+          return value;
      }
 
      public selectedBrokerAssetType(): string {
@@ -329,6 +338,7 @@ export class LendingBrokerCoverDepositComponent {
                if (broker) {
                     const brokerId = broker.id || broker.index;
                     this.loanBrokerStoreService.setField('selectedBrokerId', brokerId!);
+                    this.loanBrokerStoreService.setField('depositAmount', '');
                     this.brokerFetchError.set(null);
                }
           } catch (error: any) {

@@ -30,6 +30,7 @@
 
                               <div class="paragraph-helper">
                                    <p class="text-secondary">Additional data about the credential (i.e. a link to the VC document).</p>
+                                   <app-field-help title="Credential URI" [items]="['Additional data about the credential, such as a link to the verifiable credential document.']" />
                               </div>
 
                               <div class="relative">
@@ -77,6 +78,7 @@
                                    [expirationType]="'credential'"
                                    label="Credential Expiration"
                                    hint="The credential will expire after this date. Leave blank for a credential that never expires."
+                                   [helperItems]="['The credential expires after this date.', 'Leave the field blank for a credential that never expires.']"
                               >
                               </app-xrpl-expiration-input>
                          </div>
@@ -97,7 +99,10 @@
                          <div class="deposit-auth-credential-heading">
                               <div>
                                    <h4 class="label-primary">Credential Authorization</h4>
-                                   <p class="text-secondary">Choose whether the credentials should authorize or unauthorize Deposit Authorization.</p>
+                                   <div class="paragraph-helper">
+                                        <p class="text-secondary">Choose whether the credentials should authorize or unauthorize Deposit Authorization.</p>
+                                        <app-field-help title="Credential Authorization" [items]="['Choose whether the credential IDs authorize or remove Deposit Authorization.']" />
+                                   </div>
                               </div>
                          </div>
 
@@ -233,7 +238,7 @@
           <div class="stack" style="padding-left: 9px !important; padding-right: 9px !important">
                <h4 class="section-heading">
                     <lucide-icon name="scroll-text" class="section-heading-icon-green"></lucide-icon>
-                    Credential Details
+                    {{ tab === 'withdrawlVault' ? 'Vault Withdrawal Options' : 'Credential Details' }}
                </h4>
 
                <!-- Credential ID -->
@@ -245,9 +250,7 @@
 
                          <div class="paragraph-helper">
                               <p class="text-secondary">Credentials associated with the sender of this transaction. Include up to 8 IDs; the credentials must be accepted and unexpired.</p>
-                              <!-- <button type="button" (click)="toggleSubjectHelper()" class="text-gray-400 hover:text-gray-600 pb-2">
-                                   <ng-icon name="heroInformationCircle" size="14" />
-                              </button> -->
+                              <app-field-help title="Credential IDs" [items]="['Include up to 8 credential IDs associated with the transaction sender.', 'Each credential must be accepted and unexpired.']" />
                          </div>
 
                          <div class="credential-id-add-row">
@@ -286,9 +289,46 @@
                          } } @if (credentialValidatorService.hasInvalidCredentialIDs()) {
                          <p class="form-error">Each Credential ID must be a 64-character hexadecimal value.</p>
                          }
-                         <div class="text-xs text-gray-500" style="margin-left: 0.3rem">{{ credentialStore.credentialIDs().length }} / 8 Credential ID(s) added</div>
+                         <div class="text-xs text-gray-500" style="margin-left: 0.3rem; margin-top: 0.3rem">{{ credentialStore.credentialIDs().length }} / 8 Credential ID(s) added</div>
                     </div>
                </div>
+
+               @if (tab === 'withdrawlVault') {
+               <div class="space-y-2">
+                    <div>
+                         <div class="field-label">
+                              <label for="sendDestinTag" class="label-primary">Destination Tag</label>
+                         </div>
+
+                         <div class="paragraph-helper">
+                              <p class="text-secondary">Destination Tag identifies the recipient within a shared address.</p>
+                              <app-field-help title="Destination Tag" [items]="['A Destination Tag identifies the recipient within a shared address.']" />
+                         </div>
+
+                         <div class="relative">
+                              <input
+                                   type="text"
+                                   inputmode="numeric"
+                                   class="input-base-with-validation"
+                                   app-focus-border
+                                   [isValid]="!tagValidatorService.isDestinationTagInvalid() && destinationTag !== null && destinationTag !== undefined && destinationTag.length > 0"
+                                   [isInvalid]="tagValidatorService.isDestinationTagInvalid() && destinationTag !== null && destinationTag !== undefined && destinationTag.length > 0"
+                                   (keydown)="utilsService.preventNegative($event)"
+                                   (keypress)="tagValidatorService.onDestinationTagKeyPress($event)"
+                                   (input)="tagValidatorService.onDestinationTagInput($event)"
+                                   (blur)="tagValidatorService.onDestinationTagBlur($event)"
+                                   [ngModel]="xrplTxOptionsStore.destinationTag()"
+                                   (ngModelChange)="xrplTxOptionsStore.setField('destinationTag', $event)"
+                                   placeholder="e.g. 1123456"
+                              />
+                              <app-input-icons [isValid]="!tagValidatorService.isDestinationTagInvalid() && destinationTag !== null && destinationTag !== undefined && destinationTag.length > 0" [isInvalid]="tagValidatorService.isDestinationTagInvalid() && destinationTag !== null && destinationTag !== undefined && destinationTag.length > 0" [showClear]="!!xrplTxOptionsStore.destinationTag()" (clear)="xrplTxOptionsStore.setField('destinationTag', '')" />
+                         </div>
+                         @if (tagValidatorService.isDestinationTagInvalid()) {
+                         <p class="form-error">Destination Tag must be a positive number between 1 and 4294967295</p>
+                         }
+                    </div>
+               </div>
+               }
           </div>
      </div>
      }
@@ -303,12 +343,6 @@
                     Payment Channel Options
                </h4>
 
-               <!-- <div class="flex justify-between items-start">
-                    <button type="button" (click)="togglePaymentChannelHelper()" class="text-gray-400 hover:text-gray-600">
-                         <ng-icon name="heroInformationCircle" size="14" />
-                    </button>
-               </div> -->
-
                @if(tab === 'createPaymentChannel') {
                <div class="side-by-side-fields">
                     <!-- Destination Tag -->
@@ -320,9 +354,8 @@
 
                               <div class="paragraph-helper">
                                    <p class="text-secondary">Destination Tag identifies the recipient within a shared address. Required if the receiving address belongs to an exchange or custodian.</p>
-                                   <!-- <button type="button" (click)="toggleSubjectHelper()" class="text-gray-400 hover:text-gray-600 pb-2">
-                                        <ng-icon name="heroInformationCircle" size="14" />
-                                   </button> -->
+                                   <app-field-help title="Destination Tag" [items]="['A Destination Tag identifies the recipient within a shared address.', 'It is required when the receiving address belongs to an exchange or custodian.']" />
+                                   <app-field-help title="Destination Tag" [items]="['A Destination Tag identifies the recipient within a shared address.', 'It is required when the receiving address belongs to an exchange or custodian.']" />
                               </div>
 
                               <div class="relative">
@@ -366,6 +399,7 @@
                                    [expirationType]="'paymentChannel'"
                                    label="Payment Channel Expiration"
                                    hint="Payment channel expiration. The payment channel will expire after this date. Leave blank for a channel that never expires."
+                                   [helperItems]="['The payment channel expires after this date.', 'Leave the field blank for a channel that never expires.']"
                               >
                               </app-xrpl-expiration-input>
                          </div>
@@ -387,6 +421,7 @@
                               [expirationType]="'paymentChannel'"
                               label="New Expiration Time for the Channel"
                               hint="This must be later than either the current time plus the SettleDelay of the channel, or the existing Expiration of the channel. After the Expiration time, any transaction that would access the channel closes the channel without taking its normal action. Any unspent XRP is returned to the source address when the channel closes."
+                              [helperItems]="['Choose a time later than the current time plus SettleDelay, or later than the existing Expiration.', 'After expiration, accessing the channel closes it and returns unspent XRP to the source address.']"
                          >
                          </app-xrpl-expiration-input>
                     </div>
@@ -415,9 +450,7 @@
 
                               <div class="paragraph-helper">
                                    <p class="text-secondary">Destination Tag identifies the recipient within a shared address.</p>
-                                   <!-- <button type="button" (click)="toggleSubjectHelper()" class="text-gray-400 hover:text-gray-600 pb-2">
-                                        <ng-icon name="heroInformationCircle" size="14" />
-                                   </button> -->
+                                   <app-field-help title="Destination Tag" [items]="['A Destination Tag identifies the recipient within a shared address.']" />
                               </div>
 
                               <div class="relative">
@@ -453,9 +486,7 @@
 
                               <div class="paragraph-helper">
                                    <p class="text-secondary">Arbitrary integer used to identify the reason for this payment.</p>
-                                   <!-- <button type="button" (click)="toggleSubjectHelper()" class="text-gray-400 hover:text-gray-600 pb-2">
-                                        <ng-icon name="heroInformationCircle" size="14" />
-                                   </button> -->
+                                   <app-field-help title="Source Tag" [items]="['An arbitrary integer used to identify the reason for this payment.']" />
                               </div>
 
                               <div class="relative">
@@ -486,7 +517,10 @@
                <div class="side-by-side-fields">
                     <div class="space-y-2">
                          <label for="sendInvId" class="label-primary">Invoice ID</label>
-                         <p class="text-secondary">A 256-bit hash representing a specific reason or identifier for this payment.</p>
+                         <div class="paragraph-helper">
+                              <p class="text-secondary">A 256-bit hash representing a specific reason or identifier for this payment.</p>
+                              <app-field-help title="Invoice ID" [items]="['A 256-bit hash representing a specific reason or identifier for this payment.']" />
+                         </div>
                          <div class="relative">
                               <input
                                    type="text"
@@ -512,9 +546,7 @@
 
                          <div class="paragraph-helper">
                               <p class="text-secondary">Credentials associated with the sender of this transaction. Include up to 8 IDs; the credentials must be accepted and unexpired.</p>
-                              <!-- <button type="button" (click)="toggleSubjectHelper()" class="text-gray-400 hover:text-gray-600 pb-2">
-                                   <ng-icon name="heroInformationCircle" size="14" />
-                              </button> -->
+                              <app-field-help title="Credential IDs" [items]="['Include up to 8 credential IDs associated with the transaction sender.', 'Each credential must be accepted and unexpired.']" />
                          </div>
 
                          <div class="credential-id-add-row">
@@ -565,7 +597,7 @@
                          @if (getCredentialAcceptanceError(id)) {
                          <p class="form-error">{{ getCredentialAcceptanceError(id) }}</p>
                          } }
-                         <div class="text-xs text-gray-500" style="margin-left: 0.3rem">{{ credentialStore.credentialIDs().length }} / 8 Credential ID(s) added</div>
+                         <div class="text-xs text-gray-500" style="margin-left: 0.3rem; margin-top: 0.3rem">{{ credentialStore.credentialIDs().length }} / 8 Credential ID(s) added</div>
                     </div>
                </div>
           </div>
@@ -598,9 +630,7 @@
 
                               <div class="paragraph-helper">
                                    <p class="text-secondary">Destination Tag identifies the recipient within a shared address. Required if the receiving address belongs to an exchange or custodian.</p>
-                                   <!-- <button type="button" (click)="toggleSubjectHelper()" class="text-gray-400 hover:text-gray-600 pb-2">
-                                        <ng-icon name="heroInformationCircle" size="14" />
-                                   </button> -->
+                                   <app-field-help title="Destination Tag" [items]="['A Destination Tag identifies the recipient within a shared address.', 'It is required when the receiving address belongs to an exchange or custodian.']" />
                               </div>
 
                               <div class="relative">
@@ -638,9 +668,7 @@
 
                               <div class="paragraph-helper">
                                    <p class="text-secondary">Arbitrary integer used to identify the reason for this payment, or a sender on whose behalf this transaction is made.</p>
-                                   <!-- <button type="button" (click)="toggleSubjectHelper()" class="text-gray-400 hover:text-gray-600 pb-2">
-                                        <ng-icon name="heroInformationCircle" size="14" />
-                                   </button> -->
+                                   <app-field-help title="Source Tag" [items]="['An arbitrary integer used to identify the reason for this payment or a sender acting on behalf of the transaction.']" />
                               </div>
 
                               <div class="relative">
@@ -680,9 +708,7 @@
 
                               <div class="paragraph-helper">
                                    <p class="text-secondary">Arbitrary 256-bit hash representing a specific reason or a specific identifier for this payment.</p>
-                                   <!-- <button type="button" (click)="toggleSubjectHelper()" class="text-gray-400 hover:text-gray-600 pb-2">
-                                        <ng-icon name="heroInformationCircle" size="14" />
-                                   </button> -->
+                                   <app-field-help title="Invoice ID" [items]="['An arbitrary 256-bit hash representing a specific reason or identifier for this payment.']" />
                               </div>
 
                               <div class="relative">
@@ -739,6 +765,7 @@
                                    [expirationType]="'check'"
                                    label="Check Expiration Date"
                                    hint="Check expiration when the check will expire. Leave default/empty for no expiration (check never expires automatically)."
+                                   [helperItems]="['Sets when the check expires.', 'Leave the field blank for a check that does not expire automatically.']"
                               >
                               </app-xrpl-expiration-input>
                          </div>
@@ -778,9 +805,7 @@
 
                               <div class="paragraph-helper">
                                    <p class="text-secondary">Destination Tag identifies the recipient within a shared address. Required if the receiving address belongs to an exchange or custodian.</p>
-                                   <!-- <button type="button" (click)="toggleSubjectHelper()" class="text-gray-400 hover:text-gray-600 pb-2">
-                                        <ng-icon name="heroInformationCircle" size="14" />
-                                   </button> -->
+                                   <app-field-help title="Destination Tag" [items]="['A Destination Tag identifies the recipient within a shared address.', 'It is required when the receiving address belongs to an exchange or custodian.']" />
                               </div>
 
                               <div class="relative">
@@ -818,9 +843,7 @@
 
                               <div class="paragraph-helper">
                                    <p class="text-secondary">@if (tab === 'issueCurrency') { Select a Permissioned Domain owned by the selected account. This will be used to scope this payment to a XRPL Permissioned Domain. } @else { Permissioned Domain ID used to scope this payment to a XRPL Permissioned Domain. Must be a valid hex identifier. }</p>
-                                   <!-- <button type="button" (click)="toggleSubjectHelper()" class="text-gray-400 hover:text-gray-600 pb-2">
-                                        <ng-icon name="heroInformationCircle" size="14" />
-                                   </button> -->
+                                   <app-field-help title="Domain ID" [items]="domainIdHelperItems" />
                               </div>
 
                               <div class="relative">
@@ -843,32 +866,50 @@
                                    <app-input-icons [isValid]="!domainIdValidatorService.hasInvalidDomainId() && domainid !== null && domainid !== undefined && domainid.length > 0" [isInvalid]="domainIdValidatorService.hasInvalidDomainId() && domainid !== null && domainid !== undefined && domainid.length > 0" [showClear]="!!domainid" (clear)="permissionedDomainStoreService.setField('domainId', '')" />
                                    }
                               </div>
-
-                              <!-- @if (permissionedDomainStoreService.domainId()) {
-                         <div class="mt-4 rounded-2xl border border-gray-100 bg-gray-50 p-4">
-                              <div class="flex items-start justify-between gap-4">
-                                   <div class="flex-1">
-                                        <p class="mb-1 text-xs font-semibold uppercase tracking-wider text-gray-500">Domain Validation</p>
-
-                                        <code class="block break-all font-mono text-sm text-gray-700"> {{ permissionedDomainStoreService.domainId() }} </code>
-
-                                        @if (domainIdValidatorService.hasInvalidDomainId()) {
-                                        <p class="form-error">Must be a valid Permissioned Domain ID (hex string)</p>
-                                        }
-                                   </div>
-
-                                   <div class="text-right">
-                                        <p class="text-secondary">Length</p>
-
-                                        <p class="font-mono text-sm font-semibold" [class.text-red-600]="domainIdValidatorService.hasInvalidDomainId()" [class.text-green-600]="!domainIdValidatorService.hasInvalidDomainId()">{{ permissionedDomainStoreService.domainId().length || 0 }} / 64 chars</p>
-                                   </div>
-                              </div>
-                         </div>
-                         } -->
                          </div>
                     </div>
                </div>
                <app-field-helper title="Issue Currency Options" [items]="issueCurrencyHelperItems" [show]="showIssueCurrencyHelper" />
+          </div>
+     </div>
+     }
+
+     <!-- Create / Modify Loan Broker -->
+     @else if (tab === 'createBroker') {
+     <div class="card-stack card-stack--flush card-stack--divided">
+          <div class="stack" style="padding-left: 9px !important; padding-right: 9px !important">
+               <h4 class="section-heading">
+                    <lucide-icon name="building-2" class="section-heading-icon-green"></lucide-icon>
+                    Loan Broker Data
+               </h4>
+               <div class="space-y-2">
+                    <div class="field-label">
+                         <label for="loanBrokerData" class="label-primary">Data</label>
+                    </div>
+                    <div class="paragraph-helper">
+                         <p class="text-secondary">Optional arbitrary Loan Broker data, limited to 256 bytes.</p>
+                         <app-field-help title="Loan Broker Data" [items]="['Stored as hexadecimal transaction metadata.', 'The original text is limited to 256 UTF-8 bytes.']" />
+                    </div>
+                    <div class="relative">
+                         <textarea
+                              id="loanBrokerData"
+                              name="loanBrokerData"
+                              class="input-base-with-validation min-h-[100px] resize-y pr-20 break-words whitespace-pre-wrap"
+                              app-focus-border
+                              [isValid]="!!loanBrokerData && !loanBrokerDataError()"
+                              [isInvalid]="!!loanBrokerDataError()"
+                              [ngModel]="loanBrokerData"
+                              (ngModelChange)="loanBrokerData = $event"
+                              placeholder="Optional metadata"
+                         ></textarea>
+                         <app-input-icons [isValid]="!!loanBrokerData && !loanBrokerDataError()" [isInvalid]="!!loanBrokerDataError()" [showClear]="!!loanBrokerData" (clear)="loanBrokerData = ''" />
+                    </div>
+                    @if (loanBrokerData) {
+                    <p class="text-secondary text-xs" [class.text-red-600]="!!loanBrokerDataError()">{{ loanBrokerDataByteLength() }} / 256 bytes</p>
+                    } @if (loanBrokerDataError()) {
+                    <p class="form-error">{{ loanBrokerDataError() }}</p>
+                    }
+               </div>
           </div>
      </div>
      }
@@ -882,9 +923,6 @@
                          <lucide-icon name="settings" class="section-heading-icon-green"></lucide-icon>
                          MPT Options
                     </h4>
-                    <button type="button" (click)="toggleDomainIdHelper()" class="text-gray-400 hover:text-gray-600">
-                         <ng-icon name="heroInformationCircle" size="14" />
-                    </button>
                </div>
 
                <div class="space-y-2">
@@ -895,6 +933,7 @@
 
                          <div class="paragraph-helper">
                               <p class="text-secondary">Select a Permissioned Domain owned by the selected account. This will scope the MPT transaction to that XRPL Permissioned Domain.</p>
+                              <app-field-help title="Domain ID" [items]="domainIdHelperItems" />
                          </div>
 
                          <div class="relative">
@@ -947,6 +986,7 @@
 
                          <div class="paragraph-helper">
                               <p class="text-secondary">Select a Permissioned Domain owned by the selected account. This will be used to scope this payment to a XRPL Permissioned Domain.</p>
+                              <app-field-help title="Domain ID" [items]="domainIdHelperItems" />
                          </div>
 
                          <div class="relative">
@@ -984,9 +1024,7 @@
 
                          <div class="paragraph-helper">
                               <p class="text-secondary">Arbitrary Vault metadata, limited to 256 bytes.</p>
-                              <button type="button" (click)="toggleVaultMetaDataHelper()" class="text-gray-400 hover:text-gray-600 pb-2">
-                                   <ng-icon name="heroInformationCircle" size="14" />
-                              </button>
+                              <app-field-help title="Vault Metadata" [items]="['Arbitrary metadata for the Vault.', 'The metadata is limited to 256 bytes.']" />
                          </div>
 
                          <div class="relative">
@@ -1012,7 +1050,6 @@
                          </div>
                          }
                     </div>
-                    <app-field-helper title="Metadata Guidelines" [items]="vaultMetaDataHelperItems" [show]="showVaultMetaDataHelper" />
                </div>
           </div>
      </div>
@@ -1027,9 +1064,6 @@
                          <lucide-icon name="settings" class="section-heading-icon-green"></lucide-icon>
                          Delete Account Options
                     </h4>
-                    <!-- <button type="button" (click)="toggleDeleteOptionsHelper()" class="text-gray-400 hover:text-gray-600">
-                         <ng-icon name="heroInformationCircle" size="14" />
-                    </button> -->
                </div>
 
                <div class="side-by-side-fields">
@@ -1042,9 +1076,7 @@
 
                               <div class="paragraph-helper">
                                    <p class="text-secondary">Destination Tag identifies the recipient within a shared address. Required if the receiving address belongs to an exchange or custodian.</p>
-                                   <!-- <button type="button" (click)="toggleSubjectHelper()" class="text-gray-400 hover:text-gray-600 pb-2"> -->
-                                   <!-- <ng-icon name="heroInformationCircle" size="14" /> -->
-                                   <!-- </button> -->
+                                   <app-field-help title="Destination Tag" [items]="['A Destination Tag identifies the recipient within a shared address.', 'It is required when the receiving address belongs to an exchange or custodian.']" />
                               </div>
 
                               <div class="relative">
@@ -1082,9 +1114,7 @@
 
                               <div class="paragraph-helper">
                                    <p class="text-secondary">Arbitrary integer used to identify the reason for this payment, or a sender on whose behalf this transaction is made.</p>
-                                   <!-- <button type="button" (click)="toggleSubjectHelper()" class="text-gray-400 hover:text-gray-600 pb-2"> -->
-                                   <!-- <ng-icon name="heroInformationCircle" size="14" /> -->
-                                   <!-- </button> -->
+                                   <app-field-help title="Source Tag" [items]="['An arbitrary integer used to identify the reason for this payment or a sender acting on behalf of the transaction.']" />
                               </div>
 
                               <div class="relative">
@@ -1123,9 +1153,7 @@
 
                          <div class="paragraph-helper">
                               <p class="text-secondary">Credentials associated with the sender of this transaction. Include up to 8 IDs; the credentials must be accepted and unexpired.</p>
-                              <!-- <button type="button" (click)="toggleSubjectHelper()" class="text-gray-400 hover:text-gray-600 pb-2">
-                                   <ng-icon name="heroInformationCircle" size="14" />
-                              </button> -->
+                              <app-field-help title="Credential IDs" [items]="['Include up to 8 credential IDs associated with the transaction sender.', 'Each credential must be accepted and unexpired.']" />
                          </div>
 
                          <div class="credential-id-add-row">
@@ -1164,9 +1192,8 @@
                          } } @if (credentialValidatorService.hasInvalidCredentialIDs()) {
                          <p class="form-error">Each Credential ID must be a 64-character hexadecimal value.</p>
                          }
-                         <div class="text-xs text-gray-500" style="margin-left: 0.3rem">{{ credentialStore.credentialIDs().length }} / 8 Credential ID(s) added</div>
+                         <div class="text-xs text-gray-500" style="margin-left: 0.3rem; margin-top: 0.3rem">{{ credentialStore.credentialIDs().length }} / 8 Credential ID(s) added</div>
                     </div>
-                    <!-- <app-field-helper title="Delete Account Options" [items]="deleteOptionsHelperItems" [show]="showDeleteOptionsHelper" /> -->
                </div>
           </div>
      </div>

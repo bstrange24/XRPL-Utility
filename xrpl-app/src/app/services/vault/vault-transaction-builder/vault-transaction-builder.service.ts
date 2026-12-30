@@ -39,29 +39,32 @@ export class VaultTransactionBuilderService {
                Asset: asset,
                Flags: flags,
                AssetsMaximum: assetAmount,
-               WithdrawalPolicy: vault.vaultStrategyFirstComeFirstServe ? xrpl.VaultWithdrawalPolicy.vaultStrategyFirstComeFirstServe : 0,
                Fee: env.fee,
                LastLedgerSequence: env.ledgerInfo.lastIndex + AppConstants.LAST_LEDGER_ADD_TIME,
           };
 
-          if (vault.vaultMetaData) {
-               tx.Data = xrpl.convertStringToHex(vault.vaultMetaData);
+          if (vault.vaultStrategyFirstComeFirstServe) {
+               tx.WithdrawalPolicy = xrpl.VaultWithdrawalPolicy.vaultStrategyFirstComeFirstServe;
           }
 
-          tx.MPTokenMetadata = xrpl.encodeMPTokenMetadata({
-               ticker: 'VLT',
-               name: 'Vault Shares',
-               desc: 'Pro-rata ownership shares',
-               icon: 'https://example.com/vault-icon.png',
-               issuer_name: wallet.address,
-               asset_class: 'defi',
-          });
+          if (vault.vaultMetaData) {
+               tx.Data = this.encodeVaultMetadata(vault.vaultMetaData);
+          }
 
-          if (vault.assetScale !== undefined && vault.assetScale !== null) {
+          if (!('mpt_issuance_id' in asset) && asset.currency !== 'XRP' && vault.assetScale !== undefined && vault.assetScale !== null) {
                tx.Scale = vault.assetScale;
           }
 
+          if (vault.mpTokenMetadata) {
+               const hex = xrpl.convertStringToHex(vault.mpTokenMetadata);
+               if (hex.length > 2048) throw new Error('Share metadata exceeds 1024 bytes');
+               tx.MPTokenMetadata = hex;
+          }
+
           if (vault.domainId) {
+               if (!vault.tfVaultPrivate) {
+                    throw new Error('A Domain ID can only be used with a private vault.');
+               }
                tx.DomainID = vault.domainId;
           }
 
@@ -77,6 +80,8 @@ export class VaultTransactionBuilderService {
                if (subscription <= nowRipple) {
                     throw new Error('Subscription Date must be in the future.');
                }
+               if (redemption - subscription >= 946708560) throw new Error('Closed-ended vault interval must be less than 30 years.');
+               if (redemption <= nowRipple) throw new Error('Redemption Date must be in the future.');
                if (redemption - subscription < 180) {
                     throw new Error('Redemption Date must be at least 3 minutes after the Subscription Date.');
                }
@@ -88,10 +93,7 @@ export class VaultTransactionBuilderService {
           return tx;
      }
 
-     buildModifyVaultTx(wallet: xrpl.Wallet, env: PrepareTxEnvironmentResult, currency: any, vault: any, mpt: any) {
-          const asset = this.buildAssetSpecification(currency, mpt);
-          const assetAmount = this.buildAssetAmount(asset, vault.assetsMaximum || '0', mpt?.assetScale);
-
+     async buildModifyVaultTx(wallet: xrpl.Wallet, client: xrpl.Client, env: PrepareTxEnvironmentResult, vault: any, mpt: any) {
           const tx: xrpl.VaultSet = {
                TransactionType: 'VaultSet',
                Account: wallet.address,
@@ -101,36 +103,50 @@ export class VaultTransactionBuilderService {
           };
 
           if (vault.vaultMetaData) {
-               tx.Data = xrpl.convertStringToHex(vault.vaultMetaData);
+               tx.Data = this.encodeVaultMetadata(vault.vaultMetaData);
+          }
+
+          let selectedVault: any = null;
+          if (vault.domainId || (vault.assetsMaximum !== undefined && vault.assetsMaximum !== null && String(vault.assetsMaximum).trim() !== '')) {
+               selectedVault = await this.findSelectedVault(client, vault);
+          }
+
+          if (vault.assetsMaximum !== undefined && vault.assetsMaximum !== null && String(vault.assetsMaximum).trim() !== '') {
+               const ledgerVault = selectedVault.result?.vault ?? selectedVault;
+               const asset = ledgerVault.Asset || ledgerVault.SendMax;
+               const assetScale = await this.resolveMptAssetScale(client, asset, ledgerVault, vault, mpt);
+               tx.AssetsMaximum = this.buildAssetAmount(asset, String(vault.assetsMaximum).trim(), assetScale);
           }
 
           if (vault.domainId) {
+               const ledgerVault = selectedVault.result?.vault ?? selectedVault;
+               const flags = Number(ledgerVault.Flags ?? ledgerVault.flags ?? 0);
+               if (!Number.isFinite(flags) || (flags & xrpl.VaultCreateFlags.tfVaultPrivate) === 0) {
+                    throw new Error('A Domain ID can only be set on a private vault.');
+               }
                tx.DomainID = vault.domainId;
           }
 
-          if (assetAmount !== '0' && assetAmount !== undefined && assetAmount !== null) {
-               tx.AssetsMaximum = assetAmount as any;
-          }
-
+          if (!tx.Data && tx.AssetsMaximum === undefined && !tx.DomainID) throw new Error('Specify at least one vault change.');
           return tx;
      }
 
      async buildVaultDepositTx(wallet: xrpl.Wallet, client: xrpl.Client, env: any, vaultState: any): Promise<xrpl.VaultDeposit> {
           const selectedVault = await this.findSelectedVault(client, vaultState);
-          const asset = selectedVault.Asset || selectedVault.SendMax;
+          const ledgerVault = selectedVault.result?.vault ?? selectedVault;
+          const asset = ledgerVault.Asset || ledgerVault.SendMax;
           const amount = vaultState.vaultAmount;
 
           this.validateAmount(amount);
 
           // Build the amount
-          const ledgerVault = selectedVault.result?.vault ?? selectedVault;
           const assetScale = await this.resolveMptAssetScale(client, asset, ledgerVault, vaultState, vaultState.mpt);
-          const amountValue = this.buildAmount(selectedVault.result ? selectedVault.result.vault.Asset : asset, amount, assetScale);
+          const amountValue = this.buildAmount(asset, amount, assetScale);
 
           const tx: xrpl.VaultDeposit = {
                TransactionType: 'VaultDeposit',
-               Account: wallet.classicAddress,
-               VaultID: selectedVault.result ? selectedVault.result.vault.index : selectedVault.index,
+               Account: wallet.classicAddress || wallet.address,
+               VaultID: vaultState.selectedVaultId,
                Amount: amountValue,
           };
 
@@ -139,23 +155,38 @@ export class VaultTransactionBuilderService {
 
      async buildVaultWithdrawTx(wallet: xrpl.Wallet, client: xrpl.Client, env: any, vaultState: any): Promise<xrpl.VaultWithdraw> {
           const selectedVault = await this.findSelectedVault(client, vaultState);
-          const asset = selectedVault.Asset || selectedVault.SendMax;
+          const ledgerVault = selectedVault.result?.vault ?? selectedVault;
+          const asset = ledgerVault.Asset || ledgerVault.SendMax;
           const amount = vaultState.vaultAmount;
 
           this.validateAmount(amount);
 
           // Build the amount
-          const ledgerVault = selectedVault.result?.vault ?? selectedVault;
           const assetScale = await this.resolveMptAssetScale(client, asset, ledgerVault, vaultState, vaultState.mpt);
-          const amountValue = this.buildAmount(selectedVault.result ? selectedVault.result.vault.Asset : asset, amount, assetScale);
+          const amountValue = this.buildAmount(asset, amount, assetScale);
 
           const tx: xrpl.VaultWithdraw = {
                TransactionType: 'VaultWithdraw',
-               Account: wallet.classicAddress,
-               VaultID: selectedVault.result ? selectedVault.result.vault.index : selectedVault.index,
+               Account: wallet.classicAddress || wallet.address,
+               VaultID: vaultState.selectedVaultId,
                Amount: amountValue,
           };
 
+          if (vaultState.withdrawMode === 'shares') {
+               const shareId = ledgerVault.ShareMPTID;
+               if (!shareId) throw new Error('Vault share issuance ID is missing.');
+               if (!/^[1-9]\d*$/.test(String(vaultState.vaultAmount))) throw new Error('Share withdrawal amount must be a positive integer number of shares.');
+               tx.Amount = { mpt_issuance_id: shareId, value: String(vaultState.vaultAmount) };
+          }
+          if (vaultState.credentialIds?.length) {
+               if (!vaultState.credentialIds.every((id: string) => /^[A-Fa-f0-9]{64}$/.test(id))) throw new Error('Credential IDs must be 64 hexadecimal characters.');
+               (tx as any).CredentialIDs = vaultState.credentialIds;
+          }
+          if (vaultState.destinationTag !== undefined && vaultState.destinationTag !== '') {
+               const tag = Number(vaultState.destinationTag);
+               if (!Number.isInteger(tag) || tag < 0 || tag > 4294967295) throw new Error('Destination tag must be a UInt32.');
+               (tx as any).DestinationTag = tag;
+          }
           // Destination is optional and defaults to the sender
           if (vaultState.destination) {
                tx.Destination = vaultState.destination;
@@ -178,26 +209,23 @@ export class VaultTransactionBuilderService {
           const assetsTotal = this.parseLedgerAmount(ledgerVault.AssetsTotal);
           const assetsAvailable = this.parseLedgerAmount(ledgerVault.AssetsAvailable);
 
+          const mode = vaultState.clawbackMode || 'assets';
+          if (!vaultState.holder || vaultState.holder === wallet.address) throw new Error('Choose a different holder account.');
           let amount: any;
-          if (shareMptId && assetsTotal === 0 && assetsAvailable === 0) {
-               const shareBalance = await this.getHolderShareBalance(client, shareMptId, vaultState.holder);
-               if (shareBalance <= 0) {
-                    throw new Error('The selected holder has no vault shares to claw back.');
-               }
-               amount = {
-                    mpt_issuance_id: shareMptId,
-                    value: '0',
-               };
-          } else {
-               if (shareMptId) {
-                    const holderShareBalance = await this.getHolderShareBalance(client, shareMptId, vaultState.holder);
-                    if (holderShareBalance <= 0) {
-                         throw new Error('The selected holder has no vault shares to claw back.');
-                    }
-               }
-               const assetScale = await this.resolveMptAssetScale(client, asset, ledgerVault, vaultState, mpt);
-               amount = this.buildClawbackAmount(asset, vaultState.clawbackAmount, assetScale);
-          }
+          if (mode === 'shares') {
+               if (ledgerVault.Owner !== wallet.address) throw new Error('Only the vault owner can claw back stranded shares.');
+               if (!shareMptId || assetsTotal !== 0 || assetsAvailable !== 0) throw new Error('Share burn requires zero vault assets and an existing share issuance.');
+               const balance = await this.getHolderShareBalance(client, shareMptId, vaultState.holder);
+               if (balance <= 0) throw new Error('Holder has no vault shares.');
+               amount = { mpt_issuance_id: shareMptId, value: '0' };
+          } else if (mode === 'assets') {
+               const issuer = asset?.issuer;
+               // For MPT assets, the issuance issuer must be resolved from the issuance ledger object.
+               if (!issuer) throw new Error('Asset issuer could not be verified. Resolve MPT issuance issuer before clawback.');
+               if (issuer !== wallet.address) throw new Error('Only the vault asset issuer can claw back assets.');
+               const scale = await this.resolveMptAssetScale(client, asset, ledgerVault, vaultState, mpt);
+               amount = this.buildClawbackAmount(asset, vaultState.clawbackAmount, scale);
+          } else throw new Error('Invalid clawback mode.');
 
           // Build transaction
           const tx: xrpl.VaultClawback = {
@@ -211,13 +239,29 @@ export class VaultTransactionBuilderService {
           return tx;
      }
 
-     buildDeleteVaultTx(wallet: xrpl.Wallet, env: PrepareTxEnvironmentResult, vault: any) {
+     async buildDeleteVaultTx(wallet: xrpl.Wallet, client: xrpl.Client, env: PrepareTxEnvironmentResult, vault: any): Promise<xrpl.VaultDelete> {
+          const response = await this.findSelectedVault(client, vault);
+          const ledgerVault = response.result?.vault ?? response;
+          // if (ledgerVault.Owner !== wallet.address) throw new Error('Only the vault owner can delete the vault.');
+          if (this.parseLedgerAmount(ledgerVault.AssetsTotal) !== 0 || this.parseLedgerAmount(ledgerVault.AssetsAvailable) !== 0) throw new Error('Withdraw all assets before deletion.');
+
+          // The ledger is authoritative for outstanding shares and other obligations.
+          // A VaultDelete may still fail with tecHAS_OBLIGATIONS.
           const tx: xrpl.VaultDelete = {
                TransactionType: 'VaultDelete',
                Account: wallet.address,
                VaultID: vault.selectedVaultId,
           };
+
+          if (vault.deletionMemo) (tx as any).MemoData = this.encodeVaultMetadata(vault.deletionMemo);
+
           return tx;
+     }
+
+     private encodeVaultMetadata(text: string): string {
+          const hex = xrpl.convertStringToHex(text);
+          if (!hex || hex.length > 512) throw new Error('Vault metadata must contain 1 to 256 bytes.');
+          return hex;
      }
 
      private buildAssetSpecification(currency: any, mpt: any): any {
@@ -241,7 +285,7 @@ export class VaultTransactionBuilderService {
      }
 
      async findSelectedVault(client: xrpl.Client, vaultState: any): Promise<any> {
-          let vault = vaultState.existingVaults?.find((v: any) => (v.index || v.id) === vaultState.selectedVaultId);
+          let vault = vaultState.existingVaults?.find((v: any) => String(v.index || v.id) === String(vaultState.selectedVaultId));
 
           if (vault) {
                return vault;
@@ -286,7 +330,7 @@ export class VaultTransactionBuilderService {
      private async resolveMptAssetScale(client: xrpl.Client, asset: any, ledgerVault: any, vaultState: any, mpt: any): Promise<number | null> {
           if (!asset?.mpt_issuance_id) return null;
 
-          const candidates = [ledgerVault?.Scale, vaultState?.assetScale, mpt?.assetScale, mpt?.existingMpts?.find((entry: any) => entry.mpt_issuance_id === asset.mpt_issuance_id)?.AssetScale, mpt?.assetScaleCache?.get?.(asset.mpt_issuance_id)];
+          const candidates = [mpt?.assetScaleCache?.get?.(asset.mpt_issuance_id), mpt?.existingMpts?.find((entry: any) => entry.mpt_issuance_id === asset.mpt_issuance_id || entry.MPTokenIssuanceID === asset.mpt_issuance_id)?.AssetScale, mpt?.mptIssuanceId === asset.mpt_issuance_id ? mpt?.assetScale : null];
 
           let assetScale: number | null = null;
           for (const candidate of candidates) {
@@ -309,7 +353,7 @@ export class VaultTransactionBuilderService {
      }
 
      private validateAmount(amount: string): void {
-          if (!amount || parseFloat(amount) <= 0) {
+          if (!amount || !/^(?:0|[1-9]\d*)(?:\.\d+)?$/.test(String(amount)) || !Number.isFinite(Number(amount)) || Number(amount) <= 0) {
                throw new Error('Invalid amount');
           }
      }

@@ -31,14 +31,6 @@ export class LoanBrokerUtilService {
 
      readonly selectedBrokerId = signal<string | null>(null);
 
-     getDisplayAddress(address: string | null | undefined): string {
-          if (!address) return '';
-          const normalizedAddress = address.toLowerCase();
-          const wallet = this.walletManagerService.wallets().find(item =>
-               (item.classicAddress || item.address)?.toLowerCase() === normalizedAddress);
-          return wallet?.name?.trim() || address;
-     }
-
      onBrokerSelectedInUi(broker: LoanBrokerDisplayItem) {
           const brokerId = broker.index || broker.id;
           if (brokerId) {
@@ -158,20 +150,14 @@ export class LoanBrokerUtilService {
                const owner = broker.Owner || broker.Account || '';
                const shortOwner = owner.length > 12 ? `${owner.slice(0, 6)}...${owner.slice(-6)}` : owner;
                const managementFeeRate = broker.ManagementFeeRate;
-               const managementFeeDisplay = managementFeeRate === null || managementFeeRate === undefined
-                    ? 'N/A'
-                    : `${Number(managementFeeRate) / 1000}%`;
+               const managementFeeDisplay = managementFeeRate === null || managementFeeRate === undefined ? 'N/A' : `${Number(managementFeeRate) / 1000}%`;
                const debtMaximum = broker.DebtMaximum ?? '0';
                const coverBalance = broker.CoverBalance?.toString() ?? '0';
                const debtTotalRaw = broker.DebtTotal?.toString() ?? '0';
                const coverMinimumRate = broker.CoverRateMinimum;
-               const coverMinimumDisplay = coverMinimumRate === null || coverMinimumRate === undefined
-                    ? 'N/A'
-                    : `${Number(coverMinimumRate) / 1000}%`;
+               const coverMinimumDisplay = coverMinimumRate === null || coverMinimumRate === undefined ? 'N/A' : `${Number(coverMinimumRate) / 1000}%`;
                const debtTotalNum = parseFloat(debtTotalRaw);
-               const minimumCoverRequired = coverMinimumRate !== null && coverMinimumRate !== undefined && !isNaN(debtTotalNum)
-                    ? ((debtTotalNum * Number(coverMinimumRate)) / 100000).toString()
-                    : '0';
+               const minimumCoverRequired = coverMinimumRate !== null && coverMinimumRate !== undefined && !isNaN(debtTotalNum) ? ((debtTotalNum * Number(coverMinimumRate)) / 100000).toString() : '0';
                const coverLiquidationRate = broker.CoverRateLiquidation;
 
                return {
@@ -184,43 +170,44 @@ export class LoanBrokerUtilService {
                     icon: 'layers',
                     badge: `${coverBalance} cover`,
                     badgeTone: 'blue',
-                    detailFields: activeTab === 'coverClawback'
-                         ? [
-                              { label: 'Loan Broker ID', value: loanBrokerId || brokerId },
-                              { label: 'Vault ID', value: vaultId || 'N/A' },
-                              { label: 'Owner', value: owner || 'N/A' },
-                              { label: 'Current First-Loss Capital Balance', value: coverBalance },
-                              { label: 'Current Debt Total', value: debtTotalRaw },
-                              { label: 'Cover Rate Minimum', value: coverMinimumDisplay },
-                              { label: 'Minimum Cover Required', value: minimumCoverRequired },
-                         ]
-                         : activeTab === 'coverDeposit' || activeTab === 'coverWithdraw'
-                         ? [
-                              { label: 'Loan Broker ID', value: loanBrokerId || brokerId },
-                              { label: 'Vault ID', value: vaultId || 'N/A' },
-                              { label: 'Owner', value: owner || 'N/A' },
-                              { label: 'Current First-Loss Capital Balance', value: coverBalance },
-                              { label: 'Cover Rate Minimum', value: coverMinimumDisplay },
-                              { label: 'Minimum Cover Required', value: minimumCoverRequired },
-                         ]
-                         : activeTab === 'modifyBroker'
-                         ? [
-                              { label: 'Loan Broker ID', value: loanBrokerId || brokerId },
-                              { label: 'Vault ID', value: vaultId || 'N/A' },
-                              { label: 'Owner', value: owner || 'N/A' },
-                              { label: 'Management Fee', value: managementFeeDisplay },
-                              { label: 'Debt Maximum', value: debtMaximum },
-                              { label: 'Cover Rate Minimum', value: coverMinimumDisplay },
-                              { label: 'Cover Rate Liquidation', value: coverLiquidationRate === null || coverLiquidationRate === undefined ? 'N/A' : `${Number(coverLiquidationRate) / 1000}%` },
-                         ]
-                         : [
-                              { label: 'Loan Broker ID', value: loanBrokerId || brokerId },
-                              { label: 'Vault ID', value: vaultId || 'N/A' },
-                              { label: 'Owner', value: owner || 'N/A' },
-                              { label: 'Management Fee', value: managementFeeDisplay },
-                              { label: 'Debt Maximum', value: debtMaximum },
-                              { label: 'Status', value: 'Active' },
-                         ],
+                    detailFields:
+                         activeTab === 'coverClawback'
+                              ? [
+                                     { label: 'Loan Broker ID', value: loanBrokerId || brokerId },
+                                     { label: 'Vault ID', value: vaultId || 'N/A' },
+                                     { label: 'Owner', value: owner || 'N/A' },
+                                     { label: 'Current First-Loss Capital Balance', value: coverBalance },
+                                     { label: 'Current Debt Total', value: debtTotalRaw },
+                                     { label: 'Cover Rate Minimum', value: coverMinimumDisplay },
+                                     { label: 'Minimum Cover Required', value: minimumCoverRequired },
+                                ]
+                              : activeTab === 'coverDeposit' || activeTab === 'coverWithdraw'
+                                ? [
+                                       { label: 'Loan Broker ID', value: loanBrokerId || brokerId },
+                                       { label: 'Vault ID', value: vaultId || 'N/A' },
+                                       { label: 'Owner', value: owner || 'N/A' },
+                                       { label: 'Current First-Loss Capital Balance', value: coverBalance },
+                                       { label: 'Cover Rate Minimum', value: coverMinimumDisplay },
+                                       { label: 'Minimum Cover Required', value: minimumCoverRequired },
+                                  ]
+                                : activeTab === 'modifyBroker'
+                                  ? [
+                                         { label: 'Loan Broker ID', value: loanBrokerId || brokerId },
+                                         { label: 'Vault ID', value: vaultId || 'N/A' },
+                                         { label: 'Owner', value: owner || 'N/A' },
+                                         { label: 'Management Fee', value: managementFeeDisplay },
+                                         { label: 'Debt Maximum', value: debtMaximum },
+                                         { label: 'Cover Rate Minimum', value: coverMinimumDisplay },
+                                         { label: 'Cover Rate Liquidation', value: coverLiquidationRate === null || coverLiquidationRate === undefined ? 'N/A' : `${Number(coverLiquidationRate) / 1000}%` },
+                                    ]
+                                  : [
+                                         { label: 'Loan Broker ID', value: loanBrokerId || brokerId },
+                                         { label: 'Vault ID', value: vaultId || 'N/A' },
+                                         { label: 'Owner', value: owner || 'N/A' },
+                                         { label: 'Management Fee', value: managementFeeDisplay },
+                                         { label: 'Debt Maximum', value: debtMaximum },
+                                         { label: 'Status', value: 'Active' },
+                                    ],
                     brokerId: loanBrokerId,
                     vaultId: vaultId,
                };
@@ -332,7 +319,7 @@ export class LoanBrokerUtilService {
 
      validateManagementFeeRate(value: number | null): boolean {
           if (value === null || value === undefined) return true;
-          return value >= 0 && value <= MAX_MANAGEMENT_FEE_RATE;
+          return Number.isInteger(value) && value >= 0 && value <= MAX_MANAGEMENT_FEE_RATE;
      }
 
      validateDebtMaximum(value: string): boolean {
@@ -347,7 +334,7 @@ export class LoanBrokerUtilService {
 
      validateCoverRate(value: number | null): boolean {
           if (value === null || value === undefined) return true;
-          return value >= 0 && value <= MAX_COVER_RATE_MINIMUM;
+          return Number.isInteger(value) && value >= 0 && value <= MAX_COVER_RATE_MINIMUM;
      }
 
      validateCoverRatePair(min: number | null, liquid: number | null): boolean {

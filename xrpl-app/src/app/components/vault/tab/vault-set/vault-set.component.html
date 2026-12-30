@@ -12,13 +12,8 @@
                          <lucide-icon name="VaultIcon" class="section-heading-icon-green"></lucide-icon>
                          Vault Details
                     </h4>
-
-                    <div class="transaction-form-redesign__step">
-                         <span>01</span>
-                         <h4>Select Vault</h4>
-                    </div>
                     <!-- Select Vault to Modify -->
-                    <div class="transaction-form-redesign__field space-y-2">
+                    <div class="space-y-2">
                          <div>
                               <div class="transaction-form-redesign__label field-label">
                                    <label for="selectVault" class="label-primary">Select Vault to Modify <span class="text-red-500">*</span></label>
@@ -60,14 +55,9 @@
                          </div>
                     </div>
                     } -->
-
-                    <div class="transaction-form-redesign__step">
-                         <span>02</span>
-                         <h4>Editable settings</h4>
-                    </div>
                     <!-- Modify Fields -->
                     @if (vaultStoreService.selectedVaultId()) {
-                    <div class="transaction-form-redesign__field space-y-2">
+                    <div class="space-y-2">
                          <!-- Vault Meta Data -->
                          <!-- <div>
                          <div class="transaction-form-redesign__label field-label">
@@ -168,10 +158,10 @@
           <div class="options">
                <div class="option-toggle-label">
                     <lucide-icon name="sliders-horizontal" [size]="18" class="option-toggle-icon" />
-                    <button type="button" class="text-sm font-medium text-emerald-600 hover:text-emerald-700" (click)="txUiService.toggleOptions(!txUiService.wantsOptions())">Include option fields in transaction</button>
+                    <button type="button" class="text-sm font-medium text-emerald-600 hover:text-emerald-700" (click)="txUiService.toggleOptions(!txUiService.wantsOptions())">Include optional fields in transaction</button>
                </div>
 
-               <button type="button" (click)="toggleOptionalFieldsHelper()" class="text-gray-400 hover:text-gray-600" title="Include option fields in transaction">
+               <button type="button" (click)="toggleOptionalFieldsHelper()" class="text-gray-400 hover:text-gray-600" title="Include optional fields in transaction">
                     <ng-icon name="heroInformationCircle" size="14"></ng-icon>
                </button>
           </div>

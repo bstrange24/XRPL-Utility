@@ -21,11 +21,21 @@ export class LoanTransactionBuilderService {
       * Build LoanSet transaction with cosigning support
       */
      async buildLoanSetTx(wallet: xrpl.Wallet, env: PrepareTxEnvironmentResult, loanState: any, hasCounterparty: boolean = false): Promise<xrpl.Transaction> {
-          // Build flags
-          let flags = 0;
-          if (loanState.tfLoanOverpayment) {
-               flags |= 0x00010000; // tfLoanOverpayment
+          if (!hasCounterparty) throw new Error('LoanSet requires two-party signing; use the counterparty signing workflow.');
+          if (!loanState.loanBrokerId || !/^[A-Fa-f0-9]{64}$/.test(loanState.loanBrokerId)) throw new Error('Valid LoanBrokerID required.');
+          if (!loanState.counterparty || !xrpl.isValidClassicAddress(loanState.counterparty)) throw new Error('Valid borrower counterparty required.');
+          this.assertPositiveAmount(loanState.principalRequested, 'PrincipalRequested');
+          this.assertUInt(loanState.paymentTotal, 1, 4294967295, 'PaymentTotal');
+          this.assertUInt(loanState.paymentInterval, 1, 4294967295, 'PaymentInterval');
+          if (loanState.gracePeriod !== undefined && loanState.gracePeriod !== null) {
+               this.assertUInt(loanState.gracePeriod, 60, 4294967295, 'GracePeriod');
+               if (Number(loanState.gracePeriod) > Number(loanState.paymentInterval)) throw new Error('GracePeriod must not exceed PaymentInterval.');
           }
+          for (const name of ['overpaymentFee', 'interestRate', 'lateInterestRate', 'closeInterestRate', 'overpaymentInterestRate']) {
+               if (loanState[name] !== undefined && loanState[name] !== null) this.assertUInt(loanState[name], 0, 100000, name);
+          }
+          if (Number(loanState.overpaymentFee ?? 0) + Number(loanState.overpaymentInterestRate ?? 0) >= 100000) throw new Error('Overpayment fee plus interest rate must be below 100000.');
+          const flags = loanState.tfLoanOverpayment ? 0x00010000 : 0; // LoanSet: enables overpayments on this loan.
 
           const baseFee = parseInt(env.fee || '12');
           // Calculate fee - need at least 2x base fee for cosigned transactions
@@ -38,7 +48,7 @@ export class LoanTransactionBuilderService {
           // Build the base transaction
           const tx: LoanSet = {
                TransactionType: 'LoanSet',
-               Account: wallet.address, // This must be the Vault Owner
+               Account: wallet.address, // Loan Broker owner or borrower as initiator
                LoanBrokerID: loanState.loanBrokerId || '',
                PrincipalRequested: this.formatAmount(loanState.principalRequested || '0'),
                Flags: flags,
@@ -51,9 +61,14 @@ export class LoanTransactionBuilderService {
                tx.Counterparty = loanState.counterparty; // This is the Borrower
           }
 
+          for (const field of ['loanOriginationFee', 'loanServiceFee', 'latePaymentFee', 'closePaymentFee']) {
+               if (loanState[field] !== undefined && loanState[field] !== '') this.assertNonnegativeAmount(loanState[field], field);
+          }
+
           // Optional fields - all amounts must be in drops
           if (loanState.data) {
                tx.Data = xrpl.convertStringToHex(loanState.data);
+               if (tx.Data.length > 512) throw new Error('Loan metadata exceeds 256 bytes.');
           }
 
           if (loanState.loanOriginationFee) {
@@ -104,6 +119,9 @@ export class LoanTransactionBuilderService {
                tx.GracePeriod = loanState.gracePeriod;
           }
 
+          for (const field of ['loanOriginationFee', 'loanServiceFee', 'latePaymentFee', 'closePaymentFee']) {
+               if (loanState[field] !== undefined && loanState[field] !== '') this.assertNonnegativeAmount(loanState[field], field);
+          }
           return tx as xrpl.Transaction;
      }
 
@@ -111,37 +129,16 @@ export class LoanTransactionBuilderService {
       * Format amount as drops for XRP
       */
      private formatAmount(amount: string): string {
-          if (!amount || amount === '0') return '0';
-
-          try {
-               // Remove any commas, spaces, and trim
-               const cleanAmount = amount.toString().trim().replace(/,/g, '').replace(/\s/g, '');
-
-               // If it's already a number, return it as-is (it's already in drops)
-               // The UI should be collecting values in drops
-               const numAmount = parseFloat(cleanAmount);
-               if (isNaN(numAmount) || numAmount < 0) {
-                    return '0';
-               }
-               // For XRP, we want to keep the value as-is (it's already in drops)
-               // Do NOT convert to drops again
-               return cleanAmount;
-          } catch (error) {
-               console.warn('Failed to format amount:', amount, error);
-               return amount;
-          }
+          const value = String(amount ?? '').trim().replace(/,/g, '');
+          if (!/^(?:0|[1-9]\d*)(?:\.\d+)?$/.test(value)) throw new Error('Invalid loan amount. Enter a nonnegative decimal value.');
+          return value;
      }
 
      private formatLoanAssetAmount(amount: string, assetScale: number | null | undefined): string {
           const cleanAmount = this.formatAmount(amount);
-          if (cleanAmount === '0' || assetScale === null || assetScale === undefined) {
-               return cleanAmount;
-          }
-          try {
-               return this.mptUtilService.convertToBaseUnits(cleanAmount, assetScale);
-          } catch {
-               return cleanAmount;
-          }
+          if (assetScale === null || assetScale === undefined) return cleanAmount;
+          if (!Number.isInteger(assetScale) || assetScale < 0 || assetScale > 19) throw new Error('Invalid MPT AssetScale.');
+          return this.mptUtilService.convertToBaseUnits(cleanAmount, assetScale);
      }
 
      /**
@@ -159,6 +156,8 @@ export class LoanTransactionBuilderService {
                flags |= 0x00040000; // tfLoanUnimpair
           }
 
+          if ([loanState.tfLoanDefault, loanState.tfLoanImpair, loanState.tfLoanUnimpair].filter(Boolean).length !== 1) throw new Error('Select exactly one loan management operation.');
+          this.assertHash(loanState.selectedLoanId, 'LoanID');
           return {
                TransactionType: 'LoanManage',
                Account: wallet.address,
@@ -189,6 +188,8 @@ export class LoanTransactionBuilderService {
                flags |= 0x00040000;
           }
 
+          if ([loanState.tfLoanOverpayment, loanState.tfLoanFullPayment, loanState.tfLoanLatePayment].filter(Boolean).length > 1) throw new Error('Loan payment flags are mutually exclusive.');
+          this.assertHash(loanState.selectedLoanId, 'LoanID');
           const amountValue = this.buildPaymentAmount(loanState, vault, loanBroker, amount);
 
           return {
@@ -204,7 +205,7 @@ export class LoanTransactionBuilderService {
 
      private buildPaymentAmount(loanState: any, vaultState: any, loanBrokerState: any, amount?: string): any {
           const paymentAmount = amount ?? loanState.paymentAmount;
-          if (!paymentAmount || !Number.isFinite(Number(paymentAmount)) || Number(paymentAmount) <= 0) {
+          if (!paymentAmount || !/^(?:0|[1-9]\d*)(?:\.\d+)?$/.test(String(paymentAmount)) || !Number.isFinite(Number(paymentAmount)) || Number(paymentAmount) <= 0) {
                throw new Error('Payment amount is required');
           }
 
@@ -303,10 +304,24 @@ export class LoanTransactionBuilderService {
          return trimmedFraction ? `${whole}.${trimmedFraction}` : whole.toString();
      }
 
+     private assertHash(value: any, name: string): void {
+          if (!/^[A-Fa-f0-9]{64}$/.test(String(value ?? '')) || /^0+$/.test(String(value))) throw new Error(`${name} must be a nonzero 64-character hexadecimal ID.`);
+     }
+     private assertUInt(value: any, min: number, max: number, name: string): void {
+          if (value === undefined || value === null || !Number.isInteger(Number(value)) || Number(value) < min || Number(value) > max) throw new Error(`${name} must be an integer from ${min} to ${max}.`);
+     }
+     private assertPositiveAmount(value: any, name: string): void {
+          if (!/^(?:0|[1-9]\d*)(?:\.\d+)?$/.test(String(value ?? '')) || Number(value) <= 0 || !Number.isFinite(Number(value))) throw new Error(`${name} must be positive.`);
+     }
+     private assertNonnegativeAmount(value: any, name: string): void {
+          if (!/^(?:0|[1-9]\d*)(?:\.\d+)?$/.test(String(value ?? '')) || !Number.isFinite(Number(value))) throw new Error(`${name} must be nonnegative.`);
+     }
+
      /**
       * Build LoanDelete transaction
       */
      buildLoanDeleteTx(wallet: xrpl.Wallet, env: PrepareTxEnvironmentResult, loanState: any): xrpl.Transaction {
+          this.assertHash(loanState.selectedLoanId, 'LoanID');
           return {
                TransactionType: 'LoanDelete',
                Account: wallet.address,

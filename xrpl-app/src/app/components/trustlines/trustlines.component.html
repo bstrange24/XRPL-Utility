@@ -6,7 +6,7 @@
                <h1>Trustlines workspace</h1>
                <p>Manage currency trustlines, issued assets, transfers, clawbacks, and local issuer pairs.</p>
           </div>
-          <button type="button" class="workspace-page__primary" (click)="openTrustlineOperation('setTrustline')">+ Set Trustline</button>
+          <button type="button" class="workspace-page__primary" (click)="openTrustlineOperation('setTrustline')" [disabled]="!hasWallets()" [attr.aria-description]="!hasWallets() ? 'Create or select a wallet first.' : null" [title]="!hasWallets() ? 'Create or select a wallet first.' : null"><lucide-icon name="plus" size="15"></lucide-icon> Set Trustline</button>
      </div>
      <div class="workspace-page__stats">
           <div><span>Discovered Trustlines</span><strong>{{ trustlineStoreService.existingIOUs().length }}</strong></div>
@@ -23,7 +23,7 @@
           <article class="workspace-page__card">
                <div class="workspace-page__card-top"><span class="workspace-page__symbol">T</span><span class="workspace-page__badge">Trustline</span></div>
                <h3>{{ trustline.currency || 'Issued Currency' }}</h3>
-               <p class="workspace-page__id" [title]="trustline.issuer">{{ trustline.issuer }}</p>
+               <p class="workspace-page__id" [title]="trustline.issuer">{{ walletsUtilService.getDisplayAddress(trustline.issuer) }}</p>
                <p class="workspace-page__hint">Balance {{ trustline.balance || '0' }} · Limit {{ trustline.limit || '0' }}</p>
                <div class="workspace-page__actions">
                     <button type="button" (click)="openTrustlineOperation('sendCurrency', trustline)">Send</button>
@@ -35,10 +35,13 @@
           }
      </div>
      } @else {
-     <div class="workspace-page__empty">
-          <strong>No Trustlines found for the current account.</strong>
+     <div class="workspace-page__empty" [class.workspace-no-wallet]="!hasWallets()">
+          @if (!hasWallets()) { <strong>No wallet configured.</strong><p>Create or select a wallet before continuing.</p> } @else {
+<strong>No Trustlines found for the current account.</strong>
           <p>Set a trustline, or switch to a wallet with issued currency relationships.</p>
           <button type="button" (click)="openTrustlineOperation('setTrustline')">Set a Trustline</button>
+     
+          }
      </div>
      }
      <div class="workspace-page__section-heading">
@@ -46,12 +49,12 @@
           <span>Select an operation to open the existing validated form</span>
      </div>
      <div class="workspace-page__quick">
-          <button type="button" (click)="openTrustlineOperation('setTrustline')"><strong>Set Trustline</strong><small>Create or update a line</small></button>
-          <button type="button" (click)="openTrustlineOperation('sendCurrency')"><strong>Send Currency</strong><small>Transfer held issued currency</small></button>
-          <button type="button" (click)="openTrustlineOperation('issueCurrency')"><strong>Issue Currency</strong><small>Issue tokens to a holder</small></button>
-          <button type="button" (click)="openTrustlineOperation('clawbackTokens')"><strong>Clawback</strong><small>Recover issued tokens</small></button>
-          <button type="button" (click)="openTrustlineOperation('removeTrustline')"><strong>Remove Trustline</strong><small>Close an eligible line</small></button>
-          <button type="button" (click)="openTrustlineOperation('addNewIssuers')"><strong>Modify Issuers</strong><small>Manage local issuer pairs</small></button>
+          <button type="button" (click)="openTrustlineOperation('setTrustline')" [disabled]="!hasWallets()" [attr.aria-description]="!hasWallets() ? 'Create or select a wallet first.' : null" [title]="!hasWallets() ? 'Create or select a wallet first.' : null"><strong>Set Trustline</strong><small>Create or update a line</small></button>
+          <button type="button" (click)="openTrustlineOperation('sendCurrency')" [disabled]="!hasWallets()" [attr.aria-description]="!hasWallets() ? 'Create or select a wallet first.' : null" [title]="!hasWallets() ? 'Create or select a wallet first.' : null"><strong>Send Currency</strong><small>Transfer held issued currency</small></button>
+          <button type="button" (click)="openTrustlineOperation('issueCurrency')" [disabled]="!hasWallets()" [attr.aria-description]="!hasWallets() ? 'Create or select a wallet first.' : null" [title]="!hasWallets() ? 'Create or select a wallet first.' : null"><strong>Issue Currency</strong><small>Issue tokens to a holder</small></button>
+          <button type="button" (click)="openTrustlineOperation('clawbackTokens')" [disabled]="!hasWallets()" [attr.aria-description]="!hasWallets() ? 'Create or select a wallet first.' : null" [title]="!hasWallets() ? 'Create or select a wallet first.' : null"><strong>Clawback</strong><small>Recover issued tokens</small></button>
+          <button type="button" (click)="openTrustlineOperation('removeTrustline')" [disabled]="!hasWallets()" [attr.aria-description]="!hasWallets() ? 'Create or select a wallet first.' : null" [title]="!hasWallets() ? 'Create or select a wallet first.' : null"><strong>Remove Trustline</strong><small>Close an eligible line</small></button>
+          <button type="button" (click)="openTrustlineOperation('addNewIssuers')" [disabled]="!hasWallets()" [attr.aria-description]="!hasWallets() ? 'Create or select a wallet first.' : null" [title]="!hasWallets() ? 'Create or select a wallet first.' : null"><strong>Modify Issuers</strong><small>Manage local issuer pairs</small></button>
      </div>
 </section>
 @if (trustlineDrawerOpen()) {
@@ -67,7 +70,7 @@
                          <span [class.workspace-shell__status--ready]="operationReady()">{{ operationReady() ? 'Ready to continue' : 'Complete required fields' }}</span>
                     </div>
                </div>
-               <button type="button" class="workspace-page__drawer-close" cdkFocusInitial (click)="closeTrustlineDrawer()" [disabled]="!isIdle() || txUiService.transactionReviewActive()" aria-label="Close transaction workspace">Close ×</button>
+               <button type="button" class="workspace-page__drawer-close" cdkFocusInitial (click)="closeTrustlineDrawer()" [disabled]="!isIdle() || txUiService.transactionReviewActive()" aria-label="Close transaction workspace"><lucide-icon name="x" size="18" aria-hidden="true" /></button>
           </header>
           <div class="workspace-page__drawer-body">
                <div class="workspace-shell__columns">
@@ -75,7 +78,7 @@
                          @let tab = trustlineViewModelService.activeTab();
                          <div class="page-content">
                               <div>
-                                   @if (txUiService.warningMessage) {
+                                   @if (txUiService.warningMessage && hasWallets()) {
                                    <app-warning-message [warningMessage]="safeWarningMessage()"></app-warning-message>
                                    }
                                    <form #theForm="ngForm">
@@ -147,10 +150,10 @@
                                              <div class="options">
                                                   <div class="option-toggle-label">
                                                        <lucide-icon name="sliders-horizontal" [size]="18" class="option-toggle-icon" />
-                                                       <button type="button" class="text-sm font-medium text-emerald-600 hover:text-emerald-700" (click)="onOptionalFieldsToggled(!txUiService.wantsOptions())">Include option fields in transaction</button>
+                                                       <button type="button" class="text-sm font-medium text-emerald-600 hover:text-emerald-700" (click)="onOptionalFieldsToggled(!txUiService.wantsOptions())">Include optional fields in transaction</button>
                                                   </div>
-                                                  <button type="button" (click)="toggleOptionalFieldsHelper()" class="text-gray-400 hover:text-gray-600" title="Include option fields in transaction">
-                                                       <span class="inline-flex h-4 w-4 items-center justify-center rounded-full border text-[11px] font-semibold" aria-hidden="true">i</span>
+                                                  <button type="button" (click)="toggleOptionalFieldsHelper()" class="text-gray-400 hover:text-gray-600" title="Include optional fields in transaction">
+                                                       <ng-icon name="heroInformationCircle" size="14" />
                                                   </button>
                                              </div>
                                              <app-field-helper title="Optional Fields" [items]="optionalFieldsHelperItems" [show]="showOptionalFieldsHelper" />
@@ -203,10 +206,10 @@
                          <div class="workspace-shell__context-heading"><span>TRANSACTION CONTEXT</span><h3>Before you continue</h3></div>
                          <dl class="workspace-shell__facts">
                               <div><dt>Operation</dt><dd>{{ operationTitle() }}</dd></div>
-                              <div><dt>Source account</dt><dd class="workspace-shell__mono">{{ currentAddress() || 'No wallet selected' }}</dd></div>
+                              <div><dt>Source account</dt><dd class="workspace-shell__mono">{{ walletsUtilService.getDisplayAddress(currentAddress()) || 'No wallet selected' }}</dd></div>
                               <div><dt>Currency</dt><dd>{{ currencyStoreService.currency() || 'Select a currency' }}</dd></div>
-                              <div><dt>Issuer</dt><dd class="workspace-shell__mono">{{ currencyStoreService.issuer() || 'Select an issuer' }}</dd></div>
-                              <div><dt>Destination</dt><dd class="workspace-shell__mono">{{ selectedDestinationAddress() || 'No destination required or selected' }}</dd></div>
+                              <div><dt>Issuer</dt><dd class="workspace-shell__mono">{{ walletsUtilService.getDisplayAddress(currencyStoreService.issuer()) || 'Select an issuer' }}</dd></div>
+                              <div><dt>Destination</dt><dd class="workspace-shell__mono">{{ walletsUtilService.getDisplayAddress(selectedDestinationAddress()) || 'No destination required or selected' }}</dd></div>
                               <div><dt>Form status</dt><dd><span class="workspace-shell__status" [class.workspace-shell__status--ready]="operationReady()">{{ operationReady() ? 'Ready to continue' : 'Complete required fields' }}</span></dd></div>
                          </dl>
                          <div class="workspace-shell__guidance"><strong>Review comes next</strong><p>The existing review flow will confirm transaction values before signing and submission.</p></div>

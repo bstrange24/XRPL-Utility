@@ -55,7 +55,7 @@ describe('LoanUnimpairComponent', () => {
 
      const mockLoanItem = {
           id: 'loan-1',
-          display: 'Loan 1 â€” 100 XRP',
+          display: 'Loan 1 — 100 XRP',
           secondary: 'Broker: rBroker1',
      };
 
@@ -258,10 +258,10 @@ describe('LoanUnimpairComponent', () => {
      });
 
      // ---------------------------------------------------------------------
-     // Loan details card â€” visibility
+     // Loan details card — visibility
      // ---------------------------------------------------------------------
 
-     describe('Loan details card â€” visibility', () => {
+     describe('Loan details card — visibility', () => {
           it('should not render the loan details card when selectedLoanItem is null', () => {
                spyOn(component, 'selectedLoanItem').and.returnValue(null);
                loanStoreService.selectedLoanId.set('loan-1');
@@ -285,10 +285,10 @@ describe('LoanUnimpairComponent', () => {
      });
 
      // ---------------------------------------------------------------------
-     // Loan details card â€” content
+     // Loan details card — content
      // ---------------------------------------------------------------------
 
-     describe('Loan details card â€” content', () => {
+     describe('Loan details card — content', () => {
           beforeEach(() => {
                spyOn(component, 'selectedLoanItem').and.returnValue(mockLoanItem);
                loanStoreService.selectedLoanId.set('loan-1');
@@ -405,10 +405,10 @@ describe('LoanUnimpairComponent', () => {
      });
 
      // ---------------------------------------------------------------------
-     // Warning â€” Loan Not Impaired
+     // Warning — Loan Not Impaired
      // ---------------------------------------------------------------------
 
-     describe('Warning â€” Loan Not Impaired', () => {
+     describe('Warning — Loan Not Impaired', () => {
           beforeEach(() => {
                spyOn(component, 'selectedLoanItem').and.returnValue(mockLoanItem);
                loanStoreService.selectedLoanId.set('loan-1');
@@ -461,10 +461,10 @@ describe('LoanUnimpairComponent', () => {
      });
 
      // ---------------------------------------------------------------------
-     // Warning â€” Unimpair Action
+     // Warning — Unimpair Action
      // ---------------------------------------------------------------------
 
-     describe('Warning â€” Unimpair Action', () => {
+     describe('Warning — Unimpair Action', () => {
           beforeEach(() => {
                spyOn(component, 'selectedLoanItem').and.returnValue(mockLoanItem);
                loanStoreService.selectedLoanId.set('loan-1');
@@ -500,10 +500,10 @@ describe('LoanUnimpairComponent', () => {
      });
 
      // ---------------------------------------------------------------------
-     // Warning visibility â€” no loan selected
+     // Warning visibility — no loan selected
      // ---------------------------------------------------------------------
 
-     describe('Warning visibility â€” no loan selected', () => {
+     describe('Warning visibility — no loan selected', () => {
           it('should not render any warning when no loan is selected', () => {
                spyOn(component, 'selectedLoanItem').and.returnValue(null);
                loanStoreService.selectedLoanId.set('');

@@ -22,6 +22,7 @@ import { MptStoreService } from '../../../../services/mpt/mpt-store/mpt-store.se
 import { MptUtilService } from '../../../../services/mpt/mpt-util/mpt-util.service';
 import { WalletManagerService } from '../../../../services/wallets/manager/wallet-manager.service';
 import * as xrpl from 'xrpl';
+import { WalletsUtilService } from '../../../../services/wallets/wallets-util/wallets-util.service';
 
 const LOAN_SUMMARY_CONFIG: SummaryTextConfig = {
      itemName: 'loan',
@@ -56,13 +57,7 @@ export class LoanSummaryComponent {
      public readonly summaryTextConfigService = inject(SummaryTextConfigService);
      public readonly utilsService = inject(UtilsService);
      private readonly walletManagerService = inject(WalletManagerService);
-
-     getDisplayAddress(address: string | null | undefined): string {
-          if (!address) return '';
-          const normalizedAddress = address.toLowerCase();
-          const wallet = this.walletManagerService.wallets().find(item => (item.classicAddress || item.address)?.toLowerCase() === normalizedAddress);
-          return wallet?.name?.trim() || address;
-     }
+     public readonly walletsUtilService = inject(WalletsUtilService);
 
      matchesWalletName(address: string | null | undefined, query: string): boolean {
           if (!address) return false;
@@ -186,8 +181,8 @@ export class LoanSummaryComponent {
                               .includes(query) ||
                          owner.toLowerCase().includes(query) ||
                          borrower.toLowerCase().includes(query) ||
-                         this.getDisplayAddress(owner).toLowerCase().includes(query) ||
-                         this.getDisplayAddress(loan.Counterparty).toLowerCase().includes(query) ||
+                         this.walletsUtilService.getDisplayAddress(owner).toLowerCase().includes(query) ||
+                         this.walletsUtilService.getDisplayAddress(loan.Counterparty).toLowerCase().includes(query) ||
                          this.matchesWalletName(owner, query) ||
                          this.matchesWalletName(loan.Counterparty, query) ||
                          this.getStatus(loan).toLowerCase().includes(query) ||
@@ -225,8 +220,8 @@ export class LoanSummaryComponent {
                          valB = this.getBrokerId(b);
                          break;
                     case 'owner':
-                         valA = this.getDisplayAddress(this.getOwner(a));
-                         valB = this.getDisplayAddress(this.getOwner(b));
+                         valA = this.walletsUtilService.getDisplayAddress(this.getOwner(a));
+                         valB = this.walletsUtilService.getDisplayAddress(this.getOwner(b));
                          break;
                     case 'status':
                          valA = this.getStatus(a);
@@ -443,7 +438,7 @@ export class LoanSummaryComponent {
           if ((asset === 'XRP' || asset?.currency === 'XRP') && /^\d+$/.test(String(raw))) {
                const totalDrops = BigInt(String(raw));
                const feeText = String(loan.LoanServiceFee ?? '0');
-               const feeDrops = /^\d+$/.test(feeText) ? BigInt(feeText) : this.roundXrpDecimalToDrops(feeText) ?? 0n;
+               const feeDrops = /^\d+$/.test(feeText) ? BigInt(feeText) : (this.roundXrpDecimalToDrops(feeText) ?? 0n);
                const displayedDrops = Number(loan.PaymentRemaining ?? 0) === 1 ? totalDrops + feeDrops : totalDrops;
                return `${this.formatXrpDrops(displayedDrops.toString())} XRP`;
           }
@@ -460,7 +455,6 @@ export class LoanSummaryComponent {
           const remaining = Number(loan.PaymentRemaining ?? 0);
           return total > 0 ? Math.max(0, total - remaining) : 0;
      }
-
 
      private formatXrpDrops(raw: string | number): string {
           try {

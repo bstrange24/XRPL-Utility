@@ -3,6 +3,7 @@
      <h3>Delete Vault</h3>
      <p>Remove an eligible Vault. Complete the fields below, then use the existing transaction review before submission.</p>
 </header>
+<!-- <label for="vaultDeletionMemo">Deletion reason (optional, 256 UTF-8 bytes maximum)</label><input id="vaultDeletionMemo" name="vaultDeletionMemo" [(ngModel)]="deletionMemo" /> -->
 
 <div class="transaction-form-redesign">
      <div class="transaction-form-redesign__stack">
@@ -13,13 +14,8 @@
                          <lucide-icon name="VaultIcon" class="section-heading-icon-green"></lucide-icon>
                          Vault Details
                     </h4>
-
-                    <div class="transaction-form-redesign__step">
-                         <span>01</span>
-                         <h4>Select Vault</h4>
-                    </div>
                     <!-- Select Vault -->
-                    <div class="transaction-form-redesign__field space-y-2">
+                    <div class="space-y-2">
                          <div>
                               <div>
                                    <div class="transaction-form-redesign__label field-label">

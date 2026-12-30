@@ -35,11 +35,12 @@ import { DelegateCreateComponent } from './tab/delegate-create/delegate-create.c
 import { DelegateRequirementInfoComponent } from './ui-components/delegate-requirement-info/delegate-requirement-info.component';
 import { DelegateSummaryComponent } from './ui-components/delegate-summary/delegate-summary.component';
 import { ValidationErrorsComponent } from '../shared/validation-errors/validation-errors.component';
+import { LucideAngularModule } from 'lucide-angular';
 
 @Component({
      selector: 'app-delegate',
      standalone: true,
-     imports: [A11yModule, CommonModule, FormsModule, WarningMessageComponent, ExecutionTimeDisplayComponent, TransactionOptionsComponent, TransactionPreviewComponent, DelegateCreateComponent, DelegateClearComponent, ButtonTooltipComponent, ValidationErrorsComponent],
+     imports: [A11yModule, CommonModule, FormsModule, LucideAngularModule, WarningMessageComponent, ExecutionTimeDisplayComponent, TransactionOptionsComponent, TransactionPreviewComponent, DelegateCreateComponent, DelegateClearComponent, ButtonTooltipComponent, ValidationErrorsComponent],
      templateUrl: './delegate.component.html',
      changeDetection: ChangeDetectionStrategy.OnPush,
 })

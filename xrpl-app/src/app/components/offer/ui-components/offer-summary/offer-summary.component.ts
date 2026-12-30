@@ -13,6 +13,7 @@ import { SummaryItemComponent } from '../../../shared/ui-components/summary/summ
 import { SummaryKeyValueComponent } from '../../../shared/ui-components/summary/summary-key-value/summary-key-value.component';
 import { SortChangeEvent, SortControlComponent, SortOption } from '../../../shared/sort-control/sort-control.component';
 import { WalletManagerService } from '../../../../services/wallets/manager/wallet-manager.service';
+import { WalletsUtilService } from '../../../../services/wallets/wallets-util/wallets-util.service';
 
 type SortKey = 'gets' | 'pays' | 'rate' | 'index';
 type QuickFilter = 'all' | 'buy' | 'sell';
@@ -30,6 +31,7 @@ export class OfferSummaryComponent {
      public readonly copyUtilService = inject(CopyUtilService);
      public readonly store = inject(OfferStoreService);
      private readonly walletManagerService = inject(WalletManagerService);
+     public readonly walletsUtilService = inject(WalletsUtilService);
 
      constructor() {
           // Auto-clear search when parent tells us to reset
@@ -82,19 +84,17 @@ export class OfferSummaryComponent {
           return Number.parseFloat(amount?.split(' ')[0] || '0');
      }
 
-     getDisplayAddress(address: string | null | undefined): string {
-          if (!address) return '';
-          const normalizedAddress = address.toLowerCase();
-          const wallet = this.walletManagerService.wallets().find(item => (item.classicAddress || item.address)?.toLowerCase() === normalizedAddress);
-          return wallet?.name?.trim() || address;
-     }
-
      matchesWalletName(address: string | null | undefined, query: string): boolean {
           if (!address) return false;
           const normalizedAddress = address.toLowerCase();
           return this.walletManagerService.wallets().some(wallet => {
                const walletAddress = (wallet.classicAddress || wallet.address)?.toLowerCase();
-               return walletAddress === normalizedAddress && String(wallet.name ?? '').toLowerCase().includes(query);
+               return (
+                    walletAddress === normalizedAddress &&
+                    String(wallet.name ?? '')
+                         .toLowerCase()
+                         .includes(query)
+               );
           });
      }
 
@@ -126,13 +126,22 @@ export class OfferSummaryComponent {
 
           // Text Search - apply to all tabs
           if (query) {
-               offers = offers.filter(offer =>
-                    String(offer.index ?? '').toLowerCase().includes(query) ||
-                    String(offer.takerGets ?? '').toLowerCase().includes(query) ||
-                    String(offer.takerPays ?? '').toLowerCase().includes(query) ||
-                    String(offer.issuer ?? '').toLowerCase().includes(query) ||
-                    this.getDisplayAddress(offer.issuer).toLowerCase().includes(query) ||
-                    this.matchesWalletName(offer.issuer, query)
+               offers = offers.filter(
+                    offer =>
+                         String(offer.index ?? '')
+                              .toLowerCase()
+                              .includes(query) ||
+                         String(offer.takerGets ?? '')
+                              .toLowerCase()
+                              .includes(query) ||
+                         String(offer.takerPays ?? '')
+                              .toLowerCase()
+                              .includes(query) ||
+                         String(offer.issuer ?? '')
+                              .toLowerCase()
+                              .includes(query) ||
+                         this.walletsUtilService.getDisplayAddress(offer.issuer).toLowerCase().includes(query) ||
+                         this.matchesWalletName(offer.issuer, query)
                );
           }
 

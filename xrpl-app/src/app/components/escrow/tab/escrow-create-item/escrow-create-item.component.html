@@ -32,12 +32,12 @@
                }
 
                <app-summary-key-value label="Recipient">
-                    <span class="font-mono">{{ getDisplayAddress(escrow.destination) }}</span>
+                    <span class="font-mono">{{ walletsUtilService.getDisplayAddress(escrow.destination) }}</span>
                </app-summary-key-value>
 
                @if (escrow.issuer) {
                <app-summary-key-value label="Issuer">
-                    <span class="font-mono">{{ getDisplayAddress(escrow.issuer) }}</span>
+                    <span class="font-mono">{{ walletsUtilService.getDisplayAddress(escrow.issuer) }}</span>
                </app-summary-key-value>
                }
 

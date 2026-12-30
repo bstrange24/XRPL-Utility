@@ -2,15 +2,22 @@
 @let tab = sponsorshipViewModel.activeTab();
 <section class="workspace-page" aria-label="Sponsorship workspace">
      <div class="workspace-page__heading">
-          <div><span class="workspace-page__eyebrow">ACCOUNTS / SPONSORSHIP</span><h1>Sponsorship workspace</h1><p>Manage sponsored fees and reserves, co-sign transactions, transfer sponsorship, and inspect ledger relationships.</p></div>
-          <button type="button" class="workspace-page__primary" (click)="openSponsorshipOperation('manage')">+ Manage Sponsorship</button>
+          <div>
+               <span class="workspace-page__eyebrow">ACCOUNTS / SPONSORSHIP</span>
+               <h1>Sponsorship workspace</h1>
+               <p>Manage sponsored fees and reserves, co-sign transactions, transfer sponsorship.</p>
+          </div>
+          <button type="button" class="workspace-page__primary" (click)="openSponsorshipOperation('manage')" [disabled]="!hasWallets()" [attr.aria-description]="!hasWallets() ? 'Create or select a wallet first.' : null" [title]="!hasWallets() ? 'Create or select a wallet first.' : null"><lucide-icon name="plus" size="15"></lucide-icon> Manage Sponsorship</button>
      </div>
      <div class="workspace-page__stats">
           <div><span>Sponsorship Objects</span><strong>{{ sponsorshipStore.ledgerObjects().length }}</strong></div>
           <div><span>Account Sponsor</span><strong class="workspace-page__small">{{ sponsorshipStore.accountSponsor() || 'None' }}</strong></div>
           <div><span>Current operation</span><strong class="workspace-page__small">{{ operationTitle() }}</strong></div>
      </div>
-     <div class="workspace-page__section-heading"><h2>Available Sponsorship Objects</h2><span>Loaded from the active wallet and ledger context</span></div>
+     <div class="workspace-page__section-heading">
+          <h2>Available Sponsorship Objects</h2>
+          <span>Loaded from the active wallet and ledger context</span>
+     </div>
      @if (sponsorshipStore.ledgerObjects().length) {
      <div class="workspace-page__grid">
           @for (entry of sponsorshipStore.ledgerObjects(); track (entry['index'] || $index)) {
@@ -28,77 +35,126 @@
           }
      </div>
      } @else {
-     <div class="workspace-page__empty"><strong>No sponsorship objects found for the current account.</strong><p>Create a sponsorship relationship, transfer reserve sponsorship, or inspect a different wallet.</p><button type="button" (click)="openSponsorshipOperation('manage')">Manage Sponsorship</button></div>
+     <div class="workspace-page__empty" [class.workspace-no-wallet]="!hasWallets()">
+          @if (!hasWallets()) { <strong>No wallet configured.</strong>
+          <p>Create or select a wallet before continuing.</p>
+          } @else { <strong>No sponsorship objects found for the current account.</strong>
+          <p>Create a sponsorship relationship, transfer reserve sponsorship, or inspect a different wallet.</p>
+          <button type="button" (click)="openSponsorshipOperation('manage')">Manage Sponsorship</button>
+          }
+     </div>
      }
-     <div class="workspace-page__section-heading"><h2>Quick actions</h2><span>Select an operation to open the existing validated form</span></div>
+     <div class="workspace-page__section-heading">
+          <h2>Quick actions</h2>
+          <span>Select an operation to open the existing validated form</span>
+     </div>
      <div class="workspace-page__quick">
-          <button type="button" (click)="openSponsorshipOperation('manage')"><strong>Manage</strong><small>Create or update a relationship</small></button>
-          <button type="button" (click)="openSponsorshipOperation('cosign')"><strong>Co-sign</strong><small>Add the sponsor signature</small></button>
-          <button type="button" (click)="openSponsorshipOperation('transfer')"><strong>Transfer Reserve</strong><small>Start, end, or reassign sponsorship</small></button>
-          <button type="button" (click)="openSponsorshipOperation('ledger')"><strong>Ledger</strong><small>Inspect sponsorship objects</small></button>
-          <button type="button" (click)="openSponsorshipOperation('delete')"><strong>Delete</strong><small>Remove a relationship</small></button>
+          <button type="button" (click)="openSponsorshipOperation('manage')" [disabled]="!hasWallets()" [attr.aria-description]="!hasWallets() ? 'Create or select a wallet first.' : null" [title]="!hasWallets() ? 'Create or select a wallet first.' : null"><strong>Manage</strong><small>Create or update a relationship</small></button>
+          <button type="button" (click)="openSponsorshipOperation('cosign')" [disabled]="!hasWallets()" [attr.aria-description]="!hasWallets() ? 'Create or select a wallet first.' : null" [title]="!hasWallets() ? 'Create or select a wallet first.' : null"><strong>Co-sign</strong><small>Add the sponsor signature</small></button>
+          <button type="button" (click)="openSponsorshipOperation('transfer')" [disabled]="!hasWallets()" [attr.aria-description]="!hasWallets() ? 'Create or select a wallet first.' : null" [title]="!hasWallets() ? 'Create or select a wallet first.' : null"><strong>Transfer Reserve</strong><small>Start, end, or reassign sponsorship</small></button>
+          <button type="button" (click)="openSponsorshipOperation('ledger')" [disabled]="!hasWallets()" [attr.aria-description]="!hasWallets() ? 'Create or select a wallet first.' : null" [title]="!hasWallets() ? 'Create or select a wallet first.' : null"><strong>Ledger</strong><small>Inspect sponsorship objects</small></button>
+          <button type="button" (click)="openSponsorshipOperation('delete')" [disabled]="!hasWallets()" [attr.aria-description]="!hasWallets() ? 'Create or select a wallet first.' : null" [title]="!hasWallets() ? 'Create or select a wallet first.' : null"><strong>Delete</strong><small>Remove a relationship</small></button>
      </div>
 </section>
 @if (sponsorshipDrawerOpen()) {
 <div class="workspace-page__overlay" (click)="closeSponsorshipDrawer()">
      <section class="workspace-page__drawer workspace-shell" [cdkTrapFocus]="!txUiService.transactionReviewActive()" [cdkTrapFocusAutoCapture]="true" role="dialog" aria-modal="true" aria-labelledby="sponsorship-drawer-title" (click)="$event.stopPropagation()" (keydown.escape)="closeSponsorshipDrawer()">
           <header class="workspace-page__drawer-header workspace-shell__header">
-               <div><span class="workspace-page__eyebrow">ACCOUNTS / SPONSORSHIP TRANSACTION</span><h2 id="sponsorship-drawer-title">{{ operationTitle() }}</h2><p>Configure the operation, then review it before continuing.</p><div class="workspace-shell__mobile-summary" aria-label="Transaction summary"><span>{{ operationTitle() }}</span><span [class.workspace-shell__status--ready]="canPerformAction()">{{ canPerformAction() ? 'Ready to continue' : 'Complete required fields' }}</span></div></div>
-               <button type="button" class="workspace-page__drawer-close" cdkFocusInitial (click)="closeSponsorshipDrawer()" [disabled]="!isIdle() || txUiService.transactionReviewActive()" aria-label="Close transaction workspace">Close ×</button>
+               <div>
+                    <span class="workspace-page__eyebrow">ACCOUNTS / SPONSORSHIP TRANSACTION</span>
+                    <h2 id="sponsorship-drawer-title">{{ operationTitle() }}</h2>
+                    <p>Configure the operation, then review it before continuing.</p>
+                    <div class="workspace-shell__mobile-summary" aria-label="Transaction summary"><span>{{ operationTitle() }}</span><span [class.workspace-shell__status--ready]="canPerformAction()">{{ canPerformAction() ? 'Ready to continue' : 'Complete required fields' }}</span></div>
+               </div>
+               <button type="button" class="workspace-page__drawer-close" cdkFocusInitial (click)="closeSponsorshipDrawer()" [disabled]="!isIdle() || txUiService.transactionReviewActive()" aria-label="Close transaction workspace"><lucide-icon name="x" size="18" aria-hidden="true" /></button>
           </header>
           <div class="workspace-page__drawer-body">
                <div class="workspace-shell__columns">
                     <div class="workspace-shell__form-column">
-                         <div class="page-content"><div>
-                              @if (txUiService.warningMessage) { <app-warning-message [warningMessage]="safeWarningMessage()"></app-warning-message> }
-                              <form #theForm="ngForm">
-                                   <div class="transaction-form-redesign">
-                                        <header class="transaction-form-redesign__intro"><span class="transaction-form-redesign__eyebrow">SPONSORSHIP / {{ operationTitle() | uppercase }}</span><h3>{{ operationTitle() }}</h3><p>{{ operationDescription() }}</p></header>
-                                        <div class="transaction-form-redesign__section">
-                                             @if (tab === 'manage') {
-                                             <app-sponsorship-manage [destinationItems]="destinationItems()" (validationChange)="validationErrors.set($event)" />
-                                             } @else if (tab === 'transfer') {
-                                             <app-sponsorship-transfer [destinationItems]="destinationItems()" (validationChange)="validationErrors.set($event)" />
-                                             } @else if (tab === 'delete') {
-                                             <app-sponsorship-delete [destinationItems]="destinationItems()" (validationChange)="validationErrors.set($event)" />
-                                             } @else if (tab === 'cosign') {
-                                             <app-sponsorship-cosign (validationChange)="validationErrors.set($event)" />
-                                             } @else {
-                                             <app-sponsorship-ledger />
-                                             }
-                                        </div>
-                                   </div>
-                                   <app-transaction-options [showWhenTab]="['manage', 'delete', 'transfer']" [activeTab]="sponsorshipViewModel.activeTab" [multiSigningEnabled]="accountConfiguratorStoreService.multiSigningEnabled()" [regularKeySigningEnabled]="accountConfiguratorStoreService.regularKeySigningEnabled()" />
-                                   <div class="main-button-section">
-                                        @if (validationErrors().length) { <app-validation-errors [errors]="validationErrors()" [title]="tab === 'cosign' ? 'Sponsorship co-sign validation issues:' : 'Sponsorship validation issues:'" /> }
-                                        <div class="flex flex-col gap-3 sm:flex-row">
-                                             <app-button-tooltip [tooltipText]="getButtonTooltip()">
+                         <div class="page-content">
+                              <div>
+                                   @if (txUiService.warningMessage && hasWallets()) { <app-warning-message [warningMessage]="safeWarningMessage()"></app-warning-message> }
+                                   <form #theForm="ngForm">
+                                        <div class="transaction-form-redesign">
+                                             <header class="transaction-form-redesign__intro">
+                                                  <span class="transaction-form-redesign__eyebrow">SPONSORSHIP / {{ operationTitle() | uppercase }}</span>
+                                                  <h3>{{ operationTitle() }}</h3>
+                                                  <p>{{ operationDescription() }}</p>
+                                             </header>
+                                             <div class="transaction-form-redesign__section">
                                                   @if (tab === 'manage') {
-                                                  <button type="button" class="btn-primary" [class.opacity-50]="!canPerformAction()" [disabled]="false" (click)="canPerformAction() ? submitSponsorshipSet() : null">{{ sponsorshipViewModel.manageButtonLabel() }}</button>
-                                                  } @else if (tab === 'delete') {
-                                                  <button type="button" class="btn-red" [class.opacity-50]="!canPerformAction()" [disabled]="false" (click)="canPerformAction() ? submitSponsorshipSet(true) : null">{{ sponsorshipViewModel.deleteButtonLabel() }}</button>
+                                                  <app-sponsorship-manage [destinationItems]="destinationItems()" (validationChange)="validationErrors.set($event)" />
                                                   } @else if (tab === 'transfer') {
-                                                  <button type="button" class="btn-blue" [class.opacity-50]="!canPerformAction()" [disabled]="false" (click)="canPerformAction() ? submitSponsorshipTransfer() : null">{{ sponsorshipViewModel.transferButtonLabel() }}</button>
-                                                  @if (sponsorshipStore.transferAction() !== 'end') { <button type="button" class="btn-blue" [class.opacity-50]="!canPerformAction() || !isIdle()" [disabled]="false" (click)="canPerformAction() && isIdle() ? buildSponsorshipTransferBlob() : null">Build Blob</button> }
+                                                  <app-sponsorship-transfer [destinationItems]="destinationItems()" (validationChange)="validationErrors.set($event)" />
+                                                  } @else if (tab === 'delete') {
+                                                  <app-sponsorship-delete [destinationItems]="destinationItems()" (validationChange)="validationErrors.set($event)" />
                                                   } @else if (tab === 'cosign') {
-                                                  <button type="button" class="btn-purple" [class.opacity-50]="!canPerformAction()" [disabled]="false" (click)="canPerformAction() ? signAsSponsor() : null">Add Sponsor Signature</button>
+                                                  <app-sponsorship-cosign (validationChange)="validationErrors.set($event)" />
                                                   } @else {
-                                                  <button type="button" class="btn-amber" [class.opacity-50]="!canPerformAction()" [disabled]="false" (click)="canPerformAction() ? getAccountDetails(true) : null">{{ sponsorshipStore.isLedgerLoading() ? 'Refreshing…' : 'Refresh ledger data' }}</button>
+                                                  <app-sponsorship-ledger />
                                                   }
-                                             </app-button-tooltip>
+                                             </div>
                                         </div>
-                                        <div class="right-buttons"><button type="button" class="btn-secondary" [disabled]="!isIdle() || !hasWallets()" (click)="clearFields()">Clear All Fields</button></div>
-                                   </div>
-                                   @if (executionTime()) { <app-execution-time-display [time]="executionTime()"></app-execution-time-display> }
-                                   @if (txUiService.txSignal().length > 0 || txUiService.txResultSignal().length > 0) { <app-transaction-preview></app-transaction-preview> }
-                              </form>
-                         </div></div>
+                                        <app-transaction-options [showWhenTab]="['manage', 'delete', 'transfer']" [activeTab]="sponsorshipViewModel.activeTab" [multiSigningEnabled]="accountConfiguratorStoreService.multiSigningEnabled()" [regularKeySigningEnabled]="accountConfiguratorStoreService.regularKeySigningEnabled()" />
+                                        <div class="main-button-section">
+                                             @if (validationErrors().length) { <app-validation-errors [errors]="validationErrors()" [title]="tab === 'cosign' ? 'Sponsorship co-sign validation issues:' : 'Sponsorship validation issues:'" /> }
+                                             <div class="flex flex-col gap-3 sm:flex-row">
+                                                  <app-button-tooltip [tooltipText]="getButtonTooltip()">
+                                                       @if (tab === 'manage') {
+                                                       <button type="button" class="btn-primary" [class.opacity-50]="!canPerformAction()" [disabled]="false" (click)="canPerformAction() ? submitSponsorshipSet() : null">{{ sponsorshipViewModel.manageButtonLabel() }}</button>
+                                                       } @else if (tab === 'delete') {
+                                                       <button type="button" class="btn-red" [class.opacity-50]="!canPerformAction()" [disabled]="false" (click)="canPerformAction() ? submitSponsorshipSet(true) : null">{{ sponsorshipViewModel.deleteButtonLabel() }}</button>
+                                                       } @else if (tab === 'transfer') {
+                                                       <button type="button" class="btn-blue" [class.opacity-50]="!canPerformAction()" [disabled]="false" (click)="canPerformAction() ? submitSponsorshipTransfer() : null">{{ sponsorshipViewModel.transferButtonLabel() }}</button>
+                                                       @if (sponsorshipStore.transferAction() !== 'end') { <button type="button" class="btn-blue" [class.opacity-50]="!canPerformAction() || !isIdle()" [disabled]="false" (click)="canPerformAction() && isIdle() ? buildSponsorshipTransferBlob() : null">Build Blob</button> } } @else if (tab === 'cosign') {
+                                                       <button type="button" class="btn-purple" [class.opacity-50]="!canPerformAction()" [disabled]="false" (click)="canPerformAction() ? signAsSponsor() : null">Add Sponsor Signature</button>
+                                                       } @else {
+                                                       <button type="button" class="btn-amber" [class.opacity-50]="!canPerformAction()" [disabled]="false" (click)="canPerformAction() ? getAccountDetails(true) : null">{{ sponsorshipStore.isLedgerLoading() ? 'Refreshing…' : 'Refresh ledger data' }}</button>
+                                                       }
+                                                  </app-button-tooltip>
+                                             </div>
+                                             <div class="right-buttons"><button type="button" class="btn-secondary" [disabled]="!isIdle() || !hasWallets()" (click)="clearFields()">Clear All Fields</button></div>
+                                        </div>
+                                        @if (executionTime()) { <app-execution-time-display [time]="executionTime()"></app-execution-time-display> } @if (txUiService.txSignal().length > 0 || txUiService.txResultSignal().length > 0) { <app-transaction-preview></app-transaction-preview> }
+                                   </form>
+                              </div>
+                         </div>
                     </div>
                     <aside class="workspace-shell__context" aria-label="Transaction context">
-                         <div class="workspace-shell__context-heading"><span>TRANSACTION CONTEXT</span><h3>Before you continue</h3></div>
-                         <dl class="workspace-shell__facts"><div><dt>Operation</dt><dd>{{ operationTitle() }}</dd></div><div><dt>Source account</dt><dd class="workspace-shell__mono">{{ currentAddress() || 'No wallet selected' }}</dd></div><div><dt>Account sponsor</dt><dd class="workspace-shell__mono">{{ sponsorshipStore.accountSponsor() || 'No account sponsor' }}</dd></div><div><dt>Sponsorship objects</dt><dd>{{ sponsorshipStore.ledgerObjects().length }}</dd></div><div><dt>Form status</dt><dd><span class="workspace-shell__status" [class.workspace-shell__status--ready]="canPerformAction()">{{ canPerformAction() ? 'Ready to continue' : 'Complete required fields' }}</span></dd></div></dl>
-                         <div class="workspace-shell__guidance"><strong>Review comes next</strong><p>Transaction review and signature output remain unchanged; sponsorship actions that require external co-signing continue to the Co-sign workspace.</p></div>
-                         <div class="workspace-shell__guidance workspace-shell__guidance--caution"><strong>Check before continuing</strong><p>Verify sponsor and sponsee addresses, fee and reserve values, object IDs, transfer action, signatures, and signing fees.</p></div>
+                         <div class="workspace-shell__context-heading">
+                              <span>TRANSACTION CONTEXT</span>
+                              <h3>Before you continue</h3>
+                         </div>
+                         <dl class="workspace-shell__facts">
+                              <div>
+                                   <dt>Operation</dt>
+                                   <dd>{{ operationTitle() }}</dd>
+                              </div>
+                              <div>
+                                   <dt>Source account</dt>
+                                   <dd class="workspace-shell__mono">{{ walletsUtilService.getDisplayAddress(currentAddress()) || 'No wallet selected' }}</dd>
+                              </div>
+                              <div>
+                                   <dt>Account sponsor</dt>
+                                   <dd class="workspace-shell__mono">{{ walletsUtilService.getDisplayAddress(sponsorshipStore.accountSponsor()) || 'No account sponsor' }}</dd>
+                              </div>
+                              <div>
+                                   <dt>Sponsorship objects</dt>
+                                   <dd>{{ sponsorshipStore.ledgerObjects().length }}</dd>
+                              </div>
+                              <div>
+                                   <dt>Form status</dt>
+                                   <dd><span class="workspace-shell__status" [class.workspace-shell__status--ready]="canPerformAction()">{{ canPerformAction() ? 'Ready to continue' : 'Complete required fields' }}</span></dd>
+                              </div>
+                         </dl>
+                         <div class="workspace-shell__guidance">
+                              <strong>Review comes next</strong>
+                              <p>Transaction review and signature output remain unchanged; sponsorship actions that require external co-signing continue to the Co-sign workspace.</p>
+                         </div>
+                         <div class="workspace-shell__guidance workspace-shell__guidance--caution">
+                              <strong>Check before continuing</strong>
+                              <p>Verify sponsor and sponsee addresses, fee and reserve values, object IDs, transfer action, signatures, and signing fees.</p>
+                         </div>
                     </aside>
                </div>
           </div>

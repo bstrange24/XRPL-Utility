@@ -14,6 +14,10 @@ import { LoanBrokerViewModelService } from '../../../../services/loan-broker/loa
 import { AmountValidatorService } from '../../../../services/shared/validators/amount-validator/amount-validator.service';
 import { UtilsService } from '../../../../services/utils/util-service/utils.service';
 import { VaultStoreService } from '../../../../services/vault/vault-store/vault-store.service';
+import { WalletsUtilService } from '../../../../services/wallets/wallets-util/wallets-util.service';
+import { MptStoreService } from '../../../../services/mpt/mpt-store/mpt-store.service';
+import { MptUtilService } from '../../../../services/mpt/mpt-util/mpt-util.service';
+import * as xrpl from 'xrpl';
 
 @Component({
      selector: 'app-lending-broker-cover-clawback',
@@ -30,6 +34,9 @@ export class LendingBrokerCoverClawbackComponent {
      public readonly amountValidatorService = inject(AmountValidatorService);
      public readonly utilsService = inject(UtilsService);
      public readonly vaultStoreService = inject(VaultStoreService);
+     public readonly walletsUtilService = inject(WalletsUtilService);
+     public readonly mptStoreService = inject(MptStoreService);
+     public readonly mptUtilService = inject(MptUtilService);
 
      // Helper Items
      readonly brokerSelectorHelperItems = AppConstants.LOAN_BROKER_SELECTOR_HELPER_ITEMS || [];
@@ -39,8 +46,17 @@ export class LendingBrokerCoverClawbackComponent {
      private isBrokerSelectorTouched = signal(false);
      private isAmountTouched = signal(false);
      private isFormDirty = signal(false);
-     private brokerSearchQuery=signal(''); private brokerSearchInteracted=signal(false); private isBrokerSearchValid=signal(true);
-     handleBrokerSearchQueryChange(query:string){const t=query?.trim()??'';this.brokerSearchQuery.set(t);this.brokerSearchInteracted.set(t.length>0);} onBrokerSearchValidationChange(v:boolean){this.isBrokerSearchValid.set(v);}
+     private brokerSearchQuery = signal('');
+     private brokerSearchInteracted = signal(false);
+     private isBrokerSearchValid = signal(true);
+     handleBrokerSearchQueryChange(query: string) {
+          const t = query?.trim() ?? '';
+          this.brokerSearchQuery.set(t);
+          this.brokerSearchInteracted.set(t.length > 0);
+     }
+     onBrokerSearchValidationChange(v: boolean) {
+          this.isBrokerSearchValid.set(v);
+     }
 
      // Outputs
      readonly canCoverClawbackChange = output<boolean>();
@@ -58,14 +74,17 @@ export class LendingBrokerCoverClawbackComponent {
      }
 
      // Form field accessors
+     get clawbackAllExcess(): boolean { return this.loanBrokerStoreService.clawbackAllExcess(); }
+     set clawbackAllExcess(value: boolean) { this.loanBrokerStoreService.setField('clawbackAllExcess', value); }
+
      get clawbackAmount() {
-          return this.loanBrokerStoreService.debtMaximum(); // Reuse debtMaximum as clawback amount
+          return this.loanBrokerStoreService.clawbackAmount();
      }
 
      set clawbackAmount(value: string) {
           this.isAmountTouched.set(true);
           this.isFormDirty.set(true);
-          this.loanBrokerStoreService.setField('debtMaximum', value);
+          this.loanBrokerStoreService.setField('clawbackAmount', value);
      }
 
      // Broker Selection
@@ -90,7 +109,10 @@ export class LendingBrokerCoverClawbackComponent {
 
      public onBrokerSelected(item: SelectItem | null) {
           this.isBrokerSelectorTouched.set(true);
-           if(!item){this.brokerSearchQuery.set('');this.brokerSearchInteracted.set(false);}
+          if (!item) {
+               this.brokerSearchQuery.set('');
+               this.brokerSearchInteracted.set(false);
+          }
           this.isFormDirty.set(true);
 
           if (!item?.id) {
@@ -108,7 +130,7 @@ export class LendingBrokerCoverClawbackComponent {
 
                this.loanBrokerStoreService.setField('selectedBrokerId', item.id);
                // Reset amount when broker changes
-               this.loanBrokerStoreService.setField('debtMaximum', '');
+               this.loanBrokerStoreService.setField('clawbackAmount', '');
           }
      }
 
@@ -126,20 +148,19 @@ export class LendingBrokerCoverClawbackComponent {
      public selectedBrokerOwner(): string {
           const broker = this.getSelectedBroker();
           const address = broker?.Owner || broker?.Account || '';
-          return this.loanBrokerUtilService.getDisplayAddress(address);
+          return this.walletsUtilService.getDisplayAddress(address);
      }
 
      public selectedBrokerCoverBalance(): string | null {
           const broker = this.getSelectedBroker();
           if (!broker) return null;
-          return broker.CoverBalance?.toString() || '0';
+          return this.formatSelectedBrokerAssetAmount(broker.CoverAvailable?.toString() ?? broker.CoverBalance?.toString() ?? '0');
      }
 
      public selectedBrokerDebtTotal(): string | null {
           const broker = this.getSelectedBroker();
           if (!broker) return null;
-          const raw = broker.DebtTotal?.toString() || '0';
-          return this.isSelectedBrokerXrp() && /^\d+$/.test(raw) ? String(Number(raw) / 1_000_000) : raw;
+          return this.formatSelectedBrokerAssetAmount(broker.DebtTotal?.toString() || '0');
      }
 
      // XRP cannot be clawed back; the vault asset is XRP when the cover balance is held in XRP
@@ -149,6 +170,20 @@ export class LendingBrokerCoverClawbackComponent {
           const vault = this.vaultStoreService.existingVaults().find((v: any) => (v.index || v.id) === broker.VaultID);
           const asset: any = vault?.Asset || vault?.SendMax;
           return !!asset && (asset === 'XRP' || (asset.currency === 'XRP' && !asset.issuer));
+     }
+
+     private formatSelectedBrokerAssetAmount(value: string): string {
+          const broker = this.getSelectedBroker();
+          const vault = this.vaultStoreService.existingVaults().find((entry: any) => String(entry.index || entry.id) === broker?.VaultID);
+          const asset: any = vault?.Asset || vault?.SendMax;
+          if (asset === 'XRP' || (asset?.currency === 'XRP' && !asset?.issuer)) {
+               return /^\d+$/.test(value) ? xrpl.dropsToXrp(value).toString() : value;
+          }
+          if (asset?.mpt_issuance_id) {
+               const issuance = this.mptStoreService.existingMpts().find((entry: any) => entry.mpt_issuance_id === asset.mpt_issuance_id);
+               return this.mptUtilService.formatMptAmount(value, issuance?.AssetScale ?? this.mptStoreService.assetScaleCache().get(asset.mpt_issuance_id) ?? 0);
+          }
+          return value;
      }
 
      public selectedBrokerCoverMinimum(): string | null {
@@ -198,7 +233,7 @@ export class LendingBrokerCoverClawbackComponent {
           const amount = this.clawbackAmount;
           if (!amount) return false;
 
-          const maxAllowed = this.selectedBrokerMinimumCoverRequired();
+          const maxAllowed = this.selectedBrokerMaximumClawback();
           if (!maxAllowed) return false;
 
           const amountNum = parseFloat(amount);
@@ -218,6 +253,13 @@ export class LendingBrokerCoverClawbackComponent {
           const coverNum = parseFloat(coverBalance);
           if (isNaN(amountNum) || isNaN(coverNum)) return false;
           return amountNum > coverNum;
+     }
+
+     selectedBrokerMaximumClawback(): string | null {
+          const coverBalance = Number(this.selectedBrokerCoverBalance() ?? '0');
+          const minimumRequired = Number(this.selectedBrokerMinimumCoverRequired() ?? '0');
+          if (!Number.isFinite(coverBalance) || !Number.isFinite(minimumRequired)) return null;
+          return String(Math.max(0, coverBalance - minimumRequired));
      }
 
      // Computed validation
@@ -245,7 +287,7 @@ export class LendingBrokerCoverClawbackComponent {
 
      validationErrorMessages = computed(() => {
           const errors: string[] = [];
-          if(this.brokerSearchInteracted() && this.brokerSearchQuery() && !this.isBrokerSearchValid()) errors.push('No matching Loan Broker found.');
+          if (this.brokerSearchInteracted() && this.brokerSearchQuery() && !this.isBrokerSearchValid()) errors.push('No matching Loan Broker found.');
 
           if (this.isSelectedBrokerXrp()) {
                errors.push('XRP cannot be clawed back. Clawback only works for issued tokens or MPTs where you are the issuer.');
@@ -270,8 +312,8 @@ export class LendingBrokerCoverClawbackComponent {
                          errors.push('Amount must be greater than or equal to 0.');
                     }
                     if (this.isAmountExceedsMaximum()) {
-                         const maxAllowed = this.selectedBrokerMinimumCoverRequired();
-                         errors.push(`Amount cannot exceed the minimum cover required of ${maxAllowed}.`);
+                         const maxAllowed = this.selectedBrokerMaximumClawback();
+                         errors.push(`Amount cannot exceed the maximum clawback of ${maxAllowed}.`);
                     }
                     if (this.isAmountExceedsCoverBalance()) {
                          errors.push(`Amount exceeds the available first-loss capital balance of ${this.selectedBrokerCoverBalance()}.`);

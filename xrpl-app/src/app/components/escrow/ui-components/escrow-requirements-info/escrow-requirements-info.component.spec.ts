@@ -94,7 +94,7 @@ describe('EscrowRequirementsInfoComponent', () => {
      });
 
      // ---------------------------------------------------------------------
-     // Header title â€” page true vs false
+     // Header title — page true vs false
      // ---------------------------------------------------------------------
 
      describe('Header title', () => {
@@ -236,10 +236,10 @@ describe('EscrowRequirementsInfoComponent', () => {
      });
 
      // ---------------------------------------------------------------------
-     // Main description card â€” Conditional mode (page = true)
+     // Main description card — Conditional mode (page = true)
      // ---------------------------------------------------------------------
 
-     describe('Main description card â€” Conditional mode', () => {
+     describe('Main description card — Conditional mode', () => {
           beforeEach(() => {
                setPage(true);
           });
@@ -258,10 +258,10 @@ describe('EscrowRequirementsInfoComponent', () => {
      });
 
      // ---------------------------------------------------------------------
-     // Main description card â€” Time-Based mode (page = false)
+     // Main description card — Time-Based mode (page = false)
      // ---------------------------------------------------------------------
 
-     describe('Main description card â€” Time-Based mode', () => {
+     describe('Main description card — Time-Based mode', () => {
           beforeEach(() => {
                setPage(false);
           });
@@ -280,10 +280,10 @@ describe('EscrowRequirementsInfoComponent', () => {
      });
 
      // ---------------------------------------------------------------------
-     // Requirements section â€” Conditional mode (page = true)
+     // Requirements section — Conditional mode (page = true)
      // ---------------------------------------------------------------------
 
-     describe('Requirements section â€” Conditional mode', () => {
+     describe('Requirements section — Conditional mode', () => {
           beforeEach(() => {
                setPage(true);
           });
@@ -337,10 +337,10 @@ describe('EscrowRequirementsInfoComponent', () => {
      });
 
      // ---------------------------------------------------------------------
-     // Requirements section â€” Time-Based mode (page = false)
+     // Requirements section — Time-Based mode (page = false)
      // ---------------------------------------------------------------------
 
-     describe('Requirements section â€” Time-Based mode', () => {
+     describe('Requirements section — Time-Based mode', () => {
           beforeEach(() => {
                setPage(false);
           });
@@ -385,10 +385,10 @@ describe('EscrowRequirementsInfoComponent', () => {
      });
 
      // ---------------------------------------------------------------------
-     // Important Notes â€” Conditional mode
+     // Important Notes — Conditional mode
      // ---------------------------------------------------------------------
 
-     describe('Important Notes â€” Conditional mode', () => {
+     describe('Important Notes — Conditional mode', () => {
           beforeEach(() => {
                setPage(true);
           });
@@ -419,7 +419,7 @@ describe('EscrowRequirementsInfoComponent', () => {
           });
 
           it('should render the owner reserve bullet', () => {
-               expect(fixture.nativeElement.textContent).toContain('Each escrow increases your accountâ€™s owner reserve until finished or canceled.');
+               expect(fixture.nativeElement.textContent).toContain('Each escrow increases your account’s owner reserve until finished or canceled.');
           });
 
           it('should render 4 list items in Conditional mode', () => {
@@ -434,10 +434,10 @@ describe('EscrowRequirementsInfoComponent', () => {
      });
 
      // ---------------------------------------------------------------------
-     // Important Notes â€” Time-Based mode
+     // Important Notes — Time-Based mode
      // ---------------------------------------------------------------------
 
-     describe('Important Notes â€” Time-Based mode', () => {
+     describe('Important Notes — Time-Based mode', () => {
           beforeEach(() => {
                setPage(false);
           });
@@ -451,7 +451,7 @@ describe('EscrowRequirementsInfoComponent', () => {
           });
 
           it('should render the owner reserve bullet', () => {
-               expect(fixture.nativeElement.textContent).toContain('Each escrow increases your accountâ€™s owner reserve until finished or canceled.');
+               expect(fixture.nativeElement.textContent).toContain('Each escrow increases your account’s owner reserve until finished or canceled.');
           });
 
           it('should render 3 list items in Time-Based mode', () => {
@@ -466,10 +466,10 @@ describe('EscrowRequirementsInfoComponent', () => {
      });
 
      // ---------------------------------------------------------------------
-     // Important Warning â€” Conditional mode
+     // Important Warning — Conditional mode
      // ---------------------------------------------------------------------
 
-     describe('Important Warning â€” Conditional mode', () => {
+     describe('Important Warning — Conditional mode', () => {
           beforeEach(() => {
                setPage(true);
           });
@@ -497,10 +497,10 @@ describe('EscrowRequirementsInfoComponent', () => {
      });
 
      // ---------------------------------------------------------------------
-     // Important Warning â€” Time-Based mode
+     // Important Warning — Time-Based mode
      // ---------------------------------------------------------------------
 
-     describe('Important Warning â€” Time-Based mode', () => {
+     describe('Important Warning — Time-Based mode', () => {
           beforeEach(() => {
                setPage(false);
           });
@@ -565,10 +565,10 @@ describe('EscrowRequirementsInfoComponent', () => {
      });
 
      // ---------------------------------------------------------------------
-     // Reactivity â€” page input changes
+     // Reactivity — page input changes
      // ---------------------------------------------------------------------
 
-     describe('Reactivity â€” page input changes', () => {
+     describe('Reactivity — page input changes', () => {
           it('should switch from Conditional to Time-Based content', () => {
                setPage(true);
                expect(fixture.nativeElement.textContent).toContain('Conditional Escrow');

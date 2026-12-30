@@ -53,52 +53,56 @@
      </div>
 
      @if (chipMode() && value()) {
-     <section class="selected-option-card" aria-label="Selected credential">
-          <div class="flex h-8 w-8 shrink-0 items-center justify-center rounded-lg bg-green-50 text-green-700">
+     <section class="selected-option-card selected-option-card--chip" aria-label="Selected credential">
+          <div class="selected-option-icon">
                <lucide-icon name="scroll-text" size="16"></lucide-icon>
           </div>
-          <div class="min-w-0 flex-1">
-               <div class="mb-1 text-[10px] font-semibold uppercase tracking-wide text-gray-500">Credential Type</div>
-               <div class="flex flex-wrap items-center gap-2">
-                    <span class="truncate text-sm font-semibold text-gray-900">{{ value()?.display }}</span>
+          <div class="selected-option-content">
+               <div class="selected-option-heading">
+                    <div class="selected-option-eyebrow">Credential Type</div>
+                    <div class="selected-option-title">{{ value()?.display }}</div>
                </div>
                @if (value()?.detailFields?.length) {
-               <div class="mt-2 space-y-2">
+               <div class="selected-option-details">
                     @for (field of value()?.detailFields; track field.label) {
-                    <div class="min-w-0">
-                         <p class="mb-1 text-[10px] font-semibold uppercase tracking-wide text-gray-500">{{ field.label }}</p>
-                         <p class="truncate font-mono text-xs" [style.color]="field.expired === true ? '#dc2626' : field.expired === false ? '#16a34a' : null" [class.text-gray-500]="field.expired === undefined">{{ field.value }}</p>
+                    <div class="selected-option-detail">
+                         <p class="selected-option-detail-label">{{ field.label }}</p>
+                         <p class="selected-option-detail-value" [style.color]="field.expired === true ? '#dc2626' : field.expired === false ? '#16a34a' : null">{{ displayDetailValue(field) }}</p>
                     </div>
                     }
                </div>
                } @else {
-               <p class="mt-0.5 truncate font-mono text-xs text-gray-500">{{ value()?.id }}</p>
+               <p class="selected-option-id">{{ value()?.id }}</p>
                }
           </div>
-          <button type="button" (click)="clearInput($event)" class="flex h-8 w-8 shrink-0 items-center justify-center rounded-lg text-gray-400 transition-colors hover:bg-red-50 hover:text-red-600" title="Clear selected credential" aria-label="Clear selected credential">
+          <button type="button" (click)="clearInput($event)" class="selected-option-clear" title="Clear selected credential" aria-label="Clear selected credential">
                <lucide-icon name="x" size="16"></lucide-icon>
           </button>
      </section>
      } @else if (optionCardMode() && value()) {
-     <section class="selected-option-card" aria-label="Selected option">
-          <div class="flex h-9 w-9 shrink-0 items-center justify-center rounded-lg border border-blue-100 bg-blue-50 text-blue-700 shadow-sm">
+     <section class="selected-option-card selected-option-card--option" aria-label="Selected option">
+          <div class="selected-option-icon">
                <lucide-icon [name]="value()?.icon || 'shield-check'" size="16"></lucide-icon>
           </div>
-          <div class="min-w-0 flex-1">
+          <div class="selected-option-content">
+               <div class="selected-option-heading">
+                    <div class="selected-option-eyebrow">{{ value()?.title || 'Selected option' }}</div>
+                    <div class="selected-option-title">{{ value()?.display }}</div>
+               </div>
                @if (value()?.detailFields?.length) {
-               <div class="mt-2 space-y-2">
+               <div class="selected-option-details">
                     @for (field of value()?.detailFields; track field.label) {
-                    <div class="min-w-0">
-                         <p class="mb-1 text-[10px] font-semibold uppercase tracking-wide text-gray-500">{{ field.label }}</p>
-                         <p class="truncate font-mono text-xs text-gray-500">{{ field.value }}</p>
+                    <div class="selected-option-detail">
+                         <p class="selected-option-detail-label">{{ field.label }}</p>
+                         <p class="selected-option-detail-value">{{ displayDetailValue(field) }}</p>
                     </div>
                     }
                </div>
                } @else {
-               <p class="mt-0.5 truncate font-mono text-xs text-gray-500">{{ value()?.id }}</p>
+               <p class="selected-option-id">{{ value()?.id }}</p>
                }
           </div>
-          <button type="button" (click)="clearInput($event)" class="flex h-8 w-8 shrink-0 items-center justify-center rounded-lg text-gray-400 transition-colors hover:bg-red-50 hover:text-red-600" title="Clear selected value" aria-label="Clear selected option">
+          <button type="button" (click)="clearInput($event)" class="selected-option-clear" title="Clear selected value" aria-label="Clear selected option">
                <lucide-icon name="x" size="16"></lucide-icon>
           </button>
      </section>

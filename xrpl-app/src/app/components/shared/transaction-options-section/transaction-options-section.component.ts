@@ -33,11 +33,13 @@ import { VaultStoreService } from '../../../services/vault/vault-store/vault-sto
 import * as xrpl from 'xrpl';
 import { XrplService } from '../../../services/xrpl-services/xrpl.service';
 import { WalletManagerService } from '../../../services/wallets/manager/wallet-manager.service';
+import { FieldHelpComponent } from '../field-help/field-help.component';
+import { LoanBrokerStoreService } from '../../../services/loan-broker/loan-broker-store/loan-broker-store.service';
 
 @Component({
      selector: 'app-transaction-options-section',
      standalone: true,
-     imports: [CommonModule, FormsModule, NgIcon, FocusBorderDirective, LucideAngularModule, XrplExpirationInputComponent, FieldHelperComponent, InputIconsComponent, SelectSearchDropdownComponent, OverlayModule],
+     imports: [CommonModule, FormsModule, NgIcon, FocusBorderDirective, LucideAngularModule, XrplExpirationInputComponent, FieldHelperComponent, FieldHelpComponent, InputIconsComponent, SelectSearchDropdownComponent, OverlayModule],
      templateUrl: './transaction-options-section.component.html',
      styleUrl: './transaction-options-section.component.css',
      changeDetection: ChangeDetectionStrategy.OnPush,
@@ -65,6 +67,7 @@ export class TransactionOptionsSectionComponent {
      public readonly paymentChannelValidatorService = inject(PaymentChannelValidatorService);
      public readonly checkValidatorService = inject(CheckValidatorService);
      public readonly vaultStoreService = inject(VaultStoreService);
+     public readonly loanBrokerStoreService = inject(LoanBrokerStoreService);
      permissionedDomainItems = input<SelectItem[]>([]);
 
      // === Helper Items ===
@@ -105,6 +108,8 @@ export class TransactionOptionsSectionComponent {
           | 'deletePermissionedDomain'
           | 'issueCurrency'
           | 'createMpt'
+          | 'modifyBroker'
+          | 'createBroker'
           | 'createVault'
           | 'createEscrow'
           | 'updateMpt'
@@ -755,7 +760,7 @@ export class TransactionOptionsSectionComponent {
                }
           }
 
-          if (currentTab === 'deleteAccount') {
+          if (currentTab === 'deleteAccount' || currentTab === 'withdrawlVault') {
                if (!this.tagValidatorService.isDestinationTagValid()) {
                     errors.push('Destination Tag must be a positive number');
                }
@@ -768,9 +773,14 @@ export class TransactionOptionsSectionComponent {
                if (this.domainIdValidatorService.hasInvalidDomainId()) {
                     errors.push('Domain ID must contain an even number of hexadecimal characters.');
                }
+
                if (this.vaultMetadataError()) {
                     errors.push(this.vaultMetadataError());
                }
+          }
+
+          if ((currentTab === 'createBroker' || currentTab === 'modifyBroker') && this.loanBrokerDataError()) {
+               errors.push(this.loanBrokerDataError());
           }
 
           // Invoice ID (Multiple tabs)
@@ -851,6 +861,18 @@ export class TransactionOptionsSectionComponent {
           if (!metadata) return '';
           return this.vaultMetadataByteLength() > 256 ? 'Vault metadata exceeds 256 bytes.' : '';
      });
+
+     get loanBrokerData(): string {
+          return this.loanBrokerStoreService.data() ?? '';
+     }
+
+     set loanBrokerData(value: string) {
+          this.loanBrokerStoreService.setField('data', value);
+     }
+
+     loanBrokerDataByteLength = computed(() => new TextEncoder().encode(this.loanBrokerData).length);
+
+     loanBrokerDataError = computed(() => (this.loanBrokerDataByteLength() > 256 ? 'Loan Broker data exceeds 256 bytes.' : ''));
 
      // Toggle Methods
      toggleOptionalFieldsHelper() {

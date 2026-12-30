@@ -18,6 +18,7 @@ import { ExpirationFilterInputComponent } from '../../../shared/expiration-filte
 import { NgIcon } from '@ng-icons/core';
 import { AppConstants } from '../../../../core/app.constants';
 import { WalletManagerService } from '../../../../services/wallets/manager/wallet-manager.service';
+import { WalletsUtilService } from '../../../../services/wallets/wallets-util/wallets-util.service';
 
 const ESCROW_SUMMARY_CONFIG: SummaryTextConfig = {
      itemName: 'escrow',
@@ -46,6 +47,7 @@ export class EscrowSummaryComponent {
      public readonly summaryTextConfigService = inject(SummaryTextConfigService);
      public readonly utilsService = inject(UtilsService);
      private readonly walletManagerService = inject(WalletManagerService);
+     public readonly walletsUtilService = inject(WalletsUtilService);
 
      constructor() {
           // Auto-clear search when parent tells us to reset
@@ -101,13 +103,6 @@ export class EscrowSummaryComponent {
           return (escrow as any).destination || '';
      }
 
-     getDisplayAddress(address: string | undefined): string {
-          if (!address) return '';
-          const normalizedAddress = address.toLowerCase();
-          const wallet = this.walletManagerService.wallets().find(item => (item.classicAddress || item.address)?.toLowerCase() === normalizedAddress);
-          return wallet?.name?.trim() || address;
-     }
-
      matchesWalletName(address: string | undefined, query: string): boolean {
           if (!address) return false;
           const normalizedAddress = address.toLowerCase();
@@ -156,12 +151,13 @@ export class EscrowSummaryComponent {
                               .toLowerCase()
                               .includes(query) ||
                          partyAddress.toLowerCase().includes(query) ||
-                         this.getDisplayAddress(partyAddress).toLowerCase().includes(query) ||
+                         this.walletsUtilService.getDisplayAddress(partyAddress).toLowerCase().includes(query) ||
                          this.matchesWalletName(partyAddress, query) ||
                          String((escrow as any).issuer ?? '')
                               .toLowerCase()
                               .includes(query) ||
-                         this.getDisplayAddress((escrow as any).issuer)
+                         this.walletsUtilService
+                              .getDisplayAddress((escrow as any).issuer)
                               .toLowerCase()
                               .includes(query) ||
                          this.matchesWalletName((escrow as any).issuer, query) ||
@@ -221,8 +217,8 @@ export class EscrowSummaryComponent {
                          valB = parseFloat(b.amount?.split(' ')[0] || '0');
                          break;
                     case 'party':
-                         valA = this.getDisplayAddress(this.getParty(a));
-                         valB = this.getDisplayAddress(this.getParty(b));
+                         valA = this.walletsUtilService.getDisplayAddress(this.getParty(a));
+                         valB = this.walletsUtilService.getDisplayAddress(this.getParty(b));
                          break;
                     case 'sequence':
                          valA = parseInt(a.EscrowSequence || '0', 10);

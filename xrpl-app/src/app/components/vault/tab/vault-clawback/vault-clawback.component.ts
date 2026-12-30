@@ -28,6 +28,7 @@ import { AccountConfiguratorStoreService } from '../../../../services/account-co
 import { VaultCacheService } from '../../../../services/vault/vault-cache/vault-cache.service';
 import { XrplCacheService } from '../../../../services/xrpl-cache/xrpl-cache.service';
 import { MPTokenObject } from '../../../mpt/constants/mpt.types';
+import { WalletsUtilService } from '../../../../services/wallets/wallets-util/wallets-util.service';
 
 @Component({
      selector: 'app-vault-clawback',
@@ -56,6 +57,7 @@ export class VaultClawbackComponent {
      public readonly accountConfiguratorStoreService = inject(AccountConfiguratorStoreService);
      private readonly vaultCacheService = inject(VaultCacheService);
      private readonly xrplCacheService = inject(XrplCacheService);
+     public readonly walletsUtilService = inject(WalletsUtilService);
 
      // Helper Items
      readonly vaultSelectorHelperItems = AppConstants.VAULT_SELECTOR_HELPER_ITEMS;
@@ -213,8 +215,8 @@ export class VaultClawbackComponent {
           this.isFormDirty.set(true);
 
           if (!item?.id) {
-                this.vaultSearchQuery.set('');
-                this.vaultSearchInteracted.set(false);
+               this.vaultSearchQuery.set('');
+               this.vaultSearchInteracted.set(false);
                this.vaultStoreService.setField('selectedVaultId', null);
                this.vaultStoreService.setField('selectedVaultSequence', null);
                this.selectedHolder.set(null);
@@ -490,8 +492,8 @@ export class VaultClawbackComponent {
           this.isFormDirty.set(true);
 
           if (item) {
-                this.holderSearchQuery.set(item.id || '');
-                this.holderSearchInteracted.set(true);
+               this.holderSearchQuery.set(item.id || '');
+               this.holderSearchInteracted.set(true);
                this.selectedHolder.set(item);
                this.vaultStoreService.setField('holder', item.id);
 
@@ -511,7 +513,7 @@ export class VaultClawbackComponent {
 
      public selectedVaultOwner(): string {
           const vault = this.getSelectedVault();
-          return this.vaultUtilService.getDisplayAddress(vault?.owner || vault?.Account || '');
+          return this.walletsUtilService.getDisplayAddress(vault?.owner || vault?.Account || '');
      }
 
      public selectedVaultTotalAssets(): string {
@@ -616,6 +618,9 @@ export class VaultClawbackComponent {
      }
 
      // Form field accessors
+     get clawbackMode(): 'assets' | 'shares' { return this.vaultStoreService.clawbackMode(); }
+     set clawbackMode(v: 'assets' | 'shares') { this.vaultStoreService.setField('clawbackMode', v); }
+
      get clawbackAmount() {
           return this.vaultStoreService.clawbackAmount();
      }

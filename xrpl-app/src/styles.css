@@ -12,8 +12,8 @@
      padding-block: 16px;
 }
 
-.page-content > form,
-.page-content > div {
+.page-content>form,
+.page-content>div {
      min-width: 0;
 }
 
@@ -244,6 +244,7 @@ html:not(.dark) .flatpickr-day.endRange:hover {
    REUSABLE TEXT & LABEL CLASSES
    ============================================ */
 @layer components {
+
      /* Most used - secondary / helper text */
      .text-secondary {
           @apply mb-3 text-sm;
@@ -298,10 +299,28 @@ button:has(> ng-icon[name='heroInformationCircle']) {
      line-height: 1;
 }
 
+.option-toggle-row>.options>button {
+     display: inline-flex;
+     width: 14px;
+     height: 14px;
+     align-items: center;
+     justify-content: center;
+     flex: 0 0 14px;
+     padding: 0;
+     line-height: 1;
+}
+
+.option-toggle-row>.options>app-field-help>button {
+     width: 14px;
+     height: 14px;
+     flex: 0 0 14px;
+}
+
 /* ============================================
    REUSABLE CARD / BORDER LAYOUT
    ============================================ */
 @layer components {
+
      /* Standard card / panel with hover effect */
      .card-base {
           @apply rounded-2xl border bg-white p-5 transition-shadow;
@@ -335,6 +354,7 @@ button:has(> ng-icon[name='heroInformationCircle']) {
    REUSABLE INPUT STYLES
    ============================================ */
 @layer components {
+
      /* Disabled / Read-only input (your exact style) */
      .input-disabled {
           @apply w-full cursor-not-allowed rounded-2xl border bg-gray-50 px-4 py-3 font-mono text-sm;
@@ -496,6 +516,7 @@ button:has(> ng-icon[name='heroInformationCircle']) {
    ALERT / WARNING BOXES
    ============================================ */
 @layer components {
+
      /* Base alert */
      .alert {
           @apply my-5 flex gap-3 rounded-xl border p-3;
@@ -722,6 +743,7 @@ html.dark body app-select-search-dropdown textarea.border-red-500 {
    OPTIONAL FIELDS HELP BUTTON
    ============================================ */
 @layer components {
+
      /* Subtle help icon for optional fields */
      .help-icon {
           @apply text-gray-400 hover:text-gray-600 transition-colors p-1 rounded-xl hover:bg-gray-100 active:bg-gray-200;
@@ -930,13 +952,13 @@ body {
      grid-column: 1 / -1;
 }
 
-.workflow-actions > div.flex-col,
-.main-button-section > app-button-tooltip,
-.main-button-section > .right-buttons {
+.workflow-actions>div.flex-col,
+.main-button-section>app-button-tooltip,
+.main-button-section>.right-buttons {
      grid-column: 1;
 }
 
-.workflow-actions > div.justify-end {
+.workflow-actions>div.justify-end {
      grid-column: 2;
 }
 
@@ -971,7 +993,7 @@ body {
      background: transparent;
 }
 
-.card-section--divided > .stack {
+.card-section--divided>.stack {
      border-top: 1px solid var(--border-color);
      padding: var(--space-4);
      padding-bottom: var(--space-2);
@@ -985,11 +1007,11 @@ body {
      padding: var(--space-4);
 }
 
-.dark .card-section--divided > .stack {
+.dark .card-section--divided>.stack {
      border-top-color: var(--dark-border);
 }
 
-.card-stack--flush > .card-section {
+.card-stack--flush>.card-section {
      border: 0;
      border-radius: 0;
      background: transparent;
@@ -1003,13 +1025,26 @@ body {
      padding: 0 var(--space-4);
 }
 
-.option-toggle-row > .options {
+.option-toggle-row>.options {
      display: flex;
      align-items: center;
+     position: relative;
      min-height: 1.25rem;
      padding-top: 0;
      padding-bottom: 0;
      color: rgb(5 150 105);
+}
+
+.option-toggle-row>.options>.option-toggle-label>button::after {
+     content: "";
+     position: absolute;
+     inset: 0;
+}
+
+.option-toggle-row>.options>button:has(> ng-icon[name='heroInformationCircle']),
+.option-toggle-row>.options>app-field-help {
+     position: relative;
+     z-index: 1;
 }
 
 .card-section--divided .option-toggle-row {
@@ -1017,7 +1052,7 @@ body {
      padding-right: 0 !important;
 }
 
-.option-toggle-row > .options > .option-toggle-label {
+.option-toggle-row>.options>.option-toggle-label {
      display: flex;
      align-items: center;
      gap: 0.5rem;
@@ -1043,12 +1078,12 @@ html.dark body .card-section.card-section--divided.stack {
      border-bottom-color: var(--dark-border) !important;
 }
 
-.card-stack--divided > .stack {
+.card-stack--divided>.stack {
      border-top: 1px solid var(--border-color);
      padding: var(--space-4);
 }
 
-.dark .card-stack--divided > .stack {
+.dark .card-stack--divided>.stack {
      border-top-color: var(--dark-border);
 }
 
@@ -1482,8 +1517,8 @@ app-tooltip-link button:focus-visible {
           grid-template-columns: minmax(0, 1fr);
      }
 
-     .workflow-actions > div.flex-col,
-     .workflow-actions > div.justify-end {
+     .workflow-actions>div.flex-col,
+     .workflow-actions>div.justify-end {
           grid-column: 1;
           width: 100%;
      }
@@ -1508,21 +1543,21 @@ app-tooltip-link button:focus-visible {
           gap: 12px;
      }
 
-     .amm-create-card > .amm-pool-assets {
+     .amm-create-card>.amm-pool-assets {
           display: contents;
      }
 
-     .amm-create-card > .amm-token-balances {
+     .amm-create-card>.amm-token-balances {
           display: contents;
      }
 
-     .amm-create-card > .amm-token-amounts {
+     .amm-create-card>.amm-token-amounts {
           display: contents;
      }
 
-     .amm-create-card amm-asset-issuer-fields > div,
-     .amm-create-card amm-balance-fields > div,
-     .amm-create-card amm-amount-fields > div,
+     .amm-create-card amm-asset-issuer-fields>div,
+     .amm-create-card amm-balance-fields>div,
+     .amm-create-card amm-amount-fields>div,
      .amm-create-card .side-by-side-fields {
           display: contents;
      }
@@ -1574,12 +1609,12 @@ app-tooltip-link button:focus-visible {
           gap: 8px;
      }
 
-     .field-label > .label-primary,
-     .field-label > label {
+     .field-label>.label-primary,
+     .field-label>label {
           flex: 0 0 auto;
      }
 
-     .field-label > div {
+     .field-label>div {
           max-width: 100%;
           flex-wrap: wrap;
      }
@@ -1598,12 +1633,12 @@ app-tooltip-link button:focus-visible {
           gap: 8px;
      }
 
-     .main-button-section > div {
+     .main-button-section>div {
           width: 100%;
           min-width: 0;
      }
 
-     .main-button-section > .flex.flex-col.gap-3.sm\:flex-row:has(app-button-tooltip) {
+     .main-button-section>.flex.flex-col.gap-3.sm\:flex-row:has(app-button-tooltip) {
           display: grid;
           grid-template-columns: minmax(0, 1fr);
      }
@@ -1615,21 +1650,21 @@ app-tooltip-link button:focus-visible {
      }
 
      .main-button-section app-button-tooltip,
-     .main-button-section app-button-tooltip > .button-tooltip-trigger,
+     .main-button-section app-button-tooltip>.button-tooltip-trigger,
      .main-button-section app-button-tooltip span {
           display: block;
           width: 100%;
      }
 
-     .main-button-section > .flex.flex-col.gap-3.sm\:flex-row {
+     .main-button-section>.flex.flex-col.gap-3.sm\:flex-row {
           display: flex;
           flex-direction: column;
           align-items: stretch;
      }
 
-     .main-button-section > .right-buttons,
-     .main-button-section > .flex.items-center.justify-end,
-     .main-button-section > .flex.items-center.justify-end.right-buttons {
+     .main-button-section>.right-buttons,
+     .main-button-section>.flex.items-center.justify-end,
+     .main-button-section>.flex.items-center.justify-end.right-buttons {
           display: grid;
           grid-template-columns: minmax(0, 1fr);
           justify-items: stretch;
@@ -1638,7 +1673,7 @@ app-tooltip-link button:focus-visible {
 
      .main-button-section app-button-tooltip button,
      .main-button-section .right-buttons button,
-     .main-button-section > button {
+     .main-button-section>button {
           width: 100%;
           min-width: 0;
           padding-inline: 8px;
@@ -1647,11 +1682,11 @@ app-tooltip-link button:focus-visible {
           overflow-wrap: anywhere;
      }
 
-     .main-button-section > .flex.items-center.justify-end {
+     .main-button-section>.flex.items-center.justify-end {
           justify-content: stretch;
      }
 
-     .main-button-section > .flex.items-center.justify-end > button {
+     .main-button-section>.flex.items-center.justify-end>button {
           width: 100%;
      }
 
@@ -1662,7 +1697,7 @@ app-tooltip-link button:focus-visible {
           overflow-wrap: anywhere;
      }
 
-     .main-button-section > .flex.flex-col.gap-3.sm\:flex-row > .btn-blue {
+     .main-button-section>.flex.flex-col.gap-3.sm\:flex-row>.btn-blue {
           width: 100%;
      }
 }
@@ -1777,15 +1812,15 @@ label {
           0 1px 2px 0 rgba(0, 0, 0, 0.06);
 }
 
-.toggle-switch input:checked + .slider {
+.toggle-switch input:checked+.slider {
      background: linear-gradient(135deg, #22c55e, #16a34a);
 }
 
-.toggle-switch input:checked + .slider:before {
+.toggle-switch input:checked+.slider:before {
      transform: translateX(20px);
 }
 
-.toggle-switch input:focus + .slider {
+.toggle-switch input:focus+.slider {
      box-shadow: 0 0 0 2px rgba(34, 197, 94, 0.3);
 }
 
@@ -1803,12 +1838,12 @@ label {
      color: #9ca3af;
 }
 
-.toggle-switch + .toggle-label:hover,
+.toggle-switch+.toggle-label:hover,
 label:hover .toggle-label {
      color: #111827;
 }
 
-.dark .toggle-switch + .toggle-label:hover,
+.dark .toggle-switch+.toggle-label:hover,
 .dark label:hover .toggle-label {
      color: #f3f4f6;
 }
@@ -2050,7 +2085,7 @@ pre code[class*='language-'] {
 
 /* Keep the balance page within its route outlet without stretching every nested flex item. */
 .balance-page-component,
-.balance-page-component > div {
+.balance-page-component>div {
      height: 100%;
      min-height: 0;
 }
@@ -2205,6 +2240,7 @@ pre code[class*='language-'] {
 /* Add to your component's CSS or global styles */
 
 @keyframes pulse {
+
      0%,
      100% {
           opacity: 1;
@@ -2270,6 +2306,20 @@ pre code[class*='language-'] {
 :host-context(.dark) app-field-helper .helper-text-ul,
 .dark app-field-helper .helper-text-ul {
      color: #bfdbfe !important;
+}
+
+.dark app-field-helper .field-helper-popover.helper-text-main-div {
+     background: #172033 !important;
+     border: 1px solid #334155 !important;
+     color: #e8eef7 !important;
+}
+
+.dark app-field-helper .field-helper-popover .helper-text-paragraph {
+     color: #f1f5f9 !important;
+}
+
+.dark app-field-helper .field-helper-popover .helper-text-ul {
+     color: #cbd5e1 !important;
 }
 
 .helper-button {
@@ -2476,6 +2526,7 @@ pre code[class*='language-'] {
 
 /* Sync indicator animations */
 @keyframes pulse-yellow {
+
      0%,
      100% {
           opacity: 1;
@@ -2516,7 +2567,7 @@ pre code[class*='language-'] {
           font-size: 0.95rem;
      }
 
-     .navbar-container > div {
+     .navbar-container>div {
           /* targets your mx-auto px-6 py-4 */
           @apply px-6 py-2.5;
           /* reduced padding */
@@ -2767,13 +2818,13 @@ html:not(.dark) body app-account-metadata .metadata-option-card.message-key-enab
 
 /* Dark-theme wallet generation buttons match the inspector control radius.
    Keep the light-theme button styles unchanged. */
-.dark div.grid.grid-cols-1.gap-3.sm\:grid-cols-2.lg\:grid-cols-3 > .btn-green {
+.dark div.grid.grid-cols-1.gap-3.sm\:grid-cols-2.lg\:grid-cols-3>.btn-green {
      border-radius: 9px !important;
      color: #fff !important;
 }
 
-.dark div.grid.grid-cols-1.gap-3.sm\:grid-cols-2.lg\:grid-cols-3 > .btn-green:hover,
-.dark div.grid.grid-cols-1.gap-3.sm\:grid-cols-2.lg\:grid-cols-3 > .btn-green:active {
+.dark div.grid.grid-cols-1.gap-3.sm\:grid-cols-2.lg\:grid-cols-3>.btn-green:hover,
+.dark div.grid.grid-cols-1.gap-3.sm\:grid-cols-2.lg\:grid-cols-3>.btn-green:active {
      color: #fff !important;
 }
 
@@ -2897,20 +2948,20 @@ html:not(.dark) body app-account-metadata .metadata-option-card.message-key-enab
      color: var(--dark-text-muted) !important;
 }
 
-.dark app-toggle-slider input.peer + div {
+.dark app-toggle-slider input.peer+div {
      background: #475569 !important;
 }
 
-.dark app-toggle-slider input.peer:checked + div {
+.dark app-toggle-slider input.peer:checked+div {
      background: linear-gradient(90deg, #16a34a, #22c55e) !important;
 }
 
-.dark app-toggle-slider input.peer + div + div {
+.dark app-toggle-slider input.peer+div+div {
      background: #e5e7eb !important;
 }
 
-.dark app-toggle-slider input.peer:disabled + div,
-.dark app-toggle-slider input.peer:disabled + div + div {
+.dark app-toggle-slider input.peer:disabled+div,
+.dark app-toggle-slider input.peer:disabled+div+div {
      opacity: 0.55;
 }
 
@@ -3038,13 +3089,13 @@ html.dark app-trustline-flags label.group.relative.border-amber-500 {
      border-color: #f59e0b !important;
 }
 
-html.dark app-trustline-flags label.group.relative.border-amber-500 > div:nth-of-type(1) > div,
+html.dark app-trustline-flags label.group.relative.border-amber-500>div:nth-of-type(1)>div,
 html.dark app-trustline-flags label.group.relative div.bg-amber-500 {
      background: #f59e0b !important;
      border-color: #f59e0b !important;
 }
 
-html.dark app-trustline-flags label.group.relative.border-amber-500 > div:nth-of-type(1) > div {
+html.dark app-trustline-flags label.group.relative.border-amber-500>div:nth-of-type(1)>div {
      background: #f59e0b !important;
      background-color: #f59e0b !important;
      border-color: #f59e0b !important;
@@ -3055,7 +3106,7 @@ html.dark app-trustline-flags label.group.relative.border-green-500 {
      border-color: #22c55e !important;
 }
 
-html.dark app-trustline-flags label.group.relative.border-green-500 > div:nth-of-type(1) > div,
+html.dark app-trustline-flags label.group.relative.border-green-500>div:nth-of-type(1)>div,
 html.dark app-trustline-flags label.group.relative div.bg-green-500 {
      background: #22c55e !important;
      border-color: #22c55e !important;
@@ -3098,19 +3149,19 @@ html.dark .card-base label[class*='cursor-pointer'][class*='rounded-2xl']:not(.m
      border-color: #22c55e !important;
 }
 
-.dark .card-base label.group > div[class*='rounded-2xl'] {
+.dark .card-base label.group>div[class*='rounded-2xl'] {
      background: #111827 !important;
      background-color: #111827 !important;
      border-color: #334155 !important;
 }
 
-.dark .card-base label:has(input:checked) > div[class*='rounded-2xl'] {
+.dark .card-base label:has(input:checked)>div[class*='rounded-2xl'] {
      background: rgba(34, 197, 94, 0.12) !important;
      background-color: rgba(34, 197, 94, 0.12) !important;
      border-color: #22c55e !important;
 }
 
-.dark .card-base label.group > div[class*='rounded-2xl']:hover {
+.dark .card-base label.group>div[class*='rounded-2xl']:hover {
      background: #172033 !important;
      background-color: #172033 !important;
      border-color: #86efac !important;
@@ -3228,19 +3279,19 @@ html.dark .card-base button[class*='border-green-500'][class*='bg-green-50'] {
      border-color: #22c55e !important;
 }
 
-html.dark .card-base label.group > div[class*='rounded-2xl'] {
+html.dark .card-base label.group>div[class*='rounded-2xl'] {
      background: #111827 !important;
      background-color: #111827 !important;
      border-color: #334155 !important;
 }
 
-html.dark .card-base label:has(input:checked) > div[class*='rounded-2xl'] {
+html.dark .card-base label:has(input:checked)>div[class*='rounded-2xl'] {
      background: rgba(34, 197, 94, 0.12) !important;
      background-color: rgba(34, 197, 94, 0.12) !important;
      border-color: #22c55e !important;
 }
 
-html.dark .card-base label.group > div[class*='rounded-2xl']:hover {
+html.dark .card-base label.group>div[class*='rounded-2xl']:hover {
      background: #172033 !important;
      background-color: #172033 !important;
      border-color: #86efac !important;
@@ -3270,8 +3321,8 @@ html.dark .card-base label.group > div[class*='rounded-2xl']:hover {
      border-color: #ef4444 !important;
 }
 
-.dark .immutable-option:has(input:checked) > div:nth-of-type(1),
-.dark .immutable-option.border-red-500 > div:nth-of-type(1) {
+.dark .immutable-option:has(input:checked)>div:nth-of-type(1),
+.dark .immutable-option.border-red-500>div:nth-of-type(1) {
      background: #ef4444 !important;
      background-color: #ef4444 !important;
      border-color: #ef4444 !important;
@@ -3533,13 +3584,13 @@ body.scroll-locked .workspace-main .overflow-auto {
      padding: 14px 14px 10px;
 }
 
-.account-selector-menu-header > div {
+.account-selector-menu-header>div {
      min-width: 0;
      display: grid;
      gap: 2px;
 }
 
-.account-selector-menu-header > .account-selector-menu-selected-actions {
+.account-selector-menu-header>.account-selector-menu-selected-actions {
      min-width: 0;
      display: grid;
      grid-template-columns: repeat(3, 28px);
@@ -3565,7 +3616,7 @@ body.scroll-locked .workspace-main .overflow-auto {
      color: #0f172a;
 }
 
-.account-selector-menu-header > span {
+.account-selector-menu-header>span {
      flex: none;
      color: #15803d;
      font-size: 12px;
@@ -3582,7 +3633,7 @@ body.scroll-locked .workspace-main .overflow-auto {
      z-index: 3;
 }
 
-.account-selector-menu-selected-actions > span {
+.account-selector-menu-selected-actions>span {
      grid-column: 1 / -1;
      justify-self: end;
      color: #15803d;
@@ -3697,7 +3748,7 @@ body.scroll-locked .workspace-main .overflow-auto {
      gap: 8px;
 }
 
-.account-selector-batch-actions > button.btn-green-small {
+.account-selector-batch-actions>button.btn-green-small {
      flex: 1 1 auto;
      height: 38px;
      min-height: 38px;
@@ -3707,13 +3758,13 @@ body.scroll-locked .workspace-main .overflow-auto {
      font-weight: 500;
 }
 
-.account-selector-batch-actions > .wallet-generation-count {
+.account-selector-batch-actions>.wallet-generation-count {
      width: 58px;
      height: 38px;
      flex: 0 0 58px;
 }
 
-html:not(.dark) .account-selector-batch-actions > button.btn-green-small {
+html:not(.dark) .account-selector-batch-actions>button.btn-green-small {
      background: #ffffff;
      background-color: #ffffff;
      border: 1px solid #16a34a;
@@ -3721,15 +3772,15 @@ html:not(.dark) .account-selector-batch-actions > button.btn-green-small {
      box-shadow: none;
 }
 
-html:not(.dark) .account-selector-batch-actions > button.btn-green-small:hover {
+html:not(.dark) .account-selector-batch-actions>button.btn-green-small:hover {
      background: #f0fdf4;
      background-color: #f0fdf4;
      border-color: #15803d;
      color: #166534;
 }
 
-.dark .account-selector-batch-actions > button.btn-green-small,
-:host-context(.dark) .account-selector-batch-actions > button.btn-green-small {
+.dark .account-selector-batch-actions>button.btn-green-small,
+:host-context(.dark) .account-selector-batch-actions>button.btn-green-small {
      background: rgba(34, 197, 94, 0.12) !important;
      background-color: rgba(34, 197, 94, 0.12) !important;
      border: 1px solid #22c55e !important;
@@ -3737,8 +3788,8 @@ html:not(.dark) .account-selector-batch-actions > button.btn-green-small:hover {
      box-shadow: none !important;
 }
 
-.dark .account-selector-batch-actions > button.btn-green-small:hover,
-:host-context(.dark) .account-selector-batch-actions > button.btn-green-small:hover {
+.dark .account-selector-batch-actions>button.btn-green-small:hover,
+:host-context(.dark) .account-selector-batch-actions>button.btn-green-small:hover {
      background: rgba(34, 197, 94, 0.18) !important;
      background-color: rgba(34, 197, 94, 0.18) !important;
      border-color: #34d399 !important;
@@ -3793,7 +3844,7 @@ html:not(.dark) .account-selector-batch-actions > button.btn-green-small:hover {
      background: #eef2f7;
 }
 
-.account-selector-group-heading-actions > span:last-child {
+.account-selector-group-heading-actions>span:last-child {
      min-width: 18px;
      height: 18px;
      display: inline-flex;
@@ -3949,7 +4000,7 @@ html:not(.dark) .account-selector-batch-actions > button.btn-green-small:hover {
      color: #cbd5e1;
 }
 
-.dark .account-selector-group-heading-actions > span:last-child {
+.dark .account-selector-group-heading-actions>span:last-child {
      background: transparent;
      color: #94a3b8;
 }
@@ -4014,8 +4065,8 @@ html:not(.dark) .account-selector-manage.btn-green-small:hover {
 :host-context(.dark) .account-selector-generate-button,
 .dark .account-selector-manage.btn-green-small,
 :host-context(.dark) .account-selector-manage.btn-green-small,
-.dark .wallet-actions-stack > button.btn-green-small,
-:host-context(.dark) .wallet-actions-stack > button.btn-green-small {
+.dark .wallet-actions-stack>button.btn-green-small,
+:host-context(.dark) .wallet-actions-stack>button.btn-green-small {
      background: rgba(34, 197, 94, 0.12) !important;
      background-color: rgba(34, 197, 94, 0.12) !important;
      border: 1px solid #22c55e !important;
@@ -4039,8 +4090,8 @@ html:not(.dark) .account-selector-manage.btn-green-small:hover {
 :host-context(.dark) .account-selector-generate-button:hover,
 .dark .account-selector-manage.btn-green-small:hover,
 :host-context(.dark) .account-selector-manage.btn-green-small:hover,
-.dark .wallet-actions-stack > button.btn-green-small:hover,
-:host-context(.dark) .wallet-actions-stack > button.btn-green-small:hover {
+.dark .wallet-actions-stack>button.btn-green-small:hover,
+:host-context(.dark) .wallet-actions-stack>button.btn-green-small:hover {
      background: rgba(34, 197, 94, 0.18) !important;
      background-color: rgba(34, 197, 94, 0.18) !important;
      border-color: #34d399 !important;
@@ -4063,6 +4114,7 @@ html.dark .mobile-drawer-actions button:hover,
 }
 
 @media (max-width: 1023px) {
+
      .dark .mobile-drawer-actions button,
      :host-context(.dark) .mobile-drawer-actions button {
           background: #111827;
@@ -4073,7 +4125,7 @@ html.dark .mobile-drawer-actions button:hover,
      html.mobile-overlay-open,
      body.mobile-overlay-open,
      body.mobile-overlay-open .workspace-main,
-     body.mobile-overlay-open .workspace-main > div,
+     body.mobile-overlay-open .workspace-main>div,
      body.mobile-overlay-open .workspace-main .overflow-auto {
           overflow: hidden !important;
           height: 100%;
@@ -4176,37 +4228,37 @@ html.dark body .immutable-flags-card label.mpt-selected-capability-hover {
 }
 
 /* Action radio rings preserve their semantic color in dark mode */
-html.dark .card-base label.group.relative:not(.mpt-immutable-card):not(.account-flag-card):not(.metadata-option-card) > div.h-5.w-5,
-html.dark .card-base label.relative.flex.cursor-pointer:not(.mpt-immutable-card):not(.account-flag-card):not(.metadata-option-card) > div.h-5.w-5 {
+html.dark .card-base label.group.relative:not(.mpt-immutable-card):not(.account-flag-card):not(.metadata-option-card)>div.h-5.w-5,
+html.dark .card-base label.relative.flex.cursor-pointer:not(.mpt-immutable-card):not(.account-flag-card):not(.metadata-option-card)>div.h-5.w-5 {
      background: #111827 !important;
 }
 
-html.dark .card-base label.relative.flex.cursor-pointer > div.h-5.w-5.border-green-500 {
+html.dark .card-base label.relative.flex.cursor-pointer>div.h-5.w-5.border-green-500 {
      border-color: #22c55e !important;
 }
 
-html.dark .card-base label.relative.flex.cursor-pointer > div.h-5.w-5.border-red-500 {
+html.dark .card-base label.relative.flex.cursor-pointer>div.h-5.w-5.border-red-500 {
      border-color: #ef4444 !important;
 }
 
-html.dark .card-base label.relative.flex.cursor-pointer > div.h-5.w-5.border-amber-500 {
+html.dark .card-base label.relative.flex.cursor-pointer>div.h-5.w-5.border-amber-500 {
      border-color: #f59e0b !important;
 }
 
-html.dark .card-base label.relative.flex.cursor-pointer > div.h-5.w-5.border-purple-500 {
+html.dark .card-base label.relative.flex.cursor-pointer>div.h-5.w-5.border-purple-500 {
      border-color: #a855f7 !important;
 }
 
-html.dark .card-base label.relative.flex.cursor-pointer > div.h-5.w-5.border-blue-500 {
+html.dark .card-base label.relative.flex.cursor-pointer>div.h-5.w-5.border-blue-500 {
      border-color: #3b82f6 !important;
 }
 
-html.dark .card-base label.relative.flex.cursor-pointer > div.h-5.w-5.border-gray-300 {
+html.dark .card-base label.relative.flex.cursor-pointer>div.h-5.w-5.border-gray-300 {
      border-color: #64748b !important;
 }
 
 /* Absolute final transaction-options panel authority in dark mode */
-.dark app-transaction-options > div.transaction-options-panel,
+.dark app-transaction-options>div.transaction-options-panel,
 .dark app-transaction-options .transaction-options-panel,
 .dark app-transaction-options .transaction-options-panel.bg-white {
      background: var(--builder-surface-muted) !important;
@@ -4216,7 +4268,7 @@ html.dark .card-base label.relative.flex.cursor-pointer > div.h-5.w-5.border-gra
 }
 
 .dark app-summary-container .summary-container-header,
-.dark app-summary-container > div > div:first-child {
+.dark app-summary-container>div>div:first-child {
      background: #111827 !important;
      background-color: #111827 !important;
      border: 1px solid #334155 !important;
@@ -4230,15 +4282,15 @@ html.dark .card-base label.relative.flex.cursor-pointer > div.h-5.w-5.border-gra
 }
 
 .dark app-transaction-options-section .transaction-options-section-panel,
-.dark app-transaction-options-section .transaction-options-section-panel > div,
-.dark app-transaction-options-section .transaction-options-section-panel > div.rounded-2xl,
-.dark app-transaction-options-section .transaction-options-section-panel > div.rounded-2xl.border-gray-200.bg-white {
+.dark app-transaction-options-section .transaction-options-section-panel>div,
+.dark app-transaction-options-section .transaction-options-section-panel>div.rounded-2xl,
+.dark app-transaction-options-section .transaction-options-section-panel>div.rounded-2xl.border-gray-200.bg-white {
      background: #111827 !important;
      background-color: #111827 !important;
      border-color: #334155 !important;
 }
 
-.dark app-transaction-options > div.transaction-options-panel {
+.dark app-transaction-options>div.transaction-options-panel {
      background: var(--builder-surface-muted) !important;
      border: 1px solid var(--builder-border) !important;
      border-radius: var(--builder-radius-md) !important;
@@ -4246,7 +4298,7 @@ html.dark .card-base label.relative.flex.cursor-pointer > div.h-5.w-5.border-gra
 
 /* Dark transaction request and response preview surfaces */
 .dark app-transaction-preview,
-.dark app-transaction-preview > div,
+.dark app-transaction-preview>div,
 .dark app-transaction-preview [class*='mt-4'][class*='rounded-2xl'],
 .dark app-transaction-previewer,
 .dark app-transaction-results {
@@ -4263,12 +4315,12 @@ html.dark .card-base label.relative.flex.cursor-pointer > div.h-5.w-5.border-gra
      box-shadow: none !important;
 }
 
-.dark app-transaction-preview > div.mt-4 > div.p-6 {
+.dark app-transaction-preview>div.mt-4>div.p-6 {
      background: #111827 !important;
      border: 0 !important;
 }
 
-.dark app-transaction-preview > div,
+.dark app-transaction-preview>div,
 .dark app-transaction-preview [class*='mt-4'][class*='rounded-2xl'],
 .dark app-transaction-previewer .bg-gray-50,
 .dark app-transaction-results .bg-white,
@@ -4312,7 +4364,7 @@ html.dark .card-base label.relative.flex.cursor-pointer > div.h-5.w-5.border-gra
      color: #93c5fd !important;
 }
 
-.dark app-transaction-previewer .transaction-request-summary > div > div:first-child {
+.dark app-transaction-previewer .transaction-request-summary>div>div:first-child {
      background: rgba(59, 130, 246, 0.14) !important;
      border: 1px solid rgba(96, 165, 250, 0.55) !important;
      box-shadow: 0 0 0 1px rgba(59, 130, 246, 0.08) inset;
@@ -4347,7 +4399,7 @@ html.dark .card-base label.relative.flex.cursor-pointer > div.h-5.w-5.border-gra
      color: #93c5fd !important;
 }
 
-.dark app-transaction-previewer .transaction-request-summary > div > div:first-child span {
+.dark app-transaction-previewer .transaction-request-summary>div>div:first-child span {
      filter: drop-shadow(0 1px 1px rgba(15, 23, 42, 0.45));
 }
 
@@ -4526,11 +4578,11 @@ html.dark body app-send-xrp-summary .send-xrp-summary-card {
 }
 
 .dark .page-heading,
-.dark app-transaction-options > div,
+.dark app-transaction-options>div,
 .dark .main-button-section,
 .dark .workspace-main,
-.dark .workspace-main > .flex-1,
-.dark .workspace-main > .flex-1 > .overflow-auto,
+.dark .workspace-main>.flex-1,
+.dark .workspace-main>.flex-1>.overflow-auto,
 .dark .form-panel-header,
 .dark .context-inspector,
 .dark .context-inspector-header,
@@ -4729,13 +4781,13 @@ html.dark body app-transaction-options-section .credential-id-row .btn-icon.btn-
 }
 
 /* Shared non-dropdown input validation colors in light mode. */
-html:not(.dark) div.relative > input.border-red-500,
-html:not(.dark) div.relative > textarea.border-red-500 {
+html:not(.dark) div.relative>input.border-red-500,
+html:not(.dark) div.relative>textarea.border-red-500 {
      border-color: #ef4444 !important;
 }
 
-html:not(.dark) div.relative > input.border-green-500,
-html:not(.dark) div.relative > textarea.border-green-500 {
+html:not(.dark) div.relative>input.border-green-500,
+html:not(.dark) div.relative>textarea.border-green-500 {
      border-color: #22c55e !important;
 }
 
@@ -4766,7 +4818,7 @@ html:not(.dark) textarea.ng-invalid.ng-touched {
 
 .dark .sidebar-link-active,
 .dark .sidebar-sublink-active,
-.dark .sidebar-group-active > .sidebar-group-button {
+.dark .sidebar-group-active>.sidebar-group-button {
      background: rgba(34, 197, 94, 0.16) !important;
      color: #86efac !important;
 }
@@ -4827,7 +4879,7 @@ html:not(.dark) textarea.ng-invalid.ng-touched {
 
 .dark .wallet-drawer,
 .dark .wallet-drawer app-wallet-panel,
-.dark .wallet-drawer app-wallet-panel > div {
+.dark .wallet-drawer app-wallet-panel>div {
      background: #111827 !important;
      border-radius: 16px;
 }
@@ -4840,7 +4892,7 @@ html:not(.dark) textarea.ng-invalid.ng-touched {
      border: 0 !important;
 }
 
-.dark .wallet-drawer app-wallet-panel > div {
+.dark .wallet-drawer app-wallet-panel>div {
      border: 1px solid #334155 !important;
 }
 
@@ -4908,6 +4960,7 @@ html:not(.dark) textarea.ng-invalid.ng-touched {
 }
 
 @media (max-width: 767px) {
+
      app-transaction-previewer .raw-request-header,
      app-transaction-results .raw-response-header {
           flex-wrap: wrap;
@@ -4916,8 +4969,8 @@ html:not(.dark) textarea.ng-invalid.ng-touched {
           row-gap: 0.5rem;
      }
 
-     app-transaction-previewer .raw-request-header > .flex.items-center.gap-3,
-     app-transaction-results .raw-response-header > .flex.items-center.gap-3 {
+     app-transaction-previewer .raw-request-header>.flex.items-center.gap-3,
+     app-transaction-results .raw-response-header>.flex.items-center.gap-3 {
           min-width: 0;
           gap: 0.5rem;
           flex: 1 1 100%;
@@ -4928,8 +4981,8 @@ html:not(.dark) textarea.ng-invalid.ng-touched {
           flex-shrink: 0;
      }
 
-     app-transaction-previewer .raw-request-header > .flex.items-center.gap-2,
-     app-transaction-results .raw-response-header > .flex.items-center.gap-2 {
+     app-transaction-previewer .raw-request-header>.flex.items-center.gap-2,
+     app-transaction-results .raw-response-header>.flex.items-center.gap-2 {
           flex-shrink: 0;
           width: 100%;
           margin-left: 0;
@@ -4953,8 +5006,8 @@ html:not(.dark) textarea.ng-invalid.ng-touched {
           min-width: 140px;
      }
 
-     app-transaction-previewer .raw-request-header > .flex.items-center.gap-2 > button.inline-flex,
-     app-transaction-results .raw-response-header > .flex.items-center.gap-2 > button.inline-flex {
+     app-transaction-previewer .raw-request-header>.flex.items-center.gap-2>button.inline-flex,
+     app-transaction-results .raw-response-header>.flex.items-center.gap-2>button.inline-flex {
           flex: 1 1 calc(50% - 4px);
           justify-content: center;
           min-height: 36px;
@@ -4967,7 +5020,7 @@ html:not(.dark) textarea.ng-invalid.ng-touched {
           overflow: visible;
      }
 
-     .alert-warning > .alert-content {
+     .alert-warning>.alert-content {
           flex: 1 1 auto;
           min-width: 0;
      }
@@ -5114,8 +5167,8 @@ html:not(.dark) textarea.ng-invalid.ng-touched {
 }
 
 /* Optional transaction fields are shared across every page. */
-.dark app-transaction-options-section > div,
-.dark app-transaction-options-section > div.rounded-2xl,
+.dark app-transaction-options-section>div,
+.dark app-transaction-options-section>div.rounded-2xl,
 .dark app-transaction-options-section [class*='bg-white'] {
      background: #111827 !important;
      border-color: #334155 !important;
@@ -5474,10 +5527,10 @@ html.dark body app-mpt-update label.mpt-mutable-option.mpt-mutable-option:has(in
      box-shadow: 0 0 0 3px rgb(34 197 94 / 12%) !important;
 }
 
-html.dark body app-mpt-update label.mpt-mutable-option:has(input:checked) > div:nth-of-type(1),
-html.dark body app-mpt-update label.mpt-mutable-option:has(input:checked):hover > div:nth-of-type(1),
-html.dark body app-mpt-update label.mpt-mutable-option.mpt-mutable-option:has(input:checked) > div:nth-of-type(1),
-html.dark body app-mpt-update label.mpt-mutable-option.mpt-mutable-option:has(input:checked):hover > div:nth-of-type(1) {
+html.dark body app-mpt-update label.mpt-mutable-option:has(input:checked)>div:nth-of-type(1),
+html.dark body app-mpt-update label.mpt-mutable-option:has(input:checked):hover>div:nth-of-type(1),
+html.dark body app-mpt-update label.mpt-mutable-option.mpt-mutable-option:has(input:checked)>div:nth-of-type(1),
+html.dark body app-mpt-update label.mpt-mutable-option.mpt-mutable-option:has(input:checked):hover>div:nth-of-type(1) {
      background: transparent !important;
      background-color: transparent !important;
      border: 0 !important;
@@ -5518,14 +5571,14 @@ html.dark body app-create-offer label.offer-flag-card.offer-flag-card:has(input:
      border-color: #86efac !important;
 }
 
-html.dark body app-create-offer label.offer-flag-card:not(:has(input:checked)) > div:nth-of-type(1) > div {
+html.dark body app-create-offer label.offer-flag-card:not(:has(input:checked))>div:nth-of-type(1)>div {
      border-color: #64748b !important;
 }
 
-html.dark body app-create-offer label.offer-flag-card:has(input:checked) > div:nth-of-type(1),
-html.dark body app-create-offer label.offer-flag-card:has(input:checked):hover > div:nth-of-type(1),
-html.dark body app-create-offer label.offer-flag-card:has(input:checked) > div:nth-of-type(1) > div,
-html.dark body app-create-offer label.offer-flag-card:has(input:checked):hover > div:nth-of-type(1) > div {
+html.dark body app-create-offer label.offer-flag-card:has(input:checked)>div:nth-of-type(1),
+html.dark body app-create-offer label.offer-flag-card:has(input:checked):hover>div:nth-of-type(1),
+html.dark body app-create-offer label.offer-flag-card:has(input:checked)>div:nth-of-type(1)>div,
+html.dark body app-create-offer label.offer-flag-card:has(input:checked):hover>div:nth-of-type(1)>div {
      background: transparent !important;
      background-color: transparent !important;
      border: 0 !important;
@@ -5668,8 +5721,8 @@ html.dark body app-mpt-update .immutable-flags-card label.mpt-capability-card:ha
      box-shadow: 0 3px 10px rgb(15 23 42 / 6%) !important;
 }
 
-html.dark body app-mpt-update .immutable-flags-card label.mpt-capability-card:has(input:checked) > div:nth-of-type(1),
-html.dark body app-mpt-update .immutable-flags-card label.mpt-capability-card:has(input:checked):hover > div:nth-of-type(1) {
+html.dark body app-mpt-update .immutable-flags-card label.mpt-capability-card:has(input:checked)>div:nth-of-type(1),
+html.dark body app-mpt-update .immutable-flags-card label.mpt-capability-card:has(input:checked):hover>div:nth-of-type(1) {
      background: #22c55e !important;
      background-color: #22c55e !important;
      border: 2px solid #22c55e !important;
@@ -5707,16 +5760,16 @@ html.dark body app-mpt-update label.mpt-immutable-card:has(input:checked):hover 
      box-shadow: 0 3px 10px rgb(15 23 42 / 6%) !important;
 }
 
-html.dark body app-mpt-update label.mpt-immutable-card:has(input:checked) > div:nth-of-type(1),
-html.dark body app-mpt-update label.mpt-immutable-card:has(input:checked):hover > div:nth-of-type(1) {
+html.dark body app-mpt-update label.mpt-immutable-card:has(input:checked)>div:nth-of-type(1),
+html.dark body app-mpt-update label.mpt-immutable-card:has(input:checked):hover>div:nth-of-type(1) {
      background: #dc2626 !important;
      background-color: #dc2626 !important;
      border: 2px solid #dc2626 !important;
      border-color: #dc2626 !important;
 }
 
-html.dark body app-mpt-update label.mpt-immutable-card.mpt-immutable-card:has(input:checked) > div:nth-of-type(1),
-html.dark body app-mpt-update label.mpt-immutable-card.mpt-immutable-card:has(input:checked):hover > div:nth-of-type(1) {
+html.dark body app-mpt-update label.mpt-immutable-card.mpt-immutable-card:has(input:checked)>div:nth-of-type(1),
+html.dark body app-mpt-update label.mpt-immutable-card.mpt-immutable-card:has(input:checked):hover>div:nth-of-type(1) {
      background: #dc2626 !important;
      background-color: #dc2626 !important;
      border: 2px solid #dc2626 !important;
@@ -6046,7 +6099,7 @@ html body button.btn-ghost:disabled {
      cursor: not-allowed;
 }
 
-html body .fund-wallets-recipients-toolbar > button.btn-ghost:first-child {
+html body .fund-wallets-recipients-toolbar>button.btn-ghost:first-child {
      height: 33.5px;
      display: inline-flex;
      align-items: center;
@@ -6058,14 +6111,14 @@ html body .fund-wallets-recipients-toolbar > button.btn-ghost:first-child {
      font-weight: 600;
 }
 
-html:not(.dark) body .fund-wallets-recipients-toolbar > button.btn-ghost:first-child {
+html:not(.dark) body .fund-wallets-recipients-toolbar>button.btn-ghost:first-child {
      background: transparent !important;
      background-color: transparent !important;
      border-color: #22c55e !important;
      color: #16a34a !important;
 }
 
-html.dark body .fund-wallets-recipients-toolbar > button.btn-ghost:first-child {
+html.dark body .fund-wallets-recipients-toolbar>button.btn-ghost:first-child {
      background: transparent !important;
      background-color: transparent !important;
      border-color: #22c55e !important;
@@ -6073,6 +6126,7 @@ html.dark body .fund-wallets-recipients-toolbar > button.btn-ghost:first-child {
 }
 
 @media (max-width: 767px) {
+
      html body .minter-actions,
      html body .metadata-actions-buttons,
      html body .workflow-actions {
@@ -6085,13 +6139,13 @@ html.dark body .fund-wallets-recipients-toolbar > button.btn-ghost:first-child {
      }
 
      html body .minter-actions app-button-tooltip,
-     html body .minter-actions app-button-tooltip > .button-tooltip-trigger,
+     html body .minter-actions app-button-tooltip>.button-tooltip-trigger,
      html body .metadata-actions-buttons app-button-tooltip,
-     html body .metadata-actions-buttons app-button-tooltip > .button-tooltip-trigger,
+     html body .metadata-actions-buttons app-button-tooltip>.button-tooltip-trigger,
      html body .workflow-actions app-button-tooltip,
-     html body .workflow-actions app-button-tooltip > .button-tooltip-trigger,
-     html body .workflow-actions > div,
-     html body .workflow-actions > div > div,
+     html body .workflow-actions app-button-tooltip>.button-tooltip-trigger,
+     html body .workflow-actions>div,
+     html body .workflow-actions>div>div,
      html body .workflow-actions button,
      html body .minter-actions button,
      html body .metadata-actions-buttons button {
@@ -6100,7 +6154,7 @@ html.dark body .fund-wallets-recipients-toolbar > button.btn-ghost:first-child {
      }
 
      html body .workflow-add-action,
-     html body .workflow-add-action > button.btn-blue {
+     html body .workflow-add-action>button.btn-blue {
           width: 100% !important;
           max-width: 100% !important;
      }
@@ -6257,7 +6311,7 @@ html.dark body app-execution-time-display input.bg-transparent.w-full.outline-no
 }
 
 /* Light-theme wallet action controls match the dark-theme 9px radius only. */
-html:not(.dark) body div.grid.grid-cols-1.gap-3.sm\:grid-cols-2.lg\:grid-cols-3 > button,
+html:not(.dark) body div.grid.grid-cols-1.gap-3.sm\:grid-cols-2.lg\:grid-cols-3>button,
 html:not(.dark) body div.main-button-section button {
      border-radius: 9px !important;
 }
@@ -6534,7 +6588,7 @@ html.dark body app-mpt-update .mpt-mutable-option-row.mpt-mutable-option-enabled
      box-shadow: none !important;
 }
 
-html.dark body app-mpt-update .mpt-mutable-option-row > div {
+html.dark body app-mpt-update .mpt-mutable-option-row>div {
      background: transparent !important;
      background-color: transparent !important;
      border: 0 !important;
@@ -6647,10 +6701,10 @@ html.dark body app-mpt-update .mpt-mutable-option-row input[type='checkbox']:che
      background: radial-gradient(circle, #22c55e 0 3px, #111827 3.5px 100%) !important;
 }
 
-html.dark body app-mpt-update .mpt-mutable-option-row > div,
-html.dark body app-mpt-update .mpt-mutable-option-row.mpt-mutable-option-enabled > div,
-html.dark body app-mpt-update .mpt-mutable-option-row.mpt-mutable-option-enabled:hover > div,
-html.dark body app-mpt-update .mpt-mutable-option-row > div > div {
+html.dark body app-mpt-update .mpt-mutable-option-row>div,
+html.dark body app-mpt-update .mpt-mutable-option-row.mpt-mutable-option-enabled>div,
+html.dark body app-mpt-update .mpt-mutable-option-row.mpt-mutable-option-enabled:hover>div,
+html.dark body app-mpt-update .mpt-mutable-option-row>div>div {
      background: transparent !important;
      background-color: transparent !important;
      border: 0 !important;
@@ -6679,9 +6733,9 @@ html.dark body app-mpt-update .mpt-mutable-option-row.mpt-mutable-option-enabled
 }
 
 /* MPT Update row text containers stay transparent; selected state belongs on the full row. */
-html.dark body app-mpt-update .mpt-update-flag-row > div,
-html.dark body app-mpt-update .mpt-update-flag-row.mpt-update-flag-enabled > div,
-html.dark body app-mpt-update .mpt-update-flag-row.mpt-update-immutable-enabled > div {
+html.dark body app-mpt-update .mpt-update-flag-row>div,
+html.dark body app-mpt-update .mpt-update-flag-row.mpt-update-flag-enabled>div,
+html.dark body app-mpt-update .mpt-update-flag-row.mpt-update-immutable-enabled>div {
      background: transparent !important;
      background-color: transparent !important;
      border: 0 !important;
@@ -6860,11 +6914,11 @@ html.dark body button.credential-dropdown-clear:hover:not(:disabled) {
      color: #fff !important;
 }
 
-html.dark body .selected-credentials-section .divide-y > div {
+html.dark body .selected-credentials-section .divide-y>div {
      border-color: var(--dark-border) !important;
 }
 
-html.dark body .selected-credentials-section .divide-y > div:hover {
+html.dark body .selected-credentials-section .divide-y>div:hover {
      background: #172033 !important;
 }
 
@@ -6982,11 +7036,11 @@ html:not(.dark) body .ticket-dropdown-row input[type='checkbox'] {
      accent-color: #22c55e !important;
 }
 
-html.dark body .selected-domains-section .divide-y > div {
+html.dark body .selected-domains-section .divide-y>div {
      border-color: var(--dark-border) !important;
 }
 
-html.dark body .selected-domains-section .divide-y > div:hover {
+html.dark body .selected-domains-section .divide-y>div:hover {
      background: #172033 !important;
 }
 
@@ -7010,17 +7064,17 @@ html.dark body button.check-dropdown-clear:hover:not(:disabled) {
 }
 
 /* Selected-item panels: match Ticket selected-section colors and hover behavior. */
-html.dark body .selected-nfts-section .divide-y > div,
-html.dark body .selected-offers-section .divide-y > div,
-html.dark body .selected-sell-nfts-section .divide-y > div,
-html.dark body .selected-checks-section .divide-y > div {
+html.dark body .selected-nfts-section .divide-y>div,
+html.dark body .selected-offers-section .divide-y>div,
+html.dark body .selected-sell-nfts-section .divide-y>div,
+html.dark body .selected-checks-section .divide-y>div {
      border-color: var(--dark-border) !important;
 }
 
-html.dark body .selected-nfts-section .divide-y > div:hover,
-html.dark body .selected-offers-section .divide-y > div:hover,
-html.dark body .selected-sell-nfts-section .divide-y > div:hover,
-html.dark body .selected-checks-section .divide-y > div:hover {
+html.dark body .selected-nfts-section .divide-y>div:hover,
+html.dark body .selected-offers-section .divide-y>div:hover,
+html.dark body .selected-sell-nfts-section .divide-y>div:hover,
+html.dark body .selected-checks-section .divide-y>div:hover {
      background: #172033 !important;
 }
 
@@ -7033,7 +7087,7 @@ html.dark body section.selected-checks-section button.check-clear-all:hover {
 }
 
 /* Cancel Check selected rows: dark hover matches the Ticket delete row exactly. */
-html.dark body app-checks-cancel section.selected-checks-section .divide-y > div:hover {
+html.dark body app-checks-cancel section.selected-checks-section .divide-y>div:hover {
      background: #172033 !important;
      background-color: #172033 !important;
 }
@@ -7063,11 +7117,11 @@ html:not(.dark) body .channel-dropdown-row:hover {
      border-color: #e5e7eb !important;
 }
 
-html.dark body .selected-payment-channels-section .divide-y > div {
+html.dark body .selected-payment-channels-section .divide-y>div {
      border-color: var(--dark-border) !important;
 }
 
-html.dark body .selected-payment-channels-section .divide-y > div:hover {
+html.dark body .selected-payment-channels-section .divide-y>div:hover {
      background: #172033 !important;
      background-color: #172033 !important;
 }
@@ -7102,6 +7156,7 @@ html.dark body app-delegate-clear .delegation-card-selected {
 /* Shared desktop action-bar authority. Component-specific CSS may define structure,
    but spacing and submit/clear alignment come from these primitives. */
 @media (min-width: 640px) {
+
      html body .main-button-section,
      html body .workflow-actions,
      html body .metadata-actions,
@@ -7164,11 +7219,11 @@ html:not(.dark) body .escrow-dropdown-row:hover {
      border-color: #e5e7eb !important;
 }
 
-html.dark body .selected-escrows-section .divide-y > div {
+html.dark body .selected-escrows-section .divide-y>div {
      border-color: var(--dark-border) !important;
 }
 
-html.dark body .selected-escrows-section .divide-y > div:hover {
+html.dark body .selected-escrows-section .divide-y>div:hover {
      background: #172033 !important;
      background-color: #172033 !important;
 }

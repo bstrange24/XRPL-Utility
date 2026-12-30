@@ -167,7 +167,7 @@ export class XrplTransactionOrchestratorService {
                // Consistent hash/success signals
                if (!suppressIndividualFeedback) {
                     if (hash) this.txUiService.addTxHashSignal(hash);
-                    this.txUiService.setSuccess(this.txUiService.result());
+                    this.txUiService.setSuccess(mode === 'simulate' ? 'Simulation completed successfully.' : this.txUiService.result());
                }
 
                return { success: true, mode, hash, tx, response };

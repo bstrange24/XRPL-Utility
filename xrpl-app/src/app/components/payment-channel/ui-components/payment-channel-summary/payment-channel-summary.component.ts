@@ -7,6 +7,7 @@ import { LucideAngularModule } from 'lucide-angular';
 import { PaymentChannelViewModelService } from '../../../../services/payment-channel/payment-channel-transaction-view-model/payment-channel-view-model.service';
 import { PaymentChannelUtilService } from '../../../../services/payment-channel/payment-channel-util/payment-channel-util.service';
 import { UnifiedPaymentChannel } from '../../constants/payment-channel.types';
+import { WalletsUtilService } from '../../../../services/wallets/wallets-util/wallets-util.service';
 import { SummaryContainerComponent } from '../../../shared/ui-components/summary/summary-container/summary-container.component';
 import { SummaryItemComponent } from '../../../shared/ui-components/summary/summary-item/summary-item.component';
 import { SummaryKeyValueComponent } from '../../../shared/ui-components/summary/summary-key-value/summary-key-value.component';
@@ -31,6 +32,7 @@ export class PaymentChannelSummaryComponent {
      public viewModel = inject(PaymentChannelViewModelService);
      public readonly paymentChannelUtilService = inject(PaymentChannelUtilService);
      private readonly walletManagerService = inject(WalletManagerService);
+     public readonly walletsUtilService = inject(WalletsUtilService);
 
      constructor() {
           // Auto-clear search when parent tells us to reset
@@ -95,15 +97,6 @@ export class PaymentChannelSummaryComponent {
           return timestamp > 0 ? timestamp <= Date.now() : !!channel.isExpired;
      }
 
-     getDisplayAddress(channel: UnifiedPaymentChannel): string {
-          const address = channel.isOwner ? channel.destination : channel.sender;
-          if (!address) return '';
-
-          const normalizedAddress = address.toLowerCase();
-          const wallet = this.walletManagerService.wallets().find(item => (item.classicAddress || item.address)?.toLowerCase() === normalizedAddress);
-          return wallet?.name?.trim() || address;
-     }
-
      matchesWalletName(channel: UnifiedPaymentChannel, query: string): boolean {
           const address = (channel.isOwner ? channel.destination : channel.sender) ?? '';
           if (!address) return false;
@@ -111,7 +104,12 @@ export class PaymentChannelSummaryComponent {
           const normalizedAddress = address.toLowerCase();
           return this.walletManagerService.wallets().some(wallet => {
                const walletAddress = (wallet.classicAddress || wallet.address)?.toLowerCase();
-               return walletAddress === normalizedAddress && String(wallet.name ?? '').toLowerCase().includes(query);
+               return (
+                    walletAddress === normalizedAddress &&
+                    String(wallet.name ?? '')
+                         .toLowerCase()
+                         .includes(query)
+               );
           });
      }
 
@@ -131,14 +129,25 @@ export class PaymentChannelSummaryComponent {
 
           // Text Search
           if (query) {
-               channels = channels.filter(ch =>
-                    String(ch.id ?? '').toLowerCase().includes(query) ||
-                    String(ch.destination ?? '').toLowerCase().includes(query) ||
-                    String(ch.sender ?? '').toLowerCase().includes(query) ||
-                    this.getDisplayAddress(ch).toLowerCase().includes(query) ||
-                    this.matchesWalletName(ch, query) ||
-                    String(ch.totalAmount ?? '').toLowerCase().includes(query) ||
-                    String(ch.remaining ?? '').toLowerCase().includes(query)
+               channels = channels.filter(
+                    ch =>
+                         String(ch.id ?? '')
+                              .toLowerCase()
+                              .includes(query) ||
+                         String(ch.destination ?? '')
+                              .toLowerCase()
+                              .includes(query) ||
+                         String(ch.sender ?? '')
+                              .toLowerCase()
+                              .includes(query) ||
+                         this.walletsUtilService.getDisplayAddress(ch).toLowerCase().includes(query) ||
+                         this.matchesWalletName(ch, query) ||
+                         String(ch.totalAmount ?? '')
+                              .toLowerCase()
+                              .includes(query) ||
+                         String(ch.remaining ?? '')
+                              .toLowerCase()
+                              .includes(query)
                );
           }
 

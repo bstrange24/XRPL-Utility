@@ -20,6 +20,7 @@ import { NftOfferActionTypes } from '../../constants/nft-offers.types';
 import { AppConstants } from '../../../../core/app.constants';
 import { CreateNftStoreService } from '../../../../services/nft/nft-store/nft-store.service';
 import { WalletManagerService } from '../../../../services/wallets/manager/wallet-manager.service';
+import { WalletsUtilService } from '../../../../services/wallets/wallets-util/wallets-util.service';
 
 const NFT_OFFERS_SUMMARY_CONFIG: SummaryTextConfig = {
      itemName: 'active NFT offer',
@@ -52,6 +53,7 @@ export class NftOffersSummaryComponent {
      public readonly summaryTextConfigService = inject(SummaryTextConfigService);
      public readonly nftCreateStoreService = inject(CreateNftStoreService);
      private readonly walletManagerService = inject(WalletManagerService);
+     public readonly walletsUtilService = inject(WalletsUtilService);
 
      constructor() {
           // Auto-clear search when parent tells us to reset
@@ -122,19 +124,17 @@ export class NftOffersSummaryComponent {
           return offer.counterparty || '';
      }
 
-     getDisplayAddress(address: string | null | undefined): string {
-          if (!address) return '';
-          const normalizedAddress = address.toLowerCase();
-          const wallet = this.walletManagerService.wallets().find(item => (item.classicAddress || item.address)?.toLowerCase() === normalizedAddress);
-          return wallet?.name?.trim() || address;
-     }
-
      matchesWalletName(address: string | null | undefined, query: string): boolean {
           if (!address) return false;
           const normalizedAddress = address.toLowerCase();
           return this.walletManagerService.wallets().some(wallet => {
                const walletAddress = (wallet.classicAddress || wallet.address)?.toLowerCase();
-               return walletAddress === normalizedAddress && String(wallet.name ?? '').toLowerCase().includes(query);
+               return (
+                    walletAddress === normalizedAddress &&
+                    String(wallet.name ?? '')
+                         .toLowerCase()
+                         .includes(query)
+               );
           });
      }
 
@@ -147,9 +147,7 @@ export class NftOffersSummaryComponent {
      private isNonXrpOffer(offer: any): boolean {
           const nftId = String(offer.nftId ?? offer.NFTokenID ?? '');
           if (!nftId) return false;
-          const nft = this.nftCreateStoreService.existingNfts().find((candidate: any) =>
-               String(candidate.NFTokenID || candidate.nftId || '') === nftId
-          );
+          const nft = this.nftCreateStoreService.existingNfts().find((candidate: any) => String(candidate.NFTokenID || candidate.nftId || '') === nftId);
           if (!nft) return true;
           const rawFlags = nft.Flags ?? nft.flags ?? 0;
           if (typeof rawFlags === 'string' && rawFlags.toLowerCase().includes('onlyxrpnft')) return false;
@@ -175,10 +173,14 @@ export class NftOffersSummaryComponent {
                offers = offers.filter(offer => {
                     const counterparty = this.getCounterparty(offer);
                     return (
-                         String(offer.index ?? '').toLowerCase().includes(query) ||
-                         String(offer.nftId ?? '').toLowerCase().includes(query) ||
+                         String(offer.index ?? '')
+                              .toLowerCase()
+                              .includes(query) ||
+                         String(offer.nftId ?? '')
+                              .toLowerCase()
+                              .includes(query) ||
                          counterparty.toLowerCase().includes(query) ||
-                         this.getDisplayAddress(counterparty).toLowerCase().includes(query) ||
+                         this.walletsUtilService.getDisplayAddress(counterparty).toLowerCase().includes(query) ||
                          this.matchesWalletName(counterparty, query) ||
                          this.formatAmount(offer.amount).toLowerCase().includes(query)
                     );
@@ -235,8 +237,8 @@ export class NftOffersSummaryComponent {
                          valB = this.getAmountValue(b);
                          break;
                     case 'counterparty':
-                         valA = this.getDisplayAddress(this.getCounterparty(a));
-                         valB = this.getDisplayAddress(this.getCounterparty(b));
+                         valA = this.walletsUtilService.getDisplayAddress(this.getCounterparty(a));
+                         valB = this.walletsUtilService.getDisplayAddress(this.getCounterparty(b));
                          break;
                     case 'offerId':
                          valA = a.index || '';

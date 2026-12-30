@@ -6,7 +6,7 @@
                <h1>NFT Offers workspace</h1>
                <p>Explore NFT offers and choose an operation to open the transaction workspace.</p>
           </div>
-          <button type="button" class="workspace-page__primary" (click)="openOfferOperation('sellNft')">+ Sell NFT</button>
+          <button type="button" class="workspace-page__primary" (click)="openOfferOperation('sellNft')" [disabled]="!hasWallets()" [attr.aria-description]="!hasWallets() ? 'Create or select a wallet first.' : null" [title]="!hasWallets() ? 'Create or select a wallet first.' : null"><lucide-icon name="plus" size="15"></lucide-icon> Sell NFT</button>
      </div>
      <div class="workspace-page__stats">
           <div><span>Discovered Offers</span><strong>{{ availableNftOffers().length }}</strong></div>
@@ -35,10 +35,13 @@
           }
      </div>
      } @else {
-     <div class="workspace-page__empty">
-          <strong>No NFT Offers found for the current account.</strong>
+     <div class="workspace-page__empty" [class.workspace-no-wallet]="!hasWallets()">
+          @if (!hasWallets()) { <strong>No wallet configured.</strong><p>Create or select a wallet before continuing.</p> } @else {
+<strong>No NFT Offers found for the current account.</strong>
           <p>Create an NFT offer, or switch to an account with NFT offer objects.</p>
           <button type="button" (click)="openOfferOperation('sellNft')">Sell an NFT</button>
+     
+          }
      </div>
      }
      <div class="workspace-page__section-heading">
@@ -46,9 +49,9 @@
           <span>Select an operation to open the existing validated form</span>
      </div>
      <div class="workspace-page__quick">
-          <button type="button" (click)="openOfferOperation('sellNft')"><strong>Sell</strong><small>Create a sell offer</small></button>
-          <button type="button" (click)="openOfferOperation('buyNft')"><strong>Buy</strong><small>Accept an NFT offer</small></button>
-          <button type="button" (click)="openOfferOperation('cancelNftOffer')"><strong>Cancel</strong><small>Cancel an existing offer</small></button>
+          <button type="button" (click)="openOfferOperation('sellNft')" [disabled]="!hasWallets()" [attr.aria-description]="!hasWallets() ? 'Create or select a wallet first.' : null" [title]="!hasWallets() ? 'Create or select a wallet first.' : null"><strong>Sell</strong><small>Create a sell offer</small></button>
+          <button type="button" (click)="openOfferOperation('buyNft')" [disabled]="!hasWallets()" [attr.aria-description]="!hasWallets() ? 'Create or select a wallet first.' : null" [title]="!hasWallets() ? 'Create or select a wallet first.' : null"><strong>Buy</strong><small>Accept an NFT offer</small></button>
+          <button type="button" (click)="openOfferOperation('cancelNftOffer')" [disabled]="!hasWallets()" [attr.aria-description]="!hasWallets() ? 'Create or select a wallet first.' : null" [title]="!hasWallets() ? 'Create or select a wallet first.' : null"><strong>Cancel</strong><small>Cancel an existing offer</small></button>
      </div>
 </section>
 @if (offerDrawerOpen()) {
@@ -64,7 +67,7 @@
                          <span [class.workspace-shell__status--ready]="canPerformAction()">{{ canPerformAction() ? 'Ready to review' : 'Complete required fields' }}</span>
                     </div>
                </div>
-               <button type="button" class="workspace-page__drawer-close" cdkFocusInitial (click)="closeOfferDrawer()" [disabled]="!isIdle() || txUiService.transactionReviewActive()" aria-label="Close transaction workspace">Close ×</button>
+               <button type="button" class="workspace-page__drawer-close" cdkFocusInitial (click)="closeOfferDrawer()" [disabled]="!isIdle() || txUiService.transactionReviewActive()" aria-label="Close transaction workspace"><lucide-icon name="x" size="18" aria-hidden="true" /></button>
           </header>
           <div class="workspace-page__drawer-body">
                <div class="workspace-shell__columns">
@@ -72,7 +75,7 @@
                          @let tab = nftOffersTransactionViewModelService.activeTab();
                          <div class="page-content">
                               <div>
-                                   @if (txUiService.warningMessage) {
+                                   @if (txUiService.warningMessage && hasWallets()) {
                                    <app-warning-message [warningMessage]="safeWarningMessage()"></app-warning-message>
                                    }
                                    <form #theForm="ngForm">
@@ -159,7 +162,7 @@
                          <div class="workspace-shell__context-heading"><span>TRANSACTION CONTEXT</span><h3>Before you submit</h3></div>
                          <dl class="workspace-shell__facts">
                               <div><dt>Operation</dt><dd>{{ operationTitle() }}</dd></div>
-                              <div><dt>Source account</dt><dd class="workspace-shell__mono">{{ currentAddress() || 'No wallet selected' }}</dd></div>
+                              <div><dt>Source account</dt><dd class="workspace-shell__mono">{{ walletsUtilService.getDisplayAddress(currentAddress()) || 'No wallet selected' }}</dd></div>
                               <div><dt>Selected NFT</dt><dd class="workspace-shell__mono">{{ nftCreateStoreService.nftId() || 'Select an NFT in the form' }}</dd></div>
                               <div><dt>Selected offer</dt><dd class="workspace-shell__mono">{{ nftCreateStoreService.nftOfferId() || 'Select an offer in the form' }}</dd></div>
                               <div><dt>Form status</dt><dd><span class="workspace-shell__status" [class.workspace-shell__status--ready]="canPerformAction()">{{ canPerformAction() ? 'Ready to review' : 'Complete required fields' }}</span></dd></div>

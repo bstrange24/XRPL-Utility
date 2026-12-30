@@ -42,11 +42,12 @@ import { XrpReserveService } from '../../services/shared/xrp-reserve/xrp-reserve
 import { ValidationErrorsComponent } from '../shared/validation-errors/validation-errors.component';
 import { FieldHelperComponent } from '../shared/field-helper/field-helper.component';
 import { TransactionOptionsSectionComponent } from '../shared/transaction-options-section/transaction-options-section.component';
+import { NgIcon } from '@ng-icons/core';
 
 @Component({
      selector: 'app-send-xrp',
      standalone: true,
-     imports: [A11yModule, CommonModule, FormsModule, LucideAngularModule, OverlayModule, TransactionPreviewComponent, ButtonTooltipComponent, TransactionOptionsComponent, TransactionOptionsSectionComponent, FieldHelperComponent, SendXrpFormComponent, WarningMessageComponent, ExecutionTimeDisplayComponent, ValidationErrorsComponent],
+     imports: [A11yModule, CommonModule, FormsModule, LucideAngularModule, NgIcon, OverlayModule, TransactionPreviewComponent, ButtonTooltipComponent, TransactionOptionsComponent, TransactionOptionsSectionComponent, FieldHelperComponent, SendXrpFormComponent, WarningMessageComponent, ExecutionTimeDisplayComponent, ValidationErrorsComponent],
      templateUrl: './send-xrp.component.html',
      changeDetection: ChangeDetectionStrategy.OnPush,
 })

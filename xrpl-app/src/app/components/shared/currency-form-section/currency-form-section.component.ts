@@ -28,6 +28,7 @@ export class CurrencyFormSectionComponent implements OnChanges {
      private readonly toastService = inject(ToastService);
      public readonly utilsService = inject(UtilsService);
      public readonly amountValidatorService = inject(AmountValidatorService);
+     readonly formatAmount = formatTrustlineAmount;
 
      @Input() layout: 'split' | 'paired' = 'paired';
      @Input() currencyItems: any[] = [];
@@ -45,8 +46,6 @@ export class CurrencyFormSectionComponent implements OnChanges {
      @Output() amountChange = new EventEmitter<number | null>();
      @Output() validationChange = new EventEmitter<{ isValid: boolean; errors: string[] }>();
 
-     readonly formatAmount = formatTrustlineAmount;
-
      // Helper Items
      readonly currencyCodeHelperItems = AppConstants.CURRENCY_FORM_CODE_HELPER_ITEMS;
      readonly issuerHelperItems = AppConstants.CURRENCY_FORM_ISSUER_HELPER_ITEMS;
@@ -58,20 +57,19 @@ export class CurrencyFormSectionComponent implements OnChanges {
      showIssuerHelper = signal(false);
      showAmountHelper = signal(false);
      showCurrencyBalanceHelper = signal(false);
+     isFocused = signal(false);
 
      // Validation signals - make these public for template access
      public isCurrencyValid = signal(true);
      public isIssuerValid = signal(true);
      public isAmountTouched = signal(false);
      public amountValue = signal<number | null>(null);
-     isFocused = signal(false);
      private readonly currencySearchQuery = signal('');
      private readonly issuerSearchQuery = signal('');
      private readonly currencyInteracted = signal(false);
      private readonly issuerInteracted = signal(false);
 
      constructor() {
-          // Emit overall validation status
           effect(() => {
                const isValid = this.isCurrencyValid() && this.isIssuerValid() && !this.isAmountInvalid();
                const errors = this.getValidationErrors();
@@ -81,7 +79,6 @@ export class CurrencyFormSectionComponent implements OnChanges {
 
      ngOnChanges(changes: SimpleChanges): void {
           if (changes['activeTab']) {
-               // Reset touched state when tab changes
                this.isAmountTouched.set(false);
           }
 
@@ -92,10 +89,9 @@ export class CurrencyFormSectionComponent implements OnChanges {
                } else if (typeof incoming === 'number' && !Number.isNaN(incoming)) {
                     this.amountValue.set(incoming);
                } else {
-                    this.amountValue.set(null); // empty on load for setTrustline / issue / clawback
+                    this.amountValue.set(null);
                }
 
-               // If external code cleared the amount, reset touched state
                if (incoming === null) {
                     this.isAmountTouched.set(false);
                }

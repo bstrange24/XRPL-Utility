@@ -18,6 +18,7 @@ import { LoanBrokerStoreService } from '../../../../services/loan-broker/loan-br
 import { VaultStoreService } from '../../../../services/vault/vault-store/vault-store.service';
 import { MptUtilService } from '../../../../services/mpt/mpt-util/mpt-util.service';
 import * as xrpl from 'xrpl';
+import { WalletsUtilService } from '../../../../services/wallets/wallets-util/wallets-util.service';
 
 @Component({
      selector: 'app-loan-pay',
@@ -36,6 +37,7 @@ export class LoanPayComponent {
      public readonly loanBrokerStoreService = inject(LoanBrokerStoreService);
      public readonly vaultStoreService = inject(VaultStoreService);
      private readonly mptUtilService = inject(MptUtilService);
+     public readonly walletsUtilService = inject(WalletsUtilService);
 
      readonly loanPayFlagsConfig = LOAN_PAY_FLAGS_CONFIG;
 
@@ -208,7 +210,7 @@ export class LoanPayComponent {
 
      public selectedLoanOwner(): string {
           const loan = this.getSelectedLoan();
-          return this.loanUtilService.getDisplayAddress(loan?.Borrower || loan?.Account || '');
+          return this.walletsUtilService.getDisplayAddress(loan?.Borrower || loan?.Account || '');
      }
 
      public selectedLoanCounterparty(): string {

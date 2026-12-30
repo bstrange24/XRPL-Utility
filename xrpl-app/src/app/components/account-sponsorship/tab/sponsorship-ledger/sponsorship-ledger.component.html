@@ -39,7 +39,7 @@
                               </div>
                               <div class="paragraph-helper">
                                    @if (viewModel.getLedgerEntrySponsor(entry); as entrySponsor) {
-                                   <span class="text-caption">Sponsor Â· {{ entrySponsor }}</span>
+                                   <span class="text-caption">Sponsor · {{ entrySponsor }}</span>
                                    } @if (getObjectId(entry)) {
                                    <button type="button" class="btn-utility-small" title="Copy ledger object ID" (click)="copyObjectId(entry)">
                                         <ng-icon name="heroClipboardDocumentList" size="16" class="text-gray-500 mr-1" />

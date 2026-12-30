@@ -26,12 +26,12 @@
                </app-summary-key-value>
 
                <app-summary-key-value label="Recipient">
-                    <span class="font-mono">{{ getDisplayAddress(check.destination) }}</span>
+                    <span class="font-mono">{{ walletsUtilService.getDisplayAddress(check.destination) }}</span>
                </app-summary-key-value>
 
                @if (check.issuer) {
                <app-summary-key-value label="Issuer">
-                    <span class="font-mono">{{ getDisplayAddress(check.issuer) }}</span>
+                    <span class="font-mono">{{ walletsUtilService.getDisplayAddress(check.issuer) }}</span>
                </app-summary-key-value>
                } @if (check.destinationTag) {
                <app-summary-key-value label="Dest Tag">

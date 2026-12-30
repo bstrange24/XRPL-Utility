@@ -17,6 +17,7 @@ import { LogServiceService } from '../../shared/log-service/log-service.service'
 import { LoanBrokerStoreService } from '../../loan-broker/loan-broker-store/loan-broker-store.service';
 import { VaultStoreService } from '../../vault/vault-store/vault-store.service';
 import { StorageService } from '../../shared/local-storage/storage.service';
+import { WalletsUtilService } from '../../wallets/wallets-util/wallets-util.service';
 
 @Injectable({
      providedIn: 'root',
@@ -35,15 +36,9 @@ export class LoanUtilService {
      public readonly loanBrokerStoreService = inject(LoanBrokerStoreService);
      public readonly vaultStoreService = inject(VaultStoreService);
      private readonly storageService = inject(StorageService);
+     public readonly walletsUtilService = inject(WalletsUtilService);
 
      readonly selectedLoanId = signal<string | null>(null);
-
-     getDisplayAddress(address: string | null | undefined): string {
-          if (!address) return '';
-          const normalizedAddress = address.toLowerCase();
-          const wallet = this.walletManagerService.wallets().find(item => (item.classicAddress || item.address)?.toLowerCase() === normalizedAddress);
-          return wallet?.name?.trim() || address;
-     }
 
      onLoanSelectedInUi(loan: LoanDisplayItem) {
           const loanId = loan.index || loan.id;

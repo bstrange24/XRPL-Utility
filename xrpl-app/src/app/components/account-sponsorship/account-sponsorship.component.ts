@@ -39,11 +39,12 @@ import { SponsorshipRequirementInfoComponent } from './ui-components/sponsorship
 import { SponsorshipSummaryComponent } from './ui-components/sponsorship-summary/sponsorship-summary.component';
 import { FormsModule } from '@angular/forms';
 import { ValidationErrorsComponent } from '../shared/validation-errors/validation-errors.component';
+import { LucideAngularModule } from 'lucide-angular';
 
 @Component({
      selector: 'app-account-sponsorship',
      standalone: true,
-     imports: [A11yModule, CommonModule, FormsModule, WarningMessageComponent, ButtonTooltipComponent, ValidationErrorsComponent, TransactionOptionsComponent, TransactionPreviewComponent, ExecutionTimeDisplayComponent, SponsorshipManageComponent, SponsorshipTransferComponent, SponsorshipCosignComponent, SponsorshipDeleteComponent, SponsorshipLedgerComponent],
+     imports: [A11yModule, CommonModule, FormsModule, LucideAngularModule, WarningMessageComponent, ButtonTooltipComponent, ValidationErrorsComponent, TransactionOptionsComponent, TransactionPreviewComponent, ExecutionTimeDisplayComponent, SponsorshipManageComponent, SponsorshipTransferComponent, SponsorshipCosignComponent, SponsorshipDeleteComponent, SponsorshipLedgerComponent],
      templateUrl: './account-sponsorship.component.html',
      changeDetection: ChangeDetectionStrategy.OnPush,
 })
