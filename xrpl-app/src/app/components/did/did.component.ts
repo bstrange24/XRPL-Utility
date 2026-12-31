@@ -37,11 +37,12 @@ import { ConnectionGuardService } from '../../services/shared/connection-guard/c
 import { RightPanelService } from '../../services/utils/right-panel/right-panel.service';
 import { DidRequirementsInfoComponent } from './ui-components/did-requirements-info/did-requirements-info.component';
 import { ButtonTooltipComponent } from '../shared/button-tooltip/button-tooltip.component';
+import { ValidationErrorsComponent } from '../shared/validation-errors/validation-errors.component';
 
 @Component({
      selector: 'app-did',
      standalone: true,
-     imports: [A11yModule, CommonModule, FormsModule, LucideAngularModule, ButtonTooltipComponent, OverlayModule, TransactionPreviewComponent, TransactionOptionsComponent, ExecutionTimeDisplayComponent, WarningMessageComponent, DidDeleteComponent, DidSetComponent],
+     imports: [A11yModule, CommonModule, FormsModule, LucideAngularModule, ButtonTooltipComponent, ValidationErrorsComponent, OverlayModule, TransactionPreviewComponent, TransactionOptionsComponent, ExecutionTimeDisplayComponent, WarningMessageComponent, DidDeleteComponent, DidSetComponent],
      templateUrl: './did.component.html',
      changeDetection: ChangeDetectionStrategy.OnPush,
 })
@@ -65,6 +66,56 @@ export class DidComponent extends WalletDestinationBase implements OnInit, After
      public readonly didTabs = DID_TABS;
      public readonly tabMeta = DID_TAB_META;
      readonly didDrawerOpen = signal(false);
+     readonly submissionErrors = signal<string[]>([]);
+
+     private reportPageError(message: string): void {
+          const text = message?.trim() || 'Transaction failed.';
+          this.submissionErrors.set([text]);
+          this.txUiService.reportValidationError(text);
+     }
+
+     /** A DID belongs to the account that published it. This page only loads the selected wallet's own DID. */
+     readonly roleValidationErrors = computed(() => {
+          if (this.didViewModelService.activeTab() !== 'deleteDid') return [];
+          if (!this.hasWallets() || this.isSummaryLoading()) return [];
+          if (this.hasNoExistingDid()) return ['This wallet has no DID to delete. Only the account that owns a DID can delete it.'];
+          return [];
+     });
+
+     readonly didFieldValidationErrors = computed(() => {
+          if (this.didViewModelService.activeTab() !== 'setDid') return [];
+          const errors: string[] = [];
+          const fields: Array<[string, string, boolean]> = [
+               ['DID Document', this.didStoreService.didDocumentData() ?? '', true],
+               ['URI', this.didStoreService.uriData() ?? '', false],
+               ['DID Data', this.didStoreService.didData() ?? '', true],
+          ];
+          const existing = this.didStoreService.existingDid()[0];
+          const existingValues = existing ? [existing.DIDDocument, existing.URI, existing.Data].map((value: any) => !!value && value !== 'N/A') : [];
+          let anyPresent = false;
+          fields.forEach(([name, raw, mustBeObject], index) => {
+               const value = raw.trim();
+               if (!value) return;
+               anyPresent = true;
+               const bytes = new TextEncoder().encode(raw).length;
+               if (bytes > 256) errors.push(`${name} is ${bytes} bytes. Each DID field is limited to 256 bytes.`);
+               if (!mustBeObject) return;
+               try {
+                    const parsed = JSON.parse(value);
+                    if (typeof parsed !== 'object' || parsed === null || Array.isArray(parsed)) errors.push(`${name} must be a JSON object, not an array or a single value.`);
+               } catch {
+                    errors.push(`${name} is not valid JSON.`);
+               }
+          });
+          if (!anyPresent) {
+               const clearsExisting = existingValues.some(Boolean);
+               if (!clearsExisting) errors.push('Enter at least one DID field: DID Document, URI, or DID Data.');
+          }
+          if ((this.didViewModelService.hasDidDataJsonError() || this.didViewModelService.hasDidDocumentJsonError()) && errors.length === 0) errors.push('Fix the JSON errors shown in the DID editor.');
+          return errors;
+     });
+
+     readonly displayedValidationErrors = computed(() => [...new Set([...this.didFieldValidationErrors(), ...this.roleValidationErrors(), ...this.submissionErrors()])]);
      private didReturnFocus: HTMLElement | null = null;
      private didBodyOverflow: string | null = null;
 
@@ -115,9 +166,10 @@ export class DidComponent extends WalletDestinationBase implements OnInit, After
           if (!idle) return false;
 
           const tab = this.didViewModelService.activeTab();
+          if (this.roleValidationErrors().length > 0) return false;
 
           if (tab === 'setDid') {
-               return this.didViewModelService.allFieldsValid();
+               return this.didViewModelService.allFieldsValid() || this.canClearExistingDidFields();
           }
 
           if (tab === 'deleteDid') {
@@ -128,6 +180,18 @@ export class DidComponent extends WalletDestinationBase implements OnInit, After
      });
 
      hasNoExistingDid = computed(() => this.didStoreService.existingDid().length <= 0);
+
+     /** Clearing a field that the existing DID has removes that field, so an update with cleared fields is allowed. */
+     readonly canClearExistingDidFields = computed(() => {
+          const existing = this.didStoreService.existingDid()[0];
+          if (!existing) return false;
+          const pairs: Array<[string, any]> = [
+               [this.didStoreService.didDocumentData() ?? '', existing.DIDDocument],
+               [this.didStoreService.uriData() ?? '', existing.URI],
+               [this.didStoreService.didData() ?? '', existing.Data],
+          ];
+          return pairs.some(([value, previous]) => !value.trim() && !!previous && previous !== 'N/A') && this.didFieldValidationErrors().length === 0;
+     });
 
      actionButtonText = computed(() => {
           if (this.isSummaryLoading()) return 'Loading DID...';
@@ -168,6 +232,7 @@ export class DidComponent extends WalletDestinationBase implements OnInit, After
      async setTab(tab: string): Promise<void> {
           if (!DID_TAB.includes(tab as any)) return;
           this.didViewModelService.activeTab.set(tab as DidTxType);
+          this.submissionErrors.set([]);
           this.txUiService.clearAllOptionsAndMessages();
           this.setRightPanel();
      }
@@ -175,6 +240,7 @@ export class DidComponent extends WalletDestinationBase implements OnInit, After
      openDidOperation(tab: string): void {
           if (!DID_TAB.includes(tab as any)) return;
           this.didViewModelService.activeTab.set(tab as DidTxType);
+          this.submissionErrors.set([]);
           this.txUiService.clearAllOptionsAndMessages();
           this.txUiService.clearTxResultsHash();
           this.clearExecutionTime();
@@ -265,15 +331,26 @@ export class DidComponent extends WalletDestinationBase implements OnInit, After
      async performAction(): Promise<void> {
           const currentTab = this.didViewModelService.activeTab();
           const wallet = this.currentWallet();
+          this.submissionErrors.set([]);
 
+          if (!wallet?.classicAddress && !wallet?.address) {
+               this.reportPageError('No wallet selected.');
+               return;
+          }
+          if (this.roleValidationErrors().length > 0) {
+               this.reportPageError(this.roleValidationErrors()[0]);
+               return;
+          }
+          if (currentTab === 'setDid' && this.didFieldValidationErrors().length > 0) {
+               this.reportPageError(this.didFieldValidationErrors()[0]);
+               return;
+          }
           if (currentTab === 'setDid' && !this.canPerformAction()) {
-               // this.toastService.error('Enter at least one valid DID field.', AppConstants.TOAST.ERROR);
-               this.txUiService.reportValidationError('Enter at least one valid DID field.');
+               this.reportPageError('Enter at least one valid DID field.');
                return;
           }
           if (currentTab === 'deleteDid' && this.hasNoExistingDid()) {
-               // this.toastService.error('No DID exists to delete.', AppConstants.TOAST.ERROR);
-               this.txUiService.reportValidationError('No DID exists to delete.');
+               this.reportPageError('This wallet has no DID to delete.');
                return;
           }
 
@@ -289,8 +366,7 @@ export class DidComponent extends WalletDestinationBase implements OnInit, After
                if (!env) throw new Error('Unable to get environment.');
           } catch (err: any) {
                console.error('prepareTxEnvironment failed:', err);
-               // this.toastService.error('Failed to prepare transaction environment', AppConstants.TOAST.ERROR);
-               this.txUiService.reportValidationError('Failed to prepare transaction environment.');
+               this.reportPageError(err?.message || 'Failed to prepare transaction environment.');
                return;
           }
 
@@ -312,20 +388,21 @@ export class DidComponent extends WalletDestinationBase implements OnInit, After
                     return await this.didTransactionOrchestratorService.executeDidTx(currentTab, config);
                } catch (error: any) {
                     console.error(`[${currentTab}] execution failed:`, error);
-                    // this.toastService.error(error.message || 'Transaction failed', AppConstants.TOAST.ERROR);
                     const errorMessage = error.message || 'Unexpected error when submitting transaction.';
-                    this.txUiService.reportValidationError(errorMessage);
+                    this.reportPageError(errorMessage);
                     return null;
                }
           });
 
           if (!txResult) {
-               // this.toastService.error('Unexpected error when submitting transaction.', AppConstants.TOAST.ERROR);
-               this.txUiService.reportValidationError('Unexpected error when submitting transaction.');
+               if (this.submissionErrors().length === 0) this.reportPageError('Unexpected error when submitting transaction.');
                return;
           }
 
-          if (!txResult.success) return;
+          if (!txResult.success) {
+               this.reportPageError(txResult.error || 'The DID transaction did not succeed.');
+               return;
+          }
 
           if (!this.xrplTxOptionsStore.isSimulateEnabled()) {
                await this.refreshDidAfterTransaction(env.wallet);
@@ -374,10 +451,10 @@ export class DidComponent extends WalletDestinationBase implements OnInit, After
 
           if (!this.canPerformAction()) {
                if (tab === 'setDid') {
-                    return 'Please fill all required DID fields (Document, URI, Data)';
+                    return this.didFieldValidationErrors()[0] || 'Enter at least one valid DID field: DID Document, URI, or DID Data.';
                }
                if (tab === 'deleteDid') {
-                    return 'No DID exists to delete';
+                    return 'This wallet has no DID to delete';
                }
           }
 
@@ -402,6 +479,7 @@ export class DidComponent extends WalletDestinationBase implements OnInit, After
      }
 
      protected clearInputFields(): void {
+          this.submissionErrors.set([]);
           this.didStoreService.clearDidFields();
      }
 }

@@ -32,8 +32,13 @@
      <div class="workspace-page__section-heading"><h2>Quick actions</h2><span>Select an operation to open the existing validated form</span></div>
      <div class="workspace-page__quick">
           <button type="button" (click)="openTicketOperation('createTicket')" [disabled]="!hasWallets()" [attr.aria-description]="!hasWallets() ? 'Create or select a wallet first.' : null" [title]="!hasWallets() ? 'Create or select a wallet first.' : null"><strong>Create</strong><small>Reserve sequence tickets</small></button>
+          @if (!hasWallets() || isSummaryLoading() || xrplTxOptionsStore.walletTicketCount() > 0) {
           <button type="button" (click)="openTicketOperation('deleteTicket')" [disabled]="!hasWallets()" [attr.aria-description]="!hasWallets() ? 'Create or select a wallet first.' : null" [title]="!hasWallets() ? 'Create or select a wallet first.' : null"><strong>Delete</strong><small>Remove selected tickets</small></button>
+          }
      </div>
+     @if (hasWallets() && !isSummaryLoading() && xrplTxOptionsStore.walletTicketCount() <= 0) {
+     <p class="workspace-page__hint">Delete is available once this wallet has tickets. Tickets can only be deleted by the account that created them.</p>
+     }
 </section>
 @if (ticketDrawerOpen()) {
 <div class="workspace-page__overlay" (click)="closeTicketDrawer()">
@@ -65,7 +70,7 @@
                                    <app-transaction-options [showWhenTab]="['createTicket', 'deleteTicket']" [activeTab]="ticketsViewModelService.activeTab" [multiSigningEnabled]="accountConfiguratorStoreService.multiSigningEnabled()" [regularKeySigningEnabled]="accountConfiguratorStoreService.regularKeySigningEnabled()"></app-transaction-options>
                                    }
                                    <div class="main-button-section">
-                                        @if (validationErrors().length) { <app-validation-errors [errors]="validationErrors()" [title]="tab === 'deleteTicket' ? 'Ticket deletion issues:' : 'Ticket creation issues:'" /> }
+                                        @if (displayedValidationErrors().length) { <app-validation-errors [errors]="displayedValidationErrors()" [title]="tab === 'deleteTicket' ? 'Ticket deletion issues:' : 'Ticket creation issues:'" /> }
                                         <app-button-tooltip [tooltipText]="getButtonTooltip()">
                                              @if (tab === 'createTicket') {
                                              <button type="button" class="btn-primary" [class.opacity-50]="!canPerformAction()" [disabled]="false" (click)="canPerformAction() ? performAction() : null">{{ ticketsUtilService.createButtonLabel() }}</button>

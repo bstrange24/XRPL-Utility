@@ -61,6 +61,25 @@ export class CreateTicketsComponent extends WalletDestinationBase implements OnI
      public readonly tabMeta = TICKET_TAB_META;
      public canCreateTicket = signal(false);
      readonly validationErrors = signal<string[]>([]);
+
+     readonly submissionErrors = signal<string[]>([]);
+
+     private reportPageError(message: string): void {
+          const text = message?.trim() || 'Transaction failed.';
+          this.submissionErrors.set([text]);
+          this.txUiService.reportValidationError(text);
+     }
+
+     readonly displayedValidationErrors = computed(() => [...new Set([...this.validationErrors(), ...this.roleValidationErrors(), ...this.submissionErrors()])]);
+
+     /** Tickets belong to the account that created them, and this page only loads the selected wallet's own tickets. */
+     readonly roleValidationErrors = computed(() => {
+          if (this.ticketsViewModelService.activeTab() !== 'deleteTicket') return [];
+          if (!this.hasWallets() || this.isSummaryLoading()) return [];
+          const count = this.xrplTxOptionsStore.walletTicketCount();
+          if (typeof count === 'number' && count <= 0 && this.xrplTxOptionsStore.selectedTicketSequences().length === 0) return ['This wallet has no tickets to delete. Only the account that created a ticket can delete it.'];
+          return [];
+     });
      readonly ticketDrawerOpen = signal(false);
      private ticketReturnFocus: HTMLElement | null = null;
      private ticketBodyOverflow: string | null = null;
@@ -122,6 +141,7 @@ export class CreateTicketsComponent extends WalletDestinationBase implements OnI
      async setTab(tab: string): Promise<void> {
           if (!TICKET_TAB.includes(tab as any)) return;
           this.validationErrors.set([]);
+          this.submissionErrors.set([]);
           this.ticketsViewModelService.activeTab.set(tab as TicketActionTypes);
           this.clearInputFields();
           if (this.hasWallets()) await this.getTickets(false);
@@ -130,6 +150,7 @@ export class CreateTicketsComponent extends WalletDestinationBase implements OnI
      openTicketOperation(tab: string, sequence?: string): void {
           if (!TICKET_TAB.includes(tab as any)) return;
           this.validationErrors.set([]);
+          this.submissionErrors.set([]);
           this.ticketsViewModelService.activeTab.set(tab as TicketActionTypes);
           this.clearInputFields();
           this.txUiService.clearTxResultsHash();
@@ -200,12 +221,23 @@ export class CreateTicketsComponent extends WalletDestinationBase implements OnI
      async performAction(): Promise<void> {
           const currentTab = this.ticketsViewModelService.activeTab();
           const wallet = this.currentWallet();
+          this.submissionErrors.set([]);
+
+          if (this.roleValidationErrors().length > 0) {
+               this.reportPageError(this.roleValidationErrors()[0]);
+               return;
+          }
 
           if (currentTab === 'createTicket') {
                const ticketCount = this.xrplTxOptionsStore.ticketCountField();
-               if (this.xrplTxOptionsStore.walletTicketCount() + Number(ticketCount) > 250) {
-                    // this.toastService.error(`An XRPL account can not hold more than 250 Tickets at one time. This account already has ${this.xrplTxOptionsStore.walletTicketCount()}`, AppConstants.TOAST.ERROR);
-                    this.txUiService.reportValidationError(`An XRPL account can not hold more than 250 Tickets at one time. This account already has ${this.xrplTxOptionsStore.walletTicketCount()}`);
+               const countText = String(ticketCount ?? '').trim();
+               const count = Number(countText);
+               if (!countText || !Number.isInteger(count) || count < 1 || count > 250) {
+                    this.reportPageError('Enter a whole number of tickets to create, from 1 to 250.');
+                    return;
+               }
+               if (this.xrplTxOptionsStore.walletTicketCount() + count > 250) {
+                    this.reportPageError(`An XRPL account cannot hold more than 250 tickets at one time. This account already has ${this.xrplTxOptionsStore.walletTicketCount()}, so it can create at most ${Math.max(0, 250 - this.xrplTxOptionsStore.walletTicketCount())} more.`);
                     return;
                }
           }
@@ -223,22 +255,26 @@ export class CreateTicketsComponent extends WalletDestinationBase implements OnI
                if (!env) throw new Error('Unable to get environment.');
           } catch (err: any) {
                console.error('prepareTxEnvironment failed:', err);
-               // this.toastService.error('Failed to prepare transaction environment.', AppConstants.TOAST.ERROR);
-               this.txUiService.reportValidationError('Failed to prepare transaction environment.');
+               this.reportPageError(err?.message || 'Failed to prepare transaction environment.');
                return;
           }
 
           if (currentTab === 'deleteTicket') {
                const ticketsToDelete = this.xrplTxOptionsStore.selectedTicketSequences();
                if (ticketsToDelete.length === 0) {
-                    // this.toastService.error('No tickets selected to delete.', AppConstants.TOAST.ERROR);
-                    this.txUiService.reportValidationError('No tickets selected to delete.');
+                    this.reportPageError('No tickets selected to delete.');
                     return;
                }
 
-               if (ticketsToDelete.length >= 30) {
-                    // this.toastService.error(`Maximum tickets to delete at one time is 30. You selected ${ticketsToDelete.length}`, AppConstants.TOAST.ERROR);
-                    this.txUiService.reportValidationError(`Maximum tickets to delete at one time is 30. You selected ${ticketsToDelete.length}`);
+               if (ticketsToDelete.length > 30) {
+                    this.reportPageError(`You can delete at most 30 tickets at one time. You selected ${ticketsToDelete.length}.`);
+                    return;
+               }
+
+               const availableTickets = new Set(this.xrplTxOptionsStore.allTicketsForWallet() ?? []);
+               const missingTickets = ticketsToDelete.filter(ticket => !availableTickets.has(String(ticket)));
+               if (availableTickets.size > 0 && missingTickets.length > 0) {
+                    this.reportPageError(`These tickets do not belong to the selected wallet or no longer exist: ${missingTickets.join(', ')}.`);
                     return;
                }
           }
@@ -270,20 +306,30 @@ export class CreateTicketsComponent extends WalletDestinationBase implements OnI
                     }
                } catch (error: any) {
                     console.error(`[${currentTab}] execution failed:`, error);
-                    // this.toastService.error(error.message || 'Transaction failed', AppConstants.TOAST.ERROR);
                     const errorMessage = error.message || 'Unexpected error when submitting transaction.';
-                    this.txUiService.reportValidationError(errorMessage);
+                    this.reportPageError(errorMessage);
                     return;
                }
           });
 
           if (!txResult) {
-               // this.toastService.error('Unexpected error when submitting transaction.', AppConstants.TOAST.ERROR);
-               this.txUiService.reportValidationError('Unexpected error when submitting transaction.');
+               this.reportPageError('Unexpected error when submitting transaction.');
+               return;
+          }
+
+          const completedResult = txResult as { success: boolean; error?: string };
+          if (!completedResult.success) {
+               this.reportPageError(completedResult.error || 'The ticket transaction did not succeed.');
+               this.txUiService.resetCurrentStepToIdle();
                return;
           }
 
           await this.handleTxResult(txResult, env.client, env.wallet, '', '', '', { includeTicketObjects: true });
+
+          const failedTickets = (txResult as any).failedTickets as string[] | undefined;
+          if (failedTickets?.length) {
+               this.submissionErrors.set([`Some tickets could not be deleted: ${failedTickets.join('; ')}`]);
+          }
           this.txUiService.resetCurrentStepToIdle();
      }
 
@@ -343,6 +389,7 @@ export class CreateTicketsComponent extends WalletDestinationBase implements OnI
           if (!idle || !this.hasWallets()) return false;
 
           const tab = this.ticketsViewModelService.activeTab();
+          if (this.roleValidationErrors().length > 0) return false;
 
           switch (tab) {
                case 'createTicket':
@@ -385,6 +432,7 @@ export class CreateTicketsComponent extends WalletDestinationBase implements OnI
 
      protected clearInputFields(): void {
           this.validationErrors.set([]);
+          this.submissionErrors.set([]);
           this.destinationSearchQuery.set('');
           this.selectedDestinationAddress.set('');
           this.txUiService.disableAdditionalFields();

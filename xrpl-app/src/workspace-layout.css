@@ -403,7 +403,7 @@ html.dark .workspace-page__empty.workspace-no-wallet p {
 
 @media (min-width: 821px) {
      .workspace-page__drawer.workspace-shell {
-          width: min(1220px, 100%);
+          width: min(1420px, 100%);
      }
 }
 

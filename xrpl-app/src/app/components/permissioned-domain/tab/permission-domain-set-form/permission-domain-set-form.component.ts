@@ -193,7 +193,7 @@ export class PermissionDomainSetFormComponent {
      });
 
      canSetDomain(): boolean {
-          const hasAtLeastOneCredential = this.credentialsArray.length > 0;
+          const hasAtLeastOneCredential = this.credentialsArray.length > 0 || (!!this.pendingCredential() && !this.isPendingCredentialDuplicate());
 
           if (!hasAtLeastOneCredential) {
                return false;
@@ -259,6 +259,18 @@ export class PermissionDomainSetFormComponent {
                     break;
                }
                seen.add(key);
+          }
+
+          // Missing required input
+          const pendingForCount = this.pendingCredential();
+          if (this.credentialsArray.length === 0 && (!pendingForCount || this.isPendingCredentialDuplicate())) {
+               if (issuerRaw && !typeRaw) errors.push('Enter a credential type for this issuer, then add the credential.');
+               else if (!issuerRaw && typeRaw) errors.push('Enter or select the credential issuer for this credential type.');
+               else if (!issuerRaw && !typeRaw) errors.push('Add at least one accepted credential (issuer and credential type).');
+          }
+
+          if (this.permissionedDomainStoreService.domainMode() === 'update' && !this.permissionedDomainStoreService.domainId() && this.permissionedDomainStoreService.createdPermissionedDomains().length > 0) {
+               errors.push('Select the Permissioned Domain to update.');
           }
 
           // Options errors
@@ -491,9 +503,15 @@ export class PermissionDomainSetFormComponent {
      }
 
      getAllCredentialsForSubmit(): Array<{ issuer: string; credentialType: string }> {
-          return this.credentialsArray.controls.map(control => ({
+          const credentials = this.credentialsArray.controls.map(control => ({
                issuer: control.get('issuer')?.value,
                credentialType: control.get('credentialType')?.value,
           }));
+          // Include a valid credential the user entered but did not add with the Add button.
+          const pending = this.pendingCredential();
+          if (pending && !this.isPendingCredentialDuplicate() && credentials.length < CREDENTIAL_TYPE_VALADATION.MAX_CREDENTIALS) {
+               credentials.push({ issuer: pending.issuer, credentialType: pending.credentialType });
+          }
+          return credentials;
      }
 }

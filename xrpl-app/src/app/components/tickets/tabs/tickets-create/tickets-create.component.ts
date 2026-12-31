@@ -72,6 +72,11 @@ export class TicketsCreateComponent {
                }
           }
 
+          const existing = this.xrplTxOptionsStore.walletTicketCount?.() ?? 0;
+          if (countStr && errors.length === 0 && existing + Number(countStr) > 250) {
+               errors.push(`An XRPL account cannot hold more than 250 tickets at one time. This account already has ${existing}, so it can create at most ${Math.max(0, 250 - existing)} more.`);
+          }
+
           return errors;
      });
 

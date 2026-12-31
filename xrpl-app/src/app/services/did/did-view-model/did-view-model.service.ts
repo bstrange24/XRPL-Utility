@@ -140,9 +140,15 @@ export class DidViewModelService {
                }
           };
 
+          // The DID URI field holds arbitrary text, such as https://example.com/did.json, so plain text is valid.
+          const parseUri = (value: string): { valid: boolean; byteLength: number } => {
+               const byteLength = value.trim() ? new TextEncoder().encode(value).length : 0;
+               return { valid: byteLength > 0, byteLength };
+          };
+
           return {
                didDocument: parseObject(didDocument),
-               uri: parseObject(uri),
+               uri: parseUri(uri),
                didData: parseObject(didData),
                didDataSchemaValid: this.validDidSchema(),
                syntaxValid: !this.hasJsonSyntaxError(),
@@ -165,7 +171,8 @@ export class DidViewModelService {
           const validation = this.fieldValidation();
           const values = [validation.didDocument, validation.uri, validation.didData];
           if (!values.some(value => value.byteLength > 0)) return false;
-          if (!validation.syntaxValid) return false;
+          // The URI editor reports plain-text URIs as invalid JSON, so only the document and data editors block submission.
+          if (this.hasDidDataJsonError() || this.hasDidDocumentJsonError()) return false;
           if (values.some(value => value.byteLength > 256)) return false;
 
           const didDocumentPresent = validation.didDocument.byteLength > 0;

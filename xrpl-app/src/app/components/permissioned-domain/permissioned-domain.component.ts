@@ -67,6 +67,27 @@ export class PermissionedDomainComponent extends WalletDestinationBase implement
      public readonly permisisonDoaminTabs = PERMISSION_DOMAIN_TABS;
      public readonly tabMeta = PERMISSION_DOMAIN_TAB_META;
      readonly validationErrors = signal<string[]>([]);
+     readonly submissionErrors = signal<string[]>([]);
+
+     private reportPageError(message: string): void {
+          const text = message?.trim() || 'Transaction failed.';
+          this.submissionErrors.set([text]);
+          this.txUiService.reportValidationError(text);
+     }
+
+     /** Only the account that created a Permissioned Domain can update or delete it. This page lists only domains owned by the selected wallet. */
+     readonly roleValidationErrors = computed(() => {
+          if (!this.hasWallets() || this.isSummaryLoading()) return [];
+          const tab = this.permissionedDomainViewModelService.activeTab();
+          const isUpdate = tab === 'setPermissionedDomain' && this.permissionedDomainStoreService.domainMode() === 'update';
+          if (tab !== 'deletePermissionedDomain' && !isUpdate) return [];
+          if (this.permissionedDomainStoreService.createdPermissionedDomains().length === 0) {
+               return [`This wallet does not own any Permissioned Domains to ${tab === 'deletePermissionedDomain' ? 'delete' : 'update'}. Only the account that created a domain can change or delete it.`];
+          }
+          return [];
+     });
+
+     readonly displayedValidationErrors = computed(() => [...new Set([...this.validationErrors(), ...this.roleValidationErrors(), ...this.submissionErrors()])]);
 
      canSetPermissionDomainForm = signal(false);
      activeTabForRequirements = computed(() => this.permissionedDomainViewModelService.activeTab());
@@ -130,6 +151,7 @@ export class PermissionedDomainComponent extends WalletDestinationBase implement
      async setTab(tab: string): Promise<void> {
           if (!PERMISSION_DOMAIN_TAB.includes(tab as any)) return;
           this.validationErrors.set([]);
+          this.submissionErrors.set([]);
           this.permissionedDomainUtilService.clearFields();
           this.permissionedDomainViewModelService.activeTab.set(tab as PermissionDomainActionTypes);
           this.clearInputFields();
@@ -139,13 +161,18 @@ export class PermissionedDomainComponent extends WalletDestinationBase implement
      openDomainOperation(tab: string, domain?: any, mode: 'create' | 'update' = 'create'): void {
           if (!PERMISSION_DOMAIN_TAB.includes(tab as any)) return;
           this.validationErrors.set([]);
+          this.submissionErrors.set([]);
           this.permissionedDomainViewModelService.activeTab.set(tab as PermissionDomainActionTypes);
           this.clearInputFields();
           this.txUiService.clearTxResultsHash();
           this.txUiService.clearMessages();
           this.clearExecutionTime();
           if (domain) {
-               if (tab === 'setPermissionedDomain') this.permissionedDomainStoreService.setField('domainMode', 'update');
+               if (tab === 'setPermissionedDomain') {
+                    this.permissionedDomainStoreService.setField('domainMode', 'update');
+                    // The update form and transaction use domainId. Without it the submit would create a new domain instead.
+                    this.permissionedDomainStoreService.setField('domainId', domain.index);
+               }
                this.selectPermissionedDomainFromList(domain);
           } else if (tab === 'setPermissionedDomain') {
                this.permissionedDomainStoreService.setField('domainMode', mode);
@@ -194,6 +221,7 @@ export class PermissionedDomainComponent extends WalletDestinationBase implement
           const idle = this.isIdle(); // from WalletDestinationBase
 
           if (!idle) return false;
+          if (this.roleValidationErrors().length > 0) return false;
 
           switch (tab) {
                case 'setPermissionedDomain':
@@ -244,9 +272,16 @@ export class PermissionedDomainComponent extends WalletDestinationBase implement
 
           const wallet = this.currentWallet();
 
+          this.submissionErrors.set([]);
+
           // Validate wallet selection
           if (!wallet) {
-               this.txUiService.reportValidationError('No wallet selected.');
+               this.reportPageError('No wallet selected.');
+               return;
+          }
+
+          if (this.roleValidationErrors().length > 0) {
+               this.reportPageError(this.roleValidationErrors()[0]);
                return;
           }
 
@@ -268,7 +303,7 @@ export class PermissionedDomainComponent extends WalletDestinationBase implement
           } catch (err: any) {
                console.error('prepareTxEnvironment failed:', err);
 
-               this.txUiService.reportValidationError(err.message || 'Failed to prepare transaction environment.');
+               this.reportPageError(err.message || 'Failed to prepare transaction environment.');
 
                return;
           }
@@ -278,14 +313,14 @@ export class PermissionedDomainComponent extends WalletDestinationBase implement
                const selectedId = this.permissionedDomainStoreService.selectedDomainId();
 
                if (!selectedId) {
-                    this.txUiService.reportValidationError('No permissioned domain selected to delete.');
+                    this.reportPageError('No permissioned domain selected to delete.');
                     return;
                }
 
                const found = env.accountObjects?.result?.account_objects?.some((obj: any) => obj.LedgerEntryType === 'PermissionedDomain' && obj.index === selectedId);
 
                if (!found) {
-                    this.txUiService.reportValidationError(`Permissioned domain with ID ${selectedId} not found.`);
+                    this.reportPageError(`Permissioned Domain ${selectedId} is not owned by the selected wallet. Only the account that created a domain can delete it.`);
                     return;
                }
           }
@@ -305,8 +340,21 @@ export class PermissionedDomainComponent extends WalletDestinationBase implement
 
                // Validate credential count
                if (finalCredentials.length === 0 || finalCredentials.length > 10) {
-                    this.txUiService.reportValidationError(`Exactly 1–10 credentials required ` + `(got ${finalCredentials.length}).`);
+                    this.reportPageError(`Add between 1 and 10 accepted credentials ` + `(currently ${finalCredentials.length}).`);
                     return;
+               }
+
+               if (this.permissionedDomainStoreService.domainMode() === 'update') {
+                    const domainId = this.permissionedDomainStoreService.domainId();
+                    if (!domainId) {
+                         this.reportPageError('Select the Permissioned Domain to update.');
+                         return;
+                    }
+                    const owned = this.permissionedDomainStoreService.createdPermissionedDomains().some((domain: any) => domain.index === domainId);
+                    if (!owned) {
+                         this.reportPageError('The selected Permissioned Domain is not owned by this wallet. Only the account that created a domain can update it.');
+                         return;
+                    }
                }
 
                // Store the final credentials for the transaction builder
@@ -352,20 +400,20 @@ export class PermissionedDomainComponent extends WalletDestinationBase implement
           } catch (error: any) {
                console.error(`[${currentTab}] execution failed:`, error);
 
-               this.txUiService.reportValidationError(error.message || 'Transaction failed.');
+               this.reportPageError(error.message || 'Transaction failed.');
 
                return;
           }
 
           // Handle missing transaction result
           if (!txResult) {
-               this.txUiService.reportValidationError('Unexpected error when submitting transaction.');
+               this.reportPageError('Unexpected error when submitting transaction.');
                return;
           }
 
           // Handle unsuccessful transaction
           if (!txResult.success) {
-               this.txUiService.reportValidationError(txResult.error || 'Permissioned Domain transaction failed.');
+               this.reportPageError(txResult.error || 'Permissioned Domain transaction failed.');
 
                this.txUiService.resetCurrentStepToIdle();
                return;

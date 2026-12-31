@@ -29,6 +29,16 @@ export class DidTransactionBuilderService {
                tx.Data = result.hexData;
           }
 
+          // On an existing DID, a field left out of DIDSet keeps its old value.
+          // Send an empty string for a field the user cleared so the ledger removes it.
+          const existing = Array.isArray(did.existingDid) ? did.existingDid[0] : undefined;
+          if (existing) {
+               const hadValue = (value: any) => !!value && value !== 'N/A';
+               if (!did.didDocumentData?.trim() && hadValue(existing.DIDDocument)) tx.DIDDocument = '';
+               if (!did.uriData?.trim() && hadValue(existing.URI)) tx.URI = '';
+               if (!did.didData?.trim() && hadValue(existing.Data)) tx.Data = '';
+          }
+
           return tx;
      }
 

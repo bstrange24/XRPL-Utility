@@ -137,7 +137,7 @@
                     } @else {
                     <p class="text-xs text-green-600 mt-2 flex items-center gap-1.5">
                          <ng-icon name="heroCheck" class="w-4 h-4"></ng-icon>
-                         Valid JSON format
+                         {{ uriDataError() ? '' : 'Valid URI value' }}
                     </p>
                     }}
                </div>

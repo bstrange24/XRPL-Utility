@@ -42,7 +42,7 @@
           <span>Select an operation to open the existing validated form</span>
      </div>
      <div class="workspace-page__quick">
-          <button type="button" (click)="openDidOperation('setDid')" [disabled]="!hasWallets()" [attr.aria-description]="!hasWallets() ? 'Create or select a wallet first.' : null" [title]="!hasWallets() ? 'Create or select a wallet first.' : null"><strong>{{ hasNoExistingDid() ? 'Set DID' : 'Update DID' }}</strong><small>Publish DID fields</small></button><button type="button" (click)="openDidOperation('deleteDid')" [disabled]="!hasWallets()" [attr.aria-description]="!hasWallets() ? 'Create or select a wallet first.' : null" [title]="!hasWallets() ? 'Create or select a wallet first.' : null"><strong>Delete DID</strong><small>Remove the DID object</small></button>
+          <button type="button" (click)="openDidOperation('setDid')" [disabled]="!hasWallets()" [attr.aria-description]="!hasWallets() ? 'Create or select a wallet first.' : null" [title]="!hasWallets() ? 'Create or select a wallet first.' : null"><strong>{{ hasNoExistingDid() ? 'Set DID' : 'Update DID' }}</strong><small>Publish DID fields</small></button>@if (!hasWallets() || isSummaryLoading() || !hasNoExistingDid()) { <button type="button" (click)="openDidOperation('deleteDid')" [disabled]="!hasWallets()" [attr.aria-description]="!hasWallets() ? 'Create or select a wallet first.' : null" [title]="!hasWallets() ? 'Create or select a wallet first.' : null"><strong>Delete DID</strong><small>Remove the DID object</small></button> }
      </div>
 </section>
 @if (didDrawerOpen()) {
@@ -73,6 +73,7 @@
                                              </header>
                                              <div class="transaction-form-redesign__section" style="margin-bottom: 0.75rem !important">@if (tab === 'setDid') { <app-did-set [view]="didViewModelService" [canSubmit]="canSubmit()" (performAction)="performAction()" (clearFields)="clearInputFields()" /> } @else { <app-did-delete [view]="didViewModelService" [canSubmit]="canSubmit()" (performAction)="performAction()" (clearFields)="clearInputFields()" /> }</div>
                                         </div>
+                                        @if (displayedValidationErrors().length) { <app-validation-errors [errors]="displayedValidationErrors()" [title]="tab === 'deleteDid' ? 'DID deletion issues:' : 'DID validation issues:'" /> }
                                         @if (tab === 'setDid' || (tab === 'deleteDid' && !hasNoExistingDid())) { <app-transaction-options [showWhenTab]="['setDid','deleteDid']" [activeTab]="didViewModelService.activeTab" [multiSigningEnabled]="accountConfiguratorStoreService.multiSigningEnabled()" [regularKeySigningEnabled]="accountConfiguratorStoreService.regularKeySigningEnabled()"></app-transaction-options> } @if (!hideMainButtonSection) {
                                         <div class="main-button-section">
                                              <app-button-tooltip [tooltipText]="getButtonTooltip()">

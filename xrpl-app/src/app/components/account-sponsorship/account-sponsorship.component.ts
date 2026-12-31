@@ -68,6 +68,84 @@ export class AccountSponsorshipComponent extends WalletDestinationBase implement
      readonly menuTabs = SPONSORSHIP_TABS;
      readonly tabMeta = SPONSORSHIP_TAB_META;
      readonly validationErrors = signal<string[]>([]);
+     readonly submissionErrors = signal<string[]>([]);
+
+     private reportPageError(message: string): void {
+          const text = message?.trim() || 'Transaction failed.';
+          this.submissionErrors.set([text]);
+          this.txUiService.reportValidationError(text);
+     }
+
+     readonly displayedValidationErrors = computed(() => [...new Set([...this.validationErrors(), ...this.sponsorshipFieldErrors(), ...this.submissionErrors()])]);
+
+     private sponsorshipWalletAddress(): string {
+          return this.walletManagerService.getSelectedWallet()?.classicAddress || this.currentWallet()?.classicAddress || this.currentWallet()?.address || '';
+     }
+
+     /** Sponsor is the Owner of a Sponsorship object. The sponsee is its Sponsee. A sponsored ledger object names its sponsor in Sponsor and its owner is the sponsee. */
+     sponsorshipEntryRole(entry: any): 'sponsor' | 'sponsee' | '' {
+          const wallet = this.sponsorshipWalletAddress();
+          if (!entry || !wallet) return '';
+          if (entry.LedgerEntryType === 'Sponsorship') {
+               if (entry.Owner === wallet) return 'sponsor';
+               if (entry.Sponsee === wallet) return 'sponsee';
+               return '';
+          }
+          if (entry.Sponsor) {
+               if (entry.Owner === wallet) return 'sponsee';
+               if (entry.Sponsor === wallet) return 'sponsor';
+          }
+          return '';
+     }
+
+     sponsorshipEntryRoleLabel(entry: any): string {
+          const role = this.sponsorshipEntryRole(entry);
+          if (role === 'sponsor') return 'You are the sponsor';
+          if (role === 'sponsee') return 'You are the sponsee';
+          return '';
+     }
+
+     canManageSponsorshipEntry(entry: any): boolean {
+          return entry?.LedgerEntryType === 'Sponsorship' && this.sponsorshipEntryRole(entry) === 'sponsor';
+     }
+
+     canDeleteSponsorshipEntry(entry: any): boolean {
+          return entry?.LedgerEntryType === 'Sponsorship';
+     }
+
+     private sponsorshipCounterparty(entry: any): string {
+          const role = this.sponsorshipEntryRole(entry);
+          if (entry?.LedgerEntryType === 'Sponsorship') return String((role === 'sponsee' ? entry.Owner : entry.Sponsee) || '');
+          if (entry?.Sponsor) return String((role === 'sponsor' ? entry.Owner : entry.Sponsor) || '');
+          return String(entry?.Owner || '');
+     }
+
+     readonly sponsorshipFieldErrors = computed(() => {
+          const tab = this.sponsorshipViewModel.activeTab();
+          const wallet = this.sponsorshipWalletAddress();
+          const errors: string[] = [];
+          if (!wallet) return errors;
+          if (tab === 'manage' || tab === 'delete') {
+               const counterparty = this.sponsorshipStore.counterpartyAddress().trim();
+               if (counterparty && counterparty === wallet) errors.push('The counterparty account must differ from the selected wallet. An account cannot sponsor itself.');
+          }
+          if (tab === 'delete') {
+               const counterparty = this.sponsorshipStore.counterpartyAddress().trim();
+               const role = this.sponsorshipStore.sponsorshipRole();
+               if (counterparty && xrpl.isValidAddress(counterparty) && counterparty !== wallet) {
+                   const relationships = this.sponsorshipStore.ledgerObjects().filter((entry: any) => entry.LedgerEntryType === 'Sponsorship');
+                   const matches = relationships.some((entry: any) => (role === SPONSORSHIP_ROLE.SPONSOR ? entry.Owner === wallet && entry.Sponsee === counterparty : entry.Sponsee === wallet && entry.Owner === counterparty));
+                   if (relationships.length > 0 && !matches) {
+                        errors.push(role === SPONSORSHIP_ROLE.SPONSOR ? 'No sponsorship relationship was found where this wallet is the sponsor and the counterparty is the sponsee. Check the role and the counterparty account.' : 'No sponsorship relationship was found where this wallet is the sponsee and the counterparty is the sponsor. Check the role and the counterparty account.');
+                   }
+               }
+          }
+          if (tab === 'transfer' && this.sponsorshipStore.transferAction() === 'end') {
+               const sponsee = this.sponsorshipStore.transferSponsee().trim();
+               if (sponsee && sponsee === wallet) errors.push('The sponsee account must differ from the selected wallet. Leave it blank if this wallet is the sponsee.');
+          }
+          return errors;
+     });
      readonly canPerformAction = computed(() => {
           if (!this.connectionGuard.isConnectionReady() || !this.canSubmit()) return false;
           const tab = this.sponsorshipViewModel.activeTab();
@@ -282,6 +360,7 @@ export class AccountSponsorshipComponent extends WalletDestinationBase implement
                     this.clearTransactionPreview();
                     this.clearExecutionTime();
                     this.validationErrors.set([]);
+                    this.submissionErrors.set([]);
                     this.sponsorshipStore.resetForm();
                     this.sponsorshipStore.setField('objectId', '');
                     this.sponsorshipStore.clearCosignTransaction();
@@ -297,15 +376,23 @@ export class AccountSponsorshipComponent extends WalletDestinationBase implement
      openSponsorshipOperation(tab: string, entry?: any): void {
           this.setTab(tab);
           this.validationErrors.set([]);
+          this.submissionErrors.set([]);
           this.clearTransactionPreview();
           this.clearExecutionTime();
           if (entry) {
-               const counterparty = entry.Sponsee || entry.Owner || '';
+               const role = this.sponsorshipEntryRole(entry);
+               const counterparty = this.sponsorshipCounterparty(entry);
                const objectId = entry.ObjectID || (entry.LedgerEntryType === 'Sponsorship' ? '' : entry.index) || '';
                if (counterparty) this.sponsorshipStore.setField('counterpartyAddress', String(counterparty));
                if (objectId) this.sponsorshipStore.setField('objectId', String(objectId));
+               if (tab === 'delete' && role) {
+                    this.sponsorshipStore.setField('sponsorshipRole', role === 'sponsee' ? SPONSORSHIP_ROLE.SPONSEE : SPONSORSHIP_ROLE.SPONSOR);
+               }
                if (tab === 'transfer') {
-                    this.sponsorshipStore.setField('transferSponsee', String(entry.Sponsee || ''));
+                    // The sponsor names the sponsee. The sponsee leaves this blank.
+                    const sponsee = entry.LedgerEntryType === 'Sponsorship' ? entry.Sponsee : entry.Owner;
+                    this.sponsorshipStore.setField('transferSponsee', role === 'sponsor' ? String(sponsee || '') : '');
+                    if (entry.LedgerEntryType !== 'Sponsorship') this.sponsorshipStore.setField('transferAction', 'end');
                }
           }
           this.openSponsorshipDrawer();
@@ -349,8 +436,14 @@ export class AccountSponsorshipComponent extends WalletDestinationBase implement
           try {
                const account = this.currentWallet()?.classicAddress;
 
+               this.submissionErrors.set([]);
                if (!account) {
-                    this.txUiService.reportValidationError('Select a wallet first.');
+                    this.reportPageError('Select a wallet first.');
+                    return;
+               }
+
+               if (this.sponsorshipFieldErrors().length > 0) {
+                    this.reportPageError(this.sponsorshipFieldErrors()[0]);
                     return;
                }
 
@@ -364,7 +457,7 @@ export class AccountSponsorshipComponent extends WalletDestinationBase implement
 
                await this.executeTransaction(tx);
           } catch (error) {
-               this.txUiService.reportValidationError(error instanceof Error ? error.message : 'Unable to prepare sponsorship transaction.');
+               this.reportPageError(error instanceof Error ? error.message : 'Unable to prepare sponsorship transaction.');
           }
      }
 
@@ -386,8 +479,14 @@ export class AccountSponsorshipComponent extends WalletDestinationBase implement
           try {
                const account = this.currentWallet()?.classicAddress;
 
+               this.submissionErrors.set([]);
                if (!account) {
-                    this.txUiService.reportValidationError('Select a wallet first.');
+                    this.reportPageError('Select a wallet first.');
+                    return;
+               }
+
+               if (this.sponsorshipFieldErrors().length > 0) {
+                    this.reportPageError(this.sponsorshipFieldErrors()[0]);
                     return;
                }
 
@@ -401,7 +500,7 @@ export class AccountSponsorshipComponent extends WalletDestinationBase implement
 
                await this.executeTransaction(tx, sponsorAddress, relatedAccount);
           } catch (error) {
-               this.txUiService.reportValidationError(error instanceof Error ? error.message : 'Unable to prepare sponsorship transfer.');
+               this.reportPageError(error instanceof Error ? error.message : 'Unable to prepare sponsorship transfer.');
           }
      }
 
@@ -421,6 +520,7 @@ export class AccountSponsorshipComponent extends WalletDestinationBase implement
 
      async buildSponsorshipTransferBlob(): Promise<void> {
           try {
+               this.submissionErrors.set([]);
                const account = this.currentWallet()?.classicAddress;
                if (!account) throw new Error('Select a wallet first.');
                const form = this.sponsorshipStore.getFormState();
@@ -442,7 +542,7 @@ export class AccountSponsorshipComponent extends WalletDestinationBase implement
           } catch (error) {
                const message = error instanceof Error ? error.message : 'Unable to build the sponsorship transfer blob.';
 
-               this.txUiService.reportValidationError(message);
+               this.reportPageError(message);
           }
           // } catch (error) {
           //      const message = error instanceof Error ? error.message : 'Unable to build the sponsorship transfer blob.';
@@ -452,6 +552,7 @@ export class AccountSponsorshipComponent extends WalletDestinationBase implement
 
      signAsSponsor(): void {
           try {
+               this.submissionErrors.set([]);
                const wallet = this.walletManagerService.getSelectedWallet();
                if (!wallet) throw new Error('Select the sponsor wallet first.');
                this.sponsorshipStore.clearSignedTransaction();
@@ -468,7 +569,7 @@ export class AccountSponsorshipComponent extends WalletDestinationBase implement
 
                this.sponsorshipStore.setField('cosignValidationError', message);
 
-               this.txUiService.reportValidationError(message);
+               this.reportPageError(message);
           }
           // } catch (error) {
           //      console.error('Sponsor co-signing failed:', error);
@@ -480,6 +581,7 @@ export class AccountSponsorshipComponent extends WalletDestinationBase implement
 
      clearFields(): void {
           this.validationErrors.set([]);
+          this.submissionErrors.set([]);
           this.sponsorshipStore.resetForm();
           this.sponsorshipStore.clearSignedTransaction();
           this.txUiService.clearAllOptionsAndMessages();
@@ -574,7 +676,7 @@ export class AccountSponsorshipComponent extends WalletDestinationBase implement
 
                // Transaction failed
                if (!result.success) {
-                    this.txUiService.reportValidationError(result.error || `${tx.TransactionType} failed.`);
+                    this.reportPageError(result.error || `${tx.TransactionType} failed.`);
                     return;
                }
 
@@ -614,7 +716,7 @@ export class AccountSponsorshipComponent extends WalletDestinationBase implement
 
                // Missing refresh context
                if (!result.client || !result.wallet) {
-                    this.txUiService.reportValidationError('Transaction completed without an account refresh context.');
+                    this.reportPageError('Transaction completed without an account refresh context.');
                     return;
                }
 

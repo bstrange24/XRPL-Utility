@@ -186,9 +186,9 @@ export class DidUtilService extends PerformanceBaseComponent {
           const present = fields.some(value => !!value?.trim());
           if (!present) return { success: false, errors: 'Enter at least one DID field.' };
 
+          // The URI field holds arbitrary text, so only the DID Document must be a JSON object.
           for (const [value, name] of [
                [did.didDocumentData, 'DID Document'],
-               [did.uriData, 'URI Data'],
           ] as const) {
                if (!value?.trim()) continue;
                if (new TextEncoder().encode(value).length > 256) {
@@ -202,6 +202,10 @@ export class DidUtilService extends PerformanceBaseComponent {
                } catch (error: any) {
                     return { success: false, errors: `Invalid JSON in ${name}: ${error.message}` };
                }
+          }
+
+          if (did.uriData?.trim() && new TextEncoder().encode(did.uriData).length > 256) {
+               return { success: false, errors: 'URI exceeds the 256-byte limit.' };
           }
 
           if (did.didData?.trim()) {

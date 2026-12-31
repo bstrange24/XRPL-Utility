@@ -58,6 +58,40 @@ export class AccountDelegateComponent extends WalletDestinationBase implements O
      private accountDetailsRequestId = 0;
      readonly showExecutionTime = signal(false);
      readonly delegateValidationErrors = signal<string[]>([]);
+     readonly submissionErrors = signal<string[]>([]);
+
+     private reportPageError(message: string): void {
+          const text = message?.trim() || 'Transaction failed.';
+          this.submissionErrors.set([text]);
+          this.txUiService.reportValidationError(text);
+     }
+
+     private delegateWalletAddress(): string {
+          return this.currentWallet()?.classicAddress || this.currentWallet()?.address || this.walletManagerService.getSelectedWallet()?.classicAddress || '';
+     }
+
+     /** Only the account that granted a delegation can change or clear it. */
+     readonly grantedDelegations = computed(() => {
+          const wallet = this.delegateWalletAddress();
+          return this.delegateStore.existingDelegations().filter(delegation => delegation.Account === wallet);
+     });
+
+     readonly roleValidationErrors = computed(() => {
+          if (this.delegateTransactionViewModelService.activeTab() !== 'delegateClear') return [];
+          if (!this.hasWallets() || this.isSummaryLoading()) return [];
+          if (this.grantedDelegations().length === 0) return ['This wallet has not granted permissions to any delegate. Only the account that granted a delegation can clear it.'];
+          return [];
+     });
+
+     readonly delegateFieldErrors = computed(() => {
+          if (this.delegateTransactionViewModelService.activeTab() !== 'delegateCreate') return [];
+          const wallet = this.delegateWalletAddress();
+          const destination = (this.selectedDestinationAddress() || this.delegateStore.destination() || '').trim();
+          if (wallet && destination && destination === wallet) return ['A wallet cannot delegate permissions to itself. Choose a different delegate account.'];
+          return [];
+     });
+
+     readonly displayedValidationErrors = computed(() => [...new Set([...this.delegateValidationErrors(), ...this.delegateFieldErrors(), ...this.roleValidationErrors(), ...this.submissionErrors()])]);
      readonly delegateDrawerOpen = signal(false);
      private delegateReturnFocus: HTMLElement | null = null;
      private delegateBodyOverflow: string | null = null;
@@ -67,8 +101,10 @@ export class AccountDelegateComponent extends WalletDestinationBase implements O
 
           if (this.delegateTransactionViewModelService.activeTab() === 'delegateCreate') {
                const selectedCount = this.delegateStore.selected().size;
+               if (this.delegateFieldErrors().length > 0) return false;
                return !!this.selectedDestinationAddress() && selectedCount > 0 && selectedCount <= 10;
           }
+          if (this.roleValidationErrors().length > 0) return false;
 
           const selectedDestination = this.delegateStore.destination();
           const accountAddress = this.currentWallet()?.address;
@@ -151,6 +187,7 @@ export class AccountDelegateComponent extends WalletDestinationBase implements O
      async setTab(tab: string): Promise<void> {
           if (!DELEGATE_TAB.includes(tab as DelegateActionTypes)) return;
           this.delegateValidationErrors.set([]);
+          this.submissionErrors.set([]);
           this.showExecutionTime.set(false);
           this.delegateTransactionViewModelService.activeTab.set(tab as DelegateActionTypes);
           this.clearInputFields();
@@ -162,6 +199,7 @@ export class AccountDelegateComponent extends WalletDestinationBase implements O
      openDelegateOperation(tab: string, delegation?: any): void {
           if (!DELEGATE_TAB.includes(tab as DelegateActionTypes)) return;
           this.delegateValidationErrors.set([]);
+          this.submissionErrors.set([]);
           this.showExecutionTime.set(false);
           this.delegateTransactionViewModelService.activeTab.set(tab as DelegateActionTypes);
           this.clearInputFields();
@@ -266,7 +304,12 @@ export class AccountDelegateComponent extends WalletDestinationBase implements O
      }
 
      async performAction(): Promise<void> {
-          if (!this.canPerformAction()) return;
+          this.submissionErrors.set([]);
+          if (!this.canPerformAction()) {
+               const reason = this.roleValidationErrors()[0] || this.delegateFieldErrors()[0] || this.getButtonTooltip();
+               if (reason) this.reportPageError(reason);
+               return;
+          }
 
           const currentTab = this.delegateTransactionViewModelService.activeTab();
           const wallet = this.currentWallet();
@@ -284,8 +327,7 @@ export class AccountDelegateComponent extends WalletDestinationBase implements O
                if (!env) throw new Error('Unable to get environment.');
           } catch (error: any) {
                console.error('prepareTxEnvironment failed:', error);
-               // this.toastService.error(error.message || 'Failed to prepare transaction environment', AppConstants.TOAST.ERROR);
-               this.txUiService.reportValidationError(error.message || 'Failed to prepare transaction environment.');
+               this.reportPageError(error.message || 'Failed to prepare transaction environment.');
                return;
           }
 
@@ -303,15 +345,20 @@ export class AccountDelegateComponent extends WalletDestinationBase implements O
                     txResult = await this.delegateTransactionOrchestratorService.executeDelegateTx(currentTab, config);
                } catch (error: any) {
                     console.error(`[${currentTab}] execution failed:`, error);
-                    // this.toastService.error(error.message || 'Transaction failed', AppConstants.TOAST.ERROR);
                     const errorMessage = error.message || 'Unexpected error when submitting transaction.';
-                    this.txUiService.reportValidationError(errorMessage);
+                    this.reportPageError(errorMessage);
                }
           });
 
           if (!txResult) {
-               // this.toastService.error('Unexpected error when submitting transaction.', AppConstants.TOAST.ERROR);
-               this.txUiService.reportValidationError('Unexpected error when submitting transaction.');
+               if (this.submissionErrors().length === 0) this.reportPageError('Unexpected error when submitting transaction.');
+               return;
+          }
+
+          const completedResult = txResult as { success: boolean; error?: string };
+          if (!completedResult.success) {
+               this.reportPageError(completedResult.error || 'The delegate transaction did not succeed.');
+               this.txUiService.resetCurrentStepToIdle();
                return;
           }
 
@@ -321,6 +368,7 @@ export class AccountDelegateComponent extends WalletDestinationBase implements O
      }
 
      clearFields(): void {
+          this.submissionErrors.set([]);
           this.showExecutionTime.set(false);
           this.clearInputFields();
           this.txUiService.clearAllOptionsAndMessages();

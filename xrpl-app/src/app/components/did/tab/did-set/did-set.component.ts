@@ -68,7 +68,12 @@ export class DidSetComponent implements AfterViewInit {
      didDocumentError = computed(() => this.didViewModelService.getJsonObjectError(this.didStoreService.didDocumentData(), 'DID Document'));
 
      // For URI Data
-     uriDataError = computed(() => this.didViewModelService.getJsonObjectError(this.didStoreService.uriData(), 'URI Data'));
+     // The URI field accepts any text, such as https://example.com/did.json. Only flag JSON that was started but is broken.
+     uriDataError = computed(() => {
+          const value = this.didStoreService.uriData().trim();
+          if (!value.startsWith('{') && !value.startsWith('[')) return '';
+          return this.didViewModelService.getJsonObjectError(value, 'URI Data');
+     });
 
      // For DID Data
      didDataError = computed(() => this.didViewModelService.getJsonObjectError(this.didStoreService.didData(), 'DID Data'));

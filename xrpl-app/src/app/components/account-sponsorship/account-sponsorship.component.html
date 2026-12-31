@@ -23,12 +23,12 @@
           @for (entry of sponsorshipStore.ledgerObjects(); track (entry['index'] || $index)) {
           <article class="workspace-page__card">
                <div class="workspace-page__card-top"><span class="workspace-page__symbol">S</span><span class="workspace-page__badge">{{ operationEntryTitle(entry) }}</span></div>
-               <h3>{{ sponsorshipViewModel.getLedgerRelationshipType(entry) }}</h3>
+               <h3>{{ sponsorshipViewModel.getLedgerRelationshipType(entry) }}</h3>@if (sponsorshipEntryRoleLabel(entry)) { <p class="workspace-page__hint">{{ sponsorshipEntryRoleLabel(entry) }}</p> }
                <p class="workspace-page__id" [title]="entry['index'] || ''">{{ entry['index'] || 'Account-level relationship' }}</p>
                <div class="workspace-page__actions">
-                    <button type="button" (click)="openSponsorshipOperation('manage', entry)">Manage</button>
+                    @if (canManageSponsorshipEntry(entry)) { <button type="button" (click)="openSponsorshipOperation('manage', entry)">Manage</button> }
                     <button type="button" (click)="openSponsorshipOperation('transfer', entry)">Transfer</button>
-                    <button type="button" (click)="openSponsorshipOperation('delete', entry)">Delete</button>
+                    @if (canDeleteSponsorshipEntry(entry)) { <button type="button" (click)="openSponsorshipOperation('delete', entry)">Delete</button> }
                </div>
                <p class="workspace-page__hint">Opens the transaction workspace with this relationship selected.</p>
           </article>
@@ -97,7 +97,7 @@
                                         </div>
                                         <app-transaction-options [showWhenTab]="['manage', 'delete', 'transfer']" [activeTab]="sponsorshipViewModel.activeTab" [multiSigningEnabled]="accountConfiguratorStoreService.multiSigningEnabled()" [regularKeySigningEnabled]="accountConfiguratorStoreService.regularKeySigningEnabled()" />
                                         <div class="main-button-section">
-                                             @if (validationErrors().length) { <app-validation-errors [errors]="validationErrors()" [title]="tab === 'cosign' ? 'Sponsorship co-sign validation issues:' : 'Sponsorship validation issues:'" /> }
+                                             @if (displayedValidationErrors().length) { <app-validation-errors [errors]="displayedValidationErrors()" [title]="tab === 'cosign' ? 'Sponsorship co-sign validation issues:' : 'Sponsorship validation issues:'" /> }
                                              <div class="flex flex-col gap-3 sm:flex-row">
                                                   <app-button-tooltip [tooltipText]="getButtonTooltip()">
                                                        @if (tab === 'manage') {

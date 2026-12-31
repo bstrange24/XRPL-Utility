@@ -17,7 +17,10 @@
      </div>
      }
      <div class="workspace-page__section-heading"><h2>Quick actions</h2><span>Select an operation to open the existing validated form</span></div>
-     <div class="workspace-page__quick"><button type="button" (click)="openDelegateOperation('delegateCreate')" [disabled]="!hasWallets()" [attr.aria-description]="!hasWallets() ? 'Create or select a wallet first.' : null" [title]="!hasWallets() ? 'Create or select a wallet first.' : null"><strong>Grant</strong><small>Delegate selected actions</small></button><button type="button" (click)="openDelegateOperation('delegateClear')" [disabled]="!hasWallets()" [attr.aria-description]="!hasWallets() ? 'Create or select a wallet first.' : null" [title]="!hasWallets() ? 'Create or select a wallet first.' : null"><strong>Clear</strong><small>Remove an active delegation</small></button></div>
+     <div class="workspace-page__quick"><button type="button" (click)="openDelegateOperation('delegateCreate')" [disabled]="!hasWallets()" [attr.aria-description]="!hasWallets() ? 'Create or select a wallet first.' : null" [title]="!hasWallets() ? 'Create or select a wallet first.' : null"><strong>Grant</strong><small>Delegate selected actions</small></button>@if (!hasWallets() || isSummaryLoading() || grantedDelegations().length) { <button type="button" (click)="openDelegateOperation('delegateClear')" [disabled]="!hasWallets()" [attr.aria-description]="!hasWallets() ? 'Create or select a wallet first.' : null" [title]="!hasWallets() ? 'Create or select a wallet first.' : null"><strong>Clear</strong><small>Remove an active delegation</small></button> }</div>
+     @if (hasWallets() && !isSummaryLoading() && !grantedDelegations().length) {
+     <p class="workspace-page__hint">Clear is available once this wallet has granted permissions to a delegate. Only the account that granted a delegation can change or clear it.</p>
+     }
 </section>
 @if (delegateDrawerOpen()) {
 <div class="workspace-page__overlay" (click)="closeDelegateDrawer()">
@@ -35,7 +38,7 @@
                               </div></div>
                               <app-transaction-options [showWhenTab]="['delegateCreate', 'delegateClear']" [activeTab]="delegateTransactionViewModelService.activeTab" [multiSigningEnabled]="accountConfiguratorStoreService.multiSigningEnabled()" [regularKeySigningEnabled]="accountConfiguratorStoreService.regularKeySigningEnabled()" />
                               <div class="main-button-section">
-                                   @if (tab === 'delegateCreate' && delegateValidationErrors().length) { <app-validation-errors [errors]="delegateValidationErrors()" title="Delegate validation issues:" /> }
+                                   @if (displayedValidationErrors().length) { <app-validation-errors [errors]="displayedValidationErrors()" [title]="tab === 'delegateClear' ? 'Delegate clear issues:' : 'Delegate validation issues:'" /> }
                                    <app-button-tooltip [tooltipText]="getButtonTooltip()">
                                         @if (tab === 'delegateCreate') { <button type="button" class="btn-primary" [class.opacity-50]="!canPerformAction()" [disabled]="false" (click)="canPerformAction() ? performAction() : null">Grant Permissions</button> }
                                         @else { <button type="button" class="btn-red" [class.opacity-50]="!canPerformAction()" [disabled]="false" (click)="canPerformAction() ? performAction() : null">Remove Delegate</button> }

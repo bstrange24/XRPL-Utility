@@ -25,3 +25,4 @@ xrpl-app/defi-role-actions.patch
 xrpl-app/amm-offers-review.patch
 xrpl-app/channels-checks-escrow-review.patch
 xrpl-app/payment-channel-creator-signature.patch
+xrpl-app/tickets-permissions-review.patch

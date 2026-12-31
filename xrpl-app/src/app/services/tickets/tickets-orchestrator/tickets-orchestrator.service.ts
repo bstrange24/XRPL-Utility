@@ -138,7 +138,7 @@ export class TicketsOrchestratorService extends PerformanceBaseComponent {
      }
 
      /** Loops over txOptions.selectedTicketSequences and deletes each one. */
-     private async executeDeleteTicketsLoop(config: TicketTxConfig, env: any, client: xrpl.Client): Promise<{ success: boolean; hash?: string; error?: string; deletedHashes?: { ticketSeq: string; hash: string }[] }> {
+     private async executeDeleteTicketsLoop(config: TicketTxConfig, env: any, client: xrpl.Client): Promise<{ success: boolean; hash?: string; error?: string; deletedHashes?: { ticketSeq: string; hash: string }[]; failedTickets?: string[] }> {
           const { ticket, account, txOptions, wallet } = config;
           const meta = TICKET_META['deleteTicket'];
 
@@ -179,6 +179,7 @@ export class TicketsOrchestratorService extends PerformanceBaseComponent {
           }
 
           const deletedHashes: { ticketSeq: string; hash: string }[] = [];
+          const failedTickets: string[] = [];
           let successCount = 0;
 
           for (const ticketSeq of sequences) {
@@ -186,6 +187,10 @@ export class TicketsOrchestratorService extends PerformanceBaseComponent {
                const tx = meta.buildTx({ orchestrator: this, env, wallet, ticket: perTicket, account, txOptions });
 
                await this.transactionOptionalFieldsService.setTxOptionalFields(client, tx, wallet, perTicket, 'deleteTicket', txOptions);
+               // Deleting a ticket consumes that ticket, so the transaction must carry the ticket being deleted.
+               // A ticket chosen in the advanced options would otherwise replace it and delete the wrong ticket.
+               tx.TicketSequence = Number(ticketSeq);
+               tx.Sequence = 0;
 
                const submitResult = await this.xrplTransactionOrchestratorService.executeTx({
                     client,
@@ -207,6 +212,7 @@ export class TicketsOrchestratorService extends PerformanceBaseComponent {
 
                if (!submitResult.success) {
                     this.toastService.error(`Failed to delete ticket ${ticketSeq}: ${submitResult.error ?? 'Unknown error'}`);
+                    failedTickets.push(`${ticketSeq} (${submitResult.error ?? 'Unknown error'})`);
                     continue;
                }
 
@@ -233,7 +239,7 @@ export class TicketsOrchestratorService extends PerformanceBaseComponent {
           this.toastService.successMultipleHashesWithTickets(msg, deletedHashes, this.txUiService.explorerUrl() + 'tx/', AppConstants.TOAST.SUCCESS);
           this.txUiService.currentStep?.set('success');
 
-          return { success: true, deletedHashes, hash: deletedHashes.at(-1)?.hash };
+          return { success: true, deletedHashes, hash: deletedHashes.at(-1)?.hash, failedTickets };
      }
 
      handleSimulationSuccess(type: TicketTxType, ticket: any, txOptions: any, hash?: string) {
