@@ -284,6 +284,9 @@
                                         You are about to <strong>{{ vaultAction }}</strong> <strong> {{ vaultAmount }}</strong> {{ getAssetType() }} @if (vaultAction === 'withdraw') { to <strong class="font-mono">{{ selectedDestinationItem?.display || selectedDestinationItem?.id || 'your account' }}</strong>
                                         }
                                    </p>
+                                   @if (vaultAction === 'withdraw' && withdrawalTransferFeeWarning()) {
+                                   <p class="text-sm text-amber-800 mt-2" role="status">{{ withdrawalTransferFeeWarning() }}</p>
+                                   }
                               </div>
                          </div>
                     </div>

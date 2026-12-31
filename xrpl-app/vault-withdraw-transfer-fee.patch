@@ -1,0 +1,190 @@
+diff --git a/xrpl-app/src/app/components/vault/tab/vault-deposit-withdrawl/vault-deposit-withdrawl.component.html b/xrpl-app/src/app/components/vault/tab/vault-deposit-withdrawl/vault-deposit-withdrawl.component.html
+index 28ecf233..486b9501 100644
+--- a/xrpl-app/src/app/components/vault/tab/vault-deposit-withdrawl/vault-deposit-withdrawl.component.html
++++ b/xrpl-app/src/app/components/vault/tab/vault-deposit-withdrawl/vault-deposit-withdrawl.component.html
+@@ -284,6 +284,9 @@
+                                         You are about to <strong>{{ vaultAction }}</strong> <strong> {{ vaultAmount }}</strong> {{ getAssetType() }} @if (vaultAction === 'withdraw') { to <strong class="font-mono">{{ selectedDestinationItem?.display || selectedDestinationItem?.id || 'your account' }}</strong>
+                                         }
+                                    </p>
++                                   @if (vaultAction === 'withdraw' && withdrawalTransferFeeWarning()) {
++                                   <p class="text-sm text-amber-800 mt-2" role="status">{{ withdrawalTransferFeeWarning() }}</p>
++                                   }
+                               </div>
+                          </div>
+                     </div>
+diff --git a/xrpl-app/src/app/components/vault/tab/vault-deposit-withdrawl/vault-deposit-withdrawl.component.ts b/xrpl-app/src/app/components/vault/tab/vault-deposit-withdrawl/vault-deposit-withdrawl.component.ts
+index 2cf743e6..b3f70732 100644
+--- a/xrpl-app/src/app/components/vault/tab/vault-deposit-withdrawl/vault-deposit-withdrawl.component.ts
++++ b/xrpl-app/src/app/components/vault/tab/vault-deposit-withdrawl/vault-deposit-withdrawl.component.ts
+@@ -23,6 +23,7 @@ import { WalletManagerService } from '../../../../services/wallets/manager/walle
+ import { AccountConfiguratorStoreService } from '../../../../services/account-configurator/account-configurator-store/account-configurator-store.service';
+ import { VaultDepositValidatorService } from '../../../../services/vault/vault-deposit-validator/vault-deposit-validator.service';
+ import * as xrpl from 'xrpl';
++import { describeVaultWithdrawalFee, loadVaultWithdrawalFee, VaultWithdrawalFeeData } from '../../../../services/vault/vault-withdrawal-transfer-fee';
+ import { ToastService } from '../../../../services/utils/toast/toast.service';
+ import { TxEnvironmentService } from '../../../../services/transaction-environment/tx-environment.service';
+ import { XrplCacheService } from '../../../../services/xrpl-cache/xrpl-cache.service';
+@@ -134,7 +135,66 @@ export class VaultDepositWithdrawComponent {
+           this.optionsErrors.set(validation.errors || []);
+      }
+ 
++     private readonly withdrawalFeeKey = computed(() => {
++          this.nowTick();
++          const vaultId = this.vaultStoreService.selectedVaultId();
++          if (this.vaultStoreService.vaultAction() !== 'withdraw' || !vaultId || !/^[A-Fa-f0-9]{64}$/.test(vaultId)) return '';
++          const sender = this.currentAddress() || '';
++          const destination = String(this.vaultStoreService.destination() || '');
++          if (!sender || !destination || sender === destination) return '';
++          let network = '';
++          try {
++               const net = this.xrplService.getNet?.();
++               network = net ? `${net.environment}|${net.net}` : '';
++          } catch {
++               return '';
++          }
++          return JSON.stringify({ vaultId, network });
++     });
++     private readonly withdrawalFeeRefresh = computed(() => Math.floor(this.nowTick() / 60000));
++     private readonly withdrawalFeeData = signal<{ key: string; data: VaultWithdrawalFeeData | null; failed: boolean } | null>(null);
++
++     readonly withdrawalTransferFeeWarning = computed(() => {
++          const key = this.withdrawalFeeKey();
++          const state = this.withdrawalFeeData();
++          if (!key || !state || state.key !== key) return '';
++          if (state.failed) {
++               const vault: any = this.getSelectedVault();
++               const asset = vault?.Asset || vault?.SendMax;
++               if (!asset || this.isXrpAsset(asset)) return '';
++               return 'Unable to check the asset issuer\'s transfer fee. Withdrawing to another account may redeem more assets from your vault position to cover this fee.';
++          }
++          return describeVaultWithdrawalFee(state.data, this.currentAddress(), String(this.vaultStoreService.destination() || ''), String(this.vaultStoreService.vaultAmount() || ''), this.vaultStoreService.withdrawMode?.() === 'shares');
++     });
++
+      constructor() {
++          effect(onCleanup => {
++               const key = this.withdrawalFeeKey();
++               this.withdrawalFeeRefresh();
++               if (!key) {
++                    this.withdrawalFeeData.set(null);
++                    return;
++               }
++               let cancelled = false;
++               onCleanup(() => { cancelled = true; });
++               const { vaultId, network } = JSON.parse(key);
++               void (async () => {
++                    try {
++                         const client = await this.xrplService.getClient();
++                         if (cancelled) return;
++                         const selected = this.getSelectedVault() as any;
++                         const cachedAsset = selected?.Asset || selected?.SendMax;
++                         const normalize = (url: string) => String(url || '').replace(/\/+$/, '');
++                         const expectedServer = network ? network.slice(network.indexOf('|') + 1) : '';
++                         if (expectedServer && client.url && normalize(client.url) !== normalize(expectedServer)) throw new Error('Network connection changed');
++                         const data = this.isXrpAsset(cachedAsset) ? null : await loadVaultWithdrawalFee(client, vaultId);
++                         if (!cancelled) this.withdrawalFeeData.set({ key, data, failed: false });
++                    } catch {
++                         if (!cancelled) this.withdrawalFeeData.set({ key, data: null, failed: true });
++                    }
++               })();
++          });
++
+           // Emit validation status changes
+           effect(() => {
+                this.canDepositWithdrawChange.emit(this.canDepositWithdraw());
+diff --git a/xrpl-app/src/app/services/vault/vault-withdrawal-transfer-fee.ts b/xrpl-app/src/app/services/vault/vault-withdrawal-transfer-fee.ts
+new file mode 100644
+index 00000000..ee7fe335
+--- /dev/null
++++ b/xrpl-app/src/app/services/vault/vault-withdrawal-transfer-fee.ts
+@@ -0,0 +1,91 @@
++import * as xrpl from 'xrpl';
++
++export const VAULT_TRANSFER_FEE_AMENDMENT = '7300E10109D19BF1E87ACE63D3A79CD4ED6B9851C37D93ED94DE9BD41CF56835';
++const AMENDMENTS_ENTRY = '7DB0788C020F02780A673DC74757F23823FA3014C1866E72CC4CD8B226CD6EF4';
++
++export interface VaultWithdrawalFeeData {
++     issuer: string;
++     rate: number;
++     enabled: boolean;
++     pending: boolean;
++}
++
++export async function loadVaultWithdrawalFee(client: xrpl.Client, vaultId: string): Promise<VaultWithdrawalFeeData | null> {
++     const request = async (req: any): Promise<any> => (await client.request(req as any)).result;
++     const vault = (await request({ command: 'ledger_entry', index: vaultId, ledger_index: 'validated' }))?.node;
++     if (!vault || vault.LedgerEntryType !== 'Vault') throw new Error('Vault not found');
++     const asset = vault.Asset;
++     if (!asset || asset === 'XRP' || asset.currency === 'XRP') return null;
++
++     let issuer = '';
++     let rate = 1;
++     if (asset.mpt_issuance_id) {
++          const issuance = (await request({ command: 'ledger_entry', mpt_issuance: asset.mpt_issuance_id, ledger_index: 'validated' }))?.node;
++          if (!issuance) throw new Error('Token issuance not found');
++          issuer = String(issuance.Issuer || '');
++          rate = 1 + Number(issuance.TransferFee || 0) / 100000;
++     } else if (asset.issuer) {
++          issuer = String(asset.issuer);
++          const account = (await request({ command: 'account_info', account: issuer, ledger_index: 'validated' }))?.account_data;
++          if (!account) throw new Error('Asset issuer not found');
++          rate = account.TransferRate ? Number(account.TransferRate) / 1000000000 : 1;
++     } else {
++          throw new Error('Unknown vault asset');
++     }
++     if (!issuer || !Number.isFinite(rate) || rate < 1) throw new Error('Invalid transfer fee');
++     if (rate === 1) return null;
++
++     let enabled = false;
++     let pending = false;
++     try {
++          const amendments = (await request({ command: 'ledger_entry', index: AMENDMENTS_ENTRY, ledger_index: 'validated' }))?.node;
++          if (!amendments || amendments.LedgerEntryType !== 'Amendments') throw new Error('Amendments not found');
++          enabled = (amendments.Amendments || []).includes(VAULT_TRANSFER_FEE_AMENDMENT);
++          pending = (amendments.Majorities || []).some((entry: any) => entry?.Majority?.Amendment === VAULT_TRANSFER_FEE_AMENDMENT);
++     } catch {
++          const feature = (await request({ command: 'feature', feature: VAULT_TRANSFER_FEE_AMENDMENT }))?.[VAULT_TRANSFER_FEE_AMENDMENT];
++          if (!feature || typeof feature.enabled !== 'boolean') throw new Error('Amendment status unavailable');
++          enabled = feature.enabled;
++          pending = typeof feature.majority === 'number';
++     }
++     return { issuer, rate, enabled, pending };
++}
++
++function classic(address: string): string {
++     const value = String(address || '').trim();
++     if (/^[TX]/.test(value)) {
++          try {
++               return xrpl.xAddressToClassicAddress(value).classicAddress;
++          } catch {
++               return value;
++          }
++     }
++     return value;
++}
++
++function format(value: number): string {
++     return String(Number(value.toPrecision(12)));
++}
++
++export function describeVaultWithdrawalFee(data: VaultWithdrawalFeeData | null, sender: string, destination: string, amount: string, shares: boolean): string {
++     if (!data) return '';
++     const from = classic(sender);
++     const to = classic(destination);
++     if (!from || !to || from === to || from === data.issuer || to === data.issuer) return '';
++     if (!data.enabled && !data.pending) return '';
++
++     const percent = format((data.rate - 1) * 100);
++     const prefix = data.enabled
++          ? `This withdrawal to another account charges the asset issuer's ${percent}% transfer fee.`
++          : `The asset issuer's ${percent}% transfer fee is due to apply on this network to withdrawals to another account.`;
++     const value = Number(amount);
++     let detail: string;
++     if (shares) {
++          detail = 'The destination will receive fewer assets after the fee is deducted.';
++     } else if (String(amount || '').trim() && Number.isFinite(value) && value > 0) {
++          detail = `Your vault position must cover approximately ${format(value * data.rate)} in total, including a fee of approximately ${format(value * (data.rate - 1))}.`;
++     } else {
++          detail = 'Your vault position must cover the withdrawal amount plus this fee.';
++     }
++     return `${prefix} ${detail} Withdrawing to your own wallet avoids this transfer fee.`;
++}

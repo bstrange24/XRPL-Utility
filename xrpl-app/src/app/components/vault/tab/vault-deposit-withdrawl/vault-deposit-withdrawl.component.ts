@@ -23,6 +23,7 @@ import { WalletManagerService } from '../../../../services/wallets/manager/walle
 import { AccountConfiguratorStoreService } from '../../../../services/account-configurator/account-configurator-store/account-configurator-store.service';
 import { VaultDepositValidatorService } from '../../../../services/vault/vault-deposit-validator/vault-deposit-validator.service';
 import * as xrpl from 'xrpl';
+import { describeVaultWithdrawalFee, loadVaultWithdrawalFee, VaultWithdrawalFeeData } from '../../../../services/vault/vault-withdrawl-transfer-fee/vault-withdrawal-transfer-fee';
 import { ToastService } from '../../../../services/utils/toast/toast.service';
 import { TxEnvironmentService } from '../../../../services/transaction-environment/tx-environment.service';
 import { XrplCacheService } from '../../../../services/xrpl-cache/xrpl-cache.service';
@@ -134,7 +135,68 @@ export class VaultDepositWithdrawComponent {
           this.optionsErrors.set(validation.errors || []);
      }
 
+     private readonly withdrawalFeeKey = computed(() => {
+          this.nowTick();
+          const vaultId = this.vaultStoreService.selectedVaultId();
+          if (this.vaultStoreService.vaultAction() !== 'withdraw' || !vaultId || !/^[A-Fa-f0-9]{64}$/.test(vaultId)) return '';
+          const sender = this.currentAddress() || '';
+          const destination = String(this.vaultStoreService.destination() || '');
+          if (!sender || !destination || sender === destination) return '';
+          let network = '';
+          try {
+               const net = this.xrplService.getNet?.();
+               network = net ? `${net.environment}|${net.net}` : '';
+          } catch {
+               return '';
+          }
+          return JSON.stringify({ vaultId, network });
+     });
+     private readonly withdrawalFeeRefresh = computed(() => Math.floor(this.nowTick() / 60000));
+     private readonly withdrawalFeeData = signal<{ key: string; data: VaultWithdrawalFeeData | null; failed: boolean } | null>(null);
+
+     readonly withdrawalTransferFeeWarning = computed(() => {
+          const key = this.withdrawalFeeKey();
+          const state = this.withdrawalFeeData();
+          if (!key || !state || state.key !== key) return '';
+          if (state.failed) {
+               const vault: any = this.getSelectedVault();
+               const asset = vault?.Asset || vault?.SendMax;
+               if (!asset || this.isXrpAsset(asset)) return '';
+               return "Unable to check the asset issuer's transfer fee. Withdrawing to another account may redeem more assets from your vault position to cover this fee.";
+          }
+          return describeVaultWithdrawalFee(state.data, this.currentAddress(), String(this.vaultStoreService.destination() || ''), String(this.vaultStoreService.vaultAmount() || ''), this.vaultStoreService.withdrawMode?.() === 'shares');
+     });
+
      constructor() {
+          effect(onCleanup => {
+               const key = this.withdrawalFeeKey();
+               this.withdrawalFeeRefresh();
+               if (!key) {
+                    this.withdrawalFeeData.set(null);
+                    return;
+               }
+               let cancelled = false;
+               onCleanup(() => {
+                    cancelled = true;
+               });
+               const { vaultId, network } = JSON.parse(key);
+               void (async () => {
+                    try {
+                         const client = await this.xrplService.getClient();
+                         if (cancelled) return;
+                         const selected = this.getSelectedVault() as any;
+                         const cachedAsset = selected?.Asset || selected?.SendMax;
+                         const normalize = (url: string) => String(url || '').replace(/\/+$/, '');
+                         const expectedServer = network ? network.slice(network.indexOf('|') + 1) : '';
+                         if (expectedServer && client.url && normalize(client.url) !== normalize(expectedServer)) throw new Error('Network connection changed');
+                         const data = this.isXrpAsset(cachedAsset) ? null : await loadVaultWithdrawalFee(client, vaultId);
+                         if (!cancelled) this.withdrawalFeeData.set({ key, data, failed: false });
+                    } catch {
+                         if (!cancelled) this.withdrawalFeeData.set({ key, data: null, failed: true });
+                    }
+               })();
+          });
+
           // Emit validation status changes
           effect(() => {
                this.canDepositWithdrawChange.emit(this.canDepositWithdraw());
@@ -655,12 +717,30 @@ export class VaultDepositWithdrawComponent {
           // return { currency: '', issuer: '', mptId: '' };
      }
 
-     get withdrawMode(): 'assets' | 'shares' { return this.vaultStoreService.withdrawMode(); }
-     set withdrawMode(v: 'assets' | 'shares') { this.vaultStoreService.setField('withdrawMode', v); }
-     get credentialIdsText(): string { return this.vaultStoreService.credentialIds().join(','); }
-     set credentialIdsText(v: string) { this.vaultStoreService.setField('credentialIds', v.split(',').map(x => x.trim()).filter(Boolean)); }
-     get destinationTagText(): string { return this.vaultStoreService.destinationTag(); }
-     set destinationTagText(v: string) { this.vaultStoreService.setField('destinationTag', v); }
+     get withdrawMode(): 'assets' | 'shares' {
+          return this.vaultStoreService.withdrawMode();
+     }
+     set withdrawMode(v: 'assets' | 'shares') {
+          this.vaultStoreService.setField('withdrawMode', v);
+     }
+     get credentialIdsText(): string {
+          return this.vaultStoreService.credentialIds().join(',');
+     }
+     set credentialIdsText(v: string) {
+          this.vaultStoreService.setField(
+               'credentialIds',
+               v
+                    .split(',')
+                    .map(x => x.trim())
+                    .filter(Boolean)
+          );
+     }
+     get destinationTagText(): string {
+          return this.vaultStoreService.destinationTag();
+     }
+     set destinationTagText(v: string) {
+          this.vaultStoreService.setField('destinationTag', v);
+     }
 
      // Form field accessors
      get vaultAmount() {
