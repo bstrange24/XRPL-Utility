@@ -17,15 +17,3 @@ mobile-layout-verified.png
 mobile-popups-dark-final.png
 setup_scripts/Export-Vault.ps1
 setup_scripts/vault-source.txt
-xrpl-app/selected-wallet-page-load.patch
-xrpl-app/freeze-startup.patch
-xrpl-app/pay-loan-minimum-and-broker.patch
-xrpl-app/vault-loan-review.patch
-xrpl-app/defi-role-actions.patch
-xrpl-app/amm-offers-review.patch
-xrpl-app/channels-checks-escrow-review.patch
-xrpl-app/payment-channel-creator-signature.patch
-xrpl-app/tickets-permissions-review.patch
-xrpl-app/credentials-review.patch
-xrpl-app/nft-review.patch
-xrpl-app/services-review.patch
