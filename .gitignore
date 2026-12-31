@@ -28,3 +28,4 @@ xrpl-app/payment-channel-creator-signature.patch
 xrpl-app/tickets-permissions-review.patch
 xrpl-app/credentials-review.patch
 xrpl-app/nft-review.patch
+xrpl-app/services-review.patch

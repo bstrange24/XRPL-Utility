@@ -603,12 +603,13 @@ export class XrplService {
           }
      }
 
-     async getAccountReserves(client: xrpl.Client, accountInfo: any, address: string): Promise<{ ownerCount: number; totalReserveXRP: number; sponsorshipReserveXRP: number } | undefined> {
+     async getAccountReserves(client: xrpl.Client, accountInfo: any, address: string, reserveData?: { reserveBaseXRP: number; reserveIncrementXRP: number }): Promise<{ ownerCount: number; totalReserveXRP: number; sponsorshipReserveXRP: number } | undefined> {
           try {
                const accountData = accountInfo.result.account_data;
                const ownerCount = Number(accountData.OwnerCount || 0);
 
-               const reserveData = await this.getXrplReserve(client);
+               // Callers refreshing several accounts can fetch the reserve rates once and pass them in.
+               reserveData ??= await this.getXrplReserve(client);
                if (!reserveData) {
                     throw new Error('Failed to fetch XRPL reserve data');
                }
@@ -628,8 +629,8 @@ export class XrplService {
           }
      }
 
-     async updateOwnerCountAndReserves(client: xrpl.Client, accountInfo: any, address: string): Promise<{ ownerCount: string; totalXrpReserves: string; sponsorshipReserve: string }> {
-          const reserves = await this.getAccountReserves(client, accountInfo, address);
+     async updateOwnerCountAndReserves(client: xrpl.Client, accountInfo: any, address: string, reserveData?: { reserveBaseXRP: number; reserveIncrementXRP: number }): Promise<{ ownerCount: string; totalXrpReserves: string; sponsorshipReserve: string }> {
+          const reserves = await this.getAccountReserves(client, accountInfo, address, reserveData);
           if (!reserves) throw new Error('Unable to calculate account reserves.');
           const ownerCount = reserves.ownerCount.toString();
           const totalXrpReserves = String(xrpl.dropsToXrp(reserves.totalReserveXRP));

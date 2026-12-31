@@ -172,10 +172,7 @@ export class WalletsUtilService {
                return [];
           }
 
-          return rawSecrets
-               .split(/[,\s]+/)
-               .map(s => s.trim())
-               .filter(Boolean);
+          return this.normalizeSecrets(rawSecrets);
      }
 
      truncateAddress(address: string): string {

@@ -1,7 +1,8 @@
-import { Injectable } from '@angular/core';
+import { effect, inject, Injectable } from '@angular/core';
 import * as xrpl from 'xrpl';
 import { XrplService } from '../../services/xrpl-services/xrpl.service';
 import { XrpReserveRates } from '../../core/xrp-reserve';
+import { NetworkService } from '../utils/network/network-service';
 
 interface CacheEntry<T> {
      data: T;
@@ -24,8 +25,23 @@ export class XrplCacheService {
      private readonly ttlMap = new Map<string, number>();
      private readonly txCache = new Map<string, { data: any; timestamp: number }>();
      private readonly txInflight = new Map<string, Promise<any>>();
+     private readonly networkService = inject(NetworkService);
+     private cacheEpoch = 0;
+     private readonly keyEpoch = new Map<string, number>();
+     private seenNetworkRevision = 0;
 
-     constructor(private readonly xrplService: XrplService) {}
+     constructor(private readonly xrplService: XrplService) {
+          effect(() => {
+               const revision = this.networkService.networkRevision();
+               this.networkService.networkChanged();
+               if (revision === this.seenNetworkRevision) return;
+               this.seenNetworkRevision = revision;
+               // Cached ledger data belongs to the previous network.
+               this.invalidate();
+               this.client = null;
+               this.clientPromise = null;
+          });
+     }
 
      setTTL(key: string, ttl: number) {
           this.ttlMap.set(key, ttl);
@@ -36,26 +52,21 @@ export class XrplCacheService {
                return this.client;
           }
 
-          if (this.clientPromise) {
-               try {
-                    this.client = await this.clientPromise;
+          const pending = this.clientPromise ?? getFreshClient();
+          this.clientPromise = pending;
+          try {
+               const client = await pending;
+               // A network change can drop this request while it is still connecting.
+               if (this.clientPromise === pending) {
+                    this.client = client;
                     this.clientPromise = null;
-                    return this.client;
-               } catch (error) {
+               }
+               return client;
+          } catch (error) {
+               if (this.clientPromise === pending) {
                     this.clientPromise = null;
                     this.client = null;
-                    throw error;
                }
-          }
-
-          this.clientPromise = getFreshClient();
-          try {
-               this.client = await this.clientPromise;
-               this.clientPromise = null;
-               return this.client;
-          } catch (error) {
-               this.clientPromise = null;
-               this.client = null;
                throw error;
           }
      }
@@ -87,10 +98,22 @@ export class XrplCacheService {
      invalidate(key?: string): void {
           if (key) {
                this.cache.delete(key);
+               this.ttlMap.delete(key);
+               this.keyEpoch.set(key, (this.keyEpoch.get(key) ?? 0) + 1);
+               this.inflight.delete(key);
           } else {
                this.cache.clear();
                this.ttlMap.clear();
+               this.cacheEpoch++;
+               this.keyEpoch.clear();
+               this.inflight.clear();
+               this.txCache.clear();
+               this.txInflight.clear();
           }
+     }
+
+     private requestEpoch(key: string): string {
+          return `${this.cacheEpoch}:${this.keyEpoch.get(key) ?? 0}`;
      }
 
      // Convenience methods for common patterns
@@ -108,16 +131,24 @@ export class XrplCacheService {
           }
 
           // Create and store in-flight promise
+          const startedEpoch = this.requestEpoch(key);
+          const fetchRef: { promise?: Promise<any> } = {};
           const fetchPromise = (async () => {
                try {
                     const data = await fetchFn();
-                    this.set(key, data, ttl);
+                    // Do not store a response that finished after this key was invalidated.
+                    if (this.requestEpoch(key) === startedEpoch) {
+                         this.set(key, data, ttl);
+                    }
                     return data;
                } finally {
-                    this.inflight.delete(key); // always clean up
+                    if (this.inflight.get(key) === fetchRef.promise) {
+                         this.inflight.delete(key);
+                    }
                }
           })();
 
+          fetchRef.promise = fetchPromise;
           this.inflight.set(key, fetchPromise);
           return fetchPromise;
      }
@@ -125,11 +156,13 @@ export class XrplCacheService {
      // Invalidate all account-related cache when wallet changes
      invalidateAccountCache(address: string) {
           const prefix = `account:${address}:`;
-          for (const key of this.cache.keys()) {
+          const keys = new Set([...this.cache.keys(), ...this.inflight.keys()]);
+          for (const key of keys) {
                if (key.startsWith(prefix)) {
-                    this.cache.delete(key);
+                    this.invalidate(key);
                }
           }
+          this.invalidate(`mpt:tokens:${address}`);
      }
 
      getAccountInfoCacheKey(address: string): string {
@@ -375,16 +408,23 @@ export class XrplCacheService {
 
           const pending = this.txInflight.get(txid);
           if (pending) return pending;
+          const startedEpoch = this.cacheEpoch;
+          const requestRef: { promise?: Promise<any> } = {};
           const request = (async () => {
                try {
                     const client = await this.getClient(() => this.xrplService.getClient());
                     const result = await this.xrplService.getTxData(client, txid);
-                    this.txCache.set(txid, { data: result, timestamp: Date.now() });
+                    if (this.cacheEpoch === startedEpoch) {
+                         this.txCache.set(txid, { data: result, timestamp: Date.now() });
+                    }
                     return result;
                } finally {
-                    this.txInflight.delete(txid);
+                    if (this.txInflight.get(txid) === requestRef.promise) {
+                         this.txInflight.delete(txid);
+                    }
                }
           })();
+          requestRef.promise = request;
           this.txInflight.set(txid, request);
           return request;
      }

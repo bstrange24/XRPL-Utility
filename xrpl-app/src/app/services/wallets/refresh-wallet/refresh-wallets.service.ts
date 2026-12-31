@@ -1,14 +1,11 @@
-import { effect, inject, Injectable, NgZone } from '@angular/core';
+import { inject, Injectable, NgZone } from '@angular/core';
 import * as xrpl from 'xrpl';
-import { Subject, from } from 'rxjs';
-import { debounceTime, exhaustMap } from 'rxjs/operators';
 import { UtilsService } from '../../utils/util-service/utils.service';
 import { Wallet, WalletManagerService } from '../manager/wallet-manager.service';
 import { AppConstants } from '../../../core/app.constants';
 import { TransactionUiService } from '../../transaction-ui/transaction-ui.service';
 import { ToastService } from '../../utils/toast/toast.service';
 import { PerformanceBaseComponent } from '../../../components/shared/performance-base/performance-base.component';
-import { NetworkService } from '../../utils/network/network-service';
 
 interface RefreshPayload {
      client: xrpl.Client;
@@ -23,38 +20,21 @@ interface RefreshPayload {
      providedIn: 'root',
 })
 export class WalletDataService extends PerformanceBaseComponent {
-     private cachedReserves: any = null;
      private readonly REFRESH_THRESHOLD_MS = 3000;
-     private readonly refreshRequests$ = new Subject<RefreshPayload>();
+     private readonly REFRESH_DEBOUNCE_MS = 250;
+     private pendingRefreshes: RefreshPayload[] = [];
+     private refreshTimer: ReturnType<typeof setTimeout> | null = null;
+     private refreshRunning = false;
      public readonly walletManagerService = inject(WalletManagerService);
      public readonly utilsService = inject(UtilsService);
      public readonly ngZone = inject(NgZone);
      public readonly txUiService = inject(TransactionUiService);
      public readonly toastService = inject(ToastService);
-     private readonly networkService = inject(NetworkService);
-
-     constructor() {
-          super();
-          // Debounced + non-overlapping refresh pipeline
-          this.refreshRequests$
-               .pipe(
-                    debounceTime(250),
-                    exhaustMap(payload => from(this.performRefreshWallets(payload.client, payload.wallets, payload.selectedWalletIndex, payload.addressesToRefresh, payload.onUpdate, payload.resolve)))
-               )
-               .subscribe();
-
-          // Invalidate cached reserves when switching networks
-          // (reserves differ between mainnet, testnet, and devnet)
-          effect(() => {
-               const _ = this.networkService.networkChanged();
-               this.cachedReserves = null;
-          });
-     }
 
      //  This only queues a refresh request.
      async refreshWallets(client: xrpl.Client, addressesToRefresh?: string[], onUpdate?: (updatedWallets: Wallet[], newCurrentWallet: Wallet) => void): Promise<void> {
           return new Promise<void>(resolve => {
-               this.refreshRequests$.next({
+               this.pendingRefreshes.push({
                     client,
                     wallets: [],
                     selectedWalletIndex: this.walletManagerService.getSelectedIndex() || 0,
@@ -62,7 +42,57 @@ export class WalletDataService extends PerformanceBaseComponent {
                     onUpdate,
                     resolve, // pass resolver forward
                });
+
+               // Requests that arrive while a refresh is running wait for it to finish.
+               // Previously they were dropped, and their promises never resolved.
+               if (!this.refreshRunning) {
+                    this.scheduleRefresh();
+               }
           });
+     }
+
+     private scheduleRefresh(): void {
+          if (this.refreshTimer) {
+               clearTimeout(this.refreshTimer);
+          }
+          this.refreshTimer = setTimeout(() => {
+               this.refreshTimer = null;
+               void this.flushRefreshes();
+          }, this.REFRESH_DEBOUNCE_MS);
+     }
+
+     private async flushRefreshes(): Promise<void> {
+          if (this.refreshRunning || !this.pendingRefreshes.length) {
+               return;
+          }
+
+          const batch = this.pendingRefreshes;
+          this.pendingRefreshes = [];
+          this.refreshRunning = true;
+
+          try {
+               const latest = batch[batch.length - 1];
+               const refreshAll = batch.some(item => !item.addressesToRefresh);
+               const addressesToRefresh = refreshAll ? undefined : [...new Set(batch.flatMap(item => item.addressesToRefresh ?? []))];
+               const callbacks = batch.map(item => item.onUpdate).filter((callback): callback is NonNullable<RefreshPayload['onUpdate']> => !!callback);
+               const onUpdate = callbacks.length
+                    ? (updatedWallets: Wallet[], newCurrentWallet: Wallet) => {
+                           for (const callback of callbacks) {
+                                callback(updatedWallets, newCurrentWallet);
+                           }
+                      }
+                    : undefined;
+
+               await this.performRefreshWallets(latest.client, latest.wallets, latest.selectedWalletIndex, addressesToRefresh, onUpdate);
+          } finally {
+               for (const item of batch) {
+                    item.resolve();
+               }
+               this.refreshRunning = false;
+               if (this.pendingRefreshes.length) {
+                    this.scheduleRefresh();
+               }
+          }
      }
 
      private async performRefreshWallets(client: xrpl.Client, wallets: Wallet[], selectedWalletIndex: number, addressesToRefresh?: string[], onUpdate?: (updatedWallets: Wallet[], newCurrentWallet: Wallet) => void, resolve?: () => void): Promise<void> {
@@ -96,10 +126,8 @@ export class WalletDataService extends PerformanceBaseComponent {
                     // Parallel account fetch
                     const accountInfos = await Promise.all(walletsToUpdate.map(w => this.xrplService.getAccountInfo(client, normalize(w), 'validated', '')));
 
-                    // Cache reserve once per service lifecycle
-                    if (!this.cachedReserves) {
-                         this.cachedReserves = await this.xrplService.getXrplReserve(client);
-                    }
+                    // Reserve rates are the same for every wallet on this network, so fetch them once.
+                    const reserveRates = await this.xrplService.getXrplReserve(client);
 
                     // Heavy computation outside Angular
                     const updatedWallets = await this.ngZone.runOutsideAngular(async () => {
@@ -115,7 +143,7 @@ export class WalletDataService extends PerformanceBaseComponent {
 
                                    const balanceXrp = Number(xrpl.dropsToXrp(balanceDrops));
 
-                                   const { ownerCount, totalXrpReserves, sponsorshipReserve } = await this.xrplService.updateOwnerCountAndReserves(client, accountInfo, address);
+                                   const { ownerCount, totalXrpReserves, sponsorshipReserve } = await this.xrplService.updateOwnerCountAndReserves(client, accountInfo, address, reserveRates);
 
                                    const reserves = Number(totalXrpReserves || 0);
                                    const spendable = balanceXrp - reserves;
