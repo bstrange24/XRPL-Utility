@@ -993,15 +993,15 @@ export class VaultDepositWithdrawComponent {
                }
           }
 
-          if (!this.showValidationErrors()) return errors;
+          // Required-field messages are shown even before submit so a disabled Deposit/Withdraw button is explained.
 
           // Only show vault selection error if touched
-          if ((this.isVaultSelectorTouched() || this.showValidationErrors()) && !this.vaultStoreService.selectedVaultId()) {
+          if (!this.vaultStoreService.selectedVaultId()) {
                errors.push('Please select a vault.');
           }
 
           // Only show amount errors if touched
-          if (this.isAmountTouched() || this.showValidationErrors()) {
+          if (this.vaultStoreService.selectedVaultId()) {
                const amount = this.vaultStoreService.vaultAmount();
                if (!amount || amount.trim().length === 0) {
                     errors.push('Please enter an amount.');

@@ -128,8 +128,8 @@
 
                                         <!-- Action Buttons -->
                                         <div class="main-button-section">
-                                             @if (vaultValidationErrors().length > 0) {
-                                             <app-validation-errors [errors]="vaultValidationErrors()" [title]="tab === 'createVault' ? 'Vault create validation issues:' : tab === 'deleteVault' ? 'Vault delete validation issues:' : tab === 'modifyVault' ? 'Vault modify validation issues:' : tab === 'clawbackVault' ? 'Vault clawback validation issues:' : 'Vault deposit/withdraw validation issues:'" />
+                                             @if (displayedVaultValidationErrors().length > 0) {
+                                             <app-validation-errors [errors]="displayedVaultValidationErrors()" [title]="tab === 'createVault' ? 'Vault create validation issues:' : tab === 'deleteVault' ? 'Vault delete validation issues:' : tab === 'modifyVault' ? 'Vault modify validation issues:' : tab === 'clawbackVault' ? 'Vault clawback validation issues:' : 'Vault deposit/withdraw validation issues:'" />
                                              }
                                              <app-button-tooltip [tooltipText]="getButtonTooltip()">
                                                   @if (tab === 'createVault') {

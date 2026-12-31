@@ -149,7 +149,7 @@ export class LoanBrokerComponent extends WalletDestinationBase implements OnInit
      }
 
      getCreateBrokerValidationErrors(): string[] {
-          const errors = [...this.loanBrokerValidationErrors()];
+          const errors = [...this.loanBrokerValidationErrors(), ...this.submissionErrors()];
           if (this.loanBrokerViewModelService.activeTab() === 'createBroker' && this.loanBrokerStoreService.data() && !this.getCreateBrokerDataValid()) {
                errors.push('Data exceeds 256 bytes limit.');
           }
@@ -165,6 +165,14 @@ export class LoanBrokerComponent extends WalletDestinationBase implements OnInit
      public canCreateVault = signal(false);
      public vaultValidationErrors = signal<string[]>([]);
      public loanBrokerValidationErrors = signal<string[]>([]);
+
+     readonly submissionErrors = signal<string[]>([]);
+
+     private reportPageError(message: string): void {
+          const text = message?.trim() || 'Transaction failed.';
+          this.submissionErrors.set([text]);
+          this.txUiService.reportValidationError(text);
+     }
      readonly showCreateBrokerOptionalFields = signal(false);
      public resetTrigger = input<number>(0);
      private readonly _lastIntendedDestination = signal<string>('');
@@ -321,6 +329,7 @@ export class LoanBrokerComponent extends WalletDestinationBase implements OnInit
                }
                this.loanBrokerViewModelService.activeTab.set(tab as any);
           }
+          this.submissionErrors.set([]);
           this.clearInputFields();
           return true;
      }
@@ -356,13 +365,14 @@ export class LoanBrokerComponent extends WalletDestinationBase implements OnInit
      }
 
      public async performAction(): Promise<void> {
+          this.submissionErrors.set([]);
           const selectedTab = this.loanBrokerViewModelService.activeTab();
           const currentTab = selectedTab === 'coverDeposit' ? (this.loanBrokerStoreService.coverAction() === 'withdraw' ? 'coverWithdraw' : 'coverDeposit') : selectedTab;
           const wallet = this.currentWallet();
 
           if (!this.canPerformAction()) {
                // this.toastService.error('Please fix the validation issues on this tab before submitting.', AppConstants.TOAST.ERROR);
-               this.txUiService.reportValidationError('Please fix the validation issues on this tab before submitting.');
+               this.reportPageError('Please fix the validation issues on this tab before submitting.');
                return;
           }
 
@@ -381,7 +391,7 @@ export class LoanBrokerComponent extends WalletDestinationBase implements OnInit
           } catch (err: any) {
                console.error('prepareTxEnvironment failed:', err);
                // this.toastService.error('Failed to prepare transaction environment', AppConstants.TOAST.ERROR);
-               this.txUiService.reportValidationError('Failed to prepare transaction environment');
+               this.reportPageError('Failed to prepare transaction environment');
                return;
           }
 
@@ -402,7 +412,7 @@ export class LoanBrokerComponent extends WalletDestinationBase implements OnInit
                destinationAddress = this.loanBrokerViewModelService.selectedDestinationAddress();
                if (destinationAddress && !xrpl.isValidAddress(destinationAddress)) {
                     // this.toastService.error('Please enter a valid destination address.', AppConstants.TOAST.ERROR);
-                    this.txUiService.reportValidationError('Please enter a valid destination address.');
+                    this.reportPageError('Please enter a valid destination address.');
                     return;
                }
                destinationTag = this.loanBrokerViewModelService.selectedDestinationTag() ?? null;
@@ -455,14 +465,14 @@ export class LoanBrokerComponent extends WalletDestinationBase implements OnInit
                     console.error(`[${currentTab}] execution failed:`, error);
                     // this.toastService.error(error.message || 'Transaction failed', AppConstants.TOAST.ERROR);
                     const errorMessage = error.message || 'Unexpected error when submitting transaction.';
-                    this.txUiService.reportValidationError(errorMessage);
+                    this.reportPageError(errorMessage);
                     return;
                }
           });
 
           if (!txResult) {
                // this.toastService.error('Unexpected error when submitting transaction.', AppConstants.TOAST.ERROR);
-               this.txUiService.reportValidationError('Unexpected error when submitting transaction.');
+               this.reportPageError('Unexpected error when submitting transaction.');
                return;
           }
 
@@ -470,6 +480,8 @@ export class LoanBrokerComponent extends WalletDestinationBase implements OnInit
           if (completedTxResult.success && !this.xrplTxOptionsStore.isSimulateEnabled()) {
                this.clearInputFields();
           }
+          if (!completedTxResult.success && completedTxResult.error) this.submissionErrors.set([completedTxResult.error]);
+          else if (completedTxResult.success) this.submissionErrors.set([]);
           await this.handleTxResult(completedTxResult, env.client, env.wallet, '', '', '', {});
           this.txUiService.resetCurrentStepToIdle();
      }

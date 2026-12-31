@@ -508,7 +508,8 @@ export class LoanUtilService {
      validateGracePeriod(value: number | null, paymentInterval: number | null): boolean {
           if (value === null || value === undefined) return true;
           if (!Number.isInteger(value) || value < 60) return false;
-          if (paymentInterval === null || paymentInterval === undefined) return true;
+          // When Payment Interval is omitted the ledger defaults it to 60 seconds.
+          if (paymentInterval === null || paymentInterval === undefined) return value <= 60;
           return value <= paymentInterval;
      }
 

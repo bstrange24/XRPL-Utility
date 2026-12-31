@@ -140,6 +140,15 @@ export class LoanComponent extends WalletDestinationBase implements OnInit, OnDe
      activeTabForRequirements = computed(() => this.loanViewModelService.activeTab());
      readonly summaryExpanded = signal<boolean>(false);
      readonly loanValidationErrors = signal<string[]>([]);
+
+     readonly submissionErrors = signal<string[]>([]);
+     readonly displayedLoanValidationErrors = computed(() => [...new Set([...this.loanValidationErrors(), ...this.submissionErrors()])]);
+
+     private reportPageError(message: string): void {
+          const text = message?.trim() || 'Transaction failed.';
+          this.submissionErrors.set([text]);
+          this.txUiService.reportValidationError(text);
+     }
      readonly loanDrawerOpen = signal(false);
      private loanReturnFocus: HTMLElement | null = null;
      private loanBodyOverflow: string | null = null;
@@ -245,6 +254,7 @@ export class LoanComponent extends WalletDestinationBase implements OnInit, OnDe
      async setTab(tab: string): Promise<boolean> {
           if (!LOAN_TAB.includes(tab as any)) return false;
           this.loanViewModelService.activeTab.set(tab as LoanActionTypes);
+          this.submissionErrors.set([]);
           this.clearInputFields();
           return true;
      }
@@ -291,17 +301,18 @@ export class LoanComponent extends WalletDestinationBase implements OnInit, OnDe
           } catch (error) {
                console.error('Failed to load loan payment asset:', error);
                // this.toastService.error(error instanceof Error ? error.message : 'Failed to load loan asset details.', AppConstants.TOAST.ERROR);
-               this.txUiService.reportValidationError(error instanceof Error ? error.message : 'Failed to load loan asset details.');
+               this.reportPageError(error instanceof Error ? error.message : 'Failed to load loan asset details.');
           }
      }
 
      public async performAction(): Promise<void> {
+          this.submissionErrors.set([]);
           let currentTab = this.loanViewModelService.activeTab();
           let wallet = this.currentWallet();
 
           if (!this.canPerformAction()) {
                // this.toastService.error('Please fix the validation issues on this tab before submitting.', AppConstants.TOAST.ERROR);
-               this.txUiService.reportValidationError('Please fix the validation issues on this tab before submitting.');
+               this.reportPageError('Please fix the validation issues on this tab before submitting.');
                return;
           }
 
@@ -320,7 +331,7 @@ export class LoanComponent extends WalletDestinationBase implements OnInit, OnDe
           } catch (err: any) {
                console.error('prepareTxEnvironment failed:', err);
                // this.toastService.error('Failed to prepare transaction environment', AppConstants.TOAST.ERROR);
-               this.txUiService.reportValidationError('Failed to prepare transaction environment');
+               this.reportPageError('Failed to prepare transaction environment');
                return;
           }
 
@@ -332,7 +343,7 @@ export class LoanComponent extends WalletDestinationBase implements OnInit, OnDe
                          await this.loadLoanBrokerAndVault(env.client, loanBrokerId);
                     } catch (error) {
                          // this.toastService.error(error instanceof Error ? error.message : 'Failed to load the selected loan broker and vault.', AppConstants.TOAST.ERROR);
-                         this.txUiService.reportValidationError(error instanceof Error ? error.message : 'Failed to load the selected loan broker and vault.');
+                         this.reportPageError(error instanceof Error ? error.message : 'Failed to load the selected loan broker and vault.');
                          return;
                     }
                }
@@ -353,7 +364,7 @@ export class LoanComponent extends WalletDestinationBase implements OnInit, OnDe
                          this.currentWallet.set(vaultOwnerWallet);
                     } else {
                          // this.toastService.error("Vault owner wallet not found. Please select the vault owner's wallet.", AppConstants.TOAST.ERROR);
-                         this.txUiService.reportValidationError("Vault owner wallet not found. Please select the vault owner's wallet.");
+                         this.reportPageError("Vault owner wallet not found. Please select the vault owner's wallet.");
                          return;
                     }
                } else if (loanBrokerId) {
@@ -371,12 +382,12 @@ export class LoanComponent extends WalletDestinationBase implements OnInit, OnDe
                          this.currentWallet.set(vaultOwnerWallet);
                     } else {
                          // this.toastService.error("Vault owner wallet not found. Please select the vault owner's wallet.", AppConstants.TOAST.ERROR);
-                         this.txUiService.reportValidationError("Vault owner wallet not found. Please select the vault owner's wallet.");
+                         this.reportPageError("Vault owner wallet not found. Please select the vault owner's wallet.");
                          return;
                     }
                } else {
                     // this.toastService.error('Please select a Loan Broker first.', AppConstants.TOAST.ERROR);
-                    this.txUiService.reportValidationError('Please select a Loan Broker first.');
+                    this.reportPageError('Please select a Loan Broker first.');
                     return;
                }
           }
@@ -395,7 +406,7 @@ export class LoanComponent extends WalletDestinationBase implements OnInit, OnDe
                } catch (error) {
                     console.error('Failed to load the selected loan broker and vault:', error);
                     // this.toastService.error(error instanceof Error ? error.message : 'Failed to load the selected loan details.', AppConstants.TOAST.ERROR);
-                    this.txUiService.reportValidationError(error instanceof Error ? error.message : 'Failed to load the selected loan details.');
+                    this.reportPageError(error instanceof Error ? error.message : 'Failed to load the selected loan details.');
                     return;
                }
           }
@@ -461,17 +472,20 @@ export class LoanComponent extends WalletDestinationBase implements OnInit, OnDe
                     console.error(`[${currentTab}] execution failed:`, error);
                     // this.toastService.error(error.message || 'Transaction failed', AppConstants.TOAST.ERROR);
                     const errorMessage = error.message || 'Unexpected error when submitting transaction.';
-                    this.txUiService.reportValidationError(errorMessage);
+                    this.reportPageError(errorMessage);
                     return;
                }
           });
 
           if (!txResult) {
                // this.toastService.error('Unexpected error when submitting transaction.', AppConstants.TOAST.ERROR);
-               this.txUiService.reportValidationError('Unexpected error when submitting transaction.');
+               this.reportPageError('Unexpected error when submitting transaction.');
                return;
           }
 
+          const completedTxResult: { success: boolean; hash?: string; error?: string } = txResult;
+          if (!completedTxResult.success && completedTxResult.error && !completedTxResult.error.startsWith('Broker-signed request prepared.')) this.submissionErrors.set([completedTxResult.error]);
+          else if (completedTxResult.success) this.submissionErrors.set([]);
           await this.handleTxResult(txResult, env.client, env.wallet, '', this.mptStoreService.destination(), '', {});
           this.txUiService.resetCurrentStepToIdle();
      }

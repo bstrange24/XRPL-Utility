@@ -143,7 +143,7 @@ export class LoanUnimpairComponent {
                errors.push('No matching impaired loan found.');
           }
 
-          if (this.isLoanSelectorTouched() && !this.loanStoreService.selectedLoanId()) {
+          if (!this.loanStoreService.selectedLoanId()) {
                errors.push('Please select an impaired loan to unimpair.');
           }
 

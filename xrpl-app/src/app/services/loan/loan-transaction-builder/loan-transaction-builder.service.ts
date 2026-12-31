@@ -25,11 +25,13 @@ export class LoanTransactionBuilderService {
           if (!loanState.loanBrokerId || !/^[A-Fa-f0-9]{64}$/.test(loanState.loanBrokerId)) throw new Error('Valid LoanBrokerID required.');
           if (!loanState.counterparty || !xrpl.isValidClassicAddress(loanState.counterparty)) throw new Error('Valid borrower counterparty required.');
           this.assertPositiveAmount(loanState.principalRequested, 'PrincipalRequested');
-          this.assertUInt(loanState.paymentTotal, 1, 4294967295, 'PaymentTotal');
-          this.assertUInt(loanState.paymentInterval, 1, 4294967295, 'PaymentInterval');
-          if (loanState.gracePeriod !== undefined && loanState.gracePeriod !== null) {
+          // PaymentTotal and PaymentInterval are optional on LoanSet; the ledger applies defaults when omitted.
+          if (loanState.paymentTotal !== undefined && loanState.paymentTotal !== null && loanState.paymentTotal !== '') this.assertUInt(loanState.paymentTotal, 1, 4294967295, 'PaymentTotal');
+          if (loanState.paymentInterval !== undefined && loanState.paymentInterval !== null && loanState.paymentInterval !== '') this.assertUInt(loanState.paymentInterval, 60, 4294967295, 'PaymentInterval');
+          if (loanState.gracePeriod !== undefined && loanState.gracePeriod !== null && loanState.gracePeriod !== '') {
                this.assertUInt(loanState.gracePeriod, 60, 4294967295, 'GracePeriod');
-               if (Number(loanState.gracePeriod) > Number(loanState.paymentInterval)) throw new Error('GracePeriod must not exceed PaymentInterval.');
+               const interval = loanState.paymentInterval !== undefined && loanState.paymentInterval !== null && loanState.paymentInterval !== '' ? Number(loanState.paymentInterval) : 60;
+               if (Number(loanState.gracePeriod) > interval) throw new Error('GracePeriod must not exceed PaymentInterval.');
           }
           for (const name of ['overpaymentFee', 'interestRate', 'lateInterestRate', 'closeInterestRate', 'overpaymentInterestRate']) {
                if (loanState[name] !== undefined && loanState[name] !== null) this.assertUInt(loanState[name], 0, 100000, name);
@@ -72,19 +74,19 @@ export class LoanTransactionBuilderService {
           }
 
           if (loanState.loanOriginationFee) {
-               tx.LoanOriginationFee = this.formatLoanAssetAmount(loanState.loanOriginationFee, loanState.assetScale);
+               tx.LoanOriginationFee = this.formatLoanAssetAmount(loanState.loanOriginationFee, loanState.assetScale, loanState.assetType);
           }
 
           if (loanState.loanServiceFee) {
-               tx.LoanServiceFee = this.formatLoanAssetAmount(loanState.loanServiceFee, loanState.assetScale);
+               tx.LoanServiceFee = this.formatLoanAssetAmount(loanState.loanServiceFee, loanState.assetScale, loanState.assetType);
           }
 
           if (loanState.latePaymentFee) {
-               tx.LatePaymentFee = this.formatLoanAssetAmount(loanState.latePaymentFee, loanState.assetScale);
+               tx.LatePaymentFee = this.formatLoanAssetAmount(loanState.latePaymentFee, loanState.assetScale, loanState.assetType);
           }
 
           if (loanState.closePaymentFee) {
-               tx.ClosePaymentFee = this.formatLoanAssetAmount(loanState.closePaymentFee, loanState.assetScale);
+               tx.ClosePaymentFee = this.formatLoanAssetAmount(loanState.closePaymentFee, loanState.assetScale, loanState.assetType);
           }
 
           if (loanState.overpaymentFee !== null && loanState.overpaymentFee !== undefined) {
@@ -134,8 +136,16 @@ export class LoanTransactionBuilderService {
           return value;
      }
 
-     private formatLoanAssetAmount(amount: string, assetScale: number | null | undefined): string {
+     private formatLoanAssetAmount(amount: string, assetScale: number | null | undefined, assetType?: string): string {
           const cleanAmount = this.formatAmount(amount);
+          // XRP loan amounts are stored in drops. The form accepts XRP, the same as Principal Requested.
+          if ((assetScale === null || assetScale === undefined) && assetType === 'XRP') {
+               try {
+                    return xrpl.xrpToDrops(cleanAmount);
+               } catch {
+                    throw new Error(`Invalid XRP fee amount: ${cleanAmount}. Use up to 6 decimal places.`);
+               }
+          }
           if (assetScale === null || assetScale === undefined) return cleanAmount;
           if (!Number.isInteger(assetScale) || assetScale < 0 || assetScale > 19) throw new Error('Invalid MPT AssetScale.');
           return this.mptUtilService.convertToBaseUnits(cleanAmount, assetScale);

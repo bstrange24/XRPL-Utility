@@ -20,3 +20,4 @@ setup_scripts/vault-source.txt
 xrpl-app/selected-wallet-page-load.patch
 xrpl-app/freeze-startup.patch
 xrpl-app/pay-loan-minimum-and-broker.patch
+xrpl-app/vault-loan-review.patch

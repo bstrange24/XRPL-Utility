@@ -397,10 +397,17 @@ export class LoanSummaryComponent {
                if (Number(loan.PaymentRemaining ?? 0) <= 1) {
                     return remaining > 0 ? `${remaining.toFixed(scale).replace(/0+$/, '').replace(/\.$/, '')} MPT` : '';
                }
-               const periodic = Number(loan.PeriodicPayment ?? 0);
-               const fee = Number(loan.LoanServiceFee ?? 0);
+               const ceilUnits = (raw: unknown): number => {
+                    const text = String(raw ?? '0').trim();
+                    const m = text.match(/^(\d+)(?:\.(\d*))?$/);
+                    if (!m) return NaN;
+                    return Number(m[1]) + (/[^0]/.test(m[2] ?? '') ? 1 : 0);
+               };
+               const periodic = ceilUnits(loan.PeriodicPayment);
+               const fee = ceilUnits(loan.LoanServiceFee ?? 0);
+               const outstanding = ceilUnits(loan.TotalValueOutstanding ?? loan.PrincipalOutstanding ?? 0);
                if (!Number.isFinite(remaining)) return '';
-               const minimumBaseUnits = periodic > 0 && periodic + fee <= Number(loan.TotalValueOutstanding ?? loan.PrincipalOutstanding ?? 0) ? periodic + fee : Number(loan.TotalValueOutstanding ?? loan.PrincipalOutstanding ?? 0);
+               const minimumBaseUnits = periodic > 0 && periodic + fee <= outstanding ? periodic + fee : outstanding;
                if (minimumBaseUnits <= 0) return '';
                return `${this.formatMptLoanAmount(minimumBaseUnits, scale)} MPT`;
           }
@@ -481,8 +488,13 @@ export class LoanSummaryComponent {
 
      private selectedLoanPeriodicPaymentDrops(loan: LoanDisplayItem): bigint | null {
           const raw = String(loan.PeriodicPayment ?? '0');
-          if (/^\d+$/.test(raw.trim())) return BigInt(raw.trim());
-          return this.roundXrpDecimalToDrops(raw);
+          // PeriodicPayment is stored in drops for XRP, and the ledger Number can include fractional drops.
+          // Round those up to the next whole drop. Do not treat a decimal PeriodicPayment as an XRP amount.
+          const match = raw.trim().match(/^(\d+)(?:\.(\d*))?$/);
+          if (!match) return null;
+          let whole = BigInt(match[1]);
+          if (/[^0]/.test(match[2] ?? '')) whole += 1n;
+          return whole;
      }
 
      private formatMptLoanAmount(raw: string | number | undefined, scale: number): string {

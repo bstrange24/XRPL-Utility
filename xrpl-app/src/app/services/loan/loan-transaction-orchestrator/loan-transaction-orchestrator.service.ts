@@ -99,10 +99,6 @@ export class LoanTransactionOrchestratorService {
                return { success: false, error: 'Broker-signed request prepared. Copy it to the borrower for independent signing, then paste the cosigned blob.' };
           }
 
-          console.error('signedBlob length:', signedBlob.length);
-          console.error('is even:', signedBlob.length % 2 === 0);
-          console.error('is hex:', /^[0-9a-fA-F]+$/.test(signedBlob));
-
           const original = String(loan.loanSigningRequestBlob ?? '').replace(/\s+/g, '');
           if (!original) throw new Error('Prepare a broker-signed request before importing a borrower signature.');
 
@@ -254,10 +250,19 @@ export class LoanTransactionOrchestratorService {
                     if (!cosignResult.success) return { success: false, error: cosignResult.error, validationError: true };
                     if (cosignResult.mode === 'simulate') return this.handleSimulationSuccess(type, loan, amount, cosignResult.hash);
 
+                    // The pasted blob may contain line breaks or spaces. Submission already used the
+                    // whitespace-free blob, so decode that same value here. Decoding the raw pasted text
+                    // throws "Invalid hex string" after the loan has already been submitted.
                     const normalized = String(loan.loanSignedBlob ?? '').replace(/\s+/g, '');
-                    console.error('preSignedTxBlob length:', normalized.length, 'isHex:', /^[0-9a-fA-F]+$/.test(normalized));
+                    let lastLedgerSequence = Number(env.ledgerInfo?.lastIndex ?? 0) + AppConstants.LAST_LEDGER_ADD_TIME;
+                    try {
+                         const decodedLastLedger = Number((xrpl.decode(normalized) as any).LastLedgerSequence);
+                         if (Number.isFinite(decodedLastLedger) && decodedLastLedger > 0) lastLedgerSequence = decodedLastLedger;
+                    } catch (error) {
+                         console.warn('Unable to read LastLedgerSequence from the cosigned loan blob; using the prepared ledger window instead.', error);
+                    }
 
-                    const finalResult = await this.xrplTransactionService.waitForFinalOutcome(client, cosignResult.hash!, Number((xrpl.decode(String(loan.loanSignedBlob)) as any).LastLedgerSequence));
+                    const finalResult = await this.xrplTransactionService.waitForFinalOutcome(client, cosignResult.hash!, lastLedgerSequence);
                     this.txUiService.setTxResultSignal(finalResult);
                     const ok = this.utilsService.isTxSuccessful({ result: finalResult });
                     this.xrplTransactionService.processTxFinalResult(finalResult, LOAN_META[type].successMessage({ orchestrator: this, loan, amount }), { success: ok, hash: cosignResult.hash });

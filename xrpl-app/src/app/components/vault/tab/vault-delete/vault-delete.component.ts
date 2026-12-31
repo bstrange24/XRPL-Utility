@@ -76,10 +76,25 @@ export class VaultDeleteComponent {
      }
 
      validationErrorMessages = computed(() => {
+          const errors: string[] = [];
           if (this.vaultSearchInteracted() && this.vaultSearchQuery() && !this.isVaultSearchValid()) {
-               return ['No matching vault found.'];
+               errors.push('No matching vault found.');
           }
-          return [];
+          const selectedVaultId = this.vaultStoreService.selectedVaultId();
+          if (!selectedVaultId) {
+               errors.push('Please select a vault to delete.');
+               return errors;
+          }
+          if (this.vaultDeletionCheckLoading()) {
+               errors.push('Checking vault deletion obligations.');
+          } else if (this.vaultDeletionCheckError()) {
+               errors.push(this.vaultDeletionCheckError());
+          } else if (this.vaultDeletionObligations().length > 0) {
+               errors.push(...this.vaultDeletionObligations());
+          } else if (this.vaultDeletionCheckedVaultId() !== selectedVaultId) {
+               errors.push('Vault deletion obligations have not been checked yet.');
+          }
+          return errors;
      });
 
      get deletionMemo(): string { return this.vaultStoreService.deletionMemo(); }

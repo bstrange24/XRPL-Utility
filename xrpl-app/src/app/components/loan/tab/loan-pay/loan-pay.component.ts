@@ -745,6 +745,21 @@ export class LoanPayComponent {
                     return false;
                }
           }
+          if (this.isAssetMPT()) {
+               if (this.selectedLoanStatus() === 'closed') return false;
+               if (this.loanStoreService.tfLoanFullPayment()) return false;
+               const scale = this.getSelectedLoan()?.assetScale ?? this.loanStoreService.assetScale();
+               if (scale === null || scale === undefined) return false;
+               try {
+                    const amountBase = BigInt(this.mptUtilService.convertToBaseUnits(value, scale));
+                    const minimumText = this.selectedLoanMinimumPayment().replace(/\s*MPT$/, '').trim();
+                    if (!minimumText) return false;
+                    const minimumBase = BigInt(this.mptUtilService.convertToBaseUnits(minimumText, scale));
+                    return amountBase < minimumBase;
+               } catch {
+                    return false;
+               }
+          }
           if (!this.isAssetXRP()) return false;
           if (this.selectedLoanStatus() === 'closed') return false;
 
@@ -781,8 +796,38 @@ export class LoanPayComponent {
           // Check if amount exceeds remaining balance
           if (this.isAmountExceedsBalance()) return false;
           if (this.isAmountBelowMinimum()) return false;
+          if (this.paymentTimingError()) return false;
+          if (this.borrowerMismatchError()) return false;
+          if (this.selectedLoanStatus() === 'defaulted') return false;
 
           return true;
+     });
+
+     /** The ledger rejects a regular payment after the due date, and a late payment before it. */
+     paymentTimingError = computed(() => {
+          const loan = this.getSelectedLoan();
+          if (!loan || this.selectedLoanStatus() === 'closed') return '';
+          const due = Number(loan.NextPaymentDueDate ?? 0);
+          if (!Number.isFinite(due) || due <= 0) return '';
+          const now = Math.floor(Date.now() / 1000) - 946684800;
+          const late = now > due;
+          if (late && !this.loanStoreService.tfLoanLatePayment()) {
+               return 'This payment is overdue. Select Late Payment before submitting.';
+          }
+          if (!late && this.loanStoreService.tfLoanLatePayment()) {
+               return 'Late Payment cannot be used before the payment is overdue.';
+          }
+          return '';
+     });
+
+     borrowerMismatchError = computed(() => {
+          const loan = this.getSelectedLoan();
+          const wallet = this.loanViewModelService.currentWalletData()?.address || '';
+          if (!loan?.Borrower || !wallet) return '';
+          if (loan.Borrower !== wallet) {
+               return 'Only the borrower can pay this loan. Select the borrower wallet before submitting.';
+          }
+          return '';
      });
 
      validationErrorMessages = computed(() => {
@@ -793,12 +838,17 @@ export class LoanPayComponent {
           }
 
           // Loan selection
-          if (this.isLoanSelectorTouched() && !this.loanStoreService.selectedLoanId()) {
+          if (!this.loanStoreService.selectedLoanId()) {
                errors.push('Please select a loan to pay.');
+          } else {
+               if (this.selectedLoanStatus() === 'closed') errors.push('This loan is closed and cannot be paid.');
+               if (this.selectedLoanStatus() === 'defaulted') errors.push('This loan is defaulted and cannot be paid.');
+               if (this.paymentTimingError()) errors.push(this.paymentTimingError());
+               if (this.borrowerMismatchError()) errors.push(this.borrowerMismatchError());
           }
 
           // Amount validation
-          if (this.isAmountTouched()) {
+          if (this.loanStoreService.selectedLoanId() && (this.isAmountTouched() || !this.paymentAmount || this.paymentAmount.trim().length === 0)) {
                const amount = this.paymentAmount;
                if (!amount || amount.trim().length === 0) {
                     errors.push('Please enter a payment amount.');

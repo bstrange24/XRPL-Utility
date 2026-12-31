@@ -296,10 +296,8 @@ export class LendingBrokerCoverClawbackComponent {
           const hasBrokerSelected = !!this.loanBrokerStoreService.selectedBrokerId();
           const hasAmount = !!this.clawbackAmount && this.clawbackAmount.trim().length > 0;
 
-          if (this.isFormDirty() || this.isBrokerSelectorTouched() || this.isAmountTouched()) {
-               if (!hasBrokerSelected) {
-                    errors.push('Select a Loan Broker so the clawback asset can be determined.');
-               }
+          if (!hasBrokerSelected) {
+               errors.push('Please select a Loan Broker.');
           }
 
           // Amount validation

@@ -570,7 +570,7 @@ export class VaultCreateComponent {
                );
                if (!domainMatch || !this.isPermissionedDomainSearchValid()) errors.push('No matching Permissioned Domain found.');
           }
-          if (!this.showValidationErrors()) return errors;
+          // Required-field messages are shown even before submit so a disabled Create button is explained.
 
           if (this.subscriptionDateError()) errors.push(this.subscriptionDateError());
           if (this.redemptionDateError()) errors.push(this.redemptionDateError());

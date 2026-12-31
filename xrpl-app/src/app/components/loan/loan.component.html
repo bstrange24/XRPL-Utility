@@ -136,8 +136,8 @@
                                         }
                                         <app-transaction-options [activeTab]="loanViewModelService.activeTab" [multiSigningEnabled]="accountConfiguratorStoreService.multiSigningEnabled()" [regularKeySigningEnabled]="accountConfiguratorStoreService.regularKeySigningEnabled()"></app-transaction-options>
                                         <div class="main-button-section">
-                                             @if (loanValidationErrors().length > 0) {
-                                             <app-validation-errors [errors]="loanValidationErrors()" [title]="operationTitle() + ' validation issues:'" />
+                                             @if (displayedLoanValidationErrors().length > 0) {
+                                             <app-validation-errors [errors]="displayedLoanValidationErrors()" [title]="operationTitle() + ' validation issues:'" />
                                              }
                                              <app-button-tooltip [tooltipText]="getButtonTooltip()">
                                                   @if (tab === 'createLoan') {

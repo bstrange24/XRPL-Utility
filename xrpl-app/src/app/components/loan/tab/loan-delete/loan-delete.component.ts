@@ -1,3 +1,4 @@
+import * as xrpl from 'xrpl';
 import { CommonModule } from '@angular/common';
 import { ChangeDetectionStrategy, Component, computed, effect, inject, output, signal } from '@angular/core';
 import { FormsModule } from '@angular/forms';
@@ -176,9 +177,36 @@ export class LoanDeleteComponent {
                if (minimum <= 0) return '';
                return `${this.mptUtilService.formatMptAmount(minimum, scale)} MPT`;
           }
-          const periodic = Number(loan.PeriodicPayment ?? 0);
-          const fee = Number(loan.LoanServiceFee ?? 0);
-          return Number.isFinite(periodic) && Number.isFinite(fee) ? `${(periodic + fee).toFixed(6)} XRP` : '';
+          if (!this.isAssetXRP()) {
+               const periodic = Number(loan.PeriodicPayment ?? 0);
+               const fee = Number(loan.LoanServiceFee ?? 0);
+               return Number.isFinite(periodic) && Number.isFinite(fee) ? `${periodic + fee}` : '';
+          }
+          // PeriodicPayment and LoanServiceFee are stored in drops for XRP. Fractional drops round up.
+          const periodicDrops = this.ceilLedgerUnitsToWhole(String(loan.PeriodicPayment ?? '0'));
+          const feeDrops = this.ceilLedgerUnitsToWhole(String(loan.LoanServiceFee ?? '0'));
+          if (periodicDrops === null || feeDrops === null) return '';
+          try {
+               return `${xrpl.dropsToXrp((periodicDrops + feeDrops).toString()).toString()} XRP`;
+          } catch {
+               return '';
+          }
+     }
+
+     private ceilLedgerUnitsToWhole(raw: string): bigint | null {
+          const match = String(raw).trim().match(/^(\d+)(?:\.(\d*))?$/);
+          if (!match) return null;
+          let whole = BigInt(match[1]);
+          if (/[^0]/.test(match[2] ?? '')) whole += 1n;
+          return whole;
+     }
+
+     private isAssetXRP(): boolean {
+          const loan = this.getSelectedLoan();
+          const broker = this.loanBrokerStoreService.existingBrokers().find(item => [item.id, item.index, item.LoanBrokerID].some(id => id && String(id) === String(loan?.LoanBrokerID)));
+          const vault = broker?.VaultID ? this.vaultStoreService.existingVaults().find(item => [item.index, item.id].some(id => id && String(id) === String(broker.VaultID))) : null;
+          const asset = vault?.Asset || vault?.SendMax;
+          return asset === 'XRP' || asset?.currency === 'XRP';
      }
 
      private isAssetMPT(): boolean {
@@ -279,7 +307,7 @@ export class LoanDeleteComponent {
           }
 
           // Loan selection
-          if (this.isLoanSelectorTouched() && !this.loanStoreService.selectedLoanId()) {
+          if (!this.loanStoreService.selectedLoanId()) {
                errors.push('Please select a loan to close.');
           }
 

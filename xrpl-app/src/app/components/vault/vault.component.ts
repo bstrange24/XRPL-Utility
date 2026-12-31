@@ -117,6 +117,15 @@ export class VaultComponent extends WalletDestinationBase implements OnInit, OnD
           this.tabValidity.update(v => (v[tab] === valid ? v : { ...v, [tab]: valid }));
      }
      public vaultValidationErrors = signal<string[]>([]);
+
+     readonly submissionErrors = signal<string[]>([]);
+     readonly displayedVaultValidationErrors = computed(() => [...new Set([...this.vaultValidationErrors(), ...this.submissionErrors()])]);
+
+     private reportPageError(message: string): void {
+          const text = message?.trim() || 'Transaction failed.';
+          this.submissionErrors.set([text]);
+          this.txUiService.reportValidationError(text);
+     }
      public showValidationErrors = signal(false);
      public resetTrigger = input<number>(0);
      private readonly _lastIntendedDestination = signal<string>('');
@@ -310,6 +319,7 @@ export class VaultComponent extends WalletDestinationBase implements OnInit, OnD
           if (!VAULT_TAB.includes(tab as (typeof VAULT_TAB)[number])) return false;
           const activeTab = tab === 'withdrawlVault' ? 'depositVault' : (tab as VaultActionTypes);
           this.vaultViewModelService.activeTab.set(activeTab);
+          this.submissionErrors.set([]);
           this.clearInputFields();
           if (activeTab === 'depositVault') this.vaultStoreService.setField('vaultAction', tab === 'withdrawlVault' ? 'withdraw' : 'deposit');
           return true;
@@ -354,13 +364,14 @@ export class VaultComponent extends WalletDestinationBase implements OnInit, OnD
      }
 
      public async performAction(): Promise<void> {
+          this.submissionErrors.set([]);
           this.showValidationErrors.set(true);
           let currentTab = this.vaultViewModelService.activeTab();
           const wallet = this.currentWallet();
 
           if (this.tabValidity()[currentTab] !== true) {
                // this.toastService.error('Please fix the highlighted validation issues before submitting.', AppConstants.TOAST.ERROR);
-               this.txUiService.reportValidationError('Please fix the highlighted validation issues before submitting.');
+               this.reportPageError('Please fix the highlighted validation issues before submitting.');
                return;
           }
 
@@ -379,7 +390,7 @@ export class VaultComponent extends WalletDestinationBase implements OnInit, OnD
           } catch (err: any) {
                console.error('prepareTxEnvironment failed:', err);
                // this.toastService.error('Failed to prepare transaction environment', AppConstants.TOAST.ERROR);
-               this.txUiService.reportValidationError('Failed to prepare transaction environment');
+               this.reportPageError('Failed to prepare transaction environment');
                return;
           }
 
@@ -394,7 +405,7 @@ export class VaultComponent extends WalletDestinationBase implements OnInit, OnD
                     if (asset?.mpt_issuance_id) {
                          if (this.mptUtilService.getIssuerFromMptId(asset.mpt_issuance_id) === wallet.classicAddress) {
                               // this.toastService.error('The MPT issuer cannot hold its own issuance. Deposit from a separate holder wallet.', AppConstants.TOAST.ERROR);
-                              this.txUiService.reportValidationError('The MPT issuer cannot hold its own issuance. Deposit from a separate holder wallet.');
+                              this.reportPageError('The MPT issuer cannot hold its own issuance. Deposit from a separate holder wallet.');
                               return;
                          }
 
@@ -402,7 +413,7 @@ export class VaultComponent extends WalletDestinationBase implements OnInit, OnD
                          const isAuthorized = await this.vaultUtilService.checkMptAuthorization(env.client, asset.mpt_issuance_id, wallet.address);
                          if (!isAuthorized) {
                               // this.toastService.error('Cannot deposit MPT: Your wallet is not authorized to hold this MPT. Please authorize it first.', AppConstants.TOAST.ERROR);
-                              this.txUiService.reportValidationError('Cannot deposit MPT: Your wallet is not authorized to hold this MPT. Please authorize it first.');
+                              this.reportPageError('Cannot deposit MPT: Your wallet is not authorized to hold this MPT. Please authorize it first.');
                               return;
                          }
                     }
@@ -467,17 +478,20 @@ export class VaultComponent extends WalletDestinationBase implements OnInit, OnD
                     console.error(`[${currentTab}] execution failed:`, error);
                     // this.toastService.error(error.message || 'Transaction failed', AppConstants.TOAST.ERROR);
                     const errorMessage = error.message || 'Unexpected error when submitting transaction.';
-                    this.txUiService.reportValidationError(errorMessage);
+                    this.reportPageError(errorMessage);
                     return;
                }
           });
 
           if (!txResult) {
                // this.toastService.error('Unexpected error when submitting transaction.', AppConstants.TOAST.ERROR);
-               this.txUiService.reportValidationError('Unexpected error when submitting transaction.');
+               this.reportPageError('Unexpected error when submitting transaction.');
                return;
           }
 
+          const completedTxResult: { success: boolean; hash?: string; error?: string } = txResult;
+          if (!completedTxResult.success && completedTxResult.error) this.submissionErrors.set([completedTxResult.error]);
+          else if (completedTxResult.success) this.submissionErrors.set([]);
           await this.handleTxResult(txResult, env.client, env.wallet, '', this.mptStoreService.destination(), '', {});
           this.txUiService.resetCurrentStepToIdle();
      }

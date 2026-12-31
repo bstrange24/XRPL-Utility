@@ -389,12 +389,12 @@ export class LendingBrokerCoverDepositComponent {
           if (this.brokerSearchInteracted() && this.brokerSearchQuery() && !this.isBrokerSearchValid()) errors.push('No matching Loan Broker found.');
 
           // Broker selection
-          if (this.isBrokerSelectorTouched() && !this.loanBrokerStoreService.selectedBrokerId()) {
+          if (!this.loanBrokerStoreService.selectedBrokerId()) {
                errors.push('Please select a Loan Broker.');
           }
 
           // Amount validation
-          if (this.isAmountTouched()) {
+          if (this.loanBrokerStoreService.selectedBrokerId() && (this.isAmountTouched() || !this.depositAmount || this.depositAmount.trim().length === 0)) {
                const amount = this.depositAmount;
                if (!amount || amount.trim().length === 0) {
                     errors.push('Please enter an amount to deposit.');

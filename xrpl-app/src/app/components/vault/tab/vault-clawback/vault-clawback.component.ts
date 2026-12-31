@@ -709,12 +709,15 @@ export class VaultClawbackComponent {
           // }
 
           // Only show vault selection error if touched
-          if (this.isVaultSelectorTouched() && !this.vaultStoreService.selectedVaultId()) {
+          if (!this.vaultStoreService.selectedVaultId()) {
                errors.push('Please select a vault.');
+          }
+          if (this.vaultStoreService.selectedVaultId() && this.isXrpVault()) {
+               errors.push('XRP vaults cannot be clawed back because XRP has no issuer.');
           }
 
           // Only show holder selection error if touched
-          if (this.isHolderTouched() && !this.vaultStoreService.holder()) {
+          if (this.vaultStoreService.selectedVaultId() && !this.isXrpVault() && !this.vaultStoreService.holder()) {
                errors.push('Please select a holder account to clawback from.');
           }
 

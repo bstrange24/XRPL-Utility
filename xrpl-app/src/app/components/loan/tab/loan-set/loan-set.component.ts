@@ -815,6 +815,15 @@ export class LoanSetComponent {
           if (this.vaultPhaseError()) return false;
           if (this.termError()) return false;
 
+          for (const value of [this.loanOriginationFee, this.loanServiceFee, this.latePaymentFee, this.closePaymentFee]) {
+               const text = String(value ?? '').trim();
+               if (text && !/^(?:0|[1-9]\d*)(?:\.\d+)?$/.test(text.replace(/,/g, ''))) return false;
+          }
+
+          const signedBlob = String(this.loanStoreService.loanSignedBlob() ?? '').replace(/\s+/g, '');
+          if (signedBlob && (!/^[0-9a-fA-F]+$/.test(signedBlob) || signedBlob.length % 2 !== 0)) return false;
+          if (signedBlob && !this.loanStoreService.loanSigningRequestBlob()) return false;
+
           return true;
      });
      // canCreateLoan = computed(() => {
@@ -841,7 +850,7 @@ export class LoanSetComponent {
                errors.push('No matching Loan Broker found.');
           }
           // Broker ID
-          if (this.isBrokerIdTouched()) {
+          if (this.isBrokerIdTouched() || !this.loanBrokerId) {
                if (!this.loanBrokerId) {
                     errors.push('Loan Broker ID is required.');
                } else if (!this.isBrokerIdValid()) {
@@ -850,7 +859,7 @@ export class LoanSetComponent {
           }
 
           // Principal
-          if (this.isPrincipalTouched()) {
+          if (this.isPrincipalTouched() || !this.principalRequested) {
                if (!this.principalRequested) {
                     errors.push('Principal Requested is required.');
                } else if (this.isPrincipalInvalid()) {
@@ -859,7 +868,7 @@ export class LoanSetComponent {
           }
 
           // Counterparty
-          if (this.counterpartySearchInteracted() || this.isCounterpartyTouched()) {
+          if (this.counterpartySearchInteracted() || this.isCounterpartyTouched() || !this.loanStoreService.counterparty()) {
                if (!this.loanStoreService.counterparty()) {
                     errors.push('Counterparty (borrower) address is required.');
                } else if (!this.isCounterpartyValid()) {
@@ -887,6 +896,20 @@ export class LoanSetComponent {
           const overpaymentInterestRate = this.overpaymentInterestRate ?? 0;
           if (overpaymentFee + overpaymentInterestRate >= 100000) {
                errors.push('Overpayment Fee plus Overpayment Interest Rate must be less than 100000 (100%).');
+          }
+
+          for (const [label, value] of [['Loan Origination Fee', this.loanOriginationFee], ['Loan Service Fee', this.loanServiceFee], ['Late Payment Fee', this.latePaymentFee], ['Close Payment Fee', this.closePaymentFee]] as const) {
+               const text = String(value ?? '').trim();
+               if (text && !/^(?:0|[1-9]\d*)(?:\.\d+)?$/.test(text.replace(/,/g, ''))) {
+                    errors.push(`${label} must be a non-negative amount.`);
+               }
+          }
+
+          const signedBlob = String(this.loanStoreService.loanSignedBlob() ?? '').replace(/\s+/g, '');
+          if (signedBlob && (!/^[0-9a-fA-F]+$/.test(signedBlob) || signedBlob.length % 2 !== 0)) {
+               errors.push('Borrower-cosigned transaction blob must be hexadecimal. Paste the full signed blob returned by the borrower.');
+          } else if (signedBlob && !this.loanStoreService.loanSigningRequestBlob()) {
+               errors.push('Prepare the broker-signed request before pasting the borrower-cosigned transaction blob.');
           }
 
           if (this.termError()) errors.push(this.termError());

@@ -97,6 +97,7 @@ export class LendingBrokerSetComponent {
      showDataHelper = signal(false);
      showDomainIdHelper = signal(false);
      readonly showOptionalFields = signal(false);
+     readonly vaultOwnershipError = signal('');
      readonly domainIdHelperItems = AppConstants.DOMAIN_ID_HELPER_ITEMS;
      permissionedDomainItems = input<SelectItem[]>([]);
      selectedPermissionedDomainItem = computed(() => {
@@ -218,6 +219,7 @@ export class LendingBrokerSetComponent {
      }
 
      public onVaultSelected(item: SelectItem | null) {
+          this.vaultOwnershipError.set('');
           if (!item) {
                this.vaultSearchQuery.set('');
                this.vaultSearchInteracted.set(false);
@@ -231,6 +233,7 @@ export class LendingBrokerSetComponent {
                const vaultOwner = vault.owner || vault.Account;
 
                if (vaultOwner !== currentAddress) {
+                    this.vaultOwnershipError.set('You cannot create a Loan Broker for a Vault you do not own. Only the Vault owner can create a Loan Broker.');
                     this.toastService.error('You cannot create a Loan Broker for a Vault you do not own. Only the Vault owner can create a Loan Broker.', AppConstants.TOAST.ERROR);
                     this.vaultStoreService.setField('selectedVaultId', null);
                     return;
@@ -441,6 +444,7 @@ export class LendingBrokerSetComponent {
 
      validationErrorMessages = computed(() => {
           const errors: string[] = [];
+          if (this.vaultOwnershipError()) errors.push(this.vaultOwnershipError());
 
           if (this.vaultSearchInteracted() && this.vaultSearchQuery() && !this.isVaultSearchValid()) {
                errors.push('No matching vault found.');
@@ -450,7 +454,7 @@ export class LendingBrokerSetComponent {
           }
 
           // Vault ID
-          if (this.isVaultIdTouched()) {
+          if (this.isVaultIdTouched() || !this.vaultId) {
                if (!this.vaultId) {
                     errors.push('Vault ID is required.');
                } else if (!this.isVaultIdValid()) {

@@ -404,7 +404,7 @@ export class VaultSetComponent {
                errors.push('No matching Permissioned Domain found.');
           }
 
-          if (this.isVaultSelectorTouched() && !this.vaultStoreService.selectedVaultId()) {
+          if (!this.vaultStoreService.selectedVaultId()) {
                errors.push('Please select a vault to modify.');
           }
 
@@ -440,7 +440,7 @@ export class VaultSetComponent {
                if (hasDomainIdChange && hasDomainId && this.domainIdValidatorService.hasInvalidDomainId()) {
                     errors.push('Invalid Domain ID format. Must be a valid hex string.');
                }
-          } else if (this.isFormDirty()) {
+          } else if (this.vaultStoreService.selectedVaultId()) {
                errors.push('At least one field must be modified.');
           }
 

@@ -306,7 +306,7 @@ export class LendingBrokerDeleteComponent {
           if (this.brokerSearchInteracted() && this.brokerSearchQuery() && !this.isBrokerSearchValid()) errors.push('No matching Loan Broker found.');
 
           // Broker selection
-          if (this.isBrokerSelectorTouched() && !this.loanBrokerStoreService.selectedBrokerId()) {
+          if (!this.loanBrokerStoreService.selectedBrokerId()) {
                errors.push('Please select a Loan Broker to delete.');
           }
 
