@@ -289,6 +289,10 @@ export class NftTransactionOrchestrator extends PerformanceBaseComponent {
                               `Successfully Burned NFT ${nftId}`,
                               { success: true, hash: sequentialResult.hash },
                          );
+                         const ledgerResult = finalResult?.meta?.TransactionResult;
+               if (typeof ledgerResult === 'string' && ledgerResult !== 'tesSUCCESS') {
+                                                            return { success: false, hash: sequentialResult.hash, error: `NFT ${nftId} could not be burned: ${ledgerResult}` };
+                         }
                     }
 
                     if (txOptions?.isSimulateEnabled) {
@@ -340,6 +344,12 @@ export class NftTransactionOrchestrator extends PerformanceBaseComponent {
 
                const message = meta.successMessage({ orchestrator: this, nft });
                this.xrplTransactionService.processTxFinalResult(finalResult, message, { success: true, hash: txHash });
+
+               // A validated transaction can still fail (tecNO_PERMISSION, tecNO_ENTRY, tecINSUFFICIENT_FUNDS, ...).
+               const ledgerResult = finalResult?.meta?.TransactionResult;
+               if (typeof ledgerResult === 'string' && ledgerResult !== 'tesSUCCESS') {
+                                        return { success: false, hash: txHash, error: `Transaction failed: ${ledgerResult}`, finalResult: finalResult };
+               }
 
                return { success: true, hash: txHash };
           } catch (err: any) {

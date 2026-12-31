@@ -24,11 +24,12 @@
                <div class="workspace-page__card-top"><span class="workspace-page__symbol">O</span><span class="workspace-page__badge">{{ offer.offerKind === 'sell' ? 'Sell offer' : 'Buy offer' }}</span></div>
                <h3>NFT Offer {{ $index + 1 }}</h3>
                <p class="workspace-page__id" [title]="offer.index || offer.OfferIndex || offer.id || ''">{{ offer.index || offer.OfferIndex || offer.id || 'ID unavailable' }}</p>
+               @if (offerRoleLabel(offer)) { <p class="workspace-page__hint">{{ offerRoleLabel(offer) }}</p> }
                <div class="workspace-page__actions">
-                    @if (offer.offerKind === 'sell') {
+                    @if (canBuyOfferCard(offer)) {
                     <button type="button" (click)="openOfferOperation('buyNft', offer)">Buy</button>
                     }
-                    <button type="button" (click)="openOfferOperation('cancelNftOffer', offer)">Cancel</button>
+                    @if (canCancelOfferCard(offer)) { <button type="button" (click)="openOfferOperation('cancelNftOffer', offer)">Cancel</button> }
                </div>
                <p class="workspace-page__hint">Opens the transaction workspace with this offer selected.</p>
           </article>
@@ -49,10 +50,11 @@
           <span>Select an operation to open the existing validated form</span>
      </div>
      <div class="workspace-page__quick">
-          <button type="button" (click)="openOfferOperation('sellNft')" [disabled]="!hasWallets()" [attr.aria-description]="!hasWallets() ? 'Create or select a wallet first.' : null" [title]="!hasWallets() ? 'Create or select a wallet first.' : null"><strong>Sell</strong><small>Create a sell offer</small></button>
+          @if (showSellAction()) { <button type="button" (click)="openOfferOperation('sellNft')" [disabled]="!hasWallets()" [attr.aria-description]="!hasWallets() ? 'Create or select a wallet first.' : null" [title]="!hasWallets() ? 'Create or select a wallet first.' : null"><strong>Sell</strong><small>Create a sell offer</small></button> }
           <button type="button" (click)="openOfferOperation('buyNft')" [disabled]="!hasWallets()" [attr.aria-description]="!hasWallets() ? 'Create or select a wallet first.' : null" [title]="!hasWallets() ? 'Create or select a wallet first.' : null"><strong>Buy</strong><small>Accept an NFT offer</small></button>
-          <button type="button" (click)="openOfferOperation('cancelNftOffer')" [disabled]="!hasWallets()" [attr.aria-description]="!hasWallets() ? 'Create or select a wallet first.' : null" [title]="!hasWallets() ? 'Create or select a wallet first.' : null"><strong>Cancel</strong><small>Cancel an existing offer</small></button>
+          @if (showCancelAction()) { <button type="button" (click)="openOfferOperation('cancelNftOffer')" [disabled]="!hasWallets()" [attr.aria-description]="!hasWallets() ? 'Create or select a wallet first.' : null" [title]="!hasWallets() ? 'Create or select a wallet first.' : null"><strong>Cancel</strong><small>Cancel an existing offer</small></button> }
      </div>
+     @for (note of offerRoleNotes(); track note) { <p class="workspace-page__hint">{{ note }}</p> }
 </section>
 @if (offerDrawerOpen()) {
 <div class="workspace-page__overlay" (click)="closeOfferDrawer()">
@@ -134,8 +136,9 @@
                                              [regularKeySigningEnabled]="accountConfiguratorStoreService.regularKeySigningEnabled()"
                                         ></app-transaction-options>
                                         <div class="main-button-section">
-                                             @if (nftOfferValidationErrors().length > 0) {
-                                             <app-validation-errors [errors]="nftOfferValidationErrors()" [title]="operationTitle() + ' validation issues:'" />
+                                             @for (notice of transferFeeNotices(); track notice) { <p class="workspace-page__hint">{{ notice }}</p> }
+                                             @if (displayedValidationErrors().length > 0) {
+                                             <app-validation-errors [errors]="displayedValidationErrors()" [title]="operationTitle() + ' validation issues:'" />
                                              }
                                              <app-button-tooltip [tooltipText]="getButtonTooltip()">
                                                   @if (tab === 'buyNft') {

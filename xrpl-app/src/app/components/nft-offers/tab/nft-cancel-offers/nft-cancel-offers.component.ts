@@ -101,13 +101,13 @@ export class NftCancelOffersComponent {
 
      readonly filteredOfferItems = computed(() => {
           const query = this.offerSearchQuery().trim().toLowerCase();
-          const items = this.nftOffersTransactionViewModelService.offerItems();
+          const items = (this.nftOffersTransactionViewModelService.cancelOfferItems?.() ?? this.nftOffersTransactionViewModelService.offerItems());
           if (!query) return items;
           return items.filter((item: SelectItem) => item.id.toLowerCase().includes(query) || item.display.toLowerCase().includes(query) || (item.secondary?.toLowerCase().includes(query) ?? false));
      });
 
      readonly allOffersSelected = computed(() => {
-          const items = this.nftOffersTransactionViewModelService.offerItems();
+          const items = (this.nftOffersTransactionViewModelService.cancelOfferItems?.() ?? this.nftOffersTransactionViewModelService.offerItems());
           return items.length > 0 && items.every((item: SelectItem) => this.selectedOfferIds().includes(item.id));
      });
 
@@ -163,7 +163,7 @@ export class NftCancelOffersComponent {
           if (this.allOffersSelected()) {
                this.clearAllSelections();
           } else {
-               const items = this.nftOffersTransactionViewModelService.offerItems();
+               const items = (this.nftOffersTransactionViewModelService.cancelOfferItems?.() ?? this.nftOffersTransactionViewModelService.offerItems());
                this.nftCreateStoreService.setField('nftOfferId', items.map((item: SelectItem) => item.id).join(', '));
           }
      }
@@ -213,7 +213,7 @@ export class NftCancelOffersComponent {
      selectedOfferItem = computed(() => {
           const id = this.nftCreateStoreService.nftOfferId();
           if (!id) return null;
-          return this.nftOffersTransactionViewModelService.offerItems().find(i => i.id === id) || null;
+          return (this.nftOffersTransactionViewModelService.cancelOfferItems?.() ?? this.nftOffersTransactionViewModelService.offerItems()).find(i => i.id === id) || null;
      });
 
      onNftSelected(item: SelectItem | null) {

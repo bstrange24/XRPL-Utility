@@ -75,6 +75,144 @@ export class NftOffersComponent extends WalletDestinationBase implements OnInit 
      public canSellNft = signal(false);
      public canCancelNftOffer = signal(false);
      public nftOfferValidationErrors = signal<string[]>([]);
+     public readonly submissionErrors = signal<string[]>([]);
+
+     private reportPageError(message: string): void {
+          const text = message?.trim() || 'Transaction failed.';
+          this.submissionErrors.set([text]);
+          this.txUiService.reportValidationError(text);
+     }
+
+     private walletAddress(): string {
+          const wallet = this.currentWallet();
+          return wallet?.classicAddress || wallet?.address || '';
+     }
+
+     private offerDataReady(): boolean {
+          return this.hasWallets() && !this.isSummaryLoading();
+     }
+
+     private offerOwner(offer: any): string {
+          return offer?.Owner || offer?.owner || '';
+     }
+
+     private findKnownOffer(offerId: string): any {
+          const id = (offerId || '').trim().toUpperCase();
+          if (!id) return null;
+          return this.availableNftOffers().find((offer: any) => (offer.OfferIndex || offer.index || '').toUpperCase() === id) ?? null;
+     }
+
+     /**
+      * Buy accepts a sell offer. The offers listed on this page were created by this wallet, and the
+      * account that created an offer cannot accept it.
+      */
+     canBuyOfferCard(offer: any): boolean {
+          const wallet = this.walletAddress();
+          if (!wallet || offer?.offerKind !== 'sell') return false;
+          const owner = this.offerOwner(offer);
+          return !!owner && owner !== wallet;
+     }
+
+     /** The creator, the offer destination, or anyone after expiration can cancel an offer. */
+     canCancelOfferCard(offer: any): boolean {
+          const wallet = this.walletAddress();
+          if (!wallet || !offer) return false;
+          const owner = this.offerOwner(offer);
+          if (!owner || owner === wallet) return true;
+          if (offer.Destination === wallet) return true;
+          return !!offer.isExpired;
+     }
+
+     offerRoleLabel(offer: any): string {
+          const wallet = this.walletAddress();
+          if (!wallet || !offer) return '';
+          const owner = this.offerOwner(offer);
+          const parts: string[] = [];
+          if (offer.offerKind === 'sell') {
+               parts.push(!owner || owner === wallet ? 'Sell offer created by this wallet' : 'Sell offer created by ' + owner);
+          } else {
+               parts.push(!owner || owner === wallet ? 'Buy offer created by this wallet' : 'Buy offer created by ' + owner);
+          }
+          if (offer.Destination) parts.push('Only ' + offer.Destination + ' can accept it');
+          if (offer.isExpired) parts.push('Expired');
+          return parts.join(' · ');
+     }
+
+     readonly showSellAction = computed(() => !this.offerDataReady() || this.nftCreateStoreService.existingNfts().length > 0);
+     readonly showCancelAction = computed(() => !this.offerDataReady() || this.availableNftOffers().length > 0);
+
+     readonly offerRoleNotes = computed(() => {
+          if (!this.offerDataReady()) return [];
+          const notes: string[] = [];
+          if (this.nftCreateStoreService.existingNfts().length === 0) {
+               notes.push('Sell is hidden because this wallet holds no NFTs. Only the current holder of an NFT can create a sell offer for it.');
+          }
+          if (this.availableNftOffers().length === 0) {
+               notes.push('Cancel is hidden because this wallet has no NFT offers. An offer can be canceled by the account that created it, by its destination, or by anyone after it expires.');
+          }
+          if (this.nftCreateStoreService.existingSellOffers().length > 0) {
+               notes.push('Buy is not offered on these cards because the listed sell offers were created by this wallet, and the account that created an offer cannot accept it. Use Buy to accept a sell offer created by another account.');
+          }
+          if (this.nftCreateStoreService.existingBuyOffers().length > 0) {
+               notes.push('A buy offer created by this wallet is accepted by the holder of that NFT. This page can cancel it.');
+          }
+          return notes;
+     });
+
+     /** Reasons the active wallet cannot perform the open operation, based on ledger data. */
+     readonly roleValidationErrors = computed(() => {
+          if (!this.offerDataReady()) return [];
+          const tab = this.nftOffersTransactionViewModelService.activeTab();
+          const wallet = this.walletAddress();
+
+          if (tab === 'sellNft') {
+               const owned = this.nftCreateStoreService.existingNfts();
+               if (owned.length === 0) {
+                    return ['This wallet holds no NFTs, so it cannot create a sell offer. Only the current holder of an NFT can create a sell offer for it.'];
+               }
+               const ids = (this.nftCreateStoreService.nftId() || '').split(',').map((id: string) => id.trim()).filter(Boolean);
+               const ownedIds = new Set(owned.map((nft: any) => (nft?.NFTokenID || '').toUpperCase()));
+               const notOwned = ids.filter((id: string) => /^[0-9A-Fa-f]{64}$/.test(id) && !ownedIds.has(id.toUpperCase()));
+               if (notOwned.length > 0) {
+                    return ['These NFTs are not held by this wallet: ' + notOwned.join(', ') + '. Only the current holder of an NFT can create a sell offer for it.'];
+               }
+               return [];
+          }
+
+          if (tab === 'cancelNftOffer') {
+               if (this.availableNftOffers().length === 0 && !(this.nftCreateStoreService.nftOfferId() || '').trim()) {
+                    return ['This wallet has no NFT offers to cancel. An offer can be canceled by the account that created it, by its destination, or by anyone after it expires.'];
+               }
+               const ids = (this.nftCreateStoreService.nftOfferId() || '').split(',').map((id: string) => id.trim()).filter(Boolean);
+               const blocked = ids.filter((id: string) => {
+                    const offer = this.findKnownOffer(id);
+                    return offer && !this.canCancelOfferCard(offer);
+               });
+               if (blocked.length > 0) {
+                    return ['This wallet cannot cancel these offers: ' + blocked.join(', ') + '. An offer can be canceled by the account that created it, by its destination, or by anyone after it expires.'];
+               }
+               return [];
+          }
+
+          if (tab === 'buyNft') {
+               const offer = this.findKnownOffer(this.nftCreateStoreService.nftOfferId() || '');
+               if (offer && offer.offerKind === 'sell' && this.offerOwner(offer) === wallet) {
+                    return ['This wallet created the selected sell offer. The account that created an offer cannot accept it.'];
+               }
+               if (offer && offer.offerKind === 'buy') {
+                    return ['The selected offer is a buy offer. Buy accepts a sell offer. A buy offer is accepted by the holder of the NFT.'];
+               }
+          }
+
+          return [];
+     });
+
+     readonly transferFeeNotices = computed(() => {
+          if (this.nftOffersTransactionViewModelService.activeTab() !== 'buyNft') return [];
+          return ['If this NFT has an issuer transfer fee, the fee is charged when the sale is a secondary sale, and the seller receives the price minus that fee. No transfer fee is charged when the issuer is the buyer or the seller.'];
+     });
+
+     readonly displayedValidationErrors = computed(() => [...new Set([...this.nftOfferValidationErrors(), ...this.roleValidationErrors(), ...this.submissionErrors()])]);
      public resetTrigger = input<number>(0);
      nftSelected = output<any>();
 
@@ -102,6 +240,8 @@ export class NftOffersComponent extends WalletDestinationBase implements OnInit 
 
      public async openOfferOperation(tab: string, offer?: any): Promise<void> {
           if (!this.prepareOfferTab(tab)) return;
+          this.submissionErrors.set([]);
+          this.nftOfferValidationErrors.set([]);
           this.txUiService.clearTxResultsHash();
           this.txUiService.clearMessages();
           this.clearExecutionTime();
@@ -244,6 +384,10 @@ export class NftOffersComponent extends WalletDestinationBase implements OnInit 
           if (this.selectedDestinationAddress() === wallet.address) this.selectedDestinationAddress.set('');
           this.trustlineCurrencyService.refreshCurrentBalance();
           this.populateDefaultDateTime();
+          // NFTs and offers selected for the previous wallet must not carry over to the new one.
+          this.nftCreateStoreService.setField('nftId', '');
+          this.nftCreateStoreService.setField('nftOfferId', '');
+          this.submissionErrors.set([]);
      }
 
      trackByAddress(_index: number, item: DropdownItem): string {
@@ -270,6 +414,7 @@ export class NftOffersComponent extends WalletDestinationBase implements OnInit 
      private prepareOfferTab(tab: string): boolean {
           if (!NFT_OFFERS_TAB.includes(tab as any)) return false;
           this.nftOffersTransactionViewModelService.activeTab.set(tab as NftOfferActionTypes);
+          this.submissionErrors.set([]);
           this.clearInputFields();
           return true;
      }
@@ -355,10 +500,16 @@ export class NftOffersComponent extends WalletDestinationBase implements OnInit 
      async performAction(): Promise<void> {
           const currentTab = this.nftOffersTransactionViewModelService.activeTab();
           const wallet = this.currentWallet();
+          this.submissionErrors.set([]);
+
+          if (this.roleValidationErrors().length > 0) {
+               this.reportPageError(this.roleValidationErrors()[0]);
+               return;
+          }
 
           if (currentTab !== 'cancelNftOffer' && !this.nftCreateStoreService.nftId()) {
-               const errorMessage = `NFT Token ID can not be empty.`;
-               this.txUiService.reportValidationError(errorMessage);
+               const errorMessage = currentTab === 'buyNft' ? 'Enter the NFT Token ID of the NFT to buy.' : 'Select at least one NFT to sell.';
+               this.reportPageError(errorMessage);
                // this.toastService.error('NFT Token ID can not be empty.', AppConstants.TOAST.ERROR);
                return;
           }
@@ -378,8 +529,8 @@ export class NftOffersComponent extends WalletDestinationBase implements OnInit 
           } catch (err: any) {
                console.error('prepareTxEnvironment failed:', err);
                // this.toastService.error('Failed to prepare transaction environment', AppConstants.TOAST.ERROR);
-               const errorMessage = `Failed to prepare transaction environment.`;
-               this.txUiService.reportValidationError(errorMessage);
+               const errorMessage = err?.message ? `Failed to prepare transaction environment: ${err.message}` : `Failed to prepare transaction environment.`;
+               this.reportPageError(errorMessage);
                return;
           }
 
@@ -388,15 +539,15 @@ export class NftOffersComponent extends WalletDestinationBase implements OnInit 
                if (!Array.isArray(sellOffer) || sellOffer.length === 0) {
                     // this.toastService.error(`No sell offers found for this NFT ${this.nftCreateStoreService.nftId()}`, AppConstants.TOAST.ERROR);
                     const errorMessage = `No sell offers found for this NFT ${this.nftCreateStoreService.nftId()}.`;
-                    this.txUiService.reportValidationError(errorMessage);
+                    this.reportPageError(errorMessage);
                     return;
                }
 
                const validOffers = this.nftUtilService.filterOffers(sellOffer, wallet);
                if (validOffers.length === 0) {
                     // this.toastService.error(`No matching sell offers found for this wallet.`, AppConstants.TOAST.ERROR);
-                    const errorMessage = `No matching sell offers found for this wallet.`;
-                    this.txUiService.reportValidationError(errorMessage);
+                    const errorMessage = `None of the sell offers for this NFT can be accepted by this wallet. A sell offer can name a destination, and only that account can accept it.`;
+                    this.reportPageError(errorMessage);
                     return;
                }
 
@@ -408,32 +559,32 @@ export class NftOffersComponent extends WalletDestinationBase implements OnInit 
                     if (!matchingOffer) {
                          // this.toastService.error('The selected NFT offer is no longer available.', AppConstants.TOAST.ERROR);
                          const errorMessage = `The selected NFT offer is no longer available.`;
-                         this.txUiService.reportValidationError(errorMessage);
+                         this.reportPageError(errorMessage);
                          return;
                     }
                     buyOffer = matchingOffer;
                     if (matchingOffer.NFTokenID && matchingOffer.NFTokenID !== this.nftCreateStoreService.nftId()) {
                          // this.toastService.error('The selected offer does not belong to the entered NFT.', AppConstants.TOAST.ERROR);
                          const errorMessage = `The selected offer does not belong to the entered NFT.`;
-                         this.txUiService.reportValidationError(errorMessage);
+                         this.reportPageError(errorMessage);
                          return;
                     }
                     if (matchingOffer.Destination && matchingOffer.Destination !== wallet.classicAddress) {
                          // this.toastService.error(`This NFT is only purchasable by: ${matchingOffer.Destination}`, AppConstants.TOAST.ERROR);
-                         const errorMessage = `This NFT is only purchasable by: ${matchingOffer.Destination}.`;
-                         this.txUiService.reportValidationError(errorMessage);
+                         const errorMessage = `This sell offer can only be accepted by: ${matchingOffer.Destination}.`;
+                         this.reportPageError(errorMessage);
                          return;
                     }
                     if (matchingOffer.owner === wallet.classicAddress || matchingOffer.Owner === wallet.classicAddress) {
                          // this.toastService.error('You already own this NFT.', AppConstants.TOAST.ERROR);
-                         const errorMessage = `You already own this NFT.`;
-                         this.txUiService.reportValidationError(errorMessage);
+                         const errorMessage = `This wallet created this sell offer and already holds the NFT. The account that created an offer cannot accept it.`;
+                         this.reportPageError(errorMessage);
                          return;
                     }
                     if (matchingOffer.isExpired) {
                          // this.toastService.error('The selected NFT offer has expired.', AppConstants.TOAST.ERROR);
                          const errorMessage = `The selected NFT offer has expired.`;
-                         this.txUiService.reportValidationError(errorMessage);
+                         this.reportPageError(errorMessage);
                          return;
                     }
                }
@@ -441,21 +592,23 @@ export class NftOffersComponent extends WalletDestinationBase implements OnInit 
                const balanceError = this.getBuyOfferBalanceError(buyOffer, wallet, env);
                if (balanceError) {
                     // this.toastService.error(balanceError, AppConstants.TOAST.ERROR);
-                    this.txUiService.reportValidationError(balanceError);
+                    this.reportPageError(balanceError);
                     return;
                }
 
-               if (selectedOffer?.Destination) {
-                    // this.toastService.error(`This NFT is only purchasable by: ${selectedOffer.Destination}`, AppConstants.TOAST.ERROR);
-                    const errorMessage = `This NFT is only purchasable by: ${selectedOffer.Destination}.`;
-                    this.txUiService.reportValidationError(errorMessage);
+               // Check the offer that will actually be accepted. A sell offer whose destination is this wallet can be accepted by it.
+               const offerToAccept = buyOffer ?? selectedOffer;
+               const offerDestination = offerToAccept?.Destination || offerToAccept?.destination;
+               if (offerDestination && offerDestination !== wallet.classicAddress) {
+                    const errorMessage = `This sell offer can only be accepted by: ${offerDestination}.`;
+                    this.reportPageError(errorMessage);
                     return;
                }
 
-               if (selectedOffer?.owner === wallet.classicAddress) {
-                    // this.toastService.error(`You already own this NFT.`, AppConstants.TOAST.ERROR);
-                    const errorMessage = `You already own this NFT.`;
-                    this.txUiService.reportValidationError(errorMessage);
+               const offerOwner = offerToAccept?.owner || offerToAccept?.Owner;
+               if (offerOwner === wallet.classicAddress) {
+                    const errorMessage = `This wallet created this sell offer and already holds the NFT. The account that created an offer cannot accept it.`;
+                    this.reportPageError(errorMessage);
                     return;
                }
           }
@@ -494,7 +647,7 @@ export class NftOffersComponent extends WalletDestinationBase implements OnInit 
                     console.error(`[${currentTab}] execution failed:`, error);
                     // this.toastService.error(error.message || 'Transaction failed', AppConstants.TOAST.ERROR);
                     const errorMessage = error.message || 'Unexpected error when submitting transaction.';
-                    this.txUiService.reportValidationError(errorMessage);
+                    this.reportPageError(errorMessage);
                     return;
                }
           });
@@ -502,10 +655,12 @@ export class NftOffersComponent extends WalletDestinationBase implements OnInit 
           if (!txResult) {
                // this.toastService.error('Unexpected error when submitting transaction.', AppConstants.TOAST.ERROR);
                const errorMessage = `Unexpected error when submitting transaction.`;
-               this.txUiService.reportValidationError(errorMessage);
+               this.reportPageError(errorMessage);
                return;
           }
 
+          const completedResult = txResult as { success: boolean; error?: string };
+          if (!completedResult.success) this.submissionErrors.set([completedResult.error || 'The NFT offer transaction did not succeed.']);
           await this.handleTxResult(txResult, env.client, env.wallet, nftState.nftCreator, this.nftCreateStoreService.destination(), '', { includeNftObjects: true });
           this.txUiService.resetCurrentStepToIdle();
      }
@@ -651,6 +806,8 @@ export class NftOffersComponent extends WalletDestinationBase implements OnInit 
           const amount = this.nftCreateStoreService.amount() ?? '';
           const destination = this.nftCreateStoreService.destination() ?? '';
 
+          if (this.roleValidationErrors().length > 0) return false;
+
           switch (tab) {
                case 'buyNft':
                     return this.canBuyNft();
@@ -681,12 +838,14 @@ export class NftOffersComponent extends WalletDestinationBase implements OnInit 
           const amount = this.nftCreateStoreService.amount() ?? '';
 
           if (!this.canPerformAction()) {
+               if (this.roleValidationErrors().length > 0) return this.roleValidationErrors()[0];
                switch (tab) {
                     case 'buyNft':
+                         return !nftId ? 'Enter the NFT Token ID, then select a sell offer.' : !nftOfferId ? 'Select the sell offer to accept.' : 'The NFT Token ID or offer index is not valid.';
                     case 'sellNft':
-                         return 'Please fill all required fields (NFT ID, Amount, etc.)';
+                         return !nftId ? 'Select at least one NFT to sell.' : !amount ? 'Enter the price for the sell offer.' : 'The NFT, price, or currency is not valid.';
                     case 'cancelNftOffer':
-                         return !nftOfferId ? 'Please select an offer to cancel' : 'Cannot cancel offer';
+                         return !nftOfferId ? 'Select at least one offer to cancel.' : 'One or more selected offer indexes are not valid.';
                     default:
                          return 'Cannot perform this action';
                }
@@ -696,6 +855,7 @@ export class NftOffersComponent extends WalletDestinationBase implements OnInit 
      }
 
      protected clearInputFields(): void {
+          this.submissionErrors.set([]);
           this.destinationSearchQuery.set('');
           this.selectedDestinationAddress.set('');
           this.nftCreateStoreService.resetNftFields();

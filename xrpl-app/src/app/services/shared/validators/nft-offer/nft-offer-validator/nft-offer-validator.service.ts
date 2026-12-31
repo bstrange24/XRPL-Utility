@@ -127,8 +127,7 @@ export class NftOfferValidatorService {
                return false;
           }
 
-          // Check balance for XRP or token
-          if (this.isXrpCurrency() && numAmount > this.getAvailableXrpBalance()) return false;
+          // A sell offer price is paid by the buyer when the offer is accepted, so it is not limited by the seller's balance.
 
           return true;
      });
@@ -145,7 +144,6 @@ export class NftOfferValidatorService {
 
      getAmountErrorMessage = computed(() => {
           const amount = this.nftCreateStoreService.amount();
-          const balance = this.getAvailableXrpBalance();
 
           if (!amount || amount.trim().length === 0) {
                return '';
@@ -160,9 +158,6 @@ export class NftOfferValidatorService {
                return 'Amount must be greater than 0';
           }
 
-          if (this.isXrpCurrency() && numAmount > balance) {
-               return `Insufficient balance. You have ${balance.toFixed(6)} XRP available.`;
-          }
 
           return '';
      });

@@ -24,9 +24,10 @@
                <div class="workspace-page__card-top"><span class="workspace-page__symbol">N</span><span class="workspace-page__badge">NFT</span></div>
                <h3>NFT {{ $index + 1 }}</h3>
                <p class="workspace-page__id" [title]="nft.NFTokenID || ''">{{ nft.NFTokenID || 'ID unavailable' }}</p>
+               @if (nftRoleLabel(nft)) { <p class="workspace-page__hint">{{ nftRoleLabel(nft) }}</p> }
                <div class="workspace-page__actions">
-                    <button type="button" (click)="openNftOperation('updateNFTMetadata', nft.NFTokenID)">Update</button>
-                    <button type="button" (click)="openNftOperation('burnNft', nft.NFTokenID)">Burn</button>
+                    @if (canUpdateNftCard(nft)) { <button type="button" (click)="openNftOperation('updateNFTMetadata', nft.NFTokenID)">Update</button> }
+                    @if (canBurnNftCard(nft)) { <button type="button" (click)="openNftOperation('burnNft', nft.NFTokenID)">Burn</button> }
                </div>
                <p class="workspace-page__hint">Opens the transaction workspace with this NFT selected.</p>
           </article>
@@ -48,9 +49,10 @@
      </div>
      <div class="workspace-page__quick">
           <button type="button" (click)="openNftOperation('createNft')" [disabled]="!hasWallets()" [attr.aria-description]="!hasWallets() ? 'Create or select a wallet first.' : null" [title]="!hasWallets() ? 'Create or select a wallet first.' : null"><strong>Mint</strong><small>Create a new NFT</small></button>
-          <button type="button" (click)="openNftOperation('updateNFTMetadata')" [disabled]="!hasWallets()" [attr.aria-description]="!hasWallets() ? 'Create or select a wallet first.' : null" [title]="!hasWallets() ? 'Create or select a wallet first.' : null"><strong>Update</strong><small>Change NFT metadata</small></button>
-          <button type="button" (click)="openNftOperation('burnNft')" [disabled]="!hasWallets()" [attr.aria-description]="!hasWallets() ? 'Create or select a wallet first.' : null" [title]="!hasWallets() ? 'Create or select a wallet first.' : null"><strong>Burn</strong><small>Permanently destroy an NFT</small></button>
+          @if (showUpdateAction()) { <button type="button" (click)="openNftOperation('updateNFTMetadata')" [disabled]="!hasWallets()" [attr.aria-description]="!hasWallets() ? 'Create or select a wallet first.' : null" [title]="!hasWallets() ? 'Create or select a wallet first.' : null"><strong>Update</strong><small>Change NFT metadata</small></button> }
+          @if (showBurnAction()) { <button type="button" (click)="openNftOperation('burnNft')" [disabled]="!hasWallets()" [attr.aria-description]="!hasWallets() ? 'Create or select a wallet first.' : null" [title]="!hasWallets() ? 'Create or select a wallet first.' : null"><strong>Burn</strong><small>Permanently destroy an NFT</small></button> }
      </div>
+     @for (note of nftRoleNotes(); track note) { <p class="workspace-page__hint">{{ note }}</p> }
 </section>
 @if (nftDrawerOpen()) {
 <div class="workspace-page__overlay" (click)="closeNftDrawer()">
@@ -131,8 +133,9 @@
                                              [regularKeySigningEnabled]="accountConfiguratorStoreService.regularKeySigningEnabled()"
                                         ></app-transaction-options>
                                         <div class="main-button-section">
-                                             @if (nftValidationErrors().length > 0) {
-                                             <app-validation-errors [errors]="nftValidationErrors()" [title]="operationTitle() + ' validation issues:'" />
+                                             @for (notice of roleNotices(); track notice) { <p class="workspace-page__hint">{{ notice }}</p> }
+                                             @if (displayedValidationErrors().length > 0) {
+                                             <app-validation-errors [errors]="displayedValidationErrors()" [title]="operationTitle() + ' validation issues:'" />
                                              }
                                              <app-button-tooltip [tooltipText]="getButtonTooltip()">
                                                   @if (tab === 'createNft') {

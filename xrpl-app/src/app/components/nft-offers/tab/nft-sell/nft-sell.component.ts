@@ -67,9 +67,10 @@ export class NftSellComponent {
      constructor() {
           // Emit validation status changes
           effect(() => {
-               const balanceError = this.getSellAmountBalanceError();
+               // Creating a sell offer does not spend the price, so the seller's balance is not compared with the price.
+               const balanceError = '';
                const trustlineError = this.getSellIouTrustlineError();
-               this.canSellNftChange.emit(this.nftSellService.canSellNft() && !balanceError && !trustlineError);
+               this.canSellNftChange.emit(this.nftSellService.canSellNft() && !trustlineError);
                const errors = this.nftOfferValidatorService.getAllValidationErrors();
                const balanceErrors = [balanceError, trustlineError].filter(Boolean);
                this.validationErrorsChange.emit(balanceErrors.length ? [...errors.filter(error => !error.startsWith('Insufficient balance.') && !error.startsWith('No trustline exists.')), ...balanceErrors] : errors);
@@ -77,6 +78,8 @@ export class NftSellComponent {
      }
 
      getSellAmountBalanceError(): string {
+          // The price of a sell offer is paid by the buyer, not the seller.
+          return '';
           const amount = Number(this.nftCreateStoreService.amount());
           if (!Number.isFinite(amount) || amount <= 0) return '';
 
@@ -220,7 +223,9 @@ export class NftSellComponent {
                     .map((offer: any) => offer.NFTokenID || offer.nftId)
                     .filter((id: unknown): id is string => typeof id === 'string' && id.length > 0)
           );
-          return this.nftUtilService.nftItems().filter(item => !offeredNftIds.has(item.id));
+          // An NFT can have more than one sell offer, so NFTs that already have a sell offer stay selectable.
+          void offeredNftIds;
+          return this.nftUtilService.nftItems();
      });
 
      readonly sellableSelectedNftItem = computed(() => {

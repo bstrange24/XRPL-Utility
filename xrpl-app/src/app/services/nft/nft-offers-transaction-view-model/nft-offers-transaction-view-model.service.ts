@@ -83,19 +83,29 @@ export class NftOffersTransactionViewModelService {
      });
 
      // Offer Dropdown Items
-     offerItems = computed(() => {
-          return this.nftCreateStoreService.existingSellOffers().map(o => {
+     offerItems = computed(() => this.buildOfferItems(this.nftCreateStoreService.existingSellOffers().map((o: any) => ({ ...o, offerKind: 'sell' }))));
+
+     /** Cancel can remove both sell offers and buy offers created by this wallet. */
+     cancelOfferItems = computed(() =>
+          this.buildOfferItems([
+               ...this.nftCreateStoreService.existingSellOffers().map((o: any) => ({ ...o, offerKind: 'sell' })),
+               ...this.nftCreateStoreService.existingBuyOffers().map((o: any) => ({ ...o, offerKind: 'buy' })),
+          ])
+     );
+
+     private buildOfferItems(offers: any[]) {
+          return offers.map(o => {
                let display = '';
                let badge = '';
 
                // Check if Amount is an object (IOU token) or string (XRP)
                if (typeof o.Amount === 'object' && o.Amount !== null) {
                     // Handle IOU token
-                    display = `${o.Amount.value} ${o.Amount.currency} offer (issuer: ${o.Amount.issuer.slice(0, 6)}...${o.Amount.issuer.slice(-4)})`;
+                    display = `${o.offerKind === 'buy' ? 'Buy' : 'Sell'} · ${o.Amount.value} ${o.Amount.currency} offer (issuer: ${o.Amount.issuer.slice(0, 6)}...${o.Amount.issuer.slice(-4)})`;
                     badge = `${o.Amount.value} ${o.Amount.currency}`;
                } else {
                     // Handle XRP
-                    display = `${xrpl.dropsToXrp(o.Amount)} XRP offer`;
+                    display = `${o.offerKind === 'buy' ? 'Buy' : 'Sell'} · ${xrpl.dropsToXrp(o.Amount)} XRP offer`;
                     badge = `${xrpl.dropsToXrp(o.Amount)} XRP`;
                }
                const badgeTone: 'blue' = 'blue';
@@ -120,5 +130,5 @@ export class NftOffersTransactionViewModelService {
                     isIOU: typeof o.Amount === 'object' && o.Amount !== null,
                };
           });
-     });
+     }
 }

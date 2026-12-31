@@ -638,17 +638,20 @@ export class NftUtilService {
      }
 
      onNftSelectedInUi(nft: any) {
-          if (!nft?.NFTokenID) return;
+          // Dropdown items carry the NFT Token ID as `id`; ledger objects carry NFTokenID.
+          const rawId = nft?.NFTokenID || nft?.id;
+          if (!rawId) return;
 
-          const id = nft.NFTokenID.trim();
+          const id = rawId.toString().trim();
           this.nftCreateStoreService.setField('nftId', id);
 
-          // Auto-fill related fields if available
-          if (nft.URI) {
-               this.nftCreateStoreService.setField('initialURI', nft.URI);
-          }
-          if (nft.Issuer || nft.Owner) {
-               this.nftCreateStoreService.setField('nftOwnerAddress', nft.Issuer || nft.Owner);
-          }
+          const stored = this.nftCreateStoreService.existingNfts().find((candidate: any) => (candidate?.NFTokenID || '').toUpperCase() === id.toUpperCase());
+          const uri = nft.URI ?? stored?.URI ?? '';
+          this.nftCreateStoreService.setField('initialURI', uri || '');
+
+          // NFTokenModify Owner is the current holder. The listed NFTs are held by this wallet, so leave
+          // Owner empty (the ledger then uses the sender). Filling it with the issuer made updates fail
+          // whenever the issuer was not this wallet.
+          this.nftCreateStoreService.setField('nftOwnerAddress', '');
      }
 }

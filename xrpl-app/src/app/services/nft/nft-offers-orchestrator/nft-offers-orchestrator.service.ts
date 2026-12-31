@@ -277,6 +277,10 @@ export class NftOffersOrchestratorService {
                               `Successfully Created NFT Sell Offer for ${nftId}`,
                               { success: true, hash: sequentialResult.hash },
                          );
+                         const ledgerResult = finalResult?.meta?.TransactionResult;
+               if (typeof ledgerResult === 'string' && ledgerResult !== 'tesSUCCESS') {
+                                                            return { success: false, hash: sequentialResult.hash, error: `NFT ${nftId} could not receive a sell offer: ${ledgerResult}` };
+                         }
                     }
 
                     if (txOptions?.isSimulateEnabled) {
@@ -329,6 +333,10 @@ export class NftOffersOrchestratorService {
                               `Successfully Canceled NFT Offer ${nftOfferId}`,
                               { success: true, hash: sequentialResult.hash },
                          );
+                         const ledgerResult = finalResult?.meta?.TransactionResult;
+               if (typeof ledgerResult === 'string' && ledgerResult !== 'tesSUCCESS') {
+                                                            return { success: false, hash: sequentialResult.hash, error: `NFT offer ${nftOfferId} could not be canceled: ${ledgerResult}` };
+                         }
                     }
 
                     if (txOptions?.isSimulateEnabled) {
@@ -381,6 +389,12 @@ export class NftOffersOrchestratorService {
 
                const message = meta.successMessage({ orchestrator: this, nft });
                this.xrplTransactionService.processTxFinalResult(finalResult, message, { success: true, hash: txHash });
+
+               // A validated transaction can still fail (tecNO_PERMISSION, tecNO_ENTRY, tecINSUFFICIENT_FUNDS, ...).
+               const ledgerResult = finalResult?.meta?.TransactionResult;
+               if (typeof ledgerResult === 'string' && ledgerResult !== 'tesSUCCESS') {
+                                        return { success: false, hash: txHash, error: `Transaction failed: ${ledgerResult}`, finalResult: finalResult };
+               }
 
                return { success: true, hash: txHash };
           } catch (err: any) {

@@ -134,11 +134,6 @@
                               <!-- <ng-icon name="heroExclamationTriangle" size="14" /> -->
                               Transfer Fee requires "Transferable" to be enabled in the flags section.
                          </p>
-                         } @else if (!transferFee && transferFee <= 0 && nftUtilService.nftFlags().transferableNft) {
-                         <p class="form-error mt-2 flex items-center gap-1">
-                              <!-- <ng-icon name="heroExclamationTriangle" size="14" /> -->
-                              "Transferable" flag requires Transfer Fee to be valid.
-                         </p>
                          }
 
                          <app-field-helper title="Transfer Fee Guidelines" [items]="transferFeeHelperItems" [show]="showTransferFeeHelper" />
@@ -282,7 +277,7 @@
                               <label for="mptDestination" class="label-primary">Destination</label>
                          </div>
                          <div class="paragraph-helper">
-                              <p class="text-secondary">The unique address of the account receiving the NFT.</p>
+                              <p class="text-secondary">Optional. Only this account can accept the sell offer created with the NFT. Leave blank to let any account accept it.</p>
                               <button type="button" (click)="toggleDestinationHelper()" class="text-gray-400 hover:text-gray-600 pb-2">
                                    <ng-icon name="heroInformationCircle" size="14" />
                               </button>
@@ -296,7 +291,7 @@
                          @if (lastIntendedDestination() && lastIntendedDestination() === currentAddress()) {
                          <p class="same-addrress-as-selected-account">
                               <ng-icon name="heroExclamationTriangle" size="14" />
-                              This is your currently active wallet. You cannot send XRP to yourself.
+                              This is your currently active wallet. A sell offer cannot name this wallet as its destination, so the destination is cleared and any account can accept the offer.
                          </p>
                          } @if (nftValidatorService.getDestinationErrorMessage()) {
                          <p class="form-error mt-2">{{ nftValidatorService.getDestinationErrorMessage() }}</p>

@@ -74,6 +74,115 @@ export class CreateNftComponent extends WalletDestinationBase implements OnInit,
      public canModifyNft = signal(false);
      public canBurnNft = signal(false);
      public nftValidationErrors = signal<string[]>([]);
+     public readonly submissionErrors = signal<string[]>([]);
+
+     private reportPageError(message: string): void {
+          const text = message?.trim() || 'Transaction failed.';
+          this.submissionErrors.set([text]);
+          this.txUiService.reportValidationError(text);
+     }
+
+     private walletAddress(): string {
+          const wallet = this.currentWallet();
+          return wallet?.classicAddress || wallet?.address || '';
+     }
+
+     private nftDataReady(): boolean {
+          return this.hasWallets() && !this.isSummaryLoading();
+     }
+
+     private findOwnedNft(nftId: string): any {
+          const id = (nftId || '').trim().toUpperCase();
+          if (!id) return null;
+          return this.nftCreateStoreService.existingNfts().find((nft: any) => (nft?.NFTokenID || '').toUpperCase() === id) ?? null;
+     }
+
+     isMutableNft(nft: any): boolean {
+          return ((nft?.Flags ?? 0) & 0x00000010) !== 0;
+     }
+
+     /** The current holder can always burn an NFT, and the listed NFTs are held by this wallet. */
+     canBurnNftCard(nft: any): boolean {
+          return !!this.walletAddress() && !!nft?.NFTokenID;
+     }
+
+     /** Only the issuer or its authorized minter can change the URI, and only when the NFT is mutable. */
+     canUpdateNftCard(nft: any): boolean {
+          return !!this.walletAddress() && this.isMutableNft(nft);
+     }
+
+     nftRoleLabel(nft: any): string {
+          const wallet = this.walletAddress();
+          if (!wallet || !nft) return '';
+          const parts = [nft.Issuer === wallet ? 'Issued by this wallet' : 'Issued by ' + (nft.Issuer || 'another account')];
+          parts.push(this.isMutableNft(nft) ? 'Mutable' : 'Not mutable');
+          if (((nft.Flags ?? 0) & 0x00000001) !== 0) parts.push('Burnable');
+          return parts.join(' · ');
+     }
+
+     readonly mutableNfts = computed(() => this.nftCreateStoreService.existingNfts().filter((nft: any) => this.isMutableNft(nft)));
+     readonly showUpdateAction = computed(() => !this.nftDataReady() || this.mutableNfts().length > 0);
+     readonly showBurnAction = computed(() => !this.nftDataReady() || this.nftCreateStoreService.existingNfts().length > 0);
+
+     readonly nftRoleNotes = computed(() => {
+          if (!this.nftDataReady()) return [];
+          const notes: string[] = [];
+          const all = this.nftCreateStoreService.existingNfts();
+          if (this.mutableNfts().length === 0) {
+               notes.push(all.length === 0 ? 'Update is hidden because this wallet holds no NFTs. Only the issuer or its authorized minter can change an NFT URI, and only when the NFT was minted as mutable.' : 'Update is hidden because none of the NFTs held by this wallet is mutable. Only the issuer or its authorized minter can change an NFT URI, and only when the NFT was minted as mutable.');
+          }
+          if (all.length === 0) {
+               notes.push('Burn is hidden because this wallet holds no NFTs. The current holder can always burn an NFT, and the issuer or its authorized minter can burn it when it was minted as burnable.');
+          }
+          return notes;
+     });
+
+     /** Reasons the active wallet cannot perform the open operation, based on ledger data. */
+     readonly roleValidationErrors = computed(() => {
+          if (!this.nftDataReady()) return [];
+          const tab = this.nftCreateTransactionViewModelService.activeTab();
+          const wallet = this.walletAddress();
+          const ids = (this.nftCreateStoreService.nftId() || '').split(',').map((id: string) => id.trim()).filter(Boolean);
+
+          if (tab === 'updateNFTMetadata') {
+               if (this.mutableNfts().length === 0) {
+                    return [this.nftCreateStoreService.existingNfts().length === 0 ? 'This wallet holds no NFTs to update. Only the issuer or its authorized minter can change an NFT URI, and only when the NFT was minted as mutable.' : 'None of the NFTs held by this wallet is mutable, so none of them can be updated. Only an NFT minted with the Mutable flag can have its URI changed.'];
+               }
+               if (ids.length !== 1) return [];
+               const nft = this.findOwnedNft(ids[0]);
+               if (!nft) return [];
+               if (!this.isMutableNft(nft)) return ['This NFT is not mutable, so its URI cannot be changed. Only an NFT minted with the Mutable flag can be updated.'];
+               return [];
+          }
+
+          if (tab === 'burnNft') {
+               if (this.nftCreateStoreService.existingNfts().length === 0) {
+                    return ['This wallet holds no NFTs to burn. The current holder can always burn an NFT, and the issuer or its authorized minter can burn it when it was minted as burnable.'];
+               }
+               const notOwned = ids.filter((id: string) => /^[0-9A-Fa-f]{64}$/.test(id) && !this.findOwnedNft(id));
+               if (notOwned.length > 0) {
+                    return [`These NFTs are not held by this wallet: ${notOwned.join(', ')}. The holder can always burn an NFT. The issuer or its authorized minter can burn an NFT it does not hold only when it is burnable, and this form cannot name that holder.`];
+               }
+               return [];
+          }
+
+          return [];
+     });
+
+     readonly roleNotices = computed(() => {
+          if (!this.nftDataReady()) return [];
+          if (this.nftCreateTransactionViewModelService.activeTab() !== 'updateNFTMetadata') return [];
+          const ids = (this.nftCreateStoreService.nftId() || '').split(',').map((id: string) => id.trim()).filter(Boolean);
+          if (ids.length !== 1) return [];
+          const nft = this.findOwnedNft(ids[0]);
+          if (!nft || !this.isMutableNft(nft)) return [];
+          if (nft.Issuer && nft.Issuer !== 'N/A' && nft.Issuer !== this.walletAddress()) {
+               return ['This wallet holds this NFT but did not issue it. Only the issuer or its authorized minter can change the URI, so the update fails unless this wallet is the authorized minter.'];
+          }
+          return [];
+     });
+
+     readonly displayedValidationErrors = computed(() => [...new Set([...this.nftValidationErrors(), ...this.roleValidationErrors(), ...this.submissionErrors()])]);
      public lastIntendedDestination = signal<string>('');
      public resetTrigger = input<number>(0);
      nftSelected = output<any>();
@@ -106,10 +215,19 @@ export class CreateNftComponent extends WalletDestinationBase implements OnInit,
 
      public async openNftOperation(tab: string, nftId?: string): Promise<void> {
           if (!this.prepareNftTab(tab)) return;
+          this.submissionErrors.set([]);
+          this.nftValidationErrors.set([]);
           this.txUiService.clearTxResultsHash();
           this.txUiService.clearMessages();
           this.clearExecutionTime();
-          if (nftId) this.nftCreateStoreService.setField('nftId', nftId);
+          if (nftId) {
+               this.nftCreateStoreService.setField('nftId', nftId);
+               if (tab === 'updateNFTMetadata') {
+                    // Start from the NFT's current URI instead of the default mint URI.
+                    const nft = this.findOwnedNft(nftId);
+                    if (nft) this.nftCreateStoreService.setField('initialURI', nft.URI || '');
+               }
+          }
           this.openNftDrawer();
           if (this.hasWallets()) void this.getNFT();
      }
@@ -239,6 +357,10 @@ export class CreateNftComponent extends WalletDestinationBase implements OnInit,
           if (this.selectedDestinationAddress() === wallet.address) this.selectedDestinationAddress.set('');
           this.trustlineCurrencyService.refreshCurrentBalance();
           this.nftUtilService.resetFlags();
+          // NFTs selected for the previous wallet must not carry over to the new one.
+          this.nftCreateStoreService.setField('nftId', '');
+          this.nftCreateStoreService.setField('nftOwnerAddress', '');
+          this.submissionErrors.set([]);
           this.populateDefaultDateTime();
      }
 
@@ -261,6 +383,7 @@ export class CreateNftComponent extends WalletDestinationBase implements OnInit,
      private prepareNftTab(tab: string): boolean {
           if (!NFT_CREATE_TAB.includes(tab as any)) return false;
           this.nftCreateTransactionViewModelService.activeTab.set(tab as NftCreateActionTypes);
+          this.submissionErrors.set([]);
           this.clearInputFields();
           this.nftUtilService.resetFlags();
           return true;
@@ -304,13 +427,19 @@ export class CreateNftComponent extends WalletDestinationBase implements OnInit,
      async performAction(): Promise<void> {
           const currentTab = this.nftCreateTransactionViewModelService.activeTab();
           const wallet = this.currentWallet();
+          this.submissionErrors.set([]);
+
+          if (this.roleValidationErrors().length > 0) {
+               this.reportPageError(this.roleValidationErrors()[0]);
+               return;
+          }
 
           if (currentTab === 'burnNft' || currentTab === 'updateNFTMetadata') {
                const nftId = this.nftCreateStoreService.nftId();
                if (!nftId) {
                     // this.toastService.error('Please select a valid NFT ID', AppConstants.TOAST.ERROR);
-                    const errorMessage = `Please select a valid NFT ID.`;
-                    this.txUiService.reportValidationError(errorMessage);
+                    const errorMessage = currentTab === 'burnNft' ? 'Select the NFT to burn.' : 'Select the NFT to update.';
+                    this.reportPageError(errorMessage);
                     return;
                }
           }
@@ -341,22 +470,22 @@ export class CreateNftComponent extends WalletDestinationBase implements OnInit,
           } catch (err: any) {
                console.error('prepareTxEnvironment failed:', err);
                // this.toastService.error('Failed to prepare transaction environment', AppConstants.TOAST.ERROR);
-               const errorMessage = `Failed to prepare transaction environment.`;
-               this.txUiService.reportValidationError(errorMessage);
+               const errorMessage = err?.message ? `Failed to prepare transaction environment: ${err.message}` : `Failed to prepare transaction environment.`;
+               this.reportPageError(errorMessage);
                return;
           }
 
           if (currentTab === 'burnNft') {
                const validNFTs = this.nftUtilService.parseAndValidateNFTokenIDs(this.nftCreateStoreService.nftId());
                if (validNFTs.length === 0) {
-                    const errorMessage = `Please select a valid NFT ID.`;
-                    this.txUiService.reportValidationError(errorMessage);
+                    const errorMessage = `Select at least one NFT to burn. Each NFT Token ID must be a 64-character hexadecimal value.`;
+                    this.reportPageError(errorMessage);
                     // this.toastService.error('Please select a valid NFT ID', AppConstants.TOAST.ERROR);
                     return;
                }
                if (validNFTs.length > 8) {
                     const errorMessage = `A Batch can contain no more than 8 NFT burn transactions.`;
-                    this.txUiService.reportValidationError(errorMessage);
+                    this.reportPageError(errorMessage);
                     // this.toastService.error('A Batch can contain no more than 8 NFT burn transactions.', AppConstants.TOAST.ERROR);
                     return;
                }
@@ -397,16 +526,18 @@ export class CreateNftComponent extends WalletDestinationBase implements OnInit,
                     // this.toastService.error(error.message || 'Transaction failed', AppConstants.TOAST.ERROR);
                     // return;
                     const errorMessage = error.message || 'Unexpected error when submitting transaction.';
-                    this.txUiService.reportValidationError(errorMessage);
+                    this.reportPageError(errorMessage);
                     return;
                }
           });
 
           if (!txResult) {
-               this.toastService.error('Unexpected error when submitting transaction.', AppConstants.TOAST.ERROR);
+               this.reportPageError('Unexpected error when submitting transaction.');
                return;
           }
 
+          const completedResult = txResult as { success: boolean; error?: string };
+          if (!completedResult.success) this.submissionErrors.set([completedResult.error || 'The NFT transaction did not succeed.']);
           const txSucceeded = await this.handleTxResult(txResult, env.client, env.wallet, nftState.nftCreator, this.nftCreateStoreService.destination(), '', { includeNftObjects: true });
           if (txSucceeded) {
                const mintSimulation = currentTab === 'createNft' && !!txOptionsState?.isSimulateEnabled;
@@ -543,6 +674,8 @@ export class CreateNftComponent extends WalletDestinationBase implements OnInit,
           // Force reactivity by reading key signals
           const nftId = this.nftCreateStoreService.nftId() ?? '';
 
+          if (this.roleValidationErrors().length > 0) return false;
+
           switch (tab) {
                case 'createNft':
                     return this.canCreatNft();
@@ -571,14 +704,15 @@ export class CreateNftComponent extends WalletDestinationBase implements OnInit,
           const nftId = this.nftCreateStoreService.nftId() ?? '';
 
           if (!this.canPerformAction()) {
+               if (this.roleValidationErrors().length > 0) return this.roleValidationErrors()[0];
                if (tab === 'createNft') {
-                    return 'Please fill required fields (Taxon, URI, etc.)';
+                    return 'Enter a valid taxon. The URI, transfer fee, and minter must also be valid when provided.';
                }
                if (tab === 'updateNFTMetadata' || tab === 'burnNft') {
                     if (!nftId) {
-                         return 'Please select a valid NFT from the dropdown';
+                         return tab === 'updateNFTMetadata' ? 'Select the NFT to update.' : 'Select at least one NFT to burn.';
                     }
-                    return tab === 'updateNFTMetadata' ? 'Please select NFT to update metadata' : 'Please select NFT to burn';
+                    return tab === 'updateNFTMetadata' ? 'The selected NFT or the new URI is not valid.' : 'One or more selected NFT Token IDs are not valid.';
                }
                return 'Cannot perform this action';
           }
@@ -591,6 +725,7 @@ export class CreateNftComponent extends WalletDestinationBase implements OnInit,
      }
 
      clearFields() {
+          this.submissionErrors.set([]);
           this.nftCreateStoreService.resetNftFields();
           this.nftUtilService.resetFlags();
           this.selectedDestinationAddress.set('');

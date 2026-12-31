@@ -127,11 +127,12 @@ export class NftValidatorService {
      });
 
      getUriErrorMessage = computed(() => {
-          const fee = this.nftCreateStoreService.nfTokenMinterAddress();
-          if (fee === null || fee === undefined) return '';
-
-          if (this.uriValidatorService.hasNftCreateInvalidUri()) return 'Please enter a valid URI.';
-          return '';
+          // Report URI problems regardless of whether a minter address was entered.
+          if (!this.uriValidatorService.hasNftCreateInvalidUri()) return '';
+          const uri = this.nftCreateStoreService.initialURI()?.trim() ?? '';
+          const bytes = new TextEncoder().encode(uri).length;
+          if (bytes > 256) return 'URI cannot exceed 256 bytes.';
+          return 'Please enter a valid URI.';
      });
 
      isNftTokenIdValid = computed(() => {
@@ -243,11 +244,12 @@ export class NftValidatorService {
      }
 
      checkForTransferFeeAndTransferFlag = computed(() => {
+          // A transfer fee above 0 requires the Transferable flag. A transferable NFT may have a fee of 0.
           const transferFee = this.nftCreateStoreService.transferFee();
-          const hasTransferFee = transferFee && transferFee > 0;
+          const hasTransferFee = !!transferFee && transferFee > 0;
           const isTransferable = this.nftUtilService.nftFlags().transferableNft;
 
-          return hasTransferFee !== isTransferable;
+          return hasTransferFee && !isTransferable;
      });
 
      isNftSellExpirationValid = computed(() => {
@@ -314,8 +316,6 @@ export class NftValidatorService {
           const transferFee = this.nftCreateStoreService.transferFee();
           if (transferFee && transferFee > 0 && !this.nftUtilService.nftFlags().transferableNft) {
                errors.push('Transfer Fee requires "Transferable" to be enabled in the flags section.');
-          } else if (!transferFee && transferFee <= 0 && this.nftUtilService.nftFlags().transferableNft) {
-               errors.push('"Transferable" flag requires Transfer Fee to be valid.');
           }
 
           return errors;

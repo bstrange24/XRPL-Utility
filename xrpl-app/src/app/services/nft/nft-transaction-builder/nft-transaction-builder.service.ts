@@ -62,7 +62,8 @@ export class NftTransactionBuilderService {
                Fee: env.fee,
                LastLedgerSequence: env.ledgerInfo.lastIndex + AppConstants.LAST_LEDGER_ADD_TIME,
           };
-          if (nft.nftOwnerAddress) tx.Owner = nft.nftOwnerAddress;
+          // If Owner equals the sender, the field should be omitted.
+          if (nft.nftOwnerAddress && nft.nftOwnerAddress !== wallet.classicAddress) tx.Owner = nft.nftOwnerAddress;
           if (nft.initialURI) tx.URI = xrpl.convertStringToHex(nft.initialURI);
           return tx;
      }
