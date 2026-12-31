@@ -101,10 +101,10 @@ export class WalletGeneratorService {
      private async deriveViaApi(type: WalletImportType, value: string | string[], algorithm: string) {
           switch (type) {
                case 'familySeed':
-                    return this.httpGet<any>(`/api/derive/familySeed?familySeed=${encodeURIComponent(value as string)}&algorithm=${algorithm}`);
+                    return this.httpPost<any>('/api/derive/familySeed', { familySeed: value, algorithm });
 
                case 'mnemonic':
-                    return this.httpGet<any>(`/api/derive/mnemonic?mnemonic=${encodeURIComponent(value as string)}&algorithm=${algorithm}`);
+                    return this.httpPost<any>('/api/derive/mnemonic', { mnemonic: value, algorithm });
 
                case 'secretNumbers':
                     return this.httpPost<any>(`/api/derive/secretNumbers`, {
@@ -114,14 +114,6 @@ export class WalletGeneratorService {
 
                default:
                     throw new Error('Unsupported import type');
-          }
-     }
-
-     private async httpGet<T>(url: string): Promise<T> {
-          try {
-               return await firstValueFrom(this.http.get<T>(url));
-          } catch (err: any) {
-               throw new Error(err?.error?.error || err.message);
           }
      }
 

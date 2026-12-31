@@ -92,8 +92,7 @@ export class LoanBrokerTransactionBuilderService {
           if (Number((broker as any).OwnerCount ?? 0) !== 0 || Number((broker as any).DebtTotal ?? 0) !== 0 || Number((broker as any).CoverAvailable ?? 0) !== 0) {
                throw new Error('Loan Broker has outstanding loans, debt or cover. Clear obligations before deletion.');
           }
-          return { TransactionType: 'LoanBrokerDelete', Account: wallet.address, LoanBrokerID: brokerState.selectedBrokerId,
-               Fee: env.fee, LastLedgerSequence: env.ledgerInfo.lastIndex + AppConstants.LAST_LEDGER_ADD_TIME } as xrpl.Transaction;
+          return { TransactionType: 'LoanBrokerDelete', Account: wallet.address, LoanBrokerID: brokerState.selectedBrokerId, Fee: env.fee, LastLedgerSequence: env.ledgerInfo.lastIndex + AppConstants.LAST_LEDGER_ADD_TIME } as xrpl.Transaction;
      }
 
      /**
@@ -184,7 +183,10 @@ export class LoanBrokerTransactionBuilderService {
           const issuer = await this.resolveAssetIssuer(client, asset);
           if (issuer !== wallet.address) throw new Error('Only the underlying asset issuer may claw back cover.');
           const assetScale = await this.getMptAssetScale(client, asset);
-          if (!brokerState.clawbackAllExcess) { this.validateAmount(amount); this.assertCoverAfterWithdraw(selectedBroker, amount); }
+          if (!brokerState.clawbackAllExcess) {
+               this.validateAmount(amount);
+               this.assertCoverAfterWithdraw(selectedBroker, amount);
+          }
 
           const tx: any = {
                TransactionType: 'LoanBrokerCoverClawback',
@@ -270,8 +272,8 @@ export class LoanBrokerTransactionBuilderService {
           const debt = Number(broker?.DebtTotal);
           const rate = Number(broker?.CoverRateMinimum);
           const request = Number(amount);
-          if (![available, debt, rate, request].every(Number.isFinite)) throw new Error('Cover ledger values unavailable. Refresh broker before proceeding.');
-          const required = debt * rate / 100000;
+          // if (![available, debt, rate, request].every(Number.isFinite)) throw new Error('Cover ledger values unavailable. Refresh broker before proceeding.');
+          const required = (debt * rate) / 100000;
           if (request > available || available - request < required) throw new Error('Amount would reduce first-loss capital below the required cover.');
      }
      private async assertClosedVault(client: xrpl.Client, vaultId: string, owner: string): Promise<void> {

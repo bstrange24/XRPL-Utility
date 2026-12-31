@@ -1,0 +1,107 @@
+diff --git a/xrpl-app/api/derive/familySeed.ts b/xrpl-app/api/derive/familySeed.ts
+index ef9e468..314eecc 100644
+--- a/xrpl-app/api/derive/familySeed.ts
++++ b/xrpl-app/api/derive/familySeed.ts
+@@ -4,15 +4,14 @@ export default async function handler(req: any, res: any) {
+      console.log('VERCEL NODE VERSION:', process.version);
+      console.log('VERCEL NODE EXECUTABLE:', process.execPath);
+ 
+-     if (req.method !== 'GET') {
++     if (req.method !== 'POST') {
+           return res.status(405).json({ error: 'Method not allowed' });
+      }
+ 
+-     console.log('Received body:', req.body); // Add this for Vercel logs
+ 
+      try {
+-          const familySeed = req.query.familySeed as string;
+-          const algorithm = (req.query.algorithm as string) || 'ed25519';
++          res.setHeader('Cache-Control', 'no-store');
++          const { familySeed, algorithm = 'ed25519' } = req.body || {};
+ 
+           if (!familySeed) {
+                return res.status(400).json({ error: 'familySeed is required' });
+diff --git a/xrpl-app/api/derive/mnemonic.ts b/xrpl-app/api/derive/mnemonic.ts
+index fce38cd..d49d83b 100644
+--- a/xrpl-app/api/derive/mnemonic.ts
++++ b/xrpl-app/api/derive/mnemonic.ts
+@@ -4,14 +4,14 @@ export default async function handler(req: any, res: any) {
+      console.log('VERCEL NODE VERSION:', process.version);
+      console.log('VERCEL NODE EXECUTABLE:', process.execPath);
+ 
+-     if (req.method !== 'GET') {
++     if (req.method !== 'POST') {
+           return res.status(405).json({ error: 'Method not allowed' });
+      }
+ 
+-     console.log('Received body:', req.body); // Add this for Vercel logs
+ 
+      try {
+-          const mnemonic = req.query.mnemonic as string;
++          res.setHeader('Cache-Control', 'no-store');
++          const { mnemonic } = req.body || {};
+ 
+           if (!mnemonic) {
+                return res.status(400).json({ error: 'mnemonic is required' });
+diff --git a/xrpl-app/proxy-server.js b/xrpl-app/proxy-server.js
+index 4232516..52e41db 100644
+--- a/xrpl-app/proxy-server.js
++++ b/xrpl-app/proxy-server.js
+@@ -68,9 +68,10 @@ app.post('/api/create-wallet/familySeed', async (req, res) => {
+ });
+ 
+ // Derive wallet created from a family seed
+-app.get('/api/derive/familySeed', async (req, res) => {
++app.post('/api/derive/familySeed', async (req, res) => {
+      try {
+-          const { familySeed, algorithm } = req.query;
++          res.setHeader('Cache-Control', 'no-store');
++          const { familySeed, algorithm } = req.body || {};
+ 
+           if (!familySeed) {
+                return res.status(400).json({ error: 'Seed is required' });
+@@ -176,9 +177,10 @@ app.post('/api/create-wallet/mnemonic', async (req, res) => {
+ });
+ 
+ // Get wallet created from a mnemonic
+-app.get('/api/derive/mnemonic', async (req, res) => {
++app.post('/api/derive/mnemonic', async (req, res) => {
+      try {
+-          const { mnemonic, algorithm } = req.query;
++          res.setHeader('Cache-Control', 'no-store');
++          const { mnemonic, algorithm } = req.body || {};
+ 
+           if (!mnemonic) {
+                return res.status(400).json({ error: 'Mnemonic is required' });
+diff --git a/xrpl-app/src/app/services/wallets/generator/wallet-generator.service.ts b/xrpl-app/src/app/services/wallets/generator/wallet-generator.service.ts
+index 0e8398a..d839c29 100644
+--- a/xrpl-app/src/app/services/wallets/generator/wallet-generator.service.ts
++++ b/xrpl-app/src/app/services/wallets/generator/wallet-generator.service.ts
+@@ -101,10 +101,10 @@ export class WalletGeneratorService {
+      private async deriveViaApi(type: WalletImportType, value: string | string[], algorithm: string) {
+           switch (type) {
+                case 'familySeed':
+-                    return this.httpGet<any>(`/api/derive/familySeed?familySeed=${encodeURIComponent(value as string)}&algorithm=${algorithm}`);
++                    return this.httpPost<any>('/api/derive/familySeed', { familySeed: value, algorithm });
+ 
+                case 'mnemonic':
+-                    return this.httpGet<any>(`/api/derive/mnemonic?mnemonic=${encodeURIComponent(value as string)}&algorithm=${algorithm}`);
++                    return this.httpPost<any>('/api/derive/mnemonic', { mnemonic: value, algorithm });
+ 
+                case 'secretNumbers':
+                     return this.httpPost<any>(`/api/derive/secretNumbers`, {
+@@ -117,14 +117,6 @@ export class WalletGeneratorService {
+           }
+      }
+ 
+-     private async httpGet<T>(url: string): Promise<T> {
+-          try {
+-               return await firstValueFrom(this.http.get<T>(url));
+-          } catch (err: any) {
+-               throw new Error(err?.error?.error || err.message);
+-          }
+-     }
+-
+      private async httpPost<T>(url: string, body: any): Promise<T> {
+           try {
+                return await firstValueFrom(this.http.post<T>(url, body));

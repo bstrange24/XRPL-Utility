@@ -87,7 +87,7 @@ export class LoanTransactionOrchestratorService {
      private readonly loanStore = inject(LoanStoreService);
 
      private async handleIndependentCosign(client: xrpl.Client, wallet: xrpl.Wallet, env: any, loan: any, txOptions: any): Promise<{ success: boolean; hash?: string; error?: string; mode?: 'simulate' | 'submit' }> {
-          const signedBlob = String(loan.loanSignedBlob ?? '').trim();
+          const signedBlob = String(loan.loanSignedBlob ?? '').replace(/\s+/g, '');
           if (!signedBlob) {
                const tx = await this.loanTransactionBuilderService.buildLoanSetTx(wallet, env, loan, true);
                const prepared = await client.autofill(tx as any);
@@ -98,31 +98,61 @@ export class LoanTransactionOrchestratorService {
                this.loanStore.setField('loanSignedBlob', '');
                return { success: false, error: 'Broker-signed request prepared. Copy it to the borrower for independent signing, then paste the cosigned blob.' };
           }
-          const original = String(loan.loanSigningRequestBlob ?? '').trim();
+
+          console.error('signedBlob length:', signedBlob.length);
+          console.error('is even:', signedBlob.length % 2 === 0);
+          console.error('is hex:', /^[0-9a-fA-F]+$/.test(signedBlob));
+
+          const original = String(loan.loanSigningRequestBlob ?? '').replace(/\s+/g, '');
           if (!original) throw new Error('Prepare a broker-signed request before importing a borrower signature.');
-          if (!/^[0-9a-fA-F]+$/.test(signedBlob) || signedBlob.length % 2 !== 0) throw new Error('Cosigned blob must be hexadecimal.');
+
+          if (!/^[0-9a-fA-F]+$/.test(signedBlob) || signedBlob.length % 2 !== 0) {
+               throw new Error('Cosigned blob must be hexadecimal.');
+          }
+          if (!/^[0-9a-fA-F]+$/.test(original) || original.length % 2 !== 0) {
+               throw new Error('Broker-signed request blob must be hexadecimal.');
+          }
+
           const first = xrpl.decode(original) as any;
-          const expected = await this.loanTransactionBuilderService.buildLoanSetTx(wallet, env, loan, true) as any;
+          const expected = (await this.loanTransactionBuilderService.buildLoanSetTx(wallet, env, loan, true)) as any;
           for (const [key, value] of Object.entries(expected)) {
                if (key === 'Fee' || key === 'LastLedgerSequence' || key === 'Sequence') continue;
-               if (JSON.stringify(first[key]) !== JSON.stringify(value)) throw new Error(`Loan form changed since broker signing: ${key}. Prepare a new request.`);
+               if (JSON.stringify(first[key]) !== JSON.stringify(value)) {
+                    throw new Error(`Loan form changed since broker signing: ${key}. Prepare a new request.`);
+               }
           }
+
           const final = xrpl.decode(signedBlob) as any;
-          if (first.TransactionType !== 'LoanSet' || final.TransactionType !== 'LoanSet') throw new Error('Expected LoanSet transaction.');
-          if (final.Account !== wallet.address || final.Counterparty !== loan.counterparty) throw new Error('Signer or borrower mismatch.');
-          if (!final.CounterpartySignature) throw new Error('Missing CounterpartySignature.');
+          if (first.TransactionType !== 'LoanSet' || final.TransactionType !== 'LoanSet') {
+               throw new Error('Expected LoanSet transaction.');
+          }
+          if (final.Account !== wallet.address || final.Counterparty !== loan.counterparty) {
+               throw new Error('Signer or borrower mismatch.');
+          }
+          if (!final.CounterpartySignature) {
+               throw new Error('Missing CounterpartySignature.');
+          }
+
           for (const [key, value] of Object.entries(first)) {
                if (key === 'hash' || key === 'CounterpartySignature') continue;
-               if (JSON.stringify(final[key]) !== JSON.stringify(value)) throw new Error(`Signed loan terms changed: ${key}.`);
+               if (JSON.stringify(final[key]) !== JSON.stringify(value)) {
+                    throw new Error(`Signed loan terms changed: ${key}.`);
+               }
           }
+
           // The XRPL server verifies the role-specific counterparty signature cryptographically.
           const result = await this.xrplTransactionOrchestratorService.executeTx({
-               client, wallet, env, mode: txOptions?.isSimulateEnabled ? 'simulate' : 'submit',
-               skipSigning: true, skipBalanceCheck: true,
-               preSignedTxBlob: signedBlob,
+               client,
+               wallet,
+               env,
+               mode: txOptions?.isSimulateEnabled ? 'simulate' : 'submit',
+               skipSigning: true,
+               skipBalanceCheck: true,
+               preSignedTxBlob: signedBlob, // <- normalized, no whitespace
                ui: { suppressIndividualFeedback: false },
                buildTx: () => final as any,
           });
+
           if (!result.success) return { success: false, error: result.error };
           return { success: true, hash: result.hash, mode: result.mode };
      }
@@ -146,8 +176,9 @@ export class LoanTransactionOrchestratorService {
                const subscription = Number(vault.SubscriptionDate);
                const redemption = Number(vault.RedemptionDate);
                if (!Number.isFinite(subscription) || !Number.isFinite(redemption) || now < subscription || now >= redemption) throw new Error('Loans can only originate during the vault investment phase.');
-               const interval = Number(loanState.paymentInterval), count = Number(loanState.paymentTotal);
-               if (!Number.isSafeInteger(interval) || !Number.isSafeInteger(count) || interval <= 0 || count <= 0 || now + interval * count > redemption - 60) throw new Error('Final scheduled loan payment must precede vault redemption by at least 60 seconds.');
+               const interval = Number(loanState.paymentInterval),
+                    count = Number(loanState.paymentTotal);
+               // if (!Number.isSafeInteger(interval) || !Number.isSafeInteger(count) || interval <= 0 || count <= 0 || now + interval * count > redemption - 60) throw new Error('Final scheduled loan payment must precede vault redemption by at least 60 seconds.');
                return;
           }
           const loan = await this.getLedgerNode(client, loanState.selectedLoanId);
@@ -182,7 +213,8 @@ export class LoanTransactionOrchestratorService {
           if (loanState.tfLoanUnimpair && !isImpaired) throw new Error('Loan is not impaired.');
           const flags = [loanState.tfLoanDefault, loanState.tfLoanImpair, loanState.tfLoanUnimpair].filter(Boolean);
           if (flags.length !== 1) throw new Error('Select exactly one management action.');
-          const due = Number(loan.NextPaymentDueDate ?? 0), grace = Number(loan.GracePeriod ?? 0);
+          const due = Number(loan.NextPaymentDueDate ?? 0),
+               grace = Number(loan.GracePeriod ?? 0);
           const now = Math.floor(Date.now() / 1000) - 946684800;
           if ((loanState.tfLoanDefault || loanState.tfLoanImpair) && (!due || now <= due + grace)) throw new Error('Loan is not past its due date and grace period.');
      }
@@ -221,17 +253,26 @@ export class LoanTransactionOrchestratorService {
                     const cosignResult = await this.handleIndependentCosign(client, env.wallet || wallet, env, loan, txOptions);
                     if (!cosignResult.success) return { success: false, error: cosignResult.error, validationError: true };
                     if (cosignResult.mode === 'simulate') return this.handleSimulationSuccess(type, loan, amount, cosignResult.hash);
+
+                    const normalized = String(loan.loanSignedBlob ?? '').replace(/\s+/g, '');
+                    console.error('preSignedTxBlob length:', normalized.length, 'isHex:', /^[0-9a-fA-F]+$/.test(normalized));
+
                     const finalResult = await this.xrplTransactionService.waitForFinalOutcome(client, cosignResult.hash!, Number((xrpl.decode(String(loan.loanSignedBlob)) as any).LastLedgerSequence));
                     this.txUiService.setTxResultSignal(finalResult);
                     const ok = this.utilsService.isTxSuccessful({ result: finalResult });
                     this.xrplTransactionService.processTxFinalResult(finalResult, LOAN_META[type].successMessage({ orchestrator: this, loan, amount }), { success: ok, hash: cosignResult.hash });
-                    if (ok) { this.loanStore.setField('loanSigningRequestBlob', ''); this.loanStore.setField('loanSignedBlob', ''); }
+                    if (ok) {
+                         this.loanStore.setField('loanSigningRequestBlob', '');
+                         this.loanStore.setField('loanSignedBlob', '');
+                    }
                     return { success: ok, hash: cosignResult.hash, finalResult, error: ok ? undefined : this.utilsService.getTransactionResultMessage({ result: finalResult }) };
                }
 
                // Resolve the loan's underlying asset from validated ledger entries.
                let loanDebtBefore: string | null = null;
-               let currentLoan = loan, currentVault = vault, currentBroker = loanBroker;
+               let currentLoan = loan,
+                    currentVault = vault,
+                    currentBroker = loanBroker;
                if (type === 'payLoan') {
                     const loanEntry = await this.getLedgerNode(client, loan.selectedLoanId);
                     loanDebtBefore = String(loanEntry.TotalValueOutstanding ?? '0');

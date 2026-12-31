@@ -6,27 +6,59 @@
                     Loan Details
                </h4>
 
-               <div class="side-by-side-fields">
-                    <!-- Loan Broker ID -->
-                    <div class="space-y-2">
-                         <div>
-                              <div class="field-label">
-                                   <label for="loanBrokerId" class="label-primary">Loan Broker ID <span class="text-red-500">*</span></label>
-                              </div>
+               <!-- Loan Broker ID -->
+               <div class="space-y-2">
+                    <div>
+                         <div class="field-label">
+                              <label for="loanBrokerId" class="label-primary">Loan Broker ID <span class="text-red-500">*</span></label>
+                         </div>
 
-                              <div class="paragraph-helper">
-                                   <p class="text-secondary">Select a Loan Broker associated with the loan.</p>
-                                   <button type="button" (click)="toggleBrokerIdHelper()" class="text-gray-400 hover:text-gray-600 pb-2">
-                                        <ng-icon name="heroInformationCircle" size="14" />
-                                   </button>
-                              </div>
+                         <div class="paragraph-helper">
+                              <p class="text-secondary">Select a Loan Broker associated with the loan.</p>
+                              <button type="button" (click)="toggleBrokerIdHelper()" class="text-gray-400 hover:text-gray-600 pb-2">
+                                   <ng-icon name="heroInformationCircle" size="14" />
+                              </button>
+                         </div>
 
-                              <div class="relative">
-                                   <app-select-search-dropdown [items]="brokerItems()" [value]="selectedBrokerItem()" [optionCardMode]="true" [showShortAddress]="false" (searchQueryChange)="handleBrokerSearchQueryChange($event)" (valueChange)="onBrokerSelected($event)" (isValid)="onBrokerSearchValidationChange($event)" placeholder="Search for a Loan Broker..." emptyMessage="No Loan Brokers available. Create a Loan Broker first." />
-                              </div>
+                         <div class="relative">
+                              <app-select-search-dropdown [items]="brokerItems()" [value]="selectedBrokerItem()" [optionCardMode]="true" [showShortAddress]="false" (searchQueryChange)="handleBrokerSearchQueryChange($event)" (valueChange)="onBrokerSelected($event)" (isValid)="onBrokerSearchValidationChange($event)" placeholder="Search for a Loan Broker..." emptyMessage="No Loan Brokers available. Create a Loan Broker first." />
                          </div>
                     </div>
+               </div>
 
+               <!-- Manual entry option -->
+               @if (!selectedBrokerItem() || manualBrokerEntry()) {
+               <div class="space-y-2">
+                    <div>
+                         <div class="field-label">
+                              <label for="principalRequestedXrp" class="label-primary">Manual Broker ID <span class="text-red-500">*</span></label>
+                         </div>
+
+                         <div class="paragraph-helper">
+                              <p class="text-secondary">Or enter Broker ID manually.</p>
+                              <button type="button" (click)="toggleBrokerIdHelper()" class="text-gray-400 hover:text-gray-600 pb-2">
+                                   <ng-icon name="heroInformationCircle" size="14" />
+                              </button>
+                         </div>
+
+                         <div class="relative">
+                              <input type="text" class="input-base-with-validation font-mono text-sm" app-focus-border [isValid]="isBrokerIdValid() && loanBrokerId.length > 0" [isInvalid]="isBrokerIdInvalid() && loanBrokerId.length > 0" [ngModel]="loanBrokerId" (ngModelChange)="onManualLoanBrokerIdChange($event)" placeholder="64-character hex string" />
+                              <app-input-icons [isValid]="isBrokerIdValid() && loanBrokerId.length > 0" [isInvalid]="isBrokerIdInvalid() && loanBrokerId.length > 0" [showClear]="!!loanBrokerId" (clear)="onManualLoanBrokerIdChange('')" />
+                         </div>
+
+                         @if (loanBrokerId && loanBrokerId.length > 0) {
+                         <div class="mt-2">
+                              <p class="text-xs" [class.text-green-600]="isBrokerIdValid()" [class.text-red-600]="isBrokerIdInvalid()">{{ isBrokerIdValid() ? 'Valid Loan Broker ID' : 'Must be 64-character hex string' }}</p>
+                              <p class="text-xs text-gray-500">Length: {{ loanBrokerId.length }} / 64 characters</p>
+                         </div>
+                         }
+
+                         <app-field-helper title="Loan Broker ID" [items]="brokerIdHelperItems" [show]="showBrokerIdHelper" />
+                    </div>
+               </div>
+               }
+
+               <div class="side-by-side-fields">
                     <!-- Principal Requested -->
                     <div class="space-y-2">
                          <div>
@@ -69,40 +101,6 @@
                          </div>
                     </div>
 
-                    <!-- Manual entry option -->
-                    @if (!selectedBrokerItem() || manualBrokerEntry()) {
-                    <div class="space-y-2">
-                         <div>
-                              <div class="field-label">
-                                   <label for="principalRequestedXrp" class="label-primary">Manual Broker ID <span class="text-red-500">*</span></label>
-                              </div>
-
-                              <div class="paragraph-helper">
-                                   <p class="text-secondary">Or enter Broker ID manually.</p>
-                                   <button type="button" (click)="toggleBrokerIdHelper()" class="text-gray-400 hover:text-gray-600 pb-2">
-                                        <ng-icon name="heroInformationCircle" size="14" />
-                                   </button>
-                              </div>
-
-                              <div class="relative">
-                                   <input type="text" class="input-base-with-validation font-mono text-sm" app-focus-border [isValid]="isBrokerIdValid() && loanBrokerId.length > 0" [isInvalid]="isBrokerIdInvalid() && loanBrokerId.length > 0" [ngModel]="loanBrokerId" (ngModelChange)="onManualLoanBrokerIdChange($event)" placeholder="64-character hex string" />
-                                   <app-input-icons [isValid]="isBrokerIdValid() && loanBrokerId.length > 0" [isInvalid]="isBrokerIdInvalid() && loanBrokerId.length > 0" [showClear]="!!loanBrokerId" (clear)="onManualLoanBrokerIdChange('')" />
-                              </div>
-
-                              @if (loanBrokerId && loanBrokerId.length > 0) {
-                              <div class="mt-2">
-                                   <p class="text-xs" [class.text-green-600]="isBrokerIdValid()" [class.text-red-600]="isBrokerIdInvalid()">{{ isBrokerIdValid() ? 'Valid Loan Broker ID' : 'Must be 64-character hex string' }}</p>
-                                   <p class="text-xs text-gray-500">Length: {{ loanBrokerId.length }} / 64 characters</p>
-                              </div>
-                              }
-
-                              <app-field-helper title="Loan Broker ID" [items]="brokerIdHelperItems" [show]="showBrokerIdHelper" />
-                         </div>
-                    </div>
-                    }
-               </div>
-
-               <div class="side-by-side-fields">
                     <!-- Counterparty -->
                     <div class="space-y-2">
                          <div>
@@ -140,19 +138,22 @@
                               <app-field-helper title="Counterparty" [items]="counterpartyHelperItems" [show]="showCounterpartyHelper" />
                          </div>
                     </div>
-
-                    <!-- Two-party signing handoff: no borrower secret is collected. -->
-                    <section class="card-base space-y-3" aria-label="Loan signing handoff">
-                         <h4 class="font-semibold">Borrower signing handoff</h4>
-                         <p class="text-sm">Review the Loan terms and submit once to prepare the broker-signed transaction. Copy the request to the borrower, who signs it in their own trusted XRPL signer. Paste the resulting fully signed transaction below and review again to submit. Never share a wallet seed.</p>
-                         @if (loanSigningRequestBlob) {
-                              <label class="label-primary" for="loan-signing-request">Broker-signed request (copy only)</label>
-                              <textarea id="loan-signing-request" class="input-base font-mono text-xs w-full" rows="4" [value]="loanSigningRequestBlob" readonly></textarea>
-                         }
-                         <label class="label-primary" for="loan-signed-blob">Borrower-cosigned transaction blob</label>
-                         <textarea id="loan-signed-blob" class="input-base font-mono text-xs w-full" rows="4" [ngModel]="loanSignedBlob" (ngModelChange)="loanSignedBlob = $event" placeholder="Paste the fully signed hexadecimal transaction blob"></textarea>
-                    </section>
                </div>
+
+               <!-- <div class="side-by-side-fields"> -->
+               <!-- Two-party signing handoff: no borrower secret is collected. -->
+               <section class="card-base space-y-3" aria-label="Loan signing handoff">
+                    <h4 class="font-semibold">Borrower signing handoff</h4>
+                    <p class="text-sm">Review the Loan terms and submit once to prepare the broker-signed transaction. Copy the request to the borrower, who signs it in their own trusted XRPL signer. Paste the resulting fully signed transaction below and review again to submit. Never share a wallet seed.</p>
+                    @if (loanSigningRequestBlob) {
+                    <label class="label-primary" for="loan-signing-request">Broker-signed request (copy only)</label>
+                    <textarea id="loan-signing-request" class="input-base font-mono text-xs w-full" rows="4" [value]="loanSigningRequestBlob" readonly></textarea>
+                    }
+                    <label class="label-primary" for="loan-signed-blob">Borrower-cosigned transaction blob</label>
+                    <textarea id="loan-signed-blob" class="input-base font-mono text-xs w-full" rows="4" [ngModel]="loanSignedBlob" (ngModelChange)="loanSignedBlob = $event" placeholder="Paste the fully signed hexadecimal transaction blob"></textarea>
+               </section>
+               <!-- </div> -->
+
                <!-- In loan-set.component.html -->
                @if (loanStoreService.counterparty()) {
                <div class="rounded-2xl bg-yellow-50 p-4 border border-yellow-200">

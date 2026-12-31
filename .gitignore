@@ -18,3 +18,4 @@ mobile-popups-dark-final.png
 setup_scripts/Export-Vault.ps1
 setup_scripts/vault-source.txt
 xrpl-app/selected-wallet-page-load.patch
+xrpl-app/freeze-startup.patch

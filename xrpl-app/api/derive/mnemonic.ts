@@ -4,14 +4,14 @@ export default async function handler(req: any, res: any) {
      console.log('VERCEL NODE VERSION:', process.version);
      console.log('VERCEL NODE EXECUTABLE:', process.execPath);
 
-     if (req.method !== 'GET') {
+     if (req.method !== 'POST') {
           return res.status(405).json({ error: 'Method not allowed' });
      }
 
-     console.log('Received body:', req.body); // Add this for Vercel logs
 
      try {
-          const mnemonic = req.query.mnemonic as string;
+          res.setHeader('Cache-Control', 'no-store');
+          const { mnemonic } = req.body || {};
 
           if (!mnemonic) {
                return res.status(400).json({ error: 'mnemonic is required' });

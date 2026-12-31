@@ -29,7 +29,9 @@ import { WalletsUtilService } from '../../../../services/wallets/wallets-util/wa
      changeDetection: ChangeDetectionStrategy.OnPush,
 })
 export class LoanPayComponent {
-     get lastLoanPaymentSummary(): string { return this.loanStoreService.lastLoanPaymentSummary(); }
+     get lastLoanPaymentSummary(): string {
+          return this.loanStoreService.lastLoanPaymentSummary();
+     }
      public readonly loanStoreService = inject(LoanStoreService);
      public readonly loanUtilService = inject(LoanUtilService);
      public readonly loanViewModelService = inject(LoanViewModelService);

@@ -1,7 +1,7 @@
 <div class="card-section card-section--divided">
      <!-- Loan Payment Form -->
      @if (lastLoanPaymentSummary) {
-          <div class="rounded-xl border border-blue-200 bg-blue-50 p-3 text-sm text-blue-900" role="status">{{ lastLoanPaymentSummary }}</div>
+     <div class="rounded-xl border border-blue-200 bg-blue-50 p-3 text-sm text-blue-900" role="status">{{ lastLoanPaymentSummary }}</div>
      }
      <div class="stack">
           <h4 class="section-heading">
@@ -30,7 +30,7 @@
 
           <!-- Current Loan Details -->
           @if (selectedLoanItem() && loanStoreService.selectedLoanId()) {
-          <div class="rounded-2xl bg-gray-50 p-4 border border-gray-200">
+          <div class="selected-option-card rounded-2xl bg-gray-50 p-4 border border-gray-200">
                <h5 class="text-sm font-semibold text-gray-700 mb-3">Loan Details</h5>
                <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
                     <div>

@@ -68,9 +68,10 @@ app.post('/api/create-wallet/familySeed', async (req, res) => {
 });
 
 // Derive wallet created from a family seed
-app.get('/api/derive/familySeed', async (req, res) => {
+app.post('/api/derive/familySeed', async (req, res) => {
      try {
-          const { familySeed, algorithm } = req.query;
+          res.setHeader('Cache-Control', 'no-store');
+          const { familySeed, algorithm } = req.body || {};
 
           if (!familySeed) {
                return res.status(400).json({ error: 'Seed is required' });
@@ -176,9 +177,10 @@ app.post('/api/create-wallet/mnemonic', async (req, res) => {
 });
 
 // Get wallet created from a mnemonic
-app.get('/api/derive/mnemonic', async (req, res) => {
+app.post('/api/derive/mnemonic', async (req, res) => {
      try {
-          const { mnemonic, algorithm } = req.query;
+          res.setHeader('Cache-Control', 'no-store');
+          const { mnemonic, algorithm } = req.body || {};
 
           if (!mnemonic) {
                return res.status(400).json({ error: 'Mnemonic is required' });
