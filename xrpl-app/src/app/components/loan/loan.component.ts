@@ -142,7 +142,97 @@ export class LoanComponent extends WalletDestinationBase implements OnInit, OnDe
      readonly loanValidationErrors = signal<string[]>([]);
 
      readonly submissionErrors = signal<string[]>([]);
-     readonly displayedLoanValidationErrors = computed(() => [...new Set([...this.loanValidationErrors(), ...this.submissionErrors()])]);
+     readonly displayedLoanValidationErrors = computed(() => [...new Set([...this.loanValidationErrors(), ...this.roleValidationErrors(), ...this.submissionErrors()])]);
+
+     // Role of the selected wallet, derived from the selected wallet and the ledger objects.
+     private selectedWalletAddress(): string {
+          return this.walletManagerService.getSelectedWallet()?.classicAddress || this.currentAddress() || '';
+     }
+
+     private brokerIdOf(broker: any): string {
+          return String(broker?.LoanBrokerID || broker?.index || broker?.id || '');
+     }
+
+     private findBroker(brokerId: string | null | undefined): any | null {
+          if (!brokerId) return null;
+          return this.loanBrokerStoreService.existingBrokers().find((broker: any) => [broker.id, broker.index, broker.LoanBrokerID].some(id => id && String(id) === String(brokerId))) ?? null;
+     }
+
+     /** Loan Brokers owned by the selected wallet. */
+     readonly ownedBrokers = computed(() => {
+          const address = this.walletManagerService.getSelectedWallet()?.classicAddress || this.currentWallet()?.address || '';
+          if (!address) return [];
+          return this.loanBrokerStoreService.existingBrokers().filter((broker: any) => broker?.Owner === address && broker?.isParticipating !== true);
+     });
+
+     readonly isBrokerOwner = computed(() => this.ownedBrokers().length > 0);
+
+     isLoanBorrower(loan: any): boolean {
+          const address = this.selectedWalletAddress();
+          return !!address && !!loan?.Borrower && loan.Borrower === address;
+     }
+
+     isLoanBrokerOwner(loan: any): boolean {
+          const address = this.selectedWalletAddress();
+          if (!address || !loan?.LoanBrokerID) return false;
+          const broker = this.findBroker(loan.LoanBrokerID);
+          if (broker?.Owner) return broker.Owner === address;
+          // Broker not loaded yet: a loan that is not the wallet's own and was loaded through one of its brokers.
+          return loan.loadedForBrokerOwner === true;
+     }
+
+     loanHasOutstandingObligations(loan: any): boolean {
+          if (!loan) return false;
+          return Number(loan.PrincipalOutstanding ?? 0) !== 0 || Number(loan.TotalValueOutstanding ?? 0) !== 0 || Number(loan.PaymentRemaining ?? 0) > 0;
+     }
+
+     canPayLoanCard(loan: any): boolean {
+          return this.isLoanBorrower(loan);
+     }
+
+     canManageLoanCard(loan: any): boolean {
+          return this.isLoanBrokerOwner(loan);
+     }
+
+     canDeleteLoanCard(loan: any): boolean {
+          return (this.isLoanBorrower(loan) || this.isLoanBrokerOwner(loan)) && !this.loanHasOutstandingObligations(loan);
+     }
+
+     readonly canPayAnyLoan = computed(() => this.loanStoreService.existingLoans().some((loan: any) => this.isLoanBorrower(loan)));
+     readonly canDeleteAnyLoan = computed(() => this.loanStoreService.existingLoans().some((loan: any) => this.canDeleteLoanCard(loan)));
+
+     readonly roleValidationErrors = computed(() => {
+          const tab = this.loanViewModelService.activeTab();
+          const address = this.walletManagerService.getSelectedWallet()?.classicAddress || this.currentWallet()?.address || '';
+          if (!address) return [] as string[];
+          const errors: string[] = [];
+
+          if (tab === 'createLoan') {
+               const brokerId = this.loanStoreService.loanBrokerId();
+               const broker = this.findBroker(brokerId);
+               if (broker?.Owner && broker.Owner !== address) {
+                    errors.push('Only the Loan Broker owner can create a loan for this Loan Broker. Select the Loan Broker owner wallet.');
+               } else if (!brokerId && !this.isBrokerOwner()) {
+                    errors.push('Only a Loan Broker owner can create a loan. Select a wallet that owns a Loan Broker.');
+               }
+               return errors;
+          }
+
+          const loanId = this.loanStoreService.selectedLoanId();
+          const loan: any = loanId ? this.loanUtilService.getLoanById(this.loanStoreService.existingLoans(), loanId) : null;
+          if (!loan) return errors;
+          const borrower = this.isLoanBorrower(loan);
+          const brokerOwner = this.isLoanBrokerOwner(loan);
+
+          if (tab === 'payLoan' && !borrower) {
+               errors.push('Only the borrower can pay this loan. Select the borrower wallet before submitting.');
+          } else if ((tab === 'defaultLoan' || tab === 'impairLoan' || tab === 'unimpairLoan') && !brokerOwner) {
+               errors.push('Only the Loan Broker owner can default, impair, or unimpair this loan. Select the Loan Broker owner wallet.');
+          } else if (tab === 'deleteLoan' && !borrower && !brokerOwner) {
+               errors.push('Only the borrower or the Loan Broker owner can delete this loan.');
+          }
+          return errors;
+     });
 
      private reportPageError(message: string): void {
           const text = message?.trim() || 'Transaction failed.';
@@ -554,8 +644,14 @@ export class LoanComponent extends WalletDestinationBase implements OnInit, OnDe
           if (!this.canApplyAccountData(env?.wallet?.classicAddress)) return;
           const refreshVersion = ++this.loanRefreshVersion;
           const address = env.wallet.classicAddress;
-          const [existingMpts, loans, existingBrokers, vaults] = await Promise.all([this.mptUtilService.getMpts(env.accountObjects, address), this.loanUtilService.getExistingLoans(env.accountObjects, address), this.loanBrokerUtilService.getExistingBrokers(env.accountObjects, address), this.vaultUtilService.getExistingVaults(env.accountObjects, address, 'createVault')]);
+          const [existingMpts, ownedLoans, existingBrokers, vaults] = await Promise.all([this.mptUtilService.getMpts(env.accountObjects, address), this.loanUtilService.getExistingLoans(env.accountObjects, address), this.loanBrokerUtilService.getExistingBrokers(env.accountObjects, address), this.vaultUtilService.getExistingVaults(env.accountObjects, address, 'createVault')]);
           if (refreshVersion !== this.loanRefreshVersion || this.walletManagerService.getSelectedWallet()?.classicAddress !== address) return;
+
+          // Loans are listed under the borrower, so also load loans issued by Loan Brokers this wallet owns.
+          const brokerLoans = await this.loadLoansIssuedByOwnedBrokers(env, existingBrokers, address);
+          if (refreshVersion !== this.loanRefreshVersion || this.walletManagerService.getSelectedWallet()?.classicAddress !== address) return;
+          const ownedLoanIds = new Set(ownedLoans.map((loan: any) => String(loan.index || loan.id || '')).filter(Boolean));
+          const loans = [...ownedLoans, ...brokerLoans.filter((loan: any) => !ownedLoanIds.has(String(loan.index || loan.id || '')))];
 
           this.mptStoreService.setField('existingMpts', existingMpts);
           this.loanBrokerStoreService.setField('existingBrokers', existingBrokers);
@@ -573,6 +669,42 @@ export class LoanComponent extends WalletDestinationBase implements OnInit, OnDe
                     this.vaultCacheService.setVault(vault.index || vault.id, vault);
                }
           });
+     }
+
+     private async loadLoansIssuedByOwnedBrokers(env: any, brokers: any[], address: string): Promise<any[]> {
+          const ownedBrokers = (brokers || []).filter(broker => broker?.Owner === address && broker?.Account);
+          if (!ownedBrokers.length) return [];
+
+          let client = env?.client;
+          if (!client) {
+               try {
+                    client = (await this.txEnvironmentService.getValidatedEnvironment(false))?.client;
+               } catch (error) {
+                    console.warn('Unable to connect to load loans issued by owned Loan Brokers:', error);
+               }
+          }
+          if (!client) return [];
+
+          const results = await Promise.all(
+               ownedBrokers.map(async broker => {
+                    try {
+                         // Loans issued by a broker are listed in the broker pseudo-account directory.
+                         const response = await this.xrplCacheService.getAccountObjectsWithType(client, broker.Account, false, 'loan');
+                         const loans = await this.loanUtilService.getExistingLoans(response, address);
+                         const brokerId = this.brokerIdOf(broker);
+                         return loans.filter((loan: any) => !loan.LoanBrokerID || String(loan.LoanBrokerID) === brokerId).map((loan: any) => ({ ...loan, loadedForBrokerOwner: true }));
+                    } catch (error) {
+                         console.warn('Failed to load loans for Loan Broker', this.brokerIdOf(broker), error);
+                         return [];
+                    }
+               })
+          );
+          const unique = new Map<string, any>();
+          for (const loan of results.flat()) {
+               const id = String(loan.index || loan.id || '');
+               if (id && !unique.has(id)) unique.set(id, loan);
+          }
+          return [...unique.values()];
      }
 
      private async normalizeLoanDisplayAmounts(loans: LoanDisplayItem[], brokers: any[], vaults: any[], client?: xrpl.Client): Promise<void> {
@@ -780,6 +912,8 @@ export class LoanComponent extends WalletDestinationBase implements OnInit, OnDe
 
      canPerformAction = computed(() => {
           const tab = this.loanViewModelService.activeTab();
+
+          if (this.roleValidationErrors().length > 0) return false;
 
           switch (tab) {
                case 'createLoan':

@@ -21,3 +21,4 @@ xrpl-app/selected-wallet-page-load.patch
 xrpl-app/freeze-startup.patch
 xrpl-app/pay-loan-minimum-and-broker.patch
 xrpl-app/vault-loan-review.patch
+xrpl-app/defi-role-actions.patch

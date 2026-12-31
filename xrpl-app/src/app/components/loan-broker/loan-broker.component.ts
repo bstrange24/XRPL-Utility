@@ -148,8 +148,38 @@ export class LoanBrokerComponent extends WalletDestinationBase implements OnInit
           }
      }
 
+     // Role of the selected wallet, derived from the selected wallet and the ledger objects.
+     private brokerRoleAddress(): string {
+          return this.walletManagerService.getSelectedWallet()?.classicAddress || this.currentWallet()?.address || '';
+     }
+
+     isBrokerOwner(broker: any): boolean {
+          const address = this.brokerRoleAddress();
+          return !!broker && !!address && broker.isParticipating !== true && broker.Owner === address;
+     }
+
+     /** Loan Brokers owned by the selected wallet. Brokers discovered only through held vault shares are excluded. */
+     readonly ownedBrokers = computed(() => {
+          const address = this.walletManagerService.getSelectedWallet()?.classicAddress || this.currentWallet()?.address || '';
+          if (!address) return [] as any[];
+          return (this.loanBrokerStoreService.existingBrokers() || []).filter((broker: any) => broker?.isParticipating !== true && broker?.Owner === address);
+     });
+
+     readonly ownsAnyBroker = computed(() => this.ownedBrokers().length > 0);
+
+     readonly roleValidationErrors = computed(() => {
+          const tab = this.loanBrokerViewModelService.activeTab();
+          if (tab === 'createBroker' || tab === 'coverClawback') return [] as string[];
+          const address = this.walletManagerService.getSelectedWallet()?.classicAddress || this.currentWallet()?.address || '';
+          const selectedId = this.loanBrokerStoreService.selectedBrokerId();
+          if (!address || !selectedId) return [] as string[];
+          const broker: any = (this.loanBrokerStoreService.existingBrokers() || []).find((b: any) => [b.index, b.id, b.LoanBrokerID].some(id => id && String(id) === String(selectedId)));
+          if (!broker || !broker.Owner || broker.Owner === address) return [] as string[];
+          return ['Only the Loan Broker owner can manage this Loan Broker. Select the Loan Broker owner wallet.'];
+     });
+
      getCreateBrokerValidationErrors(): string[] {
-          const errors = [...this.loanBrokerValidationErrors(), ...this.submissionErrors()];
+          const errors = [...this.loanBrokerValidationErrors(), ...this.roleValidationErrors(), ...this.submissionErrors()];
           if (this.loanBrokerViewModelService.activeTab() === 'createBroker' && this.loanBrokerStoreService.data() && !this.getCreateBrokerDataValid()) {
                errors.push('Data exceeds 256 bytes limit.');
           }
@@ -599,6 +629,8 @@ export class LoanBrokerComponent extends WalletDestinationBase implements OnInit
 
      canPerformAction = computed(() => {
           const tab = this.loanBrokerViewModelService.activeTab();
+
+          if (this.roleValidationErrors().length > 0) return false;
 
           switch (tab) {
                case 'createBroker':

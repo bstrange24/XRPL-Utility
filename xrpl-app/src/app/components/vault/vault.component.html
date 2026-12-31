@@ -26,8 +26,13 @@
                <div class="workspace-page__actions">
                     <button type="button" (click)="openVaultOperation('depositVault', vault.index || vault.id)">Deposit</button>
                     <button type="button" (click)="openVaultOperation('withdrawlVault', vault.index || vault.id)">Withdraw</button>
+                    @if (isVaultOwner(vault)) {
                     <button type="button" (click)="openVaultOperation('modifyVault', vault.index || vault.id)">Manage</button>
+                    }
                </div>
+               @if (!isVaultOwner(vault)) {
+               <p class="workspace-page__hint">You hold shares in this Vault. Modify, Clawback, and Delete are only available to the Vault owner.</p>
+               }
                <p class="workspace-page__hint">Opens the transaction workspace with this Vault selected.</p>
           </article>
           }
@@ -38,7 +43,7 @@
           <p>Create or select a wallet before continuing.</p>
           } @else {
           <strong>No Vaults found for the current account.</strong>
-          <p>Create a Vault, or switch to an account with Vault objects.</p>
+          <p>Create a Vault, or use Deposit or Withdraw and enter a Vault ID to deposit into or withdraw from a Vault this account does not own.</p>
           <button type="button" (click)="openVaultOperation('createVault')">Create a Vault</button>
 
           }
@@ -52,9 +57,15 @@
           <button type="button" (click)="openVaultOperation('createVault')" [disabled]="!hasWallets()" [attr.aria-description]="!hasWallets() ? 'Create or select a wallet first.' : null" [title]="!hasWallets() ? 'Create or select a wallet first.' : null"><strong>Create</strong><small>Start a new Vault</small></button>
           <button type="button" (click)="openVaultOperation('depositVault')" [disabled]="!hasWallets()" [attr.aria-description]="!hasWallets() ? 'Create or select a wallet first.' : null" [title]="!hasWallets() ? 'Create or select a wallet first.' : null"><strong>Deposit</strong><small>Supply assets</small></button>
           <button type="button" (click)="openVaultOperation('withdrawlVault')" [disabled]="!hasWallets()" [attr.aria-description]="!hasWallets() ? 'Create or select a wallet first.' : null" [title]="!hasWallets() ? 'Create or select a wallet first.' : null"><strong>Withdraw</strong><small>Redeem shares</small></button>
+          @if (ownsAnyVault()) {
           <button type="button" (click)="openVaultOperation('modifyVault')" [disabled]="!hasWallets()" [attr.aria-description]="!hasWallets() ? 'Create or select a wallet first.' : null" [title]="!hasWallets() ? 'Create or select a wallet first.' : null"><strong>Modify</strong><small>Update configuration</small></button>
+          }
+          @if (canClawbackAnyVault()) {
           <button type="button" (click)="openVaultOperation('clawbackVault')" [disabled]="!hasWallets()" [attr.aria-description]="!hasWallets() ? 'Create or select a wallet first.' : null" [title]="!hasWallets() ? 'Create or select a wallet first.' : null"><strong>Clawback</strong><small>Restricted action</small></button>
+          }
+          @if (ownsAnyVault()) {
           <button type="button" (click)="openVaultOperation('deleteVault')" [disabled]="!hasWallets()" [attr.aria-description]="!hasWallets() ? 'Create or select a wallet first.' : null" [title]="!hasWallets() ? 'Create or select a wallet first.' : null"><strong>Delete</strong><small>Close a Vault</small></button>
+          }
      </div>
 </section>
 @if (vaultDrawerOpen()) {
@@ -133,27 +144,27 @@
                                              }
                                              <app-button-tooltip [tooltipText]="getButtonTooltip()">
                                                   @if (tab === 'createVault') {
-                                                  <button data-vault-confirmed-action="true" (vault-confirmed-submit)="performAction()" type="button" class="btn-primary" [class.opacity-50]="!tabValidity()[tab]" [attr.aria-disabled]="!tabValidity()[tab]" [attr.tabindex]="!tabValidity()[tab] ? 0 : null" (click)="tabValidity()[tab] ? performAction() : null" [disabled]="!tabValidity()[tab]">{{ vaultUtilService.createVaultButtonLabel() }}</button>
+                                                  <button data-vault-confirmed-action="true" (vault-confirmed-submit)="performAction()" type="button" class="btn-primary" [class.opacity-50]="(!tabValidity()[tab] || roleValidationErrors().length > 0)" [attr.aria-disabled]="(!tabValidity()[tab] || roleValidationErrors().length > 0)" [attr.tabindex]="(!tabValidity()[tab] || roleValidationErrors().length > 0) ? 0 : null" (click)="(tabValidity()[tab] && roleValidationErrors().length === 0) ? performAction() : null" [disabled]="(!tabValidity()[tab] || roleValidationErrors().length > 0)">{{ vaultUtilService.createVaultButtonLabel() }}</button>
                                                   } @else if (tab === 'deleteVault') {
-                                                  <button data-vault-confirmed-action="true" (vault-confirmed-submit)="performAction()" type="button" class="btn-red" [class.opacity-50]="!tabValidity()[tab]" [attr.aria-disabled]="!tabValidity()[tab]" [attr.tabindex]="!tabValidity()[tab] ? 0 : null" (click)="tabValidity()[tab] ? performAction() : null" [disabled]="!tabValidity()[tab]">{{ vaultUtilService.deleteVaultButtonLabel() }}</button>
+                                                  <button data-vault-confirmed-action="true" (vault-confirmed-submit)="performAction()" type="button" class="btn-red" [class.opacity-50]="(!tabValidity()[tab] || roleValidationErrors().length > 0)" [attr.aria-disabled]="(!tabValidity()[tab] || roleValidationErrors().length > 0)" [attr.tabindex]="(!tabValidity()[tab] || roleValidationErrors().length > 0) ? 0 : null" (click)="(tabValidity()[tab] && roleValidationErrors().length === 0) ? performAction() : null" [disabled]="(!tabValidity()[tab] || roleValidationErrors().length > 0)">{{ vaultUtilService.deleteVaultButtonLabel() }}</button>
                                                   }@else if (tab === 'modifyVault') {
-                                                  <button data-vault-confirmed-action="true" (vault-confirmed-submit)="performAction()" type="button" class="btn-green" [class.opacity-50]="!tabValidity()[tab]" [attr.aria-disabled]="!tabValidity()[tab]" [attr.tabindex]="!tabValidity()[tab] ? 0 : null" (click)="tabValidity()[tab] ? performAction() : null" [disabled]="!tabValidity()[tab]">{{ vaultUtilService.modifyVaultButtonLabel() }}</button>
+                                                  <button data-vault-confirmed-action="true" (vault-confirmed-submit)="performAction()" type="button" class="btn-green" [class.opacity-50]="(!tabValidity()[tab] || roleValidationErrors().length > 0)" [attr.aria-disabled]="(!tabValidity()[tab] || roleValidationErrors().length > 0)" [attr.tabindex]="(!tabValidity()[tab] || roleValidationErrors().length > 0) ? 0 : null" (click)="(tabValidity()[tab] && roleValidationErrors().length === 0) ? performAction() : null" [disabled]="(!tabValidity()[tab] || roleValidationErrors().length > 0)">{{ vaultUtilService.modifyVaultButtonLabel() }}</button>
                                                   } @else if (tab === 'depositVault' || tab === 'withdrawlVault') {
                                                   <button
                                                        data-vault-confirmed-action="true"
                                                        (vault-confirmed-submit)="performAction()"
                                                        type="button"
                                                        [ngClass]="{'btn-green': vaultStoreService.vaultAction() === 'deposit', 'btn-blue': vaultStoreService.vaultAction() === 'withdraw'}"
-                                                       [class.opacity-50]="!tabValidity()[tab]"
-                                                       [attr.aria-disabled]="!tabValidity()[tab]"
-                                                       [attr.tabindex]="!tabValidity()[tab] ? 0 : null"
-                                                       (click)="tabValidity()[tab] ? performAction() : null"
-                                                       [disabled]="!tabValidity()[tab]"
+                                                       [class.opacity-50]="(!tabValidity()[tab] || roleValidationErrors().length > 0)"
+                                                       [attr.aria-disabled]="(!tabValidity()[tab] || roleValidationErrors().length > 0)"
+                                                       [attr.tabindex]="(!tabValidity()[tab] || roleValidationErrors().length > 0) ? 0 : null"
+                                                       (click)="(tabValidity()[tab] && roleValidationErrors().length === 0) ? performAction() : null"
+                                                       [disabled]="(!tabValidity()[tab] || roleValidationErrors().length > 0)"
                                                   >
                                                        {{ vaultUtilService.depositButtonLabel() }}
                                                   </button>
                                                   } @else if (tab === 'clawbackVault') {
-                                                  <button data-vault-confirmed-action="true" (vault-confirmed-submit)="performAction()" type="button" class="btn-blue" [class.opacity-50]="!tabValidity()[tab]" [attr.aria-disabled]="!tabValidity()[tab]" [attr.tabindex]="!tabValidity()[tab] ? 0 : null" (click)="tabValidity()[tab] ? performAction() : null" [disabled]="!tabValidity()[tab]">{{ vaultUtilService.clawbackVaultButtonLabel() }}</button>
+                                                  <button data-vault-confirmed-action="true" (vault-confirmed-submit)="performAction()" type="button" class="btn-blue" [class.opacity-50]="(!tabValidity()[tab] || roleValidationErrors().length > 0)" [attr.aria-disabled]="(!tabValidity()[tab] || roleValidationErrors().length > 0)" [attr.tabindex]="(!tabValidity()[tab] || roleValidationErrors().length > 0) ? 0 : null" (click)="(tabValidity()[tab] && roleValidationErrors().length === 0) ? performAction() : null" [disabled]="(!tabValidity()[tab] || roleValidationErrors().length > 0)">{{ vaultUtilService.clawbackVaultButtonLabel() }}</button>
                                                   }
                                              </app-button-tooltip>
 

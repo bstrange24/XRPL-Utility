@@ -119,7 +119,55 @@ export class VaultComponent extends WalletDestinationBase implements OnInit, OnD
      public vaultValidationErrors = signal<string[]>([]);
 
      readonly submissionErrors = signal<string[]>([]);
-     readonly displayedVaultValidationErrors = computed(() => [...new Set([...this.vaultValidationErrors(), ...this.submissionErrors()])]);
+     readonly displayedVaultValidationErrors = computed(() => [...new Set([...this.vaultValidationErrors(), ...this.roleValidationErrors(), ...this.submissionErrors()])]);
+
+     // Role of the selected wallet, derived from the selected wallet and the ledger objects.
+     private vaultRoleAddress(): string {
+          return this.walletManagerService.getSelectedWallet()?.classicAddress || this.currentAddress() || '';
+     }
+
+     isVaultOwner(vault: any): boolean {
+          const address = this.vaultRoleAddress();
+          if (!vault || !address || vault.isParticipating === true) return false;
+          const owner = vault.owner || vault.Owner || vault.sender || '';
+          return owner === address;
+     }
+
+     readonly ownsAnyVault = computed(() => {
+          const address = this.walletManagerService.getSelectedWallet()?.classicAddress || this.currentWallet()?.address || '';
+          if (!address) return false;
+          return (this.vaultStoreService.existingVaults() || []).some((vault: any) => vault?.isParticipating !== true && (vault?.owner || vault?.Owner || vault?.sender || '') === address);
+     });
+
+     private isVaultAssetIssuer(vault: any): boolean {
+          const address = this.vaultRoleAddress();
+          const asset = vault?.Asset;
+          if (!address || !asset || asset.currency === 'XRP') return false;
+          // IOU assets name the issuer directly. MPT assets are checked by the clawback form.
+          return !!asset.issuer && asset.issuer === address;
+     }
+
+     readonly canClawbackAnyVault = computed(() => {
+          if (this.ownsAnyVault()) return true;
+          const address = this.walletManagerService.getSelectedWallet()?.classicAddress || this.currentWallet()?.address || '';
+          if (!address) return false;
+          return (this.vaultStoreService.existingVaults() || []).some((vault: any) => !!vault?.Asset?.issuer && vault.Asset.issuer === address);
+     });
+
+     readonly roleValidationErrors = computed(() => {
+          const tab = this.vaultViewModelService.activeTab();
+          if (tab !== 'modifyVault' && tab !== 'deleteVault' && tab !== 'clawbackVault') return [] as string[];
+          const address = this.walletManagerService.getSelectedWallet()?.classicAddress || this.currentWallet()?.address || '';
+          const selectedId = this.vaultStoreService.selectedVaultId();
+          if (!address || !selectedId) return [] as string[];
+          const vault: any = (this.vaultStoreService.existingVaults() || []).find((v: any) => [v.index, v.id].some(id => id && String(id) === String(selectedId)));
+          if (!vault || this.isVaultOwner(vault)) return [] as string[];
+          if (tab === 'modifyVault') return ['Only the vault owner can modify this vault. Select the vault owner wallet.'];
+          if (tab === 'deleteVault') return ['Only the vault owner can delete this vault. Select the vault owner wallet.'];
+          if (vault.Asset?.mpt_issuance_id) return [] as string[];
+          if (this.isVaultAssetIssuer(vault)) return [] as string[];
+          return ['Only the vault owner or the vault asset issuer can claw back from this vault.'];
+     });
 
      private reportPageError(message: string): void {
           const text = message?.trim() || 'Transaction failed.';
@@ -369,7 +417,7 @@ export class VaultComponent extends WalletDestinationBase implements OnInit, OnD
           let currentTab = this.vaultViewModelService.activeTab();
           const wallet = this.currentWallet();
 
-          if (this.tabValidity()[currentTab] !== true) {
+          if (this.tabValidity()[currentTab] !== true || this.roleValidationErrors().length > 0) {
                // this.toastService.error('Please fix the highlighted validation issues before submitting.', AppConstants.TOAST.ERROR);
                this.reportPageError('Please fix the highlighted validation issues before submitting.');
                return;

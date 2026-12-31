@@ -5,7 +5,9 @@
                <h1>Loan workspace</h1>
                <p>Explore your Loans and choose an operation to open the transaction workspace.</p>
           </div>
+          @if (isBrokerOwner()) {
           <button type="button" class="workspace-page__primary" (click)="openLoanOperation('createLoan')" [disabled]="!hasWallets()" [attr.aria-description]="!hasWallets() ? 'Create or select a wallet first.' : null" [title]="!hasWallets() ? 'Create or select a wallet first.' : null"><lucide-icon name="plus" size="15"></lucide-icon> Create Loan</button>
+          }
      </div>
      <div class="workspace-page__stats">
           <div><span>Discovered Loans</span><strong>{{ loanStoreService.existingLoans().length }}</strong></div>
@@ -24,10 +26,23 @@
                <h3>Loan {{ $index + 1 }}</h3>
                <p class="workspace-page__id" [title]="loan.index || loan.id || ''">{{ loan.index || loan.id || 'ID unavailable' }}</p>
                <div class="workspace-page__actions">
+                    @if (canPayLoanCard(loan)) {
                     <button type="button" (click)="openLoanOperation('payLoan', loan.index || loan.id)">Pay</button>
+                    }
+                    @if (canManageLoanCard(loan)) {
+                    <button type="button" (click)="openLoanOperation('defaultLoan', loan.index || loan.id)">Default</button>
                     <button type="button" (click)="openLoanOperation('impairLoan', loan.index || loan.id)">Impair</button>
-                    <button type="button" (click)="openLoanOperation('deleteLoan', loan.index || loan.id)">Manage</button>
+                    <button type="button" (click)="openLoanOperation('unimpairLoan', loan.index || loan.id)">Unimpair</button>
+                    }
+                    @if (canDeleteLoanCard(loan)) {
+                    <button type="button" (click)="openLoanOperation('deleteLoan', loan.index || loan.id)">Delete</button>
+                    }
                </div>
+               @if (isLoanBorrower(loan) && !canDeleteLoanCard(loan)) {
+               <p class="workspace-page__hint">Delete becomes available after this Loan has no outstanding principal, value, or payments.</p>
+               } @else if (canManageLoanCard(loan) && !canDeleteLoanCard(loan)) {
+               <p class="workspace-page__hint">Delete becomes available after this Loan has no outstanding principal, value, or payments.</p>
+               }
                <p class="workspace-page__hint">Opens the transaction workspace with this Loan selected.</p>
           </article>
           }
@@ -36,8 +51,12 @@
      <div class="workspace-page__empty" [class.workspace-no-wallet]="!hasWallets()">
           @if (!hasWallets()) { <strong>No wallet configured.</strong><p>Create or select a wallet before continuing.</p> } @else {
 <strong>No Loans found for the current account.</strong>
-          <p>Create a Loan, or switch to an account with Loan objects.</p>
+          @if (isBrokerOwner()) {
+          <p>No Loans have been issued by a Loan Broker owned by this account, and this account has not borrowed a Loan.</p>
           <button type="button" (click)="openLoanOperation('createLoan')">Create a Loan</button>
+          } @else {
+          <p>This account is not the borrower of a Loan and does not own a Loan Broker.</p>
+          }
      
           }
      </div>
@@ -47,12 +66,23 @@
           <span>Select an operation to open the existing validated form</span>
      </div>
      <div class="workspace-page__quick">
+          @if (isBrokerOwner()) {
           <button type="button" (click)="openLoanOperation('createLoan')" [disabled]="!hasWallets()" [attr.aria-description]="!hasWallets() ? 'Create or select a wallet first.' : null" [title]="!hasWallets() ? 'Create or select a wallet first.' : null"><strong>Create</strong><small>Start a new Loan</small></button>
+          }
+          @if (canPayAnyLoan()) {
           <button type="button" (click)="openLoanOperation('payLoan')" [disabled]="!hasWallets()" [attr.aria-description]="!hasWallets() ? 'Create or select a wallet first.' : null" [title]="!hasWallets() ? 'Create or select a wallet first.' : null"><strong>Pay</strong><small>Make a payment</small></button>
+          }
+          @if (isBrokerOwner()) {
           <button type="button" (click)="openLoanOperation('defaultLoan')" [disabled]="!hasWallets()" [attr.aria-description]="!hasWallets() ? 'Create or select a wallet first.' : null" [title]="!hasWallets() ? 'Create or select a wallet first.' : null"><strong>Default</strong><small>Mark as defaulted</small></button>
           <button type="button" (click)="openLoanOperation('impairLoan')" [disabled]="!hasWallets()" [attr.aria-description]="!hasWallets() ? 'Create or select a wallet first.' : null" [title]="!hasWallets() ? 'Create or select a wallet first.' : null"><strong>Impair</strong><small>Pause normal treatment</small></button>
           <button type="button" (click)="openLoanOperation('unimpairLoan')" [disabled]="!hasWallets()" [attr.aria-description]="!hasWallets() ? 'Create or select a wallet first.' : null" [title]="!hasWallets() ? 'Create or select a wallet first.' : null"><strong>Unimpair</strong><small>Restore Loan status</small></button>
+          }
+          @if (canDeleteAnyLoan()) {
           <button type="button" (click)="openLoanOperation('deleteLoan')" [disabled]="!hasWallets()" [attr.aria-description]="!hasWallets() ? 'Create or select a wallet first.' : null" [title]="!hasWallets() ? 'Create or select a wallet first.' : null"><strong>Delete</strong><small>Close a Loan</small></button>
+          }
+          @if (hasWallets() && !isBrokerOwner() && !canPayAnyLoan() && !canDeleteAnyLoan()) {
+          <p class="workspace-page__hint">No Loan actions are available for this wallet. Loan actions appear for the borrower or the Loan Broker owner.</p>
+          }
      </div>
 </section>
 @if (loanDrawerOpen()) {

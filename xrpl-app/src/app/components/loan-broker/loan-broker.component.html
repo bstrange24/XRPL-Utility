@@ -8,7 +8,7 @@
           <button type="button" class="workspace-page__primary" (click)="openBrokerOperation('createBroker')" [disabled]="!hasWallets()" [attr.aria-description]="!hasWallets() ? 'Create or select a wallet first.' : null" [title]="!hasWallets() ? 'Create or select a wallet first.' : null"><lucide-icon name="plus" size="15"></lucide-icon> Create Broker</button>
      </div>
      <div class="workspace-page__stats">
-          <div><span>Discovered Brokers</span><strong>{{ loanBrokerStoreService.existingBrokers().length }}</strong></div>
+          <div><span>Discovered Brokers</span><strong>{{ ownedBrokers().length }}</strong></div>
           <div><span>Selected Broker</span><strong class="workspace-page__small">{{ loanBrokerStoreService.selectedBrokerId() || 'None selected' }}</strong></div>
           <div><span>Current operation</span><strong class="workspace-page__small">{{ activeTab === 'coverDeposit' ? (loanBrokerStoreService.coverAction() === 'withdraw' ? 'coverWithdraw' : 'coverDeposit') : activeTab }}</strong></div>
      </div>
@@ -16,9 +16,9 @@
           <h2>Available Loan Brokers</h2>
           <span>Loaded from your current wallet context</span>
      </div>
-     @if (loanBrokerStoreService.existingBrokers().length) {
+     @if (ownedBrokers().length) {
      <div class="workspace-page__grid">
-          @for (broker of loanBrokerStoreService.existingBrokers(); track broker.index || broker.id || broker.LoanBrokerID || $index) {
+          @for (broker of ownedBrokers(); track broker.index || broker.id || broker.LoanBrokerID || $index) {
           <article class="workspace-page__card">
                <div class="workspace-page__card-top"><span class="workspace-page__symbol">B</span><span class="workspace-page__badge">Ledger object</span></div>
                <h3>Loan Broker {{ $index + 1 }}</h3>
@@ -50,11 +50,15 @@
      </div>
      <div class="workspace-page__quick">
           <button type="button" (click)="openBrokerOperation('createBroker')" [disabled]="!hasWallets()" [attr.aria-description]="!hasWallets() ? 'Create or select a wallet first.' : null" [title]="!hasWallets() ? 'Create or select a wallet first.' : null"><strong>Create</strong><small>Start a new Loan Broker</small></button>
+          @if (ownsAnyBroker()) {
           <button type="button" (click)="openBrokerOperation('coverDeposit')" [disabled]="!hasWallets()" [attr.aria-description]="!hasWallets() ? 'Create or select a wallet first.' : null" [title]="!hasWallets() ? 'Create or select a wallet first.' : null"><strong>Deposit</strong><small>Supply First-Loss Capital</small></button>
           <button type="button" (click)="openBrokerOperation('coverWithdraw')" [disabled]="!hasWallets()" [attr.aria-description]="!hasWallets() ? 'Create or select a wallet first.' : null" [title]="!hasWallets() ? 'Create or select a wallet first.' : null"><strong>Withdraw</strong><small>Remove cover capital</small></button>
           <button type="button" (click)="openBrokerOperation('modifyBroker')" [disabled]="!hasWallets()" [attr.aria-description]="!hasWallets() ? 'Create or select a wallet first.' : null" [title]="!hasWallets() ? 'Create or select a wallet first.' : null"><strong>Modify</strong><small>Update configuration</small></button>
           <button type="button" (click)="openBrokerOperation('coverClawback')" [disabled]="!hasWallets()" [attr.aria-description]="!hasWallets() ? 'Create or select a wallet first.' : null" [title]="!hasWallets() ? 'Create or select a wallet first.' : null"><strong>Clawback</strong><small>Restricted action</small></button>
           <button type="button" (click)="openBrokerOperation('deleteBroker')" [disabled]="!hasWallets()" [attr.aria-description]="!hasWallets() ? 'Create or select a wallet first.' : null" [title]="!hasWallets() ? 'Create or select a wallet first.' : null"><strong>Delete</strong><small>Close a Loan Broker</small></button>
+          } @else if (hasWallets()) {
+          <p class="workspace-page__hint">Deposit, Withdraw, Modify, Clawback, and Delete are available to the Loan Broker owner.</p>
+          }
      </div>
 </section>
 @if (brokerDrawerOpen()) {
