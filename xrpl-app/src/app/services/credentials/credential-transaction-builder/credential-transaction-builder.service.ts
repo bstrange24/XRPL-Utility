@@ -47,11 +47,19 @@ export class CredentialTransactionBuilderService {
           const tx: xrpl.CredentialDelete = {
                TransactionType: 'CredentialDelete',
                Account: wallet.classicAddress,
-               Subject: credential.subject,
                CredentialType: Buffer.from(credential.credentialType, 'utf8').toString('hex'),
                Fee: env.fee,
                LastLedgerSequence: env.ledgerInfo.lastIndex + AppConstants.LAST_LEDGER_ADD_TIME,
           };
+
+          // An omitted Issuer or Subject means the sender. When the subject deletes a credential it
+          // received, the Issuer must be sent, otherwise the ledger looks for a credential issued by the subject.
+          const issuer = credential.credentialIssuer || credential.selectedCredentials?.Issuer || '';
+          const subject = credential.subject || credential.selectedCredentials?.Subject || '';
+          if (issuer && issuer !== wallet.classicAddress) tx.Issuer = issuer;
+          if (subject && (subject !== wallet.classicAddress || !tx.Issuer)) tx.Subject = subject;
+          if (!tx.Issuer && !tx.Subject && subject) tx.Subject = subject;
+
           return tx;
      }
 }

@@ -210,7 +210,13 @@ export class CredentialTransactionOrchestratorService extends PerformanceBaseCom
                const message = meta.successMessage({ orchestrator: this, credential });
                this.xrplTransactionService.processTxFinalResult(finalResult, message, { success: true, hash: txHash });
 
-               return { success: true, hash: txHash };
+               // A validated transaction can still fail (tecDUPLICATE, tecEXPIRED, tecNO_PERMISSION, ...).
+               const ledgerResult = finalResult?.meta?.TransactionResult;
+               if (typeof ledgerResult === 'string' && ledgerResult !== AppConstants.TRANSACTION.TES_SUCCESS) {
+                    return { success: false, hash: txHash, error: `Transaction failed: ${ledgerResult}`, finalResult };
+               }
+
+               return { success: true, hash: txHash, finalResult };
           } catch (err: any) {
                console.error(`[${type}] executeCredentialTx failed:`, err);
                this.xrplTransactionService.processTxError(err);

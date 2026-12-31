@@ -205,12 +205,13 @@ describe('CredentialViewModelService', () => {
                expect(vm.dropdown.every(item => item.status === 'Pending')).toBeTrue();
           });
 
-          it('should include issued credentials on delete tab', () => {
+          it('should include issued and received credentials on delete tab', () => {
                service.activeTab.set('deleteCredential');
 
                const vm = service.credentialVm();
 
-               expect(vm.list.map(c => c.index)).toEqual(['cred1', 'cred2']);
+               // The subject can delete a credential it received, so received credentials are listed too.
+               expect(vm.list.map(c => c.index)).toEqual(['cred1', 'cred2', 'cred3', 'cred4']);
           });
 
           it('should include all issued and received credentials on verify tab', () => {
@@ -245,7 +246,7 @@ describe('CredentialViewModelService', () => {
                expect(service.credentialVm().list.every(c => c.selectable === true)).toBeTrue();
           });
 
-          it('should only allow credentials issued by the wallet to be selectable on verify tab', () => {
+          it('should allow credentials issued by or issued to the wallet to be selectable on verify tab', () => {
                service.activeTab.set('verifyCredential');
 
                const vm = service.credentialVm();
@@ -254,7 +255,7 @@ describe('CredentialViewModelService', () => {
                const received = vm.list.filter(c => c.Issuer !== mockWallet.address);
 
                expect(issued.every(c => c.selectable)).toBeTrue();
-               expect(received.every(c => !c.selectable)).toBeTrue();
+               expect(received.every(c => c.selectable)).toBeTrue();
           });
 
           it('should normalize accepted and expired credential status', () => {

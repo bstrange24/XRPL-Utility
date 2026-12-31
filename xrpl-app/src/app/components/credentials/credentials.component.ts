@@ -69,6 +69,124 @@ export class CreateCredentialsComponent extends WalletDestinationBase implements
      public canCreateCredential = signal(false);
      public resetCredentialValidation = signal(0);
      public credentialValidationErrors = signal<string[]>([]);
+     /** Submit and transaction errors for the open operation. Kept apart so tab validation updates do not erase them. */
+     public readonly submissionErrors = signal<string[]>([]);
+
+     private reportPageError(message: string): void {
+          const text = message?.trim() || 'Transaction failed.';
+          this.submissionErrors.set([text]);
+          this.txUiService.reportValidationError(text);
+     }
+
+     private walletAddress(): string {
+          const wallet = this.currentWallet();
+          return wallet?.classicAddress || wallet?.address || '';
+     }
+
+     private credentialExpired(credential: any): boolean {
+          return !!credential && this.credentialUtilService.isCredentialExpired(credential);
+     }
+
+     private selectedCredential(): any {
+          const selected = this.credentialStore.selectedCredentials();
+          const id = this.credentialStore.credentialID();
+          if (selected && (!id || selected.index === id)) return selected;
+          return this.credentialViewModelService.workspaceCredentials().find(c => c.index === id) ?? null;
+     }
+
+     /** Credentials issued to this wallet that are still waiting for acceptance and have not expired. */
+     readonly acceptableCredentials = computed(() => {
+          const wallet = this.walletAddress();
+          if (!wallet) return [];
+          return this.credentialViewModelService.workspaceCredentials().filter(c => c.Subject === wallet && !c.accepted && !c.expired);
+     });
+
+     readonly deletableCredentials = computed(() => {
+          const wallet = this.walletAddress();
+          if (!wallet) return [];
+          return this.credentialViewModelService.workspaceCredentials().filter(c => c.Issuer === wallet || c.Subject === wallet || c.expired);
+     });
+
+     readonly verifiableCredentials = computed(() => this.credentialViewModelService.workspaceCredentials());
+
+     private credentialDataReady(): boolean {
+          return this.hasWallets() && !this.isSummaryLoading();
+     }
+
+     readonly showAcceptAction = computed(() => !this.credentialDataReady() || this.acceptableCredentials().length > 0);
+     readonly showDeleteAction = computed(() => !this.credentialDataReady() || this.deletableCredentials().length > 0);
+     readonly showVerifyAction = computed(() => !this.credentialDataReady() || this.verifiableCredentials().length > 0);
+
+     readonly credentialRoleNotes = computed(() => {
+          if (!this.credentialDataReady()) return [];
+          const notes: string[] = [];
+          const all = this.credentialViewModelService.workspaceCredentials();
+          if (this.acceptableCredentials().length === 0) {
+               const pendingExpired = all.some(c => c.Subject === this.walletAddress() && !c.accepted && c.expired);
+               notes.push(pendingExpired ? 'Accept is hidden because the credentials waiting for this wallet have expired. An expired credential cannot be accepted; the issuer or the subject can delete it.' : 'Accept is hidden because no credential issued to this wallet is waiting for acceptance. Only the subject of a credential can accept it.');
+          }
+          if (this.deletableCredentials().length === 0) {
+               notes.push('Delete is hidden because this wallet has no credentials. The issuer or the subject can delete a credential, and anyone can delete one after it expires.');
+          }
+          return notes;
+     });
+
+     credentialRoleLabel(credential: any): string {
+          const wallet = this.walletAddress();
+          const issuer = credential?.Issuer === wallet;
+          const subject = credential?.Subject === wallet;
+          if (issuer && subject) return 'You are the issuer and the subject';
+          if (issuer) return 'You are the issuer';
+          if (subject) return 'You are the subject';
+          return '';
+     }
+
+     canAcceptCredential(credential: any): boolean {
+          return credential?.Subject === this.walletAddress() && !credential?.accepted && !credential?.expired;
+     }
+
+     canDeleteCredential(credential: any): boolean {
+          const wallet = this.walletAddress();
+          return !!wallet && (credential?.Issuer === wallet || credential?.Subject === wallet || !!credential?.expired);
+     }
+
+     /** Reasons the active wallet cannot perform the open operation, based on ledger data. */
+     readonly roleValidationErrors = computed(() => {
+          if (!this.credentialDataReady()) return [];
+          const tab = this.credentialViewModelService.activeTab();
+          const wallet = this.walletAddress();
+          const selected = this.selectedCredential();
+
+          if (tab === 'acceptCredential') {
+               if (this.acceptableCredentials().length === 0 && !selected) {
+                    return ['No credential issued to this wallet is waiting for acceptance. Only the subject of a credential can accept it, and only before it expires.'];
+               }
+               if (!selected) return [];
+               if (selected.Subject !== wallet) return ['Only the subject of a credential can accept it. This wallet is not the subject of the selected credential.'];
+               if (selected.accepted ?? this.credentialUtilService.isCredentialAccepted(selected)) return ['This credential has already been accepted.'];
+               if (this.credentialExpired(selected)) return ['This credential has expired and cannot be accepted. The issuer or the subject can delete it.'];
+               return [];
+          }
+
+          if (tab === 'deleteCredential') {
+               if (this.deletableCredentials().length === 0 && !selected) {
+                    return ['This wallet has no credentials to delete. The issuer or the subject can delete a credential, and anyone can delete one after it expires.'];
+               }
+               if (!selected) return [];
+               if (selected.Issuer !== wallet && selected.Subject !== wallet && !this.credentialExpired(selected)) {
+                    return ['Only the issuer or the subject can delete this credential until it expires.'];
+               }
+               return [];
+          }
+
+          if (tab === 'verifyCredential' && this.verifiableCredentials().length === 0 && !selected) {
+               return ['This wallet has no credentials to verify.'];
+          }
+
+          return [];
+     });
+
+     readonly displayedValidationErrors = computed(() => [...new Set([...this.credentialValidationErrors(), ...this.roleValidationErrors(), ...this.submissionErrors()])]);
      public credentialValidationTitle = computed(() => {
           switch (this.credentialViewModelService.activeTab()) {
                case 'acceptCredential':
@@ -125,6 +243,7 @@ export class CreateCredentialsComponent extends WalletDestinationBase implements
      });
 
      protected async onSelectedWalletIndexChange(): Promise<void> {
+          this.submissionErrors.set([]);
           this.rightPanelService.resetFilters();
           await this.getCredentialsForAccount(false);
      }
@@ -135,7 +254,6 @@ export class CreateCredentialsComponent extends WalletDestinationBase implements
 
           const tab = this.credentialViewModelService.activeTab();
           if (tab === 'createCredential') return false;
-          if (tab === 'verifyCredential') return cred.Issuer === wallet.address;
           return true;
      }
 
@@ -152,6 +270,7 @@ export class CreateCredentialsComponent extends WalletDestinationBase implements
      async setTab(tab: string): Promise<void> {
           if (!CREDENTIAL_TAB.includes(tab as any)) return;
           this.credentialValidationErrors.set([]);
+          this.submissionErrors.set([]);
           this.credentialViewModelService.activeTab.set(tab as CredentialActionTypes);
           this.resetCredentialValidation.update(value => value + 1);
           this.clearInputFields();
@@ -161,6 +280,7 @@ export class CreateCredentialsComponent extends WalletDestinationBase implements
      openCredentialOperation(tab: string, credential?: CredentialItemVm): void {
           if (!CREDENTIAL_TAB.includes(tab as any)) return;
           this.credentialValidationErrors.set([]);
+          this.submissionErrors.set([]);
           this.credentialViewModelService.activeTab.set(tab as CredentialActionTypes);
           this.resetCredentialValidation.update(value => value + 1);
           this.clearInputFields();
@@ -221,6 +341,7 @@ export class CreateCredentialsComponent extends WalletDestinationBase implements
                case 'acceptCredential':
                case 'deleteCredential':
                case 'verifyCredential':
+                    if (this.roleValidationErrors().length > 0) return false;
                     return !!this.credentialStore.credentialID(); // just needs a selection
 
                default:
@@ -268,6 +389,12 @@ export class CreateCredentialsComponent extends WalletDestinationBase implements
      async performAction(): Promise<void> {
           const currentTab = this.credentialViewModelService.activeTab();
           const wallet = this.currentWallet();
+          this.submissionErrors.set([]);
+
+          if (this.roleValidationErrors().length > 0) {
+               this.reportPageError(this.roleValidationErrors()[0]);
+               return;
+          }
 
           if (currentTab === 'verifyCredential') {
                await this.handleVerifyCredential();
@@ -276,24 +403,27 @@ export class CreateCredentialsComponent extends WalletDestinationBase implements
 
           let subjectDestination: string | undefined;
           if (currentTab === 'createCredential') {
-               if (this.credentialStore.subject()) {
-                    this.selectedDestinationAddress.set(this.credentialStore.subject());
+               // The subject check used to run only when no subject was stored, so a stored subject skipped validation.
+               const storedSubject = this.credentialStore.subject()?.trim() ?? '';
+               if (storedSubject) this.selectedDestinationAddress.set(storedSubject);
+               if (storedSubject && storedSubject === this.walletAddress() && !this.destinationSearchQuery()?.trim()) {
+                    // Self-issued credential: the shared destination handling clears an address that equals the active wallet.
+                    subjectDestination = storedSubject;
                } else {
-                    this.selectedDestinationAddress.set(this.credentialStore.subject());
                     subjectDestination = this.transactionDropdownService.getFinalDestinationAddress(this.selectedDestinationAddress, this.destinationSearchQuery);
-                    if (!subjectDestination || !xrpl.isValidAddress(subjectDestination)) {
-                         // this.toastService.error('Please enter a valid destination address.', AppConstants.TOAST.ERROR);
-                         this.txUiService.reportValidationError('Please enter a valid destination address.');
-                         return;
-                    }
-                    this.selectedDestinationAddress.set(subjectDestination);
-                    this.credentialStore.setField('subject', subjectDestination);
                }
+               if (!subjectDestination && storedSubject && storedSubject === this.walletAddress()) subjectDestination = storedSubject;
+               if (!subjectDestination || !xrpl.isValidAddress(subjectDestination)) {
+                    this.reportPageError('Enter a valid subject address. The subject is the account the credential is issued to.');
+                    return;
+               }
+               if (subjectDestination !== this.walletAddress()) this.selectedDestinationAddress.set(subjectDestination);
+               this.credentialStore.setField('subject', subjectDestination);
           }
 
           if ((currentTab === 'acceptCredential' || currentTab === 'deleteCredential') && !this.credentialStore.credentialID()) {
                // this.toastService.error('No credential selected.', AppConstants.TOAST.ERROR);
-               this.txUiService.reportValidationError('No credential selected.');
+               this.reportPageError(currentTab === 'deleteCredential' ? 'Select the credential to delete.' : 'Select the credential to accept.');
                return;
           }
 
@@ -311,7 +441,7 @@ export class CreateCredentialsComponent extends WalletDestinationBase implements
           } catch (err: any) {
                console.error('prepareTxEnvironment failed:', err);
                // this.toastService.error('Failed to prepare transaction environment', AppConstants.TOAST.ERROR);
-               this.txUiService.reportValidationError('Failed to prepare transaction environment.');
+               this.reportPageError(err?.message || 'Failed to prepare transaction environment.');
                return;
           }
 
@@ -328,33 +458,36 @@ export class CreateCredentialsComponent extends WalletDestinationBase implements
                extra: {},
           };
 
-          let txResult: { success: boolean; hash?: string; error?: string } | null = null;
-
-          await this.withPerf('performAction', async () => {
+          const txResult = await this.withPerf<{ success: boolean; hash?: string; error?: string } | null>('performAction', async () => {
                try {
                     switch (currentTab) {
                          case 'createCredential':
-                              txResult = await this.credentialTransactionOrchestratorService.executeCredentialTx('createCredential', config);
+                              return await this.credentialTransactionOrchestratorService.executeCredentialTx('createCredential', config);
                               break;
                          case 'acceptCredential':
-                              txResult = await this.credentialTransactionOrchestratorService.executeCredentialTx('acceptCredentials', config);
+                              return await this.credentialTransactionOrchestratorService.executeCredentialTx('acceptCredentials', config);
                               break;
                          case 'deleteCredential':
-                              txResult = await this.credentialTransactionOrchestratorService.executeCredentialTx('deleteCredentials', config);
-                              break;
+                              return await this.credentialTransactionOrchestratorService.executeCredentialTx('deleteCredentials', config);
                     }
+                    return null;
                } catch (error: any) {
                     console.error(`[${currentTab}] execution failed:`, error);
                     // this.toastService.error(error.message || 'Transaction failed', AppConstants.TOAST.ERROR);
                     const errorMessage = error.message || 'Unexpected error when submitting transaction.';
-                    this.txUiService.reportValidationError(errorMessage);
-                    return;
+                    this.reportPageError(errorMessage);
+                    return null;
                }
           });
 
           if (!txResult) {
-               // this.toastService.error('Unexpected error when submitting transaction.', AppConstants.TOAST.ERROR);
-               this.txUiService.reportValidationError('Unexpected error when submitting transaction.');
+               if (this.submissionErrors().length === 0) this.reportPageError('Unexpected error when submitting transaction.');
+               return;
+          }
+
+          if (!txResult.success) {
+               this.reportPageError(txResult.error || 'The credential transaction did not succeed.');
+               this.txUiService.resetCurrentStepToIdle();
                return;
           }
 
@@ -374,17 +507,23 @@ export class CreateCredentialsComponent extends WalletDestinationBase implements
      private async handleVerifyCredential(): Promise<boolean> {
           if (!this.walletManagerService.ensureWalletSelected()) return false;
 
-          const env = await this.txEnvironmentService.prepareTxEnvironment({ includeAccountInfo: true, includeLedgerInfo: true });
+          let env: any;
+          try {
+               env = await this.txEnvironmentService.prepareTxEnvironment({ includeAccountInfo: true, includeLedgerInfo: true });
+          } catch (error: any) {
+               this.reportPageError(error?.message || 'Failed to prepare the ledger connection for verification.');
+               return false;
+          }
           const { client, ledgerInfo } = env;
 
           if (!this.credentialStore.credentialID() || !this.credentialStore.credentialType()) {
-               this.toastService.error('Please select a credential to verify.', AppConstants.TOAST.ERROR);
+               this.reportPageError('Select a credential to verify.');
                return false;
           }
 
           const selected = this.credentialStore.selectedCredentials();
           if (!selected) {
-               this.toastService.error('No credential selected.', AppConstants.TOAST.ERROR);
+               this.reportPageError('Select a credential to verify.');
                return false;
           }
 
@@ -393,7 +532,7 @@ export class CreateCredentialsComponent extends WalletDestinationBase implements
           console.info(`Raw credential_type: ${selected.CredentialType ?? ''}, Encoded: ${credentialTypeHex}`);
 
           if (credentialTypeHex.length % 2 !== 0 || !CREDENTIAL_REGEX.test(credentialTypeHex)) {
-               this.toastService.error('Credential type must be 128 characters as hexadecimal.', AppConstants.TOAST.ERROR);
+               this.reportPageError('The credential type of the selected credential could not be read from the ledger data.');
                return false;
           }
 
@@ -417,11 +556,11 @@ export class CreateCredentialsComponent extends WalletDestinationBase implements
           } catch (error: any) {
                if (error.data?.error === 'entryNotFound') {
                     console.info('Credential was not found');
-                    this.toastService.error('Credential not found.', AppConstants.TOAST.ERROR);
+                    this.reportPageError('Credential not found on the ledger. It may have been deleted.');
                     return false;
                }
 
-               this.toastService.error(`Failed to check credential: ${error.message || 'Unknown error'}`, AppConstants.TOAST.ERROR);
+               this.reportPageError(`Failed to check credential: ${error.message || 'Unknown error'}`);
                return false;
           }
 
@@ -433,14 +572,14 @@ export class CreateCredentialsComponent extends WalletDestinationBase implements
           // Accepted check
           if (!(credential.Flags & AppConstants.LSF_ACCEPTED)) {
                console.info('Credential is not accepted.');
-               this.toastService.error('Credential has not been accepted.', AppConstants.TOAST.ERROR);
+               this.reportPageError('Credential is not verified: the subject has not accepted it yet.');
                return false;
           }
 
           if (credential.Expiration) {
                if (this.xrplDateService.isExpired(credential.Expiration, ledgerInfo.currentRippleTime)) {
                     console.info('Credential is verified but has expired.');
-                    this.toastService.error('Credential is verified but has expired.', AppConstants.TOAST.ERROR);
+                    this.reportPageError('Credential was accepted but has expired, so it is no longer valid.');
                     return false;
                }
 
@@ -555,7 +694,8 @@ export class CreateCredentialsComponent extends WalletDestinationBase implements
                if (tab === 'createCredential') {
                     return 'Subject and Credential Type are required';
                }
-               return 'Please select a credential';
+               if (this.roleValidationErrors().length > 0) return this.roleValidationErrors()[0];
+               return 'Select a credential';
           }
 
           if (tab === 'acceptCredential' && this.credentialViewModelService.selectedCredentialIsExpired?.()) {
@@ -568,6 +708,7 @@ export class CreateCredentialsComponent extends WalletDestinationBase implements
      protected clearInputFields(): void {
           this.resetCredentialValidation.update(value => value + 1);
           this.credentialValidationErrors.set([]);
+          this.submissionErrors.set([]);
           this.credentialUtilService.clearInputFields();
           this.selectedDestinationAddress.set('');
           this.destinationSearchQuery.set('');

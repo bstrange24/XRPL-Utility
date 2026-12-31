@@ -157,7 +157,14 @@ export class CredentialCreateComponent {
           return this.credentialValidatorService.isCredentialTypeLengthValid();
      }
 
-     subjectAddress = computed(() => (this.selectedDestinationAddress()?.trim() || this.destinationSearchQuery()?.trim() || '').trim());
+     // The shared destination handling clears a destination that equals the active wallet.
+     // An issuer may issue a credential to itself, so keep that subject from the credential store.
+     subjectAddress = computed(() => {
+          const chosen = (this.selectedDestinationAddress()?.trim() || this.destinationSearchQuery()?.trim() || '').trim();
+          if (chosen) return chosen;
+          const stored = this.credentialStore.subject()?.trim() ?? '';
+          return stored && stored === this.currentAddress() ? stored : '';
+     });
 
      subjectAddressValid = computed(() => {
           const address = this.subjectAddress();
@@ -183,6 +190,7 @@ export class CredentialCreateComponent {
           if (this.credentialValidatorService.isCredentialTypeInvalid()) return false;
 
           if (this.txUiService.wantsOptions() && this.optionsHasError()) return false;
+          if (this.txUiService.wantsOptions() && new TextEncoder().encode(this.credentialStore.uri?.()?.trim() ?? '').length > 256) return false;
 
           return true;
      });
@@ -206,7 +214,7 @@ export class CredentialCreateComponent {
                if (!subjectAddress) {
                     errors.push('Subject address is required.');
                } else if (!this.subjectAddressValid()) {
-                    errors.push('Subject address is invalid.');
+                    errors.push('Subject address is not a valid XRPL address.');
                }
           }
 
@@ -223,6 +231,13 @@ export class CredentialCreateComponent {
           // Options errors (URI, expiration, etc.)
           if (this.txUiService.wantsOptions() && this.optionsHasError()) {
                errors.push(...this.optionsErrors());
+          }
+
+          // The ledger limits the URI to 256 bytes, which can be fewer than 256 characters.
+          const uri = this.txUiService.wantsOptions() ? (this.credentialStore.uri?.()?.trim() ?? '') : '';
+          const uriBytes = uri ? new TextEncoder().encode(uri).length : 0;
+          if (uriBytes > 256 && !errors.some(error => error.startsWith('URI exceeds'))) {
+               errors.push(`URI is ${uriBytes} bytes. The credential URI is limited to 256 bytes.`);
           }
 
           return errors;

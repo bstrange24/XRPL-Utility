@@ -67,7 +67,8 @@ export class CredentialViewModelService {
                ...c,
                accepted: this.credentialUtilService.isCredentialAccepted(c),
                issuedByMe: c.Issuer === walletAddress, // Actual verification against wallet
-               selectable: tab !== 'createCredential' && (tab !== 'verifyCredential' || c.Issuer === walletAddress),
+               // Verification is a ledger lookup that any account can perform, including the subject.
+               selectable: tab !== 'createCredential',
                expired: this.credentialUtilService.isCredentialExpired(c), // Use util method
           });
 
@@ -82,9 +83,18 @@ export class CredentialViewModelService {
           let list: CredentialItemVm[] = [];
           switch (tab) {
                case 'createCredential':
-               case 'deleteCredential':
                     list = [...pendingIssued, ...acceptedIssued];
                     break;
+               case 'deleteCredential': {
+                    // The issuer or the subject can delete a credential, so include credentials issued to this wallet.
+                    const seen = new Set<string>();
+                    list = [...pendingIssued, ...acceptedIssued, ...pendingReceived, ...acceptedReceived].filter(c => {
+                         if (c.index && seen.has(c.index)) return false;
+                         if (c.index) seen.add(c.index);
+                         return true;
+                    });
+                    break;
+               }
                case 'acceptCredential':
                     list = pendingReceived;
                     break;
