@@ -50,25 +50,6 @@
           </div>
 
           @if (!isSidebarCollapsed()) {
-          <div class="sidebar-section-label">Transactions</div>
-          }
-          <div class="sidebar-group" [class.sidebar-group-active]="isTransactionsActive()">
-               <button type="button" class="sidebar-group-button" (click)="toggleSection('transactions', $event)" [attr.aria-expanded]="isSectionExpanded('transactions')" [attr.title]="isSidebarCollapsed() ? 'Transactions' : null">
-                    <ng-icon name="heroDocumentText" size="18"></ng-icon>
-                    @if (!isSidebarCollapsed()) {
-                    <span>Transactions</span>
-                    <ng-icon class="sidebar-chevron" [name]="isSectionExpanded('transactions') ? 'heroChevronUp' : 'heroChevronDown'" size="14"></ng-icon>
-                    }
-               </button>
-               @if (!isSidebarCollapsed() && isSectionExpanded('transactions')) {
-               <div class="sidebar-submenu">
-                    <a routerLink="/sign-transactions" routerLinkActive="sidebar-sublink-active" (click)="closeMobileMenu()">Sign Transactions</a>
-                    <a routerLink="/tickets" routerLinkActive="sidebar-sublink-active" (click)="closeMobileMenu()">Tickets</a>
-               </div>
-               }
-          </div>
-
-          @if (!isSidebarCollapsed()) {
           <div class="sidebar-section-label">Payments</div>
           }
           <div class="sidebar-group" [class.sidebar-group-active]="isPaymentsActive()">
@@ -87,6 +68,25 @@
                     <div class="sidebar-submenu-label">Escrows</div>
                     <a routerLink="/time-escrow" routerLinkActive="sidebar-sublink-active" (click)="closeMobileMenu()">Time Escrow</a>
                     <a routerLink="/conditional-escrow" routerLinkActive="sidebar-sublink-active" (click)="closeMobileMenu()">Conditional Escrow</a>
+               </div>
+               }
+          </div>
+
+          @if (!isSidebarCollapsed()) {
+          <div class="sidebar-section-label">Transactions</div>
+          }
+          <div class="sidebar-group" [class.sidebar-group-active]="isTransactionsActive()">
+               <button type="button" class="sidebar-group-button" (click)="toggleSection('transactions', $event)" [attr.aria-expanded]="isSectionExpanded('transactions')" [attr.title]="isSidebarCollapsed() ? 'Transactions' : null">
+                    <ng-icon name="heroDocumentText" size="18"></ng-icon>
+                    @if (!isSidebarCollapsed()) {
+                    <span>Transactions</span>
+                    <ng-icon class="sidebar-chevron" [name]="isSectionExpanded('transactions') ? 'heroChevronUp' : 'heroChevronDown'" size="14"></ng-icon>
+                    }
+               </button>
+               @if (!isSidebarCollapsed() && isSectionExpanded('transactions')) {
+               <div class="sidebar-submenu">
+                    <a routerLink="/sign-transactions" routerLinkActive="sidebar-sublink-active" (click)="closeMobileMenu()">Sign Transactions</a>
+                    <a routerLink="/tickets" routerLinkActive="sidebar-sublink-active" (click)="closeMobileMenu()">Tickets</a>
                </div>
                }
           </div>
