@@ -149,7 +149,11 @@ export class LoanComponent extends WalletDestinationBase implements OnInit, OnDe
           this.txUiService.clearTxResultsHash();
           this.txUiService.clearMessages();
           this.clearExecutionTime();
-          if (loanId) this.loanStoreService.setField('selectedLoanId', loanId);
+          if (loanId) {
+               this.loanStoreService.setField('selectedLoanId', loanId);
+               const loan = this.loanUtilService.getLoanById(this.loanStoreService.existingLoans(), loanId);
+               this.loanStoreService.setField('loanBrokerId', loan?.LoanBrokerID || '');
+          }
           this.openLoanDrawer();
      }
 
@@ -379,7 +383,13 @@ export class LoanComponent extends WalletDestinationBase implements OnInit, OnDe
 
           if (currentTab === 'payLoan') {
                try {
-                    const loanBrokerId = this.loanStoreService.loanBrokerId();
+                    let loanBrokerId = this.loanStoreService.loanBrokerId();
+                    if (!loanBrokerId) {
+                         const selectedLoanId = this.loanStoreService.selectedLoanId();
+                         const selectedLoan = selectedLoanId ? this.loanUtilService.getLoanById(this.loanStoreService.existingLoans(), selectedLoanId) : null;
+                         loanBrokerId = selectedLoan?.LoanBrokerID || '';
+                         if (loanBrokerId) this.loanStoreService.setField('loanBrokerId', loanBrokerId);
+                    }
                     if (!loanBrokerId) throw new Error('Select a loan before making a payment.');
                     await this.loadLoanBrokerAndVault(env.client, loanBrokerId);
                } catch (error) {

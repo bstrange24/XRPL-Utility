@@ -38,12 +38,33 @@ describe('LendingPayComponent', () => {
           expect((component as any).selectedLoanMaximumPaymentDrops()).toBe(10000004n);
      });
 
-     it('should not misread decimal XRP periodic payments as whole XRP plus a drop', () => {
+     it('should round a fractional XRP periodic payment up to the next drop', () => {
           spyOn(component, 'getSelectedLoan').and.returnValue({
-               PeriodicPayment: '10.000001',
+               PeriodicPayment: '10000000.002285',
           } as any);
 
           expect((component as any).selectedLoanPeriodicPaymentDrops()).toBe(10000001n);
+     });
+
+     it('should display a fractional XRP periodic payment in XRP, not drops', () => {
+          spyOn(component, 'getSelectedLoan').and.returnValue({
+               PeriodicPayment: '10000000.002285',
+               LoanServiceFee: '0',
+               PaymentRemaining: 5,
+          } as any);
+          spyOn(component as any, 'isAssetMPT').and.returnValue(false);
+          spyOn(component as any, 'isAssetXRP').and.returnValue(true);
+          spyOn(component as any, 'isAssetIOU').and.returnValue(false);
+
+          expect(component.selectedLoanMinimumPayment()).toBe('10.000001 XRP');
+     });
+
+     it('should keep an integer XRP periodic payment in drops', () => {
+          spyOn(component, 'getSelectedLoan').and.returnValue({
+               PeriodicPayment: '10002285',
+          } as any);
+
+          expect((component as any).selectedLoanPeriodicPaymentDrops()).toBe(10002285n);
      });
 
      it('should normalize IOU payment values to XRPL precision', () => {

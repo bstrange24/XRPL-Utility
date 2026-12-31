@@ -234,12 +234,12 @@ export class LoanPayComponent {
           if (this.isAssetMPT()) {
                const scale = loan.assetScale ?? this.loanStoreService.assetScale();
                if (scale === null) return '';
-               const remaining = Number(loan.TotalValueOutstanding ?? loan.PrincipalOutstanding ?? 0);
-               const periodic = Number(loan.PeriodicPayment ?? 0);
-               const fee = Number(loan.LoanServiceFee ?? 0);
-               if (!Number.isFinite(remaining)) return '';
-               const minimum = periodic > 0 && periodic + fee <= remaining ? periodic + fee : remaining;
-               return minimum > 0 ? `${this.formatMptLoanAmount(minimum, scale)} MPT` : '';
+               const remaining = this.ceilLedgerUnitsToWhole(String(loan.TotalValueOutstanding ?? loan.PrincipalOutstanding ?? '0'));
+               const periodic = this.ceilLedgerUnitsToWhole(String(loan.PeriodicPayment ?? '0'));
+               const fee = this.ceilLedgerUnitsToWhole(String(loan.LoanServiceFee ?? '0')) ?? 0n;
+               if (remaining === null || periodic === null) return '';
+               const minimum = periodic > 0n && periodic + fee <= remaining ? periodic + fee : remaining;
+               return minimum > 0n ? `${this.formatMptLoanAmount(minimum.toString(), scale)} MPT` : '';
           }
 
           const periodic = String(loan.PeriodicPayment ?? '0');
@@ -259,7 +259,7 @@ export class LoanPayComponent {
                     }
                }
                const periodicDrops = this.selectedLoanPeriodicPaymentDrops();
-               const feeDrops = /^\d+$/.test(serviceFee) ? BigInt(serviceFee) : this.roundXrpDecimalToDrops(serviceFee);
+               const feeDrops = this.ceilLedgerUnitsToWhole(serviceFee);
                if (periodicDrops === null || feeDrops === null) return '';
                return `${this.formatXrpDrops((periodicDrops + feeDrops).toString())} XRP`;
           }
@@ -513,9 +513,22 @@ export class LoanPayComponent {
      }
 
      private selectedLoanPeriodicPaymentDrops(): bigint | null {
-          const raw = String(this.getSelectedLoan()?.PeriodicPayment ?? '0');
-          if (/^\d+$/.test(raw.trim())) return BigInt(raw.trim());
-          return this.roundXrpDecimalToDrops(raw);
+          // PeriodicPayment is stored in the asset's ledger units. For XRP that is drops,
+          // and the Number field can include fractional drops. Round those up to the next drop.
+          // Do not treat a decimal PeriodicPayment as an XRP amount.
+          return this.ceilLedgerUnitsToWhole(String(this.getSelectedLoan()?.PeriodicPayment ?? '0'));
+     }
+
+     /** Round a ledger Number up to the next whole unit (drop for XRP, base unit for MPT). */
+     private ceilLedgerUnitsToWhole(raw: string): bigint | null {
+          const match = String(raw)
+               .trim()
+               .match(/^(\d+)(?:\.(\d*))?$/);
+          if (!match) return null;
+          let whole = BigInt(match[1]);
+          const fraction = match[2] ?? '';
+          if (/[^0]/.test(fraction)) whole += 1n;
+          return whole;
      }
 
      private xrpInputToDrops(raw: string): bigint | null {
@@ -527,7 +540,7 @@ export class LoanPayComponent {
           if (!loan) return null;
 
           const serviceFee = String(loan.LoanServiceFee ?? '0');
-          const feeDrops = /^\d+$/.test(serviceFee) ? BigInt(serviceFee) : this.roundXrpDecimalToDrops(serviceFee);
+          const feeDrops = this.ceilLedgerUnitsToWhole(serviceFee);
           if (feeDrops === null) return null;
 
           if (this.loanStoreService.tfLoanLatePayment()) {
@@ -535,7 +548,7 @@ export class LoanPayComponent {
                     const total = String(loan.TotalValueOutstanding ?? loan.PrincipalOutstanding ?? '0');
                     if (/^\d+$/.test(total)) {
                          const lateFee = String(loan.LatePaymentFee ?? '0');
-                         const lateFeeDrops = /^\d+$/.test(lateFee) ? BigInt(lateFee) : this.roundXrpDecimalToDrops(lateFee);
+                         const lateFeeDrops = this.ceilLedgerUnitsToWhole(lateFee);
                          if (lateFeeDrops === null) return null;
                          return BigInt(total) + feeDrops + lateFeeDrops + this.selectedLoanLateInterestDrops();
                     }
@@ -545,7 +558,7 @@ export class LoanPayComponent {
                if (periodicDrops === null) return null;
 
                const lateFee = String(loan.LatePaymentFee ?? '0');
-               const lateFeeDrops = /^\d+$/.test(lateFee) ? BigInt(lateFee) : this.roundXrpDecimalToDrops(lateFee);
+               const lateFeeDrops = this.ceilLedgerUnitsToWhole(lateFee);
                if (lateFeeDrops === null) return null;
 
                return periodicDrops + feeDrops + lateFeeDrops + this.selectedLoanLateInterestDrops();
@@ -582,15 +595,14 @@ export class LoanPayComponent {
 
           const loan = this.getSelectedLoan();
           const lateFee = String(loan?.LatePaymentFee ?? '0');
-          const lateFeeDrops = /^\d+$/.test(lateFee) ? BigInt(lateFee) : (this.roundXrpDecimalToDrops(lateFee) ?? 0n);
+          const lateFeeDrops = this.ceilLedgerUnitsToWhole(lateFee) ?? 0n;
           return feeDrops + lateFeeDrops + this.selectedLoanLateInterestDrops();
      }
 
      private selectedLoanServiceFeeDrops(): bigint {
           const loan = this.getSelectedLoan();
           const serviceFee = String(loan?.LoanServiceFee ?? '0');
-          if (/^\d+$/.test(serviceFee)) return BigInt(serviceFee);
-          return this.roundXrpDecimalToDrops(serviceFee) ?? 0n;
+          return this.ceilLedgerUnitsToWhole(serviceFee) ?? 0n;
      }
 
      private selectedLoanLateInterestDrops(): bigint {
