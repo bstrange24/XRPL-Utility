@@ -23,7 +23,7 @@
           <article class="workspace-page__card">
                <div class="workspace-page__card-top"><span class="workspace-page__symbol">O</span><span class="workspace-page__badge">Ledger offer</span></div>
                <h3>Offer {{ offer.Sequence }}</h3>
-               <p class="workspace-page__id">{{ formatOfferGets(offer) }} â†’ {{ formatOfferPays(offer) }}</p>
+               <p class="workspace-page__id">{{ formatOfferGets(offer) }} → {{ formatOfferPays(offer) }}</p>
                <div class="workspace-page__actions">
                     <button type="button" (click)="openOfferOperation('cancelOffer', offer)">Cancel Offer</button>
                </div>
@@ -48,7 +48,9 @@
      <div class="workspace-page__quick">
           <button type="button" (click)="openOfferOperation('createOffer')" [disabled]="!hasWallets()" [attr.aria-description]="!hasWallets() ? 'Create or select a wallet first.' : null" [title]="!hasWallets() ? 'Create or select a wallet first.' : null"><strong>Create Offer</strong><small>Place an XRPL DEX offer</small></button>
           <button type="button" (click)="openOfferOperation('getOrderBook')" [disabled]="!hasWallets()" [attr.aria-description]="!hasWallets() ? 'Create or select a wallet first.' : null" [title]="!hasWallets() ? 'Create or select a wallet first.' : null"><strong>Order Book</strong><small>Inspect liquidity and pricing</small></button>
+          @if (walletOwnsOffers()) {
           <button type="button" (click)="openOfferOperation('cancelOffer')" [disabled]="!hasWallets()" [attr.aria-description]="!hasWallets() ? 'Create or select a wallet first.' : null" [title]="!hasWallets() ? 'Create or select a wallet first.' : null"><strong>Cancel Offer</strong><small>Remove an existing offer</small></button>
+          }
      </div>
 </section>
 @if (offerDrawerOpen()) {
@@ -139,11 +141,14 @@
                                         <app-transaction-options [showWhenTab]="['createOffer', 'cancelOffer']" [activeTab]="offerTransactionViewModelService.activeTab" [multiSigningEnabled]="accountConfiguratorStoreService.multiSigningEnabled()" [regularKeySigningEnabled]="accountConfiguratorStoreService.regularKeySigningEnabled()"></app-transaction-options>
 
                                         <div class="main-button-section">
-                                             @if (offerValidationErrors().length > 0) {
-                                             <app-validation-errors [errors]="offerValidationErrors()" [title]="operationTitle() + ' validation issues:'" />
+                                             @if (offerTransferFeeWarning()) {
+                                             <p class="text-sm text-amber-800 mt-2" role="status">{{ offerTransferFeeWarning() }}</p>
+                                             }
+                                             @if (displayedOfferValidationErrors().length > 0) {
+                                             <app-validation-errors [errors]="displayedOfferValidationErrors()" [title]="operationTitle() + ' validation issues:'" />
                                              }
                                              <app-button-tooltip [tooltipText]="getButtonTooltip()">
-                                                  <button type="button" [class]="offerUtilsService.actionButtonClass()" [class.opacity-50]="!canPerformAction()" [attr.aria-disabled]="!canPerformAction()" [attr.tabindex]="!canPerformAction() ? 0 : null" (click)="canPerformAction() ? performAction() : null" [disabled]="false">{{ offerUtilsService.actionButtonLabel() }}</button>
+                                                  <button type="button" [class]="offerUtilsService.actionButtonClass()" [class.opacity-50]="!canPerformAction()" [attr.aria-disabled]="!canPerformAction()" [attr.tabindex]="!canPerformAction() ? 0 : null" (click)="canPerformAction() ? performAction() : null" [disabled]="!canPerformAction()">{{ offerUtilsService.actionButtonLabel() }}</button>
                                              </app-button-tooltip>
                                              <div class="right-buttons"><button type="button" class="btn-secondary" (click)="clearInputFields()" [disabled]="!isIdle() || !hasWallets()">Clear All Fields</button></div>
                                         </div>

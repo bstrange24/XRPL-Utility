@@ -112,6 +112,26 @@ export class AmmFieldsComponent {
           return /^(?:\d+(?:\.\d*)?|\.\d+)$/.test(trimmed) && Number(trimmed) > 0;
      }
 
+     hasTooManyXrpDecimals(value: string): boolean {
+          const trimmed = value?.trim() ?? '';
+          const fraction = trimmed.includes('.') ? trimmed.split('.')[1] : '';
+          return /^(?:\d+(?:\.\d*)?|\.\d+)$/.test(trimmed) && fraction.length > 6;
+     }
+
+     private sameAccount(a: string, b: string): boolean {
+          const classic = (address: string): string => {
+               if (/^[TX]/.test(address)) {
+                    try {
+                         return xrpl.xAddressToClassicAddress(address).classicAddress;
+                    } catch {
+                         return address;
+                    }
+               }
+               return address;
+          };
+          return classic(a) === classic(b);
+     }
+
      isInvalidPositiveAmount(value: string): boolean {
           const trimmed = value?.trim() ?? '';
           return trimmed.length > 0 && !this.isValidPositiveAmount(trimmed);
@@ -140,12 +160,34 @@ export class AmmFieldsComponent {
                if (this.isInvalidPositiveAmount(store.weWantAmount())) errors.push('Asset 1 / target amount must be a positive number.');
                if (this.isInvalidPositiveAmount(store.weSpendAmount())) errors.push('Asset 2 / spend amount must be a positive number.');
           }
+          // XRP supports at most 6 decimal places. Asset 2 is always XRP, and a swap spends XRP.
+          if (tab === 'createAMM' || tab === 'swapViaAMM' || (tab === 'depositToAMM' && store.ammAction() === 'deposit')) {
+               if (this.hasTooManyXrpDecimals(store.weSpendAmount())) {
+                    errors.push(tab === 'swapViaAMM' ? 'Maximum XRP to Spend cannot have more than 6 decimal places.' : 'Asset 2 Amount cannot have more than 6 decimal places because Asset 2 is XRP.');
+               }
+          }
+          if (tab === 'depositToAMM' && store.ammAction() === 'deposit') {
+               const options = this.ammUtilsService.depositOptions();
+               const wantEntered = !!store.weWantAmount()?.trim();
+               const spendEntered = !!store.weSpendAmount()?.trim();
+               if (options.bothPools && (wantEntered || spendEntered)) {
+                    if (!this.isValidPositiveAmount(store.weWantAmount())) errors.push('Both Assets deposit requires a positive Asset 1 Amount.');
+                    if (!this.isValidPositiveAmount(store.weSpendAmount())) errors.push('Both Assets deposit requires a positive Asset 2 Amount.');
+               } else if (options.firstPoolOnly && !this.isValidPositiveAmount(store.weWantAmount())) {
+                    errors.push('Asset 1 Only deposit requires a positive Asset 1 Amount.');
+               } else if (options.secondPoolOnly && !this.isValidPositiveAmount(store.weSpendAmount())) {
+                    errors.push('Asset 2 Only deposit requires a positive Asset 2 Amount.');
+               }
+          }
           if (tab === 'createAMM' || tab === 'voteAMM') {
                if (this.isInvalidTradingFee(store.tradingFeeField())) errors.push('Trading Fee must be a number between 0 and 1.');
           }
           if (tab === 'bidAMM') {
                if (this.isInvalidPositiveAmount(store.bidMinimum())) errors.push('Bid Minimum must be a positive number.');
                if (this.isInvalidPositiveAmount(store.bidMaximum())) errors.push('Bid Maximum must be a positive number.');
+               if (this.isValidPositiveAmount(store.bidMinimum()) && this.isValidPositiveAmount(store.bidMaximum()) && Number(store.bidMinimum()) > Number(store.bidMaximum())) {
+                    errors.push('Bid Minimum cannot be greater than Bid Maximum.');
+               }
                for (const account of store.authorizedAccounts()) {
                     if (account.trim() && !xrpl.isValidAddress(account.trim())) errors.push('Authorized Accounts must contain valid XRP addresses.');
                }
@@ -159,6 +201,13 @@ export class AmmFieldsComponent {
           if (tab === 'clawbackFromAMM' && destinationQuery) {
                if (!xrpl.isValidAddress(destinationQuery)) {
                     errors.push('Holder Address must be a valid XRP address.');
+               }
+          }
+          if (tab === 'clawbackFromAMM') {
+               const holder = this.selectedDestinationItem()?.id?.trim() || destinationQuery;
+               const issuer = store.weWantIssuer()?.trim();
+               if (holder && issuer && xrpl.isValidAddress(holder) && this.sameAccount(holder, issuer)) {
+                    errors.push('Holder Address must be different from the token issuer.');
                }
           }
           if (tab === 'swapViaAMM' && destinationQuery) {

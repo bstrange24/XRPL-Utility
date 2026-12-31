@@ -25,9 +25,14 @@
                <p class="workspace-page__id" [title]="ammStoreService.ammAccount()">{{ walletsUtilService.getDisplayAddress(ammStoreService.ammAccount()) }}</p>
                <div class="workspace-page__actions">
                     <button type="button" (click)="openAmmOperation('depositToAMM')">Deposit</button>
+                    @if (showLpOnlyAmmActions()) {
                     <button type="button" (click)="openAmmOperation('withdrawalFromAMM')">Withdraw</button>
+                    }
                     <button type="button" (click)="openAmmOperation('swapViaAMM')">Swap</button>
                </div>
+               @if (ammCardRoleNote()) {
+               <p class="workspace-page__hint">{{ ammCardRoleNote() }}</p>
+               }
                <p class="workspace-page__hint">Opens the transaction workspace for the active AMM pool.</p>
           </article>
      </div>
@@ -48,11 +53,19 @@
      <div class="workspace-page__quick">
           <button type="button" (click)="openAmmOperation('createAMM')" [disabled]="!hasWallets()" [attr.aria-description]="!hasWallets() ? 'Create or select a wallet first.' : null" [title]="!hasWallets() ? 'Create or select a wallet first.' : null"><strong>Create</strong><small>Start a new AMM pool</small></button>
           <button type="button" (click)="openAmmOperation('depositToAMM')" [disabled]="!hasWallets()" [attr.aria-description]="!hasWallets() ? 'Create or select a wallet first.' : null" [title]="!hasWallets() ? 'Create or select a wallet first.' : null"><strong>Deposit</strong><small>Supply AMM liquidity</small></button>
+          @if (showLpOnlyAmmActions()) {
           <button type="button" (click)="openAmmOperation('withdrawalFromAMM')" [disabled]="!hasWallets()" [attr.aria-description]="!hasWallets() ? 'Create or select a wallet first.' : null" [title]="!hasWallets() ? 'Create or select a wallet first.' : null"><strong>Withdraw</strong><small>Redeem AMM liquidity</small></button>
+          }
+          @if (showAmmClawbackAction()) {
           <button type="button" (click)="openAmmOperation('clawbackFromAMM')" [disabled]="!hasWallets()" [attr.aria-description]="!hasWallets() ? 'Create or select a wallet first.' : null" [title]="!hasWallets() ? 'Create or select a wallet first.' : null"><strong>Clawback</strong><small>Recover issued tokens</small></button>
+          }
           <button type="button" (click)="openAmmOperation('swapViaAMM')" [disabled]="!hasWallets()" [attr.aria-description]="!hasWallets() ? 'Create or select a wallet first.' : null" [title]="!hasWallets() ? 'Create or select a wallet first.' : null"><strong>Swap</strong><small>Trade through the pool</small></button>
+          @if (showLpOnlyAmmActions()) {
           <button type="button" (click)="openAmmOperation('voteAMM')" [disabled]="!hasWallets()" [attr.aria-description]="!hasWallets() ? 'Create or select a wallet first.' : null" [title]="!hasWallets() ? 'Create or select a wallet first.' : null"><strong>Vote</strong><small>Set AMM fee preference</small></button>
+          }
+          @if (showLpOnlyAmmActions()) {
           <button type="button" (click)="openAmmOperation('bidAMM')" [disabled]="!hasWallets()" [attr.aria-description]="!hasWallets() ? 'Create or select a wallet first.' : null" [title]="!hasWallets() ? 'Create or select a wallet first.' : null"><strong>Bid</strong><small>Bid for the auction slot</small></button>
+          }
           <button type="button" (click)="openAmmOperation('deleteAMM')" [disabled]="!hasWallets()" [attr.aria-description]="!hasWallets() ? 'Create or select a wallet first.' : null" [title]="!hasWallets() ? 'Create or select a wallet first.' : null"><strong>Delete</strong><small>Remove an AMM pool</small></button>
      </div>
 </section>
@@ -110,11 +123,11 @@
                                         </div>
                                         <app-transaction-options [showWhenTab]="['createAMM', 'depositToAMM', 'withdrawalFromAMM', 'clawbackFromAMM', 'swapViaAMM', 'deleteAMM', 'bidAMM', 'voteAMM']" [activeTab]="ammTransactionViewModelService.activeTab" [multiSigningEnabled]="accountConfiguratorStoreService.multiSigningEnabled()" [regularKeySigningEnabled]="accountConfiguratorStoreService.regularKeySigningEnabled()"></app-transaction-options>
                                         <div class="main-button-section">
-                                             @if (ammValidationErrors().length > 0) {
-                                             <app-validation-errors [errors]="ammValidationErrors()" [title]="operationTitle() + ' validation issues:'" />
+                                             @if (displayedAmmValidationErrors().length > 0) {
+                                             <app-validation-errors [errors]="displayedAmmValidationErrors()" [title]="operationTitle() + ' validation issues:'" />
                                              }
                                              <app-button-tooltip [tooltipText]="getButtonTooltip()">
-                                                  <button type="button" [class]="ammUtilsService.actionButtonClass()" [class.opacity-50]="!canPerformAction()" [disabled]="false" (click)="canPerformAction() ? performAction() : null">{{ ammUtilsService.actionButtonLabel() }}</button>
+                                                  <button type="button" [class]="ammUtilsService.actionButtonClass()" [class.opacity-50]="!canPerformAction()" [attr.aria-disabled]="!canPerformAction()" [disabled]="!canPerformAction()" (click)="canPerformAction() ? performAction() : null">{{ ammUtilsService.actionButtonLabel() }}</button>
                                              </app-button-tooltip>
                                              <div class="right-buttons"><button type="button" class="btn-secondary" (click)="clearInputFields(false)" [disabled]="!isIdle() || !hasWallets()">Clear All Fields</button></div>
                                         </div>

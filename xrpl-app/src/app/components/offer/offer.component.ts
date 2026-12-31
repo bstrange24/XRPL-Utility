@@ -45,6 +45,7 @@ import { DomainIdValidatorService } from '../../services/shared/validators/domai
 import { NgIcon } from '@ng-icons/core';
 import { FocusBorderDirective } from '../../services/shared/focus-border/focus-border.directive';
 import { ValidationErrorsComponent } from '../shared/validation-errors/validation-errors.component';
+import { describeOfferSellTransferFee, loadOfferTransferFee, OfferTransferFeeData } from '../../services/offer/offer-transfer-fee/offer-transfer-fee';
 
 @Component({
      selector: 'app-offer',
@@ -74,6 +75,92 @@ export class CreateOfferComponent extends WalletDestinationBase implements OnIni
      readonly showOptionalFieldsHelper = signal(false);
      readonly showDomainIdHelper = signal(false);
      readonly offerValidationErrors = signal<string[]>([]);
+     readonly submissionErrors = signal<string[]>([]);
+
+     private offerRoleAddress(): string {
+          return this.walletManagerService.getSelectedWallet()?.classicAddress || this.currentWallet()?.classicAddress || '';
+     }
+
+     /** Offers loaded for the selected wallet. getExistingOffers keeps only offers whose Account is this wallet. */
+     readonly walletOwnsOffers = computed(() => (this.offerStoreService.existingOffers() || []).some((offer: any) => !offer?.Account || offer.Account === this.offerRoleAddress()));
+
+     readonly roleValidationErrors = computed(() => {
+          if (this.offerTransactionViewModelService.activeTab() !== 'cancelOffer') return [] as string[];
+          if (!this.offerRoleAddress()) return [] as string[];
+          if (this.walletOwnsOffers()) return [] as string[];
+          return ['This wallet has no offers to cancel. Only the account that created an offer can cancel it.'];
+     });
+
+     readonly offerFormValidationErrors = computed(() => {
+          const tab = this.offerTransactionViewModelService.activeTab();
+          if (tab === 'createOffer') return this.offerValidationErrors();
+          if (tab !== 'cancelOffer') return [] as string[];
+          const errors: string[] = [];
+          const field = String(this.offerStoreService.offerSequenceField() || '').trim();
+          if (field) {
+               const parts = field.split(',').map(part => part.trim()).filter(Boolean);
+               if (parts.some(part => !/^\d+$/.test(part) || Number(part) <= 0)) {
+                    errors.push('Offer Sequence must be a positive whole number.');
+               }
+          }
+          return errors;
+     });
+
+     readonly displayedOfferValidationErrors = computed(() => [...new Set([...this.offerFormValidationErrors(), ...this.roleValidationErrors(), ...this.submissionErrors()])]);
+
+     private reportPageError(message: string): void {
+          const text = message?.trim() || 'Transaction failed.';
+          this.submissionErrors.set([text]);
+          this.txUiService.reportValidationError(text);
+     }
+
+     private readonly offerFeeKey = computed(() => {
+          if (this.offerTransactionViewModelService.activeTab() !== 'createOffer') return '';
+          const currency = this.offerStoreService.weSpendCurrency()?.trim() || '';
+          const issuer = this.offerStoreService.weSpendIssuer()?.trim() || '';
+          if (!currency || currency === 'XRP' || !issuer) return '';
+          let network = '';
+          try {
+               const net = this.xrplService.getNet?.();
+               network = net ? `${net.environment}|${net.net}` : '';
+          } catch {
+               network = '';
+          }
+          return JSON.stringify({ currency, issuer, network });
+     });
+     private readonly offerFeeData = signal<{ key: string; data: OfferTransferFeeData | null; failed: boolean } | null>(null);
+
+     readonly offerTransferFeeWarning = computed(() => {
+          const key = this.offerFeeKey();
+          const state = this.offerFeeData();
+          if (!key || !state || state.key !== key) return '';
+          const currency = this.offerStoreService.weSpendCurrency()?.trim() || 'token';
+          if (state.failed) return `Unable to check the issuer transfer fee for ${currency}, the asset you sell (Taker Pays side). If the issuer charges a transfer fee, filling this offer can take more ${currency} from your balance than the offer amount.`;
+          return describeOfferSellTransferFee(state.data, currency, String(this.offerStoreService.weSpendAmount() || ''));
+     });
+
+     private readonly offerFeeEffect = effect(onCleanup => {
+          const key = this.offerFeeKey();
+          if (!key) {
+               this.offerFeeData.set(null);
+               return;
+          }
+          let cancelled = false;
+          onCleanup(() => {
+               cancelled = true;
+          });
+          const { currency, issuer } = JSON.parse(key);
+          void (async () => {
+               try {
+                    const client = await this.xrplService.getClient();
+                    if (cancelled) return;
+                    const data = await loadOfferTransferFee(client, currency, issuer);
+                    if (!cancelled) this.offerFeeData.set({ key, data, failed: false });
+               } catch {
+                    if (!cancelled) this.offerFeeData.set({ key, data: null, failed: true });
+               }
+          })();
+     });
 
      readonly permissionedDomainItems = computed<SelectItem[]>(() => {
           const walletAddress = this.currentWallet()?.classicAddress;
@@ -193,6 +280,7 @@ export class CreateOfferComponent extends WalletDestinationBase implements OnIni
 
      async openOfferOperation(tab: string, offer?: any): Promise<void> {
           if (!this.prepareOfferTab(tab)) return;
+          this.submissionErrors.set([]);
           this.txUiService.clearTxResultsHash();
           this.txUiService.clearMessages();
           this.clearExecutionTime();
@@ -329,15 +417,20 @@ export class CreateOfferComponent extends WalletDestinationBase implements OnIni
           if (this.actionInProgress()) return;
 
           this.actionInProgress.set(true);
+          this.submissionErrors.set([]);
 
           try {
+               if (this.roleValidationErrors().length > 0) {
+                    this.reportPageError(this.roleValidationErrors()[0]);
+                    return;
+               }
                const currentTab = this.offerTransactionViewModelService.activeTab();
 
                const wallet = this.currentWallet();
 
                // Validate selected wallet
                if (!wallet) {
-                    this.txUiService.reportValidationError('No wallet selected');
+                    this.reportPageError('No wallet selected');
                     return;
                }
 
@@ -354,7 +447,7 @@ export class CreateOfferComponent extends WalletDestinationBase implements OnIni
                               await this.offerUtilsService.fetchOrderBook(env.client, env.wallet);
                          }
                     } catch (err: any) {
-                         this.toastService.error(err.message || 'Failed to fetch order book', AppConstants.TOAST.ERROR);
+                         this.reportPageError(err.message || 'Failed to fetch order book');
                     }
 
                     return;
@@ -378,7 +471,7 @@ export class CreateOfferComponent extends WalletDestinationBase implements OnIni
                } catch (err: any) {
                     console.error('prepareTxEnvironment failed:', err);
 
-                    this.txUiService.reportValidationError(err.message || 'Failed to prepare transaction environment');
+                    this.reportPageError(err.message || 'Failed to prepare transaction environment');
 
                     return;
                }
@@ -414,21 +507,21 @@ export class CreateOfferComponent extends WalletDestinationBase implements OnIni
                     console.error(`[${currentTab}] execution failed:`, error);
 
                     const errorMessage = error.message || 'Unexpected error when submitting transaction.';
-                    this.txUiService.reportValidationError(errorMessage);
+                    this.reportPageError(errorMessage);
 
                     return;
                }
 
                // Handle missing transaction result
                if (!txResult) {
-                    this.txUiService.reportValidationError('Unexpected error when submitting transaction.');
+                    this.reportPageError('Unexpected error when submitting transaction.');
 
                     return;
                }
 
                // Handle unsuccessful transaction
                if (!txResult.success) {
-                    this.txUiService.reportValidationError(txResult.error || 'Offer action failed.');
+                    this.reportPageError(txResult.error || 'Offer action failed.');
 
                     return;
                }
@@ -817,6 +910,7 @@ export class CreateOfferComponent extends WalletDestinationBase implements OnIni
 
      public canPerformAction = computed(() => {
           if (this.actionInProgress()) return false;
+          if (this.roleValidationErrors().length > 0) return false;
           const idle = this.isIdle();
           if (!idle || !this.hasWallets()) return false;
 
@@ -840,6 +934,7 @@ export class CreateOfferComponent extends WalletDestinationBase implements OnIni
      });
 
      getButtonTooltip(): string {
+          if (this.roleValidationErrors().length > 0) return this.roleValidationErrors()[0];
           if (!this.connectionGuard.isConnectionReady()) {
                return 'Connection not ready. Please wait.';
           }

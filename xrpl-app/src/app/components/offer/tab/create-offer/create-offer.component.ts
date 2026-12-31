@@ -229,6 +229,17 @@ export class CreateOfferTabComponent {
           if (this.offerStoreService.weSpendCurrency() !== 'XRP' && !this.offerStoreService.weSpendIssuer()) {
                errors.push('Issuer address is invalid.');
           }
+          const tooManyXrpDecimals = (value: string): boolean => {
+               const trimmed = value?.trim() ?? '';
+               const fraction = trimmed.includes('.') ? trimmed.split('.')[1] : '';
+               return /^(?:\d+(?:\.\d*)?|\.\d+)$/.test(trimmed) && fraction.length > 6;
+          };
+          if (this.offerStoreService.weWantCurrency() === 'XRP' && tooManyXrpDecimals(this.offerStoreService.weWantAmount())) {
+               errors.push('Amount – Taker Gets cannot have more than 6 decimal places because it is XRP.');
+          }
+          if (this.offerStoreService.weSpendCurrency() === 'XRP' && tooManyXrpDecimals(this.offerStoreService.weSpendAmount())) {
+               errors.push('Amount – Taker Pays cannot have more than 6 decimal places because it is XRP.');
+          }
           const wantCurrency = this.offerStoreService.weWantCurrency();
           const spendCurrency = this.offerStoreService.weSpendCurrency();
           const wantIssuer = this.offerStoreService.weWantIssuer();

@@ -72,6 +72,86 @@ export class CreateAmmComponent extends WalletDestinationBase implements OnInit,
      private ammRefreshRequest = 0;
      readonly ammFieldsResetTrigger = signal(0);
      readonly ammValidationErrors = signal<string[]>([]);
+     readonly submissionErrors = signal<string[]>([]);
+
+     private ammRoleAddress(): string {
+          return this.walletManagerService.getSelectedWallet()?.classicAddress || this.currentWallet()?.classicAddress || '';
+     }
+
+     private classicAccount(address: string): string {
+          const value = String(address || '').trim();
+          if (/^[TX]/.test(value)) {
+               try {
+                    return xrpl.xAddressToClassicAddress(value).classicAddress;
+               } catch {
+                    return value;
+               }
+          }
+          return value;
+     }
+
+     /** True when the loaded pool data belongs to the selected wallet and the selected asset pair. */
+     readonly ammPoolDataIsCurrent = computed(() => {
+          const address = this.ammRoleAddress();
+          const store = this.ammStoreService;
+          return !!address && !!store.ammAccount() && store.ammInfoWalletAddress() === address;
+     });
+
+     readonly walletIsPoolLiquidityProvider = computed(() => this.ammPoolDataIsCurrent() && this.ammStoreService.isLiquidityProvider() === true && Number(this.ammStoreService.lpTokenBalance() || '0') > 0);
+
+     readonly walletIsPoolAssetIssuer = computed(() => {
+          const address = this.ammRoleAddress();
+          const issuer = this.ammStoreService.weWantIssuer()?.trim() || '';
+          return !!address && !!issuer && this.classicAccount(issuer) === address;
+     });
+
+     /** Withdraw, Vote, and Bid stay available until pool data for this wallet shows it holds no LP tokens. */
+     readonly showLpOnlyAmmActions = computed(() => !this.ammPoolDataIsCurrent() || this.walletIsPoolLiquidityProvider());
+
+     readonly showAmmClawbackAction = computed(() => {
+          const issuer = this.ammStoreService.weWantIssuer()?.trim() || '';
+          if (!issuer || !this.ammStoreService.weWantCurrency() || this.ammStoreService.weWantCurrency() === 'XRP') return true;
+          return this.walletIsPoolAssetIssuer();
+     });
+
+     readonly ammCardRoleNote = computed(() => {
+          if (!this.ammPoolDataIsCurrent()) return '';
+          if (this.walletIsPoolLiquidityProvider()) return '';
+          return 'This wallet does not hold LP tokens in this pool. Withdraw, Vote, and Bid are only available to liquidity providers. Deposit and Swap are available to any wallet.';
+     });
+
+     readonly roleValidationErrors = computed(() => {
+          const address = this.ammRoleAddress();
+          if (!address) return [] as string[];
+          const tab = this.ammTransactionViewModelService.activeTab();
+          const effectiveTab = tab === 'depositToAMM' && this.ammStoreService.ammAction() === 'withdraw' ? 'withdrawalFromAMM' : tab;
+          const errors: string[] = [];
+          if ((effectiveTab === 'withdrawalFromAMM' || effectiveTab === 'voteAMM' || effectiveTab === 'bidAMM') && this.ammPoolDataIsCurrent() && !this.walletIsPoolLiquidityProvider()) {
+               const action = effectiveTab === 'withdrawalFromAMM' ? 'withdraw from' : effectiveTab === 'voteAMM' ? 'vote on' : 'bid for the auction slot of';
+               errors.push(`Only a liquidity provider can ${action} this AMM pool. This wallet does not hold LP tokens in the selected pool.`);
+          }
+          if (effectiveTab === 'clawbackFromAMM') {
+               const issuer = this.ammStoreService.weWantIssuer()?.trim() || '';
+               if (issuer && !this.walletIsPoolAssetIssuer()) {
+                    errors.push('Only the issuer of Asset 1 can claw back tokens from this AMM pool. Select the issuer wallet.');
+               }
+          }
+          if (effectiveTab === 'deleteAMM' && this.ammPoolDataIsCurrent()) {
+               const total = this.ammStoreService.lpTokenTotal();
+               if (total !== '' && total !== null && total !== undefined && Number(total) > 0) {
+                    errors.push('This AMM pool still has LP tokens outstanding. An AMM can only be deleted after all liquidity has been withdrawn.');
+               }
+          }
+          return errors;
+     });
+
+     readonly displayedAmmValidationErrors = computed(() => [...new Set([...this.ammValidationErrors(), ...this.roleValidationErrors(), ...this.submissionErrors()])]);
+
+     private reportPageError(message: string): void {
+          const text = message?.trim() || 'Transaction failed.';
+          this.submissionErrors.set([text]);
+          this.txUiService.reportValidationError(text);
+     }
 
      constructor(walletManager: WalletManagerService, transactionUiService: TransactionUiService, transactionDropdownService: TransactionDropdownService, walletDataService: WalletDataService, txEnvironmentService: TxEnvironmentService, copyUtilService: CopyUtilService, toastService: ToastService, acccountDataService: AcccountDataService, route: ActivatedRoute, storageService: StorageService) {
           super(walletManager, transactionUiService, transactionDropdownService, walletDataService, txEnvironmentService, copyUtilService, toastService, acccountDataService, route, storageService);
@@ -173,6 +253,7 @@ export class CreateAmmComponent extends WalletDestinationBase implements OnInit,
 
      public async openAmmOperation(tab: string): Promise<void> {
           if (!this.prepareAmmTab(tab)) return;
+          this.submissionErrors.set([]);
           this.txUiService.clearTxResultsHash();
           this.txUiService.clearMessages();
           this.clearExecutionTime();
@@ -356,6 +437,7 @@ export class CreateAmmComponent extends WalletDestinationBase implements OnInit,
 
      readonly canPerformAction = computed(() => {
           if (!this.connectionGuard.isConnectionReady() || !this.isIdle() || !this.hasWallets()) return false;
+          if (this.roleValidationErrors().length > 0) return false;
 
           const tab = this.ammTransactionViewModelService.activeTab();
           const store = this.ammStoreService;
@@ -405,6 +487,7 @@ export class CreateAmmComponent extends WalletDestinationBase implements OnInit,
 
      getButtonTooltip(): string {
           if (!this.connectionGuard.isConnectionReady()) return 'Connection not ready. Please wait.';
+          if (this.roleValidationErrors().length > 0) return this.roleValidationErrors()[0];
           if (!this.isIdle()) return 'Wait for the current transaction to finish.';
           if (!this.hasWallets()) return 'Select a wallet first.';
 
@@ -424,6 +507,11 @@ export class CreateAmmComponent extends WalletDestinationBase implements OnInit,
      }
 
      async performAction(): Promise<void> {
+          this.submissionErrors.set([]);
+          if (this.roleValidationErrors().length > 0) {
+               this.reportPageError(this.roleValidationErrors()[0]);
+               return;
+          }
           const currentTab = this.ammTransactionViewModelService.activeTab();
           const effectiveTab = currentTab === 'depositToAMM' && this.ammStoreService.ammAction() === 'withdraw' ? 'withdrawalFromAMM' : currentTab;
           const wallet = this.currentWallet();
@@ -443,14 +531,14 @@ export class CreateAmmComponent extends WalletDestinationBase implements OnInit,
           } catch (err: any) {
                console.error('prepareTxEnvironment failed:', err);
                // this.toastService.error('Failed to prepare transaction environment', AppConstants.TOAST.ERROR);
-               this.txUiService.reportValidationError('Failed to prepare transaction environment');
+               this.reportPageError('Failed to prepare transaction environment');
                return;
           }
 
           const destination = this.transactionDropdownService.getFinalDestinationAddress(this.selectedDestinationAddress, this.destinationSearchQuery);
           if (currentTab === 'swapViaAMM' && this.destinationSearchQuery().trim() && !destination?.trim()) {
                // this.toastService.error('Enter a valid destination address, or clear the field to receive tokens in the selected wallet.', AppConstants.TOAST.ERROR);
-               this.txUiService.reportValidationError('Enter a valid destination address, or clear the field to receive tokens in the selected wallet.');
+               this.reportPageError('Enter a valid destination address, or clear the field to receive tokens in the selected wallet.');
                return;
           }
 
@@ -481,17 +569,21 @@ export class CreateAmmComponent extends WalletDestinationBase implements OnInit,
                console.error(`[${currentTab}] execution failed:`, error);
                // this.toastService.error(error.message || 'Transaction failed', AppConstants.TOAST.ERROR);
                const errorMessage = error.message || 'Unexpected error when submitting transaction.';
-               this.txUiService.reportValidationError(errorMessage);
+               this.reportPageError(errorMessage);
                return;
           }
 
           if (!txResult) {
                // this.toastService.error('Unexpected error when submitting transaction.', AppConstants.TOAST.ERROR);
-               this.txUiService.reportValidationError('Unexpected error when submitting transaction.');
+               this.reportPageError('Unexpected error when submitting transaction.');
                return;
           }
 
+          if (!txResult.success) {
+               this.submissionErrors.set([txResult.error || 'Transaction failed.']);
+          }
           await this.handleTxResult(txResult, env.client, env.wallet, null, null, '');
+          if (txResult.success) this.submissionErrors.set([]);
           this.trustlineCurrencyService.refreshCurrentBalance();
           await this.refreshAmmData();
           this.txUiService.resetCurrentStepToIdle();
