@@ -64,4 +64,6 @@ export interface UnifiedPaymentChannel {
      isExpired?: boolean;
      remainingDrops?: any;
      isOwner: boolean;
+     /** True when the source has requested closure and the channel closes after its SettleDelay. */
+     closeRequested?: boolean;
 }

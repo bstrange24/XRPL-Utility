@@ -262,6 +262,7 @@ export class ChecksCreateComponent implements OnDestroy {
 
           if (this.txUiService.wantsOptions() && this.optionsHasError()) return false;
           if (this.checkValidatorService.hasInvalidCheckExpiration()) return false;
+          if (this.currentAddress() && destAddr === this.currentAddress()) return false;
 
           return true;
      });
@@ -294,6 +295,15 @@ export class ChecksCreateComponent implements OnDestroy {
                if (this.currencyStoreService.currency() !== 'XRP' && this.isCheckAmountOverIouBalance(amountStr)) {
                     errors.push(`Amount exceeds your available balance of ${this.currencyStoreService.balance()} ${this.currencyStoreService.currency()}.`);
                }
+          }
+
+          if (this.checkValidatorService.hasInvalidCheckExpiration()) {
+               errors.push('The check expiration must be a valid date and time in the future.');
+          }
+
+          const destination = this.destinationSearchQuery?.()?.trim() || this.destinationSearchValue().trim() || this.selectedDestinationAddress?.() || '';
+          if (destination && this.currentAddress() && destination === this.currentAddress()) {
+               errors.push('The check destination cannot be the same as the wallet creating the check.');
           }
 
           // Options

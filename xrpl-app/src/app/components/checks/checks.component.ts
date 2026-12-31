@@ -1,4 +1,6 @@
 import { Component, OnInit, inject, ChangeDetectionStrategy, effect, computed, signal, input, OnDestroy, ViewChild } from '@angular/core';
+import { AssetTransferFeeData, describeHolderTransferFee, loadIssuedCurrencyTransferFee } from '../../services/shared/asset-transfer-fee/asset-transfer-fee';
+import { XrplService } from '../../services/xrpl-services/xrpl.service';
 import { A11yModule } from '@angular/cdk/a11y';
 import { CommonModule } from '@angular/common';
 import { FormsModule } from '@angular/forms';
@@ -86,6 +88,155 @@ export class SendChecksComponent extends WalletDestinationBase implements OnInit
      public canCreateCheck = signal(false);
      public canCashCheck = signal(false);
      public validationErrors = signal<string[]>([]);
+     readonly submissionErrors = signal<string[]>([]);
+     private readonly assetXrplService = inject(XrplService);
+
+     private checkRoleAddress(): string {
+          return this.walletManagerService.getSelectedWallet()?.classicAddress || this.currentWallet()?.classicAddress || '';
+     }
+
+     private findKnownCheck(id: string): any | null {
+          const key = String(id || '').trim();
+          if (!key) return null;
+          const lists = [this.checksStoreService.existingChecks(), this.checksStoreService.cashableChecks(), this.checksStoreService.cancellableChecks()];
+          for (const list of lists) {
+               const found = (list || []).find((check: any) => String(check.id || check.index) === key);
+               if (found) return found;
+          }
+          return null;
+     }
+
+     readonly walletCashableChecks = computed(() => this.checksStoreService.cashableChecks() || []);
+     readonly walletCancellableChecks = computed(() => this.checksStoreService.cancellableChecks() || []);
+
+     /** Cash is only for the check destination. It stays visible while the wallet has no checks. */
+     readonly showCheckCashAction = computed(() => !this.availableChecks().length || this.walletCashableChecks().some((check: any) => !check.isExpired));
+     /** Cancel is for the creator, the destination, and anyone once a check has expired. */
+     readonly showCheckCancelAction = computed(() => !this.availableChecks().length || this.walletCancellableChecks().length > 0);
+
+     checkCanCash(check: any): boolean {
+          return check?.destination === this.checkRoleAddress() && !check?.isExpired;
+     }
+
+     checkCanCancel(check: any): boolean {
+          const wallet = this.checkRoleAddress();
+          return !!wallet && (check?.sender === wallet || check?.destination === wallet || !!check?.isExpired);
+     }
+
+     checkRoleLabel(check: any): string {
+          const wallet = this.checkRoleAddress();
+          if (check?.sender === wallet && check?.destination === wallet) return 'Created by this wallet for itself';
+          if (check?.sender === wallet) return 'Created by this wallet';
+          if (check?.destination === wallet) return 'Sent to this wallet';
+          return 'Check';
+     }
+
+     readonly checkRoleNote = computed(() => {
+          if (!this.availableChecks().length) return '';
+          const wallet = this.checkRoleAddress();
+          const receives = this.walletCashableChecks().length > 0;
+          const created = (this.checksStoreService.existingChecks() || []).length > 0;
+          if (receives && !created) return 'This wallet receives checks created by other accounts. It can cash them before they expire, and it can cancel them. Only the destination of a check can cash it.';
+          if (created && !receives && wallet) return 'This wallet created checks. It can cancel them. Only the destination of a check can cash it.';
+          return '';
+     });
+
+     readonly roleValidationErrors = computed(() => {
+          const wallet = this.checkRoleAddress();
+          if (!wallet) return [] as string[];
+          const tab = this.checksTransactionViewModelService.activeTab();
+          const check = this.findKnownCheck(this.checksStoreService.checkIdField());
+          if (!check) return [] as string[];
+          if (tab === 'cashCheck' && check.destination !== wallet) {
+               return ['Only the destination of this check can cash it. This wallet created the check.'];
+          }
+          if (tab === 'cancelCheck' && check.sender !== wallet && check.destination !== wallet && !check.isExpired) {
+               return ['Only the creator or the destination of this check can cancel it before it expires.'];
+          }
+          return [] as string[];
+     });
+
+     private extraCheckValidationErrors(): string[] {
+          const tab = this.checksTransactionViewModelService.activeTab();
+          const errors: string[] = [];
+          if (tab === 'cashCheck' || tab === 'cancelCheck') {
+               if (!this.checksStoreService.checkIdField()) errors.push('Select a check.');
+          }
+          if (tab === 'cashCheck') {
+               const check = this.findKnownCheck(this.checksStoreService.checkIdField());
+               if (check?.isExpired) errors.push('This check has expired and can no longer be cashed. It can still be cancelled.');
+               const amount = String(this.checksStoreService.amount() ?? '').trim();
+               const currency = String(check?.amount ?? '').split(' ')[1] || '';
+               if (check && currency === 'XRP' && /^\d+\.\d{7,}$/.test(amount)) errors.push('Amount cannot have more than 6 decimal places because it is XRP.');
+          }
+          if (tab === 'createCheck') {
+               const currency = this.currencyStoreService.currency();
+               const amount = String(this.checksStoreService.amount() ?? '').trim();
+               if (currency === 'XRP' && /^\d+\.\d{7,}$/.test(amount)) errors.push('Amount cannot have more than 6 decimal places because it is XRP.');
+          }
+          return errors;
+     }
+
+     private reportPageError(message: string): void {
+          const text = message?.trim() || 'Transaction failed.';
+          this.submissionErrors.set([text]);
+          this.txUiService.reportValidationError(text);
+     }
+
+     private readonly checkFeeKey = computed(() => {
+          if (this.checksTransactionViewModelService.activeTab() !== 'cashCheck') return '';
+          const check = this.findKnownCheck(this.checksStoreService.checkIdField());
+          const wallet = this.checkRoleAddress();
+          if (!check || !wallet || check.destination !== wallet) return '';
+          const sendMax = check.sendMax;
+          if (!sendMax || typeof sendMax === 'string' || !sendMax.issuer || !sendMax.currency) return '';
+          if (sendMax.issuer === check.sender || sendMax.issuer === check.destination) return '';
+          let network = '';
+          try {
+               const net = this.assetXrplService.getNet?.();
+               network = net ? net.environment + '|' + net.net : '';
+          } catch {
+               network = '';
+          }
+          return JSON.stringify({ currency: sendMax.currency, issuer: sendMax.issuer, network });
+     });
+     private readonly checkFeeData = signal<{ key: string; data: AssetTransferFeeData | null; failed: boolean } | null>(null);
+
+     readonly checkTransferFeeWarning = computed(() => {
+          const key = this.checkFeeKey();
+          const state = this.checkFeeData();
+          if (!key || !state || state.key !== key) return '';
+          const check = this.findKnownCheck(this.checksStoreService.checkIdField());
+          const currency = String(check?.amount ?? '').split(' ')[1] || 'this token';
+          if (state.failed) return 'Unable to check the issuer transfer fee for ' + currency + '. If the issuer charges a transfer fee, cashing this check can take more ' + currency + ' from the check creator than the amount delivered.';
+          if (!state.data) return '';
+          const useDeliverMin = !!this.checksStoreService.useDeliverMin?.();
+          const amount = useDeliverMin ? '' : String(this.checksStoreService.amount() ?? '');
+          return describeHolderTransferFee(state.data, currency, amount).replace('taken from your balance', "taken from the check creator's balance");
+     });
+
+     private readonly checkFeeEffect = effect(onCleanup => {
+          const key = this.checkFeeKey();
+          if (!key) {
+               this.checkFeeData.set(null);
+               return;
+          }
+          let cancelled = false;
+          onCleanup(() => {
+               cancelled = true;
+          });
+          const { currency, issuer } = JSON.parse(key);
+          void (async () => {
+               try {
+                    const client = await this.assetXrplService.getClient();
+                    if (cancelled) return;
+                    const data = await loadIssuedCurrencyTransferFee(client, currency, issuer);
+                    if (!cancelled) this.checkFeeData.set({ key, data, failed: false });
+               } catch {
+                    if (!cancelled) this.checkFeeData.set({ key, data: null, failed: true });
+               }
+          })();
+     });
      public destinationValidationInvalid = signal<boolean>(false);
      public fieldsResetTrigger = signal<number>(0);
      public resetTrigger = input<number>(0);
@@ -276,6 +427,7 @@ export class SendChecksComponent extends WalletDestinationBase implements OnInit
 
      async openCheckOperation(tab: string, check?: any): Promise<void> {
           await this.setTab(tab);
+          this.submissionErrors.set([]);
           this.txUiService.clearTxResultsHash();
           this.txUiService.clearMessages();
           this.clearExecutionTime();
@@ -362,13 +514,28 @@ export class SendChecksComponent extends WalletDestinationBase implements OnInit
      async performAction(): Promise<void> {
           const currentTab = this.checksTransactionViewModelService.activeTab();
           const wallet = this.currentWallet();
+          this.submissionErrors.set([]);
+
+          if (!wallet) {
+               this.reportPageError('No wallet selected.');
+               return;
+          }
+
+          if (this.roleValidationErrors().length > 0) {
+               this.reportPageError(this.roleValidationErrors()[0]);
+               return;
+          }
 
           let destinationAddress = '';
           if (currentTab === 'createCheck') {
                destinationAddress = this.transactionDropdownService.getFinalDestinationAddress(this.selectedDestinationAddress, this.destinationSearchQuery);
                if (!destinationAddress || !xrpl.isValidAddress(destinationAddress)) {
                     // this.toastService.error(`Please enter a valid destination address or select one from the dropdown.`, AppConstants.TOAST.ERROR);
-                    this.txUiService.reportValidationError('Please enter a valid destination address or select one from the dropdown.');
+                    this.reportPageError('Please enter a valid destination address or select one from the dropdown.');
+                    return;
+               }
+               if (destinationAddress === wallet.classicAddress) {
+                    this.reportPageError('The check destination cannot be the same as the wallet creating the check.');
                     return;
                }
                this.selectedDestinationAddress.set(destinationAddress);
@@ -379,7 +546,7 @@ export class SendChecksComponent extends WalletDestinationBase implements OnInit
                const checkId = this.checksStoreService.checkIdField();
                if (!checkId) {
                     // this.toastService.error('Please select a valid Check ID', AppConstants.TOAST.ERROR);
-                    this.txUiService.reportValidationError('Please select a valid Check ID.');
+                    this.reportPageError('Please select a valid Check ID.');
                     return;
                }
           }
@@ -401,17 +568,33 @@ export class SendChecksComponent extends WalletDestinationBase implements OnInit
           } catch (err: any) {
                console.error('prepareTxEnvironment failed:', err);
                // this.toastService.error('Failed to prepare transaction environment', AppConstants.TOAST.ERROR);
-               this.txUiService.reportValidationError('Failed to prepare transaction environment.');
+               this.reportPageError('Failed to prepare transaction environment.');
                return;
+          }
+
+          if (currentTab === 'cancelCheck') {
+               const preparedCheckObjects = env.checkObjects?.result.account_objects ?? env.accountObjects?.result.account_objects ?? [];
+               const checkObject = preparedCheckObjects.find((object: any) => object.LedgerEntryType === 'Check' && object.index === this.checksStoreService.checkIdField());
+               if (checkObject && checkObject.Account !== wallet.classicAddress && checkObject.Destination !== wallet.classicAddress) {
+                    const now = env.ledgerInfo?.currentRippleTime;
+                    if (!checkObject.Expiration || now === undefined || now < checkObject.Expiration) {
+                         this.reportPageError('Only the creator or the destination of this check can cancel it before it expires.');
+                         return;
+                    }
+               }
           }
 
           if (currentTab === 'cashCheck') {
                const preparedCheckObjects = env.checkObjects?.result.account_objects ?? env.accountObjects?.result.account_objects ?? [];
                const checkObject = preparedCheckObjects.find((object: any) => object.LedgerEntryType === 'Check' && object.index === this.checksStoreService.checkIdField());
+               if (checkObject && checkObject.Destination !== wallet.classicAddress) {
+                    this.reportPageError('Only the destination of this check can cash it.');
+                    return;
+               }
                // Fail fast if not found
                if (!checkObject) {
                     // return this.toastService.error(`No check found with Check ID ${this.checksStoreService.checkIdField()}`, AppConstants.TOAST.ERROR);
-                    this.txUiService.reportValidationError(`No check found with Check ID ${this.checksStoreService.checkIdField()}.`);
+                    this.reportPageError(`No check found with Check ID ${this.checksStoreService.checkIdField()}.`);
                     return;
                }
                this.checksStoreService.setField('checkCreator', checkObject.Account);
@@ -426,7 +609,7 @@ export class SendChecksComponent extends WalletDestinationBase implements OnInit
                     checkCurrencyIssuer = sendMax.issuer;
                } else {
                     // return this.toastService.error('The selected check has an unsupported currency amount.', AppConstants.TOAST.ERROR);
-                    this.txUiService.reportValidationError(`The selected check has an unsupported currency amount.`);
+                    this.reportPageError(`The selected check has an unsupported currency amount.`);
                     return;
                }
 
@@ -440,12 +623,12 @@ export class SendChecksComponent extends WalletDestinationBase implements OnInit
                     const currentRippleTime = env.ledgerInfo?.currentRippleTime;
                     if (currentRippleTime === undefined) {
                          // return this.toastService.error('Unable to verify check expiration.', AppConstants.TOAST.ERROR);
-                         this.txUiService.reportValidationError(`Unable to verify check expiration.`);
+                         this.reportPageError(`Unable to verify check expiration.`);
                          return;
                     }
                     if (currentRippleTime >= checkObject.Expiration) {
                          // return this.toastService.error('This check has expired.', AppConstants.TOAST.ERROR);
-                         this.txUiService.reportValidationError(`This check has expired.`);
+                         this.reportPageError(`This check has expired.`);
                          return;
                     }
                }
@@ -459,7 +642,7 @@ export class SendChecksComponent extends WalletDestinationBase implements OnInit
                          checkIssuer = this.checkUtilService.getIssuerForCheck(issuerCheckObjects, this.checksStoreService.checkIdField(), 'Token');
                          if (checkIssuer && this.currencyStoreService.currencyIssuer() !== checkIssuer) {
                               // return this.toastService.error(`Invalid issuer ${checkIssuer} for this check`, AppConstants.TOAST.ERROR);
-                              this.txUiService.reportValidationError(`Invalid issuer ${checkIssuer} for this check.`);
+                              this.reportPageError(`Invalid issuer ${checkIssuer} for this check.`);
                               return;
                          }
                     }
@@ -484,6 +667,7 @@ export class SendChecksComponent extends WalletDestinationBase implements OnInit
           };
 
           let txResult: { success: boolean; hash?: string; error?: string } | null = null;
+          let executionError = '';
 
           await this.withPerf('performAction', async () => {
                try {
@@ -502,14 +686,24 @@ export class SendChecksComponent extends WalletDestinationBase implements OnInit
                     console.error(`[${currentTab}] execution failed:`, error);
                     // this.toastService.error(error.message || 'Transaction failed', AppConstants.TOAST.ERROR);
                     const errorMessage = error.message || 'Unexpected error when submitting transaction.';
-                    this.txUiService.reportValidationError(errorMessage);
+                    executionError = errorMessage;
+                    this.reportPageError(errorMessage);
                     return;
                }
           });
 
+          if (executionError) return;
+
           if (!txResult) {
                // this.toastService.error('Unexpected error when submitting transaction.', AppConstants.TOAST.ERROR);
-               this.txUiService.reportValidationError('Unexpected error when submitting transaction.');
+               this.reportPageError('Unexpected error when submitting transaction.');
+               return;
+          }
+
+          const completedResult = txResult as { success: boolean; hash?: string; error?: string };
+          if (!completedResult.success) {
+               this.reportPageError(completedResult.error || 'Check transaction failed.');
+               this.txUiService.resetCurrentStepToIdle();
                return;
           }
 
@@ -594,7 +788,7 @@ export class SendChecksComponent extends WalletDestinationBase implements OnInit
      }
 
      combinedValidationErrors = computed(() => {
-          const errors = [...this.validationErrors()];
+          const errors = [...this.validationErrors(), ...this.roleValidationErrors(), ...this.extraCheckValidationErrors(), ...this.submissionErrors()];
           const destination = this.destinationSearchQuery().trim();
           if (destination && !xrpl.isValidAddress(destination) && !errors.includes('Destination address is invalid.')) {
                errors.push('Destination address is invalid.');
@@ -621,6 +815,7 @@ export class SendChecksComponent extends WalletDestinationBase implements OnInit
           if (!this.connectionGuard.isConnectionReady()) return false;
 
           if (!this.isIdle() || !this.hasWallets()) return false;
+          if (this.roleValidationErrors().length > 0) return false;
 
           const tab = this.checksTransactionViewModelService.activeTab();
 
@@ -643,6 +838,7 @@ export class SendChecksComponent extends WalletDestinationBase implements OnInit
      });
 
      getButtonTooltip(): string {
+          if (this.roleValidationErrors().length > 0) return this.roleValidationErrors()[0];
           if (!this.connectionGuard.isConnectionReady()) {
                return 'Connection not ready. Please wait.';
           }

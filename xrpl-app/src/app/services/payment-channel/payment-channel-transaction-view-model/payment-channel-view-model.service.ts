@@ -130,11 +130,11 @@ export class PaymentChannelViewModelService {
      hasRenewableChannels = computed(() => this.paymentChannelStoreService.existingPaymentChannels().length > 0);
 
      isValidClaimTab = computed(
-          () => this.activeTab() === 'claimPaymentChannel' && this.hasClaimableChannels() && !!this.selectedChannelForClaim() && this.selectedChannelForClaim()!.sender !== this.walletManagerService.getSelectedWallet()?.address // destination = current
+          () => this.activeTab() === 'claimPaymentChannel' && this.hasClaimableChannels() && !!this.selectedChannelForClaim() && this.selectedChannelForClaim()!.sender !== (this.walletManagerService.getSelectedWallet()?.classicAddress || this.walletManagerService.getSelectedWallet()?.address) // destination = current
      );
 
      isValidRenewTab = computed(
-          () => this.activeTab() === 'renewPaymentChannel' && this.hasRenewableChannels() && !!this.selectedChannelForRenewOrClose() && this.selectedChannelForRenewOrClose()!.destination !== this.walletManagerService.getSelectedWallet()?.address // source = current
+          () => this.activeTab() === 'renewPaymentChannel' && this.hasRenewableChannels() && !!this.selectedChannelForRenewOrClose() && this.selectedChannelForRenewOrClose()!.destination !== (this.walletManagerService.getSelectedWallet()?.classicAddress || this.walletManagerService.getSelectedWallet()?.address) // source = current
      );
 
      selectedChannel = computed(() => {

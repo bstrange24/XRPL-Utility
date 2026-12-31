@@ -59,12 +59,17 @@ export class PaymentChannelTransactionBuilderService {
                Account: wallet.classicAddress,
                Channel: paymentChannel.channelIDField,
                Balance: xrpl.xrpToDrops(paymentChannel.amount),
-               Signature: paymentChannel.channelClaimSignatureField,
-               PublicKey: paymentChannel.publicKeyField || wallet.publicKey,
                Fee: env.fee,
                LastLedgerSequence: env.ledgerInfo.lastIndex! + AppConstants.LAST_LEDGER_ADD_TIME,
           };
 
+          // A destination claim needs the creator's signature and the channel public key.
+          // Sending an empty Signature, or a PublicKey without a Signature, makes the transaction malformed.
+          const signature = String(paymentChannel.channelClaimSignatureField ?? '').trim();
+          if (signature) {
+               tx.Signature = signature;
+               tx.PublicKey = paymentChannel.publicKeyField || wallet.publicKey;
+          }
           if (paymentChannel.flags.claimAndClose) {
                tx.Flags = xrpl.PaymentChannelClaimFlags.tfClose;
           }

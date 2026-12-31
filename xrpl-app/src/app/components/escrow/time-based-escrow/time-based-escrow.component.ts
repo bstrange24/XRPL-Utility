@@ -1,4 +1,4 @@
-import { ChangeDetectionStrategy, Component, signal } from '@angular/core';
+import { ChangeDetectionStrategy, Component, computed, signal } from '@angular/core';
 import { A11yModule } from '@angular/cdk/a11y';
 import { EscrowBaseComponent } from '../escrow-base/escrow-base.component';
 import { OverlayModule } from '@angular/cdk/overlay';
@@ -29,6 +29,7 @@ export class TimeBasedEscrowComponent extends EscrowBaseComponent {
      override readonly isConditional = false;
      readonly validationErrors = signal<string[]>([]);
      readonly validationTitle = signal('Escrow validation issues:');
+     readonly displayedEscrowValidationErrors = computed(() => [...new Set([...this.validationErrors(), ...this.submissionErrors()])]);
      onOptionsValidationChange(validation: { hasError: boolean; message: string; errors: string[] }): void {
           if (this.escrowTransactionViewModelService.activeTab() === 'createEscrow') {
                this.escrowCreateComponent?.onOptionsValidationChange(validation);

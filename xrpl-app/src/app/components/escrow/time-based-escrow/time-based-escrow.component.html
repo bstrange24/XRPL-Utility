@@ -21,12 +21,11 @@
                <div class="workspace-page__card-top"><span class="workspace-page__symbol">E</span><span class="workspace-page__badge">Time escrow</span></div>
                <h3>Escrow {{ escrow.EscrowSequence }}</h3>
                <p class="workspace-page__id">{{ escrowUtilService.formatEscrowAmount(escrow.Amount) }}</p>
-               <p class="workspace-page__hint">From {{ walletsUtilService.getDisplayAddress(escrow.Sender) }} to {{ walletsUtilService.getDisplayAddress(escrow.Destination) }}</p>
+               <p class="workspace-page__hint">{{ escrowRoleLabel(escrow) }} · From {{ walletsUtilService.getDisplayAddress(escrow.Sender) }} to {{ walletsUtilService.getDisplayAddress(escrow.Destination) }}</p>
                <div class="workspace-page__actions">
-                    @if (escrow.Destination === currentAddress()) {
+                    <!-- Any account can finish a ready escrow or cancel an expired one, so both actions are offered to the creator and the destination. -->
                     <button type="button" (click)="openEscrowOperation('finishEscrow', escrow)">Finish</button>
-                    }
-                    @if (escrow.Sender === currentAddress()) {
+                    @if (escrow.CancelAfter) {
                     <button type="button" (click)="openEscrowOperation('cancelEscrow', escrow)">Cancel</button>
                     }
                </div>
@@ -47,6 +46,7 @@
           <button type="button" (click)="openEscrowOperation('finishEscrow')" [disabled]="!hasWallets()" [attr.aria-description]="!hasWallets() ? 'Create or select a wallet first.' : null" [title]="!hasWallets() ? 'Create or select a wallet first.' : null"><strong>Finish</strong><small>Complete an eligible escrow</small></button>
           <button type="button" (click)="openEscrowOperation('cancelEscrow')" [disabled]="!hasWallets()" [attr.aria-description]="!hasWallets() ? 'Create or select a wallet first.' : null" [title]="!hasWallets() ? 'Create or select a wallet first.' : null"><strong>Cancel</strong><small>Return an eligible escrow</small></button>
      </div>
+@if (escrowRoleNote()) { <p class="workspace-page__hint">{{ escrowRoleNote() }}</p> }
 </section>
 @if (escrowDrawerOpen()) {
 <div class="workspace-page__overlay" (click)="closeEscrowDrawer()">
@@ -108,8 +108,8 @@
                                         }
                                         <app-transaction-options [showWhenTab]="['createEscrow', 'finishEscrow', 'cancelEscrow']" [activeTab]="escrowTransactionViewModelService.activeTab" [multiSigningEnabled]="accountConfiguratorStoreService.multiSigningEnabled()" [regularKeySigningEnabled]="accountConfiguratorStoreService.regularKeySigningEnabled()"></app-transaction-options>
                                         <div class="main-button-section">
-                                             @if (validationErrors().length) {
-                                             <app-validation-errors [errors]="validationErrors()" [title]="validationTitle()" />
+                                             @if (displayedEscrowValidationErrors().length) {
+                                             <app-validation-errors [errors]="displayedEscrowValidationErrors()" [title]="validationTitle()" />
                                              }
                                              <app-button-tooltip [tooltipText]="getButtonTooltip()">
                                                   @if (tab === 'createEscrow') {

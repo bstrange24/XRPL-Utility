@@ -100,8 +100,9 @@ export class CheckUtilService extends PerformanceBaseComponent {
      }
 
      getCancelableChecks(checkObjects: xrpl.AccountObjectsResponse, sender: string) {
+          // The check creator and the check destination can both cancel a check at any time.
           const mapped = (checkObjects.result.account_objects ?? [])
-               .filter((obj: any) => obj.LedgerEntryType === 'Check' && obj.Account === sender)
+               .filter((obj: any) => obj.LedgerEntryType === 'Check' && (obj.Account === sender || obj.Destination === sender))
                .map((obj: any) => this.normalizeCheckObject(obj))
                .sort((a, b) => a.destination.localeCompare(b.destination));
           this.logService.logObjects('cancellableChecks', mapped);

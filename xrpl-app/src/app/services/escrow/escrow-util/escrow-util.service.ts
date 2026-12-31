@@ -173,7 +173,8 @@ export class EscrowUtilService {
 
      escrowItems(escrows: any[], address: string, isCancel: boolean): EscrowDropdownItem[] {
           return escrows
-               .filter(e => e.manual || (isCancel ? e.Sender === address : e.Destination === address))
+               // Any account can finish or cancel an escrow once its time conditions allow it, so list every escrow this wallet can see.
+               .filter(e => !!e)
                .filter(e => e.EscrowSequence != null)
                .map(e => {
                     const amt = this.formatEscrowAmount(e.Amount);
@@ -181,7 +182,7 @@ export class EscrowUtilService {
                     return {
                          id: `${e.Sender}:${e.EscrowSequence}`,
                          display: `${amt} ${isCancel ? '→' : '←'} ${isCancel ? e.Destination : e.Sender}`,
-                         secondary: `Seq: ${e.EscrowSequence ?? '?'} • ${e.manual ? 'Looked up' : isCancel ? 'You created' : 'Sent to you'}`,
+                         secondary: `Seq: ${e.EscrowSequence ?? '?'} • ${e.manual ? 'Looked up' : e.Sender === address ? 'You created' : e.Destination === address ? 'Sent to you' : 'Other account'}`,
                          title: 'Escrow',
                          icon: 'signal',
                          badge: amt,

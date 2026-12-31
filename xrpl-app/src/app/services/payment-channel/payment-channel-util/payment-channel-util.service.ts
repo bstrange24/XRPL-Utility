@@ -74,9 +74,10 @@ export class PaymentChannelUtilService extends PerformanceBaseComponent {
      }
 
      checkChannelExpired(channel: any) {
-          if (channel.CancelAfter || channel.Expiration) {
-               const unixExpiration = channel.CancelAfter ? channel.CancelAfter : channel.Expiration + AppConstants.RIPPLE_EPOCH_OFFSET;
-               return Date.now() / 1000 > unixExpiration;
+          const times = [channel.Expiration, channel.CancelAfter].filter(value => value !== undefined && value !== null && value !== '').map(Number);
+          if (times.length) {
+               const unixExpiration = Math.min(...times) + AppConstants.RIPPLE_EPOCH_OFFSET;
+               return Date.now() / 1000 >= unixExpiration;
           }
           return false;
      }
@@ -110,10 +111,11 @@ export class PaymentChannelUtilService extends PerformanceBaseComponent {
 
           if (tab === 'claimPaymentChannel') {
                if (this.paymentChannelStoreService.isCreatorMode()) {
-                    this.paymentChannelStoreService.setField('amount', channel.remaining?.split(' ')[0] ?? '');
+                    this.paymentChannelStoreService.setField('amount', channel.totalAmount?.split(' ')[0] ?? '');
                     this.paymentChannelStoreService.setField('publicKeyField', channel.publicKey ?? '');
                } else {
-                    this.paymentChannelStoreService.setField('amount', channel.remaining?.split(' ')[0] ?? '');
+                    // The claim Balance is the cumulative amount delivered by the channel, so default to the channel total.
+                    this.paymentChannelStoreService.setField('amount', channel.totalAmount?.split(' ')[0] ?? '');
                     this.paymentChannelStoreService.setField('publicKeyField', channel.publicKey ?? '');
                }
           } else if (tab === 'renewPaymentChannel') {
@@ -200,6 +202,7 @@ export class PaymentChannelUtilService extends PerformanceBaseComponent {
                     expirationUnix: expirationUnix ?? undefined,
                };
 
+               const closeRequested = !!obj.Expiration && (!obj.CancelAfter || obj.Expiration < obj.CancelAfter);
                if (obj.Account === classicAddress) {
                     let status: 'Expired' | 'Fully Claimed' | 'Open';
                     if (isExpired) {
@@ -214,7 +217,9 @@ export class PaymentChannelUtilService extends PerformanceBaseComponent {
                          destination: obj.Destination,
                          publicKey: obj.PublicKey,
                          status,
-                         canClose: status !== 'Open' || isExpired,
+                         // The source can request closure at any time; with funds left the channel closes after its SettleDelay.
+                         canClose: true,
+                         closeRequested,
                          isExpired,
                          isOwner: true,
                     };
@@ -243,8 +248,9 @@ export class PaymentChannelUtilService extends PerformanceBaseComponent {
                     };
                     receivable.push(entry);
 
-                    if (remainingDrops === 0n || isExpired) {
-                         closable.push({ ...entry, canClose: true });
+                    // The destination can close a channel it receives at any time, and an expired channel can be closed by anyone.
+                    if (obj.Account !== classicAddress) {
+                         closable.push({ ...entry, canClose: true, closeRequested });
                     }
                }
           }
@@ -262,7 +268,9 @@ export class PaymentChannelUtilService extends PerformanceBaseComponent {
      }
 
      private getProcessPaymentChannelExpiration(obj: PaymentChannelObject, nowUnix: number) {
-          const expirationRipple = obj.Expiration ?? obj.CancelAfter;
+          // Expiration (mutable) and CancelAfter (immutable) are both Ripple-epoch times; the channel expires at the earlier one.
+          const expirationTimes = [obj.Expiration, obj.CancelAfter].filter(value => value !== undefined && value !== null).map(Number);
+          const expirationRipple = expirationTimes.length ? Math.min(...expirationTimes) : undefined;
           const expirationUnix = expirationRipple ? Number(expirationRipple) + AppConstants.RIPPLE_EPOCH_OFFSET : null;
           const isExpired = expirationUnix ? nowUnix >= expirationUnix : false;
           return { expirationUnix, isExpired };

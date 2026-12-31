@@ -128,6 +128,7 @@ export class PaymentChannelClaimComponent {
 
      canClaimPaymentChannel = computed(() => {
           if (!this.amountValidatorService.isPaymentChannelAmountValid()) return false;
+          if (!this.paymentChannelStoreService.channelIDField()) return false;
           if (!this.paymentChannelStoreService.isCreatorMode() && !this.paymentChannelValidatorService.isValidClaimSignature()) return false;
           if (this.wantsOptions() && this.optionsHasError()) return false;
 

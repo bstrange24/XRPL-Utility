@@ -146,6 +146,8 @@ export class PaymentChannelFundComponent implements OnDestroy {
 
      canFundPaymentChannel = computed(() => {
           if (!this.amountValidatorService.isPaymentChannelAmountValid()) return false;
+          if (this.amountValidatorService.isAmountOverSpendable(this.amount)) return false;
+          if (!this.paymentChannelStoreService.channelIDField()) return false;
           if (this.wantsOptions() && this.optionsHasError()) return false;
 
           if (this.txUiService.wantsOptions() && this.xrplTxOptionsStore.isExpirationEnabled() && this.paymentChannelStoreService.paymentChannelCancelAfterTimeField()) {
@@ -166,6 +168,10 @@ export class PaymentChannelFundComponent implements OnDestroy {
 
           if (this.amountValidatorService.isPaymentChannelAmountInvalid()) {
                errors.push('Amount must be greater than 0');
+          }
+
+          if (this.amountValidatorService.isAmountOverSpendable(this.amount)) {
+               errors.push(`Amount exceeds your spendable balance of ${this.amountValidatorService.spendableXrp()} XRP.`);
           }
 
           // Only show expiration error if wantsOptions is enabled AND expiration is enabled AND expiration has a value

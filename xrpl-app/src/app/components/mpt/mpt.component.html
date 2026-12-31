@@ -9,7 +9,7 @@
           <button type="button" class="workspace-page__primary" (click)="openMptOperation('createMpt')" [disabled]="!hasWallets()" [attr.aria-description]="!hasWallets() ? 'Create or select a wallet first.' : null" [title]="!hasWallets() ? 'Create or select a wallet first.' : null"><lucide-icon name="plus" size="15"></lucide-icon> Create MPT</button>
      </div>
      <div class="workspace-page__stats">
-          <div><span>Discovered MPTs</span><strong>{{ (mptStoreService.existingMpts()?.length || 0) }}</strong></div>
+          <div><span>Discovered MPTs</span><strong>{{ (mptStoreService.existingMpts().length || 0) }}</strong></div>
           <div><span>Selected issuance</span><strong class="workspace-page__small">{{ mptStoreService.mptIssuanceId() || 'None selected' }}</strong></div>
           <div><span>Current operation</span><strong class="workspace-page__small">{{ operationTitle() }}</strong></div>
      </div>
@@ -17,7 +17,7 @@
           <h2>Available MPTs</h2>
           <span>Loaded from the active wallet and ledger context</span>
      </div>
-     @if ((mptStoreService.existingMpts()?.length || 0)) {
+     @if ((mptStoreService.existingMpts().length || 0)) {
      <div class="workspace-page__grid">
           @for (mpt of mptStoreService.existingMpts(); track mpt.mpt_issuance_id || mpt.id || $index) {
           <article class="workspace-page__card">
@@ -26,7 +26,7 @@
                <p class="workspace-page__id" [title]="mpt.mpt_issuance_id || mpt.id || ''">{{ mpt.mpt_issuance_id || mpt.id || 'Issuance ID unavailable' }}</p>
                <div class="workspace-page__actions">
                     <button type="button" (click)="openMptOperation('sendMpt', mpt)">Send</button>
-                    @if (mpt.Issuer === (currentWallet()?.classicAddress || '')) {
+                    @if (mpt.Issuer === (currentWallet().classicAddress || '')) {
                     <button type="button" (click)="openMptOperation('updateMpt', mpt)">Update</button>
                     <button type="button" (click)="openMptOperation('destroyMpt', mpt)">Destroy</button>
                     } @else {
@@ -39,11 +39,13 @@
      </div>
      } @else {
      <div class="workspace-page__empty" [class.workspace-no-wallet]="!hasWallets()">
-          @if (!hasWallets()) { <strong>No wallet configured.</strong><p>Create or select a wallet before continuing.</p> } @else {
-<strong>No MPTs found for the current account.</strong>
+          @if (!hasWallets()) { <strong>No wallet configured.</strong>
+          <p>Create or select a wallet before continuing.</p>
+          } @else {
+          <strong>No MPTs found for the current account.</strong>
           <p>Create an MPT, or switch to a wallet with MPT issuances or holdings.</p>
           <button type="button" (click)="openMptOperation('createMpt')">Create an MPT</button>
-     
+
           }
      </div>
      }
@@ -56,20 +58,17 @@
           <button type="button" (click)="openMptOperation('authorizeMpt')" [disabled]="!hasWallets()" [attr.aria-description]="!hasWallets() ? 'Create or select a wallet first.' : null" [title]="!hasWallets() ? 'Create or select a wallet first.' : null"><strong>Authorize</strong><small>Approve a holder</small></button>
           <button type="button" (click)="openMptOperation('unauthorizeMpt')" [disabled]="!hasWallets()" [attr.aria-description]="!hasWallets() ? 'Create or select a wallet first.' : null" [title]="!hasWallets() ? 'Create or select a wallet first.' : null"><strong>Unauthorize</strong><small>Remove a holder's authorization</small></button>
           <button type="button" (click)="openMptOperation('sendMpt')" [disabled]="!hasWallets()" [attr.aria-description]="!hasWallets() ? 'Create or select a wallet first.' : null" [title]="!hasWallets() ? 'Create or select a wallet first.' : null"><strong>Send</strong><small>Transfer MPT balance</small></button>
-          @if (walletIssuesAnyMpt() || !(mptStoreService.existingMpts()?.length || 0)) {
+          @if (walletIssuesAnyMpt() || !(mptStoreService.existingMpts().length || 0)) {
           <button type="button" (click)="openMptOperation('updateMpt')" [disabled]="!hasWallets()" [attr.aria-description]="!hasWallets() ? 'Create or select a wallet first.' : null" [title]="!hasWallets() ? 'Create or select a wallet first.' : null"><strong>Update</strong><small>Change issuance fields or flags</small></button>
           }
           <button type="button" (click)="openMptOperation('confidentialMpt')" [disabled]="!hasWallets()" [attr.aria-description]="!hasWallets() ? 'Create or select a wallet first.' : null" [title]="!hasWallets() ? 'Create or select a wallet first.' : null"><strong>Confidential</strong><small>Use confidential balances</small></button>
-          @if (walletIssuesAnyMpt() || !(mptStoreService.existingMpts()?.length || 0)) {
+          @if (walletIssuesAnyMpt() || !(mptStoreService.existingMpts().length || 0)) {
           <button type="button" (click)="openMptOperation('lockMpt')" [disabled]="!hasWallets()" [attr.aria-description]="!hasWallets() ? 'Create or select a wallet first.' : null" [title]="!hasWallets() ? 'Create or select a wallet first.' : null"><strong>Lock</strong><small>Lock a holder's balance</small></button>
-          }
-          @if (walletIssuesAnyMpt() || !(mptStoreService.existingMpts()?.length || 0)) {
+          } @if (walletIssuesAnyMpt() || !(mptStoreService.existingMpts().length || 0)) {
           <button type="button" (click)="openMptOperation('unlockMpt')" [disabled]="!hasWallets()" [attr.aria-description]="!hasWallets() ? 'Create or select a wallet first.' : null" [title]="!hasWallets() ? 'Create or select a wallet first.' : null"><strong>Unlock</strong><small>Unlock a holder's balance</small></button>
-          }
-          @if (walletIssuesAnyMpt() || !(mptStoreService.existingMpts()?.length || 0)) {
+          } @if (walletIssuesAnyMpt() || !(mptStoreService.existingMpts().length || 0)) {
           <button type="button" (click)="openMptOperation('clawbackMpt')" [disabled]="!hasWallets()" [attr.aria-description]="!hasWallets() ? 'Create or select a wallet first.' : null" [title]="!hasWallets() ? 'Create or select a wallet first.' : null"><strong>Clawback</strong><small>Recover issued tokens</small></button>
-          }
-          @if (walletIssuesAnyMpt() || !(mptStoreService.existingMpts()?.length || 0)) {
+          } @if (walletIssuesAnyMpt() || !(mptStoreService.existingMpts().length || 0)) {
           <button type="button" (click)="openMptOperation('destroyMpt')" [disabled]="!hasWallets()" [attr.aria-description]="!hasWallets() ? 'Create or select a wallet first.' : null" [title]="!hasWallets() ? 'Create or select a wallet first.' : null"><strong>Destroy</strong><small>Remove an empty issuance</small></button>
           }
      </div>
@@ -227,9 +226,7 @@
                                              <app-transaction-options-section [activeTab]="tab" [permissionedDomainItems]="permissionedDomainItems()" (optionsValidationChange)="onMptOptionsValidationChange($event)"></app-transaction-options-section>
                                              }
                                         </div>
-                                        }
-
-                                        @if (tab === 'confidentialMpt' && confidentialOperation() === 'send') {
+                                        } @if (tab === 'confidentialMpt' && confidentialOperation() === 'send') {
                                         <div class="option-toggle-row">
                                              <div class="options">
                                                   <div class="option-toggle-label">
@@ -250,8 +247,7 @@
                                         <app-transaction-options [showWhenTab]="['createMpt', 'authorizeMpt', 'sendMpt', 'lockMpt', 'updateMpt', 'clawbackMpt', 'destroyMpt', 'confidentialMpt']" [activeTab]="mptTransactionViewModelService.activeTab" [multiSigningEnabled]="accountConfiguratorStoreService.multiSigningEnabled()" [regularKeySigningEnabled]="accountConfiguratorStoreService.regularKeySigningEnabled()">
                                              @if (tab === 'lockMpt' || tab === 'sendMpt') {
                                              <app-toggle-slider delegateOption [checked]="isDelegateOptionEnabled()" (checkedChange)="onDelegateOptionToggled($event)"> Delegate </app-toggle-slider>
-                                             }
-                                             @if (tab === 'lockMpt' || tab === 'sendMpt') {
+                                             } @if (tab === 'lockMpt' || tab === 'sendMpt') {
                                              <app-mpt-delegate delegateDetails [enabled]="isDelegateOptionEnabled()"></app-mpt-delegate>
                                              }
                                         </app-transaction-options>
@@ -259,8 +255,7 @@
                                         <div class="main-button-section">
                                              @if (mptTransferFeeWarning()) {
                                              <p class="text-sm text-amber-800 mt-2" role="status">{{ mptTransferFeeWarning() }}</p>
-                                             }
-                                             @if (displayedMptValidationErrors().length > 0) {
+                                             } @if (displayedMptValidationErrors().length > 0) {
                                              <app-validation-errors [errors]="displayedMptValidationErrors()" [title]="mptValidationTitle()" />
                                              }
                                              <app-button-tooltip [tooltipText]="getButtonTooltip()">
@@ -286,8 +281,7 @@
                                         </div>
                                         @if (executionTime()) {
                                         <app-execution-time-display [time]="executionTime()"></app-execution-time-display>
-                                        }
-                                        @if (txUiService.txSignal().length > 0 || txUiService.txResultSignal().length > 0) {
+                                        } @if (txUiService.txSignal().length > 0 || txUiService.txResultSignal().length > 0) {
                                         <app-transaction-preview></app-transaction-preview>
                                         }
                                    </form>
@@ -295,20 +289,43 @@
                          </div>
                     </div>
                     <aside class="workspace-shell__context" aria-label="Transaction context">
-                         <div class="workspace-shell__context-heading"><span>TRANSACTION CONTEXT</span><h3>Before you submit</h3></div>
+                         <div class="workspace-shell__context-heading">
+                              <span>TRANSACTION CONTEXT</span>
+                              <h3>Before you submit</h3>
+                         </div>
                          <dl class="workspace-shell__facts">
-                              <div><dt>Operation</dt><dd>{{ operationTitle() }}</dd></div>
-                              <div><dt>Source account</dt><dd class="workspace-shell__mono">{{ walletsUtilService.getDisplayAddress(currentAddress()) || 'No wallet selected' }}</dd></div>
+                              <div>
+                                   <dt>Operation</dt>
+                                   <dd>{{ operationTitle() }}</dd>
+                              </div>
+                              <div>
+                                   <dt>Source account</dt>
+                                   <dd class="workspace-shell__mono">{{ walletsUtilService.getDisplayAddress(currentAddress()) || 'No wallet selected' }}</dd>
+                              </div>
                               @if (tab !== 'createMpt') {
-                              <div><dt>Selected MPT</dt><dd class="workspace-shell__mono">{{ mptStoreService.mptIssuanceId() || 'Select an MPT in the form' }}</dd></div>
+                              <div>
+                                   <dt>Selected MPT</dt>
+                                   <dd class="workspace-shell__mono">{{ mptStoreService.mptIssuanceId() || 'Select an MPT in the form' }}</dd>
+                              </div>
+                              } @if (tab === 'authorizeMpt' || tab === 'lockMpt' || tab === 'sendMpt' || tab === 'clawbackMpt' || tab === 'confidentialMpt') {
+                              <div>
+                                   <dt>Destination</dt>
+                                   <dd class="workspace-shell__mono">{{ walletsUtilService.getDisplayAddress(selectedDestinationAddress() || mptStoreService.destination()) || 'No destination selected' }}</dd>
+                              </div>
                               }
-                              @if (tab === 'authorizeMpt' || tab === 'lockMpt' || tab === 'sendMpt' || tab === 'clawbackMpt' || tab === 'confidentialMpt') {
-                              <div><dt>Destination</dt><dd class="workspace-shell__mono">{{ walletsUtilService.getDisplayAddress(selectedDestinationAddress() || mptStoreService.destination()) || 'No destination selected' }}</dd></div>
-                              }
-                              <div><dt>Form status</dt><dd><span class="workspace-shell__status" [class.workspace-shell__status--ready]="canPerformAction()">{{ canPerformAction() ? 'Ready to review' : 'Complete required fields' }}</span></dd></div>
+                              <div>
+                                   <dt>Form status</dt>
+                                   <dd><span class="workspace-shell__status" [class.workspace-shell__status--ready]="canPerformAction()">{{ canPerformAction() ? 'Ready to review' : 'Complete required fields' }}</span></dd>
+                              </div>
                          </dl>
-                         <div class="workspace-shell__guidance"><strong>Review comes next</strong><p>The existing transaction-review dialog will confirm your values before signing and submission.</p></div>
-                         <div class="workspace-shell__guidance workspace-shell__guidance--caution"><strong>Check before continuing</strong><p>Verify the source account, MPT issuance, destination, amounts, flags, fees, and any advanced options.</p></div>
+                         <div class="workspace-shell__guidance">
+                              <strong>Review comes next</strong>
+                              <p>The existing transaction-review dialog will confirm your values before signing and submission.</p>
+                         </div>
+                         <div class="workspace-shell__guidance workspace-shell__guidance--caution">
+                              <strong>Check before continuing</strong>
+                              <p>Verify the source account, MPT issuance, destination, amounts, flags, fees, and any advanced options.</p>
+                         </div>
                     </aside>
                </div>
           </div>

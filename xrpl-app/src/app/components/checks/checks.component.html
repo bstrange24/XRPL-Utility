@@ -24,11 +24,11 @@
                <div class="workspace-page__card-top"><span class="workspace-page__symbol">C</span><span class="workspace-page__badge">{{ check.isExpired ? 'Expired' : 'Check' }}</span></div>
                <h3>{{ check.amount }}</h3>
                <p class="workspace-page__id" [title]="check.id">{{ check.id }}</p>
-               <p class="workspace-page__hint">From {{ walletsUtilService.getDisplayAddress(check.sender) }} to {{ walletsUtilService.getDisplayAddress(check.destination) }}</p>
+               <p class="workspace-page__hint">{{ checkRoleLabel(check) }} · From {{ walletsUtilService.getDisplayAddress(check.sender) }} to {{ walletsUtilService.getDisplayAddress(check.destination) }}</p>
                <div class="workspace-page__actions">
-                    @if (check.destination === currentAddress()) {
+                    @if (checkCanCash(check)) {
                     <button type="button" (click)="openCheckOperation('cashCheck', check)">Cash</button>
-                    } @if (check.sender === currentAddress()) {
+                    } @if (checkCanCancel(check)) {
                     <button type="button" (click)="openCheckOperation('cancelCheck', check)">Cancel</button>
                     }
                </div>
@@ -52,9 +52,10 @@
      </div>
      <div class="workspace-page__quick">
           <button type="button" (click)="openCheckOperation('createCheck')" [disabled]="!hasWallets()" [attr.aria-description]="!hasWallets() ? 'Create or select a wallet first.' : null" [title]="!hasWallets() ? 'Create or select a wallet first.' : null"><strong>Create</strong><small>Create a deferred payment</small></button>
-          <button type="button" (click)="openCheckOperation('cashCheck')" [disabled]="!hasWallets()" [attr.aria-description]="!hasWallets() ? 'Create or select a wallet first.' : null" [title]="!hasWallets() ? 'Create or select a wallet first.' : null"><strong>Cash</strong><small>Claim a check sent to you</small></button>
-          <button type="button" (click)="openCheckOperation('cancelCheck')" [disabled]="!hasWallets()" [attr.aria-description]="!hasWallets() ? 'Create or select a wallet first.' : null" [title]="!hasWallets() ? 'Create or select a wallet first.' : null"><strong>Cancel</strong><small>Cancel a check you created</small></button>
+          @if (showCheckCashAction()) { <button type="button" (click)="openCheckOperation('cashCheck')" [disabled]="!hasWallets()" [attr.aria-description]="!hasWallets() ? 'Create or select a wallet first.' : null" [title]="!hasWallets() ? 'Create or select a wallet first.' : null"><strong>Cash</strong><small>Claim a check sent to you</small></button> }
+          @if (showCheckCancelAction()) { <button type="button" (click)="openCheckOperation('cancelCheck')" [disabled]="!hasWallets()" [attr.aria-description]="!hasWallets() ? 'Create or select a wallet first.' : null" [title]="!hasWallets() ? 'Create or select a wallet first.' : null"><strong>Cancel</strong><small>Cancel a check you created or received</small></button> }
      </div>
+     @if (checkRoleNote()) { <p class="workspace-page__hint">{{ checkRoleNote() }}</p> }
 </section>
 @if (checkDrawerOpen()) {
 <div class="workspace-page__overlay" (click)="closeCheckDrawer()">
@@ -124,6 +125,9 @@
                                         }
                                         <app-transaction-options [showWhenTab]="['createCheck', 'cashCheck', 'cancelCheck']" [activeTab]="checksTransactionViewModelService.activeTab" [multiSigningEnabled]="accountConfiguratorStoreService.multiSigningEnabled()" [regularKeySigningEnabled]="accountConfiguratorStoreService.regularKeySigningEnabled()"></app-transaction-options>
                                         <div class="main-button-section">
+                                             @if (tab === 'cashCheck' && checkTransferFeeWarning()) {
+                                             <p class="text-sm text-amber-800 mt-2" role="status">{{ checkTransferFeeWarning() }}</p>
+                                             }
                                              @if (combinedValidationErrors().length > 0) {
                                              <app-validation-errors [errors]="combinedValidationErrors()" [title]="tab === 'createCheck' ? 'Check validation issues:' : tab === 'cashCheck' ? 'Check cash validation issues:' : 'Check cancel validation issues:'" />
                                              }
