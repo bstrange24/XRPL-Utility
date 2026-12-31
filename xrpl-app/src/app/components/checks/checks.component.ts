@@ -169,6 +169,14 @@ export class SendChecksComponent extends WalletDestinationBase implements OnInit
           return this.issuerItems().find(item => item.id === addr) || null;
      }
 
+
+     protected override clearStaleAccountData(): void {
+          this.checksStoreService.setField('existingChecks', []);
+          this.checksStoreService.setField('cashableChecks', []);
+          this.checksStoreService.setField('cancellableChecks', []);
+          this.checksStoreService.setField('existingIOUs', []);
+     }
+
      protected async onSelectedWalletIndexChange(): Promise<void> {
           this.trustlineCurrencyService.selectCurrency('XRP');
           this.rightPanelService.resetFilters();
@@ -510,6 +518,8 @@ export class SendChecksComponent extends WalletDestinationBase implements OnInit
      }
 
      protected override handleCachedAccountObjects(accountObjects: any, address: string): void {
+          if (!this.canApplyAccountData(address)) return;
+          this.rememberDisplayedAccount(address);
           this.checksStoreService.setField('existingChecks', this.checkUtilService.getExistingChecks(accountObjects, address));
           this.checksStoreService.setField('cashableChecks', this.checkUtilService.getCashableChecks(accountObjects, address));
           this.checksStoreService.setField('cancellableChecks', this.checkUtilService.getCancelableChecks(accountObjects, address));
@@ -517,6 +527,7 @@ export class SendChecksComponent extends WalletDestinationBase implements OnInit
      }
 
      protected async refreshAccountObject(env: any): Promise<void> {
+          if (!this.canApplyAccountData(env?.wallet?.classicAddress)) return;
           this.checksStoreService.setField('existingChecks', this.checkUtilService.getExistingChecks(env.accountObjects, env.wallet.classicAddress));
           this.checksStoreService.setField('cashableChecks', this.checkUtilService.getCashableChecks(env.accountObjects, env.wallet.classicAddress));
           this.checksStoreService.setField('cancellableChecks', this.checkUtilService.getCancelableChecks(env.accountObjects, env.wallet.classicAddress));

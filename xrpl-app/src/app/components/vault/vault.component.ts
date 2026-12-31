@@ -246,6 +246,11 @@ export class VaultComponent extends WalletDestinationBase implements OnInit, OnD
           return this.mptUtilService.computeSelectedMptItem(this.mptItems(), issuanceId);
      }
 
+
+     protected override clearStaleAccountData(): void {
+          this.vaultStoreService.setField('existingVaults', []);
+     }
+
      protected async onSelectedWalletIndexChange(): Promise<void> {
           this.vaultCacheService.setWalletAddress(this.walletManagerService.getSelectedWallet()?.classicAddress ?? null);
           this.trustlineCurrencyService.selectCurrency('XRP');
@@ -478,6 +483,7 @@ export class VaultComponent extends WalletDestinationBase implements OnInit, OnD
      }
 
      protected async refreshAccountObject(env: any): Promise<void> {
+          if (!this.canApplyAccountData(env?.wallet?.classicAddress)) return;
           const address = env.wallet.classicAddress;
           const [existingMpts, vaults] = await Promise.all([this.mptUtilService.getMpts(env.accountObjects, address), this.vaultUtilService.getExistingVaults(env.accountObjects, address, this.vaultViewModelService.activeTab())]);
           if (this.walletManagerService.getSelectedWallet()?.classicAddress !== address) return;
@@ -497,6 +503,8 @@ export class VaultComponent extends WalletDestinationBase implements OnInit, OnD
      }
 
      protected override handleCachedAccountObjects(accountObjects: xrpl.AccountObjectsResponse, address: string): void {
+          if (!this.canApplyAccountData(address)) return;
+          this.rememberDisplayedAccount(address);
           void this.refreshAccountObject({ accountObjects, wallet: { classicAddress: address } }).catch(error => {
                console.error('Unable to populate cached vault account objects:', error);
           });

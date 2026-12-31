@@ -231,6 +231,9 @@ export class CreateCredentialsComponent extends WalletDestinationBase implements
      async getCredentialsForAccount(forceRefresh = false): Promise<void> {
           const address = this.walletManager.getSelectedWallet()?.classicAddress ?? '';
           this.isSummaryLoading.set(true);
+          if (this.credentialStore.loadedAddress() && this.credentialStore.loadedAddress() !== address) {
+               this.clearStaleAccountData();
+          }
           if (!forceRefresh) this.tryPrePopulateFromCache(address);
           await this.measure('getCredentialsForAccount', true, async () => {
                // Reset all fields and options
@@ -239,7 +242,10 @@ export class CreateCredentialsComponent extends WalletDestinationBase implements
                this.txUiService.resetCurrentStepToIdle();
                this.credentialStore.resetCredentailFields();
 
-               if (!this.walletManagerService.ensureWalletSelected()) return;
+               if (!this.walletManagerService.ensureWalletSelected()) {
+                    this.isSummaryLoading.set(false);
+                    return;
+               }
 
                try {
                     const env = await this.txEnvironmentService.getValidatedEnvironment(forceRefresh);
@@ -448,14 +454,28 @@ export class CreateCredentialsComponent extends WalletDestinationBase implements
           return true;
      }
 
+     protected override clearStaleAccountData(): void {
+          this.credentialStore.setField('existingCredentials', []);
+          this.credentialStore.setField('subjectCredentials', []);
+          this.credentialStore.setField('loadedAddress', '');
+          this.credentialStore.resetCredentailFields();
+     }
+
      protected override handleCachedAccountObjects(accountObjects: any, address: string): void {
+          if (!this.canApplyAccountData(address)) return;
           this.credentialStore.setField('existingCredentials', this.credentialUtilService.parseIssuedCredentials(accountObjects, address));
           this.credentialStore.setField('subjectCredentials', this.credentialUtilService.parseSubjectCredentials(accountObjects, address));
+          this.credentialStore.setField('loadedAddress', address);
+          this.rememberDisplayedAccount(address);
      }
 
      protected async refreshAccountObject(env: any): Promise<void> {
-          this.credentialStore.setField('existingCredentials', this.credentialUtilService.parseIssuedCredentials(env.accountObjects, env.wallet.classicAddress));
-          this.credentialStore.setField('subjectCredentials', this.credentialUtilService.parseSubjectCredentials(env.accountObjects, env.wallet.classicAddress));
+          const address = env?.wallet?.classicAddress;
+          if (!this.canApplyAccountData(address)) return;
+          this.credentialStore.setField('existingCredentials', this.credentialUtilService.parseIssuedCredentials(env.accountObjects, address));
+          this.credentialStore.setField('subjectCredentials', this.credentialUtilService.parseSubjectCredentials(env.accountObjects, address));
+          this.credentialStore.setField('loadedAddress', address);
+          this.rememberDisplayedAccount(address);
      }
 
      private setRightPanel(): void {

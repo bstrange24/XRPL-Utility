@@ -487,11 +487,17 @@ export class AccountSponsorshipComponent extends WalletDestinationBase implement
           this.xrplTxOptionsStore.reset();
      }
 
+
+     protected override clearStaleAccountData(): void {
+          this.sponsorshipStore.setField('ledgerObjects', []);
+     }
+
      protected async onSelectedWalletIndexChange(): Promise<void> {
           await this.getAccountDetails(false);
      }
 
      protected async refreshAccountObject(env: PrepareTxEnvironmentResult): Promise<void> {
+          if (!this.canApplyAccountData(env?.wallet?.classicAddress)) return;
           this.updateSharedObjectsStore(env);
           this.acccountDataService.refreshUiState(env.wallet, env.accountInfo, env.accountObjects);
           this.setLedgerData(env);

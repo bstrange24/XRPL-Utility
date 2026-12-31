@@ -1,4 +1,4 @@
-import { signal, computed, effect, inject, untracked } from '@angular/core';
+import { signal, computed, effect, inject, untracked, DestroyRef } from '@angular/core';
 import { PerformanceBaseComponent } from '../../components/shared/performance-base/performance-base.component';
 import { TransactionDropdownService } from '../transaction-dropdown/transaction-dropdown.service';
 import { TransactionUiService } from '../transaction-ui/transaction-ui.service';
@@ -19,7 +19,12 @@ import { XrplCacheService } from '../xrpl-cache/xrpl-cache.service';
 import { AccountObjectsStoreService } from '../shared/account-objects-store/account-objects-store.service';
 import { WalletsUtilService } from './wallets-util/wallets-util.service';
 
+/** Address of the account data each page last applied, kept across route changes. */
+const displayedAccountByPage = new Map<Function, string>();
+
 export abstract class WalletDestinationBase extends PerformanceBaseComponent {
+     private readonly pageDestroyRef = inject(DestroyRef);
+     protected pageDestroyed = false;
      public readonly xrplTxOptionsStore = inject(XrplTxOptionsStore);
      public readonly accountConfiguratorStoreService = inject(AccountConfiguratorStoreService);
      public readonly utilsService = inject(UtilsService);
@@ -87,13 +92,23 @@ export abstract class WalletDestinationBase extends PerformanceBaseComponent {
                this.wallets.set(this.walletManager.wallets());
           });
 
+          this.pageDestroyRef.onDestroy(() => {
+               this.pageDestroyed = true;
+          });
+
           effect(() => {
                this.walletManager.selectedIndex();
+               // Track the selected address too. The index can stay the same while the
+               // wallet at that index changes, for example after the wallet list is replaced.
+               const selectedAddress = this.selectedAccountAddress();
                // Use untracked() so that signal reads inside clearAllOptionsAndMessages()
                // (e.g. suppressTxClear, savedTxJson) do NOT create reactive dependencies
-               // on this effect. The effect should ONLY re-run when selectedIndex changes —
+               // on this effect. The effect should ONLY re-run when the selected wallet changes —
                // not when suppressTxClear is toggled during a post-tx wallet refresh.
                untracked(() => {
+                    if (this.displayedAccountIsStale(selectedAddress)) {
+                         this.clearStaleAccountData();
+                    }
                     this.txUiService.clearAllOptionsAndMessages();
                     void this.onSelectedWalletIndexChange();
                });
@@ -135,8 +150,36 @@ export abstract class WalletDestinationBase extends PerformanceBaseComponent {
       * Call this at the very start of each page's main data-fetch method, before
       * the async `await` begins.
       */
+     protected selectedAccountAddress(): string {
+          const wallet = this.walletManager.getSelectedWallet();
+          return wallet?.classicAddress || wallet?.address || '';
+     }
+
+     /** False when this page is gone, or the data belongs to a wallet that is no longer selected. */
+     protected canApplyAccountData(address: string | undefined | null): boolean {
+          if (this.pageDestroyed) return false;
+          if (!address) return true;
+          const selectedAddress = this.selectedAccountAddress();
+          if (!selectedAddress) return true;
+          return address === selectedAddress;
+     }
+
+     protected rememberDisplayedAccount(address: string | undefined | null): void {
+          if (!address) return;
+          displayedAccountByPage.set(this.constructor, address);
+     }
+
+     protected displayedAccountIsStale(address: string): boolean {
+          const previous = displayedAccountByPage.get(this.constructor);
+          return !!previous && !!address && previous !== address;
+     }
+
+     /** Pages override this to drop ledger data that belongs to a previously selected wallet. */
+     protected clearStaleAccountData(): void {}
+
      protected tryPrePopulateFromCache(address: string): boolean {
           if (!address) return false;
+          if (!this.canApplyAccountData(address)) return false;
 
           // 1. Try the short-lived XrplCache (valid for up to 15 s after last fetch)
           const cached = this.xrplCache.get<xrpl.AccountObjectsResponse>(`account:${address}:objects`);
@@ -170,7 +213,9 @@ export abstract class WalletDestinationBase extends PerformanceBaseComponent {
       */
      protected updateSharedObjectsStore(env: any): void {
           if (!env?.accountObjects || !env?.wallet?.classicAddress) return;
+          if (!this.canApplyAccountData(env.wallet.classicAddress)) return;
           this.sharedObjectsStore.update(env.wallet.classicAddress, env.accountObjects, env.accountInfo ?? null);
+          this.rememberDisplayedAccount(env.wallet.classicAddress);
      }
 
      /** Generic TX / Refresh Helpers */

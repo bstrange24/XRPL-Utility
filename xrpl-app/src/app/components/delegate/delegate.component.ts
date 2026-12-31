@@ -117,6 +117,11 @@ export class AccountDelegateComponent extends WalletDestinationBase implements O
           this.applyTabFromQueryParam(this.route, DELEGATE_TAB, tab => this.setTab(tab));
      }
 
+
+     protected override clearStaleAccountData(): void {
+          this.delegateStore.setField('existingDelegations', []);
+     }
+
      protected async onSelectedWalletIndexChange(): Promise<void> {
           this.selectedDestinationAddress.set('');
           this.delegateStore.setField('destination', '');
@@ -323,12 +328,15 @@ export class AccountDelegateComponent extends WalletDestinationBase implements O
      }
 
      protected async refreshAccountObject(env: any): Promise<void> {
+          if (!this.canApplyAccountData(env?.wallet?.classicAddress)) return;
           this.updateSharedObjectsStore(env);
           this.acccountDataService.refreshUiState(env.wallet, env.accountInfo, env.accountObjects);
           this.delegateUtilService.getExistingDelegations(env.accountObjects, env.wallet.classicAddress);
      }
 
      protected override handleCachedAccountObjects(accountObjects: xrpl.AccountObjectsResponse, address: string): void {
+          if (!this.canApplyAccountData(address)) return;
+          this.rememberDisplayedAccount(address);
           if (this.walletManagerService.getSelectedWallet()?.classicAddress === address) {
                this.delegateUtilService.getExistingDelegations(accountObjects, address);
           }

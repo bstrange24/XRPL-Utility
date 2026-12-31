@@ -243,6 +243,11 @@ export class MptComponent extends WalletDestinationBase implements OnInit, OnDes
           }
      });
 
+
+     protected override clearStaleAccountData(): void {
+          this.mptStoreService.setField('existingMpts', []);
+     }
+
      protected async onSelectedWalletIndexChange(): Promise<void> {
           this.rightPanelService.resetFilters();
           this.mptTransactionViewModelService.clearMetadataCache();
@@ -710,6 +715,8 @@ export class MptComponent extends WalletDestinationBase implements OnInit, OnDes
      }
 
      protected override handleCachedAccountObjects(accountObjects: xrpl.AccountObjectsResponse, address: string): void {
+          if (!this.canApplyAccountData(address)) return;
+          this.rememberDisplayedAccount(address);
           void this.mptUtilService
                .getMpts(accountObjects, address)
                .then(existingMpts => {
@@ -724,6 +731,7 @@ export class MptComponent extends WalletDestinationBase implements OnInit, OnDes
      }
 
      protected async refreshAccountObject(env: any): Promise<void> {
+          if (!this.canApplyAccountData(env?.wallet?.classicAddress)) return;
           const existingMpts = await this.mptUtilService.getMpts(env.accountObjects, env.wallet.classicAddress);
           const selectedAddress = this.walletManagerService.getSelectedWallet()?.classicAddress;
           if (selectedAddress !== env.wallet.classicAddress) return;

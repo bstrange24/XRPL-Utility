@@ -144,6 +144,12 @@ export class AccountDeleteComponent extends WalletDestinationBase implements OnI
           }
      });
 
+
+     protected override clearStaleAccountData(): void {
+          this.deleteAccountStoreService.setField('accountObjects', null);
+          this.deleteAccountStoreService.setField('accountInfo', null);
+     }
+
      protected async onSelectedWalletIndexChange(): Promise<void> {
           this.rightPanelService.resetFilters();
           await this.getAccountDetails();
@@ -366,6 +372,7 @@ export class AccountDeleteComponent extends WalletDestinationBase implements OnI
      }
 
      protected async refreshAccountObject(env: any): Promise<void> {
+          if (!this.canApplyAccountData(env?.wallet?.classicAddress)) return;
           this.deleteAccountStoreService.setField('accountInfo', env.accountInfo);
           this.deleteAccountStoreService.setField('accountObjects', env.accountObjects);
           this.deleteAccountStoreService.setField('serverInfo', env.serverInfo);

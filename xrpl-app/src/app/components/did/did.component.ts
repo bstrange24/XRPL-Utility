@@ -136,6 +136,12 @@ export class DidComponent extends WalletDestinationBase implements OnInit, After
           return this.hasNoExistingDid() ? 'Set DID' : 'Update DID';
      });
 
+
+     protected override clearStaleAccountData(): void {
+          this.didStoreService.setField('existingDid', []);
+          this.didLoadedAddress = '';
+     }
+
      protected async onSelectedWalletIndexChange(): Promise<void> {
           this.rightPanelService.resetFilters();
           this.didStoreService.setField('didDocumentData', '');
@@ -340,10 +346,13 @@ export class DidComponent extends WalletDestinationBase implements OnInit, After
      }
 
      protected override handleCachedAccountObjects(accountObjects: any, _address: string): void {
+          if (!this.canApplyAccountData(_address)) return;
+          this.rememberDisplayedAccount(_address);
           this.didUtilService.getExistingDid(accountObjects);
      }
 
      protected async refreshAccountObject(env: any): Promise<void> {
+          if (!this.canApplyAccountData(env?.wallet?.classicAddress)) return;
           this.didUtilService.getExistingDid(env.accountObjects);
      }
 

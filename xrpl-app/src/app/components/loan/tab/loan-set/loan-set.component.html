@@ -141,28 +141,18 @@
                          </div>
                     </div>
 
-                    <!-- Counterparty Seed -->
-                    <div class="space-y-2">
-                         <div>
-                              <div class="field-label">
-                                   <label for="counterparty-seed" class="label-primary">Borrower Seed for Co-signing</label>
-                              </div>
-
-                              <div class="paragraph-helper">
-                                   <p class="text-secondary">Required seed for the borrower to co-sign Loan Create.</p>
-                              </div>
-
-                              <div class="relative">
-                                   <input type="text" class="input-base-with-validation font-mono text-sm" app-focus-border [isValid]="isCounterPartySeedValid() && counterpartySeedInput().length > 0" [isInvalid]="isCounterPartySeedInvalid() && counterpartySeedInput().length > 0" [ngModel]="counterpartySeedInput()" (ngModelChange)="counterpartySeed = $event" placeholder="Counterparty seed (optional)" />
-                                   <app-input-icons [isValid]="isCounterPartySeedValid() && counterpartySeedInput().length > 0" [isInvalid]="isCounterPartySeedInvalid() && counterpartySeedInput().length > 0" [showClear]="!!counterpartySeedInput()" (clear)="clearCounterpartyPair()" />
-                              </div>
-                              @if (counterpartySeed && counterpartySeed.length > 0) {
-                              <p class="text-xs" [class.text-green-600]="isCounterPartySeedValid()" [class.text-red-600]="isCounterPartySeedInvalid()">{{ isCounterPartySeedValid() ? 'Valid seed' : 'Invalid seed format' }}</p>
-                              }
-                         </div>
-                    </div>
+                    <!-- Two-party signing handoff: no borrower secret is collected. -->
+                    <section class="card-base space-y-3" aria-label="Loan signing handoff">
+                         <h4 class="font-semibold">Borrower signing handoff</h4>
+                         <p class="text-sm">Review the Loan terms and submit once to prepare the broker-signed transaction. Copy the request to the borrower, who signs it in their own trusted XRPL signer. Paste the resulting fully signed transaction below and review again to submit. Never share a wallet seed.</p>
+                         @if (loanSigningRequestBlob) {
+                              <label class="label-primary" for="loan-signing-request">Broker-signed request (copy only)</label>
+                              <textarea id="loan-signing-request" class="input-base font-mono text-xs w-full" rows="4" [value]="loanSigningRequestBlob" readonly></textarea>
+                         }
+                         <label class="label-primary" for="loan-signed-blob">Borrower-cosigned transaction blob</label>
+                         <textarea id="loan-signed-blob" class="input-base font-mono text-xs w-full" rows="4" [ngModel]="loanSignedBlob" (ngModelChange)="loanSignedBlob = $event" placeholder="Paste the fully signed hexadecimal transaction blob"></textarea>
+                    </section>
                </div>
-
                <!-- In loan-set.component.html -->
                @if (loanStoreService.counterparty()) {
                <div class="rounded-2xl bg-yellow-50 p-4 border border-yellow-200">
@@ -170,7 +160,7 @@
                          <ng-icon name="heroExclamationTriangle" size="20" class="text-yellow-500 flex-shrink-0 mt-0.5" />
                          <div>
                               <p class="text-sm font-medium text-yellow-800">Borrower Co-signature Required</p>
-                              <p class="text-sm text-yellow-700 mt-1">The selected borrower must co-sign with the vault owner. The vault owner initiates and the borrower provides the counterparty seed.</p>
+                              <p class="text-sm text-yellow-700 mt-1">The selected borrower must co-sign with the vault owner. The borrower signs independently. Do not enter or share a borrower seed.</p>
                          </div>
                     </div>
                </div>

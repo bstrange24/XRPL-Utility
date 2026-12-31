@@ -284,6 +284,11 @@ export abstract class EscrowBaseComponent extends WalletDestinationBase implemen
           return this.mptUtilService.computeSelectedMptItem(this.mptItems(), issuanceId);
      }
 
+
+     protected override clearStaleAccountData(): void {
+          this.escrowStoreService.setField('allEscrowsRaw', []);
+     }
+
      protected async onSelectedWalletIndexChange(): Promise<void> {
           this.trustlineCurrencyService.selectCurrency('XRP');
           this.rightPanelService.resetFilters();
@@ -593,6 +598,7 @@ export abstract class EscrowBaseComponent extends WalletDestinationBase implemen
      }
 
      protected async refreshAccountObject(env: any): Promise<void> {
+          if (!this.canApplyAccountData(env?.wallet?.classicAddress)) return;
           const refreshVersion = ++this.refreshVersion;
           const address = env.wallet.classicAddress;
           const existingMpts = await this.mptUtilService.getMpts(env.accountObjects, address);
@@ -627,6 +633,8 @@ export abstract class EscrowBaseComponent extends WalletDestinationBase implemen
           );
      }
      protected override handleCachedAccountObjects(accountObjects: xrpl.AccountObjectsResponse, address: string): void {
+          if (!this.canApplyAccountData(address)) return;
+          this.rememberDisplayedAccount(address);
           void this.refreshAccountObject({ accountObjects, wallet: { classicAddress: address } }).catch(error => {
                console.error('Unable to populate cached escrow account objects:', error);
           });

@@ -279,6 +279,12 @@ export class LoanBrokerComponent extends WalletDestinationBase implements OnInit
           return this.loanBrokerViewModelService.activeTab();
      }
 
+
+     protected override clearStaleAccountData(): void {
+          this.loanBrokerStoreService.setField('existingBrokers', []);
+          this.loanStoreService.setField('existingLoans', []);
+     }
+
      protected async onSelectedWalletIndexChange(): Promise<void> {
           this.vaultCacheService.setWalletAddress(this.walletManagerService.getSelectedWallet()?.classicAddress ?? null);
           this.trustlineCurrencyService.selectCurrency('XRP');
@@ -469,6 +475,7 @@ export class LoanBrokerComponent extends WalletDestinationBase implements OnInit
      }
 
      protected async refreshAccountObject(env: any): Promise<void> {
+          if (!this.canApplyAccountData(env?.wallet?.classicAddress)) return;
           const address = env.wallet.classicAddress;
           const existingBrokers = await this.loanBrokerUtilService.getExistingBrokers(env.accountObjects, env.wallet.classicAddress);
           if (this.walletManagerService.getSelectedWallet()?.classicAddress !== address) return;
@@ -503,6 +510,8 @@ export class LoanBrokerComponent extends WalletDestinationBase implements OnInit
      }
 
      protected override handleCachedAccountObjects(accountObjects: xrpl.AccountObjectsResponse, address: string): void {
+          if (!this.canApplyAccountData(address)) return;
+          this.rememberDisplayedAccount(address);
           void this.loadCachedBrokerData(accountObjects, address).catch(error => {
                console.error('Unable to populate cached loan broker account objects:', error);
           });

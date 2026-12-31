@@ -17,6 +17,7 @@ export interface CredentialState {
      expirationDate: string;
      credential: any;
      domainId: string;
+     loadedAddress: string;
 }
 
 const initialState: CredentialState = {
@@ -35,6 +36,7 @@ const initialState: CredentialState = {
      expirationDate: '',
      credential: null,
      domainId: '',
+     loadedAddress: '',
 };
 
 export const CredentialStore = signalStore(

@@ -154,6 +154,11 @@ export class CreateOfferComponent extends WalletDestinationBase implements OnIni
           }
      });
 
+
+     protected override clearStaleAccountData(): void {
+          this.offerStoreService.setField('existingOffers', []);
+     }
+
      protected async onSelectedWalletIndexChange(): Promise<void> {
           const wallet = this.walletManagerService.getSelectedWallet();
           if (!wallet) return;
@@ -570,10 +575,13 @@ export class CreateOfferComponent extends WalletDestinationBase implements OnIni
      // }
 
      protected override handleCachedAccountObjects(accountObjects: any, address: string): void {
+          if (!this.canApplyAccountData(address)) return;
+          this.rememberDisplayedAccount(address);
           if (accountObjects) this.offerUtilsService.getExistingOffers(accountObjects, address);
      }
 
      protected async refreshAccountObject(env: any): Promise<void> {
+          if (!this.canApplyAccountData(env?.wallet?.classicAddress)) return;
           if (env?.accountObjects) {
                const wallet = env.wallet ?? this.walletManagerService.getSelectedWallet();
                this.offerUtilsService.getExistingOffers(env.accountObjects, wallet.classicAddress);

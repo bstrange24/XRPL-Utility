@@ -235,6 +235,12 @@ export class CreateAmmComponent extends WalletDestinationBase implements OnInit,
           });
      }
 
+
+     protected override clearStaleAccountData(): void {
+          this.ammStoreService.setField('ammResponse', null);
+          this.ammStoreService.setField('ammParticipation', null);
+     }
+
      protected async onSelectedWalletIndexChange(): Promise<void> {
           this.rightPanelService.resetFilters();
           await this.onAccountChange(true);

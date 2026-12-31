@@ -220,6 +220,13 @@ export class CreatePaymentChannelComponent extends WalletDestinationBase impleme
           }
      });
 
+
+     protected override clearStaleAccountData(): void {
+          this.paymentChannelStoreService.setField('walletPaymentChannelCount', 0);
+          this.paymentChannelStoreService.setField('existingPaymentChannels', []);
+          this.paymentChannelStoreService.setField('receivablePaymentChannels', []);
+     }
+
      protected async onSelectedWalletIndexChange(): Promise<void> {
           this.rightPanelService.resetFilters();
           await this.getPaymentChannels(false);
@@ -723,6 +730,8 @@ export class CreatePaymentChannelComponent extends WalletDestinationBase impleme
      // }
 
      protected override handleCachedAccountObjects(accountObjects: any, address: string): void {
+          if (!this.canApplyAccountData(address)) return;
+          this.rememberDisplayedAccount(address);
           if (accountObjects?.result?.account_objects) {
                this.paymentChannelUtilService.processPaymentChannels(accountObjects.result.account_objects as PaymentChannelObject[], address);
                this.paymentChannelStoreService.setField('walletPaymentChannelCount', accountObjects.result.account_objects.length);
@@ -730,6 +739,7 @@ export class CreatePaymentChannelComponent extends WalletDestinationBase impleme
      }
 
      protected async refreshAccountObject(env: any): Promise<void> {
+          if (!this.canApplyAccountData(env?.wallet?.classicAddress)) return;
           if (env.accountObjects?.result?.account_objects) {
                this.paymentChannelUtilService.processPaymentChannels(env.accountObjects?.result?.account_objects as PaymentChannelObject[], env.wallet.classicAddress);
                this.paymentChannelStoreService.setField('walletPaymentChannelCount', env.accountObjects?.result?.account_objects?.length);

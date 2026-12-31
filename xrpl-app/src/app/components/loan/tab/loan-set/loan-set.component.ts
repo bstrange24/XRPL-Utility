@@ -133,10 +133,10 @@ export class LoanSetComponent {
                if (!addr || !xrpl.isValidAddress(addr)) return;
 
                setTimeout(() => {
-                    const seed = this.resolveStoredCounterpartySeed(addr);
+                    const seed = '';
                     this.loanStoreService.setField('counterparty', addr);
                     this.counterpartySeedInput.set(seed);
-                    this.loanStoreService.setField('counterpartySeed', seed);
+                    this.loanStoreService.setField('counterpartySeed', '');
                     this.lastCounterpartyAddress = addr;
                     this.isCounterpartyValid.set(true);
                }, 0);
@@ -170,7 +170,7 @@ export class LoanSetComponent {
 
      set counterpartySeed(value: string) {
           this.counterpartySeedInput.set(value);
-          this.loanStoreService.setField('counterpartySeed', value);
+          this.loanStoreService.setField('counterpartySeed', '');
           if (!value?.trim()) {
                this.clearCounterpartyPair();
           }
@@ -203,38 +203,9 @@ export class LoanSetComponent {
           }, 0);
      }
 
-     private resolveStoredCounterpartySeed(address: string): string {
-          const normalizedAddress = address?.trim();
-          if (!normalizedAddress) return '';
-
-          const wallet = this.walletManagerService.wallets().find(item => item.address === normalizedAddress || item.classicAddress === normalizedAddress);
-          if (wallet?.seed?.trim()) return wallet.seed.trim();
-
-          const environment = (localStorage.getItem('selectedNetwork') || 'devnet').toLowerCase();
-          const raw = localStorage.getItem(`wallets_${environment}`);
-          if (!raw) return '';
-
-          try {
-               const first = JSON.parse(raw);
-               const parsed = typeof first === 'string' ? JSON.parse(first) : first;
-               if (!Array.isArray(parsed)) return '';
-
-               const storedWallet = parsed.find((item: { address?: string; classicAddress?: string }) => item.address === normalizedAddress || item.classicAddress === normalizedAddress);
-               return storedWallet?.seed?.trim() || '';
-          } catch {
-               return '';
-          }
-     }
-
-     private scheduleCounterpartySeedResolution(address: string): void {
-          setTimeout(() => {
-               const seed = this.resolveStoredCounterpartySeed(address);
-               if (this.loanStoreService.counterparty()?.trim() === address) {
-                    this.counterpartySeedInput.set(seed);
-                    this.loanStoreService.setField('counterpartySeed', seed);
-               }
-          }, 0);
-     }
+     // Borrower signing secrets must never be read from wallet storage or copied into loan state.
+     private resolveStoredCounterpartySeed(_address: string): string { return ''; }
+     private scheduleCounterpartySeedResolution(_address: string): void { /* External cosigning only. */ }
 
      get principalRequested() {
           return this.loanStoreService.principalRequested();
@@ -585,7 +556,7 @@ export class LoanSetComponent {
           const seed = this.resolveStoredCounterpartySeed(addr);
           this.loanStoreService.setField('counterparty', addr);
           this.counterpartySeedInput.set(seed);
-          this.loanStoreService.setField('counterpartySeed', seed);
+          this.loanStoreService.setField('counterpartySeed', '');
           this.lastCounterpartyAddress = addr;
           this.loanViewModelService.selectedDestinationAddress.set(addr);
           this.isCounterpartyValid.set(xrpl.isValidAddress(addr));
@@ -822,6 +793,10 @@ export class LoanSetComponent {
 
      // Computed validation
      // In the canCreateLoan validation, make counterparty optional
+     get loanSigningRequestBlob(): string { return this.loanStoreService.loanSigningRequestBlob(); }
+     get loanSignedBlob(): string { return this.loanStoreService.loanSignedBlob(); }
+     set loanSignedBlob(value: string) { this.loanStoreService.setField('loanSignedBlob', value.trim()); }
+
      canCreateLoan = computed(() => {
           const brokerId = this.loanBrokerId;
           const principal = this.principalRequested;
@@ -836,7 +811,7 @@ export class LoanSetComponent {
 
           // The loan is signed by the broker owner, so the borrower must be set as counterparty and co-sign
           if (!this.loanStoreService.counterparty() || !this.isCounterpartyValid()) return false;
-          if (!this.counterpartySeed) return false;
+
           if (this.vaultPhaseError()) return false;
           if (this.termError()) return false;
 
@@ -889,14 +864,10 @@ export class LoanSetComponent {
                     errors.push('Counterparty (borrower) address is required.');
                } else if (!this.isCounterpartyValid()) {
                     errors.push('Invalid counterparty address.');
-               } else if (!this.counterpartySeed) {
-                    errors.push('Counterparty seed is required so the borrower can co-sign.');
                }
           }
 
-          if (this.counterpartySeed && this.isCounterPartySeedInvalid()) {
-               errors.push('Counterparty seed format is invalid.');
-          }
+
 
           // Data
           if (this.isDataTouched() && this.data && this.isDataInvalid()) {

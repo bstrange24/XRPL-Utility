@@ -165,6 +165,11 @@ export class NftOffersComponent extends WalletDestinationBase implements OnInit 
           }
      });
 
+
+     protected override clearStaleAccountData(): void {
+          this.nftCreateStoreService.setField('existingNfts', []);
+     }
+
      protected async onSelectedWalletIndexChange(): Promise<void> {
           this.rightPanelService.resetFilters();
           await this.getNFTOffers(false);
@@ -528,6 +533,7 @@ export class NftOffersComponent extends WalletDestinationBase implements OnInit 
      }
 
      protected async refreshAccountObject(env: any): Promise<void> {
+          if (!this.canApplyAccountData(env?.wallet?.classicAddress)) return;
           const ledgerInfo = await this.xrplCache.getLedgerInfo(env.client);
           if (this.walletManagerService.getSelectedWallet()?.classicAddress !== env.wallet.classicAddress) return;
           this.nftUtilService.getExistingSellOffers(env.accountObjects, ledgerInfo);
@@ -536,6 +542,8 @@ export class NftOffersComponent extends WalletDestinationBase implements OnInit 
      }
 
      protected override handleCachedAccountObjects(accountObjects: xrpl.AccountObjectsResponse, address: string): void {
+          if (!this.canApplyAccountData(address)) return;
+          this.rememberDisplayedAccount(address);
           const ledgerInfo = this.xrplCache.get<{ currentRippleTime: number }>('server:ledgerInfo:all');
           this.nftUtilService.getExistingSellOffers(accountObjects, ledgerInfo);
           this.nftUtilService.getExistingBuyOffers(accountObjects, ledgerInfo);

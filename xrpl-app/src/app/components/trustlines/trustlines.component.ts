@@ -376,6 +376,11 @@ export class TrustlinesComponent extends WalletDestinationBase implements OnInit
 
      @ViewChild('currencyFormRef') currencyForm?: CurrencyFormSectionComponent;
 
+
+     protected override clearStaleAccountData(): void {
+          this.trustlineStoreService.setField('existingIOUs', []);
+     }
+
      protected async onSelectedWalletIndexChange(): Promise<void> {
           if (this.isSwitchingWallet) return;
           this.isSwitchingWallet = true;
@@ -789,10 +794,13 @@ export class TrustlinesComponent extends WalletDestinationBase implements OnInit
      }
 
      protected async refreshAccountObject(env: any): Promise<void> {
+          if (!this.canApplyAccountData(env?.wallet?.classicAddress)) return;
           this.trustlineStoreService.setField('existingIOUs', this.trustlineCurrencyService.getExistingIOUs(env.accountObjects, env.wallet.classicAddress));
      }
 
      protected override handleCachedAccountObjects(accountObjects: xrpl.AccountObjectsResponse, address: string): void {
+          if (!this.canApplyAccountData(address)) return;
+          this.rememberDisplayedAccount(address);
           this.trustlineStoreService.setField('existingIOUs', this.trustlineCurrencyService.getExistingIOUs(accountObjects, address));
      }
 

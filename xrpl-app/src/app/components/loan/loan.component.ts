@@ -210,6 +210,11 @@ export class LoanComponent extends WalletDestinationBase implements OnInit, OnDe
           return this.loanViewModelService.activeTab();
      }
 
+
+     protected override clearStaleAccountData(): void {
+          this.loanStoreService.setField('existingLoans', []);
+     }
+
      protected async onSelectedWalletIndexChange(): Promise<void> {
           this.vaultCacheService.setWalletAddress(this.walletManagerService.getSelectedWallet()?.classicAddress ?? null);
           this.rightPanelService.resetFilters();
@@ -395,8 +400,8 @@ export class LoanComponent extends WalletDestinationBase implements OnInit, OnDe
           const loan = this.loanStoreService.getAll();
           const loanBroker = this.loanBrokerStoreService.getAll();
 
-          // Get counterparty seed from store
-          const counterpartySeed = this.loanStoreService.counterpartySeed();
+          // LoanSet signing uses a separate borrower-signed transaction blob.
+          this.loanStoreService.setField('counterpartySeed', '');
           const paymentAmount = this.loanStoreService.paymentAmount();
 
           const config: any = {
@@ -409,7 +414,7 @@ export class LoanComponent extends WalletDestinationBase implements OnInit, OnDe
                },
                loan: {
                     ...loan,
-                    counterpartySeed: counterpartySeed, // Pass the seed for cosigning
+                    counterpartySeed: '', // Never collect borrower signing secrets
                     paymentAmount: paymentAmount,
                },
                loanBroker: loanBroker,
@@ -522,6 +527,7 @@ export class LoanComponent extends WalletDestinationBase implements OnInit, OnDe
      }
 
      protected async refreshAccountObject(env: any): Promise<void> {
+          if (!this.canApplyAccountData(env?.wallet?.classicAddress)) return;
           const refreshVersion = ++this.loanRefreshVersion;
           const address = env.wallet.classicAddress;
           const [existingMpts, loans, existingBrokers, vaults] = await Promise.all([this.mptUtilService.getMpts(env.accountObjects, address), this.loanUtilService.getExistingLoans(env.accountObjects, address), this.loanBrokerUtilService.getExistingBrokers(env.accountObjects, address), this.vaultUtilService.getExistingVaults(env.accountObjects, address, 'createVault')]);
@@ -649,6 +655,8 @@ export class LoanComponent extends WalletDestinationBase implements OnInit, OnDe
      }
 
      protected override handleCachedAccountObjects(accountObjects: xrpl.AccountObjectsResponse, address: string): void {
+          if (!this.canApplyAccountData(address)) return;
+          this.rememberDisplayedAccount(address);
           void this.refreshAccountObject({ accountObjects, wallet: { classicAddress: address } }).catch(error => {
                console.error('Unable to populate cached loan account objects:', error);
           });

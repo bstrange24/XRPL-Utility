@@ -22,6 +22,35 @@ export class CredentialViewModelService {
      readonly pendingToAccept = computed(() => this.issuedToMe().filter((c: CredentialItem) => !this.credentialUtilService.isCredentialAccepted(c)));
      readonly acceptedByMe = computed(() => this.issuedToMe().filter((c: CredentialItem) => this.credentialUtilService.isCredentialAccepted(c)));
 
+     /** All credentials for the selected wallet, independent of the last operation tab. */
+     readonly workspaceCredentials = computed<CredentialItemVm[]>(() => {
+          const wallet = this.walletManager.getSelectedWallet();
+          if (!wallet) return [];
+          const loadedAddress = this.credentialStore.loadedAddress();
+          const selectedAddress = wallet.classicAddress || wallet.address;
+          if (loadedAddress && selectedAddress && loadedAddress !== selectedAddress) return [];
+
+          const walletAddress = wallet.classicAddress || wallet.address;
+          const normalize = (c: CredentialItem): CredentialItemVm => ({
+               ...c,
+               accepted: this.credentialUtilService.isCredentialAccepted(c),
+               issuedByMe: c.Issuer === walletAddress,
+               selectable: true,
+               expired: this.credentialUtilService.isCredentialExpired(c),
+          });
+          const issued = (this.credentialStore.existingCredentials() ?? []).map(c => normalize(c));
+          const received = (this.credentialStore.subjectCredentials() ?? []).map(c => normalize(c));
+          const seen = new Set<string>();
+          const list: CredentialItemVm[] = [];
+          for (const credential of [...issued, ...received]) {
+               const key = credential.index;
+               if (key && seen.has(key)) continue;
+               if (key) seen.add(key);
+               list.push(credential);
+          }
+          return list;
+     });
+
      /** Fully reactive credential VM */
      readonly credentialVm = computed<{ list: CredentialItemVm[]; dropdown: { id: string; display: string; secondary: string; issuer: string; subject: string; expiration: string; pending: boolean; status: 'Accepted' | 'Pending' | 'Expired'; detailFields: { label: string; value: string }[] }[]; stats: any; hasCredentials: boolean }>(() => {
           const wallet = this.walletManager.getSelectedWallet();

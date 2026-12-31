@@ -1,5 +1,8 @@
 <div class="card-section card-section--divided">
      <!-- Loan Payment Form -->
+     @if (lastLoanPaymentSummary) {
+          <div class="rounded-xl border border-blue-200 bg-blue-50 p-3 text-sm text-blue-900" role="status">{{ lastLoanPaymentSummary }}</div>
+     }
      <div class="stack">
           <h4 class="section-heading">
                <lucide-icon name="Building2" class="section-heading-icon-green"></lucide-icon>

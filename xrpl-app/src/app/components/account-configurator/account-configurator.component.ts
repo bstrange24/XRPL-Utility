@@ -298,6 +298,7 @@ export class AccountConfiguratorComponent extends WalletDestinationBase implemen
      }
 
      protected async refreshAccountObject(env: any): Promise<void> {
+          if (!this.canApplyAccountData(env?.wallet?.classicAddress)) return;
           this.accountConfiguratorViewModelService.accountInfo.set(env.accountInfo);
           this.updateSharedObjectsStore(env);
           this.acccountDataService.refreshUiState(env.wallet, env.accountInfo, env.accountObjects);
@@ -305,6 +306,8 @@ export class AccountConfiguratorComponent extends WalletDestinationBase implemen
      }
 
      protected override handleCachedAccountObjects(accountObjects: xrpl.AccountObjectsResponse, address: string): void {
+          if (!this.canApplyAccountData(address)) return;
+          this.rememberDisplayedAccount(address);
           if (this.walletManagerService.getSelectedWallet()?.classicAddress !== address) return;
 
           const accountInfo = this.xrplCache.get<xrpl.AccountInfoResponse>(this.xrplCache.getAccountInfoCacheKey(address));

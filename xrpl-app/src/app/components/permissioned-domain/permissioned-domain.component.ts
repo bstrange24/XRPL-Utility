@@ -108,6 +108,12 @@ export class PermissionedDomainComponent extends WalletDestinationBase implement
           }
      });
 
+
+     protected override clearStaleAccountData(): void {
+          this.permissionedDomainStoreService.setField('createdPermissionedDomains', []);
+          this.permissionedDomainStoreService.setField('createdDomains', []);
+     }
+
      protected async onSelectedWalletIndexChange(): Promise<void> {
           this.rightPanelService.resetFilters();
           await this.getPermissionedDomainForAccount(false);
@@ -483,10 +489,13 @@ export class PermissionedDomainComponent extends WalletDestinationBase implement
      // }
 
      protected async refreshAccountObject(env: any): Promise<void> {
+          if (!this.canApplyAccountData(env?.wallet?.classicAddress)) return;
           this.permissionedDomainViewModelService.getCreatedPermissionedDomains(env.accountObjects, env.wallet.classicAddress);
      }
 
      protected override handleCachedAccountObjects(accountObjects: xrpl.AccountObjectsResponse, address: string): void {
+          if (!this.canApplyAccountData(address)) return;
+          this.rememberDisplayedAccount(address);
           if (this.walletManagerService.getSelectedWallet()?.classicAddress === address) {
                this.permissionedDomainViewModelService.getCreatedPermissionedDomains(accountObjects, address);
           }

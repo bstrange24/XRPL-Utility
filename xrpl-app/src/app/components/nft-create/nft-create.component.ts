@@ -170,6 +170,11 @@ export class CreateNftComponent extends WalletDestinationBase implements OnInit,
           }
      });
 
+
+     protected override clearStaleAccountData(): void {
+          this.nftCreateStoreService.setField('existingNfts', []);
+     }
+
      protected async onSelectedWalletIndexChange(): Promise<void> {
           this.rightPanelService.resetFilters();
           await this.getNFT(false);
@@ -419,6 +424,7 @@ export class CreateNftComponent extends WalletDestinationBase implements OnInit,
      }
 
      protected async refreshAccountObject(env: any): Promise<void> {
+          if (!this.canApplyAccountData(env?.wallet?.classicAddress)) return;
           try {
                let accountNfts: any = null;
                for (let attempt = 0; attempt < 3; attempt++) {
@@ -437,6 +443,8 @@ export class CreateNftComponent extends WalletDestinationBase implements OnInit,
      }
 
      protected override handleCachedAccountObjects(accountObjects: xrpl.AccountObjectsResponse, address: string): void {
+          if (!this.canApplyAccountData(address)) return;
+          this.rememberDisplayedAccount(address);
           this.nftUtilService.getExistingNfts(accountObjects, address);
      }
 

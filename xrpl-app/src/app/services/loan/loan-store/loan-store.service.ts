@@ -2,6 +2,9 @@ import { signalStore, withState, withMethods, patchState } from '@ngrx/signals';
 import { LoanDisplayItem } from '../../../components/loan/constants/loan.types';
 
 export interface LoanState {
+     loanSigningRequestBlob: string;
+     loanSignedBlob: string;
+     lastLoanPaymentSummary: string;
      loanBrokerId: string;
      principalRequested: string;
      counterparty: string;
@@ -36,6 +39,9 @@ export interface LoanState {
 }
 
 const initialState: LoanState = {
+     loanSigningRequestBlob: '',
+     loanSignedBlob: '',
+     lastLoanPaymentSummary: '',
      loanBrokerId: '',
      principalRequested: '',
      counterparty: '',
@@ -87,6 +93,8 @@ export const LoanStoreService = signalStore(
 
           resetFormFields() {
                patchState(store, {
+                    loanSigningRequestBlob: '',
+                    loanSignedBlob: '',
                     loanBrokerId: '',
                     principalRequested: '',
                     counterparty: '',

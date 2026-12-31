@@ -3,6 +3,8 @@ import { AppConstants } from '../../../core/app.constants';
 import { LoanConfig } from '../../../components/loan/constants/loan.types';
 import { LoanTxTypes } from '../../../components/loan/constants/loan.constants';
 import { LoanTransactionBuilderService } from '../loan-transaction-builder/loan-transaction-builder.service';
+import { LoanStoreService } from '../loan-store/loan-store.service';
+import { subtractLedgerDecimal } from '../loan-amount-math/loan-amount-math';
 import { SufficentAccountBalanceService } from '../../utils/sufficent-account-balance/sufficent-account-balance.service';
 import { XrplTxOptionsStore } from '../../../components/shared/stores/xrpl-tx-options.store';
 import { TxEnvironmentService } from '../../transaction-environment/tx-environment.service';
@@ -82,81 +84,47 @@ export class LoanTransactionOrchestratorService {
      public readonly transactionOptionalFieldsService = inject(TransactionOptionalFieldsService);
      public readonly sufficentAccountBalanceService = inject(SufficentAccountBalanceService);
      public readonly loanTransactionBuilderService = inject(LoanTransactionBuilderService);
+     private readonly loanStore = inject(LoanStoreService);
 
-     private async handleCosignedLoan(client: xrpl.Client, wallet: xrpl.Wallet, counterpartySeed: string, tx: xrpl.Transaction, env: any, txOptions?: any, account?: any): Promise<{ success: boolean; hash?: string; error?: string; mode?: 'simulate' | 'submit' }> {
-          try {
-               // Ensure the transaction has a sufficient fee
-               const baseFee = parseInt(env.fee || '10');
-               const minFee = baseFee * 2;
-
-               const txToSign = { ...tx };
-
-               if (!txToSign.Fee || parseInt(txToSign.Fee as string) < minFee) {
-                    txToSign.Fee = minFee.toString();
-               }
-
-               if (!txToSign.Sequence) {
-                    const accountInfo = await client.request({
-                         command: 'account_info',
-                         account: wallet.address,
-                         ledger_index: 'validated',
-                    });
-                    txToSign.Sequence = accountInfo.result.account_data.Sequence;
-               }
-
-               // Step 1: First signer (the initiator - Vault Owner)
-               const firstWallet = xrpl.Wallet.fromSeed(wallet.seed!); // Use the provided wallet directly
-               const firstSigned = firstWallet.sign(txToSign);
-
-               // Step 2: Create counterparty wallet from seed (Borrower)
-               const counterpartyWallet = xrpl.Wallet.fromSeed(counterpartySeed);
-               if ((txToSign as any).Counterparty !== counterpartyWallet.address) throw new Error('Counterparty signer does not match the transaction Counterparty.');
-
-               // Step 3: Counterparty signs using signLoanSetByCounterparty
-               const fullySigned = xrpl.signLoanSetByCounterparty(counterpartyWallet, firstSigned.tx_blob);
-
-
-               // Step 4: Submit the cosigned transaction using the orchestrator
-               // IMPORTANT: Use 'submit' mode (not 'simulate' if already signed)
-               // The transaction is already signed, so we just need to submit it
-               const submitResult = await this.xrplTransactionOrchestratorService.executeTx({
-                    client,
-                    wallet, // Pass the original wallet
-                    env,
-
-                    mode: txOptions?.isSimulateEnabled ? 'simulate' : 'submit',
-                    skipBalanceCheck: true,
-                    skipSigning: true, // NEW: Tell the orchestrator to skip signing
-
-                    ui: {
-                         suppressIndividualFeedback: false,
-                    },
-
-                    signing: {
-                         useMultiSign: txOptions?.useMultiSign,
-                         multiSignAddress: account?.multiSignAddress,
-                         multiSignSeeds: account?.multiSignSeeds,
-                         isRegularKeyAddress: txOptions?.isRegularKeyAddress,
-                         regularKeySeed: account?.regularKeySeed,
-                         regularKeyAddress: account?.regularKeyAddress,
-                    },
-
-                    // Pass the already-signed transaction as the buildTx
-                    buildTx: () => fullySigned.tx as any,
-
-                    // Also pass the tx_blob directly to avoid re-signing
-                    preSignedTxBlob: fullySigned.tx_blob,
-               });
-
-               if (!submitResult.success) {
-                    return { success: false, error: submitResult.error };
-               }
-
-               return { success: true, hash: fullySigned.hash, mode: submitResult.mode };
-          } catch (error: any) {
-               console.error('Cosigning failed:', error);
-               return { success: false, error: error.message || 'Cosigning failed' };
+     private async handleIndependentCosign(client: xrpl.Client, wallet: xrpl.Wallet, env: any, loan: any, txOptions: any): Promise<{ success: boolean; hash?: string; error?: string; mode?: 'simulate' | 'submit' }> {
+          const signedBlob = String(loan.loanSignedBlob ?? '').trim();
+          if (!signedBlob) {
+               const tx = await this.loanTransactionBuilderService.buildLoanSetTx(wallet, env, loan, true);
+               const prepared = await client.autofill(tx as any);
+               const baseFee = BigInt(env.fee || '12');
+               if (BigInt(String(prepared.Fee ?? 0)) < baseFee * 5n) prepared.Fee = (baseFee * 5n).toString();
+               const firstSigned = wallet.sign(prepared);
+               this.loanStore.setField('loanSigningRequestBlob', firstSigned.tx_blob);
+               this.loanStore.setField('loanSignedBlob', '');
+               return { success: false, error: 'Broker-signed request prepared. Copy it to the borrower for independent signing, then paste the cosigned blob.' };
           }
+          const original = String(loan.loanSigningRequestBlob ?? '').trim();
+          if (!original) throw new Error('Prepare a broker-signed request before importing a borrower signature.');
+          if (!/^[0-9a-fA-F]+$/.test(signedBlob) || signedBlob.length % 2 !== 0) throw new Error('Cosigned blob must be hexadecimal.');
+          const first = xrpl.decode(original) as any;
+          const expected = await this.loanTransactionBuilderService.buildLoanSetTx(wallet, env, loan, true) as any;
+          for (const [key, value] of Object.entries(expected)) {
+               if (key === 'Fee' || key === 'LastLedgerSequence' || key === 'Sequence') continue;
+               if (JSON.stringify(first[key]) !== JSON.stringify(value)) throw new Error(`Loan form changed since broker signing: ${key}. Prepare a new request.`);
+          }
+          const final = xrpl.decode(signedBlob) as any;
+          if (first.TransactionType !== 'LoanSet' || final.TransactionType !== 'LoanSet') throw new Error('Expected LoanSet transaction.');
+          if (final.Account !== wallet.address || final.Counterparty !== loan.counterparty) throw new Error('Signer or borrower mismatch.');
+          if (!final.CounterpartySignature) throw new Error('Missing CounterpartySignature.');
+          for (const [key, value] of Object.entries(first)) {
+               if (key === 'hash' || key === 'CounterpartySignature') continue;
+               if (JSON.stringify(final[key]) !== JSON.stringify(value)) throw new Error(`Signed loan terms changed: ${key}.`);
+          }
+          // The XRPL server verifies the role-specific counterparty signature cryptographically.
+          const result = await this.xrplTransactionOrchestratorService.executeTx({
+               client, wallet, env, mode: txOptions?.isSimulateEnabled ? 'simulate' : 'submit',
+               skipSigning: true, skipBalanceCheck: true,
+               preSignedTxBlob: signedBlob,
+               ui: { suppressIndividualFeedback: false },
+               buildTx: () => final as any,
+          });
+          if (!result.success) return { success: false, error: result.error };
+          return { success: true, hash: result.hash, mode: result.mode };
      }
 
      private async getLedgerNode(client: xrpl.Client, index: string): Promise<any> {
@@ -249,57 +217,24 @@ export class LoanTransactionOrchestratorService {
 
                // For createLoan with counterparty, handle cosigning specially
                if (type === 'createLoan') {
-                    if (!loan.counterparty || !loan.counterpartySeed) throw new Error('LoanSet requires borrower counterparty authorization; single-sign submission is disabled.');
-                    const signer = xrpl.Wallet.fromSeed(loan.counterpartySeed);
-                    if (signer.address !== loan.counterparty) throw new Error('Counterparty seed does not match the borrower address.');
-                    // Build the transaction
-                    const baseTx = await this.loanTransactionBuilderService.buildLoanSetTx(wallet, env, loan, true);
-
-
-                    // Autofill with type assertion
-                    const autofilledTx = await client.autofill(baseTx as any);
-
-
-                    // Adjust fee
-                    const baseFee = parseInt(env.fee || '12');
-                    const minFee = baseFee * 5;
-
-                    if (parseInt(autofilledTx.Fee as string) < minFee) {
-                         autofilledTx.Fee = minFee.toString();
-                    }
-
-
-                    // Handle cosigned loan - this does the signing
-                    const cosignResult = await this.handleCosignedLoan(client, wallet, loan.counterpartySeed, autofilledTx, env, txOptions, account);
-
-                    if (cosignResult.success) {
-                         if (cosignResult.mode === 'simulate') {
-                              return this.handleSimulationSuccess(type, loan, amount, cosignResult.hash);
-                         }
-
-                         const message = LOAN_META[type].successMessage({ orchestrator: this, loan, amount });
-                         const finalResult = await this.xrplTransactionService.waitForFinalOutcome(client, cosignResult.hash!, (autofilledTx as any).LastLedgerSequence);
-                         this.txUiService.setTxResultSignal(finalResult);
-
-                         const finalSuccess = this.utilsService.isTxSuccessful({ result: finalResult });
-                         this.xrplTransactionService.processTxFinalResult(finalResult, message, { success: finalSuccess, hash: cosignResult.hash });
-
-                         if (!finalSuccess) {
-                              const errorCode = this.utilsService.getTransactionResultMessage({ result: finalResult });
-                              const errorMessage = `Loan creation failed: ${this.utilsService.processErrorMessageFromLedger(errorCode)}`;
-                              return { success: false, hash: cosignResult.hash, error: errorMessage };
-                         }
-
-                         return { success: true, hash: cosignResult.hash };
-                    } else {
-                         return { success: false, error: cosignResult.error };
-                    }
+                    if (!loan.counterparty) throw new Error('Borrower account is required.');
+                    const cosignResult = await this.handleIndependentCosign(client, env.wallet || wallet, env, loan, txOptions);
+                    if (!cosignResult.success) return { success: false, error: cosignResult.error, validationError: true };
+                    if (cosignResult.mode === 'simulate') return this.handleSimulationSuccess(type, loan, amount, cosignResult.hash);
+                    const finalResult = await this.xrplTransactionService.waitForFinalOutcome(client, cosignResult.hash!, Number((xrpl.decode(String(loan.loanSignedBlob)) as any).LastLedgerSequence));
+                    this.txUiService.setTxResultSignal(finalResult);
+                    const ok = this.utilsService.isTxSuccessful({ result: finalResult });
+                    this.xrplTransactionService.processTxFinalResult(finalResult, LOAN_META[type].successMessage({ orchestrator: this, loan, amount }), { success: ok, hash: cosignResult.hash });
+                    if (ok) { this.loanStore.setField('loanSigningRequestBlob', ''); this.loanStore.setField('loanSignedBlob', ''); }
+                    return { success: ok, hash: cosignResult.hash, finalResult, error: ok ? undefined : this.utilsService.getTransactionResultMessage({ result: finalResult }) };
                }
 
                // Resolve the loan's underlying asset from validated ledger entries.
+               let loanDebtBefore: string | null = null;
                let currentLoan = loan, currentVault = vault, currentBroker = loanBroker;
                if (type === 'payLoan') {
                     const loanEntry = await this.getLedgerNode(client, loan.selectedLoanId);
+                    loanDebtBefore = String(loanEntry.TotalValueOutstanding ?? '0');
                     const brokerEntry = await this.getLedgerNode(client, loanEntry.LoanBrokerID);
                     const vaultEntry = await this.getLedgerNode(client, brokerEntry.VaultID);
                     if (vaultEntry.LedgerEntryType !== 'Vault' || !vaultEntry.Asset) throw new Error('Loan vault asset could not be verified.');
@@ -326,6 +261,18 @@ export class LoanTransactionOrchestratorService {
                     isInsufficientBalance = await this.sufficentAccountBalanceService.checkXrpBalance(env, tx, '0');
                }
                if (!isInsufficientBalance.success) return { success: false, error: isInsufficientBalance.error };
+
+               // Fail closed if the ledger's dry run rejects the exact transaction intent.
+               // A successful simulation is advisory; validated execution remains authoritative.
+               if (!txOptions?.isSimulateEnabled) {
+                    const unsigned = { ...(tx as any) };
+                    delete unsigned.TxnSignature;
+                    delete unsigned.Signers;
+                    delete unsigned.SigningPubKey;
+                    const simulated = await client.request({ command: 'simulate', tx_json: unsigned, binary: false } as any);
+                    const code = (simulated as any).result?.engine_result;
+                    if (code !== 'tesSUCCESS') throw new Error(`Loan transaction simulation rejected: ${code ?? 'unknown result'}.`);
+               }
 
                // Submit / simulate using the orchestrator
                const submitOrSimResult = await this.xrplTransactionOrchestratorService.executeTx({
@@ -369,6 +316,15 @@ export class LoanTransactionOrchestratorService {
                const message = finalSuccess ? meta.successMessage({ orchestrator: this, loan, amount }) : `Loan transaction ${type} was not successful.`;
                this.xrplTransactionService.processTxFinalResult(finalResult, message, { success: finalSuccess, hash: txHash });
                if (!finalSuccess) return { success: false, hash: txHash, error: this.utilsService.getTransactionResultMessage({ result: finalResult }), finalResult };
+               if (type === 'payLoan' && loanDebtBefore !== null) {
+                    try {
+                         const updated = await this.getLedgerNode(client, loan.selectedLoanId);
+                         const reduction = subtractLedgerDecimal(loanDebtBefore, String(updated.TotalValueOutstanding ?? '0'));
+                         this.loanStore.setField('lastLoanPaymentSummary', `Validated loan debt reduction: ${reduction} ledger asset units. This is not necessarily the amount transferred.`);
+                    } catch {
+                         this.loanStore.setField('lastLoanPaymentSummary', 'Payment validated. Loan may have been closed; inspect transaction metadata for actual transferred assets.');
+                    }
+               }
                return { success: true, hash: txHash, finalResult };
           } catch (err: any) {
                console.error(`[${type}] executeLoanTx failed:`, err);

@@ -97,6 +97,13 @@ export class CreateTicketsComponent extends WalletDestinationBase implements OnI
           }
      });
 
+
+     protected override clearStaleAccountData(): void {
+          this.xrplTxOptionsStore.setField('ticketArray', []);
+          this.xrplTxOptionsStore.setField('allTicketsForWallet', []);
+          this.xrplTxOptionsStore.setField('walletTicketCount', 0);
+     }
+
      protected async onSelectedWalletIndexChange(): Promise<void> {
           this.rightPanelService.resetFilters();
           await this.getTickets(false);
@@ -281,11 +288,14 @@ export class CreateTicketsComponent extends WalletDestinationBase implements OnI
      }
 
      protected async refreshAccountObject(env: any): Promise<void> {
+          if (!this.canApplyAccountData(env?.wallet?.classicAddress)) return;
           this.acccountDataService.refreshUiState(env.wallet, env.accountInfo, env.accountObjects);
           this.populateTicketData(env.accountObjects);
      }
 
      protected override handleCachedAccountObjects(accountObjects: xrpl.AccountObjectsResponse, address: string): void {
+          if (!this.canApplyAccountData(address)) return;
+          this.rememberDisplayedAccount(address);
           if (this.walletManagerService.getSelectedWallet()?.classicAddress === address) {
                this.populateTicketData(accountObjects);
           }
