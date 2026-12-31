@@ -27,7 +27,7 @@
                          @if (lastIntendedDestination() && lastIntendedDestination() === currentAddress()) {
                          <p class="same-addrress-as-selected-account">
                               <ng-icon name="heroExclamationTriangle" size="14" />
-                              This is your currently active wallet. You cannot authorize/unauthorize yourself.
+                              This is your currently active wallet. An issuer cannot authorize itself as a holder. A holder authorizes itself and can leave this field empty.
                          </p>
                          } @if (mptAuthorizeValidator.getDestinationErrorMessage()) {
                          <p class="form-error mt-2">{{ mptAuthorizeValidator.getDestinationErrorMessage() }}</p>
@@ -53,7 +53,7 @@
                          </div>
 
                          <!-- If the selected address is not the MPT issuer, then show this -->
-                         @if (!isSelectedAddressMptIssuer()) {
+                         @if (true) {
                          <div class="relative">
                               <input
                                    type="text"
@@ -71,8 +71,9 @@
                               <!-- Icons Container -->
                               <app-input-icons [isValid]="mptAuthorizeValidator.isMptIssuanceIdValid() && mptIssuanceId !== null && mptIssuanceId !== undefined" [isInvalid]="mptAuthorizeValidator.isMptIssuanceIdInvalid() && mptIssuanceId !== null && mptIssuanceId !== undefined" [showClear]="!!mptIssuanceId" (clear)="clearMptIssuanceId()" />
                          </div>
-                         } @if (isSelectedAddressMptIssuer()) {
-                         <!-- If the selected wallet is the MPT issuer, then show this -->
+                         }
+                         @if (isSelectedAddressMptIssuer()) {
+                         <!-- If the selected wallet issued MPTs, it can also pick one of them here -->
                          <div class="relative">
                               <app-select-search-dropdown app-focus-border [required]="true" [showClearButton]="true" [clearOnEscape]="true" [validateOn]="'blur'" [showInlineErrorMessage]="false" [items]="mptIssuanceItems()" [value]="selectedMptIssuanceItem()" (valueChange)="onMptIssuanceIdSelected($event)" placeholder="Select an MPT Issuance ID" emptyMessage="No MPTs available for this wallet" />
                          </div>

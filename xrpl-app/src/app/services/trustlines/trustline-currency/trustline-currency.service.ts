@@ -145,6 +145,31 @@ export class TrustlineCurrencyService extends PerformanceBaseComponent {
           return this.issuerItems().find(i => i.id === issuer);
      });
 
+     /** Trust lines of the wallet currently shown on the Trustline page, used to pick a relevant issuer. */
+     private walletTrustlinesProvider: (() => any[]) | null = null;
+
+     setWalletTrustlinesProvider(provider: (() => any[]) | null): void {
+          this.walletTrustlinesProvider = provider;
+     }
+
+     /**
+      * Picks the issuer for a newly selected currency.
+      * Keeps the current issuer when it also issues the new currency. Otherwise prefers an issuer
+      * this wallet holds the currency from, then this wallet itself when it issues the currency,
+      * and finally the first known issuer.
+      */
+     private pickIssuerForCurrency(currency: string, issuers: string[]): string {
+          const previousIssuer = this.currencyStore.issuer()?.trim() || '';
+          if (previousIssuer && issuers.includes(previousIssuer)) return previousIssuer;
+
+          const wallet = this.walletManager.getSelectedWallet()?.classicAddress || '';
+          const lines = this.walletTrustlinesProvider?.() ?? [];
+          const held = lines.find((line: any) => line?.currency === currency && !line?.walletIsIssuer && line?.issuer && issuers.includes(line.issuer));
+          if (held) return held.issuer;
+          if (wallet && (issuers.includes(wallet) || lines.some((line: any) => line?.currency === currency && line?.walletIsIssuer))) return wallet;
+          return issuers[0];
+     }
+
      selectCurrency(item: any, refreshBalance = true) {
           const currency = item?.id ?? item;
           this.balanceRefreshRequest++;
@@ -154,9 +179,12 @@ export class TrustlineCurrencyService extends PerformanceBaseComponent {
           const issuers = this.getIssuersForCurrency(currency);
           if (!issuers.length) {
                this.currencyStore.setIssuer('');
+               this.currencyStore.setField('balance', '0');
                return;
           }
-          this.currencyStore.setIssuer(issuers[0]);
+          const nextIssuer = this.pickIssuerForCurrency(currency, issuers);
+          if (this.currencyStore.issuer() !== nextIssuer) this.currencyStore.setField('balance', '0');
+          this.currencyStore.setIssuer(nextIssuer);
           if (refreshBalance) this.refreshCurrentBalance().catch(console.error);
      }
 
@@ -516,9 +544,16 @@ export class TrustlineCurrencyService extends PerformanceBaseComponent {
 
                     const currency = this.utilsService.normalizeCurrencyCode(obj.Balance?.currency ?? '');
 
+                    // The balance is negative from this wallet's perspective when this wallet issued the tokens.
+                    // With a zero balance, the issuer side normally has a limit of 0 while the holder set a limit.
+                    const signed = new Decimal(signedBalance);
+                    const walletIsIssuer = signed.lt(0) || (signed.eq(0) && myLimitValue.eq(0) && peerLimitValue.gt(0));
+
                     return {
                          currency,
                          issuer: peerLimitObj.issuer,
+                         walletIsIssuer,
+                         tokenIssuer: walletIsIssuer ? classicAddress : peerLimitObj.issuer,
                          balance: signedBalance.toString(),
                          limit,
                          flags: this.getFlagsForAccount(obj, classicAddress),

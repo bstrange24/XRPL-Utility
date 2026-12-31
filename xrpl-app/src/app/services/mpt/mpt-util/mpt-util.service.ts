@@ -612,9 +612,8 @@ export class MptUtilService extends PerformanceBaseComponent {
           const selectedMptId = this.mptStoreService.mptIssuanceId();
 
           // Find the selected MPT
-          const selectedMpt = existingMpts.find(
-               m => (m.mpt_issuance_id === selectedMptId || m.id === selectedMptId) && m.LedgerEntryType === 'MPTokenIssuance' // Only check issuances
-          );
+          // An issuer that also holds its own MPT is listed as an MPToken holding, so match by issuance ID and issuer instead of entry type.
+          const selectedMpt = existingMpts.find(m => (m.mpt_issuance_id === selectedMptId || m.id === selectedMptId) && (m.LedgerEntryType === 'MPTokenIssuance' || (m.LedgerEntryType === 'MPToken' && !!m.Issuer && m.Issuer === (this.walletManagerService.getSelectedWallet()?.classicAddress || ''))));
 
           if (!selectedMpt) return true; // No MPT selected, can destroy
 

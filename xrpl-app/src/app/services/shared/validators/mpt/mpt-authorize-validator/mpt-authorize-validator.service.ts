@@ -288,7 +288,7 @@ export class MptAuthorizeValidatorService {
           }
           const currentAddress = this.getCurrentAddress();
           if (currentAddress && destination === currentAddress) {
-               return 'You cannot send MPT to your own account.';
+               return 'This is the selected wallet. An issuer must enter the holder account. A holder authorizing or unauthorizing itself can leave this field empty.';
           }
           return '';
      });

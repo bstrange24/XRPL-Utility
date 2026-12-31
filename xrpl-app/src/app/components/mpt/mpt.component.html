@@ -9,7 +9,7 @@
           <button type="button" class="workspace-page__primary" (click)="openMptOperation('createMpt')" [disabled]="!hasWallets()" [attr.aria-description]="!hasWallets() ? 'Create or select a wallet first.' : null" [title]="!hasWallets() ? 'Create or select a wallet first.' : null"><lucide-icon name="plus" size="15"></lucide-icon> Create MPT</button>
      </div>
      <div class="workspace-page__stats">
-          <div><span>Discovered MPTs</span><strong>{{ mptStoreService.existingMpts().length }}</strong></div>
+          <div><span>Discovered MPTs</span><strong>{{ (mptStoreService.existingMpts()?.length || 0) }}</strong></div>
           <div><span>Selected issuance</span><strong class="workspace-page__small">{{ mptStoreService.mptIssuanceId() || 'None selected' }}</strong></div>
           <div><span>Current operation</span><strong class="workspace-page__small">{{ operationTitle() }}</strong></div>
      </div>
@@ -17,7 +17,7 @@
           <h2>Available MPTs</h2>
           <span>Loaded from the active wallet and ledger context</span>
      </div>
-     @if (mptStoreService.existingMpts().length) {
+     @if ((mptStoreService.existingMpts()?.length || 0)) {
      <div class="workspace-page__grid">
           @for (mpt of mptStoreService.existingMpts(); track mpt.mpt_issuance_id || mpt.id || $index) {
           <article class="workspace-page__card">
@@ -26,8 +26,12 @@
                <p class="workspace-page__id" [title]="mpt.mpt_issuance_id || mpt.id || ''">{{ mpt.mpt_issuance_id || mpt.id || 'Issuance ID unavailable' }}</p>
                <div class="workspace-page__actions">
                     <button type="button" (click)="openMptOperation('sendMpt', mpt)">Send</button>
+                    @if (mpt.Issuer === (currentWallet()?.classicAddress || '')) {
                     <button type="button" (click)="openMptOperation('updateMpt', mpt)">Update</button>
                     <button type="button" (click)="openMptOperation('destroyMpt', mpt)">Destroy</button>
+                    } @else {
+                    <button type="button" (click)="openMptOperation('authorizeMpt', mpt)">Authorize</button>
+                    }
                </div>
                <p class="workspace-page__hint">Opens the transaction workspace with this MPT selected.</p>
           </article>
@@ -52,13 +56,26 @@
           <button type="button" (click)="openMptOperation('authorizeMpt')" [disabled]="!hasWallets()" [attr.aria-description]="!hasWallets() ? 'Create or select a wallet first.' : null" [title]="!hasWallets() ? 'Create or select a wallet first.' : null"><strong>Authorize</strong><small>Approve a holder</small></button>
           <button type="button" (click)="openMptOperation('unauthorizeMpt')" [disabled]="!hasWallets()" [attr.aria-description]="!hasWallets() ? 'Create or select a wallet first.' : null" [title]="!hasWallets() ? 'Create or select a wallet first.' : null"><strong>Unauthorize</strong><small>Remove a holder's authorization</small></button>
           <button type="button" (click)="openMptOperation('sendMpt')" [disabled]="!hasWallets()" [attr.aria-description]="!hasWallets() ? 'Create or select a wallet first.' : null" [title]="!hasWallets() ? 'Create or select a wallet first.' : null"><strong>Send</strong><small>Transfer MPT balance</small></button>
+          @if (walletIssuesAnyMpt() || !(mptStoreService.existingMpts()?.length || 0)) {
           <button type="button" (click)="openMptOperation('updateMpt')" [disabled]="!hasWallets()" [attr.aria-description]="!hasWallets() ? 'Create or select a wallet first.' : null" [title]="!hasWallets() ? 'Create or select a wallet first.' : null"><strong>Update</strong><small>Change issuance fields or flags</small></button>
+          }
           <button type="button" (click)="openMptOperation('confidentialMpt')" [disabled]="!hasWallets()" [attr.aria-description]="!hasWallets() ? 'Create or select a wallet first.' : null" [title]="!hasWallets() ? 'Create or select a wallet first.' : null"><strong>Confidential</strong><small>Use confidential balances</small></button>
+          @if (walletIssuesAnyMpt() || !(mptStoreService.existingMpts()?.length || 0)) {
           <button type="button" (click)="openMptOperation('lockMpt')" [disabled]="!hasWallets()" [attr.aria-description]="!hasWallets() ? 'Create or select a wallet first.' : null" [title]="!hasWallets() ? 'Create or select a wallet first.' : null"><strong>Lock</strong><small>Lock a holder's balance</small></button>
+          }
+          @if (walletIssuesAnyMpt() || !(mptStoreService.existingMpts()?.length || 0)) {
           <button type="button" (click)="openMptOperation('unlockMpt')" [disabled]="!hasWallets()" [attr.aria-description]="!hasWallets() ? 'Create or select a wallet first.' : null" [title]="!hasWallets() ? 'Create or select a wallet first.' : null"><strong>Unlock</strong><small>Unlock a holder's balance</small></button>
+          }
+          @if (walletIssuesAnyMpt() || !(mptStoreService.existingMpts()?.length || 0)) {
           <button type="button" (click)="openMptOperation('clawbackMpt')" [disabled]="!hasWallets()" [attr.aria-description]="!hasWallets() ? 'Create or select a wallet first.' : null" [title]="!hasWallets() ? 'Create or select a wallet first.' : null"><strong>Clawback</strong><small>Recover issued tokens</small></button>
+          }
+          @if (walletIssuesAnyMpt() || !(mptStoreService.existingMpts()?.length || 0)) {
           <button type="button" (click)="openMptOperation('destroyMpt')" [disabled]="!hasWallets()" [attr.aria-description]="!hasWallets() ? 'Create or select a wallet first.' : null" [title]="!hasWallets() ? 'Create or select a wallet first.' : null"><strong>Destroy</strong><small>Remove an empty issuance</small></button>
+          }
      </div>
+     @if (mptCardRoleNote()) {
+     <p class="workspace-page__hint">{{ mptCardRoleNote() }}</p>
+     }
 </section>
 @if (mptDrawerOpen()) {
 <div class="workspace-page__overlay" (click)="closeMptDrawer()">
@@ -240,8 +257,11 @@
                                         </app-transaction-options>
 
                                         <div class="main-button-section">
-                                             @if (mptValidationErrors().length > 0) {
-                                             <app-validation-errors [errors]="mptValidationErrors()" [title]="mptValidationTitle()" />
+                                             @if (mptTransferFeeWarning()) {
+                                             <p class="text-sm text-amber-800 mt-2" role="status">{{ mptTransferFeeWarning() }}</p>
+                                             }
+                                             @if (displayedMptValidationErrors().length > 0) {
+                                             <app-validation-errors [errors]="displayedMptValidationErrors()" [title]="mptValidationTitle()" />
                                              }
                                              <app-button-tooltip [tooltipText]="getButtonTooltip()">
                                                   @if (tab === 'createMpt') {

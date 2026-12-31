@@ -1,0 +1,1092 @@
+diff --git a/xrpl-app/src/app/components/mpt/mpt.component.html b/xrpl-app/src/app/components/mpt/mpt.component.html
+index aa77b625..3f437237 100644
+--- a/xrpl-app/src/app/components/mpt/mpt.component.html
++++ b/xrpl-app/src/app/components/mpt/mpt.component.html
+@@ -9,7 +9,7 @@
+           <button type="button" class="workspace-page__primary" (click)="openMptOperation('createMpt')" [disabled]="!hasWallets()" [attr.aria-description]="!hasWallets() ? 'Create or select a wallet first.' : null" [title]="!hasWallets() ? 'Create or select a wallet first.' : null"><lucide-icon name="plus" size="15"></lucide-icon> Create MPT</button>
+      </div>
+      <div class="workspace-page__stats">
+-          <div><span>Discovered MPTs</span><strong>{{ mptStoreService.existingMpts().length }}</strong></div>
++          <div><span>Discovered MPTs</span><strong>{{ (mptStoreService.existingMpts()?.length || 0) }}</strong></div>
+           <div><span>Selected issuance</span><strong class="workspace-page__small">{{ mptStoreService.mptIssuanceId() || 'None selected' }}</strong></div>
+           <div><span>Current operation</span><strong class="workspace-page__small">{{ operationTitle() }}</strong></div>
+      </div>
+@@ -17,7 +17,7 @@
+           <h2>Available MPTs</h2>
+           <span>Loaded from the active wallet and ledger context</span>
+      </div>
+-     @if (mptStoreService.existingMpts().length) {
++     @if ((mptStoreService.existingMpts()?.length || 0)) {
+      <div class="workspace-page__grid">
+           @for (mpt of mptStoreService.existingMpts(); track mpt.mpt_issuance_id || mpt.id || $index) {
+           <article class="workspace-page__card">
+@@ -26,8 +26,12 @@
+                <p class="workspace-page__id" [title]="mpt.mpt_issuance_id || mpt.id || ''">{{ mpt.mpt_issuance_id || mpt.id || 'Issuance ID unavailable' }}</p>
+                <div class="workspace-page__actions">
+                     <button type="button" (click)="openMptOperation('sendMpt', mpt)">Send</button>
++                    @if (mpt.Issuer === (currentWallet()?.classicAddress || '')) {
+                     <button type="button" (click)="openMptOperation('updateMpt', mpt)">Update</button>
+                     <button type="button" (click)="openMptOperation('destroyMpt', mpt)">Destroy</button>
++                    } @else {
++                    <button type="button" (click)="openMptOperation('authorizeMpt', mpt)">Authorize</button>
++                    }
+                </div>
+                <p class="workspace-page__hint">Opens the transaction workspace with this MPT selected.</p>
+           </article>
+@@ -52,13 +56,26 @@
+           <button type="button" (click)="openMptOperation('authorizeMpt')" [disabled]="!hasWallets()" [attr.aria-description]="!hasWallets() ? 'Create or select a wallet first.' : null" [title]="!hasWallets() ? 'Create or select a wallet first.' : null"><strong>Authorize</strong><small>Approve a holder</small></button>
+           <button type="button" (click)="openMptOperation('unauthorizeMpt')" [disabled]="!hasWallets()" [attr.aria-description]="!hasWallets() ? 'Create or select a wallet first.' : null" [title]="!hasWallets() ? 'Create or select a wallet first.' : null"><strong>Unauthorize</strong><small>Remove a holder's authorization</small></button>
+           <button type="button" (click)="openMptOperation('sendMpt')" [disabled]="!hasWallets()" [attr.aria-description]="!hasWallets() ? 'Create or select a wallet first.' : null" [title]="!hasWallets() ? 'Create or select a wallet first.' : null"><strong>Send</strong><small>Transfer MPT balance</small></button>
++          @if (walletIssuesAnyMpt() || !(mptStoreService.existingMpts()?.length || 0)) {
+           <button type="button" (click)="openMptOperation('updateMpt')" [disabled]="!hasWallets()" [attr.aria-description]="!hasWallets() ? 'Create or select a wallet first.' : null" [title]="!hasWallets() ? 'Create or select a wallet first.' : null"><strong>Update</strong><small>Change issuance fields or flags</small></button>
++          }
+           <button type="button" (click)="openMptOperation('confidentialMpt')" [disabled]="!hasWallets()" [attr.aria-description]="!hasWallets() ? 'Create or select a wallet first.' : null" [title]="!hasWallets() ? 'Create or select a wallet first.' : null"><strong>Confidential</strong><small>Use confidential balances</small></button>
++          @if (walletIssuesAnyMpt() || !(mptStoreService.existingMpts()?.length || 0)) {
+           <button type="button" (click)="openMptOperation('lockMpt')" [disabled]="!hasWallets()" [attr.aria-description]="!hasWallets() ? 'Create or select a wallet first.' : null" [title]="!hasWallets() ? 'Create or select a wallet first.' : null"><strong>Lock</strong><small>Lock a holder's balance</small></button>
++          }
++          @if (walletIssuesAnyMpt() || !(mptStoreService.existingMpts()?.length || 0)) {
+           <button type="button" (click)="openMptOperation('unlockMpt')" [disabled]="!hasWallets()" [attr.aria-description]="!hasWallets() ? 'Create or select a wallet first.' : null" [title]="!hasWallets() ? 'Create or select a wallet first.' : null"><strong>Unlock</strong><small>Unlock a holder's balance</small></button>
++          }
++          @if (walletIssuesAnyMpt() || !(mptStoreService.existingMpts()?.length || 0)) {
+           <button type="button" (click)="openMptOperation('clawbackMpt')" [disabled]="!hasWallets()" [attr.aria-description]="!hasWallets() ? 'Create or select a wallet first.' : null" [title]="!hasWallets() ? 'Create or select a wallet first.' : null"><strong>Clawback</strong><small>Recover issued tokens</small></button>
++          }
++          @if (walletIssuesAnyMpt() || !(mptStoreService.existingMpts()?.length || 0)) {
+           <button type="button" (click)="openMptOperation('destroyMpt')" [disabled]="!hasWallets()" [attr.aria-description]="!hasWallets() ? 'Create or select a wallet first.' : null" [title]="!hasWallets() ? 'Create or select a wallet first.' : null"><strong>Destroy</strong><small>Remove an empty issuance</small></button>
++          }
+      </div>
++     @if (mptCardRoleNote()) {
++     <p class="workspace-page__hint">{{ mptCardRoleNote() }}</p>
++     }
+ </section>
+ @if (mptDrawerOpen()) {
+ <div class="workspace-page__overlay" (click)="closeMptDrawer()">
+@@ -240,8 +257,11 @@
+                                         </app-transaction-options>
+ 
+                                         <div class="main-button-section">
+-                                             @if (mptValidationErrors().length > 0) {
+-                                             <app-validation-errors [errors]="mptValidationErrors()" [title]="mptValidationTitle()" />
++                                             @if (mptTransferFeeWarning()) {
++                                             <p class="text-sm text-amber-800 mt-2" role="status">{{ mptTransferFeeWarning() }}</p>
++                                             }
++                                             @if (displayedMptValidationErrors().length > 0) {
++                                             <app-validation-errors [errors]="displayedMptValidationErrors()" [title]="mptValidationTitle()" />
+                                              }
+                                              <app-button-tooltip [tooltipText]="getButtonTooltip()">
+                                                   @if (tab === 'createMpt') {
+diff --git a/xrpl-app/src/app/components/mpt/mpt.component.ts b/xrpl-app/src/app/components/mpt/mpt.component.ts
+index d6376cea..d7f07630 100644
+--- a/xrpl-app/src/app/components/mpt/mpt.component.ts
++++ b/xrpl-app/src/app/components/mpt/mpt.component.ts
+@@ -5,6 +5,8 @@ import { FormsModule } from '@angular/forms';
+ import { LucideAngularModule } from 'lucide-angular';
+ import { OverlayModule } from '@angular/cdk/overlay';
+ import * as xrpl from 'xrpl';
++import { XrplService } from '../../services/xrpl-services/xrpl.service';
++import { describeHolderTransferFee, loadMptTransferFee } from '../../services/shared/asset-transfer-fee/asset-transfer-fee';
+ import { AppConstants } from '../../core/app.constants';
+ import { TransactionUiService } from '../../services/transaction-ui/transaction-ui.service';
+ import { DownloadUtilService } from '../../services/utils/download-util/download-util.service';
+@@ -131,6 +133,125 @@ export class MptComponent extends WalletDestinationBase implements OnInit, OnDes
+      public mptOptionsValidationError = signal(false);
+      public canAuthorizeMpt = signal(false);
+      public mptValidationErrors = signal<string[]>([]);
++     readonly submissionErrors = signal<string[]>([]);
++     private readonly assetXrplService = inject(XrplService);
++
++     private mptRoleAddress(): string {
++          return this.walletManagerService.getSelectedWallet()?.classicAddress || this.currentWallet()?.classicAddress || '';
++     }
++
++     private selectedMptRecord(): any | null {
++          const id = (this.mptStoreService.mptIssuanceId() || '').trim().toUpperCase();
++          if (!id) return null;
++          return (this.mptStoreService.existingMpts?.() || []).find((m: any) => String(m.mpt_issuance_id || m.id || '').toUpperCase() === id) ?? null;
++     }
++
++     readonly walletIssuesAnyMpt = computed(() => {
++          const wallet = this.mptRoleAddress();
++          return !!wallet && (this.mptStoreService.existingMpts?.() || []).some((m: any) => m.Issuer === wallet);
++     });
++
++     /** True when the selected issuance is known and was issued by the selected wallet. Unknown issuances are not restricted here. */
++     private selectedMptIssuedByWallet(): boolean {
++          const record = this.selectedMptRecord();
++          const wallet = this.mptRoleAddress();
++          return !!record && !!wallet && record.Issuer === wallet;
++     }
++
++     readonly roleValidationErrors = computed(() => {
++          const wallet = this.mptRoleAddress();
++          if (!wallet) return [] as string[];
++          const tab = this.mptTransactionViewModelService.activeTab();
++          const record = this.selectedMptRecord();
++          if (!record || record.Issuer === wallet) return [] as string[];
++          const issuerOnly: Record<string, string> = {
++               updateMpt: 'update',
++               destroyMpt: 'destroy',
++               clawbackMpt: 'claw back',
++               lockMpt: this.mptStoreService.lockAction() === 'unlock' ? 'unlock' : 'lock',
++          };
++          if (tab === 'lockMpt' && this.isDelegateOptionEnabled()) return [] as string[];
++          if (issuerOnly[tab]) {
++               return [`Only the wallet that issued this MPT can ${issuerOnly[tab]} it. This wallet holds or knows this MPT but did not issue it.`];
++          }
++          return [] as string[];
++     });
++
++     readonly displayedMptValidationErrors = computed(() => [...new Set([...this.mptValidationErrors(), ...this.roleValidationErrors(), ...this.submissionErrors()])]);
++
++     private reportPageError(message: string): void {
++          const text = message?.trim() || 'Transaction failed.';
++          this.submissionErrors.set([text]);
++          this.txUiService.reportValidationError(text);
++     }
++
++     readonly mptCardRoleNote = computed(() => {
++          const mpts = this.mptStoreService.existingMpts() || [];
++          if (!mpts.length || this.walletIssuesAnyMpt()) return '';
++          return 'This wallet holds MPTs issued by other accounts. Update, Lock, Unlock, Clawback, and Destroy are only available to the issuer. A holder can authorize, unauthorize, and send.';
++     });
++
++     private selectedMptIsHolderAuthorization(): boolean {
++          const record = this.selectedMptRecord();
++          const wallet = this.mptRoleAddress();
++          // An issuance that is not in this wallet's list may still be issued by this wallet; submit checks the ledger.
++          if (!record) return true;
++          return !!wallet && record.Issuer !== wallet;
++     }
++
++     private readonly mptFeeKey = computed(() => {
++          if (this.mptTransactionViewModelService.activeTab() !== 'sendMpt') return '';
++          const id = (this.mptStoreService.mptIssuanceId() || '').trim();
++          const record = this.selectedMptRecord();
++          const wallet = this.mptRoleAddress();
++          if (!id || !record || !wallet) return '';
++          if (record.Issuer === wallet) return '';
++          const destination = (this.selectedDestinationAddress() || this.mptStoreService.destination() || '').trim();
++          if (destination && destination === record.Issuer) return '';
++          let network = '';
++          try {
++               const net = this.assetXrplService.getNet?.();
++               network = net ? `${net.environment}|${net.net}` : '';
++          } catch {
++               network = '';
++          }
++          return JSON.stringify({ id, network });
++     });
++     private readonly mptFeeData = signal<{ key: string; rate: number | null; failed: boolean } | null>(null);
++
++     readonly mptTransferFeeWarning = computed(() => {
++          const key = this.mptFeeKey();
++          const state = this.mptFeeData();
++          if (!key || !state || state.key !== key) return '';
++          if (state.failed) return 'Unable to check the transfer fee for this MPT. If the issuer charges a transfer fee, sending it to another holder can take more from your balance than the amount sent.';
++          if (!state.rate) return '';
++          const record = this.selectedMptRecord();
++          const scale = Number(record?.AssetScale ?? 0) || 0;
++          return describeHolderTransferFee({ rate: state.rate }, 'this MPT', String(this.mptStoreService.amount() ?? ''), scale);
++     });
++
++     private readonly mptFeeEffect = effect(onCleanup => {
++          const key = this.mptFeeKey();
++          if (!key) {
++               this.mptFeeData.set(null);
++               return;
++          }
++          let cancelled = false;
++          onCleanup(() => {
++               cancelled = true;
++          });
++          const { id } = JSON.parse(key);
++          void (async () => {
++               try {
++                    const client = await this.assetXrplService.getClient();
++                    if (cancelled) return;
++                    const data = await loadMptTransferFee(client, id);
++                    if (!cancelled) this.mptFeeData.set({ key, rate: data?.rate ?? null, failed: false });
++               } catch {
++                    if (!cancelled) this.mptFeeData.set({ key, rate: null, failed: true });
++               }
++          })();
++     });
+      readonly mptValidationTitle = computed(() => {
+           switch (this.mptTransactionViewModelService.activeTab()) {
+                case 'createMpt':
+@@ -344,6 +465,7 @@ export class MptComponent extends WalletDestinationBase implements OnInit, OnDes
+ 
+      async openMptOperation(tab: string, mpt?: any): Promise<void> {
+           if (!this.prepareMptTab(tab)) return;
++          this.submissionErrors.set([]);
+           this.txUiService.clearTxResultsHash();
+           this.txUiService.clearMessages();
+           this.clearExecutionTime();
+@@ -443,32 +565,38 @@ export class MptComponent extends WalletDestinationBase implements OnInit, OnDes
+      }
+ 
+      async performAction(): Promise<void> {
++          this.submissionErrors.set([]);
++          if (this.roleValidationErrors().length > 0) {
++               this.reportPageError(this.roleValidationErrors()[0]);
++               return;
++          }
+           const currentTab = this.mptTransactionViewModelService.activeTab();
+ 
+           if (currentTab === 'destroyMpt' && !this.isSelectedMptOwnedByCurrentWallet()) {
+                // this.toastService.error('Only the wallet that issued an MPT can destroy it.', AppConstants.TOAST.ERROR);
+-               this.txUiService.reportValidationError('Only the wallet that issued an MPT can destroy it.');
++               this.reportPageError('Only the wallet that issued an MPT can destroy it.');
+                return;
+           }
+           if (currentTab === 'updateMpt' && !this.isSelectedMptOwnedByCurrentWallet()) {
+                // this.toastService.error('Only the wallet that issued an MPT can update it.', AppConstants.TOAST.ERROR);
+-               this.txUiService.reportValidationError('Only the wallet that issued an MPT can update it.');
++               this.reportPageError('Only the wallet that issued an MPT can update it.');
+                return;
+           }
+ 
+           const wallet = this.currentWallet();
+ 
+           if (!wallet) {
+-               this.txUiService.reportValidationError('No wallet selected.');
++               this.reportPageError('No wallet selected.');
+                return;
+           }
+ 
+           let destinationAddress = '';
+           if (currentTab === 'sendMpt' || currentTab === 'clawbackMpt' || currentTab === 'authorizeMpt' || currentTab === 'lockMpt') {
+                destinationAddress = this.transactionDropdownService.getFinalDestinationAddress(this.selectedDestinationAddress, this.destinationSearchQuery);
+-               if (!destinationAddress || !xrpl.isValidAddress(destinationAddress)) {
++               const holderSelfAuthorization = currentTab === 'authorizeMpt' && this.selectedMptIsHolderAuthorization();
++               if (!holderSelfAuthorization && (!destinationAddress || !xrpl.isValidAddress(destinationAddress))) {
+                     // this.toastService.error(`Please enter a valid destination address or select one from the dropdown.`, AppConstants.TOAST.ERROR);
+-                    this.txUiService.reportValidationError('Please enter a valid destination address or select one from the dropdown.');
++                    this.reportPageError('Please enter a valid destination address or select one from the dropdown.');
+                     return;
+                }
+                this.selectedDestinationAddress.set(destinationAddress);
+@@ -491,10 +619,18 @@ export class MptComponent extends WalletDestinationBase implements OnInit, OnDes
+           } catch (err: any) {
+                console.error('prepareTxEnvironment failed:', err);
+                // this.toastService.error('Failed to prepare transaction environment', AppConstants.TOAST.ERROR);
+-               this.txUiService.reportValidationError('Failed to prepare transaction environment.');
++               this.reportPageError('Failed to prepare transaction environment.');
+                return;
+           }
+ 
++          if (currentTab === 'authorizeMpt' && (!destinationAddress || !xrpl.isValidAddress(destinationAddress))) {
++               const issuedByWallet = env.accountObjects?.result?.account_objects?.some((obj: any) => obj.LedgerEntryType === 'MPTokenIssuance' && obj.mpt_issuance_id === this.mptStoreService.mptIssuanceId());
++               if (issuedByWallet) {
++                    this.reportPageError('Please enter or select the holder account to authorize or unauthorize.');
++                    return;
++               }
++          }
++
+           if (currentTab === 'destroyMpt') {
+                try {
+                     const knownWalletAddresses = this.walletManagerService
+@@ -505,7 +641,7 @@ export class MptComponent extends WalletDestinationBase implements OnInit, OnDes
+                } catch (error) {
+                     console.error('Unable to verify authorized MPT holders before destruction:', error);
+                     // this.toastService.error('Unable to verify authorized holders. The MPT was not submitted for destruction.', AppConstants.TOAST.ERROR);
+-                    this.txUiService.reportValidationError('Unable to verify authorized holders. The MPT was not submitted for destruction.');
++                    this.reportPageError('Unable to verify authorized holders. The MPT was not submitted for destruction.');
+                     return;
+                }
+ 
+@@ -528,14 +664,14 @@ export class MptComponent extends WalletDestinationBase implements OnInit, OnDes
+ 
+                if (requiresIssuerAuthorization && !holderEntryExists) {
+                     // this.toastService.error('The holder must first authorize this MPT from their wallet. This creates the holder entry the issuer needs to authorize.', AppConstants.TOAST.ERROR);
+-                    this.txUiService.reportValidationError('The holder must first authorize this MPT from their wallet. This creates the holder entry the issuer needs to authorize.');
++                    this.reportPageError('The holder must first authorize this MPT from their wallet. This creates the holder entry the issuer needs to authorize.');
+                     return;
+                }
+           }
+ 
+           if (currentTab === 'destroyMpt' && !this.mptUtilService.getMPTokenIssuance(env.accountObjects)) {
+                // this.toastService.error(`MPT issuance ID ${this.mptStoreService.mptIssuanceId()} was not issued by ${wallet.classicAddress}.`, AppConstants.TOAST.ERROR);
+-               this.txUiService.reportValidationError(`MPT issuance ID ${this.mptStoreService.mptIssuanceId()} was not issued by ${wallet.classicAddress}.`);
++               this.reportPageError(`MPT issuance ID ${this.mptStoreService.mptIssuanceId()} was not issued by ${wallet.classicAddress}.`);
+                return;
+           }
+ 
+@@ -544,14 +680,14 @@ export class MptComponent extends WalletDestinationBase implements OnInit, OnDes
+           if (currentTab === 'sendMpt' && !isDelegated) {
+                if (!this.mptUtilService.isDestinationAuthorizedForMpt(env.accountObjects.result.account_objects, env.destinationAccountObject.result.account_objects, this.mptStoreService.mptIssuanceId())) {
+                     // this.toastService.error(`Destination ${destinationAddress} is not authorized to receive this MPT. Please ensure authorization has been completed.`, AppConstants.TOAST.ERROR);
+-                    this.txUiService.reportValidationError(`Destination ${destinationAddress} is not authorized to receive this MPT. Please ensure authorization has been completed.`);
++                    this.reportPageError(`Destination ${destinationAddress} is not authorized to receive this MPT. Please ensure authorization has been completed.`);
+                     return;
+                }
+           }
+ 
+           if (currentTab === 'lockMpt' && isDelegated && !this.mptStoreService.mptIssuanceId()) {
+                // this.toastService.error('Please enter the MPT issuance ID to lock/unlock.', AppConstants.TOAST.ERROR);
+-               this.txUiService.reportValidationError(`Please enter the MPT issuance ID to lock/unlock.`);
++               this.reportPageError(`Please enter the MPT issuance ID to lock/unlock.`);
+                return;
+           }
+ 
+@@ -559,7 +695,7 @@ export class MptComponent extends WalletDestinationBase implements OnInit, OnDes
+                const mptIssuanceId = this.mptStoreService.mptIssuanceId();
+                if (!mptIssuanceId) {
+                     // this.toastService.error('Please select an MPT to lock/unlock.', AppConstants.TOAST.ERROR);
+-                    this.txUiService.reportValidationError('Please select an MPT to lock/unlock.');
++                    this.reportPageError('Please select an MPT to lock/unlock.');
+                     return;
+                }
+ 
+@@ -567,7 +703,7 @@ export class MptComponent extends WalletDestinationBase implements OnInit, OnDes
+                const issuanceExists = this.mptUtilService.getMPTokenIssuance(env.accountObjects);
+                if (!issuanceExists) {
+                     // this.toastService.error(`MPT issuance ID ${mptIssuanceId} was not issued by ${wallet.classicAddress}.`, AppConstants.TOAST.ERROR);
+-                    this.txUiService.reportValidationError(`MPT issuance ID ${mptIssuanceId} was not issued by ${wallet.classicAddress}.`);
++                    this.reportPageError(`MPT issuance ID ${mptIssuanceId} was not issued by ${wallet.classicAddress}.`);
+                     return;
+                }
+ 
+@@ -578,7 +714,7 @@ export class MptComponent extends WalletDestinationBase implements OnInit, OnDes
+                     const canLock = (mptIssuance.Flags & 0x00000002) !== 0; // tfMPTCanLock flag
+                     if (!canLock && this.mptStoreService.lockAction() === 'lock') {
+                          // this.toastService.error('This MPT does not have the CanLock flag enabled and cannot be locked.', AppConstants.TOAST.ERROR);
+-                         this.txUiService.reportValidationError('This MPT does not have the CanLock flag enabled and cannot be locked.');
++                         this.reportPageError('This MPT does not have the CanLock flag enabled and cannot be locked.');
+                          return;
+                     }
+                }
+@@ -586,7 +722,7 @@ export class MptComponent extends WalletDestinationBase implements OnInit, OnDes
+                const accountIssuerToken = this.mptUtilService.getAllMptTokens(env.accountObjects);
+                if (!accountIssuerToken) {
+                     // this.toastService.error(`MPT issuance ID ${this.mptStoreService.mptIssuanceId()} was not issued by ${wallet.classicAddress}.`, AppConstants.TOAST.ERROR);
+-                    this.txUiService.reportValidationError(`MPT issuance ID ${this.mptStoreService.mptIssuanceId()} was not issued by ${wallet.classicAddress}.`);
++                    this.reportPageError(`MPT issuance ID ${this.mptStoreService.mptIssuanceId()} was not issued by ${wallet.classicAddress}.`);
+                     return;
+                }
+           }
+@@ -629,6 +765,7 @@ export class MptComponent extends WalletDestinationBase implements OnInit, OnDes
+                extra: {},
+           };
+ 
++          let mptExecutionFailed = false;
+           const txResult = await this.withPerf('performAction', async (): Promise<{ success: boolean; hash?: string; error?: string; tx?: xrpl.Transaction } | null> => {
+                try {
+                     let txType: MptTxType;
+@@ -687,16 +824,19 @@ export class MptComponent extends WalletDestinationBase implements OnInit, OnDes
+                     console.error(`[${currentTab}] execution failed:`, error);
+                     // this.toastService.error(error.message || 'Transaction failed', AppConstants.TOAST.ERROR);
+                     const errorMessage = error.message || 'Unexpected error when submitting transaction.';
+-                    this.txUiService.reportValidationError(errorMessage);
+-                    return null;
++                    this.reportPageError(errorMessage);
++                    mptExecutionFailed = true;
++                         return null;
+                }
+           });
+ 
+           if (!txResult) {
+                // this.toastService.error('Unexpected error when submitting transaction.', AppConstants.TOAST.ERROR);
+-               this.txUiService.reportValidationError('Unexpected error when submitting transaction.');
++               this.reportPageError('Unexpected error when submitting transaction.');
+                return;
+           }
++          if (mptExecutionFailed) return;
++          if (!txResult.success) this.submissionErrors.set([txResult.error || 'Transaction failed.']);
+ 
+           if (txResult.success && !this.xrplTxOptionsStore.isSimulateEnabled() && issuerIssuance && currentTab === 'authorizeMpt' && destinationAddress) {
+                const currentHolders = this.mptStoreService.getAuthorizedHolders(mptState.mptIssuanceId);
+@@ -705,6 +845,7 @@ export class MptComponent extends WalletDestinationBase implements OnInit, OnDes
+           }
+ 
+           const transactionSucceeded = await this.handleTxResult(txResult, env.client, env.wallet, '', this.mptStoreService.destination(), '', {});
++          if (transactionSucceeded) this.submissionErrors.set([]);
+           if (currentTab === 'destroyMpt' && transactionSucceeded && !this.xrplTxOptionsStore.isSimulateEnabled()) {
+                this.authorizedStorage.removeIssuance(config.mpt.mptIssuanceId);
+           }
+@@ -823,6 +964,7 @@ export class MptComponent extends WalletDestinationBase implements OnInit, OnDes
+      public canPerformAction = computed(() => {
+           const idle = this.isIdle();
+           if (!idle || !this.hasWallets()) return false;
++          if (this.roleValidationErrors().length > 0) return false;
+ 
+           const tab = this.mptTransactionViewModelService.activeTab();
+           const isDelegateTab = tab === 'sendMpt' || tab === 'lockMpt';
+@@ -840,7 +982,8 @@ export class MptComponent extends WalletDestinationBase implements OnInit, OnDes
+                     return this.canCreateMpt() && !this.mptOptionsValidationError();
+ 
+                case 'authorizeMpt':
+-                    return this.canAuthorizeMpt() && !!mptId && !!(storeDestination || selectedDestination);
++                    // A holder authorizes itself, so no holder/destination address is needed unless this wallet issued the MPT.
++                    return this.canAuthorizeMpt() && !!mptId && (this.selectedMptIsHolderAuthorization() || !!(storeDestination || selectedDestination)) && this.roleValidationErrors().length === 0;
+ 
+                case 'sendMpt':
+                     return !!mptId && !!(storeDestination || selectedDestination) && !!amount.trim();
+@@ -1084,6 +1227,8 @@ export class MptComponent extends WalletDestinationBase implements OnInit, OnDes
+           } catch (error) {
+                console.error('Confidential MPT operation failed:', error);
+                this.xrplTransactionService.processTxError(error);
++               const message = error instanceof Error ? error.message : typeof error === 'string' ? error : (error as any)?.message || 'Confidential MPT transaction failed.';
++               this.submissionErrors.set([message]);
+           } finally {
+                this.confidentialSubmitting.set(false);
+                this.txUiService.resetCurrentStepToIdle();
+@@ -1108,6 +1253,7 @@ export class MptComponent extends WalletDestinationBase implements OnInit, OnDes
+      }
+ 
+      getButtonTooltip(): string {
++          if (this.roleValidationErrors().length > 0) return this.roleValidationErrors()[0];
+           if (!this.connectionGuard.isConnectionReady()) {
+                return 'Connection not ready. Please wait.';
+           }
+diff --git a/xrpl-app/src/app/components/mpt/tab/mpt-authorize-unauthorize/mpt-authorize-unauthorize.component.html b/xrpl-app/src/app/components/mpt/tab/mpt-authorize-unauthorize/mpt-authorize-unauthorize.component.html
+index 845946d3..d3802055 100644
+--- a/xrpl-app/src/app/components/mpt/tab/mpt-authorize-unauthorize/mpt-authorize-unauthorize.component.html
++++ b/xrpl-app/src/app/components/mpt/tab/mpt-authorize-unauthorize/mpt-authorize-unauthorize.component.html
+@@ -27,7 +27,7 @@
+                          @if (lastIntendedDestination() && lastIntendedDestination() === currentAddress()) {
+                          <p class="same-addrress-as-selected-account">
+                               <ng-icon name="heroExclamationTriangle" size="14" />
+-                              This is your currently active wallet. You cannot authorize/unauthorize yourself.
++                              This is your currently active wallet. An issuer cannot authorize itself as a holder. A holder authorizes itself and can leave this field empty.
+                          </p>
+                          } @if (mptAuthorizeValidator.getDestinationErrorMessage()) {
+                          <p class="form-error mt-2">{{ mptAuthorizeValidator.getDestinationErrorMessage() }}</p>
+@@ -53,7 +53,7 @@
+                          </div>
+ 
+                          <!-- If the selected address is not the MPT issuer, then show this -->
+-                         @if (!isSelectedAddressMptIssuer()) {
++                         @if (true) {
+                          <div class="relative">
+                               <input
+                                    type="text"
+@@ -71,8 +71,9 @@
+                               <!-- Icons Container -->
+                               <app-input-icons [isValid]="mptAuthorizeValidator.isMptIssuanceIdValid() && mptIssuanceId !== null && mptIssuanceId !== undefined" [isInvalid]="mptAuthorizeValidator.isMptIssuanceIdInvalid() && mptIssuanceId !== null && mptIssuanceId !== undefined" [showClear]="!!mptIssuanceId" (clear)="clearMptIssuanceId()" />
+                          </div>
+-                         } @if (isSelectedAddressMptIssuer()) {
+-                         <!-- If the selected wallet is the MPT issuer, then show this -->
++                         }
++                         @if (isSelectedAddressMptIssuer()) {
++                         <!-- If the selected wallet issued MPTs, it can also pick one of them here -->
+                          <div class="relative">
+                               <app-select-search-dropdown app-focus-border [required]="true" [showClearButton]="true" [clearOnEscape]="true" [validateOn]="'blur'" [showInlineErrorMessage]="false" [items]="mptIssuanceItems()" [value]="selectedMptIssuanceItem()" (valueChange)="onMptIssuanceIdSelected($event)" placeholder="Select an MPT Issuance ID" emptyMessage="No MPTs available for this wallet" />
+                          </div>
+diff --git a/xrpl-app/src/app/components/trustlines/trustlines.component.html b/xrpl-app/src/app/components/trustlines/trustlines.component.html
+index f9cbceb4..25dd2181 100644
+--- a/xrpl-app/src/app/components/trustlines/trustlines.component.html
++++ b/xrpl-app/src/app/components/trustlines/trustlines.component.html
+@@ -21,15 +21,24 @@
+      <div class="workspace-page__grid">
+           @for (trustline of trustlineStoreService.existingIOUs(); track (trustline.currency + trustline.issuer + $index)) {
+           <article class="workspace-page__card">
+-               <div class="workspace-page__card-top"><span class="workspace-page__symbol">T</span><span class="workspace-page__badge">Trustline</span></div>
++               <div class="workspace-page__card-top"><span class="workspace-page__symbol">T</span><span class="workspace-page__badge">{{ trustline.walletIsIssuer ? 'Issued' : 'Holding' }}</span></div>
+                <h3>{{ trustline.currency || 'Issued Currency' }}</h3>
+                <p class="workspace-page__id" [title]="trustline.issuer">{{ walletsUtilService.getDisplayAddress(trustline.issuer) }}</p>
+                <p class="workspace-page__hint">Balance {{ trustline.balance || '0' }} · Limit {{ trustline.limit || '0' }}</p>
+                <div class="workspace-page__actions">
++                    @if (trustline.walletIsIssuer) {
++                    <button type="button" (click)="openTrustlineOperation('issueCurrency', trustline)">Issue</button>
++                    <button type="button" (click)="openTrustlineOperation('setTrustline', trustline)">Set</button>
++                    <button type="button" (click)="openTrustlineOperation('clawbackTokens', trustline)">Clawback</button>
++                    } @else {
+                     <button type="button" (click)="openTrustlineOperation('sendCurrency', trustline)">Send</button>
+                     <button type="button" (click)="openTrustlineOperation('setTrustline', trustline)">Set</button>
+                     <button type="button" (click)="openTrustlineOperation('removeTrustline', trustline)">Remove</button>
++                    }
+                </div>
++               @if (trustline.walletIsIssuer) {
++               <p class="workspace-page__hint">This wallet issued {{ trustline.currency }}. The address above is the holder.</p>
++               }
+                <p class="workspace-page__hint">Opens the transaction workspace with this trustline selected.</p>
+           </article>
+           }
+@@ -50,12 +59,21 @@
+      </div>
+      <div class="workspace-page__quick">
+           <button type="button" (click)="openTrustlineOperation('setTrustline')" [disabled]="!hasWallets()" [attr.aria-description]="!hasWallets() ? 'Create or select a wallet first.' : null" [title]="!hasWallets() ? 'Create or select a wallet first.' : null"><strong>Set Trustline</strong><small>Create or update a line</small></button>
++          @if (showHolderOnlyTrustlineActions()) {
+           <button type="button" (click)="openTrustlineOperation('sendCurrency')" [disabled]="!hasWallets()" [attr.aria-description]="!hasWallets() ? 'Create or select a wallet first.' : null" [title]="!hasWallets() ? 'Create or select a wallet first.' : null"><strong>Send Currency</strong><small>Transfer held issued currency</small></button>
++          }
++          @if (showIssuerOnlyTrustlineActions()) {
+           <button type="button" (click)="openTrustlineOperation('issueCurrency')" [disabled]="!hasWallets()" [attr.aria-description]="!hasWallets() ? 'Create or select a wallet first.' : null" [title]="!hasWallets() ? 'Create or select a wallet first.' : null"><strong>Issue Currency</strong><small>Issue tokens to a holder</small></button>
+           <button type="button" (click)="openTrustlineOperation('clawbackTokens')" [disabled]="!hasWallets()" [attr.aria-description]="!hasWallets() ? 'Create or select a wallet first.' : null" [title]="!hasWallets() ? 'Create or select a wallet first.' : null"><strong>Clawback</strong><small>Recover issued tokens</small></button>
++          }
++          @if (showHolderOnlyTrustlineActions()) {
+           <button type="button" (click)="openTrustlineOperation('removeTrustline')" [disabled]="!hasWallets()" [attr.aria-description]="!hasWallets() ? 'Create or select a wallet first.' : null" [title]="!hasWallets() ? 'Create or select a wallet first.' : null"><strong>Remove Trustline</strong><small>Close an eligible line</small></button>
++          }
+           <button type="button" (click)="openTrustlineOperation('addNewIssuers')" [disabled]="!hasWallets()" [attr.aria-description]="!hasWallets() ? 'Create or select a wallet first.' : null" [title]="!hasWallets() ? 'Create or select a wallet first.' : null"><strong>Modify Issuers</strong><small>Manage local issuer pairs</small></button>
+      </div>
++     @if (trustlineRoleNote()) {
++     <p class="workspace-page__hint">{{ trustlineRoleNote() }}</p>
++     }
+ </section>
+ @if (trustlineDrawerOpen()) {
+ <div class="workspace-page__overlay" (click)="closeTrustlineDrawer()">
+@@ -175,6 +193,9 @@
+                                              </app-transaction-options>
+                                         </div>
+                                         <div class="main-button-section">
++                                             @if (trustlineTransferFeeWarning()) {
++                                             <p class="text-sm text-amber-800 mt-2" role="status">{{ trustlineTransferFeeWarning() }}</p>
++                                             }
+                                              @if (combinedValidationErrors().length > 0) {
+                                              <app-validation-errors [errors]="combinedValidationErrors()" [title]="tab === 'setTrustline' ? 'Trustline validation issues:' : tab === 'sendCurrency' || tab === 'issueCurrency' ? 'Trustline issue validation issues:' : tab === 'clawbackTokens' ? 'Trustline clawback validation issues:' : 'Trustline removal validation issues:'" />
+                                              }
+diff --git a/xrpl-app/src/app/components/trustlines/trustlines.component.ts b/xrpl-app/src/app/components/trustlines/trustlines.component.ts
+index f1185032..d8d0a480 100644
+--- a/xrpl-app/src/app/components/trustlines/trustlines.component.ts
++++ b/xrpl-app/src/app/components/trustlines/trustlines.component.ts
+@@ -54,6 +54,8 @@ import { ValidationErrorsComponent } from '../shared/validation-errors/validatio
+ import { FieldHelperComponent } from '../shared/field-helper/field-helper.component';
+ import { TransactionOptionsSectionComponent } from '../shared/transaction-options-section/transaction-options-section.component';
+ import { NgIcon } from '@ng-icons/core';
++import { XrplService } from '../../services/xrpl-services/xrpl.service';
++import { AssetTransferFeeData, describeHolderTransferFee, loadIssuedCurrencyTransferFee } from '../../services/shared/asset-transfer-fee/asset-transfer-fee';
+ 
+ @Component({
+      selector: 'app-trustlines',
+@@ -100,13 +102,162 @@ export class TrustlinesComponent extends WalletDestinationBase implements OnInit
+      readonly setFlags: Record<string, any> = SET_FLAGS;
+      readonly clearFlags: Record<string, any> = CLEAR_FLAGS;
+      private isSwitchingWallet = false;
++     private walletSwitchPending = false;
+      readonly summaryExpanded = signal<boolean>(false);
+      readonly currencyValidationErrors = signal<string[]>([]);
+      readonly specialValidationErrors = signal<string[]>([]);
+      readonly optionsValidationErrors = signal<string[]>([]);
++     readonly submissionErrors = signal<string[]>([]);
++     private readonly assetXrplService = inject(XrplService);
++
++     private trustlineRoleAddress(): string {
++          return this.walletManagerService.getSelectedWallet()?.classicAddress || this.currentWallet()?.classicAddress || '';
++     }
++
++     private classicAccount(address: string): string {
++          const value = String(address || '').trim();
++          if (/^[TX]/.test(value)) {
++               try {
++                    return xrpl.xAddressToClassicAddress(value).classicAddress;
++               } catch {
++                    return value;
++               }
++          }
++          return value;
++     }
++
++     private sameAccount(a: string, b: string): boolean {
++          return !!a && !!b && this.classicAccount(a) === this.classicAccount(b);
++     }
++
++     /** The selected trust line, matched by currency and counterparty. */
++     private selectedTrustline(): any | null {
++          const currency = this.currencyStoreService.currency();
++          const issuer = this.classicAccount(this.currencyStoreService.issuer() || '');
++          if (!currency || !issuer) return null;
++          return (this.trustlineStoreService.existingIOUs?.() ?? []).find((tl: any) => tl.currency === currency && this.sameAccount(tl.issuer, issuer)) ?? null;
++     }
++
++     /** True when the selected wallet issued the selected currency (the selected issuer is this wallet, or the selected line is an issued line). */
++     readonly walletIsIssuerOfSelected = computed(() => {
++          const wallet = this.trustlineRoleAddress();
++          if (!wallet) return false;
++          if (this.sameAccount(this.currencyStoreService.issuer() || '', wallet)) return true;
++          return this.selectedTrustline()?.walletIsIssuer === true;
++     });
++
++     readonly walletIssuesAnyCurrency = computed(() => {
++          const wallet = this.trustlineRoleAddress();
++          if (!wallet) return false;
++          if (this.sameAccount(this.currencyStoreService.issuer() || '', wallet)) return true;
++          return (this.trustlineStoreService.existingIOUs?.() ?? []).some((tl: any) => tl.walletIsIssuer === true);
++     });
++
++     readonly walletHoldsAnyCurrency = computed(() => (this.trustlineStoreService.existingIOUs?.() ?? []).some((tl: any) => tl.walletIsIssuer !== true));
++
++     readonly trustlineDataLoaded = computed(() => !!this.trustlineStoreService.isLoaded?.() && !this.trustlineStoreService.isLoading?.());
++
++     /** Issue and Clawback stay visible until this wallet's trust lines have loaded. */
++     readonly showIssuerOnlyTrustlineActions = computed(() => !this.trustlineDataLoaded() || this.walletIssuesAnyCurrency());
++
++     /** Send and Remove stay visible until this wallet's trust lines have loaded. */
++     readonly showHolderOnlyTrustlineActions = computed(() => !this.trustlineDataLoaded() || this.walletHoldsAnyCurrency());
++
++     readonly roleValidationErrors = computed(() => {
++          const wallet = this.trustlineRoleAddress();
++          if (!wallet) return [] as string[];
++          const tab = this.trustlineViewModelService.activeTab();
++          const currency = this.currencyStoreService.currency()?.trim() || '';
++          const issuer = this.currencyStoreService.issuer()?.trim() || '';
++          if (!currency || !issuer) return [] as string[];
++          const isIssuer = this.walletIsIssuerOfSelected();
++          const errors: string[] = [];
++          if (tab === 'issueCurrency' && !isIssuer) {
++               errors.push(`Only the issuer can issue ${currency}. This wallet is not the issuer of the selected currency. To issue ${currency}, select this wallet as the issuer.`);
++          }
++          if (tab === 'clawbackTokens' && !isIssuer) {
++               errors.push(`Only the issuer can claw back ${currency}. This wallet is not the issuer of the selected currency.`);
++          }
++          if (tab === 'sendCurrency' && isIssuer) {
++               errors.push(`This wallet is the issuer of ${currency}. An issuer sends ${currency} with Issue Currency, not Send Currency.`);
++          }
++          if (tab === 'removeTrustline' && isIssuer) {
++               errors.push(`This wallet is the issuer of ${currency}. Only the holder can remove this trust line. The issuer can freeze it instead.`);
++          }
++          if (tab === 'setTrustline' && !this.isDelegating() && this.sameAccount(issuer, wallet)) {
++               errors.push('You cannot set a trustline to yourself. Please select a different issuer.');
++          }
++          return errors;
++     });
++
++     readonly trustlineRoleNote = computed(() => {
++          if (!this.trustlineDataLoaded()) return '';
++          if (this.walletIssuesAnyCurrency() && !this.walletHoldsAnyCurrency()) return 'This wallet issues currency and does not hold trust lines from other issuers. Send and Remove are for holders.';
++          if (!this.walletIssuesAnyCurrency() && this.walletHoldsAnyCurrency()) return 'This wallet holds issued currency. Issue and Clawback are only available to the issuer.';
++          return '';
++     });
++
+      readonly combinedValidationErrors = computed(() => {
+           if (this.trustlineViewModelService.activeTab() === 'addNewIssuers') return [];
+-          return Array.from(new Set([...this.currencyValidationErrors(), ...this.specialValidationErrors(), ...this.optionsValidationErrors()]));
++          return Array.from(new Set([...this.currencyValidationErrors(), ...this.specialValidationErrors(), ...this.optionsValidationErrors(), ...this.roleValidationErrors(), ...this.submissionErrors()]));
++     });
++
++     private reportPageError(message: string): void {
++          const text = message?.trim() || 'Transaction failed.';
++          this.submissionErrors.set([text]);
++          this.txUiService.reportValidationError(text);
++     }
++
++     private readonly trustlineFeeKey = computed(() => {
++          if (this.trustlineViewModelService.activeTab() !== 'sendCurrency') return '';
++          const wallet = this.trustlineRoleAddress();
++          const currency = this.currencyStoreService.currency()?.trim() || '';
++          const issuer = this.classicAccount(this.currencyStoreService.issuer() || '');
++          const destination = this.classicAccount(this.selectedDestinationAddress() || '');
++          if (!wallet || !currency || currency === 'XRP' || !issuer || !xrpl.isValidClassicAddress(issuer)) return '';
++          if (this.walletIsIssuerOfSelected()) return '';
++          if (destination && this.sameAccount(destination, issuer)) return '';
++          let network = '';
++          try {
++               const net = this.assetXrplService.getNet?.();
++               network = net ? `${net.environment}|${net.net}` : '';
++          } catch {
++               network = '';
++          }
++          return JSON.stringify({ currency, issuer, network });
++     });
++     private readonly trustlineFeeData = signal<{ key: string; data: AssetTransferFeeData | null; failed: boolean } | null>(null);
++
++     readonly trustlineTransferFeeWarning = computed(() => {
++          const key = this.trustlineFeeKey();
++          const state = this.trustlineFeeData();
++          if (!key || !state || state.key !== key) return '';
++          const currency = this.currencyStoreService.currency()?.trim() || 'token';
++          if (state.failed) return `Unable to check the issuer transfer fee for ${currency}. If the issuer charges a transfer fee, sending ${currency} to another holder can take more ${currency} from your balance than the amount sent.`;
++          return describeHolderTransferFee(state.data, currency, String(this.currencyStoreService.amount() ?? ''));
++     });
++
++     private readonly trustlineFeeEffect = effect(onCleanup => {
++          const key = this.trustlineFeeKey();
++          if (!key) {
++               this.trustlineFeeData.set(null);
++               return;
++          }
++          let cancelled = false;
++          onCleanup(() => {
++               cancelled = true;
++          });
++          const { issuer, currency } = JSON.parse(key);
++          void (async () => {
++               try {
++                    const client = await this.assetXrplService.getClient();
++                    if (cancelled) return;
++                    const data = await loadIssuedCurrencyTransferFee(client, currency, issuer);
++                    if (!cancelled) this.trustlineFeeData.set({ key, data, failed: false });
++               } catch {
++                    if (!cancelled) this.trustlineFeeData.set({ key, data: null, failed: true });
++               }
++          })();
+      });
+      readonly delegateOptionEnabled = signal(false);
+      readonly showOptionalFieldsHelper = signal(false);
+@@ -129,6 +280,7 @@ export class TrustlinesComponent extends WalletDestinationBase implements OnInit
+      }
+ 
+      ngOnInit(): void {
++          this.trustlineCurrencyService.setWalletTrustlinesProvider?.(() => this.trustlineStoreService.existingIOUs?.() ?? []);
+           this.applyTabFromQueryParam(this.route, TRUSTLINE_TAB, tab => this.setTab(tab));
+           this.trustlineCurrencyService.load();
+           this.trustlineCurrencyService.preferXrpAsDefault.set(false);
+@@ -281,6 +433,7 @@ export class TrustlinesComponent extends WalletDestinationBase implements OnInit
+      }
+ 
+      ngOnDestroy(): void {
++          this.trustlineCurrencyService.setWalletTrustlinesProvider?.(null);
+           this.rightPanelService.clearPanel();
+           if (typeof document !== 'undefined' && this.trustlineBodyOverflow !== null) {
+                document.body.style.overflow = this.trustlineBodyOverflow;
+@@ -318,6 +471,7 @@ export class TrustlinesComponent extends WalletDestinationBase implements OnInit
+ 
+           if (!idle || !ready) return false;
+           if (!this.hasWallets()) return false;
++          if (this.roleValidationErrors().length > 0) return false;
+ 
+           const tab = this.trustlineViewModelService.activeTab();
+ 
+@@ -382,7 +536,11 @@ export class TrustlinesComponent extends WalletDestinationBase implements OnInit
+      }
+ 
+      protected async onSelectedWalletIndexChange(): Promise<void> {
+-          if (this.isSwitchingWallet) return;
++          if (this.isSwitchingWallet) {
++               // Another switch is still loading. Run again afterwards so the newest wallet is shown.
++               this.walletSwitchPending = true;
++               return;
++          }
+           this.isSwitchingWallet = true;
+ 
+           const wallet = this.walletManagerService.getSelectedWallet();
+@@ -408,6 +566,10 @@ export class TrustlinesComponent extends WalletDestinationBase implements OnInit
+           } finally {
+                this.isSummaryLoading.set(false);
+                this.isSwitchingWallet = false;
++               if (this.walletSwitchPending) {
++                    this.walletSwitchPending = false;
++                    void this.onSelectedWalletIndexChange();
++               }
+           }
+      }
+ 
+@@ -480,12 +642,35 @@ export class TrustlinesComponent extends WalletDestinationBase implements OnInit
+ 
+      async openTrustlineOperation(tab: string, trustline?: any): Promise<void> {
+           if (!this.prepareTrustlineTab(tab)) return;
++          this.submissionErrors.set([]);
+           this.txUiService.clearTxResultsHash();
+           this.txUiService.clearMessages();
+           this.clearExecutionTime();
+           if (trustline) {
+                if (trustline.currency) this.currencyStoreService.setCurrency(trustline.currency);
+-               if (trustline.issuer) this.currencyStoreService.setIssuer(trustline.issuer);
++               const wallet = this.trustlineRoleAddress();
++               if (trustline.walletIsIssuer && wallet && (tab === 'issueCurrency' || tab === 'clawbackTokens')) {
++                    // On an issued line the counterparty is the holder. Issuing and clawback use this wallet as the issuer.
++                    this.currencyStoreService.setIssuer(wallet);
++                    if (trustline.issuer) {
++                         this.selectedDestinationAddress.set(trustline.issuer);
++                         this.destinationSearchQuery.set('');
++                    }
++               } else if (trustline.issuer) {
++                    this.currencyStoreService.setIssuer(trustline.issuer);
++               }
++          } else if ((tab === 'issueCurrency' || tab === 'clawbackTokens') && this.walletIssuesAnyCurrency()) {
++               const wallet = this.trustlineRoleAddress();
++               const issuer = this.currencyStoreService.issuer() || '';
++               if (wallet && !this.sameAccount(issuer, wallet) && this.selectedTrustline()?.walletIsIssuer !== true) {
++                    const issued = (this.trustlineStoreService.existingIOUs?.() ?? []).find((tl: any) => tl.walletIsIssuer === true);
++                    if (issued?.currency) {
++                         this.currencyStoreService.setCurrency(issued.currency);
++                         this.currencyStoreService.setIssuer(wallet);
++                    }
++               } else if (wallet && this.selectedTrustline()?.walletIsIssuer === true) {
++                    this.currencyStoreService.setIssuer(wallet);
++               }
+           }
+           this.openTrustlineDrawer();
+           if (this.hasWallets() && tab !== 'addNewIssuers') void this.getTrustlinesForAccount(false, true);
+@@ -613,6 +798,11 @@ export class TrustlinesComponent extends WalletDestinationBase implements OnInit
+      }
+ 
+      async performAction(): Promise<void> {
++          this.submissionErrors.set([]);
++          if (this.roleValidationErrors().length > 0) {
++               this.reportPageError(this.roleValidationErrors()[0]);
++               return;
++          }
+           const currentTab = this.trustlineViewModelService.activeTab();
+           const wallet = this.currentWallet();
+ 
+@@ -629,12 +819,12 @@ export class TrustlinesComponent extends WalletDestinationBase implements OnInit
+                const trustLineflags = this.trustlineCurrencyService.flags();
+                if (trustLineflags['tfSetNoRipple'] && trustLineflags['tfClearNoRipple']) {
+                     // this.toastService.error(`Cannot set both tfSetNoRipple and tfClearNoRipple`, AppConstants.TOAST.ERROR);
+-                    this.txUiService.reportValidationError(`Cannot set both tfSetNoRipple and tfClearNoRipple`);
++                    this.reportPageError(`Cannot set both tfSetNoRipple and tfClearNoRipple`);
+                     return;
+                }
+                if (trustLineflags['tfSetFreeze'] && trustLineflags['tfClearFreeze']) {
+                     // this.toastService.error(`Cannot set both tfSetFreeze and tfClearFreeze`, AppConstants.TOAST.ERROR);
+-                    this.txUiService.reportValidationError(`Cannot set both tfSetFreeze and tfClearFreeze`);
++                    this.reportPageError(`Cannot set both tfSetFreeze and tfClearFreeze`);
+                     return;
+                }
+                let flags = 0;
+@@ -652,7 +842,7 @@ export class TrustlinesComponent extends WalletDestinationBase implements OnInit
+                const valid = this.currencyForm.validate();
+                if (!valid) {
+                     // this.toastService.error('Please fix validation errors before submitting.', AppConstants.TOAST.ERROR);
+-                    this.txUiService.reportValidationError('Please fix validation errors before submitting.');
++                    this.reportPageError('Please fix validation errors before submitting.');
+                     return;
+                }
+           }
+@@ -661,14 +851,14 @@ export class TrustlinesComponent extends WalletDestinationBase implements OnInit
+                const destinationTag = this.xrplTxOptionsStore.destinationTag()?.trim();
+                if (destinationTag && (!/^\d+$/.test(destinationTag) || Number(destinationTag) <= 0 || Number(destinationTag) > 4294967295)) {
+                     // this.toastService.error('Destination Tag must be a whole number between 1 and 4294967295.', AppConstants.TOAST.ERROR);
+-                    this.txUiService.reportValidationError('Destination Tag must be a whole number between 1 and 4294967295.');
++                    this.reportPageError('Destination Tag must be a whole number between 1 and 4294967295.');
+                     return;
+                }
+ 
+                destinationAddress = this.transactionDropdownService.getFinalDestinationAddress(this.selectedDestinationAddress, this.destinationSearchQuery);
+                if (!destinationAddress) {
+                     // this.toastService.error(`Please enter a valid destination address or select one from the dropdown.`, AppConstants.TOAST.ERROR);
+-                    this.txUiService.reportValidationError(`Please enter a valid destination address or select one from the dropdown.`);
++                    this.reportPageError(`Please enter a valid destination address or select one from the dropdown.`);
+                     return;
+                }
+                this.currencyStoreService.setField('destination', destinationAddress);
+@@ -689,7 +879,7 @@ export class TrustlinesComponent extends WalletDestinationBase implements OnInit
+           } catch (err: any) {
+                console.error('prepareTxEnvironment failed:', err);
+                // this.toastService.error('Failed to prepare transaction environment', AppConstants.TOAST.ERROR);
+-               this.txUiService.reportValidationError('Failed to prepare transaction environment');
++               this.reportPageError('Failed to prepare transaction environment');
+                return;
+           }
+ 
+@@ -697,12 +887,12 @@ export class TrustlinesComponent extends WalletDestinationBase implements OnInit
+                const trustLineflags = this.trustlineCurrencyService.flags();
+                if (trustLineflags['tfSetNoRipple'] && trustLineflags['tfClearNoRipple']) {
+                     // this.toastService.error(`Cannot set both tfSetNoRipple and tfClearNoRipple`, AppConstants.TOAST.ERROR);
+-                    this.txUiService.reportValidationError(`Cannot set both tfSetNoRipple and tfClearNoRipple`);
++                    this.reportPageError(`Cannot set both tfSetNoRipple and tfClearNoRipple`);
+                     return;
+                }
+                if (trustLineflags['tfSetFreeze'] && trustLineflags['tfClearFreeze']) {
+                     // this.toastService.error(`Cannot set both tfSetFreeze and tfClearFreeze`, AppConstants.TOAST.ERROR);
+-                    this.txUiService.reportValidationError(`Cannot set both tfSetFreeze and tfClearFreeze`);
++                    this.reportPageError(`Cannot set both tfSetFreeze and tfClearFreeze`);
+                     return;
+                }
+ 
+@@ -713,7 +903,7 @@ export class TrustlinesComponent extends WalletDestinationBase implements OnInit
+ 
+                if (!trustLine) {
+                     // this.toastService.error(`No trust line found for ${this.currencyStoreService.currency()} to issuer ${this.currencyStoreService.issuer()}`, AppConstants.TOAST.ERROR);
+-                    this.txUiService.reportValidationError(`No trust line found for ${this.currencyStoreService.currency()} to issuer ${this.currencyStoreService.issuer()}`);
++                    this.reportPageError(`No trust line found for ${this.currencyStoreService.currency()} to issuer ${this.currencyStoreService.issuer()}`);
+                     return;
+                }
+ 
+@@ -729,7 +919,7 @@ export class TrustlinesComponent extends WalletDestinationBase implements OnInit
+                const check = this.trustlineUtilService.canRemoveTrustline(trustLine);
+                if (!check.canRemove) {
+                     // this.toastService.error(`Cannot remove trustline ${trustLine.currency}/${trustLine.account}: ${check.reasons}`, AppConstants.TOAST.ERROR);
+-                    this.txUiService.reportValidationError(`Cannot remove trustline ${trustLine.currency}/${trustLine.account}: ${check.reasons}`);
++                    this.reportPageError(`Cannot remove trustline ${trustLine.currency}/${trustLine.account}: ${check.reasons}`);
+                     return;
+                }
+           }
+@@ -749,7 +939,8 @@ export class TrustlinesComponent extends WalletDestinationBase implements OnInit
+                extra: {},
+           };
+ 
+-          let txResult: { success: boolean; hash?: string; error?: string } | null = null;
++          let txResult = null as { success: boolean; hash?: string; error?: string } | null;
++          let executionFailed = false;
+ 
+           await this.withPerf('performAction', async () => {
+                try {
+@@ -774,18 +965,22 @@ export class TrustlinesComponent extends WalletDestinationBase implements OnInit
+                     console.error(`[${currentTab}] execution failed:`, error);
+                     // this.toastService.error(error.message || 'Transaction failed', AppConstants.TOAST.ERROR);
+                     const errorMessage = error.message || 'Unexpected error when submitting transaction.';
+-                    this.txUiService.reportValidationError(errorMessage);
++                    this.reportPageError(errorMessage);
++                    executionFailed = true;
+                     return;
+                }
+           });
+ 
+           if (!txResult) {
+                // this.toastService.error('Unexpected error when submitting transaction.', AppConstants.TOAST.ERROR);
+-               this.txUiService.reportValidationError('Unexpected error when submitting transaction.');
++               this.reportPageError('Unexpected error when submitting transaction.');
+                return;
+           }
++          if (executionFailed) return;
+ 
++          if (!txResult.success) this.submissionErrors.set([txResult.error || 'Transaction failed.']);
+           await this.handleTxResult(txResult, env.client, env.wallet, destinationAddress);
++          if (txResult.success) this.submissionErrors.set([]);
+ 
+           // Reload trustlines to get updated data (newly created trustlines, updated limits, etc.)
+           await this.getTrustlinesForAccount(true, true);
+@@ -831,6 +1026,7 @@ export class TrustlinesComponent extends WalletDestinationBase implements OnInit
+           if (!this.connectionGuard.isConnectionReady()) {
+                return 'Connection not ready. Please wait.';
+           }
++          if (this.roleValidationErrors().length > 0) return this.roleValidationErrors()[0];
+ 
+           if (!this.isIdle() || !this.hasWallets()) {
+                return 'Please wait or select a wallet';
+diff --git a/xrpl-app/src/app/services/mpt/mpt-util/mpt-util.service.ts b/xrpl-app/src/app/services/mpt/mpt-util/mpt-util.service.ts
+index 64f71427..5e8fcbe7 100644
+--- a/xrpl-app/src/app/services/mpt/mpt-util/mpt-util.service.ts
++++ b/xrpl-app/src/app/services/mpt/mpt-util/mpt-util.service.ts
+@@ -612,9 +612,8 @@ export class MptUtilService extends PerformanceBaseComponent {
+           const selectedMptId = this.mptStoreService.mptIssuanceId();
+ 
+           // Find the selected MPT
+-          const selectedMpt = existingMpts.find(
+-               m => (m.mpt_issuance_id === selectedMptId || m.id === selectedMptId) && m.LedgerEntryType === 'MPTokenIssuance' // Only check issuances
+-          );
++          // An issuer that also holds its own MPT is listed as an MPToken holding, so match by issuance ID and issuer instead of entry type.
++          const selectedMpt = existingMpts.find(m => (m.mpt_issuance_id === selectedMptId || m.id === selectedMptId) && (m.LedgerEntryType === 'MPTokenIssuance' || (m.LedgerEntryType === 'MPToken' && !!m.Issuer && m.Issuer === (this.walletManagerService.getSelectedWallet()?.classicAddress || ''))));
+ 
+           if (!selectedMpt) return true; // No MPT selected, can destroy
+ 
+diff --git a/xrpl-app/src/app/services/shared/asset-transfer-fee/asset-transfer-fee.ts b/xrpl-app/src/app/services/shared/asset-transfer-fee/asset-transfer-fee.ts
+new file mode 100644
+index 00000000..a57ec61e
+--- /dev/null
++++ b/xrpl-app/src/app/services/shared/asset-transfer-fee/asset-transfer-fee.ts
+@@ -0,0 +1,54 @@
++import * as xrpl from 'xrpl';
++
++export interface AssetTransferFeeData {
++     /** Fee as a multiplier, for example 1.002 for a 0.2% fee. */
++     rate: number;
++}
++
++function format(value: number): string {
++     return String(Number(value.toPrecision(12)));
++}
++
++/**
++ * Loads the transfer fee charged by an issued-currency issuer (account TransferRate).
++ * Returns null for XRP or when the issuer charges no transfer fee.
++ */
++export async function loadIssuedCurrencyTransferFee(client: xrpl.Client, currency: string, issuer: string): Promise<AssetTransferFeeData | null> {
++     if (!currency || currency === 'XRP' || !issuer || !xrpl.isValidClassicAddress(issuer)) return null;
++     const response: any = await client.request({ command: 'account_info', account: issuer, ledger_index: 'validated' } as any);
++     const account = response?.result?.account_data;
++     if (!account) throw new Error('Asset issuer not found');
++     const rate = account.TransferRate ? Number(account.TransferRate) / 1000000000 : 1;
++     if (!Number.isFinite(rate) || rate < 1) throw new Error('Invalid transfer fee');
++     if (rate === 1) return null;
++     return { rate };
++}
++
++/**
++ * Loads the transfer fee of an MPT issuance. MPT TransferFee is in tenths of a basis point (1000 = 1%).
++ * Returns null when the issuance charges no transfer fee.
++ */
++export async function loadMptTransferFee(client: xrpl.Client, issuanceId: string): Promise<(AssetTransferFeeData & { issuer: string }) | null> {
++     if (!/^[0-9A-Fa-f]{48}$/.test(issuanceId || '')) return null;
++     const issuance: any = await xrpl.fetchMPTokenIssuance(client, issuanceId);
++     const fee = Number(issuance?.TransferFee ?? 0);
++     if (!Number.isFinite(fee) || fee <= 0) return null;
++     return { rate: 1 + fee / 100000, issuer: issuance?.Issuer || '' };
++}
++
++/**
++ * Describes the transfer fee for a holder-to-holder transfer.
++ * The fee is not charged when the sender or the destination is the issuer.
++ */
++export function describeHolderTransferFee(data: AssetTransferFeeData | null, assetLabel: string, amount: string, assetScale = 0): string {
++     if (!data) return '';
++     const asset = assetLabel || 'this token';
++     const percent = format((data.rate - 1) * 100);
++     const raw = String(amount ?? '').trim().replace(/,/g, '');
++     let detail = '';
++     if (raw && Number.isFinite(Number(raw)) && Number(raw) > 0) {
++          const value = Number(raw) / Math.pow(10, assetScale || 0);
++          detail = ` To deliver ${format(value)} ${asset}, up to about ${format(value * data.rate)} ${asset} can be taken from your balance, including a fee of about ${format(value * (data.rate - 1))}.`;
++     }
++     return `The issuer of ${asset} charges a ${percent}% transfer fee. When ${asset} is sent from one holder to another holder, that fee can be added to the ${asset} taken from your balance. The fee is not charged when the issuer sends or receives ${asset}.${detail}`;
++}
+diff --git a/xrpl-app/src/app/services/shared/validators/mpt/mpt-authorize-validator/mpt-authorize-validator.service.ts b/xrpl-app/src/app/services/shared/validators/mpt/mpt-authorize-validator/mpt-authorize-validator.service.ts
+index e11ab5e2..8975ac08 100644
+--- a/xrpl-app/src/app/services/shared/validators/mpt/mpt-authorize-validator/mpt-authorize-validator.service.ts
++++ b/xrpl-app/src/app/services/shared/validators/mpt/mpt-authorize-validator/mpt-authorize-validator.service.ts
+@@ -288,7 +288,7 @@ export class MptAuthorizeValidatorService {
+           }
+           const currentAddress = this.getCurrentAddress();
+           if (currentAddress && destination === currentAddress) {
+-               return 'You cannot send MPT to your own account.';
++               return 'This is the selected wallet. An issuer must enter the holder account. A holder authorizing or unauthorizing itself can leave this field empty.';
+           }
+           return '';
+      });
+diff --git a/xrpl-app/src/app/services/trustlines/trustline-currency/trustline-currency.service.ts b/xrpl-app/src/app/services/trustlines/trustline-currency/trustline-currency.service.ts
+index 45c417dc..f72cef68 100644
+--- a/xrpl-app/src/app/services/trustlines/trustline-currency/trustline-currency.service.ts
++++ b/xrpl-app/src/app/services/trustlines/trustline-currency/trustline-currency.service.ts
+@@ -145,6 +145,31 @@ export class TrustlineCurrencyService extends PerformanceBaseComponent {
+           return this.issuerItems().find(i => i.id === issuer);
+      });
+ 
++     /** Trust lines of the wallet currently shown on the Trustline page, used to pick a relevant issuer. */
++     private walletTrustlinesProvider: (() => any[]) | null = null;
++
++     setWalletTrustlinesProvider(provider: (() => any[]) | null): void {
++          this.walletTrustlinesProvider = provider;
++     }
++
++     /**
++      * Picks the issuer for a newly selected currency.
++      * Keeps the current issuer when it also issues the new currency. Otherwise prefers an issuer
++      * this wallet holds the currency from, then this wallet itself when it issues the currency,
++      * and finally the first known issuer.
++      */
++     private pickIssuerForCurrency(currency: string, issuers: string[]): string {
++          const previousIssuer = this.currencyStore.issuer()?.trim() || '';
++          if (previousIssuer && issuers.includes(previousIssuer)) return previousIssuer;
++
++          const wallet = this.walletManager.getSelectedWallet()?.classicAddress || '';
++          const lines = this.walletTrustlinesProvider?.() ?? [];
++          const held = lines.find((line: any) => line?.currency === currency && !line?.walletIsIssuer && line?.issuer && issuers.includes(line.issuer));
++          if (held) return held.issuer;
++          if (wallet && (issuers.includes(wallet) || lines.some((line: any) => line?.currency === currency && line?.walletIsIssuer))) return wallet;
++          return issuers[0];
++     }
++
+      selectCurrency(item: any, refreshBalance = true) {
+           const currency = item?.id ?? item;
+           this.balanceRefreshRequest++;
+@@ -154,9 +179,12 @@ export class TrustlineCurrencyService extends PerformanceBaseComponent {
+           const issuers = this.getIssuersForCurrency(currency);
+           if (!issuers.length) {
+                this.currencyStore.setIssuer('');
++               this.currencyStore.setField('balance', '0');
+                return;
+           }
+-          this.currencyStore.setIssuer(issuers[0]);
++          const nextIssuer = this.pickIssuerForCurrency(currency, issuers);
++          if (this.currencyStore.issuer() !== nextIssuer) this.currencyStore.setField('balance', '0');
++          this.currencyStore.setIssuer(nextIssuer);
+           if (refreshBalance) this.refreshCurrentBalance().catch(console.error);
+      }
+ 
+@@ -516,9 +544,16 @@ export class TrustlineCurrencyService extends PerformanceBaseComponent {
+ 
+                     const currency = this.utilsService.normalizeCurrencyCode(obj.Balance?.currency ?? '');
+ 
++                    // The balance is negative from this wallet's perspective when this wallet issued the tokens.
++                    // With a zero balance, the issuer side normally has a limit of 0 while the holder set a limit.
++                    const signed = new Decimal(signedBalance);
++                    const walletIsIssuer = signed.lt(0) || (signed.eq(0) && myLimitValue.eq(0) && peerLimitValue.gt(0));
++
+                     return {
+                          currency,
+                          issuer: peerLimitObj.issuer,
++                         walletIsIssuer,
++                         tokenIssuer: walletIsIssuer ? classicAddress : peerLimitObj.issuer,
+                          balance: signedBalance.toString(),
+                          limit,
+                          flags: this.getFlagsForAccount(obj, classicAddress),

@@ -21,15 +21,24 @@
      <div class="workspace-page__grid">
           @for (trustline of trustlineStoreService.existingIOUs(); track (trustline.currency + trustline.issuer + $index)) {
           <article class="workspace-page__card">
-               <div class="workspace-page__card-top"><span class="workspace-page__symbol">T</span><span class="workspace-page__badge">Trustline</span></div>
+               <div class="workspace-page__card-top"><span class="workspace-page__symbol">T</span><span class="workspace-page__badge">{{ trustline.walletIsIssuer ? 'Issued' : 'Holding' }}</span></div>
                <h3>{{ trustline.currency || 'Issued Currency' }}</h3>
                <p class="workspace-page__id" [title]="trustline.issuer">{{ walletsUtilService.getDisplayAddress(trustline.issuer) }}</p>
                <p class="workspace-page__hint">Balance {{ trustline.balance || '0' }} · Limit {{ trustline.limit || '0' }}</p>
                <div class="workspace-page__actions">
+                    @if (trustline.walletIsIssuer) {
+                    <button type="button" (click)="openTrustlineOperation('issueCurrency', trustline)">Issue</button>
+                    <button type="button" (click)="openTrustlineOperation('setTrustline', trustline)">Set</button>
+                    <button type="button" (click)="openTrustlineOperation('clawbackTokens', trustline)">Clawback</button>
+                    } @else {
                     <button type="button" (click)="openTrustlineOperation('sendCurrency', trustline)">Send</button>
                     <button type="button" (click)="openTrustlineOperation('setTrustline', trustline)">Set</button>
                     <button type="button" (click)="openTrustlineOperation('removeTrustline', trustline)">Remove</button>
+                    }
                </div>
+               @if (trustline.walletIsIssuer) {
+               <p class="workspace-page__hint">This wallet issued {{ trustline.currency }}. The address above is the holder.</p>
+               }
                <p class="workspace-page__hint">Opens the transaction workspace with this trustline selected.</p>
           </article>
           }
@@ -50,12 +59,21 @@
      </div>
      <div class="workspace-page__quick">
           <button type="button" (click)="openTrustlineOperation('setTrustline')" [disabled]="!hasWallets()" [attr.aria-description]="!hasWallets() ? 'Create or select a wallet first.' : null" [title]="!hasWallets() ? 'Create or select a wallet first.' : null"><strong>Set Trustline</strong><small>Create or update a line</small></button>
+          @if (showHolderOnlyTrustlineActions()) {
           <button type="button" (click)="openTrustlineOperation('sendCurrency')" [disabled]="!hasWallets()" [attr.aria-description]="!hasWallets() ? 'Create or select a wallet first.' : null" [title]="!hasWallets() ? 'Create or select a wallet first.' : null"><strong>Send Currency</strong><small>Transfer held issued currency</small></button>
+          }
+          @if (showIssuerOnlyTrustlineActions()) {
           <button type="button" (click)="openTrustlineOperation('issueCurrency')" [disabled]="!hasWallets()" [attr.aria-description]="!hasWallets() ? 'Create or select a wallet first.' : null" [title]="!hasWallets() ? 'Create or select a wallet first.' : null"><strong>Issue Currency</strong><small>Issue tokens to a holder</small></button>
           <button type="button" (click)="openTrustlineOperation('clawbackTokens')" [disabled]="!hasWallets()" [attr.aria-description]="!hasWallets() ? 'Create or select a wallet first.' : null" [title]="!hasWallets() ? 'Create or select a wallet first.' : null"><strong>Clawback</strong><small>Recover issued tokens</small></button>
+          }
+          @if (showHolderOnlyTrustlineActions()) {
           <button type="button" (click)="openTrustlineOperation('removeTrustline')" [disabled]="!hasWallets()" [attr.aria-description]="!hasWallets() ? 'Create or select a wallet first.' : null" [title]="!hasWallets() ? 'Create or select a wallet first.' : null"><strong>Remove Trustline</strong><small>Close an eligible line</small></button>
+          }
           <button type="button" (click)="openTrustlineOperation('addNewIssuers')" [disabled]="!hasWallets()" [attr.aria-description]="!hasWallets() ? 'Create or select a wallet first.' : null" [title]="!hasWallets() ? 'Create or select a wallet first.' : null"><strong>Modify Issuers</strong><small>Manage local issuer pairs</small></button>
      </div>
+     @if (trustlineRoleNote()) {
+     <p class="workspace-page__hint">{{ trustlineRoleNote() }}</p>
+     }
 </section>
 @if (trustlineDrawerOpen()) {
 <div class="workspace-page__overlay" (click)="closeTrustlineDrawer()">
@@ -175,6 +193,9 @@
                                              </app-transaction-options>
                                         </div>
                                         <div class="main-button-section">
+                                             @if (trustlineTransferFeeWarning()) {
+                                             <p class="text-sm text-amber-800 mt-2" role="status">{{ trustlineTransferFeeWarning() }}</p>
+                                             }
                                              @if (combinedValidationErrors().length > 0) {
                                              <app-validation-errors [errors]="combinedValidationErrors()" [title]="tab === 'setTrustline' ? 'Trustline validation issues:' : tab === 'sendCurrency' || tab === 'issueCurrency' ? 'Trustline issue validation issues:' : tab === 'clawbackTokens' ? 'Trustline clawback validation issues:' : 'Trustline removal validation issues:'" />
                                              }

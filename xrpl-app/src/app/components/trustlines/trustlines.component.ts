@@ -54,6 +54,8 @@ import { ValidationErrorsComponent } from '../shared/validation-errors/validatio
 import { FieldHelperComponent } from '../shared/field-helper/field-helper.component';
 import { TransactionOptionsSectionComponent } from '../shared/transaction-options-section/transaction-options-section.component';
 import { NgIcon } from '@ng-icons/core';
+import { XrplService } from '../../services/xrpl-services/xrpl.service';
+import { AssetTransferFeeData, describeHolderTransferFee, loadIssuedCurrencyTransferFee } from '../../services/shared/asset-transfer-fee/asset-transfer-fee';
 
 @Component({
      selector: 'app-trustlines',
@@ -100,13 +102,162 @@ export class TrustlinesComponent extends WalletDestinationBase implements OnInit
      readonly setFlags: Record<string, any> = SET_FLAGS;
      readonly clearFlags: Record<string, any> = CLEAR_FLAGS;
      private isSwitchingWallet = false;
+     private walletSwitchPending = false;
      readonly summaryExpanded = signal<boolean>(false);
      readonly currencyValidationErrors = signal<string[]>([]);
      readonly specialValidationErrors = signal<string[]>([]);
      readonly optionsValidationErrors = signal<string[]>([]);
+     readonly submissionErrors = signal<string[]>([]);
+     private readonly assetXrplService = inject(XrplService);
+
+     private trustlineRoleAddress(): string {
+          return this.walletManagerService.getSelectedWallet()?.classicAddress || this.currentWallet()?.classicAddress || '';
+     }
+
+     private classicAccount(address: string): string {
+          const value = String(address || '').trim();
+          if (/^[TX]/.test(value)) {
+               try {
+                    return xrpl.xAddressToClassicAddress(value).classicAddress;
+               } catch {
+                    return value;
+               }
+          }
+          return value;
+     }
+
+     private sameAccount(a: string, b: string): boolean {
+          return !!a && !!b && this.classicAccount(a) === this.classicAccount(b);
+     }
+
+     /** The selected trust line, matched by currency and counterparty. */
+     private selectedTrustline(): any | null {
+          const currency = this.currencyStoreService.currency();
+          const issuer = this.classicAccount(this.currencyStoreService.issuer() || '');
+          if (!currency || !issuer) return null;
+          return (this.trustlineStoreService.existingIOUs?.() ?? []).find((tl: any) => tl.currency === currency && this.sameAccount(tl.issuer, issuer)) ?? null;
+     }
+
+     /** True when the selected wallet issued the selected currency (the selected issuer is this wallet, or the selected line is an issued line). */
+     readonly walletIsIssuerOfSelected = computed(() => {
+          const wallet = this.trustlineRoleAddress();
+          if (!wallet) return false;
+          if (this.sameAccount(this.currencyStoreService.issuer() || '', wallet)) return true;
+          return this.selectedTrustline()?.walletIsIssuer === true;
+     });
+
+     readonly walletIssuesAnyCurrency = computed(() => {
+          const wallet = this.trustlineRoleAddress();
+          if (!wallet) return false;
+          if (this.sameAccount(this.currencyStoreService.issuer() || '', wallet)) return true;
+          return (this.trustlineStoreService.existingIOUs?.() ?? []).some((tl: any) => tl.walletIsIssuer === true);
+     });
+
+     readonly walletHoldsAnyCurrency = computed(() => (this.trustlineStoreService.existingIOUs?.() ?? []).some((tl: any) => tl.walletIsIssuer !== true));
+
+     readonly trustlineDataLoaded = computed(() => !!this.trustlineStoreService.isLoaded?.() && !this.trustlineStoreService.isLoading?.());
+
+     /** Issue and Clawback stay visible until this wallet's trust lines have loaded. */
+     readonly showIssuerOnlyTrustlineActions = computed(() => !this.trustlineDataLoaded() || this.walletIssuesAnyCurrency());
+
+     /** Send and Remove stay visible until this wallet's trust lines have loaded. */
+     readonly showHolderOnlyTrustlineActions = computed(() => !this.trustlineDataLoaded() || this.walletHoldsAnyCurrency());
+
+     readonly roleValidationErrors = computed(() => {
+          const wallet = this.trustlineRoleAddress();
+          if (!wallet) return [] as string[];
+          const tab = this.trustlineViewModelService.activeTab();
+          const currency = this.currencyStoreService.currency()?.trim() || '';
+          const issuer = this.currencyStoreService.issuer()?.trim() || '';
+          if (!currency || !issuer) return [] as string[];
+          const isIssuer = this.walletIsIssuerOfSelected();
+          const errors: string[] = [];
+          if (tab === 'issueCurrency' && !isIssuer) {
+               errors.push(`Only the issuer can issue ${currency}. This wallet is not the issuer of the selected currency. To issue ${currency}, select this wallet as the issuer.`);
+          }
+          if (tab === 'clawbackTokens' && !isIssuer) {
+               errors.push(`Only the issuer can claw back ${currency}. This wallet is not the issuer of the selected currency.`);
+          }
+          if (tab === 'sendCurrency' && isIssuer) {
+               errors.push(`This wallet is the issuer of ${currency}. An issuer sends ${currency} with Issue Currency, not Send Currency.`);
+          }
+          if (tab === 'removeTrustline' && isIssuer) {
+               errors.push(`This wallet is the issuer of ${currency}. Only the holder can remove this trust line. The issuer can freeze it instead.`);
+          }
+          if (tab === 'setTrustline' && !this.isDelegating() && this.sameAccount(issuer, wallet)) {
+               errors.push('You cannot set a trustline to yourself. Please select a different issuer.');
+          }
+          return errors;
+     });
+
+     readonly trustlineRoleNote = computed(() => {
+          if (!this.trustlineDataLoaded()) return '';
+          if (this.walletIssuesAnyCurrency() && !this.walletHoldsAnyCurrency()) return 'This wallet issues currency and does not hold trust lines from other issuers. Send and Remove are for holders.';
+          if (!this.walletIssuesAnyCurrency() && this.walletHoldsAnyCurrency()) return 'This wallet holds issued currency. Issue and Clawback are only available to the issuer.';
+          return '';
+     });
+
      readonly combinedValidationErrors = computed(() => {
           if (this.trustlineViewModelService.activeTab() === 'addNewIssuers') return [];
-          return Array.from(new Set([...this.currencyValidationErrors(), ...this.specialValidationErrors(), ...this.optionsValidationErrors()]));
+          return Array.from(new Set([...this.currencyValidationErrors(), ...this.specialValidationErrors(), ...this.optionsValidationErrors(), ...this.roleValidationErrors(), ...this.submissionErrors()]));
+     });
+
+     private reportPageError(message: string): void {
+          const text = message?.trim() || 'Transaction failed.';
+          this.submissionErrors.set([text]);
+          this.txUiService.reportValidationError(text);
+     }
+
+     private readonly trustlineFeeKey = computed(() => {
+          if (this.trustlineViewModelService.activeTab() !== 'sendCurrency') return '';
+          const wallet = this.trustlineRoleAddress();
+          const currency = this.currencyStoreService.currency()?.trim() || '';
+          const issuer = this.classicAccount(this.currencyStoreService.issuer() || '');
+          const destination = this.classicAccount(this.selectedDestinationAddress() || '');
+          if (!wallet || !currency || currency === 'XRP' || !issuer || !xrpl.isValidClassicAddress(issuer)) return '';
+          if (this.walletIsIssuerOfSelected()) return '';
+          if (destination && this.sameAccount(destination, issuer)) return '';
+          let network = '';
+          try {
+               const net = this.assetXrplService.getNet?.();
+               network = net ? `${net.environment}|${net.net}` : '';
+          } catch {
+               network = '';
+          }
+          return JSON.stringify({ currency, issuer, network });
+     });
+     private readonly trustlineFeeData = signal<{ key: string; data: AssetTransferFeeData | null; failed: boolean } | null>(null);
+
+     readonly trustlineTransferFeeWarning = computed(() => {
+          const key = this.trustlineFeeKey();
+          const state = this.trustlineFeeData();
+          if (!key || !state || state.key !== key) return '';
+          const currency = this.currencyStoreService.currency()?.trim() || 'token';
+          if (state.failed) return `Unable to check the issuer transfer fee for ${currency}. If the issuer charges a transfer fee, sending ${currency} to another holder can take more ${currency} from your balance than the amount sent.`;
+          return describeHolderTransferFee(state.data, currency, String(this.currencyStoreService.amount() ?? ''));
+     });
+
+     private readonly trustlineFeeEffect = effect(onCleanup => {
+          const key = this.trustlineFeeKey();
+          if (!key) {
+               this.trustlineFeeData.set(null);
+               return;
+          }
+          let cancelled = false;
+          onCleanup(() => {
+               cancelled = true;
+          });
+          const { issuer, currency } = JSON.parse(key);
+          void (async () => {
+               try {
+                    const client = await this.assetXrplService.getClient();
+                    if (cancelled) return;
+                    const data = await loadIssuedCurrencyTransferFee(client, currency, issuer);
+                    if (!cancelled) this.trustlineFeeData.set({ key, data, failed: false });
+               } catch {
+                    if (!cancelled) this.trustlineFeeData.set({ key, data: null, failed: true });
+               }
+          })();
      });
      readonly delegateOptionEnabled = signal(false);
      readonly showOptionalFieldsHelper = signal(false);
@@ -129,6 +280,7 @@ export class TrustlinesComponent extends WalletDestinationBase implements OnInit
      }
 
      ngOnInit(): void {
+          this.trustlineCurrencyService.setWalletTrustlinesProvider?.(() => this.trustlineStoreService.existingIOUs?.() ?? []);
           this.applyTabFromQueryParam(this.route, TRUSTLINE_TAB, tab => this.setTab(tab));
           this.trustlineCurrencyService.load();
           this.trustlineCurrencyService.preferXrpAsDefault.set(false);
@@ -281,6 +433,7 @@ export class TrustlinesComponent extends WalletDestinationBase implements OnInit
      }
 
      ngOnDestroy(): void {
+          this.trustlineCurrencyService.setWalletTrustlinesProvider?.(null);
           this.rightPanelService.clearPanel();
           if (typeof document !== 'undefined' && this.trustlineBodyOverflow !== null) {
                document.body.style.overflow = this.trustlineBodyOverflow;
@@ -318,6 +471,7 @@ export class TrustlinesComponent extends WalletDestinationBase implements OnInit
 
           if (!idle || !ready) return false;
           if (!this.hasWallets()) return false;
+          if (this.roleValidationErrors().length > 0) return false;
 
           const tab = this.trustlineViewModelService.activeTab();
 
@@ -382,7 +536,11 @@ export class TrustlinesComponent extends WalletDestinationBase implements OnInit
      }
 
      protected async onSelectedWalletIndexChange(): Promise<void> {
-          if (this.isSwitchingWallet) return;
+          if (this.isSwitchingWallet) {
+               // Another switch is still loading. Run again afterwards so the newest wallet is shown.
+               this.walletSwitchPending = true;
+               return;
+          }
           this.isSwitchingWallet = true;
 
           const wallet = this.walletManagerService.getSelectedWallet();
@@ -408,6 +566,10 @@ export class TrustlinesComponent extends WalletDestinationBase implements OnInit
           } finally {
                this.isSummaryLoading.set(false);
                this.isSwitchingWallet = false;
+               if (this.walletSwitchPending) {
+                    this.walletSwitchPending = false;
+                    void this.onSelectedWalletIndexChange();
+               }
           }
      }
 
@@ -480,12 +642,35 @@ export class TrustlinesComponent extends WalletDestinationBase implements OnInit
 
      async openTrustlineOperation(tab: string, trustline?: any): Promise<void> {
           if (!this.prepareTrustlineTab(tab)) return;
+          this.submissionErrors.set([]);
           this.txUiService.clearTxResultsHash();
           this.txUiService.clearMessages();
           this.clearExecutionTime();
           if (trustline) {
                if (trustline.currency) this.currencyStoreService.setCurrency(trustline.currency);
-               if (trustline.issuer) this.currencyStoreService.setIssuer(trustline.issuer);
+               const wallet = this.trustlineRoleAddress();
+               if (trustline.walletIsIssuer && wallet && (tab === 'issueCurrency' || tab === 'clawbackTokens')) {
+                    // On an issued line the counterparty is the holder. Issuing and clawback use this wallet as the issuer.
+                    this.currencyStoreService.setIssuer(wallet);
+                    if (trustline.issuer) {
+                         this.selectedDestinationAddress.set(trustline.issuer);
+                         this.destinationSearchQuery.set('');
+                    }
+               } else if (trustline.issuer) {
+                    this.currencyStoreService.setIssuer(trustline.issuer);
+               }
+          } else if ((tab === 'issueCurrency' || tab === 'clawbackTokens') && this.walletIssuesAnyCurrency()) {
+               const wallet = this.trustlineRoleAddress();
+               const issuer = this.currencyStoreService.issuer() || '';
+               if (wallet && !this.sameAccount(issuer, wallet) && this.selectedTrustline()?.walletIsIssuer !== true) {
+                    const issued = (this.trustlineStoreService.existingIOUs?.() ?? []).find((tl: any) => tl.walletIsIssuer === true);
+                    if (issued?.currency) {
+                         this.currencyStoreService.setCurrency(issued.currency);
+                         this.currencyStoreService.setIssuer(wallet);
+                    }
+               } else if (wallet && this.selectedTrustline()?.walletIsIssuer === true) {
+                    this.currencyStoreService.setIssuer(wallet);
+               }
           }
           this.openTrustlineDrawer();
           if (this.hasWallets() && tab !== 'addNewIssuers') void this.getTrustlinesForAccount(false, true);
@@ -613,6 +798,11 @@ export class TrustlinesComponent extends WalletDestinationBase implements OnInit
      }
 
      async performAction(): Promise<void> {
+          this.submissionErrors.set([]);
+          if (this.roleValidationErrors().length > 0) {
+               this.reportPageError(this.roleValidationErrors()[0]);
+               return;
+          }
           const currentTab = this.trustlineViewModelService.activeTab();
           const wallet = this.currentWallet();
 
@@ -629,12 +819,12 @@ export class TrustlinesComponent extends WalletDestinationBase implements OnInit
                const trustLineflags = this.trustlineCurrencyService.flags();
                if (trustLineflags['tfSetNoRipple'] && trustLineflags['tfClearNoRipple']) {
                     // this.toastService.error(`Cannot set both tfSetNoRipple and tfClearNoRipple`, AppConstants.TOAST.ERROR);
-                    this.txUiService.reportValidationError(`Cannot set both tfSetNoRipple and tfClearNoRipple`);
+                    this.reportPageError(`Cannot set both tfSetNoRipple and tfClearNoRipple`);
                     return;
                }
                if (trustLineflags['tfSetFreeze'] && trustLineflags['tfClearFreeze']) {
                     // this.toastService.error(`Cannot set both tfSetFreeze and tfClearFreeze`, AppConstants.TOAST.ERROR);
-                    this.txUiService.reportValidationError(`Cannot set both tfSetFreeze and tfClearFreeze`);
+                    this.reportPageError(`Cannot set both tfSetFreeze and tfClearFreeze`);
                     return;
                }
                let flags = 0;
@@ -652,7 +842,7 @@ export class TrustlinesComponent extends WalletDestinationBase implements OnInit
                const valid = this.currencyForm.validate();
                if (!valid) {
                     // this.toastService.error('Please fix validation errors before submitting.', AppConstants.TOAST.ERROR);
-                    this.txUiService.reportValidationError('Please fix validation errors before submitting.');
+                    this.reportPageError('Please fix validation errors before submitting.');
                     return;
                }
           }
@@ -661,14 +851,14 @@ export class TrustlinesComponent extends WalletDestinationBase implements OnInit
                const destinationTag = this.xrplTxOptionsStore.destinationTag()?.trim();
                if (destinationTag && (!/^\d+$/.test(destinationTag) || Number(destinationTag) <= 0 || Number(destinationTag) > 4294967295)) {
                     // this.toastService.error('Destination Tag must be a whole number between 1 and 4294967295.', AppConstants.TOAST.ERROR);
-                    this.txUiService.reportValidationError('Destination Tag must be a whole number between 1 and 4294967295.');
+                    this.reportPageError('Destination Tag must be a whole number between 1 and 4294967295.');
                     return;
                }
 
                destinationAddress = this.transactionDropdownService.getFinalDestinationAddress(this.selectedDestinationAddress, this.destinationSearchQuery);
                if (!destinationAddress) {
                     // this.toastService.error(`Please enter a valid destination address or select one from the dropdown.`, AppConstants.TOAST.ERROR);
-                    this.txUiService.reportValidationError(`Please enter a valid destination address or select one from the dropdown.`);
+                    this.reportPageError(`Please enter a valid destination address or select one from the dropdown.`);
                     return;
                }
                this.currencyStoreService.setField('destination', destinationAddress);
@@ -689,7 +879,7 @@ export class TrustlinesComponent extends WalletDestinationBase implements OnInit
           } catch (err: any) {
                console.error('prepareTxEnvironment failed:', err);
                // this.toastService.error('Failed to prepare transaction environment', AppConstants.TOAST.ERROR);
-               this.txUiService.reportValidationError('Failed to prepare transaction environment');
+               this.reportPageError('Failed to prepare transaction environment');
                return;
           }
 
@@ -697,12 +887,12 @@ export class TrustlinesComponent extends WalletDestinationBase implements OnInit
                const trustLineflags = this.trustlineCurrencyService.flags();
                if (trustLineflags['tfSetNoRipple'] && trustLineflags['tfClearNoRipple']) {
                     // this.toastService.error(`Cannot set both tfSetNoRipple and tfClearNoRipple`, AppConstants.TOAST.ERROR);
-                    this.txUiService.reportValidationError(`Cannot set both tfSetNoRipple and tfClearNoRipple`);
+                    this.reportPageError(`Cannot set both tfSetNoRipple and tfClearNoRipple`);
                     return;
                }
                if (trustLineflags['tfSetFreeze'] && trustLineflags['tfClearFreeze']) {
                     // this.toastService.error(`Cannot set both tfSetFreeze and tfClearFreeze`, AppConstants.TOAST.ERROR);
-                    this.txUiService.reportValidationError(`Cannot set both tfSetFreeze and tfClearFreeze`);
+                    this.reportPageError(`Cannot set both tfSetFreeze and tfClearFreeze`);
                     return;
                }
 
@@ -713,7 +903,7 @@ export class TrustlinesComponent extends WalletDestinationBase implements OnInit
 
                if (!trustLine) {
                     // this.toastService.error(`No trust line found for ${this.currencyStoreService.currency()} to issuer ${this.currencyStoreService.issuer()}`, AppConstants.TOAST.ERROR);
-                    this.txUiService.reportValidationError(`No trust line found for ${this.currencyStoreService.currency()} to issuer ${this.currencyStoreService.issuer()}`);
+                    this.reportPageError(`No trust line found for ${this.currencyStoreService.currency()} to issuer ${this.currencyStoreService.issuer()}`);
                     return;
                }
 
@@ -729,7 +919,7 @@ export class TrustlinesComponent extends WalletDestinationBase implements OnInit
                const check = this.trustlineUtilService.canRemoveTrustline(trustLine);
                if (!check.canRemove) {
                     // this.toastService.error(`Cannot remove trustline ${trustLine.currency}/${trustLine.account}: ${check.reasons}`, AppConstants.TOAST.ERROR);
-                    this.txUiService.reportValidationError(`Cannot remove trustline ${trustLine.currency}/${trustLine.account}: ${check.reasons}`);
+                    this.reportPageError(`Cannot remove trustline ${trustLine.currency}/${trustLine.account}: ${check.reasons}`);
                     return;
                }
           }
@@ -749,7 +939,8 @@ export class TrustlinesComponent extends WalletDestinationBase implements OnInit
                extra: {},
           };
 
-          let txResult: { success: boolean; hash?: string; error?: string } | null = null;
+          let txResult = null as { success: boolean; hash?: string; error?: string } | null;
+          let executionFailed = false;
 
           await this.withPerf('performAction', async () => {
                try {
@@ -774,18 +965,22 @@ export class TrustlinesComponent extends WalletDestinationBase implements OnInit
                     console.error(`[${currentTab}] execution failed:`, error);
                     // this.toastService.error(error.message || 'Transaction failed', AppConstants.TOAST.ERROR);
                     const errorMessage = error.message || 'Unexpected error when submitting transaction.';
-                    this.txUiService.reportValidationError(errorMessage);
+                    this.reportPageError(errorMessage);
+                    executionFailed = true;
                     return;
                }
           });
 
           if (!txResult) {
                // this.toastService.error('Unexpected error when submitting transaction.', AppConstants.TOAST.ERROR);
-               this.txUiService.reportValidationError('Unexpected error when submitting transaction.');
+               this.reportPageError('Unexpected error when submitting transaction.');
                return;
           }
+          if (executionFailed) return;
 
+          if (!txResult.success) this.submissionErrors.set([txResult.error || 'Transaction failed.']);
           await this.handleTxResult(txResult, env.client, env.wallet, destinationAddress);
+          if (txResult.success) this.submissionErrors.set([]);
 
           // Reload trustlines to get updated data (newly created trustlines, updated limits, etc.)
           await this.getTrustlinesForAccount(true, true);
@@ -831,6 +1026,7 @@ export class TrustlinesComponent extends WalletDestinationBase implements OnInit
           if (!this.connectionGuard.isConnectionReady()) {
                return 'Connection not ready. Please wait.';
           }
+          if (this.roleValidationErrors().length > 0) return this.roleValidationErrors()[0];
 
           if (!this.isIdle() || !this.hasWallets()) {
                return 'Please wait or select a wallet';
