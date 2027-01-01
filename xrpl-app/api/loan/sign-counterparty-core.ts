@@ -1,18 +1,13 @@
 import * as xrpl from 'xrpl';
 
-/**
- * @param {string} blob
- * @param {string} seed
- * @returns {string}
- */
-export function signLoanCounterparty(blob, seed) {
+export function signLoanCounterparty(blob: string, seed: string): string {
      const borrower = xrpl.Wallet.fromSeed(seed);
-     const transaction = /** @type {any} */ (xrpl.decode(blob));
+     const transaction = xrpl.decode(blob) as xrpl.Transaction & { Counterparty?: string };
 
-     if (transaction['TransactionType'] !== 'LoanSet') {
+     if (transaction.TransactionType !== 'LoanSet') {
           throw new Error('The signing request is not a LoanSet transaction.');
      }
-     if (transaction['Counterparty'] !== borrower.address) {
+     if (transaction.Counterparty !== borrower.address) {
           throw new Error('Counterparty address mismatch.');
      }
 

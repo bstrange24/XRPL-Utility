@@ -267,7 +267,7 @@ app.post('/api/loan/sign-counterparty', async (req, res) => {
      }
 
      try {
-          const { signLoanCounterparty } = await import('./api/loan/sign-counterparty-core.mjs');
+          const { signLoanCounterparty } = await import('./api/loan/sign-counterparty-core.ts');
           const signed = signLoanCounterparty(blob, seed);
           return res.status(200).json({ success: true, signed });
      } catch (error) {

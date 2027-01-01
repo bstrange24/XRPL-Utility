@@ -1,5 +1,5 @@
 import type { VercelRequest, VercelResponse } from '@vercel/node';
-import { signLoanCounterparty } from './sign-counterparty-core.mjs';
+import { signLoanCounterparty } from './sign-counterparty-core';
 
 export default function handler(req: VercelRequest, res: VercelResponse) {
      if (req.method !== 'POST') {
