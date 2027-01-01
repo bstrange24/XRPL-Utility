@@ -5,20 +5,14 @@
                <h1>Send XRP workspace</h1>
                <p>Review wallet availability and open the validated XRP payment workspace.</p>
           </div>
-          <button type="button" class="workspace-page__primary" (click)="openSendXrpOperation()" [disabled]="!hasWallets()" [attr.aria-description]="!hasWallets() ? 'Create or select a wallet first.' : null" [title]="!hasWallets() ? 'Create or select a wallet first.' : null"><lucide-icon name="plus" size="15"></lucide-icon> Send XRP</button>
-     </div>
-     <div class="workspace-page__stats">
-          <div><span>Source Wallet</span><strong class="workspace-page__small">{{ currentWallet().name || 'No wallet selected' }}</strong></div>
-          <div><span>Spendable Balance</span><strong>{{ currentWallet().balance || '0' }} XRP</strong></div>
-          <div><span>Destination</span><strong class="workspace-page__small">{{ selectedDestinationAddress() || 'None selected' }}</strong></div>
      </div>
      <div class="workspace-page__section-heading">
           <h2>Payment setup</h2>
           <span>Native XRP uses the XRPL Payment transaction</span>
      </div>
      <div class="workspace-page__empty" [class.workspace-no-wallet]="!hasWallets()">
-          @if (!hasWallets()) { <strong>No wallet configured.</strong>
-          <p>Create or select a wallet before continuing.</p>
+          @if (!hasWallets()) { <strong>No wallets configured.</strong>
+          <p>Generate a new wallet or derive one from an existing secret.</p><a href="/wallet-configurator" data-open-wallet-generator><lucide-icon name="plus" size="15"></lucide-icon> Generate a Wallet</a>
           } @else {
           <strong>Ready to send XRP from the active wallet.</strong>
           <p>Choose a destination and amount, add optional transaction fields, then review before signing.</p>
@@ -37,15 +31,6 @@
 @if (sendDrawerOpen()) {
 <div class="workspace-page__overlay" (click)="closeSendDrawer()">
      <section class="workspace-page__drawer workspace-shell" [cdkTrapFocus]="!txUiService.transactionReviewActive()" [cdkTrapFocusAutoCapture]="true" role="dialog" aria-modal="true" aria-labelledby="send-xrp-drawer-title" (click)="$event.stopPropagation()" (keydown.escape)="closeSendDrawer()">
-          <header class="workspace-page__drawer-header workspace-shell__header">
-               <div>
-                    <span class="workspace-page__eyebrow">PAYMENTS / XRP TRANSACTION</span>
-                    <h2 id="send-xrp-drawer-title">Send XRP</h2>
-                    <p>Configure the transaction, then review it before submission.</p>
-                    <div class="workspace-shell__mobile-summary" aria-label="Transaction summary"><span>Send XRP</span><span [class.workspace-shell__status--ready]="canSendXrpFrom() && !submissionInProgress()">{{ canSendXrpFrom() && !submissionInProgress() ? 'Ready to review' : 'Complete required fields' }}</span></div>
-               </div>
-               <button type="button" class="workspace-page__drawer-close" cdkFocusInitial (click)="closeSendDrawer()" [disabled]="!isIdle() || submissionInProgress() || txUiService.transactionReviewActive()" aria-label="Close transaction workspace"><lucide-icon name="x" size="18" aria-hidden="true" /></button>
-          </header>
           <div class="workspace-page__drawer-body">
                <div class="workspace-shell__columns">
                     <div class="workspace-shell__form-column">
@@ -55,8 +40,9 @@
                                    <form #theForm="ngForm">
                                         <div class="transaction-form-redesign">
                                              <header class="transaction-form-redesign__intro">
+                                             <button type="button" class="workspace-page__drawer-close" cdkFocusInitial (click)="closeSendDrawer()" [disabled]="!isIdle() || submissionInProgress() || txUiService.transactionReviewActive()" aria-label="Close transaction workspace"><lucide-icon name="x" size="18" aria-hidden="true" /></button>
                                                   <span class="transaction-form-redesign__eyebrow">XRP / SEND PAYMENT</span>
-                                                  <h3>Send XRP</h3>
+                                                  <h3 id="send-xrp-drawer-title">Send XRP</h3>
                                                   <p>Send native XRP from the active wallet to a valid XRPL destination.</p>
                                              </header>
                                              <div class="transaction-form-redesign__section">

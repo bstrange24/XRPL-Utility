@@ -1,0 +1,30 @@
+<div class="workspace-select">
+     <button
+          type="button"
+          class="workspace-select__trigger"
+          [id]="controlId()"
+          role="combobox"
+          [attr.aria-label]="ariaLabel() || null"
+          [attr.aria-expanded]="open()"
+          [attr.aria-controls]="controlId() + '-options'"
+          [disabled]="disabled()"
+          (click)="toggle()"
+          (keydown.escape)="close()"
+     >
+          <span>{{ selected()?.display || 'Select an option' }}</span>
+          <lucide-icon name="chevron-down" size="16" aria-hidden="true" />
+     </button>
+
+     @if (open()) {
+     <div class="workspace-select__menu" [id]="controlId() + '-options'" role="listbox" [attr.aria-label]="ariaLabel() || null">
+          @for (option of options(); track option.id) {
+          <button type="button" class="workspace-select__option" role="option" [class.workspace-select__option--selected]="option.id === value()" [attr.aria-selected]="option.id === value()" (click)="select(option.id)">
+               <span>{{ option.display }}</span>
+               @if (option.id === value()) {
+               <lucide-icon name="check" size="15" aria-hidden="true" />
+               }
+          </button>
+          }
+     </div>
+     }
+</div>

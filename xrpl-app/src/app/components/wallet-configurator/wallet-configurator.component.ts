@@ -84,7 +84,6 @@ export class WalletConfiguratorComponent extends WalletDestinationBase implement
           this.transactionDropdownService.loadCustomDestinations();
           this.walletsStoreService.resetAll();
           this.walletsStoreService.setField('secp256k1_encryption_type', true);
-
           // Initial setup
           this.setRightPanel();
      }

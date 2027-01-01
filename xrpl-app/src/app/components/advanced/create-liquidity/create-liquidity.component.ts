@@ -1,8 +1,9 @@
 import { CommonModule } from '@angular/common';
 import { ChangeDetectionStrategy, Component, computed, ElementRef, HostListener, inject, signal, ViewChild } from '@angular/core';
 import { FormsModule } from '@angular/forms';
-import { SelectItem } from '../../shared/ui-components/select-search-dropdown/select-search-dropdown.component';
+import { SelectItem, SelectSearchDropdownComponent } from '../../shared/ui-components/select-search-dropdown/select-search-dropdown.component';
 import { WalletManagerService } from '../../../services/wallets/manager/wallet-manager.service';
+import { WorkspaceSelectComponent, WorkspaceSelectOption } from '../../shared/ui-components/workspace-select/workspace-select.component';
 
 type SeedRole = 'buyer' | 'seller' | 'issuer';
 type LiquidityOfferFlag = 'passive' | 'fillOrKill' | 'immediateOrCancel' | 'hybrid';
@@ -10,7 +11,7 @@ type LiquidityOfferFlag = 'passive' | 'fillOrKill' | 'immediateOrCancel' | 'hybr
 @Component({
      selector: 'app-create-liquidity',
      standalone: true,
-     imports: [CommonModule, FormsModule],
+     imports: [CommonModule, FormsModule, WorkspaceSelectComponent, SelectSearchDropdownComponent],
      templateUrl: './create-liquidity.component.html',
      styleUrl: './create-liquidity.component.css',
      changeDetection: ChangeDetectionStrategy.OnPush,
@@ -20,6 +21,16 @@ export class CreateLiquidityComponent {
      netPreset = 'devnet';
      customNetwork = '';
      customNetworks: string[] = [];
+     readonly networkOptions = (): WorkspaceSelectOption[] => [
+          { id: 'devnet', display: 'Devnet - wss://s.devnet.rippletest.net:51233' },
+          { id: 'testnet', display: 'Testnet - wss://s.altnet.rippletest.net:51233' },
+          ...this.customNetworks.map(network => ({ id: network, display: network })),
+          { id: 'custom', display: 'Add custom network...' },
+     ];
+     readonly reportFormatOptions: WorkspaceSelectOption[] = [
+          { id: 'table', display: 'table' },
+          { id: 'json', display: 'json' },
+     ];
 
      // Changed from strings to an array of strings to hold our chips
      recipients: string[] = [];

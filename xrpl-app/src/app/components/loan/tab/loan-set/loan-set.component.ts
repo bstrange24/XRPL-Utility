@@ -54,6 +54,8 @@ export class LoanSetComponent {
      private readonly destroyRef = inject(DestroyRef);
      private readonly clearNowTimer = this.destroyRef.onDestroy(() => clearInterval(this.nowTimer));
      private brokerLookupVersion = 0;
+     readonly isSigningCounterparty = signal(false);
+     readonly counterpartySigningError = signal('');
 
      readonly loanFlagsConfig = LOAN_FLAGS_CONFIG;
 
@@ -796,6 +798,55 @@ export class LoanSetComponent {
      get loanSigningRequestBlob(): string { return this.loanStoreService.loanSigningRequestBlob(); }
      get loanSignedBlob(): string { return this.loanStoreService.loanSignedBlob(); }
      set loanSignedBlob(value: string) { this.loanStoreService.setField('loanSignedBlob', value.trim()); }
+     get hasValidLoanSignedBlob(): boolean {
+          const blob = String(this.loanSignedBlob ?? '').replace(/\s+/g, '');
+          return /^[0-9a-fA-F]+$/.test(blob) && blob.length % 2 === 0;
+     }
+
+     async signLoanCounterparty(): Promise<void> {
+          const blob = String(this.loanSigningRequestBlob ?? '').replace(/\s+/g, '');
+          const seed = this.counterpartySeedInput().trim();
+          this.counterpartySigningError.set('');
+
+          if (!blob) {
+               const error = 'Prepare the broker-signed request before signing.';
+               this.counterpartySigningError.set(error);
+               this.loanSignedBlob = error;
+               return;
+          }
+          if (!seed) {
+               const error = 'Borrower seed is required.';
+               this.counterpartySigningError.set(error);
+               this.loanSignedBlob = error;
+               return;
+          }
+
+          this.isSigningCounterparty.set(true);
+          try {
+               const response = await fetch('/api/loan/sign-counterparty', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ blob, seed }),
+               });
+               const result = await response.json() as { success?: boolean; signed?: string; error?: string };
+
+               if (!response.ok || !result.success || !result.signed) {
+                    const error = result.error || `Counterparty signing failed (HTTP ${response.status}).`;
+                    this.counterpartySigningError.set(error);
+                    this.loanSignedBlob = error;
+                    return;
+               }
+
+               this.loanSignedBlob = result.signed;
+          } catch (error) {
+               const message = error instanceof Error ? error.message : String(error);
+               this.counterpartySigningError.set(message);
+               this.loanSignedBlob = message;
+          } finally {
+               this.counterpartySeedInput.set('');
+               this.isSigningCounterparty.set(false);
+          }
+     }
 
      canCreateLoan = computed(() => {
           const brokerId = this.loanBrokerId;

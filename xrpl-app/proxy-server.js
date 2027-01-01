@@ -255,6 +255,27 @@ app.post('/api/derive/secretNumbers', async (req, res) => {
      }
 });
 
+app.post('/api/loan/sign-counterparty', async (req, res) => {
+     const blob = String(req.body?.blob ?? '').replace(/\s+/g, '');
+     const seed = String(req.body?.seed ?? '').trim();
+
+     if (!blob) {
+          return res.status(400).json({ success: false, error: 'Broker-signed request blob is required.' });
+     }
+     if (!seed) {
+          return res.status(400).json({ success: false, error: 'Borrower seed is required.' });
+     }
+
+     try {
+          const { signLoanCounterparty } = await import('./api/loan/sign-counterparty-core.mjs');
+          const signed = signLoanCounterparty(blob, seed);
+          return res.status(200).json({ success: true, signed });
+     } catch (error) {
+          const message = error instanceof Error ? error.message : String(error);
+          return res.status(400).json({ success: false, error: message });
+     }
+});
+
 function runSetupScript(scriptName, args, res, scriptEnv = {}) {
      const scriptsDir = path.resolve(__dirname, '../xrpl-app/api/advance');
      const scriptPath = path.join(scriptsDir, scriptName);

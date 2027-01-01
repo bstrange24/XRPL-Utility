@@ -6,14 +6,7 @@
                <h1>Account Changes workspace</h1>
                <p>Filter and review XRP and issued-asset balance movement for the active wallet.</p>
           </div>
-          <button type="button" class="workspace-page__primary" (click)="onRefresh()" [disabled]="store.loadingInitial() || !walletManager.getSelectedWallet()?.address" [disabled]="!hasWallets()" [attr.aria-description]="!hasWallets() ? 'Create or select a wallet first.' : null" [title]="!hasWallets() ? 'Create or select a wallet first.' : null">{{ store.loadingInitial() ? 'Refreshing…' : 'Refresh History' }}</button>
      </div>
-     <div class="workspace-page__stats">
-          <div><span>Loaded Changes</span><strong>{{ loadedCount() }}</strong></div>
-          <div><span>Matching Filters</span><strong>{{ filteredCount() }}</strong></div>
-          <div><span>Wallet Balance</span><strong class="workspace-page__small">{{ currentWallet().balance || '0' }} XRP</strong></div>
-     </div>
-
      @if (txUiService.warningMessage && hasWallets()) {
      <app-warning-message [warningMessage]="txUiService.warningMessage"></app-warning-message>
      }
@@ -41,7 +34,7 @@
      </div>
      } @else {
      <div class="workspace-page__empty" [class.workspace-no-wallet]="!hasWallets()">
-          @if (!hasWallets()) { <strong>No wallet configured.</strong><p>Create or select a wallet before continuing.</p> } @else {
+          @if (!hasWallets()) { <strong>No wallets configured.</strong><p>Generate a new wallet or derive one from an existing secret.</p><a href="/wallet-configurator" data-open-wallet-generator><lucide-icon name="plus" size="15"></lucide-icon> Generate a Wallet</a> } @else {
 
           <strong>No accounts yet.</strong>
           <p>Generate or select a wallet to view balance changes.</p>

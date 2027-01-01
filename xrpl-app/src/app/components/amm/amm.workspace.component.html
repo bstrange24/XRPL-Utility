@@ -6,12 +6,6 @@
                <h1>AMM workspace</h1>
                <p>Explore AMM pools and choose an operation to open the transaction workspace.</p>
           </div>
-          <button type="button" class="workspace-page__primary" (click)="openAmmOperation('createAMM')" [disabled]="!hasWallets()" [attr.aria-description]="!hasWallets() ? 'Create or select a wallet first.' : null" [title]="!hasWallets() ? 'Create or select a wallet first.' : null"><lucide-icon name="plus" size="15"></lucide-icon> Create AMM</button>
-     </div>
-     <div class="workspace-page__stats">
-          <div><span>Discovered Pools</span><strong>{{ ammStoreService.ammPoolCount() }}</strong></div>
-          <div><span>Selected Pool</span><strong class="workspace-page__small">{{ ammStoreService.ammAccount() || 'None selected' }}</strong></div>
-          <div><span>Current operation</span><strong class="workspace-page__small">{{ operationTitle() }}</strong></div>
      </div>
      <div class="workspace-page__section-heading">
           <h2>Available AMM Pools</h2>
@@ -38,7 +32,7 @@
      </div>
      } @else {
      <div class="workspace-page__empty" [class.workspace-no-wallet]="!hasWallets()">
-          @if (!hasWallets()) { <strong>No wallet configured.</strong><p>Create or select a wallet before continuing.</p> } @else {
+          @if (!hasWallets()) { <strong>No wallets configured.</strong><p>Generate a new wallet or derive one from an existing secret.</p><a href="/wallet-configurator" data-open-wallet-generator><lucide-icon name="plus" size="15"></lucide-icon> Generate a Wallet</a> } @else {
 <strong>No active AMM pool selected.</strong>
           <p>Select an asset pair in an AMM action, or create a new pool.</p>
           <button type="button" (click)="openAmmOperation('createAMM')">Create an AMM</button>
@@ -72,18 +66,6 @@
 @if (ammDrawerOpen()) {
 <div class="workspace-page__overlay" (click)="closeAmmDrawer()">
      <section class="workspace-page__drawer workspace-shell" [cdkTrapFocus]="!txUiService.transactionReviewActive()" [cdkTrapFocusAutoCapture]="true" role="dialog" aria-modal="true" aria-labelledby="amm-drawer-title" (click)="$event.stopPropagation()" (keydown.escape)="closeAmmDrawer()">
-          <header class="workspace-page__drawer-header workspace-shell__header">
-               <div>
-                    <span class="workspace-page__eyebrow">DEFI / AMM TRANSACTION</span>
-                    <h2 id="amm-drawer-title">{{ operationTitle() }}</h2>
-                    <p>Configure the transaction, then review it before submission.</p>
-                    <div class="workspace-shell__mobile-summary" aria-label="Transaction summary">
-                         <span>{{ operationTitle() }}</span>
-                         <span [class.workspace-shell__status--ready]="canPerformAction()">{{ canPerformAction() ? 'Ready to review' : 'Complete required fields' }}</span>
-                    </div>
-               </div>
-               <button type="button" class="workspace-page__drawer-close" cdkFocusInitial (click)="closeAmmDrawer()" [disabled]="!isIdle() || txUiService.transactionReviewActive()" aria-label="Close transaction workspace"><lucide-icon name="x" size="18" aria-hidden="true" /></button>
-          </header>
           <div class="workspace-page__drawer-body">
                <div class="workspace-shell__columns">
                     <div class="workspace-shell__form-column">
@@ -96,8 +78,9 @@
                                    <form #theForm="ngForm">
                                         <div class="transaction-form-redesign">
                                              <header class="transaction-form-redesign__intro">
+                                             <button type="button" class="workspace-page__drawer-close" cdkFocusInitial (click)="closeAmmDrawer()" [disabled]="!isIdle() || txUiService.transactionReviewActive()" aria-label="Close transaction workspace"><lucide-icon name="x" size="18" aria-hidden="true" /></button>
                                                   <span class="transaction-form-redesign__eyebrow">AMM / {{ operationTitle() | uppercase }}</span>
-                                                  <h3>{{ operationTitle() }}</h3>
+                                                  <h3 id="amm-drawer-title">{{ operationTitle() }}</h3>
                                                   <p>{{ operationDescription() }}</p>
                                              </header>
                                              <div class="transaction-form-redesign__stack">

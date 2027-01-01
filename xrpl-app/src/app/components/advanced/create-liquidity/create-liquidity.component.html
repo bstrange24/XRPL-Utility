@@ -6,13 +6,10 @@
                <p>Generate and manage DEX offers across Buyer, Seller, and Issuer wallets.</p>
           </div>
      </div>
-     <div class="workspace-page__stats">
-          <div><span>Network</span><strong class="workspace-page__small">{{ net }}</strong></div>
-          <div><span>Selected Seeds</span><strong>{{ recipients.length }}</strong></div>
-          <div><span>Offer Steps</span><strong>{{ steps }}</strong></div>
+     <div class="workspace-page__section-heading">
+          <h2>Liquidity configuration</h2>
+          <span>Network, wallets, market parameters, reporting, and action flags</span>
      </div>
-
-     <div class="workspace-page__section-heading"><h2>Liquidity configuration</h2><span>Network, wallets, market parameters, reporting, and action flags</span></div>
      <section class="workspace-page__surface create-liquidity-page card-section card-section--divided stack">
           <fieldset class="create-liquidity-fieldset" [disabled]="running()">
                <!-- ── Section 1: Connection & Wallets ─────────────────────────── -->
@@ -21,14 +18,7 @@
                     <div class="create-liquidity-grid">
                          <div class="create-liquidity-field create-liquidity-field--full field-stack">
                               <label for="liquidity-net">Network (--net)</label>
-                              <select id="liquidity-net" [ngModel]="netPreset" (ngModelChange)="onNetworkPresetChange($event)">
-                                   <option value="devnet">Devnet - wss://s.devnet.rippletest.net:51233</option>
-                                   <option value="testnet">Testnet - wss://s.altnet.rippletest.net:51233</option>
-                                   @for (custom of customNetworks; track custom) {
-                                   <option [value]="custom">{{ custom }}</option>
-                                   }
-                                   <option value="custom">Add custom network...</option>
-                              </select>
+                              <app-workspace-select controlId="liquidity-net" [options]="networkOptions()" [value]="netPreset" ariaLabel="Network" (valueChange)="onNetworkPresetChange($event)" />
                          </div>
 
                          @if (netPreset === 'custom') {
@@ -50,32 +40,59 @@
                               <div class="create-liquidity-seed-grid">
                                    <div class="create-liquidity-seed-field">
                                         <label>Buyer Seed</label>
-                                        <input type="search" list="liquidity-buyer-seeds" class="border border-gray-200 focus:border-green-500 focus:outline-none focus:ring-2 focus:ring-green-500/20 h-11 pr-10 px-4 rounded-xl shadow-sm text-sm transition-colors w-full" autocomplete="off" placeholder="Search or enter buyer seed" [ngModel]="buyerSeed()" (ngModelChange)="onBuyerSeedQueryChange($event)" />
-                                        <datalist id="liquidity-buyer-seeds">
-                                             @for (wallet of seedItems(); track wallet.id) {
-                                             <option [value]="wallet.id" [label]="wallet.display"></option>
-                                             }
-                                        </datalist>
+                                        <app-select-search-dropdown
+                                             [items]="seedItems()"
+                                             [value]="selectedBuyerSeed()"
+                                             [searchQueryInput]="buyerSeedQuery()"
+                                             [allowCustomValue]="true"
+                                             [workspaceTriggerStyle]="true"
+                                             [emitSearchQueryOnSelectClose]="false"
+                                             [showIdInInput]="true"
+                                             [showSecondaryInInput]="false"
+                                             [showClearButton]="true"
+                                             placeholder="Search or enter buyer seed"
+                                             emptyMessage="No wallets found"
+                                             (searchQueryChange)="onBuyerSeedQueryChange($event)"
+                                             (valueChange)="onBuyerSeedSelected($event)"
+                                        />
                                    </div>
 
                                    <div class="create-liquidity-seed-field">
                                         <label>Seller Seed</label>
-                                        <input type="search" list="liquidity-seller-seeds" class="border border-gray-200 focus:border-green-500 focus:outline-none focus:ring-2 focus:ring-green-500/20 h-11 pr-10 px-4 rounded-xl shadow-sm text-sm transition-colors w-full" autocomplete="off" placeholder="Search or enter seller seed" [ngModel]="sellerSeed()" (ngModelChange)="onSellerSeedQueryChange($event)" />
-                                        <datalist id="liquidity-seller-seeds">
-                                             @for (wallet of seedItems(); track wallet.id) {
-                                             <option [value]="wallet.id" [label]="wallet.display"></option>
-                                             }
-                                        </datalist>
+                                        <app-select-search-dropdown
+                                             [items]="seedItems()"
+                                             [value]="selectedSellerSeed()"
+                                             [searchQueryInput]="sellerSeedQuery()"
+                                             [allowCustomValue]="true"
+                                             [workspaceTriggerStyle]="true"
+                                             [emitSearchQueryOnSelectClose]="false"
+                                             [showIdInInput]="true"
+                                             [showSecondaryInInput]="false"
+                                             [showClearButton]="true"
+                                             placeholder="Search or enter seller seed"
+                                             emptyMessage="No wallets found"
+                                             (searchQueryChange)="onSellerSeedQueryChange($event)"
+                                             (valueChange)="onSellerSeedSelected($event)"
+                                        />
                                    </div>
 
                                    <div class="create-liquidity-seed-field">
                                         <label>Issuer Seed</label>
-                                        <input type="search" list="liquidity-issuer-seeds" class="border border-gray-200 focus:border-green-500 focus:outline-none focus:ring-2 focus:ring-green-500/20 h-11 pr-10 px-4 rounded-xl shadow-sm text-sm transition-colors w-full" autocomplete="off" placeholder="Search or enter issuer seed" [ngModel]="issuerSeed()" (ngModelChange)="onIssuerSeedQueryChange($event)" />
-                                        <datalist id="liquidity-issuer-seeds">
-                                             @for (wallet of seedItems(); track wallet.id) {
-                                             <option [value]="wallet.id" [label]="wallet.display"></option>
-                                             }
-                                        </datalist>
+                                        <app-select-search-dropdown
+                                             [items]="seedItems()"
+                                             [value]="selectedIssuerSeed()"
+                                             [searchQueryInput]="issuerSeedQuery()"
+                                             [allowCustomValue]="true"
+                                             [workspaceTriggerStyle]="true"
+                                             [emitSearchQueryOnSelectClose]="false"
+                                             [showIdInInput]="true"
+                                             [showSecondaryInInput]="false"
+                                             [showClearButton]="true"
+                                             placeholder="Search or enter issuer seed"
+                                             emptyMessage="No wallets found"
+                                             (searchQueryChange)="onIssuerSeedQueryChange($event)"
+                                             (valueChange)="onIssuerSeedSelected($event)"
+                                        />
                                    </div>
                               </div>
 
@@ -142,10 +159,7 @@
                     <div class="create-liquidity-grid">
                          <div class="create-liquidity-field field-stack">
                               <label for="liquidity-report-format">Report format (--reportFormat)</label>
-                              <select id="liquidity-report-format" [(ngModel)]="reportFormat">
-                                   <option value="table">table</option>
-                                   <option value="json">json</option>
-                              </select>
+                              <app-workspace-select controlId="liquidity-report-format" [options]="reportFormatOptions" [value]="reportFormat" ariaLabel="Report format" (valueChange)="reportFormat = $event" />
                          </div>
 
                          <div class="create-liquidity-field field-stack">

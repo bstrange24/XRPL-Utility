@@ -643,6 +643,15 @@ export class AppComponent extends WalletDestinationBase implements OnInit {
           }, 0);
      }
 
+     handleGlobalGenerateWalletClick(event: MouseEvent): void {
+          const target = event.target instanceof Element ? event.target.closest<HTMLElement>('[data-open-wallet-generator]') : null;
+          if (!target) return;
+
+          event.preventDefault();
+          event.stopPropagation();
+          this.generateFirstWallet();
+     }
+
      setWalletGenerationCount(event: Event): void {
           const value = Number((event.target as HTMLInputElement).value);
           this.walletGenerationCount = Number.isFinite(value) ? Math.min(5, Math.max(1, Math.trunc(value))) : 1;

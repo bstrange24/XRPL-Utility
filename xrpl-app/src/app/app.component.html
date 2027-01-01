@@ -1,4 +1,4 @@
-<div class="app-root min-h-screen w-full bg-gray-50" [class.balance-changes-shell]="isBalanceChangesPage()" [class.network-modal-open]="networkModalService.isOpen()">
+<div class="app-root min-h-screen w-full bg-gray-50" [class.balance-changes-shell]="isBalanceChangesPage()" [class.network-modal-open]="networkModalService.isOpen()" (click)="handleGlobalGenerateWalletClick($event)">
      <div class="status-bar-shell sticky top-0 z-50 bg-white dark:bg-gray-900 border-b border-slate-800 shadow-sm">
           <app-xrpl-status-bar></app-xrpl-status-bar>
      </div>
@@ -32,10 +32,10 @@
                                    <span>{{ accountMenuSelectedName() }}</span>
                               </button>
                               <!-- @if (!hasWallets()) { -->
-                              <button type="button" class="mobile-generate-wallet" (click)="generateFirstWallet()" aria-label="Generate Wallet">
+                              <!-- <button type="button" class="mobile-generate-wallet" (click)="generateFirstWallet()" aria-label="Generate Wallet">
                                    <lucide-icon name="plus" size="15"></lucide-icon>
                                    <span>Generate Wallet</span>
-                              </button>
+                              </button> -->
                               <!-- } -->
                               @if (!isBalanceChangesPage() && !isSignTransactionsPage()) {
                               <div class="mobile-inspector-actions">
@@ -60,12 +60,12 @@
                                    </span>
                                    <lucide-icon name="chevron-down" size="12"></lucide-icon>
                               </button>
-                              @if (!hasWallets()) {
+                              <!-- @if (!hasWallets()) {
                               <button type="button" class="desktop-generate-wallet" (click)="generateFirstWallet()" aria-label="Generate Wallet">
                                    <lucide-icon name="plus" size="15"></lucide-icon>
                                    <span>Generate Wallet</span>
                               </button>
-                              }
+                              } -->
                          </div>
                          } @if (!isMobileViewport() && !isBalanceChangesPage() && !isSignTransactionsPage() && !(isMobileViewport() ? mobileInspectorOpen() : inspectorOpen())) {
                          <div class="desktop-inspector-actions">
@@ -247,9 +247,7 @@
      <!-- Toast Container -->
      @if (commandPaletteOpen()) {
      <app-command-palette (closed)="closeCommandPalette()" (selected)="selectCommandRoute($event)" />
-     }
-
-     @if (transactionReviewOpen()) {
+     } @if (transactionReviewOpen()) {
      <div class="transaction-review-backdrop" (click)="cancelTransactionReview()">
           <section class="transaction-review-dialog" role="dialog" aria-modal="true" aria-labelledby="transaction-review-title" (click)="$event.stopPropagation()">
                <header class="transaction-review-header">
@@ -283,8 +281,7 @@
                                    <dt>{{ field.label }}</dt>
                                    <dd>{{ field.value }}</dd>
                               </div>
-                              }
-                              @if (transactionReviewExecutionTime()) {
+                              } @if (transactionReviewExecutionTime()) {
                               <div>
                                    <dt>Execution Time</dt>
                                    <dd>{{ transactionReviewExecutionTime() }}</dd>
@@ -293,8 +290,7 @@
                          </dl>
                          } @else {
                          <div class="transaction-review-empty">Review the current form, account, and transaction options before continuing.</div>
-                         }
-                         @if (transactionReviewHiddenFieldCount() > 0) {
+                         } @if (transactionReviewHiddenFieldCount() > 0) {
                          <p class="transaction-review-more">{{ transactionReviewHiddenFieldCount() }} additional or collapsed fields are unchanged.</p>
                          }
                     </section>
@@ -314,9 +310,7 @@
                          <ng-icon [name]="transactionReviewSucceeded() === true ? 'heroCheckCircle' : 'heroXCircle'" size="20"></ng-icon>
                          <p>{{ transactionReviewResult() }}</p>
                     </div>
-                    }
-
-                    @if (transactionReviewStage() === 'review' && transactionReviewDestructive()) {
+                    } @if (transactionReviewStage() === 'review' && transactionReviewDestructive()) {
                     <label class="transaction-review-confirmation">
                          <input type="checkbox" [checked]="transactionReviewConfirmed()" (change)="transactionReviewConfirmed.set($any($event.target).checked)" />
                          <span>I understand this action may remove, cancel, default, impair, or irreversibly change XRPL state.</span>
@@ -327,9 +321,7 @@
                <footer class="transaction-review-footer">
                     @if (transactionReviewStage() === 'review') {
                     <button type="button" class="btn-secondary" (click)="cancelTransactionReview()">Back to configuration</button>
-                    <button type="button" class="btn-primary" [disabled]="transactionReviewDestructive() && !transactionReviewConfirmed()" (click)="confirmTransactionReview()">
-                         Continue to submit
-                    </button>
+                    <button type="button" class="btn-primary" [disabled]="transactionReviewDestructive() && !transactionReviewConfirmed()" (click)="confirmTransactionReview()">Continue to submit</button>
                     } @else if (transactionReviewStage() === 'submit') {
                     <button type="button" class="btn-secondary" (click)="cancelTransactionReview()">Close</button>
                     <button type="button" class="btn-primary" disabled>Submitting…</button>

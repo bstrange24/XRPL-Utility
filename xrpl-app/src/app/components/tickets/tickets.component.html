@@ -2,12 +2,6 @@
 <section class="workspace-page" aria-label="Tickets workspace">
      <div class="workspace-page__heading">
           <div><span class="workspace-page__eyebrow">TRANSACTIONS / TICKETS</span><h1>Tickets workspace</h1><p>Create account sequence tickets and remove tickets no longer needed by this wallet.</p></div>
-          <button type="button" class="workspace-page__primary" (click)="openTicketOperation('createTicket')" [disabled]="!hasWallets()" [attr.aria-description]="!hasWallets() ? 'Create or select a wallet first.' : null" [title]="!hasWallets() ? 'Create or select a wallet first.' : null"><lucide-icon name="plus" size="15"></lucide-icon> Create Tickets</button>
-     </div>
-     <div class="workspace-page__stats">
-          <div><span>Available Tickets</span><strong>{{ xrplTxOptionsStore.walletTicketCount() }}</strong></div>
-          <div><span>Selected Tickets</span><strong class="workspace-page__small">{{ xrplTxOptionsStore.selectedTicketSequences().length || 'None selected' }}</strong></div>
-          <div><span>Current operation</span><strong class="workspace-page__small">{{ operationTitle() }}</strong></div>
      </div>
      <div class="workspace-page__section-heading"><h2>Available Tickets</h2><span>Loaded from the active wallet and ledger context</span></div>
      @if (xrplTxOptionsStore.allTicketsForWallet().length) {
@@ -24,7 +18,7 @@
      </div>
      } @else {
      <div class="workspace-page__empty" [class.workspace-no-wallet]="!hasWallets()">
-          @if (!hasWallets()) { <strong>No wallet configured.</strong><p>Create or select a wallet before continuing.</p> } @else {
+          @if (!hasWallets()) { <strong>No wallets configured.</strong><p>Generate a new wallet or derive one from an existing secret.</p><a href="/wallet-configurator" data-open-wallet-generator><lucide-icon name="plus" size="15"></lucide-icon> Generate a Wallet</a> } @else {
 <strong>No Tickets found for the current account.</strong><p>Create tickets to reserve transaction sequence values for future submissions.</p><button type="button" (click)="openTicketOperation('createTicket')">Create Tickets</button>
           }
      </div>
@@ -43,10 +37,6 @@
 @if (ticketDrawerOpen()) {
 <div class="workspace-page__overlay" (click)="closeTicketDrawer()">
      <section class="workspace-page__drawer workspace-shell" [cdkTrapFocus]="!txUiService.transactionReviewActive()" [cdkTrapFocusAutoCapture]="true" role="dialog" aria-modal="true" aria-labelledby="ticket-drawer-title" (click)="$event.stopPropagation()" (keydown.escape)="closeTicketDrawer()">
-          <header class="workspace-page__drawer-header workspace-shell__header">
-               <div><span class="workspace-page__eyebrow">TRANSACTIONS / TICKET TRANSACTION</span><h2 id="ticket-drawer-title">{{ operationTitle() }}</h2><p>Configure the transaction, then review it before submission.</p><div class="workspace-shell__mobile-summary" aria-label="Transaction summary"><span>{{ operationTitle() }}</span><span [class.workspace-shell__status--ready]="canPerformAction()">{{ canPerformAction() ? 'Ready to review' : 'Complete required fields' }}</span></div></div>
-               <button type="button" class="workspace-page__drawer-close" cdkFocusInitial (click)="closeTicketDrawer()" [disabled]="!isIdle() || txUiService.transactionReviewActive()" aria-label="Close transaction workspace"><lucide-icon name="x" size="18" aria-hidden="true" /></button>
-          </header>
           <div class="workspace-page__drawer-body">
                <div class="workspace-shell__columns">
                     <div class="workspace-shell__form-column">
@@ -55,7 +45,8 @@
                               @if (txUiService.warningMessage && hasWallets()) { <app-warning-message [warningMessage]="safeWarningMessage()"></app-warning-message> }
                               <form #theForm="ngForm">
                                    <div class="transaction-form-redesign">
-                                        <header class="transaction-form-redesign__intro"><span class="transaction-form-redesign__eyebrow">TICKET / {{ operationTitle() | uppercase }}</span><h3>{{ operationTitle() }}</h3><p>{{ operationDescription() }}</p></header>
+                                        <header class="transaction-form-redesign__intro">
+                                             <button type="button" class="workspace-page__drawer-close" cdkFocusInitial (click)="closeTicketDrawer()" [disabled]="!isIdle() || txUiService.transactionReviewActive()" aria-label="Close transaction workspace"><lucide-icon name="x" size="18" aria-hidden="true" /></button><span class="transaction-form-redesign__eyebrow">TICKET / {{ operationTitle() | uppercase }}</span><h3 id="ticket-drawer-title">{{ operationTitle() }}</h3><p>{{ operationDescription() }}</p></header>
                                         <div class="transaction-form-redesign__section">
                                              @if (tab === 'createTicket') {
                                              <app-tickets-create (canCreateTicketChange)="onCanCreateTicketChange($event)" (validationChange)="validationErrors.set($event)"></app-tickets-create>

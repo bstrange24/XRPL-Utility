@@ -117,3 +117,20 @@
 :host ::ng-deep app-transaction-options-section .transaction-options-section-panel {
      border-top: 0 !important;
 }
+
+.loan-signing-handoff {
+     display: grid;
+     gap: 12px;
+     padding-left: 0;
+     padding-right: 0;
+}
+
+.loan-signing-handoff h4,
+.loan-signing-handoff p,
+.loan-signing-handoff .label-primary {
+     margin: 0;
+}
+
+.loan-signing-handoff .label-primary {
+     align-self: end;
+}

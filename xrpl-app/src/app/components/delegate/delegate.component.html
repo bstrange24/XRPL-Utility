@@ -1,7 +1,6 @@
 <!-- Shared Delegate Permissions workspace -->
 <section class="workspace-page" aria-label="Delegate Permissions workspace">
-     <div class="workspace-page__heading"><div><span class="workspace-page__eyebrow">ACCOUNTS / DELEGATE PERMISSIONS</span><h1>Delegate Permissions workspace</h1><p>Grant or remove permission for another XRPL account to perform delegated actions.</p></div><button type="button" class="workspace-page__primary" (click)="openDelegateOperation('delegateCreate')" [disabled]="!hasWallets()" [attr.aria-description]="!hasWallets() ? 'Create or select a wallet first.' : null" [title]="!hasWallets() ? 'Create or select a wallet first.' : null"><lucide-icon name="plus" size="15"></lucide-icon> Grant Permissions</button></div>
-     <div class="workspace-page__stats"><div><span>Active Delegations</span><strong>{{ delegateStore.existingDelegations().length }}</strong></div><div><span>Selected Delegate</span><strong class="workspace-page__small">{{ delegateStore.destination() || 'None selected' }}</strong></div><div><span>Current operation</span><strong class="workspace-page__small">{{ operationTitle() }}</strong></div></div>
+     <div class="workspace-page__heading"><div><span class="workspace-page__eyebrow">ACCOUNTS / DELEGATE PERMISSIONS</span><h1>Delegate Permissions workspace</h1><p>Grant or remove permission for another XRPL account to perform delegated actions.</p></div></div>
      <div class="workspace-page__section-heading"><h2>Available Delegations</h2><span>Loaded from the active wallet and ledger context</span></div>
      @if (delegateStore.existingDelegations().length) {
      <div class="workspace-page__grid">
@@ -11,7 +10,7 @@
      </div>
      } @else {
      <div class="workspace-page__empty" [class.workspace-no-wallet]="!hasWallets()">
-          @if (!hasWallets()) { <strong>No wallet configured.</strong><p>Create or select a wallet before continuing.</p> } @else {
+          @if (!hasWallets()) { <strong>No wallets configured.</strong><p>Generate a new wallet or derive one from an existing secret.</p><a href="/wallet-configurator" data-open-wallet-generator><lucide-icon name="plus" size="15"></lucide-icon> Generate a Wallet</a> } @else {
 <strong>No active Delegations found for the current account.</strong><p>Grant another account one or more supported transaction permissions.</p><button type="button" (click)="openDelegateOperation('delegateCreate')">Grant Permissions</button>
           }
      </div>
@@ -25,14 +24,14 @@
 @if (delegateDrawerOpen()) {
 <div class="workspace-page__overlay" (click)="closeDelegateDrawer()">
      <section class="workspace-page__drawer workspace-shell" [cdkTrapFocus]="!txUiService.transactionReviewActive()" [cdkTrapFocusAutoCapture]="true" role="dialog" aria-modal="true" aria-labelledby="delegate-drawer-title" (click)="$event.stopPropagation()" (keydown.escape)="closeDelegateDrawer()">
-          <header class="workspace-page__drawer-header workspace-shell__header"><div><span class="workspace-page__eyebrow">ACCOUNTS / DELEGATE TRANSACTION</span><h2 id="delegate-drawer-title">{{ operationTitle() }}</h2><p>Configure the transaction, then review it before submission.</p><div class="workspace-shell__mobile-summary" aria-label="Transaction summary"><span>{{ operationTitle() }}</span><span [class.workspace-shell__status--ready]="canPerformAction()">{{ canPerformAction() ? 'Ready to review' : 'Complete required fields' }}</span></div></div><button type="button" class="workspace-page__drawer-close" cdkFocusInitial (click)="closeDelegateDrawer()" [disabled]="!isIdle() || txUiService.transactionReviewActive()" aria-label="Close transaction workspace"><lucide-icon name="x" size="18" aria-hidden="true" /></button></header>
           <div class="workspace-page__drawer-body"><div class="workspace-shell__columns">
                <div class="workspace-shell__form-column">
                     @let tab = delegateTransactionViewModelService.activeTab();
                     <div class="page-content"><div>
                          @if (txUiService.warningMessage && hasWallets()) { <app-warning-message [warningMessage]="safeWarningMessage()"></app-warning-message> }
                          <form #theForm="ngForm">
-                              <div class="transaction-form-redesign"><header class="transaction-form-redesign__intro"><span class="transaction-form-redesign__eyebrow">DELEGATE / {{ operationTitle() | uppercase }}</span><h3>{{ operationTitle() }}</h3><p>{{ operationDescription() }}</p></header><div class="transaction-form-redesign__section">
+                              <div class="transaction-form-redesign"><header class="transaction-form-redesign__intro">
+                                             <button type="button" class="workspace-page__drawer-close" cdkFocusInitial (click)="closeDelegateDrawer()" [disabled]="!isIdle() || txUiService.transactionReviewActive()" aria-label="Close transaction workspace"><lucide-icon name="x" size="18" aria-hidden="true" /></button><span class="transaction-form-redesign__eyebrow">DELEGATE / {{ operationTitle() | uppercase }}</span><h3 id="delegate-drawer-title">{{ operationTitle() }}</h3><p>{{ operationDescription() }}</p></header><div class="transaction-form-redesign__section">
                                    @if (tab === 'delegateCreate') { <app-delegate-create [destinationItems]="destinationItems()" [selectedDestinationItem]="selectedDestinationItem()" [destinationSearchQuery]="destinationSearchQuery()" (searchQueryChange)="destinationSearchQuery.set($event)" [actions]="delegateStore.actions()" [selectedActions]="delegateStore.selected()" (destinationChange)="setDelegateDestination($event)" (actionToggle)="toggleSelection($event)" (validationChange)="delegateValidationErrors.set($event)" /> }
                                    @else { <app-delegate-clear [delegations]="delegateStore.existingDelegations()" [selectedDestination]="delegateStore.destination()" [actions]="delegateStore.actions()" [selectedActions]="delegateStore.selected()" (actionToggle)="toggleSelection($event)" (destinationChange)="setDelegateDestination($event)" /> }
                               </div></div>

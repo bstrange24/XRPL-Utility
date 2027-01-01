@@ -434,7 +434,7 @@ describe('LoanSetComponent', () => {
           });
 
           it('should render the Counterparty description', () => {
-               expect(fixture.nativeElement.textContent).toContain('The borrower who must co-sign the loan alongside the vault owner.');
+               expect(fixture.nativeElement.textContent).toContain('The borrower who must co-sign the loan with the vault owner.');
           });
 
           it('should call toggleCounterpartyHelper when the counterparty toggle is clicked', () => {

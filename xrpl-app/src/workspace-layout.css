@@ -8,7 +8,7 @@
      border: 1px solid var(--builder-border);
      border-radius: var(--builder-radius-lg);
      box-shadow: var(--builder-shadow-sm);
-     margin-bottom: 22px;
+     /* margin-bottom: 22px; */
 }
 
 .workspace-page__heading,
@@ -58,12 +58,13 @@
 }
 
 .workspace-page button:focus-visible,
+.workspace-page a:focus-visible,
 .workspace-page__drawer button:focus-visible {
      outline: 3px solid var(--builder-focus);
      outline-offset: 2px;
 }
 
-.workspace-page .workspace-page__primary {
+.workspace-page .workspace-page__empty :is(button, a) {
      min-height: 38px;
      display: inline-flex;
      align-items: center;
@@ -71,7 +72,7 @@
      gap: 6px;
      padding: 8px 14px;
      background: var(--builder-accent);
-     border-color: var(--builder-accent);
+     border: 1px solid var(--builder-accent);
      color: #fff;
      border-radius: var(--builder-radius-sm);
      font-size: 12.5px;
@@ -79,61 +80,57 @@
      line-height: 20px;
      white-space: nowrap;
      box-shadow: none;
+     text-decoration: none;
 }
 
-.workspace-page .workspace-page__primary:hover {
+.workspace-page .workspace-page__empty :is(button, a):hover {
      background: var(--builder-accent-strong);
      border-color: var(--builder-accent-strong);
      color: #fff;
 }
 
-html:not(.dark) body .workspace-page .workspace-page__primary,
-html:not(.dark) body .workspace-page .workspace-page__primary:hover {
+html:not(.dark) body .workspace-page .workspace-page__empty :is(button, a),
+html:not(.dark) body .workspace-page .workspace-page__empty :is(button, a):hover {
      border-color: #16a34a !important;
      background: #ffffff !important;
      color: #15803d !important;
 }
 
-html.dark body .workspace-page .workspace-page__primary,
-html.dark body .workspace-page .workspace-page__primary:hover {
+html body app-fund-wallets section.workspace-page__surface.fund-wallets-page.card-section.card-section--divided.stack,
+html body app-create-liquidity section.workspace-page__surface.create-liquidity-page.card-section.card-section--divided.stack {
+     border: 1px solid var(--builder-border) !important;
+     border-top: 1px solid var(--builder-border) !important;
+     border-right: 1px solid var(--builder-border) !important;
+     border-bottom: 1px solid var(--builder-border) !important;
+     border-left: 1px solid var(--builder-border) !important;
+     border-radius: var(--builder-radius-md) !important;
+}
+
+html body app-fund-wallets section.workspace-page__surface.fund-wallets-page.card-section.card-section--divided.stack {
+     overflow: visible !important;
+}
+
+html body app-fund-wallets .fund-wallets-run.main-button-section,
+html body app-create-liquidity .create-liquidity-run.main-button-section {
+     background: var(--builder-surface) !important;
+}
+
+html body app-create-liquidity .create-liquidity-run.main-button-section {
+     margin-top: 16px !important;
+}
+
+html:not(.dark) body :is(#fund-network, #liquidity-net, #liquidity-report-format).workspace-select__trigger:hover {
+     border-color: #22c55e !important;
+     background: var(--builder-surface) !important;
+     color: var(--builder-text) !important;
+}
+
+html.dark body .workspace-page .workspace-page__empty :is(button, a),
+html.dark body .workspace-page .workspace-page__empty :is(button, a):hover {
      border-color: #86efac !important;
      background: #14532d !important;
      color: #fff !important;
      border-radius: 9px !important;
-}
-
-.workspace-page__stats {
-     display: grid;
-     grid-template-columns: repeat(3, minmax(0, 1fr));
-     gap: 12px;
-     margin: 24px 0;
-}
-
-.workspace-page__stats>div {
-     min-width: 0;
-     padding: 15px;
-     border: 1px solid var(--builder-border);
-     border-radius: var(--builder-radius-md);
-     background: var(--builder-surface);
-     box-shadow: var(--builder-shadow-sm);
-}
-
-.workspace-page__stats span {
-     display: block;
-     color: var(--builder-text-muted);
-     font-size: 12px;
-}
-
-.workspace-page__stats strong {
-     display: block;
-     margin-top: 7px;
-     color: var(--builder-text);
-     font-size: 24px;
-     overflow-wrap: anywhere;
-}
-
-.workspace-page__stats .workspace-page__small {
-     font-size: 13px;
 }
 
 .workspace-page__section-heading {
@@ -243,7 +240,7 @@ html.dark .workspace-page__empty.workspace-no-wallet p {
      color: #cbd5e1;
 }
 
-.workspace-page__empty button {
+.workspace-page__empty :is(button, a) {
      margin-top: 10px;
 }
 
@@ -257,7 +254,7 @@ html.dark .workspace-page__empty.workspace-no-wallet p {
      text-align: left;
 }
 
-.workspace-page .workspace-page__primary:disabled,
+.workspace-page .workspace-page__empty button:disabled,
 .workspace-page .workspace-page__quick button:disabled {
      cursor: not-allowed;
      opacity: 0.5;
@@ -417,32 +414,10 @@ html.dark .workspace-page__empty.workspace-no-wallet p {
      }
 }
 
-.workspace-page__drawer-header {
-     flex-shrink: 0;
-     display: flex;
-     justify-content: space-between;
-     align-items: center;
-     gap: 15px;
-     padding: 18px 26px;
-     border-bottom: 1px solid var(--builder-border);
-     background: var(--builder-surface);
-}
-
-.workspace-page__drawer-header h2 {
-     margin: 5px 0;
-     color: var(--builder-text);
-     font-size: 24px;
-     font-weight: 800;
-     letter-spacing: -0.035em;
-}
-
-.workspace-page__drawer-header p {
-     margin: 3px 0 0;
-     color: var(--builder-text-muted);
-     font-size: 12px;
-}
-
 .workspace-page__drawer-close {
+     position: absolute;
+     top: 20px;
+     right: 20px;
      width: 34px;
      height: 34px;
      flex: none;
@@ -468,23 +443,7 @@ html.dark .workspace-page__empty.workspace-no-wallet p {
      cursor: not-allowed;
 }
 
-.workspace-shell__mobile-summary {
-     display: none;
-     align-items: center;
-     flex-wrap: wrap;
-     gap: 6px;
-     margin-top: 10px;
-}
 
-.workspace-shell__mobile-summary span {
-     padding: 4px 8px;
-     border: 1px solid var(--builder-border);
-     border-radius: 999px;
-     background: var(--builder-surface-muted);
-     color: var(--builder-text-muted);
-     font-size: 10px;
-     font-weight: 700;
-}
 
 .workspace-page__drawer-body {
      min-height: 0;
@@ -566,10 +525,6 @@ html.dark .workspace-shell .main-button-section {
           display: none;
      }
 
-     .workspace-shell__mobile-summary {
-          display: flex;
-     }
-
      .workspace-page__drawer.workspace-shell {
           height: min(94dvh, 1000px);
           max-height: 94dvh;
@@ -611,6 +566,33 @@ html.dark .workspace-shell .main-button-section {
      }
 }
 
+@media (max-width: 1023px) {
+     html:not(.dark) .workspace-page__drawer-body::-webkit-scrollbar {
+          width: 10px;
+     }
+
+     html:not(.dark) .workspace-page__drawer-body::-webkit-scrollbar-track {
+          border: 1px solid #e2e8f0;
+          background: #e2e8f0;
+          border-radius: 999px;
+     }
+
+     html:not(.dark) .workspace-page__drawer-body::-webkit-scrollbar-thumb {
+          border: 2px solid #e2e8f0;
+          border-radius: 999px;
+          background: #64748b;
+     }
+
+     html:not(.dark) .workspace-page__drawer-body::-webkit-scrollbar-thumb:hover {
+          background: #64748b;
+     }
+
+     html:not(.dark) .workspace-shell .transaction-form-redesign__intro,
+     html:not(.dark) .workspace-shell .transaction-form-redesign__section {
+          border-color: var(--builder-border-strong);
+     }
+}
+
 @media (max-width: 640px) {
 
      .workspace-shell .sign-json-toolbar,
@@ -646,7 +628,7 @@ html.dark .workspace-shell .main-button-section {
           order: 1;
      }
 
-     .workspace-page__stats+.workspace-page__section-heading {
+     .workspace-page__heading~.workspace-page__section-heading {
           order: 2;
      }
 
@@ -658,17 +640,6 @@ html.dark .workspace-shell .main-button-section {
      .workspace-page__grid+.workspace-page__section-heading,
      .workspace-page__empty+.workspace-page__section-heading {
           order: 5;
-     }
-
-     .workspace-page__stats {
-          order: 4;
-          grid-template-columns: repeat(2, minmax(0, 1fr));
-          gap: 10px;
-          margin: 18px 0 0;
-     }
-
-     .workspace-page__stats>div:last-child {
-          grid-column: 1 / -1;
      }
 
      .workspace-page__quick {
@@ -710,18 +681,6 @@ html.dark .workspace-shell .main-button-section {
           max-height: 100dvh;
           border: 0;
           border-radius: 0;
-     }
-
-     .workspace-shell__header {
-          padding: 12px 16px;
-     }
-
-     .workspace-shell__header h2 {
-          font-size: 20px;
-     }
-
-     .workspace-shell__header p {
-          max-width: 35ch;
      }
 
      .workspace-page__drawer-body {
@@ -1009,8 +968,9 @@ html.dark body :is(app-wallet-generate, app-wallet-derive-seed) button.encryptio
 }
 
 .workspace-shell .transaction-form-redesign__intro {
+     position: relative;
      margin-bottom: 16px;
-     padding: 20px;
+     padding: 20px 66px 20px 20px;
      border: 1px solid var(--builder-border);
      border-radius: var(--builder-radius-lg);
      background: linear-gradient(135deg, var(--builder-accent-soft), var(--builder-surface));

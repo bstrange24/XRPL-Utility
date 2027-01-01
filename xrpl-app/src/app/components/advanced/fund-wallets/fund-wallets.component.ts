@@ -7,11 +7,14 @@ import { toSignal } from '@angular/core/rxjs-interop';
 import { ThemeService } from '../../../services/utils/theme/theme.service';
 import { StorageService } from '../../../services/shared/local-storage/storage.service';
 import { NetworkService } from '../../../services/utils/network/network-service';
+import { WorkspaceSelectComponent, WorkspaceSelectOption } from '../../shared/ui-components/workspace-select/workspace-select.component';
+import { WalletDataService } from '../../../services/wallets/refresh-wallet/refresh-wallets.service';
+import { XrplService } from '../../../services/xrpl-services/xrpl.service';
 
 @Component({
      selector: 'app-fund-wallets',
      standalone: true,
-     imports: [CommonModule, FormsModule, NgIconComponent],
+     imports: [CommonModule, FormsModule, NgIconComponent, WorkspaceSelectComponent],
      templateUrl: './fund-wallets.component.html',
      styleUrl: './fund-wallets.component.css',
      changeDetection: ChangeDetectionStrategy.OnPush,
@@ -20,12 +23,20 @@ export class FundWalletsComponent {
      private readonly themeService = inject(ThemeService);
      private readonly storageService = inject(StorageService);
      private readonly networkService = inject(NetworkService);
+     private readonly walletDataService = inject(WalletDataService);
+     private readonly xrplService = inject(XrplService);
      readonly isDark = toSignal(this.themeService.darkMode$, { initialValue: false });
 
      network = 'wss://s.devnet.rippletest.net:51233';
      networkPreset = 'devnet';
      customNetwork = '';
      customNetworks: string[] = [];
+     readonly networkOptions = (): WorkspaceSelectOption[] => [
+          { id: 'devnet', display: 'Devnet - wss://s.devnet.rippletest.net:51233' },
+          { id: 'testnet', display: 'Testnet - wss://s.altnet.rippletest.net:51233' },
+          ...this.customNetworks.map(network => ({ id: network, display: network })),
+          { id: 'custom', display: 'Add custom network...' },
+     ];
      numberOfWallets = 5;
      recWallets = '';
      private readonly recipientRevision = signal(0);
@@ -305,6 +316,8 @@ export class FundWalletsComponent {
                return;
           }
 
+          const recipientAddresses = [...this.recipients];
+          let completedSuccessfully = false;
           this.running.set(true);
           try {
                const response = await fetch('/api/advance/fund-wallets/stream', {
@@ -335,18 +348,26 @@ export class FundWalletsComponent {
                          const block = buffer.slice(0, separator);
                          buffer = buffer.slice(separator + 2);
                          const line = block.split('\n').find(item => item.startsWith('data: '));
-                         if (line) this.processEvent(line.slice(6));
+                         if (line && this.processEvent(line.slice(6))) completedSuccessfully = true;
                          separator = buffer.indexOf('\n\n');
                     }
                }
           } catch (err: unknown) {
                this.error.set(this.getErrorMessage(err));
           } finally {
+               if (completedSuccessfully && recipientAddresses.length) {
+                    try {
+                         const client = await this.xrplService.getClient();
+                         await this.walletDataService.refreshWallets(client, recipientAddresses);
+                    } catch (err: unknown) {
+                         this.error.set(`Funding completed, but the selected wallets could not be refreshed: ${this.getErrorMessage(err)}`);
+                    }
+               }
                this.running.set(false);
           }
      }
 
-     private processEvent(json: string): void {
+     private processEvent(json: string): boolean {
           try {
                const event = JSON.parse(json) as { type: 'stdout' | 'stderr' | 'error' | 'done'; data?: string; exitCode?: number };
                if (event.type === 'stdout' || event.type === 'stderr') {
@@ -354,11 +375,12 @@ export class FundWalletsComponent {
                } else if (event.type === 'error') {
                     this.error.set(event.data || 'The fund wallet script failed.');
                } else if (event.type === 'done') {
+                    const completed = event.exitCode === 0;
                     if (event.exitCode !== 0) {
                          this.error.set(event.exitCode === null ? 'The script stopped unexpectedly before it completed.' : `Script exited with code ${event.exitCode}.`);
                     }
                     this.selectedRecipientWallet = '';
-                    this.setRecipients([]);
+                    if (completed) return true;
                }
                queueMicrotask(() => {
                     const element = this.fundOutput?.nativeElement;
@@ -367,6 +389,7 @@ export class FundWalletsComponent {
           } catch {
                // Ignore incomplete or malformed stream frames.
           }
+          return false;
      }
 
      private getErrorMessage(err: unknown): string {

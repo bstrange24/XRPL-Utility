@@ -6,29 +6,18 @@
                <p>Create funded test wallets and deliver them to the selected recipients.</p>
           </div>
      </div>
-     <div class="workspace-page__stats">
-          <div><span>Network</span><strong class="workspace-page__small">{{ networkPreset }}</strong></div>
-          <div><span>Wallets per Recipient</span><strong>{{ numberOfWallets }}</strong></div>
-          <div><span>Recipients</span><strong>{{ recipients.length }}</strong></div>
-     </div>
-
      <div class="card-stack card-stack--flush card-stack--divided">
-          <div class="workspace-page__section-heading"><h2>Funding configuration</h2><span>Network, wallet count, concurrency, and recipient addresses</span></div>
+          <div class="workspace-page__section-heading">
+               <h2>Funding configuration</h2>
+               <span>Network, wallet count, concurrency, and recipient addresses</span>
+          </div>
           <section class="workspace-page__surface fund-wallets-page card-section card-section--divided stack">
                <fieldset class="fund-wallets-fieldset" [disabled]="running()">
                     <div class="fund-wallets-grid">
                          <!-- Row 1: Network + custom URL -->
                          <div class="fund-wallets-field fund-wallets-field--full field-stack">
                               <label for="fund-network">Network (-network)</label>
-                              <select id="fund-network" [ngModel]="networkPreset" (ngModelChange)="onNetworkPresetChange($event)">
-                                   <option value="devnet">Devnet - wss://s.devnet.rippletest.net:51233</option>
-                                   <option value="testnet">Testnet - wss://s.altnet.rippletest.net:51233</option>
-                                   <!-- <option value="mainnet">Mainnet - wss://s1.ripple.com</option> -->
-                                   @for (custom of customNetworks; track custom) {
-                                   <option [value]="custom">{{ custom }}</option>
-                                   }
-                                   <option value="custom">Add custom network...</option>
-                              </select>
+                              <app-workspace-select controlId="fund-network" [options]="networkOptions()" [value]="networkPreset" ariaLabel="Network" (valueChange)="onNetworkPresetChange($event)" />
                          </div>
 
                          @if (networkPreset === 'custom') {

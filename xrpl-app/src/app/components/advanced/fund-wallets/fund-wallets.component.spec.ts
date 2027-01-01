@@ -3,11 +3,16 @@ import { signal } from '@angular/core';
 import { provideNoopAnimations } from '@angular/platform-browser/animations';
 import { FundWalletsComponent } from './fund-wallets.component';
 import { WalletManagerService } from '../../../services/wallets/manager/wallet-manager.service';
+import { WalletDataService } from '../../../services/wallets/refresh-wallet/refresh-wallets.service';
+import { XrplService } from '../../../services/xrpl-services/xrpl.service';
+import { LUCIDE_ICONS, LucideIconProvider, icons } from 'lucide-angular';
 
 describe('FundWalletsComponent', () => {
      let fixture: ComponentFixture<FundWalletsComponent>;
      let component: FundWalletsComponent;
      let walletManager: any;
+     let walletDataService: { refreshWallets: jasmine.Spy };
+     let xrplService: { getClient: jasmine.Spy };
 
      const wallets = [
           { address: 'rWalletOne', classicAddress: 'rWalletOne', name: 'One' },
@@ -18,9 +23,11 @@ describe('FundWalletsComponent', () => {
      beforeEach(async () => {
           localStorage.clear();
           walletManager = { wallets: signal(wallets) };
+          walletDataService = { refreshWallets: jasmine.createSpy().and.resolveTo() };
+          xrplService = { getClient: jasmine.createSpy().and.resolveTo({}) };
           await TestBed.configureTestingModule({
                imports: [FundWalletsComponent],
-               providers: [provideNoopAnimations(), { provide: WalletManagerService, useValue: walletManager }],
+               providers: [provideNoopAnimations(), { provide: WalletManagerService, useValue: walletManager }, { provide: WalletDataService, useValue: walletDataService }, { provide: XrplService, useValue: xrplService }, { provide: LUCIDE_ICONS, useValue: new LucideIconProvider(icons), multi: true }],
           }).compileComponents();
 
           fixture = TestBed.createComponent(FundWalletsComponent);
@@ -169,7 +176,9 @@ describe('FundWalletsComponent', () => {
           expect(component.output()).toBe('hello warning');
           expect(component.error()).toBe('failed');
           expect(component.running()).toBeFalse();
-          expect(component.recWallets).toBe('');
+          expect(component.recWallets).toBe('rWalletOne');
+          expect(xrplService.getClient).toHaveBeenCalled();
+          expect(walletDataService.refreshWallets).toHaveBeenCalledWith({}, ['rWalletOne']);
           expect(window.fetch).toHaveBeenCalledWith('/api/advance/fund-wallets/stream', jasmine.objectContaining({ method: 'POST' }));
      });
 

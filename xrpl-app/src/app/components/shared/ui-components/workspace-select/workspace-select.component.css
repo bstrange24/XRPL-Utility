@@ -1,0 +1,111 @@
+:host {
+     display: block;
+     min-width: 0;
+     width: 100%;
+}
+
+.workspace-select {
+     position: relative;
+     min-width: 0;
+     width: 100%;
+}
+
+.workspace-select__trigger {
+     width: 100%;
+     height: 44px;
+     border: 1px solid var(--builder-border, var(--border-color));
+     border-radius: var(--radius-control, 10px);
+     display: flex;
+     align-items: center;
+     justify-content: space-between;
+     gap: 12px;
+     padding: 0 14px;
+     background: var(--builder-surface, var(--bg-primary));
+     color: var(--builder-text, var(--text-primary));
+     font-size: 0.875rem;
+     font-weight: 400 !important;
+     text-align: left;
+}
+
+.workspace-select__trigger:hover,
+.workspace-select__trigger:focus-visible {
+     border-color: #22c55e;
+     outline: none;
+     box-shadow: 0 0 0 3px color-mix(in srgb, #22c55e 20%, transparent);
+}
+
+.workspace-select__trigger span {
+     min-width: 0;
+     overflow: hidden;
+     text-overflow: ellipsis;
+     white-space: nowrap;
+}
+
+.workspace-select__menu {
+     position: absolute;
+     z-index: 80;
+     top: calc(100% + 4px);
+     left: 0;
+     width: 100%;
+     max-width: 100%;
+     max-height: 240px;
+     overflow-x: hidden;
+     overflow-y: auto;
+     padding: 4px;
+     border: 1px solid var(--builder-border, var(--border-color));
+     border-radius: var(--radius-control, 10px);
+     background: var(--builder-surface, var(--bg-primary));
+     box-shadow: 0 10px 24px rgba(15, 23, 42, 0.16);
+}
+
+.workspace-select__option {
+     width: 100%;
+     min-width: 0;
+     border: 0;
+     border-radius: 7px;
+     display: flex;
+     align-items: center;
+     justify-content: space-between;
+     gap: 10px;
+     padding: 9px 10px;
+     background: transparent;
+     color: var(--builder-text, var(--text-primary));
+     font-size: 0.875rem;
+     text-align: left;
+}
+
+.workspace-select__option:hover,
+.workspace-select__option:focus-visible,
+.workspace-select__option--selected {
+     background: color-mix(in srgb, #22c55e 14%, var(--builder-surface, var(--bg-primary)));
+     color: #15803d;
+     outline: none;
+}
+
+.workspace-select__option span {
+     min-width: 0;
+     overflow-wrap: anywhere;
+}
+
+:host-context(.dark) .workspace-select__trigger {
+     border-color: var(--dark-border);
+     background: var(--dark-surface);
+     color: var(--dark-text);
+}
+
+:host-context(.dark) .workspace-select__menu {
+     border-color: var(--dark-border);
+     background: var(--dark-surface);
+     box-shadow: 0 12px 28px rgba(0, 0, 0, 0.45);
+}
+
+:host-context(.dark) .workspace-select__option {
+     color: var(--dark-text);
+}
+
+:host-context(.dark) .workspace-select__option:hover,
+:host-context(.dark) .workspace-select__option:focus-visible,
+:host-context(.dark) .workspace-select__option--selected {
+     background: color-mix(in srgb, #22c55e 20%, var(--dark-surface));
+     color: #86efac;
+}

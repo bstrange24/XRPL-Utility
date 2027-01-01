@@ -5,14 +5,7 @@
                <h1>Loan workspace</h1>
                <p>Explore your Loans and choose an operation to open the transaction workspace.</p>
           </div>
-          @if (isBrokerOwner()) {
-          <button type="button" class="workspace-page__primary" (click)="openLoanOperation('createLoan')" [disabled]="!hasWallets()" [attr.aria-description]="!hasWallets() ? 'Create or select a wallet first.' : null" [title]="!hasWallets() ? 'Create or select a wallet first.' : null"><lucide-icon name="plus" size="15"></lucide-icon> Create Loan</button>
-          }
-     </div>
-     <div class="workspace-page__stats">
-          <div><span>Discovered Loans</span><strong>{{ loanStoreService.existingLoans().length }}</strong></div>
-          <div><span>Selected Loan</span><strong class="workspace-page__small">{{ loanStoreService.selectedLoanId() || 'None selected' }}</strong></div>
-          <div><span>Current operation</span><strong class="workspace-page__small">{{ activeTab }}</strong></div>
+          @if (isBrokerOwner()) { }
      </div>
      <div class="workspace-page__section-heading">
           <h2>Available Loans</h2>
@@ -28,13 +21,11 @@
                <div class="workspace-page__actions">
                     @if (canPayLoanCard(loan)) {
                     <button type="button" (click)="openLoanOperation('payLoan', loan.index || loan.id)">Pay</button>
-                    }
-                    @if (canManageLoanCard(loan)) {
+                    } @if (canManageLoanCard(loan)) {
                     <button type="button" (click)="openLoanOperation('defaultLoan', loan.index || loan.id)">Default</button>
                     <button type="button" (click)="openLoanOperation('impairLoan', loan.index || loan.id)">Impair</button>
                     <button type="button" (click)="openLoanOperation('unimpairLoan', loan.index || loan.id)">Unimpair</button>
-                    }
-                    @if (canDeleteLoanCard(loan)) {
+                    } @if (canDeleteLoanCard(loan)) {
                     <button type="button" (click)="openLoanOperation('deleteLoan', loan.index || loan.id)">Delete</button>
                     }
                </div>
@@ -49,16 +40,16 @@
      </div>
      } @else {
      <div class="workspace-page__empty" [class.workspace-no-wallet]="!hasWallets()">
-          @if (!hasWallets()) { <strong>No wallet configured.</strong><p>Create or select a wallet before continuing.</p> } @else {
-<strong>No Loans found for the current account.</strong>
+          @if (!hasWallets()) { <strong>No wallets configured.</strong>
+          <p>Generate a new wallet or derive one from an existing secret.</p>
+          <a href="/wallet-configurator" data-open-wallet-generator><lucide-icon name="plus" size="15"></lucide-icon> Generate a Wallet</a> } @else {
+          <strong>No Loans found for the current account.</strong>
           @if (isBrokerOwner()) {
           <p>No Loans have been issued by a Loan Broker owned by this account, and this account has not borrowed a Loan.</p>
           <button type="button" (click)="openLoanOperation('createLoan')">Create a Loan</button>
           } @else {
           <p>This account is not the borrower of a Loan and does not own a Loan Broker.</p>
-          }
-     
-          }
+          } }
      </div>
      }
      <div class="workspace-page__section-heading">
@@ -68,19 +59,15 @@
      <div class="workspace-page__quick">
           @if (isBrokerOwner()) {
           <button type="button" (click)="openLoanOperation('createLoan')" [disabled]="!hasWallets()" [attr.aria-description]="!hasWallets() ? 'Create or select a wallet first.' : null" [title]="!hasWallets() ? 'Create or select a wallet first.' : null"><strong>Create</strong><small>Start a new Loan</small></button>
-          }
-          @if (canPayAnyLoan()) {
+          } @if (canPayAnyLoan()) {
           <button type="button" (click)="openLoanOperation('payLoan')" [disabled]="!hasWallets()" [attr.aria-description]="!hasWallets() ? 'Create or select a wallet first.' : null" [title]="!hasWallets() ? 'Create or select a wallet first.' : null"><strong>Pay</strong><small>Make a payment</small></button>
-          }
-          @if (isBrokerOwner()) {
+          } @if (isBrokerOwner()) {
           <button type="button" (click)="openLoanOperation('defaultLoan')" [disabled]="!hasWallets()" [attr.aria-description]="!hasWallets() ? 'Create or select a wallet first.' : null" [title]="!hasWallets() ? 'Create or select a wallet first.' : null"><strong>Default</strong><small>Mark as defaulted</small></button>
           <button type="button" (click)="openLoanOperation('impairLoan')" [disabled]="!hasWallets()" [attr.aria-description]="!hasWallets() ? 'Create or select a wallet first.' : null" [title]="!hasWallets() ? 'Create or select a wallet first.' : null"><strong>Impair</strong><small>Pause normal treatment</small></button>
           <button type="button" (click)="openLoanOperation('unimpairLoan')" [disabled]="!hasWallets()" [attr.aria-description]="!hasWallets() ? 'Create or select a wallet first.' : null" [title]="!hasWallets() ? 'Create or select a wallet first.' : null"><strong>Unimpair</strong><small>Restore Loan status</small></button>
-          }
-          @if (canDeleteAnyLoan()) {
+          } @if (canDeleteAnyLoan()) {
           <button type="button" (click)="openLoanOperation('deleteLoan')" [disabled]="!hasWallets()" [attr.aria-description]="!hasWallets() ? 'Create or select a wallet first.' : null" [title]="!hasWallets() ? 'Create or select a wallet first.' : null"><strong>Delete</strong><small>Close a Loan</small></button>
-          }
-          @if (hasWallets() && !isBrokerOwner() && !canPayAnyLoan() && !canDeleteAnyLoan()) {
+          } @if (hasWallets() && !isBrokerOwner() && !canPayAnyLoan() && !canDeleteAnyLoan()) {
           <p class="workspace-page__hint">No Loan actions are available for this wallet. Loan actions appear for the borrower or the Loan Broker owner.</p>
           }
      </div>
@@ -88,18 +75,6 @@
 @if (loanDrawerOpen()) {
 <div class="workspace-page__overlay" (click)="closeLoanDrawer()">
      <section class="workspace-page__drawer workspace-shell" [cdkTrapFocus]="!txUiService.transactionReviewActive()" [cdkTrapFocusAutoCapture]="true" role="dialog" aria-modal="true" aria-labelledby="loan-drawer-title" (click)="$event.stopPropagation()" (keydown.escape)="closeLoanDrawer()">
-          <header class="workspace-page__drawer-header workspace-shell__header">
-               <div>
-                    <span class="workspace-page__eyebrow">LENDING / LOAN TRANSACTION</span>
-                    <h2 id="loan-drawer-title">{{ operationTitle() }}</h2>
-                    <p>Configure the transaction, then review it before submission.</p>
-                    <div class="workspace-shell__mobile-summary" aria-label="Transaction summary">
-                         <span>{{ operationTitle() }}</span>
-                         <span [class.workspace-shell__status--ready]="canPerformAction()">{{ canPerformAction() ? 'Ready to review' : 'Complete required fields' }}</span>
-                    </div>
-               </div>
-               <button type="button" class="workspace-page__drawer-close" cdkFocusInitial (click)="closeLoanDrawer()" [disabled]="!isIdle() || txUiService.transactionReviewActive()" aria-label="Close transaction workspace"><lucide-icon name="x" size="18" aria-hidden="true" /></button>
-          </header>
           <div class="workspace-page__drawer-body">
                <div class="workspace-shell__columns">
                     <div class="workspace-shell__form-column">
@@ -112,8 +87,9 @@
                                    <form #theForm="ngForm">
                                         <div class="transaction-form-redesign">
                                              <header class="transaction-form-redesign__intro">
+                                                  <button type="button" class="workspace-page__drawer-close" cdkFocusInitial (click)="closeLoanDrawer()" [disabled]="!isIdle() || txUiService.transactionReviewActive()" aria-label="Close transaction workspace"><lucide-icon name="x" size="18" aria-hidden="true" /></button>
                                                   <span class="transaction-form-redesign__eyebrow">LOAN / {{ operationTitle() | uppercase }}</span>
-                                                  <h3>{{ operationTitle() }}</h3>
+                                                  <h3 id="loan-drawer-title">{{ operationTitle() }}</h3>
                                                   <p>{{ operationDescription() }}</p>
                                              </header>
                                              <div class="transaction-form-redesign__stack">
@@ -188,8 +164,7 @@
                                         </div>
                                         @if (executionTime()) {
                                         <app-execution-time-display [time]="executionTime()"></app-execution-time-display>
-                                        }
-                                        @if (txUiService.txSignal().length > 0 || txUiService.txResultSignal().length > 0) {
+                                        } @if (txUiService.txSignal().length > 0 || txUiService.txResultSignal().length > 0) {
                                         <app-transaction-preview></app-transaction-preview>
                                         }
                                    </form>
@@ -197,17 +172,38 @@
                          </div>
                     </div>
                     <aside class="workspace-shell__context" aria-label="Transaction context">
-                         <div class="workspace-shell__context-heading"><span>TRANSACTION CONTEXT</span><h3>Before you submit</h3></div>
+                         <div class="workspace-shell__context-heading">
+                              <span>TRANSACTION CONTEXT</span>
+                              <h3>Before you submit</h3>
+                         </div>
                          <dl class="workspace-shell__facts">
-                              <div><dt>Operation</dt><dd>{{ operationTitle() }}</dd></div>
-                              <div><dt>Source account</dt><dd class="workspace-shell__mono">{{ walletsUtilService.getDisplayAddress(currentAddress()) || 'No wallet selected' }}</dd></div>
+                              <div>
+                                   <dt>Operation</dt>
+                                   <dd>{{ operationTitle() }}</dd>
+                              </div>
+                              <div>
+                                   <dt>Source account</dt>
+                                   <dd class="workspace-shell__mono">{{ walletsUtilService.getDisplayAddress(currentAddress()) || 'No wallet selected' }}</dd>
+                              </div>
                               @if (activeTab !== 'createLoan') {
-                              <div><dt>Selected Loan</dt><dd class="workspace-shell__mono">{{ loanStoreService.selectedLoanId() || 'Select a Loan in the form' }}</dd></div>
+                              <div>
+                                   <dt>Selected Loan</dt>
+                                   <dd class="workspace-shell__mono">{{ loanStoreService.selectedLoanId() || 'Select a Loan in the form' }}</dd>
+                              </div>
                               }
-                              <div><dt>Form status</dt><dd><span class="workspace-shell__status" [class.workspace-shell__status--ready]="canPerformAction()">{{ canPerformAction() ? 'Ready to review' : 'Complete required fields' }}</span></dd></div>
+                              <div>
+                                   <dt>Form status</dt>
+                                   <dd><span class="workspace-shell__status" [class.workspace-shell__status--ready]="canPerformAction()">{{ canPerformAction() ? 'Ready to review' : 'Complete required fields' }}</span></dd>
+                              </div>
                          </dl>
-                         <div class="workspace-shell__guidance"><strong>Review comes next</strong><p>The existing transaction-review dialog will confirm your values before signing and submission.</p></div>
-                         <div class="workspace-shell__guidance workspace-shell__guidance--caution"><strong>Check before continuing</strong><p>Verify your wallet, Loan identifier, payment amounts, and any advanced options.</p></div>
+                         <div class="workspace-shell__guidance">
+                              <strong>Review comes next</strong>
+                              <p>The existing transaction-review dialog will confirm your values before signing and submission.</p>
+                         </div>
+                         <div class="workspace-shell__guidance workspace-shell__guidance--caution">
+                              <strong>Check before continuing</strong>
+                              <p>Verify your wallet, Loan identifier, payment amounts, and any advanced options.</p>
+                         </div>
                     </aside>
                </div>
           </div>

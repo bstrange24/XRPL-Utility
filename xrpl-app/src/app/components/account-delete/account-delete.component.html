@@ -6,19 +6,13 @@
                <h1>Delete Account workspace</h1>
                <p>Review deletion blockers, transfer the remaining XRP, and permanently remove the selected account.</p>
           </div>
-          <button type="button" class="workspace-page__primary btn-red" (click)="openDeleteAccountOperation()" [disabled]="!hasWallets()" [attr.aria-description]="!hasWallets() ? 'Create or select a wallet first.' : null" [title]="!hasWallets() ? 'Create or select a wallet first.' : null">Delete Account</button>
-     </div>
-     <div class="workspace-page__stats">
-          <div><span>Source Wallet</span><strong class="workspace-page__small">{{ currentWallet().name || 'No wallet selected' }}</strong></div>
-          <div><span>Deletion Blockers</span><strong>{{ deleteAccountViewModelService.deleteBlockers().length }}</strong></div>
-          <div><span>Current operation</span><strong class="workspace-page__small">Delete Account</strong></div>
      </div>
      <div class="workspace-page__section-heading">
           <h2>Account deletion</h2>
           <span>Permanent XRPL ledger action</span>
      </div>
      <div class="workspace-page__empty" [class.workspace-no-wallet]="!hasWallets()">
-          @if (!hasWallets()) { <strong>No wallet configured.</strong><p>Create or select a wallet before continuing.</p> } @else {
+          @if (!hasWallets()) { <strong>No wallets configured.</strong><p>Generate a new wallet or derive one from an existing secret.</p><a href="/wallet-configurator" data-open-wallet-generator><lucide-icon name="plus" size="15"></lucide-icon> Generate a Wallet</a> } @else {
 <strong>Review this action carefully.</strong>
           <p>Account deletion is permanent. The app checks ledger blockers, destination status, fees, and reserve conditions before submission.</p>
           <button type="button" (click)="openDeleteAccountOperation()">Open Delete Account</button>
@@ -36,15 +30,6 @@
 @if (deleteDrawerOpen()) {
 <div class="workspace-page__overlay" (click)="closeDeleteDrawer()">
      <section class="workspace-page__drawer workspace-shell" [cdkTrapFocus]="!txUiService.transactionReviewActive()" [cdkTrapFocusAutoCapture]="true" role="dialog" aria-modal="true" aria-labelledby="delete-account-drawer-title" (click)="$event.stopPropagation()" (keydown.escape)="closeDeleteDrawer()">
-          <header class="workspace-page__drawer-header workspace-shell__header">
-               <div>
-                    <span class="workspace-page__eyebrow">ACCOUNTS / ACCOUNT DELETION</span>
-                    <h2 id="delete-account-drawer-title">Delete Account</h2>
-                    <p>Resolve blockers and transfer the remaining XRP before submission.</p>
-                    <div class="workspace-shell__mobile-summary" aria-label="Transaction summary"><span>Delete Account</span><span [class.workspace-shell__status--ready]="canDeleteWallet()">{{ canDeleteWallet() ? 'Ready to review' : 'Complete required fields' }}</span></div>
-               </div>
-               <button type="button" class="workspace-page__drawer-close" cdkFocusInitial (click)="closeDeleteDrawer()" [disabled]="!isIdle() || txUiService.transactionReviewActive()" aria-label="Close transaction workspace"><lucide-icon name="x" size="18" aria-hidden="true" /></button>
-          </header>
           <div class="workspace-page__drawer-body">
                <div class="workspace-shell__columns">
                     <div class="workspace-shell__form-column">
@@ -54,8 +39,9 @@
                                    <form #theForm="ngForm">
                                         <div class="transaction-form-redesign">
                                              <header class="transaction-form-redesign__intro">
+                                             <button type="button" class="workspace-page__drawer-close" cdkFocusInitial (click)="closeDeleteDrawer()" [disabled]="!isIdle() || txUiService.transactionReviewActive()" aria-label="Close transaction workspace"><lucide-icon name="x" size="18" aria-hidden="true" /></button>
                                                   <span class="transaction-form-redesign__eyebrow">ACCOUNT / DELETE ACCOUNT</span>
-                                                  <h3>Delete Account</h3>
+                                                  <h3 id="delete-account-drawer-title">Delete Account</h3>
                                                   <p>Permanently remove the selected XRPL account after transferring its remaining XRP balance.</p>
                                              </header>
                                              <div class="transaction-form-redesign__section">

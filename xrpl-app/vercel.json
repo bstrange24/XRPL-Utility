@@ -16,6 +16,10 @@
                "destination": "/api/advance/create-liquidity/stream"
           },
           {
+               "source": "/api/loan/sign-counterparty",
+               "destination": "/api/loan/sign-counterparty"
+          },
+          {
                "source": "/api/(.*)",
                "destination": "/api/$1"
           },

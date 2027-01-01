@@ -1,5 +1,5 @@
 <!-- Combobox Container -->
-<div class="combobox-container relative w-full">
+<div class="combobox-container relative w-full" [class.workspace-trigger-dropdown]="workspaceTriggerStyle()">
      <!-- Input -->
      <div class="relative">
           <!-- <input #inputEl type="text" [value]="displayValue()" (focus)="open()" (input)="onInput($event)" (blur)="onBlur()" (keydown)="onKeydown($event)" [placeholder]="placeholder()" [class]="inputClasses()" autocomplete="off" [disabled]="isDisabled()" /> -->
@@ -16,6 +16,7 @@
                [class]="inputClasses()"
                [class.pr-32]="chipMode() && value()"
                [class.border-red-500]="isDropdownInvalid()"
+               [class.workspace-trigger-style]="workspaceTriggerStyle()"
                [attr.style]="isDropdownInvalid() ? 'border: 1px solid var(--dropdown-invalid-border, #ef4444) !important;' : null"
                autocomplete="off"
                name="xrpl-wallet-selector"

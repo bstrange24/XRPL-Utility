@@ -76,12 +76,16 @@ export class SelectSearchDropdownComponent implements AfterViewInit, OnDestroy {
      validateXrpAddress = input<boolean>(false);
      customValidation = input<(value: string) => boolean>(() => true);
      customValidationMessage = input<string>('Invalid value');
+     allowCustomValue = input(false);
+     workspaceTriggerStyle = input(false);
+     emitSearchQueryOnSelectClose = input(true);
      validateOn = input<'blur' | 'submit' | 'realtime'>('blur');
      validateNow = input<boolean>(false);
      showSecondaryInInput = input<boolean>(true);
      placeholder = input<string>('Search...');
      emptyMessage = input<string>('No items found');
      showShortAddress = input<boolean>(true);
+     showIdInInput = input(false);
      disabled = input<boolean>(false);
      disableCurrencySelection = input<boolean>(false);
      disableCurrentAccount = input<boolean>(true);
@@ -238,6 +242,10 @@ export class SelectSearchDropdownComponent implements AfterViewInit, OnDestroy {
                return false;
           }
 
+          if (this.allowCustomValue()) {
+               return true;
+          }
+
           // Non-address dropdowns must match an available item.
           if (!this.validateXrpAddress() && !this.validateCurrencyCode()) {
                if (!this.isDropdownValid()) {
@@ -349,6 +357,8 @@ export class SelectSearchDropdownComponent implements AfterViewInit, OnDestroy {
                return this.isXrpAddressValid();
           }
 
+          if (this.allowCustomValue()) return true;
+
           if (this.value()) return true;
 
           const normalized = value.toLowerCase();
@@ -375,6 +385,8 @@ export class SelectSearchDropdownComponent implements AfterViewInit, OnDestroy {
 
           const sel = this.value();
           if (!sel) return '';
+
+          if (this.showIdInInput()) return sel.id;
 
           if (this.chipMode()) {
                return sel.display;
@@ -631,7 +643,7 @@ export class SelectSearchDropdownComponent implements AfterViewInit, OnDestroy {
 
           this.inputEl.nativeElement.blur();
 
-          this.close();
+          this.close(!this.emitSearchQueryOnSelectClose());
      }
 
      onBlur() {
