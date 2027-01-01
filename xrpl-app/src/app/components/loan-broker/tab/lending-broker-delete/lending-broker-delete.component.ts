@@ -319,16 +319,16 @@ export class LendingBrokerDeleteComponent {
           }
 
           // Confirmation fields are rendered only after obligations pass.
-          const confirmationSectionVisible = this.loanBrokerStoreService.selectedBrokerId() && this.brokerDeletionCheckedId() === this.loanBrokerStoreService.selectedBrokerId() && !this.brokerDeletionCheckLoading() && !this.brokerDeletionCheckError() && this.brokerDeletionObligations().length === 0;
+          // const confirmationSectionVisible = this.loanBrokerStoreService.selectedBrokerId() && this.brokerDeletionCheckedId() === this.loanBrokerStoreService.selectedBrokerId() && !this.brokerDeletionCheckLoading() && !this.brokerDeletionCheckError() && this.brokerDeletionObligations().length === 0;
 
-          if (confirmationSectionVisible) {
-               if (!this.confirmationChecked()) {
-                    errors.push('Please confirm that you understand this action is permanent.');
-               }
-               if (!this.confirmationBrokerIdChecked()) {
-                    errors.push('Please confirm the Loan Broker you want to delete.');
-               }
-          }
+          // if (confirmationSectionVisible) {
+          //      if (!this.confirmationChecked()) {
+          //           errors.push('Please confirm that you understand this action is permanent.');
+          //      }
+          //      if (!this.confirmationBrokerIdChecked()) {
+          //           errors.push('Please confirm the Loan Broker you want to delete.');
+          //      }
+          // }
 
           return errors;
      });

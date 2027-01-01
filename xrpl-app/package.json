@@ -5,7 +5,7 @@
           "ng": "ng",
           "start": "concurrently \"ng serve\" \"node proxy-server.js\"",
           "build": "npm run typecheck:create-liquidity && ng build",
-          "typecheck:create-liquidity": "tsc --noEmit --strict --noPropertyAccessFromIndexSignature --allowImportingTsExtensions --allowJs false --esModuleInterop true --moduleResolution bundler --target ES2022 --module ES2022 api/advance/create_liquidity.ts api/advance/createLiquidity.ts api/advance/create-liquidity/stream.ts",
+          "typecheck:create-liquidity": "tsc --noEmit --strict --noPropertyAccessFromIndexSignature --allowImportingTsExtensions --allowJs false --esModuleInterop true --moduleResolution bundler --target ES2022 --module ES2022 api/advance/create_liquidity.ts api/advance/create-liquidity/stream.ts",
           "watch": "ng build --watch --configuration development",
           "test": "ng test",
           "test:account-configurator": "ng run xrpl-app:test-account-configurator",

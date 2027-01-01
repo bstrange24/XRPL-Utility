@@ -194,7 +194,9 @@ export class LoanDeleteComponent {
      }
 
      private ceilLedgerUnitsToWhole(raw: string): bigint | null {
-          const match = String(raw).trim().match(/^(\d+)(?:\.(\d*))?$/);
+          const match = String(raw)
+               .trim()
+               .match(/^(\d+)(?:\.(\d*))?$/);
           if (!match) return null;
           let whole = BigInt(match[1]);
           if (/[^0]/.test(match[2] ?? '')) whole += 1n;
@@ -317,9 +319,9 @@ export class LoanDeleteComponent {
           }
 
           // Confirmation
-          if (this.loanStoreService.selectedLoanId() && !this.isLoanAlreadyClosed() && !this.confirmationChecked()) {
-               errors.push('Please confirm that you understand this action is permanent.');
-          }
+          // if (this.loanStoreService.selectedLoanId() && !this.isLoanAlreadyClosed() && !this.confirmationChecked()) {
+          //      errors.push('Please confirm that you understand this action is permanent.');
+          // }
 
           return errors;
      });
