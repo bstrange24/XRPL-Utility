@@ -156,9 +156,9 @@ describe('CurrencyFormSectionComponent', () => {
                expect(component.limitLabel).toBe('Current Trustline Limit');
           });
 
-          it('should return "Current Trustline Limit" for removeTrustline', () => {
+          it('should return "Current Trustline Balance" for removeTrustline', () => {
                component.activeTab = 'removeTrustline';
-              expect(component.limitLabel).toBe('Current Trustline Limit');
+               expect(component.limitLabel).toBe('Current Trustline Balance');
           });
 
           it('should return "Token Amount" for issueCurrency', () => {
@@ -406,6 +406,21 @@ describe('CurrencyFormSectionComponent', () => {
                component.clearAmount();
                expect(component.amountValue()).toBeNull();
                expect(component.isAmountTouched()).toBeFalse();
+          });
+
+          it('normalizes a string zero balance for remove-trustline', () => {
+               component.activeTab = 'removeTrustline';
+               component.amount = '0';
+               component.ngOnChanges({
+                    amount: {
+                         previousValue: null,
+                         currentValue: '0',
+                         firstChange: false,
+                         isFirstChange: () => false,
+                    },
+               });
+               expect(component.amountValue()).toBe(0);
+               expect(component.isAmountValid()).toBeTrue();
           });
 
           it('covers remove-trustline and clawback validation branches', () => {

@@ -41,6 +41,7 @@ describe('CheckUtilService', () => {
      const mockUtils = {
           normalizeCurrencyCode: jasmine.createSpy('normalizeCurrencyCode').and.callFake((c: string) => c),
           formatIOUXrpAmountOutstanding: jasmine.createSpy('formatIOUXrpAmountOutstanding').and.returnValue('1 XRP'),
+          convertXRPLTime: jasmine.createSpy('convertXRPLTime').and.returnValue('Jan 1, 2027 12:00 PM'),
           encodeIfNeeded: jasmine.createSpy('encodeIfNeeded').and.callFake((v: string) => v),
           logObjects: jasmine.createSpy('logObjects'),
      };
@@ -265,12 +266,56 @@ describe('CheckUtilService', () => {
                expect(items[0].display).toContain('←');
           });
 
+          it('should include an expiration detail for a cashable check with expiration', () => {
+               const checks = signal([{ id: 'IDX1', sender: 'rSENDER123456', sendMax: '1000000', destination: 'rDEST', expiration: 123456, isExpired: false }]);
+               const mode = signal<'cashCheck' | 'cancelCheck' | 'createCheck'>('cashCheck');
+               const items = service.mapCheckItems(checks, mode, () => '1 XRP')();
+
+               expect(items[0].detailFields).toContain({
+                    label: 'Expiration',
+                    value: 'Jan 1, 2027 12:00 PM',
+                    expired: false,
+               });
+          });
+
           it('should map cancellable checks with → arrow', () => {
                const checks = signal([{ id: 'IDX2', destination: 'rDEST7890', sender: undefined, sendMax: '500000' }]);
                const mode = signal<'cashCheck' | 'cancelCheck' | 'createCheck'>('cancelCheck');
                const result = service.mapCheckItems(checks, mode, () => '0.5 XRP');
                const items = result();
                expect(items[0].display).toContain('→');
+          });
+
+          it('should include an expiration detail for a cancellable check with expiration', () => {
+               const checks = signal([{ id: 'IDX2', destination: 'rDEST7890', sender: 'rSENDER', sendMax: '500000', expiration: 123456, isExpired: true }]);
+               const mode = signal<'cashCheck' | 'cancelCheck' | 'createCheck'>('cancelCheck');
+               const items = service.mapCheckItems(checks, mode, () => '0.5 XRP')();
+
+               expect(items[0].detailFields).toContain({
+                    label: 'Expiration',
+                    value: 'Jan 1, 2027 12:00 PM',
+                    expired: true,
+               });
+          });
+
+          it('should include an expiration detail in create mode when a check item is used', () => {
+               const checks = signal([{ id: 'IDX4', destination: 'rDEST7890', sender: 'rSENDER', sendMax: '500000', expiration: 123456, isExpired: false }]);
+               const mode = signal<'cashCheck' | 'cancelCheck' | 'createCheck'>('createCheck');
+               const items = service.mapCheckItems(checks, mode, () => '0.5 XRP')();
+
+               expect(items[0].detailFields).toContain({
+                    label: 'Expiration',
+                    value: 'Jan 1, 2027 12:00 PM',
+                    expired: false,
+               });
+          });
+
+          it('should omit expiration detail when the check has no expiration', () => {
+               const checks = signal([{ id: 'IDX3', destination: 'rDEST7890', sender: 'rSENDER', sendMax: '500000' }]);
+               const mode = signal<'cashCheck' | 'cancelCheck' | 'createCheck'>('cancelCheck');
+               const items = service.mapCheckItems(checks, mode, () => '0.5 XRP')();
+
+               expect(items[0].detailFields?.some(field => field.label === 'Expiration')).toBeFalse();
           });
      });
 });

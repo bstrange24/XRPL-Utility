@@ -55,7 +55,28 @@ import { NgIcon } from '@ng-icons/core';
 @Component({
      selector: 'app-account',
      standalone: true,
-     imports: [A11yModule, CommonModule, FormsModule, LucideAngularModule, NgIcon, ButtonTooltipComponent, OverlayModule, TransactionPreviewComponent, TransactionOptionsComponent, TransactionOptionsSectionComponent, FieldHelperComponent, ExecutionTimeDisplayComponent, PaymentChannelCreateComponent, PaymentChannelFundComponent, PaymentChannelRenewComponent, PaymentChannelClaimComponent, PaymentChannelCloseComponent, PaymentChannelFlagsComponent, WarningMessageComponent, ValidationErrorsComponent],
+     imports: [
+          A11yModule,
+          CommonModule,
+          FormsModule,
+          LucideAngularModule,
+          NgIcon,
+          ButtonTooltipComponent,
+          OverlayModule,
+          TransactionPreviewComponent,
+          TransactionOptionsComponent,
+          TransactionOptionsSectionComponent,
+          FieldHelperComponent,
+          ExecutionTimeDisplayComponent,
+          PaymentChannelCreateComponent,
+          PaymentChannelFundComponent,
+          PaymentChannelRenewComponent,
+          PaymentChannelClaimComponent,
+          PaymentChannelCloseComponent,
+          PaymentChannelFlagsComponent,
+          WarningMessageComponent,
+          ValidationErrorsComponent,
+     ],
      templateUrl: './payment-channel.component.html',
      changeDetection: ChangeDetectionStrategy.OnPush,
 })
@@ -108,6 +129,24 @@ export class CreatePaymentChannelComponent extends WalletDestinationBase impleme
 
      private channelAmount(value: string | undefined): number {
           return Number(String(value ?? '').split(' ')[0]) || 0;
+     }
+
+     private closeChannelValidationError(channel: UnifiedPaymentChannel | null): string | null {
+          if (!channel || channel.isOwner || channel.isExpired) return null;
+
+          const remainingDrops = channel.remainingDrops;
+          const remaining = Number(remainingDrops && typeof remainingDrops !== 'string'
+               ? remainingDrops.toString()
+               : String(remainingDrops ?? '').replace(/[^0-9]/g, ''));
+          const remainingFromLabel = this.channelAmount(channel.remaining);
+
+          if ((remainingDrops !== undefined && remaining > 0) || (!remainingDrops && remainingFromLabel > 0)) {
+               const remainingLabel = remainingFromLabel > 0
+                    ? `${remainingFromLabel} XRP`
+                    : `${xrpl.dropsToXrp(String(remaining))} XRP`;
+               return `Cannot close channel with non-zero balance. ${remainingLabel} still available to claim.`;
+          }
+          return null;
      }
 
      readonly walletCreatedChannels = computed(() => this.paymentChannelStoreService.existingPaymentChannels() || []);
@@ -176,6 +215,11 @@ export class CreatePaymentChannelComponent extends WalletDestinationBase impleme
                }
           }
           if (tab === 'renewPaymentChannel' && channel?.isExpired) errors.push('This payment channel has expired and can no longer be renewed. It can only be closed.');
+         if (tab === 'closePaymentChannel') {
+              const selectedChannel = channel || this.paymentChannelViewModelService.selectedChannel?.();
+              const closeError = this.closeChannelValidationError(selectedChannel);
+              if (closeError) errors.push(closeError);
+         }
           return errors;
      }
 
@@ -317,14 +361,13 @@ export class CreatePaymentChannelComponent extends WalletDestinationBase impleme
                }
                case 'closePaymentChannel': {
                     const channel = this.paymentChannelViewModelService.selectedChannel();
-                    return hasChannelSelected && !!channel?.canClose;
+                    return hasChannelSelected && !!channel?.canClose && !this.closeChannelValidationError(channel);
                }
 
                default:
                     return false;
           }
      });
-
 
      protected override clearStaleAccountData(): void {
           this.paymentChannelStoreService.setField('walletPaymentChannelCount', 0);
@@ -516,15 +559,13 @@ export class CreatePaymentChannelComponent extends WalletDestinationBase impleme
                const remainingDrops = BigInt(channel?.remainingDrops?.toString() ?? '0');
 
                if (channel && remainingDrops > 0n && !channel.isExpired) {
-                    const explanation = channel.isOwner
-                         ? 'Closing it schedules the channel to close after its settle delay of ' + channel.settleDelay + ' seconds, so the destination can still claim. Any XRP still unclaimed when it closes returns to the channel creator.'
-                         : 'Closing it as the destination closes the channel immediately, and any unclaimed XRP returns to the channel creator.';
-                    const confirmed = await this.dialogService.confirm('This channel still has ' + channel.remaining + ' available. ' + explanation, 'Confirm Payment Channel Close');
+                    const explanation = channel.isOwner ? 'Closing it schedules the channel to close after its settle delay of ' + channel.settleDelay + ' seconds, so the destination can still claim. Any XRP still unclaimed when it closes returns to the channel creator.' : 'Closing it as the destination closes the channel immediately, and any unclaimed XRP returns to the channel creator.';
+                    // const confirmed = await this.dialogService.confirm('This channel still has ' + channel.remaining + ' available. ' + explanation, 'Confirm Payment Channel Close');
 
-                    if (!confirmed) {
-                         this.reportPageError('Payment channel close cancelled.');
-                         return;
-                    }
+                    // if (!confirmed) {
+                    //      this.reportPageError('Payment channel close cancelled.');
+                    //      return;
+                    // }
                }
           }
 
@@ -923,6 +964,11 @@ export class CreatePaymentChannelComponent extends WalletDestinationBase impleme
                     return this.paymentChannelViewModelService.selectedIsExpired() ? 'This payment channel has expired' : 'Please fill required fields';
                }
                if (tab === 'renewPaymentChannel' || tab === 'closePaymentChannel') {
+                    if (tab === 'closePaymentChannel') {
+                         const channel = this.paymentChannelViewModelService.selectedChannel();
+                         const closeError = this.closeChannelValidationError(channel);
+                         if (closeError) return closeError;
+                    }
                     return 'Please select a Payment Channel';
                }
                return 'Action not available';

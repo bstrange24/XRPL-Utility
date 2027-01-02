@@ -1,5 +1,21 @@
-.flag-selector-list {
+/* .flag-selector-list {
      border-top: 1px solid var(--border-color);
+} */
+
+:host .card-base {
+     margin: 0;
+     padding: 17px;
+     border: 1px solid var(--builder-border) !important;
+     border-radius: var(--builder-radius-md) !important;
+     background: var(--builder-surface) !important;
+     box-shadow: var(--builder-shadow-sm) !important;
+}
+
+:host-context(.dark) .card-base {
+     border: 1px solid var(--builder-border) !important;
+     background: #111827 !important;
+     background-color: #111827 !important;
+     box-shadow: var(--builder-shadow-sm) !important;
 }
 
 .flag-selector-card {

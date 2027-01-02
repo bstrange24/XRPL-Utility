@@ -200,7 +200,7 @@
                                    @for (field of inspectorReviewFields(); track field.label + field.value) {
                                    <div>
                                         <dt>{{ field.label }}</dt>
-                                        <dd>{{ field.value }}</dd>
+                                         <dd [class.review-permissions-value]="field.label === 'Permissions'">{{ field.value }}</dd>
                                    </div>
                                    }
                               </dl>
@@ -279,7 +279,7 @@
                               @for (field of transactionReviewFields(); track field.label + field.value) {
                               <div>
                                    <dt>{{ field.label }}</dt>
-                                   <dd>{{ field.value }}</dd>
+                                   <dd [class.review-permissions-value]="field.label === 'Permissions'">{{ field.value }}</dd>
                               </div>
                               } @if (transactionReviewExecutionTime()) {
                               <div>

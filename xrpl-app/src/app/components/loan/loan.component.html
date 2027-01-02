@@ -177,10 +177,10 @@
                               <h3>Before you submit</h3>
                          </div>
                          <dl class="workspace-shell__facts">
-                              <div>
+                              <!-- <div>
                                    <dt>Operation</dt>
                                    <dd>{{ operationTitle() }}</dd>
-                              </div>
+                              </div> -->
                               <div>
                                    <dt>Source account</dt>
                                    <dd class="workspace-shell__mono">{{ walletsUtilService.getDisplayAddress(currentAddress()) || 'No wallet selected' }}</dd>
@@ -196,6 +196,9 @@
                                    <dd><span class="workspace-shell__status" [class.workspace-shell__status--ready]="canPerformAction()">{{ canPerformAction() ? 'Ready to review' : 'Complete required fields' }}</span></dd>
                               </div>
                          </dl>
+
+                         <!-- <app-ledger-object-details kind="Vault" [selectedId]="vaultStoreService.selectedVaultId()" [source]="loanViewModelService.infoData()" /> -->
+
                          <div class="workspace-shell__guidance">
                               <strong>Review comes next</strong>
                               <p>The existing transaction-review dialog will confirm your values before signing and submission.</p>

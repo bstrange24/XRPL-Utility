@@ -29,7 +29,8 @@
      } @else {
      <div class="workspace-page__empty" [class.workspace-no-wallet]="!hasWallets()">
           @if (!hasWallets()) { <strong>No wallets configured.</strong>
-          <p>Generate a new wallet or derive one from an existing secret.</p><a href="/wallet-configurator" data-open-wallet-generator><lucide-icon name="plus" size="15"></lucide-icon> Generate a Wallet</a>
+          <p>Generate a new wallet or derive one from an existing secret.</p>
+          <a href="/wallet-configurator" data-open-wallet-generator><lucide-icon name="plus" size="15"></lucide-icon> Generate a Wallet</a>
           } @else {
           <strong>No Loan Brokers found for the current account.</strong>
           <p>Create a Loan Broker, or switch to an account with Loan Broker objects.</p>
@@ -70,7 +71,7 @@
                                    <form #theForm="ngForm">
                                         <div class="transaction-form-redesign">
                                              <header class="transaction-form-redesign__intro">
-                                             <button type="button" class="workspace-page__drawer-close" cdkFocusInitial (click)="closeBrokerDrawer()" [disabled]="!isIdle() || txUiService.transactionReviewActive()" aria-label="Close transaction workspace"><lucide-icon name="x" size="18" aria-hidden="true" /></button>
+                                                  <button type="button" class="workspace-page__drawer-close" cdkFocusInitial (click)="closeBrokerDrawer()" [disabled]="!isIdle() || txUiService.transactionReviewActive()" aria-label="Close transaction workspace"><lucide-icon name="x" size="18" aria-hidden="true" /></button>
                                                   <span class="transaction-form-redesign__eyebrow">LOAN BROKER / {{ operationTitle() | uppercase }}</span>
                                                   <h3 id="broker-drawer-title">{{ operationTitle() }}</h3>
                                                   <p>{{ operationDescription() }}</p>
@@ -144,10 +145,10 @@
                               <h3>Before you submit</h3>
                          </div>
                          <dl class="workspace-shell__facts">
-                              <div>
+                              <!-- <div>
                                    <dt>Operation</dt>
                                    <dd>{{ operationTitle() }}</dd>
-                              </div>
+                              </div> -->
                               <div>
                                    <dt>Source account</dt>
                                    <dd class="workspace-shell__mono">{{ walletsUtilService.getDisplayAddress(currentAddress()) || 'No wallet selected' }}</dd>
@@ -163,6 +164,9 @@
                                    <dd><span class="workspace-shell__status" [class.workspace-shell__status--ready]="canPerformAction()">{{ canPerformAction() ? 'Ready to review' : 'Complete required fields' }}</span></dd>
                               </div>
                          </dl>
+
+                         <!-- <app-ledger-object-details kind="LoanBroker" [selectedId]="loanBrokerStoreService.selectedBrokerId()" [source]="loanBrokerViewModelService.infoData()" /> -->
+
                          <div class="workspace-shell__guidance">
                               <strong>Review comes next</strong>
                               <p>The existing transaction-review dialog will confirm your values before signing and submission.</p>

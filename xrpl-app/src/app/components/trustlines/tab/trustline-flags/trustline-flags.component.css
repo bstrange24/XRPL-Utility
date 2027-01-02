@@ -1,6 +1,6 @@
-.flag-selector-list {
+/* .flag-selector-list {
      border-top: 1px solid var(--border-color);
-}
+} */
 
 :host .card-section.card-section--divided.stack,
 :host-context(.dark) .card-section.card-section--divided.stack {
@@ -36,19 +36,36 @@
 
 .trustline-remove-card {
      margin: 0;
-     padding: 0;
-     border: 0;
-     border-radius: 0;
-     background: transparent;
-     box-shadow: none;
+     padding: 17px;
+     border: 1px solid var(--builder-border) !important;
+     border-radius: var(--builder-radius-md) !important;
+     background: var(--builder-surface) !important;
+     box-shadow: var(--builder-shadow-sm) !important;
+     transition: none !important;
+}
+
+.trustline-set-card {
+     margin: 0;
+     padding: 17px;
+     border: 1px solid var(--builder-border) !important;
+     border-radius: var(--builder-radius-md) !important;
+     background: var(--builder-surface) !important;
+     box-shadow: var(--builder-shadow-sm) !important;
      transition: none !important;
 }
 
 :host-context(.dark) .trustline-remove-card {
-     border: 0;
-     background: transparent !important;
-     background-color: transparent !important;
-     box-shadow: none !important;
+     border: 1px solid var(--builder-border) !important;
+     background: #111827 !important;
+     background-color: #111827 !important;
+     box-shadow: var(--builder-shadow-sm) !important;
+}
+
+:host-context(.dark) .trustline-set-card {
+     border: 1px solid var(--builder-border) !important;
+     background: #111827 !important;
+     background-color: #111827 !important;
+     box-shadow: var(--builder-shadow-sm) !important;
 }
 
 .trustline-remove-card:hover,

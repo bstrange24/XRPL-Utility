@@ -7,17 +7,17 @@
                <p>Manage account flags, metadata, deposit authorization, multisigning, and regular keys for the active wallet.</p>
           </div>
      </div>
-     <!-- <div class="workspace-page__section-heading">
+     <div class="workspace-page__section-heading">
           <h2>Available Account Configuration</h2>
           <span>Actions apply to the active XRPL account</span>
-     </div> -->
+     </div>
      @if (!hasWallets()) {
      <div class="workspace-page__empty workspace-no-wallet">
           <strong>No wallets configured.</strong>
-          <p>Generate a new wallet or derive one from an existing secret.</p><a href="/wallet-configurator" data-open-wallet-generator><lucide-icon name="plus" size="15"></lucide-icon> Generate a Wallet</a>
+          <p>Generate a new wallet or derive one from an existing secret.</p>
+          <a href="/wallet-configurator" data-open-wallet-generator><lucide-icon name="plus" size="15"></lucide-icon> Generate a Wallet</a>
      </div>
-     }
-     <!-- @else {
+     } @else {
      <div class="workspace-page__grid">
           <article class="workspace-page__card">
                <div class="workspace-page__card-top"><span class="workspace-page__symbol">F</span><span class="workspace-page__badge">Account</span></div>
@@ -38,7 +38,7 @@
                <div class="workspace-page__actions"><button type="button" (click)="openAccountOperation('modifyMetaData')">Configure</button></div>
           </article>
      </div>
-     } -->
+     }
      <div class="workspace-page__section-heading">
           <h2>Quick actions</h2>
           <span>Select an account workflow to open the existing validated form</span>
@@ -94,10 +94,10 @@
                               <h3>Before you submit</h3>
                          </div>
                          <dl class="workspace-shell__facts">
-                              <div>
+                              <!-- <div>
                                    <dt>Operation</dt>
                                    <dd>{{ operationTitle() }}</dd>
-                              </div>
+                              </div> -->
                               <div>
                                    <dt>Source account</dt>
                                    <dd class="workspace-shell__mono">{{ walletsUtilService.getDisplayAddress(currentAddress()) || 'No wallet selected' }}</dd>

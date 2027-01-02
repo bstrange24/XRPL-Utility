@@ -32,11 +32,13 @@
      </div>
      } @else {
      <div class="workspace-page__empty" [class.workspace-no-wallet]="!hasWallets()">
-          @if (!hasWallets()) { <strong>No wallets configured.</strong><p>Generate a new wallet or derive one from an existing secret.</p><a href="/wallet-configurator" data-open-wallet-generator><lucide-icon name="plus" size="15"></lucide-icon> Generate a Wallet</a> } @else {
-<strong>No active AMM pool selected.</strong>
+          @if (!hasWallets()) { <strong>No wallets configured.</strong>
+          <p>Generate a new wallet or derive one from an existing secret.</p>
+          <a href="/wallet-configurator" data-open-wallet-generator><lucide-icon name="plus" size="15"></lucide-icon> Generate a Wallet</a> } @else {
+          <strong>No active AMM pool selected.</strong>
           <p>Select an asset pair in an AMM action, or create a new pool.</p>
           <button type="button" (click)="openAmmOperation('createAMM')">Create an AMM</button>
-     
+
           }
      </div>
      }
@@ -49,15 +51,13 @@
           <button type="button" (click)="openAmmOperation('depositToAMM')" [disabled]="!hasWallets()" [attr.aria-description]="!hasWallets() ? 'Create or select a wallet first.' : null" [title]="!hasWallets() ? 'Create or select a wallet first.' : null"><strong>Deposit</strong><small>Supply AMM liquidity</small></button>
           @if (showLpOnlyAmmActions()) {
           <button type="button" (click)="openAmmOperation('withdrawalFromAMM')" [disabled]="!hasWallets()" [attr.aria-description]="!hasWallets() ? 'Create or select a wallet first.' : null" [title]="!hasWallets() ? 'Create or select a wallet first.' : null"><strong>Withdraw</strong><small>Redeem AMM liquidity</small></button>
-          }
-          @if (showAmmClawbackAction()) {
+          } @if (showAmmClawbackAction()) {
           <button type="button" (click)="openAmmOperation('clawbackFromAMM')" [disabled]="!hasWallets()" [attr.aria-description]="!hasWallets() ? 'Create or select a wallet first.' : null" [title]="!hasWallets() ? 'Create or select a wallet first.' : null"><strong>Clawback</strong><small>Recover issued tokens</small></button>
           }
           <button type="button" (click)="openAmmOperation('swapViaAMM')" [disabled]="!hasWallets()" [attr.aria-description]="!hasWallets() ? 'Create or select a wallet first.' : null" [title]="!hasWallets() ? 'Create or select a wallet first.' : null"><strong>Swap</strong><small>Trade through the pool</small></button>
           @if (showLpOnlyAmmActions()) {
           <button type="button" (click)="openAmmOperation('voteAMM')" [disabled]="!hasWallets()" [attr.aria-description]="!hasWallets() ? 'Create or select a wallet first.' : null" [title]="!hasWallets() ? 'Create or select a wallet first.' : null"><strong>Vote</strong><small>Set AMM fee preference</small></button>
-          }
-          @if (showLpOnlyAmmActions()) {
+          } @if (showLpOnlyAmmActions()) {
           <button type="button" (click)="openAmmOperation('bidAMM')" [disabled]="!hasWallets()" [attr.aria-description]="!hasWallets() ? 'Create or select a wallet first.' : null" [title]="!hasWallets() ? 'Create or select a wallet first.' : null"><strong>Bid</strong><small>Bid for the auction slot</small></button>
           }
           <button type="button" (click)="openAmmOperation('deleteAMM')" [disabled]="!hasWallets()" [attr.aria-description]="!hasWallets() ? 'Create or select a wallet first.' : null" [title]="!hasWallets() ? 'Create or select a wallet first.' : null"><strong>Delete</strong><small>Remove an AMM pool</small></button>
@@ -78,7 +78,7 @@
                                    <form #theForm="ngForm">
                                         <div class="transaction-form-redesign">
                                              <header class="transaction-form-redesign__intro">
-                                             <button type="button" class="workspace-page__drawer-close" cdkFocusInitial (click)="closeAmmDrawer()" [disabled]="!isIdle() || txUiService.transactionReviewActive()" aria-label="Close transaction workspace"><lucide-icon name="x" size="18" aria-hidden="true" /></button>
+                                                  <button type="button" class="workspace-page__drawer-close" cdkFocusInitial (click)="closeAmmDrawer()" [disabled]="!isIdle() || txUiService.transactionReviewActive()" aria-label="Close transaction workspace"><lucide-icon name="x" size="18" aria-hidden="true" /></button>
                                                   <span class="transaction-form-redesign__eyebrow">AMM / {{ operationTitle() | uppercase }}</span>
                                                   <h3 id="amm-drawer-title">{{ operationTitle() }}</h3>
                                                   <p>{{ operationDescription() }}</p>
@@ -116,8 +116,7 @@
                                         </div>
                                         @if (executionTime()) {
                                         <app-execution-time-display [time]="executionTime()"></app-execution-time-display>
-                                        }
-                                        @if (txUiService.txSignal().length > 0 || txUiService.txResultSignal().length > 0) {
+                                        } @if (txUiService.txSignal().length > 0 || txUiService.txResultSignal().length > 0) {
                                         <app-transaction-preview></app-transaction-preview>
                                         }
                                    </form>
@@ -125,18 +124,42 @@
                          </div>
                     </div>
                     <aside class="workspace-shell__context" aria-label="Transaction context">
-                         <div class="workspace-shell__context-heading"><span>TRANSACTION CONTEXT</span><h3>Before you submit</h3></div>
+                         <div class="workspace-shell__context-heading">
+                              <span>TRANSACTION CONTEXT</span>
+                              <h3>Before you submit</h3>
+                         </div>
                          <dl class="workspace-shell__facts">
-                              <div><dt>Operation</dt><dd>{{ operationTitle() }}</dd></div>
-                              <div><dt>Source account</dt><dd class="workspace-shell__mono">{{ walletsUtilService.getDisplayAddress(currentAddress()) || 'No wallet selected' }}</dd></div>
-                              <div><dt>Asset pair</dt><dd class="workspace-shell__mono">{{ ammTransactionViewModelService.pool1Currency() || 'Select asset' }} / {{ ammTransactionViewModelService.pool2Currency() || 'Select asset' }}</dd></div>
+                              <!-- <div>
+                                   <dt>Operation</dt>
+                                   <dd>{{ operationTitle() }}</dd>
+                              </div> -->
+                              <div>
+                                   <dt>Source account</dt>
+                                   <dd class="workspace-shell__mono">{{ walletsUtilService.getDisplayAddress(currentAddress()) || 'No wallet selected' }}</dd>
+                              </div>
+                              <div>
+                                   <dt>Asset pair</dt>
+                                   <dd class="workspace-shell__mono">{{ ammTransactionViewModelService.pool1Currency() || 'Select asset' }} / {{ ammTransactionViewModelService.pool2Currency() || 'Select asset' }}</dd>
+                              </div>
                               @if (ammTransactionViewModelService.activeTab() !== 'createAMM') {
-                              <div><dt>Selected pool</dt><dd class="workspace-shell__mono">{{ walletsUtilService.getDisplayAddress(ammStoreService.ammAccount()) || 'Select an AMM asset pair' }}</dd></div>
+                              <div>
+                                   <dt>Selected pool</dt>
+                                   <dd class="workspace-shell__mono">{{ walletsUtilService.getDisplayAddress(ammStoreService.ammAccount()) || 'Select an AMM asset pair' }}</dd>
+                              </div>
                               }
-                              <div><dt>Form status</dt><dd><span class="workspace-shell__status" [class.workspace-shell__status--ready]="canPerformAction()">{{ canPerformAction() ? 'Ready to review' : 'Complete required fields' }}</span></dd></div>
+                              <div>
+                                   <dt>Form status</dt>
+                                   <dd><span class="workspace-shell__status" [class.workspace-shell__status--ready]="canPerformAction()">{{ canPerformAction() ? 'Ready to review' : 'Complete required fields' }}</span></dd>
+                              </div>
                          </dl>
-                         <div class="workspace-shell__guidance"><strong>Review comes next</strong><p>The existing transaction-review dialog will confirm your values before signing and submission.</p></div>
-                         <div class="workspace-shell__guidance workspace-shell__guidance--caution"><strong>Check before continuing</strong><p>Verify the asset pair, issuer, AMM account, amounts, fees, and any advanced options.</p></div>
+                         <div class="workspace-shell__guidance">
+                              <strong>Review comes next</strong>
+                              <p>The existing transaction-review dialog will confirm your values before signing and submission.</p>
+                         </div>
+                         <div class="workspace-shell__guidance workspace-shell__guidance--caution">
+                              <strong>Check before continuing</strong>
+                              <p>Verify the asset pair, issuer, AMM account, amounts, fees, and any advanced options.</p>
+                         </div>
                     </aside>
                </div>
           </div>

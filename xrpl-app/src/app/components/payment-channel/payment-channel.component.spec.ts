@@ -275,6 +275,7 @@ describe('CreatePaymentChannelComponent', () => {
                isCurrentWalletSource: jasmine.createSpy('isCurrentWalletSource').and.returnValue(true),
                isCurrentWalletDestination: jasmine.createSpy('isCurrentWalletDestination').and.returnValue(true),
                selectedIsExpired: jasmine.createSpy('selectedIsExpired').and.returnValue(false),
+               selectedChannel: jasmine.createSpy('selectedChannel').and.returnValue(null),
                infoData: computed(() => ({
                     walletName: 'Test Wallet',
                     paymentChannelCount: 0,
@@ -295,6 +296,9 @@ describe('CreatePaymentChannelComponent', () => {
                resetChannelIdSelection: jasmine.createSpy('resetChannelIdSelection'),
                resetChannelData: jasmine.createSpy('resetChannelData'),
                destination: signal(''),
+               existingPaymentChannels: signal([]),
+               receivablePaymentChannels: signal([]),
+               closablePaymentChannels: signal([]),
           };
 
           paymentChannelSignatureContextService = {
@@ -615,6 +619,24 @@ describe('CreatePaymentChannelComponent', () => {
                activeTabSignal.set('closePaymentChannel');
                await component.handlePaymentChannelAction();
                expect(paymentChannelOrchestratorService.executePaymentChannelTx).toHaveBeenCalledWith('closePaymentChannel', jasmine.any(Object));
+          });
+
+          it('should block closing a non-owner channel with remaining balance', () => {
+               activeTabSignal.set('closePaymentChannel');
+               channelIDFieldSignal.set('channel123');
+               paymentChannelViewModelService.selectedChannel.and.returnValue({
+                    id: 'channel123',
+                    isOwner: false,
+                    isExpired: false,
+                    canClose: true,
+                    remaining: '10 XRP',
+                    remainingDrops: 10000000n,
+               } as any);
+
+               expect(component.canPerformAction()).toBeFalse();
+               expect(component.displayedCloseValidationErrors()).toContain(
+                    'Cannot close channel with non-zero balance. 10 XRP still available to claim.'
+               );
           });
      });
 

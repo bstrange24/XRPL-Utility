@@ -303,7 +303,7 @@ export class TrustlineViewModelService {
           const existing = this.foundTrustline();
 
           if (tab === 'removeTrustline') {
-               return existing?.limit ?? '0';
+               return existing?.balance ?? '0';
           }
 
           if (existing) {

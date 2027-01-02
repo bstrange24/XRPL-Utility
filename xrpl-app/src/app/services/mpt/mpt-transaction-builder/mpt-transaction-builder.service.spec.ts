@@ -226,6 +226,21 @@ describe('MptTransactionBuilderService', () => {
                ).toThrowError('Transfer Fee is required when CanTransfer is enabled');
           });
 
+          it('should throw when TransferFee conflicts with confidential balance flag', () => {
+               mockMptUtilService.flags.and.returnValue({
+                    ...defaultFlags,
+                    canTransfer: true,
+                    canHoldConfidentialBalance: true,
+               });
+
+               expect(() =>
+                    service.buildCreateMptTx(mockWallet, mockEnv, {
+                         tokenCount: 1000,
+                         transferFee: 500,
+                    })
+               ).toThrowError('MPTokenIssuanceCreate: TransferFee cannot be provided together with tfMPTCanHoldConfidentialBalance');
+          });
+
           it('should throw when TransferFee is negative', () => {
                mockMptUtilService.flags.and.returnValue({
                     ...defaultFlags,

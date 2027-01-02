@@ -1113,7 +1113,10 @@ export class TrustlinesComponent extends WalletDestinationBase implements OnInit
           this.txUiService.toggleOptions(false);
           this.txUiService.disableAdditionalFields();
           this.trustlineCurrencyService.clearFlagsValue(this.trustlineViewModelService.activeTab());
-          this.currencyStoreService.setField('amount', this.trustlineViewModelService.activeTab() === 'setTrustline' ? 1000000000 : null);
+          this.currencyStoreService.setField(
+              'amount',
+              this.trustlineViewModelService.activeTab() === 'setTrustline' ? 1000000000 : this.trustlineViewModelService.activeTab() === 'removeTrustline' ? 0 : null
+          );
           this.xrplTxOptionsStore.setField('destinationTag', '');
           this.permissionedDomainStoreService.setField('domainId', '');
           this.selectedDestinationAddress.set('');

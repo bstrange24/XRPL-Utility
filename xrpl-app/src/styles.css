@@ -4667,6 +4667,12 @@ html.dark body .app-root .workspace-main {
      color: #e5e7eb !important;
 }
 
+.dark app-sponsorship-cosign .alert-info code {
+     background: transparent !important;
+     border: 0 !important;
+     color: inherit !important;
+}
+
 .dark pre {
      background: #172033 !important;
      border: 1px solid #334155 !important;

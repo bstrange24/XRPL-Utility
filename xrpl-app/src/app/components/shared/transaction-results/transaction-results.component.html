@@ -61,7 +61,7 @@
      }
 
      <!-- Transaction Metadata -->
-     <div class="bg-gray-50 rounded-2xl p-4 text-sm">
+     <div class="bg-gray-50 rounded-2xl p-4 text-sm" [class.verify-credential-metadata]="parsedResult.transactionType === 'Credential Verification'">
           <div class="grid grid-cols-1 gap-3 sm:grid-cols-2 sm:gap-4">
                <div>
                     @if (parsedResult.hash) {

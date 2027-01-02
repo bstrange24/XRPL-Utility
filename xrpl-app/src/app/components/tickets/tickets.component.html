@@ -1,9 +1,16 @@
 <!-- Shared Tickets transaction workspace -->
 <section class="workspace-page" aria-label="Tickets workspace">
      <div class="workspace-page__heading">
-          <div><span class="workspace-page__eyebrow">TRANSACTIONS / TICKETS</span><h1>Tickets workspace</h1><p>Create account sequence tickets and remove tickets no longer needed by this wallet.</p></div>
+          <div>
+               <span class="workspace-page__eyebrow">TRANSACTIONS / TICKETS</span>
+               <h1>Tickets workspace</h1>
+               <p>Create account sequence tickets and remove tickets no longer needed by this wallet.</p>
+          </div>
      </div>
-     <div class="workspace-page__section-heading"><h2>Available Tickets</h2><span>Loaded from the active wallet and ledger context</span></div>
+     <div class="workspace-page__section-heading">
+          <h2>Available Tickets</h2>
+          <span>Loaded from the active wallet and ledger context</span>
+     </div>
      @if (xrplTxOptionsStore.allTicketsForWallet().length) {
      <div class="workspace-page__grid">
           @for (sequence of xrplTxOptionsStore.allTicketsForWallet(); track sequence) {
@@ -18,12 +25,18 @@
      </div>
      } @else {
      <div class="workspace-page__empty" [class.workspace-no-wallet]="!hasWallets()">
-          @if (!hasWallets()) { <strong>No wallets configured.</strong><p>Generate a new wallet or derive one from an existing secret.</p><a href="/wallet-configurator" data-open-wallet-generator><lucide-icon name="plus" size="15"></lucide-icon> Generate a Wallet</a> } @else {
-<strong>No Tickets found for the current account.</strong><p>Create tickets to reserve transaction sequence values for future submissions.</p><button type="button" (click)="openTicketOperation('createTicket')">Create Tickets</button>
+          @if (!hasWallets()) { <strong>No wallets configured.</strong>
+          <p>Generate a new wallet or derive one from an existing secret.</p>
+          <a href="/wallet-configurator" data-open-wallet-generator><lucide-icon name="plus" size="15"></lucide-icon> Generate a Wallet</a> } @else { <strong>No Tickets found for the current account.</strong>
+          <p>Create tickets to reserve transaction sequence values for future submissions.</p>
+          <button type="button" (click)="openTicketOperation('createTicket')">Create Tickets</button>
           }
      </div>
      }
-     <div class="workspace-page__section-heading"><h2>Quick actions</h2><span>Select an operation to open the existing validated form</span></div>
+     <div class="workspace-page__section-heading">
+          <h2>Quick actions</h2>
+          <span>Select an operation to open the existing validated form</span>
+     </div>
      <div class="workspace-page__quick">
           <button type="button" (click)="openTicketOperation('createTicket')" [disabled]="!hasWallets()" [attr.aria-description]="!hasWallets() ? 'Create or select a wallet first.' : null" [title]="!hasWallets() ? 'Create or select a wallet first.' : null"><strong>Create</strong><small>Reserve sequence tickets</small></button>
           @if (!hasWallets() || isSummaryLoading() || xrplTxOptionsStore.walletTicketCount() > 0) {
@@ -41,42 +54,81 @@
                <div class="workspace-shell__columns">
                     <div class="workspace-shell__form-column">
                          @let tab = ticketsViewModelService.activeTab();
-                         <div class="page-content"><div>
-                              @if (txUiService.warningMessage && hasWallets()) { <app-warning-message [warningMessage]="safeWarningMessage()"></app-warning-message> }
-                              <form #theForm="ngForm">
-                                   <div class="transaction-form-redesign">
-                                        <header class="transaction-form-redesign__intro">
-                                             <button type="button" class="workspace-page__drawer-close" cdkFocusInitial (click)="closeTicketDrawer()" [disabled]="!isIdle() || txUiService.transactionReviewActive()" aria-label="Close transaction workspace"><lucide-icon name="x" size="18" aria-hidden="true" /></button><span class="transaction-form-redesign__eyebrow">TICKET / {{ operationTitle() | uppercase }}</span><h3 id="ticket-drawer-title">{{ operationTitle() }}</h3><p>{{ operationDescription() }}</p></header>
-                                        <div class="transaction-form-redesign__section">
-                                             @if (tab === 'createTicket') {
-                                             <app-tickets-create (canCreateTicketChange)="onCanCreateTicketChange($event)" (validationChange)="validationErrors.set($event)"></app-tickets-create>
-                                             } @else if (xrplTxOptionsStore.walletTicketCount() > 0) {
-                                             <app-tickets-delete></app-tickets-delete>
-                                             } @else {
-                                             <app-warning-message [warningMessage]="'This wallet has no Tickets to delete.'"></app-warning-message>
-                                             }
+                         <div class="page-content">
+                              <div>
+                                   @if (txUiService.warningMessage && hasWallets()) { <app-warning-message [warningMessage]="safeWarningMessage()"></app-warning-message> }
+                                   <form #theForm="ngForm">
+                                        <div class="transaction-form-redesign">
+                                             <header class="transaction-form-redesign__intro">
+                                                  <button type="button" class="workspace-page__drawer-close" cdkFocusInitial (click)="closeTicketDrawer()" [disabled]="!isIdle() || txUiService.transactionReviewActive()" aria-label="Close transaction workspace"><lucide-icon name="x" size="18" aria-hidden="true" /></button><span class="transaction-form-redesign__eyebrow">TICKET / {{ operationTitle() | uppercase }}</span>
+                                                  <h3 id="ticket-drawer-title">{{ operationTitle() }}</h3>
+                                                  <p>{{ operationDescription() }}</p>
+                                             </header>
+                                             <div class="transaction-form-redesign__section">
+                                                  @if (tab === 'createTicket') {
+                                                  <app-tickets-create (canCreateTicketChange)="onCanCreateTicketChange($event)" (validationChange)="validationErrors.set($event)"></app-tickets-create>
+                                                  } @else if (xrplTxOptionsStore.walletTicketCount() > 0) {
+                                                  <app-tickets-delete></app-tickets-delete>
+                                                  } @else {
+                                                  <app-warning-message [warningMessage]="'This wallet has no Tickets to delete.'"></app-warning-message>
+                                                  }
+                                             </div>
                                         </div>
-                                   </div>
-                                   @if (shouldShowTransactionOptions()) {
-                                   <app-transaction-options [showWhenTab]="['createTicket', 'deleteTicket']" [activeTab]="ticketsViewModelService.activeTab" [multiSigningEnabled]="accountConfiguratorStoreService.multiSigningEnabled()" [regularKeySigningEnabled]="accountConfiguratorStoreService.regularKeySigningEnabled()"></app-transaction-options>
-                                   }
-                                   <div class="main-button-section">
-                                        @if (displayedValidationErrors().length) { <app-validation-errors [errors]="displayedValidationErrors()" [title]="tab === 'deleteTicket' ? 'Ticket deletion issues:' : 'Ticket creation issues:'" /> }
-                                        <app-button-tooltip [tooltipText]="getButtonTooltip()">
-                                             @if (tab === 'createTicket') {
-                                             <button type="button" class="btn-primary" [class.opacity-50]="!canPerformAction()" [disabled]="false" (click)="canPerformAction() ? performAction() : null">{{ ticketsUtilService.createButtonLabel() }}</button>
-                                             } @else {
-                                             <button type="button" class="btn-red" [class.opacity-50]="!canPerformAction()" [disabled]="false" (click)="canPerformAction() ? performAction() : null">{{ ticketsUtilService.deleteButtonLabel() }}</button>
-                                             }
-                                        </app-button-tooltip>
-                                        <div class="right-buttons"><button type="button" class="btn-secondary" (click)="clearInputFields()" [disabled]="!isIdle() || !hasWallets()">Clear All Fields</button></div>
-                                   </div>
-                                   @if (executionTime()) { <app-execution-time-display [time]="executionTime()"></app-execution-time-display> }
-                                   @if (txUiService.txSignal().length > 0 || txUiService.txResultSignal().length > 0) { <app-transaction-preview></app-transaction-preview> }
-                              </form>
-                         </div></div>
+                                        @if (shouldShowTransactionOptions()) {
+                                        <app-transaction-options [showWhenTab]="['createTicket', 'deleteTicket']" [activeTab]="ticketsViewModelService.activeTab" [multiSigningEnabled]="accountConfiguratorStoreService.multiSigningEnabled()" [regularKeySigningEnabled]="accountConfiguratorStoreService.regularKeySigningEnabled()"></app-transaction-options>
+                                        }
+                                        <div class="main-button-section">
+                                             @if (displayedValidationErrors().length) { <app-validation-errors [errors]="displayedValidationErrors()" [title]="tab === 'deleteTicket' ? 'Ticket deletion issues:' : 'Ticket creation issues:'" /> }
+                                             <app-button-tooltip [tooltipText]="getButtonTooltip()">
+                                                  @if (tab === 'createTicket') {
+                                                  <button type="button" class="btn-primary" [class.opacity-50]="!canPerformAction()" [disabled]="false" (click)="canPerformAction() ? performAction() : null">{{ ticketsUtilService.createButtonLabel() }}</button>
+                                                  } @else {
+                                                  <button type="button" class="btn-red" [class.opacity-50]="!canPerformAction()" [disabled]="false" (click)="canPerformAction() ? performAction() : null">{{ ticketsUtilService.deleteButtonLabel() }}</button>
+                                                  }
+                                             </app-button-tooltip>
+                                             <div class="right-buttons"><button type="button" class="btn-secondary" (click)="clearInputFields()" [disabled]="!isIdle() || !hasWallets()">Clear All Fields</button></div>
+                                        </div>
+                                        @if (executionTime()) { <app-execution-time-display [time]="executionTime()"></app-execution-time-display> } @if (txUiService.txSignal().length > 0 || txUiService.txResultSignal().length > 0) { <app-transaction-preview></app-transaction-preview> }
+                                   </form>
+                              </div>
+                         </div>
                     </div>
-                    <aside class="workspace-shell__context" aria-label="Transaction context"><div class="workspace-shell__context-heading"><span>TRANSACTION CONTEXT</span><h3>Before you submit</h3></div><dl class="workspace-shell__facts"><div><dt>Operation</dt><dd>{{ operationTitle() }}</dd></div><div><dt>Source account</dt><dd class="workspace-shell__mono">{{ walletsUtilService.getDisplayAddress(currentAddress()) || 'No wallet selected' }}</dd></div><div><dt>Available tickets</dt><dd>{{ xrplTxOptionsStore.walletTicketCount() }}</dd></div><div><dt>Selected tickets</dt><dd class="workspace-shell__mono">{{ xrplTxOptionsStore.selectedTicketSequences().join(', ') || 'No tickets selected' }}</dd></div><div><dt>Form status</dt><dd><span class="workspace-shell__status" [class.workspace-shell__status--ready]="canPerformAction()">{{ canPerformAction() ? 'Ready to review' : 'Complete required fields' }}</span></dd></div></dl><div class="workspace-shell__guidance"><strong>Review comes next</strong><p>The existing transaction-review dialog will confirm values before signing and submission.</p></div><div class="workspace-shell__guidance workspace-shell__guidance--caution"><strong>Check before continuing</strong><p>Verify the number of tickets to create or the ticket sequences selected for deletion.</p></div></aside>
+                    <aside class="workspace-shell__context" aria-label="Transaction context">
+                         <div class="workspace-shell__context-heading">
+                              <span>TRANSACTION CONTEXT</span>
+                              <h3>Before you submit</h3>
+                         </div>
+                         <dl class="workspace-shell__facts">
+                              <!-- <div>
+                                   <dt>Operation</dt>
+                                   <dd>{{ operationTitle() }}</dd>
+                              </div> -->
+                              <div>
+                                   <dt>Source account</dt>
+                                   <dd class="workspace-shell__mono">{{ walletsUtilService.getDisplayAddress(currentAddress()) || 'No wallet selected' }}</dd>
+                              </div>
+                              <div>
+                                   <dt>Available tickets</dt>
+                                   <dd>{{ xrplTxOptionsStore.walletTicketCount() }}</dd>
+                              </div>
+                              <div>
+                                   <dt>Selected tickets</dt>
+                                   <dd class="workspace-shell__mono">{{ xrplTxOptionsStore.selectedTicketSequences().join(', ') || 'No tickets selected' }}</dd>
+                              </div>
+                              <div>
+                                   <dt>Form status</dt>
+                                   <dd><span class="workspace-shell__status" [class.workspace-shell__status--ready]="canPerformAction()">{{ canPerformAction() ? 'Ready to review' : 'Complete required fields' }}</span></dd>
+                              </div>
+                         </dl>
+                         <div class="workspace-shell__guidance">
+                              <strong>Review comes next</strong>
+                              <p>The existing transaction-review dialog will confirm values before signing and submission.</p>
+                         </div>
+                         <div class="workspace-shell__guidance workspace-shell__guidance--caution">
+                              <strong>Check before continuing</strong>
+                              <p>Verify the number of tickets to create or the ticket sequences selected for deletion.</p>
+                         </div>
+                    </aside>
                </div>
           </div>
      </section>

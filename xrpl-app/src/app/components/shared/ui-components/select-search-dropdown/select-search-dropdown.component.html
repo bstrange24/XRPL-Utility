@@ -68,7 +68,7 @@
                     @for (field of value()?.detailFields; track field.label) {
                     <div class="selected-option-detail">
                          <p class="selected-option-detail-label">{{ field.label }}</p>
-                         <p class="selected-option-detail-value" [style.color]="field.expired === true ? '#dc2626' : field.expired === false ? '#16a34a' : null">{{ displayDetailValue(field) }}</p>
+                         <p class="selected-option-detail-value" [class.permission-domain-delete-detail]="field.stacked" [style.color]="field.expired === true ? '#dc2626' : field.expired === false ? '#16a34a' : null">{{ displayDetailValue(field) }}</p>
                     </div>
                     }
                </div>
@@ -81,7 +81,7 @@
           </button>
      </section>
      } @else if (optionCardMode() && value()) {
-     <section class="selected-option-card selected-option-card--option" aria-label="Selected option">
+     <section class="selected-option-card selected-option-card--option" aria-label="Selected option" [attr.data-asset-type]="value()?.assetType || null">
           <div class="selected-option-icon">
                <lucide-icon [name]="value()?.icon || 'shield-check'" size="16"></lucide-icon>
           </div>
@@ -95,7 +95,7 @@
                     @for (field of value()?.detailFields; track field.label) {
                     <div class="selected-option-detail">
                          <p class="selected-option-detail-label">{{ field.label }}</p>
-                         <p class="selected-option-detail-value">{{ displayDetailValue(field) }}</p>
+                         <p class="selected-option-detail-value" [class.permission-domain-delete-detail]="field.stacked" [style.color]="field.expired === true ? '#dc2626' : field.expired === false ? '#16a34a' : null">{{ displayDetailValue(field) }}</p>
                     </div>
                     }
                </div>

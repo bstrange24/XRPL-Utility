@@ -9,7 +9,6 @@ import { FormsModule } from '@angular/forms';
 import { NgIcon } from '@ng-icons/core';
 import { ChecksStoreService } from '../../../../services/checks/checks-store/checks-store.service';
 import { MatSlideToggleModule } from '@angular/material/slide-toggle';
-import { ErrorMessageComponent } from '../../../shared/ui-components/error-message/error-message.component';
 import { LucideAngularModule } from 'lucide-angular';
 import { ToggleSliderComponent } from '../../../shared/toggle-slider/toggle-slider.component';
 import { FieldHelperComponent } from '../../../shared/field-helper/field-helper.component';
@@ -22,11 +21,12 @@ import { InputIconsComponent } from '../../../shared/input-icons/input-icons.com
 import { CheckValidatorService } from '../../../../services/shared/validators/check-validator/check-validator.service';
 import * as xrpl from 'xrpl';
 import { CheckUtilService } from '../../../../services/checks/checks-util/check-util.service';
+import { WarningMessageComponent } from '../../../shared/ui-components/warning-message/warning-message.component';
 
 @Component({
      selector: 'app-checks-cash',
      standalone: true,
-     imports: [CommonModule, FormsModule, FieldHelperComponent, FocusBorderDirective, NgIcon, LucideAngularModule, ToggleSliderComponent, SelectSearchDropdownComponent, MatSlideToggleModule, InputIconsComponent, ErrorMessageComponent],
+     imports: [CommonModule, FormsModule, FieldHelperComponent, FocusBorderDirective, NgIcon, LucideAngularModule, ToggleSliderComponent, SelectSearchDropdownComponent, MatSlideToggleModule, InputIconsComponent, WarningMessageComponent],
      templateUrl: './checks-cash.component.html',
      styleUrl: './checks-cash.component.css',
      changeDetection: ChangeDetectionStrategy.OnPush,

@@ -187,17 +187,26 @@ export class EscrowUtilService {
                          icon: 'signal',
                          badge: amt,
                          badgeTone: 'blue',
+                         assetType: typeof e.Amount === 'string'
+                              ? 'XRP'
+                              : e.Amount?.mpt_issuance_id
+                                   ? 'MPT'
+                                   : 'IOU',
                          detailFields: isCancel
                               ? [
                                    { label: 'Escrow Sequence ID', value: String(e.EscrowSequence ?? '?') },
                                    { label: 'Escrow Amount', value: amt },
                                    { label: 'Escrow Creator', value: e.Sender || 'Unknown' },
                                    { label: 'Destination', value: e.Destination || 'Unknown' },
+                                    ...(e.FinishAfter ? [{ label: 'Finish After', value: this.utilsService.convertXRPLTime(Number(e.FinishAfter)), expired: this.xrplDateService.isExpired(Number(e.FinishAfter)) }] : []),
+                                    ...(e.CancelAfter ? [{ label: 'Cancel After', value: this.utilsService.convertXRPLTime(Number(e.CancelAfter)), expired: this.xrplDateService.isExpired(Number(e.CancelAfter)) }] : []),
                                 ]
                               : [
                                    { label: 'Escrow Sequence ID', value: String(e.EscrowSequence ?? '?') },
                                    { label: 'Escrow Amount', value: amt },
                                    { label: 'Escrow Owner', value: e.Sender || 'Unknown' },
+                                    ...(e.FinishAfter ? [{ label: 'Finish After', value: this.utilsService.convertXRPLTime(Number(e.FinishAfter)), expired: this.xrplDateService.isExpired(Number(e.FinishAfter)) }] : []),
+                                    ...(e.CancelAfter ? [{ label: 'Cancel After', value: this.utilsService.convertXRPLTime(Number(e.CancelAfter)), expired: this.xrplDateService.isExpired(Number(e.CancelAfter)) }] : []),
                                 ],
                     };
                });

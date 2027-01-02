@@ -363,6 +363,98 @@ export class AppComponent extends WalletDestinationBase implements OnInit {
                fields.push({ label: 'Domain Action', value: permissionedDomainAction });
           }
 
+          if (action === 'Accept Credential') {
+               const selectedCredential = form.querySelector<HTMLElement>('section[aria-label="Selected credential"]');
+               const credentialType = selectedCredential?.querySelector<HTMLElement>('.selected-option-title')?.textContent?.replace(/\s+/g, ' ').trim();
+               const credentialId = selectedCredential?.querySelector<HTMLElement>('.selected-option-id')?.textContent?.replace(/\s+/g, ' ').trim()
+                    || Array.from(selectedCredential?.querySelectorAll<HTMLElement>('.selected-option-detail') || [])
+                         .find(detail => detail.querySelector<HTMLElement>('.selected-option-detail-label')?.textContent?.replace(/\s+/g, ' ').trim() === 'Credential ID')
+                         ?.querySelector<HTMLElement>('.selected-option-detail-value')
+                         ?.textContent?.replace(/\s+/g, ' ').trim();
+
+               if (credentialType) fields.push({ label: 'Credential Type', value: credentialType });
+               if (credentialId) fields.push({ label: 'Credential ID', value: credentialId });
+          }
+
+          if (action === 'Remove Delegate') {
+               const selectedDelegate = form.querySelector<HTMLInputElement>('input[name="delegate-to-clear"]:checked')?.value.trim();
+               if (selectedDelegate) fields.push({ label: 'Delegate', value: selectedDelegate });
+
+               const selectedPermissions = Array.from(form.querySelectorAll<HTMLInputElement>('label.permission-chip input[type="checkbox"]:checked'))
+                    .map(control => control.closest<HTMLElement>('label.permission-chip')?.textContent?.replace(/\s+/g, ' ').trim())
+                    .filter((permission): permission is string => !!permission);
+
+               fields.push({
+                    label: 'Permissions',
+                    value: selectedPermissions.length > 0
+                         ? selectedPermissions.join('\n')
+                         : 'Entire delegation (all permissions)',
+               });
+          }
+
+          if (action === 'Delete Permissioned Domain') {
+               const selectedDomain = form.querySelector<HTMLElement>('section[aria-label="Selected option"]');
+               const detailFields = Array.from(selectedDomain?.querySelectorAll<HTMLElement>('.selected-option-detail') || []);
+               const getDetailValue = (label: string): string => {
+                    const detail = detailFields.find(item =>
+                         item.querySelector<HTMLElement>('.selected-option-detail-label')?.textContent?.replace(/\s+/g, ' ').trim() === label
+                    );
+                    return detail?.querySelector<HTMLElement>('.selected-option-detail-value')?.textContent?.trim() || '';
+               };
+
+               const domainId = getDetailValue('Permission Domain ID');
+               const credentialTypes = getDetailValue('Credential Type');
+               const issuers = getDetailValue('Issuer');
+
+               if (domainId) fields.push({ label: 'Permission Domain ID', value: domainId });
+               if (credentialTypes) fields.push({ label: 'Credential Type', value: credentialTypes });
+               if (issuers) fields.push({ label: 'Issuer', value: issuers });
+          }
+
+          const cashAmountLabel = (() => {
+               if (action !== 'Cash Check') return null;
+               const selectedCheck = form.querySelector<HTMLElement>('section[aria-label="Selected option"][data-asset-type]');
+               const assetType = selectedCheck?.getAttribute('data-asset-type');
+               if (assetType === 'XRP') return 'XRP Amount';
+               if (assetType === 'MPT') return 'MPT Amount';
+               if (assetType === 'IOU') return 'IOU Amount';
+
+               const checkAmount = Array.from(form.querySelectorAll<HTMLElement>('.selected-option-detail'))
+                    .find(detail => detail.querySelector<HTMLElement>('.selected-option-detail-label')?.textContent?.trim() === 'Check Amount')
+                    ?.querySelector<HTMLElement>('.selected-option-detail-value')
+                    ?.textContent?.trim() || '';
+               if (/XRP/i.test(checkAmount)) return 'XRP Amount';
+               if (checkAmount) return 'IOU Amount';
+               return null;
+          })();
+
+          const escrowAmountLabel = (() => {
+               if (action !== 'Finish Escrow' && action !== 'Cancel Escrow') return null;
+               const selectedEscrow = form.querySelector<HTMLElement>('section[aria-label="Selected option"][data-asset-type]');
+               const assetType = selectedEscrow?.getAttribute('data-asset-type');
+               if (assetType === 'XRP') return 'XRP Amount';
+               if (assetType === 'MPT') return 'MPT Amount';
+               if (assetType === 'IOU') return 'IOU Amount';
+
+               const escrowAmount = Array.from(form.querySelectorAll<HTMLElement>('.selected-option-detail'))
+                    .find(detail => detail.querySelector<HTMLElement>('.selected-option-detail-label')?.textContent?.trim() === 'Escrow Amount')
+                    ?.querySelector<HTMLElement>('.selected-option-detail-value')
+                    ?.textContent?.trim() || '';
+               if (/\bMPT\b/i.test(escrowAmount)) return 'MPT Amount';
+               if (/XRP/i.test(escrowAmount)) return 'XRP Amount';
+               if (escrowAmount) return 'IOU Amount';
+               return null;
+          })();
+
+          if ((action === 'Finish Escrow' || action === 'Cancel Escrow') && escrowAmountLabel) {
+               const selectedEscrow = form.querySelector<HTMLElement>('section[aria-label="Selected option"]');
+               const escrowAmount = Array.from(selectedEscrow?.querySelectorAll<HTMLElement>('.selected-option-detail') || [])
+                    .find(detail => detail.querySelector<HTMLElement>('.selected-option-detail-label')?.textContent?.trim() === 'Escrow Amount')
+                    ?.querySelector<HTMLElement>('.selected-option-detail-value')
+                    ?.textContent?.trim();
+               if (escrowAmount) fields.push({ label: escrowAmountLabel, value: escrowAmount });
+          }
+
           form.querySelectorAll<HTMLElement>('.credential-entry').forEach((entry, index) => {
                const issuer = entry.querySelector<HTMLInputElement>('input[formcontrolname="issuer"]')?.value.trim();
                const credentialType = entry.querySelector<HTMLInputElement>('input[formcontrolname="credentialType"]')?.value.trim();
@@ -383,12 +475,25 @@ export class AppComponent extends WalletDestinationBase implements OnInit {
                if (control.disabled || control.type === 'hidden') return;
                if (control.closest('.main-button-section, .workflow-actions, .metadata-actions')) return;
                if (control.closest('.credential-entry')) return;
+               if (action === 'Remove Delegate' && (control.name === 'delegate-to-clear' || control.closest('label.permission-chip'))) return;
 
                const fieldContainer = control.closest<HTMLElement>('.space-y-2, .field-stack, .form-group, .side-by-side-fields > div, .three-column-fields > div');
                const localLabel = fieldContainer?.querySelector<HTMLLabelElement>('label')?.textContent?.replace(/\s+/g, ' ').trim();
                const rawLabel = control.labels?.[0]?.textContent?.replace(/\s+/g, ' ').trim() || localLabel || control.getAttribute('aria-label')?.trim() || control.getAttribute('placeholder')?.trim() || control.name || control.id;
-               const label = (action === 'Set Deposit Authorization' || action === 'Remove Deposit Authorization') && rawLabel === 'r...' ? 'Deposit Auth Address' : rawLabel;
+               const permissionName = action === 'Grant Permissions'
+                    ? control.closest<HTMLElement>('.permission-card')?.querySelector<HTMLElement>('.permission-name')?.textContent?.replace(/\s+/g, ' ').trim()
+                    : undefined;
+               const mptFlagName = action === 'Create MPT'
+                    ? control.closest<HTMLElement>('label.flag-selector-card')?.querySelector<HTMLElement>('.text-sm.font-medium.text-gray-900')?.textContent?.replace(/\s+/g, ' ').trim()
+                    : undefined;
+               const label = cashAmountLabel && /^e\.g\./i.test(rawLabel || '')
+                    ? cashAmountLabel
+                    : escrowAmountLabel && /^Amount$/i.test(rawLabel || '')
+                         ? escrowAmountLabel
+                    : mptFlagName || permissionName || ((action === 'Set Deposit Authorization' || action === 'Remove Deposit Authorization') && rawLabel === 'r...' ? 'Deposit Auth Address' : rawLabel);
                if (!label || sensitivePattern.test(label)) return;
+               if (action === 'Accept Credential' && /^Select Credential\b/i.test(label)) return;
+               if (action === 'Delete Permissioned Domain' && /^Select Permissioned Domain to Delete\b/i.test(label)) return;
 
                let value: string;
                if (control instanceof HTMLInputElement && (control.type === 'checkbox' || control.type === 'radio')) {

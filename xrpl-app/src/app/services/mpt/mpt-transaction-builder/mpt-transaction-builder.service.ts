@@ -35,6 +35,11 @@ export class MptTransactionBuilderService {
                tx.AssetScale = assetScale;
           }
 
+          const createFlags = this.mptUtilService.flags();
+          if (createFlags.canHoldConfidentialBalance && Number(mpt.transferFee ?? 0) !== 0) {
+               throw new Error('MPTokenIssuanceCreate: TransferFee cannot be provided together with tfMPTCanHoldConfidentialBalance');
+          }
+
           if (this.mptUtilService.flags().canTransfer) {
                if (!mpt.transferFee && this.mptUtilService.flags().canTransfer) {
                     throw new Error('Transfer Fee is required when CanTransfer is enabled');

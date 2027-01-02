@@ -1,7 +1,7 @@
 import { CommonModule } from '@angular/common';
 import { ChangeDetectionStrategy, Component, computed, effect, inject, input, output, signal } from '@angular/core';
 import { FormsModule } from '@angular/forms';
-import { ErrorMessageComponent } from '../../../shared/ui-components/error-message/error-message.component';
+import { WarningMessageComponent } from '../../../shared/ui-components/warning-message/warning-message.component';
 import { ChecksTransactionViewModelService } from '../../../../services/checks/checks-transaction-view-model/checks-transaction-view-model.service';
 import { SelectSearchDropdownComponent, SelectItem } from '../../../shared/ui-components/select-search-dropdown/select-search-dropdown.component';
 import { NgIcon } from '@ng-icons/core';
@@ -17,7 +17,7 @@ import { CheckUtilService } from '../../../../services/checks/checks-util/check-
 @Component({
      selector: 'app-checks-cancel',
      standalone: true,
-     imports: [CommonModule, FormsModule, FieldHelperComponent, LucideAngularModule, SelectSearchDropdownComponent, NgIcon, ErrorMessageComponent],
+     imports: [CommonModule, FormsModule, FieldHelperComponent, LucideAngularModule, SelectSearchDropdownComponent, NgIcon, WarningMessageComponent],
      templateUrl: './checks-cancel.component.html',
      styleUrl: './checks-cancel.component.css',
      changeDetection: ChangeDetectionStrategy.OnPush,

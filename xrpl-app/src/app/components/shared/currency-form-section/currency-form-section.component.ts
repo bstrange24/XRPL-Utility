@@ -84,10 +84,18 @@ export class CurrencyFormSectionComponent implements OnChanges {
 
           if (changes['amount']) {
                const incoming = this.amount;
-               if (incoming === 0 && this.activeTab === 'removeTrustline') {
-                    this.amountValue.set(0);
+               if (this.activeTab === 'removeTrustline') {
+                    if (incoming === '' || incoming === null || incoming === undefined) {
+                         this.amountValue.set(null);
+                    } else {
+                         const numeric = Number(incoming);
+                         this.amountValue.set(Number.isFinite(numeric) ? numeric : null);
+                    }
                } else if (typeof incoming === 'number' && !Number.isNaN(incoming)) {
                     this.amountValue.set(incoming);
+               } else if (typeof incoming === 'string' && incoming.trim() !== '') {
+                    const numeric = Number(incoming);
+                    this.amountValue.set(Number.isFinite(numeric) ? numeric : null);
                } else {
                     this.amountValue.set(null);
                }
@@ -107,7 +115,7 @@ export class CurrencyFormSectionComponent implements OnChanges {
           }
 
           if (tab === 'removeTrustline') {
-               return 'Current Trustline Limit';
+               return 'Current Trustline Balance';
           }
 
           return 'Token Amount';

@@ -1,0 +1,8 @@
+:host-context(.dark) .verify-credential-metadata,
+.verify-credential-metadata {
+     text-align: left;
+}
+
+.verify-credential-metadata .grid {
+     grid-template-columns: minmax(0, 1fr);
+}

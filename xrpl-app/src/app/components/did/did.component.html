@@ -23,11 +23,13 @@
      </div>
      } @else {
      <div class="workspace-page__empty" [class.workspace-no-wallet]="!hasWallets()">
-          @if (!hasWallets()) { <strong>No wallets configured.</strong><p>Generate a new wallet or derive one from an existing secret.</p><a href="/wallet-configurator" data-open-wallet-generator><lucide-icon name="plus" size="15"></lucide-icon> Generate a Wallet</a> } @else {
-<strong>No DID found for the current account.</strong>
+          @if (!hasWallets()) { <strong>No wallets configured.</strong>
+          <p>Generate a new wallet or derive one from an existing secret.</p>
+          <a href="/wallet-configurator" data-open-wallet-generator><lucide-icon name="plus" size="15"></lucide-icon> Generate a Wallet</a> } @else {
+          <strong>No DID found for the current account.</strong>
           <p>Publish DID document, URI, or custom data for this account.</p>
           <button type="button" (click)="openDidOperation('setDid')">Set a DID</button>
-     
+
           }
      </div>
      }
@@ -36,7 +38,8 @@
           <span>Select an operation to open the existing validated form</span>
      </div>
      <div class="workspace-page__quick">
-          <button type="button" (click)="openDidOperation('setDid')" [disabled]="!hasWallets()" [attr.aria-description]="!hasWallets() ? 'Create or select a wallet first.' : null" [title]="!hasWallets() ? 'Create or select a wallet first.' : null"><strong>{{ hasNoExistingDid() ? 'Set DID' : 'Update DID' }}</strong><small>Publish DID fields</small></button>@if (!hasWallets() || isSummaryLoading() || !hasNoExistingDid()) { <button type="button" (click)="openDidOperation('deleteDid')" [disabled]="!hasWallets()" [attr.aria-description]="!hasWallets() ? 'Create or select a wallet first.' : null" [title]="!hasWallets() ? 'Create or select a wallet first.' : null"><strong>Delete DID</strong><small>Remove the DID object</small></button> }
+          <button type="button" (click)="openDidOperation('setDid')" [disabled]="!hasWallets()" [attr.aria-description]="!hasWallets() ? 'Create or select a wallet first.' : null" [title]="!hasWallets() ? 'Create or select a wallet first.' : null"><strong>{{ hasNoExistingDid() ? 'Set DID' : 'Update DID' }}</strong><small>Publish DID fields</small></button>@if (!hasWallets() || isSummaryLoading() || !hasNoExistingDid()) {
+          <button type="button" (click)="openDidOperation('deleteDid')" [disabled]="!hasWallets()" [attr.aria-description]="!hasWallets() ? 'Create or select a wallet first.' : null" [title]="!hasWallets() ? 'Create or select a wallet first.' : null"><strong>Delete DID</strong><small>Remove the DID object</small></button> }
      </div>
 </section>
 @if (didDrawerOpen()) {
@@ -52,16 +55,16 @@
                                    <form #theForm="ngForm">
                                         <div class="transaction-form-redesign">
                                              <header class="transaction-form-redesign__intro">
-                                             <button type="button" class="workspace-page__drawer-close" cdkFocusInitial (click)="closeDidDrawer()" [disabled]="!isIdle() || txUiService.transactionReviewActive()" aria-label="Close transaction workspace"><lucide-icon name="x" size="18" aria-hidden="true" /></button>
+                                                  <button type="button" class="workspace-page__drawer-close" cdkFocusInitial (click)="closeDidDrawer()" [disabled]="!isIdle() || txUiService.transactionReviewActive()" aria-label="Close transaction workspace"><lucide-icon name="x" size="18" aria-hidden="true" /></button>
                                                   <span class="transaction-form-redesign__eyebrow">DID / {{ operationTitle() | uppercase }}</span>
                                                   <h3 id="did-drawer-title">{{ operationTitle() }}</h3>
                                                   <p>{{ operationDescription() }}</p>
                                              </header>
                                              <div class="transaction-form-redesign__section" style="margin-bottom: 0.75rem !important">@if (tab === 'setDid') { <app-did-set [view]="didViewModelService" [canSubmit]="canSubmit()" (performAction)="performAction()" (clearFields)="clearInputFields()" /> } @else { <app-did-delete [view]="didViewModelService" [canSubmit]="canSubmit()" (performAction)="performAction()" (clearFields)="clearInputFields()" /> }</div>
                                         </div>
-                                        @if (displayedValidationErrors().length) { <app-validation-errors [errors]="displayedValidationErrors()" [title]="tab === 'deleteDid' ? 'DID deletion issues:' : 'DID validation issues:'" /> }
                                         @if (tab === 'setDid' || (tab === 'deleteDid' && !hasNoExistingDid())) { <app-transaction-options [showWhenTab]="['setDid','deleteDid']" [activeTab]="didViewModelService.activeTab" [multiSigningEnabled]="accountConfiguratorStoreService.multiSigningEnabled()" [regularKeySigningEnabled]="accountConfiguratorStoreService.regularKeySigningEnabled()"></app-transaction-options> } @if (!hideMainButtonSection) {
                                         <div class="main-button-section">
+                                             @if (displayedValidationErrors().length) { <app-validation-errors [errors]="displayedValidationErrors()" [title]="tab === 'deleteDid' ? 'DID deletion issues:' : 'DID validation issues:'" /> }
                                              <app-button-tooltip [tooltipText]="getButtonTooltip()">
                                                   @if (tab === 'setDid') { <button type="button" class="btn-primary" [class.opacity-50]="!canPerformAction() || !canSubmit()" [disabled]="false" (click)="canPerformAction() ? performAction() : null">{{ actionButtonText() }}</button> } @else { <button type="button" class="btn-red" [class.opacity-50]="!canPerformAction()" [disabled]="false" (click)="canPerformAction() ? performAction() : null">Delete DID</button> }
                                              </app-button-tooltip>
@@ -78,10 +81,10 @@
                               <h3>Before you submit</h3>
                          </div>
                          <dl class="workspace-shell__facts">
-                              <div>
+                              <!-- <div>
                                    <dt>Operation</dt>
                                    <dd>{{ operationTitle() }}</dd>
-                              </div>
+                              </div> -->
                               <div>
                                    <dt>Source account</dt>
                                    <dd class="workspace-shell__mono">{{ walletsUtilService.getDisplayAddress(currentAddress()) || 'No wallet selected' }}</dd>

@@ -24,12 +24,12 @@
                     <div class="alert-content"><strong>Account reserve sponsor: </strong> <span class="font-mono">{{ sponsor }}</span></div>
                </div>
                } @if (store.ledgerObjects().length) {
-               <div class="mt-4 flex flex-wrap gap-2" aria-label="Filter sponsorship ledger entries">
+               <div class="flex flex-wrap gap-2" aria-label="Filter sponsorship ledger entries">
                     <button type="button" class="btn-utility-small" [class.opacity-100]="ledgerFilter() === 'all'" [class.opacity-60]="ledgerFilter() !== 'all'" (click)="setLedgerFilter('all')">All ({{ store.ledgerObjects().length }})</button>
                     <button type="button" class="btn-utility-small" [class.opacity-100]="ledgerFilter() === 'relationships'" [class.opacity-60]="ledgerFilter() !== 'relationships'" (click)="setLedgerFilter('relationships')">Sponsorship objects ({{ relationshipCount() }})</button>
                     <button type="button" class="btn-utility-small" [class.opacity-100]="ledgerFilter() === 'sponsored'" [class.opacity-60]="ledgerFilter() !== 'sponsored'" (click)="setLedgerFilter('sponsored')">Sponsored entries ({{ sponsoredCount() }})</button>
                </div>
-               <div class="mt-5 space-y-3">
+               <div class="space-y-3">
                     @for (entry of filteredLedgerObjects(); track $index) {
                     <article class="card-base-sm">
                          <div class="flex flex-wrap items-center justify-between gap-2">

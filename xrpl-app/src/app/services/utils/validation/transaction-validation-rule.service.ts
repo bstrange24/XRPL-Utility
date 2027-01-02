@@ -842,6 +842,9 @@ export class ValidationService {
                          if (!isPositiveInteger(tx.MaximumAmount)) return 'Maximum Amount must be a positive integer';
                          if (tx.AssetScale !== undefined && (!Number.isInteger(tx.AssetScale) || tx.AssetScale < 0 || tx.AssetScale > 15)) return 'Asset Scale must be an integer between 0 and 15';
                          if (tx.TransferFee !== undefined && (!Number.isInteger(tx.TransferFee) || tx.TransferFee < 0 || tx.TransferFee > 50000)) return 'Transfer Fee must be an integer between 0 and 50000';
+                         if ((Number(tx.Flags ?? 0) & 0x00000080) !== 0 && tx.TransferFee !== undefined && Number(tx.TransferFee) !== 0) {
+                              return 'MPTokenIssuanceCreate: TransferFee cannot be provided together with tfMPTCanHoldConfidentialBalance';
+                         }
                          if (tx.MPTokenMetadata !== undefined) {
                               if (!/^[A-Fa-f0-9]*$/.test(tx.MPTokenMetadata) || tx.MPTokenMetadata.length % 2 !== 0) return 'MPT Metadata must be an even-length hexadecimal string';
                               if (tx.MPTokenMetadata.length / 2 > 1024) return 'MPT Metadata cannot exceed 1024 bytes';

@@ -64,11 +64,33 @@ import { LoanBrokerRequirementsInfoComponent } from './ui-components/loan-broker
 import { ValidationErrorsComponent } from '../shared/validation-errors/validation-errors.component';
 import { DomainIdValidatorService } from '../../services/shared/validators/domain-id-validator/domain-id-validator.service';
 import { FieldHelpComponent } from '../shared/field-help/field-help.component';
+import { LedgerObjectDetailsComponent } from '../../services/shared/ledger-object-details/ledger-object-details.component';
 
 @Component({
      selector: 'app-loan-broker',
      standalone: true,
-     imports: [A11yModule, CommonModule, FormsModule, LucideAngularModule, ButtonTooltipComponent, OverlayModule, TransactionPreviewComponent, ExecutionTimeDisplayComponent, WarningMessageComponent, TransactionOptionsComponent, TransactionOptionsSectionComponent, FieldHelpComponent, LendingBrokerSetComponent, LendingBrokerModifyComponent, LendingBrokerDeleteComponent, LendingBrokerCoverWithdrawComponent, LendingBrokerCoverDepositComponent, LendingBrokerCoverClawbackComponent, ValidationErrorsComponent],
+     imports: [
+          A11yModule,
+          CommonModule,
+          FormsModule,
+          LucideAngularModule,
+          ButtonTooltipComponent,
+          OverlayModule,
+          TransactionPreviewComponent,
+          ExecutionTimeDisplayComponent,
+          WarningMessageComponent,
+          TransactionOptionsComponent,
+          TransactionOptionsSectionComponent,
+          FieldHelpComponent,
+          LendingBrokerSetComponent,
+          LendingBrokerModifyComponent,
+          LendingBrokerDeleteComponent,
+          LendingBrokerCoverWithdrawComponent,
+          LendingBrokerCoverDepositComponent,
+          LendingBrokerCoverClawbackComponent,
+          ValidationErrorsComponent,
+          LedgerObjectDetailsComponent,
+     ],
      templateUrl: './loan-broker.component.html',
      changeDetection: ChangeDetectionStrategy.OnPush,
 })
@@ -316,7 +338,6 @@ export class LoanBrokerComponent extends WalletDestinationBase implements OnInit
      public get activeTab() {
           return this.loanBrokerViewModelService.activeTab();
      }
-
 
      protected override clearStaleAccountData(): void {
           this.loanBrokerStoreService.setField('existingBrokers', []);

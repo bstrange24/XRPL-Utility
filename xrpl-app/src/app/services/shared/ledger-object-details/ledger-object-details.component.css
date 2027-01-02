@@ -1,0 +1,121 @@
+:host {
+     display: block;
+     min-width: 0;
+}
+
+.ledger-details {
+     /* border: 1px solid var(--builder-border); */
+     /* border-radius: var(--builder-radius-lg); */
+     padding: 16px;
+     background: var(--builder-surface);
+     color: var(--builder-text);
+     box-shadow: var(--builder-shadow-sm);
+}
+
+header {
+     display: flex;
+     justify-content: space-between;
+     align-items: flex-start;
+     gap: 12px;
+     margin-bottom: 14px;
+}
+
+h3 {
+     font-size: 1rem;
+     font-weight: 700;
+     margin: 3px 0 0;
+     color: var(--builder-text);
+}
+
+.eyebrow {
+     font-size: .7rem;
+     line-height: 1.2;
+     letter-spacing: .08em;
+     font-weight: 700;
+     color: var(--builder-accent-strong);
+}
+
+.badge {
+     font-size: .7rem;
+     line-height: 1.2;
+     white-space: nowrap;
+     border: 1px solid var(--builder-border);
+     border-radius: 99px;
+     padding: 5px 8px;
+     background: var(--builder-accent-soft);
+     color: var(--builder-accent-strong);
+}
+
+.identifier {
+     display: grid;
+     gap: 5px;
+     margin-bottom: 12px;
+     padding: 10px;
+     border: 1px solid var(--builder-border);
+     border-radius: var(--builder-radius-sm);
+     background: var(--builder-surface-muted);
+}
+
+.identifier span,
+dt {
+     font-size: .75rem;
+     color: var(--builder-text-muted);
+}
+
+code,
+dd {
+     overflow-wrap: anywhere;
+}
+
+code {
+     font-size: .78rem;
+     font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+     color: var(--builder-text);
+}
+
+.fields {
+     display: grid;
+     grid-template-columns: repeat(auto-fit, minmax(160px, 1fr));
+     gap: 10px;
+     margin: 0;
+}
+
+.fields>div {
+     padding: 10px;
+     min-width: 0;
+     border: 1px solid var(--builder-border);
+     border-radius: var(--builder-radius-sm);
+     background: var(--builder-surface-muted);
+}
+
+dd {
+     margin: 4px 0 0;
+     font-size: .85rem;
+     font-weight: 600;
+     color: var(--builder-text);
+}
+
+.empty {
+     font-size: .85rem;
+     line-height: 1.5;
+     margin: 0;
+     color: var(--builder-text-muted);
+}
+
+button {
+     margin-top: 12px;
+     padding: 4px 0;
+     border: 0;
+     background: transparent;
+     color: var(--builder-accent-strong);
+     font-weight: 600;
+     text-decoration: underline;
+     text-underline-offset: 3px;
+     cursor: pointer;
+}
+
+button:focus-visible {
+     outline: 3px solid var(--builder-focus);
+     outline-offset: 3px;
+     border-radius: 4px;
+}

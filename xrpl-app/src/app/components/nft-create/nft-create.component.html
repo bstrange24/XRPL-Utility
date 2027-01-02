@@ -18,22 +18,23 @@
                <div class="workspace-page__card-top"><span class="workspace-page__symbol">N</span><span class="workspace-page__badge">NFT</span></div>
                <h3>NFT {{ $index + 1 }}</h3>
                <p class="workspace-page__id" [title]="nft.NFTokenID || ''">{{ nft.NFTokenID || 'ID unavailable' }}</p>
-               @if (nftRoleLabel(nft)) { <p class="workspace-page__hint">{{ nftRoleLabel(nft) }}</p> }
-               <div class="workspace-page__actions">
-                    @if (canUpdateNftCard(nft)) { <button type="button" (click)="openNftOperation('updateNFTMetadata', nft.NFTokenID)">Update</button> }
-                    @if (canBurnNftCard(nft)) { <button type="button" (click)="openNftOperation('burnNft', nft.NFTokenID)">Burn</button> }
-               </div>
+               @if (nftRoleLabel(nft)) {
+               <p class="workspace-page__hint">{{ nftRoleLabel(nft) }}</p>
+               }
+               <div class="workspace-page__actions">@if (canUpdateNftCard(nft)) { <button type="button" (click)="openNftOperation('updateNFTMetadata', nft.NFTokenID)">Update</button> } @if (canBurnNftCard(nft)) { <button type="button" (click)="openNftOperation('burnNft', nft.NFTokenID)">Burn</button> }</div>
                <p class="workspace-page__hint">Opens the transaction workspace with this NFT selected.</p>
           </article>
           }
      </div>
      } @else {
      <div class="workspace-page__empty" [class.workspace-no-wallet]="!hasWallets()">
-          @if (!hasWallets()) { <strong>No wallets configured.</strong><p>Generate a new wallet or derive one from an existing secret.</p><a href="/wallet-configurator" data-open-wallet-generator><lucide-icon name="plus" size="15"></lucide-icon> Generate a Wallet</a> } @else {
-<strong>No NFTs found for the current account.</strong>
+          @if (!hasWallets()) { <strong>No wallets configured.</strong>
+          <p>Generate a new wallet or derive one from an existing secret.</p>
+          <a href="/wallet-configurator" data-open-wallet-generator><lucide-icon name="plus" size="15"></lucide-icon> Generate a Wallet</a> } @else {
+          <strong>No NFTs found for the current account.</strong>
           <p>Mint an NFT, or switch to an account with NFTs.</p>
           <button type="button" (click)="openNftOperation('createNft')">Mint an NFT</button>
-     
+
           }
      </div>
      }
@@ -43,10 +44,12 @@
      </div>
      <div class="workspace-page__quick">
           <button type="button" (click)="openNftOperation('createNft')" [disabled]="!hasWallets()" [attr.aria-description]="!hasWallets() ? 'Create or select a wallet first.' : null" [title]="!hasWallets() ? 'Create or select a wallet first.' : null"><strong>Mint</strong><small>Create a new NFT</small></button>
-          @if (showUpdateAction()) { <button type="button" (click)="openNftOperation('updateNFTMetadata')" [disabled]="!hasWallets()" [attr.aria-description]="!hasWallets() ? 'Create or select a wallet first.' : null" [title]="!hasWallets() ? 'Create or select a wallet first.' : null"><strong>Update</strong><small>Change NFT metadata</small></button> }
-          @if (showBurnAction()) { <button type="button" (click)="openNftOperation('burnNft')" [disabled]="!hasWallets()" [attr.aria-description]="!hasWallets() ? 'Create or select a wallet first.' : null" [title]="!hasWallets() ? 'Create or select a wallet first.' : null"><strong>Burn</strong><small>Permanently destroy an NFT</small></button> }
+          @if (showUpdateAction()) { <button type="button" (click)="openNftOperation('updateNFTMetadata')" [disabled]="!hasWallets()" [attr.aria-description]="!hasWallets() ? 'Create or select a wallet first.' : null" [title]="!hasWallets() ? 'Create or select a wallet first.' : null"><strong>Update</strong><small>Change NFT metadata</small></button> } @if (showBurnAction()) {
+          <button type="button" (click)="openNftOperation('burnNft')" [disabled]="!hasWallets()" [attr.aria-description]="!hasWallets() ? 'Create or select a wallet first.' : null" [title]="!hasWallets() ? 'Create or select a wallet first.' : null"><strong>Burn</strong><small>Permanently destroy an NFT</small></button> }
      </div>
-     @for (note of nftRoleNotes(); track note) { <p class="workspace-page__hint">{{ note }}</p> }
+     @for (note of nftRoleNotes(); track note) {
+     <p class="workspace-page__hint">{{ note }}</p>
+     }
 </section>
 @if (nftDrawerOpen()) {
 <div class="workspace-page__overlay" (click)="closeNftDrawer()">
@@ -63,7 +66,7 @@
                                    <form #theForm="ngForm">
                                         <div class="transaction-form-redesign">
                                              <header class="transaction-form-redesign__intro">
-                                             <button type="button" class="workspace-page__drawer-close" cdkFocusInitial (click)="closeNftDrawer()" [disabled]="!isIdle() || txUiService.transactionReviewActive()" aria-label="Close transaction workspace"><lucide-icon name="x" size="18" aria-hidden="true" /></button>
+                                                  <button type="button" class="workspace-page__drawer-close" cdkFocusInitial (click)="closeNftDrawer()" [disabled]="!isIdle() || txUiService.transactionReviewActive()" aria-label="Close transaction workspace"><lucide-icon name="x" size="18" aria-hidden="true" /></button>
                                                   <span class="transaction-form-redesign__eyebrow">NFT / {{ operationTitle() | uppercase }}</span>
                                                   <h3 id="nft-drawer-title">{{ operationTitle() }}</h3>
                                                   <p>{{ operationDescription() }}</p>
@@ -116,8 +119,9 @@
                                              [regularKeySigningEnabled]="accountConfiguratorStoreService.regularKeySigningEnabled()"
                                         ></app-transaction-options>
                                         <div class="main-button-section">
-                                             @for (notice of roleNotices(); track notice) { <p class="workspace-page__hint">{{ notice }}</p> }
-                                             @if (displayedValidationErrors().length > 0) {
+                                             @for (notice of roleNotices(); track notice) {
+                                             <p class="workspace-page__hint">{{ notice }}</p>
+                                             } @if (displayedValidationErrors().length > 0) {
                                              <app-validation-errors [errors]="displayedValidationErrors()" [title]="operationTitle() + ' validation issues:'" />
                                              }
                                              <app-button-tooltip [tooltipText]="getButtonTooltip()">
@@ -133,8 +137,7 @@
                                         </div>
                                         @if (executionTime()) {
                                         <app-execution-time-display [time]="executionTime()"></app-execution-time-display>
-                                        }
-                                        @if (txUiService.txSignal().length > 0 || txUiService.txResultSignal().length > 0) {
+                                        } @if (txUiService.txSignal().length > 0 || txUiService.txResultSignal().length > 0) {
                                         <app-transaction-preview></app-transaction-preview>
                                         }
                                    </form>
@@ -142,17 +145,38 @@
                          </div>
                     </div>
                     <aside class="workspace-shell__context" aria-label="Transaction context">
-                         <div class="workspace-shell__context-heading"><span>TRANSACTION CONTEXT</span><h3>Before you submit</h3></div>
+                         <div class="workspace-shell__context-heading">
+                              <span>TRANSACTION CONTEXT</span>
+                              <h3>Before you submit</h3>
+                         </div>
                          <dl class="workspace-shell__facts">
-                              <div><dt>Operation</dt><dd>{{ operationTitle() }}</dd></div>
-                              <div><dt>Source account</dt><dd class="workspace-shell__mono">{{ walletsUtilService.getDisplayAddress(currentAddress()) || 'No wallet selected' }}</dd></div>
+                              <!-- <div>
+                                   <dt>Operation</dt>
+                                   <dd>{{ operationTitle() }}</dd>
+                              </div> -->
+                              <div>
+                                   <dt>Source account</dt>
+                                   <dd class="workspace-shell__mono">{{ walletsUtilService.getDisplayAddress(currentAddress()) || 'No wallet selected' }}</dd>
+                              </div>
                               @if (nftCreateTransactionViewModelService.activeTab() !== 'createNft') {
-                              <div><dt>Selected NFT</dt><dd class="workspace-shell__mono">{{ nftCreateStoreService.nftId() || 'Select an NFT in the form' }}</dd></div>
+                              <div>
+                                   <dt>Selected NFT</dt>
+                                   <dd class="workspace-shell__mono">{{ nftCreateStoreService.nftId() || 'Select an NFT in the form' }}</dd>
+                              </div>
                               }
-                              <div><dt>Form status</dt><dd><span class="workspace-shell__status" [class.workspace-shell__status--ready]="canPerformAction()">{{ canPerformAction() ? 'Ready to review' : 'Complete required fields' }}</span></dd></div>
+                              <div>
+                                   <dt>Form status</dt>
+                                   <dd><span class="workspace-shell__status" [class.workspace-shell__status--ready]="canPerformAction()">{{ canPerformAction() ? 'Ready to review' : 'Complete required fields' }}</span></dd>
+                              </div>
                          </dl>
-                         <div class="workspace-shell__guidance"><strong>Review comes next</strong><p>The existing transaction-review dialog will confirm your values before signing and submission.</p></div>
-                         <div class="workspace-shell__guidance workspace-shell__guidance--caution"><strong>Check before continuing</strong><p>Verify your wallet, NFT identifier, metadata, burn scope, and any advanced options.</p></div>
+                         <div class="workspace-shell__guidance">
+                              <strong>Review comes next</strong>
+                              <p>The existing transaction-review dialog will confirm your values before signing and submission.</p>
+                         </div>
+                         <div class="workspace-shell__guidance workspace-shell__guidance--caution">
+                              <strong>Check before continuing</strong>
+                              <p>Verify your wallet, NFT identifier, metadata, burn scope, and any advanced options.</p>
+                         </div>
                     </aside>
                </div>
           </div>

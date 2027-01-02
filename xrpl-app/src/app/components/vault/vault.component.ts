@@ -55,11 +55,12 @@ import { MptTransactionViewModelService } from '../../services/mpt/mpt-transacti
 import { PermissionedDomainStoreService } from '../../services/permissioned-domain/permissioned-domain-store/permissioned-domain-store.service';
 import { VaultRequirementsInfoComponent } from './ui-components/vault-requirements-info/vault-requirements-info.component';
 import { ValidationErrorsComponent } from '../shared/validation-errors/validation-errors.component';
+import { LedgerObjectDetailsComponent } from '../../services/shared/ledger-object-details/ledger-object-details.component';
 
 @Component({
      selector: 'app-vault',
      standalone: true,
-     imports: [A11yModule, CommonModule, FormsModule, LucideAngularModule, ButtonTooltipComponent, OverlayModule, TransactionPreviewComponent, ExecutionTimeDisplayComponent, WarningMessageComponent, TransactionOptionsComponent, VaultCreateComponent, VaultDeleteComponent, VaultSetComponent, VaultClawbackComponent, VaultDepositWithdrawComponent, ValidationErrorsComponent],
+     imports: [A11yModule, CommonModule, FormsModule, LucideAngularModule, ButtonTooltipComponent, OverlayModule, TransactionPreviewComponent, ExecutionTimeDisplayComponent, WarningMessageComponent, TransactionOptionsComponent, VaultCreateComponent, VaultDeleteComponent, VaultSetComponent, VaultClawbackComponent, VaultDepositWithdrawComponent, ValidationErrorsComponent, LedgerObjectDetailsComponent],
      templateUrl: './vault.component.html',
      changeDetection: ChangeDetectionStrategy.OnPush,
 })
@@ -302,7 +303,6 @@ export class VaultComponent extends WalletDestinationBase implements OnInit, OnD
           const issuanceId = this.mptStoreService.mptIssuanceId();
           return this.mptUtilService.computeSelectedMptItem(this.mptItems(), issuanceId);
      }
-
 
      protected override clearStaleAccountData(): void {
           this.vaultStoreService.setField('existingVaults', []);

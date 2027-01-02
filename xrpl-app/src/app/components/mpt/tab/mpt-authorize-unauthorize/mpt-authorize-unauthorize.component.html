@@ -44,7 +44,7 @@
                          </div>
 
                          <div class="paragraph-helper">
-                              <p class="text-secondary">Unique identifier of the MPTokenIssuance to authorize/unauthorize.</p>
+                              <p class="text-secondary">{{ authAction === 'unauthorize' ? 'Unique identifier of the MPTokenIssuance to unauthorize.' : 'Unique identifier of the MPTokenIssuance to authorize' }}</p>
                               <div class="flex gap-2">
                                    <button type="button" (click)="toggleMptIssuanceIdHelper()" class="text-gray-400 hover:text-gray-600 pb-2">
                                         <ng-icon name="heroInformationCircle" size="14" />
@@ -52,32 +52,33 @@
                               </div>
                          </div>
 
-                         <!-- If the selected address is not the MPT issuer, then show this -->
-                         @if (true) {
-                         <div class="relative">
-                              <input
-                                   type="text"
-                                   [ngModel]="mptIssuanceId"
-                                   (ngModelChange)="setMptIssuanceId($event)"
-                                   (blur)="onMptIssuanceIdBlur()"
-                                   (focus)="onMptIssuanceIdFocus()"
-                                   placeholder="Enter 48-character hex MPT Issuance ID"
-                                   class="input-base-with-validation pr-24 font-mono text-sm"
-                                   app-focus-border
-                                   [isValid]="!!(mptAuthorizeValidator.isMptIssuanceIdValid() && mptIssuanceId && mptIssuanceId.length > 0)"
-                                   [isInvalid]="!!(mptAuthorizeValidator.isMptIssuanceIdInvalid() && mptIssuanceId && mptIssuanceId.length > 0)"
-                              />
-
-                              <!-- Icons Container -->
-                              <app-input-icons [isValid]="mptAuthorizeValidator.isMptIssuanceIdValid() && mptIssuanceId !== null && mptIssuanceId !== undefined" [isInvalid]="mptAuthorizeValidator.isMptIssuanceIdInvalid() && mptIssuanceId !== null && mptIssuanceId !== undefined" [showClear]="!!mptIssuanceId" (clear)="clearMptIssuanceId()" />
-                         </div>
-                         }
                          @if (isSelectedAddressMptIssuer()) {
                          <!-- If the selected wallet issued MPTs, it can also pick one of them here -->
-                         <div class="relative">
+                         <div class="relative mb-3">
                               <app-select-search-dropdown app-focus-border [required]="true" [showClearButton]="true" [clearOnEscape]="true" [validateOn]="'blur'" [showInlineErrorMessage]="false" [items]="mptIssuanceItems()" [value]="selectedMptIssuanceItem()" (valueChange)="onMptIssuanceIdSelected($event)" placeholder="Select an MPT Issuance ID" emptyMessage="No MPTs available for this wallet" />
                          </div>
                          }
+
+                         <div class="mt-3">
+                              <p class="text-xs font-medium text-gray-600 mb-2">Or enter MPT manually:</p>
+                              <div class="relative">
+                                   <input
+                                        type="text"
+                                        [ngModel]="mptIssuanceId"
+                                        (ngModelChange)="setMptIssuanceId($event)"
+                                        (blur)="onMptIssuanceIdBlur()"
+                                        (focus)="onMptIssuanceIdFocus()"
+                                        placeholder="Enter 48-character hex MPT Issuance ID"
+                                        class="input-base-with-validation pr-24 font-mono text-sm"
+                                        app-focus-border
+                                        [isValid]="!!(mptAuthorizeValidator.isMptIssuanceIdValid() && mptIssuanceId && mptIssuanceId.length > 0)"
+                                        [isInvalid]="!!(mptAuthorizeValidator.isMptIssuanceIdInvalid() && mptIssuanceId && mptIssuanceId.length > 0)"
+                                   />
+
+                                   <!-- Icons Container -->
+                                   <app-input-icons [isValid]="mptAuthorizeValidator.isMptIssuanceIdValid() && mptIssuanceId !== null && mptIssuanceId !== undefined" [isInvalid]="mptAuthorizeValidator.isMptIssuanceIdInvalid() && mptIssuanceId !== null && mptIssuanceId !== undefined" [showClear]="!!mptIssuanceId" (clear)="clearMptIssuanceId()" />
+                              </div>
+                         </div>
 
                          <!-- MPT ID length indicator -->
                          @if (mptIssuanceId && mptIssuanceId.length > 0) {
@@ -155,7 +156,7 @@
                </div>
                } @else if (!mptIssuanceId || mptIssuanceId.length === 0) {
                <!-- No MPT selected -->
-               <div class="rounded-2xl border border-gray-200 bg-gray-50 p-4">
+               <div class="rounded-2xl border border-gray-200 bg-gray-50 p-3" style="margin-bottom: 0">
                     <div class="flex items-center justify-center gap-2">
                          <ng-icon name="heroInformationCircle" size="18" class="text-gray-400" />
                          <p class="text-sm text-gray-500">Enter an MPT Issuance ID above to see authorization requirements and details.</p>

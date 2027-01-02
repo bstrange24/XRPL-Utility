@@ -653,6 +653,208 @@ describe('AppComponent', () => {
                expect(component.transactionReviewSucceeded()).toBeTrue();
           }));
 
+           it('uses credential type and credential ID labels for Credential Accept review', () => {
+                const form = document.createElement('form');
+                form.className = 'audit-transaction-form';
+
+                const selectedCredential = document.createElement('section');
+                selectedCredential.setAttribute('aria-label', 'Selected credential');
+                selectedCredential.innerHTML = `
+                     <div class="selected-option-title">KYC</div>
+                     <p class="selected-option-id">ABC123CREDENTIALID</p>
+                `;
+                form.append(selectedCredential);
+                document.querySelector('.workspace-main')?.append(form);
+
+                const summary = (component as any).collectTransactionReviewFields('Accept Credential');
+
+                expect(summary.fields).toEqual([
+                     { label: 'Credential Type', value: 'KYC' },
+                     { label: 'Credential ID', value: 'ABC123CREDENTIALID' }
+                ]);
+
+                form.remove();
+           });
+
+           it('uses only permission names for Grant Permissions review fields', () => {
+                const form = document.createElement('form');
+                form.className = 'audit-transaction-form';
+
+                const permissionCard = document.createElement('label');
+                permissionCard.className = 'permission-card';
+                permissionCard.innerHTML = `
+                     <span class="permission-name">AccountDomainSet</span>
+                     <span class="permission-type">Account Domain Set</span>
+                     <span class="permission-description">Can set the Domain field of the account.</span>
+                     <input type="checkbox" checked />
+                `;
+                form.append(permissionCard);
+                document.querySelector('.workspace-main')?.append(form);
+
+                const summary = (component as any).collectTransactionReviewFields('Grant Permissions');
+
+                expect(summary.fields).toEqual([
+                     { label: 'AccountDomainSet', value: 'Enabled' }
+                ]);
+
+                form.remove();
+           });
+
+           it('uses only the MPT flag name for Create MPT review fields', () => {
+                const form = document.createElement('form');
+                form.className = 'audit-transaction-form';
+                form.innerHTML = `
+                     <label class="flag-selector-card">
+                          <span class="text-sm font-medium text-gray-900">MPTCanLock</span>
+                          <span class="mt-0.5 font-mono text-xs text-gray-500">0x00000002</span>
+                          <span class="mt-0.5 text-xs text-gray-600">The MPT can be locked both individually and globally.</span>
+                          <input type="checkbox" checked />
+                     </label>
+                `;
+                document.querySelector('.workspace-main')?.append(form);
+
+                const summary = (component as any).collectTransactionReviewFields('Create MPT');
+
+                expect(summary.fields).toEqual([
+                     { label: 'MPTCanLock', value: 'Enabled' },
+                ]);
+
+                form.remove();
+           });
+
+           it('shows the selected delegate and permissions for Remove Delegate review', () => {
+                const form = document.createElement('form');
+                form.className = 'audit-transaction-form';
+                form.innerHTML = `
+                     <input type="radio" name="delegate-to-clear" value="rDelegateAddress" checked />
+                     <label class="permission-chip">
+                          <input type="checkbox" checked />
+                          <span>AccountDomainSet</span>
+                     </label>
+                     <label class="permission-chip">
+                          <input type="checkbox" checked />
+                          <span>AccountEmailHashSet</span>
+                     </label>
+                `;
+                document.querySelector('.workspace-main')?.append(form);
+
+                const summary = (component as any).collectTransactionReviewFields('Remove Delegate');
+
+                expect(summary.fields).toEqual([
+                     { label: 'Delegate', value: 'rDelegateAddress' },
+                     { label: 'Permissions', value: 'AccountDomainSet\nAccountEmailHashSet' }
+                ]);
+
+                form.remove();
+           });
+
+           it('uses the selected check asset type for Cash Check amount fields', () => {
+                for (const [assetType, expectedLabel] of [
+                     ['XRP', 'XRP Amount'],
+                     ['MPT', 'MPT Amount'],
+                     ['IOU', 'IOU Amount'],
+                ] as const) {
+                     const form = document.createElement('form');
+                     form.className = 'audit-transaction-form';
+                     form.innerHTML = `
+                          <section aria-label="Selected option" data-asset-type="${assetType}">
+                               <div class="selected-option-detail">
+                                    <p class="selected-option-detail-label">Check Amount</p>
+                                    <p class="selected-option-detail-value">10</p>
+                               </div>
+                          </section>
+                          <input type="text" placeholder="e.g. 10.5" value="10" />
+                     `;
+                     document.querySelector('.workspace-main')?.append(form);
+
+                     const summary = (component as any).collectTransactionReviewFields('Cash Check');
+
+                     expect(summary.fields).toContain({ label: expectedLabel, value: '10' });
+                     form.remove();
+                }
+           });
+
+           it('uses the selected escrow asset type for Finish and Cancel Escrow amounts', () => {
+                for (const action of ['Finish Escrow', 'Cancel Escrow']) {
+                     for (const [assetType, expectedLabel] of [
+                          ['XRP', 'XRP Amount'],
+                          ['MPT', 'MPT Amount'],
+                          ['IOU', 'IOU Amount'],
+                     ] as const) {
+                          const form = document.createElement('form');
+                          form.className = 'audit-transaction-form';
+                          form.innerHTML = `
+                               <section aria-label="Selected option" data-asset-type="${assetType}">
+                                    <div class="selected-option-detail">
+                                         <p class="selected-option-detail-label">Escrow Amount</p>
+                                         <p class="selected-option-detail-value">10</p>
+                                    </div>
+                               </section>
+                          `;
+                          document.querySelector('.workspace-main')?.append(form);
+
+                          const summary = (component as any).collectTransactionReviewFields(action);
+
+                          expect(summary.fields).toContain({ label: expectedLabel, value: '10' });
+                          form.remove();
+                     }
+                }
+           });
+
+           it('includes credential types and issuers for Delete Permissioned Domain review', () => {
+                const form = document.createElement('form');
+                form.className = 'audit-transaction-form';
+                form.innerHTML = `
+                     <section aria-label="Selected option">
+                          <div class="selected-option-detail">
+                               <p class="selected-option-detail-label">Permission Domain ID</p>
+                               <p class="selected-option-detail-value">F9F57107023C353E51</p>
+                          </div>
+                          <div class="selected-option-detail">
+                               <p class="selected-option-detail-label">Credential Type</p>
+                               <p class="selected-option-detail-value">DSDS\nQQQ\nWWWW</p>
+                          </div>
+                          <div class="selected-option-detail">
+                               <p class="selected-option-detail-label">Issuer</p>
+                               <p class="selected-option-detail-value">rIssuer1\nrIssuer2\nrIssuer3</p>
+                          </div>
+                     </section>
+                `;
+                document.querySelector('.workspace-main')?.append(form);
+
+                const summary = (component as any).collectTransactionReviewFields('Delete Permissioned Domain');
+
+                expect(summary.fields).toEqual([
+                     { label: 'Permission Domain ID', value: 'F9F57107023C353E51' },
+                     { label: 'Credential Type', value: 'DSDS\nQQQ\nWWWW' },
+                     { label: 'Issuer', value: 'rIssuer1\nrIssuer2\nrIssuer3' }
+                ]);
+
+                form.remove();
+           });
+
+           it('shows entire delegation removal when no permissions are selected', () => {
+                const form = document.createElement('form');
+                form.className = 'audit-transaction-form';
+                form.innerHTML = `
+                     <input type="radio" name="delegate-to-clear" value="rDelegateAddress" checked />
+                     <label class="permission-chip">
+                          <input type="checkbox" />
+                          <span>AccountDomainSet</span>
+                     </label>
+                `;
+                document.querySelector('.workspace-main')?.append(form);
+
+                const summary = (component as any).collectTransactionReviewFields('Remove Delegate');
+
+                expect(summary.fields).toEqual([
+                     { label: 'Delegate', value: 'rDelegateAddress' },
+                     { label: 'Permissions', value: 'Entire delegation (all permissions)' }
+                ]);
+
+                form.remove();
+           });
+
           it('requires acknowledgement for destructive actions', fakeAsync(() => {
                const { button } = addActionForm('btn-red');
                const originalAction = jasmine.createSpy('destructiveAction');

@@ -149,6 +149,11 @@ export class CheckUtilService extends PerformanceBaseComponent {
                          secondary: check.id,
                          isCurrentAccount: false,
                          currency: check.sendMax?.currency || 'XRP',
+                         assetType: typeof check.sendMax === 'string'
+                              ? 'XRP'
+                              : check.sendMax?.mpt_issuance_id || check.sendMax?.MPTokenIssuanceID
+                                   ? 'MPT'
+                                   : 'IOU',
                          title: 'Check',
                          icon: 'file-check',
                          badge: amount,
@@ -161,6 +166,9 @@ export class CheckUtilService extends PerformanceBaseComponent {
                                     ...(check.issuer || check.sendMax?.issuer
                                          ? [{ label: 'Issuer', value: check.issuer || check.sendMax?.issuer }]
                                          : []),
+                                    ...(check.expiration
+                                         ? [{ label: 'Expiration', value: this.utilsService.convertXRPLTime(check.expiration), expired: check.isExpired }]
+                                         : []),
                                 ]
                               : [
                                    { label: 'Check ID', value: check.id },
@@ -168,6 +176,9 @@ export class CheckUtilService extends PerformanceBaseComponent {
                                    { label: 'Destination', value: check.destination || 'Unknown' },
                                     ...(check.issuer || check.sendMax?.issuer
                                          ? [{ label: 'Issuer', value: check.issuer || check.sendMax?.issuer }]
+                                         : []),
+                                    ...(check.expiration
+                                         ? [{ label: 'Expiration', value: this.utilsService.convertXRPLTime(check.expiration), expired: check.isExpired }]
                                          : []),
                                 ],
 

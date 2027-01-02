@@ -1,9 +1,7 @@
 /* Shared page, drawer, and transaction-form layout for all workspace pages. */
-
-/* Vault shell styles stay scoped to this page and inherit the app builder tokens. */
 .workspace-page {
      color: var(--builder-text);
-     background: linear-gradient(145deg, var(--builder-surface-muted), var(--builder-surface));
+     background: var(--builder-surface-muted);
      padding: clamp(16px, 3vw, 28px);
      border: 1px solid var(--builder-border);
      border-radius: var(--builder-radius-lg);
@@ -396,6 +394,12 @@ html.dark .workspace-page__empty.workspace-no-wallet p {
      color: var(--builder-text);
      box-shadow: 0 28px 90px rgba(0, 0, 0, 0.36);
      animation: workspaceEnter 180ms ease-out backwards;
+}
+
+html.dark body .workspace-page__drawer.workspace-shell,
+html.dark body .workspace-shell__context {
+     background: #111827 !important;
+     background-color: #111827 !important;
 }
 
 @media (min-width: 821px) {
@@ -806,7 +810,6 @@ html.dark body :is(app-wallet-generate, app-wallet-derive-seed) button.encryptio
      }
 }
 
-
 .workspace-shell app-workflow-stepper .card-base-sm {
      margin: 0 0 0.75rem;
      padding: 0.5rem 0.25rem;
@@ -979,11 +982,11 @@ html.dark body :is(app-wallet-generate, app-wallet-derive-seed) button.encryptio
 
 .workspace-shell .transaction-form-redesign__section {
      min-width: 0;
-     padding: clamp(12px, 2vw, 20px);
-     border: 1px solid var(--builder-border);
-     border-radius: var(--builder-radius-md);
-     background: var(--builder-surface);
-     box-shadow: var(--builder-shadow-sm);
+     padding: 0;
+     border: 0;
+     border-radius: 0;
+     background: transparent;
+     box-shadow: none;
 }
 
 app-vault .workspace-shell .transaction-form-redesign__section>.stack {
@@ -992,6 +995,11 @@ app-vault .workspace-shell .transaction-form-redesign__section>.stack {
      border: 1px solid var(--builder-border);
      border-radius: var(--builder-radius-md);
      background: var(--builder-surface);
+}
+
+html.dark body app-vault .workspace-shell .transaction-form-redesign__section>.stack {
+     background: #111827 !important;
+     background-color: #111827 !important;
 }
 
 .workspace-shell .transaction-form-redesign__section .card-stack {

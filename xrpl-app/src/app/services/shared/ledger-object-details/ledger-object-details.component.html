@@ -1,0 +1,25 @@
+<section class="ledger-details" aria-label="Selected ledger object details">
+     <header>
+          <div>
+               <span class="eyebrow">SELECTED {{ kindName() | uppercase }}</span>
+               <h3>{{ kindName() }} details</h3>
+          </div>
+          <span class="badge">{{ object() ? 'Ledger data' : 'Selection' }}</span>
+     </header>
+     @if (!id()) {
+     <p class="empty">Select an existing {{ kindName() }} to inspect its properties.</p>
+     } @else {
+     <div class="identifier"><span>Object ID</span><code>{{ id() }}</code></div>
+     @if (object()) {
+     <dl class="fields">
+          @for (field of visibleFields(); track field.key) {
+          <div>
+               <dt>{{ field.label }}</dt>
+               <dd>{{ field.value }}</dd>
+          </div>
+          }
+     </dl>
+     @if (fields().length > 8) {<button type="button" (click)="toggle()" [attr.aria-expanded]="expanded()">{{ expanded() ? 'Show fewer properties' : 'Show all ' + fields().length + ' properties' }}</button>} } @else {
+     <p class="empty">This object is selected, but its full ledger record is not in the page data. Refresh account objects or load its ledger entry to see additional properties.</p>
+     } }
+</section>

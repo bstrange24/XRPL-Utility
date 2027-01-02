@@ -134,6 +134,11 @@ input[type="radio"] {
      :host ::ng-deep .credential-adder > .grid > :nth-child(1) app-select-search-dropdown input {
           height: 46px;
      }
+
+     :host ::ng-deep .credential-adder > .grid > :nth-child(2) input.input-base-with-validation {
+          height: 46px;
+          min-height: 46px;
+     }
 }
 
 :host ::ng-deep .status-count {

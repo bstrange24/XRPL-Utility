@@ -958,6 +958,25 @@ describe('ValidationService', () => {
                expect(errors.some(e => e.includes('Transfer Fee'))).toBeTrue();
           });
 
+          it('should reject MPTokenIssuanceCreate with TransferFee and confidential balance flag', async () => {
+               const errors = await service.validate(
+                    'createMpt',
+                    baseContext({
+                         inputs: {
+                              wallet: { seed: 's' },
+                              tx: {
+                                   TransactionType: 'MPTokenIssuanceCreate',
+                                   MaximumAmount: '100',
+                                   TransferFee: 500,
+                                   Flags: 0x00000080,
+                              },
+                         },
+                    })
+               );
+
+               expect(errors).toContain('MPTokenIssuanceCreate: TransferFee cannot be provided together with tfMPTCanHoldConfidentialBalance');
+          });
+
           it('should reject MPTokenIssuanceCreate with non-hex metadata', async () => {
                const errors = await service.validate(
                     'createMpt',

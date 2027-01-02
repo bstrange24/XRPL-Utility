@@ -23,6 +23,7 @@ describe('EscrowUtilService', () => {
      const mockUtils = {
           normalizeCurrencyCode: jasmine.createSpy('normalizeCurrencyCode').and.callFake((c: string) => c),
           formatIOUXrpAmountOutstanding: jasmine.createSpy('formatIOUXrpAmountOutstanding').and.returnValue('1 XRP'),
+          convertXRPLTime: jasmine.createSpy('convertXRPLTime').and.returnValue('Jan 1, 2027 12:00 PM'),
           encodeIfNeeded: jasmine.createSpy('encodeIfNeeded').and.callFake((v: string) => v),
           logObjects: jasmine.createSpy('logObjects'),
      };
@@ -107,6 +108,39 @@ describe('EscrowUtilService', () => {
                expect(items[0].id).toBeDefined();
                expect(items[0].display).toBeDefined();
                expect(items[0].secondary).toBeDefined();
+          });
+
+          it('should include Finish After and Cancel After in cancel selected-option details', () => {
+               const items = service.escrowItems(
+                    [{ EscrowSequence: 1, Sender: 'rALICE', Destination: 'rBOB', Amount: '1000000', FinishAfter: 123456, CancelAfter: 234567 }],
+                    'rALICE',
+                    true,
+               );
+
+               expect(items[0].detailFields).toContain({ label: 'Finish After', value: 'Jan 1, 2027 12:00 PM', expired: false });
+               expect(items[0].detailFields).toContain({ label: 'Cancel After', value: 'Jan 1, 2027 12:00 PM', expired: false });
+          });
+
+          it('should include Finish After and Cancel After in finish selected-option details', () => {
+               const items = service.escrowItems(
+                    [{ EscrowSequence: 2, Sender: 'rALICE', Destination: 'rBOB', Amount: '2000000', FinishAfter: 123456, CancelAfter: 234567 }],
+                    'rBOB',
+                    false,
+               );
+
+               expect(items[0].detailFields).toContain({ label: 'Finish After', value: 'Jan 1, 2027 12:00 PM', expired: false });
+               expect(items[0].detailFields).toContain({ label: 'Cancel After', value: 'Jan 1, 2027 12:00 PM', expired: false });
+          });
+
+          it('should omit time fields when neither Finish After nor Cancel After is set', () => {
+               const items = service.escrowItems(
+                    [{ EscrowSequence: 3, Sender: 'rALICE', Destination: 'rBOB', Amount: '3000000' }],
+                    'rBOB',
+                    false,
+               );
+
+               expect(items[0].detailFields?.some(field => field.label === 'Finish After')).toBeFalse();
+               expect(items[0].detailFields?.some(field => field.label === 'Cancel After')).toBeFalse();
           });
 
           it('should return empty array when no matching escrows', () => {

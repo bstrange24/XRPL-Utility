@@ -63,10 +63,10 @@
                          <div>
                               <label class="label-primary">Debt Maximum</label>
                               <div class="paragraph-helper">
-                                   <p class="text-secondary text-xs">Maximum amount the protocol can owe the Vault (in drops for XRP; 0 = no limit)</p>
+                                   <p class="text-secondary text-xs">Maximum amount the protocol can owe the Vault (in drops for XRP)</p>
                                    <app-field-help title="Debt Maximum" [items]="['Caps the total debt the Loan Broker may owe the Vault.', 'Use drops for XRP or the issuance unit for issued assets; 0 means no limit.']" />
                               </div>
-                              <input type="text" inputmode="decimal" class="input-base" [ngModel]="debtMaximum" (ngModelChange)="debtMaximum = $event" placeholder="e.g. 100000" />
+                              <input type="text" inputmode="decimal" class="input-base" [ngModel]="debtMaximum" (ngModelChange)="debtMaximum = $event" placeholder="e.g. 100000 or 0 for no limit" />
                          </div>
                          @if (debtMaximum && isDebtMaximumInvalid()) {
                          <p class="text-xs text-red-600">Debt Maximum must be a non-negative base-unit value (whole units for XRP or MPT).</p>
@@ -139,4 +139,3 @@
           </div>
      </div>
 </div>
-

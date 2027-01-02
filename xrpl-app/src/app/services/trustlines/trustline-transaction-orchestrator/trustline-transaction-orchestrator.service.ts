@@ -72,7 +72,7 @@ const TRUSTLINE_META: Record<TrustlineTxType, TrustlineTxMeta> = {
                },
                env,
                removeTrustline: {
-                    amount: currency.amount,
+                    amount: '0',
                     currencyCode: currency.currency,
                     currencyIssuer: currency.issuer,
                },

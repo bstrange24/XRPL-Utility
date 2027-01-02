@@ -118,5 +118,5 @@
 
 <!-- Expired Warning -->
 @if ((activeTab === 'cancelEscrow' || activeTab === 'finishEscrow') && viewModel.selectedEscrowIsExpired()) {
-<app-error-message [errorMessage]="'This escrow has expired and can only be cancelled.' + (activeTab === 'finishEscrow' ? ' and cannot be finished.' : '')"></app-error-message>
+<app-warning-message [warningMessage]="'This escrow has expired and can only be cancelled.' + (activeTab === 'finishEscrow' ? ' and cannot be finished.' : '')"></app-warning-message>
 }

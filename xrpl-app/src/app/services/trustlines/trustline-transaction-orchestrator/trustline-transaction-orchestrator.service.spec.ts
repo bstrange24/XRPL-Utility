@@ -247,6 +247,29 @@ describe('TrustlineTransactionOrchestratorService', () => {
                     expect(result.success).toBeTrue();
                     expect(mockTrustlineTransactionBuilderService.buildTrustSetRemoveTx).toHaveBeenCalled();
                });
+
+               it('should validate with a zero remove amount when the currency amount is empty', async () => {
+                    const config = {
+                         ...baseConfig,
+                         currency: {
+                              ...baseCurrency,
+                              amount: null,
+                         },
+                    };
+
+                    await service.executeTrustlineTx('removeTrustline', config);
+
+                    expect(mockValidator.validate).toHaveBeenCalledWith(
+                         'RemoveTrustline',
+                         jasmine.objectContaining({
+                              inputs: jasmine.objectContaining({
+                                   removeTrustline: jasmine.objectContaining({
+                                        amount: '0',
+                                   }),
+                              }),
+                         })
+                    );
+               });
           });
 
           describe('issueCurrency', () => {

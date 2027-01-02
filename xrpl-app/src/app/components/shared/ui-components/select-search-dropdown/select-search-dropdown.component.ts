@@ -22,7 +22,7 @@ export interface SelectItem {
      badgeTone?: 'green' | 'blue' | 'orange' | 'red' | 'gray';
      title?: string;
      icon?: string;
-     detailFields?: Array<{ label: string; value: string; expired?: boolean }>;
+     detailFields?: Array<{ label: string; value: string; expired?: boolean; stacked?: boolean }>;
      isCurrentAccount?: boolean;
      currency?: string;
      sender?: string;
@@ -35,6 +35,7 @@ export interface SelectItem {
      showSecondaryInInput?: boolean;
      issuer?: string;
      status?: 'Accepted' | 'Pending' | 'Expired';
+     assetType?: 'XRP' | 'MPT' | 'IOU';
 }
 
 @Component({
@@ -59,9 +60,11 @@ export class SelectSearchDropdownComponent implements AfterViewInit, OnDestroy {
      private lastResetTrigger = -1;
 
      displayDetailValue(field: { label: string; value: string }): string {
-          return /issuer|subject|destination|owner|sponsor|delegate|account/i.test(field.label)
-               ? this.walletsUtilService.getDisplayAddress(field.value)
-               : field.value;
+          if (!/issuer|subject|destination|owner|sponsor|delegate|account/i.test(field.label)) return field.value;
+          if (field.value.includes('\n')) {
+               return field.value.split('\n').map(value => this.walletsUtilService.getDisplayAddress(value)).join('\n');
+          }
+          return this.walletsUtilService.getDisplayAddress(field.value);
      }
 
      // Inputs

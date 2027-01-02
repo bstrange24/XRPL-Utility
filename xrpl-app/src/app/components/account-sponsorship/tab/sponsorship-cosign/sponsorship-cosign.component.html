@@ -40,7 +40,7 @@
                                    </button>
                               </div>
                          </div>
-                         <textarea class="input-base-font-mono min-h-40 text-xs" [ngModel]="store.signedTransactionInput()" (ngModelChange)="updateInput($event)" placeholder="Paste the signed transaction JSON or tx_blob provided by the submitting account"></textarea>
+                         <textarea class="input-base-font-mono min-h-40 text-xs break-words whitespace-pre-wrap" style="height: 150px" [ngModel]="store.signedTransactionInput()" (ngModelChange)="updateInput($event)" placeholder="Paste the signed transaction JSON or tx_blob provided by the submitting account"></textarea>
 
                          @if (store.cosignValidationError()) {
                          <p class="mt-2 text-xs text-red-600">{{ store.cosignValidationError() }}</p>
@@ -93,7 +93,7 @@
                                         </button>
                                    </div>
                               </div>
-                              <textarea class="input-base-font-mono min-h-40 text-xs" readonly [value]="store.signedTransactionBlob()"></textarea>
+                              <textarea class="input-base-font-mono min-h-40 text-xs break-words whitespace-pre-wrap" style="height: 150px" readonly [value]="store.signedTransactionBlob()"></textarea>
                          </div>
                          <app-field-helper title="Signed transaction blob" [items]="fieldHelpers.signedBlob" [show]="showSignedBlobHelper" />
                     </div>
@@ -103,7 +103,7 @@
                          {{ showSignedTxJson() ? 'Hide Signed Tx Json' : 'View Signed Tx Json' }}
                     </button> -->
                          @if (showSignedTxJson()) {
-                         <textarea class="input-base-font-mono mt-3 min-h-48 text-xs" readonly [value]="store.signedTransactionJson()"></textarea>
+                         <textarea class="input-base-font-mono mt-3 min-h-48 text-xs break-words whitespace-pre-wrap" style="height: 150px" readonly [value]="store.signedTransactionJson()"></textarea>
                          }
 
                          <div class="alert-info">

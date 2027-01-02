@@ -1,10 +1,11 @@
 import { ComponentFixture, TestBed, fakeAsync, tick } from '@angular/core/testing';
 import { Component, signal } from '@angular/core';
+import { By } from '@angular/platform-browser';
 import { PermissionDomainSetFormComponent } from './permission-domain-set-form.component';
 import { PermissionedDomainStoreService } from '../../../../services/permissioned-domain/permissioned-domain-store/permissioned-domain-store.service';
 import { PermissionedDomainUtilService } from '../../../../services/permissioned-domain/permissioned-domain-util/permissioned-domain-util.service';
 import { PermissionedDomainViewModelService } from '../../../../services/permissioned-domain/permissioned-domain-view-model/permissioned-domain-view-model.service';
-import { SelectItem } from '../../../shared/ui-components/select-search-dropdown/select-search-dropdown.component';
+import { SelectItem, SelectSearchDropdownComponent } from '../../../shared/ui-components/select-search-dropdown/select-search-dropdown.component';
 import { provideNoopAnimations } from '@angular/platform-browser/animations';
 import { FormArray } from '@angular/forms';
 import { LUCIDE_ICONS, LucideIconProvider, icons, LucidePlus, LucideRefreshCcw } from 'lucide-angular';
@@ -26,7 +27,7 @@ describe('PermissionDomainSetFormComponent', () => {
      ];
 
      const mockDestinationItems: SelectItem[] = [
-          { id: 'rHb9CJAWyB4rj91VRWn96DkukG4bwdtyTh', display: 'Issuer 1 (My Wallet)', secondary: 'rHb9CJAWyB4rj91VRWn96DkukG4bwdtyTh' },
+          { id: 'rHb9CJAWyB4rj91VRWn96DkukG4bwdtyTh', display: 'Issuer 1 (My Wallet)', secondary: 'rHb9CJAWyB4rj91VRWn96DkukG4bwdtyTh', isCurrentAccount: true },
           { id: 'r3kmLJN5D28dHuH8vZNUZpMC43pEHpaocV', display: 'Issuer 2 (Other)', secondary: 'r3kmLJN5D28dHuH8vZNUZpMC43pEHpaocV' },
      ];
 
@@ -82,6 +83,14 @@ describe('PermissionDomainSetFormComponent', () => {
 
      it('should create', () => {
           expect(component).toBeTruthy();
+     });
+
+     it('should allow the current wallet to be selected as a credential issuer', () => {
+          const issuerDropdown = fixture.debugElement.query(By.directive(SelectSearchDropdownComponent));
+
+          expect(issuerDropdown).not.toBeNull();
+          expect(issuerDropdown.componentInstance.disableCurrentAccount()).toBeFalse();
+          expect(issuerDropdown.componentInstance.allowCurrentAccountSelection()).toBeTrue();
      });
 
      it('should render Permission Domain Details with the card-base shell', () => {

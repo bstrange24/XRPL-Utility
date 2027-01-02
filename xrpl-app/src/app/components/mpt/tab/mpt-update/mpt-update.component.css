@@ -425,3 +425,39 @@ html.dark body app-mpt-update .mpt-update-flag-row.mpt-update-immutable-enabled:
 :host ::ng-deep app-transaction-options-section .transaction-options-section-panel {
      border-top: 0 !important;
 }
+
+:host .grid.grid-cols-1.lg\:grid-cols-2.gap-6.items-start {
+     /* padding: 6px; */
+     border: 1px solid var(--builder-border) !important;
+     border-radius: var(--builder-radius-md) !important;
+     background: var(--builder-surface) !important;
+     box-shadow: var(--builder-shadow-sm) !important;
+}
+
+:host-context(.dark) .grid.grid-cols-1.lg\:grid-cols-2.gap-6.items-start {
+     border: 1px solid var(--builder-border) !important;
+     background: #111827 !important;
+     background-color: #111827 !important;
+     box-shadow: var(--builder-shadow-sm) !important;
+}
+
+:host .grid.grid-cols-1.lg\:grid-cols-2.gap-6.items-start,
+:host-context(.dark) .grid.grid-cols-1.lg\:grid-cols-2.gap-6.items-start {
+     border: 0 !important;
+}
+
+:host .card-base {
+     margin: 0;
+     /* padding: 6px !important; */
+     border: 1px solid var(--builder-border) !important;
+     border-radius: var(--builder-radius-md) !important;
+     background: var(--builder-surface) !important;
+     box-shadow: var(--builder-shadow-sm) !important;
+}
+
+:host-context(.dark) .card-base {
+     border: 1px solid var(--builder-border) !important;
+     background: #111827 !important;
+     background-color: #111827 !important;
+     box-shadow: var(--builder-shadow-sm) !important;
+}

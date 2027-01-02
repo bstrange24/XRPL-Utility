@@ -98,11 +98,13 @@ export class PermissionedDomainViewModelService {
                          { label: 'Permission Domain ID', value: domain.index },
                          {
                               label: 'Credential Type',
-                              value: (domain.AcceptedCredentials as any[]).map((credential: any) => credential.CredentialType || credential.credentialType).filter(Boolean).join(', ') || 'None',
+                              value: (domain.AcceptedCredentials as any[]).map((credential: any) => credential.CredentialType || credential.credentialType).filter(Boolean).join(this.activeTab() === 'deletePermissionedDomain' ? '\n' : ', ') || 'None',
+                              stacked: this.activeTab() === 'deletePermissionedDomain',
                          },
                          {
                               label: 'Issuer',
-                              value: (domain.AcceptedCredentials as any[]).map((credential: any) => credential.Issuer || credential.issuer).filter(Boolean).join(', ') || 'None',
+                              value: (domain.AcceptedCredentials as any[]).map((credential: any) => credential.Issuer || credential.issuer).filter(Boolean).join(this.activeTab() === 'deletePermissionedDomain' ? '\n' : ', ') || 'None',
+                              stacked: this.activeTab() === 'deletePermissionedDomain',
                          },
                       ]
                     : [

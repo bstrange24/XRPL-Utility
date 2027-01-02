@@ -11,13 +11,13 @@ import { WalletManagerService } from '../../../../services/wallets/manager/walle
 import { LucideAngularModule } from 'lucide-angular';
 import { AppConstants } from '../../../../core/app.constants';
 import { FieldHelperComponent } from '../../../shared/field-helper/field-helper.component';
-import { ErrorMessageComponent } from '../../../shared/ui-components/error-message/error-message.component';
+import { WarningMessageComponent } from '../../../shared/ui-components/warning-message/warning-message.component';
 import { EscrowLookupComponent } from '../../ui-components/escrow-lookup/escrow-lookup.component';
 
 @Component({
      selector: 'app-escrows-cancel',
      standalone: true,
-     imports: [CommonModule, FormsModule, FieldHelperComponent, LucideAngularModule, MatSlideToggleModule, SelectSearchDropdownComponent, NgIcon, ErrorMessageComponent, EscrowLookupComponent],
+     imports: [CommonModule, FormsModule, FieldHelperComponent, LucideAngularModule, MatSlideToggleModule, SelectSearchDropdownComponent, NgIcon, WarningMessageComponent, EscrowLookupComponent],
      templateUrl: './escrows-cancel.component.html',
      styleUrl: './escrows-cancel.component.css',
      changeDetection: ChangeDetectionStrategy.OnPush,
@@ -104,8 +104,8 @@ export class EscrowsCancelComponent {
 
      public onEscrowSelected(item: SelectItem | null) {
           if (!item?.id) {
-                this.escrowSearchQuery.set('');
-                this.escrowInteracted.set(false);
+               this.escrowSearchQuery.set('');
+               this.escrowInteracted.set(false);
                this.escrowStoreService.setField('escrowSequenceNumber', '');
                this.escrowStoreService.setField('escrowOwner', '');
                return;

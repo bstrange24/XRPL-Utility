@@ -181,7 +181,8 @@ export type EscrowDropdownItem = {
      icon?: string;
      badge?: string;
      badgeTone?: 'green' | 'blue' | 'orange' | 'red' | 'gray';
-     detailFields?: Array<{ label: string; value: string }>;
+     detailFields?: Array<{ label: string; value: string; expired?: boolean }>;
+     assetType?: 'XRP' | 'MPT' | 'IOU';
      // optional: rawEscrow?: any;  // if you need to look up later
 };
 

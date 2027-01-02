@@ -47,6 +47,7 @@ describe('TransactionResultsComponent', () => {
     expect(fixture.nativeElement.textContent).toContain('Credential Accepted');
     expect(fixture.nativeElement.textContent).not.toContain('Transaction Hash:');
     expect(fixture.nativeElement.textContent).not.toContain('Timestamp:');
+    expect(fixture.nativeElement.querySelector('.verify-credential-metadata')).toBeTruthy();
   });
 
   it('formats labels and shortens hashes across edge cases', () => {

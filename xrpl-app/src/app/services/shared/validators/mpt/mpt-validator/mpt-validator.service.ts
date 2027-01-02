@@ -198,6 +198,9 @@ export class MptValidatorService {
           if (transferFee && transferFee > 0 && !this.mptUtil.flags().canTransfer) {
                return false;
           }
+          if (transferFee && transferFee > 0 && this.mptUtil.flags().canHoldConfidentialBalance) {
+               return false;
+          }
 
           return true;
      });
@@ -227,6 +230,9 @@ export class MptValidatorService {
                errors.push('Transfer Fee requires "MPTCanTransfer" flag to be enabled.');
           } else if (!transferFee && transferFee <= 0 && this.mptUtil.flags().canTransfer) {
                errors.push('"MPTCanTransfer" flag requires Transfer Fee to be valid.');
+          }
+          if (transferFee && transferFee > 0 && this.mptUtil.flags().canHoldConfidentialBalance) {
+               errors.push('MPTokenIssuanceCreate: TransferFee cannot be provided together with tfMPTCanHoldConfidentialBalance');
           }
 
           return errors;

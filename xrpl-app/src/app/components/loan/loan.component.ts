@@ -61,11 +61,12 @@ import { LoanDefaultComponent } from './tab/loan-default/loan-default.component'
 import { LoanImpairComponent } from './tab/loan-impair/loan-impair.component';
 import { LoanUnimpairComponent } from './tab/loan-unimpair/loan-unimpair.component';
 import { ValidationErrorsComponent } from '../shared/validation-errors/validation-errors.component';
+import { LedgerObjectDetailsComponent } from '../../services/shared/ledger-object-details/ledger-object-details.component';
 
 @Component({
      selector: 'app-loan',
      standalone: true,
-     imports: [A11yModule, CommonModule, FormsModule, LucideAngularModule, NgIcon, ButtonTooltipComponent, OverlayModule, TransactionPreviewComponent, ExecutionTimeDisplayComponent, WarningMessageComponent, TransactionOptionsComponent, TransactionOptionsSectionComponent, FieldHelperComponent, LoanSetComponent, LoanPayComponent, LoanDeleteComponent, LoanDefaultComponent, LoanImpairComponent, LoanUnimpairComponent, ValidationErrorsComponent],
+     imports: [A11yModule, CommonModule, FormsModule, LucideAngularModule, NgIcon, ButtonTooltipComponent, OverlayModule, TransactionPreviewComponent, ExecutionTimeDisplayComponent, WarningMessageComponent, TransactionOptionsComponent, TransactionOptionsSectionComponent, FieldHelperComponent, LoanSetComponent, LoanPayComponent, LoanDeleteComponent, LoanDefaultComponent, LoanImpairComponent, LoanUnimpairComponent, ValidationErrorsComponent, LedgerObjectDetailsComponent],
      templateUrl: './loan.component.html',
      changeDetection: ChangeDetectionStrategy.OnPush,
 })
@@ -312,7 +313,6 @@ export class LoanComponent extends WalletDestinationBase implements OnInit, OnDe
      public get activeTab() {
           return this.loanViewModelService.activeTab();
      }
-
 
      protected override clearStaleAccountData(): void {
           this.loanStoreService.setField('existingLoans', []);

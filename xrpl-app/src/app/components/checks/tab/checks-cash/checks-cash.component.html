@@ -159,7 +159,7 @@
                <!-- </div> -->
 
                @if (checksTransactionViewModelService.selectedCheckIsExpired()) {
-               <app-error-message [errorMessage]="'This check has expired and can only be canceled.'"></app-error-message>
+               <app-warning-message [warningMessage]="'This check has expired and can only be canceled.'"></app-warning-message>
                }
 
                <!-- Use DeliverMin Toggle -->

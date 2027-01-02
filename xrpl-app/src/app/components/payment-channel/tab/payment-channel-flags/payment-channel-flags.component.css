@@ -2,9 +2,9 @@
      min-height: 3.75rem;
      align-items: flex-start;
      gap: 1rem;
-     padding: 0.85rem 0.5rem;
+     padding: 6px !important;
      border: 0;
-     border-bottom: 1px solid var(--border-color);
+     /* border-bottom: 1px solid var(--border-color); */
      border-radius: 0;
      background: transparent;
      cursor: pointer;
@@ -65,9 +65,9 @@
      min-height: 3.75rem;
      align-items: center;
      gap: 1rem;
-     padding: 0.85rem 0.5rem;
+     padding: 6px !important;
      border: 0;
-     border-bottom: 1px solid var(--border-color);
+     /* border-bottom: 1px solid var(--border-color); */
      border-radius: 0;
      background: transparent;
      cursor: not-allowed;
@@ -104,4 +104,54 @@
 
 :host-context(.dark) .payment-channel-claim-flag.payment-channel-claim-locked:hover {
      background: rgb(148 163 184 / 10%);
+}
+
+.card-base {
+     margin: 0;
+     padding: 24px !important;
+     border: 1px solid var(--builder-border) !important;
+     border-radius: var(--builder-radius-md) !important;
+     background: var(--builder-surface) !important;
+     box-shadow: var(--builder-shadow-sm) !important;
+}
+
+:host-context(.dark) .card-base {
+     border: 1px solid var(--builder-border) !important;
+     background: #111827 !important;
+     background-color: #111827 !important;
+     box-shadow: var(--builder-shadow-sm) !important;
+}
+
+html body app-payment-channel-flags .card-base {
+     margin: 0;
+     padding: 24px !important;
+     border: 1px solid var(--builder-border) !important;
+     border-radius: var(--builder-radius-md) !important;
+     background: var(--builder-surface) !important;
+     background-color: var(--builder-surface) !important;
+     box-shadow: var(--builder-shadow-sm) !important;
+}
+
+html.dark body app-payment-channel-flags .card-base {
+     border: 1px solid var(--builder-border) !important;
+     background: #111827 !important;
+     background-color: #111827 !important;
+     box-shadow: var(--builder-shadow-sm) !important;
+}
+
+html body .workspace-shell .transaction-form-redesign app-payment-channel-flags .card-base {
+     margin: 0;
+     padding: 24px !important;
+     border: 1px solid var(--builder-border) !important;
+     border-radius: var(--builder-radius-md) !important;
+     background: var(--builder-surface) !important;
+     background-color: var(--builder-surface) !important;
+     box-shadow: var(--builder-shadow-sm) !important;
+}
+
+html.dark body .workspace-shell .transaction-form-redesign app-payment-channel-flags .card-base {
+     border: 1px solid var(--builder-border) !important;
+     background: #111827 !important;
+     background-color: #111827 !important;
+     box-shadow: var(--builder-shadow-sm) !important;
 }
